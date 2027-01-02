@@ -30,9 +30,26 @@ import yaml
 
 from oft import facts, layout, release_tree, unitmodel
 from oft.tests import helpers
+from oft.tests.helpers import REPO
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("/tools/oft/phrasebook.yaml",)
+TEST_FOLDERS = (
+    "/docs",
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    ".",
+    "README.md",
+)
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tools/oft/tests -> tools
-DOCS = os.path.join(helpers.REPO, "docs")
+DOCS = os.path.join(REPO, "docs")
 with open(os.path.join(helpers.FIXTURE, "release.yaml"), encoding="utf-8") as _f:
     _RELEASE = yaml.safe_load(_f)
 
@@ -292,11 +309,6 @@ def at_the_default(cut, unit):
     return want(unit).source == "release"
 
 
-def with_docs(cut, unit):
-    """This checkout has docs/ to copy into the fixture (tools/oft alone, as the runner image carries it, has none)."""
-    return os.path.isdir(DOCS)
-
-
 # ------------------------------------------------------------------ the rows
 
 def check_it(cut, unit):
@@ -494,10 +506,7 @@ def documents(cut, unit):
     three files a unit's model may come from: it names release.yaml's model alone, as each of them does today.  Else
     the documents state the rule, and each unit's model is the one the rule gives in the cut (the resolver's order).
     For a moved unit docs/checking.md must also say how a user checks it: a block that names the fuzz target's page
-    ("page" or "README.md"), its "Check it" section or its `docker run` command, and the checker.  A checkout with no
-    docs/ (with_docs) gives the fixture none, and then the row states nothing."""
-    if not with_docs(cut, unit):
-        return None
+    ("page" or "README.md"), its "Check it" section or its `docker run` command, and the checker."""
     for rel in DOCUMENTS:
         text = "\n".join(cut.lines(rel))
         for sentence, pattern in ONE_MODEL_CLAIMS:
@@ -545,7 +554,7 @@ SURFACES = (
     Surface("h", "the cut's harness.yaml and project.yaml", cut_files, every, FIELDS),
     Surface("i", "the cut's release.yaml", release_yaml, at_the_default, FIELDS),
     Surface("j", "the README's not_checkable block", not_checkable, no_unit, ()),
-    Surface("k", "docs/checking.md, docs/semantics.md and docs/trust.md", documents, with_docs, FIELDS),
+    Surface("k", "docs/checking.md, docs/semantics.md and docs/trust.md", documents, every, FIELDS),
     Surface("l", "index/harnesses.tsv's columns model and checker", harnesses_tsv, every, ("commit", "checker")),
 )
 
@@ -629,7 +638,7 @@ class PublishedClaims(unittest.TestCase):
                                   blocks=helpers.mixed_model_blocks(t.yaml("release.yaml")))
             helpers.recount(t)
             assert t.generate() == 0, t.last_output
-            if not os.path.isdir(t.path("docs")) and os.path.isdir(DOCS):
+            if not os.path.isdir(t.path("docs")):
                 shutil.copytree(DOCS, t.path("docs"))
             buf = io.StringIO()
             rc = release_tree.run(t.root, out=buf)

@@ -9,7 +9,8 @@
 #
 #   REPO=<full clone> WORK=<dir> pr-steps.sh [--event pull_request|merge_group|push] [--diag] HEAD BASE KIND OUT
 #   REPO=<full clone> WORK=<dir> pr-steps.sh --plan-only [--event ...] [--diag] HEAD BASE KIND OUT
-#   REPO=<full clone> WORK=<dir> pr-steps.sh --workflow release-check --event push|workflow_dispatch HEAD BASE KIND OUT
+#   REPO=<full clone> WORK=<dir> pr-steps.sh --workflow release-check --event push|workflow_dispatch \
+#     HEAD BASE KIND OUT
 #   REPO=<full clone> pr-steps.sh --merge-ref-only [--event ...] HEAD BASE
 #
 # HEAD and BASE are commits of REPO, or names of them (origin/main).  KIND is pr.yml's: release, maintainer or
@@ -40,8 +41,11 @@
 # sparse-checkout settings the steps make land in that clone, never in REPO, and go when the run ends.  It
 # differs from a runner's in three ways: pr.yml's jobs share one head/ (a file one job writes there, a later job sees),
 # and it has every file, each proof library (proofs/<p>/<h>/lib/, projects/<p>/<h>/proofs/lib/) too (but not with
-# --plan-only, below), and the whole history.  Two changes to the steps and their tools: a `git -C head fetch ...`
-# command is replaced by `true` (REPO already holds every commit, and the run needs no GitHub credentials), and `gh` is
+# --plan-only, below), and the whole history.  Three changes to the steps and their tools: a `git -C head fetch ...`
+# command is replaced by `true` (REPO already holds every commit, and the run needs no GitHub credentials); the
+# workflow's RELEASE_BASE, by which the public repository's base step asks GitHub whether the change is a release, is
+# `pin=true`, so that BASE stays the base and its migration pin counts (for a release of
+# theorem-labs/oss-verify-proofs, name the commit directly below it as BASE); and `gh` is
 # a stand-in that answers only the plan base step's compare of the merge's first parent with the base branch, always
 # as GitHub answers it for a merge commit built on that branch's tip (`identical`), so that step reads neither the
 # branch's tip (its reference, git/ref/heads/<branch>) nor its list of moves, which it reads only for a branch past
@@ -57,8 +61,7 @@
 # RUNNER_TEMP (one per job, as on a runner), GITHUB_OUTPUT and GITHUB_STEP_SUMMARY (one each per step),
 # GITHUB_EVENT_NAME, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID (GitHub's id of that repository: 1425069221 for the
 # internal repository, 1430054678 for theorem-labs/oss-verify-proofs, empty for any other, whose id
-# this script does not know; release-check.yml's plan step takes the build cluster's units out of plan.json on the
-# internal one's id alone), GITHUB_REF, GITHUB_SHA; then each `env:` of the workflow, the job and the step: a literal
+# this script does not know), GITHUB_REF, GITHUB_SHA; then each `env:` of the workflow, the job and the step: a literal
 # value as written, and a `${{ }}` value as GitHub evaluates it for this run (vars_for, below), from the event, the
 # outputs of the steps before it in its job, and the earlier jobs' results and outputs.  A step whose `env:` names a
 # variable vars_for does not give stops the run before its first step.
@@ -82,8 +85,7 @@
 # not run is recorded as `not-run`, never as passed: no `if:` reads that as success or as skipped, and required/collect
 # is then not run (below), unless release_window and unread_tables are the only such jobs.  fetch-drafts, draft_ids,
 # archive_head, archive_facts and archive-drafts are recorded as passed after their FAIL(-) lines, since the `if:`s of
-# the jobs that need them read their results, and gateway_scripts and gateway_model, whose results no step here reads
-# (below);
+# the jobs that need them read their results, and gateway_scripts, whose result no step here reads (below);
 # unread_tables is recorded as not-run, and required/collect is judged as if it had passed, an assumption summary.txt
 # names (below).
 #
@@ -113,7 +115,7 @@
 #   plan           its base, tools and reach steps (the base step given EVENT_TIME, the event's time: on a pull request
 #                  the time the rehearsal started, which run.txt gives, and '' on a push or a merge queue group, as
 #                  GitHub gives it; the reach step given FAST_FILTER as pr.yml computes it: true on a pull request of
-#                  any repository but theorem-labs/oss-verify-proofs, which then starts each slow job by its path rule)
+#                  any repository but theorem-labs/oss-verify-proofs, which then starts none of the slow test jobs)
 #   keys           its base, plan, elsewhere and units steps (in a pr.yml with no keys job, the plan job's, between its
 #                  base and reach steps)
 #   lint           its base, strip and lint steps, each as its own `if:` says (above), in one leg: the whole lint,
@@ -133,10 +135,10 @@
 #                  hold=none, tests=true)`, which names each answer of the plan that its `if:` reads, and the job is
 #                  recorded as not-run
 #   whole_tree_lint, enroll_publish_tests, controls, stream_check, stream_tools, stream_outside_tests,
-#   search_rows_rocq, cluster_tests,
+#   cluster_tests,
 #   made_from      never run, as tests: the slow jobs (Dispatch issue OSSV-737, R6), each a whole suite, or a job
-#                  that needs what a rehearsal does not make (the checker image, a database service, checkouts of other
-#                  commits and repositories)
+#                  that needs what a rehearsal does not make (the checker image, checkouts of other commits and
+#                  repositories)
 #   stream_whole_tree_tests, outside_inputs, lps_pin, fetch-drafts, draft_ids, check, corpus_rows,
 #   public_rows    never run, as tests, or jobs that need the pinned models and images, a
 #                  release on GitHub or the runs bucket.  fetch-drafts and draft_ids (which GitHub starts whenever
@@ -179,11 +181,6 @@
 #                  every run: required/collect is given UNREAD_TABLES_RESULT=success, as if the job had passed, and
 #                  INTERNAL, as pr.yml computes it, and summary.txt and the run's output name that assumption on a line
 #                  of their own: `not rehearsed: unread_tables; required/collect is judged as if it passed`
-#   gateway_model  never run, as cluster_tests: GitHub starts it in a merge queue group alone (its `if:` reads the
-#                  event), so a rehearsal of a pull request or a push skips it as GitHub does; when its `if:` is true,
-#                  `FAIL(-) gateway_model/not-run (GitHub starts it: ...)`; required/collect is given GATEWAY_MODEL, the
-#                  result the event wants (success in a merge queue group, else skipped), as pr.yml computes it, and
-#                  the job's result
 #   required       its step "every job green, and something checked when the plan named anything", with what those
 #                  jobs gave (the results above, the plan's outputs, HOSTED, ROUTE, QUEUED and INTERNAL as pr.yml
 #                  computes them; for the queue check's evidence comment GH_TOKEN, an empty PR and HEAD_SHA,
@@ -196,9 +193,8 @@
 #   main-gate, and required's other steps: not run
 # With --diag, also the plan and lint steps with the change's own tools in place of the base's (base/tools read as
 # head/tools; lint's with the change's venv), which pr.yml runs only for the change the base pins; their results
-# count for nothing.  For release-check: its plan job's plan step alone (the queue step is not run, so its outputs
-# are '': a push the merge queue did not check; nor the drafts step, nor the jobs after the plan, of which
-# summary.txt says when GitHub would start them), on a checkout of every file but the proof libraries
+# count for nothing.  For release-check: its plan job's plan step alone (not the drafts step, nor the jobs after
+# the plan, of which summary.txt says when GitHub would start them), on a checkout of every file but the proof libraries
 # (proofs/<p>/<h>/lib/ and projects/<p>/<h>/proofs/lib/), as release-check.yml takes it.  No job's timeout-minutes or
 # runner is rehearsed.
 #
@@ -236,7 +232,8 @@
 # BASE_REF, INTO, GITHUB_REF and QUEUED follow from it); VENVS, where the venvs are (default WORK/venvs): one per
 # requirements file's content, python3.12 with `pip install --require-hashes`, built once and shared, under flock, by
 # the runs that name the same VENVS; GITHUB_REPOSITORY, owner/name (default: REPO's origin on GitHub; the steps'
-# GITHUB_REPOSITORY_ID follows from it).  WORK holds the venvs and run/, the run's workspaces, which the run removes
+# GITHUB_REPOSITORY_ID follows from it; with --workflow release-check always theorem-labs/oss-verify-proofs, where
+# alone that workflow's jobs run).  WORK holds the venvs and run/, the run's workspaces, which the run removes
 # when it ends and before it starts (an interrupted run's); it refuses a WORK/run it did not make (no
 # WORK/run/.pr-steps), and an OUT inside WORK/run.  One run at a time per WORK.  This script changes nothing else in
 # REPO: no ref, worktree or config.  Run it from a checkout of this repository (it reads the evaluator beside it); it
@@ -252,7 +249,6 @@ set -uo pipefail
 
 # The steps run, one row each, tab-separated: workflow<TAB>job<TAB>short name<TAB>step id or name.  The short name
 # names the step in OUT (<job>-<short>.log) and in the summary (<job>/<short>).
-# tools/oft/tests/test_workflow_verdicts.PrStepsTest holds every row to one step of this repository's workflow.
 STEPS=$(cat <<'STEPS'
 pr.yml	plan	base	base
 pr.yml	plan	tools	plan
@@ -279,10 +275,9 @@ STEPS
 JUDGED_PR="queue_run plan keys lint lint_records tests whole_tree_lint rekey fetch-drafts draft_ids check check_route"
 JUDGED_PR+=" check_route_restarts controls lps_pin stream_check stream_tools"
 JUDGED_PR+=" stream_outside_tests stream_whole_tree_tests cluster_tests made_from corpus_rows"
-JUDGED_PR+=" search_rows_rocq"
 JUDGED_PR+=" public_rows private_ids archive_head archive_facts archive_join archive-drafts archive_check"
 JUDGED_PR+=" outside_inputs"
-JUDGED_PR+=" gateway_scripts release_window unread_tables gateway_model enroll_publish_tests required"
+JUDGED_PR+=" gateway_scripts release_window unread_tables enroll_publish_tests required"
 JUDGED_RC="plan fetch-drafts check"
 
 usage() {
@@ -290,7 +285,8 @@ usage() {
   cat >&2 <<'USAGE'
 usage: REPO=<full clone> WORK=<dir> pr-steps.sh [--event pull_request|merge_group|push] [--diag] HEAD BASE KIND OUT
        REPO=<full clone> WORK=<dir> pr-steps.sh --plan-only [--event ...] [--diag] HEAD BASE KIND OUT
-       REPO=<full clone> WORK=<dir> pr-steps.sh --workflow release-check --event push|workflow_dispatch HEAD BASE KIND OUT
+       REPO=<full clone> WORK=<dir> pr-steps.sh --workflow release-check --event push|workflow_dispatch \
+         HEAD BASE KIND OUT
        REPO=<full clone> pr-steps.sh --merge-ref-only [--event ...] HEAD BASE
 USAGE
   exit 2
@@ -381,6 +377,7 @@ fi
 
 BASE_BRANCH=${BASE_BRANCH:-main}
 repository=${GITHUB_REPOSITORY:-}
+[ "$workflow" != release-check ] || repository=theorem-labs/oss-verify-proofs
 if [ -z "$repository" ]; then
   url=$(git -C "$repo_git" remote get-url origin 2>/dev/null) || url=
   # https://, ssh:// or scp-like: what follows the host is owner/name
@@ -435,8 +432,7 @@ case $workflow/$event in
   release-check/workflow_dispatch) event_base='' base_ref='' ref=refs/heads/$BASE_BRANCH ;;
 esac
 # pr.yml's two values of the event: required's QUEUED (a pull request into main, which its merge queue checks again)
-# and the reach step's FAST_FILTER (a pull request of the internal repository, which starts each slow job by its path
-# rule)
+# and the reach step's FAST_FILTER (a pull request of the internal repository, which starts none of the slow test jobs)
 queued=false fast_filter=false
 if [ "$event" = pull_request ] && [ "$repository" != theorem-labs/oss-verify-proofs ]; then
   fast_filter=true
@@ -592,6 +588,8 @@ for _wf, job, short, key in rows:
     env = {}
     for block in (wf.get("env"), j.get("env"), s.get("env")):
         env.update({k: text(v) for k, v in (block or {}).items()})
+    if "RELEASE_BASE" in env:
+        env["RELEASE_BASE"] = "pin=true"   # the header says why
     wd = s.get("working-directory") or run_defaults(j, "working-directory") or run_defaults(wf, "working-directory") or "."
     # the full clone already holds every commit, so a `git -C head fetch` is made a no-op success: the command and its
     # arguments only (a quoted argument may hold spaces), never past `||`, `&&`, `;`, `}`, `)` or a `\` that ends the
@@ -670,6 +668,7 @@ cat > "$W/judge.py" <<'PY'
 import json, os, re, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.environ["PR_STEPS_TOOLS"])
+from oft.tests.helpers import gh_text
 from oft.tests.test_facts_review_gate import evaluate
 W = os.environ["PR_STEPS_W"]
 with open(os.path.join(W, "jobs.json")) as f:
@@ -785,7 +784,8 @@ def judge_job(job, result_of, needs_of):
     expr = JOBS[job]["if"]
     expr = "success()" if expr is None else expr
     readable(expr, "job %s's if:" % job)
-    return evaluate(expr, {a: {"result": result_of(a), "outputs": needs_of(a)} for a in ancestors(job)}, False, GITHUB)
+    return evaluate(expr, {a: {"result": result_of(a), "outputs": needs_of(a)} for a in ancestors(job)}, False, GITHUB,
+                    extra={"startsWith": lambda text, start: gh_text(text).lower().startswith(gh_text(start).lower())})
 
 def live_outputs(job):
     return {name: output(job, name) for name in JOBS[job]["outputs"]}
@@ -966,7 +966,8 @@ vars_for() {
         printf '%s\n' "GH_TOKEN=$stand_in_token" "PR=0" "EVENT_TIME=$([ "$event" = pull_request ] && echo "$event_time")" ;;
       # the base the plan job's base step chose, for each step that reads it (keys' as its needs.plan.outputs)
       plan/tools|plan/plan|plan/plan-head-tools|keys/base|keys/plan|keys/plan-head-tools)
-        printf '%s\n' "BASE=$(output plan base base)" "ROUTED=$(output plan base routed)" ;;
+        printf '%s\n' "BASE=$(output plan base base)" "ROUTED=$(output plan base routed)" \
+          "RELEASE_PIN=$(output plan base pin)" ;;
       plan/reach)
         # GH_TOKEN: the reach step of a pr.yml from before Dispatch issue OSSV-1029 names it, for its reads of the trees
         # API for the unread-tables legs, which the stand-in gh answers; since then the base step makes those reads with
@@ -1024,27 +1025,25 @@ vars_for() {
           "CHECKED_ELSEWHERE_NOTE=$(job_output "$kj" checked_elsewhere_note)" \
           "DEFERRED_NOTE=$(job_output "$kj" deferred_note)" \
           "PLANNED=$(job_output "$kj" planned)" "CLUSTER_SKIPPED=$(job_output "$kj" cluster_skipped)" \
-          "STREAM_TOOLS=$(job_output plan stream_tools)" \
-          "STREAM_TOOLS_RESULT=$(c=$(job_result stream_check) t=$(job_result stream_tools)
-            [ "$c" = "$t" ] && echo "$t" || echo "stream_check $c, stream_tools $t")" \
-          "SEARCH_ROWS_ROCQ_RESULT=$(job_result search_rows_rocq)" "CHECKER_REPIN=$(job_output plan checker_repin)" \
+          "STREAM_TOOLS=$(job_output plan stream_tools)" "STREAM_CHECK_RESULT=$(job_result stream_check)" \
+          "STREAM_TESTS=$(job_output plan stream_tests)" "STREAM_TOOLS_RESULT=$(job_result stream_tools)" \
+          "CHECKER_REPIN=$(job_output plan checker_repin)" \
           "CLUSTER_TESTS=$(job_output plan cluster_tests)" "CLUSTER_TESTS_RESULT=$(job_result cluster_tests)" \
           "MADE_FROM=$(job_output plan made_from)" "MADE_FROM_PROOFS=$(job_output plan made_from_proofs)" \
           "MADE_FROM_RESULT=$(job_result made_from)" \
           "PUBLIC_ROWS=$(job_output plan public_rows)" "PUBLIC_ROWS_RESULT=$(job_result public_rows)" \
           "PRIVATE_IDS=$(job_output plan private_ids)" "PRIVATE_IDS_RESULT=$(job_result private_ids)" \
           "OUTSIDE_INPUTS=$(job_output plan outside_inputs)" "OUTSIDE_INPUTS_RESULT=$(job_result outside_inputs)" \
-          "GATEWAY_MODEL=$([ "$event" = merge_group ] && echo success || echo skipped)" \
-          "GATEWAY_MODEL_RESULT=$(job_result gateway_model)" \
           "LPS_PIN=$(job_output plan lps_pin)" "LPS_PIN_RESULT=$(job_result lps_pin)" \
           "UNREAD_TABLES_RESULT=$(job_result unread_tables | sed 's/^not-run$/success/')" \
           "INTERNAL=$([ "$repository" != theorem-labs/oss-verify-proofs ] && echo true || echo false)" \
           "GH_TOKEN=$stand_in_token" "PR=" "HEAD_SHA=$([ "$event" = pull_request ] && echo "$prhead")" ;;
     esac
   else
+    # the plan job's step `base` is not run: BASE is the base, as with RELEASE_BASE (the header says why)
     printf '%s\n' "EVENT_BASE=$event_base"
-    # a dispatch names no units here, and the queue step did not run
-    case $1/$2 in plan/plan) printf '%s\n' "UNITS=" "QUEUE_CHECKED=" "QUEUE_RUNS=" ;; esac
+    # a dispatch names no units here
+    case $1/$2 in plan/plan) printf '%s\n' "RELEASE_PIN=true" "UNITS=" ;; esac
   fi
 }
 
@@ -1275,13 +1274,11 @@ fi
 # archive_head, archive_facts and archive-drafts, each started, are then recorded as passed, so that the `if:` of each
 # job that needs one reads it as GitHub would, had it passed; archive_join is taken as passed with its stand-in's
 # outputs (the header says why).  gateway_scripts, started, has its own FAIL(-) line, and is then recorded as passed,
-# since no step here reads it (the header says why).  gateway_model (below), which GitHub starts in a merge queue
-# group alone, takes the verdict away too, with its own FAIL(-) line, and is then recorded as passed, as
-# gateway_scripts is
+# since no step here reads it (the header says why)
 units_note
 for job in tests whole_tree_lint enroll_publish_tests fetch-drafts draft_ids check check_route check_route_restarts \
            controls lps_pin stream_check stream_tools stream_outside_tests stream_whole_tree_tests \
-           search_rows_rocq cluster_tests made_from corpus_rows public_rows private_ids archive_head archive_facts \
+           cluster_tests made_from corpus_rows public_rows private_ids archive_head archive_facts \
            archive_join archive-drafts archive_check outside_inputs gateway_scripts; do
   decide "$job"
   if [ "$job" = archive_join ]; then
@@ -1331,16 +1328,6 @@ if [ "$verdict" = true ]; then
   say "not rehearsed: unread_tables; required/collect is judged as if it passed"
 else
   record unread_tables skipped
-fi
-# the gateway model's job, as cluster_tests: GitHub starts it in a merge queue group alone
-gateway_why="a merge queue group: the call of gateway-model-group.yml, whose route job decides whether the model is built and checked"
-decide gateway_model
-if [ "$verdict" = true ]; then
-  say "FAIL(-) gateway_model/not-run (GitHub starts it: $gateway_why)"
-  not_rehearsed=1
-  record gateway_model success
-else
-  record gateway_model skipped
 fi
 
 decide required

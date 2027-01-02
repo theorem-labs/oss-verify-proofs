@@ -13,15 +13,24 @@ import unittest
 
 from oft import claims, names, shapes
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tests/scripted/toy/ebreak/ScriptedShapes.v",
+    "/tests/scripted/toy/ebreak/Statements.v",
+    "/tests/toy/ebreak/Statements.v",
+    "/tools/oft/templates/ScriptedShapes.v.tmpl",
+)
+TEST_FOLDERS = (
+    "/tests/proofs/toy/ebreak",
+    "/tests/scripted/proofs/toy/ebreak",
+)
+TEST_NAMED = ("/tests",)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 STATEMENTS = os.path.join(ROOT, "tests", "toy", "ebreak", "Statements.v")
 SPLIT_STATEMENTS = os.path.join(ROOT, "tests", "scripted", "toy", "ebreak", "Statements.v")
 PROOFS = os.path.join(ROOT, "tests", "proofs", "toy", "ebreak")
 SCRIPTED_PROOFS = os.path.join(ROOT, "tests", "scripted", "proofs", "toy", "ebreak")
-# tests/ is beside tools/, not under it; tools/oft alone, as the runner image carries it, has no tests/toy, and this
-# class says so instead of ending setUpClass in FileNotFoundError (images.yml run 42574457306, 2026-11-09).
-HAVE_STATEMENTS = os.path.exists(STATEMENTS)
-NO_STATEMENTS = "no tests/toy/ebreak/Statements.v: tools/oft without the checkout around it"
 PAIR = ["plain", "asan"]
 EXITS = {"any": "any", "ok_or_refused": [0, 2], "rejected": [0, 2, shapes.REJECTED]}
 # a scripted driver's exit sets, which take the shapes split at the counting bit and only the reading budget
@@ -121,7 +130,6 @@ def definition(name, params, body):
     return "Definition %s%s : Prop :=\n  %s.\n" % (name, params, body)
 
 
-@unittest.skipUnless(HAVE_STATEMENTS, NO_STATEMENTS)
 class ToyControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

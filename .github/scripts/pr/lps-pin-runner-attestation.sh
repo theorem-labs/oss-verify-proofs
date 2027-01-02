@@ -101,3 +101,40 @@ for c in $commits; do
 done
 [ "$refused" = 0 ] || exit 1
 echo "the repinned ${what#the } was built from this change's $built_from" | tee -a "$GITHUB_STEP_SUMMARY"
+[ "$key" = tests ] || exit 0
+# The build service's router admits an image of 4 GiB at most by the sizes that its manifest gives, and images.yml's
+# step "the test image is at most 4 GiB" reads the unpacked size alone.  The filter below refuses each manifest that
+# lps-pin-manifest.sh refuses for the checker.  It is a filter of its own, since the script of a step names no other
+# script's path (test_pr_scripts.py).
+bound=4294967296
+raw=$(docker buildx imagetools inspect --raw "$IMAGE") || {
+  echo "::error::the manifest of the test image $IMAGE cannot be read"
+  echo "- the test image's size: not read, since the registry gave no manifest" >> "$GITHUB_STEP_SUMMARY"
+  exit 1; }
+# One line: within or over, then the sum; or other, then what the answer is.
+size=$(jq -rs --argjson bound "$bound" '
+  def whole: type == "number" and . >= 0 and . == floor;
+  if length != 1 then "other \(length) JSON values, not one"
+  else .[0] |
+    if type != "object" then "other a JSON \(type), not an object"
+    elif has("mediaType") and .mediaType != "application/vnd.oci.image.manifest.v1+json"
+         and .mediaType != "application/vnd.docker.distribution.manifest.v2+json" then
+      "other mediaType \(.mediaType | tojson)"
+    elif has("manifests") and (has("mediaType") | not) then "other no mediaType, with a manifests list"
+    elif (.config | type) != "object" or (.layers | type) != "array" then "other no config, or no list of layers"
+    else [.config, .layers[] | .size? // null] |
+      if all(whole) then add | "\(if . > $bound then "over" else "within" end) \(.)"
+      else "other a size of \(map(select(whole | not))[0] | tojson)" end
+    end
+  end' <<< "$raw" 2> /dev/null) || size="other not JSON"
+case "$size" in within\ *|over\ *) ;; *)
+  wrong="is not one image's, with a whole number for each size: ${size#* }"
+  echo "::error::the manifest of the test image $IMAGE $wrong"
+  echo "- the test image's size: not read, since its manifest $wrong" >> "$GITHUB_STEP_SUMMARY"
+  exit 1 ;; esac
+sum="its layers and its config are ${size#* } bytes together, ${size%% *} 4 GiB ($bound bytes), the bound of the build service's router"
+[ "${size%% *}" = within ] || {
+  echo "::error::$IMAGE: $sum"
+  echo "- the test image's size: $sum" >> "$GITHUB_STEP_SUMMARY"
+  exit 1; }
+echo "$IMAGE: $sum" | tee -a "$GITHUB_STEP_SUMMARY"

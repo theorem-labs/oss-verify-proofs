@@ -9,6 +9,20 @@ import unittest
 from oft import facts, fetch, lint, names, rules, shapes
 from oft.tests.helpers import HERE, REPO, add_findings, edit, errors, tree
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/theories/ClassifierShapes.v",
+    "/tools/oft/phrasebook.yaml",
+    "fixtures/lps-classifier-names-block.v",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = ("fixtures",)
+
 UNIT = "projects/zlib/checksum_fuzzer"
 HARNESS = UNIT + "/harness.yaml"
 SHAPES = "theories/ClassifierShapes.v"
@@ -59,17 +73,15 @@ def eight(originals="unpatched", reading="alloc-forced-only"):
 NAMES_B = ("asan_cb_total", "asan_cb_sound", "asan_maybe_diff", "asan_bound_diff")
 
 
-def with_images(t, change=None, statements=True):
-    """Give zlib/checksum_fuzzer the two classifiers of its asan pair and the originals of plain and asan, and with
-    `statements` the eight classifier statements that name them and the stand-in ClassifierShapes.v they need."""
-    if statements:
-        t.write(SHAPES, shapes_file(block_text()))
+def with_images(t, change=None):
+    """Give zlib/checksum_fuzzer the two classifiers of its asan pair, the originals of plain and asan, the eight
+    classifier statements that name them and the stand-in ClassifierShapes.v they need."""
+    t.write(SHAPES, shapes_file(block_text()))
 
     def add(y):
         y["classifiers"] = {"asan": {"a": classifier("a"), "b": classifier("b")}}
         y["originals"] = {"plain": original("plain"), "asan": original("asan")}
-        if statements:
-            y["statements"].update(eight())
+        y["statements"].update(eight())
         if change:
             change(y)
     edit(t, HARNESS, add)
@@ -178,11 +190,10 @@ class Rules(unittest.TestCase):
             y["classifiers"]["asan"]["a"]["withheld"] = "not-yet-published"
         self.assert_found("a withheld image shows no bytes, sha256 or segments", held)
 
-    def test_a_withheld_image_asks_for_the_project_s_flag(self):
-        """lint.check_disclosure reads the reason of a withheld image as it does a withheld build's: its project says
-        that it withholds something for that reason (project.yaml `withheld`), and says so only while something is.
-        Here the asan original alone is withheld for source-bundle: the one statement that names it, asan_cb_sound,
-        is withheld for not-yet-published, the reason of classifier B, which it also names."""
+    def test_a_withheld_image_needs_no_project_flag(self):
+        """lint.check_disclosure takes a withheld image without its project's flag for that reason (project.yaml
+        `withheld`), and with it.  Here the asan original alone is withheld for source-bundle: the one statement that
+        names it, asan_cb_sound, is withheld for not-yet-published, the reason of classifier B, which it also names."""
         def held(y):
             for rec, reason in ((y["classifiers"]["asan"]["b"], "not-yet-published"),
                                 (y["originals"]["asan"], "source-bundle")):
@@ -195,8 +206,7 @@ class Rules(unittest.TestCase):
         with tree() as t:
             with_images(t, held)
             self.assertEqual(errors(t), [])
-            got = [f.msg for f in lint.check_disclosure(facts.load(t.root))]
-            self.assertIn("withholds an item (source-bundle) but does not say so: add withheld.source_bundle", got)
+            self.assertEqual([f.msg for f in lint.check_disclosure(facts.load(t.root))], [])
             edit(t, "projects/zlib/project.yaml", lambda y: y["withheld"].update(source_bundle=True))
             self.assertEqual([f.msg for f in lint.check_disclosure(facts.load(t.root))], [])
 
@@ -263,7 +273,6 @@ class LpsCopy(unittest.TestCase):
             t.write(SHAPES, "(** no copy *)\n")
             self.assertTrue(any("carries no single copy of the lps definitions" in e for e in map(str, errors(t))))
 
-    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, SHAPES)), "theories/ is not in this checkout")
     def test_this_repository_carries_the_pinned_copy(self):
         with open(os.path.join(REPO, SHAPES), "rb") as f:
             data = f.read()

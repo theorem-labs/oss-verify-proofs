@@ -22,7 +22,12 @@ if [ -n "${UNITS:-}" ]; then
     <<< "$UNITS" > /dev/null 2>&1 || {
     echo "::error::the plan's legs ('$UNITS') are no list of $LEGS lists of fuzz targets"; exit 1; }
 fi
-git -C head fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"
+for attempt in 1 2 3; do
+  if git -C head fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"; then break; fi
+  [ "$attempt" != 3 ] || { echo "::error::the fetch of the base $BASE failed 3 times"; exit 1; }
+  echo "::warning::the fetch of the base from origin failed (try $attempt of 3). The step tries again."
+  sleep $((attempt == 1 ? 30 : 90))
+done
 list="$RUNNER_TEMP/unread-tables"
 mkdir -p "$list/changed"
 : > "$list/units"

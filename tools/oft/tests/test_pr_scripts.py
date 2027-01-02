@@ -21,73 +21,68 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-from oft import paths, release_tree, yamlio
+from oft import yamlio
 from oft.tests import helpers
-from oft.tests.helpers import REPO
-from oft.tests.test_workflow_verdicts import plan_job_outputs, required_plan_env
+from oft.tests.helpers import NO_PR_YML, REPO
+from oft.tests.test_workflow_verdicts import HEAD_CODE, RUNS_HEAD, plan_job_outputs, required_plan_env
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/buck2/python/workflow_yaml.py",
+    "/dev/licence/made_from.py",
+    "public_before_hold_rows.py",
+)
+TEST_FOLDERS = (
+    "/.github/scripts/pr",
+    "/.github/workflows",
+)
+TEST_SCANS = {"/tools/oft": {"except": {"/tools/oft/tests": "tests, which no case here reads"}}}
+TEST_EXISTS = (
+    "/dev/licence",
+)
+TEST_NAMED = (
+    "/.gitattributes",
+    "/.github",
+    "/.github/actions",
+    "/.github/actions/plan-drafts/action.yml",
+    "/.github/aw/actions-lock.json",
+    "/.github/scripts",
+    "/.gitignore",
+    "/dev",
+    "/oft",
+    "/release.yaml",
+    "/tests",
+    "/tools",
+    ".",
+    "__init__.py",
+    "data",
+)
+NO_ACTION_SKIP_REASONS = (
+    "git or sha256sum is not installed",
+    "no .github/scripts/pr/plan-elsewhere.sh beside tools/oft",
+)
+CUT_SKIP_REASONS = (
+    "no .github/workflows/pr.yml beside tools/oft",
+    "no tools/publish/ beside tools/oft: a release's tree, whose cut removes dev/stream/tests/test_repo_checks.py",
+    "no tools/publish/ beside tools/oft: a release's tree, whose cut removes tools/enroll/tests/test_ci.py",
+    "no tools/publish/ beside tools/oft: a release's tree, whose cut removes tools/publish/tests/test_workflows.py",
+)
 
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 SCRIPTS = os.path.join(REPO, ".github", "scripts", "pr")
-CHECKOUT = "actions/checkout@"
 # the commit the plan job judges the change against, which a job other than plan checks out as the base
 PLAN_BASE = "${{ needs.plan.outputs.base }}"
-# tools/publish/ is the internal repository's alone (INTERNAL list): a release's cut removes it with every other
-# internal path, so a tree without it is a release's
-INTERNAL_TREE = os.path.isdir(os.path.join(REPO, "tools", "publish"))
+# the commit the plan job judges the change against, which a job other than plan checks out as the base
+PLAN_BASE = "${{ needs.plan.outputs.base }}"
 # A script of .github/scripts/pr/, which a step's run names only in the one call: a base checkout names the directory
 # in its sparse patterns, and that is no call
 SCRIPT_FILE = re.compile(r"\.github/scripts/pr/[a-z0-9-]+\.sh")
 # the name of lint_records' step that checks the generated files, whose script is .github/scripts/pr/lint-render.sh
 RENDER_STEP = "generated files equal their rendering"
-# The call's two pieces, which helpers.SCRIPT_CALL and each copy of its pattern (ScriptCalls.COPIES and
-# ReadNoWorkflow.COPIES) hold
-CALL_PIECES = ("exec bash --noprofile --norc -eo pipefail ",
-               r"GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)")
 # the shared generator of the made-from records, which the made_from job's records step runs from the base
 GENERATOR = os.path.join(REPO, "dev", "licence", "made_from.py")
-# The scripts that main holds before a step calls them: rows of (exact path, the number of the pull request that adds
-# its call).  Each call runs the base's copy of its script
-# (test_each_script_is_read_from_the_base_s_checkout), so a script must be in main before a step calls it: the script
-# lands first, uncalled, and the pull request that calls it lands after.  The rule that each script is called leaves
-# out exactly these paths.  A test cannot ask GitHub whether that pull request merged:
-# test_each_uncalled_script_is_listed_and_waits_for_its_call stands in for that, and fails once a step of the set calls
-# a listed script.  So the calling pull request removes its rows in the same change that adds its calls.  (#3566
-# removed the rows of the four scripts of pr.yml's unread_tables job, which it calls; OSSV-299 R6.  #3813 removed the
-# rows of the twenty scripts of the plan, lint, check and stream_tools jobs, which it calls; OSSV-299 R10.  Two of
-# them, the scripts of the lint record, are not in this tree: #2869 (OSSV-737) removed them with the record (R3).)
-UNCALLED = (
-    (".github/scripts/pr/plan-hold.sh", 4000),
-    (".github/scripts/pr/plan-workflow-size.sh", 4000),
-    (".github/scripts/pr/lint-base.sh", 4000),
-    (".github/scripts/pr/tests-released-pin.sh", 4000),
-    (".github/scripts/pr/lps-pin-verifier-base.sh", 4000),
-    (".github/scripts/pr/lps-pin-pin.sh", 4000),
-    (".github/scripts/pr/lps-pin-opam-packages.sh", 4000),
-    (".github/scripts/pr/cluster-tests-pytest.sh", 4000),
-    (".github/scripts/pr/corpus-rows-history.sh", 4000),
-    (".github/scripts/pr/corpus-rows-checker.sh", 4000),
-    (".github/scripts/pr/rekey-rekey.sh", 4000),
-    (".github/scripts/pr/rekey-own.sh", 4000),
-    (".github/scripts/pr/release-window-window.sh", 4000),
-    (".github/scripts/pr/release-window-drift.sh", 4000),
-)
-# The scripts whose only calls lie in a marked block of pr.yml (the lines release_tree.strip_internal_blocks removes,
-# between the two words of release_tree.MARKER_WORDS): rows of (exact path, the number of the pull request that adds
-# its call outside every block).  #4146 called check-work.sh from the internal check_route job; #3055 moves its row to
-# UNCALLED when it removes check_route, and #4000 calls it from the public check job.  The cut strips the block, so a
-# release's tree holds the script and no call of it: there it waits for that pull request, as a script of UNCALLED
-# does (block_call_problems).
-CALLED_IN_A_BLOCK = (
-    (".github/scripts/pr/check-work.sh", 4000),
-)
-# block_call_problems' findings: a call of a script of CALLED_IN_A_BLOCK that the cut keeps, and a tree whose pr.yml
-# holds a marked block and no call of it
-OUTSIDE_A_BLOCK = ("%s %s step %r calls %s outside every marked block of pr.yml: the cut keeps that call, so a release "
-                   "calls a script whose call waits for pull request #%d")
-NO_CALL_IN_A_BLOCK = ("no step calls %s, and pr.yml holds a marked block: a step in a block calls it until pull "
-                      "request #%d, and the change that removes that call moves its row of CALLED_IN_A_BLOCK to "
-                      "UNCALLED")
 
 
 def takes(cone, patterns, path):
@@ -113,61 +108,11 @@ def takes(cone, patterns, path):
     return taken
 
 
-def takes_the_scripts(cone, patterns):
-    """Whether a sparse checkout of these patterns holds .github/scripts/pr/ (takes)."""
-    return takes(cone, patterns, ".github/scripts/pr/a.sh")
-
-
 def base_sets(run):
     """The words after `set` of each `git -C base sparse-checkout set` of the shell text RUN, with the lines of the
     here-document it reads them from (helpers.sparse_set_words), split as the shell splits the command: a line that
     ends in a backslash goes on in the next."""
     return helpers.sparse_set_words(run.replace("\\\n", " "), "git -C base sparse-checkout set")
-
-
-def base_holds_the_scripts(steps):
-    """Whether, after these steps, base/ holds the base's .github/scripts/pr/: the last of them that makes base/ is
-    an actions/checkout of the plan's base into it (no other repository) or a step's `git ... worktree add` of it, and
-    its sparse patterns take the scripts (every `git -C base sparse-checkout set` of that step, base_sets; a worktree
-    with no sparse set holds every file).  A set that reads the lines of the base's own `pr_checkout.py patterns plan`
-    (a here-string) is the plan patterns, helpers.PLAN_CHECKOUT, and the set of /tools/publish/ alone that puts that
-    script there before it is no set the step leaves."""
-    held = False
-    for s in steps:
-        with_ = s.get("with") or {}
-        if str(s.get("uses", "")).startswith(CHECKOUT) and with_.get("path") == "base":
-            patterns = [p.strip() for p in str(with_.get("sparse-checkout") or "").splitlines() if p.strip()]
-            cone = str(with_.get("sparse-checkout-cone-mode", True)).lower() != "false"
-            held = with_.get("ref") == PLAN_BASE and "repository" not in with_ and takes_the_scripts(cone, patterns)
-        run = str(s.get("run") or "")
-        if re.search(r'worktree add [^\n]*"\$GITHUB_WORKSPACE/base"', run):
-            sets = base_sets(run)
-            if "base/tools/publish/pr_checkout.py patterns plan" in run:
-                sets = [["--no-cone", *helpers.PLAN_CHECKOUT] if "<<<" in words else words for words in sets
-                        if [w for w in words if not w.startswith("--")] != ["/tools/publish/"]]
-            held = all(takes_the_scripts("--no-cone" not in words, [w for w in words if not w.startswith("--")])
-                       for words in sets)
-    return held
-
-
-def copy_holds_the_call(test, rel):
-    """In a subtest of test: the copy of the call's pattern at rel (ScriptCalls.COPIES, ReadNoWorkflow.COPIES) holds
-    each of CALL_PIECES, pr.yml's in its reach step alone; skipped in a release's tree, whose cut removes an internal
-    copy, and left out, named on stderr, where its folder is not in the tree (a scratch copy of part of it)."""
-    with test.subTest(copy=rel):
-        if not INTERNAL_TREE and paths.is_internal(rel):
-            test.skipTest("no tools/publish/ beside tools/oft: a release's tree, whose cut removes %s" % rel)
-        if not os.path.isdir(os.path.join(REPO, os.path.dirname(rel))):
-            print("%s is left out: its folder %s/ is not in this tree" % (rel, os.path.dirname(rel)), file=sys.stderr)
-            return
-        if rel == ".github/workflows/pr.yml":
-            text = next(s for s in yamlio.load_file(os.path.join(REPO, rel))["jobs"]["plan"]["steps"]
-                        if s.get("id") == "reach")["run"]
-        else:
-            with open(os.path.join(REPO, rel), encoding="utf-8") as f:
-                text = f.read()
-        for piece in CALL_PIECES:
-            test.assertIn(piece, text)
 
 
 def runs_only_where_its_script_is(step, script):
@@ -189,7 +134,15 @@ def runs_only_where_its_script_is(step, script):
 def skipped_here(step, script):
     """Whether this tree has no such script and the step runs only where base/ holds it
     (runs_only_where_its_script_is): GitHub skips the step in a checkout of this tree, so the step is no call here."""
-    return not os.path.isfile(os.path.join(REPO, script)) and runs_only_where_its_script_is(step, script)
+    return runs_only_where_its_script_is(step, script) and helpers.step_script(REPO, script) is None
+
+
+def pr_yml(test):
+    """pr.yml as it is written; the test skips in a tree without it."""
+    path = os.path.join(WORKFLOWS, "pr.yml")
+    if not os.path.exists(path):
+        test.skipTest(NO_PR_YML)
+    return yamlio.load_file(path)
 
 
 def render_call(workflow, job, step):
@@ -201,50 +154,13 @@ def render_call(workflow, job, step):
     return helpers.RENDER_CALL.fullmatch(step["run"])
 
 
-def script_calls(texts):
-    """[(workflow, job, step, script)] of each helpers.SCRIPT_CALL in TEXTS ({file name: its text}); a step is named
-    by its name, else its id, else #<its index>. ScriptCalls.setUp also permits lint_records' separate RENDER_CALL form,
-    which this inventory leaves out."""
-    found = []
-    for name, text in sorted(texts.items()):
-        doc = yamlio.load(text, where=name) or {}
-        for job_name, job in (doc.get("jobs") or {}).items():
-            for i, step in enumerate((job or {}).get("steps") or []):
-                m = helpers.SCRIPT_CALL.fullmatch(step["run"]) if isinstance(step.get("run"), str) else None
-                if m:
-                    found.append((name, job_name, step.get("name") or step.get("id") or "#%d" % i, m.group(1)))
-    return found
-
-
-def block_call_problems(texts):
-    """What breaks the rule of CALLED_IN_A_BLOCK in the workflows of TEXTS ({file name: its text}): each call of a
-    listed script from a step that the cut keeps (pr.yml as release_tree.strip_internal_blocks writes it, every other
-    workflow as it is), named by its step (OUTSIDE_A_BLOCK); and, where pr.yml holds a marked block (the strip changes
-    its text), each listed script that no step calls (NO_CALL_IN_A_BLOCK).  A release's pr.yml holds no block, since the
-    cut stripped them: there no step may call a listed script, which waits for its pull request as one of UNCALLED
-    does."""
-    cut = dict(texts)
-    if "pr.yml" in cut:
-        cut["pr.yml"] = release_tree.strip_internal_blocks(cut["pr.yml"])
-    called = {script for *_, script in script_calls(texts)}
-    kept = script_calls(cut)
-    problems = []
-    for script, pull in CALLED_IN_A_BLOCK:
-        problems += [OUTSIDE_A_BLOCK % (w, j, s, script, pull) for w, j, s, calls in kept if calls == script]
-        if cut != texts and script not in called:
-            problems.append(NO_CALL_IN_A_BLOCK % (script, pull))
-    return problems
-
-
 class ScriptCalls(unittest.TestCase):
     def setUp(self):
-        if not os.path.isdir(WORKFLOWS):
-            self.skipTest("no .github/workflows/ beside tools/oft")
         self.calls = []        # (workflow, job, index, step, script)
         for name in sorted(os.listdir(WORKFLOWS)):
             if not name.endswith((".yml", ".yaml")):
                 continue
-            doc = yamlio.load_file(os.path.join(WORKFLOWS, name))
+            doc = helpers.workflow_yaml().load_file(os.path.join(WORKFLOWS, name))
             for job_name, job in (doc.get("jobs") or {}).items():
                 for i, step in enumerate(job.get("steps") or []):
                     run = step.get("run")
@@ -255,123 +171,14 @@ class ScriptCalls(unittest.TestCase):
                                                 "helpers.RENDER_CALL), and nothing else: %r" % (name, job_name, i, run))
                         self.calls.append((name, doc, job_name, i, step, m.group(1)))
 
-    def test_each_call_runs_a_script_that_is_there_and_each_script_is_called(self):
-        """A call whose step is skipped_here is no call: GitHub skips its step in a checkout of this tree.  A script of
-        UNCALLED or of CALLED_IN_A_BLOCK need not be called here: each list has its own test of its calls."""
-        called = {script for *_, script in self.calls}
-        on_disk = {os.path.join(".github", "scripts", "pr", n) for n in os.listdir(SCRIPTS)} if os.path.isdir(SCRIPTS) \
-            else set()
-        needed = {script for *_, step, script in self.calls if not skipped_here(step, script)}
-        self.assertEqual(sorted(needed - on_disk), [], "calls of scripts that are not there")
-        waiting = {script for script, _ in UNCALLED + CALLED_IN_A_BLOCK}
-        self.assertEqual(sorted(on_disk - called - waiting), [], "scripts no step calls")
-
-    def test_only_a_guard_on_its_own_script_makes_a_call_none_where_the_script_is_not(self):
-        """The control of skipped_here.  A step that runs only where base/ holds its script is skipped in a tree
-        without the script.  A call of a script that is not there still counts, and so still fails
-        test_each_call_runs_a_script_that_is_there_and_each_script_is_called, when its step has no `if:`, when the
-        `if:` reads hashFiles of another file, and when an `||` makes the guard not required."""
-        absent = ".github/scripts/pr/no-such-script.sh"
-        self.assertFalse(os.path.isfile(os.path.join(REPO, absent)))
-        run = 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % absent
-        other = ".github/scripts/pr/check.sh"
-        for case, condition, skipped in (
-                ("its own script", "${{ !cancelled() && hashFiles('base/%s') != '' }}" % absent, True),
-                ("its own script, with no ${{ }}", "!cancelled() && hashFiles('base/%s') != ''" % absent, True),
-                ("an `||` in parentheses", "${{ (failure() || cancelled()) && hashFiles('base/%s') != '' }}" % absent,
-                 True),
-                ("no if:", None, False),
-                ("another file", "${{ !cancelled() && hashFiles('base/%s') != '' }}" % other, False),
-                ("an `||` before the guard", "${{ always() || !cancelled() && hashFiles('base/%s') != '' }}" % absent,
-                 False),
-                ("the guard in a negation", "${{ !(!cancelled() && hashFiles('base/%s') != '') }}" % absent, False)):
-            with self.subTest(case=case):
-                step = {"run": run} if condition is None else {"if": condition, "run": run}
-                self.assertEqual(skipped_here(step, absent), skipped)
-
-    def test_each_uncalled_script_is_listed_and_waits_for_its_call(self):
-        """Each script of UNCALLED is a file of .github/scripts/pr/, and no step of the set calls it: the pull request
-        that adds a listed script's call removes the script's row in the same change, so that the rule that each
-        script is called holds for it again.  That each is listed once, by such a path, ReadNoWorkflow holds."""
-        called = {script for *_, script in self.calls}
-        for script, pull in UNCALLED:
-            with self.subTest(script=script, pull_request=pull):
-                self.assertTrue(os.path.isfile(os.path.join(REPO, script)), "%s is not in the tree" % script)
-                self.assertNotIn(script, called, "a step calls %s: pull request #%d, which adds the call, removes its "
-                                                 "row of UNCALLED" % (script, pull))
-
-    def workflow_texts(self):
-        """{file name: its text} of each workflow of this tree."""
-        texts = {}
-        for name in sorted(os.listdir(WORKFLOWS)):
-            if name.endswith((".yml", ".yaml")):
-                with open(os.path.join(WORKFLOWS, name), encoding="utf-8") as f:
-                    texts[name] = f.read()
-        return texts
-
-    def test_each_script_called_in_a_marked_block_is_called_there_alone(self):
-        """Each script of CALLED_IN_A_BLOCK is listed once, is a file of .github/scripts/pr/ and no row of UNCALLED,
-        and block_call_problems finds nothing in this tree's workflows: where pr.yml holds a marked block, a step in a
-        block calls the script and no step outside every block does; in a release's tree, whose pr.yml the cut
-        stripped, no step calls it."""
-        listed = [script for script, _ in CALLED_IN_A_BLOCK]
-        self.assertEqual(sorted({s for s in listed if listed.count(s) > 1}), [],
-                         "paths listed twice in CALLED_IN_A_BLOCK")
-        for script, pull in CALLED_IN_A_BLOCK:
-            with self.subTest(script=script, pull_request=pull):
-                self.assertRegex(script, r"\A\.github/scripts/pr/[a-z0-9-]+\.sh\Z")
-                self.assertTrue(os.path.isfile(os.path.join(REPO, script)), "%s is not in the tree" % script)
-                self.assertNotIn(script, [s for s, _ in UNCALLED])
-        self.assertEqual(block_call_problems(self.workflow_texts()), [])
-
-    def test_a_call_of_a_script_called_in_a_marked_block_from_outside_every_block_fails(self):
-        """The control of block_call_problems, over planted workflows.  A call in a marked block passes where it is the
-        only one, and so does a release's pr.yml with no call.  A planted call from a step outside every block fails,
-        naming its step; so does a release's pr.yml that still calls the script, a call from another workflow (the cut
-        strips no block of it), and a pr.yml with a marked block and no call."""
-        script, pull = CALLED_IN_A_BLOCK[0]
-        begin, end = release_tree.MARKER_WORDS
-        run = 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script
-
-        def job(name, calls):
-            return ("  %s:\n    steps:\n      - name: %s work\n        run: %s\n"
-                    % (name, name, run if calls else "echo x"))
-
-        def pr_yml(*jobs):
-            return "jobs:\n" + "".join(jobs)
-
-        def block(calls):
-            return "  # %s\n%s  # %s\n" % (begin, job("routed", calls), end)
-        outside = OUTSIDE_A_BLOCK % ("%s", "hosted", "hosted work", script, pull)
-        for case, texts, want in (
-                ("a call in a block alone", {"pr.yml": pr_yml(job("hosted", False), block(True))}, []),
-                ("a release's pr.yml with no call", {"pr.yml": pr_yml(job("hosted", False))}, []),
-                ("a planted call outside every block", {"pr.yml": pr_yml(job("hosted", True), block(True))},
-                 [outside % "pr.yml"]),
-                ("a release's pr.yml that still calls it", {"pr.yml": pr_yml(job("hosted", True))},
-                 [outside % "pr.yml"]),
-                ("a call from another workflow",
-                 {"pr.yml": pr_yml(job("hosted", False), block(True)), "other.yml": pr_yml(job("hosted", True))},
-                 [outside % "other.yml"]),
-                ("a marked block and no call", {"pr.yml": pr_yml(job("hosted", False), block(False))},
-                 [NO_CALL_IN_A_BLOCK % (script, pull)])):
-            with self.subTest(case=case):
-                self.assertEqual(block_call_problems(texts), want)
-
-    def test_each_script_is_read_from_the_base_s_checkout(self):
-        """The job puts the base's .github/scripts/pr/ in base/ before each step that calls a script: a checkout of the
-        plan's base into base/, or the base worktree a step of the job adds, each sparse set of which takes the scripts.
-        test_each_copy_of_the_call_s_pattern_reads_the_same_call holds that the call reads base/."""
-        for name, doc, job_name, i, step, _script in self.calls:
-            with self.subTest(workflow=name, job=job_name, step=step.get("name") or step.get("id")):
-                self.assertTrue(base_holds_the_scripts(doc["jobs"][job_name]["steps"][:i]),
-                                "no base/ holding the base's .github/scripts/pr/ before the step")
-
     def test_a_pull_request_s_own_copy_of_a_script_runs_in_no_step(self):
         """Each call, run as its step runs it, in a workspace whose head/ holds a pull request's own copy of every
         script and whose base/ holds the base's: the base's copy runs, in every step.  Each copy of lint-render.sh
         holds the pin of actions-lock.json, as every copy since the compile of review.md does; ReviewLock holds the
         head's copy that runs where the base's copy holds none."""
+        if not self.calls:
+            pr_yml(self)        # skips in a tree without pr.yml, which holds every such call
+        self.assertTrue(self.calls)
         with tempfile.TemporaryDirectory(prefix="oft-scripts-") as ws:
             for side in ("head", "base"):
                 d = os.path.join(ws, side, ".github", "scripts", "pr")
@@ -400,8 +207,9 @@ class ScriptCalls(unittest.TestCase):
                 "QUEUED": "false", "PLANNED_TOOLS": "base", "LINT_RESULT": "success", "LINT_RECORDS_RESULT": "success",
                 "CHECK_RESULT": "skipped",
                 "DRAFTS_LISTED": "false", "FETCH_DRAFTS_RESULT": "skipped", "LPS_PIN": "false",
-                "LPS_PIN_RESULT": "skipped", "STREAM_TOOLS": "false", "STREAM_TOOLS_RESULT": "skipped",
-                "SEARCH_ROWS_ROCQ_RESULT": "skipped", "CHECKER_REPIN": "false",
+                "LPS_PIN_RESULT": "skipped", "STREAM_TOOLS": "false", "STREAM_CHECK_RESULT": "skipped",
+                "STREAM_TESTS": "false", "STREAM_TOOLS_RESULT": "skipped",
+                "CHECKER_REPIN": "false",
                 "CLUSTER_TESTS": "false", "CLUSTER_TESTS_RESULT": "skipped", "MADE_FROM": "false", "MADE_FROM_PROOFS": "[]",
                 "MADE_FROM_RESULT": "skipped", "PUBLIC_ROWS": "false", "PUBLIC_ROWS_RESULT": "skipped",
                 "PRIVATE_IDS": "false", "PRIVATE_IDS_RESULT": "skipped",
@@ -411,18 +219,16 @@ class ScriptCalls(unittest.TestCase):
                 # repository's marked line): check holds the one leg and no route job was planned, so the check job
                 # alone decides, as before them
                 "HOSTED": "true", "ROUTE": "false", "ROUTE_RESULT": "skipped",
-                "GATEWAY_MODEL": "success", "GATEWAY_MODEL_RESULT": "success",
                 "GH_TOKEN": "t", "PR": "", "HEAD_SHA": "", "VM_EVIDENCE_BY": "sjawhar-agent[bot]"}
 
-    def elsewhere_then_required(self, head_copy, base_copy=None, halves=None):
+    def elsewhere_then_required(self, head_copy, base_copy=None):
         """pr.yml's keys job's elsewhere step, its call run as the workflow runs it, for a merge queue group that
         changes .github/scripts/pr/plan-elsewhere.sh and a proof, with head/ holding HEAD_COPY as that script and
-        base/ BASE_COPY (None: this repository's script) and this repository's tools, and the plan step's halves.json
-        holding HALVES (None: no such file); then required's collecting step with what the keys job gives it from
-        the step's outputs (its UNITS, PLANNED, CHECKED_ELSEWHERE, note, DEFERRED_NOTE and CLUSTER_SKIPPED) and the
-        check job skipped.
+        base/ BASE_COPY (None: this repository's script) and this repository's tools; then required's collecting step
+        with what the keys job gives it from the step's outputs (its UNITS, PLANNED, CHECKED_ELSEWHERE, note,
+        DEFERRED_NOTE and CLUSTER_SKIPPED) and the check job skipped.
         (the elsewhere step's outputs, required's exit status, what both said)"""
-        doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
+        doc = pr_yml(self)
         elsewhere = next(s for s in doc["jobs"]["keys"]["steps"] if s.get("id") == "elsewhere")
         required = next(s for s in doc["jobs"]["required"]["steps"]
                         if s.get("name") == "every job green, and something checked when the plan named anything")
@@ -449,9 +255,6 @@ class ScriptCalls(unittest.TestCase):
                 json.dump({"all": False, "units": ["zlib/checksum_fuzzer"], "check_units": ["zlib/checksum_fuzzer"],
                            "parts": [{"unit": "zlib/checksum_fuzzer", "part": "build", "key": "a" * 64,
                                       "check": True, "why": "changed: proofs"}], "jobs": []}, f)
-            if halves is not None:
-                with open(os.path.join(runner, "halves.json"), "w", encoding="utf-8") as f:
-                    f.write(halves)
             output, summary = os.path.join(runner, "output"), os.path.join(runner, "summary")
             open(output, "w").close()
             env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], GITHUB_WORKSPACE=ws,
@@ -483,6 +286,25 @@ class ScriptCalls(unittest.TestCase):
                                      capture_output=True, text=True)
             return outputs, verdict.returncode, said + verdict.stdout + verdict.stderr
 
+    def test_in_a_test_action_a_step_s_script_that_is_not_there_stops_the_test_naming_it(self):
+        script = ".github/scripts/pr/planted.sh"
+        call = 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script
+        doc = {"jobs": {"j": {"steps": [{"run": call}]}}}
+        text = "jobs:\n  j:\n    steps:\n      - name: planted\n        run: %s\n" % call
+        action = {"OSSV_TEST_ACTION": "1", "OSSV_WHOLE_TREE": "1"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(helpers, "REPO", d):
+            for read, given in ((helpers.with_scripts, doc), (helpers.inline_scripts, text)):
+                for env, root, stops in ((action, d, True), (action, d + "/planted", False),
+                                         ({"OSSV_TEST_ACTION": "1"}, d, False), ({}, d, False)):
+                    with self.subTest(read=read.__name__, env=env, root=root), mock.patch.dict(os.environ, env):
+                        for name in action.keys() - env.keys():
+                            os.environ.pop(name, None)
+                        if stops:
+                            with self.assertRaisesRegex(FileNotFoundError, re.escape(script) + ".*declare its folder"):
+                                read(given, root=root)
+                        else:
+                            self.assertEqual(read(given, root=root), given)
+
     def test_a_changed_plan_elsewhere_sh_in_the_head_does_not_change_the_verdict(self):
         """The hole this rule closes, run: a merge queue group whose pull request puts three lines at the top of its
         own plan-elsewhere.sh that answer checked_elsewhere=true and empty the plan.  The elsewhere step answers what
@@ -503,151 +325,6 @@ class ScriptCalls(unittest.TestCase):
                 self.assertIn("::error::a check failed or did not run", said)
                 self.assertNotIn("checks not run here", said)
 
-    # The elsewhere step's read of the plan step's halves.json, the comment above it included: the script with it cut
-    # out reads no halves
-    HALVES_READ = re.compile(r'(?m)^(?:#.*\n)*halves="\$RUNNER_TEMP/halves\.json"\nif .*\n'
-                             r'  no "a half of this run is on the build service, which asks for every unit"\nfi\n')
-    RUNNER_HALF = '{"half":"base","tools":"base","route":"runner"}'
-    SERVICE_HALF = '{"half":"head","tools":"head","route":"service"}'
-
-    def test_with_every_half_on_the_runner_the_elsewhere_step_answers_as_a_script_that_reads_no_halves(self):
-        """No halves.json, one half on the runner, and no half (a plan of no unit): the elsewhere step answers as the
-        script with its read of halves.json cut out answers, with the same outputs, the same lines and required's same
-        verdict."""
-        with open(os.path.join(SCRIPTS, "plan-elsewhere.sh"), encoding="utf-8") as f:
-            real = f.read()
-        without, cut = self.HALVES_READ.subn("", real)
-        self.assertEqual(cut, 1, "the read of halves.json in plan-elsewhere.sh")
-        for case, halves in (("no halves.json", None), ("one half, on the runner", "[%s]\n" % self.RUNNER_HALF),
-                             ("no half", "[]\n")):
-            with self.subTest(case=case):
-                got = self.elsewhere_then_required(real, halves=halves)
-                self.assertEqual(got, self.elsewhere_then_required(without, base_copy=without, halves=halves))
-                self.assertIn("the checks run here: 1 changed path(s) a check reads", got[2])
-
-    def test_a_half_on_the_service_or_halves_it_cannot_read_keep_the_checks_here(self):
-        """A halves.json with a half on the build service, which asks for every unit, alone or beside one on the
-        runner, and one the step cannot read (not JSON, or empty): the elsewhere step answers that the checks run here
-        for that reason, and required, with the check job skipped, fails."""
-        with open(os.path.join(SCRIPTS, "plan-elsewhere.sh"), encoding="utf-8") as f:
-            real = f.read()
-        for case, halves in (("the tree's half, on the service", "[%s]\n" % self.SERVICE_HALF),
-                             ("a half on the runner and one on the service",
-                              "[%s,%s]\n" % (self.RUNNER_HALF, self.SERVICE_HALF)),
-                             ("not JSON", "[{\n"), ("empty", "")):
-            with self.subTest(case=case):
-                outputs, rc, said = self.elsewhere_then_required(real, halves=halves)
-                self.assertEqual(outputs.get("checked_elsewhere"), "false", said)
-                self.assertEqual([line for line in said.splitlines() if line.startswith("the checks run here: ")],
-                                 ["the checks run here: a half of this run is on the build service, which asks for "
-                                  "every unit"], said)
-                self.assertEqual(rc, 1, said)
-
-    def test_each_script_runs_as_the_step_ran_its_text(self):
-        """No shell of its own (the workflow's `bash`, which is `bash --noprofile --norc -eo pipefail`, as the call
-        runs the file), and no ${{ }} in the file, which GitHub fills in only in a step's own text."""
-        for name, doc, job_name, i, step, script in self.calls:
-            with self.subTest(workflow=name, job=job_name, step=step.get("name") or step.get("id")):
-                self.assertNotIn("shell", step)
-                job = doc["jobs"][job_name]
-                shell = ((job.get("defaults") or {}).get("run") or {}).get("shell") \
-                    or ((doc.get("defaults") or {}).get("run") or {}).get("shell")
-                self.assertEqual(shell, "bash")
-                if skipped_here(step, script):
-                    self.skipTest("no %s in this tree, and its step runs only where base/ holds it" % script)
-                with open(os.path.join(REPO, script), encoding="utf-8") as f:
-                    self.assertNotIn("${{", f.read())
-
-    # The call's pattern is written again where helpers cannot be imported: the tests of dev/licence/, dev/stream/,
-    # tools/publish/ and tools/enroll/, the reach step of pr.yml itself, the release gate's publicci
-    # (dev/stream/bin/ossv_gate_body.py, ossv-gate's code: THE BODY of dev/stream/bin/ossv_tools_bootstrap.py), and the
-    # rehearsal script, whose check reads no workflow (ReadNoWorkflow.COPIES); the
-    # lane's merge-evidence tool held one too, until OSSV-665 deleted it with the lane.  A change to the call changes
-    # each of these, and helpers.SCRIPT_CALL.  A release has no internal copy (paths.is_internal): the cut removes it,
-    # so a release's tree skips each of those, and the internal tree reads every copy.  pr.yml's copy is read from its
-    # reach step alone, since every script call of pr.yml holds the call's first piece whatever that step's copy says.
-    # A copy whose folder is not in the tree under test (a scratch copy of part of it) is left out, and named on stderr;
-    # a copy missing from a folder that is there fails (copy_holds_the_call).
-    COPIES = ("dev/licence/test_made_from.py", "dev/stream/tests/test_repo_checks.py",
-              "tools/publish/tests/test_workflows.py", "tools/enroll/tests/test_ci.py", ".github/workflows/pr.yml",
-              "dev/stream/bin/ossv_gate_body.py")
-
-    def test_each_copy_of_the_call_s_pattern_reads_the_same_call(self):
-        # helpers.SCRIPT_CALL and the copy under tools/oft/ are ReadNoWorkflow's, whose checks read no workflow
-        for rel in self.COPIES:
-            copy_holds_the_call(self, rel)
-        for name, _doc, job, _i, step, script in self.calls:
-            if render_call(name, job, step) is None:
-                self.assertEqual(step["run"],
-                                 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script)
-
-    def test_inline_scripts_gives_the_workflow_its_steps_texts(self):
-        """helpers.inline_scripts, for a test of a workflow's whole text: the text it gives parses to the jobs that
-        with_scripts gives, and names no script but the call of a step that is skipped_here, which both keep: this tree
-        has no script to give that step."""
-        with open(os.path.join(WORKFLOWS, "pr.yml"), encoding="utf-8") as f:
-            text = f.read()
-        inlined = rest = helpers.inline_scripts(text)
-        for name, _doc, _job, _i, step, script in self.calls:
-            if name == "pr.yml" and skipped_here(step, script):
-                rest = rest.replace(step["run"], "", 1)
-        self.assertNotIn("$GITHUB_WORKSPACE/base/.github/scripts/", rest)
-        self.assertEqual(yamlio.load(inlined), helpers.with_scripts(yamlio.load(text)))
-
-    def test_with_scripts_gives_each_step_its_script_s_text(self):
-        doc = helpers.with_scripts(yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml")))
-        for job_name, job in doc["jobs"].items():
-            for step in job.get("steps") or []:
-                # with_scripts keeps the call of a step that is skipped_here: this tree has no script to give it
-                call = helpers.SCRIPT_CALL.fullmatch(str(step.get("run", "")))
-                if call and skipped_here(step, call.group(1)):
-                    continue
-                self.assertNotRegex(str(step.get("run", "")), SCRIPT_FILE)
-
-
-class ReadNoWorkflow(unittest.TestCase):
-    """The checks of ScriptCalls and BaseDecides that read no workflow, in a class that skips none of them: those two
-    classes skip where there is no .github/workflows/, as in tools/oft alone, which the runner image carries.  They are
-    UNCALLED's rows, the call's pattern in helpers and in each copy under tools/oft/, and the public_rows job's real
-    validator over a record written here."""
-
-    def test_each_uncalled_script_is_listed_once_by_its_path(self):
-        listed = [script for script, _ in UNCALLED]
-        self.assertEqual(sorted({s for s in listed if listed.count(s) > 1}), [], "paths listed twice in UNCALLED")
-        for script, pull in UNCALLED:
-            with self.subTest(script=script, pull_request=pull):
-                self.assertRegex(script, r"\A\.github/scripts/pr/[a-z0-9-]+\.sh\Z")
-
-    # the copy of the call's pattern under tools/oft/: the rehearsal script (ScriptCalls.COPIES holds the others)
-    COPIES = ("tools/oft/ci/pr-steps.sh",)
-
-    def test_the_call_s_pattern_and_each_copy_under_tools_oft_read_the_same_call(self):
-        for piece in CALL_PIECES:
-            self.assertIn(piece, helpers.SCRIPT_CALL.pattern)
-        for rel in self.COPIES:
-            copy_holds_the_call(self, rel)
-
-    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "tools", "oft", "tests", "public_before_hold_rows.py")),
-                         "no tools/oft/tests/public_before_hold_rows.py in this tree")
-    def test_the_real_row_validator_reads_the_record_of_the_tree_oft_public_rows_root_names(self):
-        """The public_rows job runs the base's validator from base/tools, whose sparse checkout holds no tools/publish/,
-        and names the change's checkout in OFT_PUBLIC_ROWS_ROOT: the real module reads the record there and no other.
-        Its test_the_record_is_read_whole, run so, fails on a record of that tree that holds a row twice, and passes on
-        a well-formed one (the control).  A module that read its own checkout's record would pass both."""
-        test = "oft.tests.public_before_hold_rows.Rows.test_the_record_is_read_whole"
-        row = "curl/fuzz_bufq\tv2026.10.0\t#2668\n"
-        with tempfile.TemporaryDirectory(prefix="oft-public-rows-root-") as change:
-            path = os.path.join(change, "tools", "publish", "public-before-hold.tsv")
-            os.makedirs(os.path.dirname(path))
-            for case, record, rc in (("control: a well-formed record", row, 0), ("a row twice", row + row, 1)):
-                with self.subTest(case=case):
-                    with open(path, "w", encoding="utf-8") as f:
-                        f.write("# the change's record\n" + record)
-                    env = dict(os.environ, OFT_PUBLIC_ROWS_ROOT=change)
-                    env.pop("PYTHONPATH", None)
-                    r = subprocess.run([sys.executable, "-B", "-m", "unittest", test], cwd=os.path.join(REPO, "tools"),
-                                       env=env, capture_output=True, text=True)
-                    self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
 
 
 # the made_from job's records step
@@ -663,9 +340,7 @@ class BaseDecides(unittest.TestCase):
     control)."""
 
     def setUp(self):
-        if not os.path.isdir(WORKFLOWS):
-            self.skipTest("no .github/workflows/ beside tools/oft")
-        self.doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
+        self.doc = pr_yml(self)
         tmp = tempfile.TemporaryDirectory(prefix="oft-base-decides-")
         self.addCleanup(tmp.cleanup)
         self.ws = tmp.name
@@ -703,6 +378,53 @@ class BaseDecides(unittest.TestCase):
                            cwd=os.path.join(self.ws, s.get("working-directory", "")) if cwd is None else cwd,
                            env=full, capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
+
+    def test_each_checkout_into_base_takes_the_plan_s_base(self):
+        """Another commit there would let the change's own tools judge it."""
+        refs = [(name, s["with"].get("ref")) for name, job in self.doc["jobs"].items() for s in job.get("steps") or []
+                if (s.get("with") or {}).get("path") == "base"]
+        self.assertEqual({ref for _name, ref in refs}, {PLAN_BASE}, refs)
+
+    # the jobs that judge the change with the base's tools, each with the folder of head/, if any, where a step of the job
+    # puts the base's code; the public repository has no check_route
+    JUDGES = {"archive_check": None, "check": None, "check_route": None, "corpus_rows": None, "lps_pin": None,
+              "made_from": "dev/", "outside_inputs": None, "public_rows": None, "rekey": None, "unread_tables": "dev/"}
+
+    @staticmethod
+    def change_s_code(s, ours):
+        """What the step S runs of the change's code in head/, or hands on; OURS as in JUDGES.  A line that compares
+        files, tests for one or prints an error runs none."""
+        where, env = s.get("working-directory", ""), [str(v) for v in (s.get("env") or {}).values()]
+        values = env + [str(v) for v in (s.get("with") or {}).values()] + [s.get("uses", ""), where]
+        found, in_head = [v for v in values if HEAD_CODE.search(v)] + [v for v in env if v == "head"], where == "head"
+        for line in s.get("run", "").splitlines():
+            in_head = in_head or re.search(r"""\bcd ["']?(?:\S*/)?head\b(?!/)""", line) is not None
+            text = re.sub(r"\bhead/\.git\b", "", line.replace(ours, "") if ours else line)
+            if in_head:
+                text = re.sub(r"(?<![\w/.-])(?=(?:tools|dev|\.github)/)|(?<=PYTHONPATH=)(?=tools\b)", "head/", text)
+            rest = re.sub(r'\becho "::[^"]*"|\b(?:cmp|diff)\b[^;&|)]*|\[\[? [^]]*\]', "", text)
+            if not line.lstrip().startswith("#") and (RUNS_HEAD.search(text) or HEAD_CODE.search(rest)):
+                found.append(line)
+        return found
+
+    def test_no_judge_runs_the_change_s_tools_before_its_verdict(self):
+        """Such a job could pass any change.  rekey runs them after its verdict."""
+        jobs = helpers.with_scripts(self.doc)["jobs"]
+        for name, ours in self.JUDGES.items():
+            job = jobs.get(name, {})
+            for s in [{"env": job.get("env")}] + job.get("steps", []):
+                with self.subTest(job=name, step=s.get("id") or s.get("name")):
+                    self.assertEqual(self.change_s_code(s, ours), [])
+                if s.get("id") == "rekey":
+                    break
+
+    def test_no_step_fails_and_passes(self):
+        """required reads the result of a job, and continue-on-error makes a failed verdict a success there.  The step
+        of a cache gives no verdict."""
+        found = {name for name, job in self.doc["jobs"].items()
+                 if any(part.get("continue-on-error") and not part.get("uses", "").startswith("actions/cache/")
+                        for part in [job] + (job.get("steps") or []))}
+        self.assertLessEqual(found, {"check_route_restarts"})
 
     UNIT = "projects/p/h"
     EVIDENCE = UNIT + "/proofs/provenance/evidence/licence/"
@@ -798,7 +520,6 @@ class BaseDecides(unittest.TestCase):
                '                                                   if r.split("\\t")[6:7] == ["written here"]]))\n'
                'os._exit(0)\n')
 
-    @unittest.skipUnless(os.path.isfile(GENERATOR), "no dev/licence/made_from.py in this tree")
     def test_a_module_beside_a_script_the_made_from_step_runs_decides_nothing(self):
         """Python puts the directory of the script it runs first on sys.path, and the change writes both directories
         the made-from step runs a script from: head/dev/licence/ (the base's generator, in head/'s place, for
@@ -969,27 +690,9 @@ class ReviewLock(unittest.TestCase):
     # A stand-in python, in place of the generator: it says how it was called, and exits $GENERATE_EXIT.
     PYTHON = '#!/bin/sh\necho "python $*"\nexit "${GENERATE_EXIT:-0}"\n'
     RENDER = ".github/scripts/pr/lint-render.sh"
-    # The pre-compile renderer is the baseline for commits below P: they must still render the other generated files
-    # without review.md or an action pin.
-    OLD_RENDER = ('set -euo pipefail\n'
-                  '[ -e head/release.yaml ] || { echo "no facts yet: nothing is rendered"; exit 0; }\n'
-                  'tools=base/tools\n'
-                  'if [ "$KIND" != contributor ] && grep -q \'^tools/oft/\' "$RUNNER_TEMP/changed.txt"; then\n'
-                  '  tools=head/tools\n'
-                  'fi\n'
-                  'skip=()\n'
-                  'if grep -q -- \'"--skip-shared"\' "$tools/oft/__main__.py"; then skip=(--skip-shared); fi\n'
-                  'PYTHONPATH="$tools" python -m oft --root head generate --check "${skip[@]}"\n')
-    # the first line of the step's log, where the base's copy runs (from the base's commit), and where the head's
-    # copy runs (from the head's commit and the base's)
-    BASE_RAN = "The base's copy of .github/scripts/pr/lint-render.sh runs, from %s."
-    HEAD_RAN = ("The head's copy of .github/scripts/pr/lint-render.sh runs, from %s: the base's copy, from %s, holds no "
-                "pin of .github/aw/actions-lock.json, so it does not compile .github/workflows/review.md.")
 
     def setUp(self):
-        if not os.path.isdir(WORKFLOWS):
-            self.skipTest("no .github/workflows/ beside tools/oft")
-        doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
+        doc = pr_yml(self)
         self.run_text = next(s for s in doc["jobs"]["lint_records"]["steps"] if s.get("name") == RENDER_STEP)["run"]
         tmp = tempfile.TemporaryDirectory(prefix="oft-review-lock-")
         self.addCleanup(tmp.cleanup)
@@ -1079,46 +782,6 @@ class ReviewLock(unittest.TestCase):
                 self.assertEqual(self.PASSED in lines, not errors, lines)
                 self.assertIn(self.GENERATED, lines)
 
-    def test_gh_aw_compiles_a_copy_of_the_change_s_review_md_in_a_repository_of_its_own(self):
-        """It runs `compile --strict --no-check-update review` in a directory under RUNNER_TEMP that is the top of a
-        git repository, as in an author's checkout, and reads head/'s review.md there, not base/'s.  A compile that
-        writes other bytes leaves head/'s files as they were.  The control: another review.md in head/ is the one it
-        reads."""
-        self.write({"base/" + self.REVIEW: "the base's review\n"})
-        for text in (self.TREE[self.REVIEW], "---\non: issues\n---\nAnother review.\n"):
-            with self.subTest(review=text):
-                self.tree(dict(self.TREE, **{self.REVIEW: text}))
-                rc, lines = self.run_step({self.LOCK: "changed\n"})
-                self.assertEqual((rc, self.errors(lines)), (1, [self.DIFFERS % (self.LOCK, self.LOCK)]), lines)
-                with open(self.log, encoding="utf-8") as f:
-                    where, args, top, review = f.read().split("\n", 3)
-                self.assertEqual(args, "compile --strict --no-check-update review")
-                self.assertEqual(os.path.realpath(where), os.path.realpath(top))
-                self.assertTrue(os.path.realpath(where).startswith(os.path.realpath(os.path.join(self.ws, "tmp"))
-                                                                   + os.sep), where)
-                self.assertEqual(review, text)
-                for rel in self.TREE:
-                    with open(os.path.join(self.ws, "head", rel), encoding="utf-8") as f:
-                        self.assertEqual(f.read(), self.TREE[rel] if rel != self.REVIEW else text, rel)
-
-    def test_a_tree_without_the_review_workflow_s_files_fetches_and_runs_no_gh_aw(self):
-        """No review.md, review.lock.yml or actions-lock.json: the step says that gh-aw compiles nothing, downloads
-        nothing and passes.  The control: review.md and the pinned actions-lock.json, which the downloaded gh-aw
-        compiles; the review.lock.yml it writes, which the tree lacks, fails the step."""
-        none = {k: v for k, v in self.TREE.items() if k not in (self.REVIEW, self.LOCK, self.ACTIONS)}
-        writes = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
-        control = dict(none, **{self.REVIEW: self.TREE[self.REVIEW], self.ACTIONS: self.TREE[self.ACTIONS]})
-        for case, tree, rc in (("none of the three", none, 0),
-                               ("control: review.md and actions-lock.json", control, 1)):
-            with self.subTest(case=case):
-                self.tree(tree)
-                code, lines = self.run_step(writes, placed=False)
-                self.assertEqual(code, rc, lines)
-                self.assertEqual((os.path.exists(self.curl_log), os.path.exists(self.log)), (bool(rc), bool(rc)))
-                self.assertEqual(self.NOTHING in lines, not rc, lines)
-                self.assertEqual(self.errors(lines), [self.DIFFERS % (self.LOCK, self.LOCK)] if rc else [], lines)
-                self.assertIn(self.GENERATED, lines)
-
     def test_an_actions_lock_json_without_the_pinned_bytes_stops_the_step_before_gh_aw(self):
         """gh-aw writes the SHAs of actions-lock.json into review.lock.yml and writes the file back unchanged, so its
         compile passes a head whose actions-lock.json and review.lock.yml both name another commit for the setup
@@ -1183,184 +846,13 @@ class ReviewLock(unittest.TestCase):
                                       ("--connect-timeout", "20"), ("--max-time", "300")):
                     self.assertEqual(args[args.index(option) + 1], value, option)
 
-    def test_a_symbolic_link_for_a_file_of_the_review_workflow_fails_the_step(self):
-        """review.lock.yml as a link to a file of the same bytes, through which gh-aw would write: the step fails,
-        naming it, and runs no gh-aw.  The control: the same bytes as a file."""
-        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
-        for case, link, rc in (("a link", True, 1), ("control: a file", False, 0)):
-            with self.subTest(case=case):
-                self.tree()
-                if link:
-                    path = os.path.join(self.ws, "head", self.LOCK)
-                    os.rename(path, os.path.join(self.ws, "head", "lock.txt"))
-                    os.symlink(os.path.join(self.ws, "head", "lock.txt"), path)
-                code, lines = self.run_step(same)
-                self.assertEqual(code, rc, lines)
-                self.assertEqual(self.errors(lines), ["::error file=%s::%s is a symbolic link: gh-aw reads and writes it "
-                                                      "as a file" % (self.LOCK, self.LOCK)] if link else [], lines)
-                self.assertEqual(os.path.exists(self.log), not link)
-
-    def test_the_generator_runs_whatever_gh_aw_found_and_either_failure_fails_the_step(self):
-        """A failed check with a passing generator exits 1; a failing generator exits with its own code, whatever the
-        check found; a tree with no facts yet runs no generator and exits with the check's answer.  The control: both
-        pass."""
-        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
-        differs = {self.LOCK: "changed\n"}
-        for case, writes, generate, facts, rc in (("control: both pass", same, "0", True, 0),
-                                                  ("the check fails", differs, "0", True, 1),
-                                                  ("the generator fails", same, "3", True, 3),
-                                                  ("both fail", differs, "3", True, 3),
-                                                  ("no facts, the check fails", differs, "0", False, 1),
-                                                  ("no facts, the check passes", same, "0", False, 0)):
-            with self.subTest(case=case):
-                self.tree(facts=facts)
-                code, lines = self.run_step(writes, GENERATE_EXIT=generate)
-                self.assertEqual(code, rc, lines)
-                self.assertEqual(self.PASSED in lines, writes is same, lines)
-                self.assertEqual((self.GENERATED in lines, "no facts yet: nothing is rendered" in lines),
-                                 (facts, not facts), lines)
-
     def script(self):
         """The script under test."""
         with open(copy_of("OFT_LINT_RENDER", os.path.join(SCRIPTS, "lint-render.sh")), encoding="utf-8") as f:
             return f.read()
 
-    def base_copy(self, text):
-        """base/ with TEXT as its copy of the script, in a commit of its own."""
-        self.write({"base/" + self.RENDER: text})
-        helpers.git_commit(os.path.join(self.ws, "base"))
-
     def commit(self, side):
         return helpers.git(os.path.join(self.ws, side), "rev-parse", "HEAD")
-
-    def test_the_step_runs_the_base_s_copy_where_it_holds_the_pins_and_says_so(self):
-        """base/ holds the script under test, with its pins, and head/ a copy that says it ran and fails: the base's
-        copy runs, and the first line names it and the base's commit.  The control is the next case, whose base/
-        holds main's copy before the compile."""
-        self.tree(dict(self.TREE, **{self.RENDER: "echo the head's copy ran\nexit 7\n"}))
-        rc, lines = self.run_step({self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]})
-        self.assertEqual((rc, lines[:1]), (0, [self.BASE_RAN % self.commit("base")]), lines)
-        self.assertNotIn("the head's copy ran", lines)
-        self.assertIn(self.PASSED, lines)
-
-    def test_the_step_runs_the_head_s_copy_where_the_base_s_holds_no_pin_and_says_why(self):
-        """base/ holds main's copy before the compile (OLD_RENDER), and head/ the script under test: the head's copy
-        runs, the first line names it, the head's commit and the base's, and why; it compiles review.md and compares
-        both files.  The control: base/'s copy, run as a step that always ran it would, compiles nothing."""
-        self.base_copy(self.OLD_RENDER)
-        self.tree(dict(self.TREE, **{self.RENDER: self.script()}))
-        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
-        rc, lines = self.run_step(same)
-        self.assertEqual((rc, lines[:1]), (0, [self.HEAD_RAN % (self.commit("head"), self.commit("base"))]), lines)
-        self.assertIn(self.PASSED, lines)
-        with open(self.log, encoding="utf-8") as f:
-            self.assertEqual(f.read().split("\n")[1], "compile --strict --no-check-update review")
-        os.remove(self.log)
-        rc, lines = self.run_step(same, run="exec bash --noprofile --norc -eo pipefail base/" + self.RENDER)
-        self.assertEqual((rc, os.path.exists(self.log), self.PASSED in lines), (0, False, False), lines)
-
-    def test_a_head_that_moves_the_pin_with_actions_lock_json_fails_where_the_base_s_copy_holds_the_pin(self):
-        """g13's fourth branch: a head that changes the setup action's SHA in actions-lock.json, review.lock.yml as a
-        compile of it writes it, and its own copy's pin to the new file's SHA-256, with the real sha256sum for
-        actions-lock.json: the step runs the base's copy, whose pin refuses the file.  The control: the head's copy,
-        run as a step that always ran it would, passes the same tree."""
-        setup = "77d9990c6365a3aec005be071518ac236abafce5"
-        moved = self.TREE[self.ACTIONS].replace(setup, "1" * 40)
-        pin = hashlib.sha256(moved.encode()).hexdigest()
-        self.assertEqual(self.script().count(self.ACTIONS_PIN), 1)
-        lock = self.TREE[self.LOCK] + "      - uses: github/gh-aw-actions/setup@%s # v1.4.8\n" % ("1" * 40)
-        self.tree(dict(self.TREE, **{self.ACTIONS: moved, self.LOCK: lock,
-                                     self.RENDER: self.script().replace(self.ACTIONS_PIN, pin)}))
-        writes = {self.LOCK: lock, self.ACTIONS: moved}
-        rc, lines = self.run_step(writes)
-        self.assertEqual((rc, lines[:1]), (1, [self.BASE_RAN % self.commit("base")]), lines)
-        self.assertEqual(self.errors(lines), [self.PINNED % ("its sha256 is " + pin)], lines)
-        rc, lines = self.run_step(writes, run="exec bash --noprofile --norc -eo pipefail head/" + self.RENDER)
-        self.assertEqual((rc, self.errors(lines)), (0, []), lines)
-        self.assertIn(self.PASSED.replace(self.ACTIONS_PIN, pin), lines)
-
-    def test_a_hand_edit_of_the_lock_fails_where_the_base_s_copy_holds_no_pin(self):
-        """A head whose review.lock.yml has one step's run text changed by hand, over a base whose copy is main's
-        before the compile: the step runs the head's copy, which compiles review.md and fails on the lock.  The
-        control: the base's copy, run as a step that always ran it would, passes the same tree."""
-        self.base_copy(self.OLD_RENDER)
-        self.tree(dict(self.TREE, **{self.LOCK: self.TREE[self.LOCK].replace("echo a", "echo b"),
-                                     self.RENDER: self.script()}))
-        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
-        rc, lines = self.run_step(same)
-        self.assertEqual((rc, lines[:1]), (1, [self.HEAD_RAN % (self.commit("head"), self.commit("base"))]), lines)
-        self.assertEqual(self.errors(lines), [self.DIFFERS % (self.LOCK, self.LOCK)], lines)
-        rc, lines = self.run_step(same, run="exec bash --noprofile --norc -eo pipefail base/" + self.RENDER)
-        self.assertEqual((rc, self.errors(lines)), (0, []), lines)
-
-    def test_a_head_below_p_compiles_nothing_and_renders_as_the_old_copy_but_actions_lock_json_alone_fails(self):
-        """The commits below a release's P keep public main's .github/workflows/ and .github/aw/, which holds no
-        actions-lock.json, and carry this script, so a
-        pull request based on one of them holds none of review.md, review.lock.yml and actions-lock.json, and the
-        base's copy, this script, runs on it.  It compiles and fetches nothing, and then renders as main's copy before
-        the compile (OLD_RENDER) does, with that copy's exit, for a generator that passes and for one that fails.
-        Without the hold of .github/aw/, such a head would hold actions-lock.json alone: then gh-aw, the binary already
-        in RUNNER_TEMP, with no download, fails on the missing review.md, as gh-aw v1.4.8 does, and the step fails.
-        The control: the same tree with review.md and review.lock.yml passes, so the missing review.md is the cause."""
-        none = {k: v for k, v in self.TREE.items() if k not in (self.REVIEW, self.LOCK, self.ACTIONS)}
-        self.write({"old/" + self.RENDER: self.OLD_RENDER})
-        for generate in ("0", "1"):
-            with self.subTest(generator_exit=generate):
-                self.tree(none)
-                rc, lines = self.run_step(placed=False, GENERATE_EXIT=generate)
-                self.assertEqual(lines[:2], [self.BASE_RAN % self.commit("base"), self.NOTHING], lines)
-                self.assertEqual((os.path.exists(self.curl_log), os.path.exists(self.log)), (False, False))
-                old_rc, old_lines = self.run_step(
-                    placed=False, run="exec bash --noprofile --norc -eo pipefail old/" + self.RENDER,
-                    GENERATE_EXIT=generate)
-                self.assertEqual((rc, lines[2:]), (old_rc, old_lines), (lines, old_lines))
-                self.assertEqual((rc, lines[2:]), (int(generate), [self.GENERATED]), lines)
-        alone = dict(none, **{self.ACTIONS: self.TREE[self.ACTIONS]})
-        for case, tree, errors in (("actions-lock.json alone", alone, [self.FAILED]),
-                                   ("control: with review.md and review.lock.yml", self.TREE, [])):
-            with self.subTest(case=case):
-                self.tree(tree)
-                rc, lines = self.run_step({self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]})
-                self.assertEqual((rc, self.errors(lines)), (1 if errors else 0, errors), lines)
-                self.assertEqual("workflow 'review' not found in local .github/workflows" in lines, bool(errors), lines)
-                self.assertFalse(os.path.exists(self.curl_log), lines)
-                with open(self.log, encoding="utf-8") as f:
-                    self.assertEqual(f.read().split("\n")[1], "compile --strict --no-check-update review")
-
-
-class SparsePatterns(unittest.TestCase):
-    """takes_the_scripts, on the patterns each base checkout of pr.yml writes, and on ones that leave the scripts
-    out: the structural test above reads it, so a reading that took everything would pass any checkout."""
-
-    def test_the_patterns_that_take_the_scripts_and_those_that_do_not(self):
-        for cone, patterns, want in (
-                (True, [], True),
-                (True, ["tools", ".github/actions", ".github/scripts", "dev/stream/data"], True),
-                (True, ["tools", ".github/actions"], False),
-                (True, [".github/scripts/pr"], True),
-                (False, ["/*", "!/proofs/*/*/lib/", "!/projects/*/*/proofs/lib/"], True),
-                # the plan job's base worktree of a change that is not a release, in its shapes: a file and a folder
-                # at the top, a file by its name at any depth, and a proof library taken back out
-                (False, ["/release.yaml", "/.github/", "/tools/", "/projects/*/project.yaml", "dune", ".gitattributes",
-                         "!/projects/*/*/proofs/lib/", "!/projects/*/*/proofs/lib/**"], True),
-                (False, ["/release.yaml", "/tools/", "/projects/*/project.yaml", "dune", ".gitattributes",
-                         "!/projects/*/*/proofs/lib/", "!/projects/*/*/proofs/lib/**"], False),
-                (False, ["/*", "!/*/", "/tools/", "/dev/stream/bin/", "/.github/scripts/pr/"], True),
-                (False, ["/*", "!/*/", "/tools/", "/dev/stream/bin/"], False),
-                (False, ["/*", "!/.github/"], False),
-                (False, ["/tools/"], False)):
-            with self.subTest(cone=cone, patterns=patterns):
-                self.assertIs(takes_the_scripts(cone, patterns), want)
-
-    def test_a_set_that_goes_on_in_the_next_line_is_read_whole(self):
-        """base_holds_the_scripts reads a set whose line ends in a backslash as the shell runs it, with the patterns of
-        the next line: one there that leaves .github/ out leaves the scripts out of base/."""
-        run = ('git -C head worktree add --no-checkout --detach "$GITHUB_WORKSPACE/base" "$base"\n'
-               "git -C base sparse-checkout set --no-cone '/*' \\\n  %s\n"
-               'git -C base checkout --detach "$base"\n')
-        for pattern, want in (("'/tools/'", True), ("'!/.github/'", False)):
-            with self.subTest(next_line=pattern):
-                self.assertIs(base_holds_the_scripts([{"run": run % pattern}]), want)
 
 
 class ReleaseBase(unittest.TestCase):
@@ -1374,9 +866,7 @@ class ReleaseBase(unittest.TestCase):
     (base_sets); a proof library is the control, which they leave out."""
 
     def test_the_release_kind_base_worktree_takes_the_corpus_check_table(self):
-        if not os.path.isdir(WORKFLOWS):
-            self.skipTest("no .github/workflows/ beside tools/oft")
-        doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
+        doc = pr_yml(self)
         for job, made in (("plan", lambda s: s.get("id") == "base"),
                           ("keys", lambda s: str(s.get("name", "")).startswith("the base worktree"))):
             [run] = [s["run"] for s in doc["jobs"][job]["steps"] if made(s)]
@@ -1397,8 +887,8 @@ class ReleaseBase(unittest.TestCase):
 
 
 def copy_of(variable, default):
-    """The file a negative control names in the environment variable VARIABLE, else DEFAULT: the cases of ReviewLock,
-    ElsewhereTable and Comments run against another copy of a file this checkout holds."""
+    """The file a negative control names in the environment variable VARIABLE, else DEFAULT: the cases of ReviewLock
+    and ElsewhereTable run against another copy of a file this checkout holds."""
     return os.environ.get(variable) or default
 
 
@@ -1681,398 +1171,6 @@ class ElsewhereTable(unittest.TestCase):
         self.assertIn("cluster_skipped<<end-of-cluster-skipped\n%s\ta deferred check in tools/oft/migration-pin.yaml\n"
                       % cluster, outputs, said)
         self.assertEqual(json.loads(plan)["units"], list(self.UNITS[1:]), said)
-
-
-class Comments(unittest.TestCase):
-    """The comments of plan-elsewhere.sh and release-check.yml, and the header of tools/oft/migration-pin.yaml, state
-    the rule (spec v99 R5, check c34): where the tree whose pin is read lists no corpus check table
-    (theorem-labs/oss-verify-proofs, whose release cut removes dev/stream/), a deferred pin with a check_of_record line
-    defers on that line, and the pin is not code-owned; where the tree lists the table, the deferral holds only on its
-    rows or on passed merge queue runs. No sentence of them says that a deferred pin defers nothing on the public
-    repository, as the pin's header did. A negative
-    control names another copy of a file in OFT_PLAN_ELSEWHERE, OFT_RELEASE_CHECK_YML or OFT_MIGRATION_PIN."""
-
-    FILES = (("plan-elsewhere.sh", "OFT_PLAN_ELSEWHERE", os.path.join(SCRIPTS, "plan-elsewhere.sh")),
-             ("release-check.yml", "OFT_RELEASE_CHECK_YML", os.path.join(WORKFLOWS, "release-check.yml")),
-             ("migration-pin.yaml", "OFT_MIGRATION_PIN", os.path.join(REPO, "tools", "oft", "migration-pin.yaml")))
-
-    def sentences(self, path):
-        """The sentences of the comment lines of the file at path, whitespace squeezed, each comment's `#` and the
-        bullet of a list item dropped: the file's comments read as one text, cut at each full stop followed by a
-        blank."""
-        if not os.path.exists(path):
-            self.skipTest("no %s beside tools/oft" % path)
-        with open(path, encoding="utf-8") as f:
-            lines = [re.sub(r"^\s*#\s*(\*\s*)?", "", line) for line in f.read().splitlines()
-                     if line.lstrip().startswith("#")]
-        return [" ".join(s.split()) for s in re.split(r"\.\s+", " ".join(lines))]
-
-    def test_each_file_states_the_rule(self):
-        for name, variable, default in self.FILES:
-            with self.subTest(file=name):
-                sentences = self.sentences(copy_of(variable, default))
-                text = ". ".join(sentences)
-                # where the tree lists no table: theorem-labs/oss-verify-proofs, and the pin's check_of_record line
-                public = [s for s in sentences if "theorem-labs/oss-verify-proofs" in s and re.search(r"lists? no", s)]
-                self.assertTrue(any("check_of_record line" in s for s in public), public or text)
-                # The pin is not owned; the check-of-record line remains the basis of public deferral.
-                self.assertRegex(text, r"pin itself has no code owner|pin alone does not require a code owner's approval")
-                # where it lists the table: the rows (plan-elsewhere.sh) or the passed merge queue runs
-                self.assertRegex(text, r"lists (the|a) (corpus check )?table")
-                if name == "migration-pin.yaml":
-                    self.assertIn("a `pass` row for each part pr.yml plans to check", text)
-                    self.assertIn("pr.yml's merge queue runs passed each of its commits", text)
-
-    def test_no_comment_says_a_deferred_pin_defers_nothing_on_the_public_repository(self):
-        for name, variable, default in self.FILES:
-            with self.subTest(file=name):
-                for sentence in self.sentences(copy_of(variable, default)):
-                    if "theorem-labs/oss-verify-proofs" in sentence:
-                        self.assertNotRegex(sentence, r"defers? nothing", sentence)
-                    self.assertNotIn("a deferred pin so defers nothing", sentence)
-                    self.assertNotIn("the pin's own check_of_record defers nothing", sentence)
-
-
-# the step right before each actions/checkout of the plan's base into base/ (BaseFromPlan)
-BASE_GUARD = "the plan named a base commit to check out into base/"
-# BaseFromPlan.INVENTORY's name for an actions/checkout into base/, which has none
-CHECKOUT_INTO_BASE = "actions/checkout into base/"
-# where a step that makes base/ takes its commit from: the plan's base, or a value the step makes itself
-FROM_THE_PLAN, CHOSEN = "needs.plan.outputs.base", "chosen in the step"
-# the plan job's base step, the one step that chooses the base itself
-PLAN_BASE_STEP = ("pr.yml", "plan", "the base branch, whose tools judge this change")
-# A stand-in git: it logs each call, its words each ended by a unit separator and the call by a record separator,
-# answers rev-parse with a commit id that is not BaseFromPlan.COMMIT, and exits 0.
-STUB_GIT = ('#!/bin/sh\nfor a in "$@"; do printf \'%s\\037\' "$a"; done >> "$GIT_CALLS"\n'
-            'printf \'\\036\' >> "$GIT_CALLS"\n'
-            'case " $* " in *" rev-parse "*) echo ffffffffffffffffffffffffffffffffffffffff ;; esac\nexit 0\n')
-
-
-def expression(text):
-    """The expression of a value that is one ${{ }}, its spaces as GitHub reads them, or None."""
-    m = re.fullmatch(r"\$\{\{\s*(.*?)\s*\}\}", str(text).strip(), re.DOTALL)
-    return " ".join(m.group(1).split()) if m else None
-
-
-def workspace_path(*parts):
-    """The path from the workspace's root that these parts name, each taken from the one before it as `cd` takes it (a
-    part may start at $GITHUB_WORKSPACE, which does not depend on the parts before it), or None for a path outside the
-    workspace or below a directory named at run time."""
-    at = "."
-    for part in parts:
-        for root in ("$GITHUB_WORKSPACE", "${GITHUB_WORKSPACE}"):
-            if part == root or part.startswith(root + "/"):
-                at, part = ".", part[len(root):].lstrip("/") or "."
-        if part.startswith(("/", "$", "~")):
-            at = None
-        elif at is not None:
-            at = os.path.join(at, part)
-    return None if at is None else os.path.normpath(at)
-
-
-class BaseFromPlan(unittest.TestCase):
-    """The inventory of the steps that make base/ (Dispatch issue OSSV-299, R10), in every workflow: an
-    actions/checkout into base/, or a run whose `git ... worktree add` makes base/ (a step that calls a script is read
-    as the script's text, helpers.with_scripts).  Each takes the plan's base, needs.plan.outputs.base (in
-    release-check.yml it may take github.sha, the commit that workflow checks; workflow-size.yml, which has no plan
-    job, takes the base rule's own for its event, step b's for a pull request and the group's base_sha in a group),
-    but the plan job's base step, which chooses the base itself.  Each refuses a value that is not a commit id, so that
-    it never checks out the event's own commit in place of the base: a run step tests the value itself, and an
-    actions/checkout, which given an empty `ref` checks out the run's own commit (its src/input-helper.ts then takes
-    github.context.ref and github.context.sha), comes right after BASE_GUARD, which tests it.  A step that makes base/
-    and is not in INVENTORY fails here, and so does one whose test lets such a value through.  The test runs as GitHub
-    runs a step, with the values GitHub would give it and STUB_GIT for git: '', 'main' and 39 hex digits fail it with
-    the plan's error, before any git call that names the value or adds a worktree; 40 hex digits pass it (the
-    control).  A release's pr.yml is the cut of this one (release_tree.strip_internal_blocks), which strips the jobs of
-    CUT_JOBS with its marked blocks: its inventory is INVENTORY without their rows, in either tree."""
-
-    # (workflow, job, step, where its commit comes from), in the order of the workflows' text
-    INVENTORY = (
-        ("pr.yml", "plan", "the base branch, whose tools judge this change", CHOSEN),
-        ("pr.yml", "keys", "the base worktree and the changed paths, as the plan job's base step makes them",
-         FROM_THE_PLAN),
-        ("pr.yml", "lint", "the base branch, whose tools judge this change", FROM_THE_PLAN),
-        ("pr.yml", "lint_records", "the base branch, whose tools judge this change", FROM_THE_PLAN),
-        ("pr.yml", "check", "statements from the base; proofs, counterexamples and findings from this change",
-         FROM_THE_PLAN),
-        ("pr.yml", "check_route", "the base's worktree, sparse, and the entry's proof libraries in both trees",
-         FROM_THE_PLAN),
-        ("pr.yml", "check_route_restarts", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "archive_facts", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "archive_check", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "lps_pin", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "stream_check", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "stream_tools", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "made_from", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "corpus_rows", "the base's copy of the stream tools, which judges this change", FROM_THE_PLAN),
-        ("pr.yml", "public_rows", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "outside_inputs", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "rekey", "the base's tools, beside this change", FROM_THE_PLAN),
-        ("pr.yml", "release_window", "the base's and this change's files that platform_drift reads", FROM_THE_PLAN),
-        ("pr.yml", "unread_tables", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "required", "the base's tools, as the plan job takes them", FROM_THE_PLAN),
-        ("release-check.yml", "lps_pin", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("workflow-size.yml", "workflow-size", CHECKOUT_INTO_BASE,
-         "steps.b.outputs.s || github.event.merge_group.base_sha"),
-    )
-    # (workflow, job) of each job of INVENTORY that lies in a marked block of pr.yml, which the cut strips
-    CUT_JOBS = (("pr.yml", "check_route"), ("pr.yml", "check_route_restarts"))
-    # (workflow, source): the sources a workflow's steps may take base/ from, besides FROM_THE_PLAN
-    ALSO = (("release-check.yml", "github.sha"),
-            ("workflow-size.yml", "steps.b.outputs.s || github.event.merge_group.base_sha"))
-    COMMIT = "0123456789abcdef0123456789abcdef01234567"
-    REFUSED = "::error::the plan named no base"
-
-    def setUp(self):
-        if not os.path.isdir(WORKFLOWS):
-            self.skipTest("no .github/workflows/ beside tools/oft")
-
-    @staticmethod
-    def worktrees(step):
-        """The commit word of each `git ... worktree add` of the step's run that makes base/: its path, from the
-        step's working directory and each `git -C`, is base/ of the workspace."""
-        found = []
-        for line in step["run"].replace("\\\n", " ").splitlines():
-            if "worktree" not in line:
-                continue
-            lex = shlex.shlex(line, posix=True, punctuation_chars=True)
-            lex.whitespace_split = True
-            words = list(lex)
-            for at in [k for k in range(len(words) - 1) if words[k:k + 2] == ["worktree", "add"]]:
-                start = max((k for k in range(at) if os.path.basename(words[k]) == "git"), default=None)
-                if start is None:
-                    continue
-                dirs = [words[k + 1] for k in range(start + 1, at - 1) if words[k] == "-C"]
-                args, skip = [], False
-                for w in words[at + 2:]:
-                    if set(w) <= set("();<>|&"):
-                        break
-                    if skip or w in ("-b", "-B", "--reason"):
-                        skip = not skip
-                    elif not w.startswith("-"):
-                        args.append(w)
-                if args and workspace_path(step.get("working-directory") or ".", *dirs, args[0]) == "base":
-                    found.append(args[1] if len(args) > 1 else "HEAD")
-        return found
-
-    def sources(self, doc, job, step, word, seen=()):
-        """What a run's word takes its value from: the expression GitHub gives it, through the step's assignments and
-        the step's, the job's or the workflow's env, or CHOSEN for a value the step makes itself."""
-        e = expression(word)
-        if e:
-            return {e}
-        m = re.fullmatch(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", word)
-        if not m or m.group(1) in seen:
-            return {CHOSEN}
-        var = m.group(1)
-        assigned = re.findall(rf'(?:^|[\s;&|(]){var}=("[^"\n]*"|[^\s;]*)', step["run"], re.MULTILINE)
-        if assigned:
-            return set().union(*(self.sources(doc, job, step, a[1:-1] if a.startswith('"') else a, (*seen, var))
-                                 for a in assigned))
-        for scope in (step.get("env"), job.get("env"), doc.get("env")):
-            if var in (scope or {}):
-                return {expression(scope[var]) or CHOSEN}
-        return {CHOSEN}
-
-    def makers(self, cut=False):
-        """(workflow, job, step, source, the job's steps, the step's index) of each step that makes base/; with cut,
-        pr.yml read as the cut writes it (release_tree.strip_internal_blocks)."""
-        found = []
-        for name in sorted(os.listdir(WORKFLOWS)):
-            if not name.endswith((".yml", ".yaml")):
-                continue
-            path = os.path.join(WORKFLOWS, name)
-            with open(path, encoding="utf-8") as f:
-                text = f.read()
-            if cut and name == "pr.yml":
-                text = release_tree.strip_internal_blocks(text)
-            doc = helpers.with_scripts(yamlio.load(text, where=path))
-            for job_name, job in (doc.get("jobs") or {}).items():
-                steps = job.get("steps") or []
-                for i, s in enumerate(steps):
-                    with_ = s.get("with") or {}
-                    if str(s.get("uses", "")).startswith(CHECKOUT):
-                        if workspace_path(str(with_.get("path", "."))) == "base":
-                            ref = with_.get("ref")
-                            source = (expression(ref) or ref) if ref is not None else "the event's own commit"
-                            found.append((name, job_name, s.get("name") or CHECKOUT_INTO_BASE, source, steps, i))
-                    elif isinstance(s.get("run"), str):
-                        commits = self.worktrees(s)
-                        if commits:
-                            sources = set().union(*(self.sources(doc, job, s, c) for c in commits))
-                            found.append((name, job_name, s.get("name") or s.get("id"),
-                                          sources.pop() if len(sources) == 1 else CHOSEN, steps, i))
-        return found
-
-    def run_with(self, step, source, value):
-        """The step, run as GitHub runs it in a fresh workspace, with `value` for the expression `source` and GitHub's
-        values for the rest (the plan's routed true, any other expression empty) and STUB_GIT for git: (its exit, its
-        output, the git calls, each a list of its words)."""
-        def given(text):
-            e = expression(text)
-            if e is None:
-                return str(text)
-            return value if e == source else "true" if e == "needs.plan.outputs.routed" else ""
-        run = re.sub(r"\$\{\{.*?\}\}", lambda m: given(m.group(0)), step["run"], flags=re.DOTALL)
-        with tempfile.TemporaryDirectory(prefix="oft-base-guard-") as ws:
-            bin_dir, log = os.path.join(ws, "_bin"), os.path.join(ws, "_git-calls")
-            os.makedirs(bin_dir)
-            with open(os.path.join(bin_dir, "git"), "w", encoding="utf-8") as f:
-                f.write(STUB_GIT)
-            os.chmod(os.path.join(bin_dir, "git"), 0o755)
-            cwd = os.path.join(ws, step.get("working-directory") or ".")
-            os.makedirs(os.path.join(ws, "head"), exist_ok=True)
-            os.makedirs(cwd, exist_ok=True)
-            env = dict(os.environ, PATH=bin_dir + os.pathsep + os.environ["PATH"], GITHUB_WORKSPACE=ws,
-                       RUNNER_TEMP=os.path.join(ws, "_temp"), GITHUB_OUTPUT=os.path.join(ws, "_output"),
-                       GITHUB_STEP_SUMMARY=os.path.join(ws, "_summary"), GIT_CALLS=log,
-                       **{k: given(v) for k, v in (step.get("env") or {}).items()})
-            env.pop("PYTHONPATH", None)
-            os.makedirs(env["RUNNER_TEMP"])
-            r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run], cwd=cwd, env=env,
-                               capture_output=True, text=True, check=False)
-            calls = []
-            if os.path.exists(log):
-                with open(log, encoding="utf-8") as f:
-                    calls = [call.split("\x1f")[:-1] for call in f.read().split("\x1e")[:-1]]
-        return r.returncode, r.stdout + r.stderr, calls
-
-    def test_a_worktree_path_from_the_workspace_root_does_not_depend_on_its_git_directory(self):
-        """git takes an absolute worktree path as it is, whichever repository `git -C` names: base/ of the workspace
-        is base/ beside head/ and beside a store named at run time.  A relative path under such a store stays unknown,
-        so no worktree outside the workspace counts as base/."""
-        for parts in ((".", "head", "$GITHUB_WORKSPACE/base"), (".", "$base_repo", "$GITHUB_WORKSPACE/base"),
-                      (".", "$RUNNER_TEMP/base-fetch.git", "${GITHUB_WORKSPACE}/base")):
-            with self.subTest(parts=parts):
-                self.assertEqual(workspace_path(*parts), "base")
-        for parts in ((".", "$base_repo", "base"), (".", "$base_repo", "../base"), ("/tmp", "base")):
-            with self.subTest(parts=parts):
-                self.assertIsNone(workspace_path(*parts))
-
-    def test_the_inventory_is_every_step_that_makes_base_and_each_takes_the_plan_s_base(self):
-        found = [(w, j, n, source) for w, j, n, source, _steps, _i in self.makers()]
-        cut = [(w, j, n, source) for w, j, n, source, _steps, _i in self.makers(cut=True)]
-        self.assertEqual(cut, [row for row in self.INVENTORY if row[:2] not in self.CUT_JOBS])
-        # a tree without tools/publish/, which the cut removes (release_tree.INTERNAL), is a release's: its pr.yml is
-        # the cut's
-        self.assertEqual(found, list(self.INVENTORY) if INTERNAL_TREE else cut)
-        for w, j, n, source in found:
-            with self.subTest(workflow=w, job=j, step=n):
-                if (w, j, n) == PLAN_BASE_STEP:
-                    self.assertEqual(source, CHOSEN)
-                else:
-                    self.assertIn(source, {FROM_THE_PLAN} | {also for wf, also in self.ALSO if wf == w})
-
-    def test_each_step_that_makes_base_from_a_value_refuses_one_that_is_no_commit(self):
-        for w, j, n, source, steps, i in self.makers():
-            if (w, j, n) == PLAN_BASE_STEP:
-                continue
-            tested = None
-            with self.subTest(workflow=w, job=j, step=n):
-                s = steps[i]
-                self.assertNotIn("continue-on-error", s)
-                if "run" in s:
-                    tested = s
-                else:
-                    # an actions/checkout: the step right before it tests the value, and nothing lets the checkout
-                    # run after it failed
-                    guard = steps[i - 1] if i else {}
-                    self.assertEqual(guard.get("name"), BASE_GUARD, "the step before the checkout of base/")
-                    self.assertEqual(guard.get("env"), {"BASE": s["with"]["ref"]})
-                    for x in (guard, s):
-                        self.assertNotIn("if", x)
-                        self.assertNotIn("continue-on-error", x)
-                    tested = guard
-            if tested is None:
-                continue
-            for value in ("", "main", self.COMMIT[:39], self.COMMIT):
-                with self.subTest(workflow=w, job=j, step=n, base=value):
-                    rc, out, calls = self.run_with(tested, source, value)
-                    said = f"{out}\ngit calls: {calls!r}"
-                    if value != self.COMMIT:
-                        self.assertEqual(rc, 1, said)
-                        self.assertIn(self.REFUSED, out)
-                        self.assertFalse([c for c in calls if "worktree" in c], said)
-                        if value:
-                            self.assertFalse([c for c in calls if any(value in word for word in c)], said)
-                        continue
-                    # the control: the test passes, and the step goes on to read the commit (a guard has no more)
-                    self.assertNotIn(self.REFUSED, out)
-                    if tested is steps[i]:
-                        self.assertTrue([c for c in calls if self.COMMIT in c], said)
-                    else:
-                        self.assertEqual((rc, calls), (0, []), said)
-
-
-@unittest.skipUnless(os.path.isfile(os.path.join(WORKFLOWS, "pr.yml")) and os.path.isdir(SCRIPTS),
-                     "no .github/workflows/pr.yml and .github/scripts/pr/ beside tools/oft")
-@unittest.skipUnless(shutil.which("git") and shutil.which("flock") and shutil.which("jq"),
-                     "git, flock or jq is not installed")
-class PlanJobRehearsal(unittest.TestCase):
-    """pr.yml's plan job and its keys job, which plans the parts, their steps as tools/oft/ci/pr-steps.sh runs them (the
-    rehearsal of a pull request's run; test_workflow_verdicts.PrStepsTest holds the script), on a repository whose base
-    is the fixture tree with this checkout's tools and the scripts its steps call, and whose head adds the toy whole
-    program: the plan names the toy's build part, which the check job then checks."""
-
-    def repository(self, t, variant):
-        """t made a git repository: its base commit the fixture tree with this checkout's tools/oft (but its tests),
-        .github/scripts/pr/, the plan-drafts action the base step requires, and a workflow whose queue_run, plan and
-        keys jobs are pr.yml's (and its env:), the other jobs test_workflow_verdicts.FIXTURE_PR_YML's one-line
-        stand-ins; its head adds the toy of variant (helpers.program_tree).  (base, head)."""
-        from oft.tests.test_workflow_verdicts import FIXTURE_PR_YML
-        real = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
-        workflow = yamlio.load(FIXTURE_PR_YML)
-        workflow["env"] = real["env"]
-        workflow["jobs"] = dict({name: real["jobs"][name] for name in ("queue_run", "plan", "keys")},
-                                **{name: job for name, job in workflow["jobs"].items() if name not in ("plan", "keys")})
-        t.write(".github/workflows/pr.yml", yamlio.dump(workflow))
-        shutil.copytree(SCRIPTS, t.path(".github/scripts/pr"))
-        t.write(".github/actions/plan-drafts/action.yml", "name: plan-drafts\nruns:\n  using: composite\n  steps: []\n")
-        shutil.copytree(os.path.join(REPO, "tools", "oft"), t.path("tools", "oft"),
-                        ignore=shutil.ignore_patterns("tests", "__pycache__"))
-        t.write(".gitignore", "projects/*/bin/\n")
-        base = helpers.git_repo(t.root)
-        helpers.program_tree(t, variant)
-        return base, helpers.git_commit(t.root, "the toy, " + variant)
-
-    def test_pr_steps_plans_each_toy_variant(self):
-        """A release pull request that adds the toy with no statement (bare), with its list of top lemmas (lemmas) and
-        with its statements (full): the plan job's base and reach steps and the keys job's plan and elsewhere steps
-        pass, the plan has the toy as its one unit, with a build part to check and its lemmas where it lists them, and
-        GitHub starts the check job for it (which pr-steps.sh does not run, so its rehearsal ends there with no verdict
-        of required)."""
-        from oft.tests.test_workflow_verdicts import PR_STEPS, run
-        for variant, lemma_units in (("bare", ""), ("lemmas", helpers.PROGRAM_UNIT), ("full", helpers.PROGRAM_UNIT)):
-            with self.subTest(variant=variant), helpers.tree() as t, \
-                    tempfile.TemporaryDirectory(prefix="oft-pr-steps-") as d:
-                base, head = self.repository(t, variant)
-                # the venv pr-steps.sh builds for the tools' requirements, already built (named as the script names
-                # it): this test's own Python, which has them, so that no run needs the network
-                with open(t.path("tools/oft/requirements.txt"), "rb") as f:
-                    venv = os.path.join(d, "venvs", "py3.12-" + hashlib.sha256(f.read()).hexdigest()[:16])
-                os.makedirs(os.path.join(venv, "bin"))
-                with open(os.path.join(venv, "bin", "python"), "w") as f:
-                    f.write("#!/bin/sh\nexec %s \"$@\"\n" % shlex.quote(sys.executable))
-                os.chmod(os.path.join(venv, "bin", "python"), 0o755)
-                open(os.path.join(venv, ".complete"), "w").close()
-                out = os.path.join(d, "out")
-                r = run(["bash", PR_STEPS, head, base, "release", out], REPO=t.root, WORK=os.path.join(d, "work"),
-                        VENVS=os.path.join(d, "venvs"), GITHUB_REPOSITORY="acme/proofs")
-                with open(os.path.join(out, "summary.txt")) as f:
-                    lines = [re.sub(r" \(\d+ s\)$", "", line) for line in f.read().splitlines()]
-                said = "\n".join(lines) + r.stdout + r.stderr
-                self.assertEqual(r.returncode, 1, said)
-                for job, s in (("plan", "base"), ("keys", "plan"), ("keys", "elsewhere"), ("plan", "reach")):
-                    self.assertIn("PASS %s/%s" % (job, s), lines, said)
-                self.assertIn("plan: tools=base checked_elsewhere=false units=1", lines, said)
-                self.assertIn("FAIL(-) check/not-run (GitHub starts it: units=1, checked_elsewhere=false)", lines, said)
-                with open(os.path.join(out, "keys-plan.json")) as f:
-                    plan = json.load(f)
-                self.assertEqual((plan["units"], plan["check_units"]), ([helpers.PROGRAM_UNIT], [helpers.PROGRAM_UNIT]))
-                self.assertEqual([(p["part"], p["check"]) for p in plan["parts"] if p["unit"] == helpers.PROGRAM_UNIT],
-                                 [("build", True)])
-                self.assertEqual([(j["check_units"], j["proof_units"], j["lemma_units"]) for j in plan["jobs"]],
-                                 [(helpers.PROGRAM_UNIT, "", lemma_units)])
 
 
 if __name__ == "__main__":

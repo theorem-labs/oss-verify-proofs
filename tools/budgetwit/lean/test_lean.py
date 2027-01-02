@@ -7,6 +7,12 @@ import sys
 import tempfile
 import unittest
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "TypeCheck.lean.in",
+    "__main__.py",
+)
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 

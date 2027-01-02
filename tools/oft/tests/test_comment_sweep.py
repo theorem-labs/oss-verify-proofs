@@ -17,6 +17,20 @@ import unittest
 from oft import keys, lint
 from oft.tests import comment_sweep as cs
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (
+    "/oft",
+    "/tests",
+    "/tools",
+    "/tools/oft/lint-exceptions.yaml",
+    ".",
+    "comment_sweep.py",
+)
+
 GIT = ["git", "-c", "user.name=oft-tests", "-c", "user.email=oft-tests" + "@" + "example.invalid",
        "-c", "commit.gpgsign=false"]
 GIT_ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")

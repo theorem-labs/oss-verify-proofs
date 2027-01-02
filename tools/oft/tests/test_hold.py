@@ -17,6 +17,29 @@ from oft.tests.test_release_tree import (APPROVED, PACKAGE, RELEASED, UNAPPROVED
                                          assert_ported_cut, enrolled, entry, index_status, make_private, release,
                                          snapshot, write_approvals)
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "fixtures/lps-classifier-names-block.v",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/CHANGELOG.md",
+    "/docs",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tools",
+    "/tools/oft",
+    ".",
+    "README.md",
+)
+
 FINDING = "findings/zlib/checksum_fuzzer/stand-in-abort"
 SLUG, PATCH = "stand-in-abort", "0001-stand-in.patch"
 # the encodings the shipped-text search reads a file's bytes in (disclosure.canonical), without a byte order mark

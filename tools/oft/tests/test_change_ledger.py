@@ -25,6 +25,32 @@ from oft.tests.helpers import REPO, rules_of, tree
 from oft.tests.test_contracts import ENTRY, LIB, STATE, TABLE, contract_repo, put_row
 from oft.tests.test_keys import UNIT, commit
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/dev",
+    "/projects",
+    "/tools/oft/change_ledger.py",
+    ".",
+)
+NO_ACTION_SKIP_REASONS = (
+    "this user lists a folder of mode 000",
+    "this user reads a file of mode 000",
+)
+CUT_SKIP_REASONS = ("no build cluster tool in dev/stream/bin/ in this clone: the release cut removes dev/stream",)
+
 T0 = datetime.datetime(2026, 10, 31, 10, 0, 0, tzinfo=datetime.timezone.utc)
 
 
@@ -823,7 +849,7 @@ class Machines(unittest.TestCase):
 
     def test_vcpu_hours_come_from_the_samples_of_each_machine_in_the_session_span(self):
         """vCPU hours: the samples of the session's host and of each VM it names, between consecutive samples under
-        45 minutes apart (as bin/ossv-stream-numbers counts them), times the vCPUs of the machine type, inside the
+        45 minutes apart, times the vCPUs of the machine type, inside the
         session's span.  A machine with no sample there is not measured, and gaps.tsv names it; with no sample file
         nothing is measured."""
         with scratch() as d:
@@ -915,7 +941,7 @@ class Machines(unittest.TestCase):
         """Each part of a session's span in which a machine may have run with no measurement is named in gaps.tsv,
         and the measured subtotal stays: a gap of 45 minutes or more between samples, the time after a life's last
         sample, an interval whose machine type names no vCPU count.  A deletion that the compute inventory records
-        (gone=, which bin/ossv-ledger writes) ends a life: less than 45 minutes after its last sample, the tail up to it
+        (gone=) ends a life: less than 45 minutes after its last sample, the tail up to it
         counts; later, the tail up to it is not measured, and after it the VM is gone."""
         def vm_gaps(d):
             return [g["what"] for g in rows(d, "c", "gaps.tsv") if g["column"] == "vcpu_hours" and g["step"] == "total"]

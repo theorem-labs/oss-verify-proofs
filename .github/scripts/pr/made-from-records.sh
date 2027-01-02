@@ -85,6 +85,51 @@ guard() {
   printf '%s\n' "$1"
   echo "::$token::"
 }
+failed=()   # each failed unit, and what failed it: --unit-file or --check, the run's option, or layout
+# Each failed unit in the job's summary, with the command that shows it: the failed run's, or for a unit refused for
+# where its files are, the find that lists them.  Nothing here changes the step's verdict.
+summarise() {
+  python3 -I - "$(git -C head ls-files -- dev/stream/docs/ci-jobs.md)" "${failed[@]}" <<'PY'
+import os
+import re
+import shlex
+import sys
+
+
+def span(text):
+    """text as a Markdown code span: a unit's name can hold a backtick."""
+    ticks = "`" * (1 + max(map(len, re.findall("`+", text)), default=0))
+    pad = " " if len(ticks) > 1 else ""
+    return ticks + pad + text + pad + ticks
+
+
+doc, *failed = sys.argv[1:]
+units = list(zip(failed[::2], failed[1::2]))
+job = os.environ.get("GITHUB_JOB", "?")
+lines = ["### %d failed record%s in `%s`" % (len(units), "" if len(units) == 1 else "s", job), ""]
+# GitHub drops a step's summary of more than 1 MiB
+for unit, by in units[:100]:
+    folder = unit + "/proofs/provenance"
+    unit_file = folder + "/evidence/licence/made_from.py"
+    command = {"--check": ["python3", "-I", unit_file, "--check"],
+               "--unit-file": ["python3", "-I", "dev/licence/made_from.py", "--unit-file", unit_file],
+               "layout": ["find", folder, "-name", "made_from.py", "-o", "-name", "made-from.tsv"]}[by]
+    lines += ["- " + span(unit), "  " + span(shlex.join(command))]
+if len(units) > 100:
+    lines.append("- %d more, each named in the job's log" % (len(units) - 100))
+if doc:     # a released tree has no such file
+    lines += ["", "What the job sets up first: `%s`, row `%s`." % (doc, job)]
+try:
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "ab") as f:
+        f.write(("\n".join(lines) + "\n").encode("utf-8", "replace"))
+except OSError as e:
+    print("the job's summary could not be written: %s" % e)
+PY
+}
+finish() {
+  [ "${#failed[@]}" = 0 ] || [ -z "${GITHUB_STEP_SUMMARY:-}" ] || summarise || true
+  exit "$rc"
+}
 rc=0
 # First, for every unit to check and before any code of the change runs: its made_from.py files and its
 # made-from.tsv files under proofs/provenance/.  A made_from.py reads its record only at
@@ -130,11 +175,12 @@ for u in "${todo[@]}"; do
   fi
   if [ "$refused" = true ]; then
     rc=1
+    failed+=("$u" layout)
     continue
   fi
   kept+=("$u")
 done
-[ "$KIND" != contributor ] || exit "$rc"
+[ "$KIND" != contributor ] || finish
 # The code that decides is the base's (pr.yml's header says why): the shared generator dev/licence/made_from.py,
 # which each unit file loads from the checkout it is in and which checks that unit file, and oft lint's lexer
 # tools/oft/rocq.py, which the generator loads from that checkout too.  So the base's copies of the two take the
@@ -194,8 +240,8 @@ for u in "${kept[@]}"; do
     guard "$out"
     case "$src" in
       0) ;;
-      124) echo "::error::dev/licence/made_from.py --unit-file $rel did not finish within 60 s and was stopped, so its --check does not run"; rc=1; continue ;;
-      *) echo "::error::dev/licence/made_from.py --unit-file $rel exited $src: the shared generator does not accept the file as its unit's data and one call of that generator (the output above says why), so its --check does not run"; rc=1; continue ;;
+      124) echo "::error::dev/licence/made_from.py --unit-file $rel did not finish within 60 s and was stopped, so its --check does not run"; rc=1; failed+=("$u" --unit-file); continue ;;
+      *) echo "::error::dev/licence/made_from.py --unit-file $rel exited $src: the shared generator does not accept the file as its unit's data and one call of that generator (the output above says why), so its --check does not run"; rc=1; failed+=("$u" --unit-file); continue ;;
     esac
   fi
   echo "checking $rel"
@@ -205,6 +251,8 @@ for u in "${kept[@]}"; do
     timeout 1800 python3 -I "$rel" --check 2>&1) || src=$?
   guard "$out"
   echo "$u: $rel --check exited $src in $(( $(date +%s) - started )) s ($why)"
+  before=$rc
+  rc=0
   case "$src" in
     0) echo "$rel --check: the record matches its generator" ;;
     1) echo "::error::$rel --check exited 1: the record differs from what its generator gives (the rows + and - above), or a build record could not be read (the message above names it). If the record differs, either the tree changed and the record was not brought up to date, or a file's licence lines are missing and nothing declares the file, or a row was changed by hand. Do not run made_from.py --apply to clear this; a file a lane has established is its own is declared, with its reason, where the generator reads it, and the unit's owner decides the record (see the unit's provenance docs). What the record reports, and what it does not, is in the module docstring of dev/licence/made_from.py."; rc=1 ;;
@@ -231,5 +279,6 @@ for u in "${kept[@]}"; do
     124) echo "::error::$rel --check did not finish within 1,800 s and was stopped, so nothing is passed"; rc=1 ;;
     *) echo "::error::$rel --check exited $src: the check did not finish, so nothing is passed"; rc=1 ;;
   esac
+  if [ "$rc" = 0 ]; then rc=$before; else failed+=("$u" --check); fi
 done
-exit "$rc"
+finish

@@ -74,9 +74,12 @@ def fetch_history(url, git_dir):
     """Every branch and tag of the repository at url, with all they hold, under refs/pub/heads/ and refs/pub/tags/ of
     git_dir, a bare repository made here (in an empty or missing directory) when it is not one.  A whole fetch, not a
     partial one: a partial repository fetches a missing object from its remote when asked for it, and a public
-    repository is small."""
+    repository is small.  Its own configuration turns git's background maintenance off: a detached `git maintenance run
+    --auto` after the fetch can still write there while a caller removes its folder."""
     os.makedirs(git_dir, exist_ok=True)
     _git(git_dir, "init", "-q", "--bare")
+    _git(git_dir, "config", "gc.auto", "0")
+    _git(git_dir, "config", "maintenance.auto", "false")
     _git(git_dir, "fetch", "-q", "--no-tags", "--prune", url, "+refs/heads/*:refs/pub/heads/*",
          "+refs/tags/*:refs/pub/tags/*")
 

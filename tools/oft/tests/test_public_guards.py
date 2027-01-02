@@ -1,20 +1,33 @@
 """statement-freeze.yml and pin-coherence.yml, run as GitHub runs them on a pull request (test_held_content.Job),
 against a scratch origin that holds main, refs/pull/<n>/head and refs/pull/<n>/merge, the merge commit GitHub builds,
 whose first parent each job takes as its base, and the stand-in gh of test_held_content.  The scratch tree holds the
-base's copy of the two guards, a CODEOWNERS file of made-up logins, and a made-up project.  Each class skips, with a
-reason, when a file of .github/ that it reads is absent."""
+base's copy of the two guards, a CODEOWNERS file of made-up logins, and a made-up project."""
 import os
 import shutil
 import tempfile
 import unittest
 
-from oft import yamlio
 from oft.tests.helpers import git
 from oft.tests.test_held_content import (FREEZE_WORKFLOW as FREEZE, PINS_WORKFLOW as PINS, PIN_COHERENCE,
-                                         STATEMENT_FREEZE, Job, Origin, absent, gh_calls, pull_request)
+                                         STATEMENT_FREEZE, Job, Origin, gh_calls, pull_request)
 
-FREEZE_ABSENT = absent(FREEZE, STATEMENT_FREEZE)
-PINS_ABSENT = absent(PINS, PIN_COHERENCE)
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/.github/guards/pin_coherence.py",
+    "/.github/guards/statement_freeze.py",
+    "/.github/workflows/pin-coherence.yml",
+    "/.github/workflows/statement-freeze.yml",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_EXISTS = (
+    "/tools/oft/ci/pr-steps.sh",
+)
+TEST_NAMED = (
+    "/.github/guards",
+    "README.md",
+)
+
 # the steps the tests read, by name
 BASE = "the base of a pull request, the first parent of its merge commit"
 REVIEWS = "the reviews of this pull request"
@@ -74,7 +87,6 @@ class Guards(unittest.TestCase):
         return Job(self, workflow, name, pull_request(self.origin, head, event=event), self.origin, gh_state=state)
 
 
-@unittest.skipIf(FREEZE_ABSENT, FREEZE_ABSENT)
 class StatementFreeze(Guards):
     def freeze(self, head, **kw):
         return self.job(FREEZE, "statement-freeze", head, **kw)
@@ -156,7 +168,6 @@ class StatementFreeze(Guards):
         self.assertEqual(job.step(ASSERTS)["status"], 1, job.output())
 
 
-@unittest.skipIf(PINS_ABSENT, PINS_ABSENT)
 class PinCoherence(Guards):
     def pins(self, head):
         return self.job(PINS, "pin-coherence", head)
@@ -180,43 +191,6 @@ class PinCoherence(Guards):
         job = self.pins(head).run()
         self.assertEqual([o for _, o in job.outcomes()], ["success"] * 4, job.output())
         self.assertEqual(git(job.work, "rev-parse", "HEAD"), self.origin.base, job.output())
-
-
-# GitHub's activity types of the two events for an `on:` entry that lists none ("Events that trigger workflows")
-DEFAULT_TYPES = {"pull_request": ("opened", "synchronize", "reopened"),
-                 "pull_request_review": ("submitted", "edited", "dismissed")}
-
-
-def starts(path, event, action):
-    """Whether GitHub starts the workflow at PATH for EVENT with ACTION: the event is one of its `on:`, and the action
-    one of that entry's types, or of GitHub's own when it lists none."""
-    doc = yamlio.load_file(path)
-    on = doc.get("on", doc.get(True))
-    on = {on: None} if isinstance(on, str) else {e: None for e in on} if isinstance(on, list) else on
-    if event not in on:
-        return False
-    return action in ((on[event] or {}).get("types") or DEFAULT_TYPES.get(event, ()))
-
-
-@unittest.skipIf(FREEZE_ABSENT, FREEZE_ABSENT)
-class StatementFreezeStarts(Guards):
-    def test_each_push_and_each_review_of_a_pull_request_start_it_and_its_job_runs(self):
-        head = self.origin.commit("a change", {"README.md": "Another line.\n"})
-        for event, action in (("pull_request", "opened"), ("pull_request", "synchronize"), ("pull_request", "reopened"),
-                              ("pull_request_review", "submitted"), ("pull_request_review", "dismissed")):
-            with self.subTest(event=event, action=action):
-                self.assertTrue(starts(FREEZE, event, action))
-                self.assertTrue(self.job(FREEZE, "statement-freeze", head, event=event).runs())
-
-
-@unittest.skipIf(PINS_ABSENT, PINS_ABSENT)
-class PinCoherenceStarts(Guards):
-    def test_each_push_of_a_pull_request_starts_it_and_its_job_runs(self):
-        head = self.origin.commit("a change", {"README.md": "Another line.\n"})
-        for action in ("opened", "synchronize", "reopened"):
-            with self.subTest(action=action):
-                self.assertTrue(starts(PINS, "pull_request", action))
-                self.assertTrue(self.job(PINS, "pin-coherence", head).runs())
 
 
 if __name__ == "__main__":

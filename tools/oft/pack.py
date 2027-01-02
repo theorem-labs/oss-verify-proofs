@@ -102,16 +102,15 @@ CAP = 210
 # to and not the 6-hour limit itself, because a unit grows between runs: over the two runs of that day one
 # unit went from 274 minutes to 302 and another from 191 to 260, so a unit at 300 could be cancelled on a
 # slower day.
-#   cluster_units reads the cap too, for a merge queue group, a pull request into a main that merges through one, and
-# the internal repository's release check: a unit it names gets no hosted job there, which would be cancelled before
-# its check ends, and its verdict is the marker of its check on the build cluster (plan.json's `cluster`).  pr.yml's
-# elsewhere step keeps one answer for the whole run: when it refuses the run's markers, a merge queue group whose
-# `cluster` holds a unit fails before any check job starts, and a queued pull request's run takes only the units of
-# `cluster` out (plan.drop_units), for the group.  release-check.yml reads the marker on its commit for each unit of
-# `cluster` with plan.vm_evidence_units.  cluster_units names each unit too_long_for_hosted names, by the rule above,
-# and each unit the sweep has no finished reading of whose longest build-cluster check on 16 CPUs or more, projected
-# to the runner's 16, is over the cap in seconds; a check on fewer CPUs counts as none (at_16 says why).  Any other
-# unit stays on the hosted runner, and one that neither table reads gets a job of its own there (unmeasured).
+#   cluster_units reads the cap too, for a merge queue group and a pull request into a main that merges through one: a
+# unit it names gets no hosted job there, which would be cancelled before its check ends, and its verdict is the
+# marker of its check on the build cluster (plan.json's `cluster`).  pr.yml's elsewhere step keeps one answer for the
+# whole run: when it refuses the run's markers, a merge queue group whose `cluster` holds a unit fails before any
+# check job starts, and a queued pull request's run takes only the units of `cluster` out (plan.drop_units), for the
+# group.  cluster_units names each unit too_long_for_hosted names, by the rule above, and each unit the sweep has no
+# finished reading of whose longest build-cluster check on 16 CPUs or more, projected to the runner's 16, is over the
+# cap in seconds; a check on fewer CPUs counts as none (at_16 says why).  Any other unit stays on the hosted runner,
+# and one that neither table reads gets a job of its own there (unmeasured).
 HOSTED_CAP = 240
 
 # The build cluster's readings: each passing run of a unit's full check there, as the unit, the run as the build
@@ -122,8 +121,7 @@ HOSTED_CAP = 240
 # that directory.  keys.NOT_THE_CHECKER leaves every file of templates/ but the two dune templates out of
 # keys.checker, so a reading added moves no unit's key; neither release gate hashes it (each gate's oft_files takes
 # no file of templates/ but the two dune templates), where a row in pack.py, which both gates hash, would need a
-# reviewed row in each gate for every new reading; plan.PLANNER does not name it, so a push that adds a reading keeps
-# release-check.yml's queue credit; generate reads a template by its name alone (render.blocks), and
+# reviewed row in each gate for every new reading; generate reads a template by its name alone (render.blocks), and
 # tools/publish/plan.py's rendering files leave it out.  A row names a unit, so the release cut writes the file with
 # the rows of the units the release carries alone (release_tree.cut_cluster_times).
 CLUSTER_TIMES_TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "cluster-times.tsv")

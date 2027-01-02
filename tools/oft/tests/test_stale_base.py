@@ -16,6 +16,45 @@ from oft import keys, layout, paths
 from oft.tests import stale_base
 from oft.tests.helpers import REPO
 
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_PATHS = {"/tools": "tools.paths"}
+TEST_NAMED = (
+    "/.gitattributes",
+    "/.github/actions/plan-drafts/action.yml",
+    "/.github/review/skills/ce-noslop/SKILL.md",
+    "/.gitignore",
+    "/AGENTS.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+    "/LICENSES/anthropic-proofs-LICENSE",
+    "/LICENSES/anthropic-proofs-LICENSE-MIT",
+    "/LICENSES/anthropic-proofs-NOTICE",
+    "/LICENSES/coq-community-huffman-LICENSE",
+    "/NOTICE",
+    "/SECURITY.md",
+    "/analyses/failure-handlers/README.md",
+    "/analyses/failure-handlers/failure_handlers.tsv",
+    "/analyses/harness-checks/README.md",
+    "/common/dune",
+    "/dev/licence/made_from.py",
+    "/docs/checking.md",
+    "/dune-project",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tests/check.sh",
+    "/theorem",
+    "/theories/dune",
+    "/toolchain/allowed-axioms.txt",
+    "/toolchain/checker.Dockerfile",
+    "/workflow_steps/main_gate.py",
+)
+
 TOOLS = os.path.join(REPO, "tools")
 REPO_NAME = "acme/proofs"
 BASE_REF = "main"
@@ -472,6 +511,7 @@ class TheRule(unittest.TestCase):
                 (".github/workflows/pr.yml", "the workflows"),
                 (".github/actions/plan-drafts/action.yml", "the workflows"),
                 (".github/review/skills/ce-noslop/SKILL.md", "the workflows"),
+                ("workflow_steps/main_gate.py", "the tools"),
                 (".claude/skills/review-facts/SKILL.md", "the tools"),
                 ("toolchain/checker.Dockerfile", "the toolchain"),
                 ("toolchain/allowed-axioms.txt", "the toolchain"),
@@ -555,8 +595,7 @@ class TheRule(unittest.TestCase):
         self.assertGreater(passed, 20)
 
     def test_every_shared_generated_file_is_passed_over(self):
-        """paths.SHARED: no pull request carries them, and no key holds them
-        (test_keys.test_the_shared_generated_files_are_in_no_key)."""
+        """paths.SHARED: no pull request carries them, and no key holds them."""
         for pattern in paths.SHARED:
             rel = pattern.replace("{project}", "zlib").replace("*", "x")
             with self.subTest(pattern=pattern):
@@ -566,13 +605,19 @@ class TheRule(unittest.TestCase):
     def test_every_file_of_the_checker_is_read_from_the_base(self):
         """keys.checker hashes every file of tools/ but the files keys.NOT_THE_CHECKER names; a check
         job runs all of tools/ from the base, so every one of them is read from it."""
-        for root, _dirs, files in os.walk(os.path.join(REPO, "tools")):
-            for name in files:
-                rel = os.path.relpath(os.path.join(root, name), REPO).replace(os.sep, "/")
-                if "/__pycache__/" in rel:
-                    continue
-                with self.subTest(path=rel):
-                    self.assertEqual(stale_base.feeds_the_checks(rel), "the tools")
+        if os.environ.get("OSSV_TEST_ACTION"):
+            # a test action lays its own inputs alone: the list of TEST_PATHS, which the exports of the tree give,
+            # stands for tools/
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), TEST_PATHS["/tools"])) as f:
+                rels = f.read().splitlines()
+        else:
+            rels = [os.path.relpath(os.path.join(root, name), REPO).replace(os.sep, "/")
+                    for root, _dirs, files in os.walk(TOOLS) for name in files]
+        for rel in rels:
+            if "/__pycache__/" in rel:
+                continue
+            with self.subTest(path=rel):
+                self.assertEqual(stale_base.feeds_the_checks(rel), "the tools")
 
     def test_this_runner_is_in_no_key(self):
         """It lives under tools/oft/tests/ because keys.NOT_THE_CHECKER names oft/tests/: a file anywhere else under

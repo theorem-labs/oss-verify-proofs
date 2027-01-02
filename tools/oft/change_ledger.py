@@ -59,14 +59,14 @@ Each figure comes from a record that was read, never from a typed number:
                         waiting on a tool, so a wait that two of them share counts once.  tool_hours is what
                         the sessions spent; this is how long the step itself waited
     wall_start, wall_end the first and the last timestamp of the row's transcripts
-    vcpu_hours          the VM samples given with --vm-samples (bin/ossv-sweep's notes/compute-ledger.tsv,
+    vcpu_hours          the VM samples given with --vm-samples (notes/compute-ledger.tsv,
                         ossv-idle-shutdown's notes/idle-stop.tsv) of each session's host and of each VM it drove, inside
                         the union of the spans of the row's sessions that name that machine: each interval between two
-                        samples of a machine under 45 minutes apart, times the vCPUs its machine type names
-                        (bin/ossv-stream-numbers counts VM time the same way).  idle-stop.tsv also names each
+                        samples of a machine under 45 minutes apart, times the vCPUs its machine type names.
+                        idle-stop.tsv also names each
                         sample's life (the VM's created and last_start, from GCE): two samples of different lives never
                         make an interval, and a life counts from its last start.  A deletion the compute inventory
-                        records (--vm-deletions: gone=, which bin/ossv-ledger writes) ends the life it falls in: less
+                        records (--vm-deletions: gone=) ends the life it falls in: less
                         than 45 minutes after the life's last sample, the time up to it counts; and after it a sample
                         of no known life begins another life, of no known start.
                         Each part of a span in which a machine may have run with no measurement is named in gaps.tsv:
@@ -170,7 +170,7 @@ ALREADY_TAGGED = "already tagged"
 ALREADY_TAGGED_STATUS = 3
 # an assistant turn longer than this counts as waiting_hours, not agent_hours: the agent was waiting, not working
 TURN_GAP = 600
-# two samples of a machine further apart than this mean it was stopped between them (bin/ossv-stream-numbers)
+# two samples of a machine further apart than this mean it was stopped between them
 SAMPLE_GAP = 2700
 # (ledger column, message.usage key)
 USAGE = (("input_tokens", "input"), ("output_tokens", "output"), ("cache_read", "cacheRead"),
@@ -1051,7 +1051,7 @@ GONE = re.compile(r"(?:^|,)gone=(\d\d)-(\d\d)T(\d\d):(\d\d)Z(?=,|$)")
 
 def read_deletions(paths):
     """{machine: [(month, day, hour, minute)]} of each deletion the compute inventories at paths record (--vm-deletions,
-    with no default: the one bin/ossv-vm kept through bin/ossv-ledger, whose place each change's inputs.tsv records;
+    with no default: each change's inputs.tsv records the place of the one it read;
     project, name, zone, machine, status, created, labels, where each deletion appends gone=MM-DDTHH:MMZ to the
     labels)."""
     out = collections.defaultdict(list)

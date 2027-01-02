@@ -2,6 +2,7 @@
 
 The table is the probe list of this check's reviews, each form one row."""
 import base64
+import contextlib
 import datetime
 import email.message
 import hashlib
@@ -9,6 +10,7 @@ import html
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,11 +18,29 @@ import unicodedata
 import unittest
 import urllib.error
 import urllib.parse
+from unittest import mock
 
 from oft import disclosure, facts, lint, schema, yamlio
 from oft.tests import public_before_hold_rows as rows_check
 from oft.tests.helpers import (HELD_PATCH, HELD_PAYLOAD, HERE, OWN_RECIPE, Tree, add_findings, edit, folded, git,
                                git_commit, git_repo, own_recipe, patch_copies)
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("/tools/oft/phrasebook.yaml",)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/CHANGELOG.md",
+    "/projects",
+    ".",
+    "README.md",
+    "/tools",
+)
+NO_ACTION_SKIP_REASONS = ("one CPU: the search runs in this process",)
 
 FINDING = "findings/zlib/checksum_fuzzer/stand-in-abort"
 HEADER = b"\0" * 6
@@ -193,6 +213,20 @@ class WholeHold(Finds, unittest.TestCase):
     def tearDownClass(cls):
         cls.t.close()
 
+    def test_the_needles_as_json_are_the_same_needles(self):
+        with Tree() as t:
+            add_findings(t)
+            edit(t, "projects/json/project.yaml", lambda d: d.update(private_harnesses=["fuzzer-parse_bjdata"]))
+            tree = facts.load(t.root)
+            needles = disclosure.needles(tree, facts.hold(tree))
+        needles.names.append(disclosure.Name("plain_halts", "a held statement", True, (("projects/json/",), ("m",))))
+        for part in ("names", "exact", "windows", "whole", "byte_windows", "held"):
+            self.assertTrue(getattr(needles, part), part)
+        text = json.dumps(disclosure.needles_json(needles), sort_keys=True)
+        self.assertEqual(disclosure.needles_from_json(json.loads(text)), needles)
+        self.assertEqual(json.dumps(disclosure.needles_json(disclosure.needles_from_json(json.loads(text))),
+                                    sort_keys=True), text)
+
     def test_every_form_of_a_copy_of_the_patch_holds_each_hunk(self):
         for how, data in patch_copies(HELD_PATCH).items():
             with self.subTest(how=how):
@@ -282,12 +316,12 @@ class WholeHold(Finds, unittest.TestCase):
         """The unwrap pass reads each blank once."""
         import time
         times = []
-        for size in (1 << 14, 1 << 16):
-            started = time.perf_counter()
+        for size in (1 << 12, 1 << 16):
+            started = time.process_time()
             disclosure.found("docs/pad.txt", (" " * size).encode("utf-16-le"), self.needles)
-            times.append(time.perf_counter() - started)
-        # four times the text must cost much less than sixteen times the time, as a quadratic pass would
-        self.assertLess(times[1], 10 * max(times[0], 0.01), times)
+            times.append(time.process_time() - started)
+        # sixteen times the text must cost much less than 256 times the time, as a quadratic pass would
+        self.assertLess(times[1], 60 * max(times[0], 0.01), times)
 
     def test_part_of_a_hunk_matches(self):
         """The changed lines alone, one side alone, a reversed diff and a -U0 diff each share a window with a hunk."""
@@ -814,9 +848,9 @@ class ClosedList(Finds, unittest.TestCase):
         line of hex, 262,144 blanks and one other character is searched in under a second."""
         import time
         text = "00112233445566778899aabbccddeeff" + " " * (1 << 18) + "x"
-        started = time.perf_counter()
+        started = time.process_time()
         self.found(text, rel="docs/pad.txt")
-        self.assertLess(time.perf_counter() - started, 1.0)
+        self.assertLess(time.process_time() - started, 1.0)
 
     def test_7_by_an_inputs_exact_bytes_or_its_sha256(self):
         sha = hashlib.sha256(self.data).hexdigest()
@@ -997,7 +1031,13 @@ class HeldFuzzTarget(Finds, unittest.TestCase):
 # the reviewed record of the fuzz targets, and statements, public releases carried before their project's hold
 # (disclosure's docstring), and a unit row of it for the fixture's zlib/checksum_fuzzer
 RECORD = "tools/publish/public-before-hold.tsv"
-ROW = "zlib/checksum_fuzzer\tv2026.10.0\t#12\n"
+
+
+def unit_row(release="v2026.10.0"):
+    return "zlib/checksum_fuzzer\t%s\t#12\n" % release
+
+
+ROW = unit_row()
 
 
 def statement_row(st, release="v2026.10.0", hold="#12"):
@@ -1186,14 +1226,16 @@ class RecordRefused(unittest.TestCase):
 
     def test_the_record_s_two_kinds_of_row(self):
         """A statement row may come before its unit row, and a statement may first be public in a later release than
-        its fuzz target."""
-        with tempfile.TemporaryDirectory(prefix="oft-test-") as d:
-            path = os.path.join(d, "record.tsv")
-            with open(path, "w") as f:
-                f.write("# a comment\n\n" + statement_row("asan_agrees", "v2026.11.0") + ROW)
-            self.assertEqual(disclosure.public_before_hold(path), disclosure.Record(
-                {("zlib", "checksum_fuzzer"): ("v2026.10.0", 12)},
-                {("zlib", "checksum_fuzzer", "asan_agrees"): ("v2026.11.0", 12)}))
+        its fuzz target: a month has no leading zero, and the releases are in the order of their numbers."""
+        for unit, statement in (("v2026.10.0", "v2026.11.0"), ("v2026.12.5", "v2027.1.0"), ("v2027.9.0", "v2027.10.0")):
+            with self.subTest(unit=unit, statement=statement), tempfile.TemporaryDirectory(prefix="oft-test-") as d:
+                path = os.path.join(d, "record.tsv")
+                with open(path, "w") as f:
+                    f.write("# a comment\n\n" + statement_row("asan_agrees", statement)
+                            + unit_row(unit))
+                self.assertEqual(disclosure.public_before_hold(path), disclosure.Record(
+                    {("zlib", "checksum_fuzzer"): (unit, 12)},
+                    {("zlib", "checksum_fuzzer", "asan_agrees"): (statement, 12)}))
 
     def assertNeedle(self, needles):
         for text, label in CHECKSUM_FUZZER.items():
@@ -1207,6 +1249,7 @@ class RecordRefused(unittest.TestCase):
         for record in ("zlib/checksum_fuzzer\tv2026.10.0\n", "zlib/checksum_fuzzer\t2026.10.0\t#12\n",
                        "zlib/checksum_fuzzer\tv2026.10.0-rc.2\t#12\n", "zlib/checksum_fuzzer\tv2026.10.0\t12\n",
                        "zlib/checksum_fuzzer v2026.10.0 #12\n", "zlib\tv2026.10.0\t#12\n", ROW + ROW,
+                       unit_row("v2027.01.0"), unit_row("v2027.0.0"), unit_row("v2027.13.0"),
                        ROW.replace("\n", "\r\n"), ROW + "a line that is no row\n", " " + ROW,
                        # statement rows that are no row, or that do not fit their unit row
                        ROW + "zlib/checksum_fuzzer/Asan_agrees\tv2026.10.0\t#12\n",
@@ -1215,7 +1258,8 @@ class RecordRefused(unittest.TestCase):
                        statement_row("asan_agrees"),
                        "zlib/api-driver\tv2026.10.0\t#12\n" + statement_row("asan_agrees"),
                        ROW + statement_row("asan_agrees", hold="#13"),
-                       ROW + statement_row("asan_agrees", release="v2026.09.9"),
+                       unit_row("v2027.1.0") + statement_row("asan_agrees", release="v2026.12.5"),
+                       unit_row("v2027.10.0") + statement_row("asan_agrees", release="v2027.9.0"),
                        ROW + statement_row("asan_agrees") + statement_row("asan_agrees"),
                        ROW + statement_row("asan_agrees") + statement_row("asan_agrees", release="v2026.11.0")):
             with self.subTest(record=record):
@@ -1254,16 +1298,23 @@ class StandInPublic:
     def holds(self, tag, unit):
         return unit in self.trees.get(tag, {})
 
+    def statements(self, tag, unit):
+        return sorted(self.trees[tag][unit]) if self.holds(tag, unit) else None
+
     def lists(self, tag, unit, statement):
         return statement in self.trees.get(tag, {}).get(unit, ())
 
 
 class StandInHistory:
     """public_before_hold_rows.History's methods over merges ({number: (commit, when)}) and private ({(rev, project):
-    True, False or None}), or raising Unchecked(down) when down is a reason."""
+    True, False or None}), or raising Unchecked(down) when down is a reason; change is the number of the pull request
+    that the run checks, which no commit names yet."""
 
-    def __init__(self, merges, private, down=None):
-        self.merges, self._private, self.down = merges, private, down
+    def __init__(self, merges, private, down=None, change=None):
+        self.merges, self._private, self.down, self.change = merges, private, down, change
+
+    def pending(self, number):
+        return number == self.change
 
     def merge(self, number):
         if self.down or number not in self.merges:
@@ -1339,6 +1390,88 @@ class RowCheck(unittest.TestCase):
         self.assertEqual(problems, [
             "zlib/checksum_fuzzer\tv2026.10.0\t#12: the public release cannot be checked here: no network",
             "zlib/checksum_fuzzer\tv2026.10.0\t#12: the hold's merge cannot be checked here: no commit names #12"])
+
+
+class FactsFile(unittest.TestCase):
+    """The facts file of public_before_hold_rows.py, by its command over stand-ins for GitHub and the history, and the
+    rows checked by it alone, as in a test action."""
+
+    ROWS = ("zlib/checksum_fuzzer\tv2026.10.0\t#12\nzlib/checksum_fuzzer/asan_agrees\tv2026.10.0\t#12\n"
+            "zlib/checksum_fuzzer/plain_halts\tv2026.11.0\t#12\n")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="oft-test-")
+        self.addCleanup(tmp.cleanup)
+        self.record, self.path = (os.path.join(tmp.name, p) for p in (disclosure.PUBLIC_BEFORE_HOLD, rows_check.FACTS))
+        os.makedirs(os.path.dirname(self.record))
+        self.write(self.record, self.ROWS)
+        self.enterContext(mock.patch.object(rows_check, "REPO", tmp.name))
+
+    def write(self, path, text):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def command(self, mode, commit=RowCheck.MERGE, merged=_utc(2026, 11, 17), trees=RowCheck.TREES, change=None):
+        """(why the command stopped, None where it did not; the text of the file after it)."""
+        live = (StandInPublic(RowCheck.RELEASES, trees), StandInHistory(
+            {12: (commit, merged)}, {(commit, "zlib"): True, (commit + "^1", "zlib"): False}, change=change))
+        why = None
+        with mock.patch.object(rows_check, "live", lambda: live), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                rows_check.main([mode])
+            except SystemExit as e:
+                why = e.code
+        with open(self.path, encoding="utf-8") as f:
+            return why, f.read()
+
+    def by_the_facts(self):
+        """The problems of each row of the record by the file alone."""
+        found = rows_check.rows(disclosure.public_before_hold(self.record))
+        self.assertEqual(len(found), 3)
+        return [p for row in found for p in rows_check.Facts(self.path).check(*row)]
+
+    def test_a_row_that_the_facts_contradict_or_lack_is_refused_naming_it_and_the_command(self):
+        _, text = self.command("--write")
+        self.assertEqual(self.by_the_facts(), [])
+        unit, wrong = "zlib/checksum_fuzzer", json.loads(text)
+        for what in ("private", "private_before"):
+            wrong["holds"]["12"][what]["zlib"] = not wrong["holds"]["12"][what]["zlib"]
+        for held, row, word in (
+                (text, (unit, "v2026.11.0", 12), "v2026.11.0 is not the first"),
+                (text, (unit, "v2026.10.0", 12, "plain_halts"), "whose `statements` lists plain_halts"),
+                (text, (unit, "v2026.12.0", 12), "v2026.12.0 is no published release"),
+                (text, ("zlib/api-driver", "v2026.11.0", 12), "the facts name no fuzz target zlib/api-driver"),
+                (text, (unit, "v2026.10.0", 13), "the facts name no hold #13"),
+                (json.dumps(wrong), (unit, "v2026.10.0", 12), "does not say `release: private` at #12's merge"),
+                (json.dumps(wrong), (unit, "v2026.10.0", 12), "#12 did not begin the hold")):
+            with self.subTest(word=word):
+                self.write(self.path, held)
+                problems = rows_check.Facts(self.path).check(*row)
+                self.assertTrue(any(word in p for p in problems), problems)
+                for problem in problems:
+                    self.assertTrue(problem.startswith("/".join((row[0], *row[3:])) + "\t"), problem)
+                    self.assertIn("`%s`" % rows_check.WRITE, problem)
+
+    def test_check_shows_what_differs_and_neither_mode_writes_where_a_row_is_false(self):
+        _, text = self.command("--write")
+        self.assertEqual(self.command("--check"), (None, text))
+        other = {**RowCheck.TREES, "v2026.11.0": {"zlib/checksum_fuzzer": {"asan_agrees", "plain_halts", "new"}}}
+        why, after = self.command("--check", trees=other)
+        self.assertRegex(why, r'(?s)\n\+ *"new",\n.*%s' % re.escape(rows_check.WRITE))
+        self.assertEqual(after, text)
+        self.write(self.record, self.ROWS.replace("asan_agrees\tv2026.10.0", "asan_agrees\tv2026.11.0"))
+        for mode in ("--write", "--check"):
+            why, after = self.command(mode)
+            self.assertIn("zlib/checksum_fuzzer/asan_agrees\tv2026.11.0\t#12: v2026.10.0, published before", why)
+            self.assertEqual(after, text)
+
+    def test_the_facts_of_a_hold_not_merged_yet_stand_as_its_merge_commit_is_built_anew_till_it_is_merged(self):
+        _, text = self.command("--write", change=12)
+        self.assertEqual({k: json.loads(text)["holds"]["12"][k] for k in ("merge", "merged")},
+                         {"merge": "#12", "merged": None})
+        self.assertEqual(self.command("--check", commit="d" * 40, merged=_utc(2026, 11, 18), change=12), (None, text))
+        self.assertEqual(self.by_the_facts(), [])
+        self.assertIn('-   "merge": "#12",\n', self.command("--check")[0])
 
 
 REPO_API = "/repos/theorem-labs/oss-verify-proofs"
@@ -1654,6 +1787,7 @@ class HistoryReads(unittest.TestCase):
         self.assertEqual(commit, head)
         self.assertEqual(when, rows_check._when(git(self.root, "log", "-1", "--format=%cI", head)))
         self.assertEqual((history.private(commit, "json"), history.private(commit + "^1", "json")), (True, False))
+        self.assertEqual([history.pending(number) for number in (15, 12, 16)], [True, False, False])
         for history, number in ((rows_check.History(self.root), 15), (rows_check.History(self.root, change=15), 16)):
             with self.subTest(change=history.change, number=number):
                 with self.assertRaisesRegex(rows_check.Unchecked, "not merged into the main this clone holds"):

@@ -31,8 +31,9 @@ fi
 # base does not know, do not; the count is of fuzz targets with a proof.)
 #
 # A change may not name itself for that.  The base names it, in base/tools/oft/migration-pin.yaml, by a
-# digest of the approved change's tools/ and theories/ (below): setting that file is its own reviewed pull
-# request, and the pin is compared with this tree before anything of the change runs.  Two counts must
+# digest of the change's tools/ and theories/ (below): setting that file is its own reviewed pull
+# request, or on theorem-labs/oss-verify-proofs a commit below the release, which counts for that release alone
+# (RELEASE_PIN), and the pin is compared with this tree before anything of the change runs.  Two counts must
 # agree with it: the base's tools read no fuzz target with a proof in this tree, and the change's own read
 # some.  The counts are a symptom, not the authority -- the pin is -- and neither count says the facts are
 # sound: what judges the tree is the lint, the plan and the check that follow, by the pinned tools.
@@ -94,7 +95,13 @@ count() {
   case "$out" in ''|*[!0-9]*) return 1 ;; esac
   echo "$out"
 }
-pinned > "$RUNNER_TEMP/pin.txt" || { echo "::error::the base's migration pin cannot be read"; exit 1; }
+if [ "${GITHUB_REPOSITORY:-}" = theorem-labs/oss-verify-proofs ] && [ "${RELEASE_PIN:-}" != true ]; then
+  # a pin stays on public main after its release, where it authorizes no other change (the plan job's base step says
+  # which merge is a release's): the four empty lines of a base with no pin
+  printf '\n\n\n\n' > "$RUNNER_TEMP/pin.txt"
+else
+  pinned > "$RUNNER_TEMP/pin.txt" || { echo "::error::the base's migration pin cannot be read"; exit 1; }
+fi
 # each value exactly as the pin has it: `deferred ` is another word
 { IFS= read -r pin; IFS= read -r pin_check; IFS= read -r pin_tree; IFS= read -r pin_record; } \
   < "$RUNNER_TEMP/pin.txt"

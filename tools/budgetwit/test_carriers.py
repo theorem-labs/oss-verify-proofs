@@ -6,6 +6,9 @@ import unittest
 
 from . import carriers, control, units
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("carriers/YK15FixedRob.v.in",)
+
 
 def yk15_tree(root, third):
     """A fixed-ACFG YK15 carrier tree under root whose node_ok ends with the conjunct THIRD (or none)."""

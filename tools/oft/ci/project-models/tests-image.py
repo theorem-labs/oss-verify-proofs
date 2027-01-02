@@ -1,7 +1,8 @@
 """tests-image.py ROOT BEFORE LISTED | tests-image.py --image REPO REV | tests-image.py --name: the test image's one pin,
 tests_image in [ossv_platforms] of Buck2's local configuration (the file .buckconfig with the suffix .local at the root),
-read from a commit's tree (.github/workflows/images.yml's header).  This docstring is the one statement of what the
-reader reads and refuses; the workflows, the scripts and the documents that call it point here.
+read from a commit's tree (.github/workflows/images.yml's header), and the place of shared_image, the image of the
+shared pool's actions, in the same section.  This docstring is the one statement of what the reader reads and refuses;
+the workflows, the scripts and the documents that call it point here.
 
 ROOT BEFORE LISTED is model-projects.py's form: ROOT the git repository whose HEAD is the change, BEFORE the commit to
 compare it with ("" for none) and LISTED the file of changed paths ("" for none: the file is compared whatever
@@ -22,16 +23,29 @@ number.  Each of these exits 1 with an ::error:: line, so that no caller takes a
 nor this file's value for the one Buck2 takes:
   - a failed read, a file that is no regular file (git mode 100644 or 100755) and a file that is not UTF-8 text;
   - an include line, <file:...> or <?file:...>, naming each: Buck2 reads an included file's keys as the including
-    file's, and this script reads this file alone;
+    file's, and tests_image is read from this file alone;
   - tests_image under any section but [ossv_platforms], or before every section, naming each line, as stage 1's guard
     allows the key in [ossv_platforms] alone: a name with blanks inside its brackets, such as [ ossv_platforms ], is
     another section, as the guard and the pinned Buck2 (parse_section_marker) both read it untrimmed;
   - a second tests_image line of [ossv_platforms], whole, split by a backslash or in a second block of the section,
     naming every tests_image line of the section: one value is the pin.
+
+ROOT BEFORE LISTED also reads shared_image, at HEAD alone, over each file that Buck2 reads the root's configuration
+from: each file under .buckconfig.d/, .buckconfig and the local file, with each file that one of them includes, named
+from the including file's folder (shared_at).  Buck2 takes a key's last value over them all, so one line of the local
+file's [ossv_platforms] may set it.  Each other line that sets it, both lines where that section sets it twice, each
+include line of the local file, and an include that names no path inside the tree are refused, naming the file and the
+line, and so is a file that cannot be read as above or that lies under a symbolic link.  A tree that sets the key
+nowhere passes, as a release does, which has no local file, and so does a change that removes the key.  The value is
+neither printed nor judged.  --image leaves the key unread: the clone of images.yml's verify-pins holds the blob of the
+local file alone, and no credential to fetch another.
+
 It sits in the project-models action's folder because keys.NOT_THE_CHECKER leaves that folder out whole: no check
 opens this script, and a change to it moves no unit's key.
 """
 import collections
+import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -40,6 +54,8 @@ import sys
 # and a scheme with its image as a link.
 LOCAL = ".buckconfig" ".local"
 SECTION, KEY = "[ossv_platforms]", "tests_image"
+# The root's other configuration files, and the key that is read over them all
+ROOT_FILE, FOLDER, SHARED = ".buckconfig", ".buckconfig.d", "shared_image"
 # Rust's str::trim, which Buck2 applies to each line, key and value: the characters of Unicode's White_Space property.
 WHITESPACE = "\t\n\v\f\r \x85\xa0\u1680" + "".join(map(chr, range(0x2000, 0x200B))) + "\u2028\u2029\u202f\u205f\u3000"
 # Buck2's include, which it finds anywhere in a line that is neither a section nor a key
@@ -53,31 +69,48 @@ SCHEMED = re.compile(r"([a-z][a-z0-9+.-]*)://(.*)", re.S)
 
 
 class Refused(Exception):
-    """The pin cannot be read, or names the package in a form that no check takes."""
+    """The pin cannot be read, or names the package in a form that no check takes, or shared_image is set out of its
+    place."""
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], capture_output=True)
+    # git reads the path :/x of a commit as x unless told that paths are literal, and then lists no file there
+    return subprocess.run(["git", "--literal-pathspecs", "-C", repo, *args], capture_output=True)
 
 
-def text_at(repo, rev):
-    """The file's text at rev, or "" where rev's tree has no such path."""
-    listed = git(repo, "ls-tree", "-z", rev, "--", LOCAL)
+def entries(repo, rev, option, *paths):
+    """What `git ls-tree OPTION` lists at rev for paths, the last of them the one asked for: {path: (its git mode, its
+    kind, its object's id)}."""
+    listed = git(repo, "ls-tree", "-z", option, rev, "--", *paths)
     if listed.returncode:
-        raise Refused("git ls-tree cannot list %s at %s: %s" % (LOCAL, rev, listed.stderr.decode(errors="replace")))
-    if not listed.stdout:
+        raise Refused("git ls-tree cannot list %s at %s: %s" % (paths[-1], rev, listed.stderr.decode(errors="replace")))
+    split = (entry.split(b"\t", 1) for entry in listed.stdout.split(b"\0")[:-1])
+    return {os.fsdecode(path): tuple(about.decode().split()) for about, path in split}
+
+
+def text_at(repo, rev, path=LOCAL):
+    """The text of the file path at rev, or "" where rev's tree has no such path."""
+    parts = path.split("/")
+    folders = ["/".join(parts[:end]) for end in range(1, len(parts))]
+    found = entries(repo, rev, "-t", *folders, path)
+    for folder in folders:
+        # git lists nothing under a link, where a checkout holds the link's target
+        if folder in found and found[folder][1] != "tree":
+            raise Refused("%s at %s is under %s, which is no folder (git mode %s)" % (path, rev, folder,
+                                                                                      found[folder][0]))
+    if path not in found:
         return ""
-    mode, kind, blob = listed.stdout.split(b"\t", 1)[0].split()
-    if kind != b"blob" or mode not in (b"100644", b"100755"):
-        raise Refused("%s at %s is no regular file (git mode %s)" % (LOCAL, rev, mode.decode()))
-    read = git(repo, "cat-file", "blob", blob.decode())
+    mode, kind, blob = found[path]
+    if kind != "blob" or mode not in ("100644", "100755"):
+        raise Refused("%s at %s is no regular file (git mode %s)" % (path, rev, mode))
+    read = git(repo, "cat-file", "blob", blob)
     if read.returncode:
         raise Refused("%s at %s cannot be read, its blob %s neither in the clone nor fetched: %s"
-                      % (LOCAL, rev, blob.decode(), read.stderr.decode(errors="replace").strip()))
+                      % (path, rev, blob, read.stderr.decode(errors="replace").strip()))
     try:
         return read.stdout.decode("utf-8")
     except UnicodeDecodeError:
-        raise Refused("%s at %s is not UTF-8 text" % (LOCAL, rev)) from None
+        raise Refused("%s at %s is not UTF-8 text" % (path, rev)) from None
 
 
 # One line of the file as Buck2's parser reads it: the number of its first line, the line as joined, the section it is
@@ -118,11 +151,19 @@ def records(text):
     return out
 
 
+def included(record):
+    """The path that the record names where it is an include line, else None."""
+    if record.key is not None or record.line.startswith("["):
+        return None
+    m = INCLUDE.search(record.line)
+    return m and m.group(2)
+
+
 def value_of(text):
     """tests_image of SECTION in text, as Buck2 reads a key, or "" for none; the module's docstring gives what it
     refuses, and each refusal names its records."""
     rows = records(text)
-    includes = [r for r in rows if r.key is None and not r.line.startswith("[") and INCLUDE.search(r.line)]
+    includes = [r for r in rows if included(r)]
     if includes:
         raise Refused("%s has the include %s: Buck2 takes the included file's keys as this file's, and the test "
                       "image's pin is read from this file alone"
@@ -138,6 +179,39 @@ def value_of(text):
         raise Refused("%s sets %s of %s %d times, %s: one value is the pin"
                       % (LOCAL, KEY, SECTION, len(pins), "; ".join("line %d, %s" % (r.number, r.line) for r in pins)))
     return pins[0].value if pins else ""
+
+
+def shared_at(repo, rev):
+    """shared_image of SECTION at rev, as Buck2 reads a key over the root's configuration files, or None where no line
+    sets it; the module's docstring gives what it refuses, and the refusal names each line."""
+    files = [(path, None) for path in (*entries(repo, rev, "-r", FOLDER), ROOT_FILE, LOCAL)]
+    home, astray, followed = [], [], set()
+    # each include line adds its file here, once, so that a cycle of includes ends
+    for path, by in files:
+        for r in records(text_at(repo, rev, path)):
+            line = "%s line %d, %s" % (path, r.number, r.line)
+            target = included(r)
+            if target:
+                file = posixpath.normpath(posixpath.join(posixpath.dirname(path), target))
+                if file == ".." or file.startswith(("/", "../")):
+                    raise Refused("%s, names no file of the commit's tree" % line)
+                if path == LOCAL and not by:
+                    astray.append("%s, an include line" % line)
+                if file not in followed:
+                    followed.add(file)
+                    files.append((file, path))
+            elif r.key == SHARED and by:
+                astray.append("%s, in a file that %s includes" % (line, by))
+            elif r.key == SHARED and (path, r.section) == (LOCAL, SECTION):
+                home.append(r)
+            elif r.key == SHARED:
+                astray.append("%s, under %s" % (line, r.section or "no section"))
+    if len(home) > 1:
+        astray += ["%s line %d, %s, under %s" % (LOCAL, r.number, r.line, SECTION) for r in home]
+    if astray:
+        raise Refused("%s may be set only on one line of %s in %s, which includes no file, but: %s"
+                      % (SHARED, SECTION, LOCAL, "; ".join(astray)))
+    return home[0].value if home else None
 
 
 def image_of(value):
@@ -164,9 +238,10 @@ def listed_here(listed):
 
 
 def move(root, before, listed):
-    """The two lines ROOT BEFORE LISTED prints (the module's docstring)."""
+    """The two lines ROOT BEFORE LISTED prints (the module's docstring); shared_image is read for its refusals alone."""
     now = value_of(text_at(root, "HEAD"))
     image = image_of(now)
+    shared_at(root, "HEAD")
     moved = False
     if listed_here(listed):
         was = value_of(text_at(root, before)) if before else ""

@@ -1,0 +1,40 @@
+{
+  "pull": {
+    "number": 40,
+    "base": {
+      "ref": "main",
+      "sha": "f92feaf8b7e68aee6304f51c1cf7187d89b62359"
+    },
+    "head": {
+      "ref": "prove/zstd-zstd_frame_info",
+      "sha": "7c5d27ed119c9bb8cba80476f1341070dbb4d83d",
+      "repo": {
+        "full_name": "contributor/oss-verify-proofs"
+      }
+    },
+    "user": {
+      "id": 40
+    }
+  },
+  "associated_pulls": [
+    {
+      "number": 40,
+      "base": {
+        "ref": "main",
+        "sha": "f92feaf8b7e68aee6304f51c1cf7187d89b62359"
+      },
+      "head": {
+        "ref": "prove/zstd-zstd_frame_info",
+        "sha": "7c5d27ed119c9bb8cba80476f1341070dbb4d83d",
+        "repo": {
+          "full_name": "contributor/oss-verify-proofs"
+        }
+      },
+      "user": {
+        "id": 40
+      }
+    }
+  ],
+  "activity": [],
+  "rules": []
+}

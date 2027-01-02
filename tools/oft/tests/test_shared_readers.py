@@ -19,10 +19,22 @@ from oft import facts, lps_impact, paths, release_tree
 from oft.tests import helpers
 from oft.tests.test_records import add_proof
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/.gitignore",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("README.md",)
+
 INDEX = ("harnesses.tsv", "proofs.tsv", "statements.tsv")
 # The statement the fixture gets a proof of, so that one of its units has a proof.
 PROVED = "zlib/checksum_fuzzer/plain_halts"
-# This tree's .gitignore, which GitignoreBlock reads: there is none where tools/oft stands alone.
+# This tree's .gitignore, which GitignoreBlock reads
 GITIGNORE = os.path.join(helpers.REPO, release_tree.GITIGNORE)
 # One path of each pattern of paths.SHARED, in its order, and a fuzz target's page, which no pattern names and which
 # this repository's main commits.
@@ -123,17 +135,14 @@ class GitignoreBlock(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        try:
-            with open(GITIGNORE, "rb") as f:
-                cls.data = f.read()
-        except FileNotFoundError:
-            cls.data = b""
+        with open(GITIGNORE, "rb") as f:
+            cls.data = f.read()
         cls.lines = cls.data.decode("utf-8").splitlines()
         cls.marked = release_tree.GITIGNORE_MARKER in cls.lines
 
     def test_this_repository_holds_the_block(self):
-        """The block is in this repository's tree, and not in any other tree: a release's, the public repository's, or
-        tools/oft alone, which has no .gitignore."""
+        """The block is in this repository's tree, and not in any other tree: a release's or the public
+        repository's."""
         internal = helpers.internal_paths()
         if internal:
             self.assertTrue(self.marked, "this tree holds %s, which `oft release-tree` drops, so it is this "

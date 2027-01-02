@@ -16,6 +16,21 @@ from oft import check, facts, layout, shapes
 from oft.tests.helpers import REPO, edit
 from oft.tests.test_lint import ZLIB_HARNESS, ported_tree, put_instance
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/theories/Shapes.v",
+    "/tools/oft/phrasebook.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/theories",
+    "/toolchain/allowed-axioms.txt",
+)
+
 UNIT = "zlib/checksum_fuzzer"
 DIST = {"distribution": {"argv0": "ab", "input_file": "in"}}
 PROG, FILE = "[Z_to_bv 8 97; Z_to_bv 8 98]", "[Z_to_bv 8 105; Z_to_bv 8 110]"

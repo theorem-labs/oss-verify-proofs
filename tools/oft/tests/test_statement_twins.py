@@ -7,6 +7,21 @@ import unittest
 from oft import facts, generate, names
 from oft.tests.helpers import edit, errors, tree
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("README.md",)
+
 HARNESS = "projects/zlib/checksum_fuzzer/harness.yaml"
 UNIT = "projects/zlib/checksum_fuzzer"
 SID = "zlib/checksum_fuzzer/"

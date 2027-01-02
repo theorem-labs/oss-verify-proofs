@@ -4,9 +4,9 @@ the job holds contents: read and packages: read alone (a); no job of pr.yml can 
 among them (b); the check job's one Actions cache step restores main's object store before its checkout, and no step of
 it saves an entry (c); and it downloads each draft binary itself, by the id of the artifact its own fetch-drafts leg
 uploaded, never by a name that another job of the run can upload under (e).  No job of pr.yml, of release-check.yml,
-of job-route-admission.yml in this repository's checkout, or of a workflow they call holds id-token: write unless
-ID_TOKEN_ALLOWED names it with the reason it runs no file of the change (d); pr.yml's corpus_rows job, the one such job,
-compares keys.checker of the base and of the head before it signs in (f).
+of ci.yml in this repository's checkout, or of a workflow they call holds id-token: write unless ID_TOKEN_ALLOWED names
+it with the reason it runs no file of the change (d); pr.yml's corpus_rows job compares keys.checker of the base and of
+the head before it signs in (f).
 
 In this repository pr.yml's job check_route checks each leg's build parts as a Job of the build cluster, through its
 internal local action, which calls agent-infra's CI route (Dispatch issue OSSV-1011, R3).  The route job holds
@@ -17,27 +17,67 @@ inputs or the command the route gives the Job (g).
 GitObjectsStoreTest holds where the object store of main that images.yml keeps is saved and restored, and what it
 holds (Dispatch issue OSSV-1117).
 
-Each test reads the workflows from WORKFLOWS when it starts, so that a control can point it at an edited copy.  They
-are in a checkout only, so these tests skip in tools/oft alone (the runner image's copy)."""
+CiYmlWorkflowTest and CiYmlExpressionsTest hold ci.yml, the new workflow of OSSV-1393's stage 1 (Dispatch issue
+OSSV-1395, task t1-ci), with stage 2's container job (OSSV-1396): each job's grant (CI_GRANTS), the order of its first
+steps and the base each job takes, its if: conditions and the jobs that run for each event, and each
+line that calls a CI command, read by that command's own parser.  ci.yml is internal and the release's cut removes it,
+so they skip where it is not there; they read it with helpers.workflow_yaml(), since it holds aliases.
+
+Each test reads the workflows from WORKFLOWS when it starts, so that a control can point it at an edited copy."""
+import contextlib
+import copy
+import importlib.util
+import io
+import itertools
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 from oft import yamlio
-from oft.tests.helpers import (INTERNAL, NO_HOME, PUBLIC, REPO, child_environment, gh_text, gh_value, git, git_commit,
-                               git_repo, with_scripts)
+from oft.tests.helpers import (GH_FUNCTIONS, INTERNAL, NO_HOME, NO_PR_YML, PUBLIC, REPO, child_environment, gh_text,
+                               gh_value, git, git_commit, git_repo, with_scripts, workflow_yaml)
 from oft.tests.test_facts_review_gate import evaluate
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/buck2/python/workflow_yaml.py",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/.github/actions",
+    "/.github/scripts/pr",
+    "/.github/workflows",
+    "/workflow_steps/lps-pin",
+)
+TEST_NAMED = (
+    "/.github",
+    "/buck2",
+    "/dev",
+    "/tools",
+    "/tools/oft/check.py",
+    "/tools/oft/lint.py",
+    ".",
+)
+NO_ACTION_SKIP_REASONS = ("no git",)
+CUT_SKIP_REASONS = (
+    "no dev/stream/: the public repository, whose pr.yml the cut made without the route jobs",
+    "no .github/workflows/ci.yml or buck2/internal/ to plant",
+    "no .github/workflows/ci.yml or buck2/internal/: the internal repository alone has them",
+    "no .github/workflows/pr.yml beside tools/oft",
+)
 
 # The folder every read of a workflow goes through; the folder two levels above it is the root with_scripts reads
 # .github/scripts/pr/ from
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
-NO_WORKFLOWS = "no .github/workflows: tools/oft without the checkout around it"
 # {"<workflow file>/<job>": "<why it runs no file of the change>"}: the jobs that may hold id-token: write.  A job that
 # needs it is added here with its reason; the reading below stays as it is.
 ID_TOKEN_ALLOWED = {
@@ -50,12 +90,10 @@ ID_TOKEN_ALLOWED = {
                           "the base's code and the tools that the plan named, the base's or the change's own only "
                           "where the base's migration pin names them by digest, and the change's proofs reach the Job "
                           "as data",
-    "job-route-admission.yml/job-route-admission": (
-        "it signs in through projects/805240912354/locations/global/workloadIdentityPools/rocq-callers/providers/"
-        "github-merge-group as " + "@".join(("rocq-merge-queue", "theorem-agent-infra.iam.gserviceaccount.com"))
-        + " for the cases of agent-infra's Job route (LINUX-2713), in a merge queue group whose head commit names "
-        "job-route-admission, and runs only the base's copy of tools/publish/job-route-admission/, which it checks "
-        "out at merge_group.base_sha and holds to that commit before the sign-in"),
+    "ci.yml/merge-group": "it only calls main's native-merge-group.yml, whose job client has the entry below",
+    "native-merge-group.yml/client": "it signs in with the code of the workflow's own commit, and the base's command, "
+                                     "which builds the change, runs in a sandbox that holds neither the job's token "
+                                     "request nor a sign-in",
 }
 
 # The route job (OSSV-1011), and the local action it calls from the base's checkout.  The cut strips the job from
@@ -67,21 +105,102 @@ ROUTE_JOB = "check_route"
 ROUTE_RESTARTS = "check_route_restarts"
 ROUTE_ACTION = ".github/actions/check-route"
 ROUTE_HERE = os.path.isdir(os.path.join(REPO, "dev", "stream"))
-NO_ROUTE = "no dev/stream/: the public repository, whose pr.yml the cut made without the route jobs"
-# the workflows an event starts whose jobs (d) reads, each with every workflow it calls.  job-route-admission.yml, the
-# merge queue's check of agent-infra's Job route, is internal: the cut removes it (release_tree.INTERNAL) but keeps
-# this module, whose names other released tests import.  So (d) reads it where it exists, and always in a checkout of
-# this repository (ROUTE_HERE), which fails without it; the public repository's checkout has neither
-ADMISSION = os.path.join(WORKFLOWS, "job-route-admission.yml")
-STARTED = ("pr.yml", "release-check.yml") + (
-    (os.path.basename(ADMISSION),) if ROUTE_HERE or os.path.exists(ADMISSION) else ())
+NO_ROUTE = CUT_SKIP_REASONS[0]
+# ci.yml, the new workflow, and buck2/internal/, the CI commands that
+# its lines call, are internal too, and the release's cut removes both, so each of ci.yml's entries below applies only
+# where both exist
+CI = os.path.join(WORKFLOWS, "ci.yml")
+CI_FOLDER = os.path.join(REPO, "buck2", "internal", "ci")
+PROXY_FOLDER = os.path.join(REPO, "buck2", "internal", "proxy")
+CI_HERE = os.path.exists(CI) and os.path.isdir(CI_FOLDER) and os.path.isdir(PROXY_FOLDER)
+# pr.yml where this tree has it, so that a case that reads other workflows beside it reads those in any tree
+PR_YML_HERE = ("pr.yml",) if os.path.exists(os.path.join(WORKFLOWS, "pr.yml")) else ()
+# the workflows an event starts whose jobs (d) reads, each with every workflow it calls
+STARTED = PR_YML_HERE + ("public-ci.yml", "release-check.yml") + (("ci.yml",) if CI_HERE else ())
+# {"ci.yml/<job>": {"<scope>: <level>": "<why>"}}: each job's permissions in ci.yml, exactly
+# (CiYmlWorkflowTest.test_each_job_holds_its_grant_exactly)
+CI_GRANTS = {
+    "ci.yml/plan": {"contents: read": "step b's reads of the merge commit, the base's and the head's sparse "
+                                      "checkouts, and a merge group's wheels from the pre-release pinned-inputs-v1"},
+    "ci.yml/drafts": {"contents: write": "the draft assets, which no other scope sees: it is the fourth caller of "
+                                         "the fetch-drafts.yml entry of CI rule 9 (ci-rules.md v427), for a pull "
+                                         "request, a push to main and a merge group; it fetches drafts before any "
+                                         "copyleft check, as pr.yml's fetch-drafts does only after lint, which is "
+                                         "harmless here because the repository is private and the release's cut "
+                                         "removes ci.yml"},
+    "ci.yml/build": {"contents: read": "step b's reads, the merge commit's parents that run.py base reads, the "
+                                       "checkouts, s-copy's fetch of the head's blobs, and the base's fetch code, "
+                                       "run.py fetch, the beside of run.py start and the rewrite of a lost archive by "
+                                       "run.py finish, whose git takes it for this repository's fixed "
+                                       "commits alone",
+                     "actions: read": "its own run alone: its jobs list, where run.py base and start read the plan "
+                                      "job's conclusion, since build runs beside it, and beside's reads of the run's "
+                                      "artifacts list and download of each draft's artifact as it comes",
+                     "pull-requests: read": "the labels of this pull request, which run.py start reads once: with "
+                                            "all-targets the run builds the targets of its own values too"},
+    "ci.yml/build-main": {"contents: read": "build's, for its steps: run.py fetch, the beside of run.py start and "
+                                            "run.py finish run the base's fetch code",
+                          "actions: read": "build's, for its steps"},
+    "ci.yml/ratchet": {"contents: read": "the checkout of main, and ratchet.py job's: its read of the merge commit, "
+                                         "its checkouts of the base and of a commit that it builds itself, and that "
+                                         "build's s-copy, run.py fetch, start and finish, as the build job's",
+                       "actions: read": "its own run: the record of its build job; and the side of the base, which "
+                                        "main's run at the base's commit left"},
+    "ci.yml/ratchet-main": {"contents: read": "the checkout of the push, ratchet_main.py's checkouts of earlier "
+                                              "commits of main, and its reads of the commits and of their pull "
+                                              "requests",
+                            "actions: read": "the sides and the verdicts that the pushes of earlier commits left, and "
+                                             "the records of their builds",
+                            "pull-requests: write": "the comment on each pull request since the last verdict, where a "
+                                                    "chain is longer"},
+    **dict.fromkeys(("ci.yml/ratchet-group", "ci.yml/ratchet-report"), {
+        "contents: read": "the checkout of the group's base, and ratchet.py group's read of the head's commit",
+        "actions: read": "the side or the record of this run's build, and the side of the base, which main's run at "
+                         "the base's commit or the base's own merge group left"}),
+    "ci.yml/post": {"checks: write": "the whole build check",
+                    "actions: read": "its own run alone: the run, its attempt, its jobs, its artifacts and their "
+                                     "download, under the ci.yml entry's condition 3 (ci-rules.md v431)",
+                    "contents: read": "step b's reads and the contents API's read of fetch_module.py at the base"},
+    "ci.yml/container-cases": {"contents: read": "step b's read of the merge commit, the contents API's read of "
+                                                 "fetch_module.py at the base, the head's checkout, the cases' "
+                                                 "fetch of its history with no blobs, and the wheels and the package "
+                                                 "from the pre-release pinned-inputs-v1"},
+    "ci.yml/reads": {"contents: read": "step b's reads, the contents API's read of fetch_module.py at the base, and "
+                                       "reads.py's fetches of this repository's refs, commits and files, and of "
+                                       "the wheels in the pre-release pinned-inputs-v1",
+                     "actions: read": "the runs, jobs and artifacts behind the records of publications, which "
+                                      "tools/publish/record checks",
+                     "deployments: read": "the deployment of each such run, which record checks",
+                     "attestations: read": "the attestations of the release images and of the test image",
+                     "packages: read": "the manifest of the private test image"},
+    "ci.yml/merge-group": {"contents: read": "the native job's checkouts and its stall guard's read of main",
+                           "id-token: write": "the native job's sign-in to Google Cloud as the merge queue's account",
+                           **{scope + ": read": "what the called workflow's job inputs may ask for, as OSSV-1397's "
+                                                "reads need it; the job that builds the change asks for none of them"
+                              for scope in ("actions", "attestations", "deployments", "packages")}},
+    "ci.yml/graph": {"contents: read": "the base's checkout and the stall guard's read of the run's own commit"},
+    "ci.yml/chain": {"actions: read": "the graphs in the artifacts of this merge group's run and of earlier ones",
+                     "contents: read": "the read of fetch_module.py, and that module's own read, at the base"},
+    "ci.yml/build-files": {"contents: read": "the head's checkout"},
+    "ci.yml/gate": {"contents: read": "step b's read of the merge commit and the contents API's read of fetch_module.py "
+                                      "at the base",
+                    "pull-requests: read": "main_gate.py's read of the pull request's labels"},
+}
+# the same job but for what starts it and the labels, which decide the head's build alone
+# (buck2/internal/ci/tests/test_ci_yml.py's build_start_problems)
+CI_GRANTS["ci.yml/second"] = {scope: why for scope, why in CI_GRANTS["ci.yml/build"].items()
+                              if scope != "pull-requests: read"}
 # a step's call of a local action, from this checkout or from the base's (the job's base/ worktree)
 LOCAL_ACTION = re.compile(r"\./(?:base/)?(\.github/actions/[A-Za-z0-9_.-]+)")
 # the step of the route job that packs the Job's inputs and writes its command (OSSV-1011, I2)
 PR_INPUTS = re.compile(r"ossv-verdicts[\"']?\s+pr-inputs\b")
-# what carries the job's token or a secret into a value: (g) holds the Job's inputs and command free of each
-CREDENTIAL = re.compile(r"\bsecrets\s*[.\[]|\bgithub\s*(?:\.\s*token\b|\[\s*'token'\s*\])|\bGH_TOKEN\b"
-                        r"|\bGITHUB_TOKEN\b", re.IGNORECASE)
+# the secrets context, whatever follows its name, in the text of a value or of a job; buck2/internal/ci/tests/
+# test_ci_jobs.py, which reads ci.yml's container job with the same pattern, holds the two equal
+SECRETS = re.compile(r"(?:\\[nrt]|\b)secrets\b", re.IGNORECASE)
+# what carries the job's token or a secret into a value: (g) holds the Job's inputs and command free of each.  SECRETS
+# leaves the token out, since jobs that it reads may hold it: the store's rule and ci.yml's container job
+CREDENTIAL = re.compile(SECRETS.pattern + r"|\bgithub\s*(?:\.\s*token\b|\[\s*'token'\s*\])|\btoJSON\s*\(\s*github\s*\)"
+                        r"|\bGH_TOKEN\b|\bGITHUB_TOKEN\b", re.IGNORECASE)
 
 # A token's grant as GitHub reads a permissions value: (the level of each scope it does not name, {scope: level}), each
 # level an index of LEVELS.  A mapping sets every scope it does not name to none; write-all writes every scope, id-token
@@ -92,8 +211,10 @@ NONE, READ, WRITE = range(len(LEVELS))
 # the jobs reading (b) names: three of those that run the change's code, which held actions: write for the merge
 # queue's watch until Dispatch issue INFRA-5358
 THE_THREE = ("lint", "check", "made_from")
-# a call of a workflow of this repository, which GitHub runs from the same commit as its caller
-CALL = re.compile(r"\./\.github/workflows/([A-Za-z0-9_.-]+\.ya?ml)")
+# a call of a workflow of this repository: of the caller's own commit, or of main's copy, for which the tests read this
+# tree's file, the copy that main holds after the merge
+CALL = re.compile(r"(?:\./(?!.*@)|%s/(?=.*@main$))\.github/workflows/([A-Za-z0-9_.-]+\.ya?ml)(?:@main)?"
+                  % re.escape(INTERNAL))
 # GitHub runs a chain of at most ten workflows; a deeper one is a loop or a mistake
 MAX_CHAIN = 10
 CACHE = re.compile(r"actions/cache(?:/restore|/save)?@", re.IGNORECASE)
@@ -135,16 +256,16 @@ def label(step, i):
 
 class PrCheckIsolationWorkflowTest(unittest.TestCase):
     def setUp(self):
-        if not os.path.isdir(WORKFLOWS):
-            self.skipTest(NO_WORKFLOWS)
         self.folder = WORKFLOWS
         self.docs, self.nodes = {}, {}
 
     def workflow(self, name):
         """The workflow file NAME of the folder, each step that runs a script of .github/scripts/pr/ given that
-        script's text."""
+        script's text; the test skips where NAME is a pr.yml that this tree lacks."""
+        if name == "pr.yml" and not PR_YML_HERE:
+            self.skipTest(NO_PR_YML)
         if name not in self.docs:
-            self.docs[name] = with_scripts(yamlio.load_file(os.path.join(self.folder, name)),
+            self.docs[name] = with_scripts(workflow_yaml().load_file(os.path.join(self.folder, name)),
                                            root=os.path.dirname(os.path.dirname(self.folder)))
         return self.docs[name]
 
@@ -159,7 +280,7 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
         one above it that the file holds."""
         if workflow not in self.nodes:
             with open(os.path.join(self.folder, workflow), encoding="utf-8") as f:
-                self.nodes[workflow] = yamlio.compose(f.read())
+                self.nodes[workflow] = workflow_yaml().compose(f.read())
         node, mark = self.nodes[workflow], None
         for key in keys:
             if isinstance(key, int) and getattr(node, "id", None) == "sequence" and key < len(node.value):
@@ -343,8 +464,8 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
 
     def test_no_job_holds_id_token_but_the_allowed(self):
         """(d) id-token: write lets a job ask GitHub for an identity token that a cloud trades for its credentials.
-        No job of pr.yml, release-check.yml, job-route-admission.yml in this repository's checkout (STARTED) or a
-        workflow they call holds it, but a job ID_TOKEN_ALLOWED names with its reason.  Each job's grant is read as
+        No job of a workflow of STARTED or a workflow they call holds it, but a job ID_TOKEN_ALLOWED names with its
+        reason.  Each job's grant is read as
         GitHub gives it: its own permissions, else its workflow's; write-all writes every scope; a called workflow's
         job never holds more than the job that calls it, and with no block of its own or of its workflow inherits that
         job's grant.
@@ -452,10 +573,10 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
     def test_no_token_reaches_the_route_job_s_inputs_or_command(self):
         """(g) The route gives its Job the inputs and the command that check_route hands its local action, and the
         Job's pod holds no GitHub token and no credential but the route's own account (R3).  So no value that reaches
-        them names secrets., github.token or GH_TOKEN: no with: of check_route's step that calls the action; no env:
-        or with: of a step whose outputs that with: reads, nor of the step that runs ossv-verdicts pr-inputs, which
-        packs the inputs and writes the command, nor the env: of the job or of the workflow, which those steps see;
-        and no env: or with: of a step of the local action, which passes them on to the route."""
+        them names the secrets context, github.token or GH_TOKEN: no with: of check_route's step that calls the action;
+        no env: or with: of a step whose outputs that with: reads, nor of the step that runs ossv-verdicts pr-inputs,
+        which packs the inputs and writes the command, nor the env: of the job or of the workflow, which those steps
+        see; and no env: or with: of a step of the local action, which passes them on to the route."""
         steps = self.job("pr.yml", ROUTE_JOB).get("steps") or []
         calls = [i for i, s in enumerate(steps)
                  if (m := LOCAL_ACTION.fullmatch(str(s.get("uses", "")).strip())) and m[1] == ROUTE_ACTION]
@@ -493,6 +614,16 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
                 read(a.get(key), "%s/action.yml" % ROUTE_ACTION, "the %s: of its step %r" % (key, label(a, j)))
         self.assertEqual(found, [], "values that bring a token to the inputs or the command of the route's Job:\n"
                          + "\n".join(found))
+
+    def test_each_use_of_the_secrets_context_and_of_the_job_s_token_is_a_credential(self):
+        for value in ("${{ secrets.X }}", "${{ secrets['X'] }}", "${{ secrets.* }}", "${{ toJSON(secrets) }}",
+                      "${{ toJson( secrets ) }}", "${{ format('{0}', secrets) }}", "${{ Secrets.X }}",
+                      ["${{\nsecrets.X }}"], "${{ github.token }}", "${{ github['token'] }}", "${{ toJSON(github) }}",
+                      "${{ fromJSON(toJson( github )).token }}", "$GH_TOKEN", "$GITHUB_TOKEN"):
+            with self.subTest(value=value):
+                self.assertTrue(CREDENTIAL.search(str(value)))
+        self.assertIsNone(CREDENTIAL.search("${{ steps.inputs.outputs.path }} $RUNNER_TEMP/inputs ${{ github.sha }} "
+                                            "${{ toJSON(github.event) }}"))
 
     def corpus_rows_steps(self):
         """(steps of pr.yml's corpus_rows job, [index of each google-github-actions/auth step], [index of each step
@@ -566,21 +697,19 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
 # The object store of main that images.yml's git_objects job keeps in the Actions cache, and that the whole-tree
 # checkouts of pr.yml and release-check.yml start from (GitObjectsStoreTest, Dispatch issue OSSV-1117): the prefix of
 # its keys; the public repository and the internal one by their ids (`gh api repos/{owner}/{repo} --jq .id`), and
-# another; the three files that save or restore it
+# another; the files that save or restore it
 STORE_PREFIX = "git-objects-v1-"
 PUBLIC_ID, INTERNAL_ID, OTHER_ID = "1430054678", "1425069221", "123456789"
-STORE_FILES = ("images.yml", "pr.yml", "release-check.yml")
+STORE_FILES = ("images.yml",) + PR_YML_HERE + ("release-check.yml",)
 SAVE = re.compile(r"actions/cache(?:/save)?@", re.IGNORECASE)
 RESTORE = re.compile(r"actions/cache(?:/restore)?@", re.IGNORECASE)
 CHECKOUT = re.compile(r"actions/checkout@", re.IGNORECASE)
 # a path that names a repository's .git folder
 GIT_DIR = re.compile(r"(?:^|/)\.git(?:/|$)")
-SECRETS = re.compile(r"\bsecrets\s*[.\[]")
 # a call of a status function: an if: without one waits for every job it needs, and is skipped when one is skipped
 STATUS_CALL = re.compile(r"\b(?:success|failure|always|cancelled)\s*\(")
 # the steps of images.yml's git_objects that T3 and T7 run, by their names
 FETCH_STEP = "main, one commit deep, in a repository with no working tree"
-KEY_STEP = "today's key"
 # T3: the ref the fetch step's run: fetches main into; the steps of pr.yml that print the store their checkout starts
 # from, by their name; and a ref their run: reads with rev-parse
 FETCHED_MAIN = re.compile(r"\+refs/heads/main:(refs/[^\"\s]+)")
@@ -600,14 +729,15 @@ PLAN_OUTPUTS = {"lint_files_left_out": "false", "made_from": "true", "repository
 # The keys job's outputs that start pr.yml's check (Dispatch issue OSSV-1029 moved oft plan into that job): a plan of
 # one unit with a leg of check, checked here, and no draft
 KEYS_OUTPUTS = {"units": "1", "plan": '[{"index": 0}]', "checked_elsewhere": "false", "draft_legs": "[]"}
-# GitHub's startsWith(), which ignores case, as test_pr_archive_check.py gives it: the one function the if: and env:
-# values these tests read call beside those of helpers.gh_value and test_facts_review_gate.evaluate
-STORE_FUNCTIONS = {"startsWith": lambda text, start: gh_text(text).lower().startswith(gh_text(start).lower())}
+# the one function the if: and env: values these tests read call beside those of helpers.gh_value and
+# test_facts_review_gate.evaluate
+STORE_FUNCTIONS = {"startsWith": GH_FUNCTIONS["startsWith"]}
 # T4's table: each step that restores the store, as (<file>, <job>, the step's name or id), and the runs on which it
 # may: GUARDED, in the public repository a push to main and the release App's release pull request from a branch of
 # that repository, and in the internal one every run (OSSV-1117's D1); EVERY, every run; QUEUE, a merge queue group
-# (pr.yml's private_ids, whose job runs there alone: Dispatch issue OSSV-636); MAIN, a push to main and a run by hand
-# (release-check.yml has no pull request trigger); SAVED, the runs on which git_objects keeps a store (store_saved).
+# (pr.yml's private_ids, whose job runs there alone: Dispatch issue OSSV-636); MAIN, in the public repository a push to
+# main and a run by hand (release-check.yml, whose jobs run in no other repository, has no pull request trigger);
+# SAVED, the runs on which git_objects keeps a store (store_saved).
 # The lint job's step after its restore is a row too: it reads the store, under an if: of its own.  Each row's runs are
 # read under each plan of STORE_PLANS (T6 says why a plan with no checkout_filter checks out the whole tree).
 GUARDED, EVERY, QUEUE, MAIN, SAVED = "guarded", "every", "queue", "main", "saved"
@@ -696,14 +826,6 @@ STORE_KEEPERS = {
     "images.yml/git_objects_used": "it runs only after git_objects, on the same runs, and runs no code of a pull "
                                    "request",
 }
-# T6: the jobs of the workflows a pull request or a merge queue group starts that check out the whole tree, each after
-# a restore of the store.  check, controls and made_from among them, check and made_from in each leg of their matrices
-# (Dispatch issue OSSV-1029): their checkout's filter and sparse-checkout are the plan's outputs, which a base
-# with no guard (tools/publish/checkout_inputs.py) leaves empty, so that each checks out the whole tree there, as
-# before (plan-lint-gate.sh); made_from, check and controls restore there alone, where the plan writes no
-# checkout_filter (T4)
-WHOLE_TREE_JOBS = ("pr.yml/check", "pr.yml/controls", "pr.yml/lint", "pr.yml/made_from", "pr.yml/private_ids",
-                   "pr.yml/whole_tree_lint")
 
 
 def store_saved(github):
@@ -723,8 +845,9 @@ def store_admits(row, github, admitted):
     if row == QUEUE:
         return github["event_name"] == "merge_group"
     if row == MAIN:
-        return github["event_name"] == "workflow_dispatch" or (github["event_name"] == "push"
-                                                               and github["ref"] == "refs/heads/main")
+        return github["repository_id"] == PUBLIC_ID and (
+            github["event_name"] == "workflow_dispatch"
+            or (github["event_name"] == "push" and github["ref"] == "refs/heads/main"))
     return row == EVERY or store_saved(github)
 
 
@@ -826,8 +949,8 @@ class GitObjectsStoreTest(unittest.TestCase):
         """The contexts an if: of JOB reads on the run of GITHUB: each job it needs passed, the plan with
         PLAN_OUTPUTS, over which PLAN ({output: value}) writes its own, and the keys job with KEYS_OUTPUTS."""
         outputs = {"plan": {**PLAN_OUTPUTS, **(plan or {})}, "keys": KEYS_OUTPUTS}
-        return {"github": github,
-                "needs": {n: {"result": "success", "outputs": dict(outputs.get(n, {}))} for n in self.needs(job)}}
+        return {"github": github, "needs": {n: {"result": "success", "outputs": dict(outputs.get(n, {}))}
+                                            for n in self.needs(job)}}
 
     def job_runs(self, workflow, name, github, plan=None):
         """Whether job NAME of WORKFLOW runs on the run of GITHUB, the plan's outputs as scope gives them with PLAN:
@@ -863,79 +986,6 @@ class GitObjectsStoreTest(unittest.TestCase):
         where = "%s: images.yml/git_objects' step %r" % (
             self.at("images.yml", "jobs", "git_objects", "steps", found[0]), name)
         return found[0], steps[found[0]], where
-
-    def test_object_store_runner_legs(self):
-        """The internal store is saved and checked on both backends; the public release remains hosted."""
-        for name, hosted in (("git_objects", "ubuntu-24.04"), ("git_objects_used", "ubuntu-24.04-4core")):
-            job = self.job("images.yml", name)
-            for repository_id, wanted in ((PUBLIC_ID, [hosted]),
-                                          (INTERNAL_ID, [hosted, "linux-16cpu-microvm"])):
-                with self.subTest(job=name, repository=repository_id):
-                    event = "push" if repository_id == PUBLIC_ID else "schedule"
-                    github = {"repository_id": repository_id, "ref": "refs/heads/main", "event_name": event}
-                    self.assertTrue(self.job_runs("images.yml", name, github))
-                    if repository_id == INTERNAL_ID:
-                        self.assertTrue(self.job_runs("images.yml", name, dict(github, event_name="workflow_dispatch")))
-                    legs = cache_runner_legs(job, github)
-                    self.assertCountEqual(legs, wanted)
-                    self.assertIs(job["strategy"]["fail-fast"], False)
-                    groups = [gh_value(job["concurrency"]["group"],
-                                       {"github": dict(github, ref=ref), "matrix": {"runner": runner}})
-                              for runner in legs for ref in ("refs/heads/main", "refs/heads/rehearsal")]
-                    self.assertEqual(len(set(groups)), len(groups), "each runner and ref needs its own group")
-
-    def test_object_writers_do_not_race_on_the_shared_fallback_cache(self):
-        job = self.job("images.yml", "git_objects")
-        self.assertEqual(job["strategy"].get("max-parallel"), 1,
-                         "until routing is enabled, the second leg must look up the key after the first saves it")
-
-    def test_a_failed_writer_does_not_skip_the_other_legs_restore_check(self):
-        job = self.job("images.yml", "git_objects_used")
-        for result, cancelled, wanted in (("success", False, True), ("failure", False, True),
-                                          ("skipped", False, False), ("cancelled", True, False)):
-            with self.subTest(result=result, cancelled=cancelled):
-                needs = {"git_objects": {"result": result}}
-                self.assertIs(evaluate(job.get("if") or "success()", needs, cancelled=cancelled), wanted)
-
-    def test_cleanup_runs_only_on_the_hosted_main_leg(self):
-        """GitHub's REST API cannot list the microVM leg's in-cluster cache entry."""
-        _i, step, where = self.git_objects_step("today's store is the only one")
-        for repo, ref, runner, wanted in (
-                (PUBLIC_ID, "refs/heads/main", "ubuntu-24.04", True),
-                (INTERNAL_ID, "refs/heads/main", "ubuntu-24.04", True),
-                (INTERNAL_ID, "refs/heads/main", "linux-16cpu-microvm", False),
-                (INTERNAL_ID, "refs/heads/rehearsal", "ubuntu-24.04", False)):
-            with self.subTest(repo=repo, ref=ref, runner=runner):
-                scope = {"github": {"ref": ref, "repository_id": repo}, "matrix": {"runner": runner}}
-                self.assertIs(gh_value("${{ %s }}" % step["if"], scope), wanted, where)
-
-    def test_guard_reads_its_own_writer_legs_key(self):
-        """When writers start on different UTC dates, each guard still reads only its own backend's key."""
-        writer = self.job("images.yml", "git_objects")
-        guard = self.job("images.yml", "git_objects_used")
-        _i, lookup, _at = self.git_objects_step("is today's store kept already")
-        _i, save, _at = self.git_objects_step("keep it for today")
-        self.assertIs(lookup["with"]["lookup-only"], True)
-        restore = next(step for step in guard["steps"] if step.get("id") == "store")
-        self.assertIn("git_objects", self.needs(guard))
-        self.assertIs(restore["with"]["fail-on-cache-miss"], True)
-        self.assertNotIn("restore-keys", restore["with"])
-        keys = {"ubuntu-24.04": "git-objects-v1-2026-01-01",
-                "linux-16cpu-microvm": "git-objects-v1-2026-01-02"}
-        outputs = {}
-        for runner, key in keys.items():
-            scope = {"matrix": {"runner": runner}, "steps": {"key": {"outputs": {"key": key}}}}
-            self.assertEqual(gh_value(lookup["with"]["key"], scope), key)
-            self.assertEqual(gh_value(save["with"]["key"], scope), key)
-            for name, expr in writer["outputs"].items():
-                value = gh_value(expr, scope)
-                if value:
-                    self.assertNotIn(name, outputs, "the last writer must not overwrite the other leg's key")
-                    outputs[name] = value
-        for runner, writer_runner in (("ubuntu-24.04-4core", "ubuntu-24.04"),
-                                      ("linux-16cpu-microvm", "linux-16cpu-microvm")):
-            scope = {"matrix": {"runner": runner}, "needs": {"git_objects": {"outputs": outputs}}}
-            self.assertEqual(gh_value(restore["with"]["key"], scope), keys[writer_runner], runner)
 
     def run_step(self, step, github, cwd, **variables):
         """STEP run as GitHub runs a step, in CWD: its env: as the run of GITHUB gives it, over VARIABLES."""
@@ -974,7 +1024,7 @@ class GitObjectsStoreTest(unittest.TestCase):
         may write that scope, and so does facts-review.yml's keep on pull_request_target, which saves only facts-review/
         keys.  images.yml/git_objects saves the store on a push to main in the public repository, each push, so that it
         holds the newest release, and in the internal repository on the schedule and on a run by hand, as before; never
-        on a merge queue branch (CI rule 9).  Each repository (the public one, the internal one, another), event and ref
+        on a merge queue branch.  Each repository (the public one, the internal one, another), event and ref
         is read through the workflow's on:, its push branch filter and the job's if:.  The workflow's cache-mode is
         read, git_objects' is write, and no other job of the file sets one that writes."""
         wrong = []
@@ -1018,18 +1068,19 @@ class GitObjectsStoreTest(unittest.TestCase):
         fetched = FETCHED_MAIN.findall(str(step.get("run", "")))
         self.assertEqual(len(fetched), 1, "%s: the refs its run: fetches main into: %s" % (where, fetched))
         into, found, wrong = fetched[0], 0, []
-        for name, job in (self.workflow("pr.yml").get("jobs") or {}).items():
-            for i, s in enumerate(job.get("steps") or []):
-                if s.get("name") != INFO_STEP:
-                    continue
-                found += 1
-                refs = sorted(set(READ_REF.findall(str(s.get("run", "")))))
-                if refs != [into]:
-                    wrong.append("%s: pr.yml/%s's step %r reads %s with rev-parse, not %s, the ref the fetch step "
-                                 "fetches main into (%s)" % (self.at("pr.yml", "jobs", name, "steps", i), name,
-                                                             INFO_STEP, ", ".join(refs) or "no ref", into, where))
-        self.assertTrue(found, "pr.yml has no step %r" % INFO_STEP)
-        self.assertEqual(wrong, [], "the refs pr.yml's info steps read:\n" + "\n".join(wrong))
+        with self.subTest(reads="pr.yml's info steps"):
+            for name, job in (self.workflow("pr.yml").get("jobs") or {}).items():
+                for i, s in enumerate(job.get("steps") or []):
+                    if s.get("name") != INFO_STEP:
+                        continue
+                    found += 1
+                    refs = sorted(set(READ_REF.findall(str(s.get("run", "")))))
+                    if refs != [into]:
+                        wrong.append("%s: pr.yml/%s's step %r reads %s with rev-parse, not %s, the ref the fetch step "
+                                     "fetches main into (%s)" % (self.at("pr.yml", "jobs", name, "steps", i), name,
+                                                                 INFO_STEP, ", ".join(refs) or "no ref", into, where))
+            self.assertTrue(found, "pr.yml has no step %r" % INFO_STEP)
+            self.assertEqual(wrong, [], "the refs pr.yml's info steps read:\n" + "\n".join(wrong))
         with tempfile.TemporaryDirectory(prefix="oft-git-objects-") as d:
             work, server, workspace = (os.path.join(d, name) for name in ("work", "server", "workspace"))
             for folder in (os.path.join(work, "sub"), os.path.join(server, "owner"), workspace):
@@ -1097,12 +1148,12 @@ class GitObjectsStoreTest(unittest.TestCase):
         which compiles the change's proofs, restore in the public repository on a push to main and on the release App's
         release pull request alone, and in the internal repository on every run; whole_tree_lint and controls, whose
         verdict the change's own code decides already, on every run; private_ids, whose verdict the change's own
-        private-ids decides, in a merge queue group, where its job's if: runs it alone; release-check.yml's check on a
-        push to main and on a run by hand; images.yml's two jobs where git_objects saves.  A restore the table does not
-        name fails, so that a new one is classified before it lands.  Each row is read over each route of STORE_PLANS:
-        under the first, a base with no guard and a lint that reads every file, it runs on those runs; under each other
-        route it runs on the same runs but where that route names it, and then on none.  So each route is the others'
-        control."""
+        private-ids decides, in a merge queue group, where its job's if: runs it alone; release-check.yml's check in
+        the public repository, on a push to main and on a run by hand; images.yml's two jobs where git_objects saves.
+        A restore the table does not name fails, so that a new one is classified before it lands.  Each row is read
+        over each route of STORE_PLANS: under the first, a base with no guard and a lint that reads every file, it runs
+        on those runs; under each other route it runs on the same runs but where that route names it, and then on none.
+        So each route is the others' control."""
         wrong = []
         for workflow, name, i, s in self.store_restores():
             if (workflow, name, label(s, i)) not in STORE_RESTORES:
@@ -1111,6 +1162,8 @@ class GitObjectsStoreTest(unittest.TestCase):
         self.assertLessEqual(set().union(*(rows for _plan, _under, rows in STORE_PLANS)), set(STORE_RESTORES))
         events = store_events()
         for (workflow, name, step), row in STORE_RESTORES.items():
+            if workflow not in STORE_FILES:
+                continue
             steps = self.job(workflow, name).get("steps") or []
             found = [i for i, s in enumerate(steps) if label(s, i) == step]
             if len(found) != 1:
@@ -1152,66 +1205,673 @@ class GitObjectsStoreTest(unittest.TestCase):
                 wrong.append("%s: pr.yml/%s's grant is not exactly %s" % (at, name, STORE_GRANTS.get(name)))
         self.assertEqual(wrong, [], "the grants of the jobs that restore the object store:\n" + "\n".join(wrong))
 
-    def test_every_whole_tree_checkout_of_a_pull_request_job_starts_after_a_restore_of_the_store(self):
-        """A whole-tree checkout with no store downloads every object of the tree.  So in every job of every workflow
-        that a pull request or a merge queue group starts, each actions/checkout with no filter and no sparse-checkout
-        comes after a step of the same job that restores the store, pr.yml's check among them, which compiles the
-        change's proofs and restores the store alone (PrCheckIsolationWorkflowTest, (c)).  A filter or a sparse set
-        that an expression gives is read as on a base with no guard, whose plan writes no checkout_filter and no
-        checkout_<job> (PLAN_OUTPUTS): empty, the whole tree.  Those jobs are WHOLE_TREE_JOBS."""
-        restores = {(workflow, name, i) for workflow, name, i, _s in self.store_restores()}
-        found, wrong = [], []
-        for workflow in self.workflow_files():
-            doc = self.workflow(workflow)
-            if not {"pull_request", "merge_group"} & set(self.events(workflow)):
-                continue
-            for name, job in (doc.get("jobs") or {}).items():
-                scope = self.scope(job, {})
-                for i, s in enumerate(job.get("steps") or []):
-                    given = s.get("with") or {}
-                    if not CHECKOUT.match(str(s.get("uses", "")).strip()) or any(
-                            gh_text(gh_value(given.get(key), scope, STORE_FUNCTIONS)).strip()
-                            for key in ("filter", "sparse-checkout")):
-                        continue
-                    here = "%s/%s" % (workflow, name)
-                    found.append(here)
-                    if not any((workflow, name, j) in restores for j in range(i)):
-                        wrong.append("%s: %s's whole-tree checkout %r comes after no restore of the object store" % (
-                            self.at(workflow, "jobs", name, "steps", i), here, label(s, i)))
-        self.assertEqual(wrong, [], "whole-tree checkouts with no object store:\n" + "\n".join(wrong))
-        self.assertEqual(sorted(set(found)), sorted(WHOLE_TREE_JOBS), "the jobs with a whole-tree checkout")
 
-    def test_each_public_push_saves_a_store_of_its_own_commit_and_the_internal_repository_one_a_day(self):
-        """A release's two pull requests merge on one day, so a public key of the date alone would keep the first
-        push's store and skip the second's.  images.yml/git_objects' step "today's key", its env: given the public
-        and the internal repository's id and a commit, and its script run as GitHub runs it, gives
-        git-objects-v1-<today, UTC>-<the commit> in the public repository, and git-objects-v1-<today, UTC> in the
-        internal one, whose cache holds one store alone; each starts with the prefix every restore asks for."""
-        _i, step, where = self.git_objects_step(KEY_STEP)
-        asked = sorted({k.strip() for _w, _n, _i, s in self.store_restores() for field in ("key", "restore-keys")
-                        for k in str((s.get("with") or {}).get(field, "")).splitlines()
-                        if k.strip() and "${{" not in k})
-        self.assertTrue(asked, "no restore of the object store names a key prefix")
-        sha = "ab" * 20
-        wrong = []
-        with tempfile.TemporaryDirectory(prefix="oft-git-objects-key-") as d:
-            for repository_id, suffix in ((PUBLIC_ID, "-" + sha), (INTERNAL_ID, "")):
-                output = os.path.join(d, "output-" + repository_id)
-                open(output, "w").close()
-                days = {time.strftime("%Y-%m-%d", time.gmtime())}
-                r = self.run_step(step, {"repository_id": repository_id, "sha": sha}, d, GITHUB_OUTPUT=output)
-                days.add(time.strftime("%Y-%m-%d", time.gmtime()))
-                self.assertEqual(r.returncode, 0, "%s failed:\n%s" % (where, r.stdout + r.stderr))
-                with open(output) as f:
-                    lines = f.read().splitlines()
-                want = sorted("key=%s%s%s" % (STORE_PREFIX, day, suffix) for day in days)
-                if len(lines) != 1 or lines[0] not in want:
-                    wrong.append("%s gives %s in the repository of id %s, not %s" % (where, lines, repository_id,
-                                                                                    " or ".join(want)))
-                wrong += ["%s gives %s, which does not start with %s, the prefix a restore asks for" % (
-                    where, line, prefix) for line in lines for prefix in asked
-                    if not line.removeprefix("key=").startswith(prefix)]
-        self.assertEqual(wrong, [], "the keys of the object store:\n" + "\n".join(wrong))
+# ci.yml's base rule: the expression of a job that reads a pull request's base itself through its step b, the same text
+# in each place, and the plan job's, the same with a merge group's base last; the step that reads fetch_module.py at a
+# base through the contents API
+CI_BASE = "${{steps.b.outputs.s || github.event.before}}"
+PLAN_BASE = "${{steps.b.outputs.s || github.event.before || github.event.merge_group.base_sha}}"
+# the commits of CiYmlExpressionsTest's runs: a pull request's merge commit, its first parent (the base branch's head,
+# the event's pull_request.base.sha) and its head; the event's before (the old head of a synchronize, main before a
+# push); the merge base of main and a stacked branch's head; a pushed commit; a merge group's commit and its base
+MERGE, FIRST, HEAD, BEFORE, MAIN_BASE, PUSHED, GROUP, GROUP_SHA = (c * 40 for c in "12345678")
+LEGS = '[{"index":0,"pins":[{"release":"enroll-p-0123456789ab","file":"p-bin.tar.zst","sha256":"%s"}]}]' % ("a" * 64)
+# run.py plan's trees for a change that touches no checker file, the head's alone, and for one that touches one: the job
+# second starts by them, and post reads them
+HEAD_TREES, BOTH_TREES = '["head"]', '["head","second"]'
+# a runner's own variables, which a run line's words read beside its envs
+RUNNER = {"RUNNER_TEMP": "/runner-temp", "GITHUB_REPOSITORY": INTERNAL, "GITHUB_WORKSPACE": "/workspace"}
+# The container job, which runs the cases that no test action can run in every run of ci.yml, with no needs: its own
+# step b takes a merge group's base, else a push's before, from the event, and in a pull request the merge commit's
+# first parent by the commits API, or into another branch the merge base of main and that parent by the compare API,
+# asked again as post's calls are, since a synchronize carries before too; then post's fixed read at it and its run
+CONTAINER = "container-cases"
+# The job that runs the change's own generator over the whole tree, with no base and no credential kept
+BUILD_FILES = "build-files"
+# The job that decides the merge, by the base's main_gate.py, from the results of the jobs that it needs
+GATE = "gate"
+
+
+def ci_pull_request(base_ref="main", fork=False):
+    """A pull_request run's github context, a synchronize of pull request #7 into base_ref, from a branch of this
+    repository or from a fork, as GitHub's payload gives the fields that ci.yml reads."""
+    return {"event_name": "pull_request", "repository": INTERNAL, "sha": MERGE, "ref": "refs/pull/7/merge",
+            "base_ref": base_ref, "head_ref": "a-change", "token": "t",
+            "event": {"action": "synchronize", "before": BEFORE, "after": HEAD,
+                      "pull_request": {"number": 7, "base": {"ref": base_ref, "sha": FIRST},
+                                       "head": {"sha": HEAD, "ref": "a-change",
+                                                "repo": {"full_name": "someone/proofs" if fork else INTERNAL}}}}}
+
+
+def ci_push(ref="refs/heads/main"):
+    return {"event_name": "push", "repository": INTERNAL, "sha": PUSHED, "ref": ref, "base_ref": "", "head_ref": "",
+            "token": "t", "event": {"before": BEFORE, "after": PUSHED}}
+
+
+def ci_merge_group():
+    ref = "refs/heads/gh-readonly-queue/main/pr-7-" + GROUP_SHA
+    return {"event_name": "merge_group", "repository": INTERNAL, "sha": GROUP, "ref": ref, "base_ref": "",
+            "head_ref": "", "token": "t",
+            "event": {"merge_group": {"base_sha": GROUP_SHA, "head_sha": GROUP, "base_ref": "refs/heads/main",
+                                      "head_ref": ref}}}
+
+
+def ci_starts(doc, github):
+    """Whether ci.yml's on: starts the run of github: its event, with the branches filter of a pull request (the
+    base), a push (the ref) or a merge group (the group's base)."""
+    on = doc.get("on") or {}
+    if github["event_name"] not in on:
+        return False
+    branches = (on[github["event_name"]] or {}).get("branches")
+    branch = {"pull_request": github["base_ref"], "push": github["ref"].removeprefix("refs/heads/"),
+              "merge_group": ((github["event"].get("merge_group") or {}).get("base_ref") or "").removeprefix(
+                  "refs/heads/")}.get(github["event_name"])
+    return branches is None or branch in branches
+
+
+def ci_outputs(job, github, steps):
+    return {k: gh_text(gh_value(v, {"github": github, "steps": steps})) for k, v in (job.get("outputs") or {}).items()}
+
+
+def ci_runs(doc, github, plan="success", legs=LEGS, cancelled=False, trees=HEAD_TREES):
+    """{job: (result, outputs)} of each job of ci.yml that runs for the run of github, in the order of the file, which
+    puts each job after the jobs it needs: plan concludes plan, and where it passes its step p writes legs and trees;
+    every other job that runs passes.  A job that does not run is skipped, with no outputs, for the jobs that need
+    it."""
+    if not ci_starts(doc, github):
+        return {}
+    done = {}
+    for name, job in doc["jobs"].items():
+        needs = job.get("needs") or []
+        needs = [needs] if isinstance(needs, str) else needs
+        given = {n: {"result": done[n][0], "outputs": done[n][1]} if n in done else {"result": "skipped", "outputs": {}}
+                 for n in needs}
+        if not evaluate(str(job.get("if", "true")), given, cancelled=cancelled, github=github):
+            continue
+        if name == "plan":
+            steps = {"p": {"outputs": {"legs": legs, "t": trees} if plan == "success" else {}}}
+            done[name] = (plan, ci_outputs(job, github, steps))
+        else:
+            done[name] = ("success", ci_outputs(job, github, {}))
+    return done
+
+
+def run_ci_step(doc, step, github, d, gh, **given):
+    """The step of doc's jobs run in d as GitHub runs it for github, with the text of gh as its gh and a sleep that
+    takes no time, adds its argument to d's waits and makes the file t, by which post's first reads count their limit,
+    as much older: the process that ran it."""
+    folder = os.path.join(d, "bin")
+    os.makedirs(folder, exist_ok=True)
+    for name, text in (("gh", gh), ("sleep", '#!/bin/sh\necho "$1" >> "$STUB_WAITS"\n'
+                                             '[ ! -e t ] || touch -d "@$(($(stat -c %Y t) - $1))" t\n')):
+        with open(os.path.join(folder, name), "w") as f:
+            f.write(text)
+        os.chmod(os.path.join(folder, name), 0o755)
+    output = os.path.join(d, "output")
+    open(output, "w").close()
+    env = {k: gh_text(gh_value(v, {"github": github})) for block in (doc.get("env"), step.get("env"))
+           for k, v in (block or {}).items() if k != "STALL_GUARD"}
+    return subprocess.run(["bash", "--noprofile", "--norc", "-e", "-c", step["run"]], cwd=d, capture_output=True,
+                          text=True, env=child_environment(NO_HOME, PATH=folder + os.pathsep + os.environ["PATH"],
+                                                           GITHUB_OUTPUT=output, GITHUB_SHA=github["sha"],
+                                                           GITHUB_REPOSITORY=INTERNAL,
+                                                           GITHUB_HEAD_REF=github["head_ref"],
+                                                           GITHUB_BASE_REF=github["base_ref"],
+                                                           STUB_WAITS=os.path.join(d, "waits"), **{**env, **given}))
+
+
+def step_b(doc, job, github, d):
+    """The outputs of job's step b, run as GitHub runs it where its if: holds (the container job's has none), with a
+    stand-in gh that answers the merge commit's first parent and the compare read's merge base: the first parent
+    itself when the read compares it with the merge commit (a pull request into main), else the merge base of main and
+    that parent; {} where it does not run."""
+    step = next(s for s in doc["jobs"][job]["steps"] if s.get("id") == "b")
+    if "if" in step and not evaluate(step["if"], {}, github=github):
+        return {}
+    r = run_ci_step(doc, step, github, d, BASE_GH, STUB_FIRST=FIRST, STUB_MAIN_BASE=MAIN_BASE)
+    if r.returncode != 0:
+        raise AssertionError("%s's step b failed: %s" % (job, r.stdout + r.stderr))
+    with open(os.path.join(d, "output")) as f:
+        return dict(line.split("=", 1) for line in f.read().splitlines())
+
+
+# step_b's gh, whose answer to the compare read has the form that the call's --jq asks for
+BASE_GH = ('#!/bin/sh\ncase "$2" in\n  repos/*/commits/"$GITHUB_SHA") echo "$STUB_FIRST" ;;\n'
+           '  repos/*/compare/*) l=${2#*/compare/}; l=${l%%...*}; case "$4" in *s=*) p=s= ;; *) p= ;; esac\n'
+           '    if [ "$l" = "$GITHUB_SHA" ]; then echo "$p$STUB_FIRST"; else echo "$p$STUB_MAIN_BASE"; fi ;;\n'
+           '  *) exit 1 ;;\nesac\n')
+# a gh whose calls from the number $STUB_FROM on fail while the file t is younger than $STUB_UNTIL seconds, as gh api
+# fails: with GitHub's error body in its output and $STUB_SAYS in its errors; each other call answers the first parent
+FAILING_GH = ('#!/bin/sh\necho >> calls\nif [ $(wc -l < calls) -ge $STUB_FROM ] &&\n'
+              '    [ $(($(date +%s) - $(stat -c %Y t 2>/dev/null || date +%s))) -lt $STUB_UNTIL ]; then\n'
+              '  echo \'{"message":"planted"}\'; echo "$STUB_SAYS" >&2; exit 1\nfi\n'
+              'case "$4" in *s=*) echo "s=$STUB_FIRST" ;; *) echo "$STUB_FIRST" ;; esac\n')
+
+
+@unittest.skipUnless(CI_HERE, "no .github/workflows/ci.yml or buck2/internal/: the internal repository alone has them")
+class CiYmlWorkflowTest(unittest.TestCase):
+    """ci.yml's jobs as the plan of OSSV-1395 (task t1-ci) holds them: each job holds
+    exactly CI_GRANTS' permissions, and the workflow's are {}; each job that makes git access starts with the stall
+    guard, and but for container-cases and build-files, which check out the head alone, has next step b where it reads a
+    pull request's base itself, the base guard and the base's checkout, in that order; no
+    job with a write scope other than id-token: write makes git access; post is its own step b, the fixed read of
+    fetch_module.py, its run and run.py post, with no job-level env:, defaults:, container: or services:; the container
+    job and the reads job start with the stall guard, their own step b and post's fixed read and its run, and need no
+    job; no step of the plan job after its base checkout has an if:, so a plan job that passed gives post its trees;
+    each step of build after its base check that runs the base's code runs on that check's DUE, its STOP after a cancel
+    too; build, which runs beside the plan job, checks its base and its leg's start rule after its checkout of the head,
+    which holds no file, and before its copy of it; each job's if: names what it waits for; build copies the head with
+    the base's s-copy whole right after a sparse checkout of it and its base check, with its fetch after it, where DUE
+    holds, and no job restores a cache or checks out a whole tree."""
+
+    def setUp(self):
+        self.doc = workflow_yaml().load_file(CI)
+
+    def test_each_job_holds_its_grant_exactly(self):
+        self.assertEqual(grant_problems(self.doc), [])
+        for job in ("drafts", "post", "build", "second", "ratchet", CONTAINER, BUILD_FILES, GATE):
+            for grant in ({"pull-requests": "write"}, {"id-token": "write"}):
+                with self.subTest(job=job, grant=grant):
+                    doc = copy.deepcopy(self.doc)
+                    self.assertNotEqual(doc["jobs"][job]["permissions"], doc["jobs"][job]["permissions"] | grant)
+                    doc["jobs"][job]["permissions"].update(grant)
+                    self.assertTrue(grant_problems(doc))
+        doc = copy.deepcopy(self.doc)
+        doc["permissions"] = {"contents": "read"}
+        self.assertTrue(grant_problems(doc))
+
+    def test_only_the_fetch_and_start_or_gate_steps_run_the_base_s_fetch_code(self):
+        """Over ci.yml, and over routetable.py where C's route is on this tree (its file in buck2/internal/ci/); the
+        planted routetable.py's rows run whether or not it is."""
+        real = []
+        if os.path.isfile(ROUTE_TABLE):
+            with open(ROUTE_TABLE, encoding="utf-8") as f:
+                real.append((ROUTE_TABLE, f.read()))
+        self.assertEqual(fetch_code_problems(self.doc, real + [("planted", ROUTE_TABLE_FORM)]), [])
+        for what, job, step, named in (
+                ("run.py fetch in post", "post", {"run": "python3 -I m/run.py fetch"}, "ci.yml/post's step 4"),
+                ("outside.py in plan", "plan", {"run": "python3 -I base/buck2/internal/ci/outside.py pins"},
+                 "ci.yml/plan's step "),
+                ("commit_archive.py in post", "post", {"run": "python3 -I m/commit_archive.py write"},
+                 "ci.yml/post's step 4"),
+                ("run.py inputs in plan", "plan", {"run": "python3 -I base/buck2/internal/ci/run.py inputs --out d"},
+                 "ci.yml/plan's step "),
+                ("run.py beside in the container job", CONTAINER, {"run": "python3 -I m/run.py beside"},
+                 "ci.yml/%s's step " % CONTAINER),
+                ("run.py finish in plan", "plan", {"run": "python3 -I m/run.py finish --limit 9"},
+                 "ci.yml/plan's step "),
+                ("a finish that also calls beside", "build", {
+                    "run": "python3 -I m/run.py finish --limit 9 && python3 -I m/run.py beside"},
+                 "ci.yml/build's step "),
+                ("history_inputs.py in post", "post", {"run": "python3 -I m/history_inputs.py fetch --repo r"},
+                 "ci.yml/post's step 4"),
+                ("a quoted path", "plan", {"run": 'python3 -I "base/buck2/internal/ci/run.py" fetch --write'},
+                 "ci.yml/plan's step "),
+                ("a line that a backslash continues", "plan", {"run": "python3 -I m/run.py \\\n  fetch --write\n"},
+                 "ci.yml/plan's step "),
+                ("a command that the shell gives", "plan", {"run": 'python3 -I m/run.py "$C"'}, "ci.yml/plan's step "),
+                ("an import in build, whose own steps run the programs", "build", {
+                    "run": "cd base/buck2/internal/ci && python3 -c \"import run; run.main(['fetch', '--write'])\""},
+                 "ci.yml/build's step ")):
+            with self.subTest(plant=what):
+                doc = copy.deepcopy(self.doc)
+                doc["jobs"][job]["steps"].insert(-1, step)
+                found = fetch_code_problems(doc)
+                self.assertTrue([p for p in found if named in p], found)
+        for run in ("cd base/buck2/internal/ci && python3 -c \"import run; run.main(['fetch', '--write'])\"",
+                    "cd m && python3 -c 'from run import main; main([\"fetch\"])'",
+                    "cd m && python3 -c 'from run import *'", "cd m && python3 -c 'from run import (main, plan)'",
+                    "cd m && python3 -c 'import os, outside as o; o.main()'",
+                    "cd m && python3 -c $'import os\\nimport commit_archive'",
+                    "cd m && python3 - <<'E'\nimport sys\nimport run_inputs\nE\n",
+                    "cd base && python3 -c 'from buck2.internal.ci import json, run'",
+                    "cd m && python3 -c \"__import__(\\\"cas_client\\\")\"",
+                    "cd m && python3 -c 'import importlib; importlib.import_module(\"history_inputs\")'",
+                    "python3 -c \"import runpy; runpy.run_path('m/run.py')\"",
+                    "cd m && python3 -m run fetch", "cd m && python3 -Bm history_inputs fetch --repo r",
+                    "cd base && python3 -m buck2.internal.ci.run fetch"):
+            with self.subTest(run=run):
+                doc = copy.deepcopy(self.doc)
+                doc["jobs"]["plan"]["steps"].append({"run": run})
+                last = len(doc["jobs"]["plan"]["steps"])
+                found = fetch_code_problems(doc)
+                self.assertTrue([p for p in found if "ci.yml/plan's step %d runs" % last in p], found)
+        for run in ("python3 -c \"from subprocess import run; run(['true'])\"", "python3 -m pip install x",
+                    "python3 -I m/run.py plan",
+                    "python3 -I m/test_run.py fetch", "mkdir -m 755 run"):
+            with self.subTest(no_fetch_code=run):
+                self.assertEqual(fetch_code_steps({"jobs": {"plan": {"steps": [{"run": run}]}}}), [])
+        doc = copy.deepcopy(self.doc)
+        for step in doc["jobs"]["build"]["steps"]:
+            if "run.py finish" in str(step.get("run")):
+                step["run"] = "true"
+        self.assertEqual(fetch_code_problems(doc), ["ci.yml/build runs no run.py finish"])
+        for job, command in (("build", "start"), ("build", "finish")):
+            with self.subTest(reason=job), mock.patch.dict(CI_GRANTS, {"ci.yml/" + job: dict(
+                    CI_GRANTS["ci.yml/" + job], **{"contents: read": "the checkouts"})}):
+                found = fetch_code_problems(self.doc)
+                self.assertTrue([p for p in found if "ci.yml/%s's contents: read does not name run.py %s" % (
+                    job, command) in p], found)
+        fetch = 'run.py", "fetch"), False, github_token=True)'
+        gate = '"2100"), False, github_token=True)'
+        plan = 'run.py", "plan"), False)'
+        for what, old, new, named in (
+                ("the merge-group row's fetch without the token", fetch, fetch.replace(", github_token=True", ""),
+                 "row 'merge-group', step 1"),
+                ("the merge-group row's gate without the token", gate, gate.replace(", github_token=True", ""),
+                 "row 'merge-group', step 2"),
+                ("another row's step with the token", plan, plan.replace("False)", "False, github_token=True)"),
+                 "row 'other', step 1")):
+            with self.subTest(plant=what):
+                self.assertEqual(ROUTE_TABLE_FORM.count(old), 1, old)
+                found = fetch_code_problems(self.doc, [("planted", ROUTE_TABLE_FORM.replace(old, new))])
+                self.assertTrue([p for p in found if named in p], found)
+
+
+def grant_problems(doc):
+    jobs = doc.get("jobs") or {}
+    keys = {"ci.yml/" + name for name in jobs}
+    problems = ["the workflow's permissions are %r, not {}" % doc.get("permissions")] if doc.get(
+        "permissions") != {} else []
+    problems += ["%s: a job with no row of CI_GRANTS" % key for key in sorted(keys - set(CI_GRANTS))]
+    problems += ["%s: a row of CI_GRANTS that names no job" % key for key in sorted(set(CI_GRANTS) - keys)]
+    for name, job in jobs.items():
+        want = CI_GRANTS.get("ci.yml/" + name)
+        if want is None:
+            continue
+        given = job.get("permissions")
+        held = sorted("%s: %s" % kv for kv in given.items()) if isinstance(given, dict) else [repr(given)]
+        if held != sorted(want):
+            problems.append("ci.yml/%s holds %s, not exactly %s" % (name, held, sorted(want)))
+        problems += ["ci.yml/%s: no reason for %s" % (name, k) for k, why in want.items() if not str(why).strip()]
+    return problems
+
+
+def _ci_module(name):
+    for folder in (CI_FOLDER, PROXY_FOLDER):
+        if folder not in sys.path:
+            sys.path.append(folder)
+    return __import__(name)
+
+
+# The base's fetch code: run.py's fetch, inputs, which makes fetch's reads in a job before a merge group's that holds no
+# token, the beside that start and gate start, and finish, which makes an archive that the store lost
+# again before it launches once more, through outside.py, commit_archive.py, run_inputs.py and
+# history_inputs.py, which take the job's read-only GH_TOKEN for the git of this repository's commits, and
+# cas_client.py, which writes into the store.  In ci.yml only FETCH_STEPS' steps run it, and each
+# such job's contents: read reason in CI_GRANTS names them; on C's route the Job's steps of routetable.py's merge-group
+# row that run fetch or gate alone take the token (github_token=True).
+FETCH_STEPS = dict.fromkeys(("build", "second", "build-main"), ("fetch", "start", "finish"))
+FETCH_COMMANDS = ("fetch", "inputs", "start", "gate", "beside", "finish")
+FETCH_MODULES = ("run", "outside", "commit_archive", "run_inputs", "history_inputs", "cas_client")
+# a program of them, and run.py's command
+FETCH_RUN = re.compile(r"(?<![\w.-])(%s)\.py\b(?:[ \t]+([A-Za-z][\w-]*))?" % "|".join(FETCH_MODULES))
+# a module that Python takes by its name: `from X import a, b`, `import X, Y as Z`, a call that imports, `-m X`
+IMPORTED = re.compile(r"(?:from\s+([\w.]+)\s+)?import\s+([\w.,( \t]*)"
+                      r"|(?:__import__|import_module|run_module)\(\s*([\w.]+)|\s-[A-Za-z]*m\s*([\w.]+)")
+ROUTE_TABLE = os.path.join(CI_FOLDER, "routetable.py")
+ROUTE_ROW, ROUTE_TOKEN_COMMANDS = "merge-group", ("fetch", "gate")
+
+
+def fetch_modules_imported(text):
+    """Each of FETCH_MODULES that text, a run without its quotes, imports or runs by its name, in the folder that holds
+    it or as buck2.internal.ci's."""
+    names = []
+    for package, listed, called, module in IMPORTED.findall(text):
+        taken = re.findall(r"(?:^|,)[\s(]*([\w.]+)", listed or called or module)
+        names += [package, *("%s.%s" % (package, name) for name in taken)] if package else taken
+    return [name for name in (n.rpartition("ci.")[2] for n in names) if name in FETCH_MODULES]
+
+
+def fetch_code_steps(doc):
+    """(job, step index, what) of each step of ci.yml whose run runs the fetch code: run.py with a command of
+    FETCH_COMMANDS or with no word that is a command, another file of FETCH_MODULES with any, or one of those modules
+    imported or run by its name (python3 -c, -m, a script on Python's input), whatever it then calls.
+
+    It reads the text of the step's run alone, so it cannot see a name that the shell or Python puts together, such as
+    $P.py, a wildcard or a joined path; what the step's env: gives; what a file that the step starts runs in turn, such
+    as a script of the tree, container_cases.py, which imports commit_archive.py, or ratchet.py job, whose own builds
+    run run.py's fetch and start; or the steps of an action or of a called workflow."""
+    found = []
+    for name, job in (doc.get("jobs") or {}).items():
+        for i, s in enumerate(job.get("steps") or []):
+            text = re.sub(r"\\\n|\\?[\"']", "", str(s.get("run", "")))
+            for script, command in FETCH_RUN.findall(text):
+                if script != "run":
+                    found.append((name, i, script + ".py"))
+                elif not command or command in FETCH_COMMANDS:
+                    found.append((name, i, command or "run.py with a command that this rule cannot read"))
+            found += [(name, i, "the module %s by its name" % module) for module in fetch_modules_imported(text)]
+    return found
+
+
+def route_table_problems(where, text):
+    """Each step of routetable.py's rows (TEXT) whose github_token is not exactly whether it runs run.py's fetch or
+    gate in the merge-group row, named."""
+    with tempfile.TemporaryDirectory(prefix="oft-routetable-") as d:
+        path = os.path.join(d, "routetable.py")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        name = "oft_routetable_%d" % id(text)
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            del sys.modules[name]
+    problems = []
+    for row in module.ROWS:
+        for k, step in enumerate(row.steps, 1):
+            argv = list(step.argv)
+            at = [i for i, a in enumerate(argv) if os.path.basename(a) == "run.py"]
+            command = argv[at[0] + 1] if at and at[0] + 1 < len(argv) else None
+            wants = row.name == ROUTE_ROW and command in ROUTE_TOKEN_COMMANDS
+            if step.github_token != wants:
+                problems.append("%s: row %r, step %d (%s) %s" % (
+                    where, row.name, k, " ".join(argv), "lacks github_token=True" if wants else
+                    "holds github_token=True, and is no fetch or gate step of the merge-group row"))
+    return problems
+
+
+def fetch_code_problems(doc, route_tables=()):
+    """FETCH_STEPS' rule over ci.yml and over each (where, text) of route_tables, routetable.py's."""
+    found = fetch_code_steps(doc)
+    problems = ["ci.yml/%s's step %d runs the base's fetch code (%s), which only %s run" % (
+        job, i + 1, what, ", ".join("%s's run.py %s" % (j, " and ".join(c)) for j, c in FETCH_STEPS.items()))
+        for job, i, what in found if what not in FETCH_STEPS.get(job, ())]
+    for job, commands in FETCH_STEPS.items():
+        reason = CI_GRANTS.get("ci.yml/" + job, {}).get("contents: read", "")
+        for command in commands:
+            if (job, command) not in {(j, w) for j, _, w in found}:
+                problems.append("ci.yml/%s runs no run.py %s" % (job, command))
+            if "run.py " + command not in reason:
+                problems.append("CI_GRANTS' reason of ci.yml/%s's contents: read does not name run.py %s, which runs "
+                                "the base's fetch code with that token" % (job, command))
+    for where, text in route_tables:
+        problems += route_table_problems(where, text)
+    return problems
+
+
+# a routetable.py in the form of C's: rows of Caller(name, steps), each step a Step(argv, optional, github_token)
+ROUTE_TABLE_FORM = """import dataclasses
+
+
+@dataclasses.dataclass(frozen=True)
+class Step:
+    argv: tuple
+    optional: bool
+    github_token: bool = False
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class Caller:
+    name: str
+    steps: tuple
+
+
+ROWS = (
+    Caller(name="merge-group", steps=(
+        Step(("python3", "-I", "{base}/buck2/internal/ci/run.py", "fetch"), False, github_token=True),
+        Step(("python3", "-I", "{base}/buck2/internal/ci/run.py", "gate", "--limit", "2100"), False, github_token=True),
+        Step(("python3", "-I", "{base}/buck2/internal/ci/run.py", "graph"), True))),
+    Caller(name="other", steps=(Step(("python3", "-I", "{base}/buck2/internal/ci/run.py", "plan"), False),)),
+)
+"""
+
+
+def parse_line(script, argv):
+    """(command, options) of argv, the words after script in a run line, as script's own parser reads them."""
+    got = []
+    stack = contextlib.ExitStack()
+    with stack:
+        if script == "run.py":
+            module = _ci_module("run")
+            for name, function in (("plan", "plan"), ("base", "base_check"), ("fetch", "fetch"), ("start", "start"),
+                                   ("finish", "finish"), ("stop", "stop"), ("gate", "gate"), ("graph", "graph"),
+                                   ("post", "post")):
+                stack.enter_context(mock.patch.object(module, function,
+                                                      lambda a, name=name: got.append((name, a)) or 0))
+        else:
+            module = _ci_module("fetch_module")
+            stack.enter_context(mock.patch.object(module, "read", lambda ref, since: got.append(
+                ("read", (ref, since))) or {}))
+            stack.enter_context(mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": INTERNAL, "GH_TOKEN": "t"}))
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+        try:
+            rc = module.main(argv)
+        except SystemExit as e:
+            rc = e.code
+    if rc != 0 or len(got) != 1:
+        raise AssertionError("%s %s: its parser refuses it (exit %s)" % (script, " ".join(argv), rc))
+    return got[0]
+
+
+@unittest.skipUnless(CI_HERE, "no .github/workflows/ci.yml or buck2/internal/: the internal repository alone has them")
+class CiYmlExpressionsTest(unittest.TestCase):
+    """ci.yml's expressions, computed with helpers.gh_value over the github, needs and steps contexts of a pull
+    request into main, into another base and from a fork, a push to main and to another branch, a run by hand and a
+    merge group: each job's base by the base rule, the container job's by its own step b, build's
+    head, the plan job's outputs, each job's if: (test_facts_review_gate.evaluate) and the set of jobs that runs, and
+    each line that calls a CI command, parsed by that command's own parser.  The events hold the fields of GitHub's
+    payloads that ci.yml reads; a route never opens a pull request, so the first live run of a pull request's values
+    comes after the merge, and this class stands for it until then."""
+
+    def setUp(self):
+        self.doc = workflow_yaml().load_file(CI)
+
+    def test_post_runs_whatever_the_jobs_concluded_but_in_no_cancelled_run_no_merge_group_and_for_no_base_main(self):
+        post = self.doc["jobs"]["post"]
+        for what, github, posts in (("a pull request into main", ci_pull_request(), False),
+                                    ("a pull request into a stacked branch", ci_pull_request("stack"), True),
+                                    ("a push to main", ci_push(), True), ("a merge group", ci_merge_group(), False)):
+            for result in ("success", "failure", "cancelled", "skipped"):
+                for cancelled in (False, True):
+                    with self.subTest(run=what, needed=result, cancelled=cancelled):
+                        needs = {name: {"result": result, "outputs": {}} for name in post["needs"]}
+                        self.assertEqual(evaluate(post["if"], needs, cancelled=cancelled, github=github),
+                                         posts and not cancelled)
+        self.assertEqual(post["needs"], ["plan", "build", "second", "build-main"])
+
+    def test_the_gate_judges_each_run_into_main_whatever_ended_and_stands_under_its_name_there_alone(self):
+        """GitHub counts a skipped check as a pass of a required one, so the gate's job is skipped only in a cancelled
+        pull request's run, whose place another run took, and under another name for a base that is not main."""
+        gate = self.doc["jobs"][GATE]
+        for what, github, into_main in (("a pull request into main", ci_pull_request(), True),
+                                        ("a pull request into a stacked branch", ci_pull_request("stack"), False),
+                                        ("a push to main", ci_push(), True), ("a merge group", ci_merge_group(), True)):
+            with self.subTest(run=what):
+                self.assertEqual(gh_value(gate["name"], {"github": github}) == "ci-gate", into_main)
+            for result in ("success", "failure", "cancelled", "skipped"):
+                for cancelled in (False, True):
+                    with self.subTest(run=what, needed=result, cancelled=cancelled):
+                        needs = {name: {"result": result, "outputs": {}} for name in gate["needs"]}
+                        self.assertEqual(evaluate(gate["if"], needs, cancelled=cancelled, github=github),
+                                         into_main and not (cancelled and github["event_name"] == "pull_request"))
+
+    def test_a_merge_group_is_built_whatever_its_drafts_concluded_and_no_other_run_is(self):
+        job = self.doc["jobs"]["merge-group"]
+        self.assertNotIn("needs", job)
+        for github in (ci_pull_request(), ci_push(), ci_merge_group()):
+            for cancelled in (False, True):
+                with self.subTest(event=github["event_name"], cancelled=cancelled):
+                    self.assertEqual(evaluate(job["if"], {}, cancelled=cancelled, github=github),
+                                     github["event_name"] == "merge_group" and not cancelled)
+
+    def test_a_pull_request_takes_our_machines_for_its_due_legs_and_the_ratchet_alone(self):
+        ours = self.doc["jobs"]["build"]["runs-on"]
+        self.assertFalse(ours.startswith("ubuntu-"), "a runner of GitHub's")
+        for what, github, given, want in (
+                ("no checker file", ci_pull_request(), {}, ["build", "ratchet"]),
+                ("a checker file", ci_pull_request(), {"trees": BOTH_TREES}, ["build", "second", "ratchet"]),
+                ("a plan that failed", ci_pull_request(), {"plan": "failure"}, ["build", "ratchet"]),
+                ("a push", ci_push(), {}, ["plan", "build-main", "ratchet", "ratchet-main"]),
+                ("a push with a checker file", ci_push(), {"trees": BOTH_TREES},
+                 ["plan", "build-main", "ratchet", "ratchet-main"]),
+                ("a merge group", ci_merge_group(), {}, [])):
+            with self.subTest(run=what):
+                self.assertEqual([name for name in ci_runs(self.doc, github, **given)
+                                  if gh_value(self.doc["jobs"][name].get("runs-on"), {"github": github}) == ours], want)
+
+    def bases(self, github, names=("plan", "build", "post")):
+        """{job: the commit it takes as its base} for the run of github, step b run where its job has one."""
+        found = {}
+        with tempfile.TemporaryDirectory(prefix="oft-ci-yml-b-") as d:
+            for name in names:
+                steps = {"b": {"outputs": step_b(self.doc, name, github, os.path.join(d, name))}}
+                scope = {"github": github, "steps": steps}
+                job = self.doc["jobs"][name]
+                rule = PLAN_BASE if name == "plan" else CI_BASE
+                values = [s["env"][k] for s in job["steps"] for k in ("BASE", "B") if k in (s.get("env") or {})]
+                values += [(s.get("with") or {})["ref"] for s in job["steps"]
+                           if (s.get("with") or {}).get("path") == "base"]
+                self.assertEqual(set(values), {rule}, name)
+                found[name] = gh_value(rule, scope)
+        return found
+
+    def failing(self, step, d, begins, ends, says="gh: Server Error (HTTP 502)"):
+        """step of post run in d, whose calls from the number begins on fail with says until ends seconds after the
+        job's first call: its process."""
+        return run_ci_step(self.doc, step, ci_pull_request(), d, FAILING_GH, STUB_FROM=str(begins),
+                           STUB_UNTIL=str(ends), STUB_SAYS=says, STUB_FIRST=FIRST, B=FIRST)
+
+    def test_post_makes_a_first_call_again_while_a_wait_can_cure_it_and_ends_at_once_where_none_can(self):
+        """Each call of post's step b and of its read of fetch_module.py fails for 20 s: with a 5xx code, a 429, a rate
+        limit's 403 or no answer the step makes it again, each pause longer than the one before, and takes nothing of a
+        failed one, whose error body gh writes to its output. A 404, a 403 for another reason or a 422 ends the step at
+        once, with an error that names the call and GitHub's answer."""
+        b, read = self.doc["jobs"]["post"]["steps"][:2]
+        for step, begins, wrote, holds, call in (
+                (b, 1, "output", "s=%s\n" % FIRST, "commits/%s " % MERGE),
+                (b, 2, "output", "s=%s\n" % FIRST, "compare/%s...%s " % (MERGE, FIRST)),
+                (read, 1, "f.py", FIRST + "\n", "contents/buck2/internal/ci/fetch_module.py?ref=%s " % FIRST)):
+            for says, cured in (("gh: Server Error (HTTP 502)", True), ("gh: slow down (HTTP 429)", True),
+                                ("gh: You have exceeded a secondary rate limit. (HTTP 403)", True),
+                                ("gh: API rate limit exceeded for installation ID 1. (HTTP 403)", True),
+                                ("unexpected EOF", True), ("gh: Not Found (HTTP 404)", False),
+                                ("gh: Resource not accessible by integration (HTTP 403)", False),
+                                ("gh: No commit found for SHA: 0 (HTTP 422)", False)):
+                with self.subTest(call=call, says=says), \
+                        tempfile.TemporaryDirectory(prefix="oft-ci-yml-post-") as d:
+                    r = self.failing(step, d, begins, 20, says)
+                    self.assertEqual(r.returncode == 0, cured, r.stdout + r.stderr)
+                    waits = os.path.join(d, "waits")
+                    self.assertEqual(os.path.exists(waits), cured)
+                    if cured:
+                        with open(waits) as f:
+                            self.assertEqual(f.read().split(), ["9", "18"])
+                    else:
+                        self.assertIn("::error::%s" % call, r.stderr)
+                        self.assertIn(says, r.stderr)
+                    with open(os.path.join(d, wrote)) as f:
+                        self.assertEqual(f.read(), holds if cured else "")
+
+    def test_post_s_first_reads_share_one_limit_of_15_minutes_from_the_job_s_first_call(self):
+        """GitHub fails from the first, the second or the third of post's first reads on: step b's, the read of
+        fetch_module.py and that module's own, each after the one before waited 10 minutes for its answer. The read
+        ends the job with an error that names its last call, by the first try after 15 minutes from the job's first
+        call, not 15 minutes after its own. An outage that step b waits out for almost 15 minutes fails none of them."""
+        b, read, run_module = self.doc["jobs"]["post"]["steps"][:3]
+        module, limit, last_pause = _ci_module("fetch_module"), 15 * 60, 160
+
+        def of_the_module(d, answers):
+            """The module's run in d as run_module's line gives it, its reads answered by answers: (its exit, its
+            errors)."""
+            clock, err = os.path.join(d, "t"), io.StringIO()
+
+            def wait(seconds):
+                os.utime(clock, (os.path.getmtime(clock) - seconds,) * 2)
+
+            argv = [{"$B": FIRST, "m": os.path.join(d, "m"), "t": clock}.get(w, w)
+                    for w in shlex.split(run_module["run"])[3:]]
+            with mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": INTERNAL, "GH_TOKEN": "t"}), \
+                    mock.patch.object(module.time, "sleep", wait), contextlib.redirect_stderr(err), \
+                    mock.patch.object(module.urllib.request.OpenerDirector, "open", side_effect=answers):
+                return module.main(argv), err.getvalue()
+
+        for what, first, second, names in (
+                ("the first read", 99999, None, "commits/%s" % MERGE),
+                ("the second read", 600, 99999, "contents/buck2/internal/ci/fetch_module.py?ref=%s" % FIRST),
+                ("the third read", 600, 0, "/graphql: "),
+                ("none, once step b waited it out", 890, 0, None)):
+            with self.subTest(fails=what), tempfile.TemporaryDirectory(prefix="oft-ci-yml-post-") as d:
+                r = self.failing(b, d, 1, first)
+                code, said = r.returncode, r.stderr
+                if second is not None:
+                    self.assertEqual(code, 0, said)
+                    r = self.failing(read, d, 1, second)
+                    code, said = r.returncode, r.stderr
+                if what == "the third read":
+                    self.assertEqual(code, 0, said)
+                    code, said = of_the_module(d, module.urllib.error.URLError("planted outage"))
+                took = time.time() - os.path.getmtime(os.path.join(d, "t"))
+                self.assertLess(took, limit + last_pause)
+                if names is None:
+                    self.assertEqual(code, 0, said)
+                    continue
+                self.assertNotEqual(code, 0, said)
+                self.assertGreaterEqual(took, limit)
+                last = said.splitlines()[-1]
+                self.assertTrue(last.startswith("::error::"), last)
+                self.assertIn(names, last)
+
+    def test_each_job_takes_its_base_by_the_base_rule(self):
+        for what, github, want in (("a pull request into main", ci_pull_request(), FIRST),
+                                   ("a pull request into a stacked branch", ci_pull_request("stack"), MAIN_BASE),
+                                   ("a push to main", ci_push(), BEFORE)):
+            with self.subTest(run=what):
+                self.assertEqual(self.bases(github), dict.fromkeys(("plan", "build", "post"), want))
+        stacked = self.bases(ci_pull_request("stack"))["plan"]
+        self.assertNotEqual(stacked, ci_pull_request("stack")["event"]["pull_request"]["base"]["sha"])
+        group = ci_merge_group()
+        self.assertEqual(self.bases(group, ("plan",)), {"plan": GROUP_SHA},
+                         "the plan job of a merge group would run the group's base's run.py, not the group's own")
+        for what, github, want in (("a pull request into main", ci_pull_request(), FIRST),
+                                   ("a pull request into a stacked branch", ci_pull_request("stack"), MAIN_BASE),
+                                   ("a push to main", ci_push(), BEFORE), ("a merge group", group, GROUP_SHA)):
+            with self.subTest(run=what):
+                self.assertEqual(self.bases(github, (CONTAINER, "reads", GATE)),
+                                 {CONTAINER: want, "reads": want, GATE: want})
+        for github in (ci_pull_request(), ci_push()):
+            [head] = [s.get("with") or {} for s in self.doc["jobs"]["build"]["steps"]
+                      if (s.get("with") or {}).get("path") == "head"]
+            self.assertEqual(gh_value(head.get("ref", "${{ github.sha }}"), {"github": github}), github["sha"])
+
+    def lines(self, github):
+        """[(job, script, command, options)] of each command, each part of a line between && and ;, of a job that runs
+        for github that calls a CI command, its $NAME words from its step's, its job's and the workflow's env, as GitHub
+        gives them for the run."""
+        found = []
+        runs = ci_runs(self.doc, github)
+        with tempfile.TemporaryDirectory(prefix="oft-ci-yml-lines-") as d:
+            for name in runs:
+                job = self.doc["jobs"][name]
+                b = step_b(self.doc, name, github, os.path.join(d, name)) if name in (
+                    "plan", "build", "post", CONTAINER, "reads") else {}
+                scope = {"github": github, "steps": {"b": {"outputs": b}}}
+                for s in job.get("steps") or []:
+                    text = s.get("run")
+                    if not isinstance(text, str):
+                        continue
+                    self.assertNotIn("${{", text, "%s: a run: line reads an expression" % name)
+                    env = dict(RUNNER, GITHUB_SHA=github["sha"])
+                    for block in (self.doc.get("env"), job.get("env"), s.get("env")):
+                        env.update({k: gh_text(gh_value(v, scope)) for k, v in (block or {}).items()})
+                    words = shlex.split(text) if "STALL_GUARD" not in text else []
+                    commands = [[]]
+                    for w in words:
+                        commands[-1:] = [commands[-1], []] if w in ("&&", ";") else [commands[-1] + [w]]
+                    for command in commands:
+                        command = [re.sub(r"\$\{?([A-Za-z_]\w*)\}?", lambda m: env.get(m.group(1), m.group(0)), w)
+                                   for w in itertools.takewhile(lambda w: w not in (">", ">>", "|"), command)]
+                        for k, word in enumerate(command):
+                            script = os.path.basename(word)
+                            if script in ("run.py", "fetch_module.py", "f.py"):
+                                script = "fetch_module.py" if script == "f.py" else script
+                                found.append((name, script) + parse_line(script, command[k + 1:]))
+                                break
+        return found
 
 
 if __name__ == "__main__":

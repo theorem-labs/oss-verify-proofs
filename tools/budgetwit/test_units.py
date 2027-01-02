@@ -8,6 +8,9 @@ import unittest
 
 from . import units
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_NAMED = ("/projects",)
+
 
 LIB_DUNE = "(include_subdirs qualified)\n(rocq.theory\n (name P.proofs.lib))\n"
 BUILDS = "builds:\n  plain: {file: h.plain}\n  asan: {file: h.asan}\n"

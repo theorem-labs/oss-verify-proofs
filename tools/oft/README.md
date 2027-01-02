@@ -27,25 +27,25 @@ checks provenance against the tracked files in either kind of workspace.
 | command | what it does |
 |---|---|
 | `./oft generate [--check] [--skip-shared \| --shared-only]` | renders every generated file from the facts; `--check` compares instead of writing, and is what CI runs. The *shared generated files* (`tools/oft/paths.py` `SHARED`: `README.md`, `index/*`, `analyses/harness-checks/checks.tsv`, `analyses/known-issues.md`, each `projects/<p>/README.md`) are rendered from the whole tree, so every proof pull request would change them. `--skip-shared` renders or compares every other generated file, and is what a pull request, a merge queue group and a push run; `--shared-only` renders the shared files alone, in a checkout that holds none of them, as the internal repository's `main` holds none. In a tree that has `tools/publish/` (the internal tree), it also renders `tools/publish/private-harnesses.txt` (`generate.PRIVATE_HARNESSES`) from the `private_harnesses` field of each project: one `<project>/<harness>` line for each name, sorted, each ended by a newline, and no byte when no project holds a fuzz target. It is no shared file, so `--skip-shared` renders and compares it too, and `--check` refuses a tree whose file is missing or gives another list. A release cut renders every file but that one, because the cut removes `tools/publish/` whole |
-| `./oft lint [--release] [--changed-only BASE] [--pending-base DIR] [--list-pending] [--jobs N] [--max-rss-gib G] [--cross-project \| --project P... --inputs DIR] [--report FILE]` | the repository's rules (below); every run compares each build record with its `project.yaml`'s pins and judges the port patches of each project that ships (part of the rule `records`); `--release` adds what only a release must satisfy (no placeholder digest, the rest of the rule `records`, and the rules `model` and `pins`, the last two read from GitHub); with no mode flag the run is whole, and it runs in two modes, each with or without `--release`: `--project P` (repeat it for each project) runs the per-project mode, the rules whose findings read one project's files, for those projects alone, with what the rest of the tree and the flags give them read from `DIR/P.json` in `--inputs DIR`, which `./oft lint-inputs` writes, and takes no flag but `--release`, `--jobs`, `--max-rss-gib`, `--list-pending`, `--list-donors` and `--report`; `--cross-project` runs the cross-project mode, every other rule, among them the two rules of a `licence-pending` entry that read the date, for every project's entries, and the per-project rules of a project folder that is no subject (a symbolic link, or a folder that git's exclude files leave out of `walk`), with every other flag as the whole run takes it; the findings of the per-project mode for every project, with those of the cross-project mode, are the findings of the whole run, each one time, and `lint.mode_files` gives the files each mode reads; `--report FILE` also writes the findings, pending lines, donor lines and expired entries of each part of the run (each project's, and the cross-project one) to FILE as JSON (a FILE it cannot write is refused before the run, with exit 2, as `./oft lint-inputs` refuses an `--out` it cannot write); a licence finding of a fuzz target that [`lint-exceptions.yaml`](lint-exceptions.yaml) lists as `licence-pending` (but the finding of a file held to the pin of `LICENSES/anthropic-proofs-NOTICE`, which fails) is counted, on one line per fuzz target marked `pending` (each finding with `--list-pending`) and on the last line, and does not fail, and so is an expired entry that the change does not touch, printed with the mark `expired` and as a GitHub `::warning::` line; `--pending-base` names a git checkout of the pull request's base commit, which may be sparse (`pr.yml` passes its own), whose HEAD's `lint-exceptions.yaml` lint reads through git: a pull request that changes proof files has no `licence-pending` entry that the base commit lacks; when the text rules read 256 files or more they run on every CPU `nproc` counts, at most every CPU the process may run on (its affinity set, so `taskset` narrows it; a runner of the self-hosted pool's nproc counts its pod's CPU quota, where the affinity set counts the node's), but on no more processes than the available memory holds at 1 GiB each: `MemAvailable`, and no more than the narrowest cgroup (version 2) above the process allows, which is its `memory.max` less its `memory.current` plus the page cache the kernel can hand back — `memory.current` counts that cache, which the kernel reclaims rather than failing an allocation, so `memory.stat`'s `inactive_file`, no more than the `file` total beside it and less the `shmem` in it that no swap can reclaim, counts as available. `memory.current` and `memory.stat` are separate files and so separate moments, and each figure is taken at its least favourable reading: a cgroup is read five times, `memory.stat`, `memory.max`, `memory.current`, `memory.stat`, `memory.current`, with the total taken at the larger of its two readings and the cache at the smaller of its two, so that a cgroup which moves once while they are made cannot have cache credited against a total read without it. The cache credited is never more than the total, nor more than what is left of the total once the larger `anon` of the two readings is set aside; a total that cannot be read a second time credits nothing. Nothing rebuilds `memory.current` out of `memory.stat`'s own fields — such a sum leaves out whatever that kernel does not print there (`kernel` before Linux 5.19, `sock`, and whatever is added next), and each omission reads as memory that is free when it is held. This is a bound and not a guarantee: measured over every interleaving of a family of readings, a cgroup that moves once or twice while the five are made never reads above what it holds, and one that moves three times or more can, by no more than the cache that moved. A reading a box does not have (cgroup version 1, no `memory.stat`, no `inactive_file`, `file`, `shmem` or `anon` in it) subtracts nothing, which is the low side, and is named rather than passed in silence. A run that chose the number itself prints one line on stderr: the processes, the CPUs, the memory available, `MemAvailable`, and the readings of the one cgroup that bound the answer — not of every level it looked at — so that a run on one process says whether the machine is small or the reading of it was. `--jobs` sets the number of processes, 1 or more, and the findings do not depend on it; each process stops the run when it holds more resident memory than `--max-rss-gib` (default 4), and the run then exits 3 with no verdict; `--root` may be a sparse worktree: lint lists the files with `git ls-files` and reads only those on disk (the rules `held` and `provenance-path` also read the left-out files that they need, from git's objects: the paragraph on a sparse checkout under "The rules" below), so it judges the files present as a full checkout does, but a lint without `--changed-only` reports an exception whose file is not checked out as unused; `--changed-only` runs the per-file text rules (`private-data`, `links`, `proofs`, `licence`), and the reads of a proof file's first lines by the rules `sources` and `provenance-path`, only over the files that differ from commit `BASE` (`provenance-path` reads the provenance lines of every proof file when the change deletes or renames one, or edits, in one that `BASE` holds, a line that a verdict on another file can read: one of its first 11 lines, a line of its leading comments that names a source, or a derive_y line), and reports an unused exception only for a path that differs from it, or, saying so on stderr, runs them over every file when a fact (a file [`paths.py`](paths.py) classes as facts, but `CHANGELOG.md`, which no other file's verdict reads), a finding's `finding.yaml`, a build record (`provenance/PROVENANCE.yaml` in a fuzz target's proofs folder), a project's `NOTICE` (`projects/<project>/NOTICE`, which decides the `licence` rule on its project's proof files), a `.gitattributes`, [`lint-exceptions.yaml`](lint-exceptions.yaml), [`third-party-proofs.yaml`](third-party-proofs.yaml), a licence text lint pins (`PINNED_VERBATIM` in [`lint.py`](lint.py): `LICENSES/anthropic-proofs-LICENSE`, `-LICENSE-MIT` and `-NOTICE`, and `LICENSES/coq-community-huffman-LICENSE`) or the running tools (this directory, when it is inside the tree) differ from it, since these decide what a file may hold; the rules over the whole tree still run, but the byte checks of `paths` read only the files the per-file rules read and each path under the `classifier/` folder of a directory whose `proof.yaml` they read, a deleted one too (that file says whether the path is the program it pins), and every path keeps its name checks (below). It needs `--root` at the top of a git checkout and a `BASE` that names a commit, and fails otherwise. Its verdict on an unchanged file is the one that file had at `BASE`: `pr.yml` passes it for each change into main (a pull request, a merge queue group, a push), each judged on its own change, and lints every file for a pull request into any other branch and for a push with no base to compare with. A run over the whole tree (no `--changed-only`) also prints on stderr how many proof files carry no licence line at all — no SPDX tag, no copyright line of Anthropic's and no licence named in words in their first ten lines, and not a file that opens with the comment of its kind — in total and one line per fuzz target. That is a count and no rule: requirement 7 of [docs/adding-a-proof.md](../../docs/adding-a-proof.md) says a file with no licence lines was written here under MIT, so none of them is a finding (none outside a project that is `release: private` with a `NOTICE`, where no proof file is under MIT), but a file whose Anthropic header was dropped is the same bytes as one written here, and within lint only a count makes the second visible. The strip check of the lint job of `pr.yml` sees the drop in the change itself: it fails the change in a fuzz target whose `proofs/provenance/evidence/licence/made-from.tsv` is in the tree at the base or at the head, and prints a notice in other fuzz targets. The count fails nothing |
-| `./oft lint-inputs --out DIR [--project P...] [--changed FILE] [--pr-kind KIND] [--changed-only BASE] [--pending-base DIR] [--jobs N]` | writes `DIR/<P>.json`, the input file of `./oft lint --project P`, for each project of the tree (each `--project`, else every one): each value that P's per-project rules read and that is no file of P, from the whole tree (the values of `release.yaml` they read, the facts layout, whether the tree has `tools/publish/`, where `cluster-word` runs, the fact URLs that a link of P's files needs, the donor builds that P's `Read from:` comments name, and P's entries of `lint-exceptions.yaml`), and from the flags, which it takes as `./oft lint` takes them. So one project's change moves no other project's input file. It reads no clock: the rules of a `licence-pending` entry that read the date are the cross-project mode's, so the date moves no input file. Run it on the tree that the per-project runs judge: an input file written from another tree gives wrong findings and no error |
+| `./oft lint [--release] [--changed-only BASE] [--pending-base DIR] [--list-pending] [--jobs N] [--max-rss-gib G] [--cross-project \| --project P... --inputs DIR] [--report FILE]` | the repository's rules (below); every run compares each build record with its `project.yaml`'s pins and judges the port patches of each project that ships (part of the rule `records`); `--release` adds what only a release must satisfy (the rest of the rule `records`, and the rules `model` and `pins`, the last two read from GitHub); with no mode flag the run is whole, and it runs in two modes, each with or without `--release`: `--project P` (repeat it for each project) runs the per-project mode, the rules whose findings read one project's files, for those projects alone, with what the rest of the tree and the flags give them read from `DIR/P.json` in `--inputs DIR`, which `./oft lint-inputs` writes, and takes no flag but `--release`, `--jobs`, `--max-rss-gib`, `--list-pending`, `--list-donors` and `--report`; `--cross-project` runs the cross-project mode, every other rule, among them the two rules of a `licence-pending` entry that read the date, for every project's entries, and the per-project rules of a project folder that is no subject (a symbolic link, or a folder that git's exclude files leave out of `walk`), with every other flag as the whole run takes it; the findings of the per-project mode for every project, with those of the cross-project mode, are the findings of the whole run, each one time; `--report FILE` also writes the findings, pending lines, donor lines and expired entries of each part of the run (each project's, and the cross-project one) to FILE as JSON (a FILE it cannot write is refused before the run, with exit 2, as `./oft lint-inputs` refuses an `--out` it cannot write); a licence finding of a fuzz target that [`lint-exceptions.yaml`](lint-exceptions.yaml) lists as `licence-pending` (but the finding of a file held to the pin of `LICENSES/anthropic-proofs-NOTICE`, which fails) is counted, on one line per fuzz target marked `pending` (each finding with `--list-pending`) and on the last line, and does not fail, and so is an expired entry that the change does not touch, printed with the mark `expired` and as a GitHub `::warning::` line; `--pending-base` names a git checkout of the pull request's base commit, which may be sparse (`pr.yml` passes its own), whose HEAD's `lint-exceptions.yaml` lint reads through git: a pull request that changes proof files has no `licence-pending` entry that the base commit lacks; when the text rules read 256 files or more they run on every CPU `nproc` counts, at most every CPU the process may run on (its affinity set, so `taskset` narrows it; a runner of the self-hosted pool's nproc counts its pod's CPU quota, where the affinity set counts the node's), but on no more processes than the available memory holds at 1 GiB each: `MemAvailable`, and no more than the narrowest cgroup (version 2) above the process allows, which is its `memory.max` less its `memory.current` plus the page cache the kernel can hand back — `memory.current` counts that cache, which the kernel reclaims rather than failing an allocation, so `memory.stat`'s `inactive_file`, no more than the `file` total beside it and less the `shmem` in it that no swap can reclaim, counts as available. `memory.current` and `memory.stat` are separate files and so separate moments, and each figure is taken at its least favourable reading: a cgroup is read five times, `memory.stat`, `memory.max`, `memory.current`, `memory.stat`, `memory.current`, with the total taken at the larger of its two readings and the cache at the smaller of its two, so that a cgroup which moves once while they are made cannot have cache credited against a total read without it. The cache credited is never more than the total, nor more than what is left of the total once the larger `anon` of the two readings is set aside; a total that cannot be read a second time credits nothing. Nothing rebuilds `memory.current` out of `memory.stat`'s own fields — such a sum leaves out whatever that kernel does not print there (`kernel` before Linux 5.19, `sock`, and whatever is added next), and each omission reads as memory that is free when it is held. This is a bound and not a guarantee: measured over every interleaving of a family of readings, a cgroup that moves once or twice while the five are made never reads above what it holds, and one that moves three times or more can, by no more than the cache that moved. A reading a box does not have (cgroup version 1, no `memory.stat`, no `inactive_file`, `file`, `shmem` or `anon` in it) subtracts nothing, which is the low side, and is named rather than passed in silence. A run that chose the number itself prints one line on stderr: the processes, the CPUs, the memory available, `MemAvailable`, and the readings of the one cgroup that bound the answer — not of every level it looked at — so that a run on one process says whether the machine is small or the reading of it was. `--jobs` sets the number of processes, 1 or more, and the findings do not depend on it; each process stops the run when it holds more resident memory than `--max-rss-gib` (default 4), and the run then exits 3 with no verdict; `--root` may be a sparse worktree: lint lists the files with `git ls-files` and reads only those on disk (the rules `held` and `provenance-path` also read the left-out files that they need, from git's objects: the paragraph on a sparse checkout under "The rules" below), so it judges the files present as a full checkout does, but a lint without `--changed-only` reports an exception whose file is not checked out as unused; `--changed-only` runs the per-file text rules (`private-data`, `links`, `proofs`, `licence`), and the reads of a proof file's first lines by the rules `sources` and `provenance-path`, only over the files that differ from commit `BASE` (`provenance-path` reads the provenance lines of every proof file when the change deletes or renames one, or edits, in one that `BASE` holds, a line that a verdict on another file can read: one of its first 11 lines, a line of its leading comments that names a source, or a derive_y line), and reports an unused exception only for a path that differs from it, or, saying so on stderr, runs them over every file when a fact (a file [`paths.py`](paths.py) classes as facts, but `CHANGELOG.md`, which no other file's verdict reads), a finding's `finding.yaml`, a build record (`provenance/PROVENANCE.yaml` in a fuzz target's proofs folder), a project's `NOTICE` (`projects/<project>/NOTICE`, which decides the `licence` rule on its project's proof files), a `.gitattributes`, [`lint-exceptions.yaml`](lint-exceptions.yaml), [`third-party-proofs.yaml`](third-party-proofs.yaml), a licence text lint pins (`PINNED_VERBATIM` in [`lint.py`](lint.py): `LICENSES/anthropic-proofs-LICENSE`, `-LICENSE-MIT` and `-NOTICE`, and `LICENSES/coq-community-huffman-LICENSE`) or the running tools (this directory, when it is inside the tree) differ from it, since these decide what a file may hold; the rules over the whole tree still run, but the byte checks of `paths` read only the files the per-file rules read and each path under the `classifier/` folder of a directory whose `proof.yaml` they read, a deleted one too (that file says whether the path is the program it pins), and every path keeps its name checks (below). It needs `--root` at the top of a git checkout and a `BASE` that names a commit, and fails otherwise. Its verdict on an unchanged file is the one that file had at `BASE`: `pr.yml` passes it for each change into main (a pull request, a merge queue group, a push), each judged on its own change, and lints every file for a pull request into any other branch and for a push with no base to compare with. A run over the whole tree (no `--changed-only`) also prints on stderr how many proof files carry no licence line at all — no SPDX tag, no copyright line of Anthropic's and no licence named in words in their first ten lines, and not a file that opens with the comment of its kind — in total and one line per fuzz target. That is a count and no rule: requirement 7 of [docs/adding-a-proof.md](../../docs/adding-a-proof.md) says a file with no licence lines was written here under MIT, so none of them is a finding (none outside a project that is `release: private` with a `NOTICE`, where no proof file is under MIT), but a file whose Anthropic header was dropped is the same bytes as one written here, and within lint only a count makes the second visible. The strip check of the lint job of `pr.yml` sees the drop in the change itself: it fails the change in a fuzz target whose `proofs/provenance/evidence/licence/made-from.tsv` is in the tree at the base or at the head, and prints a notice in other fuzz targets. The count fails nothing |
+| `./oft lint-inputs --out DIR [--project P...] [--changed FILE] [--pr-kind KIND] [--changed-only BASE] [--pending-base DIR] [--jobs N]` | writes `DIR/<P>.json`, the input file of `./oft lint --project P`, for each project of the tree (each `--project`, else every one): each value that P's per-project rules read and that is no file of P, from the whole tree (the values of `release.yaml` they read, the facts layout, whether the tree has `tools/publish/`, where `cluster-word` runs, the donor builds that P's `Read from:` comments name, P's entries of `lint-exceptions.yaml`, and P's fuzz targets that its key `taken_from_public` names, with the comments that `comment-start` leaves alone in their changed files), and from the flags, which it takes as `./oft lint` takes them. The file also holds the fact URLs that admit a link of P's files, which no rule reads. So one project's change moves no other project's input file. It reads no clock: the rules of a `licence-pending` entry that read the date are the cross-project mode's, so the date moves no input file. Run it on the tree that the per-project runs judge: an input file written from another tree gives wrong findings and no error |
 | `./oft ledger --base REV [--tip REV]` | the findings ledger over the history `REV..TIP` (below) |
 | `./oft fetch <project>...` | downloads a project's binaries from its release asset and checks the archive's SHA-256 and every file's; `--findings` fetches the unpatched binaries its findings run on instead, into `projects/<project>/unpatched-bin/` (never tracked). A release that is not public (a draft, or a release of another repository) has no download URL: with `OFT_RELEASES_REPO=<owner>/<repo>` and a token in `GH_TOKEN` or `GITHUB_TOKEN`, the assets come from that repository's release of the same tag through the GitHub API, a draft included, with the same checks |
 | `./oft verify-sha <project>...` | checks fetched binaries against their `harness.yaml` |
 | `./oft check <project>/<harness>...` | builds the images and statements and has the kernel type each statement `harness.yaml` lists that `Statements.v` carries and print what they assume, checks every proof through a wrapper and every assumption the wrapper prints against `toolchain/allowed-axioms.txt`, and re-runs every counterexample; after the statements build, the statements part reads, for each `live: code` check and each build without UBSan, the build's line fact with its published binary ([`binary_code.py`](binary_code.py), the tool check: the fact's sequences tie to `.text` and to the frame records of `.eh_frame`, and a conditional branch whose row names a line of the check's range reaches `unimp` or `ebreak`), prints a verdict line for each and fails the part when it refuses one (`python3 -m oft.binary_code --root R P/H` prints the same verdicts); `--parts findings` re-runs every finding on the unpatched binaries and compares each run with its record, and `--record` prints the runs of a finding that has none yet, only when its input shows each statement false and its control shows none false; `--parts lemmas` compiles each top lemma that a whole program's `proofs/lib/top-lemmas.txt` lists, through a wrapper of its own for each module, with or without a statement, and fails each lemma that the library does not define, that is an axiom (`Admitted`, `Axiom`, `Parameter`) or that assumes an axiom outside the allowlist, naming it ([docs/checking.md](../../docs/checking.md#a-whole-programs-top-lemmas)); `--rocqchk` adds an independent re-check with `rocqchk`, which can take hours for one proof and is not part of the verdict. `--proof-jobs N` builds a harness's proof library and its proof directories once, with dune, then audits each statement's proof in a process of its own (`python3 -m oft.check UNIT --parts proofs --statements S --lib DIR --proofs-built`), N at once; a statement passes only when its process exits 0 and prints the statement's own line, and with `--rocqchk` the proofs stay in one process. Without `--parts` it checks each of statements, proofs, counterexamples and lemmas that the unit has. It refuses a unit it examined nothing in: one whose `Statements.v` is missing, lacks one of those statements, states one as an axiom (`Axiom`, `Parameter`, `Admitted`) or makes them assume an axiom outside the allowlist, or has none to define (each withheld or withdrawn), but a whole program, which may hold no statement and is then checked on its images, its `Symbols.v` and its shape files; one with no proof when `--parts` names proofs (`ci/check-units.sh` checks the units a job's `proof_units` leaves out with `--parts statements`); and one with no list of top lemmas when `--parts` names lemmas (`ci/check-units.sh` names them for the units of a job's `lemma_units` alone). For a whole program whose `proofs/lib/dependencies.yaml` names `dev/gateway-model`, it writes the model's untracked dune file, `dev/gateway-model/theories/dune`, before it builds the unit, and gives each wrapper the theory `GatewayModel` ([docs/checking.md](../../docs/checking.md#the-model-as-a-dependency)). A run that requests statements or proofs but compiles nothing is VOID, not a failed proof (below). Every check first loads the facts of the whole tree and checks its rules; two options split that from the rest, so that a unit can be checked in a view that holds only its own files. `--facts-to DIR` loads the facts and checks the rules of the whole tree, writes the facts each unit's check reads (and nothing of another unit or of the whole tree but the release's namespace and opam stem, and its model and checker, which say whether the unit is at another model, all of which a view holds no `release.yaml` to give) to `DIR/<project>/<harness>.yaml` with the SHA-256 of each unit file they came from and the list of the unit's proof, counterexample and finding directories, and builds and runs nothing. `--facts-from DIR` checks each unit as a plain check would, with its facts from `DIR` and without loading the tree or checking its rules, so `--root` may be a view of the unit; it stops the run as VOID when a unit's facts file is missing, malformed, of another format version or of another unit, or its namespace does not give `harness.yaml`'s `rocq`, or, for a part it checks, its facts came from a file that is missing under `--root` or differs, or its directories differ. It compares nothing else; the rules read more, in the unit (`source/`, `Distribution.v`, `proofs/<p>/<h>/provenance/`) and in the rest of the tree (`theories/Shapes.v`), so it cannot show that the facts and the view come from one tree. So the facts must be written from the checkout the views are made from, `DIR` must not be writable by a unit's check (mount it read-only), or one unit's check could change the facts it or another unit is checked with, and a unit's check gets only its own file, since another unit's file holds that unit's facts. The file's format is part of the checker, so a change to it re-keys every unit. CI runs it as `python3 -m oft.check`, which loads the checker and none of the other commands' modules. Before the `statements`, `proofs` and `lemmas` parts it sets the stack's soft limit to the smaller of the hard limit and 2 GiB, refuses no hard limit, measures the stack it got with `stackprobe.c` (compiled with `cc`), and prints one line, `stack: <N> MiB usable (soft <S>, hard <H>; started with soft <s0>, hard <h0>; runtime <gvisor\|linux>)`; a step that runs out of stack fails as `stack exhausted at <N> MiB`, a class apart from `does not compile` ([docs/checking.md](../../docs/checking.md#stack-size)) |
-| `./oft plan [--base REV] [--pr-kind KIND] [--store gs://<bucket>/verdicts/oft-check] [--units FILE] [--hosted] [--corpus-checks FILE] [--explain PROJECT/HARNESS \| --contracts PROJECT/HARNESS]` | the parts CI checks, as JSON for its job matrix. Each part of each harness (`build`: its statements, proofs and top lemmas, for a harness with published builds and a statement `Statements.v` carries, and for a whole program with published builds, with a statement or none; `counterexamples`; `findings`) has a content key: the SHA-256 of the git object ids, and the checkout attributes, of what that part's check reads, except that its own regular `Statements.v` is read by its Rocq code (`oft.rocq.code`), with its bytes kept for a `:{{` quotation, a comment or string literal open at the end, a NUL byte, a carriage return, bytes that are not valid UTF-8, a file over `facts.MAX_BYTES`, or `imeout` outside comments; comments and layout otherwise move no key though they remain in the check's view, because no keyed check's verdict depends on them (OSSV-537, R10). The key also holds the checker image or the runner image and the checker itself, every file of `tools/` but the files that `keys.NOT_THE_CHECKER` names ([keys.py](keys.py)). The build key of a whole program whose `proofs/lib/dependencies.yaml` names `dev/gateway-model` also holds `dev/gateway-model/theories/`, read at `--change` as its proofs are (the component `dependency:dev/gateway-model`); no other key holds a file of `dev/gateway-model/`. A part is checked when its key has no pass record in the store that `--store` names (below the table), and, with `--base`, when its key differs from its key at the base: so a change is checked on what it changes, and a change to a file no check opens checks nothing. A build part that `--corpus-checks` defers (below the table) is not checked either. For `--pr-kind maintainer` or `contributor` the statements are the base's, as `pr.yml`'s check job takes them; `--tools REV` names the tools the check jobs run (default: the base, else `HEAD`). Each part's row says why it is or is not checked; `--explain` prints one harness's rows with every input of each key. `--contracts` prints, as JSON, the work key of each contract file of one harness (a `<fn>_c.v` under `Prog/` of its proof library) at `--change`: which contracts need an agent after a change, never a basis for verdict reuse (a proof imports its harness's whole image module, which the key does not hold), so it refuses `--store`. The key is the SHA-256 of the id of the contract file; the code (`rocq.code`: comments and layout left out) of each file it requires (its `Require` commands, transitively), of the proof library (`lib/<path>`) or of the statement library (`harness/<file>`: `Statements.v`, `Images.v`, `Characterise.v`, `Distribution.v`); the proof environment as the build key holds it (`theories/`, `toolchain/allowed-axioms.txt`, the project's `dune-project` stanzas, the statement folder but its `harness.yaml`, `images/`, `symbols/`, `lines/`, `Symbols.v`, `source/` and those Rocq files); for each function, data object or section it or those files name from `Symbols.v`, its masked bytes (`masked` in the symbol fact) and, for a function, its targets (`targets`: what the immediates its mask zeroed point at, so that a call or a read of another symbol changes the key), or bytes, and its size when it has no bytes or a `Size.` reference names it, never its address; the checker and the checker image. A contract that uses a module of `Symbols.v` as a whole (`Import Symbols.Plain`, `Module S := Symbols.Plain`, `Import Symbols`, `Module S := Symbols`), or names from it what cannot be resolved (a build with no symbol fact, a name its fact gives no identifier), has the state `unknown` and no key. Each row has its `state`, `key` and `unknown` (why the key is unknown, and where); its `references`, each with its `build`, its path in the build's module as `written` (`s_x`, `Size.s_x`, `Sec.s_x`), and `status` `resolved` with the `name` and `kind` of the symbol it names, or `unresolved` (an identifier is never read as a symbol's name); `base` (`no base`, `not at the base`, `unknown at the base` with `base_unknown`, or `keyed at the base`); `changed`, when both keys are known, each component whose id differs from the base's with its `type` (`contract`, `library`, `environment`, `symbol`) and, for a symbol, its `build`, `name` and `kind` and `size` at each commit (`before`, `after`); and `why`, text written from them ([contracts.py](contracts.py) `contract_keys`). No CI job reads these keys: every check compiles every proof. Each job lists its `check_units` (whose build it checks) and, of those, its `proof_units` (with a proof of one of their statements) and its `lemma_units` (whole programs with a list of top lemmas, `proofs/lib/top-lemmas.txt`). The checked units are dealt into jobs by [`pack.py`](pack.py), from the minutes the weekly sweep measured for each ([`templates/sweep-times.tsv`](templates/sweep-times.tsv), a data file and no template, read by `pack.sweep()`): first, alone in a job of its own, each harness with proofs or top lemmas that [`proof-times.tsv`](proof-times.tsv) gives fewer CPUs than its most, or that takes longer than `pack.CAP`, or whose check no run ever saw finish (such a harness counts as longer than any timed one, never as a middling one); then the other harnesses with proofs or top lemmas longest first, each to the job with the least measured time so far; then the rest, each to the job with the fewest. A harness with both proofs and top lemmas is counted once. With `--hosted` the plan first leaves out each harness the sweep measured above `pack.HOSTED_CAP`, which no hosted job can be planned to check at all, and carries one sentence about each in its `skipped` for the run's summary, naming the last passing build-cluster check of record that still stands for it (`pack.cluster_checks()`, which in this repository reads the `pass` rows of `dev/stream/data/corpus-checks.tsv`, and in the public tree `templates/cluster-checks.tsv`, which the release cut writes from those rows) or saying that none was found. Each job's `cpus`, which `ci/check-units.sh` gives its checker container, is the fewest the table gives any of the harnesses whose proofs or top lemmas it checks, and 0, every CPU of the runner, when each of them passed at the table's full width. The plan's `cluster` is `{harness: reason}` for each planned harness with a proof or top lemmas that `pack.cluster_units` says no hosted job can check in the time it may run: one the sweep measured above `pack.HOSTED_CAP`, whether its check finished or the 6-hour limit cut it, and one with no finished sweep reading whose longest passing check on the build cluster in [`templates/cluster-times.tsv`](templates/cluster-times.tsv), of those run on 16 CPUs or more, projected to the runner's 16 (`pack.at_16`), took longer than the cap. A harness that neither table reads is not named, and gets a job of its own. `pr.yml`'s elsewhere step answers for a run's markers as a whole (the path rule, the change's `keys.checker`, `plan.vm_evidence_keys`): when it refuses them, it fails a merge queue group whose plan holds a harness of `cluster`, and in the run of a pull request that a merge queue checks after it leaves each such harness to the group; in the internal repository `release-check.yml` takes each out of the hosted plan (`./oft plan-drop`) and reads the marker on the commit for it (`plan.vm_evidence_units`). A plan with no `cluster` was written by tools older than that rule |
-| `./oft plan-drop --plan FILE --units FILE` | writes to standard output the plan in `--plan` (as `./oft plan` wrote it) without the units `--units` lists, one per line: they leave the plan's `units` and `check_units` and each job's `units`, `check_units`, `proof_units`, `lemma_units`, `counterexamples` and `findings`; each job's `projects` and `cpus` are computed again from what the job keeps, as `./oft plan` computes them, with its proof and lemma units counted once for sizing, a job left with no unit goes, and the jobs left are numbered again from 0. The plan's `parts` and every other field stay as they were. It is for a run that leaves some units' verdicts to elsewhere: the internal repository's release check, which reads the marker of their check of record on the build cluster (`plan.vm_evidence_units`), and the run of a pull request that a merge queue checks after it, which leaves its units of the plan's `cluster`, which no marker covers, to that group. The rest are not dealt again, so no job grows, and a job that keeps one unit is not merged with another |
+| `./oft plan [--base REV] [--pr-kind KIND] [--store gs://<bucket>/verdicts/oft-check] [--units FILE] [--hosted] [--corpus-checks FILE] [--explain PROJECT/HARNESS \| --contracts PROJECT/HARNESS]` | the parts CI checks, as JSON for its job matrix. Each part of each harness (`build`: its statements, proofs and top lemmas, for a harness with published builds and a statement `Statements.v` carries, and for a whole program with published builds, with a statement or none; `counterexamples`; `findings`) has a content key: the SHA-256 of the git object ids, and the checkout attributes, of what that part's check reads, except that its own regular `Statements.v` is read by its Rocq code (`oft.rocq.code`), with its bytes kept for a `:{{` quotation, a comment or string literal open at the end, a NUL byte, a carriage return, bytes that are not valid UTF-8, a file over `facts.MAX_BYTES`, or `imeout` outside comments; comments and layout otherwise move no key though they remain in the check's view, because no keyed check's verdict depends on them (OSSV-537, R10). The key also holds the checker image or the runner image and the checker itself, every file of `tools/` but the files that `keys.NOT_THE_CHECKER` names ([keys.py](keys.py)). The build key of a whole program whose `proofs/lib/dependencies.yaml` names `dev/gateway-model` also holds `dev/gateway-model/theories/`, read at `--change` as its proofs are (the component `dependency:dev/gateway-model`); no other key holds a file of `dev/gateway-model/`. A part is checked when its key has no pass record in the store that `--store` names (below the table), and, with `--base`, when its key differs from its key at the base: so a change is checked on what it changes, and a change to a file no check opens checks nothing. A build part that `--corpus-checks` defers (below the table) is not checked either. For `--pr-kind maintainer` or `contributor` the statements are the base's, as `pr.yml`'s check job takes them; `--tools REV` names the tools the check jobs run (default: the base, else `HEAD`). Each part's row says why it is or is not checked; `--explain` prints one harness's rows with every input of each key. `--contracts` prints, as JSON, the work key of each contract file of one harness (a `<fn>_c.v` under `Prog/` of its proof library) at `--change`: which contracts need an agent after a change, never a basis for verdict reuse (a proof imports its harness's whole image module, which the key does not hold), so it refuses `--store`. The key is the SHA-256 of the id of the contract file; the code (`rocq.code`: comments and layout left out) of each file it requires (its `Require` commands, transitively), of the proof library (`lib/<path>`) or of the statement library (`harness/<file>`: `Statements.v`, `Images.v`, `Characterise.v`, `Distribution.v`); the proof environment as the build key holds it (`theories/`, `toolchain/allowed-axioms.txt`, the project's `dune-project` stanzas, the statement folder but its `harness.yaml`, `images/`, `symbols/`, `lines/`, `Symbols.v`, `source/` and those Rocq files); for each function, data object or section it or those files name from `Symbols.v`, its masked bytes (`masked` in the symbol fact) and, for a function, its targets (`targets`: what the immediates its mask zeroed point at, so that a call or a read of another symbol changes the key), or bytes, and its size when it has no bytes or a `Size.` reference names it, never its address; the checker and the checker image. A contract that uses a module of `Symbols.v` as a whole (`Import Symbols.Plain`, `Module S := Symbols.Plain`, `Import Symbols`, `Module S := Symbols`), or names from it what cannot be resolved (a build with no symbol fact, a name its fact gives no identifier), has the state `unknown` and no key. Each row has its `state`, `key` and `unknown` (why the key is unknown, and where); its `references`, each with its `build`, its path in the build's module as `written` (`s_x`, `Size.s_x`, `Sec.s_x`), and `status` `resolved` with the `name` and `kind` of the symbol it names, or `unresolved` (an identifier is never read as a symbol's name); `base` (`no base`, `not at the base`, `unknown at the base` with `base_unknown`, or `keyed at the base`); `changed`, when both keys are known, each component whose id differs from the base's with its `type` (`contract`, `library`, `environment`, `symbol`) and, for a symbol, its `build`, `name` and `kind` and `size` at each commit (`before`, `after`); and `why`, text written from them ([contracts.py](contracts.py) `contract_keys`). No CI job reads these keys: every check compiles every proof. Each job lists its `check_units` (whose build it checks) and, of those, its `proof_units` (with a proof of one of their statements) and its `lemma_units` (whole programs with a list of top lemmas, `proofs/lib/top-lemmas.txt`). The checked units are dealt into jobs by [`pack.py`](pack.py), from the minutes the weekly sweep measured for each ([`templates/sweep-times.tsv`](templates/sweep-times.tsv), a data file and no template, read by `pack.sweep()`): first, alone in a job of its own, each harness with proofs or top lemmas that [`proof-times.tsv`](proof-times.tsv) gives fewer CPUs than its most, or that takes longer than `pack.CAP`, or whose check no run ever saw finish (such a harness counts as longer than any timed one, never as a middling one); then the other harnesses with proofs or top lemmas longest first, each to the job with the least measured time so far; then the rest, each to the job with the fewest. A harness with both proofs and top lemmas is counted once. With `--hosted` the plan first leaves out each harness the sweep measured above `pack.HOSTED_CAP`, which no hosted job can be planned to check at all, and carries one sentence about each in its `skipped` for the run's summary, naming the last passing build-cluster check of record that still stands for it (`pack.cluster_checks()`, which in this repository reads the `pass` rows of `dev/stream/data/corpus-checks.tsv`, and in the public tree `templates/cluster-checks.tsv`, which the release cut writes from those rows) or saying that none was found. Each job's `cpus`, which `ci/check-units.sh` gives its checker container, is the fewest the table gives any of the harnesses whose proofs or top lemmas it checks, and 0, every CPU of the runner, when each of them passed at the table's full width. The plan's `cluster` is `{harness: reason}` for each planned harness with a proof or top lemmas that `pack.cluster_units` says no hosted job can check in the time it may run: one the sweep measured above `pack.HOSTED_CAP`, whether its check finished or the 6-hour limit cut it, and one with no finished sweep reading whose longest passing check on the build cluster in [`templates/cluster-times.tsv`](templates/cluster-times.tsv), of those run on 16 CPUs or more, projected to the runner's 16 (`pack.at_16`), took longer than the cap. A harness that neither table reads is not named, and gets a job of its own. `pr.yml`'s elsewhere step answers for a run's markers as a whole (the path rule, the change's `keys.checker`, `plan.vm_evidence_keys`): when it refuses them, it fails a merge queue group whose plan holds a harness of `cluster`, and in the run of a pull request that a merge queue checks after it leaves each such harness to the group. A plan with no `cluster` was written by tools older than that rule |
+| `./oft plan-drop --plan FILE --units FILE` | writes to standard output the plan in `--plan` (as `./oft plan` wrote it) without the units `--units` lists, one per line: they leave the plan's `units` and `check_units` and each job's `units`, `check_units`, `proof_units`, `lemma_units`, `counterexamples` and `findings`; each job's `projects` and `cpus` are computed again from what the job keeps, as `./oft plan` computes them, with its proof and lemma units counted once for sizing, a job left with no unit goes, and the jobs left are numbered again from 0. The plan's `parts` and every other field stay as they were. It is for a run that leaves some units' verdicts to elsewhere: the run of a pull request that a merge queue checks after it, which leaves its units of the plan's `cluster`, which no marker covers, to that group. The rest are not dealt again, so no job grows, and a job that keeps one unit is not merged with another |
 | `./oft lps-impact --commit SHA --checker-image REF --out DIR` | checks every unit in a checker image built from an LPS commit and says what each unit's first error is, for an LPS move: it runs `oft check` of each unit in that image as the unit check of [`ci/check-units.sh`](ci/check-units.sh) runs it (`--parts statements,proofs` for a unit with a proof, `--parts statements` for one with none, no network, dune's cache off), but over the whole tree and not over that unit's view, so a unit is checked here with more of the tree readable than CI gives it and the run loads the tree's facts once per unit. It does not add the part `lemmas`, which check-units.sh adds for a whole program with a list of top lemmas. Each arm is read proof by proof, never unit by unit: `oft check` runs every step and names each step it failed (`FAIL <proof path>: ...`) and each proof that passed, so a statement whose own proof passed in a run its unit failed reads `pass`. `--control-image REF` checks a failing unit again in the release checker, and a statement reads `pre-existing` only when its own proof fails in that image too, so a unit with one proof that was broken before the model moved does not hide the proofs the move broke; a control check that could not run, or that ended before this statement's proof, reads `control-infra`, which attributes the failure to nothing. `--units proved` checks only the units with a proof; `--shard K/N` takes the K-th of N disjoint parts, for a run over several machines; `--first FILE` checks the units that file lists before the others, each named unit once; `--jobs N` checks N units at once, and from 2 each worker checks in a copy of the tree of its own, since one `_build` and one dune workspace lock serve one build at a time and `oft check` renders each proof library's `lib/dune` into the tree it checks. It writes `DIR/units.tsv` (a first line naming the model commit, the image, the proofs tree and the scope, then `unit parts result stage exit first_error proofs_pass proofs_fail wall_s control control_stage control_exit`), `DIR/impact.tsv` (one row per statement: `id kind reading status revision_change proof recheck class stage first_error`), a log per unit and per control run under `DIR/logs/`, and under `DIR/logs/<unit>.d/` every log `oft check` wrote inside the container: the container's `TMPDIR` is `DIR/work/<unit>` of this host, mounted, because a `--rm` container takes with it the Rocq log that each error names, and without it every failure is one line naming a file that is gone. `DIR/work/<unit>` is removed once its logs are copied out.  The container is the thing being measured, so it does not choose what the host reads back: only a regular file is copied, never a link, and the log an error names is read only when a line that starts with `FAIL ` names it and it resolves to a regular file inside that unit's own `logs/<unit>.d/`; a path with a `..` segment is refused, and each path refused is one line on standard error, once for each path in one arm. Outside `DIR` the run writes only `--work` (default `/var/tmp/lps-impact`): the per-worker trees and a dune cache per image; at `--jobs 1` the check also builds `_build` in the checkout itself and renders `lib/dune` there, and the run clears that `_build` before it starts. A unit whose check could not run (the image, docker, the out-of-memory killer, a worker tree that could not be made, a host or docker-client error while the unit was checked, a non-zero exit with no `FAIL` line, or a run the checker refused before its first step: it could not raise the stack limit, read the unit's facts, or find the part `--parts` names) reads `infra`, never `fail`, in `result` and in `recheck` alike, and its class is `infra`, never a failure class; it has no failure to attribute, so the control image is not spent on it; `stage` and `exit` say what stopped it, so that a row which could not run is never read as a finding of the model. A check that ran past `--timeout` has its container removed, so that it cannot go on building in the tree the next unit is checked in, and reads `timeout`. A statement with no proof of its own in a unit that failed in another statement's proof reads `not-attributed`, never `fail`. It opens no file of the checker, so it changes no unit's key |
-| `./oft release-tree` | turns a checkout into the files of a release, in place: keeps the proof of each statement that nothing holds back (its fuzz target not held by `private_harnesses`, its project not held whole, the statement not held, and the proof no refutation), with its fuzz target's whole `lib/` and build record, and removes every other proof (a fuzz target's whole proofs folder when it keeps none of its proofs, but for part of the folder's `provenance/`: when the folder holds the fuzz target's build record, `PROVENANCE.yaml`, and nothing else but its generated `dune` (no statement folder, shipped or not), that file with `PROVENANCE.md`, `port/`, `LICENSES/` and `recipe/`, each when present (`release_tree.RECORD_KEEP`; `evidence/` and any other entry of `provenance/` go, but for the TLS scans that lint's deviation rule reads, `evidence/deviation/<build>.tls.tsv` of each build, which stay when the fuzz target's `harness.yaml` names a `deviation`), while a record beside a statement folder goes with the whole folder; with no record, its `provenance/recipe/` when it holds a `targets/<target>/` folder that holds a file: the recipe target whose pin and harness patches the release gates rebuild the fuzz target's published binaries from (`recipe_provenance` in `tools/publish/plan.py` and `ossv-gate`); the cut keeps that part and removes the rest of the proofs folder, its generated `dune` among it, which the final render writes again in the per-project layout; the cut's facts (`facts.cut`) leave such a kept record out, so the cut gives it the edits for a held fuzz target below as it gives every build record it keeps, and the cut's own `oft lint` reads it from the files; a fuzz target held whole, or held by `private_harnesses`, keeps none of it), whatever `approvals.yaml` lists (a fact file, which the rules check while it exists and the cut removes); removes, under each `provenance/` that it keeps whole or in part, the process records that `release_tree.PROVENANCE_INTERNAL` names (an assignment of the work, readings, rulings, moves: no part of the build record), with its `!` exceptions kept; leaves out what the hold (`facts.hold`) holds back: by one removal path, turns each project held whole (`release: private` in its `project.yaml`, or a finding `patched` or `reported`, or `open` in a project that is not enrolled) that OSS-Fuzz has into a held project (its `project.yaml` rewritten to `schema`, `project`, `homepage`, `language`, `oss_fuzz`, `status: held`, `reason: held`, and the rest of `projects/<p>/`, its counterexamples and patches, `notes/<p>.md` and proofs removed), and removes whole one OSS-Fuzz does not have (a held page for a project never released would tell the reader that a finding exists), printing `held back by a finding that is not public: <project>` for each project a finding holds whole; for an enrolled project (`enrolled: true`) whose holding findings are all `open`, removes only the statements they name and every agreement or halts statement their recorded input shows false, with each held agreement's bound, decidability and classifier statements and each twin of a held statement (a held counting twin also holds its first and that first's other twins), their proofs and counterexamples (a hold that would leave a harness with no statement, or a harness that publishes a build with only withheld statements, or in a project with a proof library, `proofs/<p>/<h>/lib/`, which ships unchecked, or in one with a published binary that `findings/<p>/unpatched.yaml` does not pin as the one its findings run on, holds the whole project instead); writes `release.yaml`'s `counts` and `oss_fuzz.projects` as the cut leaves them, and drops each `image_libraries` entry no build of the cut links; removes every finding entirely (`findings/`, each `projects/<p>/<h>/findings/` and each `projects/<p>/unpatched.yaml`) and what only this repository has (the entries of `LINT_ONLY_INTERNAL` of [`lint.py`](lint.py), then `INTERNAL` of [`paths.py`](paths.py), and then the two skill directories of `release_tree.SKILLS`, which paths.py does not name, written out as [`release_tree.INTERNAL`](release_tree.py), whose comment says why each is there; a directory it removes whole and never reads for what is held back; a test the release keeps finds each file it needs there, or checks that the file exists and skips without it, which `test_release_tree.ReleasedTests` checks by reading each test's code: a test names a path of `release_tree.INTERNAL` (a directory's path read without its trailing `/`, so that a join that names the directory matches) by an `os.path.join` whose first argument is a name the test assigns or imports at its top level, or an expression of `__file__`, and whose other arguments are literal strings that, split at `/`, begin with the path's last one or more parts, and names one under `.github/workflows/` also by a string of its file name alone; it checks that the path exists by a call of `os.path.exists`, `isdir`, `isfile` or `lexists` on such a join, or on a name such a join is assigned to, whether or not a skip follows); rewrites `tools/oft/lint-exceptions.yaml` without each entry whose path, in either layout's form, is at or under a path the cut removes, and without every `licence-pending` entry, so a release carries none (the lines above its `exceptions` key stay as written), and with its key `removed_by_cut`: the sorted fuzz targets whose whole proofs folder the cut removes, but the held entries and each name that the cut's disclosure needles hold (`release_tree.removed_by_cut`; the key is absent when none is left), which the `provenance-path` rule of the cut's own lint reads; writes the packer's data files ([`pack.py`](pack.py)) for the fuzz targets it carries, `templates/cluster-checks.tsv` from the last `pass` row of each in `dev/stream/data/corpus-checks.tsv`, and `templates/sweep-times.tsv`, the build cluster's readings `templates/cluster-times.tsv` and the sizing table `proof-times.tsv` without the rows of the others, so that `pack.py` and every other file a gate hashes ship as they are; writes `AGENTS.md`, `.github/workflows/pr.yml` and each build file of `release_tree.MARKED_BUILD_FILES` that it keeps (each `BUCK`, `PACKAGE`, `BUCK_TREE` and `.bzl` file outside the folders of `release_tree.OUTSIDE_THE_BUILD`, a project's folder `projects/<p>/`, where a fuzz target's upstream sources can hold build files of their own, which holds in blocks the targets of what a release may leave out, an internal test file's among them, but the project's own `projects/<p>/BUCK`, the generator's output over this repository's facts, which holds no block and which the cut removes, as `lint.LINT_ONLY_INTERNAL` holds it internal: `release_tree.INTERNAL_PATTERNS`) without each block from a line that holds `BEGIN-INTERNAL` through the next line that holds `END-INTERNAL` (`release_tree.cut_marked_blocks`, by `release_tree.strip_internal_blocks`, the reading `tools/publish/verify` checks in each of these files), since a block holds text for this repository only, and a file with no block stays as it is (`buck2/memory_classes.bzl` holds its entries in one block, since the public build reads no memory class and a build of a cut tree on the build service lays the source's table over it); writes `.gitignore` without the block of the shared generated files (the marker line `release_tree.GITIGNORE_MARKER` and one line for each pattern of `paths.SHARED` under it, which keep those files out of this repository's commits), so a release commits what its last render writes, and a `.gitignore` with no such block stays as it is; renders again and prints the cut's statement counts for its CHANGELOG section; it names each refuting proof it leaves out (`held back as a refutation: <project>/<harness>/<statement>`), and each fuzz target whose `lib/` it keeps while removing some of its statement directories; and it changes nothing, since every check runs before the first change, when the facts have an error (an `approvals.yaml` entry of a held or private project, a held statement or a refutation among them, while that file exists), the checkout holds a symbolic link outside an ignored path, a path the cut removes is a symbolic link (an ignored one, `projects/<p>/bin/` or a `_build/` of a held project, among them), git tracks a file at an ignored path, a fuzz target's proofs folder holds a file beside its statement directories (its generated `dune` aside), a file under `proofs/` is in no fuzz target's proofs folder (`proofs/lib/`, which no path pattern admits, among them), a kept statement directory holds anything but `Proof.v`, `proof.yaml`, `dune` and a `<statement>.witness.json` (the witness record, carried with the proof it is of, never removed from a kept statement: `release_tree._statement_file`, by the same `*.witness.json` suffix `paths.py` owns), `AGENTS.md`, `.github/workflows/pr.yml` or a build file of `release_tree.MARKED_BUILD_FILES` that the cut keeps holds a marker line with no partner (a start inside a block, an end outside one, a start never ended, or both texts on one line) or a marked block in text that is not UTF-8, a marked block of `pr.yml` or of such a build file starts or ends on a line that is no comment line (spaces, then `#`; text after the word may say why), such a build file without its marked blocks trips the parse guard (`release_tree._starlark_lost`, its three refusals: it does not parse with `ast.parse`, it holds two string literals side by side, which Python joins and Starlark refuses, or it uses, where no scope of its own binds it, a name that a `load` binds only in a removed block or by a removed part of a `load`; other text Buck2 cannot load is left to the public build), a build file or a `.buckconfig` the cut keeps holds a string (each `+` of string literals alone, and each run of them in a `+` chain, as one, also after a name), or a word, split at blanks, `(`, `)` and `,`, of a string or a comment that holds `/` or begins with `:`, or of a `.buckconfig`, which is no Starlark, any word of any line (without what wraps it, `()[]{}"',;` and backticks, each leading `#` of a word of a comment and each leading `#` and `=` of a word of a line of `.buckconfig`, while a string's words keep a leading `#`, an option before it such as `--config=` or `-c section.key=`, and a `.` or `:` after it, before and after what wraps it, but a target pattern's `/...`), that, read as a path from the file's folder or from the root, or as a Buck2 label (`//<folder>:<name>`, also after whatever stands before its `//`, such as a cell's name, `@root` or `target:root`, which the guard does not read as a cell, but as a path's own text too (`buck2//internal/x`), `//<folder>` with its last part as the name, `:<name>` in the file's folder) with its package's `BUCK`, names an internal file that the cut removes (`release_tree.INTERNAL` by name, whether the tree holds it or not, and the files of `release_tree.INTERNAL_PATTERNS`), or names a path under a folder of the facts (`release_tree.FACT_FOLDERS`: `projects/`, `findings/`, `proofs/`, `counterexamples/`, `patches/`, `notes/`) by a first part below it whose letters, digits, `.`, `_`, `-` and `+`, up to its first other character, are a name, not empty and not `...` (`projects/P:k` names `P`; a glob or a placeholder such as `<project>` names none), read as Buck2 reads it (a label from the root, as text: Buck2's cells, its configuration and a string that the build makes as it runs are outside what the guard reads; a plain string in a `.bzl` file from the root, as a macro's strings name paths of the `BUCK` that calls it, and in another file from its folder where that names a file or a folder, for a glob the parts before its first glob, else from the root too; so `//...`, `//projects/...`, a query over them, `projects/*/bin` and `//projects/{}:{}` name none, and `//projects/<p>/...`, `deps(//projects/<p>:<h>)` and `projects/zlib/x` do), in every run, lint's among them, as the guard turns on no hold (`release_tree.build_file_names`, which `tools/publish/verify` also runs on K), `pr.yml` without its marked blocks does not load as YAML (`yaml.safe_load`) or has lost the plan step the release gate reads (exactly one step `id: plan` with a `run` script in its plan job, as `public_ci_plan_step` of `ossv-gate` reads it; the cut checks no other job, since a job of `pr.yml` may move into a called workflow), a file under `.github/` other than `pr.yml`, whether the cut keeps it or removes it, or a file of the build that holds no marked block and that the cut keeps (a `.buckconfig`, a `.buckroot`, any other file under `buck2/` or `workflow_steps/` but a build file: `release_tree.MARKER_FREE_NAMES`, `release_tree.MARKER_FREE_FOLDERS`), holds a marker line, whose block the cut would not take out (a comment line whose comment begins with `BEGIN-INTERNAL` or `END-INTERNAL`, text after the word included, and in a file of the build `<!--` and such a word, `AGENTS.md`'s form, and in a `.buckconfig` a `;` comment too; a later mention of the word in a comment, or one after code on its line, is none: `release_tree.github_marker_lines`, `release_tree.build_marker_lines`), the facts as the release will have them have an error, `.gitignore` holds the marker line of the block of the shared generated files but not that block (a second marker line, fewer lines under it than `paths.SHARED` has, or a line under it that is not the next of them), or holds the marker and is not UTF-8, a holding finding's evidence cannot be read within its cap, the checkout has `tools/oft/pack.py` and no corpus check table, or no readings or sizing table, or one the packer cannot read row by row, the generated files are not current, or a file the release keeps or writes (the held page, a rewritten `harness.yaml`, the rewritten `lint-exceptions.yaml` and `.gitignore`, the packer's data files, `release.yaml` and every generated file, as the cut's facts render them) discloses what is held back, whole or in part, or names the internal repository, and each refusal names the file, the kind of what it holds and the finding or project it belongs to. A fuzz target that a project's `private_harnesses` holds (the `harnesses` of `facts.hold`) goes whole, and the rest of its project publishes. The cut removes every folder of it that [`layout.py`](layout.py) gives, in both layouts (`projects/<p>/<h>/`, and `proofs/<p>/<h>/`, `counterexamples/<p>/<h>/` and `findings/<p>/<h>/`), with each proof of it. In each `projects/<p>/project.yaml` that the release keeps, it removes the entry of each such fuzz target, with the comment lines directly above it, and the field `private_harnesses`, with its comment lines and inline comments. In each build record that the release keeps, it removes the files of such a fuzz target from the copy of the port (`provenance/port/`), and the lines and rows there that name one by the rule of `disclosure.held_match`. In a YAML file of that copy, a key or a list item that names one goes whole, with its value (`manifest.yaml`'s `targets` key and `fuzz_targets` item among them). Where such a project builds from the port's internal copy, the cut writes the port repository `none`, and keeps the port commit's id, in `build.oss_verify` and in the `port` of each build record that the release keeps. A project that publishes also loses each flag of `withheld` in its `project.yaml` for which no item the release keeps is withheld for that reason (`release_tree.cut_withheld`, which reads the reasons as lint's `withheld` rule does: a withheld build, classifier or original, and each statement of status `withheld`), with the comment lines directly above the flag: a held fuzz target, or a held statement, may hold the project's only such item. The whole key goes when no flag is left, and a flag of a flow mapping on one line goes with the comma beside it. `tools/publish/verify` computes the same flags with `cut_withheld` to check this edit. These are line edits: every other byte of each file stays. The cut prints `held back by private_harnesses: <project>/<harness>` for each such fuzz target. It also changes nothing when `tools/publish/private-harnesses.txt` is missing or does not give the fuzz targets of the `private_harnesses` fields (in a tree that has `tools/publish/` only), or when a line edit for a held fuzz target or a withheld flag cannot give a file as the cut's facts have it. The search of the files the release keeps or writes ([`disclosure.py`](disclosure.py)) always looks for the full name of the internal repository, so it reads each such file in every cut, whether anything is held or not. It runs on lint's forked file scanner, so a worker that dies fails the cut. What it catches is a closed list, frozen on 2026-10-26: findings never ship, a held project is removed or cut to its held page, and every release pull request is reviewed, so the search is a safety net for the common accident. It catches a copy of a holding finding's evidence (1) whole, or any part of 32 or more letters and digits, or a whole short unit (a hunk's lines, its added text or its removed text, or a printable run of 8 or more characters of an input's payload); (2) with changes of white space, line endings, case or Unicode normal form; (3) in UTF-8, UTF-16 or UTF-32; (4) through HTML character references, percent escapes and the backslash escapes of C, Python, JSON and YAML, octal and YAML's `\0`, `\a`, `\e` and `\_` among them; (5) with the line prefixes of Markdown quoting and code comments; (6) as hex in the layouts of `xxd -p` and `xxd` (with item 5's marks on each line, too), and as a C array of bytes (`xxd -i`, Python's `hex()`, or decimal items); and (7) by an input's exact bytes or its SHA-256; and it catches the names below. Each item applies on its own: a combination of items is out of scope, and so is everything else: word and colour diffs, quoted-printable, a URL query's `+` for a blank, the layouts of `od` and `hexdump`, per-line decorations such as `cat -n`, `cat -A`, `git blame` and `git grep`, base64 (YAML's `!!binary` among them), and anything retyped or paraphrased. It reads each file's text by its byte order mark, or as UTF-8 and as UTF-16 and UTF-32 from every offset, with HTML character references, percent escapes and backslash escapes (JSON's `\uXXXX`, and `\f`, `\v`, `\b`, `\a`, `\e`, `\0` and YAML's `\_`, `\N`, `\L` and `\P` as the characters they stand for, among them; a backslash before an octal digit as C and Python read it, and, when an input holds a NUL before an octal digit, also as YAML reads `\0` then; a backslash before a line break keeps the break, and the bytes below join the lines) decoded until nothing changes (at most eight rounds, by a decoder that never raises: a numeric reference of more than seven digits after its leading zeros stays as it is), NFKC-normalised and case-folded, and compares it in three forms. In the long form, only its letters and digits, so comment prefixes (`//`, `#`, `*`, `>`, `|`), quotes, doubled quotes, punctuation, white space, zero-width characters and soft hyphens all read the same, it compares evidence in windows: every run of 32 characters of a holding finding's summary (whole and each sentence), of each patch's subject and commit message, of each hunk's removed lines joined and of its added lines joined, of each hunk's new side (its context and added lines in file order) where the run holds a character the change adds or spans the place of one it removes, of the printable text of each input's payload, and of the hex of each input and each digest, is a key of one hash table, except a run of fewer than 8 different characters, which is chance text, and a run made only of the outcome vocabulary (`disclosure.OUTCOME_WORDS`: build names, outcomes, connectives and digits), which every counterexample note writes; a 16-character index of the windows is probed every 17 positions of a file's long text and each hit is checked against the windows around it, so every 32-character copy is found, and the upstream context lines a harness quotes never count by themselves. In the punctuation form, each line without the marks a copy puts at its ends (diff's `+`, `-`, `<` and `>`, a reply quote's `>`, a table's `|`, a comment's `#`, `//`, `*`, `;` or `(* *)`, a string's quotes; a backslash before a line break keeps the break here, so each line keeps its marks) and then without white space, with a run of one quote read as one, short evidence counts whole, from 8 characters and whatever its characters: each hunk's lines in diff order (context included), its removed text and its added text, and each printable run of each input's payload, so a fix of a few characters and a reproducer that is mostly punctuation count; it counts in the plain form too, the text without white space alone, so a copy rewrapped, or folded by YAML's writer, counts where a new line begins with a character a mark would take (`(*t`). In the bytes a file spells, one byte per character (its own; the text of each decoding round, and of each decoder alone, so that none reads the bytes another wrote, a backslash before a line break there joining the lines and the blanks after it, as YAML's writer folds a string; `\0` before an octal digit read as YAML reads it, a NUL and the digit, when an input holds that byte pair; percent escapes read one byte each; each of these with adjacent string literals joined and with each `0xNN` or `0xN` item of a C array read as its byte, and as it is; and the bytes of its `xxd` and `xxd -p` lines and of its decimal arrays in brackets or braces), each input's bytes and every run of 32 of them with at least 8 different bytes count, so a copy as Python's `repr`, a C string of `\x` or octal escapes, YAML's escapes and this repository's YAML writer, percent escapes, `xxd`, `xxd -p` or `xxd -i` writes it counts. An input that is the driver's header alone counts not at all, and neither does the SHA-256 of empty output. It looks for names at a name boundary, so that a prefix of another name never matches and a name followed by a source or header suffix (`openssl/x509.h`) is read as a file's name, in the file's path and its text with each path resolved (`.`, `..`, repeated slashes), each line break and each blank beside a `/` deleted, and every dash read as `_`: each fuzz target of a project held whole that no unit row of `tools/publish/public-before-hold.tsv` names, or that `private_harnesses` holds (a unit row relaxes no held fuzz target), as `<project>/<harness>` and as its Rocq module with or without its namespace (`<namespace>.`, release.yaml's), and of each other one a unit row names, each statement its facts hold that no statement row names, as a held statement is caught below (the record's rows are the fuzz targets, and their statements, that a public release carried before the hold began, since what went public before a hold stays public: the hold's pull request adds them, pr.yml's `public_rows` job checks them, and an unreadable record, or one with a line that is no row or a statement row that does not fit its unit row, relaxes nothing; a statement that was public before the hold and that a held bug later shows false keeps its row, since the bug changes its status and not its name; the file is this repository's alone, and the cut removes it with the rest of `tools/publish/`); the slug, each patch file name (every `*.patch` of its directory, whether or not a field names it) and each recorded output digest of a finding that holds its project back, and the SHA-256 of each non-empty input; each held statement as `<project>/<harness>/<statement>`, as its folders of the per-project layout, `<project>/<harness>/proofs/<statement>` and `<project>/<harness>/counterexamples/<statement>` (under `projects/`, where its id is no part of the path), by its Rocq names with or without the root, as `<harness>/<statement>` (not after a `/`, where it ends another fuzz target's name), and, in a file of its own fuzz target (under its directories or the project's notes, or one that names its Rocq module), as `<statement>` or `<statement>_holds`. It also looks, in the same way, for the full name of the internal repository, in every cut, and for the Rocq module of each fuzz target that `private_harnesses` holds, with or without its namespace. Such a fuzz target also counts by the rule of `disclosure.held_match`, in the file's path and in each text reading of its bytes, with no escape decoded and no case folded. That rule has three forms: `projects/<p>/<h>/` wherever it stands, and `<p>/<h>` and the bare name `<h>` where no letter, digit or `_` stands on either side |
+| `./oft release-tree` | turns a checkout into the files of a release, in place: keeps the proof of each statement that nothing holds back (its fuzz target not held by `private_harnesses`, its project not held whole, the statement not held, and the proof no refutation), with its fuzz target's whole `lib/` and build record, and removes every other proof (a fuzz target's whole proofs folder when it keeps none of its proofs, but for part of the folder's `provenance/`: when the folder holds the fuzz target's build record, `PROVENANCE.yaml`, and nothing else but its generated `dune` (no statement folder, shipped or not), that file with `PROVENANCE.md`, `port/`, `LICENSES/` and `recipe/`, each when present (`release_tree.RECORD_KEEP`; `evidence/` and any other entry of `provenance/` go, but for the TLS scans that lint's deviation rule reads, `evidence/deviation/<build>.tls.tsv` of each build, which stay when the fuzz target's `harness.yaml` names a `deviation`), while a record beside a statement folder goes with the whole folder; with no record, its `provenance/recipe/` when it holds a `targets/<target>/` folder that holds a file: the recipe target whose pin and harness patches the release gate rebuilds the fuzz target's published binaries from (`recipe_provenance` in `tools/publish/plan.py`); the cut keeps that part and removes the rest of the proofs folder, its generated `dune` among it, which the final render writes again in the per-project layout; the cut's facts (`facts.cut`) leave such a kept record out, so the cut gives it the edits for a held fuzz target below as it gives every build record it keeps, and the cut's own `oft lint` reads it from the files; a fuzz target held whole, or held by `private_harnesses`, keeps none of it), whatever `approvals.yaml` lists (a fact file, which the rules check while it exists and the cut removes); removes, under each `provenance/` that it keeps whole or in part, the process records that `release_tree.PROVENANCE_INTERNAL` names (an assignment of the work, readings, rulings, moves: no part of the build record), with its `!` exceptions kept; leaves out what the hold (`facts.hold`) holds back: by one removal path, turns each project held whole (`release: private` in its `project.yaml`, or a finding `patched` or `reported`, or `open` in a project that is not enrolled) that OSS-Fuzz has into a held project (its `project.yaml` rewritten to `schema`, `project`, `homepage`, `language`, `oss_fuzz`, `status: held`, `reason: held`, and the rest of `projects/<p>/`, its counterexamples and patches, `notes/<p>.md` and proofs removed), and removes whole one OSS-Fuzz does not have (a held page for a project never released would tell the reader that a finding exists), printing `held back by a finding that is not public: <project>` for each project a finding holds whole; for an enrolled project (`enrolled: true`) whose holding findings are all `open`, removes only the statements they name and every agreement or halts statement their recorded input shows false, with each held agreement's bound, decidability and classifier statements and each twin of a held statement (a held counting twin also holds its first and that first's other twins), their proofs and counterexamples (a hold that would leave a harness with no statement, or a harness that publishes a build with only withheld statements, or in a project with a proof library, `proofs/<p>/<h>/lib/`, which ships unchecked, or in one with a published binary that `findings/<p>/unpatched.yaml` does not pin as the one its findings run on, holds the whole project instead); writes `release.yaml`'s `counts` and `oss_fuzz.projects` as the cut leaves them, and drops each `image_libraries` entry no build of the cut links; removes every finding entirely (`findings/`, each `projects/<p>/<h>/findings/` and each `projects/<p>/unpatched.yaml`) and what only this repository has (the entries of `LINT_ONLY_INTERNAL` of [`lint.py`](lint.py), then `INTERNAL` of [`paths.py`](paths.py), and then the two skill directories of `release_tree.SKILLS`, which paths.py does not name, written out as [`release_tree.INTERNAL`](release_tree.py), whose comment says why each is there; a directory it removes whole and never reads for what is held back; a test the release keeps finds each file it needs there, or checks that the file exists and skips without it; rewrites `tools/oft/lint-exceptions.yaml` without each entry whose path, in either layout's form, is at or under a path the cut removes, and without every `licence-pending` entry, so a release carries none (the lines above its `exceptions` key stay as written), and with its key `removed_by_cut`: the sorted fuzz targets whose whole proofs folder the cut removes, but the held entries and each name that the cut's disclosure needles hold (`release_tree.removed_by_cut`; the key is absent when none is left), which the `provenance-path` rule of the cut's own lint reads; writes the packer's data files ([`pack.py`](pack.py)) for the fuzz targets it carries, `templates/cluster-checks.tsv` from the last `pass` row of each in `dev/stream/data/corpus-checks.tsv`, and `templates/sweep-times.tsv`, the build cluster's readings `templates/cluster-times.tsv` and the sizing table `proof-times.tsv` without the rows of the others, so that `pack.py` and every other file a gate hashes ship as they are; writes `AGENTS.md` and each build file of `release_tree.MARKED_BUILD_FILES` that it keeps (each `BUCK`, `PACKAGE`, `BUCK_TREE` and `.bzl` file outside the folders of `release_tree.OUTSIDE_THE_BUILD`, a project's folder `projects/<p>/`, where a fuzz target's upstream sources can hold build files of their own, which holds in blocks the targets of what a release may leave out, an internal test file's among them, but the project's own `projects/<p>/BUCK`, the generator's output over this repository's facts, which holds no block and which the cut removes: `release_tree.WRITTEN_AGAIN_PATTERNS`) without each block from a line that holds `BEGIN-INTERNAL` through the next line that holds `END-INTERNAL` (`release_tree.cut_marked_blocks`, by `release_tree.strip_internal_blocks`, the reading `tools/publish/verify` checks in each of these files), since a block holds text for this repository only, and a file with no block stays as it is (`buck2/memory_classes.bzl` holds its entries in one block, since the public build reads no memory class and a build of a cut tree on the build service lays the source's table over it); writes `.gitignore` without the block of the shared generated files (the marker line `release_tree.GITIGNORE_MARKER` and one line for each pattern of `paths.SHARED` under it, which keep those files out of this repository's commits), so a release commits what its last render writes, and a `.gitignore` with no such block stays as it is; renders again and prints the cut's statement counts for its CHANGELOG section; it names each refuting proof it leaves out (`held back as a refutation: <project>/<harness>/<statement>`), and each fuzz target whose `lib/` it keeps while removing some of its statement directories; and it changes nothing, since every check runs before the first change, when the facts have an error (an `approvals.yaml` entry of a held or private project, a held statement or a refutation among them, while that file exists), the checkout holds a symbolic link outside an ignored path, a path the cut removes is a symbolic link (an ignored one, `projects/<p>/bin/` or a `_build/` of a held project, among them), git tracks a file at an ignored path, a fuzz target's proofs folder holds a file beside its statement directories (its generated `dune` aside), a file under `proofs/` is in no fuzz target's proofs folder (`proofs/lib/`, which no path pattern admits, among them), a kept statement directory holds anything but `Proof.v`, `proof.yaml`, `dune` and a `<statement>.witness.json` (the witness record, carried with the proof it is of, never removed from a kept statement: `release_tree._statement_file`, by the same `*.witness.json` suffix `paths.py` owns), `AGENTS.md` or a build file of `release_tree.MARKED_BUILD_FILES` that the cut keeps holds a marker line with no partner (a start inside a block, an end outside one, a start never ended, or both texts on one line) or a marked block in text that is not UTF-8, a marked block of such a build file starts or ends on a line that is no comment line (spaces, then `#`; text after the word may say why), such a build file without its marked blocks trips the parse guard (`release_tree._starlark_lost`, its three refusals: it does not parse with `ast.parse`, it holds two string literals side by side, which Python joins and Starlark refuses, or it uses, where no scope of its own binds it, a name that a `load` binds only in a removed block or by a removed part of a `load`; other text Buck2 cannot load is left to the public build), a build file or a `.buckconfig` the cut keeps holds a string (each `+` of string literals alone, and each run of them in a `+` chain, as one, also after a name), or a word, split at blanks, `(`, `)` and `,`, of a string or a comment that holds `/` or begins with `:`, or of a `.buckconfig`, which is no Starlark, any word of any line (without what wraps it, `()[]{}"',;` and backticks, each leading `#` of a word of a comment and each leading `#` and `=` of a word of a line of `.buckconfig`, while a string's words keep a leading `#`, an option before it such as `--config=` or `-c section.key=`, and a `.` or `:` after it, before and after what wraps it, but a target pattern's `/...`), that, read as a path from the file's folder or from the root, or as a Buck2 label (`//<folder>:<name>`, also after whatever stands before its `//`, such as a cell's name, `@root` or `target:root`, which the guard does not read as a cell, but as a path's own text too (`buck2//internal/x`), `//<folder>` with its last part as the name, `:<name>` in the file's folder) with its package's `BUCK`, names an internal file that the cut removes (`release_tree.INTERNAL` by name, whether the tree holds it or not, and the files of `release_tree.CUT_PATTERNS`), or names a path under a folder of the facts (`release_tree.FACT_FOLDERS`: `projects/`, `findings/`, `proofs/`, `counterexamples/`, `patches/`, `notes/`) by a first part below it whose letters, digits, `.`, `_`, `-` and `+`, up to its first other character, are a name, not empty and not `...` (`projects/P:k` names `P`; a glob or a placeholder such as `<project>` names none), read as Buck2 reads it (a label from the root, as text: Buck2's cells, its configuration and a string that the build makes as it runs are outside what the guard reads; a plain string in a `.bzl` file from the root, as a macro's strings name paths of the `BUCK` that calls it, and in another file from its folder where that names a file or a folder, for a glob the parts before its first glob, else from the root too; so `//...`, `//projects/...`, a query over them, `projects/*/bin` and `//projects/{}:{}` name none, and `//projects/<p>/...`, `deps(//projects/<p>:<h>)` and `projects/zlib/x` do), in every run, lint's among them, as the guard turns on no hold (`release_tree.build_file_names`, which `tools/publish/verify` also runs on K), a file under `.github/`, or a file of the build that holds no marked block (a `.buckconfig`, a `.buckroot`, any other file under `buck2/` or `workflow_steps/` but a build file: `release_tree.MARKER_FREE_NAMES`, `release_tree.MARKER_FREE_FOLDERS`), that the cut keeps holds a marker line, whose block the cut would not take out (a comment line whose comment begins with `BEGIN-INTERNAL` or `END-INTERNAL`, text after the word included, and in a file of the build `<!--` and such a word, `AGENTS.md`'s form, and in a `.buckconfig` a `;` comment too; a later mention of the word in a comment, or one after code on its line, is none: `release_tree.github_marker_lines`, `release_tree.build_marker_lines`), the facts as the release will have them have an error, `.gitignore` holds the marker line of the block of the shared generated files but not that block (a second marker line, fewer lines under it than `paths.SHARED` has, or a line under it that is not the next of them), or holds the marker and is not UTF-8, a holding finding's evidence cannot be read within its cap, the checkout has `tools/oft/pack.py` and no corpus check table, or no readings or sizing table, or one the packer cannot read row by row, the generated files are not current, or a file the release keeps or writes (the held page, a rewritten `harness.yaml`, the rewritten `lint-exceptions.yaml` and `.gitignore`, the packer's data files, `release.yaml` and every generated file, as the cut's facts render them) discloses what is held back, whole or in part, or names the internal repository, and each refusal names the file, the kind of what it holds and the finding or project it belongs to. A fuzz target that a project's `private_harnesses` holds (the `harnesses` of `facts.hold`) goes whole, and the rest of its project publishes. The cut removes every folder of it that [`layout.py`](layout.py) gives, in both layouts (`projects/<p>/<h>/`, and `proofs/<p>/<h>/`, `counterexamples/<p>/<h>/` and `findings/<p>/<h>/`), with each proof of it. In each `projects/<p>/project.yaml` that the release keeps, it removes the entry of each such fuzz target, with the comment lines directly above it, and the field `private_harnesses`, with its comment lines and inline comments. In each build record that the release keeps, it removes the files of such a fuzz target from the copy of the port (`provenance/port/`), and the lines and rows there that name one by the rule of `disclosure.held_match`. In a YAML file of that copy, a key or a list item that names one goes whole, with its value (`manifest.yaml`'s `targets` key and `fuzz_targets` item among them). Where such a project builds from the port's internal copy, the cut writes the port repository `none`, and keeps the port commit's id, in `build.oss_verify` and in the `port` of each build record that the release keeps. A project that publishes also loses each flag of `withheld` in its `project.yaml` for which no item the release keeps is withheld for that reason (`release_tree.cut_withheld`, which reads the reasons as lint's `withheld` rule does: a withheld build, classifier or original, and each statement of status `withheld`), with the comment lines directly above the flag: a held fuzz target, or a held statement, may hold the project's only such item. The whole key goes when no flag is left, and a flag of a flow mapping on one line goes with the comma beside it. `tools/publish/verify` computes the same flags with `cut_withheld` to check this edit. These are line edits: every other byte of each file stays. The cut prints `held back by private_harnesses: <project>/<harness>` for each such fuzz target. It also changes nothing when `tools/publish/private-harnesses.txt` is missing or does not give the fuzz targets of the `private_harnesses` fields (in a tree that has `tools/publish/` only), or when a line edit for a held fuzz target or a withheld flag cannot give a file as the cut's facts have it. The search of the files the release keeps or writes ([`disclosure.py`](disclosure.py)) always looks for the full name of the internal repository, so it reads each such file in every cut, whether anything is held or not. It runs on lint's forked file scanner, so a worker that dies fails the cut. What it catches is a closed list, frozen on 2026-10-26: findings never ship, a held project is removed or cut to its held page, and every release pull request is reviewed, so the search is a safety net for the common accident. It catches a copy of a holding finding's evidence (1) whole, or any part of 32 or more letters and digits, or a whole short unit (a hunk's lines, its added text or its removed text, or a printable run of 8 or more characters of an input's payload); (2) with changes of white space, line endings, case or Unicode normal form; (3) in UTF-8, UTF-16 or UTF-32; (4) through HTML character references, percent escapes and the backslash escapes of C, Python, JSON and YAML, octal and YAML's `\0`, `\a`, `\e` and `\_` among them; (5) with the line prefixes of Markdown quoting and code comments; (6) as hex in the layouts of `xxd -p` and `xxd` (with item 5's marks on each line, too), and as a C array of bytes (`xxd -i`, Python's `hex()`, or decimal items); and (7) by an input's exact bytes or its SHA-256; and it catches the names below. Each item applies on its own: a combination of items is out of scope, and so is everything else: word and colour diffs, quoted-printable, a URL query's `+` for a blank, the layouts of `od` and `hexdump`, per-line decorations such as `cat -n`, `cat -A`, `git blame` and `git grep`, base64 (YAML's `!!binary` among them), and anything retyped or paraphrased. It reads each file's text by its byte order mark, or as UTF-8 and as UTF-16 and UTF-32 from every offset, with HTML character references, percent escapes and backslash escapes (JSON's `\uXXXX`, and `\f`, `\v`, `\b`, `\a`, `\e`, `\0` and YAML's `\_`, `\N`, `\L` and `\P` as the characters they stand for, among them; a backslash before an octal digit as C and Python read it, and, when an input holds a NUL before an octal digit, also as YAML reads `\0` then; a backslash before a line break keeps the break, and the bytes below join the lines) decoded until nothing changes (at most eight rounds, by a decoder that never raises: a numeric reference of more than seven digits after its leading zeros stays as it is), NFKC-normalised and case-folded, and compares it in three forms. In the long form, only its letters and digits, so comment prefixes (`//`, `#`, `*`, `>`, `|`), quotes, doubled quotes, punctuation, white space, zero-width characters and soft hyphens all read the same, it compares evidence in windows: every run of 32 characters of a holding finding's summary (whole and each sentence), of each patch's subject and commit message, of each hunk's removed lines joined and of its added lines joined, of each hunk's new side (its context and added lines in file order) where the run holds a character the change adds or spans the place of one it removes, of the printable text of each input's payload, and of the hex of each input and each digest, is a key of one hash table, except a run of fewer than 8 different characters, which is chance text, and a run made only of the outcome vocabulary (`disclosure.OUTCOME_WORDS`: build names, outcomes, connectives and digits), which every counterexample note writes; a 16-character index of the windows is probed every 17 positions of a file's long text and each hit is checked against the windows around it, so every 32-character copy is found, and the upstream context lines a harness quotes never count by themselves. In the punctuation form, each line without the marks a copy puts at its ends (diff's `+`, `-`, `<` and `>`, a reply quote's `>`, a table's `|`, a comment's `#`, `//`, `*`, `;` or `(* *)`, a string's quotes; a backslash before a line break keeps the break here, so each line keeps its marks) and then without white space, with a run of one quote read as one, short evidence counts whole, from 8 characters and whatever its characters: each hunk's lines in diff order (context included), its removed text and its added text, and each printable run of each input's payload, so a fix of a few characters and a reproducer that is mostly punctuation count; it counts in the plain form too, the text without white space alone, so a copy rewrapped, or folded by YAML's writer, counts where a new line begins with a character a mark would take (`(*t`). In the bytes a file spells, one byte per character (its own; the text of each decoding round, and of each decoder alone, so that none reads the bytes another wrote, a backslash before a line break there joining the lines and the blanks after it, as YAML's writer folds a string; `\0` before an octal digit read as YAML reads it, a NUL and the digit, when an input holds that byte pair; percent escapes read one byte each; each of these with adjacent string literals joined and with each `0xNN` or `0xN` item of a C array read as its byte, and as it is; and the bytes of its `xxd` and `xxd -p` lines and of its decimal arrays in brackets or braces), each input's bytes and every run of 32 of them with at least 8 different bytes count, so a copy as Python's `repr`, a C string of `\x` or octal escapes, YAML's escapes and this repository's YAML writer, percent escapes, `xxd`, `xxd -p` or `xxd -i` writes it counts. An input that is the driver's header alone counts not at all, and neither does the SHA-256 of empty output. It looks for names at a name boundary, so that a prefix of another name never matches and a name followed by a source or header suffix (`openssl/x509.h`) is read as a file's name, in the file's path and its text with each path resolved (`.`, `..`, repeated slashes), each line break and each blank beside a `/` deleted, and every dash read as `_`: each fuzz target of a project held whole that no unit row of `tools/publish/public-before-hold.tsv` names, or that `private_harnesses` holds (a unit row relaxes no held fuzz target), as `<project>/<harness>` and as its Rocq module with or without its namespace (`<namespace>.`, release.yaml's), and of each other one a unit row names, each statement its facts hold that no statement row names, as a held statement is caught below (the record's rows are the fuzz targets, and their statements, that a public release carried before the hold began, since what went public before a hold stays public: the hold's pull request adds them, pr.yml's `public_rows` job checks them, and an unreadable record, or one with a line that is no row or a statement row that does not fit its unit row, relaxes nothing; a statement that was public before the hold and that a held bug later shows false keeps its row, since the bug changes its status and not its name; the file is this repository's alone, and the cut removes it with the rest of `tools/publish/`); the slug, each patch file name (every `*.patch` of its directory, whether or not a field names it) and each recorded output digest of a finding that holds its project back, and the SHA-256 of each non-empty input; each held statement as `<project>/<harness>/<statement>`, as its folders of the per-project layout, `<project>/<harness>/proofs/<statement>` and `<project>/<harness>/counterexamples/<statement>` (under `projects/`, where its id is no part of the path), by its Rocq names with or without the root, as `<harness>/<statement>` (not after a `/`, where it ends another fuzz target's name), and, in a file of its own fuzz target (under its directories or the project's notes, or one that names its Rocq module), as `<statement>` or `<statement>_holds`. It also looks, in the same way, for the full name of the internal repository, in every cut, and for the Rocq module of each fuzz target that `private_harnesses` holds, with or without its namespace. Such a fuzz target also counts by the rule of `disclosure.held_match`, in the file's path and in each text reading of its bytes, with no escape decoded and no case folded. That rule has three forms: `projects/<p>/<h>/` wherever it stands, and `<p>/<h>` and the bare name `<h>` where no letter, digit or `_` stands on either side |
 | `./oft approvals FILE --approved-by LOGIN --date DATE` | writes `approvals.yaml`: one entry for each line of FILE whose fuzz target has a proof in the checkout: a line with a submission's record names the proofs that record covers (it must name them, and each must be a statement of the fuzz target), a bare line names every other proof of its fuzz target; a fuzz target may have one bare line and record lines with different records and disjoint statements; a refutation, or a fuzz target of a private project, is never listed; a fuzz target of a project a finding holds back is omitted and printed as `held by a finding that is not public: <project>/<harness>`, and a statement an open finding of an enrolled project holds back as `held by an open finding: <project>/<harness>/<statement>` (a line whose every proof is held gets only those lines); an existing entry for the same fuzz target, origin and record whose content is unchanged keeps its approver and date |
-| `./oft revisions PREVIOUS [--write-pins] [--repin-changed] [--write-revisions] [--earlier OLDER...]` | fingerprints this tree and `PREVIOUS`, a checkout of the previous release, with the same tools, and gives each statement's meaning (same, changed, re-rendered: these tools render other code for it than `PREVIOUS`'s did, or model-changed: the model's name, version or commit, the Rocq package or version, or the repository, tag or commit of Theorem's fork of Rocq that its checker image is built from (`images.checker_build.rocq` of the own `images` block in force, its harness's or its project's, when that block holds a record, else `release.yaml`'s), differs), the revision it must have and what happens to its proof; fails when a revision is wrong; `--write-pins` sets the pin of each proof that carries forward to its statement's fingerprint here; `--repin-changed` does the same, and also sets the pin of each re-checked or new proof that holds its statement's fingerprint in `PREVIOUS` when that fingerprint changed: only for a change whose re-check is the next corpus run (a change to the code of `theories/Shapes.v`), or whose own pull request checks the proofs it moves (an edit of the model's theories or of a unit's shape files, which moves each `until-stopped` statement that reads them, [docs/versioning.md](../../docs/versioning.md)), never to silence a proof that failed; a re-checked or new proof whose pin is neither fingerprint keeps it; against a commit that is not a release (a proof branch's base before that change) only the pins count, and the revision errors and the exit status, which compare with that commit, are to be ignored there; `--write-revisions` sets each wrong revision in `harness.yaml` to the one the statement must have (a `revision:` line after `status:`, none for revision 1), every file computed before any is written, names the render to run next (`./oft generate`, with `--skip-shared` when the tree's own tools offer it), and then does not fail on it. It fails, and writes nothing, when `PREVIOUS` or an `OLDER` holds a file that `oft release-tree` removes from every release (`approvals.yaml`, `review.md`, ...), since against any commit but a release the revision it writes is wrong, or when a new statement's revision is above 1 (name with `--earlier` the release that has it, or, if no release has it, remove its `revision:` line); `--earlier` names the releases before `PREVIOUS`, strictly newest first (by date, and on one date by release, a candidate `-rc.N` by N and before its release; another order compares nothing), so that a statement `PREVIOUS` left out (held back by a finding, or private) is compared with the newest of them that has it instead of counting as new ([docs/versioning.md](../../docs/versioning.md)) |
+| `./oft revisions PREVIOUS [--write-pins] [--repin-changed] [--write-revisions] [--earlier OLDER...]` | fingerprints this tree and `PREVIOUS`, a checkout of the previous release, with the same tools, and gives each statement's meaning (same, changed, re-rendered: these tools render other code for it than `PREVIOUS`'s did, or model-changed: the model's name, version, repository or commit differs), the revision it must have and what happens to its proof; prints a note, and asks for no new revision, when `release.yaml`'s checker image or its Rocq moved, since a checker is a fact of a check and not of a statement's meaning; fails when a revision is wrong; `--write-pins` sets the pin of each proof that carries forward to its statement's fingerprint here; `--repin-changed` does the same, and also sets the pin of each re-checked or new proof that holds its statement's fingerprint in `PREVIOUS` when that fingerprint changed: only for a change whose re-check is the next corpus run (a change to the code of `theories/Shapes.v`), or whose own pull request checks the proofs it moves (an edit of the model's theories or of a unit's shape files, which moves each `until-stopped` statement that reads them, [docs/versioning.md](../../docs/versioning.md)), never to silence a proof that failed; a re-checked or new proof whose pin is neither fingerprint keeps it; against a commit that is not a release (a proof branch's base before that change) only the pins count, and the revision errors and the exit status, which compare with that commit, are to be ignored there; `--write-revisions` sets each wrong revision in `harness.yaml` to the one the statement must have (a `revision:` line after `status:`, none for revision 1), every file computed before any is written, names the render to run next (`./oft generate`, with `--skip-shared` when the tree's own tools offer it), and then does not fail on it. It fails, and writes nothing, when `PREVIOUS` or an `OLDER` holds a file that `oft release-tree` removes from every release (`approvals.yaml`, `review.md`, ...), since against any commit but a release the revision it writes is wrong, or when a new statement's revision is above 1 (name with `--earlier` the release that has it, or, if no release has it, remove its `revision:` line); `--earlier` names the releases before `PREVIOUS`, strictly newest first (by date, and on one date by release, a candidate `-rc.N` by N and before its release; another order compares nothing), so that a statement `PREVIOUS` left out (held back by a finding, or private) is compared with the newest of them that has it instead of counting as new ([docs/versioning.md](../../docs/versioning.md)) |
 | `./oft port-layout [--dry-run]` | moves the old layout of a checkout to the per-project one (below), in place: every file under `proofs/<project>/<harness>/`, `counterexamples/<project>/<harness>/`, `findings/<project>/<harness>/` and `patches/<project>/`, and each `findings/<project>/unpatched.yaml`, whatever its name; it moves everything or nothing: it refuses, and moves nothing, when any path has no place in the per-project layout (`proofs/lib/`, `proofs/lib-lean/`, a file directly under `proofs/<project>/`), is a symbolic link, or would land on a path that holds other content; a second run moves nothing; `./oft generate` then writes the new folders' `dune` files. `--commit REV` does the same to REV's tree without a checkout and prints the id of the tree it writes into the repository |
 | `./oft port-branch BRANCH [--layout-commit LC] [--namespace-commit NC] --worktree DIR [--onto REF]` | ports an old-layout branch or pull request head onto the per-project layout in DIR (a worktree of BRANCH): merges `LC^1` (the last old-layout commit) when BRANCH lacks it, rendering generated files again where they conflict, ports the merged tree with `port-layout --commit`, commits it with LC (the pure move, whose tree is `port-layout --commit LC^1`) as second parent, checks that the change against LC is the change against `LC^1` with every path moved, merges REF (default `origin/main`) and runs DIR's own `./oft generate` (the tools the branch now has, which its CI runs), with `--skip-shared` when an option line of those tools' `generate --help` lists it; with `--skip-shared` it then gives each shared generated file (those tools' `paths.is_shared`) REF's version and removes the ones REF lacks, so the port carries none, as lint's `paths` rule requires of a pull request; it prints the `git push` and `gh pr comment` commands and runs neither. The push it prints is `git -c pack.useSparse=false push`, because git's default sparse object walk sends every moved file again with a commit on top of the move (a 2.41 GB push against 462 KB, over GitHub's 2 GB limit). With `--namespace-commit NC` (the commit `./oft rename-namespace` made: its tree is its first parent's renamed), after the layout when both are given, it merges `NC^1` when BRANCH lacks it, takes NC's tree with each file BRANCH changed against `NC^1` taken from BRANCH and renamed as `rename-namespace` renames it (no whole-tree rename runs), commits that with NC as second parent, and checks it file by file: every file BRANCH did not change is NC's, every file it changed is the rename of BRANCH's, and NC changed no file BRANCH changed by more than the rename (else that change would be lost); a BRANCH that already holds NC has the files it changed since renamed. Exit 0 ported, 2 a conflict the owner resolves, 3 a refused path (or a file the rename refuses), 4 the check found a difference, 5 no merge base with `LC^1` (or `NC^1`) |
-| `./oft symbols --unstripped U --stripped S [--lines L] [--map M] --harness P/H --build B` | writes build B's symbol fact, `projects/P/H/symbols/B.tsv` ([`symbols.py`](symbols.py)): every function (kind `func`), of size 0 too, and every data object with a size (kind `object`) of the symbol table of U, the build's unstripped twin (aliases each under its own name), and every allocated section of S (kind `section`, named with its leading `.`), with its address and its size. A function with a size also gets the SHA-256 of its bytes in S, exact and with its address immediates masked (a jal's or a branch's displacement whose target leaves the function, auipc, a lui whose every use as a base forms an address inside an allocated section of S, and the 12-bit low halves and gp-relative offsets that complete them, where a register holds a high half on every path inside the function: an auipc's also through the frame slot the compiler spills it to; a jump through a register goes only to the targets of a jump table proven from the code and the bytes S cannot write, and leaves the function as a tail call when its target is a loaded pointer or a number the code makes that is no address inside it, S (outside its unwind tables and the entries of the jump tables proven from a function's code, which are offsets) holds the address of none of its instructions but its entry, the function forms an address of itself only to call itself or jump to its entry, and no value an auipc or a lui makes in it, at any distance, goes into arithmetic other than a 12-bit immediate or into memory; when every such tail call is through a loaded pointer, that last rule is narrower: no such value is stored, and none that arithmetic moved (but a stack address plus a number, or a comparison's 0 or 1) is moved to an FP register, passed to a call or a tail call (a jal that leaves the function too), or given back; any other one may go anywhere in the function; a call to a global or weak function `symbols.NORETURN` names, or to a sanitizer runtime's function `symbols.NORETURN_RUNTIME` names (`__sanitizer::CheckFailed`, which a static link makes local), does not return, and after any other call no register the callee may overwrite holds a high half; and no register holds one in a function with landing pads, an FDE of S's `.eh_frame` with an LSDA), the SHA-256 of what those masked immediates point at (`targets`: each as the row of the same fact whose address and size hold it, the smallest function or data object, else the section, and the offset in that row, so that a move leaves it as it is; `-` for a function whose mask zeroed no immediate, and `?` for one whose immediate lands in no symbol and no section), and its source lines from L, the output of `llvm-dwarfdump --debug-line U` run in the toolchain image of `release.yaml` (a fuzz target needs L; a whole program with no line table takes none, and each of its functions' lines is `-`); a function of size 0 (musl's `_start`) gets `-` for all four. A data object or a section gets the SHA-256 of its bytes in S, or `-` for one with no file contents (`.bss`), and `-` for masked bytes, targets and lines. A whole program (`whole_program: true` in `harness.yaml`) needs M, lld's link map of the build (`ld.lld -Map=M`), and its fact is revision 4: each row has a ninth column, `object`, which is, for a function, the object file of the input section of M that holds its address (`[VMA, VMA + Size)`, so a function of size 0 at the start of a section takes that section), as the archive's base name and the member (`libcrypto.a(libcrypto-lib-bss_mem.o)`) or the object's base name, the build's folders left out, and `-` for a data object and a section; it refuses a function no input section holds, and two functions of one name whose object files have one name, naming each with the path M gives its file. A fuzz target refuses M, and its fact stays revision 2, byte for byte as before. One case is still trusted as a tail call: a GNU C label address biased far from the function (`lla a0,.L2+8192`) and passed as a call argument to a callee that does the label arithmetic and stores the result, which the function then loads and jumps to; no path then leads from that jump to the label, so a field offset at the label can be masked as a low half and a changed function can read as `moved`. That is acceptable because a function's class only directs agents to the proofs to revisit, and Rocq checks every proof whatever the class; closing it (a value an auipc or a lui makes, passed as a call argument, takes the tail calls) made 610 of the 1,814 functions with a jump through a register in libreac's 36 v1.9.0 builds conservative under the rule of Ruling 53, which made 264; 122 are conservative now (`changes/masker/scan-tables-tools-fixes.txt`). Refuses an S whose SHA-256 is not the one `harness.yaml` pins for B, and a pair whose `.text`, a data object's bytes, or an allocated section (its bytes too, but a note's: each link writes its own build-id) differ. No check reads the fact: `elf.py` and `symbols.py` are not the checker (`keys.NOT_THE_CHECKER`) |
+| `./oft symbols --unstripped U --stripped S [--lines L] [--map M] --harness P/H --build B` | writes build B's symbol fact, `projects/P/H/symbols/B.tsv` ([`symbols.py`](symbols.py)): every function (kind `func`), of size 0 too, and every data object with a size (kind `object`) of the symbol table of U, the build's unstripped twin (aliases each under its own name), and every allocated section of S (kind `section`, named with its leading `.`), with its address and its size. A function with a size also gets the SHA-256 of its bytes in S, exact and with its address immediates masked (a jal's or a branch's displacement whose target leaves the function, auipc, a lui whose every use as a base forms an address inside an allocated section of S, and the 12-bit low halves and gp-relative offsets that complete them, where a register holds a high half on every path inside the function: an auipc's also through the frame slot the compiler spills it to; a jump through a register goes only to the targets of a jump table proven from the code and the bytes S cannot write, and leaves the function as a tail call when its target is a loaded pointer or a number the code makes that is no address inside it, S (outside its unwind tables and the entries of the jump tables proven from a function's code, which are offsets) holds the address of none of its instructions but its entry, the function forms an address of itself only to call itself or jump to its entry, and no value an auipc or a lui makes in it, at any distance, goes into arithmetic other than a 12-bit immediate or into memory; when every such tail call is through a loaded pointer, that last rule is narrower: no such value is stored, and none that arithmetic moved (but a stack address plus a number, or a comparison's 0 or 1) is moved to an FP register, passed to a call or a tail call (a jal that leaves the function too), or given back; any other one may go anywhere in the function; a call to a global or weak function `symbols.NORETURN` names, or to a sanitizer runtime's function `symbols.NORETURN_RUNTIME` names (`__sanitizer::CheckFailed`, which a static link makes local), does not return, and after any other call no register the callee may overwrite holds a high half; and no register holds one in a function with landing pads, an FDE of S's `.eh_frame` with an LSDA), the SHA-256 of what those masked immediates point at (`targets`: each as the row of the same fact whose address and size hold it, the smallest function or data object, else the section, and the offset in that row, so that a move leaves it as it is; `-` for a function whose mask zeroed no immediate, and `?` for one whose immediate lands in no symbol and no section), and its source lines from L, the output of `llvm-dwarfdump --debug-line U` run in the toolchain image of `release.yaml` (a fuzz target needs L; a whole program with no line table takes none, and each of its functions' lines is `-`); a function of size 0 (musl's `_start`) gets `-` for all four. A data object or a section gets the SHA-256 of its bytes in S, or `-` for one with no file contents (`.bss`), and `-` for masked bytes, targets and lines. A whole program (`whole_program: true` in `harness.yaml`) needs M, lld's link map of the build (`ld.lld -Map=M`), and its fact is revision 4: each row has a ninth column, `object`, which is, for a function, the object file of the input section of M that holds its address (`[VMA, VMA + Size)`, so a function of size 0 at the start of a section takes that section), as the archive's base name and the member (`libcrypto.a(libcrypto-lib-bss_mem.o)`) or the object's base name, the build's folders left out, and `-` for a data object and a section; it refuses a function no input section holds, and two functions of one name whose object files have one name, naming each with the path M gives its file. A fuzz target refuses M, and its fact stays revision 2, byte for byte as before. One case is still trusted as a tail call: a GNU C label address biased far from the function (`lla a0,.L2+8192`) and passed as a call argument to a callee that does the label arithmetic and stores the result, which the function then loads and jumps to; no path then leads from that jump to the label, so a field offset at the label can be masked as a low half and a changed function can read as `moved`. That is acceptable because a function's class only directs agents to the proofs to revisit, and Rocq checks every proof whatever the class; closing it (a value an auipc or a lui makes, passed as a call argument, takes the tail calls) made 610 of the 1,814 functions with a jump through a register in libreac's 36 v1.9.0 builds conservative under the rule of Ruling 53, which made 264; 122 are conservative now. Refuses an S whose SHA-256 is not the one `harness.yaml` pins for B, and a pair whose `.text`, a data object's bytes, or an allocated section (its bytes too, but a note's: each link writes its own build-id) differ. No check reads the fact: `elf.py` and `symbols.py` are not the checker (`keys.NOT_THE_CHECKER`) |
 | `./oft lines --unstripped U --stripped S --lines L --harness P/H --build B` | writes the line fact of build B, `plain` or `asan`, `projects/P/H/lines/B.tsv` ([`symbols.py`](symbols.py), in the format [`binary_code.py`](binary_code.py) reads): each sequence of L, the output of `llvm-dwarfdump --debug-line U` (U the build's unstripped twin), that has a row of a file whose DWARF md5 is that of a copy under `source/`, every row of it with its address and, for such a file, its `source/` path and line (a row of another file as `-`), its end, and in an `asan` fact the address of `__asan_handle_no_return` of U's `.symtab`. S must be the binary `harness.yaml` pins and have U's `.text`; a sequence whose rows are all outside `.text`, whose code the linker removed, is left out and counted; a fact whose structure the tool check would refuse (`binary_code.structure`: each sequence in `.text`, its rows not going back, and one frame record of `.eh_frame`) is not written. The tool check of each check's branch runs in `oft check`, not here. A release pull request writes it for each harness with a `live: code` check ([docs/facts.md](../../docs/facts.md#a-check)) |
-| `./oft classify BASE.tsv HEAD.tsv [--json]` | compares two builds' symbol facts ([`classify.py`](classify.py)) and prints one row per function, with its class, its names and its address and size in each build, then a count per class (`--json`: the rows, with each build's row of the fact, and the counts). Data objects, sections and functions of size 0, which have no bytes to compare, are not classified. A function is the names that share an address and a size (a name and its aliases). Functions are matched through their names: first each name with one function in each build matches those two; then a name with more than one function in either build (static functions of different files) matches each of them with the one an alias of that function already matched it with, so aliases stay together, then by bytes: the same address and exact bytes first, then the same masked bytes. A function is `identical` (the same bytes at the same address, with the same targets), `moved` (the same masked bytes and the same targets: only an address immediate, its own address, or the address of something it names, differs), `changed` (other masked bytes, other targets, or targets that landed where its build's fact has no symbol and no section, `?`, which is equal to nothing), `added` (a name only HEAD has, or a duplicate with no match) or `removed` (a name only BASE has, or a duplicate with no match). The masked bytes alone are too little: `mask` zeroes a call's displacement and the halves of a data address, so a function that calls or reads another symbol masks equal, and the targets of the fact say which symbol and which offset. Exits 1 naming a fact that does not load. No check runs it: `classify.py` is not the checker (`keys.NOT_THE_CHECKER`) |
+| `./oft classify BASE.tsv HEAD.tsv [--json]` | compares two builds' symbol facts ([`classify.py`](classify.py)) and prints one row per function, with its class, its names and its address and size in each build, then a count per class (`--json`: the rows, with each build's row of the fact, and the counts). Data objects, sections and functions of size 0, which have no bytes to compare, are not classified. A function is the names that share an address and a size (a name and its aliases). Functions are matched through their names: first each name with one function in each build matches those two; then a name with more than one function in either build (static functions of different files) matches each of them with the one an alias of that function already matched it with, so aliases stay together, then by bytes: the same address and exact bytes first, then the same masked bytes. A function is `identical` (the same bytes at the same address, with the same targets), `moved` (the same masked bytes and the same targets: only an address immediate, its own address, or the address of something it names, differs), `changed` (other masked bytes, other targets, or targets that landed where its build's fact has no symbol and no section, `?`, which is equal to nothing), `added` (a name only HEAD has, or a duplicate with no match) or `removed` (a name only BASE has, or a duplicate with no match). Two facts whose headers name one SHA-256 are of one binary: its functions are matched by address and size, not by name, each function that both facts have is `identical`, also one with a target `?` or another name in each fact, and its row holds every name either fact gives it. The masked bytes alone are too little: `mask` zeroes a call's displacement and the halves of a data address, so a function that calls or reads another symbol masks equal, and the targets of the fact say which symbol and which offset. Exits 1 naming a fact that does not load. No check runs it: `classify.py` is not the checker (`keys.NOT_THE_CHECKER`) |
 | `./oft prove PROJECT/HARNESS --base REF [--head REF] [--json] [--post-check OWNER/REPO@SHA]... [--post-check-optional OWNER/REPO@SHA]...`, or `./theorem prove ...` | a change's functions, contracts and source lines in one report ([`prove.py`](prove.py)), between commit `REF` of `--base` and `--head` (default `HEAD`): the class of each function of each build with a symbol fact at either commit (`oft classify`; a build with a fact at one commit only has every function added or removed) and a count per class over every build; each changed, added or removed function with its source lines from the head's symbol fact (a removed function's from the base's); and each contract file of the fuzz target at the head with its state, the first that holds: `changed contract` (its own file is new or changed), `needs work` (a function it names from `Symbols.v` is changed, added or removed; a reference the head's fact cannot resolve is resolved through the base's identifiers, never read as a symbol's name), `unknown` (its work key, `oft plan --contracts`, cannot be computed at the head or at the base), `needs work` (its work key differs from the base's in another component: a file it requires, the proof environment, a function's or a data symbol's kind or size), `data changed` (its work key differs only in the bytes of data objects or sections it names, each of the same kind and size at both commits: Rocq decides, and no agent is predicted) or `unchanged` (its work key is the base's), with why; then each contract file of the base that the head lacks, `removed`. The state is a prediction of which proofs need an agent, never a verdict: Rocq checks every proof. Prints Markdown; `--json` prints, under `schema: oss-verify/prove/1` (a reader refuses any other), every function with its class, names, source lines and place in each build, and every contract with its state, why, `base`, `changed` and `references` as `oft plan --contracts` gives them, and `functions`, the class and source lines of each function it names, for the change ledger. `--post-check` also posts the report as the pull request check `theorem/prove: PROJECT/HARNESS` (each fuzz target's check run has a name of its own, so a pull request that changes two shows both), a GitHub check run on commit `SHA` (the full commit id of the pull request's head) of `OWNER/REPO` ([`check_run.py`](check_run.py)): `action_required` when a contract needs work, is a changed contract, is removed or is unknown; `neutral` when every other contract is `data changed` (the summary says Rocq decides); else `success`. Its title is `<n> contracts need work, <m> functions changed` (n: needs work, changed contract and removed; m: the changed, added and removed functions of every build), then `, <k> data changed` and `, <u> unknown` when there are any; its summary is the Markdown, cut to GitHub's limit of 65,535 characters when it is longer: the counts stay whole, then come the rows of the contracts that are changed contracts, removed, need work or are unknown, then the changed, added and removed functions, then the other contracts, and a last line says how many rows are left out (the full report is the command's output, and every row is in `--json`). `--post-check` may be given more than once, and each is posted; `--post-check-optional` is posted after every `--post-check`, the same way, except that GitHub's refusal with 403 or 404 (the App is not installed on `OWNER/REPO`, or may not write its checks) is a warning, `WARN ...; no check run there`; a refusal stops no other post. The token is `GH_TOKEN`, a GitHub App installation token or a workflow's `GITHUB_TOKEN` with `checks: write` on `OWNER/REPO`, and the API is `GITHUB_API_URL` (default `https://api.github.com`); a line on stderr, after the report, names each check run and its page, or GitHub's answer and the permission it asks for. A token that holds whitespace, a control character or a non-ASCII character is refused unsent and is not shown. In the stderr line, `[token]` stands for each whole copy of the token in GitHub's message, its body (when it has no message, cut to 200 characters after the token is replaced), a header or an error; a part of the token, or the token written in another form (escaped or encoded), is not found. Exits 0 with a report and every check run asked for (an optional one GitHub refused with 403 or 404 apart), whatever its states, and 1 naming a unit that is not `PROJECT/HARNESS` or has no symbol fact and no contract file, a commit git does not have, a symbol fact that does not parse, `--post-check` or `--post-check-optional` with no `GH_TOKEN` or a malformed one (both before the report), or, after every other post, a check run GitHub did not make (its refusal, no answer, or an answer cut short). No check runs it: `prove.py`, `check_run.py` and `ci/prove-pr` are not the checker (`keys.NOT_THE_CHECKER`). On a pull request, [`prove.yml`](../../.github/workflows/prove.yml) runs it in one leg for each unit main's plan names that has a symbol fact (below) |
-| `./oft change-ledger tag (CHANGE or --target PROJECT/HARNESS) --step STEP --session ID --host HOST --transcript PATH [--vm NAME]... [--from TIME] [--until TIME]`, `./oft change-ledger check CHANGE --step STEP (--time-log PATH | --cluster-run DIR)`, `./oft change-ledger no-work CHANGE --step STEP --why TEXT`, `./oft change-ledger sum (CHANGE or --target PROJECT/HARNESS) [--unit PROJECT/HARNESS --base REF [--head REF]] [--vm-samples FILE]... [--vm-deletions FILE]...` | what one change cost, from the records that hold it ([`change_ledger.py`](change_ledger.py)), in `changes/CHANGE/`, which only this repository has (`oft release-tree` removes `changes/`). `tag` records in `sessions.tsv` an agent session that worked on a step of the change, the machine it ran on, the VMs it drove and its window (`--from`, `--until`: ISO 8601 times with a time zone; `-` is no bound); the transcript must be the session's own, and a session counts in one step of one change. A session that worked on several steps or changes (a walk over upstream commits, one change each) is tagged once for each, each tag with a window, no two windows of one session overlapping: each transcript entry counts in the one tag whose window holds its timestamp (`--from` is in the window, `--until` is not; a turn counts whole in the window of its own timestamp) and in no change when none does, so no cost is summed twice and none is a typed share; with a window, a usage with no timestamp is not measured, and a window that holds no entry is refused. A resumed agent's transcript, `X-2.jsonl` beside `X.jsonl`, is a fragment of the same session (under a new session id or its first): it is tagged in the same step (or with a window apart from the others'), `sessions` counts the session once, an entry a fragment repeats counts once, by its id, and a fragment's wall time and machine span are those of its own entries. `check` records in `checks.tsv` a check run: its GNU `time -v` log, or the directory `ossv-job fetch cluster/RUN DIR` wrote for its build-cluster run (`result.json` and `job.log`), since the build cluster writes no `time -v` log; each option is refused for the other's kind. `no-work` records in `no-work.tsv` that a step needed no work and why (`--why`, such as `oft prove` finding no function changed between the upstream commits): its row reads 0 for the agent figures, `vcpu_hours` and `check_seconds`, `-` for its wall time, and `gaps.tsv` names nothing for it; the total reads so when every step needed no work. A step with a tagged session or a check log did work and is refused; a step with no record at all still reads `not measured`. `sum` checks each tag again (the transcript's own session, one step of one change per session or windows apart, no session or check log in a step that needed no work), then writes `ledger.tsv`, one row per step and then `total`, with the columns `step, sessions, wall_start, wall_end, agent_hours, waiting_hours, tool_hours, waiting_clock_hours, input_tokens, output_tokens, cache_read, cache_write, cost_usd, vcpu_hours, check_seconds, proof_lines_added, proof_lines_removed, identical, moved, changed, added, removed, contracts_changed, contracts_needing_work, edits_address, edits_layout, edits_content`; `session-totals.tsv`, each tag of a session with its window, the model it asked for and the models that answered; `gaps.tsv`, each figure not read in full and why, and each session file that ran inside the change's window, in a folder of one of its transcripts or below it, that no tag of the change claims (column `sessions`), with the change that does tag it, if any; a session file there whose span cannot be read or is uncertain (an empty file, one that cannot be opened, one with no entry with a readable timestamp, one with a line that cannot be read or dated other than omp's untimed `title` entries) may have run inside the window, so it is named the same way with the reason, never left out, and so is a folder there that cannot be listed; a file's span is its earliest and latest timestamp over every line, read whole however long, since entries are not in time order (a background call's result is written after later entries); `inputs.tsv`, the unit, the commits and the sample and deletion files it read, and when; `check-results.tsv`, each recorded check's seconds and what it found, read from its own output: `passed` only when it exited 0, its last `oft check:` line says no step failed and it proved or refuted a statement (its own line for a passing statement, in either layout, with a bound if it has one), else `failed` or `not read`, with the statements proved, those refuted when there are any (a refutation shows its statement false, so it is counted apart), the steps passed and failed and the exit status; with no check recorded, a sum removes the file an earlier sum wrote; with `prove.json` (`oft prove --json`, saved when the change was made and before any contract was edited), `contracts.tsv`, each contract's predicted state against whether its file was edited; and, when it is missing, `journal.md` from [`templates/journal.md.tmpl`](templates/journal.md.tmpl). The tokens and `cost_usd` are each assistant turn's `message.usage` (omp's price of the call) and those of omp's own calls for the session (`model_usage`); `agent_hours` is each assistant turn's time from the transcript entry just before it over the turns of 10 minutes or less, `waiting_hours` the same over the turns longer than that, where the agent waited, so the two together are all turn time, and `tool_hours` the time the session's tool calls took, from each turn that asked for calls to the last result of that turn's calls, one interval per turn, which is where a build or a build-cluster run shows up and is none of it inside a turn; no second is in two of the three, and none of them is the span; `waiting_clock_hours`, in `ledger.tsv` alone, is not a sum but the time with at least one of the row's sessions waiting on a tool, so a wait two of them share counts once, and a turn with no timestamp, after an entry with none or timed before it not measured; `vcpu_hours` is the samples (`--vm-samples`: `notes/compute-ledger.tsv`, `notes/idle-stop.tsv`) of each session's host and VMs inside the session's span, each interval between two samples under 45 minutes apart times the vCPUs its machine type names (`<series>-<class>-<vcpus>` or a custom type; any other form names none); two samples of different lives of a VM (`idle-stop.tsv`'s `created` and `last_start`; a sample with no life takes that of the latest start before it, unless a recorded deletion ended that life first) make no interval, and a life counts from its last start; a deletion the compute inventory records (`--vm-deletions`: `gone=`, which `bin/ossv-ledger` writes; one that a later sample of a running life contradicts is another VM's) ends the life it falls in, and less than 45 minutes after the life's last sample the time up to it counts; each part of a span in which a machine may have run with no measurement (a sampling gap of 45 minutes or more, the time after a life's last sample up to its deletion if one is recorded, the stretch between two deletions with no sample between them, the time after a deletion before the next sample of a life of no known start, a machine type with no vCPU count, a machine with no sample) is named in `gaps.tsv`, and so is a span in which no record shows a machine running; a `vcpu_hours` with no measured interval is `not measured`, never 0.00; `check_seconds` is each time log's elapsed time; with `--unit`, the proof lines are `git diff --numstat` over the unit's proofs folder, the function classes and `contracts_changed` are `oft prove`'s, and each rewritten line pair of `git diff -U0` there is `edits_address` (equal with its hex literals masked), `edits_layout` (equal with every number masked) or `edits_content`. A figure no record holds is `not measured`, one read in part `<sum> + not measured`, never zero (0 is written only for a step `no-work.tsv` records); `-` does not apply to its row (the git figures are on the total row). A transcript cut by a crash (a tail of zero bytes or half a line) counts what it holds, and `gaps.tsv` names it; a tagged transcript or check log that cannot be read, a malformed line in a transcript, a tag that breaks `tag`'s rules, or a `prove.json` of another unit or base exits 1 and writes nothing. No check runs it: `change_ledger.py` is not the checker (`keys.NOT_THE_CHECKER`). `tag` and `sum` take a fuzz target instead of a `CHANGE` (`--target PROJECT/HARNESS`), whose records are `changes/targets/PROJECT/HARNESS/`: the same files with the same columns, so that what a target cost, and from it new linked kB per agent-hour, is read from the sessions that settled it rather than inferred from commit trailers. The target must be one this repository has (`projects/PROJECT/HARNESS/harness.yaml`), else the command is refused and writes nothing, and `targets` is therefore no change's name; the row's two name segments in [`paths.py`](paths.py) are `*`, not placeholders, so a ledger stays readable after its fuzz target leaves the tree. The change ledgers and the target ledgers are separate axes over the same sessions, each with the one-tag rule inside it, so the session that settled a target as part of a change is tagged once in each and neither sum counts it twice; a target's `gaps.tsv` names an unclaimed session file in its own words (`this fuzz target's window`, `tagged to no fuzz target`), with the other targets that tag it. `check` and `no-work` take a `CHANGE`, so a target's ledger holds its sessions alone and its `check_seconds` is `not measured`, with that reason in `gaps.tsv`. A `tag --target` writes one local file and reads no repository, so it runs with no credential, but it is not a pure writer: it opens and parses `--transcript`, holds that file's own session entry to `--session`, and refuses a window that holds no entry of it, so the transcript must be on the disk of the machine that runs the command and a path string alone is not enough. It says what it did on one line and in its exit status: 0 and `tagged now`; 3 and `already tagged` when this target already counts this session in a window that shares a moment with this one, which writes nothing and is no error, so a settle step may run again, from another machine (another host, another VM list, the transcript at another path) or after the session grew — 3 and not 2, because argparse exits 2 on a usage error and prints nothing, which a caller reading the status alone must not confuse with a target already recorded; 1 and `FAIL oft change-ledger: refused: <reason>`, which writes nothing (a transcript it cannot read, or one whose own session entry is another, is such a refusal). A tag whose window shares no moment with the session's other tags of that target is a second stretch of its work, and is recorded. A `sum --target` with no tagged session is refused rather than written, since an empty ledger read as 0 hours would make a settled target look free (a `sum CHANGE` with none is written as before, `not measured` with its reason in `gaps.tsv`); with `--base` and no `--unit` it takes the target as the unit, and reads this checkout's git history for that unit's figures |
+| `./oft change-ledger tag (CHANGE or --target PROJECT/HARNESS) --step STEP --session ID --host HOST --transcript PATH [--vm NAME]... [--from TIME] [--until TIME]`, `./oft change-ledger check CHANGE --step STEP (--time-log PATH | --cluster-run DIR)`, `./oft change-ledger no-work CHANGE --step STEP --why TEXT`, `./oft change-ledger sum (CHANGE or --target PROJECT/HARNESS) [--unit PROJECT/HARNESS --base REF [--head REF]] [--vm-samples FILE]... [--vm-deletions FILE]...` | what one change cost, from the records that hold it ([`change_ledger.py`](change_ledger.py)), in `changes/CHANGE/`, which only this repository has (`oft release-tree` removes `changes/`). `tag` records in `sessions.tsv` an agent session that worked on a step of the change, the machine it ran on, the VMs it drove and its window (`--from`, `--until`: ISO 8601 times with a time zone; `-` is no bound); the transcript must be the session's own, and a session counts in one step of one change. A session that worked on several steps or changes (a walk over upstream commits, one change each) is tagged once for each, each tag with a window, no two windows of one session overlapping: each transcript entry counts in the one tag whose window holds its timestamp (`--from` is in the window, `--until` is not; a turn counts whole in the window of its own timestamp) and in no change when none does, so no cost is summed twice and none is a typed share; with a window, a usage with no timestamp is not measured, and a window that holds no entry is refused. A resumed agent's transcript, `X-2.jsonl` beside `X.jsonl`, is a fragment of the same session (under a new session id or its first): it is tagged in the same step (or with a window apart from the others'), `sessions` counts the session once, an entry a fragment repeats counts once, by its id, and a fragment's wall time and machine span are those of its own entries. `check` records in `checks.tsv` a check run: its GNU `time -v` log, or the directory `ossv-job fetch cluster/RUN DIR` wrote for its build-cluster run (`result.json` and `job.log`), since the build cluster writes no `time -v` log; each option is refused for the other's kind. `no-work` records in `no-work.tsv` that a step needed no work and why (`--why`, such as `oft prove` finding no function changed between the upstream commits): its row reads 0 for the agent figures, `vcpu_hours` and `check_seconds`, `-` for its wall time, and `gaps.tsv` names nothing for it; the total reads so when every step needed no work. A step with a tagged session or a check log did work and is refused; a step with no record at all still reads `not measured`. `sum` checks each tag again (the transcript's own session, one step of one change per session or windows apart, no session or check log in a step that needed no work), then writes `ledger.tsv`, one row per step and then `total`, with the columns `step, sessions, wall_start, wall_end, agent_hours, waiting_hours, tool_hours, waiting_clock_hours, input_tokens, output_tokens, cache_read, cache_write, cost_usd, vcpu_hours, check_seconds, proof_lines_added, proof_lines_removed, identical, moved, changed, added, removed, contracts_changed, contracts_needing_work, edits_address, edits_layout, edits_content`; `session-totals.tsv`, each tag of a session with its window, the model it asked for and the models that answered; `gaps.tsv`, each figure not read in full and why, and each session file that ran inside the change's window, in a folder of one of its transcripts or below it, that no tag of the change claims (column `sessions`), with the change that does tag it, if any; a session file there whose span cannot be read or is uncertain (an empty file, one that cannot be opened, one with no entry with a readable timestamp, one with a line that cannot be read or dated other than omp's untimed `title` entries) may have run inside the window, so it is named the same way with the reason, never left out, and so is a folder there that cannot be listed; a file's span is its earliest and latest timestamp over every line, read whole however long, since entries are not in time order (a background call's result is written after later entries); `inputs.tsv`, the unit, the commits and the sample and deletion files it read, and when; `check-results.tsv`, each recorded check's seconds and what it found, read from its own output: `passed` only when it exited 0, its last `oft check:` line says no step failed and it proved or refuted a statement (its own line for a passing statement, in either layout, with a bound if it has one), else `failed` or `not read`, with the statements proved, those refuted when there are any (a refutation shows its statement false, so it is counted apart), the steps passed and failed and the exit status; with no check recorded, a sum removes the file an earlier sum wrote; with `prove.json` (`oft prove --json`, saved when the change was made and before any contract was edited), `contracts.tsv`, each contract's predicted state against whether its file was edited; and, when it is missing, `journal.md` from [`templates/journal.md.tmpl`](templates/journal.md.tmpl). The tokens and `cost_usd` are each assistant turn's `message.usage` (omp's price of the call) and those of omp's own calls for the session (`model_usage`); `agent_hours` is each assistant turn's time from the transcript entry just before it over the turns of 10 minutes or less, `waiting_hours` the same over the turns longer than that, where the agent waited, so the two together are all turn time, and `tool_hours` the time the session's tool calls took, from each turn that asked for calls to the last result of that turn's calls, one interval per turn, which is where a build or a build-cluster run shows up and is none of it inside a turn; no second is in two of the three, and none of them is the span; `waiting_clock_hours`, in `ledger.tsv` alone, is not a sum but the time with at least one of the row's sessions waiting on a tool, so a wait two of them share counts once, and a turn with no timestamp, after an entry with none or timed before it not measured; `vcpu_hours` is the samples (`--vm-samples`: `notes/compute-ledger.tsv`, `notes/idle-stop.tsv`) of each session's host and VMs inside the session's span, each interval between two samples under 45 minutes apart times the vCPUs its machine type names (`<series>-<class>-<vcpus>` or a custom type; any other form names none); two samples of different lives of a VM (`idle-stop.tsv`'s `created` and `last_start`; a sample with no life takes that of the latest start before it, unless a recorded deletion ended that life first) make no interval, and a life counts from its last start; a deletion the compute inventory records (`--vm-deletions`: `gone=`; one that a later sample of a running life contradicts is another VM's) ends the life it falls in, and less than 45 minutes after the life's last sample the time up to it counts; each part of a span in which a machine may have run with no measurement (a sampling gap of 45 minutes or more, the time after a life's last sample up to its deletion if one is recorded, the stretch between two deletions with no sample between them, the time after a deletion before the next sample of a life of no known start, a machine type with no vCPU count, a machine with no sample) is named in `gaps.tsv`, and so is a span in which no record shows a machine running; a `vcpu_hours` with no measured interval is `not measured`, never 0.00; `check_seconds` is each time log's elapsed time; with `--unit`, the proof lines are `git diff --numstat` over the unit's proofs folder, the function classes and `contracts_changed` are `oft prove`'s, and each rewritten line pair of `git diff -U0` there is `edits_address` (equal with its hex literals masked), `edits_layout` (equal with every number masked) or `edits_content`. A figure no record holds is `not measured`, one read in part `<sum> + not measured`, never zero (0 is written only for a step `no-work.tsv` records); `-` does not apply to its row (the git figures are on the total row). A transcript cut by a crash (a tail of zero bytes or half a line) counts what it holds, and `gaps.tsv` names it; a tagged transcript or check log that cannot be read, a malformed line in a transcript, a tag that breaks `tag`'s rules, or a `prove.json` of another unit or base exits 1 and writes nothing. No check runs it: `change_ledger.py` is not the checker (`keys.NOT_THE_CHECKER`). `tag` and `sum` take a fuzz target instead of a `CHANGE` (`--target PROJECT/HARNESS`), whose records are `changes/targets/PROJECT/HARNESS/`: the same files with the same columns, so that what a target cost, and from it new linked kB per agent-hour, is read from the sessions that settled it rather than inferred from commit trailers. The target must be one this repository has (`projects/PROJECT/HARNESS/harness.yaml`), else the command is refused and writes nothing, and `targets` is therefore no change's name; the row's two name segments in [`paths.py`](paths.py) are `*`, not placeholders, so a ledger stays readable after its fuzz target leaves the tree. The change ledgers and the target ledgers are separate axes over the same sessions, each with the one-tag rule inside it, so the session that settled a target as part of a change is tagged once in each and neither sum counts it twice; a target's `gaps.tsv` names an unclaimed session file in its own words (`this fuzz target's window`, `tagged to no fuzz target`), with the other targets that tag it. `check` and `no-work` take a `CHANGE`, so a target's ledger holds its sessions alone and its `check_seconds` is `not measured`, with that reason in `gaps.tsv`. A `tag --target` writes one local file and reads no repository, so it runs with no credential, but it is not a pure writer: it opens and parses `--transcript`, holds that file's own session entry to `--session`, and refuses a window that holds no entry of it, so the transcript must be on the disk of the machine that runs the command and a path string alone is not enough. It says what it did on one line and in its exit status: 0 and `tagged now`; 3 and `already tagged` when this target already counts this session in a window that shares a moment with this one, which writes nothing and is no error, so a settle step may run again, from another machine (another host, another VM list, the transcript at another path) or after the session grew — 3 and not 2, because argparse exits 2 on a usage error and prints nothing, which a caller reading the status alone must not confuse with a target already recorded; 1 and `FAIL oft change-ledger: refused: <reason>`, which writes nothing (a transcript it cannot read, or one whose own session entry is another, is such a refusal). A tag whose window shares no moment with the session's other tags of that target is a second stretch of its work, and is recorded. A `sum --target` with no tagged session is refused rather than written, since an empty ledger read as 0 hours would make a settled target look free (a `sum CHANGE` with none is written as before, `not measured` with its reason in `gaps.tsv`); with `--base` and no `--unit` it takes the target as the unit, and reads this checkout's git history for that unit's figures |
 | `./oft rename-namespace --to NAME --opam-stem STEM [--check] [--jobs N]` | renames the Rocq namespace and the opam stem (release.yaml's `namespace` and `opam_stem`, the defaults when it names neither) in every tracked file of the checkout but the tools, `CHANGELOG.md`, `docs/versioning.md`, `docs/statements.md`, `tests/negative/old_namespace/`, each fuzz target's `proofs/provenance/evidence/` and its source copy `source/` (the bytes of the harness its build compiled), `dev/stream/`, `dev/licence/` and the shared generated files, the three stored proof encodings among them (below); sets both in `release.yaml` and runs `./oft generate --skip-shared`. It writes nothing unless every file passed: it refuses a tree whose `release.yaml` already names NAME, a tracked path that holds the old name, a file that already holds NAME or `rocq-STEM` (the rename must be one-to-one), and any file it cannot rename, each with its path and line. Then no file but those it leaves alone may hold the old name or `rocq-<old stem>`. It lists each blob it leaves unparsed and the count per fuzz target. `--check` runs the refusals and the before-gate and writes nothing. `--verify A B` instead compares commit B with the rename of commit A, by each one's `release.yaml` names, and exits 0 only with no problem |
 
 `oft plan --store gs://<bucket>/verdicts/oft-check` reads a store of pass
@@ -137,10 +137,7 @@ statements, proofs or lemmas, are:
     oft check: N step(s) passed, M failed; work files in W
 
 The `oft check: ` line is unchanged byte for byte, and it is still LAST.
-`dev/evals/paired-run/check/ship-cluster.sh` matches it WHOLE, and a
-build-cluster pod runs the checked commit's own `tools/`, so a clause added
-inside it would make `ship-cluster.sh` exit 1 on a passing check. The
-check-of-record tool's build-service rule takes the last non-blank line of
+The check-of-record tool's build-service rule takes the last non-blank line of
 `job.log` and requires it to be that line, so a line
 printed after it would leave every passing check of record `unresolved`. The
 counts therefore go on the line BEFORE it, which starts with neither
@@ -204,14 +201,14 @@ of top lemmas and its dependency file.
 | `projects/<project>/<harness>/findings/` | its findings (`<slug>/`) and their `series` |
 | `projects/<project>/unpatched.yaml`, `projects/<project>/patches/` | a project's unpatched pins and its patches |
 | `common/` | the shared proof library `OSSVerify.Common` (package `rocq-oss-verify-common`), which no statement depends on; its `dune` is generated, as is the package's stanza in `dune-project`, both only while `common/` holds a `.v` file |
-| `projects/<project>/<harness>/proofs/uses-common` | an empty file: this fuzz target's proofs use `common/`, so its proof and library `dune` files list `OSSVerify.Common`, and its build key and view hold `common/`; `oft check` and `oft lint` refuse it unless a `.v` file of the proofs folder requires a module of `OSSVerify.Common` as `From OSSVerify.Common Require ...` or `Require OSSVerify.Common.<module>` does (no other form counts: `From OSSVerify Require Common.X.` can name the fuzz target's own `lib/Common/X.v`), and refuse such a file without it; `oft check` runs the scan of the `proofs` rule ([`proofrule.py`](proofrule.py)'s `scan_proof`) on each `.v` file of `common/` for such a fuzz target; it does not refuse `Skip Qed Typecheck` there, which `oft lint` alone does |
+| `projects/<project>/<harness>/proofs/uses-common` | an empty file: this fuzz target's proofs use `common/`, so its proof and library `dune` files list `OSSVerify.Common`, and its build key and view hold `common/`; `oft check` refuses it unless a `.v` file of the proofs folder requires a module of `OSSVerify.Common` as `From OSSVerify.Common Require ...` or `Require OSSVerify.Common.<module>` does (no other form counts: `From OSSVerify Require Common.X.` can name the fuzz target's own `lib/Common/X.v`), and refuses such a file without it; `oft check` runs the scan of the `proofs` rule ([`proofrule.py`](proofrule.py)'s `scan_proof`) on each `.v` file of `common/` for such a fuzz target; it does not refuse there what `scan_every_rocq` of [`lint.py`](lint.py) refuses, which `oft lint` alone does |
 | `dev/gateway-model/theories/dune` | the dune file of the model, which `oft check` writes before it builds a unit whose `dependencies.yaml` names the model, as it writes `proofs/lib/dune`, but never keeps: `proofs/lib/dune` is tracked, and this file is not (`.gitignore` names it). `oft generate` writes no file under `dev/gateway-model/` |
 
 A generated `dune` file in each `proofs/` and `counterexamples/` folder shuts it out of the statement theory of the
 folder above.  The tools also read the old layout, in which these lived under `proofs/<project>/<harness>/`,
 `counterexamples/<project>/<harness>/`, `findings/<project>/<harness>/`, `findings/<project>/unpatched.yaml` and
-`patches/<project>/`; a fuzz target with files in both layouts is an error, and so is an old-layout path in a tree
-that holds per-project ones.  `./oft port-layout` and `./oft port-branch` move a tree or a branch from one to the
+`patches/<project>/`; a fuzz target with files in both layouts is an error.  `./oft port-layout` and
+`./oft port-branch` move a tree or a branch from one to the
 other.  Lint exceptions match a path in either layout.
 
 ## The facts, and what is rendered from them
@@ -320,7 +317,7 @@ state change to `pruned`, `not-a-defect` or `public`.  No rendered file reads
 the findings, and they never ship: `./oft release-tree` removes them.  A project
 with a finding that is `patched` or `reported` ships only as `status: held`,
 `reason: held`.  An enrolled project (`enrolled: true` in its `project.yaml`)
-whose holding findings are all `open` ships without the statements they name, and without any their recorded input shows false (with each held agreement's bound, decidability and classifier statements, and each twin of a held statement). Holding a counting twin also holds its first statement and that first's other twins. The whole project is held instead if that would leave a harness with no statement, or a harness that publishes a build with only withheld statements, if the project has a proof library (`lib/` in a fuzz target's proofs folder, which ships unchecked), or if it publishes a binary that its `unpatched.yaml` does not pin as the one its findings run on, since that build may carry the fix;
+whose holding findings are all `open` ships without the statements they name, and without any their recorded input shows false (with each held agreement's bound, decidability and classifier statements, and each twin of a held statement). Holding a counting twin also holds its first statement and that first's other twins. A release of the whole repository adds nothing new of such a project until those findings are settled. The whole project is held instead if that would leave a harness with no statement, or a harness that publishes a build with only withheld statements, if the project has a proof library (`lib/` in a fuzz target's proofs folder, which ships unchecked), or if it publishes a binary that its `unpatched.yaml` does not pin as the one its findings run on, since that build may carry the fix;
 once one is `patched` or `reported`, its binaries carry the fix, and the whole
 project is held.  A state never returns to `open` from `patched`, `reported` or
 `public`, whose patch the pinned build carries; it may from `pruned` or
@@ -382,28 +379,28 @@ rewritten.
 
 | rule | what | where it runs |
 |---|---|---|
-| `paths` | every path matches exactly one entry of [`paths.py`](paths.py), which says who owns it, or, when it matches none, an entry of `LINT_ONLY_HAND` or `LINT_ONLY_INTERNAL` in [`lint.py`](lint.py); CI compares the proposed findings ledger with its trusted base, file by file, so a finding and its unpatched pins are never deleted, moved or renamed, a base finding's `input.bin` and `control.bin` and the unpatched pin of each build its statements name never change, nor do its recorded runs of those builds unless the proposed `release.yaml` pins another runner image, its `statements` only grow, and its state never returns to `open` from `patched`, `reported` or `public` (its state may otherwise change, from `pruned` or `not-a-defect` back to `open` too, as may its summary, `upstream` and patch text, and a pin for another build may be added), and `./oft ledger` holds every commit of the change's history to the same rule from each record's anchor, its first version whose `input.bin` and `control.bin` are regular files that begin with a complete driver header and whose `finding.yaml` names agreement or halts statements only and records a run of every build they name, of the shape `oft check --record` prints (a draft before it may change, be renamed or be deleted, two anchors of one record that differ are refused, and only a record anchored in the base's history may record its runs again under another runner image); every finding file is a bounded regular file before the loader reads it, so links and special files are refused before their target can be opened; exported facts change only in a release pull request; a contributor's pull request touches only `proofs/`, `counterexamples/`, `docs/` and generated files, and the paths only this repository has (`INTERNAL` of `paths.py`) are a maintainer's; in the internal repository (a tree that has `tools/publish/`), no pull request adds or changes a shared generated file, a release included (`SHARED`: each release renders them, and that repository's `main` holds none, so run `./oft generate --skip-shared`); in the public repository, only a release pull request adds or changes one, and only as `./oft generate` renders it from its own tree; a pull request of either repository may delete one; no `.vo`, `.hex`, `.pyc`, ELF file (but the small ones the tests of `oft symbols` read, in [`tests/fixtures/elf/`](tests/fixtures/elf/README.md)), LFS pointer, symbolic link or other file that is not regular (none is followed, opened or read for the text rules); no NUL byte anywhere in a file, but in a counterexample's or a finding's `input.bin` and `control.bin` (in either layout), in the tests' fixtures, and in a classifier program, which under a proof's `classifier/` is the one ELF file and the one binary file, the program its `proof.yaml` pins (`classifier.elf`, with its `classifier.sha256`); no `.gitattributes`, in any case of the name, but the one at the top of the tree named so, and no LFS filter or `working-tree-encoding` in that one (a checkout by another file's rules, or in another encoding, would hide a file's text from the text rules; a case-insensitive checkout on macOS or Windows reads `.GitAttributes` as `.gitattributes`); no name with a `"`, a `\` or a control character (git lists such a name quoted, and CI could not judge it); notes only for listed projects; a symbol fact is named for a build its `harness.yaml` publishes, and a line fact (`lines/<build>.tsv`) for one without UBSan, `plain` or `asan`; a shape file (`shape/*.v` of a statement folder, class `facts`) is a whole program's whose `proofs/lib/dependencies.yaml` names the model `dev/gateway-model`, with or without an `until-stopped` statement, and the finding of any other names its path; size caps (a file over its cap is not read for the text rules); with `--release` only, every project folder holds the project page `oft generate` renders; in a tree whose `release.yaml` renames the Rocq namespace, no file but the ones `./oft rename-namespace` leaves alone and the shared generated files holds the default one (run `./oft rename-namespace`, or `./oft port-branch` for a branch) | CI |
-| `schema` | closed schemas; no repeated YAML key, no YAML alias and no YAML collection nested more than 64 deep; the rules between facts (counts, names, the images, withheld builds and statements, and a harness that publishes a build carries a statement `Statements.v` defines, unless it withdrew every one or is a whole program); a finding's recorded input shows each of its statements false (none, once it is pruned) and its control none, a harness's series is exactly the patches of its patched, reported and public findings; the `patches` entries and copied port records agree with the findings as [`docs/facts.md`](../../docs/facts.md) ("Public patches") says; `enrolled` is `true` and never `false`, and the maintainers' `project.yaml` in each build record of a port-built project's own `build.oss_verify` decides it: those copies agree, and the field is there when they name a `primary_contact` that is a person and not there when they do not. A project whose records keep no such copy, and a recipe-built one, say nothing about the maintainers, and their field stands (`check_enrolled`: the field weakens a hold, and the enrollment is the one writer); a not-a-defect finding's statements are recorded as false; only a project held back whole (a finding holds it back whole, or its `project.yaml` says `release: private`), or a project with a held fuzz target (`private_harnesses`), builds from the port's internal copy, and only a project a finding holds back attaches to `findings-<project>`; an asset on an enrollment commit's drafts is on the project's own, `enroll-<project>-<12 hex>` for the binaries and the same with `-src` for the rest, of one commit; `release.yaml`'s counts describe the tree the file is in, and `oft release-tree` writes the release's own into the cut; each `approvals.yaml` entry names an included fuzz target, at most once per source (origin and record), of a project no finding holds back and not private, statements it has, each in one entry of its fuzz target only, none of them refuted or held back by an open finding of an enrolled project, and, for a fuzz target whose build record says its proofs came from a package, only statements `proofs.written_here` names in a `this-repository` entry and none of them in a `submission` entry (and only such a record has `written_here`), and a record exactly when it is a submission; a symbol fact (`symbols/<build>.tsv`) reads whole, its `sha256=` is the one `harness.yaml` pins for its build, which must be one it publishes (`paths`), and it gives `Symbols.v` (`rules.symbol_fact`, above); a line fact (`lines/<build>.tsv`) reads as [`binary_code.py`](binary_code.py) reads it, naming the line it refuses, and its `sha256=` is its build's pin; a check's or reject's `where` range starts at line 1 or later, and not after its last line; a trap check recorded `live: code` has, in its `where` file and range, the plain form that [`docs/facts.md`](../../docs/facts.md), "A check", lists, as a reader that fails closed reads it, and a trap check recorded `live: true` calls in its range, in a plain file, no macro defined as that section says, since such a macro prints no text (`check_trap_checks`); with `--release`, no placeholder digest is left. An `enrollment` entry of `approvals.yaml` names a pull request on the OSS Verify port, or a pull request on the internal repository for a project that may build from the port's internal copy only: a project held back whole (a finding holds it back whole, or its `project.yaml` says `release: private`), or a project with a held fuzz target (`rules._approvals`, by the set of `rules.internal_port_projects`). Each project's `private_harnesses` is a list of harness names (`check_private_harnesses`). Each name is listed one time, has the form `[a-z0-9][a-z0-9_-]*` that every reader of the held entries takes, and has 8 characters or more. No name is a harness of another project (a folder with a `harness.yaml`, or an entry of that project's `project.yaml`), because the scanners match a held fuzz target by its bare name. No name of another harness and no name of a project, of any project and the project's own included, holds a name by the bare form of that match rule (`disclosure.held_match`), which matches where no letter, digit or `_` is next to the name: lint refuses a held `held_target` beside a harness `held_target-v2`, and takes it beside `held_target_v2`. No name has the Rocq module of a kept harness of its own project when case is ignored (`names.ident` writes `-`, `.` and `+` as `_`): lint refuses a held `url_fuzzer` beside a kept `URL_FUZZER`, `url-fuzzer`, `url.fuzzer` or `url+fuzzer`, because the cut looks for the module of a held fuzz target in every kept file and ignores case. More widely, lint refuses every held name that the cut or either `ossv-binscan --held` finds in the name, the entry, the path or the rendered Rocq module of a kept fuzz target of any project, or in a project's name, in the case each of them reads: the cut's own needles (`disclosure.held_name_stops`) and the scanners' held needles in lower case (`disclosure.held_scan_match`). So lint refuses a held `url_fuzzer` of zlib beside json's `url-fuzzer`, whose module is `json.url_fuzzer`, and a held `parse_cbor_x` beside json's `PARSE_CBOR_X`, because each would stop every publication. A name may come before the files of its fuzz target exist. Each of these findings tells a person to hold such a fuzz target with its whole project instead (`release: private`). A field does not hold every fuzz target of its project that builds (that has a published build) when the project has one and is not `release: private`: the cut would then keep no binary of the project and stop (`'assets' with every binary withheld`). That finding tells a person to hold the whole project with `release: private`. The cut holds a `release: private` project back whole, so its field may hold every fuzz target. In a tree that has `tools/publish/` (the internal tree), no `build.oss_verify.repository` and no build record's `port.repository` is `none`, the form that only the cut writes (`check_port_none`). A whole program (`whole_program: true`) has the fields that [`docs/facts.md`](../../docs/facts.md) ("A whole program") gives it, and it may hold no statement. An `until-stopped` statement is a whole program's whose `proofs/lib/dependencies.yaml` names the model `dev/gateway-model`. Its `property` is `GatewayModel.<module>.<definition>`, each name of its `assumes` is a `Definition` of the unit's `shape/TrustBase.v`, each name of its `also` is a `Definition` of the unit's `shape/Shape.v`, it names one build and it is read `may-fail` ([`docs/facts.md`](../../docs/facts.md), "An `until-stopped` statement") | CI |
+| `paths` | every path matches exactly one entry of [`paths.py`](paths.py), which says who owns it, or, when it matches none, an entry of `LINT_ONLY_HAND` or `LINT_ONLY_INTERNAL` in [`lint.py`](lint.py); CI compares the proposed findings ledger with its trusted base, file by file, so a finding and its unpatched pins are never deleted, moved or renamed, a base finding's `input.bin` and `control.bin` and the unpatched pin of each build its statements name never change, nor do its recorded runs of those builds unless the proposed `release.yaml` pins another runner image, its `statements` only grow, and its state never returns to `open` from `patched`, `reported` or `public` (its state may otherwise change, from `pruned` or `not-a-defect` back to `open` too, as may its summary, `upstream` and patch text, and a pin for another build may be added), and `./oft ledger` holds every commit of the change's history to the same rule from each record's anchor, its first version whose `input.bin` and `control.bin` are regular files that begin with a complete driver header and whose `finding.yaml` names agreement or halts statements only and records a run of every build they name, of the shape `oft check --record` prints (a draft before it may change, be renamed or be deleted, two anchors of one record that differ are refused, and only a record anchored in the base's history may record its runs again under another runner image); every finding file is a bounded regular file before the loader reads it, so links and special files are refused before their target can be opened; exported facts change only in a release pull request; a contributor's pull request touches only `proofs/`, `counterexamples/`, `docs/` and generated files, and the paths only this repository has (`INTERNAL` of `paths.py`) are a maintainer's; in the internal repository (a tree that has `tools/publish/`), no pull request adds or changes a shared generated file, a release included (`SHARED`: each release renders them, and that repository's `main` holds none, so run `./oft generate --skip-shared`); in the public repository, only a release pull request adds or changes one, and only as `./oft generate` renders it from its own tree; a pull request of either repository may delete one; no `.vo`, `.hex`, `.pyc`, ELF file (but the small ones the tests of `oft symbols` read, in [`tests/fixtures/elf/`](tests/fixtures/elf/README.md)), LFS pointer, symbolic link or other file that is not regular (none is followed, opened or read for the text rules); a classifier program under a proof's `classifier/` is the one ELF file there, the program its `proof.yaml` pins (`classifier.elf`, with its `classifier.sha256`); no `.gitattributes`, in any case of the name, but the one at the top of the tree named so, and no LFS filter or `working-tree-encoding` in that one (a checkout by another file's rules, or in another encoding, would hide a file's text from the text rules; a case-insensitive checkout on macOS or Windows reads `.GitAttributes` as `.gitattributes`); no name with a `"`, a `\` or a control character (git lists such a name quoted, and CI could not judge it); a symbol fact is named for a build its `harness.yaml` publishes, and a line fact (`lines/<build>.tsv`) for one without UBSan, `plain` or `asan`; a shape file (`shape/*.v` of a statement folder, class `facts`) is a whole program's whose `proofs/lib/dependencies.yaml` names the model `dev/gateway-model`, with or without an `until-stopped` statement, and the finding of any other names its path; size caps (a file over its cap is not read for the text rules) | CI |
+| `schema` | closed schemas; no repeated YAML key, no YAML alias and no YAML collection nested more than 64 deep; the rules between facts (counts, names, the images, withheld builds and statements, and a harness that publishes a build carries a statement `Statements.v` defines, unless it withdrew every one or is a whole program); a finding's recorded input shows each of its statements false (none, once it is pruned) and its control none, a harness's series is exactly the patches of its patched, reported and public findings; the `patches` entries and copied port records agree with the findings as [`docs/facts.md`](../../docs/facts.md) ("Public patches") says; `enrolled` is `true` and never `false`, and the maintainers' `project.yaml` in each build record of a port-built project's own `build.oss_verify` decides it: those copies agree, and the field is there when they name a `primary_contact` that is a person and not there when they do not. A project whose records keep no such copy, and a recipe-built one, say nothing about the maintainers, and their field stands (`check_enrolled`: the field weakens a hold, and the enrollment is the one writer); a not-a-defect finding's statements are recorded as false; only a project held back whole (a finding holds it back whole, or its `project.yaml` says `release: private`), or a project with a held fuzz target (`private_harnesses`), builds from the port's internal copy, and only a project a finding holds back attaches to `findings-<project>`; an asset on an enrollment commit's drafts is on the project's own, `enroll-<project>-<12 hex>` for the binaries and the same with `-src` for the rest, of one commit; `release.yaml`'s counts describe the tree the file is in, and `oft release-tree` writes the release's own into the cut; each `approvals.yaml` entry names an included fuzz target, at most once per source (origin and record), of a project no finding holds back and not private, statements it has, each in one entry of its fuzz target only, none of them refuted or held back by an open finding of an enrolled project, and, for a fuzz target whose build record says its proofs came from a package, only statements `proofs.written_here` names in a `this-repository` entry and none of them in a `submission` entry (and only such a record has `written_here`), and a record exactly when it is a submission; a symbol fact (`symbols/<build>.tsv`) reads whole, its `sha256=` is the one `harness.yaml` pins for its build, which must be one it publishes (`paths`), and it gives `Symbols.v` (`rules.symbol_fact`, above); a line fact (`lines/<build>.tsv`) reads as [`binary_code.py`](binary_code.py) reads it, naming the line it refuses, and its `sha256=` is its build's pin; a check's or reject's `where` range starts at line 1 or later, and not after its last line; a trap check recorded `live: code` has, in its `where` file and range, the plain form that [`docs/facts.md`](../../docs/facts.md), "A check", lists, as a reader that fails closed reads it, and a trap check recorded `live: true` calls in its range, in a plain file, no macro defined as that section says, since such a macro prints no text (`check_trap_checks`). An `enrollment` entry of `approvals.yaml` names a pull request on the OSS Verify port, or a pull request on the internal repository for a project that may build from the port's internal copy only: a project held back whole (a finding holds it back whole, or its `project.yaml` says `release: private`), or a project with a held fuzz target (`rules._approvals`, by the set of `rules.internal_port_projects`). Each project's `private_harnesses` is a list of harness names (`check_private_harnesses`). Each name is listed one time, has the form `[a-z0-9][a-z0-9_-]*` that every reader of the held entries takes, and has 8 characters or more. No name is a harness of another project (a folder with a `harness.yaml`, or an entry of that project's `project.yaml`), because the scanners match a held fuzz target by its bare name. No name of another harness and no name of a project, of any project and the project's own included, holds a name by the bare form of that match rule (`disclosure.held_match`), which matches where no letter, digit or `_` is next to the name: lint refuses a held `held_target` beside a harness `held_target-v2`, and takes it beside `held_target_v2`. No name has the Rocq module of a kept harness of its own project when case is ignored (`names.ident` writes `-`, `.` and `+` as `_`): lint refuses a held `url_fuzzer` beside a kept `URL_FUZZER`, `url-fuzzer`, `url.fuzzer` or `url+fuzzer`, because the cut looks for the module of a held fuzz target in every kept file and ignores case. More widely, lint refuses every held name that the cut or either `ossv-binscan --held` finds in the name, the entry, the path or the rendered Rocq module of a kept fuzz target of any project, or in a project's name, in the case each of them reads: the cut's own needles (`disclosure.held_name_stops`) and the scanners' held needles in lower case (`disclosure.held_scan_match`). So lint refuses a held `url_fuzzer` of zlib beside json's `url-fuzzer`, whose module is `json.url_fuzzer`, and a held `parse_cbor_x` beside json's `PARSE_CBOR_X`, because each would stop every publication. A name may come before the files of its fuzz target exist. Each of these findings tells a person to hold such a fuzz target with its whole project instead (`release: private`). A field does not hold every fuzz target of its project that builds (that has a published build) when the project has one and is not `release: private`: the cut would then keep no binary of the project and stop (`'assets' with every binary withheld`). That finding tells a person to hold the whole project with `release: private`. The cut holds a `release: private` project back whole, so its field may hold every fuzz target. In a tree that has `tools/publish/` (the internal tree), no `build.oss_verify.repository` and no build record's `port.repository` is `none`, the form that only the cut writes (`check_port_none`). A whole program (`whole_program: true`) has the fields that [`docs/facts.md`](../../docs/facts.md) ("A whole program") gives it, and it may hold no statement. An `until-stopped` statement is a whole program's whose `proofs/lib/dependencies.yaml` names the model `dev/gateway-model`. Its `property` is `GatewayModel.<module>.<definition>`, each name of its `assumes` is a `Definition` of the unit's `shape/TrustBase.v`, each name of its `also` is a `Definition` of the unit's `shape/Shape.v`, it names one build and it is read `may-fail` ([`docs/facts.md`](../../docs/facts.md), "An `until-stopped` statement") | CI |
 | `private-data` | in every NUL-free file read as text, link or not: no host path (one under `/data`, `/home` but `/home/opam`, `/srv`, `/Users`, `/legion`, `/root`, `/mnt/disks` or `/mnt/nvme`; the change ledgers in `changes/` may name one, since each records where its logs and inputs are on the machine that summed it and `oft release-tree` removes `changes/`), private key, access token, or `theorem-labs` repository outside the public ones (among them the OSS Verify port, `theorem-labs/oss-verify`) named as `theorem-labs/<name>` or `theorem-labs.github.io/<name>` (after `/`, `\` or `:`) or as `theorem-labs:<name>` (GitHub's owner:name, as a compare link's `main...theorem-labs:<name>:main` writes it), in any case, also written with `%2F` or a character reference, in a path whose steps (`..`, `.`, `//`) resolve to one (`theorem-labs/rocq/../<name>`), or, in a file GitHub renders as Markdown, split by a backslash escape or an HTML comment; the port's internal copy is allowed only as the value of `build.oss_verify.repository` in `projects/<p>/project.yaml` and of `port.repository` in a build record of `<p>` (`provenance/PROVENANCE.yaml`, in either layout), for a project `<p>` held back whole (a finding holds it back whole, or its `project.yaml` says `release: private`) or with a held fuzz target (`private_harnesses`). A project that says `release: private` and builds from the port's internal copy, as a library whose repository is not public does, may name its own library's repository (its `library.repository`, a `theorem-labs` repository on GitHub) in its own files and in its rows of `analyses/failure-handlers/failure_handlers.tsv`, which `oft release-tree` keeps out of a release, and nowhere else; on any line of its fuzz targets' source copies (`projects/<p>/<h>/source/`, the harness's own bytes, which may name the copy that builds it) it may also name the port's internal copy as `theorem-labs/<name>`, not after `/`, `\` or `:`. Outside upstream copies (a fuzz target's source copied from upstream, the licence texts and the recipe slice of a build record), also no private IPv4 address (including Tailscale's shared range, `100.64/10`), e-mail address or private host name (a name under `localhost`, `internal`, `internal.cloudapp.net`, `local`, `corp`, `lan`, `home.arpa` or `ts.net`, in any case). In a file under `projects/`, upstream copies and Rocq code outside comments too, also no branch name of this repository (`scan_branch_names`): `origin/` and a letter or a digit, but the name `main` with no letter, digit, `_`, `/` or `-` after it and no `.` that a letter, a digit or `_` follows (`origin/main.` at a sentence's end is none, `origin/main.x` is one), and `cold/` (a lane's snapshot branch, or a path in a lane's `cold/` folder) with no letter, digit, `_`, `.` or `-` before it and a letter, a digit, `*` or `{` after it, each in that case (`refs/remotes/origin/*` and a regular expression such as `cold/[\w./-]+` are none). In a third-party proof file whose bytes its row of [`third-party-proofs.yaml`](third-party-proofs.yaml) pins, the rule does not read the lines of the upstream author's notice that the row names by number, and reads every other line. A reviewed entry in [`lint-exceptions.yaml`](lint-exceptions.yaml) can clear one occurrence in an upstream copy or copied port `project.yaml`, or one e-mail address in another copied port project file (such as an author's copyright line; never a URL's user information) | CI |
-| `links` | links in the files this repository wrote, in the port's files of a port build record, and in an OSS Verify target's source copy, as a regular expression reads them (in a file whose name GitHub renders as Markdown, in any case, also the forms GitHub renders as a link, and each line read again as GitHub shows its text, without backslash escapes and HTML comments), judged by what a browser opens, as [`urls.py`](urls.py) parses it after the WHATWG URL standard: never a machine on a private network, including through a non-web scheme with a DNS-shaped or IP-literal host, and a `theorem-labs` repository, on any host, only if it is a public one, or the own library of a private project in that project's files and rows, as `private-data` says; a URL whose host IDNA refuses is a finding; in rendered text, docs and facts every link is one the facts record or a fixed public one (the Debian snapshot archive, which the runner image installs from, may be read over http, and the two pages AddressSanitizer's runtime names in a report, which the comparison kit copies into a build record's evidence, stand as they are written and nothing under them). Upstream source copies, licence texts and the recipe slice of a build record are not read for links; port files and an OSS Verify target's source copy are held to the private-host and private-repository checks but not the allowlist. Markdown HTML reads `href`, `src`, `srcset`, `cite` and `longdesc` | CI |
+| `links` | links in the files this repository wrote, in the port's files of a port build record, and in an OSS Verify target's source copy, as a regular expression reads them (in a file whose name GitHub renders as Markdown, in any case, also the forms GitHub renders as a link, and each line read again as GitHub shows its text, without backslash escapes and HTML comments), judged by what a browser opens, as [`urls.py`](urls.py) parses it after the WHATWG URL standard: never a machine on a private network, including through a non-web scheme with a DNS-shaped or IP-literal host, and a `theorem-labs` repository, on any host, only if it is a public one, or the own library of a private project in that project's files and rows, as `private-data` says; a URL whose host IDNA refuses is a finding. Upstream source copies, licence texts and the recipe slice of a build record are not read for links; port files and an OSS Verify target's source copy are held to the private-host and private-repository checks. Markdown HTML reads `href`, `src`, `srcset`, `cite` and `longdesc` | CI |
 | `release` | when `release.yaml` holds the record of a build of the checker image from Theorem's fork of Rocq (`images.checker_build`), each value the record copies is the value it copies: `rocq.opam_version` is `rocq.version`; the `labels` name `rocq`'s repository, tag and commit; `rocq.archive.url` and the `url` of each `contexts.rocq-opam-released.derived` entry are the archive GitHub makes of `rocq.commit` (`<repository>/archive/<commit>.tar.gz`), and each entry's `checksum` is `sha256=` and `rocq.archive.sha256`; `contexts.lps.commit` is `semantics.commit`, `contexts.lps.paths` the pathspecs of `toolchain/lps-core.paths`, and `contexts.lps.tree_sha256` the `LPS_TREE_SHA256` of `toolchain/checker.Dockerfile`; and with `--release` only, since a change of the checker's recipe merges before `images.yml` can build the image a record describes, `build_args.ROCQ_OPAM_REPO_SHA` and `contexts.rocq-opam-released.base.commit` are the Dockerfile's `ROCQ_OPAM_REPO_SHA`, `build_args.OPAM_BASE` its `OPAM_BASE`, and `build_args.OPAM_PACKAGES` its default `OPAM_PACKAGES` with `rocq-runtime.9.2.0` and `rocq-core.9.2.0` at `rocq.opam_version` and `coq-core` added at it, as `images.yml` builds the fork (each build argument read from its one line `ARG <name>=<value>`). One finding per value that differs, naming both. With no record, `rocq.version` has no `+` part, which only the fork's opam version has (`9.2+bet-…`): with no record the checker is the official release, and the README names it so | CI |
-| `free-text` | no free-text field that the rendering has no place for | CI |
-| `licence` | a proof file's licence lines agree with [`NOTICE`](../../NOTICE) and [docs/adding-a-proof.md](../../docs/adding-a-proof.md), requirement 7: they open the file, in its first 10 lines (a licence tag, a copyright of Anthropic, changed or not, or the words of the copyright line of a project's `NOTICE`, in any case, below them is refused); every `SPDX-License-Identifier` tag there names one licence (a second tag may restate it), `Apache-2.0 OR MIT`, `MIT` or `LicenseRef-Proprietary`, or `LGPL-2.1-or-later` in a third-party proof file, which a row of [`third-party-proofs.yaml`](third-party-proofs.yaml) names by its path and pins by the SHA-256 of its bytes (a row's file whose bytes are not the row's is refused, whatever its lines say, and one whose bytes are the row's, so under the row's licence, is refused while that licence's text, `LICENSES/<owner>-<name>-LICENSE` of the row's upstream repository `<owner>/<name>`, is not in the tree or is not a text lint pins other than Anthropic's three; a row may come before its file, and a table or a row that is not exact is a finding, which names each field of a row that is not of the form [`schemas/third-party-proofs.yaml`](schemas/third-party-proofs.yaml) gives); a licence text lint pins (`PINNED_VERBATIM` in [`lint.py`](lint.py): `LICENSES/anthropic-proofs-LICENSE`, `-LICENSE-MIT` and `-NOTICE`, and `LICENSES/coq-community-huffman-LICENSE`) is refused, at its path, when its bytes are not the pinned ones, whatever else it holds; a file named `anthropic-proofs-NOTICE` whose own folder is named `LICENSES`, at any depth (a build record's copy of the notice), is held to the pin of `LICENSES/anthropic-proofs-NOTICE` the same way; while a `harness.yaml` publishes a classifier or an original (lists it and does not withhold it), `NOTICE` holds its sentence on them (`NOTICE_IMAGES` in [`lint.py`](lint.py), which the root README says too), else one finding at `NOTICE` names the first such harness, in every lint, one with `--changed-only` too; a file with Anthropic's copyright line, `(* Copyright <year> Anthropic PBC *)`, says `Apache-2.0 OR MIT` and names no changed copyright of Anthropic beside it, and a file that says `Apache-2.0 OR MIT` has that line; such a file is in a fuzz target's proofs folder whose build record lists `LICENSES/anthropic-proofs-LICENSE`, `-LICENSE-MIT` and `-NOTICE` under `proofs.texts` (not checked in a contributor's pull request, whose record the maintainer writes); a file that opens with the comment of a program's instruction words or of data computed from one has no other licence lines; a file that says `LicenseRef-Proprietary` is in a project whose `project.yaml` says `release: private` and whose folder holds a `NOTICE` (`projects/<project>/NOTICE`, a `paths` finding in any other project), and has the line `(* Copyright Theorem Labs. All rights reserved: see projects/<project>/NOTICE. *)` of its own project above the tag in its first 10 lines (`lint.PRIVATE_LINES`), a line no other file has; no file names another project's `NOTICE`, and no file holds that line's words in another case (a changed line, refused as a changed copyright of Anthropic is, and not counted among the files with no licence line); in such a project no file says `MIT`, a file with no licence line is refused unless it opens with the comment of its kind (and is not counted among the files with no licence line), and a third-party proof file keeps its row's licence; and a file whose first 10 lines hold no licence line but name a licence in words outside string literals (a licence's name, such as `GPL` or `Apache License`, or the opening words of its notice) carries that licence's `SPDX-License-Identifier` line, as it would otherwise read as a file written here, under MIT or, in such a project, under its `NOTICE` (it is a finding, so no part of the count of files with no licence line above). The rule reads each proof file on its own: it compares no file's text with another file's, so it finds no copy. A change to a licence text lint pins, or its removal, makes `--changed-only` read every file. A `licence-pending` entry in [`lint-exceptions.yaml`](lint-exceptions.yaml) (`unit`, `rule`, `due`, `series`, `reason`) lists a fuzz target whose licence lines a series of its own applies: lint prints and counts that fuzz target's licence findings as pending and does not fail on them. No entry holds the finding of a file held to the pin of `LICENSES/anthropic-proofs-NOTICE` whose bytes are not the pin: it fails, and it still counts as a licence finding of its fuzz target. The series removes its own entry: an entry is a finding when its fuzz target has a Rocq file and no licence finding left (judged when every file is read; an entry may wait for a fuzz target whose proofs have not come yet), and when it is not exact; after its due date (in UTC) it is a finding for a lint with no change to judge and for a change that touches its fuzz target (in either layout) or adds or edits the entry in `lint-exceptions.yaml` (compared with the base; with no base, any change of the file), and a warning for any other change, so a series that deletes its own entry fails on no other; and in a pull request's lint (`--pending-base`) an entry that the base commit does not have is a finding when the pull request changes a file of a fuzz target's proofs folder, so the list only shrinks: a proof pull request adds no entry, and a pull request of the tools adds one and its review judges it. A carriage return before a line feed is part of the line end | CI |
+| `licence` | a proof file's licence lines agree with [`NOTICE`](../../NOTICE) and [docs/adding-a-proof.md](../../docs/adding-a-proof.md), requirement 7: they open the file, in its first 10 lines (a licence tag, a copyright of Anthropic, changed or not, or the words of the copyright line of a project's `NOTICE`, in any case, below them is refused); every `SPDX-License-Identifier` tag there names one licence (a second tag may restate it), `Apache-2.0 OR MIT`, `MIT` or `LicenseRef-Proprietary`, or `LGPL-2.1-or-later` in a third-party proof file, which a row of [`third-party-proofs.yaml`](third-party-proofs.yaml) names by its path and pins by the SHA-256 of its bytes (a row's file whose bytes are not the row's is refused, whatever its lines say, and one whose bytes are the row's, so under the row's licence, is refused while that licence's text, `LICENSES/<owner>-<name>-LICENSE` of the row's upstream repository `<owner>/<name>`, is not in the tree or is not a text lint pins other than Anthropic's three; a row may come before its file, and a table or a row that is not exact is a finding, which names each field of a row that is not of the form [`schemas/third-party-proofs.yaml`](schemas/third-party-proofs.yaml) gives); a licence text lint pins (`PINNED_VERBATIM` in [`lint.py`](lint.py): `LICENSES/anthropic-proofs-LICENSE`, `-LICENSE-MIT` and `-NOTICE`, and `LICENSES/coq-community-huffman-LICENSE`) is refused, at its path, when its bytes are not the pinned ones, whatever else it holds; a file named `anthropic-proofs-NOTICE` whose own folder is named `LICENSES`, at any depth (a build record's copy of the notice), is held to the pin of `LICENSES/anthropic-proofs-NOTICE` the same way; a file with Anthropic's copyright line, `(* Copyright <year> Anthropic PBC *)`, says `Apache-2.0 OR MIT` and names no changed copyright of Anthropic beside it, and a file that says `Apache-2.0 OR MIT` has that line; such a file is in a fuzz target's proofs folder whose build record lists `LICENSES/anthropic-proofs-LICENSE`, `-LICENSE-MIT` and `-NOTICE` under `proofs.texts` (not checked in a contributor's pull request, whose record the maintainer writes); a file that opens with the comment of a program's instruction words or of data computed from one has no other licence lines; a file that says `LicenseRef-Proprietary` is in a project whose `project.yaml` says `release: private` and whose folder holds a `NOTICE` (`projects/<project>/NOTICE`, a `paths` finding in any other project), and has the line `(* Copyright Theorem Labs. All rights reserved: see projects/<project>/NOTICE. *)` of its own project above the tag in its first 10 lines (`lint.PRIVATE_LINES`), a line no other file has; no file names another project's `NOTICE`, and no file holds that line's words in another case (a changed line, refused as a changed copyright of Anthropic is, and not counted among the files with no licence line); in such a project no file says `MIT`, a file with no licence line is refused unless it opens with the comment of its kind (and is not counted among the files with no licence line), and a third-party proof file keeps its row's licence; and a file whose first 10 lines hold no licence line but name a licence in words outside string literals (a licence's name, such as `GPL` or `Apache License`, or the opening words of its notice) carries that licence's `SPDX-License-Identifier` line, as it would otherwise read as a file written here, under MIT or, in such a project, under its `NOTICE` (it is a finding, so no part of the count of files with no licence line above). The rule reads each proof file on its own: it compares no file's text with another file's, so it finds no copy. A change to a licence text lint pins, or its removal, makes `--changed-only` read every file. A `licence-pending` entry in [`lint-exceptions.yaml`](lint-exceptions.yaml) (`unit`, `rule`, `due`, `series`, `reason`) lists a fuzz target whose licence lines a series of its own applies: lint prints and counts that fuzz target's licence findings as pending and does not fail on them. No entry holds the finding of a file held to the pin of `LICENSES/anthropic-proofs-NOTICE` whose bytes are not the pin: it fails, and it still counts as a licence finding of its fuzz target. The series removes its own entry: an entry is a finding when its fuzz target has a Rocq file and no licence finding left (judged when every file is read; an entry may wait for a fuzz target whose proofs have not come yet), and when it is not exact; after its due date (in UTC) it is a finding for a lint with no change to judge and for a change that touches its fuzz target (in either layout) or adds or edits the entry in `lint-exceptions.yaml` (compared with the base; with no base, any change of the file), and a warning for any other change, so a series that deletes its own entry fails on no other; and in a pull request's lint (`--pending-base`) an entry that the base commit does not have is a finding when the pull request changes a file of a fuzz target's proofs folder, so the list only shrinks: a proof pull request adds no entry, and a pull request of the tools adds one and its review judges it. A carriage return before a line feed is part of the line end | CI |
 | `contract-literals` | a contract file (`<fn>_c.v` under `lib/Prog/`, `lib/U/Prog/`, `lib/A/Prog/` or `lib/B/Prog/` of a unit's proofs folder, in subfolders too) of a unit with a symbol fact writes no numeral, hexadecimal or decimal, outside comments and strings, whose value (read whole, with its fraction and its exponent: `0x1.32ap16` is `0x132a0`, and `784.96e2` is `78496`, the same number) is an integer that an allocated section (a `section` row of the fact) of one of its builds holds: that is an address, and it names the function, object or section from `Symbols.v`; the finding names the section and the first build, in the order plain, ubsan, asan, asan-ubsan, that holds it. Any other numeral (a count, a size, an offset, the image's base, a division's magic multiplier, a float's bits, a stack bound, a value that is no integer, a numeral inside a name) is no address `Symbols.v` names and passes. Each reference to `Symbols.v` it writes, `Symbols.<Build>.<path>` (under the library's path or not) or, after `Require Import Symbols`, `<Build>.s_<name>`, `<Build>.Size.…` or `<Build>.Sec.…`, read as the whole name Rocq reads (blanks and comments may stand before each `.field`), is one the build's module defines: a name the build's symbol fact lacks (a function the compiler inlined, say), a longer path under a defined name, a name two or more of its rows share (in a whole program, the finding gives the identifier of each function of that name, `s_<name>__<object>`), and a build with no symbol fact are findings, before any compile. A change to a symbol fact makes `--changed-only` read every file | CI |
 | `read-from` | a Rocq file of a fuzz target's proofs folder need not say which binary its numerals were read from, but where it does, in a comment of its own — `(* Read from: <file> (<project>/<harness> <build>) sha256 <hex>; unstripped twin sha256 <hex> *)`, or with the pin written inside the parenthesis — that comment must agree with the facts: `<file>` is the `file` of a build this fuzz target's own `harness.yaml` records, and every SHA-256 the comment holds is that build's size-and-SHA-256 pin there. The finding for a digest that is not the pin names the file, the line, the digest the comment holds and the digest `harness.yaml` pins. A comment that names a binary that is no build of this fuzz target is a finding naming its builds, and one that holds no SHA-256 of the binary at all is a finding naming the pin. Four things are left alone, each because the facts cannot judge it or it is not this fuzz target's claim: the unstripped twin, which is the same link without `--strip-all`, read for its symbol names, and which no `harness.yaml` pins ([`symbols.py`](symbols.py)), so its clause is cut out before the digests are read; a withheld build, which shows no digest at all (`withheld`); a build record's copy of someone else's proof text (`provenance/recipe/`, `provenance/port/`), which ships as it is and describes the donor's image; and a relocated file's donor line. A proof ported from another fuzz target keeps the donor's line, which says which image the donor's numerals were read from, and gains a line of its own: rewriting the donor's line would make the file say something false to satisfy a check. That donor line passes only where the same file also carries a `Read from:` naming a build of its **own** fuzz target whose name and SHA-256 are the pin that unit's `harness.yaml` gives in the tree being linted. A name that is no build of any fuzz target the tree records is still a finding, a donor line with no line of this fuzz target's own beside it is still a finding, and a pin that cannot be read — a withheld build, or a record with no `sha256` — is not a pin that matched, so it clears nothing. An exempt donor line does not fail and is not silent either: `oft lint` counts it and prints one line per fuzz target with its count, or each line with `--list-donors`, and names the total in its summary. The comment's text runs to its `*)`, or to the end of the file when it has none | CI |
-| `proofs` | no `Axiom`, `Parameter` (but a field of a sealed tie: a `Parameter` of `Module Type X_seal_t`, which `Module X_seal : X_seal_t`, the sentence right after the type's End, ascribes opaquely and defines field by field, the type's name standing nowhere else, in the form [docs/proving.md](../../docs/proving.md) gives), `Admitted`, `admit`, `Admit Obligations`, plugin, file effect (among them `Print Universes`, `Print Sorted Universes` and `Profile` with a file name, each of which writes that file) or `Unset ... Checking` in a fuzz target's proofs folder or in the shared proof library `common/` (the scan is [`proofrule.py`](proofrule.py)'s `scan_proof`, the checker's, and `oft check` runs it on each `.v` file of `common/` for a fuzz target that uses it; the refusal of `Skip Qed Typecheck` is not in that scan, and `oft lint` alone applies it to `common/`), no axiom declared another way there (`Declare Instance`, `Declare Module`, and `Variable`, `Hypothesis` or `Context` outside a Section, where a Section that the control flag `Fail` or `Succeed` opens is none, and `#[Fail]` is no such flag; lint counts no Section or Module that has a `#[...]` attribute either, although Rocq opens it; as intended, the `End` of one then closes for lint the Section or Module around it, so lint can refuse a `Variable`, `Hypothesis` or `Context` after that `End`, also one that Rocq reads inside a Section, and each `Parameter` of a sealed tie in the file, wherever the tie stands), no `Include` (including `Type` and `!`), `Module Type` sentence holding `:=` or sentence holding `<+` in which any name's last part is on `LIBRARY_MODULE_TYPES` or ends in `_seal_t` (the whole sentence is read, with comments and strings blanked and qualified names joined across Rocq's blanks around dots, so in such a sentence a listed name that includes nothing is refused too: one in a term or in the type of a functor's parameter, and, as universe annotations are kept, one used as a universe), no `deprecated` or `warn` attribute (its note prints where the theorem is used), no `Attributes` command and no `Reset` (but `Reset Ltac Profile`), and no `Load`, `Cd` or `Extra Dependency` in a generated Rocq file of `projects/` (comments and strings are skipped by a real lexer; in a proofs folder, a notation token or a comment that could make Rocq lex them otherwise is refused, and so is a declared token that ends in `.` (but `..`), which would end a sentence for these rules; a reviewed entry in [`lint-exceptions.yaml`](lint-exceptions.yaml) that names one such token exactly (path, line, message, its string literal, count 1) clears it; an entry less exact, or one no finding matches, is a finding; in either, a Rocq file that is not text is refused); a whole program's shape files (`shape/*.v`) are scanned as the files of a proofs folder are, and a finding says "a shape file"; no wall-clock limit in a Rocq file of the repository (the proofs folders, `theories/`, `projects/`, `tests/` and the `.v.tmpl` templates): no `timeout` or `timeoutf` used as a name, Ltac2's `Control.timeout` and `Control.timeoutf` among them, no `Timeout <n>` and no `Set Default Timeout <n>`, unless the line that has it ends with `(* timeout-ok: <why> *)` saying why an expiry cannot fail the check, which a reviewer judges; and a Ltac2 `@external` binds only a primitive of `lint.EXTERNAL_ALLOWED`, which no such comment clears ([docs/proving.md](../../docs/proving.md)); no `.v` file and no dune file (`dune`, `dune-file`, `dune-project` or `dune-workspace`, by its name) of the repository names `Skip Qed Typecheck`, the option of Theorem's fork of Rocq that skips the kernel's check of a proof at `Qed`: `scan_skip_qed` of [`lint.py`](lint.py) searches the text, comments and strings too, for the name's letters in their order, in any case, with nothing but characters that are no ASCII letter or digit between any two of them, a line end among those, so for the name and for the flag `-skip-qed-typecheck`, and no list and no entry of `lint-exceptions.yaml` lets a file past; between two words of a sentence (its lead, a `Timeout <n>`, a goal selector, `Set Default Timeout <n>`, `Reset Ltac Profile`, a sealed tie) lint takes only Rocq's blanks, a space, a tab, a CR or a LF: U+00A0, which Rocq reads as a letter (so U+00A0 before `Section S.` makes a name, and no Section opens), and VT and FF, which it reads as no blank, separate no two words; a fuzz target's marker `uses-common` and its proofs agree: a marker with no `.v` file of the proofs folder that requires a module of `OSSVerify.Common` as `From OSSVerify.Common Require ...` or `Require OSSVerify.Common.<module>` does is a finding (not while a `.v` file of the folder is left out of a sparse checkout), and so is such a file without the marker; the wrapper's `Print Assumptions` and the allowlist are the authority | CI |
-| `withheld` | a withheld item shows no detail: a withheld build has no size, SHA-256 or segment count and ships no binary, a withheld statement has no evidence and no fingerprint, and a project that withholds anything says so, by reason only | CI |
-| `held` | with `--changed`, in a tree that has `tools/publish/` (the internal tree, which `./oft release-tree` cuts): no file the change touches names what the release holds back where the release keeps it, nor a file the change makes the release keep (the rest of a statement folder it touches, and the proofs folder, library and build record with it, of a fuzz target whose first kept proof it brings, by git's tree at `BASE`), nor a file the cut writes (some ten on the real tree, whose text can come from a file the release does not keep: `tools/oft/templates/cluster-checks.tsv` from the corpus check table). Each file is read as the cut's search reads it, with the cut's own needles (`disclosure.needles`) and plan (`release_tree.plan`): a file the cut writes (a `project.yaml` without its `private_harnesses`, `AGENTS.md`, `.github/workflows/pr.yml` and the build files of `release_tree.MARKED_BUILD_FILES` (each `BUCK`, `PACKAGE`, `BUCK_TREE` and `.bzl` file outside `projects/<p>/`) without their marked blocks, a build record, `lint-exceptions.yaml`, a table of units) as the text it writes, a generated file as the cut renders it, any other as it is, and none that the cut removes or that is not there. So a change that names a held fuzz target in a kept file (a workflow comment, say), or that makes the release keep a file that names one, fails its own pull request, in the cut's words, and not the cut. With `--changed-only` it reads the touched files that the per-file rules read. Where the cut would stop before its search on a stray file of a proofs folder, a symbolic link where it removes, a file it cannot edit line by line, a table, `AGENTS.md`, `.github/workflows/pr.yml`, a build file or `.gitignore` it cannot write, a marker line in a file under `.github/` other than `pr.yml` or in a file of the build that holds no marked block, a kept build file or `.buckconfig` that names an internal path or a path under the facts' folders, or a holding finding's evidence it cannot read, the rule says why, in the cut's words, and reads no file. It does not repeat the cut's two other stops (`release_tree.plan`'s `whole=False`): a file git tracks at an ignored path and the rules over the facts as the release has them. Neither decides which files the release keeps nor what it reads in them; lint's own rules check the facts, and `./oft release-tree` still runs both. It reads a build file the cut writes only where the change touches it, so a change of a hold alone, which touches no build file, passes, and the release cut's search reads every build file. A project's build file (`projects/<p>/BUCK`) the cut removes (`release_tree.INTERNAL_PATTERNS`), so the rule reads none. A tree whose facts have an error, or with no `release.yaml` (a skeleton, whose facts' errors `lint --skeleton` clears), gets no finding of this rule. A file it reads that a sparse checkout leaves out (a proof library, in `pr.yml`'s lint of a pull request) is read from git's objects, but a touched one that differs from `BASE`, which is lint's `paths` finding and which the lint job checks out; one whose bytes git cannot give is this rule's finding. Left to the cut: a changed hold can make text in a kept, untouched file name what is held. A new hold or a row removed from `tools/publish/public-before-hold.tsv` can do this. Adding a fuzz target to a project held whole, or a line to `tools/publish/private-harnesses.txt`, changes `disclosure.needles`. The change's own labelled run finds such text through its G7 cut. `./oft release-tree` also finds it at the release cut. No exception clears it | CI (a pull request, a merge queue group, a push to main) |
+| `proofs` | no `Axiom`, `Parameter` (but a field of a sealed tie: a `Parameter` of `Module Type X_seal_t`, which `Module X_seal : X_seal_t`, the sentence right after the type's End, ascribes opaquely and defines field by field, the type's name standing nowhere else, in the form [docs/proving.md](../../docs/proving.md) gives), `Admitted`, `admit`, `Admit Obligations`, plugin, file effect (among them `Print Universes`, `Print Sorted Universes` and `Profile` with a file name, each of which writes that file) or `Unset ... Checking` in a fuzz target's proofs folder or in the shared proof library `common/` (the scan is [`proofrule.py`](proofrule.py)'s `scan_proof`, the checker's, and `oft check` runs it on each `.v` file of `common/` for a fuzz target that uses it; what `scan_every_rocq` of [`lint.py`](lint.py) refuses is not in that scan, and `oft lint` alone refuses it in `common/`), no axiom declared another way there (`Declare Instance`, `Declare Module`, and `Variable`, `Hypothesis` or `Context` outside a Section, where a Section that the control flag `Fail` or `Succeed` opens is none, and `#[Fail]` is no such flag; lint counts no Section or Module that has a `#[...]` attribute either, although Rocq opens it; as intended, the `End` of one then closes for lint the Section or Module around it, so lint can refuse a `Variable`, `Hypothesis` or `Context` after that `End`, also one that Rocq reads inside a Section, and each `Parameter` of a sealed tie in the file, wherever the tie stands), no `Include` (including `Type` and `!`), `Module Type` sentence holding `:=` or sentence holding `<+` in which any name's last part is on `LIBRARY_MODULE_TYPES` or ends in `_seal_t` (the whole sentence is read, with comments and strings blanked and qualified names joined across Rocq's blanks around dots, so in such a sentence a listed name that includes nothing is refused too: one in a term or in the type of a functor's parameter, and, as universe annotations are kept, one used as a universe), no `deprecated` or `warn` attribute (its note prints where the theorem is used), no `Attributes` command and no `Reset` (but `Reset Ltac Profile`), and no `Load`, `Cd` or `Extra Dependency` in a generated Rocq file of `projects/` or in a `.v` file of `tests/` or `theories/` (comments and strings are skipped by a real lexer; in a proofs folder, a notation token or a comment that could make Rocq lex them otherwise is refused, and so is a declared token that ends in `.` (but `..`), which would end a sentence for these rules; a reviewed entry in [`lint-exceptions.yaml`](lint-exceptions.yaml) that names one such token exactly (path, line, message, its string literal, count 1) clears it; an entry less exact, or one no finding matches, is a finding; in either, a Rocq file that is not text is refused); a whole program's shape files (`shape/*.v`) are scanned as the files of a proofs folder are, and a finding says "a shape file"; no wall-clock limit in a Rocq file of the repository (the proofs folders, `theories/`, `projects/`, `tests/` and the `.v.tmpl` templates): no `timeout` or `timeoutf` used as a name, Ltac2's `Control.timeout` and `Control.timeoutf` among them, no `Timeout <n>` and no `Set Default Timeout <n>`, unless the line that has it ends with `(* timeout-ok: <why> *)` saying why an expiry cannot fail the check, which a reviewer judges; and a Ltac2 `@external` binds only a primitive of `lint.EXTERNAL_ALLOWED`, which no such comment clears ([docs/proving.md](../../docs/proving.md)); no `.v` file and no dune file (`dune`, `dune-file`, `dune-project` or `dune-workspace`, by its name) of the repository names `Skip Qed Typecheck`, the option of Theorem's fork of Rocq that skips the kernel's check of a proof at `Qed`: `scan_skip_qed` of [`lint.py`](lint.py) searches the text, comments and strings too, for the name's letters in their order, in any case, with nothing but characters that are no ASCII letter or digit between any two of them, a line end among those, so for the name and for the flag `-skip-qed-typecheck`, and no list and no entry of `lint-exceptions.yaml` lets a file past; a `.v` file or a dune file that the per-file rules cannot read as text, such as one with a NUL byte in a comment, is refused (`scan_file`); no `.v` file of the repository holds `with Definition` in a sentence that does not begin with `Module Type`, since after `Module M : T with Definition x := c.` a `vm_compute` that reaches `M.x` can stop with Rocq's anomaly "Missing VM index" ([rocq#22449](https://github.com/rocq-prover/rocq/issues/22449)): `scan_with_definition` of [`lint.py`](lint.py) reads each sentence with comments and strings blanked, no entry of `lint-exceptions.yaml` clears it, and [docs/proving.md](../../docs/proving.md) gives the form to use; for now, no `.v` file of the repository names `propositional_extensionality` or the library file that states it, `PropExtensionality` ([docs/checking.md](../../docs/checking.md#axioms) says why): `scan_prop_ext` of [`lint.py`](lint.py) reads each file with comments and strings blanked, and no entry of `lint-exceptions.yaml` clears it; no `.v` file of the repository declares a universe or an order between universes, or makes something polymorphic or cumulative in its universes: `scan_universes` of [`lint.py`](lint.py) refuses the commands, flags, options, attributes and lists `@{...}` that [docs/proving.md](../../docs/proving.md) names, with comments and strings blanked, and no entry of `lint-exceptions.yaml` clears one; no `.v` file of the repository seals a module (`Module M : T`, or a functor whose result has a type after `:`; `<:` passes): `scan_sealed_modules` of [`lint.py`](lint.py) reads each `Module` sentence with comments and strings blanked, and no entry of `lint-exceptions.yaml` clears it; [docs/proving.md](../../docs/proving.md) describes the one exception, the sealed tie; in a `.v` file of the repository no string of a `Notation`, `Infix` or `where` holds a `"`, a `(` inside a token (but right after `.`, a backquote or `:`) or a token that ends in `.` (but `..`), because lint and Rocq can read it in two ways otherwise (`scan_notation_strings`); in a `Tactic Notation` and a `Ltac2 Notation`, each string is one token (`_lexer_doubts`, which reads every `.v` file, refuses such a word of a string, and a comment right after `.`, a backquote or `:`); a goal selector before a brace names one goal, with no blank in the name, because lint and Rocq can read it in two ways otherwise (`scan_selectors`); between two words of a sentence (its lead, a `Timeout <n>`, a goal selector, `Set Default Timeout <n>`, `Reset Ltac Profile`, a sealed tie) lint takes only Rocq's blanks, a space, a tab, a CR or a LF: U+00A0, which Rocq reads as a letter (so U+00A0 before `Section S.` makes a name, and no Section opens), and VT and FF, which it reads as no blank, separate no two words; the wrapper's `Print Assumptions` and the allowlist are the authority | CI |
+| `comment-start` | in every `.v` file of the repository a comment starts after a blank, at the start of the file or right after another comment, because lint and Rocq can read it in two ways otherwise (`scan_comment_start` of [`lint.py`](lint.py)); one right after `.`, a backquote or `:` is a finding of `proofs`. An entry of [`lint-exceptions.yaml`](lint-exceptions.yaml) clears one comment by its path, line, message, key (the character before the comment and its `(*`) and count 1; one that clears no comment is a finding, and a maintainer removes it, also after a contributor's change that adds the blank; in the internal tree one that the base's list does not hold is a finding too. In a tree with no `tools/publish/`, a file of a fuzz target that `taken_from_public` of that list names is the public repository's own: a run with no `--changed-only` finds no such comment in it, and a run with `--changed-only` finds those that the change adds or alters (`passed_comments`) | CI |
+| `withheld` | a withheld item shows no detail: a withheld build has no size, SHA-256 or segment count and ships no binary, and a withheld statement has no evidence and no fingerprint | CI |
+| `held` | with `--changed`, in a tree that has `tools/publish/` (the internal tree, which `./oft release-tree` cuts): no file the change touches names what the release holds back where the release keeps it, nor a file the change makes the release keep (the rest of a statement folder it touches, and the proofs folder, library and build record with it, of a fuzz target whose first kept proof it brings, by git's tree at `BASE`), nor a file the cut writes (some ten on the real tree, whose text can come from a file the release does not keep: `tools/oft/templates/cluster-checks.tsv` from the corpus check table). Each file is read as the cut's search reads it, with the cut's own needles (`disclosure.needles`) and plan (`release_tree.plan`): a file the cut writes (a `project.yaml` without its `private_harnesses`, `AGENTS.md` and the build files of `release_tree.MARKED_BUILD_FILES` (each `BUCK`, `PACKAGE`, `BUCK_TREE` and `.bzl` file outside `projects/<p>/`) without their marked blocks, a build record, `lint-exceptions.yaml`, a table of units) as the text it writes, a generated file as the cut renders it, any other as it is, and none that the cut removes or that is not there. So a change that names a held fuzz target in a kept file (a workflow comment, say), or that makes the release keep a file that names one, fails its own pull request, in the cut's words, and not the cut. With `--changed-only` it reads the touched files that the per-file rules read. Where the cut would stop before its search on a stray file of a proofs folder, a symbolic link where it removes, a file it cannot edit line by line, a table, `AGENTS.md`, a build file or `.gitignore` it cannot write, a marker line in a file under `.github/` that it keeps or in a file of the build that holds no marked block, a kept build file or `.buckconfig` that names an internal path or a path under the facts' folders, or a holding finding's evidence it cannot read, the rule says why, in the cut's words, and reads no file. It does not repeat the cut's two other stops (`release_tree.plan`'s `whole=False`): a file git tracks at an ignored path and the rules over the facts as the release has them. Neither decides which files the release keeps nor what it reads in them; lint's own rules check the facts, and `./oft release-tree` still runs both. It reads a build file the cut writes only where the change touches it, so a change of a hold alone, which touches no build file, passes, and the release cut's search reads every build file. A project's build file (`projects/<p>/BUCK`) the cut removes (`release_tree.WRITTEN_AGAIN_PATTERNS`), so the rule reads none. A tree whose facts have an error, or with no `release.yaml` (a skeleton, whose facts' errors `lint --skeleton` clears), gets no finding of this rule. A file it reads that a sparse checkout leaves out (a proof library, in `pr.yml`'s lint of a pull request) is read from git's objects, but a touched one that differs from `BASE`, which is lint's `paths` finding and which the lint job checks out; one whose bytes git cannot give is this rule's finding. Left to the cut: a changed hold can make text in a kept, untouched file name what is held. A new hold or a row removed from `tools/publish/public-before-hold.tsv` can do this. Adding a fuzz target to a project held whole, or a line to `tools/publish/private-harnesses.txt`, changes `disclosure.needles`. The change's own labelled run finds such text through its G7 cut. `./oft release-tree` also finds it at the release cut. No exception clears it | CI (a pull request, a merge queue group, a push to main) |
 | `build-files` | with no change list, in a run that holds the cross-project rules (the whole run, and the part `cross` of `pr.yml`'s `whole_tree_lint`, which runs the head's tools in every merge group and on every pull request that changes `tools/`; a per-project part does not run it), in a tree that has `tools/publish/`: no file of the Buck2 build that the release keeps whatever the hold fails a guard of the cut's text, by the cut's own function (`release_tree.kept_build_file_stops`, `release_tree.build_file_guards`): a marked block the cut cannot take out, a name of an internal path or of a path under the facts' folders, or a marker line in a file of the build that holds no marked block. A change's own lint meets the same guards through the cut's plan (`held`), but with the base's tools, which do not know an entry that the change adds to the internal class (`release_tree.INTERNAL`, `release_tree.INTERNAL_PATTERNS`); so the change that makes a path internal meets here each kept build file that names it, before it merges. A finding names the file and, in the cut's words, what fails there. No exception clears it | CI (a merge queue group, a push to main) |
 | `cluster-word` | in a tree that has `tools/publish/` (the internal tree; a release cut has none, and the rule does not run there): no line of a text file and no path of this repository says the old name of the build cluster, the four letters f-a-r-m, or with an s, in any case, as a part of a name or of text. It reads every text file, each internal path among them (which the other text rules read for a private key or an access token alone), and the name of every file, also in a lint with `--changed-only`, which may read the text of the changed files alone. The text is split at each character that is no ASCII letter, and each run of letters before each capital that has a lower-case letter before it or after it, so `HF_arm` says no part of it, nor does a run that splits into `F`, `Mpf` and `Arm`. A run id of the old form (`<name>/<YYYYMMDD>t<HHMMSS>z-<6 hex digits>`, with no letter or digit on either side) is not read, in any file; under `projects/` alone, a run of 512 characters or more with no whitespace is not read either (encoded proof data), and outside `projects/` every run is read. The finding names the file and the line, and each part of the line that says the name. [`lint-exceptions.yaml`](lint-exceptions.yaml) allows a line by a line entry (`path`, `rule`, `key`, the key of the whole line, `count` and `reason`), which clears up to `count` such lines of its file, and a folder by a folder entry (`path`, ending in `/`, `rule` and `reason`), which clears every such line of every file under it, but no name. An entry that clears nothing is a finding; a folder entry is judged so only by a lint that reads every file. In a release cut no entry of the rule is read: it clears nothing and is not reported | CI |
-| `model-field` | a project names its own model and checker in its `project.yaml`, which its units are checked at in place of `release.yaml`'s, and a harness its own in its `harness.yaml`, which its unit is checked at in place of its project's or `release.yaml`'s ([`unitmodel.py`](unitmodel.py) reads them), only in this form: `semantics` (of `release.yaml`'s form) and `images: {checker: ...}`, both or neither, each a mapping; `semantics.name` is `release.yaml`'s; `images.checker` is `ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>`. Any project may, public or private, and any harness. A release keeps the two blocks of each file that it publishes, while their model commit is public, so it states the own model of each such unit ([docs/checking.md](../../docs/checking.md#a-release-with-units-at-several-models)). Each block the file's parsed keys hold is a line `semantics:` or `images:` and nothing else (no quote, no escape, no flow mapping), since the resolver parses a `harness.yaml` only when its bytes hold the name of a block, and so misses no block this rule passes; and a `harness.yaml`'s two blocks are its last top-level entries, so that the key and the view of each sibling, which hold the file less them (`unitmodel.strip_model`), cut them as whole lines. A top-level key the schema does not list whose name reads as a model's (it holds `model`, `semantic`, `checker`, `lps` or `image`, in any case) is refused naming that form. A `project.yaml`'s own `images`, and a `harness.yaml`'s alike, may also hold `checker_build`, the record of its checker's build from Theorem's fork of Rocq, in `release.yaml`'s form (`unitmodel.py` gives no record, so this rule reads it from the block, a `harness.yaml`'s as a `project.yaml`'s): each value it copies is the value it copies, as the `release` rule holds `release.yaml`'s record, with the build arguments of `toolchain/checker.Dockerfile` with `--release` only, except that its `contexts.lps.commit` is the file's own `semantics.commit`, its `contexts.lps.paths` and `contexts.lps.tree_sha256` are the pathspecs and the `sha256` of that commit's line of the tree's own `tools/oft/model.yaml` (a commit on no line, or on a `cut: package/` line, is one finding that names it), and it has no `rocq.opam_version` to hold, since a project or a harness has no `rocq.version`. A project's or a harness's own checker holds a record exactly when `release.yaml`'s does: from the switch to the fork's Rocq, when `release.yaml` holds a record, an own `images` with no `checker_build` is refused, and before it an own `images` with one is refused, since no period has two checkers deciding a verdict. Two files, or a file and `release.yaml`, that name one `images.checker` with two different records are refused, naming both files. Each finding names the `project.yaml` or the `harness.yaml` | CI |
+| `model-field` | a project names its own model and checker in its `project.yaml`, which its units are checked at in place of `release.yaml`'s, and a harness its own in its `harness.yaml`, which its unit is checked at in place of its project's or `release.yaml`'s ([`unitmodel.py`](unitmodel.py) reads them), only in this form: `semantics` (of `release.yaml`'s form) and `images: {checker: ...}`, both or neither, each a mapping; `semantics.name` is `release.yaml`'s; `images.checker` is `ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>`. Any project may, public or private, and any harness. A release keeps the two blocks of each file that it publishes, while their model commit is public, so it states the own model of each such unit ([docs/checking.md](../../docs/checking.md#a-release-with-units-at-several-models)). Each block the file's parsed keys hold is a line `semantics:` or `images:` and nothing else (no quote, no escape, no flow mapping), since the resolver parses a `harness.yaml` only when its bytes hold the name of a block, and so misses no block this rule passes; and a `harness.yaml`'s two blocks are its last top-level entries, so that the key and the view of each sibling, which hold the file less them (`unitmodel.strip_model`), cut them as whole lines. A top-level key the schema does not list whose name reads as a model's (it holds `model`, `semantic`, `checker`, `lps` or `image`, in any case) is refused naming that form. A `project.yaml`'s own `images`, and a `harness.yaml`'s alike, may also hold `checker_build`, the record of its checker's build from Theorem's fork of Rocq, in `release.yaml`'s form (`unitmodel.py` gives no record, so this rule reads it from the block, a `harness.yaml`'s as a `project.yaml`'s): each value it copies is the value it copies, as the `release` rule holds `release.yaml`'s record, with the build arguments of `toolchain/checker.Dockerfile` with `--release` only, except that its `contexts.lps.commit` is the file's own `semantics.commit`, its `contexts.lps.paths` and `contexts.lps.tree_sha256` are the pathspecs and the `sha256` of that commit's line of the tree's own `tools/oft/model.yaml` (a commit on no line, or on a `cut: package/` line, is one finding that names it), and it has no `rocq.opam_version` to hold, since a project or a harness has no `rocq.version`. A project's or a harness's own checker holds a record exactly when `release.yaml`'s does: from the switch to the fork's Rocq, when `release.yaml` holds a record, an own `images` with no `checker_build` is refused, and before it an own `images` with one is refused. An own `images` with no `checker_build` also passes from the switch on when a release took each fuzz target that takes it from the public repository (`taken_from_public` of `lint-exceptions.yaml`, which only a release's tree has): those stay at the checker that checked them there, which can be the stock one. Two files, or a file and `release.yaml`, that name one `images.checker` with two different records are refused, naming both files. Each finding names the `project.yaml` or the `harness.yaml` | CI |
 | `model-import` | a Rocq file at one model requires no file that is checked at another ([`unitmodel.py`](unitmodel.py) says each fuzz target's model: its harness's own, else its project's own, else `release.yaml`'s): a fuzz target's file requires no file of another fuzz target at another model, of its own project or of another, so two harnesses of one project at two models meet in no proof; and, at a model other than `release.yaml`'s, no file of `theories/` but those that compile at every model (`Shapes.v`, `Images.v`, `Driver.v` and `ClassifierShapes.v`, `unitmodel.CORE_AT_EVERY_MODEL`) and no file of `tests/`, which are checked at `release.yaml`'s model; such a fuzz target keeps a copy of what it needs, at its model, in its proof library. A file's model is the model together with the checker that checks it, so a project or a harness that names `release.yaml`'s model commit with another checker is at another model. Each `Require`, in the `From X Require Y.` form or the qualified `Require X.Y.`, is resolved as [`contracts.py`](contracts.py) resolves it, as Rocq 9.2 finds a library, against the logical paths of every fuzz target at once. With no fuzz target at a model of its own it reads no file; with one, it reads every Rocq file of that fuzz target, and every other Rocq file whose bytes hold the identifier of its project or of its fuzz target beside a dot. Each finding names the requiring file, the file it requires and both models, each with the file that names it and its checker | CI |
-| `whole-program-private` | a whole program (`whole_program: true` in `harness.yaml`) is a unit of a project whose `project.yaml` says `release: private`. No public release takes a whole program yet, and the finding gives the three reasons ([`docs/facts.md`](../../docs/facts.md), "A whole program") | CI |
+| `whole-program-private` | a whole program (`whole_program: true` in `harness.yaml`) is a unit of a project whose `project.yaml` says `release: private`. No public release takes a whole program yet, and the finding gives the reasons ([`docs/facts.md`](../../docs/facts.md), "A whole program") | CI |
 | `top-lemmas` | a whole program's proof library lists its top lemmas in `top-lemmas.txt`: UTF-8 text, one `<module>.<lemma>` a line, with `#` comments and blank lines, and no name twice. An empty list is no finding. A fuzz target's library has no such list, and a unit with no proof library needs none. The rule reads the tracked names, so it judges a sparse checkout too ([`lemmas.py`](lemmas.py)) | CI |
 | `dependencies` | a proof library's `dependencies.yaml` holds `schema: oss-fuzz-theorems/dependencies/1` and `dependencies:`, a list of paths of `dependencies.REGISTRY` ([`dependencies.py`](dependencies.py): today only `dev/gateway-model`), none twice, and nothing else. Only a whole program's library has one. Each module of a dependency's folder (`dev/gateway-model/theories/`) that a check can build, every one but those the dependency's `exclude` names (`Extract`), passes the rules of `proofs` as a proof file does (`lint.scan_proof`, `lint.FORBIDDEN_IN_PROOFS`): it declares no axiom, loads no ML module, reads or writes no file (`Extraction` and its forms, `Redirect`, and `Print Universes`, `Print Sorted Universes` and `Profile` with a file name among them) and changes no load path; each finding is one of `dependencies` | CI |
 | `sources` | a build record with a `proofs:` block names, in an entry of its `proofs.sources`, each other fuzz target that a proof file of its own fuzz target names. A proof file names the fuzz target `<project>/<harness>` (a folder `projects/<project>/<harness>/` with a `harness.yaml`) when its first 10 lines hold Anthropic's copyright line, as the `licence` rule writes it, and a path that begins `proofs/<project>/<harness>/` or `projects/<project>/<harness>/proofs/` and is not part of a longer path, whatever word comes before it; a path of the file's own fuzz target, in either layout, is not counted, while the file's other paths are. An entry names the fuzz target when it holds the whole name `<project>/<harness>`, with no letter, digit, `_`, `.`, `+` or `-` on either side: `/` is a boundary, so an entry that gives the proofs folder's path names it, and `zlib/api-driver-two` does not name `zlib/api-driver`. Only the string items of `proofs.sources` count: a name in `proofs.origin`, in `proofs.modified` or in a YAML comment does not. Where `proofs.sources` is present, it is a list of strings. The findings are on the build record: one for each pair of a record and a fuzz target that no entry names, which names the fuzz target and the first file, in sorted order, that names it, and one for a `proofs.sources` that is not a list of strings, whose pairs are judged against its string items. A record that does not load, or that has no `proofs:` mapping, is not judged (other rules report a bad record). In a tree with no `tools/publish/`, the rule leaves alone each fuzz target that [`lint-exceptions.yaml`](lint-exceptions.yaml) names under `taken_from_public`, the fuzz targets whose folder a release (a platform release or a project publication) took from the public repository, a held project's, each kept unit (a fuzz target whose model is not public) and each unit that a platform release leaves out (`--exclude-unit`), but no held entry and no fuzz target whose proofs folder a platform release takes from the internal tree (`--held-proofs-from-source`): no proof file of one names a fuzz target, and its build record is not judged, neither its pairs nor its shape. A proof file of another fuzz target that names one is judged as before. In such a tree, a `taken_from_public` that is not a list of `<project>/<harness>` is a finding of the rule `provenance-path`, and names no fuzz target. A tree that has `tools/publish/` does not read the key. With `--changed-only` it reads the changed proof files, and a changed build record or `harness.yaml` makes it read every file. It reads the first 10 lines of each file only, on `--jobs` processes, and runs in the cross-project mode, since it reads the fuzz targets of the whole tree (`check_sources`) | every lint whose kind is not `contributor`; in CI, for example: the lint job of a pull request that is not a contributor's, the lint job of a push to `main` that no merge queue run checked, a merge queue group and the whole-tree lint of the `whole_tree_lint` job, which lints with no kind; not the lint job of a contributor's pull request (`--pr-kind contributor`), because the maintainer writes the build record before the merge. In theorem-labs/oss-verify-proofs the `whole_tree_lint` job runs on every pull request that is not a draft, a contributor's included, so there a missing name fails that job until the maintainer adds it |
 | `provenance-path` | a provenance line of a `.v` file under `projects/*/*/proofs/` (or `proofs/<project>/<harness>/` in the old layout) or under `common/` names a path that the tree holds. A line in the file's first 10 lines with `copied from`, `relocated from`, `ported from` or `made from`, in any case, is judged by the next word, with `'s`, `:N`, `:N-M`, `.`, `,`, `;`, `:` and `)` removed from its end again and again until none is there: `projects/<p>/<h>/proofs/<rest>` and `proofs/<p>/<h>/<rest>` name `<rest>` in the proofs folder of `<p>/<h>` (the folder itself when `<rest>` is empty), read in the layout of the file; `lib/<rest>` names `lib/<rest>` in the file's own proofs folder (in `common/` for a file of `common/`, which has no proofs folder of its own); and a fuzz target `<p>/<h>` followed by a word that begins `lib/` names that word in the proofs folder of `<p>/<h>`. A line whose word has none of these forms is not judged. Nor is a line that pins its source by a commit (a token of seven or more characters of `0-9a-f` with no letter or digit beside it) or by `file sha256 <hex>` or `generator <hex>`, on that line or on the next line while the comment that holds the match is still open. Each line of the file that holds `by derive_y.py`, at any line, is judged by the forms that derive_y.py writes instead: `derived from <path> of this library` names a path under the file's own proofs folder, and `copied from <path>.v` a path in either layout; a commit on such a line is not read. The rule refuses a judged path that is neither a file nor a folder that holds a file, among the files of git's index that are on disk or that a sparse checkout leaves out, so a deletion that is not committed counts (a tree with no `.git` reads the files on disk; where git cannot read its index, each judged path is a finding that says so). A source of a file is each proof `.v` file that a provenance line of the file names, or a line of its leading comments (the comments from line 1 to its first code, nested as Rocq reads them, past line 10 too), a line that a pin exempts too, and the rule does not check that the file came from it. A line that the file carries byte for byte from the first 10 lines of a source is not refused when it passes in that source by its paths, as the rule reads it there: there a pin on the next line exempts it, as in the file itself (for line 10 of the source, a pin on its line 11), and each line of the source that holds `by derive_y.py` is read too. It also passes when the source carries it from a source of its own in the same way, and so on down a chain of at most 8 sources, the first one included (`lint.CARRIED_DEPTH`). An entry of a source does not make the line pass: when the line passes in a source only because an entry of that source lists it, the file needs its own entry for the line, and the finding says so and names the missing entry. Requirement 7 of [docs/adding-a-proof.md](../../docs/adding-a-proof.md) has a copy carry its licence lines so (case 2), but the rule checks no case. A source that a sparse checkout leaves out is read from git's objects at `HEAD`, so the line gets the verdict of a whole checkout, and the rule judges no line of a left-out file. A source that git's index does not hold, or that git cannot give, carries no line, and neither does a symbolic link, on disk or in git. In a tree that has `tools/publish/` (the internal tree) the rule judges every line with all its sources present and reads no hold, so a hold that a change adds or lifts changes no verdict there. The finding names the file and its line (`<file>:<n>`), the word as written, the path it reads and why. An entry of rule `provenance-path` in [`lint-exceptions.yaml`](lint-exceptions.yaml), with exactly the keys `path`, `rule`, `line` (the whole line) and `reason`, lists a line that the rule refused when the rule was added, and clears each refused line of that file with that text, never a derive_y line and never a line of another file. An entry is a finding when it is not exact, when its file is gone, when its line is gone from the file's first 10 lines (judged when the run reads the file), when every path its line names is now held, when the rule refuses its line in its file but the line passes in a source of the file by its paths, with no entry along the way, so the finding says to remove the entry (judged when the run reads the file; no entry makes another entry unneeded), and, in a lint with `--pending-base` of a tree that has `tools/publish/`, when the base's `lint-exceptions.yaml` has no entry with the same `path` and `line`, unless the line is carried from a source line that the base already lists (an entry that both the base and the tree hold lists the line in a source down the chain; an entry that only the tree holds gives no such leave), so the list grows only by such entries. Nor is an entry new when it stands for an entry of the base for the same file that the tree no longer holds: each line of the file's first 10 lines with the entry's `line` (not a derive_y line), whether the rule judges it or not, names exactly the paths that each line of the base's copy of the file with that entry's `line` names, as the rule reads them, a pin on the next line included, wherever the lines stand in the file; and no later change outside those lines (one that only removes the next line's pin, one that only makes words `<p>/<h>` fuzz targets, or one that does only both) can make them name a path that the base's lines, after the same change, would not. The new entries take such entries of the base in the order of `lint-exceptions.yaml`, each the first one that names its paths and that no earlier new entry took, so an entry of the base stands for one new entry at most, and a pull request that rewrites only the words of a listed line, and its entry with it, passes, also when it drops a path that a pin on the next line hid. An entry is still new when the edit changes, adds or drops a path of the line, when it adds a path that a pin on the next line hides or that a `<p>/<h> lib/...` names for a fuzz target the tree does not hold yet, or moves a path from behind one of those to behind the other, or names a path through another such fuzz target, when it puts the line's paths behind the next line's pin, when it removes the next line's pin so that the line's paths are judged, or when a second copy of the line names other paths; and so is a second new entry for the same entry of the base, and a new entry beside an entry of the base that the tree still holds. The rule reads the base's copy of the file from git's objects at the `HEAD` of the `--pending-base` checkout; a copy that git cannot give, of the base or of the tree, matches nothing, and the entry stays new. A tree with no `tools/publish/` does not refuse an entry for being new: its entries came through the cut from the internal tree, and a publication brings the entries of the files that it publishes. With `--changed-only` it reads the provenance lines of the changed proof files, and the sources of their refused lines. It reads the provenance lines of every proof file, and says so on stderr, when the change deletes or renames a proof `.v` file (`lint.deleted_proof_files`), or when it edits, in a proof `.v` file that the commit that `--changed-only` names holds, one of its first 11 lines, a line of its leading comments that names a source, or a line that holds `by derive_y.py` (`lint.head_altered_proof_files`, which compares these lines, `lint._compared_lines`): a line of a file that did not change can name the deleted file, or be carried from the edited one. An edit of another line of the leading comments, such as the prose of a licence header, does not count. In CI that commit is the base that the plan names (a pull request's base, a merge queue group's base, or main before a push). When a sparse checkout then leaves proof files out, one finding names the first deleted or edited file and asks for the whole checkout. When the change adds a proof `.v` file, the run judges every entry and reads the file of each, from git's objects when a sparse checkout leaves it out, but not every proof file: the line of an entry can pass in the added file. A tree with no `tools/publish/`, a cut such as theorem-labs/oss-verify-proofs, reads two keys of `lint-exceptions.yaml`, each a list of `<project>/<harness>`: `removed_by_cut`, the fuzz targets whose proofs folder the cut removed, but the held entries and the names that the cut's disclosure needles hold, which `oft release-tree` and a platform release write (`release_tree.removed_by_cut`, `overlay.removed_by_cut`; a platform release names only fuzz targets whose names are public already), and `taken_from_public`, the fuzz targets whose folder a release (a platform release or a project publication) took from the public repository, a held project's, each kept unit (a fuzz target whose model is not public) and each unit that a platform release leaves out (`--exclude-unit`). A fuzz target whose proofs folder a platform release takes from the internal tree (`--held-proofs-from-source`) is not in `taken_from_public`, since that folder is not the public repository's copy. A listed fuzz target is a fuzz target of either list. In such a tree, in every run, with or without `--release`, a path that lies in the proofs folder of a listed fuzz target, in the layout of the file, is not refused, and a listed fuzz target `<p>/<h>` followed by a word that begins `lib/` names that word also with no `harness.yaml`. The rule reads a written proofs-folder prefix in the layout of the file and then resolves the path's `.` and `..` parts as text. A final `..` of the next word is removed as two `.` endings, so it is not resolved; a `..` that stays in the path can take the path out of that proofs folder. The exemption follows the proofs folder, in the layout of the file, in which the resolved path lies, not the fuzz target that the written prefix names: a path that resolves into another fuzz target's proofs folder is exempt only when that fuzz target is listed, and a path that resolves into a fuzz target's counterexamples or findings, or into a proofs folder of the other layout, gets no exemption. A path in a fuzz target that neither key names is refused when the tree lacks it, also when that fuzz target's proofs folder holds no file. The rule judges every line of each file of a fuzz target under `removed_by_cut`: the cut removed that proofs folder, so a change wrote each file that it holds. It judges no line of an unchanged proof file of a fuzz target under `taken_from_public`: the tree holds the public repository's older copy of it, and the lint of this repository judges the line where the file is present. A run without `--changed-only`, the release gate's among them, judges no line of such a file, also with a `--changed` list. A `--changed-only` run judges such a file that the change adds or edits, also when its per-file rules read every file, but only the lines that the change adds or alters: each judged line that no judged line of the file at the commit that `--changed-only` names matches in its text and in the paths that it names (`lint._base_provenance`), so a pin that the change removes from the next line makes the line new. It judges every line of the file when git cannot give the file at that commit. For a file inside a listed fuzz target that the rule judges, a path in the proofs folder of the file's own fuzz target is not exempt, a path in the proofs folder of another listed fuzz target stays exempt, and rule (i) does not apply; so a file that a change adds to a fuzz target under `removed_by_cut` changes no other file's exemption. Like any file that a change adds, it can make a path exist that a line of another file names: that line then passes, and an entry whose line now names only paths that the tree holds is refused, which a maintainer removes, since a contributor's pull request cannot. The rule judges an entry for a file of a fuzz target under `taken_from_public` by its keys alone. When the rule's search for a refused line reaches a source in a listed fuzz target, a source of the file or a source further down a chain of sources that hold the line in their first 10 lines (`lint._carried`), rule (i) reads the line as if it stood in that source. The line passes when each path that it names there lands in the proofs folder of a listed fuzz target, in the layout of that source. A derive_y line never passes so, and each other refused line of the file is judged on its own. Rule (i) has a residual: a missing relative path (`lib/...`) in a file that names a listed source can pass when every path of its line, read in that source, resolves into the proofs folder of a listed fuzz target, in the layout of that source. That is one way for such a path to pass, not the only one; the lint of this repository judges that line with every file present. Rule (i) is for the judged lines alone: a listed source never makes the line of an entry pass, so such a tree does not refuse an entry that the internal tree needs. In such a tree, a value of either key that is not a list of `<project>/<harness>` is one finding of this rule, and names no fuzz target. A contributor's pull request cannot change the keys: the `paths` rule refuses its change of `lint-exceptions.yaml`. A tree that has `tools/publish/` reads neither key. It runs in the cross-project mode, since it reads git's index of the whole tree (`check_provenance_paths`) | CI: every kind of run, a contributor's included |
-| `records` | on every lint, with or without `--release` or `--changed-only`: each build record says what its `project.yaml` pins. A port record (one with a `port` and no `fallback` block) names its `project.yaml`'s `build.oss_verify` as its `port` (repository, commit and path), and its `assets.port` as its `port.asset`. Every record's `binary_asset` and `source_asset` are its `project.yaml`'s `assets.bin`, `assets.src` and `assets.src_manifest`. Each archive is named by file, bytes and SHA-256: a record names no release, since `project.yaml`'s assets are the one place that names one (Contract C1, [`tools/enroll/README.md`](../enroll/README.md)), and a record written before C1 that still names one names `project.yaml`'s. A port-built project's binary archive goes with its port archive (`assets.port`). So a change of a pin alone fails each record it leaves behind. Also on every lint, each port patch of a project that ships names its source. A project ships when the hold (`facts.hold`) does not hold it whole: it is not `release: private`, and no finding holds it back whole. Each item of a record's `port.patches` (a fallback record's too) has the bytes of a `patches` entry of its `project.yaml`: the SHA-256 of that entry's file in the project's patches folder is the item's `sha256`, whatever file the entry names. That entry has `upstream` `reported` or `fixed-upstream` and a `url` (a fix disclosed upstream), or `upstream: not-a-defect` (build glue). And `port.patches` lists, in order, the patches that the record's copy of the port's `series` lists (`port/<port.path>/series` beside the record), so a record that lists a patch has that copy ([`docs/facts.md`](../../docs/facts.md), "Public patches"). With `--release`: every fuzz target with a proof has a build record, `provenance/PROVENANCE.yaml` in its proofs folder (in the layout its facts are in: `projects/<project>/<harness>/proofs/`, or `proofs/<project>/<harness>/` in the old one), and each record is complete and says what the facts say. It holds no value `pending`, `NOASSERTION` or `TODO`, nor `pending: true`, but under a key whose name ends in `_in_release_records`. Its `binaries` are the four published builds of its `harness.yaml`, by SHA-256 and size, or the one build, `plain`, of a whole program of a `release: private` project. Its `toolchain.builder_image` is one of `release.yaml`'s `images.builder`, the one its `project.yaml`'s `build.builder` names, and a record a recipe built names `images.builder[0]`, since both publish paths (the publishing workflow, whose `tools/publish/plan.py` gives its gate job the image, and the stream's `dev/stream/bin/ossv-gate` with its job) rebuild every recipe-built target in that image; a port record may name another listed builder. Every record a recipe or a port built names one static-asan commit (`toolchain.static_asan.commit`). A port record names no recipe. A fallback record names a reason, the recipe commit and the builder image by digest, its two static-asan commits (every fallback record one public one), and a rebuild that gave `identical x4`, with its evidence. `LICENSES/` holds exactly the texts its `licence.components` name; `upstream.licence` is set; the `licence.source_bundle` of a GPL- or LGPL-licensed component is C1's list of `{file, sha256}` entries, which cites the project's `-src.tar.zst`, each file once, and each with the SHA-256 that its `project.yaml`'s assets or `release.yaml`'s recipes and sources pin it with, which the publishing workflow downloads and checks; every recipe patch is build glue; and each `recipe.overlay` file has the SHA-256 that `recipe/MANIFEST.tsv` gives. The recipe a record cites is the `schema` rule's | the comparisons with `project.yaml` and the port patches: CI, on every lint; the rest: a release (`release.yml`, the publishing workflow) |
+| `records` | on every lint, with or without `--release` or `--changed-only`: each build record says what its `project.yaml` pins. A port record (one with a `port` and no `fallback` block) names its `project.yaml`'s `build.oss_verify` as its `port` (repository, commit and path), and its `assets.port` as its `port.asset`. Every record's `binary_asset` and `source_asset` are its `project.yaml`'s `assets.bin`, `assets.src` and `assets.src_manifest`. Each archive is named by file, bytes and SHA-256: a record names no release, since `project.yaml`'s assets are the one place that names one (Contract C1, [`tools/enroll/README.md`](../enroll/README.md)), and a record written before C1 that still names one names `project.yaml`'s. A port-built project's binary archive goes with its port archive (`assets.port`). So a change of a pin alone fails each record it leaves behind. Also on every lint, each port patch of a project that ships names its source. A project ships when the hold (`facts.hold`) does not hold it whole: it is not `release: private`, and no finding holds it back whole. Each item of a record's `port.patches` (a fallback record's too) has the bytes of a `patches` entry of its `project.yaml`: the SHA-256 of that entry's file in the project's patches folder is the item's `sha256`, whatever file the entry names. That entry has `upstream` `reported` or `fixed-upstream` and a `url` (a fix disclosed upstream), or `upstream: not-a-defect` (build glue). And `port.patches` lists, in order, the patches that the record's copy of the port's `series` lists (`port/<port.path>/series` beside the record), so a record that lists a patch has that copy ([`docs/facts.md`](../../docs/facts.md), "Public patches"). With `--release`: every fuzz target with a proof has a build record, `provenance/PROVENANCE.yaml` in its proofs folder (in the layout its facts are in: `projects/<project>/<harness>/proofs/`, or `proofs/<project>/<harness>/` in the old one), and each record is complete and says what the facts say. Its `binaries` are the published builds of its `harness.yaml`, by SHA-256 and size. Its `toolchain.builder_image` is one of `release.yaml`'s `images.builder`, the one its `project.yaml`'s `build.builder` names, and a record a recipe built names `images.builder[0]`, since the publishing workflow, whose `tools/publish/plan.py` gives its gate job the image, rebuilds every recipe-built target in that image; a port record may name another listed builder. Every record a recipe or a port built names one static-asan commit (`toolchain.static_asan.commit`). A port record names no recipe. A fallback record names a reason, the recipe commit and the builder image by digest, its two static-asan commits (every fallback record one public one), and a rebuild that gave `identical x4`, with its evidence. `LICENSES/` holds exactly the texts its `licence.components` name; `upstream.licence` is set; the `licence.source_bundle` of a GPL- or LGPL-licensed component is C1's list of `{file, sha256}` entries, which cites the project's `-src.tar.zst`, each file once, and each with the SHA-256 that its `project.yaml`'s assets or `release.yaml`'s recipes and sources pin it with, which the publishing workflow downloads and checks; every recipe patch is build glue; and each `recipe.overlay` file has the SHA-256 that `recipe/MANIFEST.tsv` gives. The recipe a record cites is the `schema` rule's | the comparisons with `project.yaml` and the port patches: CI, on every lint; the rest: a release (`release.yml`, the publishing workflow) |
 | `model` | with `--release`: the model the checker image builds is the one `release.yaml` names. The cut of the model at `semantics.commit` (the files `toolchain/lps-core.paths` lists, or without that file `package/`), fetched from the model's public repository and hashed as `toolchain/checker.Dockerfile` hashes it, is the `LPS_TREE_SHA256` that file pins, and the hash [`model.yaml`](model.yaml) requires of a commit on that line of the model's history. And the commit of each model a `project.yaml` or a `harness.yaml` names (any project's or harness's, in an uncut tree and in a release, which keeps the blocks of each file it publishes while their model commit is public) is the `commit` of a line of `model.yaml`, and the cut of that commit with the line's cut (its inline `paths:`, or the file its `cut:` names) hashes to the line's `sha256`; the finding names the `project.yaml` or the `harness.yaml` that names the model | a release (`release.yml`, the publishing workflow) |
 | `pins` | with `--release`, read from GitHub: `release.yaml`'s `semantics.commit`, and each model commit a `project.yaml` or a `harness.yaml` names, is on a branch or tag of the model's public repository, and each static-asan commit the build records name is on one of `theorem-labs/static-asan`; each finding names a file that pins the commit | a release (`release.yml`, the publishing workflow) |
 
@@ -423,50 +420,54 @@ licence finding (the whole run reads that verdict from its own findings; the cro
 over that fuzz target's files for it, and reports none of their findings, which are its project's). It also runs the
 per-project parts for each project that `facts.load` loads, or that a proof folder or a build record names, and that is
 no subject of the tree, such as a `projects/<p>` that is a symbolic link or that git's exclude files leave out of
-`walk`, so their findings are in the cross-project part. `lint.mode_files` lists the files that `walk` lists and that
-each mode reads; a folder that git's exclude files leave out of `walk` is read too, by `facts.load` and by those
+`walk`, so their findings are in the cross-project part. A folder that git's exclude files leave out of `walk` is
+read too, by `facts.load` and by those
 per-project parts. `lint.rule_files` gives W4's path rule for each project: every path whose change can change the
 per-project mode's findings for it, written as what it leaves out.
 
 The per-file text rules (`private-data`, `links` and `proofs`) read a path only this repository has (`INTERNAL` of
 [`paths.py`](paths.py), but its `INTERNAL_DIRS`, and `LINT_ONLY_INTERNAL` of [`lint.py`](lint.py), the enrollment
 scripts' `dev/enroll/`, `.github/rekey-window`, the file that opens a re-key window, `dev/gateway-model/`, the
-model gateway's formal model, `.github/workflows/gateway-model.yml`, which builds it,
-`.github/workflows/gateway-model-group.yml`, its jobs in a merge queue group, which pr.yml's job `gateway_model` calls
-from a marked block, `dev/evals/`, the tools that run
-the evals, `.github/workflows/paired-run.yml`, which runs the paired run's tests, `repo-pairs/`, the parts of the
+folder of the model that a whole program's dependency file may name, `repo-pairs/`, the parts of the
 repository pair, and the nine workflows of the move of the export to the public repository
 (`.github/workflows/repo-pair-export.yml`, `.github/workflows/repo-pair-import.yml`,
 `.github/workflows/repo-pair-preview.yml`, `.github/workflows/repo-pair-scan.yml`,
 `.github/workflows/maintainer-holds.yml`, `.github/workflows/repo-pairs-ready.yml`,
 `.github/workflows/public-projection.yml`, `.github/workflows/public-scan.yml` and
 `.github/workflows/release-pull-request.yml`), `.public/`, the public text of files that the export publishes at other
-paths, `.github/workflows/rocq-release.yml`, the shared Rocq build service's release test,
+paths,
 `.github/workflows/platform-release.yml`, the release workflow of this repository, which makes each platform release,
-`.github/workflows/search-rows.yml`, which publishes the search rows of main's commits with this repository's account,
 `.github/workflows/held-refscan.yml`, the daily scan of the public refs for held fuzz targets,
 `.github/workflows/held-content-private.yml`, the scan of the public repository's pull requests with the private
 rows, which no release carries (Dispatch issue OSSV-898),
-`.github/workflows/verdicts.yml`, the one writer of the store of build-cluster results,
 `.github/workflows/rocq-dev.yml`, the weekly check of every unit on a checker built from upstream Rocq's dev, which
-gates nothing, `.github/workflows/dequeued.yml`, which cancels the pr.yml runs of the merge queue groups a pull request
-left, `.github/workflows/enroll-push.yml`, which starts a project's image build on a push to its enrollment branch,
+gates nothing, `.github/workflows/dequeued.yml`, which cancels the pr.yml and ci.yml runs of the merge queue groups a
+pull request left, `.github/workflows/enroll-push.yml`, which starts a project's image build on a push to its enrollment
+branch,
 `.github/README.md`, the page GitHub shows on this repository's front page,
+`.github/workflows/ossv-maintainer.yml`, the maintainer workflow: through a broker identity bound to this repository's
+protected `main`, it checks that the App's installation exposes one named repository, and it makes the label and issue
+writes it admits (it adds and removes the rehearsal labels, marks a rehearsal pull request ready, and opens and closes
+a rehearsal's held issue),
 `.github/actions/arc-check/action.yml` and `.github/actions/arc-check/arc-check.sh`, the internal local action that
 runs a proof check on agent-infra's ARC runner scale set `linux-14cpu-ephemeral`, which no release carries,
 `.github/workflows/candidate.yml`, the workflow that runs the release checks of a pull request into this repository's
 main, `.github/facts-review/`, the facts review's fresh reader and the fixtures of its tests,
 `.github/actions/check-route/action.yml`, the internal local action that holds the route of the proof checks
 of a pull request and calls agent-infra's action, which no release carries,
-`.github/workflows/job-route-admission.yml`, the internal workflow that runs agent-infra's admission check of the
-build cluster's Job route as the merge queue's account in a marked merge queue group,
 `.github/workflows/branch-references.yml`, the internal workflow that scans every branch and cross-repository pull
 request head for OSSV branch cleanup, the internal files of the Buck2 build (Buck2's local configuration, the name
 `.buckconfig` with the suffix `.local`, which the build service's instance and pools are in, `buck2/internal/`, the
-CI workflow's commands, reports and token route, `.github/workflows/ci.yml`, `.github/workflows/ci-reentry.yml`, and each
-project's build file `projects/<p>/BUCK`, by the pattern `release_tree.INTERNAL_PATTERNS`),
+CI workflow's commands, reports and token route, `buck2/rules/lint/`, `buck2/rules/release/` and `buck2/rules/base/`,
+the rules of the lint, of the release checks and of the checks of the pins and the archives, `buck2/rules/checks.bzl`,
+which loads them, `buck2/rules/run-inputs.tsv`, whose rows name internal paths, `.github/workflows/ci.yml`,
+`.github/workflows/native-merge-group.yml` and `.github/workflows/ci-reentry.yml`),
+`.github/workflows/gate-job-containers.yml`, which runs gate-job's job publicci in real containers for a change of it,
 `tools/oft/tests/test_zlib_shared.py`, the test that compares the zlib fuzz targets' copies of the shared contract
-files, and `.legion/`, Legion's role files for this repository's work)
+files, the five test files of pr.yml's jobs and of what those call
+(`tools/oft/tests/test_failed_test_summary.py`, `tools/oft/tests/test_made_from_records.py`,
+`tools/oft/tests/test_pr_archive_check.py`, `tools/oft/tests/test_shellcheck_cache.py` and
+`tools/oft/tests/test_unread_tables_job.py`), and `.legion/`, Legion's role files for this repository's work)
 for a private key or an access token alone, which is as bad there as in a shipped file: no release carries such a path,
 and `dev/stream/bin/` holds the publishing scanner's needles, host paths and addresses on purpose.
 
@@ -481,7 +482,7 @@ credential is a live credential whether or not it ships, and user information
 names no place; a reviewed entry in
 [`lint-exceptions.yaml`](lint-exceptions.yaml) clears a stand-in one.
 
-Every rule fails when it examined nothing, but `records` in a tree with no proof and no build record.  The tests in
+The tests in
 [`tests/`](tests/)
 plant a positive for each rule and require it to fail, and require the
 fixture tree and this repository itself to pass.  `pr.yml` runs the test of
@@ -521,12 +522,12 @@ a `"`, a `\` or a control character, pattern, project, fuzz target, statement,
 a symbol fact's build, the patches entry, `NOTICE`, a `.gitattributes` below
 the top, a left-out link, and a derived file, on each path that is a regular
 file), but its byte checks (a symbolic link, a file that is not regular, the
-size cap, a NUL byte, an ELF file, an LFS pointer, the lines of the top
+size cap, an ELF file, an LFS pointer, the lines of the top
 `.gitattributes`, a classifier program's SHA-256) read only the files the
 per-file rules read and each path under the `classifier/` folder of a
 directory whose `proof.yaml` they read (one the change deletes too), since
 that file says whether the path is the program it pins, whose SHA-256 it then
-checks, or an ELF file or a NUL byte no proof pins.
+checks, or an ELF file no proof pins.
 An unchanged file's bytes keep the verdict a lint of the whole tree gave them,
 which is sound because such a lint reads every byte in every merge group
 (`pr.yml`'s `whole_tree_lint` job, pull request #2869, which its `required`
@@ -642,14 +643,14 @@ the pinned models, a release or the runs bucket: when GitHub would start
 `tests`, `whole_tree_lint`, `enroll_publish_tests`, `controls`, `lps_pin`,
 `check`, `fetch-drafts`, `draft_ids`, `stream_check`, `stream_tools`,
 `stream_outside_tests`, `stream_whole_tree_tests`,
-`search_rows_rocq`, `cluster_tests`, `made_from`, `corpus_rows`, `public_rows`,
+`cluster_tests`, `made_from`, `corpus_rows`, `public_rows`,
 `private_ids`, `archive_head`, `archive_facts`, `archive-drafts`,
-`archive_check`, `outside_inputs`, `gateway_scripts` or
-`gateway_model`, it records that job as not run, never as passed, and fails
+`archive_check`, `outside_inputs` or `gateway_scripts`,
+it records that job as not run, never as passed, and fails
 with no verdict of `required` to rehearse; of those, `fetch-drafts`,
 `draft_ids`, `archive_head`, `archive_facts` and `archive-drafts` are then recorded as passed,
 so that the `if:` of each job that needs one of them reads it as GitHub would,
-had it passed, and `gateway_scripts` and `gateway_model` too, whose results no
+had it passed, and `gateway_scripts` too, whose result no
 step it runs reads (`gateway_scripts`' summary line points to the paths that
 `pr.yml`'s reach step lists, not the plan's answer).  It takes
 `archive_join` as passed, where GitHub would start it, with stand-in outputs
@@ -669,21 +670,22 @@ the plan job's checkout, and its summary says, for each job after the plan,
 whether GitHub would start it; it reads only the plan job's steps, so it
 rehearses a `pr.yml` of any layout that has them.  With `--workflow
 release-check`, it runs the plan step of `release-check.yml` for a push or a
-dispatch.  Its header says what it runs, what it changes in each step, and
-what it leaves out.
+dispatch.  Its header says what it runs, what it changes in each step, and what
+it leaves out.
 
 [`ci/pin-digests.sh COMMIT`](ci/pin-digests.sh) prints the two digests
 [`migration-pin.yaml`](migration-pin.yaml) names for the change whose tree is
 `COMMIT`'s, as `pr.yml`'s plan step computes them: `digest`, of `tools/` and
 `theories/` with their checkout attributes, and `tree`, of the whole tree; both
-leave the pin file out.  The pull request that sets the pin takes them from it;
+leave the pin file out.  The change that sets the pin takes them from it;
 with `check: deferred` the pin also defers that one tree's proof check to the
 check of record it names, so `pr.yml` plans every part and runs no check job,
 where `dev/stream/data/corpus-checks.tsv` at the base holds a `pass` row for
 each planned part at its key in that tree, among the rows the `corpus_rows`
-job recomputed (the pin's own line, prose, defers nothing), and
-`release-check.yml` plans nothing for its push when `pr.yml`'s merge queue runs
-passed it (the comment in the pin file says how).  While such a pin stands, a
+job recomputed (the pin's own line, prose, defers nothing).  On
+theorem-labs/oss-verify-proofs, whose tree lists no such table, the pin's own
+line defers the check, and `release-check.yml` plans nothing for the push of
+that tree (the comment in the pin file says how).  While such a pin stands, a
 merge queue group at another tree, whose `tools/` and `theories/` are the
 base's and `main`'s, leaves out of its plan each build part with such a row at
 the key it has in the group, and checks the rest (`oft plan --corpus-checks`,
@@ -742,7 +744,10 @@ started, and takes from that merge's first parent — the base as it was then �
 the tools that plan, lint and check it, the `.github/actions/` its jobs run,
 and the statements its proofs are checked against. (`pr.yml` itself is the
 merge commit's copy, as GitHub runs a pull request's workflow; a base change
-to it is in the merge that lands.) When the base then takes such a change,
+to it is in the merge that lands. A release's run on theorem-labs/oss-verify-proofs
+takes them from its own base, which starts at that first parent: "The base of a
+pull request's run". The step below compares the first parent for a release
+too.) When the base then takes such a change,
 the run's green is about a base that is gone, and nothing re-checks it: a pull
 request into a branch with no merge queue merges on the verdict of its own
 run (#438 passed its tools' tests on the base before #416 and failed on the
@@ -760,7 +765,7 @@ actions it must land on the base before the step that calls it, which says so
 when it has not. It reads the tip of the base branch
 (`repos/<owner/name>/git/ref/heads/<branch>`), compares the two trees, and
 fails when they differ in a path the checks read from the base: `tools/`,
-`.github/`, `.claude/`, `toolchain/`, `theories/`, `tests/`, `lean-proofs/ci/integrity/`
+`.github/`, `workflow_steps/`, `.claude/`, `toolchain/`, `theories/`, `tests/`, `lean-proofs/ci/integrity/`
 (the integrity tool of the `lean/libreac` branch, whose own copy of this step names it, so that a port of `main`'s
 `tools/` keeps it; `main` has no `lean-proofs/`), `release.yaml`, every dune file and every `.gitattributes`. A base
 that moved only by the files another change brings ([`layout.py`](layout.py) `is_change`: its proofs,
@@ -857,7 +862,7 @@ repository's `main` holds them.
 
 ## pr.yml's jobs, and why they run as they do
 
-Each comment in [`.github/workflows/pr.yml`](../../.github/workflows/pr.yml) states its rule. Where
+Each comment in `.github/workflows/pr.yml`, which a release leaves out, states its rule. Where
 a comment names a sub-heading, of this section or, on a `# why:` line, of
 [docs/checking.md](../../docs/checking.md), that place holds the reasons, the measurements and the
 history behind the rule. They left pr.yml because GitHub starts no run of a workflow file larger
@@ -880,8 +885,8 @@ checkouts. A present guard that fails, implements another interface or gives any
 `true` stops the plan.
 
 With that capability, `check` keeps the lint metadata projection, including every library's
-`lib/dune`, `lib/Instances/`, `top-lemmas.txt` and `dependencies.yaml`, and adds complete libraries
-only for its selected build units, in head and base. The base's preparation verifies both sets
+`lib/dune`, `lib/Instances/`, `lib/proof.yaml`, `top-lemmas.txt` and `dependencies.yaml`, and adds
+complete libraries only for its selected build units, in head and base. The base's preparation verifies both sets
 before the overlay or rendering.
 The overlay still keeps base statements and head proofs, counterexamples, findings and unpatched
 records, including deletions. `controls` keeps tests, theories, toolchain, oft code/data, tracked
@@ -931,8 +936,8 @@ reason `PROOF_UNITS` is: a plan without the field (`null`) is told from a job wi
 The lint job's sparse set, for a lint of the changed files alone, keeps each whole program's
 `top-lemmas.txt` and `dependencies.yaml` beside the libraries' `dune` files and `Instances/`,
 because lint's `top-lemmas` rule parses the list and its `dependencies` rule
-(`check_dependencies`) parses the dependency file where it is on disk. The check job's set is the
-same, and check_route's preparation adds those two files of each library outside its entry: `oft
+(`check_dependencies`) parses the dependency file where it is on disk. The check job's set holds the
+same and each library's own `lib/proof.yaml`, and check_route's preparation adds those two files of each library outside its entry: `oft
 generate` and `oft check --facts-to` check the rules of the whole tree, and `rules._until_stopped`
 refuses an until-stopped statement of any unit, checked or not, whose `dependencies.yaml` is not on
 disk. A unit's view still holds the model only when its own dependency file names it.
@@ -963,8 +968,8 @@ base/ check is tools/ and .github/scripts/pr/ and, in a run that is not a releas
 tracked paths of `PLAN_READS`, in `paths` mode: base/ holds the base's own `patterns plan` lines
 (THE BASE WORKTREE, under "plan: the runner and the base worktree" below).
 The plan checkout runs before the base exists, so no base step can hand it patterns: pr.yml holds
-the lines of `patterns plan` (test_lint.py's `TestsJobCheckout` holds the two equal), so a line
-added to `PLAN_READS` is added to both checkouts in pr.yml. A read that only some trees need is
+the lines of `patterns plan`, so a line added to `PLAN_READS` is added to both checkouts in pr.yml.
+A read that only some trees need is
 added to head/ by the base's `plan` step instead, as the identities and the until-stopped reads
 are: plan and keys fetch the model's files only in a run whose tree holds a shape file.
 
@@ -991,7 +996,8 @@ theories/, and the plan job compares it with this tree before anything of the ch
 step, and that file).  The same file may defer a proof check to a check of record outside this
 workflow, for the one tree it names, whichever tools judge that tree, where the base's
 dev/stream/data/corpus-checks.tsv records a pass of every planned part at the key it has in that tree,
-or on the pin's line where the base lists no such table (theorem-labs/oss-verify-proofs; the plan
+or on the pin's line where the base lists no such table (theorem-labs/oss-verify-proofs, where a pin
+counts only in a release that the base step found, "The base of a pull request's run"; the keys
 job's elsewhere step): then no check job runs, and required passes with 'checks not run here: ...'
 and names those rows' runs or the pin's line. In a merge queue group at another tree whose tools/ and
 theories/ are the base's and main's, each build part with such a pass row at its own key is left
@@ -999,7 +1005,7 @@ out of the plan, and every other part is checked (the plan step says when). No r
 is used.  The untrusted compile runs in
 the checker image: on a hosted runner with no network, or, in the internal repository, in a Job of
 the build cluster whose pod holds no GitHub token and keeps its network, since the pod cannot take
-the network away from one process (Dispatch issue OSSV-1011, its waiver of CI rule 9).  No job but
+the network away from one process (Dispatch issue OSSV-1011).  No job but
 fetch-drafts and archive-drafts has more than read access to the repository's contents.  No job of
 this workflow can cancel a run: none holds actions: write.  The
 merge queue's cancels are .github/workflows/dequeued.yml's, whose copy on the default branch GitHub
@@ -1013,7 +1019,8 @@ job had the same exposure when it ran the made-from checks, before the made_from
 contents: read cannot see a draft release, and a release pull request's new binaries stay drafts
 until release.yml publishes them.  So fetch-drafts and archive-drafts alone have contents: write,
 each calling fetch-drafts.yml, which checks out nothing and runs no script
-from the tree, only `gh release download` of its pins and a SHA-256 check of each. Its YAML is the
+from the tree, only a download of each of its pins, from the public address of the release that holds the file and else
+with `gh release download` from the draft, and a SHA-256 check of each. Its YAML is the
 pull request's own copy of fetch-drafts.yml, as pr.yml is (GitHub reads a pull request's workflows
 from its merge commit). That is the boundary: only a branch of this repository gets a write token,
 and its author already has write access; a pull request from a fork gets a read-only token, so
@@ -1029,11 +1036,8 @@ its `if:` starts it on a push to main alone. The workflow's top sets cache-mode 
 at most. The other workflow files also set read or none at their top, but review.lock.yml, which gh-aw writes with no
 top-level cache-mode, and a job of theirs sets write only where its `if:` runs it on a push, a schedule or a run by hand
 (workflow_dispatch), on no merge queue branch. tools/oft/tests/test_cache_mode.py holds every workflow file to this rule
-and names its two exceptions. review.lock.yml's top is one, under the waiver of CI rule 9 on OSSV-276's CI rules page,
-and the test holds the waiver's conditions: its job agent sets cache-mode read, no checkout of it names a ref or a
-repository, every action of it is local or pinned by a full commit SHA with no cache action and no setup cache input,
-and the engine of its job detection gets no Actions runtime token. The other, which exists in the internal repository
-alone, is facts-review.yml's keep job. So, under these workflow files, no job
+and names its two exceptions. review.lock.yml's top is one, since gh-aw has no key for it. The other, which exists in
+the internal repository alone, is facts-review.yml's keep job. So, under these workflow files, no job
 of a pull request's run or of a merge queue group's run saves a cache entry but facts-review.yml's keep job, which
 keeps a review's conversation under facts-review/<pull request>/..., a key no job of pr.yml restores. Nothing
 compiled is cached, and the
@@ -1067,6 +1071,14 @@ are the head's.  A failed or skipped archive_facts stops the download.  archive-
 archive checks after it wait for no lint, and skip a draft by their own `if:`.
 
 ### What each job does
+
+In the internal repository the Buck2 build makes the checks of these jobs too: those of `lint`,
+`lint_records`, `whole_tree_lint`, `check`, `check_route`, `archive_head`, `archive_facts`,
+`archive_join`, `archive_check`, `controls`, `lps_pin`, `stream_check`, `made_from`, `public_rows`,
+`private_ids` and `outside_inputs`, and those of the tools' tests ("Tests", below).
+No label, plan or path rule chooses one there: each run asks for every check, and takes the result of
+one whose inputs did not change from the build's cache. The jobs below still decide the merge. The page
+that "Tests" names for the test targets gives the target of each check.
 
 - `plan`: the base, which tools judge this change (the pin, above; its plan step stops at that
   answer, PLAN_TOOLS_ONLY), whether the change can alter what `oft lint` finds when run with the
@@ -1113,13 +1125,12 @@ archive checks after it wait for no lint, and skip a draft by their own `if:`.
   main holds it a change cannot move a pin with the file the pin guards; a move to another gh-aw
   version or another action SHA changes the pins in one pull request and the compiled files in the
   next)
-- `tests`: the tools' own tests (tools/oft/tests), at this change, on 16 CPUs in seven legs of one pool of
+- `tests`: the tools' own tests (tools/oft/tests), at this change, on 16 CPUs in three legs of one pool of
   processes, one per group of a module's test classes, part of a heavy class or class alone
   (tools/oft/tests/parallel.py, by tools/oft/tests/class-times.tsv), on every file but the proof
   libraries, of which it keeps zlib's shared contracts ("tests", THE CHECKOUT), the whole-tree lint
-  test skipped.  It is a slow job that starts in every run, a pull
-  request of this repository whatever it changes included ("What runs where: the path rules of a
-  pull request", THE TOOLS' TESTS)
+  test skipped.  It is a slow test job, which no pull request of this repository starts ("What runs
+  where", and THE TOOLS' TESTS under its path rules)
 - `whole_tree_lint`: the whole-tree lint test (test_this_repository_is_clean) alone, in four parts
   (the cross-project part and three groups of projects), each on the whole tree and 16 cores, in
   every run that starts the slow jobs whole: a merge queue group, a push to main that no merge queue
@@ -1127,16 +1138,18 @@ archive checks after it wait for no lint, and skip a draft by their own `if:`.
   enroll_publish_tests run beside it there.  On a pull request of this repository it starts by its
   path rule
 - `enroll_publish_tests`: the enrolment and the publishing tools' tests, tools/enroll/tests and
-  tools/publish/tests (where the tree has them), in one pool dealt to 23 ordinary four-CPU legs and one
-  hosted four-core capability leg by the classes' measured seconds, beside the tests job. It starts in every run, a pull
-  request of this repository whatever it changes included, where the tree has either folder ("What runs where: the path
-  rules of a pull request", THE TOOLS' TESTS)
+  tools/publish/tests (where the tree has them), in one pool dealt to 28 ordinary sixteen-CPU legs and one
+  hosted four-core capability leg by the classes' measured seconds, beside the tests job. It is a slow test job too,
+  where the tree has either folder ("What runs where")
 - `fetch-drafts`: each draft binary once, checked against its pin, as an artifact of its own, after
   lint passed (skipped when there is none)
 - `draft_ids`: when fetch-drafts ran, each draft binary's artifact id, from the log of the
   fetch-drafts leg of this attempt, whose artifact may be of an earlier attempt of the run, checked against the run's artifacts, for
-  the check jobs.  While a leg's success is not listed yet, it reads the run's jobs list again,
-  10 s apart, at most 6 more times.  A fast job, on the check's path
+  the check jobs.  While a leg's success is not listed yet, it reads this attempt's jobs list again,
+  10 s apart, at most 6 more times: the last read is the first that begins 60 s or more after the
+  first one began.  A fast job, on the check's path.  Its 5 minutes hold the reads of the logs of 256
+  legs, about 46 s, or, for an error's text, those of every attempt's jobs: 210 s for 343 jobs in each
+  of two attempts
 - `check`: the planned parts in up to 20 jobs, 20 at once, on a hosted runner (in the internal
   repository the counterexamples and findings alone: there the route jobs, named check <n>, check
   each job's build parts as Jobs of the build cluster, and this job is named runner <n>): fetch (a
@@ -1145,7 +1158,11 @@ archive checks after it wait for no lint, and skip a draft by their own `if:`.
   a release is checked on a worktree of the base that takes only the change's proofs,
   counterexamples and findings (in either layout), its projects' `unpatched.yaml`, its `common/` and
   its `dev/gateway-model/theories/`, with its generated files rendered again by the base's tools, and
-  the base's tools run the check, so only those can change a key.
+  the base's tools run the check, so only those can change a key.  Its limit, 345 minutes, is its
+  longest finished run of 30 days, 341.52 minutes, rounded up to the next 5, which an answered ask of
+  Dispatch issue OSSV-276 approved (b2d75625-e070-47d7-9e71-06b61668320a).  A route job's limit, 430
+  minutes, is 60 for the queue, 345 for the Job and 25 more (comment bb8eff6c on Dispatch issue
+  OSSV-1099): 350 would leave the queue and the Job 325, less than the longest run, 347.93 minutes
 - the archive jobs (archive_head, archive_facts, archive_join, archive-drafts, archive_check):
   archive_check, one job a leg, gives the base's tools' verdict first where archive_base is true,
   then the judging tools', which can add a failure and never remove one:
@@ -1176,15 +1193,15 @@ archive checks after it wait for no lint, and skip a draft by their own `if:`.
 - `stream_check`: dev/stream/, the OSS Verify stream's operational tools (dev/stream/README.md),
   once a run, in two legs: leg check their own check (the stream tools' own checker with
   --require-tools, over the paths under dev/stream/ this change touches, which plan found), and leg
-  collection the collection of the change's tests, the counts of bin/ and cloudbuild/ and the entry
-  points ("stream_check").  A slow job, where the head tree holds dev/stream/, on the plan's answer
-  stream_tools.  It deploys nothing: a box takes a
+  collection the collection of the change's tests, the count of bin/ and the entry
+  points ("stream_check").  It starts in every run but a draft where the base's tree lists
+  dev/stream/, on the plan's answer stream_tools.  It deploys nothing: a box takes a
   merged commit itself.  dev/stream/ is in no part's key (keys.checker reads tools/ alone), so such
   a change plans no proof
 - `stream_tools`: the tests of dev/stream/tests, but the files that read the whole tree
   (stream_whole_tree_tests'), in thirteen legs on the 4-core runner, each leg the share of the cases
   that the pytest plugin leg_share deals it, leg 0 the groups LEG_GROUPS names alone
-  ("stream_tools: the tests step"), with stream_check's condition
+  ("stream_tools: the tests step").  A slow test job, on the plan's answer stream_tests
 - `rekey`: rule D11, on a pull request and a merge queue group, after the plan: keys.checker of the base
   (by its tools) and of the head (by the base's tools and by the change's own), all in the job
   summary; when a head id differs from the base's, a merge into main here fails unless the file
@@ -1195,29 +1212,20 @@ archive checks after it wait for no lint, and skip a draft by their own `if:`.
   main here fails when it changes a path that only a platform release may change (the base's
   tools/publish/overlay.py platform_drift) or when its head's .github/rekey-window reads `open` (the
   two windows must not be open together); it prints the state of both windows on every run
-- `stream_outside_tests`: the test files of dev/stream/bin/, dev/stream/branch-refs/,
-  dev/stream/budgetwit-layer2/ and dev/stream/cloudbuild/ (dev/stream/tests/outside_tests.tsv),
-  in seven ordinary two-CPU legs and one hosted two-CPU Docker leg, beside stream_tools and with
-  its condition: a slow job
+- `stream_outside_tests`: the test files of dev/stream/bin/, dev/stream/branch-refs/ and
+  dev/stream/budgetwit-layer2/ (dev/stream/tests/outside_tests.tsv), in seven two-CPU legs, beside
+  stream_tools and with its condition: a slow test job
 - `stream_whole_tree_tests`: the test files of dev/stream/tests that read the whole tree
   (STREAM_WHOLE_TREE_TESTS), on ubuntu-24.04, with stream_outside_tests' condition (plan's
-  `stream_tools`), since its run of every check imports tools/oft ("stream_whole_tree_tests")
-- `search_rows_rocq`: the tests of the compiled rows and their Rocq plugin, of the rows from the
-  check job's pack and of verify-unit, in the checker image release.yaml pins, with rocq, dune and
-  ocamlfind required (.github/workflows/search-rows-rocq.yml, which it calls; docs/checking.md,
-  "search_rows_rocq").  It runs the change's own code, after the plan alone ("The order of the
-  jobs").  A slow job ("What runs where"): it runs where the plan answers stream_tools true, and
-  where the change moves release.yaml's images.checker (the plan's checker_repin) in this
-  repository, which alone has dev/stream/.  required waits for it, and a draft skips it by its own
-  `if:`
+  `stream_tests`), since one of them reads every code file of the repository ("stream_whole_tree_tests")
 - `cluster_tests`: the test files of dev/stream/bin/ that stream_outside_tests
   leaves out: the build-cluster runner's and the Lean build's (one process of each can take more than
   900 s) and the N6 driver's, each split by test over its own legs of a matrix, each leg's share over 4
-  processes on the 4-core runner but for two cases that run alone.  A slow job: every leg of every
-  file the head tree holds, where the slow jobs run
+  processes on the 4-core runner but for two cases that run alone.  A slow test job: every leg of
+  every file the head tree holds, where the slow test jobs run
 - `made_from`: made_from.py --check, each made-from record against its generator, after the plan, on the
   matching four-CPU pool or hosted fallback in a leg a unit, each on its unit's committed input closure described above, and a
-  leg for the tests of dev/licence/ ("made_from").  A slow job: where the slow
+  leg for the tests of dev/licence/ ("made_from").  A slow test job: where those
   jobs run, it checks every unit whose head tree holds a made-from.tsv under its proofs/provenance/,
   each strict where the change touches its proofs/provenance/ or its images/dune, or can move every
   record, and proofs only otherwise ("The reach step: the made-from records").  A strict unit
@@ -1257,18 +1265,13 @@ archive checks after it wait for no lint, and skip a draft by their own `if:`.
   tools/publish/, and only then (it checks the change's own inputs, so the fast filter leaves its
   routing as it is: "What runs where"; tools/enroll/README.md, "pr.yml's outside_inputs job",
   gives what it reads).  enroll_publish_tests runs the tools' tests that read those files
-- `gateway_model`: calls gateway-model-group.yml in a merge queue group alone, after the plan: its
-  build, mutants and gather jobs run the model gateway's formal model's build and checks when its
-  route job finds that the group changes what they read (the internal repository's
-  dev/gateway-model/ci/README.md)
 - `gateway_scripts`: the model gateway's scripts, after the plan, on a sparse checkout of what they
   read: changes/gateway-proofs/hand_copies.py check of the unit's hand-kept copies, and the tests of
   changes/gateway-proofs/ and changes/gateway-premise/, when the change touches what they read or
   the job (the reach step), and only then (it checks the change's own files, so the fast filter
   leaves its routing as it is: "What runs where")
 - `required`: fails if anything failed, or if the plan named harnesses and none was checked, or
-  named the controls, the LPS pin check, the stream tools' check, the compiled rows' test
-  (search_rows_rocq, on stream_tools' answer or a checker repin of this repository), the cluster_tests
+  named the controls, the LPS pin check, the stream tools' check, the cluster_tests
   job's tests, the made-from records' check, the public-before-hold rows' check, the corpus table's
   rows check, the private-commit rule's check on the real refs (private_ids), the outside inputs'
   check (ledger-pins), the gateway's scripts or the archive jobs and
@@ -1310,7 +1313,7 @@ wait for lint as well, so a proof is compiled, and a draft binary downloaded, on
 accepted, and check waits for draft_ids when a group needs a draft.  The other jobs that run the
 change's code (tests, whole_tree_lint, enroll_publish_tests and controls, which run its tools' tests
 and its tests/check.sh, lint_records, whose render runs the change's generator, the stream jobs,
-search_rows_rocq, cluster_tests, made_from, public_rows, gateway_scripts, gateway_model, rekey,
+cluster_tests, made_from, public_rows, gateway_scripts, rekey,
 unread_tables) wait for the plan alone and start beside lint, as outside_inputs, which runs no code
 of the change, does; archive_check,
 whose legs give the base's tools' verdict too, waits for the plan and its chain, archive_join and
@@ -1343,20 +1346,14 @@ only with the Workflows permission as well, so a pull request's own copy of an a
 would decide its own verdict.  So a change to an action or a script takes effect for the pull
 requests after it lands; lint-render.sh alone runs the head's copy while the base's copy holds no
 pin of actions-lock.json (`lint_records` above).  Until a change lands, a step still gives the base's copy
-the variables that copy reads: until Dispatch issue OSSV-737's change is on the base, the base's
-plan-lint-gate.sh reads SINCE, its lint-left-out.sh RECORD_KEY and SINCE, its lint.sh SINCE and its
-made-from-tests.sh EVERY.  So the plan job's step `whether lint reads only the changed files` and
-lint's steps `the left-out files lint reads` and `lint, by the base's rules` set SINCE and
-RECORD_KEY empty, and
-made_from's step `the tests of dev/licence/, wherever the made_from job runs` sets EVERY true.  With
-those values each base copy does what that change's copy does.  A push to main is decided by its own
+the variables that copy reads.  A push to main is decided by its own
 change, as every other run is (below), unless merge queue runs of this workflow already passed each
-commit it pushed, when the push reuses those runs instead (queue_run, below); release-check.yml,
-when enabled, checks on it what that push changes, and weekly.yml every committed proof and finding
-after each release.  On theorem-labs/oss-verify-proofs a push to main checks no harness, since
-release-check.yml checks there what that push changes, on that commit alone, and a second check of
-the same parts would say nothing more.  A merge queue group is the commit main becomes, and is
-checked as a push to main is in any other repository: its harnesses too.
+commit it pushed, when the push reuses those runs instead (queue_run, below); weekly.yml checks
+every committed proof and finding after each release.  On theorem-labs/oss-verify-proofs a push to
+main checks no harness, since release-check.yml, whose jobs run in that repository alone, checks
+there what that push changes, on that commit alone, and a second check of the same parts would say
+nothing more.  A merge queue group is the commit main becomes, and is checked as a push to main is
+in any other repository: its harnesses too.
 
 ### A push to main that merge queue runs checked
 
@@ -1406,11 +1403,11 @@ took at most 13 s, median 6 s (Dispatch issue OSSV-909).
 
 Every other run is decided by its own change: a pull request by the diff from its base, a merge
 queue group by the diff from the queue's base, and a push to main for which queue_run found no merge
-queue run by the diff from main before the push.  So such a push that changes only CHANGELOG.md
-plans no harness and lints that one file by the per-file rules (and the tree by the rest).  The jobs
-that run whole suites run whatever the change in a run that starts the slow jobs whole, except
-controls: an internal merge group uses its input rule. A pull request of this repository starts
-each by its path rule, but the tools' tests and enroll_publish_tests, which start in every run ("What runs where"). A push with no base to compare
+queue run by the diff from its base ("The base of a pull request's run").  So such a push that
+changes only CHANGELOG.md plans no harness and lints that one file by the per-file rules (and the
+tree by the rest).  The jobs that run whole suites run whatever the change in a run that starts the
+slow test jobs whole, except controls: an internal merge group uses its input rule. A pull request
+of this repository starts none of them ("What runs where"). A push with no base to compare
 with (one that made main, or whose base cannot be fetched: the base step) is a change of every path,
 which also plans every part.  A run's verdict
 rests on its own checks of its own change against the base it names, with one exception, which
@@ -1418,9 +1415,9 @@ queue_run bounds: in a push run whose jobs queue_run skips, required passes on t
 that checked each commit of that push, once, against that commit's own parent.  It is the only run
 whose success rests on other runs' checks. Such a push's diff from main before it is everything that
 push changed, whether it came through the merge queue or not; a push whose base's run failed is
-still judged on its own change, and that failed run stays failed. release-check.yml, when enabled,
-checks on main what each push changes that this workflow's merge queue runs did not (its header says
-which); weekly.yml checks every committed proof and finding from nothing after each release.
+still judged on its own change, and that failed run stays failed. On theorem-labs/oss-verify-proofs,
+which has no merge queue, release-check.yml checks what each push to main changes
+(its header says which); weekly.yml checks every committed proof and finding from nothing after each release.
 
 The job `required` has no condition that skips it, and main-gate none but a pull request into a base other
 than main, since a skipped job reports success: there main-gate is skipped under another name (its
@@ -1456,17 +1453,16 @@ waited for lint before Dispatch issue OSSV-1029 (tests, whole_tree_lint, enroll_
 controls, stream_tools, stream_outside_tests, stream_whole_tree_tests,
 cluster_tests, made_from, public_rows, private_ids, archive-drafts, archive_check, outside_inputs,
 gateway_scripts,
-unread_tables, gateway_model, rekey), nor stream_check: each waits for the plan (archive-drafts and
+unread_tables, rekey), nor stream_check: each waits for the plan (archive-drafts and
 archive_check for their chain as well) and skips a draft by its own `if:`, which holds
 `needs.plan.outputs.hold != 'draft'`, and required judges each as skipped, but rekey: its step
-passes a rekey that succeeded as well.  search_rows_rocq, the compiled rows' test, does the same: it
-waits for the plan alone and skips a draft by its own `if:` (Dispatch issue OSSV-1118's R1), and
-required judges it as skipped.  keys runs on a draft, as its steps did in the plan job, so a
+passes a rekey that succeeded as well.  keys runs on a draft, as its steps did in the plan job, so a
 draft's plan and drafts are known.  A draft's pushes are not the head that merges, and marking it
-ready for review runs this workflow again in full.  Without the label (`label`), a made_from job that only
-proofs-only units would start (made_from_proofs) does not run either, but on
-theorem-labs/oss-verify-proofs, whose base has no checkout guard, the dev/licence leg starts in every
-run, so there the job runs with its held legs ("The reach step: the made-from records").  The
+ready for review runs this workflow again in full.  Without the label (`label`), a proofs-only unit
+(made_from_proofs) starts no made_from job either.  Of the two repositories' pull requests, those of
+theorem-labs/oss-verify-proofs alone start that job; their base has no checkout guard, so the
+dev/licence leg starts in every run, and the job then runs with its held legs ("The reach step: the
+made-from records").  The
 author adds `check` when the head is final and then re-runs the head's run (gh
 run rerun) or pushes. When the plan named harnesses and check was held, required passes on a pull
 request into this repository's main with the summary 'checks skipped: ...', since the merge queue
@@ -1567,7 +1563,8 @@ can check in time: a queued pull request's run moves it out of plan.json (plan.d
 `cluster_skipped`, with its route, and in any other run the check jobs check it. The pinned tree's
 deferred check stands on the pass rows of the base's dev/stream/data/corpus-checks.tsv, each
 recomputed by the corpus_rows job before it merged, and not on the pin's own line. Where the base
-lists no such table (theorem-labs/oss-verify-proofs), the pin's line is the check of record. A change
+lists no such table (theorem-labs/oss-verify-proofs), the pin's line is the check of record, for the
+release that the pin came with and for no other change ("The base of a pull request's run"). A change
 to the pin alone does not require a code owner's approval.
 
 ### Concurrency, and the cancel of a dropped merge queue group
@@ -1606,12 +1603,14 @@ group was dropped (stream_tools 205, tests 171, check about 53, cluster_tests 28
 made_from 7), and the watch cancelled 23 of the 60.  Two jobs of .github/workflows/dequeued.yml
 replace it, which GitHub runs from the default branch's copy of that file, so no change's text runs
 with the scope that cancels a run.  A dropped group whose pull request stays in the queue is rebuilt
-as a new group of that pull request: when GitHub requests the new group's run of this workflow
-(workflow_run), one job there cancels the runs of that pull request's older groups (its comment says
-how it tells them apart).  A pull request taken out of the queue builds no new group: on GitHub's
-`dequeued` event, the other job reads the removal from the pull request's timeline and, unless its
-reason is `merged`, cancels the runs of that pull request's groups made before the removal.  Neither
-cancels a group that merged, nor a newer group of the same pull request.  Their cancel skips this
+as a new group of that pull request: when GitHub requests the new group's run of this workflow or of
+ci.yml (workflow_run), one job there cancels both workflows' runs of that pull request's older groups
+(its comment says how it tells them apart).  A pull request taken out of the queue builds no new
+group: on GitHub's `dequeued` event, the other job ends with no read when the event's reason is
+MERGE, the merge itself; for any other reason, or none, it reads the removal from the pull request's
+timeline and, unless the timeline's reason is `merged`, cancels both workflows' runs of that pull
+request's groups made before the removal.  Neither cancels a group whose branch still stands at its
+head, a group that merged, nor a newer group of the same pull request.  Their cancel skips this
 workflow's always() jobs too, so a cancelled run posts no required or main-gate, which no one would
 read: the queue judges a group by its own head commit, and a rebuilt group is a new commit with a
 run of its own; queue_run counts only a run that passed.  A check job's concurrency keyed by the
@@ -1681,6 +1680,41 @@ branch's tip; the branch's reference (GitHub's "Get a reference", git/ref/heads/
 read once, on `ahead` alone; and the list of moves, on `ahead` too, the moves.  `identical` reads
 neither of the last two.
 
+**`ci.yml` in a pull request into another branch than `main`** takes two commits for this. The programs that judge are
+those of the merge base of the merge commit's first parent and `main`, since the other branch can lack them, or hold a
+copy that no one has judged yet. What the change is compared with is the first parent, so that the run reports the
+pull request's own commits and not those of the branch below it: the run's inputs (`run_inputs.py`), and the rule on
+the paths that a change of its kind may touch (`release_files.py`), which fetches that commit. A read of either commit
+that fails ends the step, which never takes the other one in its place. The comparison of the generated files, the
+choice of the second build and the addresses of new pins start at the merge base, so they check the commits of the
+branch below again too. A change of the pull request's base starts no run: its next push does.
+
+**A release of theorem-labs/oss-verify-proofs** is judged against another commit: the one directly below the
+release's own commit P.  A release's pull request holds, on main, a commit that sets the migration pin, then, where
+the tools changed, a commit of the tools, then P.  So the commit below P holds the tools that judge the release and
+the pin that defers its proofs to their check of record.  After the rule above has held the merge commit's first
+parent to main, the plan job's base step runs `workflow_steps/release_base.py` (the workflow's `RELEASE_BASE`), and so
+does the step `base` of release-check.yml's plan job on the push of the merge.  No other repository runs it.  Its
+four points:
+
+1. the pull request is into main, from a branch `release/v*` of the repository itself, and its author is the
+   publisher App, by the App's account id; a pull request's run reads its event, and a push asks GitHub for the pull
+   requests of P, the merge commit's second parent;
+2. that App alone moved the branch, and its newest move is to P (the list of moves above);
+3. a rule limits who creates, who updates and who deletes the branch;
+4. the one or two commits below P start at the merge commit's first parent, which is main before the merge.
+
+A change that is no release by point 1 keeps the base above, and for it a pin on public main counts for nothing: the
+pin stays there after its release.  A run of release-check.yml by hand has no base: it plans every part, and its job
+lps_pin compares with the commit's first parent.  A release that fails one of the other points fails the step, which
+names each point that failed, and so does a question to GitHub that has no answer after 6 tries, or 5 of a fetch: with
+main as the base instead, the run would check proofs that no hosted job can check in time and say nothing of the
+reason.  Main's
+copy of the program decides where main holds one, so that a pull request does not change the rule that judges it; the
+run's own copy decides in the release that brings the program.  `RELEASE_BASE` reads main and the program from GitHub
+with 5 tries each, and then fails the step, for a release and for any other change.  The plan and keys jobs' plan steps
+read the pin where the base step answered `pin=true` (`RELEASE_PIN`), and each later job takes the plan job's base.
+
 ### cache_in_main
 
 The cache entries that the runs of pull requests and of merge queue groups read, saved in main's scope: the wheels the
@@ -1700,8 +1734,8 @@ skipped saved nothing: 29 of the 30 push runs of this workflow on main from 2026
 skipped the plan job and every job after it (Dispatch issue OSSV-737, its efficiency review).  So after a change to
 what a key is made of, each group's first jobs to ask for that entry (the plan job for the tools' wheels; every stream
 job for the stream's, since they start together; stream_tools for the tarball) missed until a push run on main ran
-its own jobs, and downloaded from PyPI or from github.com, the outside services the cache is there to remove (rule 1
-of OSSV-276's CI rules).  This job saves each entry in main's scope where main has none under its key, on each push
+its own jobs, and downloaded from PyPI or from github.com, the outside services the cache is there to remove.
+This job saves each entry in main's scope where main has none under its key, on each push
 to main, after lint accepted the push, or where the plan did not run because queue_run found that the merge queue
 checked it (its `if:`: lint's result is success, or the plan's is skipped).  The case is the change's own code, so
 this job starts only after lint accepted it (Dispatch issue OSSV-737, R3); the other jobs that run a change's code
@@ -1741,8 +1775,7 @@ download and save runs on its own restore's miss, independent of the other set's
 download the job empties that folder, so each saved entry holds its own wheels alone.  The tools'
 save finishes before the stream's restore or download uses the folder.  On a stream hit or miss,
 the case's pytest install reads `~/.cache/pip-wheels` directly, with the same pins, hashes and
-`--no-index` as the stream jobs.  tools/oft/tests/test_shellcheck_cache.py, WheelsJob,
-rehearses independent hits and misses, the saved wheel sets and the installs.
+`--no-index` as the stream jobs.
 
 THE CASE.  dev/stream/bin/test_ossv_n6.py's
 test_the_wheels_the_pins_name_install_for_every_image_s_python installs tools/oft/requirements.txt
@@ -1757,8 +1790,8 @@ none), where required judges it.  So an image's wheels with another Python's tag
 compiled extension, fail required in the group, before the merge.  A skip passes there: PyPI can
 skip the case but cannot fail a job required reads, and a pin with no wheel for an image's Python
 skips and passes.  That install from PyPI, pinned by hash, is one that a job required reads makes
-("The wheels in the Actions cache"): rule 1 of OSSV-276's CI rules allows an install pinned by
-version and hash.  This job runs the case too, from dev/stream under the `ci` group's pytest, as
+("The wheels in the Actions cache"): rule A of dev/stream/docs/ci-rules.md allows a download pinned by
+its SHA-256.  This job runs the case too, from dev/stream under the `ci` group's pytest, as
 cluster_tests runs that file, in every push run of this job, where a skip passes as it does there.  It
 judges nothing: required does
 not wait for it.  It runs on no pull request and in no merge queue group: OSSV-276's architect
@@ -1791,8 +1824,7 @@ hash, so PyPI could never change what is installed, but it had to answer: a thir
 fails takes a merge group out of the queue before anything is judged, as github.com did for
 shellcheck on 2026-11-09 (WHY IT IS CACHED, under "The shellcheck tarball in the Actions cache"), and
 a required check depends only on the change's code and on pinned inputs, never on a runner setting
-or on a live mirror with no pin (rule 1 of OSSV-276's CI rules; its architect asked for this cache
-in comment f8bb341b on Dispatch issue OSSV-737, 2026-11-17).  All but
+or on a live mirror with no pin (rule A of dev/stream/docs/ci-rules.md).  All but
 lps_pin's: that job is held to one text with release-check.yml's copy of it
 (test_workflow_verdicts.py, LpsPinTest), a workflow Dispatch issue OSSV-119 holds, so it installs
 from PyPI until both copies change together; and release_window's (OSSV-122): its install runs only
@@ -1810,9 +1842,9 @@ step install"); and archive_head's and archive_check's (Dispatch issue OSSV-717;
 archive_check installs its own tools' pins), and archive_facts' (Dispatch issue OSSV-1029, P3), each
 of tools/oft/requirements.txt from PyPI by hash: each sets cache-mode none, so it reads and writes no
 cache; and lint_records' (Dispatch issue OSSV-1029, W5), of the same file from PyPI by hash: it saves
-no cache entry of its own (CI rule 9); and gateway_scripts' (Dispatch issue
+no cache entry of its own; and gateway_scripts' (Dispatch issue
 OSSV-976), of PyYAML, capstone and pyelftools from PyPI by hash: the job runs the change's code, so
-it reads and writes no cache (its cache-mode is none, CI rule 9); and check_route's and
+it reads and writes no cache (its cache-mode is none); and check_route's and
 check_route_restarts' (Dispatch issue OSSV-1011), the internal repository's route jobs of main's
 #4146, kept as main has them, each of the base's tools/oft/requirements.txt from PyPI by hash: check_route reads and
 writes no cache (its cache-mode is none), and check_route_restarts installs in a step with a 1-minute limit, in a job
@@ -1820,7 +1852,7 @@ held under ubuntu-slim's 15 minutes with continue-on-error, which is no leg and 
 not its cancellation; and cluster_tests' case of the pins
 for each image's Python, whose install of tools/oft/requirements.txt from PyPI by hash, as the N6 driver's
 `stage` does, is what it checks (THE CASE, under "cache_in_main", says what a PyPI failure does to
-it and why rule 1 of OSSV-276's CI rules allows that install).  The steps follow
+it and why a required job may make that install).  The steps follow
 stream_tools' shellcheck steps ("The shellcheck tarball in the Actions cache" gives each reason at
 length).
 Each job that installs has these three, which point here: the restore of `~/.cache/pip-wheels`
@@ -1928,11 +1960,8 @@ run no Python.
 THE TESTS OF NO BYTECODE BESIDE A TOOL.  A test that checks that a tool keeps its bytecode out of a
 tree removes PYTHONPYCACHEPREFIX, with PYTHONDONTWRITEBYTECODE, from the environment of the process
 it checks: with the prefix there, a tool that wrote bytecode would write it under the prefix, and
-the test could not fail.  Three do: dev/stream/tests/test_bufq_asan_reloc_2026_11_06b.py, for the
-guard suite of the bufq-asan-reloc 2026-11-06b set (its case t9 runs each tool without -B, and its
-mutants take `sys.dont_write_bytecode` out of relocR.py and maps/auipc_ab.py);
-tools/enroll/tests/test_facts.py, for the Python processes facts.py starts (run_whole); and
-dev/stream/bin/test_ossv_gate_quick_statements.py, for the gate's calls of `python3 -m oft`.
+the test could not fail.  One does: tools/enroll/tests/test_facts.py, for the Python processes facts.py starts
+(run_whole).
 
 ### rekey: the image's Python
 
@@ -1949,13 +1978,11 @@ to no version: an image of another version downloads and installs its own wheels
 cache, and only a hit, whose entry holds the wheels for 3.12 that cache_in_main saved, leaves its
 install without a wheel for its version, which fails the job there.  pr.yml goes to the public
 repository as it is, where the job runs on the same runner label.
-tools/oft/tests/test_workflow_verdicts.py holds the step: RekeyGuardTest its place, before the
-base's tools and the wheels, and RekeyPythonTest what it does with a python3 of each version.
 tools/oft/ci/pr-steps.sh does not run it: the venv that script makes with python3.12 stands in for
 it.
 
 WHY THE IMAGE'S INTERPRETER.  A required check depends only on the change's code and on pinned
-inputs (rule 1 of OSSV-276's CI rules; "The wheels in the Actions cache").  Every setup-python step
+inputs ("The wheels in the Actions cache").  Every setup-python step
 of pr.yml pins `python-version: "3.12"` and no more: the action takes the patch release that the
 runner's tool cache holds, or downloads the newest 3.12 release where the cache holds none, so no
 job's patch release was ever pinned.  The image's interpreter is pinned to no version: the step takes
@@ -2136,9 +2163,7 @@ fetch-drafts.  `fork`: the fork step's answer, which archive_join reads.
 THE TOOLS STAY THE PLAN JOB'S.  The plan job's plan step runs the same plan.sh with
 PLAN_TOOLS_ONLY, which exits once the script wrote `tools`, `deferred` and `check_of_record` (its
 early exits write `tools=base`), after the guard and before `oft plan`; the keys job's run of the
-script writes the rest.  The step keeps its id `plan`: the release gate (public_ci_plan_step in
-dev/stream/bin/ossv-gate) and `oft release-tree` (release_tree._plan_step_lost) read the plan job's
-step `id: plan` for its answer `tools`.
+script writes the rest.
 
 THE NEEDS.  Each job that reads an output of keys needs keys and starts only where
 `needs.keys.result == 'success'`, beside its test of plan's result; required's collecting step
@@ -2159,21 +2184,21 @@ units left and no file; with no unit left and no file there is nothing to check.
 ### What runs where
 
 The plan job's reach step answers which jobs a run starts.  Its FAST_FILTER is the one place this
-workflow writes the rule (Dispatch issue OSSV-737, R6 and R10, and OSSV-1029, R3):
+workflow writes the rule for the eight slow test jobs: tests, enroll_publish_tests, made_from,
+controls, cluster_tests, stream_tools, stream_outside_tests and stream_whole_tree_tests.
 
-- A pull request of this repository, whatever its base, is a fast filter: it starts the fast jobs
-  (plan, lint, lint_records and lps_pin), each by the rule it has at main, and
-  each other slow job by its path rule ("What runs where: the path rules of a pull request"), but
-  the tests and enroll_publish_tests jobs, the stream jobs (stream_check, stream_tools,
-  stream_outside_tests and stream_whole_tree_tests) and search_rows_rocq, which starts on their
-  answer, all of which start whatever it changes, so it runs, in its own run, every suite its change
-  can reach.  A change that reaches no other suite, such as one to a README alone, runs the fast jobs
-  and those alone.
-- A merge queue group starts every slow job whole where the head tree holds its suite, except
-  controls, which uses the same input rule as a pull request against the group's own base
+- A pull request of this repository, whatever its base, is a fast filter: it starts none of the eight,
+  whatever it changes.  It starts the fast jobs (plan, lint, lint_records and lps_pin), each by the
+  rule it has at main, stream_check whatever it changes, and whole_tree_lint by its path rule ("What
+  runs where: the path rules of a pull request").  So a fault that only a slow test job finds shows
+  first in the merge queue group, whose job summary names the failed test and the command that runs
+  it alone ("A failed test in the job's summary").  For a slow suite's result before the queue, run
+  the job by the route that its row of dev/stream/docs/ci-jobs.md gives.
+- A merge queue group starts each of the eight whole where the head tree holds its suite, except
+  controls, which starts by its input rule against the group's own base
   (`merge_group.base_sha`, the entry ahead in the queue).
 - A push to main that no merge queue run checked, and a pull request of theorem-labs/oss-verify-proofs,
-  whose main merges with no queue, start every slow job whole, including controls.
+  whose main merges with no queue, start all eight whole, including controls.
 - A push to main whose every commit a merge queue run checked starts nothing: queue_run skips the
   plan job and every job after it ("A push to main that merge queue runs checked").
 
@@ -2185,9 +2210,12 @@ and nothing for no such path.
 
 The slow jobs are the test jobs over 5 billed minutes at p90 on pull requests, with that p90:
 whole_tree_lint (168), tests (147), made_from (63), stream_tools (49), enroll_publish_tests (28),
-cluster_tests (22 a leg), controls (20) and stream_outside_tests (15).  The plan's one answer
-stream_tools starts two jobs: stream_check, the checker and the steps around it in two legs, and
-stream_tools, the legs of the tests ("stream_check", "stream_tools: the tests step").
+cluster_tests (22 a leg), controls (20) and stream_outside_tests (15).  All of them but
+whole_tree_lint are slow test jobs, and so is stream_whole_tree_tests, whose
+tests belong to the same suites.  The plan answers for the stream jobs twice: stream_tools starts
+stream_check, the checker and the steps around it in two legs, and stream_tests starts stream_tools,
+the legs of the tests ("stream_check", "stream_tools: the tests step"), with stream_outside_tests and
+stream_whole_tree_tests.
 stream_outside_tests runs in legs ("stream_outside_tests"), controls in three containers of one
 job and made_from in a leg a unit with one for the tests of dev/licence/ ("controls",
 "made_from").  The jobs that check the change's
@@ -2197,29 +2225,20 @@ feed check and check_route), lps_pin and the archive jobs
 (archive_head, archive_join, archive-drafts and archive_check, by the plan's archive step and
 archive_join's answers), except archive_facts, which runs in every run whose plan passed, over every
 project (tools/enroll/README.md, "Which job runs which code"); cache_in_main runs on each push to main
-alone, once lint passed or the plan was skipped; private_ids in a merge queue group alone, by the files of
+alone, once lint passed or the plan was skipped; and private_ids in a merge queue group alone, by the files of
 the private-commit rule, its job and its route that the change touches (tools/publish/README.md, "The
-private_ids job"); and gateway_model, which main's #2585 added, in a merge
-queue group alone, after the plan: it checks the gateway's formal model through
-gateway-model-group.yml, whose route job builds and checks it when the group changes what it
-reads, and required judges it there.  outside_inputs, which runs ledger-pins over the
+private_ids job").  outside_inputs, which runs ledger-pins over the
 projects/<p>/project.yaml files and analyses/failure-handlers/ when the change touches one of them,
-also starts in every run that starts the slow jobs; enroll_publish_tests, which starts in every run,
+also starts in every run that starts the slow test jobs, where enroll_publish_tests
 runs the tools' tests that read those files.  unread_tables, the numeral-table ratchet of the fuzz
 targets the change touches, is a
 fast job too: it runs after the plan on every pull request that is no draft and every merge queue
-group of the internal repository, and the fast filter does not stop it.  search_rows_rocq, the
-compiled rows' test, is a slow job by the same rule, with no answer of its own: docs/checking.md,
-"search_rows_rocq: when the job runs", gives its billed minutes.  So it starts on stream_tools'
-answer, in every run but a draft, and in any run of this repository whose change moves
-release.yaml's images.checker (the plan's checker_repin, a path answer the fast filter leaves as it
-is).  It waits for the plan
-alone.  rekey, release_window, required and main-gate keep their routing.
+group of the internal repository, and the fast filter does not stop it.  rekey, release_window, required and main-gate keep their routing.
 
-THE TOOLS' TESTS.  Where the slow jobs run whole, three jobs run the tests of tools/ side by side,
+THE TOOLS' TESTS.  Where the slow test jobs run whole, three jobs run the tests of tools/ side by side,
 each on its own answer of the plan: whole_tree_lint the whole-tree lint test alone, in four parts on
-16 cores, each on the whole tree; tests every other test of tools/oft/tests, in seven legs on 16 CPUs;
-and enroll_publish_tests the enrolment and publishing tests, in 23 ordinary four-CPU legs and one
+16 cores, each on the whole tree; tests every other test of tools/oft/tests, in three legs on 16 CPUs;
+and enroll_publish_tests the enrolment and publishing tests, in 28 ordinary sixteen-CPU legs and one
 hosted four-core capability leg ("tests", LEGS; "enroll_publish_tests", THE LEGS; "whole_tree_lint"). So every commit
 that reaches main was read by a whole-tree lint with the change's own tools, and by every suite of
 the tools, before it landed.  The group's longest job is no longer the tools' pool run whole on 16
@@ -2234,29 +2253,31 @@ main green (Dispatch issue OSSV-276's spec, R46).  The platform's owner found a 
 only the tests a diff selects insufficient, and INFRA's controller agreed: if the guess misses an
 input (a config file, a generated file, a tool version), a test runs nowhere and main can go red.
 So no job starts by a measured set of the files its tests open, and no step watches what a test
-opens: each fast job starts by the written rule it has at main,
-and each slow job, on a pull request, by its written path rule (below).  A pull request of this
-repository is a filter, not the check of record: the merge queue group of its change, or of the
-pull request into main that brings its base there, runs every slow job again on the merged tree,
-whole except controls, which runs when that group's own change reaches an input. The queue takes
-out a change that fails a job.
+opens: each fast job, and whole_tree_lint on a pull request, starts by its written rule.  A pull
+request of this repository is a filter, not the check of record: the merge queue group of its change,
+or of the pull request into main that brings its base there, runs every slow test job on the merged
+tree, whole except controls, which runs when that group's own change reaches an input. The queue
+takes out a change that fails a job.
 
 THE LEAN BASES.  A pull request into a base that carries its own pr.yml, such as the lean/* bases,
 runs that file, which routes its own jobs: nothing in this section holds of such a run.
 
 #### What runs where: the path rules of a pull request
 
-On a pull request of this repository the reach step starts each slow job but the tools' two pools,
-the stream jobs and search_rows_rocq by a written rule over the paths changed.txt lists: each rule
-names the files the suite reads, so a change that touches none of them runs the same tests over the
-same bytes as its base, and they do not run again until its merge queue group runs them whole, except
-controls, whose shared input rule applies there too.  The tests and enroll_publish_tests jobs, the
-stream jobs and search_rows_rocq have no rule: they start in every run (THE TOOLS' TESTS, THE STREAM
-TOOLS).  The other rules are those main had before #3585 left the slow suites of a pull request into
-main to its merge group, as main kept them for its groups until #2869, each mapped to #2869's jobs.
-The comments at the reach step are short and point here.
+Each rule reads the paths changed.txt lists and names the files a suite reads, so a change that
+touches none of them would run the same tests over the same bytes as its base.  What a rule decides
+differs by job:
 
-FULL. The controls run whatever the paths for a change under `.github/`, whose workflows run as the
+- whole_tree_lint: whether it starts on a pull request of this repository.
+- controls: whether they start in a merge queue group.
+- cluster_tests and made_from: nothing starts by their rules on a pull request of this repository.
+  The plan's log says there which of the suites and records the change reaches, so that its author can
+  run those before the queue.  In every other run made_from's rule says which units are strict.
+
+The other slow test jobs have no rule (THE TOOLS' TESTS, THE STREAM TOOLS).  The comments at the
+reach step are short and point here.
+
+FULL. In a merge queue group the controls run whatever the paths for a change under `.github/`, whose workflows run as the
 change has them; to a .gitattributes file, which changes how git checks out any file (line ends,
 encoding); for a path git still quotes (one with a '"', a '\' or a control character), which no
 pattern can read; and for a run with no base to compare with (the base step's routed false), whose
@@ -2278,56 +2299,60 @@ so the test would run the base's lint over the same tree a second time, on a who
 changes to main of 1-3 November that ran this test changed .github/ and no tool.
 
 THE TOOLS' TESTS (tests: the tests job, and enroll_publish_tests where the head tree holds
-tools/enroll/tests or tools/publish/tests).  Both start in every run, a pull request of this
-repository whatever it changes included; a draft skips them as it skips each job that waited for
-lint ("Drafts, the label check and do-not-merge").  No path rule decides them, because their tests
-read nearly every path of the repository.  Four reads frames of Dispatch issue OSSV-1029 (runs
+tools/enroll/tests or tools/publish/tests).  Both start wherever the slow test jobs run whole, and on
+no pull request of this repository.  No path rule can say which pull requests reach them, because
+their tests read nearly every path of the repository.  Four reads frames of Dispatch issue OSSV-1029 (runs
 50441611902, 50444319312, 50445752290 and 50448804610) ran each job's legs with an audit hook that
 logged, for each test class, each file of the checkout it opened or listed; the last also gave each
 class a process of its own, wrote no bytecode and logged each git command.  Beside tools/ and
 .github/, the tests job read projects/, docs/, dev/stream/, dev/evals/, dev/gateway-model/,
 theories/, toolchain/, tests/, repo-pairs/, changes/, approvals.yaml, CHANGELOG.md, NOTICE and
-.gitignore.  enroll_publish_tests read projects/, analyses/, dev/stream/bin/, dev/stream/reviewed-oft/,
+.gitignore.  enroll_publish_tests read projects/, analyses/, dev/stream/bin/,
 dev/stream/tests/, dev/evals/, dev/gateway-model/, theories/, toolchain/, tests/, repo-pairs/,
-approvals.yaml, CHANGELOG.md and every YAML file.  Five classes list every path through git
-(test_lint.InternalFirstSegment, test_lint_equivalence's ModelImportRule and ReferenceRules,
-tools/publish/tests/test_checkout_inputs.py's CheckoutInputs and test_leak_job.py's LeakRule), and
-two list the top-level entries (test_workflows.Programs and test_job_setup_staging.Staging), so a
+approvals.yaml, CHANGELOG.md and every YAML file.  One class lists every path through git
+(tools/publish/tests/test_checkout_inputs.py's CheckoutInputs), and one lists the top-level
+entries (test_job_setup_staging.Staging), so a
 path added or removed anywhere is a read too.  Over main's last 400 merges before 2026-12-19, a
 rule of those paths would have started the tests job for 397 and enroll_publish_tests for 388: it
 would have saved 3 and 12 runs, and it would have been a list of paths to keep true by hand.
 
 THE CONTROLS.  `dune build @theories/default @tests/default` and tests/check.sh in the checker image
 release.yaml names read theories/, tests/, toolchain/ and that image, and dune reads every dune,
-dune-project and dune-workspace file of the tree, so those paths start them, and so does a change
+dune-project and dune-workspace file of the tree, so those paths start them in a merge queue group,
+and so does a change
 of release.yaml's images.checker or images.runner (the reach step's repin, which also counts a
 release.yaml either side that cannot be read).  A proof directory's dune file
 (projects/<p>/<h>/proofs/<s>/dune and projects/<p>/<h>/proofs/lib/dune, the barrier dune files
 projects/<p>/<h>/proofs/dune and projects/<p>/<h>/counterexamples/dune, and the old layout's
 proofs/<p>/<h>/<s>/dune; tools/oft/layout.py) is generated: lint's `oft generate --check` holds it
 equal to its rendering, which declares that proof's own theory (or, for a barrier, shuts the folder
-out of the statement theory above it) and nothing the controls build, so on its own it leaves their
-outcome as the base's; it counts beside a change under tools/oft/, the renderer.  Measured on
+out of the statement theory above it) and nothing the controls build, so it leaves their outcome as
+the base's and does not count.  Measured on
 release/pau-projects-recipes: every proof pull request ran the controls for this file alone, about
-8 minutes each.  proofs/lib/ is hand-written: its dune files always count.  The checker's own code
-counts too: each module `import oft.check` loads and the files it reads (phrasebook.yaml) and
-requirements.txt, the `checker` pattern. The job's base-selected preparation scripts,
+8 minutes each.  proofs/lib/ is hand-written: its dune files always count.  Each file of tools/oft/
+counts too, but its tests and its guides (tools/oft/tests/, *.md): the controls run oft check and
+render a tree for it. The job's base-selected preparation scripts,
 `tools/publish/pr_checkout.py` and its import `checkout_inputs.py`, count too. Any `.github/`
-change, including the controls job and the reach step in pr.yml, runs controls through FULL.
-FULL's other safeguards apply on both routes as well.
+change, including the controls job and the reach step in pr.yml, runs controls through FULL, as
+FULL's other cases do.
 
-THE STREAM TOOLS (stream_tools: the stream_check, stream_tools and stream_outside_tests jobs, and
-stream_whole_tree_tests, whose run of every check imports tools/oft: "stream_whole_tree_tests").
-They start in every run but a draft, with no path rule, as the tools' two pools do (THE TOOLS' TESTS;
-Dispatch issue OSSV-1029's comment 1c8f7073), wherever the base's tree lists dev/stream/: a release's
-base lists none, so there none of them runs.  Their tests read far more than dev/stream/: tools/oft/,
+THE STREAM TOOLS (stream_tools: the stream_check job; stream_tests: the stream_tools,
+stream_outside_tests and stream_whole_tree_tests jobs).
+Where the base's tree lists dev/stream/, stream_check starts in every run but a draft, and the others
+where the slow test jobs run whole.  A release's
+base lists none, so there none of them runs.  stream_check stays on a pull request because it is the
+stream tools' lint: in two legs it judges the lines the change wrote.  Neither answer has a path
+rule.  The tests read far more than dev/stream/: tools/oft/,
 which they import, copy and read; five files of tools/publish/ (bin/test_held_match.py runs every
 row of held-match-cases.tsv, reads withheld.yaml and loads release_pins.py, and other tests read
 private-harnesses.txt and gate-job); tools/budgetwit/, which layer 2 of its group census imports;
-pr.yml, release-check.yml, verdicts.yml and the scripts of .github/scripts/pr/; and the files of the
-tree at large, which test_grade_mirror_names.py and test_search_rows_ci.py read whole, so no rule of
-their reads can be complete.  search_rows_rocq starts on the same answer (docs/checking.md,
-"search_rows_rocq: when the job runs").  R7 of Dispatch issue OSSV-1029 asks that the stream legs
+pr.yml, release-check.yml, rocq-dev.yml and the scripts of .github/scripts/pr/; and the files of the
+tree at large, which test_ossv_submission_tools.py reads for a CronJob
+declaration, but for projects/ and the Rocq sources; in CI that scan runs in
+stream_whole_tree_tests, over its sparse checkout (pr.yml's cone, the top-level files and what
+ci/code-files.sh writes: each code file, and each file that one sources, runs, imports or loads), and
+NoScheduledJob skips each tracked file that is not on disk.  So no rule of their reads can be
+complete.  R7 of Dispatch issue OSSV-1029 asks that the stream legs
 run on the self-hosted runner pool, where they cost node time.
 
 THE CLUSTER SUITES (cluster_tests).  Each row of the reach step's table names the file, its legs and the
@@ -2341,7 +2366,7 @@ the leg's own script ci/cluster-leg.sh and the pytest plugin ci/leg_share.py it 
 dev/stream/conftest.py, pyproject.toml and uv.lock that every pytest run reads.  The N6 driver's row
 also takes every file of tools/oft but those of tools/oft/tests/, which its cases stage and import
 (`grep -qE` has no lookahead, so the row names them as the paths under tools/oft/ that do not start
-with `tests/`).  A change to the cluster_tests job, or to this table, starts every row: the step
+with `tests/`).  A change to the cluster_tests job, or to this table, reaches every row: the step
 compares the job, parsed, and the table's lines at the head with the base's pr.yml, so a comment
 elsewhere or another job's change does not, and a read that fails counts as a change.  A change to
 .github/ alone does not: pr.yml changed in 152 of main's 1,265 merges of 2026-10-21 to 11-04, and
@@ -2351,15 +2376,16 @@ THE MADE-FROM RECORDS (made_from).  The strict units are each unit with a change
 proofs/provenance/ or at its images/dune, whose head tree holds a made_from.py or a made-from.tsv
 there, or every unit with a record when the change can move every record ("The reach step: the
 made-from records").  The proofs-only units are each other unit with a record and a changed path
-under its proofs/ outside proofs/provenance/ (Dispatch issue OSSV-348); where the slow jobs run
-whole they are every other unit with a record.
+under its proofs/ outside proofs/provenance/ (Dispatch issue OSSV-348); where the slow test jobs
+run whole they are every other unit with a record.
 
 ### The reach step: the controls and lps_pin
 
-The controls are a slow job: `dune build @theories/default @tests/default` and tests/check.sh in the
-checker image that release.yaml's images.checker names. An internal pull request and its merge
-group share one input rule ("What runs where: the path rules of a pull request", THE CONTROLS).
-The reach step reads the base step's changed.txt: the pull request's diff, or the group's head
+The controls are a slow test job: `dune build @theories/default @tests/default` and tests/check.sh in
+the checker image that release.yaml's images.checker names. An internal pull request does not start
+them, and its merge group starts them by an input rule ("What runs where: the path rules of a pull
+request", THE CONTROLS).
+There the reach step reads the base step's changed.txt: the group's head
 against `merge_group.base_sha`, the entry ahead in the queue. It fetches no additional base.
 Under the queue's `ALLGREEN` grouping, that earlier entry must pass its own group before this
 one merges; the group that last changed a controls input therefore checked those same inputs.
@@ -2412,9 +2438,9 @@ without the script holds no pin, and fails a change whose file names the package
 The test files of dev/stream/bin/ that the stream_outside_tests job leaves
 out because one process of them takes too long or once failed there
 (dev/stream/tests/outside_tests.tsv), which the cluster_tests job runs instead, each in its own legs.
-It is a slow job: where the slow jobs run whole ("What runs where"), every leg of every file the
-head tree holds runs, and on a pull request of this repository the legs of each file its change
-reaches by the file's row (THE CLUSTER SUITES there).  pr.yml's table names each file, its legs and its
+It is a slow test job: where those jobs run whole ("What runs where"), every leg of every file the
+head tree holds runs.  A pull request of this repository runs none, and the step's log names each
+file that its change reaches by the file's row (THE CLUSTER SUITES there).  pr.yml's table names each file, its legs and its
 paths; dev/stream/tests/test_repo_checks.py holds the table to the rows of outside_tests.tsv that
 leave their file to this job, and, in test_the_cluster_tests_router_names_every_file_each_suite_reads,
 holds each row's ERE, matched by `grep -E` as the step matches changed.txt, to every file under
@@ -2448,25 +2474,29 @@ over 900 s, 79 of 119 cases done when CI stopped it on 2026-11-03 (the run of pu
 run 41810453064 of pull request
 1758 main's 213 cases took 3,145 s on the standard runner, 639, 769, 802 and 934 s in 4 legs (the
 slowest 15.6 min), and in run 41814246039, 6 legs, 676, 549, 487, 675, 290 and 506 s (11.3 min, 58
-billed minutes as for 4).  7 legs, the count pull request 2673 set: a case's leg is its place in
+billed minutes as for 4).  7 legs, the count pull request 2673 set: a case's leg was then its place in
 pytest's collection order (the file's classes in order, each class's cases by name) modulo the legs,
 with places counted after cluster-leg.sh's `alone` cases are deselected (they run apart:
 "cluster_tests"),
-so slow cases can meet in one leg.  At 840 cases (pull request 2673 merged into main), 6 legs took
+so slow cases could meet in one leg.  At 840 cases (pull request 2673 merged into main), 6 legs took
 1,012, 1,714, 1,005, 880, 860 and 981 s of tests (the second leg in run 44467170290, the others in
 run 44476267972, where the second passed the job's time-out, then 30 minutes, and was cancelled);
 those runs' case times put the slowest of 7 legs at 1,047 s.  Those legs ran one process each on the
 2-core runner, as the job did before Dispatch issue OSSV-737; each leg now runs its share over 4
 processes on the 4-core runner (the cluster_tests job's `runs-on` says what that measured).  10 legs
 after Dispatch issue OSSV-1029's refresh from run 48197955366 and the split of CopyIdentity's
-lake-cache export case into two tests, each within 60 s alone; by that refresh's seconds and
-test_ci_budget's model, the slowest ended its work at 113.5 s, 160.1 s on a runner 1.41 times slower.
+lake-cache export case into two tests, each within 60 s alone; by that refresh's seconds,
+the slowest ended its work at 113.5 s, 160.1 s on a runner 1.41 times slower.
 The earlier refresh from runs 47146227957, 47151685586 and 47166067363 used 9 legs; run
 47106821910's seconds before that gave 13 ("cluster_tests").  22 legs after Dispatch issue OSSV-1113's
 refresh of the cluster files' rows (dev/stream/tests/case-times.tsv's header says from which runs),
 whose cases start their programs through the tools bootstrap, and Dispatch issue INFRA-9602's removal of 13
-of its cases: by those seconds the slowest ends its work at 124.3 s, 175.3 s on a runner 1.41 times slower.
-test_ossv_job_cluster_logs.py runs the build cluster's manager-route node-log recovery cases in 18 legs.
+of its cases.  Each file's cases are dealt by their seconds ("cluster_tests").  The table retains
+main's measurements where it changed a case and OSSV-1396's measurements otherwise.  7 legs now, since most of
+its cases were deleted.  Cases
+of ClusterRoute that came later have no row and are dealt at the median, so measure the time of a leg and
+do not model it.
+test_ossv_job_cluster_logs.py runs the build cluster's manager-route node-log recovery cases in 2 legs.
 It loads test_ossv_job_cluster.py's fixtures by path without collecting its tests again, serves captured kubelet and
 container-runtime answers through a loopback Logging API, and uses controlled clocks for the 90 s read budget.
 Its row names its own file, and test_ossv_job_cluster.py with each file under dev/stream/ that the
@@ -2480,17 +2510,11 @@ though no file the walk reaches names them.
 1 leg: in the merge queue run 48931942127 of pull request 5159 (job 150496634555, on
 ubuntu-24.04-4core, 4 processes) the call lines of its 21 cases sum to 147.3 s, the slowest 22.0 s,
 and pytest ran them in 43.9 s.  Those are pooled seconds: no run has timed a case alone.  By them,
-as dev/stream/tests/case-times.tsv held them, test_ci_budget's model ended the leg's work at 40.1 s,
+as dev/stream/tests/case-times.tsv held them, by calculation the leg's work ended at 40.1 s,
 56.5 s on a runner 1.41 times slower.  By the seconds of OSSV-1113's refresh (test_ossv_job_cluster.py's
 paragraph above), still 1 leg: its work ends at 71.3 s, 100.5 s on a runner 1.41 times slower.
-18 legs since the cases that end a run during each request of a reader, 233 in all.  With 225 of them,
-run 52158127362 on the job's runner took 55 to 182 s for the tests of a leg: one process ran a case of
-116 s and then one of 53 s.  Each case that took over 80 s there has been split since, into two to four cases.
-A new case deals all of them again.  Measure the time of a leg then, and do not model it: two long cases
-that follow each other in one process set it.
-test_ci_budget itself reads only the 28 cases that dev/stream/tests/case-times.tsv has rows for.
-The split cases have no row there but one, test_every_missing_pod_end_surface_recovers_its_own_container,
-whose row holds the seconds of the whole case.
+2 legs since most of the later cases were deleted.  A new case deals all of them again.  Measure the time of a
+leg then, and do not model it: two long cases that follow each other in one process set it.
 test_ossv_n6.py, the N6 driver's, runs the N6 driver's cluster, pod and shard scripts, and the
 build-cluster runner through a wrapper the driver takes as $OSSV_JOB (every case points that at a
 stand-in, so the job tool is not read).  The driver runs the peaks reader for a unit's memory peak.
@@ -2498,10 +2522,10 @@ One case (RunnerImage) reads bin/testdata/fork-pin-images.yaml.  3 legs
 then: its 425 cases took 631 s in one process on a loaded dev box;
 on ubuntu-24.04 (run 45355675650 of pull request 3691, #3631's change into a branch at main's merge
 of pull request 3486) the 3 legs' jobs took 222, 203 and 167 s, their test steps 200, 182 and 146 s.
-2 legs since W12, and by the seconds of run 48197955366 still 2: by test_ci_budget's model the
+2 legs since W12, and by the seconds of run 48197955366 still 2: the
 slower ended its work at 117.5 s, 165.7 s on a runner 1.41 times slower.  10 legs after OSSV-1113's
 refresh (test_ossv_job_cluster.py's paragraph above): by those seconds the slowest ends its work at
-116.1 s, 163.7 s on a runner 1.41 times slower.
+116.1 s, 163.7 s on a runner 1.41 times slower.  2 legs since most of its cases were deleted.
 QueueCheckStage loads the queue check as a module, whose build cluster stage it runs.
 Its cases stage files of tools/oft in the trees they build and import modules of oft, which import
 and read others of the package when they are imported; no case reads tools/oft/tests/.
@@ -2522,12 +2546,12 @@ cluster at a test commit of legion/OSSV-917 on 2026-11-27; their merge held 1,55
 6 legs took 612, 487, 639, 523, 557 and 714 s of tests at the merge of main into legion/OSSV-917 on
 2026-11-28 (3,532 s in all), so 8 legs gave each about 440 s.  18 legs after Dispatch issue OSSV-1029's refresh
 from run 48197955366; the earlier refresh used 13, and run 47106821910's seconds before it gave 10.
-By dev/stream/tests/case-times.tsv's refreshed seconds and test_ci_budget's model, the slowest
+By dev/stream/tests/case-times.tsv's refreshed seconds, the slowest
 ended its work at 115.8 s, 163.3 s on a runner 1.41 times slower, within the 180 s work budget.
 36 legs after OSSV-1113's refresh (test_ossv_job_cluster.py's paragraph above): by those seconds the slowest
 ended its work at 122.5 s, 172.8 s on a runner 1.41 times slower.  After Dispatch issue INFRA-9602 deleted 11 of
 its cases, the deal by index put the slowest of 36 legs at 137.1 s, 193.4 s on a runner 1.41 times slower, over the
-budget; 39 legs end the slowest at 119.5 s, 168.4 s.
+budget; 39 legs end the slowest at 119.5 s, 168.4 s.  15 legs since half of its cases were deleted.
 Its real-Lean cases skip here, as CI
 has no OSSV_TEST_LEAN.  The table's shared-file imports src/ossv/rendered.py and its
 package file src/ossv/__init__.py (Dispatch issue OSSV-668), which the cases copy beside their
@@ -2536,11 +2560,12 @@ bin/.
 ### The reach step: the made-from records
 
 The made-from records, which the made_from job checks: that job runs the head's made_from.py --check
-of each unit that this block names.  It is a slow job ("What runs where").  It puts units whose
-head tree holds a made-from.tsv under its proofs/provenance/ in one of two lists: strict where the
-change touches the unit's proofs/provenance/ or its images/dune, or can move every record, and
-proofs only otherwise, which is every other unit with a record where the slow jobs run whole, and
-each other one whose proofs/ the change touches on a pull request of this repository.  So exit 3
+of each unit that this block names.  It is a slow test job ("What runs where").  The block puts units
+whose head tree holds a made-from.tsv under its proofs/provenance/ in one of two lists: strict where
+the change touches the unit's proofs/provenance/ or its images/dune, or can move every record, and
+proofs only otherwise, which is every other unit with a record.  On a pull request of this repository
+both lists are empty and no leg starts, and the block's line names the units that the change reaches:
+the strict ones, and each other one whose proofs/ it touches.  So exit 3
 fails a merge queue group for the same units as before Dispatch issue OSSV-737, and the group
 still checks every unit.
 
@@ -2684,10 +2709,15 @@ the blobs head/ holds.  The ledger comes before the left-out step, so its `if:` 
 GitHub gives no outcome for a step that has not run yet, and actionlint refuses the id of a later
 step.
 
+The left-out step fetches the blobs that the checkout lacks in one request, since the lazy fetch of a
+checkout asks for one blob a request.  The 15,549 left-out files of #2815 used the job's 90 minutes
+with a fetch per blob, and this step took 121 s for them.  500 of them took 372 s in 500 fetches and
+13.9 s in one.
+
 Over #2869's change, on a hosted 4-core
 runner, the scan took 31 s of choosing the files and 31 to 33 s in all, as choosing grows with the
-tree and not with the change (run 46137471141; OSSV-276's architect, 2026-11-27, and the rule-3
-entry it wrote).  A pull request's run takes the 1-second path instead, with no cut and no scan,
+tree and not with the change (run 46137471141).  A pull request's run takes the 1-second path
+instead, with no cut and no scan,
 for a change whose every path the release cut's plan neither carries nor reads; the merge group
 never takes it (Dispatch issue OSSV-998).  The scan fails itself at 180 s, under its own 15
 minutes, so the work cannot grow quietly; the cap's clock starts after the 1-second program, which
@@ -2714,8 +2744,7 @@ proof libraries, as a pull request's does, and reads every file (on 16 CPUs, the
 where a pull request's does: a changed file that lint.read_by_every_verdict names, or the change the
 base pins (Dispatch issue OSSV-1029, decision 3; the plan job's lint_gate step,
 .github/scripts/pr/plan-lint-gate.sh, and lint.sh).  That holds only while
-whole_tree_lint runs in every merge queue group and required judges it
-(tools/oft/tests/test_ci_budget.py, WholeTreeLintInEveryGroup): that job reads every file with the
+whole_tree_lint runs in every merge queue group and required judges it: that job reads every file with the
 change's own tools, so nothing reaches main that a whole-tree lint did not read.  For the same change
 lint's step took 41 s in that checkout and 189 s in the whole tree (lint jobs 141550913445 and
 140052902239).  A group whose change touches tools/oft/ is judged by the same rule: in CI the
@@ -2748,7 +2777,7 @@ Together the four parts find what the one lint finds with the same flags, each f
 leg fails exactly when its part has a finding (tests/test_lint.py, LintJobParts, runs lint.sh by
 each part over a tree with a finding planted in each part, as a pull request's run and as a merge
 queue group's, each with its kind; tests/test_workflow_verdicts.py, LintPartsTest, holds the flags
-of each command and the gate's legs; tests/test_lint.py, LintJobCheckout, the matrix).  Where the plan
+of each command and the gate's legs).  Where the plan
 names the change's own tools (`head`), they lint the same part after the base's, with their own
 flags.  For a project part the base's grouping helper uses their oft, selected by PYTHONPATH.
 
@@ -2765,14 +2794,8 @@ with no matrix.  The checkout, the base step and the base's guard of the checkou
 since each leg lints its own checkout.  The one leg `all` is named `lint`, as the job with no
 matrix is, and a part's leg `lint (<part>)`.
 
-The matrix, the job's name, the plan's `lint_parts` output and LINT_PART are in marked blocks of
-pr.yml, which the release's cut takes out, so the public repository's lint job has no matrix, one
-leg and no LINT_PART, which lint.sh reads as `all`, on a pull request too: there the plan's
-lint_gate step writes `lint_parts`, and no job reads it.  The release gate's J3
-counts a job's legs from its matrix's list, and refuses a matrix whose legs are an expression
-(tools/publish/plan.py, public_ci_limits), so it reads the cut's lint job, of one leg
-(tools/publish/tests/test_gate_job_publicci.py).  For the same reason the strip check's `if:` names
-no `matrix`: actionlint refuses `matrix.part` in a job that has none.
+TIME-OUT.  45 minutes: the larger of 45 and the job's longest finished run of 7 days, 20.52 minutes,
+rounded up to the next 5.
 
 THE RUNNER.  The job's runs-on follows the plan's two answers: the standard runner, ubuntu-24.04,
 for the checkout without the proof libraries; 4 CPUs for a lint that reads only the changed files;
@@ -2780,8 +2803,7 @@ for the checkout without the proof libraries; 4 CPUs for a lint that reads only 
 runner", says why each arm takes its size).  Here the 4- and 16-CPU arms take the self-hosted pool's sets of
 those sizes, by the plan's runner_4cpu and runner_16cpu, and in the public repository, where those
 outputs are empty, ubuntu-24.04-4core and ubuntu-24.04-16core (Dispatch issue OSSV-1029, R7, and
-its comment d3b4dbc8; tests/test_workflow_verdicts.py, PrHoldTest).  The standard runner stays
-hosted in both.
+its comment d3b4dbc8).  The standard runner stays hosted in both.
 
 THE BASE'S FETCH. Both full-head arms start the base's one-commit, blob:none fetch in the existing
 checkout-setup step, after the restore and before checkout writes the disk. Only the every-file arm
@@ -2817,16 +2839,19 @@ to 745 s of node time there, US$0.065 to 0.075 a run, against 10 to 11 billed mi
 
 ### tests
 
-The tools' own tests, tools/oft/tests, in seven legs (LEGS, below) of one pool of processes, one per
-group of a module's test classes, part of a heavy class or class alone (tools/oft/tests/parallel.py;
-PARTS and GROUPS, below), on every file but the proof libraries (THE CHECKOUT, below).  Their test of
+The tools' own tests, tools/oft/tests, and the Buck2 tests, buck2/internal/ci/tests,
+buck2/internal/proxy/tests and buck2/rules/rocq/tests where the tree has them and buck2/gen/tests where it
+has that folder and buck2/internal/ci/tests too, in three legs (LEGS, below) of one pool of processes,
+one per group of a module's test classes, part of a heavy class or class alone
+(tools/oft/tests/parallel.py; PARTS and GROUPS, below), on every file but the proof libraries (THE CHECKOUT,
+below).  The pool leaves out one class by name (parallel.py's LEFT_OUT_CLASSES): test_rocq_dep's
+RealRocqDep, whose tests run the checker image's own rocq dep (Rocq 9.2), which this job has not, and fail
+where it is missing, and the whole build of ci.yml runs them in the checker image.  The tools' test of
 this whole repository (test_this_repository_is_clean, which set this job's floor and its runner
 while it ran here) is the whole_tree_lint job's, and the pool here lists it as skipped.  The
-enrolment tests, which EnrollTools ran in one process (779 s on 16 cores, job 134244165864), and
-the publishing tools' tests, which ran here after the pool in one process, are the
-enroll_publish_tests job's, in a pool of the same kind (the pool here
-leaves EnrollTools to it where tools/enroll/tests is in the tree: parallel.py says how).  This job
-starts in every run that starts the slow jobs, beside the whole_tree_lint job, which runs the one
+enrolment tests, and the publishing tools' tests, which ran here after the pool in one process, are
+the enroll_publish_tests job's, in a pool of the same kind.  This job
+starts in every run that starts the slow test jobs, beside the whole_tree_lint job, which runs the one
 test the pool here skips, and beside enroll_publish_tests ("What runs where"); the required job's
 collecting step wants it passed wherever the plan answers tests.
 
@@ -2835,36 +2860,13 @@ leg of enroll_publish_tests runs by its own file ("enroll_publish_tests", THE HE
 PARTS, says how a class runs in parts, and when its row says `whole`; THE WEIGHTS, what each column
 of seconds holds): it starts the heaviest class first, and runs each class that weighs more than
 parallel.py's CAP, 100 s, in parts of a process each (its step passes no --cap: THE CAP, below).
-Why: Dispatch issue OSSV-737's rehearsal cases (pull request #2869) grew
-oft.tests.test_workflow_verdicts.PrStepsTest
-to 515.7, 686.6 and 505.1 s in runs 44915292609, 44915657764 and 44915666284 (2026-11-21, over the
-tools' tests of #2869's head of 14:32Z), the longest class of the pool, which took 669.3, 890.1 and
-657.6 s while its 401 classes summed 2,304-3,094 s over 4 processes; OSSV-276's architect asked that
-this pool take weights as the legs do.  The file's rows were refreshed on 2026-11-22 from runs
-45002038704, 45003739489 and 45003745021, after main's merge of #2907 (its header says which rows,
-and why).  By those rows PrStepsTest ran in 3 parts of 269.3 s; dealt over the tree of pull request
-#2869 that refreshed them, with no test run, the pool's 424 classes and parts summed 2,909.0 s,
-about 727 s a process, longer than any of them (oft.tests.test_parallel.ToolsTestsPool had no row
-and weighed the median of the rows, 1.4 s): the longest were the three parts of PrStepsTest and
-test_keys.Plan (151.1 s).  Since main's merge of #4256 (Dispatch issue OSSV-1033) moved the
-rehearsals out of PrStepsTest into classes of their own, and Dispatch issue OSSV-1395 split test_keys'
-classes that took over 60 s alone on the pool's 16-CPU set (StatementCode, Keys, Layout, Plan,
-PlanDeferred, and the dune files' class, now KeysModelDune and the three KeysShadowDune classes)
-into classes of about 40 s or less, no row of the file weighs more than the 100 s cap, so the pool
-runs no class in parts (the file's header says how its rows are measured).  None of PrStepsTest's tests reads
-what another of them writes: each makes what it runs on (its repository, its work and output
-folders, its venvs) in a temporary folder of its own, and the class has no setUpClass.  A weight
+No row of the file weighs more than the 100 s cap, so the pool
+runs no class in parts (the file's header says how its rows are measured).  A weight
 decides only the order in which the pool starts
 the classes, how many parts a class runs in and which classes share a process, never whether it
 runs; a tree without the file runs the pool with each class whole and alone, and says so on the
 pool's first line.  The file is refreshed from the logs of this job as "enroll_publish_tests",
 THE WEIGHTS, says for that job's file.
-
-NO REAL RETRY WAIT IN THE READER CASE.  ReaderTest's refused-tunnel case checks the error text,
-not the retry delay: its child Python processes load a test-only sitecustomize.py that makes
-time.sleep return at once.  The four attempts still run and the same log assertions hold.
-HttpRetryTest checks those delays with a mocked clock.  The case took 14.38 s before and 0.39 s
-after this change in the issue pod (Dispatch issue OSSV-1029).
 
 PRIVATE-DATA FIXTURE.  `test_lint.PrivateData` renders its initial fixture once per class process.
 Each fixture use receives its own `TreeCopy`, so mutations reach no other test.  Deliberate renders
@@ -2883,7 +2885,7 @@ only classes under 10 s.  On 2026-11-22 the architect chose this layout, groups 
 can be in one (Dispatch issue OSSV-737).  Dealt over the tree of pull request #2869 that made that
 change, with no test run, the pool's 424 classes and parts (422 classes) are 72 units, where groups
 of only the classes under 10 s made 110: 54 groups of 406 classes (1,951.9 s), 15 classes alone and
-the three parts of PrStepsTest (269.3 s each), which are still the longest units.  The heaviest
+three parts of one class (269.3 s each), which are still the longest units.  The heaviest
 group is test_workflow_verdicts' 47 classes (248.9 s).  Measured on CI (Dispatch issue OSSV-737): in
 five scratch runs on 2026-11-22 of a change into main that starts this job and enroll_publish_tests
 (runs 45036283727, 45036283893, 45036285143, 45036285527 and 45036291967), at p90, with the waits
@@ -2913,7 +2915,7 @@ hosted 16-core under-weighed its groups on the pool: leg 1's group weighed 116 s
 Replaying the deal against those measured seconds after the refresh gives 119.1 / 113.1 / 115.4 s,
 where the old deal gave 135.2 / 161.1 / 135.4 s (Dispatch issue OSSV-1029).
 
-LEGS. The job is a matrix of seven legs, on 16 CPUs, and each leg runs its share of the one pool
+LEGS. The job is a matrix of three legs, on 16 CPUs, and each leg runs its share of the one pool
 (`--leg "$LEG/$LEGS"`: matrix.leg, and strategy.job-total, the matrix's size), dealt by the
 file's seconds pooled as the legs of enroll_publish_tests deal
 theirs ("enroll_publish_tests", THE LEGS), so that the legs together run each class, part of one
@@ -2923,16 +2925,7 @@ each leg passed, and its failed-tests step names a failed leg `tests (<K>)`.
 The historical sizing rule held each leg to 180 s of work on a runner 1.41 times slower than the ones its times were
 measured on (the architect's slow-runner margin): its units' seconds pooled over its processes, one
 a CPU, as its pool starts them, times 1.41, are 180 s or less, so a leg's work ends by 127.7 s at the
-speed measured (tools/oft/tests/test_ci_budget.py, LegsFitTheirBudget).  It holds each unit to 60 s alone
-but those its OWN_BOUNDS names: the other units over 60 s alone at their measured seconds (spec v48's
-grant), and the spec's three larger ones, each to its own bound and with no margin: test_lint.Clean to 150 s
-(its whole-tree test, which this job skips, is whole_tree_lint's, on 16 cores),
-dev/stream/tests/test_repo_checks_whole_tree.py's case of every check's counts to 90 s, and
-tools/publish/tests' test_gate_job_publicci_mounts.ChainsInRealContainers to 85.6 s.  The third,
-which main's #4915 added (Dispatch issue OSSV-1097), has two tests that start real containers with
-sudo docker, their waits cut to the slack measured in scratch run 48168779925; it runs in a hosted
-leg of its own once the parallel jobs move to the pool (Dispatch issue OSSV-1029's R7), and its
-bound is its seconds alone in job 147840760655 of that run, on ubuntu-24.04.  Run
+speed measured.  Run
 47106821910 (Dispatch issue OSSV-1029's W12, scratch pull request #4563) ran this job's legs on
 each runner, as many processes as the runner has CPUs, and by its seconds one leg on 16 cores ended
 its work at 119.9 s.  One leg ran slower: its test step took 196 s in run 47146227957 and 168 s in
@@ -2945,7 +2938,7 @@ The earlier three-leg sixteen-CPU layout dated from 2026-12-09 (comment 1d7abfcf
 pool's 16-CPU set the tests step took 155 and 170 s (run 48323249819), so three should take about
 110 s, besides 36 s of checkout and the released units' 15 s in the one leg that runs their tests.
 By the file's rows the pool is 103 units, 3,211.8 s, and three legs hold 1,070.5 to 1,070.7 s
-each, where two held 1,605.9 s each.  By test_ci_budget's model the three legs end their work at
+each, where two held 1,605.9 s each.  The three legs end their work at
 119.3, 119.2 and 117.5 s, 168.2 s at most on a runner 1.41 times slower: as at two legs, each leg
 ends with its heaviest unit.
 The released units that tools/budgetwit's released-unit tests read, RELEASED_UNITS at RELEASED_PIN,
@@ -2964,8 +2957,8 @@ every proof unit's key.  The whole-tree lint test stays whole_tree_lint's, with 
 checks out every file but the proof libraries, of which it keeps zlib's shared contracts (THE CHECKOUT).
 On the pool's 4-CPU set the legs' test steps, bound by the CPU, took 145-162 s (scratch run
 51626860823), 204-228 s on a runner 1.41 times slower, past the 180 s of LEGS; on its 16-CPU set, with the
-rows of tools/oft/tests/class-times.tsv and parallel.py's CAP of 100 s, they took 100-106 s (scratch run
-51667579300), 141-149 s on such a runner, each leg using 4.2-5.2 of the 16 CPUs.
+rows of tools/oft/tests/class-times.tsv and parallel.py's CAP of 100 s, they took 94-110 s (scratch run
+52751821281), 133-155 s on such a runner. Each leg used 4.2-5.2 of the 16 CPUs in scratch run 52240942665.
 So in this repository the job takes the pool's 16-CPU set through runner_16cpu, and in the public
 repository ubuntu-24.04-16core (Dispatch issue OSSV-1029, R7, decision D), as whole_tree_lint does.
 The reach step writes each pool label only in its internal marked block,
@@ -2985,13 +2978,15 @@ whole tree (4.5 GB, 71,119 files), or 5-7 s against 8.2-8.9 minutes for a proofs
 file under lib/ is not on disk, so a test that opened one would fail, not pass on bytes it never read.
 
 ZLIB'S SHARED CONTRACTS.  test_zlib_shared.py runs the unit tests of tests/zlib and its shared.py.  That
-script names a zlib fuzz target as the source of each shared contract file, and checks that each other copy
-agrees with its source's.  (Adler/Spec.v and Crc/Spec.v have two sources, one for each form of the checksum
+script names a zlib fuzz target as the source of each shared contract file, and checks that each other copy,
+of a library in the old form, agrees with its source's.  A library in the old form holds Framework/Spatial.v
+or Checksum/Spec.v in `Contracts/`.  The script names each other library on stderr and compares none of its
+files.  (Adler/Spec.v and Crc/Spec.v have two sources, one for each form of the checksum
 model, and it does not compare the two.)  A change of one library can make the copies differ, and no proof
 check compares them.  For shared.py the checkout keeps two things of each zlib proof library that has them: the
 folder `Contracts/` (1,181 files, 3.4 MB in all) and the `dune` file (14 files; 2026-12-22).  It also keeps the
 folder `Instances/`, which no zlib library has today: `oft generate` reads it where a library's `dune` file is
-there, and without it would render another README than on the whole tree (test_generate.InstanceList).
+there, and without it would render another README than on the whole tree.
 tests/zlib/check.sh runs shared.py too, but needs a part of one zlib proof library built (its first lines say
 which), so it does not run here.
 No release carries test_zlib_shared.py (release_tree.INTERNAL).  A release can hold back the fuzz target that is
@@ -3045,8 +3040,8 @@ to 72 s.  In 18 legs of runs 50460053450, 50462624071, 50472885266, 50481508359 
 the pool's 16-CPU set, a leg's work beside its restore took at most 133 s and a whole leg at most
 201 s, and in runs 50542649537, 50537863275, 50556716394, 50553634886 and 50561017203 the steps
 after the restore took at most 215 s (job 155955214749 of run 50542649537): 2 x (630 + 215) =
-1,690 s, 28.2 minutes, past the 20 the job had.  So the job's limit, a ceiling of CI rule 15, is
-the larger of 45 minutes and its longest finished run in the 7 days 2026-12-13 to 2026-12-19,
+1,690 s, 28.2 minutes, past the 20 the job had.  So the job's limit is the larger of 45 minutes and
+its longest finished run in the 7 days 2026-12-13 to 2026-12-19,
 7.22 minutes (run 49925134954), rounded up to the next 5 (comment
 0fa09203-e112-4e09-b81a-d32bab1dfbe5).  On ubuntu-24.04-16core the slowest whole leg took
 154 s in three runs of each part (runs 48421964103, 48443832243 and 48449348587 of scratch pull
@@ -3066,7 +3061,7 @@ that reaches a main is read by a whole-tree lint with the change's own tools, wh
 record, before it lands there.  On a pull request of this repository it runs by its path rule
 ("What runs where: the path rules of a pull request", THE WHOLE-TREE LINT), and the group's own
 run is the check of record: a change that breaks the whole-tree lint fails the group and takes
-the head out of the queue (tools/oft/tests/test_lint.py, TestsJobCheckout).  Run on every one of
+the head out of the queue.  Run on every one of
 those pull requests, it took the 16-core runner in 69 of the 74 `tests` jobs of the 284
 pull-request runs created 2026-11-03 17:00-20:42Z, US$61.03 of that job's US$61.32, a median of 24.5
 minutes against 9.5 on the standard runner; job 126172236153 spent 813 s of its 28.2 minutes in the
@@ -3118,6 +3113,77 @@ branch, one job on 16 cores for this lint and for lint's every-file arm; this jo
 lint in four parts, each on 16 cores (THE PARTS), and so does lint's every-file arm here in a pull
 request or a merge queue group ("lint: each check's own result", THE PARTS).
 
+THE GIT CACHE.  On a runner of the pool that has the route of the cluster's git cache
+(`/etc/git-cache/routes.gitconfig`, which agent-infra's admission mounts into the runner's
+container), each part takes main's object store from the cache, not from the Actions cache, whose
+restore reads 3.4 GB through the cluster's NAT gateway (Dispatch issue INFRA-9305).  The cache
+builds that store itself: for this repository each of its serving pods builds `main.tar` again each
+time main moves, to the contract of images.yml's git_objects (the git cache's own documentation, "The
+store of main"): the contents of a .git with main one commit deep at the base ref that images.yml
+names, `.git/shallow` that one line, origin `https://github.com/<owner>/<repo>`, `gc.auto 0`, no
+credential, and HEAD on a commit of the empty tree.  On the unborn HEAD of a new repository
+actions/checkout's `git reset --hard HEAD` fails and the action clones again, and on main's commit
+it would write the whole tree first (images.yml's comment).  The step before the restore reads
+origin's address through the route's file alone, as git reads it with no other configuration (a
+longer `insteadOf` of the runner's own configuration wins where git reads that too).  It goes on
+only where that address is another one that ends in the repository's name, the cache's address
+before it (the git cache's own documentation, "How readers reach it"), and where the route's file gives a
+certificate authority for the cache, the one authority curl then trusts (`--cacert`, and `--capath
+/dev/null` for none of the system's).  With the route's header for the cache, from the same file, it
+downloads `<cache>/_store/$GITHUB_REPOSITORY/main.tar` with curl (`-q`: no .curlrc), through tar
+into head.git-route/.git.  The cache serves that file behind the check it makes of a reader of git,
+so the job's token goes with it, as HTTP basic `x-access-token`, on curl's stdin: no file and no
+argument holds it, and no server gets it but one at the address the route's file names, with a
+certificate of the authority it names.  actions/checkout and every later git command reach
+github.com.  A routed `git fetch --depth=1` of main, which this step ran first, made the cache
+build a 3.59 GB pack for 369 to
+382 s and send it in 67 to 83 s more, past the step's 600 s (measured on theorem-us-central1,
+Dispatch issue INFRA-9305).  From a pod of a reader namespace on that cluster, on 2026-12-30 at
+06:26Z, the download and extraction of the store, 3,610,265,600 bytes, took 13.4 to 13.7 s, and four
+at once 12 to 23.5 s each; in the 52 parts of this job that passed with the restore, in 13 runs that
+started between 04:00Z and 07:00Z that day, the restore took 13 to 41 s, median 18 s, and the parts
+141 to 212 s, median 157 s.  In run 52702131831 the step served the store, 3.4 GB, in 10 to 14 s in
+each of the four parts, the restore did not run, and the parts took 132 to 143 s.  curl ends a
+transfer slower than 1 MiB/s for 20 s or longer than 120 s, and timeout sends SIGTERM to the inner
+bash and each command of its pipeline at 130 s, and SIGKILL 10 s later where the inner bash still
+runs: no command of the pipeline ignores SIGTERM, so that no stalled extraction holds the job.  The
+step takes the store only where curl, tee and both tars exit 0 and the cache answered HTTP 200: a
+redirect or a part of the file (206) is no store, whatever tar makes of its body.  tee gives the
+same stream to a second tar, which writes the SHA-1 of the pack's bytes but its last 20 as they
+come; the inner bash waits for it once the extraction ends.  Before it moves the store to head/, the
+step checks it: one pack and its index; the pack's last 20 bytes the SHA-1 that came with it, and
+each other file of the pack (its index and reverse index) whole, its last 20 bytes the SHA-1 of the
+bytes before them, as git wrote each; the base ref a commit, `.git/shallow` that one line, origin
+exactly `$GITHUB_SERVER_URL/$GITHUB_REPOSITORY` (actions/checkout deletes a store whose origin
+differs), no extraheader or authorization in .git/config, HEAD on a commit of the empty tree; no
+loose object but HEAD's commit and the empty tree, the two the cache writes after its fetch; and
+each object of main's commit and tree in the store (`git rev-list --objects --no-walk`, within
+60 s).  That last check reads no blob, so a
+blob changed on the way would fail the checkout after the restore was skipped: the checksums find a
+change in the pack, git hashes HEAD's loose commit again where the HEAD check reads it ("hash
+mismatch"), and git reads no file for the empty tree, so a changed one stays in the store, where
+only `git fsck` would report it.  A whole check of each object costs minutes: over main on 30
+December 2026 at 17:55Z (481,880 objects, a pack of 3,595,824,904 bytes), on a development pod
+under a load of 41 to 56 on 16 CPUs, `git fsck` took 350 s and `git verify-pack` 497 s, against
+9.3 s for the pack's SHA-1 read back after extraction and 2.1 to 3.6 s for its index's; the hash as
+the pack streams adds no read of it, and the step's log gives the seconds of the checks after it.
+The checkout's depth-1 fetch of the pull request's merge commit counts every object of main as had,
+so a store that lacks one fails that fetch ("remote did not send all necessary objects") after the
+restore was skipped.
+Main on 30 December 2026 at 06:38Z held 483,987 objects: its commit, 18,857 trees and 465,129 blobs.
+Over a store of 484,002 objects in one pack the check of each object of main took 0.89 to 0.94 s on
+a development pod, and the step's log gives its seconds in each part.  Then it sets `gc.auto 0`.
+Where the route gives origin no address of the cache or the cache no certificate authority, the
+cache answers with an error or any status but 200, curl, tee or either tar fails, a bound passes,
+the store fails a check, or mktemp, base64, mkdir, mv or the write of its output fails, it removes
+head.git-route/ (head/ too where it could not write its output), warns, and the restore runs as it
+did.  It fails the job only where it cannot remove that folder, which then holds a store it did not
+take.  On a runner with no route it does nothing else.  The restore and the step that prints its
+store run only where the step wrote no `routed=true`.  Its log gives the cache's address, the
+seconds it took, main's commit and the store's size; the cache's access log gives the
+downloads.  made_from takes the store the same way where it restores ("made_from",
+THE CHECKOUT).
+
 THE BASE'S GUARD.  Where the plan writes a checkout_filter (the base's guard,
 tools/publish/checkout_inputs.py, implements checkout-inputs/1), the job checks its whole checkout
 with the base's guard before any code of the change runs.  Under that condition alone, git's
@@ -3136,10 +3202,9 @@ the reach step gives wherever it starts this job, so in every run that starts th
 three run side by side, and the required job wants each of them passed there.  This is step 1 of
 Dispatch issue OSSV-737's design, which OSSV-276's architect chose on 2026-11-23: 16 cores for the
 whole-tree lint alone, and every other test of the tools on 4 cores. The tests job's legs take 16
-CPUs ("tests", RUNNER), and enroll_publish_tests' legs K/N 4 ("enroll_publish_tests", THE LEGS).
+CPUs ("tests", RUNNER), and so do enroll_publish_tests' legs K/N ("enroll_publish_tests", THE LEGS).
 Apart from the base's guard blob, this job takes only the whole subject tree.
-The reviewed ofts and the base's tools/oft are the publishing tools' tests',
-which run in enroll_publish_tests alone.
+The base's tools/oft is the publishing tools' tests', which run in enroll_publish_tests alone.
 
 BEFORE.  This job ran every other test of the tools in one pool with the whole-tree lint test,
 tools/enroll/tests and tools/publish/tests among them, and where it started the tests and
@@ -3164,61 +3229,29 @@ internal repository's alone (the release cut, tools/oft/release_tree.py, leaves 
 theorem-labs/oss-verify-proofs).  One pool runs them, each test class in a process of its own
 (tools/oft/tests/parallel.py) but the heaviest, which run in parts (THE HEAVIEST CLASSES IN PARTS,
 below), and the other classes of a module, which run in groups of a process each (THE CLASSES OF A
-MODULE IN GROUPS, below), dealt to 23 ordinary legs and a hosted leg (THE LEGS and THE HOSTED LEG, below),
-and each leg's run of tools/enroll/tests reports EnrollTools's one test, which the tests job leaves
-to it, in place of the leg's classes there.  A job of its own beside the tests job, so that each pool fills
+MODULE IN GROUPS, below), dealt to 28 ordinary legs and a hosted leg (THE LEGS and THE HOSTED LEG,
+below).  A job of its own beside the tests job, so that each pool fills
 its runner (the tools' own tests and these are about 28 and 27 core-minutes: Dispatch issue
-OSSV-737).  It is a slow job: it starts in every run, a pull request of this repository whatever it
-changes included, where the tree has either folder, beside the tests job ("What runs where: the path
-rules of a pull request", THE TOOLS' TESTS).
+OSSV-737).  It is a slow test job: where the tree has either folder it starts beside the tests job,
+and on no pull request of this repository ("What runs where").
 
 One pool over the folders the tree has, run from the repository root: the pool runs each folder
 from its own working directory, as `python -m unittest discover -s tools/<folder>/tests` runs from
-there, and PYTHONPATH lets -m find tools/oft/tests/parallel.py. The publishing tools' tests get each
-reviewed oft only on a leg that holds its reader (THE HOLDS), and the checkout of the base's
+there, and PYTHONPATH lets -m find tools/oft/tests/parallel.py. The checkout of the base's
 tools/oft stays on every leg where tools/publish/tests exists (THE BASE'S OFT). A tree with
 neither folder names none, and the pool runs its default folder, oft/tests.
 
 THE HOLDS. After installing the dependencies, that existing step (`holds`) asks parallel.py
-which readers this leg runs. Each ask is the test step's own command, from head/, with the same
+whether this leg runs a test that reads old commits. The ask is the test step's own command, from head/, with the same
 folders, `--jobs "$(nproc)" --leg "$LEG" --weights tools/publish/tests/class-times.tsv --cap 60`,
-then `--holds CLASS...`, true where the leg runs one of those classes. It runs no test. The three
-asks run side by side; a failed ask fails the step before it publishes outputs. No fixed leg number
-chooses a fetch: a weight change can move a reader. `history` is true for
-test_checkout_inputs.CheckoutInputs, or for a reader of test_gate_job_publicci's FROZEN and MAIN
-(its LintTestLeftOut, LintInputsPopulation and OutcomeParity, and
-test_gate_job_publicci_mounts.PoolKeepsOutcomes); `ofts` for test_gate_job_proof_split.Driver;
-`head_oft` for test_reviewed_head.ReviewedRow or test_reviewed_head.HeadNotMergeTree. The latter
-two currently share their module's group of six classes, but both are asked for so a later deal
-that separates them still gives each its input. A class held in a group or in parts is found by
-`--holds` too.
+then `--holds CLASS...`, true where the leg runs one of those classes. It runs no test. A failed ask
+fails the step before it publishes its output. No fixed leg number chooses the fetch: a weight
+change can move a reader. `history` is true for test_checkout_inputs.CheckoutInputs. A class held in
+a group or in parts is found by `--holds` too.
 
-THE BASE'S OFT. test_dry_run's scan baseline, test_public_defects' base rows, and ReviewedRow, which refuses a changed oft that
-only a REVIEWED row admits and prints the record to add from this base; it reads the base's two gates' REVIEWED
-from here, and refuses no row they hold.
+THE BASE'S OFT. test_dry_run's scan baseline and test_public_defects' base rows.
 Every ordinary leg reads base-oft: test_dry_run's setUpModule copies tools/oft on every leg. This
 checkout and its existing directory guard stay unchanged.
-
-THE REVIEWED OFTS. tools/publish/ is the internal repository's alone (tools/oft/paths.py): its tests run where it exists. One case
-hashes each oft that gate-job's proof split was reviewed against, each a row of reviewed-ofts.tsv in its tests
-(not here: this file ships, and may name no internal commit), and the pull request head's oft (plan's pr_head).
-ReviewedRow holds each gate to that oft and to this tree's own oft, a merge group's tree, each with the records
-of this tree's dev/stream/reviewed-oft/ (OSSV-1119). It runs no code of the change.
-The step `reviewed` runs only where `ofts` or `head_oft` is true. With `ofts` it reads and fetches
-the TSV rows; with `head_oft` it fetches the pull request head. Each repository gets a store only
-when one of those inputs needs it. A leg with neither skips the step and gets empty variables:
-only Driver reads OSSV_REVIEWED_OFTS, and only ReviewedRow and HeadNotMergeTree read
-OSSV_REVIEWED_HEAD_OFT (head_oft() otherwise returns this tree's oft). Both head readers are
-held before that variable is needed; no other class reads either variable.
-The requested commits are fetched at depth 1 and blobless, then every blob
-of their tools/oft in one fetch, before the archives: a git archive in a blobless clone fetches the
-blobs it lacks itself, as the run reads them.  That fetch sends no `have` lines, for the reason
-stream_outside_tests' fetch of the reviewed ofts' blobs gives in pr.yml, and a store with no blob
-gets no fetch, where `--stdin` would fetch the remote's branches.  Each oft is then its commit's
-tools/oft as git archive writes it, the files alone: the tests read the files (each directory's own
-tree, support.tree_of), never a checkout's index.  Measured in a pod on 2026-12-03 over the 39
-commits of this repository's rows: 4.6 s, where a sparse worktree each took 118 s with their blobs
-fetched first and 167 s without (Dispatch issue OSSV-1029).
 
 THE CHECKOUT AND ITS HISTORY. On pool legs K/N, head/ takes a non-cone sparse set through the
 plan's output `checkout_enroll_publish_tests`: the union of the base's set, `pr_checkout.py patterns
@@ -3234,15 +3267,19 @@ an until-stopped statement's fingerprint hashes), ENROLL_PUBLISH_READS and the t
 exclusions; the tuples' comments name every group's reader. The step adds `dev/stream/submission-tools.txt` on
 every leg, whatever set the base gives: each tool the tests run in place reads it at its start, and a base's set
 older than PLAN_READS' line for it lacks it. The base of the set is the read set of
-T1 run 48606690303 (attempt 2), 13,602 files and about 99 MB. Four groups extend it for main's tests:
+T1 run 48606690303 (attempt 2), 13,602 files and about 99 MB. Six groups extend it for main's tests:
 `/repo-pairs/` (291 files) for leak-check's tests, which read its lock and copy its files; the source
 file that test_leak_job's capture script checks; every YAML file, whose blobs test_verify.YamlSame
-reads with `git cat-file --batch`, which would fetch a missing one from github.com one at a time; and
+reads with `git cat-file --batch`, which would fetch a missing one from github.com one at a time;
 `dev/stream/tests/blob_batch.py` with the two `ossv` modules it imports, which test_gate_job_publicci
-loads as it is imported, to read old commits' blobs in one fetch.
+loads as it is imported, to read old commits' blobs in one fetch; `dev/stream/tests/planted_scan.py`,
+with which test_checkout_inputs and test_verify hold each scan
+that they declare for their test actions to their own walk; and `buck2/python/workflow_yaml.py`,
+the one loader of workflow files, through which a moved reader loads ci.yml, whose anchors yamlio
+refuses.
 Its whole-tree directory walk was outside the tests, not a test input: file reads and Python
 listings showed no test using the omitted bodies. The provenance glob retains only PROVENANCE.yaml
-and PROVENANCE.md. Programs' top-level listing also takes tracked names from `git ls-tree HEAD`, so
+and PROVENANCE.md. test_workflows.programs' top-level listing also takes tracked names from `git ls-tree HEAD`, so
 a program added under an omitted top-level folder is found and fails loudly if it is absent.
 test_checkout_inputs' inventory checks the narrowed set against the reads its rows name; a reader that
 no row names is found by the K/N legs' own run and by d-base, not by the inventory. The
@@ -3258,33 +3295,37 @@ tree on every leg. The checkout's filter stays blob:none and its token stays per
 
 Only a leg holding one of `history`'s readers (THE HOLDS) fetches this commit's whole history,
 and no other branch's, after the install. CheckoutInputs' consumer-inventory case lists every tree
-of RELEASED_PIN from dev/stream/budgetwit-layer2/released.py with GIT_NO_LAZY_FETCH, and
-test_gate_job_publicci's frozen_checkout_inputs lists FROZEN's trees with it. The history step
+of RELEASED_PIN from dev/stream/budgetwit-layer2/released.py with GIT_NO_LAZY_FETCH. The history step
 keeps the failure when its clone remains shallow. Every other leg reads old objects through
 git's token-backed lazy fetch: test_assets' packer_at reads older assets.py files, including a
-commit outside main's history; the hosted ChainsInRealContainers.old_files reads three older
-publishing files. test_facts and test_go instead read blob-id-checked vendored facts.py copies
+commit outside main's history.
+test_facts and test_go instead read blob-id-checked vendored facts.py copies
 under tools/enroll/tests/fixtures/facts-at/, not history.
 The grant remains contents: read on this repository alone. GIT_TERMINAL_PROMPT=0 makes a fetch
 with no usable credential fail rather than wait. The change's own tests run here and can use
 that token, as in stream_tools; no grant or credential scope changes.
 
-THE LEGS. The job is a matrix of 23 legs K/N, each on 4 CPUs, and one hosted four-core capability
+THE LEGS. The job is a matrix of 28 legs K/N, each on 16 CPUs, and one hosted four-core capability
 leg (THE HOSTED LEG). Each leg runs its share of the one pool (`--leg "$LEG"`, the matrix's value as it is,
-`0/23` to `22/23` or `hosted`; parallel.py says how): each leg K/N discovers the same classes and
+`0/28` to `27/28` or `hosted`; parallel.py says how): each leg K/N discovers the same classes and
 deals them, but the classes of the hosted rows, by weight,
 the heaviest first, each to the leg whose share weighs least so far, so that the legs K/N and the
 hosted leg together run each class, part of one and group of classes exactly once.  Each leg's
 log starts with a line that says its share, a leg K/N's second line names the classes it leaves to
 the hosted leg, and a line names each class the leg runs in parts and one each group.
 required reads the matrix's one result, a success only when each leg passed, and its failed-tests
-step names a failed leg `enroll_publish_tests (<K>/23)` or `enroll_publish_tests (hosted)`.
+step names a failed leg `enroll_publish_tests (<K>/28)` or `enroll_publish_tests (hosted)`.
 
-Ordinary legs use cap 60 in both holds and work; the hosted leg uses HOSTED_CAP, 231.1 s (THE HOSTED LEG). 23 legs
-K/N is the fewest at which every leg K/N's modeled end, on a runner 1.41 times slower, is 180 s or less with main's
-rows of the publishing tools' classes (LegsFitTheirBudget): at 22 legs, legs 5 and 21 end at 180.9 and 180.1 s.
-OSSV-276 granted up to 23 (Dispatch issue OSSV-1029). The hosted leg's modeled end is 325.9 s, an unmet part of R1
-(THE HOSTED LEG). The following measurements describe the earlier layouts.
+TIME-OUT.  30 minutes, over twice the slowest run of the one pool before the legs, 13.8 minutes on 4
+cores.
+
+Ordinary legs use cap 60 in both holds and work; the hosted leg uses HOSTED_CAP, 231.1 s (THE HOSTED LEG).
+With 28 legs K/N the slowest ends, by calculation, at 175.7 s on a runner 1.41 times slower, which leaves
+a margin of 4.3 s under the 180 s bound. 27 legs would fit too, at 176.9 s, and 26 would not, at 180.6 s. 171 s, 5 %
+under the bound, is a target, which 29 legs would meet, at 170.4 s.
+A leg more adds its setup, a median of 38 s outside the test step in run 50967079663, and about 2 s of discovery; the
+legs' work together does not change.  The hosted leg's modeled end is 325.9 s, an unmet part of R1 (THE HOSTED LEG).  The
+following measurements describe the earlier layouts.
 
 Why two legs at first: Dispatch
 issue OSSV-737 holds each routed test job but whole_tree_lint to 14 minutes from lint's end at p90,
@@ -3300,8 +3341,7 @@ has CPUs, and by its seconds two legs on 16 cores ended their work at 119.9 and 
 ran slower: their units took 1.6 and 2.1 times those seconds, and the legs' test steps 185 to 260 s,
 in runs 47146227957 and 47151685586 (2026-12-03), whose seconds were the file's seconds pooled
 until 2026-12-05.  By them two legs end their work at 187.1 and 185.3 s, three at 147.6 s, and four at
-119.9 s, which is 169 s on a runner 1.41 times slower (tools/oft/tests/test_ci_budget.py,
-LegsFitTheirBudget): 4 legs on ubuntu-24.04-16core.  OSSV-1029's architect chose the layout's
+119.9 s, which is 169 s on a runner 1.41 times slower: 4 legs on ubuntu-24.04-16core.  OSSV-1029's architect chose the layout's
 runners on 2026-12-03 by the spec's R6, the cheapest runner whose legs fit.  Before it the job ran
 four legs on 4 cores.  Four legs dealt by those seconds still ran over: leg 0's test step took 234 s
 in run 47484566264 (#4211) and 151 s in run 47481844771 (2026-12-05), as its longest
@@ -3327,8 +3367,7 @@ cores; the four diagnostic legs K/N took it, by main's seconds of its classes (T
 The seconds of runs 48458792629 and 48455105204 (2026-12-10; THE WEIGHTS), the legs K/N on the
 pool's 16-CPU set, are now the file's seconds pooled.  By them, at parallel.py's CAP of 120 s, four
 legs end their work at 136.9 to 145.7 s, 193 to 205 s on a runner 1.41 times slower, over the 180 s;
-at a cap of 60 s they end it at 126.2 to 126.7 s, 178 to 179 s (tools/oft/tests/test_ci_budget.py,
-LegsFitTheirBudget, deals each job's legs at the cap its step passes).  Scratch run 48469133571
+at a cap of 60 s they end it at 126.2 to 126.7 s, 178 to 179 s.  Scratch run 48469133571
 (#5047) ran this job at both caps: at 120 s the legs K/N took 194, 215, 203 and 192 s from start to
 end, checkout included, and at 60 s 198, 195, 202 and 194 s.  At 60 s the hosted leg, then on the
 2-core ubuntu-24.04, ran test_gate_job_publicci_mounts.ChainsInRealContainers in 2 parts side by
@@ -3339,9 +3378,17 @@ legs K/N, the step's `--cap 60`, and 120 s for the hosted leg, parallel.py's HOS
 --cap does not move: one value for each leg in parallel.py, the smallest change that keeps the
 container classes in one process (comment b6c92888 on Dispatch issue OSSV-1029); HOSTED_CAP is now
 231.1 s (THE HOSTED LEG).  The tests job keeps parallel.py's CAP, 100 s ("tests", THE CAP).
-Each ordinary leg now takes the pool's four-CPU set through runner_4cpu, with ubuntu-24.04-4core where the
-output is empty (the reach step's marked block: "tests", RUNNER). The single hosted capability leg never
-takes a pool label.
+Each ordinary leg takes the pool's 16-CPU set through runner_16cpu, with ubuntu-24.04-16core where the
+output is empty (the reach step's marked block: "tests", RUNNER), and its pool runs 16 processes (`nproc`). That
+set holds one pod a node: on the four-CPU set
+14 pods share a node's boot disk, and the legs there waited on its I/O, at 1.8 to 3.9 times their modeled seconds
+(scratch runs 51062466661 and 51088631006); on the 16-CPU set each leg's tests took 48 to 113 s (scratch run
+51094988350; comment 5a7bd52a on Dispatch issue OSSV-1395). Those legs used 3.9 to 7.4 of the 16 CPUs.
+The single hosted capability leg never takes a pool label.
+
+One attempt failed and gives no time: leg 1's first try in run 52361265786 hung.  14 of its 15 units ended within 50 s;
+part 4 of test_verify.YamlSame had not when the try was cancelled, 433 s into its test step, and a git process was still
+there.  The defect is open.  The second try took 53 s.
 
 THE HOSTED LEG.  main's #4915 (Dispatch issue OSSV-1097) added
 tools/publish/tests/test_gate_job_publicci_mounts.py, whose classes ChainsInRealContainers and
@@ -3356,15 +3403,14 @@ stands for its hosted classes in the hosted leg.  The two classes took 85.6 and 
 process on the 2-core ubuntu-24.04 (job 147840760655 of scratch run 48168779925, their module
 alone), 103.7 s together, under the hosted leg's cap, then 120 s (parallel.py's HOSTED_CAP, which --cap
 does not move: THE LEGS): one group of their module in one process, 146 s on a runner 1.41 times
-slower, within the leg's 180 s (tools/oft/tests/test_ci_budget.py, LegsFitTheirBudget, models the
-leg on its runner's CPUs, 4 on ubuntu-24.04-4core).  By the rows of 2026-12-10 (THE WEIGHTS) they
+slower, within the leg's 180 s.  By the rows of 2026-12-10 (THE WEIGHTS) they
 weighed 102.2 and 17.7 s pooled, 119.9 s together, still one group, and the leg ended its work at
 119.9 s, 169 s on a runner 1.41 times slower.  SharedMountsReadOnly's row is now main's, 231.1 s
 (THE WEIGHTS).  At a cap of 120 s the leg ran it in 2 parts, and in job 156290727946
 ChainsInRealContainers failed its test of the 5 s step limit beside them, so HOSTED_CAP is that row's
 seconds pooled, 231.1 s, and the leg runs each class whole.  Its modeled end is then 231.1 s, 325.9 s
-on a runner 1.41 times slower, over the 180 s: LegsFitTheirBudget holds the leg to that end
-(HOSTED_LEG_BOUND), an unmet part of R1 of Dispatch issue OSSV-1029.  The job's timeout-minutes, 30,
+on a runner 1.41 times slower, over the 180 s,
+an unmet part of R1 of Dispatch issue OSSV-1029.  The job's timeout-minutes, 30,
 holds it.
 On 2026-12-11 the architect moved the leg from
 ubuntu-24.04 to ubuntu-24.04-4core, still a GitHub-hosted runner, for docker and sudo (comment
@@ -3374,16 +3420,13 @@ whole margin of its 300 s.  It runs the common setup and
 base-oft checkout; the holds leave the history and reviewed fetches to their readers' legs.
 Its runs-on is `matrix.leg == 'hosted' && 'ubuntu-24.04-4core'` before the plan's output, so it takes the hosted runner in
 both repositories; in the public one the job never starts (the cut leaves out both folders).  J3 of
-the release gate counts the matrix's 24 legs in the limit it gives the publishing tools' tests
-(tools/publish/plan.py, public_ci_limits: 24 x 30 minutes).
+the release gate counts each of the matrix's legs in the limit it gives the publishing tools' tests
+(tools/publish/plan.py, public_ci_limits: the job's timeout-minutes once per leg).
 main's #3311 (Dispatch issue OSSV-892) added test_job_setup_staging.Staging, whose test of J3's
 tool steps hard-links the checkout's top-level entries into its temporary folder (`cp -al`): a pool
 pod keeps /tmp on another filesystem than the checkout, so the link fails there (`Invalid
 cross-device link`, run 48375470093 of #4211), and its row says `hosted` too.  It took
 32.2 s alone on main, in a process of its own beside the container classes on the leg's 4 CPUs.
-main's #5199 (Dispatch issue OSSV-1097) added test_gate_job_publicci_mounts.PoolKeepsOutcomes, whose
-tests start real containers with sudo docker as the module's other classes do, and its row says
-`hosted` too.
 
 THE HEAVIEST CLASSES IN PARTS.  A leg cannot end before its longest process.  After main's #3207,
 test_verify.Platform (55 tests) took 796.3 and 906.6 s in runs 44887666045 and 44900606059, and the
@@ -3420,13 +3463,8 @@ test_candidate_answers.Offline (70.5 s), test_platform_release_runs' Order (64.7
 (62.6 s), test_pr_sparse_checkout.PrSparseReaders (62.0 s) and test_platform_release.PublicWrites
 (60.5 s).  main's #3289 (Dispatch issue OSSV-837) split test_candidate_forms.ScanPlants into
 ScanPlants, ScanPlantCases and ScanPlantControls, whose rows are main's, 217.4, 196.5 and 38.3 s
-(THE WEIGHTS), so a leg K/N runs ScanPlants and ScanPlantCases in parts.  The later 348.2 s row of
-test_gate_job_publicci.LintTestLeftOut, from scratch run 49068294191, keeps every discovered case in
-the canonical class; the scheduler partitions it using that measured weight.  EnrollPublishLegs
-checks that every scheduled unit fits its leg's cap, that a leg K/N keeps no oversized class of more
-than one test whole (a class of one test cannot be split: test_verify.Project12, 64.3 s, runs whole),
-and that every discovered test runs once on one leg, beside its checks of the groups and of the
-balance of the legs K/N.  The hosted leg runs each class whole, SharedMountsReadOnly and
+(THE WEIGHTS), so a leg K/N runs ScanPlants and ScanPlantCases in parts.  The
+hosted leg runs each class whole, SharedMountsReadOnly and
 ChainsInRealContainers among them, under its HOSTED_CAP of 231.1 s (THE HOSTED LEG, above).  A class
 whose tests read what another of its tests
 writes (a class attribute, a
@@ -3455,8 +3493,8 @@ can be in a group weigh more than the cap together, they form groups of the cap 
 their names.  A group's header and progress line name it
 `<module> (a group of n classes: <class>, ...)`; each of its tests still prints its own line with
 its outcome, a failed test is named by its id, a group whose process wrote no report or ran fewer
-tests than discovery found is named as a class is, the closing line counts each class of a group,
-and EnrollTools's test counts each class of a group that failed.  A class whose tests need a
+tests than discovery found is named as a class is, and the closing line counts each class of a
+group.  A class whose tests need a
 process of their own (they read what another class of the module left in the process, or must not
 share one) needs the `whole` row, which keeps it out of a group too.  OSSV-276's architect approved
 this departure, of the same kind as the parts: the same tests run, with the same outcomes, and only
@@ -3511,8 +3549,8 @@ seconds after main's commit that #4211 merged before (Dispatch issue OSSV-1029's
 or added, have main's figure in both columns (its header names main's runs:
 three attempts of one run on ubuntu-24.04-4core and the class runs of OSSV-1097, which leave setUpClass and
 setUpModule out), with this file's fourth field where its row had one; every other row is as this paragraph says. Its seconds alone are its run alone in one
-process, which each child issue of OSSV-1029 brings to 60 s or less and tools/oft/tests/test_ci_budget.py
-holds it to; no run of a leg reads them.  The issue's W12 measured them: each row's are the median
+process, which each child issue of OSSV-1029 brings to 60 s or less;
+no run of a leg reads them.  The issue's W12 measured them: each row's are the median
 of its class's runs alone in Dispatch issue OSSV-1034's c1 runs, or, for 5 classes those runs did
 not time, its seconds pooled, an upper bound (the header says which runs); the rows added on
 2026-12-05 (28 left of 29) and on 2026-12-06 (28), of classes that had none, have there the seconds
@@ -3553,12 +3591,12 @@ the fourth field, `whole` or `hosted`, of a row that has it.
 
 The stream tools' own check of dev/stream/ and the steps around it, once a run, in two legs of one
 job: leg `check` the lines of the change and the checker ("stream_tools: the paths and lines of the
-change"), and leg `collection` the collection of the change's tests, the base's worktree
-("stream_tools: the base's worktree"), the counts of bin/ and cloudbuild/ ("stream_tools: the tests
-bin/ and cloudbuild/ collect") and the entry points ("stream_tools: the deployed layout"); those
-sections keep the names the job's comments (below) give them.  The tests
+change"), and leg `collection` the collection of the change's tests, the count of bin/
+("stream_tools: the tests bin/ collects") and the entry points ("stream_tools: the deployed
+layout"); those sections keep the names the job's comments (below) give them.  The tests
 run in stream_tools' legs ("stream_tools: the tests step"), beside this job, which runs no test.
-stream_check has stream_tools' `if:`, time-out, token and env, in both its legs the runner of
+stream_check starts on the plan's answer stream_tools, and stream_tools' legs on stream_tests.  It has
+stream_tools' time-out, token and env, in both its legs the runner of
 stream_tools' legs but leg 0 ("stream_tools: the runner and the time-out"), and its steps up to the
 install, the same text ("stream_tools: the checkout": the checker reads the history of manifest.d/;
 "The shellcheck tarball in the Actions cache": the checker's shell check runs shellcheck) but for
@@ -3567,12 +3605,11 @@ all of dev/stream/, for the base's checker, and a leg of stream_tools takes of t
 .github/scripts/pr/ and the two files `uv export` reads, dev/stream/uv.lock and
 dev/stream/pyproject.toml (a sparse set out of cone mode); and the shellcheck steps run in leg
 check alone (`if: ${{ matrix.leg == 'check' }}`), since no step of leg collection runs shellcheck.
-StreamTestsJobTest in tools/oft/tests/test_workflow_verdicts.py holds both.
 
 TWO LEGS.  In run 48546989563 (Dispatch issue OSSV-1029) this job, then a single job, ended at
 308 s, over the 300 s that OSSV-1029 gives a pull request's required jobs: the steps before the
 lines took 76 s, the lines 2 s and the check 92 s, and after it, one after another, the collection
-22 s, the base step 2 s, the counts 37 s and the entry points 9 s (the steps' times of the jobs
+22 s, the counts 37 s and the entry points 9 s (the steps' times of the jobs
 API).  OSSV-1029's architect chose on 2026-12-10 to split the job into these two legs, on the 4-CPU
 pool as before, to be measured in a profile run: a leg of a job that is there adds no job.  By
 those times leg check holds about 170 s of steps and leg collection about 145 s.  Each leg runs the
@@ -3580,18 +3617,8 @@ steps both need: the two checkouts, the history step, whose guard checks the hea
 checkouts before any reader of either runs, setup-python, the wheels and the install, and the
 download of the paths; each step only one leg needs has an `if:` that names its leg: the three
 shellcheck steps, the lines and the check `${{ matrix.leg == 'check' }}`, and the collection, the
-base step, the counts and the entry points `${{ !cancelled() && matrix.leg == 'collection' }}`.
+counts and the entry points `${{ !cancelled() && matrix.leg == 'collection' }}`.
 fail-fast is off, so a failed leg cancels no other.
-
-NO SERVICE.  stream_tools' leg 0 keeps the PostgreSQL with pgvector that the database cases of
-dev/stream/tests read: OSSV_FIND_TEST_PG for the tests of bin/ossv-find, and OSSV_TEST_PG for those
-of its embedder, the find-embed tool of bin/, both set on stream_tools' tests step.  Without it those
-cases skipped, and from 2026-11-06 the search by meaning asked for partitions the embedder never
-creates while every check of the job passed (Dispatch issue OSSV-686, R4 and R5).  The image is
-pinned by digest, pg16, the image those cases were last run against.  Trust authentication
-(POSTGRES_HOST_AUTH_METHOD), so no password is written in pr.yml: the service lives as long as its
-job, on a runner that job alone uses, and holds only what the tests write.  stream_check runs no
-test, so it has no service, and no container to start (13 to 15 s of a stream_tools job's setup).
 
 THE CHECK, AND THE COLLECTION IN A LEG OF ITS OWN.  The deciding step, `the stream tools' check`,
 names every check of the checker but `tests-collect`, whose `pytest --collect-only` imports the
@@ -3606,7 +3633,7 @@ dev/stream/tests/test_repo_checks.py hold that).  Keep it so: a step that runs t
 goes in leg collection.  The two lists together are the checker's default checks
 (dev/stream/tests/test_repo_checks.py holds that, and a test module that rewrites a file).
 
-!cancelled().  The collection, the base step and the counts after it, and the entry points run
+!cancelled().  The collection, the counts after it and the entry points run
 whatever a step before them concluded: a failure of one of them must not hide the others' answers.
 Until the split they ran after the checker, whose failure must not hide them either; none of them
 read what the checker writes, and none runs on its runner now.  The checker and `pytest
@@ -3617,21 +3644,21 @@ a step of either leg fails -- a failed step fails its leg whatever runs after it
 the job -- so this shows each answer and lets none excuse another; the tests are in another job,
 which runs no checker.
 
-required reads the two jobs as one result, STREAM_TOOLS_RESULT: the result stream_check's legs and
-stream_tools' legs share, else both, named (`stream_check success, stream_tools failure`), which is
-neither success nor skipped.  A matrix job's result is its legs' together, success only where each
+required judges the two jobs apart, since a pull request of this repository starts stream_check
+alone: STREAM_CHECK_RESULT by the plan's stream_tools, and STREAM_TOOLS_RESULT by its stream_tests.
+A matrix job's result is its legs' together, success only where each
 leg succeeded (pr.yml says so at CLUSTER_TESTS_RESULT), so stream_check's is success only where both
-its legs passed.  So the plan's stream_tools true needs both jobs to pass, false needs both
-skipped, and the step's error names the pair.
+its legs passed.  An answer true needs its job to pass, false needs it not to have failed, and the
+step's error names the job and its result.
 
 THE COMMENTS.  stream_check's comment in pr.yml states its rule.  Its other comments, moved here
 word for word so that pr.yml stays under its size limit ("The size of pr.yml"):
 
 - above the job: The stream tools' own check of dev/stream/ (dev/stream/README.md), the
-  collection, the counts and the entry points; stream_tools runs the tests.  No service; it deploys
-  nothing (tools/oft/README.md, "stream_check").
+  collection, the counts and the entry points; stream_tools runs the tests.  It deploys nothing
+  (tools/oft/README.md, "stream_check").
 - above its needs: stream_tools' needs and condition (that job and the tests job say why)
-- above its runs-on: stream_tools' runner but leg 0's (no service here), time-out, token and env
+- above its runs-on: stream_tools' runner but leg 0's, time-out, token and env
   (that job says why), then its steps up to its install, the same text but base/'s checkout, which
   takes all of dev/stream/ for the base's checker
 - above the download of the paths: The changed paths under dev/stream/, from the plan job; a
@@ -3644,8 +3671,6 @@ word for word so that pr.yml stays under its size limit ("The size of pr.yml"):
   own after it (tools/oft/README.md, "stream_check").
 - above the collection: !cancelled() here and below, so a failed checker hides no answer (that
   section)
-- above the base step: the base's worktree (tools/oft/README.md, "stream_tools: the base's
-  worktree")
 - above the entry points: each entry point of bin/ that names the ossv package, from the package
   root with only src/ on the path, as deployed (tools/oft/README.md, "stream_tools: the deployed
   layout")
@@ -3672,8 +3697,9 @@ leg 0 its pinned groups (below) and a sixth of the other cases: its span was 247
 48499448641, which ended at 313 s, past R1's 300 s.  So leg 0 runs those groups alone: OSSV-1029's
 architect chose seven legs on 2026-12-10, legs 1 to 6 a sixth of the other cases each, from run
 48502310146, which dealt them so, leg 0's span 84 s and legs 1 to 6's 138 to 162 s.  The file's
-refresh from run 48549062943 came before the fix of the search-rows driver tests' waste, so its
-seconds of those tests were an upper bound.  Run 48568803883 (Dispatch issue OSSV-1029's M9) then
+refresh from run 48549062943 came before the fix of the waste of the driver tests of a proof search
+tool's rows, so its seconds of those tests were an
+upper bound.  Run 48568803883 (Dispatch issue OSSV-1029's M9) then
 ran 1 + 6, 1 + 7 and 1 + 8 legs (leg 0 and that many on the pool) at once, 24 pool runners
 together: its cases' seconds summed to 1.23 to 1.34 times run 48549062943's, and the slowest pool
 leg's span of each count was 271, 250 and 220 s, so it was no profile with no other load.  So
@@ -3682,11 +3708,11 @@ run 48570625491, its pool legs' spans 164 to 195 s and their test steps 118 to 1
 48571711504, 141 to 180 s and 102 to 134 s; 1 + 8 in run 48572627231, 134 to 169 s and 93 to 125 s;
 leg 0's spans 89 to 92 s.  Each pool leg's span held 4 to 7 s of the step that takes the wheels
 from PyPI, since the scratch base had no cache: without it the slowest were 190, 176 and 164 s.
-dev/stream/tests/case-times.tsv's rows of the search-rows driver tests and of LegSearchRowsTest's
-bound case are now those three runs' medians (its header says how).  By its seconds, dealt by them
-("stream_tools: the tests step", THE LEGS), the slowest of six legs after leg 0 ends its work at
-118.4 s, 166.9 s on a runner 1.41 times slower, of seven at 102.7 s (144.9 s) and of eight at
-89.4 s (126.0 s), each within the 180 s of tools/oft/tests/test_ci_budget.py's LEG_BOUND.  But
+dev/stream/tests/case-times.tsv's rows of those driver tests were then set to those
+three runs' medians (its header says how).  By
+those seconds, dealt by them ("stream_tools: the tests step", THE LEGS), the slowest of six legs
+after leg 0 ended its work at 118.4 s, 166.9 s on a runner 1.41 times slower, of seven at 102.7 s
+(144.9 s) and of eight at 89.4 s (126.0 s), each within 180 s.  But
 an earlier rule of OSSV-1029's architect counted the legs by the spans measured: the fewest pool
 legs whose slowest leg's span is 180 s or less in a profile with no other load (2026-12-10,
 Dispatch issue OSSV-1029).
@@ -3714,15 +3740,9 @@ jobs a run costs its own setup, about 20 to 30 s by that reading: an estimate.
 
 In this repository legs 1 to 12 run on the self-hosted pool's 4-CPU set and leg 0 on
 ubuntu-24.04-4core, and in the public repository every leg on ubuntu-24.04-4core, by the plan's
-constant output runner_4cpu (the reach step's marked block: "tests", RUNNER).  A pool pod starts no
-container, so leg 0 alone
-keeps the pgvector service ("stream_check", NO SERVICE; the other legs' image is empty, which
-starts none), and the tests step's LEG_GROUPS=postgres=0 shared_tmp=0 systemd=0 img_overlap_inputs=0 disk_timing=0
-deals it the `postgres` xdist_group, the cases that read the service; the `shared_tmp` one, the five cases that
-run pod/sweep.py, whose pod/privtmp.py makes a user namespace (`unshare`), which a pool pod refuses
-(`privtmp: unshare: Operation not permitted (EPERM)` in pool run 48210567144, job 147986380235),
-where the hosted runner lets it make one and refuses only the uid_map, the refusal those cases
-expect; the `systemd` one, tests/test_unit_mask_rule.py's cases that call systemctl, which a
+constant output runner_4cpu (the reach step's marked block: "tests", RUNNER).  Leg 0 runs the cases
+that a pool pod cannot run: the tests step's LEG_GROUPS=systemd=0 img_overlap_inputs=0 disk_timing=0
+deals it the `systemd` xdist_group, tests/test_unit_mask_rule.py's cases that call systemctl, which a
 pool pod does not have; the `img_overlap_inputs` one, the 13 cases of
 tests/test_ossv_img_overlap.py whose fixtures need docker and the hosted runner image's
 llvm-objdump-18, which fail in GitHub Actions where either is missing (Dispatch issue OSSV-1110);
@@ -3748,8 +3768,7 @@ cost 31-37 billed minutes (38-39 at main's merge of #2849) and ended 16.2-17.9 m
 started.
 
 TIME-OUT.  30 minutes, about three times the slowest of those runs (10.4 minutes).  It was 75 while
-the job held the outside tests (bin/'s and, at main since Dispatch issue OSSV-768, cloudbuild/'s;
-lane/'s until Dispatch issue OSSV-665),
+the job held the outside tests (bin/'s and, until Dispatch issue OSSV-665, lane/'s),
 from its times on ubuntu-24.04 with one process: 35.5 minutes at
 the median and 45.0 at p90 (pull requests into main, 2026-11-16 to 17), and on 2026-11-08 a merge
 group's run (#2210, run 42429602984) hit the 45 minutes that were then the bound and was cancelled
@@ -3778,7 +3797,10 @@ of the lint job does (`git -C head fetch ... origin "$BASE" "$(git -C head rev-p
 bare `git fetch --unshallow` is not that either: actions/checkout configures the default
 `+refs/heads/*:refs/remotes/origin/*` on the remote it adds, so the bare form walks every branch,
 and in run 41288971566 it printed 26,265 `[new branch]` lines (pull request 581, round 1, F2).  The
-step's text is in `.github/scripts/pr/stream-tools-history.sh`.
+step's text is in `.github/scripts/pr/stream-tools-history.sh`.  Its first try has 60 s and
+a second try follows one that did not bring the whole history, since a fetch can crawl for minutes
+where a new connection takes seconds; so has each step "this commit's whole history, and no other
+branch's" in pr.yml's own text.
 
 And it checks out directories, not the tree: the working tree of this repository is 251,126
 files, and writing it is what filled the runner in the run after the one above (`cannot create
@@ -3787,13 +3809,11 @@ itself).  This job reads dev/stream/ and nothing else, except for the files that
 read:
 
 - dev/stream/tests/test_repo_checks.py reads .github/workflows/pr.yml (this job's text among it);
-- the Rust census tool of dev/stream/bin/ measures a binary with tools/enroll/ci/size.py, imported
-  from the tree so that it measures exactly as the enrollment does, and its sizes-check, its selftest
-  and their tests die where that file is not there (those tests run in stream_whole_tree_tests, whose
-  checkout is this one);
 - the counts step below imports each test file of dev/stream/bin/ that the stream_outside_tests
   job runs, and dev/stream/bin/test_held_match.py loads
   tools/publish/release_pins.py as it is imported;
+- dev/stream/tests/test_ossv_tools_bootstrap.py reads buck2/gen/generators.bzl and the code of each generator that it
+  registers, to compare them with the sources that dev/stream/bin/ossv_tools_bootstrap.py selects;
 - dev/stream/budgetwit-layer2/, layer 2 of tools/budgetwit's group census, and its tests import the
   census and the generator they test, tools/budgetwit (as the package tools.budgetwit, from the
   checkout's root); stream_outside_tests runs those tests, and its checkout takes tools/budgetwit too;
@@ -3804,10 +3824,9 @@ read:
   453,000 entries), which takes seconds on a loaded runner, where a checkout with every listed file
   on disk reads no index.
   tools/enroll/ci (cone mode takes the files of tools/enroll/ itself with it, the listed ones among
-  them) and dev/evals/paired-run hold the listed files outside the cone's other directories, and
+  them) holds the listed files outside the cone's other directories, and
   dev/stream/tests/test_ossv_submission_tools.py fails where a checkout of a job that runs the
-  build-cluster runner leaves one out: a job of this workflow, or the tests job of paired-run.yml,
-  whose tools guard asks the build-cluster runner of its checkout for its decision;
+  build-cluster runner leaves one out;
 - the census of dev/stream/tests/test_ossv_manager_route.py, which this job's tests step runs, and the
   list test of dev/stream/tests/test_ossv_submission_tools.py, which stream_whole_tree_tests runs,
   read every tracked code file of the repository (a .py, .sh or .bash suffix, or mode 100755), and
@@ -3826,18 +3845,18 @@ read:
 
 Where one of these files is not there, its test fails, or its check stops in silence.  The files of
 tools/oft/ and tools/publish/ that the tests of dev/stream/bin/ read as they run are in
-stream_outside_tests' checkout, which names them.  So the cone is those directories (the
-base step's worktree takes five of them): at internal pull request 2621, tools/oft is 192
+stream_outside_tests' checkout, which names them.  So the cone is those directories: at
+internal pull request 2621, tools/oft is 192
 files, 6.1 MB, tools/publish 61 files, 2.6 MB, and tools/enroll/ci 22 files, 0.5 MB; at internal
 pull request 2632, tools/budgetwit is 51 files, 0.9 MB; the files of
-tools/enroll/ itself are 35, 1.4 MB (tools/enroll whole is 168 files, 7.0 MB), and
-dev/evals/paired-run 49 files, 1.0 MB.  The checker's baselines are objects, read by `git show`,
+tools/enroll/ itself are 35, 1.4 MB (tools/enroll whole is 168 files, 7.0 MB).
+The checker's baselines are objects, read by `git show`,
 and need no file in the working tree.
 
 Each job's tests step first runs dev/stream/ci/code-files.sh, the change's own script, one text for
 the two jobs that run it.  It lists each entry of the index that the cone left off disk (tag `S`
 of `git ls-files -s -t`) and that is code, fetches their blobs in one `git fetch --stdin` of a file
-of their ids with no `have` line (stream_outside_tests' fetch of the reviewed ofts' blobs says why),
+of their ids with no `have` line (dev/stream/ci/code-files.sh says why),
 and writes them with `git checkout-index --ignore-skip-worktree-bits`, each with HEAD's mode, so
 git reads the checkout as clean; with no such entry it fetches nothing (a `--stdin` with no id
 would fetch every branch).  Then dev/stream/tests/ossv_shell_reach.py, the census's own finder,
@@ -3876,16 +3895,14 @@ Checkout-history tests install jj 0.46.0 from its pinned Linux x86_64 musl relea
 steps restore `runner.temp/jj-cache` by version and SHA-256, download only on a miss, and hash on hits and misses
 before consumers extract only `./jj`. A restored entry missing its tarball is a miss.
 Only `cache_in_main` saves that entry, without extracting or running jj, before its final pytest install and
-image-wheel case. The wheel-download rehearsal leaves jj and shellcheck archive steps to their separate cache
-checks; wheel cache paths, miss isolation and hash-pinned installation remain unchanged. Other test jobs install jj after their Python dependencies and before running tests. In `tests`, `enroll_publish_tests`, `stream_tools`,
+image-wheel case. Other test jobs install jj after their Python dependencies and before running tests. In `tests`, `enroll_publish_tests`, `stream_tools`,
 `stream_outside_tests` and `cluster_tests`, "whether this leg runs jj checkout tests" first runs the change's dealer
 or collection code. Those selectors use the test steps' external bytecode cache, so imports do not write into the
 checkout. The inline jj installer runs no local action; the trusted dependency-install prefix is unchanged.
 The unittest pools ask their existing dealer which leg holds a jj class; outside tests use their row dealer, and
 cluster tests collect their file to select the leg holding a jj case. `stream_tools` collects its weighted share
-and installs jj only where that share has a jj case; the service-only leg needs none. `stream_check` and
-`stream_whole_tree_tests` install none. The made-from job installs it only in its licence-test leg. The paired-run
-workflow uses the same read-only cache and pinned installer.
+and installs jj only where that share has a jj case; leg 0, which runs the pinned groups alone, needs none. `stream_check` and
+`stream_whole_tree_tests` install none.
 `tests/test_shellcheck_cache.py` exercises good and corrupt hits, a miss, an incomplete hit and a corrupt download;
 refused bytes are neither extracted nor executed.
 
@@ -3921,20 +3938,18 @@ the hash, and a run that finds it downloads nothing.
 
 These three steps are written in stream_tools and copied into stream_check, whose steps up to the
 install are stream_tools', with the `if:` of leg check alone on these three (shellcheck runs in no
-step of leg collection: "stream_check"; tools/oft/tests/test_shellcheck_cache.py, Structure, holds
-the copy to that text), and not in a composite action, because a new file is dearer than it looks:
+step of leg collection: "stream_check"), and not in a composite action, because a new file is dearer than it looks:
 a path under .github/actions/ fails the lint of every pull request that adds it, since a pull
 request is judged by the base's rules and the base's tools/oft/paths.py does not know that path; a
 run takes each action from the base's checkout (`uses: ./base/.github/actions/...`), so the pull
 request that adds one runs without it; and a path under tools/ moves keys.checker, which re-keys
 every unit and may merge only in an announced re-key window (rule D11, the rekey job).  The
 cache_in_main job keeps this entry in main's scope with copies of the key step and of the step
-after the restore, which it runs on a miss alone and needs no shellcheck from (WheelsJob, in the
-same file, holds the copies to this text), and it saves the entry.
+after the restore, which it runs on a miss alone and needs no shellcheck from, and it saves the entry.
 
 WHY THEY COME FIRST.  The three steps run before any code of the change runs in either job, so the
-tarball is hashed, and shellcheck is on PATH, before the change can touch them
-(test_shellcheck_cache.py, Structure, holds that order).  The install after them (and after the
+tarball is hashed, and shellcheck is on PATH, before the change can touch them.
+The install after them (and after the
 three steps that bring its wheels) installs the `ci` group of the base's dev/stream/uv.lock
 (.github/scripts/pr/stream-tools-pins.sh exports it with `uv export --project base/dev/stream`), and
 the lines and the check after it run the base's checker, under base/dev/stream/bin/, over the
@@ -3970,15 +3985,15 @@ again on the next push.
 
 ### stream_tools: the tests step
 
-THE LEGS.  The tests run in a matrix of legs, each a job on a 4-core runner, leg 0 with the pgvector service
-("stream_check" says why that service is here alone) and stream_check's steps up to the install,
+THE LEGS.  The tests run in a matrix of legs, each a job on a 4-core runner, leg 0 a hosted one
+("stream_tools: the runner and the time-out" says why), with stream_check's steps up to the install,
 but the checkout of the base and stream_check's `if:` of its leg check on the shellcheck steps
 ("stream_check" says what each takes).
 Each leg collects dev/stream/tests (but STREAM_WHOLE_TREE_TESTS, below), and the pytest plugin
 leg_share, dev/stream/ci/leg_share.py, loaded by `-p leg_share` from the step's PYTHONPATH, keeps the
 leg's share by the LEG and LEGS the step takes from the matrix (strategy.job-index and job-total):
-a case of a group the step's LEG_GROUPS names is the leg's it names (`postgres=0 shared_tmp=0
-systemd=0 img_overlap_inputs=0 disk_timing=0`: "stream_tools: the runner and the time-out"), and a leg such a group of the collection
+a case of a group the step's LEG_GROUPS names is the leg's it names (`systemd=0
+img_overlap_inputs=0 disk_timing=0`: "stream_tools: the runner and the time-out"), and a leg such a group of the collection
 holds takes no other case.  Every other case is dealt over the other legs, the free ones, by the
 seconds of the file the step's LEG_WEIGHTS names, dev/stream/tests/case-times.tsv (its path from the
 step's working directory, head/): a case, or the cases of another `xdist_group` together, weighs its
@@ -3990,14 +4005,14 @@ worker.  A file that cannot be read, or a line of it that is no row, fails the l
 architect chose this deal on 2026-12-10 (Dispatch issue OSSV-1029) in place of the deal by index,
 case i to the free leg at place i % (their count): by the file's seconds since its refresh of
 2026-12-10 (its header says how), over its 7,723 rows of the cases these legs run (a case with no
-row left out, as tools/oft/tests/test_ci_budget.py's model leaves it), legs 1 to 10 then weighed
-268.2 s each by them and 238.0 to 301.0 s by index.  cluster_tests' legs, whose script drops LEG_WEIGHTS,
-still deal by index ("cluster_tests").  A group LEG_GROUPS names that the collection does not hold
+row left out), legs 1 to 10 then weighed
+268.2 s each by them and 238.0 to 301.0 s by index.  cluster_tests' legs deal by the same file's
+seconds ("cluster_tests").  A group LEG_GROUPS names that the collection does not hold
 frees its leg, as in a run that inherits the step's LEG_GROUPS over other cases; where no leg is
 free (one leg, or a held group in every leg), the other cases are dealt over every leg so.  Every
 leg collects the same cases in the same order and so deals them the same: the legs together run
-each case once (dev/stream/tests/test_leg_share.py), and a leg left with no case fails.  Thirteen
-legs, leg 0 the three groups alone and legs 1 to 12 a twelfth of the other cases' seconds each, since
+each case once, and a leg left with no case fails.  Thirteen
+legs, leg 0 the pinned groups alone and legs 1 to 12 a twelfth of the other cases' seconds each, since
 a pool leg of 1 + 10 ran the same 784 cases in 100.65 to 175.03 s in c1's runs 48730664472, 48735506442 and 48738003147
 ("stream_tools: the runner and the time-out"); eleven before, since the slowest pool leg of 1 + 8
 ended at 289 s in run 48643446702, a whole run of pr.yml; nine before, since the slowest pool leg
@@ -4020,8 +4035,8 @@ Before pytest starts, this step runs the change's dev/stream/ci/code-files.sh to
 code file and the files they source or run on disk ("stream_tools: the checkout"), and a failure
 stops the tests step.
 
-THE SERIAL TAIL. The workflow's STREAM_SERIAL_CASES is shared scheduling metadata for this step
-and tools/oft/tests/test_ci_budget.py. leg_share validates each requested ID against the full
+THE SERIAL TAIL. The workflow's STREAM_SERIAL_CASES is shared scheduling metadata for this step.
+leg_share validates each requested ID against the full
 collected set before pytest's ordinary selection and the weighted deal. A missing ID fails the
 run with exit 4 and its name; collected cases still run. After the deal, its
 `--leg-alone ID --leg-alone-to FILE` writes only the leg's assigned untar comparison to FILE and
@@ -4046,7 +4061,7 @@ error during collection` -- and runs nothing: 0 of 2,011 tests on 2026-11-09 (pu
 42560175158) and 0 of 2,123 the next day (pull request 2434, run 42602367205), both for a test file
 that imported numpy, which the `ci` group does not install.  The job was red both times, and the red
 named the import, so the suite's own answer was given by nobody and every guard that lives in that
-directory (test_outside_tests_listed.py, test_repo_checks.py, test_launchers.py, test_tree_root.py)
+directory (test_repo_checks.py, test_launchers.py, test_tree_root.py)
 was silent while the job failed for another reason.  With the flag pytest reports the error, runs
 the rest, prints both counts and exits 1, so the step is still red: a collection error is a failure
 here, never a file quietly left out.  Under -n the controller goes on past a worker's collection
@@ -4075,34 +4090,23 @@ runner's CPUs, and on a runner of the self-hosted pool its pod's CPU quota, wher
 counts the node's (a leg on a 4-CPU pod started 60 workers so: Dispatch issue
 OSSV-1029; `-n auto` would count physical cores, fewer than a runner's CPUs, once psutil came in),
 each test sent to whichever worker is free, except that the tests of one `xdist_group` all go to
-one worker, one after another.  Seven groups.  `whole_tree_run`: the seven tests of
+one worker, one after another.  Five groups.  `whole_tree_run`: the tests of
 test_repo_checks_whole_tree.py that read its session fixture of that name, one run of every check
-over the whole repository (56.0 s in run 44038134305), which each worker that ran one of them would
+but tests-collect over the whole repository, which each worker that ran one of them would
 run again; the file is one of STREAM_WHOLE_TREE_TESTS (below), so this step leaves it out, and the
-group holds wherever the directory runs over more than one worker.  `postgres`:
-test_ossv_find_meaning.py and test_ossv_find_embed.py, which both write the job's Postgres service
-(`services:`, above), the first dropping its schema `public` per test, the second making a
-server-wide role and taking an advisory lock; LEG_GROUPS deals it to leg 0, the one leg with the
-service.  `shared_tmp`: the four cases of test_ossv_refusal_sweep_marks.py and the one of
-test_ossv_refusal_sweep_limits.py that run pod/sweep.py, whose shared run uses the box's own /tmp
-and then removes each name new there that its user owns: two such cases at once on two workers
-removed each other's names (Dispatch issue OSSV-737: the three files that
-test_planted_tmp_names_the_shared_run_may_not_remove_are_left_and_named plants were gone in
-stream_tools jobs 137192239818 and 137192018366); LEG_GROUPS deals it to leg 0, the hosted one,
-since pod/privtmp.py's `unshare` fails on a pool pod ("stream_tools: the runner and the time-out").
-`systemd`: test_unit_mask_rule.py's test_systemctl_reads_shape, a case for each shape but the FIFO,
+group holds wherever the directory runs over more than one worker.  `systemd`: test_unit_mask_rule.py's test_systemctl_reads_shape, a case for each shape but the FIFO,
 which run systemctl; LEG_GROUPS deals it to leg 0, the hosted one, since a pool pod has no systemd,
 and a box with no systemctl skips them.  `tree_walk`: the two tests of
-test_live_path_defaults.py and the two of test_live_search_service.py that walk every Python file of
+test_live_path_defaults.py that walk every Python file of
 the tree, whose parse test_live_path_defaults.py's parsed() keeps for its process (parsed() says
 why), so that each worker that ran one of them would parse the tree again; LEG_GROUPS does not name
-it, so leg_share deals its four cases as one unit, by their seconds summed (THE LEGS, above), to one
+it, so leg_share deals its two cases as one unit, by their seconds summed (THE LEGS, above), to one
 of legs 1 to 12.  `img_overlap_inputs`: the 13 tests of test_ossv_img_overlap.py that read one of its
 two module fixtures, each a run of the overlap harness: `run`, one whole run on the runner's
 llvm-objdump-18, and `image_k1`, one run of K1 alone on the pinned toolchain image (with its pull),
 each of which a worker that ran one of them would make again; LEG_GROUPS deals it to leg 0, the
 hosted one, since a pool pod has no docker and in GitHub Actions a missing input fails these cases
-(dev/stream/docs/tests.md, "Two test files make the inputs of their docker cases ready").  `disk_timing`: the 2
+(dev/stream/docs/tests.md, "A test file makes the inputs of its docker cases ready").  `disk_timing`: the 2
 cases of test_ossv_strict_tar.py's
 test_tree_archive_and_tar_files_take_a_global_header_of_4_kib_before_10000_members_whole_within_5_s, whose tar_files
 case bounds its wall time by the time of none; LEG_GROUPS deals it to leg 0, the hosted one, since on a pool pod
@@ -4120,8 +4124,9 @@ setup, call and teardown pass 300 s makes pytest's faulthandler print the stack 
 its xdist worker and end that worker.  The worker's end alone does not end the leg when the case
 forked a child: the controller reports the crash only when that child, which holds the file
 descriptors it inherited from the worker, exits.  Job 149455782923 of run 48631124942 (Dispatch issue OSSV-1029's c1)
-printed the stacks at 120 s, the guard's time then, `ossv-find`'s forked shard searches waiting in
-test_ossv_find_meaning.py, and then ran on until it was cancelled at 994 s.  Measured in the pod
+printed the stacks at 120 s, the guard's time then, the forked shard searches of a test of a proof
+search tool waiting, and then ran on until it was
+cancelled at 994 s.  Measured in the pod
 with the lock's pytest 9.1.1 and pytest-xdist 3.8.0, `-n 2` with the timeout at 2 s, a case that
 forks a child that sleeps 40 s: the log held `Timeout (0:00:02)!`, but the run ended only after
 40.7 s, when the child exited, with the case failed (`worker 'gw1' crashed`).  So the step has
@@ -4138,11 +4143,12 @@ then had.  BUILD found the cause (comment 356ec864-9d72-47e0-933a-27d93be25413):
 runner pods share their node's boot disk, whose 64 MiB journal caps the file creates and deletes
 of every pod on it, and one node held 14 of them.  Leg 6's step (job 155725559577) reached the
 6 minutes it then had at 98% of its 1,769 cases, 373 s, so 381 s for the leg, and 13 minutes is
-twice that, rounded up.  Under the
-stall guard ("The stall guard") a stall of github.com ends within about 90 s, so 300 s still ends
-a hang.  The slowest case of this
-step in dev/stream/tests/case-times.tsv takes 61.92 s pooled, test_ossv_verdict_job.py's
-LegSearchRowsTest case that waits about 62 s for its planted bound.  `1` is pytest's true for this
+twice that, rounded up.  Under the stall guard ("The stall guard") a stall of github.com ends
+within about 90 s, so 300 s still ends a hang.  The slowest case of this step in
+dev/stream/tests/case-times.tsv takes 83.26 s pooled, test_ossv_img_overlap.py's
+test_a_known_answer_still_comes_out_as_recorded, a case of the group img_overlap_inputs; the step's
+one serial case, the pod untar of 10,000 members, takes 51.41 s, its seconds alone, since it runs
+after the pool; its pooled column reads 92.62.  `1` is pytest's true for this
 bool option, as `true` is, and three bytes shorter ("The size of pr.yml").  With the same pod and
 versions, a case that sleeps 5 s beside one that passes, with no child, the log held `Timeout
 (0:00:02)!` and the stacks of both threads of the worker, the one case failed and the other
@@ -4160,9 +4166,8 @@ SKIPPED with its reason, XFAIL, XPASS, ERROR and FAILED, and a subtest's SUBSKIP
 SUBFAILED), and above it -rA prints what each passed case wrote, as pytest prints a failed case's.
 So the log of each run is the record of each test's result, which Dispatch issue OSSV-737's check
 c3 reads test by test (OSSV-276's architect made this part of that change on 2026-11-23).  A skip
-is named with its reason: leg 0 runs the database cases against the job's pgvector service,
-and a case that skips there again is named in the log rather than counted alone (Dispatch issue
-OSSV-686, R5).  -rA folds the skips into one line per location and reason (`SKIPPED [6]
+is named with its reason: a case that skips is named in the log rather than counted alone (Dispatch
+issue OSSV-686, R5).  -rA folds the skips into one line per location and reason (`SKIPPED [6]
 <file>:<line>: <reason>`); --no-fold-skipped names each skipped test on a line of its own.
 required names each failed test from the FAILED, ERROR and SUBFAILED lines
 ("required: each failed test").  Every pytest step of this workflow takes -rA, and so do cluster_tests' legs
@@ -4177,34 +4182,12 @@ STREAM_WHOLE_TREE_TESTS: the step leaves out (`--ignore`) each file the workflow
 lists, the test files of this directory that read the whole tree, which the stream_whole_tree_tests
 job runs instead ("stream_whole_tree_tests").
 
-THE DATABASE. The job's service `pgvector` is PostgreSQL with pgvector for the database cases of
-dev/stream/tests (OSSV_FIND_TEST_PG for bin/ossv-find's, OSSV_TEST_PG for the tool that writes its
-embeddings, set on this step). The service is pinned by digest to pg16 and uses trust
-authentication, so pr.yml writes no password. It lives as long as this job, on a runner the job
-alone uses, and holds only what the tests write.
-
-### stream_tools: the base's worktree
-
-stream_check's base step makes a worktree of the base of this change.  No later step reads it: the
-counts of bin/ and cloudbuild/ (below) are of this change's tree alone, and no count is compared with
-the base's.
-
-The base is the base of this change, as the plan job's base step reads it: the first parent of the
-merge commit GitHub built for a pull request, EVENT_BASE for a merge queue group or a push.  Its
-commit and trees are already here -- the unshallow above fetched this commit's whole history with
-`--filter=blob:none`, which keeps every commit and tree and no blob -- so this is a worktree of that
-commit, cut to five of the paths this job checks out, exactly as the plan job takes the base it
-routes by.
-Its checkout fetches the blobs it is missing in one batch, as a checkout of a promisor clone does.  A
-push that made the branch has no base (EVENT_BASE all zeros): the step then makes no worktree.  stream_check's
-step `a worktree of the base of this change` has its text in `.github/scripts/pr/stream-tools-base-tree.sh`.
-
-### stream_tools: the tests bin/ and cloudbuild/ collect
+### stream_tools: the tests bin/ collects
 
 stream_check's step `the tests each counted directory collects` runs dev/stream/tests/collected_counts.py
-over the change's tree: it prints what bin/ and cloudbuild/ collect, each as stream_outside_tests runs
-it (the rows of tests/outside_tests.tsv), and fails a file of them that will not import, naming the
-module, and a tree that lacks either directory; a tree with no pyproject.toml, and a collection that
+over the change's tree: it prints what bin/ collects, as stream_outside_tests runs
+it (the rows of tests/outside_tests.tsv), and fails a file of it that will not import, naming the
+module, and a tree that lacks the directory; a tree with no pyproject.toml, and a collection that
 pytest cannot answer, stop it with exit 2 (its docstring says what it reads and why).  tests/ has the
 same refusals in the stream tools' tests-collect check ("stream_check").
 
@@ -4233,7 +4216,7 @@ may be longer than 60 s (`statements.GIT_TIMEOUT` is 300), so the step's timeout
 not that tool's.  The step's text is in `.github/scripts/pr/stream-tools-entry-points.sh`.
 
 !cancelled(): a failure of a step above it in stream_check's leg collection (the collection, the
-base step, the counts) must not hide this answer, as a failure of the checker, which runs in the
+counts) must not hide this answer, as a failure of the checker, which runs in the
 other leg and writes nothing this step reads, must not ("stream_check").  It does read what the
 install step above put there: without `pyyaml` four subjects fail on `import yaml` inside
 src/ossv/statements.py, so a failed install is read here as four layout failures.  The install step
@@ -4248,17 +4231,17 @@ layout and is what holds it.
 
 ### stream_outside_tests
 
-The test files of dev/stream/bin/, dev/stream/branch-refs/, dev/stream/budgetwit-layer2/ and
-dev/stream/cloudbuild/ (dev/stream/tests/outside_tests.tsv), in
+The test files of dev/stream/bin/, dev/stream/branch-refs/ and dev/stream/budgetwit-layer2/
+(dev/stream/tests/outside_tests.tsv), in
 legs of their own beside stream_tools, which ran them after its own tests until Dispatch issue OSSV-737: the
 step took 700 s at the median and 805 s at
 p90 there (pull requests into main, 2026-11-16 to 17).  They read dev/stream/, .github/ and the
-files of tools/oft/ and tools/publish/ that its checkout names, of this commit and its whole
-history (below), the proofs clone below, and the `ci` group, which holds ruff; no row that runs
+files of tools/oft/ and tools/publish/ that its checkout names, of this commit, and the `ci`
+group, which holds ruff; no row that runs
 names shellcheck (a grep of the rows on 2026-11-18), so it is not fetched here.
 
 The job uses two CPUs, two files at once (the step's `--jobs "$(nproc)"`, a file a CPU; an `xdist` row's
-file gets max(4, that count) processes), in seven ordinary legs plus one hosted Docker leg.
+file gets max(4, that count) processes), in seven legs.
 The following measurements describe the earlier four-CPU layout: run 47106821910
 (Dispatch issue OSSV-1029's W12) ran this job's legs on each runner, as many files at once as the
 runner has CPUs, and dev/stream/tests/case-times.tsv held its legs' seconds on ubuntu-24.04-4core
@@ -4277,121 +4260,61 @@ tool: the job ended 10.6-12.6 minutes after lint, at 11-13 billed minutes; with 
 (one per CPU) 17.6-18.1 minutes; on 4 cores with four at once 10.4-10.9 minutes at 22 billed minutes.
 Many of these files wait on real time, not on a CPU, so three files per CPU filled that runner.
 
-In this repository the seven ordinary legs run on the pool's two-CPU set through runner_2cpu. Its public
-fallback is ubuntu-24.04. The single hosted leg uses ubuntu-24.04 in both repositories and runs the rows marked
-`hosted` alone, dev/stream/bin/test_ossv_gate_publicci.py, whose Image case runs `docker run`, which a pool pod
-cannot (Dispatch issue OSSV-1029, R7). The weights that deal the rows were measured on four CPUs.
+In this repository the legs run on the pool's two-CPU set through runner_2cpu. Its public
+fallback is ubuntu-24.04. The weights that deal the rows were measured on four CPUs.
 
-THE LEGS. A matrix of seven ordinary legs, each running `tests/run_outside_tests.py --leg K/7`, K from 0 (the
-matrix's value), and the hosted leg, `--leg hosted`: the script deals the rows a run without --leg runs (not
-the `alone` and `hosted` rows) by their seconds in dev/stream/tests/case-times.tsv, a row weighing its cases'
+THE LEGS. A matrix of seven legs, each running `tests/run_outside_tests.py --leg K/7`, K from 0 (the
+matrix's value): the script deals the rows a run without --leg runs (not
+the `exclude` rows) by their seconds in dev/stream/tests/case-times.tsv, a row weighing its cases'
 seconds pooled summed, a row the file does not time the median row, and every row 1 where the file
 times none or is not there; heaviest first, each to the leg whose rows weigh least so far
 (tools/oft/tests/parallel.py's deal, as the tests job deals its classes).  So every leg deals the
-same, and the K/7 legs and the hosted leg together run each row once (dev/stream/tests/test_outside_tests_listed.py,
-LegsHoldEachRowOnce); a leg that holds no row fails. But a row marked `split` or `split-xdist`, a file
-whose cases are short and whose whole run is over a leg's work, runs in every K/7 leg: today
-dev/stream/bin/test_ossv_job.py (`split-xdist`, over a leg's 127.7 s of work whole) and, since
+same, and the legs together run each row once; a leg that holds no row fails. But a row marked `split` or `split-xdist`, a file
+whose cases are short and whose whole run is over a leg's work, runs in every K/7 leg: today, since
 decision d9e995a1 of Dispatch issue OSSV-1029, which deals the outside files by case,
-dev/stream/bin/test_ossv_gate_publish_child.py, dev/stream/bin/test_publish_settings.py and
-dev/stream/budgetwit-layer2/test_groups_layer2.py (`split`, 73.0 s, 96.1 s and 86.7 s alone on 2
+dev/stream/budgetwit-layer2/test_groups_layer2.py (`split`, 86.7 s alone on 2
 CPUs).  For such a row the script adds
 `-p leg_share` with LEG and LEGS for the leg (dev/stream/ci/leg_share.py, which deals
 stream_tools' legs), so that each leg runs its share of the file's cases and a leg whose share is
-empty passes (tools/oft/tests/test_ci_budget.py sizes each leg so, Dispatch issue OSSV-1029).
+empty passes.
 fail-fast is off, as in stream_tools' legs: a failed leg cancels no other, which runs other rows. Each leg lasts as long as its slowest
 file (below).
 
-The job lasts as long as its slowest file, and one file of its rows runs over more processes for
-that: dev/stream/bin/test_ossv_job.py, marked `xdist` (now `split-xdist`), which
-tests/run_outside_tests.py runs as a `pytest` row with `-n P --dist load` added, P the runner's
-CPUs and 4 at least, in the same pool (one of the four), for a file whose cases
-wait on real time and share no state.  It was the job's slowest, 138 cases in 520-580 s in one
-process.  A pilot OSSV-276's architect asked for ran it so: the job took 8.0 minutes and 8 billed
-minutes (run 44508538486 and the bump after it), against 14.2 minutes and 15 billed at the same head
-without (run 44508713860); in the pod the file passed under -n 4 --dist load, 137 passed and 1
-skipped, in 266-270 s.
+The job lasts as long as its slowest file.  A file whose cases wait on real time and share no state
+can run over more processes for that: tests/run_outside_tests.py runs an `xdist` or a `split-xdist`
+row as a `pytest` row with `-n P --dist load` added, P the runner's CPUs and 4 at least, in the same
+pool (one of the four).  No row is of either kind now.
 
 The checkout: this commit's dev/stream/, which holds the rows and their runner, .github/,
-tools/budgetwit/ (above), tools/enroll/ and dev/evals/paired-run/, which with tools/oft/ and
+tools/budgetwit/ (above) and tools/enroll/, which with tools/oft/ and
 tools/publish/ hold the files of the submission-tool set that a test's submit compares with HEAD's
 blobs ("stream_tools: the checkout"), and two directories of tools/ for the files that the tests of
-dev/stream/bin/ and dev/stream/cloudbuild/ read out of the checkout:
+dev/stream/bin/ read out of the checkout:
 
 - tools/publish/: bin/test_held_match.py reads all four of held-match-cases.tsv, withheld.yaml,
   private-harnesses.txt (these two through read_held) and release_pins.py, and
   bin/test_ossv_binscan_held.py reads held-match-cases.tsv (held_cases).  Without the table both
   fail, and without tools/publish/, 4 of the tests of test_held_match.py failed and 2 skipped (run
   42460746706 of internal pull request 2283, Dispatch issue OSSV-424);
-  bin/test_ossv_gate_job_parity.py and cloudbuild/test_gate_job.py read gate-job, the publishing
-  gate's job script;
-- tools/oft/: bin/test_ossv_gate_release_internal.py reads release_tree.py, and skips its case
-  without it; bin/test_ossv_gate_publish_child.py imports unitmodel.py and model.py with the files
-  of tools/oft they import, and bin/test_ossv_cuts_key.py copies __init__.py, layout.py and
-  unitmodel.py into the trees it stages (OSSV-769, OSSV-775).
-
-The whole history of this commit, and no other branch's: dev/stream/bin/test_ossv_gate_withheld.py's
-SixHolds reads what tools/publish/withheld.yaml listed before each of six hold commits, on this
-checkout's first-parent history, and skips where the clone is shallow ("not a git checkout with its
-whole history").  stream_tools ran that file after its own tests until Dispatch issue OSSV-737 moved
-bin/'s tests here, with the history its step "this commit's whole history, and no other branch's"
-fetched: main's stream_tools passed the file's 40 tests in merge group run 45622648121, and here 39
-passed and SixHolds skipped, in the job of merge group run 45647686376 (job 139326821369), before
-this job had the step.  The step is public_rows' of that name, in pr.yml's own text: one fetch of
-this commit by name, commits and trees alone ("stream_tools: the checkout" says why the history is
-this commit's alone, and not `fetch-depth:
-0`).  It is not stream_tools' script, which also fetches the tag its checker's baselines start
-from, and which this job would run only from one more checkout, of the base.  enroll_publish_tests
-runs the same step.  main's stream_tools step of that name, the same fetch and then the tag's, took
-6 s (job 139238452168 of merge group run 45622648121, 13:28:10Z to 13:28:16Z).  Apart from SixHolds,
-no row runs git in this checkout (each makes repositories of its own, or reads other commits in the
-proofs clone).
+- tools/oft/: tests/parallel.py, whose deal run_outside_tests.py takes, and the modules that
+  bin/test_ossv_binscan_exceptions.py reads.
 
 The head checkout keeps its token (`persist-credentials: true`, as stream_tools' and public_rows'
-do), `contents: read` on this repository, for two fetches: the history step's, and the blobs git
-fetches as a test reads them.  The filter and the cone fetch the blobs of the directories at
+do), `contents: read` on this repository, for the blobs git fetches as a test reads them.  The filter and the cone fetch the blobs of the directories at
 this commit alone ("stream_tools: the checkout" says why the whole tree is not checked out, and what
-tools/oft and tools/publish weigh); SixHolds reads withheld.yaml as it was before each hold commit,
-versions the blobless clone does not hold, and git fetches each from origin, with this token.  The
-change's own code runs in this job, so it can use the token: the grant is stream_tools' and the
-proofs clone's below.
+tools/oft and tools/publish weigh).  The change's own code runs in this job, so it can use the
+token: the grant is stream_tools'.  No row runs git in this checkout: each makes repositories of its
+own.
 
-The proofs clone, for the REVIEWED case of dev/stream/bin/test_ossv_gate_proof_split.py (Dispatch
-issue OSSV-964, R6): the step "the commits of the reviewed ofts, and the blobs of their tools/oft"
-fetches into it the commits whose tools/oft that case hashes.  A tree without that test file (a
-released tree has no dev/stream/) runs neither that step nor the clone.
-
-It is not the head checkout above, which holds one commit of this branch: the case reads other
-commits.  The event's own commit at depth 1 with no blobs, and one file in its working tree.
-
-The test files outside dev/stream/tests: bin/ holds about ninety, which nothing ran until Dispatch
+The test files outside dev/stream/tests: bin/ holds more than fifty, which nothing ran until Dispatch
 issue OSSV-276, and one of them failed 23 of 24 on main after two changes of the tool it tests (#496
-and #575) that nothing saw; cloudbuild/ holds test_gate_job.py, which nothing ran until Dispatch
-issue OSSV-768; budgetwit-layer2/ holds the tests of layer 2 of tools/budgetwit's group census.
+and #575) that nothing saw; budgetwit-layer2/ holds the tests of layer 2 of tools/budgetwit's group census.
 dev/stream/tests/outside_tests.tsv names every one of them and says how it runs, or why it does
-not; tests/test_outside_tests_listed.py, in stream_tools' tests step, fails when a file is in no
-row.  A case that needs gcloud skips, and -rA prints each case with its outcome and the place and
-reason of each skip, and a file that collects nothing fails.  OSSV_GATE_REVIEWED_CLONE is the
-proofs clone above, for the REVIEWED case of bin/test_ossv_gate_proof_split.py, which the step "the
-commits of the reviewed ofts, and the blobs of their tools/oft" gives its commits, and empty in a
-tree without that file, where neither step ran. One process per file, two at once (an `xdist` or `split-xdist`
+not.  A case that needs gcloud skips, and -rA prints each case with its outcome and the place and
+reason of each skip, and a file that collects nothing fails.  One process per file, two at once (an `xdist` or `split-xdist`
 row's file over max(4, CPUs) more, its pytest-xdist processes, above): one per CPU of the runner.
 The script gives each the git identity a commit in a
 scratch repository needs, which a runner has not got.
-
-The proofs clone is outside head/, and the case reads it through OSSV_GATE_REVIEWED_CLONE.
-
-The step "the commits of the reviewed ofts, and the blobs of their tools/oft" fetches into the proofs
-clone the commits whose tools/oft dev/stream/bin/test_ossv_gate_proof_split.py hashes (its
-REVIEWED_OFTS): every commit at depth 1 with no blobs, then in one fetch the blobs of their
-tools/oft.  The tests step names this clone in OSSV_GATE_REVIEWED_CLONE, and there the case
-test_the_reviewed_hashes_are_the_ofts_of_the_reviewed_commits cannot skip: under GITHUB_ACTIONS a
-missing clone or a commit the clone lacks fails it. The step uses OSSV_GATE_REVIEWED_CLONE, not
-OSSV_GATE_CLONE, which would also start the unrelated clone cases.
-The step names no commit, because pr.yml ships in the public release: it reads the list from the
-change's test file with Python's ast (no import of the file).
-The fetch is inline in pr.yml, not a script run from base/: such a script is main's copy, so the
-pull request that adds this fetch, and its merge group, would run it without the fetch.
 
 No concurrency group of its own: the workflow's group (`pr-<number>`) already cancels a pull
 request's run when a newer push comes, and this job with it; stream_tools' group
@@ -4401,43 +4324,36 @@ run cancel each other.
 ### stream_whole_tree_tests
 
 The test files of dev/stream/tests that read the whole tree, which the workflow's
-STREAM_WHOLE_TREE_TESTS names and stream_tools' tests step leaves out: test_ossv_rust_census.py,
-which reads tools/enroll/ci/size.py ("stream_tools: the checkout"), test_ossv_unread_tables.py,
+STREAM_WHOLE_TREE_TESTS names and stream_tools' tests step leaves out: test_ossv_unread_tables.py,
 which reads git's index of every unit's proofs/ and dev/stream/data/unread-tables,
-test_repo_checks_whole_tree.py, whose
-seven tests share one run of every check of the stream tools' checker over dev/stream/ (its
-whole_tree_run; Dispatch issue OSSV-1035), 119 to 128 s of work in stream_tools' legs of run
-47025976614, most of a leg (Dispatch issue OSSV-1029), and test_ossv_submission_tools.py, which
-reads every tracked code file of the repository for the submitters and walks them to hold
-dev/stream/submission-tools.txt to its rule.  They run in a job of their own, with
-stream_outside_tests' condition, the plan's `stream_tools`: in every run whose base lists
-dev/stream/, a draft skipped by the job's `if:` (THE STREAM TOOLS).  So a change to a member of the
-list outside dev/stream/, or a new submitter outside it (tools/oft/new-submitter-probe in
-FastFilterRouteTest), runs the test that holds the list to its rule, on a pull request as in its
-merge queue group.  The run of every check reads
-tools/oft: its tests-collect check runs
-`pytest --collect-only tests` in dev/stream/
-(dev/stream/src/ossv/tools_check.py, collect_tests), which imports each test file, and
-dev/stream/tests/test_ossv_verdicts.py imports oft and oft.tests modules as it is imported, so a
-change under tools/oft/ alone can fail
-test_every_test_file_of_this_repository_yields_a_test_pytest_collects.  Dispatch issue OSSV-737's
+test_repo_checks_whole_tree.py, four of whose tests share one run of every check of the stream
+tools' checker but tests-collect over dev/stream/ (its whole_tree_run; Dispatch issue OSSV-1035;
+the run of every check was 119 to 128 s of work in
+stream_tools' legs of run 47025976614, most of a leg: Dispatch issue OSSV-1029), and
+test_ossv_submission_tools.py, which reads every tracked code file of the repository for the
+submitters and walks them to hold
+dev/stream/submission-tools.txt to its rule, and every tracked file outside projects/ and the
+Rocq sources for a CronJob declaration, of which NoScheduledJob reads those this job's sparse
+checkout holds (the cone, the top-level files, each code file and each file that a code file sources,
+runs, imports or loads) and skips each one that is not on disk.  They run in a job of their own, with
+stream_outside_tests' condition, the plan's `stream_tests`: where the slow test jobs run whole and
+the base lists dev/stream/, a draft skipped by the job's `if:` (THE STREAM TOOLS).  So a change to a
+member of the list outside dev/stream/, or a new submitter outside it, runs the test that holds the list to its rule
+in its merge queue group.  Dispatch issue OSSV-737's
 R10 asks for this job.  In ten runs at #2869's head of 2026-11-22 11:05Z (attempt 1), with the
 first two files alone, it took 0.47 to 0.67 minutes, median 0.58, and billed 1 minute each.
 
 The job uses ubuntu-24.04 in both repositories, with no pool arm, after the plan as the other stream jobs.
-The 119 to 128 s readings above were on the four-core runner. The
-first two files took 6.4 s and 1.5 s in run 44994265394. The setup steps
+The 119 to 128 s readings above were on the four-core runner. The setup steps
 (setup-python, the three wheel steps and the install) took 16 s on a cache hit in run 44966065209;
 10 minutes holds them all, the history step and a miss's
 download.  Its checkout is stream_tools' directories, so that these tests read what they read
-there ("stream_tools: the checkout": the census tool measures a binary with tools/enroll/ci/size.py,
-and every file the submission-tool list names is on disk),
-one commit, which stream_outside_tests' history step then deepens to this commit's whole history,
+there ("stream_tools: the checkout": every file the submission-tool list names is on disk),
+one commit, which its history step then deepens to this commit's whole history,
 with the token kept: the checker reads each imported file against the bytes manifest.d/'s history
 recorded, one commit deep it fails naming the file, and it fetches with that token the blobs and
 the history tag it reads and this clone has not got ("stream_tools: the checkout").  Nothing else of
-stream_tools' setup is needed here: no case of these files reads the Postgres service, its
-OSSV_TEST_PG or OSSV_FIND_TEST_PG, the `dev` group or leg_share; and the checker's shell check
+stream_tools' setup is needed here: no case of these files reads the `dev` group or leg_share; and the checker's shell check
 counts its files, which test_repo_checks_whole_tree.py reads, before it looks for shellcheck, while
 no case reads its findings, so the job has no pinned shellcheck.  The tests step first runs the
 change's dev/stream/ci/code-files.sh, with that token ("stream_tools: the checkout"); if it fails,
@@ -4452,15 +4368,16 @@ while stream_tools' `--ignore` of it is silent.  required judges it by the answe
 
 The test files of dev/stream/bin/ that stream_outside_tests leaves out
 (dev/stream/tests/outside_tests.tsv): the build-cluster runner's and the Lean build's (one process of
-each can take more than 900 s), the N6 driver's, and the build cluster's node-log recovery file (one leg).
+each can take more than 900 s), the N6 driver's, and the build cluster's node-log recovery file (2 legs).
 Until this job nothing in CI ran the build-cluster runner's or the N6 driver's, and authors ran the
 build-cluster runner's by hand in 6 build-cluster shards (pull request
 1713); the stream_tools job ran the Lean build's until its one process took over 900 s.  The plan's
 reach step names the legs, one {file, index,
 count} each, from its cluster suites table (which says what each file reads, and why its count): only
 the files whose paths, or this job, changed.  Every leg of a file collects the same cases, in
-pytest's collection order, once, and keeps every count-th of them from its own index, so the legs
-together run each case exactly once and no list of cases is kept anywhere to fall behind the file.
+pytest's collection order, once, and keeps its share of them, dealt by their seconds in
+dev/stream/tests/case-times.tsv (a case with no row at the median row), so the legs together run each
+case exactly once, whatever cases the file holds.
 The leg's step says how it picks them inside its pytest run, how many processes run them
 (PROCESSES), and which two cases run after them in a pytest process of their own, in one leg each.
 
@@ -4480,12 +4397,14 @@ By them the 24 legs then ("The reach step: the cluster suites" gives each file's
 work at 120.3 s at most and their jobs at 153 s, with each file's slowest setup in those runs
 (30 to 34 s): 72 billed minutes, US$0.864 a run.  After the refresh from run 48197955366 and the
 lake-cache export test's split, there are 30 legs: 10 for the build-cluster runner, 2 for N6 and 18 for the
-Lean build.  test_ci_budget's model puts the slowest at 117.5 s, 165.7 s on a runner 1.41 times
+Lean build.  By calculation the slowest ends at 117.5 s, 165.7 s on a runner 1.41 times
 slower, within its 180 s work budget.  The node-log file of pull request 5159 adds 1 leg, 31 in
 all.  Dispatch issue OSSV-1113's refresh of the four files' rows, whose cases start their programs
 through the tools bootstrap, sets 20, 10 and 36 legs and keeps the node-log file's 1, 67 in all
 ("The reach step: the cluster suites" gives each file's model); the build-cluster runner's 22 legs and the Lean
-build's 39 since Dispatch issue INFRA-9602 make 72, and the node-log file's 18 make 89.  Each leg takes the
+build's 39 since Dispatch issue INFRA-9602 make 72, and the node-log file's 18 make 89.  The build-cluster
+runner's 23 since Dispatch issue OSSV-276's split of a case make 90.  26 since most of the four files' cases were
+deleted: 7, 2, 2 and 15.  Each leg takes the
 pool's 4-CPU set in this repository
 and ubuntu-24.04-4core in the public one, by the plan's constant output runner_4cpu (the reach step's marked block:
 "tests", RUNNER).
@@ -4496,19 +4415,22 @@ repositories, and a runner has none): GitHub Actions' own bot's, whose noreply a
 shape of address lint's private-data rule takes. One collection of the file a leg: cluster-leg.sh loads
 the pytest plugin leg_share, dev/stream/ci/leg_share.py beside it (that directory on PYTHONPATH, then
 -p), which keeps the leg's cases in the pytest run that runs them, as each leg of stream_tools does
-("stream_tools: the tests step"), but by index: the script unsets LEG_WEIGHTS, by whose file's
-seconds the plugin deals stream_tools' legs, whatever run it is in.  The plugin's hook wraps the
+("stream_tools: the tests step"), and by the same seconds: the script sets LEG_WEIGHTS to
+tests/case-times.tsv, whatever run it is in, so a case added to a file moves the others only by its
+weight, where a deal by index would move each case after it to another leg.  The plugin's hook wraps the
 others (wrapper, tryfirst), so after they return it sees the order `--collect-only -q` prints, after pytest's own
 reordering of parametrized cases and after --deselect (dev/stream/conftest.py has no hook, and
 pytest-xdist, the one plugin the `ci` group adds, only renames ids, under --dist loadgroup); it
-keeps case i (from 0) when i % LEGS == LEG, but a case of an `xdist_group` in the leg of its group's
-first case (no cluster file marks one today), reports the others to pytest as
+deals each case, or an `xdist_group`'s cases together (no cluster file marks one today), by its
+seconds pooled there, the heaviest first to the leg whose cases weigh least so far, keeps its own
+share, reports the others to pytest as
 deselected and prints how many it keeps. PROCESSES is how many processes run the leg's cases: 1 runs
 them in pytest's own process, with no -n; a count above 1 runs them over that many pytest-xdist
 workers (-n PROCESSES --dist load; the step above installs pytest-xdist with the rest of the `ci`
 group).  Each worker collects the file itself and loads the plugin (xdist gives its workers the -p
 options, sys.path and the environment), and so keeps the same cases, which are a function of the
-order alone; xdist stops a run whose workers collect different cases.  It is 4, a worker per CPU of
+collection and the weights file alone; xdist stops a run whose workers collect different cases.  It is 4,
+a worker per CPU of
 the job's 4-core runner (its `runs-on` says what that measured).  The build-cluster runner's cases wait on
 real time (one sleeps 3 s and expects a process still running, one expects 12 processes to pass
 within 90 s), so a count above 1 was kept only once three runs of each file over it gave the same
@@ -4516,14 +4438,15 @@ outcomes as one process, but for two cases, which run alone. The cases that run 
 `alone`, each with why) pass in one process and fail under xdist (Dispatch issue OSSV-737's scratch
 runs; OSSV-276's architect, Envoy message cbeb71d1): the xdist part deselects them by the same full
 node ids (--deselect), and after it a plain pytest process (no -n) runs this leg's share of those of
-its file, as the plugin keeps it over them (the one of index i, from 0, in the order `alone` names
-them, when i % LEGS == LEG), so each runs in exactly one leg; a leg whose share holds none of them
+its file, as the plugin keeps it over them (dealt by their seconds pooled, as the others are), so
+each runs in exactly one leg; a leg whose share holds none of them
 has nothing to run there (pytest's exit 5), which is no failure.  Every leg of the file names all of
 that file's ids to that run, so an id that names no case (a case renamed or removed) fails each of
 them: pytest exits 4 on a node id it cannot find, where a --deselect of one is silent (both measured
 in the pod with the lock's pytest 9.1.1).  Both parts run, and the leg fails when either does. A
-collection that fails, or a leg left with no case in its xdist part (pytest's exit 5, which the
-plugin names), fails the leg; -rA names each case with its outcome, a skipped one with its reason
+collection that fails, a weights file that cannot be read, or a leg left with no case in its xdist
+part (pytest's exit 5, which the plugin names), fails the leg; -rA names each case with its outcome,
+a skipped one with its reason
 ("stream_tools: the tests step", -rA), and --durations=0 prints each case's time, which is what the
 leg counts above were measured from.
 
@@ -4539,15 +4462,14 @@ before pytest exits with the case in the stack. Either fails the leg, as a hang 
 script still runs its other part.
 
 170 s is three times the slowest measured case, rounded up to the next ten.  Of the cluster
-files in dev/stream/tests/case-times.tsv, the slowest is
-bin/test_ossv_lean_build.py::test_resume_refuses_with_exit_2_before_any_submit: 51.38 s pooled,
-21.95 s alone (the build-cluster runner's slowest is 37.74 s, the node-log file's 22.02 s, N6's
+files in dev/stream/tests/case-times.tsv, the slowest was a case of bin/test_ossv_lean_build.py: 51.38 s
+pooled, 21.95 s alone (the build-cluster runner's slowest is 37.74 s, the node-log file's 22.02 s, N6's
 13.44 s).  The logs' --durations=0
 lines from #4211's pull-request runs 48867649355 and 48837212531
 give a later measurement: a case's setup, call and teardown summed, which is what the guard
-counts.  Each run passed all 30 legs on linux-4cpu-ephemeral.  The slowest case was
-bin/test_ossv_lean_build.py::test_a_build_past_the_cut_renders_main_once_in_the_build_cluster_and_reads_the_shared_render_after,
-56.2 s in run 48837212531's leg (test_ossv_lean_build.py, 10), and 49.6 s in run 48867649355.
+counts.  Each run passed all 30 legs on linux-4cpu-ephemeral.  The slowest was another case of
+bin/test_ossv_lean_build.py, 56.2 s in run 48837212531's leg (test_ossv_lean_build.py, 10), and 49.6 s
+in run 48867649355.
 Since 56.2 s is over 40 s, the guard is 3 x 56.2 = 168.6 s, rounded up to 170, not the 120 s
 default.  The guard needs the lock's pytest 9.1.1, which this job installs as stream_tools does.
 
@@ -4570,12 +4492,12 @@ runner, leg (test_ossv_n6.py, 0) of run 50561017203 (job 156011617809) reached t
 step then had at 90% of its 396 cases, so 400 s for the leg, and 14 minutes is twice that, rounded
 up (Dispatch issue OSSV-1029, comment 1ee6a4e9-830f-41d1-9849-d67e8b64183b).  The other steps
 together took 17-56 s, median 27 s, so the step and the rest need 14 + 2 minutes, past the 10 the
-job had: the job's limit, a ceiling of CI rule 15, is the larger of 45 minutes and its longest
-finished leg in the 7 days 2026-12-13 to 2026-12-19, 7.35 minutes (run 50419929933), rounded up
+job had: the job's limit is the larger of 45 minutes and its longest finished leg in the 7 days
+2026-12-13 to 2026-12-19, 7.35 minutes (run 50419929933), rounded up
 to the next 5 (comment 0fa09203-e112-4e09-b81a-d32bab1dfbe5).
 
-The job's checkout is dev/stream/, tools/oft/, tools/enroll/, tools/publish/ and
-dev/evals/paired-run/, one commit, and the root's .gitignore: the last three directories hold the
+The job's checkout is dev/stream/, tools/oft/, tools/enroll/, tools/publish/, buck2/internal/ci/ and
+buck2/internal/proxy/, one commit, and the root's .gitignore: the last four directories hold the
 files of the submission-tool set outside the first two, so that the tools decision of each submit
 of the tests reads no index ("stream_tools: the checkout").  The tests read their files of bin/,
 conftest.py and pyproject.toml, and no history, and bin/test_ossv_n6.py copies __init__.py,
@@ -4590,19 +4512,17 @@ loads the plugin and holds the `alone` list and the runs above ("The size of pr.
 ### controls
 
 tests/check.sh in the checker image release.yaml's images.checker names (the plan's `checker`): the
-script's own tests and the positive, negative and
-instance controls after `dune build --root . @theories/default @tests/default`, and the mutation
+positive, negative and instance controls after `dune build --root . @theories/default @tests/default`, and the mutation
 controls of tests/mutate.py (tests/README.md). The reach step uses the same input rule for a pull
 request's own run and its merge group ("The reach step: the controls and lps_pin").
 
 THE PARTS. Three containers run side by side in one job. Two run `tests/check.sh --part`
-(tests/README.md): `build+controls`, which builds first and then runs the script's own tests and the
-controls, and `mutate:0/1`, the mutation controls with tests/test_mutate.py, which need no build.
-Each control and each mutation kind runs in exactly one part (tests/test_check.py and
-tests/test_mutate.py hold it), and each part prints its own closing line, which counts only what it
-ran. The third, `scripted`, runs tests/scripted/check.sh in the checker for its registered
-`3de439ea` process model. The scripted halves need its native path walk, which the release model
-lacks.
+(tests/README.md): `build+controls`, which builds first and then runs the controls, and
+`mutate:0/1`, the mutation controls, which need no build.
+Each control and each mutation kind runs in exactly one part, and each part prints its own closing
+line, which counts only what it ran. The third, `scripted`, runs tests/scripted/check.sh in the
+checker for its registered `3de439ea` process model. The scripted halves need its native path walk,
+which the release model lacks.
 
 Each part waits only for its own image. The controls step waits for every part, even when another
 fails, then prints each part's complete pull and container output in its own log group, in part
@@ -4630,12 +4550,10 @@ THE CONTAINERS. Every part uses `docker run --network none` as the runner's UID 
 container reads its input tree read-only. No container receives a credential or the runner's
 environment as a whole.
 
-tests/check.sh checks its instance controls with `python3 -m oft.check --instance-control`
+tests/check.sh checks its negative and instance controls with `python3 -m oft.check`
 (tests/README.md), and oft check imports PyYAML, which the checker image lacks. The change's own
 requirements, hash-pinned for CPython 3.12, go into a folder the containers read on PYTHONPATH.
-Every container gets GITHUB_REPOSITORY_ID, which check.sh reads (in the public repository it runs
-the controls alone, and everywhere else its own harness and tests/mutate.py's too:
-tests/check.sh, harness_runs). The ordinary containers also get PART, their part's name.
+The ordinary containers also get PART, their part's name.
 
 THE TIMEOUT. The job keeps 45 minutes: the larger of 45 and its longest finished run over
 2026-11-27 to 2026-12-03, 8.53 minutes (run 47151783821), rounded up to the next five (R9 of
@@ -4659,14 +4577,14 @@ image from these files on main alone, and attests each build.  theories/ is the 
   files;
 - the image release.yaml names to images.yml's build attestation, made on main;
 - on a repin (the plan's checker_repin: images.checker, images.checker_build or rocq.version is not
-  the base's; in release-check.yml, not the one main pinned before the push, or the parent's on a
-  run by hand), the image to this change's build definition by the rollback rule, and it holds each
+  the base's), the image to this change's build definition by the rollback rule, and it holds each
   opam package OPAM_PACKAGES pins, at its version (or a fork build record's, held to those by
   images.yml).  With a record, the rocq labels name its release; with none, there are none: a fork's
   checker is pinned with its record.  The digest is one image manifest's, not an index's or list's,
-  which name an image per platform (R3 of OSSV-135).  Comparing with this change, not only the
-  attestation's commit, refuses a rollback to an older reviewed definition's image: stock Rocq 9.2.0
-  accepts public proofs of False (Dispatch issue OSSV-644);
+  which name an image per platform.
+  Comparing with this change, not only the attestation's commit, refuses a rollback to an older
+  reviewed definition's image: stock Rocq 9.2.0 accepts public proofs of False (Dispatch issue
+  OSSV-644);
 - when theories/ changes or the image moves, the image's own model files to LPS_TREE_SHA256, and this
   change's theories/ to compile in that image;
 - each model and checker image a project or a harness names, as release.yaml's are (the base's
@@ -4703,6 +4621,11 @@ on 2026-11-08.  The checkout
 holds theories/ with the dune-project that declares its package, release.yaml and toolchain/ for the
 two pins, and each project.yaml, harness.yaml and tools/oft/model.yaml as data.  Not the tree: no
 other dune file takes part in `dune build @theories/default`, and the proof libraries are gigabytes.
+
+THE SCRIPTS.  Nine steps run a script lps-pin-*.sh of the base: in pr.yml from .github/scripts/pr/, in
+release-check.yml from workflow_steps/lps-pin/, which a step first fills from .github/scripts/pr/ where
+the base holds the script there.  tools/oft/tests/test_workflow_verdicts.py holds the two copies of
+each script to one text, so a change to either is a change to both.
 
 THE NETWORK READS.  Each image's attestation step runs `gh attestation verify` itself, inline, with
 three tries, 10 and 20 s apart, for a passing error of the API or the registry, so each read fails
@@ -4767,8 +4690,8 @@ output is empty.
 The largest timed unit's records step took 192 s on the four-CPU
 pool (run 48210567144, job 147986378956) and 203 s on ubuntu-24.04-4core (run 48197955366, job
 147943646570). In that pool run the records step took 86 s for curl/fuzz_bufq, 50 s for curl/fuzz_fnmatch
-and 51 s for libreac/fuzz_scene; the tests' leg took 11 s in records and 101 s in dev/licence tests.
-Those are records-step times, excluding setup. --check starts its two runs together,
+and 51 s for libreac/fuzz_scene; the tests' leg took 101 s in dev/licence tests.
+None of these times holds the setup. --check starts its two runs together,
 each measuring files with half the CPUs nproc counts (made_from.py's cpus and processes), two processes a
 run on four CPUs.
 
@@ -4779,23 +4702,17 @@ with no guard, the whole tree.  The restore of main's object store (images.yml's
 it runs only for the whole tree, where the plan writes no checkout_filter: the blobless checkout's
 records step fetches each blob it reads in one `git fetch`, and before that checkout the restore took
 44 to 85 s on the pool and 18 to 30 s hosted, and the checkout after it 24 to 60 s and 17 to 24 s
-(runs 48210567144 and 48197955366).  Then the records step first runs the base's `pr_checkout.py
-made-from`, which adds from committed blobs what the leg's --check reads: its unit's proofs/ and
-images/dune, every unit's made_from.py and made-from.tsv, the .v files of other units that the unit's
+(runs 48210567144 and 48197955366).  Where it may run, a runner with the git cache's route takes
+the store from the cache first, and the restore runs only where the cache gave none
+("whole_tree_lint", THE GIT CACHE).  Then a unit's leg runs the records step, which first runs the base's
+`pr_checkout.py made-from`: it adds from committed blobs what the leg's --check reads: its unit's proofs/
+and images/dune, every unit's made_from.py and made-from.tsv, the .v files of other units that the unit's
 files it decides name (made_from.py's far_named), and the copy and the source of each row decided by
 score (RULE) of every record, fetched with the job's token in git's environment alone and checked by
-the base's guard.  The tests' leg runs the records step too, with both lists [], so that it checks no
-unit: its preparation gives the tests of dev/licence/ what they read beyond the patterns, every
-unit's made_from.py (test_made_from.UnitFile's check of each unit file; on the patterns alone it
-fails, "no unit file under head/projects").  At the merge of main into #4211 (2026-12-08,
-in a Legion pod, every object already local) that preparation took 15.2 s and gave 1,214 files
-(32.7 MB), and the 355 tests then passed.  Until that merge a paths step of each unit's leg added the
-other units' files, by the base's generator; in P-made_from it added 179 far
-paths and 503 copy paths for curl/fuzz_bufq, 0 and 825 for curl/fuzz_fnmatch, 58 and 886 for a third
-unit and 0 and 1011 for libreac/fuzz_scene, in 5 to 9 s.
+the base's guard.  The tests' leg needs only what its checkout holds, and skips that step.
 
-WHAT STARTS IT.  The plan's reach step, by its fast filter (a slow job: on a pull request of the
-internal repository by its path rule, and the merge queue group runs it whole).  Its block between
+WHAT STARTS IT.  The plan's reach step, by its fast filter (a slow test job: no pull request of the
+internal repository starts it, and the merge queue group runs it whole).  Its block between
 `# made-from records` and `# end of made-from records` names the units in two lists, each unit with a
 record in one of them (Dispatch issue OSSV-737):
 
@@ -4805,9 +4722,8 @@ record in one of them (Dispatch issue OSSV-737):
   proofs/provenance/, or to its images/dune, whose head tree holds a made_from.py or a made-from.tsv
   under its proofs/provenance/.
 - proofs only: a unit of made_from_proofs, each other unit whose head tree holds a made-from.tsv
-  under its proofs/provenance/: where the slow jobs run whole, whether the change touches its
-  proofs/ (Dispatch issue OSSV-348) or not; on a pull request of this repository, only one whose
-  proofs/ the change touches.
+  under its proofs/provenance/, whether the change touches its proofs/ (Dispatch issue OSSV-348) or
+  not.
 
 The job runs when made_from is true (made_from_units is not empty, or the change starts the tests'
 leg alone: "The reach step: the made-from records"), or when made_from_proofs is not
@@ -4970,7 +4886,7 @@ collecting step fails a run whose lint failed (Dispatch issue OSSV-1029, P6).  w
 plan's `repository_lint`;
 enroll_publish_tests: the plan's answer of that name, also where whole_tree_lint starts, since the
 two run side by side (each job's `if:`);
-stream_outside_tests and stream_whole_tree_tests: stream_tools, whose condition each has.
+stream_outside_tests and stream_whole_tree_tests: stream_tests, whose condition each has.
 A job its condition started fails this step when it failed, was skipped, was cancelled or left no
 result, and a job its condition did not start fails it when it ran and failed or was cancelled; the
 step names each such job.
@@ -4984,13 +4900,14 @@ collecting step.
 
 Each failed test of this run, and its job (Dispatch issue OSSV-737): the steps above name the jobs
 that did not pass, and the tests that failed are in those jobs'
-logs, which this step reads so that a red run names them in one place.  The test jobs write their
-failed tests to their logs and nowhere else: a matrix leg's job outputs overwrite each other's, and
-an artifact would take a step in every test job. So this job reads this run's own jobs, with the
+logs, which this step reads so that a red run names them in one place.  No later job can read another
+job's summary ("A failed test in the job's summary"), a matrix leg's job outputs overwrite each
+other's, and an artifact would take a step in every test job. So this job reads this run's own jobs, with the
 job's token (actions: read, above), in two reads and no other: the list of this run attempt's jobs,
-every page (one of the 60 newest pull request runs held 37 jobs, more than the API's default page of
-30, and the fetch-drafts legs alone may be 256, more than a page of 100), and the log of each job or
-matrix leg of that list that failed, by the id the list gives.  The parser is inline here, as the
+every page, 30 to a page (one of the 60 newest pull request runs held 37 jobs, more than one page, and
+the fetch-drafts legs alone may be 256; pages are no larger, since GitHub answers a page of 100 with
+HTTP 502 for a large run of which a job ran again), and the log of each job or matrix leg of that list
+that failed, by the id the list gives.  The parser is inline here, as the
 runner of every judging step is the base's or pr.yml's own ("A base that moved under a run" says why): it
 runs no code of the change and reads the logs as text.  In each log, its timestamps dropped, it
 names: unittest's `FAIL:` and `ERROR:` lines; tools/oft/tests/parallel.py's `FAILED (n):` list (a
@@ -5005,6 +4922,33 @@ escaped as the strip check's escape() does: the runner reads the old `##[` form 
 command anywhere in a plain line. failure(): only when a step above failed, so a green run makes no
 read that could fail it.  Its exit is 1 only when a read failed, so that a list it could not
 complete says so; the job has failed either way.
+
+### A failed test in the job's summary
+
+A failed test of a slow test job names itself in the summary of its job, on the run's page, with the
+command that runs it alone from the top of a checkout.  An author sees most of these failures first
+in a merge queue group ("What runs where").  A failure of no single test, such as a class whose setup
+fails, a file that does not import or a process that ends with no report, is named by its class or
+its file, or by its folder where nothing smaller is known.  These write the text:
+
+- tests and enroll_publish_tests: the pool, tools/oft/tests/parallel.py;
+- stream_tools, stream_whole_tree_tests, cluster_tests and the `pytest` rows of stream_outside_tests:
+  dev/stream/conftest.py;
+- each other failed row of stream_outside_tests, by its file: dev/stream/tests/run_outside_tests.py;
+- made_from: .github/scripts/pr/made-from-records.sh, each unit that its `--unit-file` or its `--check`
+  failed or that is refused for where its files are, and made-from-tests.sh beside it, each failed test
+  of dev/licence/ and, of a run that was stopped, the test that it was in.  Both run from the base, so a
+  change to their text shows in the runs after its merge;
+- controls, by part: the job's last step.
+
+Each writer holds these rules.  It takes GITHUB_STEP_SUMMARY out of the environment that its tests
+get, since some tests start a planted failing run, which would name a test that did not fail.  It
+names 100 tests at most, since GitHub drops a step's summary of more than 1 MiB.  A summary that
+cannot be written changes no verdict.  The pool and pytest name there, as if it had failed, what runs
+now, a class of the pool or a test of pytest, before that a folder or a file whose tests they collect,
+and take each name out as it ends, so a run that is killed leaves the failures before it and the names of
+what it was in.  The pool's `--holds` writes on a failure alone, by one append, since a step can ask in
+several processes at once.  tests/test_failed_test_summary.py holds them over planted failures.
 
 ### main-gate
 
@@ -5047,8 +4991,7 @@ run named `.github/workflows/pr.yml` and no job starts (the start of this sectio
 check main-gate never reports and the merge queue cannot merge the pull request.  So
 [`.github/workflows/workflow-size.yml`](../../.github/workflows/workflow-size.yml), a workflow of its
 own that still starts then, runs the same step on every pull request and merge queue group, and
-main's required checks name it as well as main-gate;
-[`tests/test_workflow_size.py`](tests/test_workflow_size.py) holds the two texts equal and runs them
+main's required checks name it as well as main-gate
 (Dispatch issue OSSV-841).  The limit drops to 450,000 bytes once OSSV-841 moves the long run
 scripts out of pr.yml, which leaves it about 290,000 bytes.
 
@@ -5071,8 +5014,8 @@ than once or at length:
   above);
   [`tests/test_pr_scripts.py`](tests/test_pr_scripts.py) holds each call to its shape.
 
-The first three are under dev/stream/.  The stream jobs run in every run but a draft (THE STREAM
-TOOLS), so every run that changes any of them runs every job that calls them.  The steps before the
+The first three are under dev/stream/.  Slow test jobs alone call them, so a change to one of them runs
+first in its merge queue group, in every job that calls it ("What runs where").  The steps before the
 jobs' installs are pr.yml's own text or the base's copies of its scripts under .github/scripts/pr/,
 so no other code of the change runs before the install.
 
@@ -5096,18 +5039,23 @@ which counts against none, and goes on only with 3000 calls or more left this ho
 [`.github/workflows/stall-guard.py`](../../.github/workflows/stall-guard.py) through GitHub's contents
 API with the job's token (curl's own connect and total timeouts, 3 retries in a bounded time), at the
 run's commit, or at main in a job that holds id-token, which runs no file of the change, and starts
-it.  The relay listens on 127.0.0.1, and git reaches it through the setting
+it.  The step of each job of ci.yml names main to it, since later steps of the job hold a token that the
+guard could read, and the step of each job of native-merge-group.yml the workflow's own commit.  Both take
+from the guard, whose processes run on beside a sign-in, the two variables by which a process asks GitHub
+for the job's ID token.  The relay listens on 127.0.0.1, and git reaches it through the setting
 `http.https://github.com/.proxy` in git's global configuration (below), which actions/checkout copies
 into its own configuration and every later git command of the job reads, a lazy fetch included.  It
 passes each CONNECT to github.com:443 through as it is, so TLS stays between git and GitHub, and keeps
 the bytes the client sends before GitHub's first byte: when GitHub sends no byte within 30 s of an
 attempt's start, the TCP connect included, it sends the same bytes on a new connection (another of
 GitHub's addresses), at most 3 attempts in all, and then closes the client's connection, so git fails
-after about 90 s rather than 300.  Once GitHub has answered, the relay copies both ways with no time
-limit, so it never cuts a fetch while the server builds a pack.  The step prints a line that names the
-include form the start took, the kernel's release and its `kernel.pid_max`, then one line that starts
-`git-guard: started`, with the API's `x-ratelimit-limit` and `x-ratelimit-remaining`; the relay's
-log, `$RUNNER_TEMP/git-guard.log`, has a line for each attempt.
+after about 90 s rather than 300.  Once GitHub has answered, the relay copies both ways and ends a slow
+connection of two fetches of actions/checkout alone, which are tried again ("The stall guard: a
+connection that goes bad after the answer", below); every other fetch has no time limit.  The step
+prints a line that names the include form the start took, the kernel's release and its
+`kernel.pid_max`, then one line that starts `git-guard: started`, with the API's `x-ratelimit-limit`
+and `x-ratelimit-remaining`; the relay's log, `$RUNNER_TEMP/git-guard.log`, has a line for each
+attempt and one for the end of each connection that GitHub answered.
 
 The setting ends with the guard's supervisor, the process that holds the relay's port.  The
 supervisor writes it into a file of a private folder that it makes in the log's folder, and
@@ -5123,10 +5071,10 @@ way round; git fails on EACCES.  So before it starts the supervisor, the start p
 at most 1 s: a child of its own holds a file in both ways and exits, and the start reads both paths
 while the child lives and again once it has exited, before it reaps it.  It takes the first form,
 `cwd` before `fd`, that it read while the child lived and that answered ENOENT once it had exited;
-where neither does, it names nothing and its warning gives each form's answer.  Each GitHub runner
-class that starts the guard (`ubuntu-24.04`, `ubuntu-24.04-4core`, `ubuntu-24.04-16core`,
-`ubuntu-slim` and `linux-2cpu-ephemeral`) takes `cwd`; a development pod, under gVisor, takes
-`fd`.
+where neither does, it names nothing and its warning gives each form's answer.  Each runner class that
+starts the guard (`ubuntu-24.04`, `ubuntu-24.04-4core`, `ubuntu-24.04-16core`, `ubuntu-slim`, the
+`linux-*-ephemeral` classes and `linux-16cpu-microvm`) takes `cwd`; a development pod, under gVisor,
+takes `fd`.
 
 The guard fails no job by itself.  A budget under 3000, a failed read or start, or a `NO_PROXY` that
 would send github.com around it, writes a `::warning::git-guard: not started: <why>` line and names
@@ -5136,14 +5084,16 @@ port when it ends, since actions/checkout's copy of the configuration still name
 cannot (the relay ended more than 3 times in 60 s, a fork failed, or it got SIGTERM), it first
 withdraws the setting: it renames an empty file over the setting's file, so that the path still
 answers, with nothing in it, and for `fd` it points N at `/dev/null`; git then connects directly,
-through actions/checkout's copy too.  Then it takes its include line away, within 3 s, and exits.  It
-leaves the emptied file and its folder in `$RUNNER_TEMP`, which the runner empties after the job:
-git checks that an include's path exists before it opens it, and fails where the path goes missing
-between the two.  A start whose supervisor does not name the relay within 10 s gives up: it ends the
-supervisor's session by SIGTERM, and SIGKILL after 4 s, and takes away each include line under
-`/proc/<supervisor's pid>/` within 3 s.  Each `git config` of the guard that reaches its time gets
-SIGTERM, on which git removes its lock file, and SIGKILL 1 s later, so no stale `~/.gitconfig.lock`
-fails a later `git config --global` of the job.
+through actions/checkout's copy too.  Then it takes its include line away, within 3 s, closes its
+port, says in the job's log that the guard is gone, and exits.  It waits at most 10 s for a step
+that takes that line, and after a SIGTERM not at all.  It leaves the emptied file and its folder in
+`$RUNNER_TEMP`, which the runner empties after the job: git checks that an include's path exists
+before it opens it, and fails where the path goes missing between the two.  A start whose supervisor
+does not name the relay within 10 s gives up: it ends the supervisor's session by SIGTERM, and
+SIGKILL after 4 s, and takes away each include line under `/proc/<supervisor's pid>/` within 3 s.
+Each `git config` of the guard that reaches its time gets SIGTERM, on which git removes its lock
+file, and SIGKILL 1 s later, so no stale `~/.gitconfig.lock` fails a later `git config --global` of
+the job.
 
 A start step that gives up takes at most about 75 s: STALL_GUARD's two API reads, about 26 s each,
 since a read that ends with no answer starts no guard (`--retry-max-time 12` stops curl deciding on
@@ -5165,8 +5115,8 @@ Three cases fail a git where the guard should fail open, each with its bound or 
   descriptor N, so git skips the include then.  Linux reuses a freed pid only after its cyclic
   allocation wraps, from 300 (`kernel/pid.c`, `alloc_pid`), so this cannot happen in a job whose
   machine starts fewer than about `kernel.pid_max` − 300 processes after the guard's start: about
-  4,194,004 on `ubuntu-24.04` and its larger classes and on `linux-2cpu-ephemeral`
-  (`kernel.pid_max` 4194304), and about 32,468 on `ubuntu-slim`, whose job has a pid namespace of its
+  4,194,004 on `ubuntu-24.04` and its larger classes, on the `linux-*-ephemeral` classes and on
+  `linux-16cpu-microvm` (`kernel.pid_max` 4194304), and about 32,468 on `ubuntu-slim`, whose job has a pid namespace of its
   own with `kernel.pid_max` 32768.  The start's line gives each job's `kernel.pid_max`.
 - The supervisor's exit itself.  A git that reads its configuration in the microseconds of the
   supervisor's exit, between the kernel's release of its memory and of its files and working folder,
@@ -5177,31 +5127,28 @@ Three cases fail a git where the guard should fail open, each with its bound or 
 - A git of another uid, gid or user namespace.  A git that reads the job's global configuration but
   fails the kernel's ptrace read check of the live supervisor, one of another uid or gid, in a user
   namespace (`unshare -r`), or with fewer capabilities, fails every command, local ones too, while the
-  guard runs.  No job runs one: the docker runs of pr.yml and search-rows-rocq.yml pass `HOME=/tmp`,
+  guard runs.  No job runs one: the docker runs of pr.yml pass `HOME=/tmp`,
   and root, as in repo-pair-preview.yml's `jar` container, passes the check.  A step that runs such a
   git gives it a global configuration of its own, with `GIT_CONFIG_GLOBAL`.
 
 The run's own copy runs, as the run's own pr.yml does: the file is under .github/workflows/, where a
 GitHub App can change a file only with the Workflows permission, as it can pr.yml, and lint admits it
 there by its exact path (LINT_ONLY_HAND).  [`tests/test_git_guard.py`](tests/test_git_guard.py)
-runs it against a listener that never answers TLS, with the unguarded control that waits, and
-against a git server whose first connection is silent, and runs each way that the start and the
-supervisor end, each kill and give-up included.  Its classes of those ends run once with the form
+runs it against a listener that never answers TLS, with the unguarded control that waits, and against a
+git server whose first connection is silent.  Its classes of the supervisor's end run once with the form
 that the probe takes and once more with the other form (`--form`), so that each kernel runs both
 forms' files.  GitHub's Linux runners take the `cwd` form, so no CI job runs the `fd` form's case of a
 supervisor killed and not yet reaped
 (`test_a_supervisor_and_its_relay_killed_together_leave_git_a_direct_path`): a change to the `fd`
 form runs `test_git_guard.py` in a development pod too.
-[`tests/test_git_guard_workflows.py`](tests/test_git_guard_workflows.py) holds each job to the step.
 
 Jobs with no step: pr.yml's `check_route_restarts` (`continue-on-error`, and its one checkout ends at
-its own `timeout-minutes: 1`, under a limit of the job's steps that a test holds); the jobs of
+its own `timeout-minutes: 1`, under a limit of the job's steps that a test holds); and the jobs of
 held-content.yml, pin-coherence.yml and statement-freeze.yml, which run only in
-theorem-labs/oss-verify-proofs; and gateway-model-group.yml's `build`, `mutants` and `gather`, held to
-gateway-model.yml's steps by dev/gateway-model/tests/workflow.py.  repo-pair-preview.yml's steps each
+theorem-labs/oss-verify-proofs.  repo-pair-preview.yml's steps each
 have a limit and each job's limit is their sum, so its start steps have `timeout-minutes: 2`, which
 holds a start step's worst case above.
-release-check.yml runs on no merge group, but its `lps_pin` is pr.yml's job step for step, start step
+release-check.yml runs on no merge group, but its `lps_pin` has each step of pr.yml's job, start step
 included, so it holds pr.yml's `STALL_GUARD` too.
 
 A git command that reads no global configuration does not see the setting, so a tool that gives git
@@ -5212,11 +5159,94 @@ the guard's include, it passes on `include.path=<that file>`, so that the settin
 with the supervisor; where the value is in a file of its own, it passes on the value; and where there
 is none, nothing.  `tools/publish/fetch-refs` holds the helper, `pass_guard_proxy` (with
 `guard_proxy_entry`), which `fetch-refs` uses and which `checkout_env` of
-`tools/publish/tests/support.py` and of `tools/enroll/tests/hermetic.py` and `git_env` of
-`dev/stream/tests/test_search_rows_check_unit.py` load from its path.
+`tools/publish/tests/support.py` and of `tools/enroll/tests/hermetic.py` load from its path.
 `.github/scripts/pr/check-statements.sh`, which the public repository runs, whose tree holds no
 `tools/publish/`, and `repo-pairs/copybara/build.sh`, which is bash, keep their own copy of the same
 command and its three outcomes.  A runner whose `NO_PROXY` covers github.com gets no guard.
+
+#### The stall guard: a connection that goes bad after the answer
+
+GitHub can also answer at once and then send a pack at about 100 kB/s in place of 5 MB/s or more, or
+stop.  A new connection cures it.  A relay that ends such a connection helps only where the fetch is
+tried again: once a byte of the pack has come, git fails with `early EOF` and tries nothing itself.
+So the relay ends a connection of two fetches alone, both of `actions/checkout`, and never the last
+try of either:
+
+| Fetch | Who tries it again | Ended before its pack begins | Ended once its pack has begun | Never ended |
+|---|---|---|---|---|
+| the lazy fetch of the `git checkout` of a clone's first checkout | git, which asks each promisor remote in turn: two extra names of the repository, then `origin` | after 60 s | under 1 MB/s over 30 s | the try from `origin`, and each fetch of that `git checkout` after it |
+| the action's own `git fetch` | the action, 3 tries, 10 to 20 s apart | never: GitHub can build the pack of a whole tree for 5 minutes | under 1 MB/s over 30 s | the third, and each one after it |
+
+The relay ends no other fetch, however slow.  Some scripts try their own fetches again, but nothing
+tells the relay which, and the rest are made once.
+
+- **The values** (the class `Limits` in the guard).  The pack counts as begun once GitHub has sent
+  200,000 bytes on the connection: under 10,000 come before a pack.  A checkout with `fetch-depth: 0`
+  or `fetch-tags` first gets about 2 MB of refs, which would count as its pack.
+  Both limits count only the seconds in which the relay waits for GitHub and holds nothing for
+  git.  After each pause in which git read nothing, they also leave out as many seconds as the pause
+  had, at most 120.  In a pause the kernel can drop a piece of the pack, and GitHub's machine sends it
+  again by a timer that doubles, which git's reading on does not shorten.  In 4,320 checkouts against a
+  stand-in for GitHub, with pauses of 2 to 32 s, 131 waited like that, for 0.95 of the pause at most.
+  The bytes that come at once after a pause were in the kernel before, so they do not end this time.
+  Its price: a connection that goes bad right after a pause is ended later by as much.  Two waits of a
+  healthy connection still count.  Where git pauses again and again with little read between, the piece
+  can be older than the last pause, and the wait longer than it.  And where git pauses for about 29 s
+  or more before it has sent the lazy fetch's request, the relay holds nothing for git.  Each costs one
+  more try, and none was seen.  In a loop of 1,862 checkouts the packs that the relay ended ran at 0.01
+  to 0.11 MB/s, and the slowest 30 s of one that came whole at 1.46 MB/s, so a limit much over 1 MB/s
+  would end fetches that finish by themselves.  The longest healthy wait of a lazy fetch was 31 s.
+- **Whose connection it is.**  Before it answers git's CONNECT, the relay reads in `/proc` which git
+  holds the other end of the connection and which process started that git.  It takes a fetch for the
+  action's own where the parent is the action's node process, and for the checkout's lazy one where
+  the remote is one of the two extra names and the parent is a `git checkout` that the action's node
+  process started.  Both marks are needed: scripts of guarded jobs start fetches with the arguments of
+  git's lazy one, and some of those are made once.  It counts the action's tries as they connect, not
+  as they turn slow, so that a first try that GitHub never answered counts too.  A try is one `git
+  fetch`, which can take two connections: where git has no byte of an answer yet, curl repeats the
+  request by itself.  Where it cannot read the owner, it ends nothing, neither that fetch nor a
+  later one of a parent that ran then, since the try that it did not see is not counted.  The same
+  holds for a parent that is older than the relay, as after a restart of the relay.
+- **The extra names.**  The setting's file gives git two more remotes, `<repository URL>` and
+  `<repository URL>.git`, each a promisor remote: git takes a remote's name for its URL where none is
+  set, so all three names are the one repository, and the token goes nowhere else.  git reads them
+  only while three conditions hold, by nested `includeIf`: the clone is in the job's workspace
+  (`gitdir`), its remote has exactly the repository's URL (`hasconfig:remote.*.url`), and its HEAD
+  names the branch that `git init` makes (`onbranch`).  The first `git checkout` leaves that branch,
+  so every later command sees `origin` alone, but for the four cases below.  Where a checkout dies on
+  that branch, the relay empties the file of the names, and a later checkout of the job has one try.
+  It first waits for each git that the dead checkout left in the clone: the runner cancels a job by a
+  signal to the action's process alone, whose git goes on, and a git that has read the names writes
+  each that it no longer finds into `.git/config`.  git reads `hasconfig` from 2.36 on, so the job
+  `jar` of repo-pair-preview.yml, whose container has git 2.34.1, has one try too, and the relay then
+  leaves it alone.  The form `fd` carries no names.  A first checkout whose lazy fetch GitHub never
+  answers fails after 3 attempts under each name, in about 4.5 minutes.
+
+  The names can stay in a clone in four rare cases: the guard itself ends for good while `git
+  checkout` fetches its files; the job is cancelled before its checkout's first connection, when the
+  clone holds no files yet; a step after a cancel starts a git in the clone while the cancelled
+  checkout's git still runs, and that git fetches once the names are gone; or the guard loses sight of
+  a checkout that is cancelled or fails, because it could not read that checkout's processes or its
+  clone, or its relay had to start again.  Each name is the job's own repository, so later commands
+  still get what they ask for, but a script that batches its reads only in a clone with one promisor
+  remote then reads its files one by one.
+
+**What a person sees.**  The relay writes a line to its own log at the end of each connection that
+GitHub answered.  When it ends a connection, and once a connection is open for 2 minutes and again at
+that one's end, it writes the line to the job's log too, through the error output of the process that
+the runner started for the step: a `::warning::` for a connection that it ended or that is slow then,
+and a plain line for any other, such as a whole-tree fetch.  A line that names a connection as ended
+stands beside git's own `error: RPC failed` and `fatal: early EOF`, which are red also in a checkout
+that passes: the fetch is tried again if its answer was not complete.  A warning for a connection that
+is still open means that nothing tries that fetch again: the job waits for it, or reaches its limit,
+and a new run of the job is what helps.  The line gives GitHub's address, the bytes each way, the
+rate, the wait before the pack, the slowest 30 s, the longest silence and its side, and whether
+GitHub's machine still acknowledges.
+
+Two more warnings are of the guard itself.  When its relay ended and a new one runs, the line says so,
+and that a git command that was connected through it can fail.  When the guard ends, the line says why,
+and that git reaches github.com directly from then on, where a connection that GitHub leaves
+unanswered waits 300 s.  A guard that a SIGKILL ends writes no line.
 
 ## The comment sweep
 
@@ -5270,10 +5300,20 @@ long class does not start last and make the run longer:
 
     PYTHONPATH=tools python3 -B -m oft.tests.parallel --start DIR [--top DIR] [--jobs N]
 
-Each `FOLDER` is a folder of tests under `tools/`, and the folders named run in
-one pool: `oft/tests`, the default, and `enroll/tests` and `publish/tests`, the
-tests of the enrolment scripts and of the publishing tools, which only the
-internal repository has.  With `--weights FILE` the pool starts the classes by
+Each `FOLDER` is a folder of tests, and the folders named run in one pool:
+`oft/tests`, and `enroll/tests` and `publish/tests`, the tests of the
+enrolment scripts and of the publishing tools, which only the internal
+repository has, each under `tools/`; and `buck2/internal/ci/tests`,
+`buck2/internal/proxy/tests`, `buck2/rules/rocq/tests` and `buck2/gen/tests`,
+the tests of the Buck2 CI, of its token route to the build service, of the
+Buck2 Rocq rules and of the generator of the Buck2 build files, named from
+the repository root (a release's cut removes `buck2/internal/`).  With no
+`FOLDER` the pool is `oft/tests`, each of `buck2/internal/ci/tests`,
+`buck2/internal/proxy/tests` and `buck2/rules/rocq/tests` that the tree has,
+and `buck2/gen/tests` where the tree has it and `buck2/internal/ci/tests` too:
+its `test_projects` reads the marked blocks of this repository's build files,
+which a release's cut takes out.  With
+`--weights FILE` the pool starts the classes by
 their seconds pooled in that file (each row's third column; its second, the
 seconds alone, or `-` where not measured, no run reads), the heaviest first,
 runs a class that weighs more than its cap in parts of a process each, and
@@ -5286,11 +5326,13 @@ that the legs together run each test once; with `--holds CLASS...` it runs no
 test and prints `true` where leg K runs one of those classes, else `false`.  `pr.yml`
 runs the pool in two jobs, and the test of this repository in a third:
 
-- `tests`, on 16 CPUs, in seven legs (`--leg K/N`, N the matrix's size, by the weights of
-  `tools/oft/tests/class-times.tsv`): `oft/tests`, with
+- `tests`, on 16 CPUs, in three legs (`--leg K/N`, N the matrix's size, by the weights of
+  `tools/oft/tests/class-times.tsv`): no `FOLDER`, so `oft/tests`, `buck2/internal/ci/tests`,
+  `buck2/internal/proxy/tests` and `buck2/rules/rocq/tests` where the tree has them, and
+  `buck2/gen/tests` where the tree has it and `buck2/internal/ci/tests` too, with
   `OFT_SKIP_REPOSITORY_LINT=1`, so the pool lists the test of this repository
   (`test_this_repository_is_clean`, above) as skipped;
-- `enroll_publish_tests`, in 23 legs on four CPUs (`--leg K/N`, N 23, the matrix's values but `hosted`, by
+- `enroll_publish_tests`, in 28 legs on 16 CPUs (`--leg K/N`, N 28, the matrix's values but `hosted`, by
   the weights of `tools/publish/tests/class-times.tsv`, at `--cap 60`) and a hosted leg on
   ubuntu-24.04-4core (`--leg hosted`, at HOSTED_CAP, 231.1 s): `enroll/tests` and `publish/tests`;
 - `whole_tree_lint`, on the 16-core runner with the whole tree, in four parts: the test of
@@ -5300,12 +5342,35 @@ runs the pool in two jobs, and the test of this repository in a third:
   Each runs without -B, with its bytecode under PYTHONPYCACHEPREFIX ("Python's
   bytecode").
 
-The three start side by side in every run that starts `pr.yml`'s slow jobs
+The three start side by side in every run that starts `pr.yml`'s slow test jobs
 whole (a merge queue group, a push to main that no merge queue run checked,
 and a pull request of theorem-labs/oss-verify-proofs), each over its whole
 suite (`enroll_publish_tests` where the tree has either of its folders).  On a
-pull request of this repository `tests` and `enroll_publish_tests` start whatever
-it changes and `whole_tree_lint` by its path rule, and the merge queue group runs
-them again.  Each job's comment in `pr.yml` says when the job starts, and the job's
+pull request of this repository `whole_tree_lint` alone starts, by its path
+rule, and the merge queue group runs all three.  Each job's comment in `pr.yml` says when the job starts, and the job's
 sub-heading of "pr.yml's jobs, and why they run as they do", above, gives the
 times measured on its runner.
+
+Each test file is also a Buck2 test target, in its folder's build file (here
+`tools/oft/tests/BUCK`), which `buck2/python/gen.py` writes: an action that runs
+the file, or a part of it, with pytest on the build service, over the file's
+input list alone, in the environment of its group of `buck2/python/uv.lock`.
+The list holds the test file, the modules that it imports, the programs that one
+of them runs with `[sys.executable, "-I", ..., PATH]`, PATH built from its own
+`__file__`, with the modules that those import, and the files that the test
+file's declarations name.  A test file's declarations are module-level literals
+that gen.py reads with `ast`: `TEST_DATA` names each file that its tests read
+beyond its imports, `SKIP_REASONS` each reason that they skip for, word for
+word, and the others what else they read, such as whole folders, the files that
+a pattern matches and the archives of fixed commits.  A skip for a reason that
+the file does not declare fails the action, and a read of a file that the list
+leaves out finds no such file in the action.  A test file that the release cut
+keeps names in its literals no path that the cut removes and no project's path:
+its row of `buck2/python/declarations.bzl`, inside a marked block, names those.
+After a new test file, or a change of a test file's imports or declarations,
+`python3 -I buck2/python/gen.py --package tools/oft/tests` writes the folder's
+build file again; `gen.py --scan FILE` proposes a new file's declarations, and
+`gen.py --check` names each build file that differs from what gen.py would
+write.  In this repository `ci.yml` builds every such target beside the jobs of
+`pr.yml` above, and `dev/stream/docs/ci-jobs.md`, "The tool tests", says how an
+agent builds one and what each declaration means.

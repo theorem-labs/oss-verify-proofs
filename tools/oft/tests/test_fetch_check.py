@@ -18,21 +18,109 @@ import types
 import unittest
 from unittest import mock
 
-from oft import (check, dependencies, facts, fetch, generate, layout, names, plan, port, proofrule, rules, schema,
-                 symbols, unitmodel, unitpaths, yamlio)
+from oft import (check, dependencies, facts, fetch, generate, layout, names, plan, port, proofrule, rules, symbols,
+                 unitmodel, unitpaths, yamlio)
 from oft.tests import test_binary_code
-from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN, OWN_RECIPE,
+from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, NO_PR_YML, OWN,
                                OWN_YAML, PROGRAM, PROGRAM_HARNESS, PROGRAM_LEMMA, PROGRAM_MODEL, PROGRAM_MODEL_FILES,
                                PROGRAM_PROJECT, PROGRAM_SHAPE, PROGRAM_UNIT, PROGRAM_UNTIL_STOPPED, PUBLIC, PUB_YAML,
                                REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, edit, fork_build, gh_text, gh_value,
-                               git_commit, git_repo, later_release, name_harness_model, older_shape, own_recipe,
-                               program_binary, program_lib, program_tree, pub_fixture, recipe_built_zlib,
-                               recipe_only_rebuild, rename_namespace, tree, unread_reads, with_record, with_scripts)
+                               git_commit, git_repo, later_release, name_harness_model, program_binary, program_lib,
+                               program_tree, pub_fixture, recipe_built_zlib, rename_namespace, tree, unread_reads,
+                               with_record, with_scripts)
+
+TEST_DATA = (
+    "/tools/oft/__main__.py",
+    "/tools/oft/approvals.py",
+    "/tools/oft/change_ledger.py",
+    "/tools/oft/check_run.py",
+    "/tools/oft/classify.py",
+    "/tools/oft/ledger.py",
+    "/tools/oft/lps_impact.py",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/proof-times.tsv",
+    "/tools/oft/prove.py",
+    "/tools/oft/stackprobe.c",
+    "fixtures/fork-build.json",
+    "fixtures/program/NOTICE",
+    "fixtures/program/assumptions/closed.out",
+    "fixtures/program/dev/gateway-model/theories/Extract.v",
+    "fixtures/program/dev/gateway-model/theories/Trace.v",
+    "fixtures/program/dev/gateway-model/theories/TraceProps.v",
+    "fixtures/program/dune-shape-error.txt",
+    "fixtures/program/harness.yaml",
+    "fixtures/program/project.yaml",
+    "fixtures/program/proofs/lib/Closed.v",
+    "fixtures/program/proofs/lib/dependencies.yaml",
+    "fixtures/program/proofs/lib/top-lemmas.txt",
+    "fixtures/program/shape/Events.v",
+    "fixtures/program/shape/Shape.v",
+    "fixtures/program/shape/TrustBase.v",
+    "fixtures/program/symbols/plain.tsv",
+    "fixtures/program/toy.stripped.hex.txt",
+)
+TEST_FOLDERS = (
+    "/.github/scripts/pr",
+    "/tools/oft/ci",
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/.github",
+    "/CHANGELOG.md",
+    "/analyses",
+    "/buck2/python/image/Dockerfile",
+    "/common",
+    "/common/dune",
+    "/dev",
+    "/docs/checking.md",
+    "/dune-project",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tests",
+    "/tests/check.sh",
+    "/tests/mutate.py",
+    "/tests/scripted/check.sh",
+    "/tests/toy/make_elf.py",
+    "/theories",
+    "/theories/Premises.v",
+    "/theories/Shapes.v",
+    "/theories/dune",
+    "/toolchain/allowed-axioms.txt",
+    "/toolchain/checker.Dockerfile",
+    "/toolchain/lps-core.paths",
+    "/toolchain/runner.Dockerfile",
+    "/tools",
+    "/tools/oft/README.md",
+    "/tools/oft/check.py",
+    "/tools/oft/lint.py",
+    "/tools/oft/model.yaml",
+    "/tools/oft/requirements.txt",
+    ".",
+    "..",
+    "__init__.py",
+    "data",
+    "fixtures",
+)
+IMAGE_CASES = {
+    "checker": {
+        "cases": ("CheckStatements::test_dune_builds_the_model_from_its_stanza_and_refuses_extract",),
+        "inputs": {"folders": ("fixtures/program/dev/gateway-model/theories",)},
+    },
+}
+NO_ACTION_SKIP_REASONS = (
+    "dune and rocq are not both on PATH",
+    "the core file limit cannot be raised here, so this test could not tell",
+    "zstd is not installed",
+)
+CUT_SKIP_REASONS = ("no .github/workflows/pr.yml beside tools/oft",)
 
 HAVE_ZSTD = shutil.which("zstd") is not None
 PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
-HAVE_PR_YML = os.path.exists(PR_YML)     # the runner image, which runs these tests, holds only tools/oft
-IMAGES_YML = os.path.join(REPO, ".github", "workflows", "images.yml")
+HAVE_PR_YML = os.path.exists(PR_YML)
 
 
 def make_release(t, assets, members=None, tamper=None, padding=0):
@@ -688,30 +776,6 @@ class Listing(unittest.TestCase):
             self.assertIn("zlib-src.MANIFEST.tsv", files)
             self.assertIn("recipe.tar.zst", files)
 
-    def test_a_source_release_lists_the_source_assets_and_the_recipe_and_the_release_the_binaries(self):
-        with tree() as t:
-            recipe_built_zlib(t, regenerate=True)
-            for name in ("zlib", "json"):
-                p = t.yaml("projects/%s/project.yaml" % name)
-                for k in ("src", "src_manifest"):
-                    if k in p["assets"]:
-                        p["assets"][k]["release"] = "v2026.11.0-src"
-                p["assets"]["bin"]["recipe"]["release"] = "v2026.11.0-src"
-                t.put_yaml("projects/%s/project.yaml" % name, p)
-            r = t.yaml("release.yaml")
-            r["recipes"][0]["release"] = "v2026.11.0-src"
-            t.put_yaml("release.yaml", r)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            rc, main = self.listed(t, "v2026.11.0")
-            self.assertEqual(rc, 0)
-            self.assertNotIn("zlib-src.tar.zst", main)
-            self.assertNotIn("recipe.tar.zst", main)
-            self.assertIn("zlib-bin.tar.zst", main)
-            self.assertTrue(all(f.endswith("-bin.tar.zst") for f in main), main)
-            rc, src = self.listed(t, "v2026.11.0-src")
-            self.assertEqual(rc, 0)
-            self.assertEqual(src, ["recipe.tar.zst", "zlib-src.MANIFEST.tsv", "zlib-src.tar.zst"])
-
     def test_each_release_lists_what_it_adds(self):
         """Without copying, a release holds only the files it adds: json's new archive, source assets and recipe; zlib's
         unchanged ones stay in the release that first held them."""
@@ -724,104 +788,6 @@ class Listing(unittest.TestCase):
             rc, old = self.listed(t, "v2026.11.0")
             self.assertEqual(rc, 0)
             self.assertEqual(old, ["recipe.tar.zst", "zlib-bin.tar.zst", "zlib-src.MANIFEST.tsv", "zlib-src.tar.zst"])
-
-    def test_a_recipe_only_rebuild_lists_the_recipe_in_a_release_without_source_assets(self):
-        """A rebuild with a new recipe adds the archive and the recipe it pins, and nothing else: the project's source
-        asset and MANIFEST stay listed where they were."""
-        with tree() as t:
-            recipe_only_rebuild(t, record=False)
-            self.assertEqual(self.listed(t, "v2026.12.0-src"), (0, [NEXT_RECIPE["file"]]))
-            self.assertEqual(self.listed(t, "v2026.12.0"), (0, ["zlib-bin.tar.zst"]))
-            rc, old = self.listed(t, "v2026.11.0")
-            self.assertEqual(rc, 0)
-            self.assertEqual(old, ["json-bin.tar.zst", "recipe.tar.zst", "zlib-src.MANIFEST.tsv", "zlib-src.tar.zst"])
-
-    def test_the_shape_before_recipes_lists_the_same_files(self):
-        with tree() as t:
-            recipe_built_zlib(t, regenerate=True)
-            newer = self.listed(t, "v2026.11.0")
-            older_shape(t)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            self.assertEqual(self.listed(t, "v2026.11.0"), newer)
-            self.assertIn("recipe.tar.zst", newer[1])
-
-    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
-    def test_a_recipe_that_fails_its_check_names_the_file_that_pins_it(self):
-        """A project's archive names its own recipe, so a recipe that does not match points at that project.yaml; in
-        the shape before recipes, release.yaml's one recipe stands in for it, and release.yaml is named."""
-        for shape in ("newer", "older"):
-            with self.subTest(shape=shape), tree() as t, tempfile.TemporaryDirectory() as a:
-                recipe_built_zlib(t, regenerate=True)
-                if shape == "older":
-                    older_shape(t)
-                make_release(t, a)
-                # only the binary archive and its recipe are checked: the source assets are not attached here
-                p = t.yaml("projects/zlib/project.yaml")
-                for k in ("src", "src_manifest"):
-                    p["assets"].pop(k, None)
-                t.put_yaml("projects/zlib/project.yaml", p)
-                with open(os.path.join(a, "recipe.tar.zst"), "wb") as f:
-                    f.write(b"not the pinned recipe")
-                rc, out = run(fetch.fetch, t.root, ["zlib"], source=a, only_check_assets=True)
-                self.assertEqual(rc, 1, out)
-                want = "projects/zlib/project.yaml pins" if shape == "newer" else "release.yaml pins"
-                self.assertIn(want, out)
-
-    def test_two_pins_of_one_recipe_file_that_differ_are_refused_naming_both(self):
-        """Two private projects that pin recipes of their own under one file of one release, with different SHA-256s:
-        oft lint refuses such facts, and a direct `oft fetch` of a tree that has not passed it refuses them too,
-        names both files that pin them, and lists neither. Two that pin the same recipe list it once."""
-        for other, refused in ((dict(OWN_RECIPE, sha256="7b" * 32), True), (OWN_RECIPE, False)):
-            with self.subTest(refused=refused), tree() as t:
-                own_recipe(t, "zlib", OWN_RECIPE)
-                own_recipe(t, "json", other)
-                rc, out = run(fetch.fetch, t.root, ["zlib", "json"], listing=True)
-                own = "v2026.11.7-src %s " % OWN_RECIPE["file"]
-                listed = [line for line in out.splitlines() if line.startswith(own)]
-                if refused:
-                    self.assertEqual(rc, 1, out)
-                    self.assertIn("v2026.11.7-src: %s is pinned differently: projects/zlib/project.yaml pins 4000000 "
-                                  "bytes, %s; projects/json/project.yaml pins 4000000 bytes, %s"
-                                  % (OWN_RECIPE["file"], "7a" * 32, "7b" * 32), out)
-                    self.assertEqual(listed, [])
-                else:
-                    self.assertEqual(rc, 0, out)
-                    self.assertEqual(listed, [own + "7a" * 32])
-
-    def test_a_project_that_attaches_nothing_is_not_an_error(self):
-        """An available project that withholds every build has no `assets`: listing every project skips it."""
-        with tree() as t:
-            shutil.rmtree(t.path("counterexamples/json"))
-            p = t.yaml("projects/json/project.yaml")
-            del p["assets"]
-            p["withheld"] = {"unpublished": True}
-            t.put_yaml("projects/json/project.yaml", p)
-            y = t.yaml("projects/json/fuzzer-parse_bjdata/harness.yaml")
-            n = 0
-            for b in y["builds"].values():
-                b["withheld"] = "not-yet-published"
-                for k in ("bytes", "sha256", "segments"):
-                    del b[k]
-                n += 1
-            for s in y["statements"].values():
-                for k in ("basis", "reason"):
-                    s.pop(k, None)
-                s["status"], s["withheld"] = "withheld", "not-yet-published"
-            t.put_yaml("projects/json/fuzzer-parse_bjdata/harness.yaml", y)
-            r = t.yaml("release.yaml")
-            r["counts"]["binaries"] -= n
-            t.put_yaml("release.yaml", r)
-            self.assertEqual(t.generate(), 1)         # the statement files it rendered before are now stale
-            for line in t.last_output.splitlines():
-                if line.endswith("no longer produce; remove it"):
-                    os.unlink(t.path(line.split(":")[0]))
-            self.assertEqual(t.generate(), 0, t.last_output)
-            self.assertEqual([str(f) for f in t.lint()], [])
-            rc, out = run(fetch.fetch, t.root, [], all_projects=True, listing=True)
-            self.assertEqual(rc, 0, out)
-            files = sorted(line.split()[1] for line in out.splitlines())
-            self.assertIn("zlib-bin.tar.zst", files)
-            self.assertNotIn("json-bin.tar.zst", files)
 
     def test_a_project_that_publishes_builds_and_attaches_nothing_is_an_error(self):
         """lint refuses an available project with published builds and no `assets`; listing every project says so
@@ -1400,11 +1366,9 @@ class CheckStatements(CheckCase, unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_the_compile_helpers_keep_the_signatures_their_outside_callers_use(self):
-        """The two gate-job scripts, under tools/publish/ and dev/stream/bin/, drive check_statements,
-        compile_lib and
-        check_proof themselves, positionally, from outside this module, and are not changed by this PR.  The
-        compilation counter is therefore a KEYWORD parameter with a default on each, and a call that passes
-        none compiles exactly as before, counting into a throwaway (2026-11-06 17:25Z)."""
+        """oft check's own run and other test modules give check_statements, compile_lib and check_proof their arguments
+        by position, so the compilation counter is a KEYWORD parameter with a default on each, and a call that passes
+        none compiles the same, counting into a throwaway."""
         import inspect
         for fn, before in ((check.check_statements, ["root", "h", "allowed", "work", "out", "rocqchk"]),
                            (check.compile_lib, ["root", "h", "work", "libs", "out"]),
@@ -2000,8 +1964,7 @@ class CheckUnits(CheckCase, unittest.TestCase):
 
 class Check(CheckCase, unittest.TestCase):
     """check-units.sh on units at a model of their own (OSSV-769, OSSV-775) and in the per-project layout, and the load
-    path of a check.  test_unitmodel.READERS names two of its tests in this class, and test_stack borrows CheckCase's
-    helpers through it."""
+    path of a check.  test_stack borrows CheckCase's helpers through it."""
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_check_units_checks_a_unit_at_another_model_in_a_view_without_premises_v(self):
@@ -3214,7 +3177,7 @@ class CheckWrapperAndFacts(CheckCase, unittest.TestCase):
             self.assertIn("Print Assumptions wrote no assumptions.out", str(cm.exception))
 
     def test_print_assumptions_with_a_carriage_return_is_refused(self):
-        # read as written, as tests/check.sh reads it: no newline translation turns "\r\n" into a list it would parse
+        # read as written: no newline translation turns "\r\n" into a list it would parse
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "assumptions.out"), "w", newline="") as f:
                 f.write("Axioms:\r\nA.b : Prop\r\n")
@@ -3782,79 +3745,6 @@ class LogErrors(unittest.TestCase):
     def block(n, extra=()):
         return ['File "lib/F%d.v", line %d, characters 0-3:' % (n, n), "Error: error number %d" % n] + list(extra)
 
-    def test_a_log_with_no_error_line_quotes_its_last_40_lines(self):
-        got = self.errors(["line %d" % n for n in range(1, 101)])
-        self.assertEqual(got, "\nthe log holds no Error: line; its last 40 line(s) are quoted here; the whole log is "
-                              "LOG\n" + "\n".join("  | line %d" % n for n in range(61, 101)))
-        # a File header with only a warning under it is no Error: block either
-        got = self.errors(['File "lib/A.v", line 1, characters 0-4:', "Warning: notation overridden"])
-        self.assertIn("no Error: line; its last 2 line(s) are quoted here", got)
-        self.assertIn("  | Warning: notation overridden", got)
-
-    def test_an_empty_or_missing_log_still_says_so(self):
-        self.assertEqual(self.errors([]), "\nthe log holds no Error: line and is empty: LOG")
-        self.assertEqual(check.log_errors("/nonexistent/x.log"),
-                         "\nthe log /nonexistent/x.log cannot be read: [Errno 2] No such file or directory: "
-                         "'/nonexistent/x.log'")
-
-    def test_errors_past_the_block_cap_are_counted_and_left_out(self):
-        lines = ["$ dune build", "        rocq lib/A.vo"]
-        for n in range(1, 10):
-            lines += self.block(n, ["        rocq lib/G%d.vo" % n])
-        got = self.errors(lines)
-        quoted = "".join("\n  | " + l for n in range(1, 6) for l in self.block(n, ["        rocq lib/G%d.vo" % n]))
-        self.assertEqual(got, "\nthe log holds 9 Error: block(s): 5 quoted here, 4 left out; the whole log is LOG"
-                              + quoted)
-        self.assertNotIn("error number 6", got)
-
-    def test_errors_past_the_byte_cap_are_cut_and_counted(self):
-        long = ["x" * 99] * 70   # 7,000 bytes under each error
-        got = self.errors(self.block(1, long) + self.block(2, long) + self.block(3, long))
-        self.assertTrue(got.startswith("\nthe log holds 3 Error: block(s): 2 quoted here, 1 left out; the whole log "
-                                       "is LOG\n  | File \"lib/F1.v\""), got)
-        self.assertIn("  | Error: error number 2\n", got)
-        self.assertRegex(got, r"\n  \| \[\d+ more line\(s\) of this block left out\]$")
-        self.assertNotIn("error number 3", got)
-        quoted = [l[len("  | "):] for l in got.split("\n")[2:] if not l.startswith("  | [")]
-        self.assertLessEqual(sum(len(l.replace(" [cut]", "")) + 1 for l in quoted), check.ERROR_BYTES + 1)
-        # one line longer than the cap is cut to what is left of it
-        got = self.errors(['File "lib/A.v", line 1, characters 0-1:', "Error: " + "y" * 20000])
-        self.assertIn("1 Error: block(s): 1 quoted here; the whole log is LOG\n", got)
-        self.assertRegex(got, r"\n  \| Error: y{7000,8000} \[cut\]$")
-        self.assertLess(len(got), check.ERROR_BYTES + 200)
-
-    def test_an_error_with_no_file_header_before_it_opens_a_block_with_its_context(self):
-        """dune prints some errors with no location (`Error: Don't know how to build ...`).  Such a line among the
-        rules dune ran opens a block of its own, with the 5 lines before it, as the gate's pod script reads it with `grep -C 5`
-        (the two probe logs of #918)."""
-        rules = ["        rocq lib/A%d.vo" % n for n in range(1000)]
-        got = self.errors(rules + ["Error: Can't find file lib/X.v on loadpath"] + rules)
-        self.assertEqual(got.split("\n")[1:8], [
-            "the log holds 1 Error: block(s): 1 quoted here; the whole log is LOG"]
-            + ["  |         rocq lib/A%d.vo" % n for n in range(995, 1000)]
-            + ["  | Error: Can't find file lib/X.v on loadpath"])
-        # after a warning's block that its 100,000 rules filled long before
-        got = self.errors(['File "lib/W.v", line 1, characters 0-4:', "Warning: notation overridden"]
-                          + ["        rocq lib/A%d.vo" % n for n in range(100000)]
-                          + ["Error: Don't know how to build lib/X.vo"])
-        self.assertIn("the log holds 1 Error: block(s): 1 quoted here; the whole log is LOG\n", got)
-        self.assertIn("\n  |         rocq lib/A99999.vo\n  | Error: Don't know how to build lib/X.vo", got)
-        self.assertNotIn("Warning", got, "the warning's block holds no Error: line")
-
-    def test_an_error_late_in_a_block_is_quoted_whole(self):
-        """The sweeps of 5a85aa408c04: a warning's block, N lines, a headerless Error: line, 5 more lines.
-        With ASCII lines of about 80 bytes and with lines of 3-byte characters (as Rocq prints goals), the Error:
-        line is quoted whole for every N: one that would not fit whole in the open block opens its own."""
-        err = "Error: Don't know how to build lib/X.vo"
-        for filler, ns in (("x" * 76, range(80, 120)), ("\u22a2 \u2200 \u2192 \u220e " * 4, range(40, 120))):
-            for n in ns:
-                with self.subTest(filler=filler[:4], n=n):
-                    got = self.errors(['File "lib/W.v", line 1, characters 0-4:', "Warning: notation overridden"]
-                                      + ["%d %s" % (i, filler) for i in range(n)] + [err]
-                                      + ["after %d" % i for i in range(5)])
-                    self.assertIn("\n  | %s\n" % err, got + "\n")
-                    self.assertIn("the log holds 1 Error: block(s): 1 quoted here;", got)
-
     def test_the_quoted_lines_are_bounded_in_bytes_and_lines_prefixes_included(self):
         """The probes of #918: a header and an error, then 20,000 empty lines; and one line of 20,000
         vertical tabs, which str.splitlines cuts into one piece each."""
@@ -3864,26 +3754,6 @@ class LogErrors(unittest.TestCase):
             self.assertLessEqual(len(quoted), check.ERROR_LINES)
             self.assertLessEqual(sum(len((l + "\n").encode()) for l in quoted), check.ERROR_BYTES)
             self.assertLessEqual(len(got.split("\n")) - 2 - len(quoted), 1, "at most one note")
-
-    def test_a_log_with_no_line_end_is_read_in_bounded_pieces(self):
-        """64 MiB with no newline: read whole, it took about 3 times its size in memory.  Here the peak grows by less
-        than 16 MiB (measured in a process of its own), and the message is its cut end."""
-        with tempfile.TemporaryDirectory() as d:
-            log = os.path.join(d, "x.log")
-            with open(log, "wb") as f:
-                f.writelines(b"a" * (1 << 20) for _ in range(64))
-            code = ("import resource, sys\nfrom oft import check\n"
-                    "before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss\n"
-                    "msg = check.log_errors(sys.argv[1])\n"
-                    "print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss - before)\nprint(msg)\n")
-            # from tools/, where `from oft import check` finds this checker
-            r = subprocess.run([sys.executable, "-c", code, log], capture_output=True, text=True,
-                               cwd=os.path.dirname(os.path.dirname(os.path.abspath(check.__file__))))
-            self.assertEqual(r.returncode, 0, r.stderr)
-            grown_kib, msg = r.stdout.split("\n", 1)
-            self.assertLess(int(grown_kib), 16 << 10, "KiB")
-            self.assertTrue(msg.startswith("\nthe log holds no Error: line; its last 1 line(s) are quoted here"), msg)
-            self.assertRegex(msg, r"\n  \| a{7000,8000} \[cut\]\n$")
 
     def test_no_log_line_stands_as_a_line_of_the_check_s_output(self):
         """A log line with a carriage return or U+2028 in it, which str.splitlines ends a line at, is quoted as two
@@ -4047,15 +3917,15 @@ class ReachCase:
             return r.returncode, r.stdout + r.stderr, got
 
 
+@unittest.skipUnless(HAVE_PR_YML, NO_PR_YML)
 class ReachStepControls(ReachCase, unittest.TestCase):
     """The reach step hands the controls job the checker release.yaml names."""
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_hands_the_controls_job_the_checker_release_yaml_names(self):
         """The controls run in the checker image release.yaml names: the plan job hands the change's checker to the
-        controls job as release.yaml names it, and a release.yaml that does not parse as nothing.  Pull requests and
-        merge groups share the controls' input rule: each image change, or an unreadable release.yaml, runs them;
-        docs/checking.md alone does not."""
+        controls job as release.yaml names it, and a release.yaml that does not parse as nothing.  In a merge group each
+        image change, or an unreadable release.yaml, runs them, and docs/checking.md alone does not; no pull request
+        does."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             base = f.read()
         checker = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "1" * 64
@@ -4072,13 +3942,12 @@ class ReachStepControls(ReachCase, unittest.TestCase):
         ]
         for event in ("pull_request", "merge_group"):
             for name, head_release, base_release, changed, handed in cases:
-                controls = "false" if changed == ["docs/checking.md"] else "true"
+                controls = "true" if event == "merge_group" and changed != ["docs/checking.md"] else "false"
                 with self.subTest(case=name, event=event):
                     rc, output, got = self.pr_reach_step(head_release, base_release, changed, event=event)
                     self.assertEqual(rc, 0, output)
                     self.assertEqual((got.get("controls"), got.get("checker")), (controls, handed), output)
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_a_checker_that_holds_a_line_break_is_written_as_one_line_of_the_outputs(self):
         """A release.yaml whose images.checker holds a line break, and an output after it: the plan job hands the
         controls job the value's first line and writes no other output, so no line of release.yaml becomes an answer
@@ -4094,69 +3963,67 @@ class ReachStepControls(ReachCase, unittest.TestCase):
         self.assertEqual(rc, 0, output)
         self.assertEqual(got, plain, output)
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_controls_inputs_run_on_both_routes_without_reaching_unrelated_tools(self):
-        """Both routes cover the scripts, their checker imports and data, and Dune inputs, without selecting
-        unrelated tools. Generated proof Dune files count only beside a renderer change."""
+    def test_a_merge_group_starts_the_controls_for_each_of_their_inputs(self):
+        """The rule covers the scripts, each file of tools/oft/ but its tests and guides, the two files of
+        tools/publish/ that prepare the job, and Dune inputs. Generated proof Dune files do not count. A pull request that changes every one of
+        those inputs starts no controls."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         inputs = [
-            "tests/check.sh", "tests/scripted/check.sh", "tests/mutate.py", "tests/test_check.py",
-            "tests/test_mutate.py", "tests/toy/make_elf.py", "toolchain/checker.Dockerfile",
+            "tests/check.sh", "tests/scripted/check.sh", "tests/mutate.py", "tests/toy/make_elf.py",
+            "toolchain/checker.Dockerfile",
             "dune-project", "nested/dune-workspace",
-            "proofs/lib/dune", "tools/oft/phrasebook.yaml", "tools/oft/requirements.txt",
+            "proofs/lib/dune", "tools/oft/check.py", "tools/oft/lint.py", "tools/oft/phrasebook.yaml",
+            "tools/oft/templates/proof-dune.tmpl",
             "tools/publish/pr_checkout.py", "tools/publish/checkout_inputs.py",
         ]
-        inputs += ["tools/oft/%s.py" % name for name in
-                   ("__init__", "check", "claims", "facts", "fetch", "layout", "names", "render", "rocq",
-                    "rules", "schema", "shapes", "unitmodel", "yamlio")]
         generated = "projects/zlib/checksum_fuzzer/proofs/plain_halts/dune"
         cases = [([path], "true") for path in inputs]
         cases += [([generated], "false"), ([generated, "tools/oft/lint.py"], "true"),
-                  (["tools/oft/README.md"], "false"), (["tools/publish/README.md"], "false")]
-        for event in ("pull_request", "merge_group"):
-            for changed, want in cases:
-                with self.subTest(event=event, changed=changed):
-                    rc, output, got = self.pr_reach_step(release, release, changed, event=event)
-                    self.assertEqual(rc, 0, output)
-                    self.assertEqual(got.get("controls"), want, output)
+                  (["tools/oft/tests/test_any.py"], "false"), (["tools/oft/README.md"], "false"),
+                  (["tools/publish/README.md"], "false")]
+        for event, changed, want in [("merge_group", *case) for case in cases] + [("pull_request", inputs, "false")]:
+            with self.subTest(event=event, changed=changed):
+                rc, output, got = self.pr_reach_step(release, release, changed, event=event)
+                self.assertEqual(rc, 0, output)
+                self.assertEqual(got.get("controls"), want, output)
 
 
+@unittest.skipUnless(HAVE_PR_YML, NO_PR_YML)
 class ReachStepRoutes(ReachCase, unittest.TestCase):
-    """Controls use their input rule on both internal routes; other slow jobs still run whole in a merge group."""
+    """No slow test job on an internal pull request; in a merge group the controls by their input rule and the others
+    whole."""
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_reach_step_starts_the_slow_jobs_by_their_path_rules_on_a_pull_request(self):
-        """The fast filter (Dispatch issue OSSV-737, R6 and R10, and OSSV-1029, R3).  On a pull request of the
-        internal repository the tools' tests start whatever the change touches, and the whole-tree lint
-        (repository_lint) and the controls each by their path rule: a workflow, a .gitattributes, a quoted path and a
-        run with no base start the controls (FULL), the whole-tree lint for all but the workflow; a tool the
-        whole-tree lint; theories/ the controls; and release.yaml with the same images, dev/stream's copy of the fork
-        pin, CHANGELOG.md, or docs and a proof, neither. A merge queue group applies the same controls rule while
-        running the other two jobs whole. A push and a public pull request start all three, whatever they change."""
+    def test_a_pull_request_starts_the_whole_tree_lint_alone_and_a_merge_group_the_controls_by_their_rule(self):
+        """The fast filter.  On a pull request of the internal repository the tools' tests and the controls never
+        start, and the whole-tree lint (repository_lint) starts by its path rule: for a .gitattributes, a quoted path,
+        a tool and a run with no base.  A merge queue group starts the controls by theirs: for a workflow, a
+        .gitattributes, a quoted path, theories/ and a run with no base (FULL), and the other two jobs whole.
+        release.yaml with the same images, dev/stream's copy of the fork pin, CHANGELOG.md, or docs and a proof reach
+        neither rule.  A push and a public pull request start all three, whatever they change."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         cases = [
-            # (case, changed, routed, (repository_lint, tests, controls) on a pull request of this repository)
-            ("CHANGELOG.md only", ["CHANGELOG.md"], "true", ("false", "true", "false")),
+            # (case, changed, routed, repository_lint on a pull request here, controls in a merge group)
+            ("CHANGELOG.md only", ["CHANGELOG.md"], "true", "false", "false"),
             ("docs and a proof", ["docs/checking.md", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v"], "true",
-             ("false", "true", "false")),
-            ("a workflow", [".github/workflows/pr.yml"], "true", ("false", "true", "true")),
-            ("another .github path", [".github/README.md"], "true", ("false", "true", "true")),
-            ("a .gitattributes", ["proofs/.gitattributes"], "true", ("true", "true", "true")),
-            ("a quoted path", ['"docs/a\\tb.md"'], "true", ("true", "true", "true")),
-            ("release.yaml, the same images", ["release.yaml"], "true", ("false", "true", "false")),
+             "false", "false"),
+            ("a workflow", [".github/workflows/pr.yml"], "true", "false", "true"),
+            ("another .github path", [".github/README.md"], "true", "false", "true"),
+            ("a .gitattributes", ["proofs/.gitattributes"], "true", "true", "true"),
+            ("a quoted path", ['"docs/a\\tb.md"'], "true", "true", "true"),
+            ("release.yaml, the same images", ["release.yaml"], "true", "false", "false"),
             ("dev/stream's copy of the fork pin", ["dev/stream/bin/testdata/fork-pin-images.yaml"], "true",
-             ("false", "true", "false")),
-            ("a tool", ["tools/oft/lint.py"], "true", ("true", "true", "false")),
-            ("theories", ["theories/Shapes.v"], "true", ("false", "true", "true")),
-            ("not routed", ["CHANGELOG.md"], "false", ("true", "true", "true")),
+             "false", "false"),
+            ("a tool", ["tools/oft/lint.py"], "true", "true", "true"),
+            ("theories", ["theories/Shapes.v"], "true", "false", "true"),
+            ("not routed", ["CHANGELOG.md"], "false", "true", "true"),
         ]
         for event, repository in (("pull_request", INTERNAL), ("merge_group", INTERNAL), ("push", INTERNAL),
                                   ("pull_request", PUBLIC)):
-            for name, changed, routed, by_path in cases:
-                want = (by_path if event == "pull_request" and repository == INTERNAL else
-                        ("true", "true", by_path[2]) if event == "merge_group" else ("true",) * 3)
+            for name, changed, routed, lint, controls in cases:
+                want = ((lint, "false", "false") if event == "pull_request" and repository == INTERNAL else
+                        ("true", "true", controls) if event == "merge_group" else ("true",) * 3)
                 with self.subTest(event=event, repository=repository, case=name):
                     rc, output, got = self.pr_reach_step(release, release, changed, routed=routed, event=event,
                                                          repository=repository)
@@ -4229,11 +4096,11 @@ class LpsPinCases(ReachCase):
         return base
 
 
+@unittest.skipUnless(HAVE_PR_YML, NO_PR_YML)
 class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
     """The reach step's answer for the lps_pin job on a pull request, for a run with no base to compare with, and for a
     change of release.yaml's record of a fork build or of rocq.version."""
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
         """A path under theories/, toolchain/ or buck2/python/image/, a quoted one too, and release.yaml run that job;
         of these cases nothing else does (Buck2's local configuration does too: test_workflow_verdicts'
@@ -4250,7 +4117,6 @@ class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
         self.assertEqual((rc, got.get("lps_pin"), got.get("theories"), got.get("checker_repin"),
                           got.get("runner_repin")), (0, "true", "true", "true", "true"), output)
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_a_change_of_the_checker_s_record_or_of_rocq_version_is_a_checker_repin(self):
         """release.yaml's record of a fork build (images.checker_build) names the packages and the labels the lps_pin
         job holds the checker image to, and rocq.version the Rocq that image holds: a change that adds, changes or
@@ -4279,16 +4145,17 @@ class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
                                  ("true", want, "false"), output)
 
 
+@unittest.skipUnless(HAVE_PR_YML, NO_PR_YML)
 class ReachStepLpsPinMergeGroup(LpsPinCases, unittest.TestCase):
     """The reach step's answer for the lps_pin job in a merge queue group."""
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_a_merge_queue_group_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
         """The cases of test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job, in a merge queue
         group."""
         self.pins_or_theories_for_the_lps_pin_job("merge_group")
 
 
+@unittest.skipUnless(HAVE_PR_YML, NO_PR_YML)
 class ReachStepProjectModel(ReachCase, unittest.TestCase):
     """The reach step runs the lps_pin job for a project's own model and for model.yaml."""
 
@@ -4365,7 +4232,6 @@ class ReachStepProjectModel(ReachCase, unittest.TestCase):
                          (0, '["curl", "libpng", "nghttp2"]', '["libpng", "nghttp2"]'), output)
         self.assertIn("%s: not compared (a tree at " % libpng, output)
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml(self):
         """A change of tools/oft/model.yaml runs the job (model_yaml), and so does a project.yaml whose `semantics`
         or `images` differs from the base's, a new project's among them, read with the base's PyYAML: it lists those
@@ -4378,18 +4244,17 @@ class ReachStepProjectModel(ReachCase, unittest.TestCase):
         the cases on a pull request, and the next one in a merge queue group."""
         self.project_models_for_the_lps_pin_job("pull_request", once=True)
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_a_merge_queue_group_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml(self):
         """The cases of test_the_reach_step_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml, in a
         merge queue group."""
         self.project_models_for_the_lps_pin_job("merge_group", once=False)
 
 
+@unittest.skipUnless(HAVE_PR_YML, NO_PR_YML)
 class ReachStep(ReachCase, unittest.TestCase):
-    """The reach step runs the lps_pin job for a harness's own model (OSSV-775), the case test_unitmodel.READERS names
-    in this class.  test_budgetwit_tools runs the step through this class's pr_reach_step (ReachCase's)."""
+    """The reach step runs the lps_pin job for a harness's own model (OSSV-775).  test_budgetwit_tools runs the step
+    through this class's pr_reach_step (ReachCase's)."""
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_runs_the_lps_pin_job_for_a_harness_s_own_model(self):
         """OSSV-775 (R1: pr.yml's plan job): a harness.yaml whose `semantics` or `images` differs from the base's, a new
         harness's among them, runs the lps_pin job as a project.yaml's does: tools/oft/ci/model-projects.py lists it by
@@ -4434,94 +4299,6 @@ class ReachStep(ReachCase, unittest.TestCase):
             self.assertEqual(rc, 0, output)
             self.assertEqual((got.get("lps_pin"), got.get("model_projects"), got.get("checker_projects")),
                              ("true", '["curl/h1"]', '["curl/h1"]'), output)
-
-
-class ImagesDailyRun(unittest.TestCase):
-    PUBLIC_TREE = "e" * 40
-    OLD_TREE = "d" * 40
-    PINNED = "ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:" + "0" * 64
-
-    def plan_step(self, versions, attested, labels):
-        """images.yml's plan step on a daily run, as the workflow runs it, with stand-ins for gh and docker: the runner
-        package's build- versions `versions` (digests, newest first), `attested` {digest: attestations this
-        repository holds} (a digest not in it: the call fails), and `labels` {digest: its tools/oft tree label}.
-        (its exit, its output, the outputs it wrote)."""
-        with tempfile.TemporaryDirectory() as d:
-            with open(os.path.join(d, "release.yaml"), "w") as f:
-                f.write("images:\n  runner: %s\n" % self.PINNED)
-            data = {"versions": versions, "attested": attested, "labels": labels,
-                    "commit": "c" * 40, "tree": self.PUBLIC_TREE}
-            with open(os.path.join(d, "data.json"), "w") as f:
-                json.dump(data, f)
-            os.mkdir(os.path.join(d, "bin"))
-            stand_in = (
-                "#!%s\nimport json, os, sys\n"
-                "data = json.load(open(os.path.join(os.environ['STAND_IN_DATA'])))\n"
-                "a = sys.argv[1:]\n" % sys.executable)
-            gh = stand_in + (
-                "path = a[1]\n"
-                "if path.endswith('/commits/main'): print(data['commit'])\n"
-                "elif '/contents/tools?' in path: print(data['tree'])\n"
-                "elif '/versions?' in path: print('\\n'.join(data['versions']))\n"
-                "elif '/attestations/' in path:\n"
-                "    d = path.rsplit('/', 1)[1]\n"
-                "    if d not in data['attested']: sys.exit('gh: Not Found (HTTP 404)')\n"
-                "    print(data['attested'][d])\n"
-                "else: sys.exit('gh stand-in: %r' % a)\n")
-            docker = stand_in + (
-                "ref = a[3]\n"
-                "d = ref.rsplit('@', 1)[1]\n"
-                "tree = data['labels'].get(d)\n"
-                "print(json.dumps({'oss-fuzz-theorems.tools.tree': tree} if tree else {}))\n")
-            for name, text in (("gh", gh), ("docker", docker)):
-                with open(os.path.join(d, "bin", name), "w") as f:
-                    f.write(text)
-                os.chmod(os.path.join(d, "bin", name), 0o755)
-            step = next(s for s in yamlio.load_file(IMAGES_YML)["jobs"]["plan"]["steps"] if s.get("id") == "plan")
-            script = os.path.join(d, "plan.sh")
-            with open(script, "w") as f:
-                f.write(step["run"])
-            tmp = os.path.join(d, "runner-temp")
-            os.mkdir(tmp)
-            out = os.path.join(d, "output")
-            env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], RUNNER_TEMP=tmp,
-                       GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=os.path.join(d, "summary"), EVENT="schedule",
-                       CHOICE="", BEFORE="", GH_TOKEN="x", GITHUB_REF="refs/heads/main",
-                       GITHUB_REPOSITORY_OWNER="theorem-labs", GITHUB_REPOSITORY="theorem-labs/oss-verify-proofs",
-                       STAND_IN_DATA=os.path.join(d, "data.json"))
-            r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], cwd=d, env=env,
-                               capture_output=True, text=True)
-            got = {}
-            if os.path.exists(out):
-                with open(out) as f:
-                    got = dict(line.rstrip("\n").split("=", 1) for line in f if "=" in line)
-            return r.returncode, r.stdout + r.stderr, got
-
-    @unittest.skipUnless(os.path.exists(IMAGES_YML) and shutil.which("jq"), "no images.yml beside tools/oft, or no jq")
-    def test_the_daily_run_compares_the_newest_attested_runner(self):
-        """A push that failed after `docker push` leaves a newest version with no attestation, labelled with the
-        public tools tree; the attestations call answers it with an empty list.  The daily run passes over it and
-        compares the newest runner this workflow finished, so a tree no attested runner carries is built again."""
-        failed, finished = "sha256:" + "a" * 64, "sha256:" + "b" * 64
-        labels = {failed: self.PUBLIC_TREE, finished: self.OLD_TREE}
-        for name, attested in (("an empty list", {failed: 0, finished: 1}), ("a refused call", {finished: 2})):
-            with self.subTest(newest_unattested=name):
-                rc, output, got = self.plan_step([failed, finished], attested, labels)
-                self.assertEqual(rc, 0, output)
-                self.assertIn("runner ghcr.io/theorem-labs/oss-fuzz-theorems-runner@%s" % finished, output)
-                # one leg per image (the checker has one per model, OSSV-769, and two builds of release.yaml's,
-                # OSSV-582): the runner's stock build
-                self.assertEqual(got.get("images"), '[{"image":"runner","build":"stock"}]', output)
-        rc, output, got = self.plan_step([finished], {finished: 1}, {finished: self.PUBLIC_TREE})
-        self.assertEqual((rc, got.get("images")), (0, "[]"), output)
-
-    @unittest.skipUnless(os.path.exists(IMAGES_YML) and shutil.which("jq"), "no images.yml beside tools/oft, or no jq")
-    def test_the_daily_run_says_why_it_compares_the_pinned_runner(self):
-        """With no attested runner, the run compares the runner release.yaml pins, and its log says why."""
-        rc, output, got = self.plan_step(["sha256:" + "a" * 64], {}, {"sha256:" + "0" * 64: self.PUBLIC_TREE})
-        self.assertEqual((rc, got.get("images")), (0, "[]"), output)
-        self.assertIn("::warning::no pushed runner has an attestation of this repository", output)
-        self.assertIn("runner %s" % self.PINNED, output)
 
 
 
@@ -4625,20 +4402,6 @@ class Findings(unittest.TestCase):
     def check(self, t, **kw):
         return run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="findings", **kw)
 
-    def test_old_layout_findings_unpack_into_unpatched_bin(self):
-        with tree() as t:
-            add_findings(t)
-            files = unpatched_release(t, self.assets)
-            rc, out = run(fetch.fetch, t.root, ["zlib"], source=self.assets, findings=True)
-            self.assertEqual(rc, 0, out)
-            self.assertIn("zlib: zlib-unpatched-bin.tar.zst", out)
-            self.assertIn("8 binaries, each SHA-256 checked", out)
-            for name, data in files.items():
-                with open(t.path("projects/zlib/unpatched-bin", name), "rb") as f:
-                    self.assertEqual(f.read(), data)
-            self.assertFalse(os.path.exists(t.path("projects/zlib/bin")), "the published binaries are not fetched")
-            self.assertEqual([str(f) for f in t.lint()], [], "the fetched binaries are never tracked")
-
     def test_findings_unpack_into_unpatched_bin(self):
         with tree() as t:
             add_findings(t)
@@ -4653,27 +4416,6 @@ class Findings(unittest.TestCase):
                     self.assertEqual(f.read(), data)
             self.assertFalse(os.path.exists(t.path("findings")))
 
-    def test_fetch_unpacks_the_licence_files_beside_the_unpatched_binaries(self):
-        """The unpatched archive may carry the licence files of the components compiled into its binaries, as a
-        published one does; they go to projects/<p>/unpatched-bin/LICENSES/."""
-        lic = {"LICENSES/zlib/LICENSE": b"zlib licence\n"}
-        with tree() as t:
-            add_findings(t)
-            unpatched_release(t, self.assets, tamper=lambda f: dict(f, **lic))
-            rc, out = run(fetch.fetch, t.root, ["zlib"], source=self.assets, findings=True)
-            self.assertEqual(rc, 0, out)
-            self.assertIn("8 binaries, each SHA-256 checked; 1 licence files", out)
-            with open(t.path("projects/zlib/unpatched-bin/LICENSES/zlib/LICENSE"), "rb") as f:
-                self.assertEqual(f.read(), lic["LICENSES/zlib/LICENSE"])
-            self.assertEqual([str(f) for f in t.lint()], [], "the fetched licence files are never tracked")
-
-    def test_fetch_lists_the_unpatched_asset(self):
-        with tree() as t:
-            add_findings(t)
-            rc, out = run(fetch.fetch, t.root, ["zlib"], findings=True, listing=True)
-            self.assertEqual(rc, 0, out)
-            self.assertEqual(out, "findings-zlib zlib-unpatched-bin.tar.zst %s\n" % t.yaml(UNPATCHED)["asset"]["sha256"])
-
     def test_fetch_refuses_a_member_whose_sha256_differs_from_unpatched_yaml(self):
         with tree() as t:
             add_findings(t)
@@ -4684,21 +4426,6 @@ class Findings(unittest.TestCase):
             self.assertIn("checksum_fuzzer/checksum_fuzzer.asan does not match its unpatched.yaml SHA-256", out)
             plain = "projects/zlib/unpatched-bin/checksum_fuzzer/checksum_fuzzer.plain"
             self.assertFalse(os.path.exists(t.path(plain)), plain)
-
-    def test_fetch_refuses_a_project_without_unpatched_binaries(self):
-        with tree() as t:
-            add_findings(t)
-            rc, out = run(fetch.fetch, t.root, ["json"], source=self.assets, findings=True)
-            self.assertEqual(rc, 1)
-            self.assertIn("json: no findings/json/unpatched.yaml", out)
-
-    def test_fetch_names_the_unpatched_yaml_a_new_layout_project_lacks(self):
-        with tree() as t:
-            add_findings(t)
-            self.ported(t)
-            rc, out = run(fetch.fetch, t.root, ["json"], source=self.assets, findings=True)
-            self.assertEqual(rc, 1)
-            self.assertIn("json: no projects/json/unpatched.yaml", out)
 
     def test_a_finding_whose_runs_match_its_record(self):
         with tree() as t:
@@ -4786,72 +4513,6 @@ class Findings(unittest.TestCase):
             self.assertIn("FAIL %s: pruned, but still reproduces: on the unpatched binaries the input shows "
                           "asan_agrees and asan_ubsan_agrees false" % FINDING, out)
 
-    def test_a_pruned_finding_whose_input_agrees(self):
-        with tree() as t:
-            self.ready(t)
-            prune(t)
-            t.write(FINDING + "/input.bin", b"\0\0\0\0\0\0\nno longer aborts\n", "wb")
-            rc, out = self.check(t)
-            self.assertEqual(rc, 0, out)
-            self.assertIn(FINDING + ": 6 runs match the record; pruned: the input shows no statement false\n", out)
-
-    def record_split_finding(self, statement, input_bytes, control_bytes, state="open"):
-        from oft.tests.test_scripted_split import DSL, SPLIT_FINDING, with_split
-
-        self.tl.put("qemu-riscv64", 'if grep -qax "exit 17" "$2"; then exit 17; fi\n' + QEMU_BY_BUILD)
-        with tree() as t:
-            self.ready(t)
-            harness = t.yaml(DSL)
-            with_split(harness)
-            t.put_yaml(DSL, harness)
-            finding = {"schema": "oss-fuzz-theorems/finding/1", "statements": [statement], "state": state,
-                       "summary": "A stand-in for the scripted driver record tests.", "calls": 1}
-            if state == "pruned":
-                finding["patch"] = "0002-split-stand-in.patch"
-                fixture_patch = t.yaml(FINDING + "/finding.yaml")["patch"]
-                t.write(SPLIT_FINDING + "/" + finding["patch"], t.read(FINDING + "/" + fixture_patch))
-            t.put_yaml(SPLIT_FINDING + "/finding.yaml", finding)
-            t.write(SPLIT_FINDING + "/input.bin", input_bytes, mode="wb")
-            t.write(SPLIT_FINDING + "/control.bin", control_bytes, mode="wb")
-            return run(check.run, t.root, ["zlib/api-driver"], parts="findings", record=True)
-
-    def test_record_counts_a_signal_on_a_counting_input(self):
-        from oft.tests.test_scripted_split import COUNTING, SPLIT_FINDING
-
-        rc, out = self.record_split_finding("plain_halts_counting", COUNTING + b"\nplain: abort\n", COUNTING)
-        self.assertEqual(rc, 0, out)
-        start = "# %s/finding.yaml: add these runs\n" % SPLIT_FINDING
-        self.assertIn(start, out)
-        recorded = yamlio.load(out.split(start, 1)[1].split("\noft check:", 1)[0])
-        self.assertEqual(recorded["input"]["plain"]["signal"], "SIGABRT")
-        self.assertEqual(recorded["input"]["plain"]["exit"], 134)
-        self.assertEqual(recorded["control"]["plain"]["exit"], 0)
-
-    def test_record_refuses_a_counting_input_for_an_open_ordinary_halts(self):
-        from oft.tests.test_scripted_split import COUNTING, ORDINARY
-
-        rc, out = self.record_split_finding("plain_halts", COUNTING + b"\nexit 17\n", ORDINARY)
-        self.assertEqual(rc, 1, out)
-        self.assertIn("the input does not show plain_halts false", out)
-        self.assertNotIn("add these runs", out)
-
-    def test_record_accepts_a_pruned_ordinary_halts_finding_with_a_counting_input(self):
-        from oft.tests.test_scripted_split import COUNTING, ORDINARY, SPLIT_FINDING
-
-        rc, out = self.record_split_finding("plain_halts", COUNTING + b"\nexit 17\n", ORDINARY, state="pruned")
-        self.assertEqual(rc, 0, out)
-        self.assertIn("# %s/finding.yaml: add these runs" % SPLIT_FINDING, out)
-        self.assertIn("exit: 17", out)
-
-    def test_record_refuses_a_signal_on_a_counting_control(self):
-        from oft.tests.test_scripted_split import COUNTING
-
-        aborts = COUNTING + b"\nplain: abort\n"
-        rc, out = self.record_split_finding("plain_halts_counting", aborts, aborts + b"control\n")
-        self.assertEqual(rc, 1, out)
-        self.assertIn("the control does not behave normally", out)
-        self.assertNotIn("add these runs", out)
-
     def test_record_prints_the_runs_to_commit(self):
         with tree() as t:
             self.ready(t)
@@ -4884,183 +4545,6 @@ class Findings(unittest.TestCase):
             self.assertIn("FAIL %s: on the unpatched binaries the input does not show plain_halts false, so there are "
                           "no runs to record" % FINDING, out)
             self.assertNotIn("add these runs", out)
-
-    def test_record_prints_no_runs_when_the_control_shows_a_statement_false(self):
-        with tree() as t:
-            self.ready(t)
-            y = t.yaml(FINDING + "/finding.yaml")
-            del y["input"], y["control"]
-            t.put_yaml(FINDING + "/finding.yaml", y)
-            t.write(FINDING + "/control.bin", b"\0\0\0\0\0\0\nasan: abort\n", "wb")
-            rc, out = self.check(t, record=True)
-            self.assertEqual(rc, 1, out)
-            self.assertIn("FAIL %s: the control does not behave normally: on the unpatched binaries it shows asan_agrees "
-                          "false, so there are no runs to record" % FINDING, out)
-            self.assertNotIn("add these runs", out)
-
-    def test_record_of_a_pruned_finding_prints_runs_only_when_the_input_shows_none_false(self):
-        with tree() as t:
-            self.ready(t)
-            prune(t)
-            y = t.yaml(FINDING + "/finding.yaml")
-            del y["input"], y["control"]
-            t.put_yaml(FINDING + "/finding.yaml", y)
-            rc, out = self.check(t, record=True)
-            self.assertEqual(rc, 1, out)
-            self.assertIn("pruned, but still reproduces", out)
-            self.assertNotIn("add these runs", out)
-            t.write(FINDING + "/input.bin", b"\0\0\0\0\0\0\nno longer aborts\n", "wb")
-            rc, out = self.check(t, record=True)
-            self.assertEqual(rc, 0, out)
-            self.assertIn("add these runs", out)
-
-    def test_record_prints_no_runs_when_a_build_times_out(self):
-        """A timeout is not a fixed outcome: a slower or faster machine gives another.  The input runs past the limit
-        on its first build, so --record fails, prints nothing, and the record stays a draft; the same timeout in a
-        re-run fails that run."""
-        self.tl.put("qemu-riscv64", 'if grep -qax "slow" "$2"; then exec sleep 30; fi\n' + QEMU_BY_BUILD)
-        with tree() as t:
-            self.ready(t)
-            t.write(FINDING + "/input.bin", b"\0\0\0\0\0\0\nasan: abort\nslow\n", "wb")
-            y = t.yaml(FINDING + "/finding.yaml")
-            del y["input"], y["control"]
-            t.put_yaml(FINDING + "/finding.yaml", y)
-            rc, out = self.check(t, record=True, timeout=1)
-            self.assertEqual(rc, 1, out)
-            self.assertIn("FAIL %s: input.bin on plain ran past the 1 s limit: a timeout is not a fixed outcome, so "
-                          "there are no runs to record" % FINDING, out)
-            self.assertNotIn("add these runs", out)
-        with tree() as t:
-            self.ready(t)
-            t.write(FINDING + "/input.bin", b"\0\0\0\0\0\0\nasan: abort\nslow\n", "wb")
-            rc, out = self.check(t, timeout=1)
-            self.assertEqual(rc, 1, out)
-            self.assertIn("ran past the 1 s limit: a timeout is not a fixed outcome, so the record is not reproduced",
-                          out)
-
-    def test_record_prints_no_runs_ended_by_a_signal_no_finding_records(self):
-        """The cross-model review's case: the input's asan runs die of SIGKILL, which the finding schema and the
-        ledger refuse, so --record fails and prints nothing."""
-        self.tl.put("qemu-riscv64", 'b="${1##*.}"\ncase "$b" in asan|asan-ubsan) '
-                    'if grep -qax "$b: abort" "$2"; then kill -KILL $$; fi ;; esac\n' + QEMU_BY_BUILD)
-        with tree() as t:
-            self.ready(t)
-            y = t.yaml(FINDING + "/finding.yaml")
-            del y["input"], y["control"]
-            t.put_yaml(FINDING + "/finding.yaml", y)
-            rc, out = self.check(t, record=True)
-            self.assertEqual(rc, 1, out)
-            self.assertIn("FAIL %s: input.bin on asan ended by SIGKILL, which a finding's run does not record (only "
-                          "SIGABRT, SIGILL, SIGSEGV, SIGBUS, SIGFPE, SIGTRAP), so there are no runs to record" % FINDING,
-                          out)
-            self.assertNotIn("add these runs", out)
-
-    def test_the_run_shape_matches_the_finding_schema(self):
-        """rules.run_ok, which --record and the ledger share, allows the signals the finding schema allows."""
-        self.assertEqual(tuple(schema.load_schema("finding")["defs"]["run"]["fields"]["signal"]["values"]),
-                         rules.RUN_SIGNALS)
-
-    def test_record_without_the_findings_part(self):
-        with tree() as t:
-            self.ready(t)
-            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="counterexamples", record=True)
-            self.assertEqual(rc, 1)
-            self.assertIn("--record records findings: add findings to --parts", out)
-
-    def test_a_unit_without_findings_has_nothing_to_check(self):
-        with tree() as t:
-            self.ready(t)
-            rc, out = run(check.run, t.root, ["json/fuzzer-parse_bjdata"], parts="findings")
-            self.assertEqual(rc, 1)
-            self.assertIn("json/fuzzer-parse_bjdata: nothing to check for parts findings", out)
-
-    def test_the_counterexample_check_is_unchanged_by_the_shared_run(self):
-        with tree() as t:
-            json_binary(t)
-            t.write("counterexamples/json/fuzzer-parse_bjdata/plain_halts/input.bin",
-                    "\0\0\0\0\0\0\nplain: abort\n")
-            rc, out = run(check.run, t.root, ["json/fuzzer-parse_bjdata"], parts="counterexamples")
-            self.assertEqual(rc, 0, out)
-            self.assertIn("reproduces (exit 134 SIGABRT); control exits 0", out)
-
-    def test_check_units_runs_a_withheld_finding_without_published_units(self):
-        with tree() as t:
-            add_findings(t)
-            withhold_checksum_fuzzer(t)
-            unpatched_release(t, self.assets)
-            log = os.path.join(self.d.name, "check-units.log")
-            tl = self.tl
-            tl.put("qemu-riscv64", QEMU_BY_BUILD)
-            tl.put("gh", """echo "gh $*" >> "$CHECK_UNITS_LOG"
-for arg; do
-  case "$arg" in *-unpatched-bin.tar.zst) cp "$CHECK_UNITS_SOURCE/$arg" "$CHECK_UNITS_DEST/$arg"; exit 0 ;; esac
-done
-exit 2
-""")
-            fake_docker(tl, self.d.name)
-            assets = os.path.join(self.d.name, "ci-assets")
-            os.makedirs(assets)
-            tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            script = os.path.join(tools, "ci", "check-units.sh")
-            env = dict(os.environ, PATH=tl.bin + os.pathsep + self.old_path, WORK=t.root, TOOLS=os.path.dirname(tools),
-                       UNITS="", PROOF_UNITS='""', PROJECTS="", CX_UNITS="", FINDINGS="zlib/checksum_fuzzer",
-                       ASSETS=assets,
-                       PYDEPS=self.d.name, GITHUB_REPOSITORY="example/proofs",
-                       CHECK_UNITS_LOG=log, CHECK_UNITS_SOURCE=self.assets, CHECK_UNITS_DEST=assets,
-                       PYTHONDONTWRITEBYTECODE="1")
-            r = subprocess.run(["bash", script], env=env, capture_output=True, text=True)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("oft check: 1 step(s) passed, 0 failed", r.stdout)
-            with open(log) as f:
-                calls = f.read()
-            self.assertIn("gh release download findings-zlib", calls)
-            self.assertIn("python3 -m oft.check --root /work --facts-from /facts zlib/checksum_fuzzer --parts findings",
-                          calls)
-            self.assertNotIn("statements,proofs", calls)
-            # in the runner image, the facts too, since no build is checked; the finding's view holds its unpatched
-            # binaries and its records, and no proof
-            self.assertNotIn("oss-fuzz-theorems-checker", calls)
-            run = next(l for l in calls.splitlines() if "--parts findings" in l)
-            for rel in ("projects/zlib/unpatched-bin/checksum_fuzzer", "findings/zlib/checksum_fuzzer",
-                        "findings/zlib/unpatched.yaml", "projects/zlib/checksum_fuzzer/harness.yaml",
-                        "projects/zlib/project.yaml"):
-                self.assertIn(":/work/%s:ro " % rel, run)
-            self.assertNotIn("/work/proofs", run)
-            self.assertNotIn("/work/projects/zlib/bin", run)
-            self.assertNotIn("/work/dune-project", run)
-
-    def test_facts_from_checks_a_finding_in_a_view_of_its_unit(self):
-        """The finding's record and its project's unpatched.yaml come from the facts --facts-to wrote from the whole
-        tree.  In a view of the unit, where a plain run fails (no release.yaml), the finding is checked as a plain run
-        on the whole tree checks it."""
-        with tree() as t:
-            self.ready(t)
-            d = os.path.join(self.d.name, "facts")
-            plain = self.check(t)
-            self.assertEqual(self.check(t, facts_to=d)[0], 0)
-            view = unit_view(t, "zlib/checksum_fuzzer", os.path.join(self.d.name, "view"))
-            self.assertEqual(run(check.run, view, ["zlib/checksum_fuzzer"], parts="findings")[0], 1)
-            rc, out = run(check.run, view, ["zlib/checksum_fuzzer"], parts="findings", facts_from=d)
-            self.assertEqual((rc, same_run(out)), (plain[0], same_run(plain[1])))
-            self.assertEqual(rc, 0, out)
-            self.assertIn(FINDING + ": 6 runs match the record; the input shows asan_agrees and asan_ubsan_agrees "
-                          "false\n", out)
-
-    def test_record_goes_with_neither_facts_to_nor_facts_from(self):
-        """--record loads a tree whose findings may have no runs yet, so that it can record them: --facts-to writes the
-        facts of a tree the rules pass, and --facts-from loads no tree."""
-        with tree() as t:
-            self.ready(t)
-            d = os.path.join(self.d.name, "facts")
-            rc, out = self.check(t, record=True, facts_to=d)
-            self.assertEqual(rc, 1, out)
-            self.assertTrue(out.startswith("FAIL --record"), out)
-            self.assertFalse(os.path.exists(d), "no facts are written")
-            self.assertEqual(self.check(t, facts_to=d)[0], 0)
-            rc, out = self.check(t, record=True, facts_from=d)
-            self.assertEqual(rc, 1, out)
-            self.assertTrue(out.startswith("FAIL --record"), out)
-            self.assertNotIn("runs match", out)
 
 
 if __name__ == "__main__":

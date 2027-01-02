@@ -1,5 +1,5 @@
 """plan.py's store of pass records, which `oft plan --store` reads: the record, its fields and their validation, the
-names of its objects, and plan.Store, the client that reads and creates them through the Cloud Storage JSON API.
+name of its object, and plan.Store, the client that reads it through the Cloud Storage JSON API.
 
 The tests talk to StandIn, a stand-in of that API on 127.0.0.1, which plan.Store reaches through OFT_STORE_API (only
 tests set it).  StandIn records each request and answers it as the real API answered the same request: each answer
@@ -8,10 +8,8 @@ is saved as <answer>.<status>.  Each test that reads one gives the command that 
 is a file that holds `Authorization: Bearer <the pod's metadata token>` (the token is never printed), $API is the
 scheme https with the host plan.API_HOST, BODY is the saved file, $LIST is the query
 prefix=verdicts%2Foft-check%2Funits%2F&maxResults=1, and $MISSING is the object name
-verdicts%2Foft-check%2Funits%2Fnone%2Fnone%2Fbuild%2F0.json.  Two values of create-scratch.200, its selfLink and its
-mediaLink, are replaced with neutral text: each was a link to the object, and lint refuses such a link in released
-text.  The answers of 429 and of a 5xx are not captured, since no request makes the real API give them: StandIn
-gives them with a body of its own, which the reader does not read."""
+verdicts%2Foft-check%2Funits%2Fnone%2Fnone%2Fbuild%2F0.json.  The answers of 429 and of a 5xx are not captured, since
+no request makes the real API give them: StandIn gives them with a body of its own, which the reader does not read."""
 import collections
 import io
 import json
@@ -30,6 +28,26 @@ from unittest import mock
 from oft import facts, keys, plan, schema
 from oft.tests.helpers import tree
 from oft.tests.test_keys import TOOLS, UNIT, commit, git, repo
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/proof-times.tsv",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "data/store",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/oft",
+    "/projects",
+    "/tools/oft",
+    ".",
+    "data",
+)
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "store")
 BUCKET = "theorem-ossv-runs"
@@ -50,7 +68,7 @@ def captured():
 
 
 CAPTURED = captured()
-# The bytes the scratch creates of create-scratch.200 and create-scratch-again.412 sent (--data-binary @DATA)
+# The bytes of the scratch object that get-scratch.200 is the read of
 SCRATCH_DATA = b'{"probe": "ossv-839 t1 fixture"}\n'
 
 # The wrapper a check runs (dev/stream's script of that name), in pieces: this file is released with tools/oft, and
@@ -98,23 +116,20 @@ def record_of(row, at):
 
 
 NAME = plan.record_name(UNIT, "build", KEY)
-OTHER_BYTES = body_of(source=HOSTED)
 
 Request = collections.namedtuple("Request", "method path query authorization name")
-LOST = "lost"   # a script step: do what the request asks, then close the connection with no answer
-DROP = "drop"   # a script step: close the connection with no answer, and do nothing
+DROP = "drop"   # a script step: close the connection with no answer
 
 
 class StandIn:
-    """A stand-in of the Cloud Storage JSON API on 127.0.0.1, in a thread of its own: the three calls plan.Store makes
-    (a list of a bucket, a media read of one object, a media upload of one object), each answered as the real API
-    answered it (CAPTURED).  objects holds the objects of BUCKET by name.  requests holds each request in order, with
-    the object name it reads or creates (for a list, its prefix).  script holds the answers to give the next requests
-    in place of the usual ones, in order: None (the usual answer), a status, LOST or DROP.  A request whose token is
-    not TOKEN gets the real API's 401."""
+    """A stand-in of the Cloud Storage JSON API on 127.0.0.1, in a thread of its own: the two calls plan.Store makes
+    (a list of a bucket, a media read of one object), each answered as the real API answered it (CAPTURED).  objects
+    holds the objects of BUCKET by name.  requests holds each request in order, with the object name it reads (for a
+    list, its prefix).  script holds the answers to give the next requests in place of the usual ones, in order: None
+    (the usual answer), a status or DROP.  A request whose token is not TOKEN gets the real API's 401."""
 
-    def __init__(self, creatable=True, buckets=(BUCKET,)):
-        self.objects, self.creatable, self.buckets = {}, creatable, set(buckets)
+    def __init__(self, buckets=(BUCKET,)):
+        self.objects, self.buckets = {}, set(buckets)
         self.requests, self.script = [], []
         self.lock = threading.Lock()
 
@@ -127,8 +142,6 @@ class StandIn:
 
             def do_GET(self):
                 stand_in.answer(self)
-
-            do_POST = do_GET
 
         self.server = server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.server.daemon_threads = True
@@ -163,7 +176,6 @@ class StandIn:
     def answer(self, h):
         split = urllib.parse.urlsplit(h.path)
         query = dict(urllib.parse.parse_qsl(split.query, keep_blank_values=True))
-        data = h.rfile.read(int(h.headers.get("Content-Length", "0"))) if h.command == "POST" else b""
         call = self.call(h.command, split.path, query)
         with self.lock:
             self.requests.append(Request(h.command, split.path, query, h.headers.get("Authorization"),
@@ -175,11 +187,7 @@ class StandIn:
         if isinstance(step, int):
             self.send(h, step, b'{"error": {"code": %d, "message": "the stand-in\'s own answer"}}' % step)
             return
-        status, body = self.result(h, call, query, data)
-        if step == LOST:
-            h.close_connection = True
-            return
-        self.send(h, status, body)
+        self.send(h, *self.result(h, call, query))
 
     @staticmethod
     def call(method, path, query):
@@ -191,12 +199,9 @@ class StandIn:
         m = re.fullmatch(r"/storage/v1/b/([^/]+)/o/([^/]+)", path)
         if method == "GET" and m:
             return "read", urllib.parse.unquote(m[1]), urllib.parse.unquote(m[2])
-        m = re.fullmatch(r"/upload/storage/v1/b/([^/]+)/o", path)
-        if method == "POST" and m:
-            return "create", urllib.parse.unquote(m[1]), query.get("name")
         return None
 
-    def result(self, h, call, query, data):
+    def result(self, h, call, query):
         if call is None:
             return 400, b"no call of plan.Store"
         if h.headers.get("Authorization") != "Bearer " + TOKEN:
@@ -206,18 +211,9 @@ class StandIn:
             return CAPTURED["list-no-bucket" if what == "list" else "get-no-bucket"]
         if what == "list":
             return CAPTURED["list"]
-        if what == "read":
-            if query != {"alt": "media"}:
-                return 400, b"a read of the stand-in is a media read"
-            return (200, self.objects[name]) if name in self.objects else CAPTURED["get-missing"]
-        if query.get("uploadType") != "media" or query.get("ifGenerationMatch") != "0":
-            return 400, b"a create of the stand-in is a media upload with ifGenerationMatch=0"
-        if not self.creatable:
-            return CAPTURED["create-refused"]
-        if name in self.objects:
-            return CAPTURED["create-scratch-again"]
-        self.objects[name] = data
-        return CAPTURED["create-scratch"]
+        if query != {"alt": "media"}:
+            return 400, b"a read of the stand-in is a media read"
+        return (200, self.objects[name]) if name in self.objects else CAPTURED["get-missing"]
 
     @staticmethod
     def send(h, status, body):
@@ -280,6 +276,10 @@ class Reader(unittest.TestCase):
         self.assertEqual([r.name for r in s.requests], [UNITS])
 
     def test_a_record_at_the_exact_key_counts_and_is_named(self):
+        # get-scratch.200: curl -s -o BODY -w '%{http_code}' -H @AUTH
+        #   "$API/storage/v1/b/theorem-build-io/o/in%2Fossv%2Fossv839-fixture%2Ft1-create-twice.json?alt=media"
+        # A media read answers the object's own bytes, as StandIn does.
+        self.assertEqual(CAPTURED["get-scratch"], (200, SCRATCH_DATA))
         with StandIn() as s:
             s.objects[NAME] = body_of()
             self.assertEqual(self.read(s, {(UNIT, "build"): KEY}), {(UNIT, "build"): NAME})
@@ -306,8 +306,7 @@ class Reader(unittest.TestCase):
         """A body of RECORD_CAP `[` is under the cap and is JSON nested past Python's recursion limit: json.loads raises
         RecursionError there, not ValueError.  It is a body that validate_record cannot read, so the read fails with a
         StoreError that names the object, as for text that is not JSON (Store.read's docstring), and never with
-        another exception: `oft plan --store` and the writer's plan catch StoreError alone, and print a traceback for
-        any other."""
+        another exception: `oft plan --store` catches StoreError alone, and prints a traceback for any other."""
         with StandIn() as s:
             s.objects[NAME] = b"[" * plan.RECORD_CAP
             with self.assertRaisesRegex(plan.StoreError, "^" + re.escape(NAME) + ": not a record of a pass"):
@@ -413,94 +412,6 @@ class Reader(unittest.TestCase):
             self.assertEqual(s.requests[-1].authorization, "Bearer another-token")
 
 
-class Create(unittest.TestCase):
-    """The create protocol (Store.create), one test for each row of the plan's second state table that is not the
-    writer's."""
-
-    def create(self, s, name=NAME, data=None):
-        with s.environ():
-            return plan.Store(BUCKET).create(name, body_of() if data is None else data)
-
-    def test_create_sends_if_generation_match_0(self):
-        # create-scratch.200: curl -s -o BODY -w '%{http_code}' -X POST -H @AUTH -H 'Content-Type: application/json'
-        #   --data-binary @DATA "$API/upload/storage/v1/b/theorem-build-io/o?uploadType=media&ifGenerationMatch=0
-        #   &name=in%2Fossv%2Fossv839-fixture%2Ft1-create-twice.json" (one URL), DATA holding SCRATCH_DATA;
-        # get-scratch.200, the read of it: curl -s -o BODY -w '%{http_code}' -H @AUTH
-        #   "$API/storage/v1/b/theorem-build-io/o/in%2Fossv%2Fossv839-fixture%2Ft1-create-twice.json?alt=media"
-        # A media read answers the object's own bytes, as StandIn does.
-        self.assertEqual(CAPTURED["create-scratch"][0], 200)
-        self.assertEqual(json.loads(CAPTURED["create-scratch"][1])["name"],
-                         "in/ossv/ossv839-fixture/t1-create-twice.json")
-        self.assertEqual(CAPTURED["get-scratch"], (200, SCRATCH_DATA))
-        with StandIn() as s:
-            self.assertEqual(self.create(s), plan.CREATED)
-            with self.assertRaises(ValueError):
-                self.create(s, name="verdicts/other/units/x.json")
-        self.assertEqual(s.objects, {NAME: body_of()})
-        self.assertEqual([(r.method, r.path, r.query) for r in s.requests],
-                         [("POST", "/upload/storage/v1/b/%s/o" % BUCKET,
-                           {"uploadType": "media", "ifGenerationMatch": "0", "name": NAME})])
-
-    def test_a_412_reads_the_object_back(self):
-        # create-scratch-again.412: the command of create-scratch.200 run a second time, to the same name
-        self.assertEqual(CAPTURED["create-scratch-again"][0], 412)
-        self.assertEqual(json.loads(CAPTURED["create-scratch-again"][1])["error"]["errors"][0]["reason"],
-                         "conditionNotMet")
-        for there, found in ((body_of(), plan.PRESENT_OWN), (OTHER_BYTES, plan.PRESENT_OTHER)):
-            with self.subTest(found=found), StandIn() as s:
-                s.objects[NAME] = there
-                self.assertEqual(self.create(s), found)
-                self.assertEqual(s.objects[NAME], there)
-                self.assertEqual([(r.method, r.name) for r in s.requests], [("POST", NAME), ("GET", NAME)])
-
-    def test_a_403_on_an_existing_name_reads_it_back(self):
-        # create-refused.403: curl -s -o BODY -w '%{http_code}' -X POST -H @AUTH -H 'Content-Type: application/json'
-        #   --data-binary @DATA "$API/upload/storage/v1/b/theorem-ossv-runs/o?uploadType=media&ifGenerationMatch=0
-        #   &name=verdicts%2Foft-check%2Funits%2Ffixture%2Fnone%2Fbuild%2F0.json" (one URL): the pod's principal reads
-        # the store and may not create in it.  StandIn(creatable=False) gives it to every create.
-        self.assertEqual(CAPTURED["create-refused"][0], 403)
-        self.assertIn(b"Permission 'storage.objects.create' denied", CAPTURED["create-refused"][1])
-        for there, found in ((body_of(), plan.PRESENT_OWN), (OTHER_BYTES, plan.PRESENT_OTHER)):
-            with self.subTest(found=found), StandIn(creatable=False) as s:
-                s.objects[NAME] = there
-                self.assertEqual(self.create(s), found)
-                self.assertEqual([(r.method, r.name) for r in s.requests], [("POST", NAME), ("GET", NAME)])
-
-    def test_a_403_on_a_missing_name_is_a_refusal(self):
-        # create-refused.403, as in test_a_403_on_an_existing_name_reads_it_back
-        with StandIn(creatable=False) as s:
-            with self.assertRaisesRegex(plan.StoreError, "^" + re.escape(NAME) + ": 403: the token in OFT_STORE_TOKEN "
-                                        "has no grant to create it, and the store holds no object of that name"):
-                self.create(s)
-        self.assertEqual(s.objects, {})
-        self.assertEqual([(r.method, r.name) for r in s.requests], [("POST", NAME), ("GET", NAME)])
-
-    def test_a_lost_answer_is_tried_then_read_back(self):
-        for script, there, found, calls in (
-                # the first create made the object and its answer was lost: the second answers 412, and the bytes
-                # read back are the ones sent
-                ([LOST], None, plan.CREATED, ["POST", "POST", "GET"]),
-                # three tries with no clear answer, then the read back finds the bytes sent
-                ([LOST, 503, 429], None, plan.CREATED, ["POST", "POST", "POST", "GET"]),
-                ([500, DROP, LOST], None, plan.CREATED, ["POST", "POST", "POST", "GET"]),
-                # another run's bytes were there before
-                ([503], OTHER_BYTES, plan.PRESENT_OTHER, ["POST", "POST", "GET"])):
-            with self.subTest(script=script), StandIn() as s, fast():
-                if there:
-                    s.objects[NAME] = there
-                s.script = list(script)
-                self.assertEqual(self.create(s), found)
-                self.assertEqual([r.method for r in s.requests], calls)
-                self.assertEqual(s.objects[NAME], there or body_of())
-        # three tries with no clear answer, and no object: the create fails
-        with StandIn() as s, fast():
-            s.script = [503, DROP, 429]
-            with self.assertRaisesRegex(plan.StoreError, "^" + re.escape(NAME) + ": 429 after 3 tries 0 s apart, and "
-                                        "the store holds no object of that name"):
-                self.create(s)
-        self.assertEqual([r.method for r in s.requests], ["POST", "POST", "POST", "GET"])
-
-
 class Record(unittest.TestCase):
     """The record: its fields, in one mapping, and their strict validation."""
 
@@ -586,14 +497,8 @@ class Record(unittest.TestCase):
                 self.assertIn(field, [p.split(":")[0] for p in problems], problems)
         self.assertEqual(plan.validate_record([record()], UNIT, "build", KEY), ["the record is a list, not an object"])
 
-    def test_the_names_of_a_record_its_log_and_its_commit_index(self):
+    def test_the_name_of_a_record(self):
         self.assertEqual(plan.record_name(UNIT, "build", KEY), "%s%s/build/%s.json" % (UNITS, UNIT, KEY))
-        self.assertEqual(plan.log_name(UNIT, "build", KEY), "%s%s/build/%s.log" % (UNITS, UNIT, KEY))
-        self.assertEqual(plan.commit_index_name(COMMIT, UNIT, "build", KEY),
-                         "verdicts/oft-check/commits/%s/%s/build/%s.json" % (COMMIT, UNIT, KEY))
-        for args in ((COMMIT[:39], UNIT, "build", KEY), (COMMIT, "zlib/..", "build", KEY)):
-            with self.subTest(args=args), self.assertRaises(ValueError):
-                plan.commit_index_name(*args)
 
     def test_another_prefix_is_a_usage_error(self):
         self.assertEqual(plan.parse_store(STORE), BUCKET)
@@ -700,8 +605,7 @@ class PlanStore(unittest.TestCase):
         self.assertEqual(rows[(UNIT, "build")]["check"], True)
 
     def test_the_help_names_the_store_and_its_token(self):
-        """Tools outside oft read `oft plan --help` for the options it names: dev/stream/bin/ossv-gate reads its
-        options to choose a form of the plan.  The help also says the form of the store and the variable of the token.
+        """The help says the option that names the store, the form of the store and the variable of the token.
         COLUMNS is 80, the width argparse takes when its output goes to a pipe."""
         done = oft("plan", "--help", env={"COLUMNS": "80"})
         self.assertEqual(done.returncode, 0, done.stderr)

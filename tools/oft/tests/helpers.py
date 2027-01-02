@@ -1,14 +1,15 @@
 """Shared pieces of the tests: a fresh copy of the fixture tree, rendered, the edits several modules make to it, the
-forms a held finding's text takes, test git repositories, the environment of a script a test runs, the readers of the
-stream's check-of-record tool, what the tests of the workflows share: where the workflows are, and the events, the
-cache path and the files of a case the tests of pr.yml read, and whether an OSS Verify issue pod refuses a Rocq
-program."""
+forms a held finding's text takes, test git repositories, the environment of a script a test runs, what the tests of
+the workflows share: where the workflows are, the names of the CI route, the readers of a job's steps and of their
+shell text, and the events, the cache path and the files of a case the
+tests of pr.yml read, and whether an OSS Verify issue pod refuses a Rocq program."""
 import ast
 import contextlib
 import copy
 import glob
 import hashlib
 import html
+import importlib.util
 import io
 import json
 import os
@@ -54,17 +55,42 @@ def load_whole(root=REPO, **kw):
     return facts.load(root, jobs=lint.pool_cpus(), **kw)
 
 
-# ./theorem, the wrapper at the root of a checkout.  tools/oft alone, as the runner image carries it, has no such
-# file: a test that runs it says so and is skipped there, rather than ending in FileNotFoundError or in `./theorem:
-# exec: /opt/oss-fuzz-theorems/theorem: not found` (images.yml run 42574457306, 2026-11-09).
+# ./theorem, the wrapper at the root of a checkout
 THEOREM = os.path.join(REPO, "theorem")
-HAVE_THEOREM = os.path.exists(THEOREM)
-NO_THEOREM = "no ./theorem: tools/oft without the checkout around it"
-# The checkout's workflows.  A checkout has .github/workflows; tools/oft alone (the runner image's copy, which runs
-# these tests) has none.  A missing file in a checkout still fails: only a missing directory skips.
+# The checkout's workflows
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
-HAVE_WORKFLOWS = os.path.isdir(WORKFLOWS)
-NO_WORKFLOWS = "no .github/workflows: tools/oft without the checkout around it"
+# Why a case skips in a tree without the workflow that it reads.  Each test file looks for the workflow itself, since a
+# look at import here would make it an input of every file that imports this one.
+NO_WORKFLOW = "no .github/workflows/%s beside tools/oft"
+NO_PR_YML = NO_WORKFLOW % "pr.yml"
+# The one loader of the workflow files, buck2/python/workflow_yaml.py, which expands the aliases that ci.yml holds and
+# yamlio refuses; looked for beside this file's real path, since a test's tree may link this checkout's tools/.
+WORKFLOW_YAML = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.realpath(__file__))))), "buck2", "python", "workflow_yaml.py")
+_workflow_yaml = []
+# the step that starts the stall guard of github.com in a job of pr.yml
+GUARD_START = {"name": "the stall guard of github.com (the workflow's env says why)",
+               "env": {"GUARD_TOKEN": "${{ github.token }}"},
+               "run": 'eval "$STALL_GUARD"'}
+
+
+def workflow_yaml():
+    """The loader of the workflow files, with yamlio's load, load_file and compose: WORKFLOW_YAML, loaded by its path
+    at the first call."""
+    if not _workflow_yaml:
+        spec = importlib.util.spec_from_file_location("workflow_yaml", WORKFLOW_YAML)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _workflow_yaml.append(module)
+    return _workflow_yaml[0]
+
+
+# Only this runner pool's egress reaches the build cluster's API server.
+POOL = "linux-2cpu-ephemeral"
+# These tests ship in releases, whose scans refuse private repository paths and machine-like names.
+OWNER = "theorem" + "-labs"
+ROUTE = OWNER + "/" + "agent" + "-infra" + "/.github/actions/ci-route"
+ROUTE_CLASSES = ("wide", "narrow", "statements")
 # This repository and the public one, by their GitHub names: this one's is schema's, written there in two parts, so
 # that the private-data rule reads no private repository name.
 INTERNAL = schema.INTERNAL_PORT_REPOSITORY
@@ -79,26 +105,19 @@ WHERE = (({"event_name": "pull_request", "repository": INTERNAL,
            "event": {"pull_request": {"base": {"ref": "main"}}}}, "a pull request on the public repository"),
          ({"event_name": "merge_group", "repository": INTERNAL, "event": {}}, "a merge queue group"),
          ({"event_name": "push", "repository": INTERNAL, "event": {}}, "a push to main"))
-# The path of the Actions cache entry of the wheels of a pr.yml job's pip install, the same string in every job that
-# restores one (tools/oft/README.md, "The wheels in the Actions cache", says why)
-PIP_WHEELS = "~/.cache/pip-wheels"
 # The folder each step of a pr.yml test job that runs Python names in PYTHONPYCACHEPREFIX (tools/oft/README.md,
 # "Python's bytecode")
 PYCACHE = "${{ runner.temp }}/pycache"
-# pr.yml's steps by their names: required's collecting step, and the whole_tree_lint job's step that runs the whole-tree
-# lint test
+# the collecting step of pr.yml's job required, by its name
 COLLECT_STEP = "every job green, and something checked when the plan named anything"
-WHOLE_TREE_LINT_STEP = "the whole-tree lint (test_this_repository_is_clean), at this change, on the whole tree"
 # The files that dev/stream/bin/test_ossv_n6.py's case that installs tools/oft/requirements.txt for each image's
 # Python reads, with the pytest that runs it; the files the module reads when it is imported (the tools checkout
 # helper, and the build cluster's entry, core and decision module and the modules they import from beside them, which
 # its cluster_files reads, the core's BUCKET for RUNS among them); and the files its setUpModule copies into its tools
 # checkout (N6_TOOLS: those of cluster_files, the driver and the programs it runs, and the list of the submission-tool
 # set): pr.yml's cache_in_main job checks out these, those of dev/stream/bin/ by that directory, and no other file of
-# the tree, and runs the case on each push to main that starts it.  Four names are written in two parts: the release's
-# name scan reads OSSV and two more words joined by hyphens as the name of a machine.  Each line that names a
-# submitting program holds the text by which NOT_A_LAUNCHER of dev/stream/tests/test_ossv_manager_route.py classifies
-# it as no launcher.
+# the tree, and runs the case on each push to main that starts it.  Three names are written in two parts: the release's
+# name scan reads OSSV and two more words joined by hyphens as the name of a machine.
 IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-cluster", "dev/stream/bin/test_ossv_n6.py",
                       "dev/stream/conftest.py", "dev/stream/pyproject.toml", "dev/stream/uv.lock",
                       "dev/stream/bin/ossv_tools_fixture.py", "dev/stream/bin/ossv_job_cluster.py",
@@ -106,22 +125,8 @@ IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-clus
                       "dev/stream/bin/gcs_key.py", "dev/stream/submission-tools.txt",
                       "dev/stream/bin/ossv-vcs", "dev/stream/src/ossv/vcs.py", "dev/stream/src/ossv/__init__.py",
                       "dev/stream/bin/ossv-" + "n6-pod", "dev/stream/bin/ossv-" + "n6-peaks-index",
-                      "dev/stream/bin/ossv-" + "gate-suite", "dev/stream/bin/ossv_n6_cluster_reads.py",
-                      "dev/stream/bin/ossv-" + "n6-shards",
+                      "dev/stream/bin/ossv_n6_cluster_reads.py",
                       "dev/stream/bin/ossv-job", "dev/stream/bin/ossv-job-cluster")
-# pr.yml's plan job's checkout of head/: the lines of tools/publish/pr_checkout.py's `patterns plan`, PLAN_READS and
-# then PLAN_LEFT_OUT, in their order (tools/oft/README.md, "plan: the runner and the checkout")
-PLAN_CHECKOUT = ("/release.yaml", "/approvals.yaml", "/notes/", "/theories/", "/.github/", "/tools/",
-                 "/dev/stream/data/corpus-checks.tsv", "/dev/stream/bin/ossv_tools_bootstrap.py",
-                 "/dev/stream/bin/ossv_tools_decision.py", "/dev/stream/submission-tools.txt", "/dev/stream/src/ossv/vcs.py",
-                 "/projects/*/project.yaml", "/projects/*/unpatched.yaml",
-                 "/projects/*/*/harness.yaml", "/projects/*/*/Distribution.v", "/projects/*/*/proofs/*/proof.yaml",
-                 "/projects/*/*/proofs/*/Proof.v", "/projects/*/*/proofs/*/Refutation.v",
-                 "/projects/*/*/proofs/provenance/PROVENANCE.yaml", "/projects/*/*/counterexamples/",
-                 "/projects/*/*/findings/", "/proofs/*/*/*/proof.yaml", "/proofs/*/*/*/Proof.v",
-                 "/proofs/*/*/*/Refutation.v", "/proofs/*/*/provenance/PROVENANCE.yaml", "/counterexamples/",
-                 "/findings/", "/**/dune", "/**/dune-file", "/**/dune-project", "/**/dune-workspace",
-                 "/**/.gitattributes", "!/proofs/*/*/lib/**", "!/projects/*/*/proofs/lib/**")
 # .github/CODEOWNERS is a path of release_tree.INTERNAL that a release's tree holds too: the release puts public
 # main's own file in its tree (`release keep-codeowners`), so the file is no sign of this repository's tree.
 KEPT_BY_A_RELEASE = (".github/CODEOWNERS",)
@@ -130,10 +135,52 @@ KEPT_BY_A_RELEASE = (".github/CODEOWNERS",)
 def internal_paths():
     """The sign of this repository's own tree: the paths of release_tree.INTERNAL outside tools/ that this tree holds,
     in INTERNAL's order, other than those of KEPT_BY_A_RELEASE.  `oft release-tree` drops each of them, so a release's
-    tree holds none, and tools/oft alone holds none.  Empty everywhere but in this repository's tree."""
+    tree holds none.  Empty everywhere but in this repository's tree."""
     return tuple(rel for rel in release_tree.INTERNAL
                  if not rel.startswith("tools/") and rel not in KEPT_BY_A_RELEASE
                  and os.path.exists(os.path.join(REPO, rel)))
+
+
+NO_PROJECT_FILES = "a release's test action holds no file of a project: a checkout of the release runs this case"
+
+
+def released_action():
+    """Whether this is a Buck2 test action of a release's tree, whose build file names no file of a project, since the
+    cut removes each such entry. run_test.py sets OSSV_WHOLE_TREE in an action of the internal repository's tree."""
+    return bool(os.environ.get("OSSV_TEST_ACTION")) and not os.environ.get("OSSV_WHOLE_TREE")
+
+
+def steps(job):
+    return job.get("steps") or []
+
+
+def uses(step):
+    return str(step.get("uses") or "")
+
+
+def shell_lines(text):
+    """The lines of shell text, each line that ends in a backslash joined to the next one."""
+    out, pending = [], ""
+    for line in str(text).split("\n"):
+        if line.endswith("\\"):
+            pending += line[:-1] + " "
+            continue
+        out.append(pending + line)
+        pending = ""
+    if pending:
+        out.append(pending)
+    return out
+
+
+def words(line):
+    """The words of one line of shell, with its quotes taken off, its comment left out, and each run of ; & | ( ) < >
+    a word of its own; the line split at blanks when it does not lex (a quote it does not close)."""
+    lex = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lex.whitespace_split = True
+    try:
+        return list(lex)
+    except ValueError:
+        return line.split()
 
 
 def workflow_frontmatter(path):
@@ -164,34 +211,52 @@ SCRIPT_CALL = re.compile(
 RENDER_CALL = re.compile(
     r"""s=(\.github/scripts/pr/lint-render\.sh) c=head; grep -q '\^actions_sha256=' "base/\$s" && c=base; """
     r'''exec bash --noprofile --norc -eo pipefail "\$c/\$s"''')
+# A step of release-check.yml's lps_pin job runs the base's script from workflow_steps/lps-pin/.  SCRIPT_CALL does not
+# match it, since its copies in pr-steps.sh and in other tests read pr.yml's calls alone.
+LPS_PIN_CALL = re.compile(
+    r'exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/base/(workflow_steps/lps-pin/[a-z0-9-]+\.sh)"')
+SCRIPT_CALLS = SCRIPT_CALL, RENDER_CALL, LPS_PIN_CALL
+
+
+def step_script(root, rel):
+    """The path of a step's script REL in the tree at ROOT, or None where that tree lacks it.  A test action of this
+    repository holds only the scripts that its test file declares, so there one that it lacks stops the test."""
+    path = os.path.join(root, rel)
+    if os.path.isfile(path):
+        return path
+    if root == REPO and os.environ.get("OSSV_TEST_ACTION") and not released_action():
+        raise FileNotFoundError("%s: a step runs it, so declare its folder in this test file" % rel)
+    return None
 
 
 def with_scripts(doc, root=REPO):
-    """DOC, a loaded workflow, with the `run` of each step that is SCRIPT_CALL or RENDER_CALL replaced by its script's
-    text (the script under ROOT); a step whose script is not there keeps its call, so a test of its text fails on it."""
+    """DOC, a loaded workflow, with the `run` of each step that is one of SCRIPT_CALLS replaced by its script's text
+    (the script under ROOT); a step whose script is not there (step_script) keeps its call."""
     for job in ((doc or {}).get("jobs") or {}).values():
         for step in (job or {}).get("steps") or []:
             run = step.get("run")
-            m = (SCRIPT_CALL.fullmatch(run) or RENDER_CALL.fullmatch(run)) if isinstance(run, str) else None
-            if m and os.path.isfile(os.path.join(root, m.group(1))):
-                with open(os.path.join(root, m.group(1)), encoding="utf-8") as f:
+            m = next(filter(None, (c.fullmatch(run) for c in SCRIPT_CALLS)), None) if isinstance(run, str) else None
+            path = m and step_script(root, m.group(1))
+            if path:
+                with open(path, encoding="utf-8") as f:
                     step["run"] = f.read()
     return doc
 
 
 def inline_scripts(text, root=REPO):
-    """TEXT, a workflow file's text, with each step's `run:` line that is SCRIPT_CALL or RENDER_CALL written back as
-    the `run: |` block of its script's text (the script under ROOT), as the step held it before the move: a test of a
-    workflow's whole text reads the text its steps run.  A call whose script is not there stays as it is."""
+    """TEXT, a workflow file's text, with each step's `run:` line that is one of SCRIPT_CALLS written back as the
+    `run: |` block of its script's text (the script under ROOT), as the step held it before the move: a test of a
+    workflow's whole text reads the text its steps run.  A call whose script is not there (step_script) stays as it
+    is."""
     def block(m):
-        path = os.path.join(root, m.group(2) or m.group(3))
-        if not os.path.isfile(path):
+        path = step_script(root, next(filter(None, m.groups()[1:])))
+        if path is None:
             return m.group(0)
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines(keepends=True)
         return m.group(1) + "run: |\n" + "".join(m.group(1) + "  " + line if line.strip() else line
                                                  for line in lines).removesuffix("\n")
-    return re.sub(r"(?m)^( *)run: (?:%s|%s)$" % (SCRIPT_CALL.pattern, RENDER_CALL.pattern), block, text)
+    return re.sub(r"(?m)^( *)run: (?:%s)$" % "|".join(c.pattern for c in SCRIPT_CALLS), block, text)
 
 
 def unread_reads(doc):
@@ -427,14 +492,14 @@ def bytecode_alias(cache, path, shared):
 # what the fixture's toolchain/checker.Dockerfile pins as the model's files (LPS_TREE_SHA256)
 FIXTURE_LPS_TREE = "7a" * 32
 
-# The record of the fork build of images.yml run 44457670792 (its artifact checker-fork-scan-1), byte for byte.  Run
-# 44799925811, which pushed the fork checker (sha256:58cb12a9...), wrote the same record byte for byte.
+# The record of the fork build of images.yml run 52240860473 (its artifact checker-fork-scan-1), byte for byte: the run
+# that pushed the fork checker of release.yaml's model (sha256:7033a756...).
 FORK_BUILD = os.path.join(HERE, "fixtures", "fork-build.json")
 # stand-ins of the two tree digests, in the form `theorem check` reads: 64 lower-case hex digits, `/`, the size
 CHECKER_TREE = "5e" * 32 + "/3221225472"
 RUNNER_TREE = "6f" * 32 + "/1073741824"
-# toolchain/checker.Dockerfile's default OPAM_PACKAGES at the commit of run 44457670792, from which images.yml built the
-# stock checker release.yaml pins (063f9326, whose `opam list` and labels are fixtures; each labels fixture's
+# toolchain/checker.Dockerfile's default OPAM_PACKAGES at the commit of that run, which is also the list from which
+# images.yml built the stock checker 063f9326 (whose `opam list` and labels are fixtures; each labels fixture's
 # org.opencontainers.image.revision is a stand-in, since verify refuses an internal commit id in a released file),
 # and which its rule turns into the list of
 # the record FORK_BUILD (rocq-runtime and rocq-core at the fork's version, and coq-core added at it right after
@@ -464,8 +529,7 @@ def assert_rocq_bound(test, t, low, high):
 
 
 # The line that each Rocq wrapper of an OSS Verify issue pod holds in its first 4 KiB: the pod refuses that program's
-# compiles.  dev/stream/src/ossv/rocq_refusal.py holds the reader of dev/stream, and tools/oft does not import
-# dev/stream, so rocq_refused is a copy of it.  The line is written in two parts: the release's name scan reads OSSV
+# compiles.  The line is written in two parts: the release's name scan reads OSSV
 # and two more words joined by hyphens as the name of a machine.
 ROCQ_REFUSAL_MARKER = b"# OSSV" b"-ROCQ-REFUSE: this Rocq program is refused in an OSS Verify issue pod"
 
@@ -1251,25 +1315,6 @@ def folded(text, width, indent=""):
     return "".join("%s%s\n" % (indent, w) for w in lines + [line])
 
 
-def check_of_record_readers(test, *names):
-    """Each of NAMES of the stream's check-of-record tool, by which it reads the lines the workflows print, from the
-    syntax tree of its body, the file that holds its code: the pattern a `re.compile(...)` compiles, or a text as it
-    is.  TEST is skipped in a clone without that file: the release cut removes dev/stream."""
-    path = os.path.join(REPO, "dev", "stream", "bin", "ossv_check_of_record_body.py")
-    if not os.path.isfile(path):
-        test.skipTest("no dev/stream/bin/ossv_check_of_record_body.py in this clone")
-    with open(path, encoding="utf-8") as f:
-        body = ast.parse(f.read()).body
-    found = {}
-    for node in body:
-        for target in node.targets if isinstance(node, ast.Assign) else ():
-            if getattr(target, "id", None) in names:
-                value = node.value
-                found[target.id] = re.compile(value.args[0].value) if isinstance(value, ast.Call) else value.value
-    test.assertEqual(set(found), set(names))
-    return [found[name] for name in names]
-
-
 def add_build_record(t, unit="zlib/checksum_fuzzer"):
     """Give a fuzz target the complete build record of fixtures/record (its PROVENANCE.yaml and the licence texts
     it names), with the binaries, the archives and the recipe the tree's facts pin for it.  The record goes in the
@@ -1298,18 +1343,23 @@ def add_build_record(t, unit="zlib/checksum_fuzzer"):
 
 # GitHub's expressions, for every test here that reads a workflow key's value: the subset the workflows use
 # ('...' strings with '' for a quote, numbers, null, true, false, context paths, the object filter `*` in a path,
-# format(), contains(), toJSON(), the status functions a caller passes in, parentheses, !, ==, !=, && and ||).
+# format(), contains(), toJSON(), join(), the status functions a caller passes in, parentheses, !, ==, !=, && and ||).
 # `a && b` gives b when a is true and a otherwise, `a || b` gives a when a is true and b otherwise, and a comparison of
 # two unlike types casts both to a number (null and '' are 0, any other string is NaN, so null equals no action name);
 # strings compare without regard to case, and an object or an array equals only itself.  `x.*` is an array of x's
 # elements (an array's items, an object's values, nothing for any other value), and a name after it is read from each
 # element that is an object holding it (`github.event.commits.*.added`: each commit's list of added files).
 # contains(search, item) is whether the array search holds item, or the text search holds the text item, without
-# regard to case; toJSON(value) is the value as JSON, indented as GitHub's.  One reading of these rules for the whole
-# package, so a correction to them lands once.
+# regard to case; toJSON(value) is the value as JSON, indented as GitHub's; fromJSON(text) is the value of the JSON
+# text, and a text that is no JSON, an empty one too, fails the expression; join(array, separator) is the text of each
+# element of the array, separator (by default ',') between them, and of any other value its own text.  value[key] is
+# an array's element at the number key, an object's value at the text key, and null past an array's end, at a key
+# that the object lacks, or on any other value, null too; value.name after a call or a [key] is value['name']
+# (`fromJSON(needs.plan.outputs.facts).cpu`).  One reading of these rules for the whole package, so a
+# correction to them lands once.
 # https://docs.github.com/en/actions/reference/workflows-and-actions/expressions
-_TOKEN = re.compile(r"\s*(\|\||&&|==|!=|!|\(|\)|,|'(?:[^']|'')*'|[A-Za-z_][A-Za-z0-9_-]*(?:\.(?:[A-Za-z0-9_-]+|\*))*"
-                    r"|-?\d+(?:\.\d+)?)")
+_TOKEN = re.compile(r"\s*(\|\||&&|==|!=|!|\(|\)|\[|\]|,|'(?:[^']|'')*'"
+                    r"|[A-Za-z_][A-Za-z0-9_-]*(?:\.(?:[A-Za-z0-9_-]+|\*))*|-?\d+(?:\.\d+)?|\.[A-Za-z_][A-Za-z0-9_-]*)")
 _WORDS = {"null": None, "true": True, "false": False}
 
 
@@ -1386,11 +1436,12 @@ def _contains(search, item):
 
 class _Reader:
     """The parse tree of an expression's tokens, by GitHub's precedence: ||, then &&, then == and !=, then !, then a
-    primary (a parenthesised expression, a literal, a function call or a context path).  The nodes: ("or", [parts])
-    and ("and", [parts]), a chain `a && b && c` one node of three parts; ("not", node); ("==" | "!=", left, right),
-    a chain read from the left; ("call", name, [args]); ("name", dotted path); ("literal", value), a '...' string
-    with '' read as ', null, true and false as None, True and False, a number as a float.  A text that ends where a
-    value is due raises IndexError, and any other text it cannot read ValueError."""
+    primary (a parenthesised expression, a literal, a function call or a context path) with any [key] or .name after
+    it.  The nodes: ("or", [parts]) and ("and", [parts]), a chain `a && b && c` one node of three parts; ("not", node);
+    ("==" | "!=", left, right), a chain read from the left; ("index", node, key), a .name as the key 'name'; ("call",
+    name, [args]); ("name", dotted path); ("literal", value), a '...' string with '' read as ', null, true and false as
+    None, True and False, a number as a float.  A text that ends where a value is due raises IndexError, and any other
+    text it cannot read ValueError."""
 
     def __init__(self, tokens):
         self.tokens, self.at = tokens, 0
@@ -1429,7 +1480,17 @@ class _Reader:
     def _unary(self):
         if self._take("!"):
             return ("not", self._unary())
-        return self._primary()
+        got = self._primary()
+        while True:
+            if self._take("["):
+                got = ("index", got, self._or())
+                if not self._take("]"):
+                    raise ValueError("no ] in %s" % " ".join(self.tokens))
+            elif self.at < len(self.tokens) and self.tokens[self.at].startswith("."):
+                got, self.at = ("index", got, ("literal", self.tokens[self.at][1:])), self.at + 1
+            else:
+                break
+        return got
 
     def _primary(self):
         token, self.at = self.tokens[self.at], self.at + 1
@@ -1473,8 +1534,8 @@ def gh_tree(text):
 class _Expression:
     """One ${{ }} expression over a scope of contexts ({"github": …, "needs": …}); a name the scope does not hold
     is null, as GitHub's is.  `functions` gives the value of each function the expression calls, beside format(),
-    contains() and toJSON().  It evaluates _Reader's tree: every operand of || and && and every argument, from the
-    left, so that a function's stand-in is called on either side of them."""
+    contains(), toJSON(), fromJSON() and join().  It evaluates _Reader's tree: every operand of || and && and every
+    argument, from the left, so that a function's stand-in is called on either side of them."""
 
     def __init__(self, text, scope, functions):
         self.tree, self.scope, self.functions = _Reader(_tokens(text)).tree(), scope, functions
@@ -1500,6 +1561,13 @@ class _Expression:
             return not gh_truthy(self._value(node[1]))
         if kind == "literal":
             return node[1]
+        if kind == "index":
+            got, key = self._value(node[1]), self._value(node[2])
+            if isinstance(got, list) and type(key) in (int, float) and float(key).is_integer() and 0 <= key < len(got):
+                return got[int(key)]
+            if isinstance(got, dict) and isinstance(key, str):
+                return got.get(key)
+            return None
         if kind == "call":
             name, args = node[1], [self._value(arg) for arg in node[2]]
             if name == "format":
@@ -1508,6 +1576,11 @@ class _Expression:
                 return _contains(*args)
             if name == "toJSON":
                 return json.dumps(*args, indent=2, ensure_ascii=False)
+            if name == "fromJSON":
+                return json.loads(gh_text(args[0]))
+            if name == "join":
+                separator = gh_text(args[1]) if len(args) > 1 else ","
+                return separator.join(map(gh_text, args[0])) if isinstance(args[0], list) else gh_text(args[0])
             if name not in self.functions:
                 raise ValueError("no stand-in for %s()" % name)
             return self.functions[name](*args)
@@ -1539,6 +1612,39 @@ def gh_value(text, scope, functions=None):
         return _Expression(whole.group(1), scope, functions).value()
     return re.sub(r"\$\{\{(.*?)\}\}",
                   lambda m: gh_text(_Expression(m.group(1), scope, functions).value()), text)
+
+
+# GitHub's functions the workflows' expressions call, beside format(), which gh_value has; gh_evaluate gives the status
+# functions
+GH_FUNCTIONS = {
+    "toJSON": lambda value: json.dumps(value, indent=2),
+    "fromJSON": lambda text: json.loads(gh_text(text)),
+    "contains": lambda hay, needle: (any(gh_text(x).lower() == gh_text(needle).lower() for x in hay)
+                                     if isinstance(hay, list)
+                                     else gh_text(needle).lower() in gh_text(hay).lower()),
+    "startsWith": lambda text, start: gh_text(text).lower().startswith(gh_text(start).lower()),
+    "endsWith": lambda text, end: gh_text(text).lower().endswith(gh_text(end).lower()),
+}
+
+
+def gh_evaluate(text, scope, ok=True, cancelled=False):
+    """The value of the expression TEXT (${{ ... }}) over SCOPE, for a job or step whose needs or earlier steps all
+    passed (OK) or not, in a run that was CANCELLED or not."""
+    functions = dict(GH_FUNCTIONS, success=lambda: ok and not cancelled, failure=lambda: not ok and not cancelled,
+                     always=lambda: True, cancelled=lambda: cancelled)
+    return gh_value(text, scope, functions)
+
+
+def gh_render(value, scope, ok=True):
+    """A workflow value as GitHub gives it: one expression's own value, or the text with each expression's value
+    written in, every other character (a script's line ends among them) kept."""
+    if not isinstance(value, str):
+        return value
+    whole = re.fullmatch(r"\s*\$\{\{(.*)\}\}\s*", value, re.S)
+    if whole and "${{" not in whole.group(1) and "}}" not in whole.group(1):
+        return gh_evaluate("${{" + whole.group(1) + "}}", scope, ok)
+    return re.sub(r"\$\{\{(.*?)\}\}",
+                  lambda m: gh_text(gh_evaluate("${{" + m.group(1) + "}}", scope, ok)), value, flags=re.S)
 
 
 # Where a workflow holds an expression, and which contexts an expression reads, for every test here that asks either:
@@ -1639,68 +1745,3 @@ def expression_contexts(expression):
             yield "context", text, prop
     if rest:
         yield "unparsed", rest, None
-
-
-def hash_files(workspace):
-    """GitHub's hashFiles() over WORKSPACE, the job's GITHUB_WORKSPACE, for the literal paths the conditions here name:
-    the hex sha256 over each matched file's sha256, as the runner's expression function gives it, or '' when no file
-    matches.  The runner reads each path from GITHUB_WORKSPACE and takes a file under it alone; a directory matches
-    nothing.  https://docs.github.com/en/actions/reference/workflows-and-actions/expressions (hashFiles)"""
-    root = os.path.normpath(workspace)
-
-    def given(*patterns):
-        digest, matched = hashlib.sha256(), False
-        for pattern in patterns:
-            if re.search(r"[*?\[]", pattern):
-                raise ValueError(f"the stand-in hashFiles reads a literal path, not the pattern {pattern!r}")
-            path = os.path.normpath(os.path.join(root, pattern))
-            if path.startswith(root + os.sep) and os.path.isfile(path):
-                with open(path, "rb") as f:
-                    digest.update(hashlib.sha256(f.read()).digest())
-                matched = True
-        return digest.hexdigest() if matched else ""
-    return given
-
-
-class Concurrency:
-    """GitHub's rule over the runs of one workflow, from its own concurrency block: at most one run of a group is in
-    progress and at most one waits; a run queued while another of its group is in progress is `pending` and cancels
-    the one that was waiting; a run whose cancel-in-progress is true cancels the run in progress of its group and
-    starts instead of waiting.  A group's name is read without regard to case.
-    https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency"""
-
-    def __init__(self, workflow):
-        self.block = workflow["concurrency"]
-        self.running, self.pending, self.cancelled = {}, {}, []
-
-    def group(self, scope):
-        return gh_value(self.block["group"], scope).lower()
-
-    def cancels(self, scope):
-        return gh_truthy(gh_value(self.block["cancel-in-progress"], scope))
-
-    def start(self, name, scope):
-        """The event of `scope` starts the run `name`: it runs, or waits, or is cancelled at once."""
-        group = self.group(scope)
-        if group in self.pending:
-            self.cancelled.append(self.pending.pop(group))
-        if group in self.running and not self.cancels(scope):
-            self.pending[group] = name
-            return
-        if group in self.running:
-            self.cancelled.append(self.running.pop(group))
-        self.running[group] = name
-
-    def finish(self, name):
-        """The run `name` ends; the run that waits in its group, if there is one, starts."""
-        group = next(g for g, run in self.running.items() if run == name)
-        del self.running[group]
-        if group in self.pending:
-            self.running[group] = self.pending.pop(group)
-
-    def state(self, name):
-        if name in self.cancelled:
-            return "cancelled"
-        if name in self.running.values():
-            return "running"
-        return "pending" if name in self.pending.values() else "ended"

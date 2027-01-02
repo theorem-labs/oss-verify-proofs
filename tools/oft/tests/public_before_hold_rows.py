@@ -30,7 +30,25 @@ add its own rows.  A merge queue group's commit, and main's after the merge, nam
 It needs the network and main's history up to each hold.  A row whose part cannot be checked here fails, naming the
 row and why: GitHub cannot be reached or refuses (60 requests an hour from one address without a token; GH_TOKEN or
 GITHUB_TOKEN, when set, is sent), no commit names the pull request (not merged yet, or a clone whose history stops
-short of the merge).  Nothing here skips.
+short of the merge).  A Buck2 test action (OSSV_TEST_ACTION set) has neither the network nor the history: there each
+row is compared with the facts file beside the record (FACTS, which Facts reads), and nothing is asked.
+
+    cd tools && python3 -B -m oft.tests.public_before_hold_rows --write
+
+checks each row live and then writes that file; with --check in its place it compares the file with the live answers and
+changes nothing.  Whoever adds or changes a row runs the first, and its reviewer the second.  The file holds:
+
+    releases  each release up to the newest one that a row names: when it was published (`published`), and for the fuzz
+              target of each unit row the statements that its harness.yaml in the release's tree lists, null where the
+              tree holds no such file (`units`)
+    holds     by its pull request's number, each hold's merge, the commit (`merge`) and its time (`merged`), and whether
+              the project.yaml of each project of its rows says `release: private` there (`private`) and at its first
+              parent (`private_before`).  A hold that OFT_CHANGE_PULL_REQUEST names and no commit does is not merged
+              yet: its `merge` is `#<number>` and its `merged` null, since GitHub builds that merge commit anew at
+              each push and main gets another.  It counts as merged after every release of the file, each published
+              before the file was written
+
+A released tree holds no record, so there its read skips (CUT_SKIP_REASONS); nothing else here skips.
 
 `unittest discover` does not find this module (its name does not begin with `test`), so oft.tests.parallel, which
 pr.yml's tests job runs over tools/oft/tests, does not run it.  That job's checkout is one commit deep
@@ -38,15 +56,20 @@ pr.yml's tests job runs over tools/oft/tests, does not run it.  That job's check
 is in its history, so every row would fail there.  pr.yml's public_rows job runs it, when a change
 touches the record: with this commit's whole history and GH_TOKEN, the job's token.  The record is in tools/publish/,
 which no release keeps, so this module checks rows only in the repository the releases are cut from.  The tests of
-check_row itself, which read neither the network nor the history, are tools/oft/tests/test_disclosure.py's.
+check_row and of the facts file, which read neither the network nor the history, are in
+tools/oft/tests/test_disclosure.py.
 """
+import argparse
 import base64
 import datetime
+import difflib
+import functools
 import hashlib
 import json
 import os
 import re
 import subprocess
+import sys
 import unittest
 import urllib.error
 import urllib.parse
@@ -54,10 +77,24 @@ import urllib.request
 
 from oft import disclosure, yamlio
 
+TEST_DATA = (
+    "../phrasebook.yaml",
+    "../schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (".", "/tools")
+# pr.yml's public_rows job reads the record in a sparse checkout without dev/stream/, so tools/publish/, which the cut
+# removes, tells a release apart
+CUT_SKIP_REASONS = ("no tools/publish/ beside tools/: the tree is a release, which holds no record",)
+NO_RECORD = CUT_SKIP_REASONS[0]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the repository whose record and history are read: this checkout, or the one OFT_PUBLIC_ROWS_ROOT names, as pr.yml's
 # public_rows job names the change's checkout while it runs the base's copy of this file
 REPO = os.environ.get("OFT_PUBLIC_ROWS_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+FACTS = "tools/publish/public-before-hold-facts.json"
+WRITE = "cd tools && python3 -B -m oft.tests.public_before_hold_rows --write"
+UNREAD = ("%s is not there, cannot be read, holds a line that is no row or a row that does not fit the others, or has "
+          "no unit row" % disclosure.PUBLIC_BEFORE_HOLD)
 PUBLIC = "theorem-labs/oss-verify-proofs"
 API = "https://api.github.com"
 # a git object id as GitHub's API gives it
@@ -236,13 +273,12 @@ class GitHub:
         """Whether the tree of release tag holds the regular file projects/<unit>/harness.yaml (_entry)."""
         return self._entry(tag, unit) is not None
 
-    def lists(self, tag, unit, statement):
-        """Whether the harness.yaml of unit in the tree of release tag (_entry) lists statement in its `statements`:
-        False when that tree holds no such file; Unchecked when the file is no YAML mapping with a `statements`
-        mapping."""
+    def statements(self, tag, unit):
+        """The sorted `statements` of the harness.yaml of unit in the tree of release tag (_entry): None when that tree
+        holds no such file; Unchecked when the file is no YAML mapping with a `statements` mapping."""
         content = self._entry(tag, unit)
         if content is None:
-            return False
+            return None
         where = "projects/%s/harness.yaml at %s (%s)" % (unit, tag, self.repo)
         try:
             doc = yamlio.load(content.decode("utf-8"), where=where)
@@ -250,7 +286,12 @@ class GitHub:
             raise Unchecked("%s cannot be read: %s" % (where, e))
         if not (isinstance(doc, dict) and isinstance(doc.get("statements"), dict)):
             raise Unchecked("%s is no mapping with a `statements` mapping" % where)
-        return statement in doc["statements"]
+        return sorted(doc["statements"])
+
+    def lists(self, tag, unit, statement):
+        """Whether the harness.yaml of unit in the tree of release tag lists statement in its `statements`: False when
+        that tree holds no such file (statements)."""
+        return statement in (self.statements(tag, unit) or ())
 
 
 class History:
@@ -269,19 +310,28 @@ class History:
             raise Unchecked("git %s: %s" % (" ".join(args), done.stderr.strip() or "exit %d" % done.returncode))
         return done
 
-    def merge(self, number):
-        """(commit, committer time) of the one commit of HEAD's first-parent line that names pull request number
-        (module docstring); Unchecked when none does, or more than one."""
+    def _named(self, number):
+        """(the commits of HEAD's first-parent line, each [commit, committer time, subject]; [(commit, committer time)]
+        of those that name pull request number (module docstring))."""
         lines = self._git("log", "--first-parent", "--format=%H%x00%cI%x00%s", "HEAD").stdout.splitlines()
         rows = [line.split("\0", 2) for line in lines]
         named = re.compile(r"(?:.*\(#%d\)|Merge pull request #%d .*)" % (number, number))
-        hits = [(c, _when(t)) for c, t, s in rows if named.fullmatch(s)]
-        if len(hits) == 1:
-            return hits[0]
-        if not hits and number == self.change:
+        return rows, [(c, _when(t)) for c, t, s in rows if named.fullmatch(s)]
+
+    def pending(self, number):
+        """Whether pull request number is the one whose run this is, and no commit names it yet."""
+        return number == self.change and not self._named(number)[1]
+
+    def merge(self, number):
+        """(commit, committer time) of the one commit of HEAD's first-parent line that names pull request number;
+        Unchecked when none does, or more than one."""
+        if self.pending(number):
             # this run's own pull request, merged at HEAD: its time is when GitHub built the merge
             head = self._git("log", "-1", "--format=%H%x00%cI", "HEAD").stdout.strip().split("\0")
             return head[0], _when(head[1])
+        rows, hits = self._named(number)
+        if len(hits) == 1:
+            return hits[0]
         if hits:
             raise Unchecked("%d commits of HEAD's first-parent line name pull request #%d: %s"
                             % (len(hits), number, ", ".join(c[:12] for c, _ in hits)))
@@ -355,25 +405,140 @@ def check_row(unit, release, number, public, history, statement=None):
     return ["%s\t%s\t#%d: %s" % (name, release, number, p) for p in problems]
 
 
+class Facts:
+    """The facts file at path (module docstring), with the methods of a GitHub and of a History that check_row calls; a
+    fact that it does not hold is Unchecked."""
+
+    def __init__(self, path):
+        with open(path, encoding="utf-8") as f:
+            facts = json.load(f)
+        self._releases, self._holds = facts["releases"], facts["holds"]
+
+    @staticmethod
+    def _of(facts, key, what):
+        if key not in facts:
+            raise Unchecked("the facts name no %s" % what)
+        return facts[key]
+
+    def published(self):
+        return {tag: _when(release["published"]) for tag, release in self._releases.items()}
+
+    def _statements(self, tag, unit):
+        return self._of(self._releases[tag]["units"], unit, "fuzz target %s" % unit)
+
+    def holds(self, tag, unit):
+        return self._statements(tag, unit) is not None
+
+    def lists(self, tag, unit, statement):
+        return statement in (self._statements(tag, unit) or ())
+
+    def merge(self, number):
+        hold = self._of(self._holds, str(number), "hold #%d" % number)
+        return hold["merge"], (datetime.datetime.max.replace(tzinfo=datetime.timezone.utc) if hold["merged"] is None
+                               else _when(hold["merged"]))
+
+    def private(self, rev, project):
+        commit, parent, _ = rev.partition("^1")
+        hold = next(h for h in self._holds.values() if h["merge"] == commit)
+        return self._of(hold["private_before" if parent else "private"], project, "project.yaml of %s at %s" % (
+            project, rev))
+
+    def check(self, unit, release, number, statement=None):
+        """check_row by the facts alone, each problem with the command that writes them."""
+        return ["%s (by %s, which `%s` writes)" % (p, FACTS, WRITE)
+                for p in check_row(unit, release, number, self, self, statement)]
+
+
+def rows(record):
+    """(unit, release, number, statement) of each row of record, a disclosure.Record: statement None for a unit row,
+    which comes before the statement rows of its fuzz target."""
+    found = [("%s/%s" % key[:2], release, number, key[2] if key[2:] else None)
+             for part in (record.units, record.statements) for key, (release, number) in part.items()]
+    return sorted(found, key=lambda row: (row[0].split("/"), row[3] or ""))
+
+
+def live():
+    """(GitHub, History) over the network and this clone's history."""
+    change = os.environ.get("OFT_CHANGE_PULL_REQUEST", "")
+    return GitHub(), History(change=int(change) if change.isdigit() else None)
+
+
+def facts_text(record, public, history):
+    """The facts file of record (module docstring), whose every row passes check_row, by public and history."""
+    published, units = public.published(), sorted("%s/%s" % key for key in record.units)
+    newest = max(published[release] for _, release, _, _ in rows(record))
+    releases = {tag: {"published": when.isoformat(), "units": {unit: public.statements(tag, unit) for unit in units}}
+                for tag, when in published.items() if when <= newest}
+    holds = {}
+    for project, number in sorted({(project, number) for (project, _), (_, number) in record.units.items()}):
+        commit, when = history.merge(number)
+        pending = history.pending(number)
+        hold = holds.setdefault(str(number), {
+            "merge": "#%d" % number if pending else commit, "merged": None if pending else when.isoformat(),
+            "private": {}, "private_before": {}})
+        hold["private"][project] = history.private(commit, project)
+        hold["private_before"][project] = history.private(commit + "^1", project)
+    return json.dumps({"releases": releases, "holds": holds}, indent=1, sort_keys=True) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="python3 -B -m oft.tests.public_before_hold_rows",
+        description="Check each row of %s against GitHub (GH_TOKEN) and this clone's history, then write or check %s."
+                    % (disclosure.PUBLIC_BEFORE_HOLD, FACTS))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--write", action="store_true", help="write the file")
+    mode.add_argument("--check", action="store_true", help="compare the file with the live answers and change nothing")
+    args = parser.parse_args(argv)
+    record = disclosure.public_before_hold(os.path.join(REPO, disclosure.PUBLIC_BEFORE_HOLD))
+    if not (record and record.units):
+        sys.exit(UNREAD)
+    public, history = live()
+    problems = [p for unit, release, number, statement in rows(record)
+                for p in check_row(unit, release, number, public, history, statement)]
+    if problems:
+        sys.exit("\n".join(problems))
+    try:
+        made = facts_text(record, public, history)
+    except Unchecked as e:
+        sys.exit(str(e))
+    path = os.path.join(REPO, FACTS)
+    if args.write:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(made)
+    else:
+        with open(path, encoding="utf-8") as f:
+            held = f.read()
+        if held != made:
+            sys.exit("".join(difflib.unified_diff(held.splitlines(True), made.splitlines(True), FACTS, "live"))
+                     + "%s is not what the live answers give: %s" % (FACTS, WRITE))
+    print("%s: each of the %d rows of %s holds live, and the file is what the live answers give" % (
+        FACTS, len(rows(record)), disclosure.PUBLIC_BEFORE_HOLD))
+
+
 class Rows(unittest.TestCase):
-    """The record of this checkout, row by row, against GitHub and this clone's main."""
+    """The record of this checkout, row by row: in a test action against the facts file beside it, elsewhere against
+    GitHub and this clone's main."""
+
+    def setUp(self):
+        if not os.path.isdir(os.path.join(REPO, "tools", "publish")):
+            self.skipTest(NO_RECORD)
 
     def test_the_record_is_read_whole(self):
         record = disclosure.public_before_hold(os.path.join(REPO, disclosure.PUBLIC_BEFORE_HOLD))
-        self.assertTrue(record and record.units, "%s is not there, cannot be read, holds a line that is no row or a "
-                        "row that does not fit the others, or has no unit row" % disclosure.PUBLIC_BEFORE_HOLD)
+        self.assertTrue(record and record.units, UNREAD)
 
     def test_each_row_holds(self):
         record = disclosure.public_before_hold(os.path.join(REPO, disclosure.PUBLIC_BEFORE_HOLD))
-        change = os.environ.get("OFT_CHANGE_PULL_REQUEST", "")
-        public, history = GitHub(), History(change=int(change) if change.isdigit() else None)
-        rows = [((p, h, None), row) for (p, h), row in (record.units if record else {}).items()]
-        rows += [((p, h, st), row) for (p, h, st), row in (record.statements if record else {}).items()]
-        for (project, harness, statement), (release, number) in sorted(rows, key=lambda r: (r[0][:2], r[0][2] or "")):
-            unit = "%s/%s" % (project, harness)
+        if os.environ.get("OSSV_TEST_ACTION"):
+            check = Facts(os.path.join(REPO, FACTS)).check
+        else:
+            public, history = live()
+            check = functools.partial(check_row, public=public, history=history)
+        for unit, release, number, statement in rows(record) if record else ():
             with self.subTest(row=unit if statement is None else "%s/%s" % (unit, statement)):
-                self.assertEqual(check_row(unit, release, number, public, history, statement), [])
+                self.assertEqual(check(unit, release, number, statement=statement), [])
 
 
 if __name__ == "__main__":
-    unittest.main()
+    main()

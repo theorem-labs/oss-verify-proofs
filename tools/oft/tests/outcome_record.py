@@ -13,7 +13,7 @@ It imports as `python -m unittest` does.  Python puts the directory of the scrip
 place before it imports anything but sys and os, which no file on sys.path stands in for (the interpreter carries
 them, built in and frozen in).  With -P, -I or PYTHONSAFEPATH, Python puts neither directory there, and this file
 puts none.  So no module of tools/oft/tests/, and no oft package, comes with it: the publishing tools' tests choose
-their oft themselves (OSSV_REVIEWED_OFTS and the base's tools).  It imports the standard library alone.
+their oft themselves (the base's tools among them).  It imports the standard library alone.
 
 parallel.py runs each class of a --start directory as
 

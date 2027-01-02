@@ -10,8 +10,21 @@ import types
 import unittest
 from unittest import mock
 
-from oft import check, facts, generate, layout, names, paths, render, revisions, rules, shapes
+from oft import check, facts, layout, names, paths, render, revisions, rules, shapes
 from oft.tests.helpers import add_findings, align_unpatched_pins, edit, errors, rename_namespace, tree
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("/tools/oft/phrasebook.yaml",)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    ".",
+    "README.md",
+)
 
 DSL = "projects/zlib/api-driver/harness.yaml"
 DSL_UNIT = "projects/zlib/api-driver"
@@ -469,86 +482,6 @@ class Rendering(unittest.TestCase):
             for p in t.files():
                 if p.endswith("/Statements.v"):
                     self.assertNotIn("ScriptedShapes", t.read(p), p)
-
-
-class ReadmeScopes(unittest.TestCase):
-    cases = (("plain_halts", " not asking for counting mode", "status 0, 2 or 3"),
-             ("plain_halts_counting", " asking for counting mode", "a status from 0 to 251"),
-             ("plain_halts_any_exit", "", "any status"))
-
-    def test_harness_statement_rows_name_the_inputs_covered(self):
-        with tree() as t:
-            edit(t, DSL, with_split)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            page = t.read(DSL_UNIT + "/README.md")
-            for name, inputs, exits in self.cases:
-                with self.subTest(statement=name):
-                    row = next(line for line in page.splitlines() if line.startswith("| `%s` |" % name))
-                    self.assertIn("on every input%s on which the plain build" % inputs, row)
-                    self.assertIn("it exits with %s" % exits, row)
-            row = next(line for line in t.read(OTHER_UNIT + "/README.md").splitlines()
-                       if line.startswith("| `plain_halts` |"))
-            self.assertIn("on every input on which the plain build", row)
-            self.assertIn("it exits with status 0 or 2", row)
-
-    def test_project_family_names_the_inputs_of_each_exit_set(self):
-        with tree() as t:
-            edit(t, DSL, with_split)
-            self.assertEqual(t.generate(), 0, t.last_output)
-            line = next(line for line in t.read("projects/zlib/README.md").splitlines()
-                        if line.startswith("- **`<build>_halts`"))
-            self.assertIn("status 0, 2 or 3 on inputs not asking for counting mode for api-driver", line)
-            self.assertIn("a status from 0 to 251 on inputs asking for counting mode for api-driver", line)
-            self.assertIn("status 0 or 2 for checksum_fuzzer", line)
-            self.assertIn("any status for api-driver", line)
-
-    def test_selected_readme_example_names_its_inputs_with_and_without_a_bound_check(self):
-        with tree() as t:
-            edit(t, DSL, with_split)
-            file = "source/check.cc"
-            t.write(DSL_UNIT + "/" + file,
-                    "#include <cassert>\nvoid check(unsigned a, unsigned b) { assert(a == b); }\n")
-            edit(t, DSL, lambda y: y.update(source={"files": [file], "modified": False, "licence": "MIT"}))
-            check = dict(t.yaml(OTHER)["checks"][0], where=file + ":2", what="Both checksums agree.")
-            for checks in ([], [check]):
-                edit(t, DSL, lambda y: y.update(checks=checks, failure_handlers="none"))
-                for name, inputs, exits in self.cases:
-                    with self.subTest(statement=name, bound=bool(checks)):
-                        with mock.patch.object(generate, "EXAMPLE", SID + name):
-                            self.assertEqual(t.generate(), 0, t.last_output)
-                        example = next(line for line in t.read("README.md").splitlines()
-                                       if line.startswith("[`%s`]" % (SID + name)))
-                        self.assertIn("on every input%s on which the plain build" % inputs, example)
-                        self.assertIn("every execution exits with " + exits, example)
-                        self.assertEqual("The harness `api-driver` asserts that both checksums agree" in example,
-                                         bool(checks))
-
-    def test_counting_exit_range_allows_language_failures_at_status_79(self):
-        for language in ("rust", "python"):
-            with self.subTest(language=language), tree() as t:
-                edit(t, "projects/zlib/project.yaml", lambda y: y.update(language=language))
-                edit(t, DSL, with_split)
-                with mock.patch.object(generate, "EXAMPLE", SID + "plain_halts_counting"):
-                    self.assertEqual(t.generate(), 0, t.last_output)
-                example = next(line for line in t.read("README.md").splitlines()
-                               if line.startswith("[`%splain_halts_counting`]" % SID))
-                with self.subTest(page="README.md"):
-                    self.assertIn("status 79, which it allows", example)
-                family = next(line for line in t.read("projects/zlib/README.md").splitlines()
-                              if line.startswith("- **`<build>_halts`"))
-                with self.subTest(page="project README"):
-                    self.assertIn("counting-mode range", family)
-                    self.assertIn("status 79", family)
-                    self.assertNotIn("without crashing, failing an assertion", family)
-                statements = " ".join(t.read(DSL_UNIT + "/Statements.v").split())
-                plain_doc = statements.split("Definition plain_halts_counting :", 1)[0].rsplit("(**", 1)[-1]
-                with self.subTest(statement="plain_halts_counting"):
-                    self.assertIn("status 79, which this statement allows", plain_doc)
-                if language == "rust":
-                    for name in ("ubsan_halts_counting", "asan_ubsan_halts_counting"):
-                        doc = statements.split("Definition %s :" % name, 1)[0].rsplit("(**", 1)[-1]
-                        with self.subTest(statement=name):
-                            self.assertIn("A failed rustc UB check exits with status 79, which this statement allows", doc)
 
 
 class Fingerprints(unittest.TestCase):

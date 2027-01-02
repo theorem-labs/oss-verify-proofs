@@ -16,9 +16,52 @@ from unittest import mock
 from oft import __main__ as cli
 from oft import facts, generate, keys, layout, lps_impact, schema, yamlio
 from oft.tests.helpers import (HERE, NEW_NAMESPACE, NEW_OPAM_STEM, PROGRAM, PROGRAM_DIR, PROGRAM_FACT, PROGRAM_HALTS,
-                               PROGRAM_HARNESS, PROGRAM_UNIT, PROGRAM_VARIANTS, edit, errors, git_commit, git_repo,
-                               program_binary, program_lib, program_tree, recount, tree)
+                               PROGRAM_HARNESS, PROGRAM_UNIT, PROGRAM_VARIANTS, Tree, TreeCopy, edit, errors,
+                               git_commit, git_repo, program_binary, program_lib, program_tree, ready_for_copies,
+                               recount, tree)
 from oft.tests.test_symbols import LINES, TOY_FACT, TOY_MAP, toy_files
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/proof-times.tsv",
+    "/tools/oft/stackprobe.c",
+    "fixtures/elf/two.lines.txt",
+    "fixtures/program/NOTICE",
+    "fixtures/program/assumptions/closed.out",
+    "fixtures/program/dev/gateway-model/theories/Extract.v",
+    "fixtures/program/dev/gateway-model/theories/Trace.v",
+    "fixtures/program/dev/gateway-model/theories/TraceProps.v",
+    "fixtures/program/harness.yaml",
+    "fixtures/program/project.yaml",
+    "fixtures/program/proofs/lib/Closed.v",
+    "fixtures/program/proofs/lib/dependencies.yaml",
+    "fixtures/program/proofs/lib/top-lemmas.txt",
+    "fixtures/program/shape/Events.v",
+    "fixtures/program/shape/Shape.v",
+    "fixtures/program/shape/TrustBase.v",
+    "fixtures/program/symbols/plain.tsv",
+    "fixtures/program/toy.map",
+    "fixtures/program/toy.stripped.hex.txt",
+    "fixtures/program/toy.unstripped.hex.txt",
+)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/.gitignore",
+    "/analyses",
+    "/oft",
+    "/toolchain/allowed-axioms.txt",
+    "/tools/oft",
+    "/tools/oft/check.py",
+    ".",
+    "README.md",
+    "fixtures",
+)
+NO_ACTION_SKIP_REASONS = ("zstd is not installed",)
 
 FUZZ = "projects/zlib/checksum_fuzzer/harness.yaml"
 TOOLS = os.path.dirname(os.path.dirname(HERE))   # tools/oft/tests -> tools/
@@ -81,13 +124,13 @@ def oft(root, *argv):
                           env=dict(os.environ, PYTHONPATH=TOOLS))
 
 
-@contextlib.contextmanager
-def toy(variant, history=False):
-    """A copy of the fixture tree with the toy of variant (program_tree): (the tree, None).  With history, a git
-    repository whose first commit is the tree before the toy, with a stand-in checker (tools/oft/check.py, as
-    keys.checker reads one) and no binary (projects/*/bin/ ignored, as in this repository), and whose second adds the
-    toy: (the tree, the first commit)."""
-    with tree() as t:
+def toy_tree(variant, history=False):
+    """A copy of the fixture tree with the toy of variant (program_tree), which the caller closes: (the tree, None).
+    With history, a git repository whose first commit is the tree before the toy, with a stand-in checker
+    (tools/oft/check.py, as keys.checker reads one) and no binary (projects/*/bin/ ignored, as in this repository), and
+    whose second adds the toy, made ready for copies (ready_for_copies): (the tree, the first commit)."""
+    t = Tree()
+    try:
         base = None
         if history:
             t.write(".gitignore", "projects/*/bin/\n")
@@ -96,7 +139,11 @@ def toy(variant, history=False):
         program_tree(t, variant)
         if history:
             git_commit(t.root, "the toy, " + variant)
-        yield t, base
+            ready_for_copies(t)
+    except BaseException:
+        t.close()
+        raise
+    return t, base
 
 
 # The commands of oft's parser that take no unit, each with the reason.  Every other command answers on each variant
@@ -111,6 +158,28 @@ NOT_OF_A_UNIT = {
 
 
 class Inventory(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.toys = {}
+
+    @contextlib.contextmanager
+    def toy(self, variant, history=False):
+        """A copy of toy_tree's tree of variant, with history or not, the caller's own (TreeCopy): (the copy, the first
+        commit or None).  The class makes each such tree at its first use and keeps it until it ends, since a copy costs
+        less than making the tree again for each answer."""
+        cls = type(self)
+        if (variant, history) not in cls.toys:
+            made, base = toy_tree(variant, history)
+            cls.addClassCleanup(made.close)
+            cls.toys[variant, history] = made.root, base
+        root, base = cls.toys[variant, history]
+        copy = TreeCopy(root)
+        try:
+            yield copy, base
+        finally:
+            copy.close()
+
     def test_each_field_of_a_harness_has_a_disposition_for_a_whole_program(self):
         """facts.WHOLE_PROGRAM_FIELDS gives each field of harness.yaml, of the harness definition and of each
         definition it names, what a fuzz target and what a whole program do with it (the plan's D2): a field added to
@@ -145,13 +214,13 @@ class Inventory(unittest.TestCase):
                     answers[c](variant)
 
     def answer_generate(self, variant):
-        with toy(variant) as (t, _base):
+        with self.toy(variant) as (t, _base):
             r = oft(t.root, "generate", "--check")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def answer_lint(self, variant):
         """The whole lint, and the per-project mode of the toy's project from its input file."""
-        with toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
+        with self.toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
             r = oft(t.root, "lint")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("oft lint: 0 finding(s)", r.stdout)
@@ -160,13 +229,13 @@ class Inventory(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def answer_lint_inputs(self, variant):
-        with toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
+        with self.toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
             r = oft(t.root, "lint-inputs", "--out", d, "--project", "toy")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(os.listdir(d), ["toy.json"])
 
     def answer_ledger(self, variant):
-        with toy(variant, history=True) as (t, base):
+        with self.toy(variant, history=True) as (t, base):
             r = oft(t.root, "ledger", "--base", base)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("oft ledger: 0 finding(s)", r.stdout)
@@ -176,7 +245,7 @@ class Inventory(unittest.TestCase):
         if not shutil.which("zstd"):
             self.skipTest("zstd is not installed")
         from oft.tests.test_fetch_check import program_release
-        with toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
+        with self.toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
             program_release(t, d)
             binary = t.path("projects/toy/bin/prog/toy")
             os.remove(binary)
@@ -186,7 +255,7 @@ class Inventory(unittest.TestCase):
                 self.assertEqual(f.read(), program_binary("toy.stripped"))
 
     def answer_verify_sha(self, variant):
-        with toy(variant) as (t, _base):
+        with self.toy(variant) as (t, _base):
             r = oft(t.root, "verify-sha", "toy")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("oft verify-sha: 1 binaries, 0 problem(s)", r.stdout + r.stderr)
@@ -198,7 +267,7 @@ class Inventory(unittest.TestCase):
         from oft.tests.test_lemmas import ALLOWED
         parts = "statements" if variant == "bare" else "statements,lemmas"
         path = os.environ["PATH"]
-        with toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
+        with self.toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
             t.write("toolchain/allowed-axioms.txt", ALLOWED + "\n")
             try:
                 lemma_tools(d)
@@ -210,7 +279,7 @@ class Inventory(unittest.TestCase):
 
     def answer_plan(self, variant):
         """The pull request that adds the toy plans its build part, with its lemmas where it lists them."""
-        with toy(variant, history=True) as (t, base):
+        with self.toy(variant, history=True) as (t, base):
             r = oft(t.root, "plan", "--base", base)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             p = json.loads(r.stdout)
@@ -222,7 +291,7 @@ class Inventory(unittest.TestCase):
     def answer_plan_drop(self, variant):
         """The plan of the pull request that adds the toy, with no unit dropped, keeps its job and its lemma_units; with
         the toy dropped, it holds no unit and no job."""
-        with toy(variant, history=True) as (t, base), tempfile.TemporaryDirectory() as d:
+        with self.toy(variant, history=True) as (t, base), tempfile.TemporaryDirectory() as d:
             r = oft(t.root, "plan", "--base", base)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             with open(os.path.join(d, "plan.json"), "w", encoding="utf-8") as f:
@@ -236,14 +305,14 @@ class Inventory(unittest.TestCase):
                 self.assertEqual(json.loads(got.stdout)["jobs"], want)
 
     def answer_release_tree(self, variant):
-        with toy(variant) as (t, _base):
+        with self.toy(variant) as (t, _base):
             r = oft(t.root, "release-tree")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("removed projects/toy/\n", r.stdout)
 
     def answer_port_layout(self, variant):
         """Each file of the toy's proofs folder in the old layout, its library's, moves to its place in the new."""
-        with toy(variant) as (t, _base):
+        with self.toy(variant) as (t, _base):
             r = oft(t.root, "port-layout", "--dry-run")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             ours = sorted(os.path.relpath(os.path.join(dp, f), t.root)
@@ -254,7 +323,7 @@ class Inventory(unittest.TestCase):
 
     def answer_rename_namespace(self, variant):
         """The --check of the rename, which reads the files git lists."""
-        with toy(variant, history=True) as (t, _base):
+        with self.toy(variant, history=True) as (t, _base):
             r = oft(t.root, "rename-namespace", "--to", NEW_NAMESPACE, "--opam-stem", NEW_OPAM_STEM, "--check")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("; 0 problem(s); nothing written", r.stdout)
@@ -262,7 +331,7 @@ class Inventory(unittest.TestCase):
     def answer_approvals(self, variant):
         """A launch list that names the toy and a fuzz target with a proof: the toy's project is private, so it is
         not listed, and says so."""
-        with toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
+        with self.toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d:
             sid = "zlib/checksum_fuzzer/plain_halts"
             st = next(s for s in facts.load(t.root).statements() if s.id == sid)
             t.put_yaml("proofs/%s/proof.yaml" % sid, {"schema": "oss-fuzz-theorems/proof/1", "proves": sid,
@@ -283,7 +352,7 @@ class Inventory(unittest.TestCase):
         passes (as test_lps_impact's): the toy, which has no proof, on its statements."""
         def passes(image, work, tools, pydeps, cache, unit, parts, timeout, proof_jobs=1, tmp=None):
             return 0, "", 1.0
-        with toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d, \
+        with self.toy(variant) as (t, _base), tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(lps_impact, "docker_check", passes), \
                 mock.patch.object(lps_impact, "_worktree", lambda root, work, n, jobs: root), \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -309,7 +378,7 @@ class Inventory(unittest.TestCase):
 
     def answer_symbols(self, variant):
         """The symbol fact from the toy's two ELF files and its link map is the one the toy has."""
-        with toy(variant) as (t, _base), toy_files() as (unstripped, stripped):
+        with self.toy(variant) as (t, _base), toy_files() as (unstripped, stripped):
             os.remove(t.path(PROGRAM_FACT))
             r = oft(t.root, "symbols", "--unstripped", unstripped, "--stripped", stripped, "--map", TOY_MAP,
                     "--harness", PROGRAM_UNIT, "--build", "plain")
@@ -321,7 +390,7 @@ class Inventory(unittest.TestCase):
         program has no source (facts.WHOLE_PROGRAM_FIELDS): oft lines refuses the toy's plain build and writes no line
         fact, given a line table that has rows (test_symbols.LINES)."""
         p, h = PROGRAM_UNIT.split("/")
-        with toy(variant) as (t, _base), toy_files() as (unstripped, stripped):
+        with self.toy(variant) as (t, _base), toy_files() as (unstripped, stripped):
             r = oft(t.root, "lines", "--unstripped", unstripped, "--stripped", stripped, "--lines", LINES,
                     "--harness", PROGRAM_UNIT, "--build", "plain")
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
@@ -329,7 +398,7 @@ class Inventory(unittest.TestCase):
             self.assertFalse(os.path.exists(t.path(layout.line_fact(p, h, "plain"))))
 
     def answer_classify(self, variant):
-        with toy(variant) as (t, _base):
+        with self.toy(variant) as (t, _base):
             fact = t.path(PROGRAM_FACT)
             r = oft(t.root, "classify", fact, fact)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -338,7 +407,7 @@ class Inventory(unittest.TestCase):
 
     def answer_prove(self, variant):
         """The pull request that adds the toy: its functions are added, and it has no contract."""
-        with toy(variant, history=True) as (t, base):
+        with self.toy(variant, history=True) as (t, base):
             r = oft(t.root, "prove", PROGRAM_UNIT, "--base", base)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn("No contract file.", r.stdout)

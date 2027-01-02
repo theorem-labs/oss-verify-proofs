@@ -5,16 +5,29 @@ one per group of a module's classes).
         [--cap S] [FOLDER ...]
     PYTHONPATH=tools python3 -m oft.tests.parallel --start DIR [--top DIR] [--jobs N]
 
-Each FOLDER is a folder of tests under tools/, run as its own `unittest
-discover` runs it.  oft/tests, the default, holds the tools' own tests: a
-package, discovered from tools/ and run there (`python3 -B -m unittest
-discover -s oft/tests -t .` from tools/).  enroll/tests and publish/tests hold
-the tests of the enrollment scripts and of the publishing tools: no packages,
-so each folder is its own top, run from the repository root (`python3 -B -m
-unittest discover -s tools/enroll/tests` from there).  A FOLDER that this tree
-does not have is an error, not a pass: the public repository has neither of
-the last two, so nothing should ask to run them there.  The command line
-refuses publish/tests in a tree without it: a usage error, exit 2.
+Each FOLDER is a folder of tests, run as its own `unittest discover` runs it.
+oft/tests holds the tools' own tests: a package, discovered from tools/ and run
+there (`python3 -B -m unittest discover -s oft/tests -t .` from tools/).
+enroll/tests and publish/tests, under tools/ too, hold the tests of the
+enrollment scripts and of the publishing tools, and buck2/internal/ci/tests,
+buck2/internal/proxy/tests, buck2/rules/rocq/tests and buck2/gen/tests, named
+from the repository root, those of the Buck2 CI, of its token route to the
+build service, of the Buck2 Rocq rules and of the generator of the Buck2 build
+files: no packages, so each folder is its own top, run from the repository root
+(`python3 -B -m unittest discover -s tools/enroll/tests` from there).  A FOLDER
+that this tree does not have is an error, not a pass: the public repository has
+neither enroll/tests nor publish/tests nor a folder of buck2/internal/, so
+nothing should ask to run them there.  The command line refuses enroll/tests
+and publish/tests in a tree without them: a usage error, exit 2.  With no
+FOLDER the run takes oft/tests, each of buck2/internal/ci/tests, buck2/internal/proxy/tests and
+buck2/rules/rocq/tests where this tree holds it, and buck2/gen/tests only where
+this tree holds it and buck2/internal/ci/tests too: pr.yml's tests job names no
+FOLDER, so that its pool runs all five here, and the public repository's tests
+job, whose tree has no buck2/internal/, runs without the two folders there,
+where an error would fail its required check, and without buck2/gen/tests,
+whose test_projects reads the marked blocks of this tree's build files, which a
+release's cut takes out.  A missing oft/tests still fails such a run, as a
+missing FOLDER named on the command line fails its run.
 
 `python3 -B -m unittest ...` runs the same tests in one process and is what to
 use for one class or one test.  This runner is for CI, where the serial run
@@ -31,14 +44,12 @@ whose setUpClass raises SkipTest, or a module whose setUpModule does, passes as
 it does under `unittest discover`: each of its tests counts as skipped.  A
 process that runs fewer tests than discovery found for any other reason fails.
 
-EnrollTools (test_enroll_tools.py) runs all of tools/enroll/tests in one
-process of its own.  Where that folder is in the tree, a run of oft/tests
-leaves the class out and says so, and a run of enroll/tests reports the
-class's one test in its place, on the line `unittest`'s verbose output prints
-for it: passed when every class of the folder passed, else failed.  Where the
-folder is not, the class runs with the rest, and skips.  In a leg (below), the
-run of tools/enroll/tests reports the class's test in place of its own classes
-of the folder, and a leg that holds none of them does not report it.
+A test file that LEFT_OUT_FILES names, from the repository root, is collected by
+no run: discovery leaves its classes out, and a line names the file.  A test
+class that LEFT_OUT_CLASSES names, by its file from the repository root and its
+name, is collected by no run either: a line names the class with the list's
+reason.  test_rocq_dep's RealRocqDep is one: it runs the checker image's own
+rocq dep, which pr.yml's tests job has not.
 
 With --weights FILE each class weighs its seconds pooled in that file: a
 `<class><TAB><seconds alone><TAB><seconds pooled>` line each, or that and
@@ -47,9 +58,7 @@ comment.  The seconds pooled are the class's in the pool of its job, measured
 at that job's number of processes on its runner, and a run deals, splits,
 groups and starts the
 classes by them alone.  The seconds alone are its run alone in one process,
-or `-` where no such run has measured them: tools/oft/tests/test_ci_budget.py
-holds each to 60 s but those of its OWN_BOUNDS, each to its own bound
-(test_lint.Clean, the whole-tree lint's class, to 150 s); no run
+or `-` where no such run has measured them; no run
 reads them.  A class the file does not name weighs the median of its
 rows' seconds pooled, as tools/oft/proof-times.tsv counts a unit it does not
 list; with no such file, or no row in it, every class weighs the same.  A run
@@ -97,8 +106,7 @@ discovery does not find is an error, exit 1; where CLASS's module could not be
 imported, its line names that module and its file, and unittest's error of the
 import follows, its traceback with it.  pr.yml's tests job asks so, so
 that only the leg that runs tools/budgetwit's released-unit tests checks out
-the released units they read (tools/oft/tests/test_budgetwit_tools.py,
-BudgetwitReleasedUnits).
+the released units they read.
 
 A run cannot end before its longest process, so a run with weights, a leg or a
 whole pool, runs a class that weighs more than its cap in parts:
@@ -160,9 +168,7 @@ it `<module> (a group of n classes: <class>, ...)`; each of its tests still
 prints its own line with its outcome, a failed one is named by its id, and a
 group whose process writes no report, or runs fewer tests than discovery
 found, is named as a failure, as a class is.  The closing line counts each
-class of a group, and EnrollTools's test, in the run of tools/enroll/tests,
-counts each class of a group that failed: each class a failure names, or every
-class of the group where one names none (its module's fixtures, its process).
+class of a group.
 With no weights file or no row, no class is in a group.
 
 Each process it starts writes Python's bytecode as this one does.  Under -B
@@ -174,7 +180,7 @@ temp folder, which the processes inherit: each then reuses the modules
 another one compiled there, out of the tree, where under -B every process
 compiled oft again (tools/oft/README.md, "Python's bytecode").
 
-`--start DIR` runs the tests under DIR in place of the tests under oft/tests,
+`--start DIR` runs the tests under DIR in place of the FOLDERs' tests,
 as `python3 -m unittest discover -s DIR` does: the top-level directory is DIR,
 or the `--top` directory.  A relative DIR is read from the current directory.
 Each process starts in the current directory and runs its class as
@@ -191,6 +197,17 @@ and seconds (unittest's `-v --durations 0`, Python 3.12 or later), and "not
 run" in place of the seconds of a case a skip decorator skipped, which unittest
 never times.
 
+Where GITHUB_STEP_SUMMARY names a file, a run of FOLDERs with a failure
+appends each failed test's id to it, with the command that runs that test
+alone from the top of a checkout; a failure that has no id is named by its
+class or its module's file, with the command that runs only that, and a
+folder that could not be discovered by the folder.  The pool writes there as
+each process starts and ends, and names as if it had failed each class whose
+process runs, so that a run which is killed leaves those names; a run that
+reaches its end takes them out.  This process takes the variable out of its
+environment first: a test that starts a planted failing run hands it its own
+environment, and the job's summary would name a test that did not fail.
+
 The standard library only: the jobs of pr.yml that run it (tests and
 enroll_publish_tests) install tools/oft/requirements.txt
 and nothing else.
@@ -202,33 +219,49 @@ import json
 import math
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 
 from oft.tests import outcome_record
-from oft.tests.test_enroll_tools import ENROLL_TESTS, EnrollTools
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(os.path.dirname(HERE))          # tools/oft/tests -> tools
 REPO = os.path.dirname(TOOLS)
 # the id unittest gives a module it could not import: the module stands for itself, as its own "class"
 FAILED_IMPORT = "unittest.loader._FailedTest."
-# EnrollTools and its one test, which a run of the whole of tools/enroll/tests reports in the class's place
-ENROLL_TOOLS = "%s.%s" % (EnrollTools.__module__, EnrollTools.__qualname__)
-ENROLL_TOOLS_TEST = EnrollTools.test_tools_enroll_tests_pass.__name__
 
 # A folder of tests as `unittest discover` runs it, over its default pattern: from start, with top first on sys.path,
 # in the working directory cwd (None: this process's).
 Suite = collections.namedtuple("Suite", "start top cwd")
+ENROLL_TESTS = os.path.join(TOOLS, "enroll", "tests")
 PUBLISH_TESTS = os.path.join(TOOLS, "publish", "tests")
+BUCK2_CI_TESTS = os.path.join(REPO, "buck2", "internal", "ci", "tests")
+BUCK2_PROXY_TESTS = os.path.join(REPO, "buck2", "internal", "proxy", "tests")
+BUCK2_ROCQ_TESTS = os.path.join(REPO, "buck2", "rules", "rocq", "tests")
+BUCK2_GEN_TESTS = os.path.join(REPO, "buck2", "gen", "tests")
+# Test files, from the repository root, of which no run collects a class (discovered).
+LEFT_OUT_FILES = frozenset()
+# Test classes, each by its file from the repository root and its name there, of which no run collects a test
+# (discovered), each with why.
+LEFT_OUT_CLASSES = {
+    ("buck2/rules/rocq/tests/test_rocq_dep.py", "RealRocqDep"):
+        "it runs the checker image's own rocq dep (Rocq 9.2), which pr.yml's tests job has not, and fails where it is "
+        "missing; the whole build of ci.yml runs it in the checker image",
+}
 # the FOLDERs of the command line
 SUITES = {
     "oft/tests": Suite(HERE, TOOLS, TOOLS),
     "enroll/tests": Suite(ENROLL_TESTS, ENROLL_TESTS, REPO),
     "publish/tests": Suite(PUBLISH_TESTS, PUBLISH_TESTS, REPO),
+    "buck2/internal/ci/tests": Suite(BUCK2_CI_TESTS, BUCK2_CI_TESTS, REPO),
+    "buck2/internal/proxy/tests": Suite(BUCK2_PROXY_TESTS, BUCK2_PROXY_TESTS, REPO),
+    "buck2/rules/rocq/tests": Suite(BUCK2_ROCQ_TESTS, BUCK2_ROCQ_TESTS, REPO),
+    "buck2/gen/tests": Suite(BUCK2_GEN_TESTS, BUCK2_GEN_TESTS, REPO),
 }
 # One test class of a run, a part of one, or a group of classes of one module: the index of its Suite among the run's,
 # its name (a group's, its module's), the number of its tests discovery found, and for a module unittest could not
@@ -251,7 +284,7 @@ UNMEASURED = "-"
 # the seconds of weight over which a run with weights runs a class in parts, and the most a group of classes weighs
 # (this module's docstring says how), where --cap names no other cap: a run cannot end before its longest process, so
 # a part or a group must fit in one leg's work, 127.7 s at the speed its seconds were measured at (180 s on a runner
-# 1.41 times slower: tools/oft/tests/test_ci_budget.py, LegsFitTheirBudget).  At 120 s the tests job's legs on the
+# 1.41 times slower).  At 120 s the tests job's legs on the
 # pool's 16-CPU set ended their test steps at up to 129 s (attempt 2 of scratch run 51635912656), 181.9 s on such a
 # runner, so OSSV-1395's architect set 100 s (tools/oft/README.md, "tests", THE CAP).
 # A group's classes weigh the cap or less in all.  OSSV-276's architect chose groups of every class that can be in one
@@ -264,6 +297,8 @@ CAP = 100.0
 # to its legs K/N, the architect's choice of comment b6c92888 on Dispatch issue OSSV-1029 (tools/oft/README.md,
 # "enroll_publish_tests", THE LEGS).
 HOSTED_CAP = 231.1
+# the tests a job's summary names: GitHub drops a step's summary of more than 1 MiB
+SUMMARY_TESTS = 100
 
 
 def _flatten(suite):
@@ -411,16 +446,26 @@ def _header(name, tests, what):
     return "%s\n%s (%d test(s), %s)\n%s" % ("=" * 70, name, tests, what, "=" * 70)
 
 
-def discovered(suites, out):
+def discovered(suites, out, summary=None, start=None):
     """Every test class of suites, Suites, as Units in the order run() prints them, each folder discovered in a process
-    of its own; and EnrollTools's name where the run of tools/enroll/tests reports its test, else None.  (None, None),
-    after a line to out that says why, where a folder is not in this tree, could not be discovered or holds no class."""
+    of its own, but the classes of each file of LEFT_OUT_FILES, a line to out naming each such file found, and each
+    class of LEFT_OUT_CLASSES, a line to out naming it with its reason.  None, after a line to out that says why, where
+    a folder is not in this tree, could not be discovered or holds no class: the job's summary at path summary then
+    names that folder.  With start, where this run's part of it begins, it also names each folder while its discovery
+    runs."""
+
+    def name(folders, out=None):
+        if summary:
+            summarise(summary, start, [(_shown(s.start), _discovery(s)) for s in folders], out)
+
     for s in suites:
         if not os.path.isdir(s.start):
             print("%s: no such folder in this tree" % _shown(s.start), file=out)
-            return None, None
-    left_out = None
-    units = []
+            name([s], out)
+            return None
+    if start is not None:
+        name(suites)
+    units, not_collected, classes_left = [], set(), []
     with tempfile.TemporaryDirectory(prefix="oft-tests-") as reports:
         # each folder discovered in a process of its own, as its tests run: in its working directory, and with no
         # module of one folder in the way of another's of the same name (enroll/ and publish/ import theirs by name)
@@ -430,17 +475,30 @@ def discovered(suites, out):
         if found is None:
             out.write(output)
             print("could not discover the tests under %s; its output is above" % _shown(s.start), file=out)
-            return None, None
+            name([s], out)
+            return None
         if not found:
             # `unittest discover`, which this replaces, exits 5 when no test ran
             print("no test class found under %s" % _shown(s.start), file=out)
-            return None, None
-        for name, names, file, error in found:
-            if name == ENROLL_TOOLS and os.path.isdir(ENROLL_TESTS):
-                left_out = name
+            name([s], out)
+            return None
+        for case, names, file, error in found:
+            shown = _shown(file or _module_file(case.rsplit(".", 1)[0], s.top))
+            reason = LEFT_OUT_CLASSES.get((shown, case.rsplit(".", 1)[-1]))
+            if shown in LEFT_OUT_FILES:
+                not_collected.add(shown)
+            elif reason is not None:
+                classes_left.append("%s (%s): left out of the run (parallel.LEFT_OUT_CLASSES): %s"
+                                    % (case, shown, reason))
             else:
-                units.append(Unit(k, name, len(names), file, tuple(names), error=error))
-    return units, left_out
+                units.append(Unit(k, case, len(names), file, tuple(names), error=error))
+    for shown in sorted(not_collected):
+        print("%s: left out of the run (parallel.LEFT_OUT_FILES)" % shown, file=out)
+    for line in classes_left:
+        print(line, file=out)
+    if start is not None:
+        name([])
+    return units
 
 
 def _seconds(text):
@@ -547,7 +605,8 @@ def grouped(units, weights, whole=frozenset(), cap=CAP):
         # in the order of the classes' names, each group of cap or less
         chunks, load = [[]], 0.0
         for i in sorted(members, key=lambda j: units[j].name):
-            if chunks[-1] and load + weight[i] > cap:
+            # rounded: a sum of rows that is cap in decimals can come out a little over it in binary
+            if chunks[-1] and round(load + weight[i], 6) > cap:
                 chunks.append([])
                 load = 0.0
             chunks[-1].append(i)
@@ -696,23 +755,120 @@ def _pool(units, path, out, cap=CAP):
     return units, weighed(units, weights)
 
 
-def _broken(u, failed):
-    """The classes of u, a Unit whose report names the failures failed, that failed: its class; for a group, each of
-    its classes a failure names (a test's id, or `setUpClass (<class>)`), or every one of them where a failure names
-    none (its module's fixtures, its process)."""
-    if not u.classes:
-        return [u.name]
-    named = [[c for c in u.classes if f.startswith(c + ".") or f.endswith(" (%s)" % c)] for f in failed]
-    return [c for cs in named for c in cs] if all(named) else list(u.classes)
+def _command(suite, ids):
+    """The command that runs ids, tests, classes or modules of suite, from the top of a checkout."""
+    # quoted for bash on one line, as a code span of the summary holds it: a test's name can hold a new line
+    words = [shlex.quote(i).replace("\n", "'$'\\n''").replace("\r", "'$'\\r''") for i in ids]
+    if suite.start == suite.top:
+        return " ".join(["PYTHONPATH=%s:%s python3 -m unittest" % (_shown(suite.top), _shown(TOOLS)), *words])
+    return " ".join(["cd %s && python3 -m unittest" % _shown(suite.top), *words])
 
 
-def holds(names, leg, suites, weights, out=sys.stderr, cap=CAP):
+def _discovery(suite):
+    """The command that discovers the tests of suite, from the top of a checkout, and then runs them."""
+    top = [] if suite.start == suite.top else ["-t", "."]
+    start = os.path.relpath(suite.start, suite.top) if top else _shown(suite.start)
+    return _command(suite, ["discover", "-s", start, *top])
+
+
+def _alone(u, suite, failure):
+    """What failure, a line of the report of u, a Unit of suite, is of, and the narrowest command that runs it: a test,
+    by its id with no subtest's parameters, which unittest writes after it; else a class, or a module by its file."""
+    ids = [i for i in ("%s.%s" % (u.name, t) for t in u.names) if failure == i or failure.startswith(i + " ")]
+    fixture = re.fullmatch(r"(?:setUp|tearDown)(Class|Module) \((.+)\)", failure)
+    if u.file:
+        return _shown(u.file), _command(suite, [u.name])
+    if ids:
+        test = max(ids, key=len)
+        return test, _command(suite, [test])
+    if fixture and fixture[1] == "Module":
+        return _shown(_module_file(fixture[2], suite.top)), _command(suite, [fixture[2]])
+    if fixture:
+        return fixture[2], _command(suite, [fixture[2]])
+    if u.classes:
+        return _shown(_module_file(u.name, suite.top)), _command(suite, u.classes)
+    return u.name, _command(suite, [u.name])
+
+
+def _span(text):
+    """text as a Markdown code span of one line, whichever backticks and line ends it holds."""
+    text = text.replace("\n", "\\n").replace("\r", "\\r")
+    ticks = "`" * (1 + max(map(len, re.findall("`+", text)), default=0))
+    pad = " " if len(ticks) > 1 else ""
+    return ticks + pad + text + pad + ticks
+
+
+def _size(path):
+    """The length of the file at path, 0 where there is none."""
+    return os.path.getsize(path) if os.path.exists(path) else 0
+
+
+def summarise(path, start, failed, out=None):
+    """Make the job's summary at path hold failed, [(a test, the command that runs it alone)], each once, from its byte
+    start on, or nothing there where failed is empty; with start None, append it in one write, for a process beside
+    which others write there.  A write that fails is a line to out, where one is given, and nothing more: the run's
+    verdict does not rest on its summary."""
+    text = _text(list(dict.fromkeys(failed))) if failed else ""
+    try:
+        with open(os.open(path, os.O_WRONLY | os.O_CREAT | (os.O_APPEND if start is None else 0), 0o666), "wb",
+                  buffering=0) as f:
+            if start is not None:
+                f.seek(start)
+            f.write(text.encode("utf-8", "replace"))
+            if start is not None:
+                f.truncate()
+    except OSError as e:
+        if out:
+            print("the job's summary could not be written: %s" % e, file=out)
+
+
+def _text(failed):
+    """The text of a job's summary that names failed, as summarise() takes it."""
+    job = _span(os.environ.get("GITHUB_JOB", "?"))
+    lines = ["### %d failed test%s in %s" % (len(failed), "" if len(failed) == 1 else "s", job), ""]
+    for test, command in failed[:SUMMARY_TESTS]:
+        lines += ["- " + _span(test), "  " + _span(command)]
+    if len(failed) > SUMMARY_TESTS:
+        lines.append("- %d more, each named in the job's log" % (len(failed) - SUMMARY_TESTS))
+    if os.path.isdir(os.path.join(REPO, "dev", "stream")):      # not in a released tree
+        lines += ["", "What the job sets up first: `dev/stream/docs/ci-jobs.md`, row %s." % job]
+    return "\n".join(lines) + "\n"
+
+
+class _Running:
+    """The job's summary at path, from its byte start on, while the pool runs: what has failed, after each unit whose
+    process runs, as if it had failed, since a pool that is killed, as a job's time limit kills it, writes nothing
+    more."""
+
+    def __init__(self, path, start):
+        self.path, self.start = path, start
+        self.lock = threading.Lock()    # the pool's threads write
+        self.now, self.failed = {}, []
+
+    def began(self, u, suite):
+        with self.lock:
+            self.now[u] = _alone(u, suite, u.name)
+            self._write()
+
+    def ended(self, u, suite, failures):
+        with self.lock:
+            del self.now[u]
+            self.failed += [_alone(u, suite, f) for f in failures]
+            self._write()
+
+    def _write(self):
+        summarise(self.path, self.start, [*self.now.values(), *self.failed])
+
+
+def holds(names, leg, suites, weights, out=sys.stderr, cap=CAP, summary=None):
     """Whether leg's share of suites, Suites, leg (K, N) or HOSTED, dealt as run() deals it by the weights file at path
     weights (None: no file) at cap (--cap's seconds), runs one of the test classes names, whole, in parts or in a
     group, after the lines to out that say what the leg holds; None, after a line that says why, where discovery does
     not find one of those classes (of a module unittest could not import, that module's file and the error unittest
-    gave the import, its traceback with it) or run() would fail before it ran a test."""
-    units, _ = discovered(suites, out)
+    gave the import, its traceback with it) or run() would fail before it ran a test.  The step that asks then ends the
+    job, so the job's summary at path summary names that module, or the folder that discovery failed on: it is written
+    on a failure alone, since enroll_publish_tests' step asks in several processes at once."""
+    units = discovered(suites, out, summary)
     if units is None:
         return None
     found = {u.name for u in units}
@@ -722,6 +878,8 @@ def holds(names, leg, suites, weights, out=sys.stderr, cap=CAP):
             if failed:
                 print("no leg runs %s: its module %s (%s) did not import:\n%s"
                       % (name, failed.name, _shown(failed.file), failed.error.rstrip("\n")), file=out)
+                if summary:
+                    summarise(summary, None, [_alone(failed, suites[failed.suite], failed.name)], out)
             else:
                 print("no leg runs %s: discovery found no such class" % name, file=out)
             return None
@@ -729,14 +887,17 @@ def holds(names, leg, suites, weights, out=sys.stderr, cap=CAP):
     return None if share is None else any(name in (u.classes or (u.name,)) for u in share for name in names)
 
 
-def run(jobs=None, out=sys.stdout, progress=sys.stderr, *, suites, leg=None, weights=None, tests_out=None, cap=CAP):
+def run(jobs=None, out=sys.stdout, progress=sys.stderr, *, suites, leg=None, weights=None, tests_out=None, cap=CAP,
+        summary=None):
     """Run every test class of suites, Suites, each in a process of its own, jobs at once (default:
     lint.default_jobs()), and print them as this module's docstring says; with leg, (K, N) or HOSTED, that leg's share
     of them (_share); with the path weights of a weights file (None: no file), the classes over cap (--cap's seconds;
     the hosted leg's is HOSTED_CAP) in parts and the other classes of a module in groups of that or less, the heaviest
     started first.  With tests_out (--start), each class runs as outcome_record.py, run by its path, runs it: its
-    tests' own output goes to tests_out, and unittest's to out.  0 when every test passed, else 1."""
-    units, left_out = discovered(suites, out)
+    tests' own output goes to tests_out, and unittest's to out.  With the path summary of a job's summary, each failed
+    test and the command that runs it alone go there (summarise).  0 when every test passed, else 1."""
+    start = _size(summary) if summary else None
+    units = discovered(suites, out, summary, start)
     weight = None
     if units is not None and leg:
         units, weight = _share(units, leg, weights, out, cap)
@@ -744,28 +905,33 @@ def run(jobs=None, out=sys.stdout, progress=sys.stderr, *, suites, leg=None, wei
         units, weight = _pool(units, weights, out, cap)
     if units is None:
         return 1
-    # the run of tools/enroll/tests, which reports EnrollTools's test
-    stands = next((k for k, s in enumerate(suites)
-                   if os.path.realpath(s.start) == os.path.realpath(ENROLL_TESTS)), None)
     if not jobs:
         from oft import lint    # here and not at the top: every worker imports this module, and lint costs 1 s
         jobs = lint.default_jobs()
     # the pool starts the units in the order they are submitted (start_order)
     order = start_order(units, weight)
+    running = _Running(summary, start) if summary else None
+
+    def one(i, report):
+        u = units[i]
+        if running:
+            running.began(u, suites[u.suite])
+        done = _spawn(u, suites[u.suite], report, progress, tests_out is not None)
+        if running:
+            running.ended(u, suites[u.suite], done[3]["failed"])
+        return done
+
     with tempfile.TemporaryDirectory(prefix="oft-tests-") as reports:
         started = time.monotonic()
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:   # each thread waits on one process
-            futures = {i: pool.submit(_spawn, units[i], suites[units[i].suite], os.path.join(reports, str(i)), progress,
-                                      tests_out is not None)
-                       for i in order}
+            futures = {i: pool.submit(one, i, os.path.join(reports, str(i))) for i in order}
         done = [futures[i].result() for i in range(len(units))]
     wall = time.monotonic() - started
     tests = skipped = classes = 0
-    failed = []
+    failed, alone = [], []
     for k, s in enumerate(suites):
-        # the classes of s that ran, and those of them that failed: each once, however many of its parts ran, and each
-        # class of a group
-        ran, broken = set(), set()
+        # the classes of s that ran: each once, however many of its parts ran, and each class of a group
+        ran = set()
         for u, (seconds, output, errors, got) in zip(units, done):
             if u.suite != k:
                 continue
@@ -783,24 +949,14 @@ def run(jobs=None, out=sys.stdout, progress=sys.stderr, *, suites, leg=None, wei
             skipped += got["skipped"]
             ran.update(u.classes or [u.name])
             if got["failed"]:
-                broken.update(_broken(u, got["failed"]))
                 # a module unittest could not import: named with its file, for a log reader to open
                 failed += ["%s (%s)" % (u.name, _shown(u.file))] if u.file else got["failed"]
+                alone += [_alone(u, s, f) for f in got["failed"]]
         classes += len(ran)
-        if k == stands and ran:
-            test = EnrollTools(ENROLL_TOOLS_TEST)
-            print(_header(ENROLL_TOOLS, 1, "in place of the classes of %s above" % _shown(s.start)), file=out)
-            print("%s ... %s" % (unittest.TextTestResult(None, True, 2).getDescription(test),
-                                 "FAIL" if broken else "ok"), file=out)
-            tests += 1
-            classes += 1
-            if broken:
-                failed.append("%s (%d class(es) of %s failed)" % (test.id(), len(broken), _shown(s.start)))
     print("\nran %d test(s) in %d class(es) over %d process(es) in %.1f s (%d skipped)"
           % (tests, classes, jobs, wall, skipped), file=out)
-    if left_out:
-        print("%s is left to the run of %s, which reports its test in its place" % (left_out, _shown(ENROLL_TESTS)),
-              file=out)
+    if running:
+        summarise(summary, start, alone, out)
     if failed:
         print("FAILED (%d):" % len(failed), file=out)
         for ident in failed:
@@ -825,24 +981,29 @@ def _cap(text):
     return seconds
 
 
-def named_cap(run):
-    """The seconds, as written, that --cap names in run, a step's `run:` (`--cap S` or `--cap=S`), or None where it
-    names none: what a workflow step passes this command line's --cap, which _cap then reads."""
-    named = re.search(r"--cap[ =](\S+)", run)
-    return named.group(1) if named else None
-
-
 def _folder(text):
     if text not in SUITES:
         raise argparse.ArgumentTypeError("not one of %s" % ", ".join(SUITES))
-    # discovered() fails a folder that is not in the tree (exit 1); publish/tests is refused here too, a usage error,
-    # since test_release_tree.ReleasedTests fails a released test module that joins a path under a directory the
-    # release's cut removes (tools/publish/) and never checks that the path exists: this os.path.isdir(PUBLISH_TESTS)
-    # is that check (ENROLL_TESTS's is in discovered())
+    # discovered() fails a folder that is not in the tree (exit 1); enroll/tests and publish/tests are refused here
+    # too, a usage error
+    if text == "enroll/tests" and not os.path.isdir(ENROLL_TESTS):
+        raise argparse.ArgumentTypeError("%s is not in this tree: the internal repository's alone"
+                                         % _shown(ENROLL_TESTS))
     if text == "publish/tests" and not os.path.isdir(PUBLISH_TESTS):
         raise argparse.ArgumentTypeError("%s is not in this tree: the internal repository's alone"
                                          % _shown(PUBLISH_TESTS))
     return text
+
+
+def default_folders():
+    """The FOLDERs of a command line that names none (this module's docstring says why): oft/tests, each of
+    buck2/internal/ci/tests, buck2/internal/proxy/tests and buck2/rules/rocq/tests that this tree holds, and
+    buck2/gen/tests where this tree holds it and buck2/internal/ci/tests too."""
+    there = {"buck2/internal/ci/tests": os.path.isdir(BUCK2_CI_TESTS),
+             "buck2/internal/proxy/tests": os.path.isdir(BUCK2_PROXY_TESTS),
+             "buck2/rules/rocq/tests": os.path.isdir(BUCK2_ROCQ_TESTS),
+             "buck2/gen/tests": os.path.isdir(BUCK2_GEN_TESTS) and os.path.isdir(BUCK2_CI_TESTS)}
+    return ["oft/tests"] + [name for name, held in there.items() if held]
 
 
 def _leg(text):
@@ -860,10 +1021,11 @@ def _leg(text):
 
 
 def main(argv=None):
+    summary = os.environ.pop("GITHUB_STEP_SUMMARY", None)
     p = argparse.ArgumentParser(prog="oft.tests.parallel", description=__doc__.split("\n\n")[0])
     p.add_argument("folders", nargs="*", type=_folder, metavar="FOLDER",
-                   help="the folders of tests under tools/ to run, in one pool: %s (default: oft/tests)"
-                        % ", ".join(SUITES))
+                   help="the folders of tests to run, in one pool: %s (default: oft/tests, and each buck2/ folder of "
+                        "those that this tree holds)" % ", ".join(SUITES))
     p.add_argument("--jobs", type=_processes,
                    help="processes to run at once (default: every CPU nproc counts, as memory allows)")
     p.add_argument("--leg", type=_leg, metavar="K/N|hosted",
@@ -884,7 +1046,7 @@ def main(argv=None):
                         "which it fills a group of a module's classes (default: %g; the hosted leg's is %g, whatever "
                         "this says)" % (CAP, HOSTED_CAP))
     p.add_argument("--start", metavar="DIR",
-                   help="the directory discovery starts in, as `unittest discover -s DIR` (default: oft/tests)")
+                   help="the directory discovery starts in, as `unittest discover -s DIR` (default: the FOLDERs)")
     p.add_argument("--top", metavar="DIR",
                    help="the top-level directory of the test modules (default: the --start directory; without "
                         "--start, tools/)")
@@ -906,14 +1068,14 @@ def main(argv=None):
         top = os.path.abspath(a.top) if a.top else start
         suites = [Suite(start, top, None)]
     else:
-        suites = [SUITES[f] for f in dict.fromkeys(a.folders or ["oft/tests"])]
+        suites = [SUITES[f] for f in dict.fromkeys(a.folders or default_folders())]
         if a.top:
             # without --start, --top is oft/tests' top-level directory, in place of tools/
             suites = [s._replace(top=os.path.abspath(a.top)) if s == SUITES["oft/tests"] else s for s in suites]
     if a.holds:
         if not a.leg:
             p.error("--holds needs --leg")
-        held = holds(a.holds, a.leg, suites, a.weights, cap=a.cap)
+        held = holds(a.holds, a.leg, suites, a.weights, cap=a.cap, summary=summary)
         if held is None:
             return 1
         print("true" if held else "false")
@@ -921,7 +1083,7 @@ def main(argv=None):
     if a.start:
         return run(a.jobs, out=sys.stderr, suites=suites, leg=a.leg, weights=a.weights, tests_out=sys.stdout,
                    cap=a.cap)
-    return run(a.jobs, suites=suites, leg=a.leg, weights=a.weights, cap=a.cap)
+    return run(a.jobs, suites=suites, leg=a.leg, weights=a.weights, cap=a.cap, summary=summary)
 
 
 if __name__ == "__main__":

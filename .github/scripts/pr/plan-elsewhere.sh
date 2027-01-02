@@ -111,7 +111,8 @@ if [ "$DEFERRED" = true ]; then
   # rules that judged the tree, so it holds whichever tools the plan step named.  Its check_of_record is one line
   # a person wrote.  What defers the planned parts depends on the base's tree:
   #  * It lists no dev/stream/data/corpus-checks.tsv (theorem-labs/oss-verify-proofs, whose release cut removes
-  #    dev/stream/): a deferred pin with a check_of_record line defers on that line. The pin itself has no code owner.
+  #    dev/stream/): a deferred pin with a check_of_record line defers on that line. The pin itself has no code owner:
+  #    the plan step reads it only for a release, which the plan job's base step finds by its publisher and its branch.
   #  * It lists the table (the internal repository): a check of record written as prose is not a check of record (the
   #    stream lead, 2026-11-07, on how internal verdicts are read), so that line alone defers nothing.  The deferral
   #    holds on rows a check verified: each part the plan marks for checking is a unit's build, and the base's table,
@@ -314,40 +315,36 @@ for VM_PR in $prs; do
       || no "pull request $VM_PR cannot be read"
     [[ "$VM_HEAD" =~ ^[0-9a-f]{40}$ ]] || no "pull request $VM_PR gave no head commit"
   fi
-  VM_COMMENTS="issues/$VM_PR/comments" VM_TYPE=IssueComment VM_WHAT="pull request #$VM_PR"
-  VM_MODES='["pvc","xh","checklog"]'
-  # from `# vm evidence` to its end, required's and release-check.yml's text too
+  VM_COMMENTS="issues/$VM_PR/comments" VM_WHAT="pull request #$VM_PR"
+  # from `# vm evidence` to its end, required's text too
   # vm evidence
-  # The App's VM evidence comment (the queue check's) for the commit VM_HEAD, among the
-  # comments at VM_COMMENTS (the REST path of a pull request's comments, issues/<n>/comments, or of a
-  # commit's, commits/<sha>/comments): posted by the App (user.type Bot), its first line exactly
-  # `<!-- vm-evidence head=<VM_HEAD> mode=<m> -->` for a mode m of the JSON list VM_MODES, and changed
-  # since by nobody but the App either (GitHub keeps every editor in userContentEdits, which only GraphQL
-  # gives, on a comment of the type VM_TYPE: IssueComment or CommitComment).  VM_WHAT names what was read,
-  # for a warning: `pull request #<n>` or `commit <sha>`.  `said` becomes that comment's
+  # The App's VM evidence comment (the queue check's) for the commit VM_HEAD, among the comments at
+  # VM_COMMENTS (the REST path of a pull request's comments, issues/<n>/comments): posted by the App
+  # (user.type Bot), its first line exactly `<!-- vm-evidence head=<VM_HEAD> mode=<m> -->` for the mode
+  # pvc, xh or checklog, and changed since by nobody but the App either (GitHub keeps every editor in
+  # userContentEdits, which only GraphQL gives).  VM_WHAT names what was
+  # read, for a warning: `pull request #<n>`.  `said` becomes that comment's
   # "(mode): <its url>", its node id, and one `key <unit> <key>` line for each
   # `<!-- vm-evidence-key unit=<project>/<harness> key=<64 hex> -->` line after the marker in it, the
   # unit's build key at the tree its check of record ran on, and one `checker <id>` line for each
   # `<!-- vm-evidence-checker id=<64 hex> -->` line after the marker, the keys.checker of the tree that
   # check of record ran on: a key says nothing about the tools that computed it, so the marker names them,
   # and a marker with no such line, with more than one, or with another id than this tree's is refused
-  # where the keys are read (plan.vm_evidence_checker for a pull request's or a group's, and
-  # plan.vm_evidence_units for the commit marker a release check reads).
-  # Of the comments
+  # where the keys are read (plan.vm_evidence_checker).  Of the comments
   # that carry the marker the newest answers, since a later run of the queue check posts a later comment:
   # jq -s hands one jq program every page at once, so `last` is the newest of all pages, not of each;
   # a CLI older than 2.48, such as runner_2cpu's, has no --slurp, and the CLI refuses --slurp with
-  # its own --jq, so the pages go through jq here, with HEAD_SHA exported and VM_MODES as $modes.
+  # its own --jq, so the pages go through jq here, with HEAD_SHA exported.
   # A marker for another commit, by anyone else, or not on the first line counts for nothing, and so does
   # a comment anyone else changed and a read that fails: `said` is empty then.  What is checked is the
   # comment, not the VM check it reports.
-  # shellcheck disable=SC2016  # a jq program: $lines, $mode and $modes are jq's, not the shell's
+  # shellcheck disable=SC2016  # a jq program: $lines and $mode are jq's, not the shell's
   said="$(export HEAD_SHA="$VM_HEAD"
     gh api --paginate "repos/$GITHUB_REPOSITORY/$VM_COMMENTS?per_page=100" \
-      | jq -s -r --argjson modes "$VM_MODES" '
+      | jq -s -r '
     [ .[][] | select(.user.login == env.VM_EVIDENCE_BY and .user.type == "Bot")
       | (.body | split("\n")) as $lines
-      | first($modes[]
+      | first("pvc", "xh", "checklog"
               | select($lines[0] == "<!-- vm-evidence head=\(env.HEAD_SHA) mode=\(.) -->")) as $mode
       | {mode: $mode, url: .html_url, node: .node_id,
          keys: [$lines[1:][]
@@ -365,7 +362,7 @@ for VM_PR in $prs; do
     # with the error, since a token refused this field would otherwise look like a comment someone changed.
     err="$(mktemp)"   # the read's stderr, apart from its answer: a warning on success must not change it
     # shellcheck disable=SC2016  # a GraphQL query: $id is GraphQL's, not the shell's
-    strangers="$(gh api graphql -f query='query($id: ID!) { node(id: $id) { ... on '"$VM_TYPE"' {
+    strangers="$(gh api graphql -f query='query($id: ID!) { node(id: $id) { ... on IssueComment {
         author { __typename login }
         userContentEdits(first: 100) { totalCount nodes { editor { __typename login } } } } } }' \
       -F id="$(sed -n 's/^node //p' <<< "$said" | head -n 1)" \

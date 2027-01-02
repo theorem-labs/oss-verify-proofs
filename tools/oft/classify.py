@@ -32,6 +32,13 @@ and calls a function that moved is moved too, not identical: its bytes differ, t
 So a name that leaves a function whose other names stay is a removed row of its own: a contract that names it has no
 function in the head.  Classification is a hint for who updates a proof; Rocq checks every proof.
 
+Two facts whose headers name one SHA-256 are of one binary, in which nothing changed.  Their functions are matched by
+their place (address and size), not by name: a function both facts have is identical, also one with a target `?` and
+one that the two facts name otherwise, and its row holds every name either fact gives it; a function at a place that
+one fact alone has is removed or added.  Equal rows do not say that two facts are of one binary, since a fact does not
+say where a target `?` points: only the headers do.  A contract that uses a name the head's fact lacks is
+contracts.py's to report.
+
 This module is not the checker (keys.NOT_THE_CHECKER): no check reads a symbol fact."""
 import collections
 import json
@@ -43,7 +50,8 @@ CLASSES = ("identical", "moved", "changed", "added", "removed")
 
 class Row(collections.namedtuple("Row", "cls names base head")):
     """One function of two builds: its class (CLASSES), its names, sorted (for a function of both builds, the names
-    they share), and the symbols.Sym of the first of them in the base and in the head (None in a build without it)."""
+    they share, or of one binary every name either fact gives it), and the symbols.Sym of the first of them that the
+    build has, in the base and in the head (None in a build without it)."""
 
 
 def _class(base, head):
@@ -67,10 +75,29 @@ def _functions(syms):
     return {name: sorted(fs) for name, fs in of.items()}, rows
 
 
-def classify(base, head):
+def _one_binary(old_rows, new_rows):
+    """[Row] of the functions of two facts of one binary, each fact's as _functions gives its rows, matched by their
+    place (the module's docstring)."""
+    names = collections.defaultdict(lambda: ([], []))   # function -> its names in the base, its names in the head
+    for side, rows in enumerate((old_rows, new_rows)):
+        for f, name in rows:
+            names[f][side].append(name)
+    return [Row("identical" if bs and hs else "removed" if bs else "added", tuple(sorted({*bs, *hs})),
+                old_rows[f, min(bs)] if bs else None, new_rows[f, min(hs)] if hs else None)
+            for f, (bs, hs) in names.items()]
+
+
+def _ordered(rows):
+    """rows by base address, then the added ones by head address."""
+    return sorted(rows, key=lambda r: (r.base is None, (r.base or r.head).address, r.names))
+
+
+def classify(base, head, one_binary=False):
     """[Row] of every function of two builds' symbol facts, base and head ([symbols.Sym]): by base address, then the
-    added functions by head address."""
+    added functions by head address.  one_binary says that the two facts' headers name one SHA-256."""
     (old, old_rows), (new, new_rows) = _functions(base), _functions(head)
+    if one_binary:
+        return _ordered(_one_binary(old_rows, new_rows))
     # the bytes of a function: aliases share them, so any of its names' Sym holds them
     old_body = {f: s for (f, _name), s in old_rows.items()}
     new_body = {f: s for (f, _name), s in new_rows.items()}
@@ -106,7 +133,7 @@ def classify(base, head):
         rows.append(Row(_class(first_b, first_h), ns, first_b, first_h))
     rows += [Row("removed", tuple(ns), old_rows[b, ns[0]], None) for b, ns in gone.items()]
     rows += [Row("added", tuple(ns), None, new_rows[h, ns[0]]) for h, ns in came.items()]
-    return sorted(rows, key=lambda r: (r.base is None, (r.base or r.head).address, r.names))
+    return _ordered(rows)
 
 
 def _json(s):
@@ -125,11 +152,12 @@ def run(base, head, as_json, out):
     loaded = []
     for path in (base, head):
         try:
-            loaded.append(symbols.load(path)[1])
+            loaded.append(symbols.load(path))
         except (OSError, ValueError, facts.BoundedFileError) as e:
             print("FAIL oft classify: %s: %s" % (path, e), file=out)
             return 1
-    rows = classify(*loaded)
+    (base_sha256, base_rows), (head_sha256, head_rows) = loaded
+    rows = classify(base_rows, head_rows, base_sha256 == head_sha256)
     counts = dict.fromkeys(CLASSES, 0)
     for r in rows:
         counts[r.cls] += 1

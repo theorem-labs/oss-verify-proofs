@@ -15,6 +15,15 @@ from oft import lps_impact, paths
 from oft.tests import helpers
 from oft.tests.test_records import add_proof
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = ("/tools/oft/phrasebook.yaml",)
+TEST_FOLDERS = (
+    "/tools/oft/schemas",
+    "/tools/oft/templates",
+    "fixtures/tree",
+)
+TEST_NAMED = ("/release.yaml",)
+
 HARNESSES = (
     "project\tharness\torigin\tbuilds\tstatements\topen\tproved\tfalse\n"
     "a\th1\toss-fuzz\tplain\t2\t2\t0\t0\n"

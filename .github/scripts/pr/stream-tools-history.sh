@@ -12,7 +12,11 @@ if [ -e "$guard" ]; then
     --commit "$(git -C "$GITHUB_WORKSPACE/base" rev-parse HEAD)" --mode paths \
     --walk dev/stream --walk .github/scripts/pr --path tools/publish/checkout_inputs.py
 fi
-git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
+# A fetch can crawl for minutes where a new connection takes seconds, so the first try gets 60 s.  One stopped just
+# after it wrote the whole history needs no second, which git would refuse (--unshallow on a complete repository).
+timeout 60 git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)" ||
+  [ "$(git rev-parse --is-shallow-repository)" = false ] ||
+  git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
 echo "history: $(git rev-list --count HEAD) commit(s), of which"\
      "$(git rev-list --count HEAD -- dev/stream/manifest.d dev/stream/MANIFEST.tsv stream/MANIFEST.tsv)"\
      "wrote a row of the import's record"

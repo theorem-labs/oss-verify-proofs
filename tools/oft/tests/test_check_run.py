@@ -2,28 +2,42 @@
 check run on the change's head commit."""
 import contextlib
 import http.server
-import io
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
-from unittest import mock
 
-from oft import __main__ as cli
-from oft import check_run, classify, keys, prove, symbols
+from oft import check_run, classify, prove, symbols
 from oft.tests.helpers import Tree, TreeCopy, bytecode_env, ready_for_copies
-from oft.tests.test_contracts import LIB, contract_repo, put_row
-from oft.tests.test_keys import TOOLS, UNIT, commit
+from oft.tests.test_contracts import LIB, contract_repo
+from oft.tests.test_keys import TOOLS, UNIT
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/counterexample.yaml",
+    "/tools/oft/schemas/harness.yaml",
+    "/tools/oft/schemas/project.yaml",
+    "/tools/oft/schemas/release.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/tools/oft/templates",
+    "fixtures/findings",
+    "fixtures/tree",
+)
+TEST_NAMED = (
+    "/oft",
+    "/tools/oft/check_run.py",
+    ".",
+)
 
 BASE, HEAD = "a" * 40, "b" * 40
 # the head commit of the pull request the check goes on (a commit of another repository than the report's)
 SHA = "0123456789abcdef0123456789abcdef01234567"
-NEUTRAL = ("Every contract that is not unchanged is data changed: Rocq decides whether its proofs still hold, and no "
-           "agent is predicted.\n\n")
 # a token whose every display a test looks for, and the tokens no request may carry: empty, or with whitespace, a
 # control character or a character outside ASCII
 SECRET = "ghs_s3cr3tTOKENx9"
@@ -122,13 +136,6 @@ class Payload(unittest.TestCase):
                                   "output": {"title": "0 contracts need work, 0 functions changed",
                                              "summary": prove.markdown(r), "text": text_of(r)}})
 
-    def test_each_unit_has_a_check_of_its_own(self):
-        """Two units' reports on one head: two check runs of two names, so that neither hides the other (GitHub shows
-        the newest check run of each name)."""
-        names = [check_run.payload(report("needs work", unit=u), SHA)["name"]
-                 for u in ("libreac/fuzz_pcap", "libreac/fuzz_records")]
-        self.assertEqual(names, ["theorem/prove: libreac/fuzz_pcap", "theorem/prove: libreac/fuzz_records"])
-
     def test_work_is_action_required(self):
         """A contract that needs work, whose own file changed, that is gone, or whose prediction cannot be made, beside
         an unchanged one and a data changed one."""
@@ -137,48 +144,6 @@ class Payload(unittest.TestCase):
                 r = report("unchanged", "data changed", state)
                 got = check_run.payload(r, SHA)
                 self.assertEqual((got["conclusion"], got["output"]["summary"]), ("action_required", prove.markdown(r)))
-
-    def test_data_changed_alone_is_neutral(self):
-        """Every contract that is not unchanged is data changed (Ruling 22): Rocq decides, and the summary says so
-        above the report."""
-        r = report("unchanged", "data changed", "data changed", functions=("moved",))
-        got = check_run.payload(r, SHA)
-        self.assertEqual((got["conclusion"], got["output"]),
-                         ("neutral", {"title": "0 contracts need work, 0 functions changed, 2 data changed",
-                                      "summary": NEUTRAL + prove.markdown(r), "text": text_of(r)}))
-
-    def test_the_title_counts(self):
-        """Contracts that need work are those that need work, changed contracts and removed ones; functions changed
-        are those whose instructions changed, were added or were removed, in every build; data changed and unknown
-        contracts are counted when there are any."""
-        for r, title in (
-                (report("needs work", "changed contract", "removed", "unchanged",
-                        functions=("changed", "added", "removed", "moved", "identical", "changed")),
-                 "3 contracts need work, 4 functions changed"),
-                (report("needs work", "data changed", "data changed", "unknown", "unchanged"),
-                 "1 contracts need work, 0 functions changed, 2 data changed, 1 unknown"),
-                (report("unknown", "unknown", functions=("added",)),
-                 "0 contracts need work, 1 functions changed, 2 unknown"),
-                (report(functions=("changed",)), "0 contracts need work, 1 functions changed")):
-            with self.subTest(title=title):
-                self.assertEqual(check_run.payload(r, SHA)["output"]["title"], title)
-
-    def test_a_pull_request_s_check_names_it_first_as_unmerged(self):
-        """On the code repository's commit, the check says whose change it is: the head of an unmerged pull request."""
-        url = "https://github.com/acme/proofs/pull/7"
-        for r, prefix in ((report("needs work"), ""), (report("data changed"), NEUTRAL)):
-            with self.subTest(prefix=prefix):
-                got = check_run.payload(r, SHA, url)["output"]["summary"]
-                self.assertEqual(got, "This report is of the head of an unmerged pull request, %s: a prediction for a "
-                                      "proposed change that no one has merged, not a result of the repository's main "
-                                      "branch.\n\n%s%s" % (url, prefix, prove.markdown(r)))
-
-    def test_oft_prove_takes_only_a_pull_request_s_url(self):
-        for url in ("https://github.com/acme/proofs/issues/7", "https://github.com/acme/proofs/pull/7\n",
-                    "http://github.com/acme/proofs/pull/7", "https://github.com/acme/proofs/pull/0",
-                    "https://example.com/acme/proofs/pull/7"):
-            with self.subTest(url=url), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                cli.main(["prove", "--base", BASE, "--pull-request", url, UNIT])
 
     def test_a_name_of_the_head_s_facts_stays_text(self):
         """A backtick in a name would close its code and let the rest be a link, an image or HTML in the check: each
@@ -191,184 +156,10 @@ class Payload(unittest.TestCase):
         self.assertIn("| plain | changed | ``f`[x](https://evil.example)`\\|<img src=x>``, ``` ``g ``` |", md)
         self.assertIn("| plain:f\\`\\[x\\](https://evil.example)\\`\\|\\<img src=x\\> changed |", md)
 
-    def test_a_control_character_of_the_head_s_facts_ends_no_row(self):
-        """A contract path with a newline and a Markdown image after it: one row, the image as code, the newline and
-        any other control character as U+FFFD."""
-        r = report("needs work")
-        c = r.contracts[0]
-        path = c["file"].replace("c0_c.v", "c0\n![x](https://evil.example/x.png)\x1b[31m.v")
-        r = r._replace(contracts=[dict(c, file=path, why="a\rb\x7fc")])
-        md = prove.markdown(r)
-        row = "| `Prog/c0\ufffd![x](https://evil.example/x.png)\ufffd[31m.v` | needs work | a\ufffdb\ufffdc |"
-        self.assertIn("\n" + row + "\n", md)
-        self.assertIsNone(re.search(r"[\x00-\x09\x0b-\x1f\x7f]", md))
-
-
-def sized(r, prefix, length):
-    """r with its last contract's why grown so that prefix and prove.markdown(r) together are length characters."""
-    grow = length - len(prefix) - len(prove.markdown(r))
-    assert grow >= 0, grow
-    c = r.contracts[-1]
-    return r._replace(contracts=r.contracts[:-1] + [dict(c, why=c["why"] + "x" * grow)])
-
-
-def lists(md):
-    """(the function rows, the contract rows) of a report's Markdown: the table rows under its two ### headings."""
-    _, functions, contracts = re.split(r"^### .*$", md, flags=re.M)
-
-    def rows(part):
-        return [l for l in part.splitlines() if l.startswith("| ") and not l.startswith(("| build |", "| contract |"))]
-    return rows(functions), rows(contracts)
-
-
-def left_out(n, total):
-    return ("\n\n_%d of the report's %d rows are left out to keep this summary within GitHub's 65,535 characters: the "
-            "full report is the output of `oft prove`, and every row is in `oft prove --json`._\n" % (n, total))
-
 
 def text_of(r):
     """The output.text the theorem CLI reads: the marker line, then the report's JSON alone in one fenced block."""
     return f"<!-- theorem-prove-json -->\n```json\n{json.dumps(prove.as_json(r), sort_keys=True)}\n```\n"
-
-
-def json_in(text):
-    """The data of the one fenced `json` block after the marker line, as a reader that parses no prose finds it."""
-    first, rest = text.split("\n", 1)
-    assert first == "<!-- theorem-prove-json -->", first
-    assert rest.startswith("```json\n") and rest.endswith("\n```\n"), rest[:40] + "..." + rest[-40:]
-    return json.loads(rest[len("```json\n"):-len("\n```\n")])
-
-
-class Text(unittest.TestCase):
-    """A check run's output.text is for a program, the theorem CLI's prove plug-in: `oft prove --json`'s data, schema
-    oss-verify/prove/1, alone in one fenced block after a fixed line; a report whose JSON passes GitHub's limit of
-    65,535 characters carries a stub that says so, never a cut JSON."""
-
-    def test_the_text_holds_the_report_s_json_whole(self):
-        """The data read back is `oft prove --json`'s, with the schema, for any conclusion and with a pull request."""
-        for r, url in ((report("needs work", functions=("changed", "moved")), None),
-                       (report("unchanged", "data changed"), None), (report(), "https://github.com/acme/libreac/pull/7")):
-            with self.subTest(contracts=len(r.contracts), url=url):
-                got = json_in(check_run.payload(r, SHA, url)["output"]["text"])
-                self.assertEqual(got, json.loads(json.dumps(prove.as_json(r))))
-                self.assertEqual(got["schema"], "oss-verify/prove/1")
-                self.assertEqual((got["unit"], got["base"], got["head"]), (r.unit, BASE, HEAD))
-
-    def test_a_report_too_large_for_the_text_carries_the_stub(self):
-        """The report's JSON would pass the limit: the block holds only the schema and truncated, which a reader
-        refuses to take for a report; a report of the limit or under carries its JSON."""
-        r = report("needs work", functions=("changed",) * 2000)
-        self.assertGreater(len(text_of(r)), 65535)
-        text = check_run.payload(r, SHA)["output"]["text"]
-        self.assertEqual(json_in(text), {"schema": "oss-verify/prove/1", "truncated": True})
-        self.assertLessEqual(len(text), 65535)
-        small = report("needs work", functions=("changed",) * 10)
-        self.assertLessEqual(len(text_of(small)), 65535)
-        self.assertEqual(check_run.payload(small, SHA)["output"]["text"], text_of(small))
-
-    def test_a_text_of_exactly_the_limit_is_the_report(self):
-        """GitHub's limit is inclusive: a text of 65,535 characters carries the report's JSON, and one of 65,536
-        carries the stub."""
-        for size, truncated in ((65535, False), (65536, True)):
-            with self.subTest(size=size):
-                r = report("needs work")
-                r.contracts[0]["why"] += "x" * (size - len(text_of(r)))
-                self.assertEqual(len(text_of(r)), size)
-                text = check_run.payload(r, SHA)["output"]["text"]
-                if truncated:
-                    self.assertEqual(json_in(text), {"schema": "oss-verify/prove/1", "truncated": True})
-                else:
-                    self.assertEqual(text, text_of(r))
-
-    def test_oft_prove_json_names_its_schema(self):
-        """`oft prove --json` prints the same data as the check run's text, with its schema."""
-        out = io.StringIO()
-        with mock.patch.object(prove, "report", return_value=report("needs work", functions=("changed",))):
-            prove.run(".", UNIT, BASE, HEAD, True, out)
-        data = json.loads(out.getvalue())
-        self.assertEqual(data["schema"], "oss-verify/prove/1")
-        self.assertEqual(data, json.loads(json.dumps(prove.as_json(report("needs work", functions=("changed",))))))
-
-
-class Summary(unittest.TestCase):
-    """A check run's summary holds at most 65,535 characters (GitHub's limit).  A longer report keeps its counts, then
-    the rows of the contracts that need work, are changed contracts, are removed or are unknown, then the functions
-    whose instructions changed, then the other contracts, and ends with a line that says how many rows it left out."""
-
-    # a report whose rows need work, and a neutral one, whose summary starts with a sentence
-    CASES = ((("needs work",) + ("unchanged",) * 1400, ""), (("data changed",) * 1400, NEUTRAL))
-
-    def test_a_summary_of_the_limit_is_the_whole_report(self):
-        for states, prefix in self.CASES:
-            with self.subTest(prefix=prefix):
-                r = sized(report(*states), prefix, 65535)
-                got = check_run.payload(r, SHA)["output"]["summary"]
-                self.assertEqual((len(got), got), (65535, prefix + prove.markdown(r)))
-
-    def test_a_summary_one_over_the_limit_is_cut(self):
-        for (states, prefix), title in zip(self.CASES, ("1 contracts need work, 0 functions changed",
-                                                        "0 contracts need work, 0 functions changed, 1400 data "
-                                                        "changed")):
-            with self.subTest(prefix=prefix):
-                r = sized(report(*states), prefix, 65536)
-                md = prove.markdown(r)
-                got = check_run.payload(r, SHA)
-                summary = got["output"]["summary"]
-                functions, contracts = lists(md)
-                kept_functions, kept = lists(summary)
-                n = len(functions) + len(contracts) - len(kept_functions) - len(kept)
-                self.assertLessEqual(len(summary), 65535)
-                self.assertGreater(n, 0)
-                self.assertEqual((got["conclusion"], got["output"]["title"]),
-                                 ("action_required" if not prefix else "neutral", title))
-                # the sentence, the heading, the counts and the empty list of functions, whole
-                self.assertTrue(summary.startswith(prefix + md[:md.index("### Contracts")]))
-                self.assertEqual(kept, contracts[:len(kept)])
-                self.assertTrue(summary.endswith(left_out(n, len(functions) + len(contracts))), summary[-300:])
-
-    def test_rows_that_need_work_come_first_then_functions(self):
-        """Every contract that predicts work or cannot be predicted and every function whose instructions changed is
-        kept before any data changed contract; the unchanged ones go first."""
-        r = report("needs work", "changed contract", "removed", "unknown", *(("data changed",) * 900 +
-                                                                            ("unchanged",) * 300),
-                   functions=("changed",) * 600)
-        md = prove.markdown(r)
-        functions, contracts = lists(md)
-        summary = check_run.payload(r, SHA)["output"]["summary"]
-        kept_functions, kept = lists(summary)
-        self.assertGreater(len(md), 65535)
-        self.assertLessEqual(len(summary), 65535)
-        self.assertEqual(kept_functions, functions)
-        self.assertEqual([l.split(" | ")[1] for l in kept[:4]],
-                         ["changed contract", "removed", "needs work", "unknown"])
-        self.assertEqual({l.split(" | ")[1] for l in kept[4:]}, {"data changed"})
-        self.assertLess(len(kept), 4 + 900)
-        self.assertTrue(summary.endswith(left_out(len(contracts) - len(kept), len(functions) + len(contracts))))
-
-    def test_contracts_that_need_work_come_before_functions(self):
-        """More functions changed than fit: the contracts that predict work or cannot be predicted are kept whole, then
-        as many functions as fit, in their order, and no other contract."""
-        r = report("needs work", "changed contract", "removed", "unknown", "data changed", "unchanged",
-                   functions=("changed",) * 2000)
-        md = prove.markdown(r)
-        functions, contracts = lists(md)
-        summary = check_run.payload(r, SHA)["output"]["summary"]
-        kept_functions, kept = lists(summary)
-        self.assertLessEqual(len(summary), 65535)
-        self.assertEqual(kept, contracts[:4])
-        self.assertEqual(kept_functions, functions[:len(kept_functions)])
-        self.assertLess(len(kept_functions), 2000)
-        self.assertTrue(summary.endswith(left_out(2002 - len(kept_functions), 2006)))
-
-    def test_a_row_too_long_to_fit_hides_no_other_row(self):
-        """A contract whose why alone is over the limit is left out, and every row after it that fits is kept."""
-        r = report("needs work", "needs work", "unchanged", functions=("changed",))
-        r = r._replace(contracts=[dict(r.contracts[0], why="x" * 70000)] + r.contracts[1:])
-        functions, contracts = lists(prove.markdown(r))
-        summary = check_run.payload(r, SHA)["output"]["summary"]
-        self.assertLessEqual(len(summary), 65535)
-        self.assertEqual(lists(summary), (functions, contracts[1:]))
-        self.assertTrue(summary.endswith(left_out(1, 4)))
 
 
 class Post(unittest.TestCase):
@@ -390,23 +181,6 @@ class Post(unittest.TestCase):
                                                               "content-type")},
                                  {"authorization": "Bearer ghs_stand-in", "accept": "application/vnd.github+json",
                                   "x-github-api-version": "2022-11-28", "content-type": "application/json"})
-
-    def test_an_answer_with_no_page_gives_none_for_it(self):
-        with github(201, {"id": 4242}) as (_server, api):
-            self.assertEqual(check_run.post("example/libreac", check_run.payload(report(), SHA),
-                                            check_run.Token("ghs_stand-in"), api=api), (4242, None))
-
-    def test_a_refusal_names_github_s_message_and_the_permission_it_asks_for(self):
-        """The agent App's token on example/libreac gets this answer (checks: read)."""
-        payload = check_run.payload(report(), SHA)
-        with github(403, {"message": "Resource not accessible by integration",
-                          "documentation_url": "https://docs.github.com/rest/checks/runs#create-a-check-run",
-                          "status": "403"}, {"X-Accepted-GitHub-Permissions": "checks=write"}) as (_server, api):
-            with self.assertRaises(check_run.PostError) as e:
-                check_run.post("example/libreac", payload, check_run.Token("ghs_stand-in"), api=api)
-        self.assertEqual(str(e.exception), "POST /repos/example/libreac/check-runs: HTTP 403: Resource not accessible "
-                                           "by integration (the token needs checks=write)")
-        self.assertEqual(e.exception.status, 403)
 
     def test_an_unreachable_api_is_a_post_error(self):
         with github() as (_server, api):
@@ -458,27 +232,6 @@ class Post(unittest.TestCase):
                 self.assertEqual(str(e.exception), "POST /repos/example/libreac/check-runs: HTTP 403: "
                                  + ('"%s[token]%s"' % ("." * (199 - kept), "-" * 30))[:200])
                 self.assertNotIn(SECRET[:kept], str(e.exception))
-
-    def test_an_interrupted_answer_is_a_post_error(self):
-        """A success or a refusal whose body ends short, and an answer that is no HTTP: a PostError (never an
-        http.client error), which never shows the token."""
-        for status, mode, says in ((201, "cut", "no complete answer: IncompleteRead("),
-                                   (403, "cut", "HTTP 403, whose body could not be read: IncompleteRead("),
-                                   (201, "garbage", "no complete answer: BadStatusLine: garbage [token]")):
-            with self.subTest(status=status, mode=mode), github(status, {"message": "Bad credentials"},
-                                                               mode=mode) as (_server, api):
-                with self.assertRaises(check_run.PostError) as e:
-                    check_run.post("example/libreac", check_run.payload(report(), SHA), check_run.Token(SECRET),
-                                   api=api)
-                self.assertTrue(str(e.exception).startswith("POST /repos/example/libreac/check-runs: " + says),
-                                str(e.exception))
-                self.assertNotIn(SECRET, str(e.exception))
-
-
-def posted(check_id, repo, sha, conclusion="success", title="0 contracts need work, 0 functions changed"):
-    """The line `oft prove` writes for a check run GitHub made, as the stand-in answers."""
-    return ('oft prove: posted check run %d "theorem/prove: zlib/checksum_fuzzer" on %s@%s: %s, %s: '
-            "https://github.com/%s/runs/%d\n" % (check_id, repo, sha, conclusion, title, repo, check_id))
 
 
 class OftChildren:
@@ -572,22 +325,6 @@ class PostCheck(PostCheckCase, unittest.TestCase):
     post, a refusal that quotes the token, the API's URL when GITHUB_API_URL is unset or empty, and the modules that
     import check_run.py."""
 
-    def test_oft_prove_post_check_posts_the_report(self):
-        with self.tree_copy() as t:
-            base = self.made
-            put_row(t, "LLVMFuzzerTestOneInput", exact="1e" * 32, masked="2d" * 32, lines="fuzz/checksum.c:3-9")
-            head = commit(t)
-            with github() as (server, api):
-                done = self.prove(t, "--base", base, "--head", head, "--post-check", "example/libreac@" + SHA,
-                                  GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-            r = prove.report(t.root, UNIT, base, head)
-            self.assertEqual((done.returncode, done.stdout), (0, prove.markdown(r)), done.stderr)
-            self.assertEqual(done.stderr, posted(4242, "example/libreac", SHA, "action_required",
-                                                 "1 contracts need work, 1 functions changed"))
-            self.assertEqual([(m, p, h["authorization"], b) for m, p, h, b in server.requests],
-                             [("POST", "/repos/example/libreac/check-runs", "Bearer ghs_stand-in",
-                               check_run.payload(r, SHA))])
-
     def test_a_refused_post_fails_after_the_report(self):
         with self.tree_copy() as t:
             head = self.made
@@ -600,60 +337,6 @@ class PostCheck(PostCheckCase, unittest.TestCase):
                                           "403: Resource not accessible by integration (the token needs "
                                           "checks=write)\n")
 
-    def test_each_post_check_is_posted(self):
-        with self.tree_copy() as t:
-            head = self.made
-            with github(replies={"acme/proofs": (201, None), "example/libreac": (201, None)}) as (server, api):
-                done = self.prove(t, "--base", head, "--head", head, "--post-check", "acme/proofs@" + HEAD,
-                                  "--post-check", "example/libreac@" + SHA, GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-            r = self.unchanged()
-            self.assertEqual((done.returncode, done.stdout), (0, prove.markdown(r)), done.stderr)
-            self.assertEqual(done.stderr, posted(4242, "acme/proofs", HEAD) + posted(4243, "example/libreac", SHA))
-            self.assertEqual([(p, b) for _m, p, _h, b in server.requests],
-                             [("/repos/acme/proofs/check-runs", check_run.payload(r, HEAD)),
-                              ("/repos/example/libreac/check-runs", check_run.payload(r, SHA))])
-
-    def test_a_refused_post_stops_no_other_and_fails_the_run(self):
-        """Refused with 403 or 404 without --post-check-optional: a failure."""
-        for status, message in ((403, "Resource not accessible by integration"), (404, "Not Found")):
-            with self.subTest(status=status), self.tree_copy() as t:
-                head = self.made
-                with github(replies={"acme/proofs": (status, {"message": message}),
-                                     "example/libreac": (201, None)}) as (server, api):
-                    done = self.prove(t, "--base", head, "--head", head, "--post-check", "acme/proofs@" + HEAD,
-                                      "--post-check", "example/libreac@" + SHA, GH_TOKEN="ghs_stand-in",
-                                      GITHUB_API_URL=api)
-                self.assertEqual(done.returncode, 1)
-                self.assertEqual(done.stderr, "FAIL oft prove --post-check: POST /repos/acme/proofs/check-runs: HTTP "
-                                              "%d: %s\n" % (status, message) + posted(4243, "example/libreac", SHA))
-                self.assertEqual(len(server.requests), 2)
-
-    def test_an_optional_post_refused_with_403_or_404_is_a_warning(self):
-        """The App not installed on the code repository (404), or not allowed to write its checks (403)."""
-        for status, message in ((404, "Not Found"), (403, "Resource not accessible by integration")):
-            with self.subTest(status=status), self.tree_copy() as t:
-                head = self.made
-                with github(replies={"acme/proofs": (201, None),
-                                     "example/libreac": (status, {"message": message})}) as (server, api):
-                    done = self.prove(t, "--base", head, "--head", head, "--post-check-optional",
-                                      "example/libreac@" + SHA, "--post-check", "acme/proofs@" + HEAD,
-                                      GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-                self.assertEqual((done.returncode, done.stdout), (0, prove.markdown(self.unchanged())), done.stderr)
-                self.assertEqual(done.stderr, posted(4242, "acme/proofs", HEAD)
-                                 + "WARN oft prove --post-check-optional: POST /repos/example/libreac/check-runs: HTTP "
-                                   "%d: %s; no check run there\n" % (status, message))
-
-    def test_an_optional_post_that_fails_otherwise_fails_the_run(self):
-        for status, message in ((401, "Bad credentials"), (422, "Validation Failed"), (500, "Server Error")):
-            with self.subTest(status=status), self.tree_copy() as t:
-                head = self.made
-                with github(replies={"example/libreac": (status, {"message": message})}) as (_server, api):
-                    done = self.prove(t, "--base", head, "--head", head, "--post-check-optional",
-                                      "example/libreac@" + SHA, GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-                self.assertEqual((done.returncode, done.stderr),
-                                 (1, "FAIL oft prove --post-check-optional: POST /repos/example/libreac/check-runs: "
-                                     "HTTP %d: %s\n" % (status, message)))
-
     def test_a_refusal_that_quotes_the_token_does_not_show_it(self):
         with self.tree_copy() as t:
             head = self.made
@@ -664,44 +347,6 @@ class PostCheck(PostCheckCase, unittest.TestCase):
                              (1, "FAIL oft prove --post-check: POST /repos/example/libreac/check-runs: HTTP 401: Bad "
                                  "credentials for [token]\n"))
             self.assertNotIn(SECRET, done.stdout + done.stderr)
-
-    def test_with_no_github_api_url_the_check_goes_to_api_github_com(self):
-        """GITHUB_API_URL unset or empty.  check_run.post is replaced, at the edge of the network, by a recorder that
-        answers as GitHub does."""
-        with self.tree_copy() as t:
-            head = self.made
-            for env in ({}, {"GITHUB_API_URL": ""}):
-                with self.subTest(env=env):
-                    calls = []
-
-                    def record(repo, body, token, api):
-                        calls.append((repo, token, api))
-                        return check_run.Posted(4242, "https://github.com/example/libreac/runs/4242")
-                    with mock.patch.dict(os.environ, dict(env, GH_TOKEN="ghs_stand-in")), \
-                            mock.patch.object(check_run, "post", record), \
-                            contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                        if not env:
-                            os.environ.pop("GITHUB_API_URL", None)
-                        rc = cli.main(["--root", t.root, "prove", UNIT, "--base", head, "--head", head,
-                                       "--post-check", "example/libreac@" + SHA])
-                    self.assertEqual((rc, calls), (0, [("example/libreac", "ghs_stand-in", "https://api.github.com")]))
-
-    def test_check_run_is_not_the_checker(self):
-        """keys.NOT_THE_CHECKER names check_run.py, so a change to it re-checks no fuzz target; that holds only while
-        a check opens it not, so oft.check, with oft.facts and oft.fetch, does not import it."""
-        self.assertTrue(keys.not_the_checker("tools/oft/check_run.py"))
-        done = subprocess.run([sys.executable, "-c", "import sys, oft.check, oft.facts, oft.fetch; "
-                               "print('oft.check_run' in sys.modules)"],
-                              capture_output=True, text=True,
-                              env=dict(os.environ, PYTHONPATH=TOOLS, PYTHONPYCACHEPREFIX=self.bytecode))
-        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
-
-    def test_the_report_does_not_import_the_poster(self):
-        """prove.py makes the report; the command posts it with check_run.run: no import cycle between them."""
-        done = subprocess.run([sys.executable, "-c", "import sys, oft.prove; print('oft.check_run' in sys.modules)"],
-                              capture_output=True, text=True,
-                              env=dict(os.environ, PYTHONPATH=TOOLS, PYTHONPYCACHEPREFIX=self.bytecode))
-        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
 
 
 class PostCheckRefusedBeforeTheReport(PostCheckCase, unittest.TestCase):

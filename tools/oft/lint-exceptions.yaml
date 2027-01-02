@@ -9,7 +9,11 @@
 # Each entry: {path, rule, key, count, reason}; the key is the one the finding
 # names.  An entry that clears fewer occurrences than its count is itself a
 # finding.  A `proofs` entry also names the line and the exact message, its key
-# is the notation's string literal, and its count is 1.  No entry clears a
+# is the notation's string literal, and its count is 1.  A `comment-start`
+# entry has the same form, and its key is the character before the comment and
+# its `(*`; none is new against the base's list (lint.py,
+# check_comment_entries): a comment that a change writes starts after a blank.
+# No entry clears a
 # finding of a file's licence lines.
 # A `provenance-path` entry, {path, rule, line, reason}, lists a line among the first 10 lines of a proof file that
 # holds `copied from`, `relocated from`, `ported from` or `made from` and, as the next word, a path that no file of the
@@ -19,14 +23,14 @@
 # internal tree) the rule reads no hold: it judges every line with all its sources present.  A tree with no
 # tools/publish/ reads the two keys `removed_by_cut` and `taken_from_public` (below), and a fuzz target of either list
 # is a listed one.
-# There a path in a listed fuzz target is not refused.  A path or a source in a fuzz target that neither key names is
-# refused when the tree lacks it, also when that fuzz target's proofs folder holds no file.  When the rule's search
-# for a refused line reaches a source in a listed fuzz target, it reads the line as if the line stood in that source
-# (rule (i)).  The line passes when each path that it names there lands in a listed fuzz target.  A line that holds
-# `by derive_y.py` never passes so.  Such a source never makes the line of an entry pass, so the lint of such a tree
-# does not refuse an entry that the internal tree needs.  The rule judges every line of each file of a fuzz target of
-# `removed_by_cut`, and a file of a fuzz target of `taken_from_public` as below.  For such a file, a path in its own
-# fuzz target is not exempt, and rule (i) does not apply.
+# There a path in the proofs folder of a listed fuzz target, in the layout of the file that names the path, is not
+# refused.  When the rule's search for a refused line reaches a source in a listed fuzz target, it reads the line as if
+# the line stood in that source (rule (i)).  The line passes when each path that it names there lands in the proofs
+# folder of a listed fuzz target, in the source's layout.  A line that holds `by derive_y.py` never passes so.  Such a
+# source never makes the line of an entry pass, so the lint of such a tree does not refuse an entry that the internal
+# tree needs.  The rule judges every line of each file of a fuzz target of `removed_by_cut`, and a file of a fuzz target
+# of `taken_from_public` as below.  For such a file, a path in its own fuzz target is not exempt, and rule (i) does not
+# apply.
 # A line that a file carries byte for byte from the first 10 lines of a source passes when it passes in that source by
 # its paths.  When it passes in the source only because an entry of the source lists it, it needs its own entry: the
 # rule refuses the line, and its finding names the missing entry.
@@ -80,7 +84,9 @@
 # when its per-file rules read every file.  It judges only the lines that the change adds or alters: a line that the
 # rule judges is new when no line that the rule judges in the file at the compared commit has the same text and names
 # the same paths (requirement 7 of docs/adding-a-proof.md).  The file's own fuzz target is not exempt for those
-# lines.  It judges an entry for a file of one by its keys alone.  There, a
+# lines.  It judges an entry for a file of one by its keys alone.  `comment-start` judges in a file of one only the
+# comments that such a change adds or alters: a comment is new when the file at the compared commit has no more
+# comments with the same key and the same text, from the start of its first line to its end.  There, a
 # value of either key that is no list of `<project>/<harness>` is a finding of rule `provenance-path`, and names no
 # fuzz target.  A tree with tools/publish/ reads neither key.  A contributor's pull request cannot change either key:
 # the rule `paths` refuses its change of this file.
@@ -133,6 +139,685 @@ exceptions:
   count: 1
   reason: Released in v2026.10.1. Every use of LF2CBN( in this library is followed by a space and an identifier,
     and git grep 'LF2CBN(\*' finds nothing, so no comment opener and no hidden command can form.
+- path: projects/boost-beast/http_request/proofs/lib/As/X8_P_ftab_rep.v
+  rule: comment-start
+  line: 160
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/Bo/X8_P_ftab_rep.v
+  rule: comment-start
+  line: 161
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 46
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 47
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 53
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/Ref/XP_ftab_rep.v
+  rule: comment-start
+  line: 163
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/Ub/LibDiagKn.v
+  rule: comment-start
+  line: 46
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/Ub/LibDiagKn.v
+  rule: comment-start
+  line: 47
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/Ub/LibDiagKn.v
+  rule: comment-start
+  line: 53
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/boost-beast/http_request/proofs/lib/Ub/XP_ftab_rep.v
+  rule: comment-start
+  line: 164
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/bzip2/bzip2_compress_target/proofs/lib/SymXfer.v
+  rule: comment-start
+  line: 254
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/coturn/FuzzStunClient/proofs/lib/Asan/FContractAsan.v
+  rule: comment-start
+  line: 30
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/coturn/FuzzStunClient/proofs/lib/Asan/FContractAsan.v
+  rule: comment-start
+  line: 31
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/coturn/FuzzStunClient/proofs/lib/Asan/StartupPlanAsan.v
+  rule: comment-start
+  line: 20
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/coturn/FuzzStunClient/proofs/lib/Asan/StartupPlanBoth.v
+  rule: comment-start
+  line: 20
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/coturn/FuzzStunClient/proofs/lib/SymXfer.v
+  rule: comment-start
+  line: 255
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/double-conversion/string_to_double_fuzzer/proofs/lib/AsanLibNode.v
+  rule: comment-start
+  line: 155
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/double-conversion/string_to_double_fuzzer/proofs/lib/SymXfer.v
+  rule: comment-start
+  line: 253
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/glaze/binary_reflection/proofs/lib/AsAllocMTop.v
+  rule: comment-start
+  line: 430
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/glaze/binary_reflection/proofs/lib/BoAllocMTopP2.v
+  rule: comment-start
+  line: 434
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/jsoncons/fuzz_json_encoder/proofs/lib/CutGenW/PsoGotoXAW.v
+  rule: comment-start
+  line: 70
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/jsoncons/fuzz_json_encoder/proofs/lib/CutGenW/PsoGotoXBW.v
+  rule: comment-start
+  line: 71
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/bilateral_fuzzer/proofs/lib/K5/A02/RT_iface.v
+  rule: comment-start
+  line: 157
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/bilateral_fuzzer/proofs/lib/K5/B02/RT_iface.v
+  rule: comment-start
+  line: 154
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/colorfill_fuzzer/proofs/lib/K5/A08/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/colorfill_fuzzer/proofs/lib/K5/B08/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/edge_fuzzer/proofs/lib/K5/A9/RT_iface.v
+  rule: comment-start
+  line: 124
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/edge_fuzzer/proofs/lib/K5/B9/RT_iface.v
+  rule: comment-start
+  line: 124
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/fhmtgen_fuzzer/proofs/lib/K5/A10/RT_iface.v
+  rule: comment-start
+  line: 123
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/fhmtgen_fuzzer/proofs/lib/K5/B10/RT_iface.v
+  rule: comment-start
+  line: 123
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/graymorph_fuzzer/proofs/lib/K5/A14/RT_iface.v
+  rule: comment-start
+  line: 121
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/graymorph_fuzzer/proofs/lib/K5/B14/RT_iface.v
+  rule: comment-start
+  line: 121
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/grayquant_fuzzer/proofs/lib/K5/A15/RT_iface.v
+  rule: comment-start
+  line: 124
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/grayquant_fuzzer/proofs/lib/K5/B15/RT_iface.v
+  rule: comment-start
+  line: 124
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/jpegiostub_fuzzer/proofs/lib/K5/A16/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/jpegiostub_fuzzer/proofs/lib/K5/B16/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/kernel_fuzzer/proofs/lib/K5/A17/RT_iface.v
+  rule: comment-start
+  line: 168
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/kernel_fuzzer/proofs/lib/K5/B17/RT_iface.v
+  rule: comment-start
+  line: 168
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/paintcmap_fuzzer/proofs/lib/K5/A21/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/paintcmap_fuzzer/proofs/lib/K5/B21/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix1_fuzzer/proofs/lib/K5/A22/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix1_fuzzer/proofs/lib/K5/B22/RT_iface.v
+  rule: comment-start
+  line: 119
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix_orient_fuzzer/proofs/lib/K5/A23/RT_gaps_iface.v
+  rule: comment-start
+  line: 149
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix_orient_fuzzer/proofs/lib/K5/A23/RT_gaps_iface.v
+  rule: comment-start
+  line: 206
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix_orient_fuzzer/proofs/lib/K5/A23/RT_iface.v
+  rule: comment-start
+  line: 157
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix_orient_fuzzer/proofs/lib/K5/B23/RT_gaps_iface.v
+  rule: comment-start
+  line: 149
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix_orient_fuzzer/proofs/lib/K5/B23/RT_gaps_iface.v
+  rule: comment-start
+  line: 206
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/leptonica/pix_orient_fuzzer/proofs/lib/K5/B23/RT_iface.v
+  rule: comment-start
+  line: 154
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: '[(*'
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/libpcap/fuzz_pcap/proofs/lib/E2/SpecA/AsanCtrl.v
+  rule: comment-start
+  line: 23
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/libreac/fuzz_ctrl/proofs/lib/AZ/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 21
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/libreac/fuzz_pcap/proofs/lib/A/Prog/PcapSourceOpenDefs.v
+  rule: comment-start
+  line: 151
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/A/A_amem_lib.v
+  rule: comment-start
+  line: 126
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/A/A_amem_lib.v
+  rule: comment-start
+  line: 127
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/A/A_bcmp.v
+  rule: comment-start
+  line: 91
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/A/A_pkcs7_cinfo.v
+  rule: comment-start
+  line: 331
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/B/A_amem_lib.v
+  rule: comment-start
+  line: 125
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/B/A_amem_lib.v
+  rule: comment-start
+  line: 126
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/B/A_bcmp.v
+  rule: comment-start
+  line: 91
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/B/A_pkcs7_cinfo.v
+  rule: comment-start
+  line: 331
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/P/P_mpi_core_read_be.v
+  rule: comment-start
+  line: 214
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/P/P_mpi_core_read_be.v
+  rule: comment-start
+  line: 223
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/P/P_mpi_core_read_le.v
+  rule: comment-start
+  line: 195
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/P/P_mpi_core_read_le.v
+  rule: comment-start
+  line: 207
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/U/U_mpi_core_read_be.v
+  rule: comment-start
+  line: 243
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/mbedtls/fuzz_pkcs7/proofs/lib/U/U_mpi_core_read_le.v
+  rule: comment-start
+  line: 210
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/omx-clap-core/fuzz_preset/proofs/lib/A/PRH_FnCheck.v
+  rule: comment-start
+  line: 1669
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/omx-clap-core/fuzz_preset/proofs/lib/A/PRH_FnReader.v
+  rule: comment-start
+  line: 1264
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/omx-clap-core/fuzz_preset/proofs/lib/B/Prog/PvB_NCut.v
+  rule: comment-start
+  line: 243
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/ct/proofs/lib/CtA/I_vsnevt.v
+  rule: comment-start
+  line: 390
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/ct/proofs/lib/CtB/I_vsnevt.v
+  rule: comment-start
+  line: 391
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 46
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 47
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 53
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/LibDiagKn.v
+  rule: comment-start
+  line: 64
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/UbLibDiagKn.v
+  rule: comment-start
+  line: 45
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/UbLibDiagKn.v
+  rule: comment-start
+  line: 46
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/UbLibDiagKn.v
+  rule: comment-start
+  line: 52
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/echconfiglist_parser/proofs/lib/UbLibDiagKn.v
+  rule: comment-start
+  line: 63
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/openssl/hashtable/proofs/lib/Common/SymXfer.v
+  rule: comment-start
+  line: 255
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/simdjson/fuzz_minifyimpl/proofs/lib/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 22
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/simdjson/fuzz_parser/proofs/lib/SegP2/S2WalkVC.v
+  rule: comment-start
+  line: 381
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/simdjson/fuzz_parser/proofs/lib/SegP2/S2WalkVC.v
+  rule: comment-start
+  line: 386
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/simdjson/fuzz_parser/proofs/lib/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 22
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/simdjson/fuzz_utf8/proofs/lib/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 21
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/skcms/iccprofile_info/proofs/lib/Info/SymXfer.v
+  rule: comment-start
+  line: 256
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/api-driver/proofs/lib/asan_agrees/D17b/DUA/Tr2/Sp/A_stageA.v
+  rule: comment-start
+  line: 446
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/api-driver/proofs/lib/asan_agrees/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 19
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/api-driver/proofs/lib/asan_ubsan_agrees/D17b/DUAU/Tr2/Sp/A_stageA.v
+  rule: comment-start
+  line: 487
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/api-driver/proofs/lib/asan_ubsan_agrees/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 19
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_halts_any_exit/Spec/PngModel/Harness.v
+  rule: comment-start
+  line: 902
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: n(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/compress_fuzzer/proofs/lib/asan_ubsan_halts_any_exit/Spec/PngModel/Harness.v
+  rule: comment-start
+  line: 785
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: n(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/PngModel/Harness.v
+  rule: comment-start
+  line: 909
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: n(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/compress_fuzzer/proofs/lib/ubsan_halts_any_exit/Spec/PngModel/Harness.v
+  rule: comment-start
+  line: 782
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: n(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zlib/minigzip_fuzzer/proofs/lib/ubsan_halts_any_exit/Spec/PngModel/Harness.v
+  rule: comment-start
+  line: 923
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: n(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zstd/huf_decompress/proofs/lib/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 24
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zstd/simple_decompress/proofs/lib/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 21
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/zstd/zstd_frame_info/proofs/lib/Spec/AsanCtrl.v
+  rule: comment-start
+  line: 21
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: )(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
 - path: proofs/libreac/fuzz_boxreg/provenance/port/projects/libreac/Dockerfile
   rule: private-data
   key: 903e818207c85212
@@ -2728,16 +3413,6 @@ exceptions:
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image): the'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_preset/proofs/lib/A/AGil.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v and the released malloc_hitk (YFil;
-    cgif_file''s'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_preset/proofs/lib/A/AGjg.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the same'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_preset/proofs/lib/AU/AGc0.v
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
@@ -2753,11 +3428,6 @@ exceptions:
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image): the'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_preset/proofs/lib/AU/AGil.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v and the released malloc_hitk (YFil;
-    cgif_file''s'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_preset/proofs/lib/AU/AGim0.v
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
@@ -2767,11 +3437,6 @@ exceptions:
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image) with the'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_preset/proofs/lib/AU/AGjg.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the same'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_preset/proofs/lib/AU/MnRefillLocpreset.v
   rule: provenance-path
@@ -2845,11 +3510,6 @@ exceptions:
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image): the'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_state/proofs/lib/A/AGil.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v and the released malloc_hitk (YFil;
-    cgif_file''s'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/A/AGim0.v
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
@@ -2864,11 +3524,6 @@ exceptions:
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFjh.v..YFk2.v, YFio.v (cgif_file''s released
     secondary malloc walk,'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_state/proofs/lib/A/AGjg.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the same'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/A/FSH_YC20.v
   rule: provenance-path
@@ -2891,11 +3546,6 @@ exceptions:
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image): the'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_state/proofs/lib/B/AGil.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v and the released malloc_hitk (YFil;
-    cgif_file''s'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/B/AGim0.v
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
@@ -2910,11 +3560,6 @@ exceptions:
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFjh.v..YFk2.v, YFio.v (cgif_file''s released
     secondary malloc walk,'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_state/proofs/lib/B/AGjg.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the same'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/B/FSRealloc_top.v
   rule: provenance-path
@@ -2993,11 +3638,6 @@ exceptions:
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/DeallocG.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/AllocG.v'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/EVroom.v
-  rule: provenance-path
-  line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/EVroom.v (a working branch: F1 / F2 + NMAX-PARAM
-    + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/omx-clap-core/fuzz_state/proofs/lib/Reusable/ErrnoApart.v
   rule: provenance-path
@@ -3177,11 +3817,6 @@ exceptions:
     by the image-B address relocator (the A-to-B address map, keyed by the image maps'' symbol names and
     by code; GXA symbol keys kept), whose check table lists every changed numeral *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/reac-pw/fuzz_rate/proofs/lib/A/FMsnprintfRomO.v
-  rule: provenance-path
-  line: (* fmi_cell_rd .. fm_cr_consts_view_AR are copied from lib/B/FMsnprintfCrRom.v (the asan-ubsan
-    image's copy of
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_rate/proofs/lib/A/RT_IImgA_ok.v
   rule: provenance-path
   line: '(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_IImgA_ok.v; changed: module prefix
@@ -3352,11 +3987,6 @@ exceptions:
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image): the'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/reac-pw/fuzz_segconf/proofs/lib/A/AGil.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v and the released malloc_hitk (YFil;
-    cgif_file''s'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/A/AGim0.v
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
@@ -3366,11 +3996,6 @@ exceptions:
   rule: provenance-path
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image) with the'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/reac-pw/fuzz_segconf/proofs/lib/A/AGjg.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the same'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/A/FMsnprintfGt0.v
   rule: provenance-path
@@ -3426,26 +4051,11 @@ exceptions:
   line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
     walk, same image): the'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/reac-pw/fuzz_segconf/proofs/lib/B/AGc1.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/reac-pw/fuzz_segconf/proofs/lib/B/AGc2.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/AGif0n.v
   rule: provenance-path
   line: '(* copied from proofs/cgif/cgif_file_fuzzer/lib/AGif0n.v (a Theorem Labs lane, a working branch:
     F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only.
     *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/reac-pw/fuzz_segconf/proofs/lib/B/AGjg.v
-  rule: provenance-path
-  line: '   Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file''s released malloc
-    walk, same image): the same'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/reac-pw/fuzz_segconf/proofs/lib/B/Bz/A/F_achk.v
   rule: provenance-path
@@ -4148,18 +4758,6 @@ exceptions:
     that read the clause positionally; the line above that says copied from proofs/libreac/fuzz_grant/lib/YG0n.v
     gives libreac/fuzz_grant''s file as lib/YG0n.v, which is that unit''s lib/Reusable/YG0n.v. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/plain_halts/PlacementSearch.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK10.v
-    at , lines 6-7, 9-323. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/plain_halts/PropExec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v
-    at , lines 6-7, 9-9, 11-11, 15-20, 22-810, 812-830, 832-1852, 1854-1865, 1867-2046, 2069-2096, 2106-2107,
-    2120-2120, 2123-2126, 2129-2130, 2139-2140, 2142-2159, 2172-2174, 2177-2187, 2220-2222, 2230-2232,
-    ported to the model, comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/zlib/compress_roundtrip_full_fuzzer/proofs/lib/ubsan_agrees/GzW/S1/PropExec.v
   rule: provenance-path
   line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v
@@ -4288,83 +4886,6 @@ exceptions:
     515-531, 534-534, 536-557, 568-575, 583-587, 599-599, 612-613, 619-620, 623-626, 629-631, 639-640,
     648-649, 658-663, 675-675, 679-681, 711-713, 734-762, 776-778, 793-845, 847-864, 867-870, 872-873,
     893-899, 916-916, 924-930, 964-970, 972-985, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Common/PlacementSearch.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK10.v
-    at , lines 6-7, 9-323, added with the classifier and bound proofs. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Common/PropExec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v
-    at , lines 6-7, 9-9, 11-11, 13-20, 22-810, 812-830, 832-1852, 1854-1865, 1867-2046, 2069-2096, 2106-2107,
-    2120-2120, 2123-2126, 2129-2130, 2139-2140, 2142-2159, 2172-2174, 2177-2187, 2220-2222, 2230-2232,
-    added with the classifier and bound proofs. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/Bytes.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Bytes.v
-    at , lines 8-11, 83-151, 155-227, 233-327, added with the classifier and bound proofs, comments removed.
-    *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/Exec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Exec.v
-    at , lines 8-11, 82-94, 98-99, 109-136, added with the classifier and bound proofs, comments removed.
-    *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/FP.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/FP.v
-    at , lines 7-64, 68-337, 340-350, 354-367, 371-429, 437-438, 450-451, added with the classifier and
-    bound proofs, comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/Frame.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Frame.v
-    at , lines 7-26, 35-155, 160-245, added with the classifier and bound proofs, comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/Image.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Image.v
-    at , lines 7-65, added with the classifier and bound proofs, comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/MState.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/MState.v
-    at , lines 7-28, 34-40, 77-80, 82-117, 126-159, added with the classifier and bound proofs, comments
-    removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/Mem.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Mem.v
-    at , lines 7-29, 35-594, added with the classifier and bound proofs, comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/Step.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Step.v
-    at , lines 7-36, 42-139, 145-160, 166-168, 199-227, 236-236, 240-268, 276-344, 364-364, 388-412, 424-427,
-    444-444, 491-491, 526-609, 660-694, 722-751, 773-824, added with the classifier and bound proofs,
-    comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/StepFast.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/StepFast.v
-    at , lines 7-10, 13-20, 26-33, 81-86, 93-197, 201-201, 418-439, 446-515, 545-1088, 1191-1221, 1325-1983,
-    2023-2039, 2103-2295, 2759-2767, 2773-2859, added with the classifier and bound proofs, comments removed.
-    *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/StoreFast.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/Storrsf.v
-    at , lines 7-126, 137-240, 266-267, 308-313, 350-353, added with the classifier and bound proofs,
-    comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/ClsW/Lib/ZBridge.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/ZBridge.v
-    at , lines 7-88, 93-168, 171-226, 230-233, 235-244, 251-257, 261-262, 264-265, 267-400, 407-464, 469-476,
-    added with the classifier and bound proofs, comments removed. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/Common/PlacementSearch.v
   rule: provenance-path
@@ -4550,121 +5071,6 @@ exceptions:
     at , lines 6-9, 11-11, 16-80, 82-83, 106-141, 145-183, 186-270, 273-274, 277-308, 327-352, 354-416,
     419-464, 469-613, 615-622, 631-633, 645-651, 658-663, 682-700, 720-738, ported to the model. *)'
   reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/AllocSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK02.v
-    at , lines 6-10, 16-291, 296-342, 356-448, 460-527, 543-735, 737-749, 751-768, 770-1111, 1117-1119,
-    1127-1129, 1137-1138, 1141-1143, 1145-1147, 1152-1156, 1167-1184, 1197-1209, ported to the model.
-    *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/CatExec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0h.v
-    at , lines 6-9, 11-11, 16-131, 137-141, 144-196, 205-218, 245-248, 260-262, 279-283, 288-291, 300-302,
-    316-316, 320-322, 333-333, 337-425, 439-451, 469-490, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/CatSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0i.v
-    at , lines 6-7, 9-9, 12-65, 68-80, 95-125, 139-141, 155-230, 233-262, 264-264, 284-311, 317-320, 336-336,
-    345-352, 391-391, 394-396, 408-423, 432-433, 439-463, 466-478, 481-482, 485-485, 487-498, 508-509,
-    515-531, 534-534, 536-557, 568-575, 583-587, 599-599, 612-613, 619-620, 623-626, 629-631, 639-640,
-    648-649, 658-663, 675-675, 679-681, 711-713, 734-762, 776-778, 793-845, 847-864, 867-870, 872-873,
-    893-899, 916-916, 924-930, 964-970, 972-985, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/DrainSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0l.v
-    at , lines 6-9, 15-28, 30-41, 43-152, 154-157, 159-749, 756-757, 761-780, 787-794, 808-810, 812-814,
-    834-835, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/ErrEscape.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0m.v
-    at , lines 6-8, 10-10, 15-15, 23-23, 35-35, 41-69, 72-85, 90-135, 137-191, 194-206, 211-252, 255-271,
-    275-276, 278-290, 292-315, 323-327, 334-338, 345-348, 355-360, 367-370, 377-380, 389-392, ported to
-    the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/FileSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0p.v
-    at , lines 6-9, 11-11, 16-271, 278-292, 304-305, 313-313, 315-320, 331-331, 345-345, 349-352, 365-365,
-    369-371, 373-376, 378-833, 835-1139, 1141-1427, 1451-1665, 1685-1711, 1716-1995, 2001-2003, 2011-2013,
-    2019-2020, 2023-2024, 2026-2027, 2032-2036, 2047-2064, 2076-2088, 2093-2096, ported to the model.
-    *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/Hoare.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0s.v
-    at , lines 6-8, 10-10, 15-279, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/MmapSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0v.v
-    at , lines 6-10, 14-14, 19-86, 99-109, 115-145, 147-211, 223-244, 252-259, 263-306, 311-311, 314-314,
-    328-337, 339-342, 344-381, 391-400, 468-476, 481-548, 550-550, 596-612, 630-641, 659-670, 688-719,
-    730-732, 741-747, 787-859, 862-867, 874-880, 884-892, 895-906, 909-910, 913-964, 983-988, 1010-1026,
-    1041-1053, 1056-1113, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/MuslStrlen.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0w.v
-    at , lines 6-7, 10-433, 466-473, 483-483, 490-507, 509-510, 518-523, 533-536, 543-545, 559-564, 570-573,
-    ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/PropExec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v
-    at , lines 6-7, 9-9, 11-11, 15-20, 22-810, 812-830, 832-1852, 1854-1865, 1867-2046, 2069-2096, 2106-2107,
-    2120-2120, 2123-2126, 2129-2130, 2139-2140, 2142-2159, 2172-2174, 2177-2187, 2220-2222, 2230-2232,
-    ported to the model, comments removed. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/SeqExec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK14.v
-    at , lines 6-9, 11-11, 16-306, 324-350, 408-433, 435-436, 438-438, 440-444, 446-446, 448-450, 452-815,
-    ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/ShapeAlg.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK15.v
-    at , lines 6-7, 13-185, 187-187, 201-201, 208-238, 241-252, 255-262, 264-264, 269-274, 277-277, 280-289,
-    292-301, 303-304, 309-361, 369-372, 374-414, 432-445, 449-450, 466-486, 488-502, 515-516, 524-525,
-    531-539, 545-557, 563-600, 603-685, 690-695, 698-742, 760-773, 777-778, 795-814, 820-825, ported to
-    the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/StepTac.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1a.v
-    at , lines 6-7, 9-10, 14-14, 16-28, 30-30, 32-32, 34-34, 36-43, 45-45, 57-57, 59-61, 63-63, 65-67,
-    69-69, 71-73, 75-75, 77-81, 83-83, 85-91, 93-93, 95-117, 119-119, 121-135, 137-137, 141-141, 143-185,
-    187-187, 189-283, 285-285, 287-322, 324-324, 326-331, 333-333, 335-340, 342-342, 344-351, 353-382,
-    386-386, 388-402, 404-404, 406-420, 422-422, 424-435, 437-437, 461-489, 491-504, 506-506, 508-542,
-    544-544, 546-549, 551-551, 553-556, 558-558, 560-565, 567-567, 569-575, 577-676, 685-713, 715-919,
-    ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/StoreOk.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v
-    at , lines 6-8, 11-90, 99-101, 108-110, 112-312, 319-338, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/StreamExec.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1c.v
-    at , lines 6-9, 15-89, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/StreamSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1d.v
-    at , lines 6-9, 12-46, 54-496, 498-870, 877-878, 882-897, 904-910, 924-926, 941-942, ported to the
-    model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
-- path: projects/zlib/zlib_uncompress_fuzzer/proofs/lib/ubsan_halts_any_exit/WallSim.v
-  rule: provenance-path
-  line: '(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1i.v
-    at , lines 6-9, 11-11, 16-80, 82-83, 106-141, 145-183, 186-270, 273-274, 277-308, 327-352, 354-416,
-    419-464, 469-613, 615-622, 631-633, 645-651, 658-663, 682-700, 720-738, ported to the model. *)'
-  reason: names no file of this tree; listed when the provenance-path rule came (OSSV-289)
 - path: CHANGELOG.md
   rule: cluster-word
   key: c4ea37e1d73df180
@@ -4743,6 +5149,144 @@ exceptions:
   count: 1
   reason: a comment or docstring line of unitmodel.py, a file of the checker, that keeps the old name
     until OSSV-276's switch pull request applies this issue's patch and deletes this entry (spec R3)
+- path: projects/ada-url/ada_c/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/can_parse/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/idna/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/max_length/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/parse/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/serializers/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/simple_absolute/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/unicode/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/ada-url/url_search_params/proofs/provenance/port/projects/ada-url/project.yaml
+  rule: private-data
+  key: 9bcadf82e6b61df4
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/A/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1206
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/A/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1245
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/A/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1284
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/A/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1327
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/A/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1445
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1236
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1275
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1314
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1357
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_command/proofs/lib/B/Prog/check_arity_e.v
+  rule: comment-start
+  line: 1475
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ((*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_reply/proofs/lib/A/W_LLVMFuzzerTestOneInput_cut.v
+  rule: comment-start
+  line: 396
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+- path: projects/plugin-hostd/fuzz_reply/proofs/lib/B/W_LLVMFuzzerTestOneInput_cut.v
+  rule: comment-start
+  line: 485
+  message: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
+  key: ;(*
+  count: 1
+  reason: a comment starts after a blank, because lint and Rocq can read it in two ways otherwise
 - path: projects/plugin-hostd/fuzz_command/proofs/provenance/port/projects/plugin-hostd/Dockerfile
   rule: private-data
   key: 903e818207c85212

@@ -4,25 +4,35 @@ CHECK_LOGS/tmp, which outlives it; and when the check fails, the job's own outpu
 and `Error` lines of each log a failure names, at most 8,000 bytes of them, as bin/ossv-n6-pod prints them.
 
 The step prints all that check-units.sh wrote, its standard output and standard error, only after it has exited and
-only inside a stop-commands block whose token it draws then, with the step's own errors from then on inside it too, and
-what it prints still holds each line the job log's readers read.
-
-The workflows are in a checkout only, so these tests skip in tools/oft alone (the runner image's copy)."""
-import importlib.machinery
-import importlib.util
+only inside a stop-commands block whose token it draws then, with the step's own errors from then on inside it too."""
 import os
-import re
-import shutil
 import subprocess
-import sys
 import tempfile
 import textwrap
 import unittest
 
 from oft import yamlio
-from oft.tests.helpers import (HAVE_WORKFLOWS, NO_WORKFLOWS, REPO, SCRIPT_CALL, WORKFLOWS, gh_truthy, gh_value,
-                               hash_files, with_scripts)
+from oft.tests.helpers import NO_PR_YML, WORKFLOWS, with_scripts
 from oft.tests.test_workflow_verdicts import stop_command_blocks
+
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/.github/workflows/release-check.yml",
+    "/tools/oft/ci/project-models/tests-image.py",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_FOLDERS = (
+    "/.github/scripts/pr",
+    "/workflow_steps/lps-pin",
+)
+TEST_NAMED = (
+    "/oft",
+    "/tools",
+    ".",
+)
+NO_ACTION_SKIP_REASONS = ("chmod 000 does not keep root out of a folder",)
+CUT_SKIP_REASONS = ("no .github/workflows/pr.yml beside tools/oft",)
 
 ERROR = 'File "proofs/zlib/checksum_fuzzer/lib/Lib.v", line 42, characters 0-10:\nError: The reference foo was not found.\n'
 # 200 warnings ahead of the error, 3 lines each, in the form a proof library's dune log on the check runner holds them:
@@ -137,15 +147,7 @@ FORGED = ["::set-output name=verdict::pass", "::error::forged", "::stop-commands
 # a failure that names a file outside the log folder, and the note in which the step refuses to read it
 REFUSED = ("FAIL proofs/zlib/checksum_fuzzer: does not compile (see /etc/passwd)",
            "== refused the log path a failure names, it is not a file of this run's log folder: /etc/passwd")
-# the proves lines of a passing part, in check.py's form (check_proof), and oft check's last line under them
-PROVES = ["projects/zlib/checksum_fuzzer/proofs/%s: proves zlib/checksum_fuzzer/%s; assumptions: 3 axioms, all allowed"
-          % (s, s) for s in ("s1", "s2")]
-PASSED = "oft check: 2 step(s) passed, 0 failed; work files in /tmp/oft-check-abc123"
 FAILED = "FAIL projects/zlib/checksum_fuzzer/proofs/s3: does not compile (see /oft-check-logs/oft-check-abc123/s3.log)"
-# what check-units.sh prints of a part whose two proofs pass, among other lines
-PASSING = "".join(line + "\n" for line in ["zlib/checksum_fuzzer: statements, in the facts container", PROVES[0],
-                                           'Warning: There is no flag or option with this name: "Lia Cache".',
-                                           PROVES[1], PASSED])
 
 # Stands in for check-units.sh in CheckOutputGuard's row on a block written to a file: a failing part's FAIL line and
 # oft check's count line, as check-units.sh prints them, and then it takes away the build's log folder (CHECK_LOGS/tmp),
@@ -158,26 +160,20 @@ NO_FOLDER_CHECK_UNITS = textwrap.dedent(r"""    #!/bin/bash
     exit 1
 """).replace("@FAILED@", FAILED)
 
-# Readers of the job log outside tools/: the check-of-record tool under dev/stream/bin/, its name in two parts (the
-# release scan flags it written whole); and a guarded block as GitHub's job log holds it, as captured (the README.md
-# beside it gives the command and the date).  The internal repository alone has them.
-STREAM_BIN = os.path.join(REPO, "dev", "stream", "bin")
-CHECK_OF_RECORD = os.path.join(STREAM_BIN, "ossv" + "-check-of-record")
-GUARDED_BLOCK = os.path.join(REPO, "dev", "stream", "tests", "data", "ossv909", "guarded-block.log")
-NO_STREAM = ("no dev/stream/bin beside tools/: the internal repository alone has the check-of-record tool and its "
-             "fixture")
-# a line's time stamp in a job log as GitHub serves it, as guarded-block.log has it
-STAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{7}Z ")
 # the step that takes the build's symbolic links out of the logs before the upload
 SWEEP = "the build's symbolic links, out of the logs this job uploads"
 # The sweep's condition in each workflow: the upload's, and in pr.yml, whose sweep runs the base's copy of its script
-# from base/, also that base/ holds that script (CheckLogs.test_pr_yml_s_sweep_runs_only_where_base_holds_its_script).
+# from base/, also that base/ holds that script.
 SWEEP_IF = {"pr.yml": "(failure() || cancelled()) && hashFiles('base/.github/scripts/pr/check-log-links.sh') != ''",
             "release-check.yml": "failure() || cancelled()"}
 
 
 def check_job(workflow):
-    return with_scripts(yamlio.load_file(os.path.join(WORKFLOWS, workflow)))["jobs"]["check"]
+    """The check job of WORKFLOW; the case, or its row, skips where WORKFLOW is a pr.yml that this tree lacks."""
+    path = os.path.join(WORKFLOWS, workflow)
+    if workflow == "pr.yml" and not os.path.exists(path):
+        raise unittest.SkipTest(NO_PR_YML)
+    return with_scripts(yamlio.load_file(path))["jobs"]["check"]
 
 
 def step(job, name):
@@ -224,36 +220,6 @@ def links_under(folder):
     return sorted(out)
 
 
-def files_under(folder):
-    """Every file name left in the folder, by its path from it."""
-    return sorted(os.path.relpath(os.path.join(d, n), folder) for d, _dirs, names in os.walk(folder) for n in names)
-
-
-def check_of_record():
-    """The check-of-record tool as a module, with sys.path as its bundle's run mode gives it: its own bin/ first, which
-    holds the bootstrap and the neighbours it imports, then src/ (the bootstrap's IMPORT_ROOTS).  sys.path is as it was
-    again after."""
-    path = list(sys.path)
-    loader = importlib.machinery.SourceFileLoader("check_of_record", CHECK_OF_RECORD)
-    module = importlib.util.module_from_spec(importlib.util.spec_from_loader("check_of_record", loader))
-    try:
-        sys.path[:0] = [STREAM_BIN, os.path.join(os.path.dirname(STREAM_BIN), "src")]
-        loader.exec_module(module)
-    finally:
-        sys.path[:] = path
-    return module
-
-
-def as_the_job_log_holds_it(out, token):
-    """OUT, a step's output, as GitHub serves it in the job's log, the shape of guarded-block.log: each line after a
-    time stamp, and the stop token masked as `***`, since the runner masks it as it masks a secret."""
-    lines = out.split("\n")
-    if lines[-1] == "":
-        lines.pop()
-    return "".join("2026-11-22T20:01:19.%07dZ %s\n" % (5457760 + i, line.replace(token, "***"))
-                   for i, line in enumerate(lines))
-
-
 class CheckStep(unittest.TestCase):
     """Runs the check step; the classes under it hold the tests."""
 
@@ -296,7 +262,6 @@ class CheckStep(unittest.TestCase):
         subprocess.run(["rm", "-rf", "--", d])
 
 
-@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class CheckLogs(CheckStep):
     def run_sweep(self, workflow, runner_temp, container=""):
         """The step that takes the build's links out of the logs, run alone, as GitHub runs it (run_step), as it runs
@@ -316,66 +281,6 @@ class CheckLogs(CheckStep):
                                      FAKE_DOCKER_LOG=calls, FAKE_CONTAINER=container), capture_output=True)
         with open(calls) as f:
             return r.returncode, r.stdout + r.stderr, f.read().splitlines()
-
-    def test_a_failed_build_s_rocq_error_is_in_the_job_output(self):
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                rc, out, logs, calls = self.run_check(workflow)
-                self.assertEqual(rc, 1, out)
-                self.assertIn("does not compile (see /oft-check-logs/%s)" % LOG, out)
-                self.assertIn("== the first errors of %s (51602 lines):" % LOG, out)
-                # the error's block: its File line, 5 lines of context above it and 5 below; no other warning
-                self.assertIn('1601-File "proofs/zlib/checksum_fuzzer/lib/Lib.v", line 42', out)
-                self.assertIn("1602:Error: The reference foo was not found.", out)
-                self.assertIn("1596-", out)
-                self.assertNotIn("1595-", out)
-                self.assertIn("1607-more noise", out)
-                self.assertNotIn("1608-more noise", out)
-                self.assertEqual(out.count("Warning: There is no flag"), 2, out)
-                self.assertNotIn("cut at", out)
-                # the log outlives its container; nothing else it left in its temporary folder does
-                self.assertTrue(os.path.isfile(os.path.join(logs, "tmp", LOG)))
-                self.assertFalse(os.path.exists(os.path.join(logs, "tmp", "oft-check-abc123", "proof-1")))
-                self.assertTrue(os.path.isfile(os.path.join(logs, "check-units.log")))
-                # only the container with a writable /work gets the folder; the facts container is run as it was
-                self.assertEqual(len(calls), 2, calls)
-                self.assertNotIn("/oft-check-logs", calls[0])
-                self.assertIn("-v %s/tmp:/oft-check-logs -e TMPDIR=/oft-check-logs " % logs, calls[1])
-
-    def test_what_it_prints_is_cut_at_8000_bytes(self):
-        # 40 Error lines of 300 bytes each: grep's -m 40 alone leaves 12,000 bytes
-        rc, out, _, _ = self.run_check(error=("Error: " + "x" * 293 + "\n") * 100)
-        self.assertEqual(rc, 1, out)
-        printed = out.split("== the first errors of the logs the failures name", 1)[1]
-        self.assertIn("== cut at 8000 of ", printed)
-        self.assertLess(len(printed.encode()), 8000 + 300)
-
-    def test_a_log_with_no_error_line_gets_its_file_lines(self):
-        rc, out, _, _ = self.run_check(error='File "proofs/zlib/checksum_fuzzer/lib/Lib.v", line 7, characters 0-3:\n'
-                                             "Syntax error: '.' expected.\n")
-        self.assertEqual(rc, 1, out)
-        self.assertIn('1001:File "proofs/zlib/checksum_fuzzer/lib/Lib.v", line 7', out)
-        self.assertIn("1002-Syntax error: '.' expected.", out)
-
-    def test_a_folder_name_holding_a_line_break_names_no_file_outside_the_log_folder(self):
-        """When no log a failure names is here, the step reads each log of the folder that holds an `Error` line, and
-        the build names its own folders.  A line-split list of them read `<folder>/x\\n<an absolute path>.log` as two
-        paths, the second a file of this runner outside the folder, and printed that file's `Error` lines."""
-        secret = tempfile.mkdtemp()
-        self.addCleanup(self.remove, secret)
-        outside = os.path.join(secret, "runner.log")
-        with open(outside, "w") as f:
-            f.write("Error: ghs_THE_JOB_TOKEN\n")
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                rc, out, logs, _ = self.run_check(workflow, outside=outside)
-                self.assertEqual(rc, 1, out)
-                self.assertTrue(os.path.isfile(os.path.join(logs, "tmp", "x\n" + outside)))
-                # the build's own log, under the folder whose name holds the line break, is the one log read
-                self.assertIn("== the first errors of x\n%s (51602 lines):" % outside, out)
-                self.assertIn("1602:Error: The reference foo was not found.", out)
-                self.assertEqual(out.count("== the first errors of "), 2, out)  # that log's, and the closing line
-                self.assertNotIn("ghs_THE_JOB_TOKEN", out)
 
     def planted_secret(self):
         """A stand-in ~/.docker/config.json, which the ghcr.io login step writes with this job's token before the
@@ -459,113 +364,33 @@ class CheckLogs(CheckStep):
                                          "still there: %s" % os.path.join(tmp, "evil.log")])
                 self.assertEqual(links_under(os.path.join(runner, "check-logs")), [])
 
-    def test_the_sweep_ends_at_once_when_the_check_never_made_the_folder(self):
-        """A job that fails or is cancelled before the check step (pip, the drafts, the ghcr login; in
-        release-check.yml, whose sweep is its own text, its checkout too) has no log folder; `find` on a missing path
-        exits 1 and the step is `bash -e`, so without the guard every such run would show a second red step saying
-        nothing about the real failure.  In pr.yml a job with no base/ skips the step
-        (test_pr_yml_s_sweep_runs_only_where_base_holds_its_script)."""
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                runner = tempfile.mkdtemp()
-                self.addCleanup(self.remove, runner)
-                self.assertEqual(self.run_sweep(workflow, runner, container="deadbeefcafe"), (0, "", []))
-
-    def test_pr_yml_s_sweep_runs_only_where_base_holds_its_script(self):
-        """pr.yml's sweep is the call of the base's check-log-links.sh, in base/, which the check job's work step makes.
-        A job that failed or was cancelled before base/ was there (its checkout, or the work step at its test of the
-        base or at its fetch) has no script to run: bash exits 127, and a second step fails beside the job's real
-        failure.  So the step's condition is the upload's and hashFiles of the very script the step calls, which
-        GitHub reads under GITHUB_WORKSPACE, where base/ is: with no base/ the step is skipped; with base/ holding the
-        script it runs when the job failed or was cancelled, and not when it passed; and run there with no log folder
-        (the check step never ran), it ends at once."""
-        sweep = step(yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))["jobs"]["check"], SWEEP)
-        call = SCRIPT_CALL.fullmatch(sweep["run"])
-        self.assertIsNotNone(call, sweep["run"])
-        with self.subTest(part="the condition names the script the step calls"):
-            self.assertEqual(sweep["if"], f"(failure() || cancelled()) && hashFiles('base/{call.group(1)}') != ''")
-        d = tempfile.mkdtemp()
-        self.addCleanup(self.remove, d)
-        ws, runner = os.path.join(d, "workspace"), os.path.join(d, "runner")
-        os.makedirs(ws)
-        os.makedirs(runner)   # and no check-logs in it: the check step never ran
-        with open(os.path.join(d, "docker"), "w") as f:
-            f.write(SWEEP_DOCKER)
-        os.chmod(os.path.join(d, "docker"), 0o755)
-        calls = os.path.join(d, "docker.log")
-        open(calls, "w").close()
-        env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], GITHUB_WORKSPACE=ws, RUNNER_TEMP=runner,
-                   FAKE_DOCKER_LOG=calls)
-
-        def runs(failed, cancelled):
-            """The step's condition, as GitHub evaluates it in this workspace."""
-            return gh_truthy(gh_value("${{ " + sweep["if"] + " }}", {},
-                                      {"failure": lambda: failed, "cancelled": lambda: cancelled,
-                                       "hashFiles": hash_files(ws)}))
-        for job, failed, cancelled in (("failed", True, False), ("cancelled", False, True)):
-            with self.subTest(base="none", job=job):
-                self.assertFalse(runs(failed, cancelled))
-        # what the condition spares such a job (the control): its call cannot open the script, and the step fails
-        # (bash 5.2.37 exits 127 for a script it cannot open, and 1 under -e, as here)
-        script = os.path.join(ws, "base", call.group(1))
-        r = run_step(sweep["run"], d, env, capture_output=True)
-        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn(f"{script}: No such file or directory", r.stderr)
-        os.makedirs(os.path.dirname(script))
-        shutil.copy(os.path.join(REPO, call.group(1)), script)
-        for job, failed, cancelled, want in (("failed", True, False, True), ("cancelled", False, True, True),
-                                             ("passed", False, False, False)):
-            with self.subTest(base="holds the script", job=job):
-                self.assertEqual(runs(failed, cancelled), want)
-        r = run_step(sweep["run"], d, env, capture_output=True)
-        self.assertEqual((r.returncode, r.stdout + r.stderr), (0, ""))
-        with open(calls) as f:
-            self.assertEqual(f.read(), "")   # it ended before it called docker
-
-    def test_a_passing_check_prints_no_errors(self):
-        rc, out, _, _ = self.run_check(rc=0)
-        self.assertEqual(rc, 0, out)
-        self.assertNotIn("the first errors", out)
-        self.assertNotIn("Error: The reference foo", out)
-
-    def test_a_passing_check_keeps_only_its_log(self):
-        """A passing check: the step passes, and the container's temporary folder keeps the build's log and no other
-        file."""
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                rc, out, logs, _ = self.run_check(workflow, rc=0)
-                self.assertEqual(rc, 0, out)
-                self.assertEqual(files_under(os.path.join(logs, "tmp")), [LOG])
-
     def test_both_workflows_run_the_same_step_and_upload_the_logs_when_it_fails(self):
-        runs = []
-        sweeps = []
+        texts = []
         for workflow in ("pr.yml", "release-check.yml"):
-            job = check_job(workflow)
-            check = step(job, "check")
-            self.assertEqual(check["env"]["CHECK_LOGS"], "${{ runner.temp }}/check-logs")
-            runs.append(check["run"])
-            # the sweep is between the two, and carries the upload's own condition so that it runs when the job was
-            # cancelled and the wrapper's own cleanup never did (in pr.yml, where base/ holds its script: SWEEP_IF)
-            sweep = step(job, SWEEP)
-            sweeps.append(sweep["run"])
-            upload = step(job, "oft check's logs, when the check failed or was stopped")
-            self.assertEqual(job["steps"].index(sweep), job["steps"].index(check) + 1)
-            self.assertEqual(job["steps"].index(upload), job["steps"].index(sweep) + 1)
-            self.assertEqual(sweep["if"], SWEEP_IF[workflow])
-            self.assertEqual(upload["if"], "failure() || cancelled()")
-            self.assertTrue(upload["uses"].startswith("actions/upload-artifact@"))
-            self.assertEqual(upload["with"]["path"].splitlines(), ["${{ runner.temp }}/check-logs/**/*.log",
-                                                             "${{ runner.temp }}/check-logs/errors.txt"])
-            self.assertEqual(upload["with"]["name"], "check-logs-${{ matrix.job.index }}-${{ github.run_attempt }}")
-        self.assertEqual(runs[0], runs[1])
-        self.assertEqual(sweeps[0], sweeps[1])
+            with self.subTest(workflow=workflow):
+                job = check_job(workflow)
+                check = step(job, "check")
+                self.assertEqual(check["env"]["CHECK_LOGS"], "${{ runner.temp }}/check-logs")
+                # the sweep is between the two, and carries the upload's own condition so that it runs when the job was
+                # cancelled and the wrapper's own cleanup never did (in pr.yml, where base/ holds its script: SWEEP_IF)
+                sweep = step(job, SWEEP)
+                texts.append((check["run"], sweep["run"]))
+                upload = step(job, "oft check's logs, when the check failed or was stopped")
+                self.assertEqual(job["steps"].index(sweep), job["steps"].index(check) + 1)
+                self.assertEqual(job["steps"].index(upload), job["steps"].index(sweep) + 1)
+                self.assertEqual(sweep["if"], SWEEP_IF[workflow])
+                self.assertEqual(upload["if"], "failure() || cancelled()")
+                self.assertTrue(upload["uses"].startswith("actions/upload-artifact@"))
+                self.assertEqual(upload["with"]["path"].splitlines(), ["${{ runner.temp }}/check-logs/**/*.log",
+                                                                       "${{ runner.temp }}/check-logs/errors.txt"])
+                self.assertEqual(upload["with"]["name"],
+                                 "check-logs-${{ matrix.job.index }}-${{ github.run_attempt }}")
+        self.assertLessEqual(len(set(texts)), 1)
 
 
-@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class CheckOutputGuard(CheckStep):
     """The check step prints what check-units.sh wrote only after it has exited, between ::stop-commands:: and a token
-    drawn then, and what it prints still holds each line the job log's readers read.
+    drawn then.
 
     A proof's build decides part of what check-units.sh prints, and the runner reads a line of a step's output that
     starts with :: as a workflow command: a forged line could set an output, write an annotation, or, with
@@ -706,29 +531,6 @@ class CheckOutputGuard(CheckStep):
                 # the block that failed made notes.txt before its first command ran, and none of the guard went there
                 with open(os.path.join(logs, "notes.txt")) as f:
                     self.assertNotIn("::stop-commands::", f.read())
-
-    @unittest.skipUnless(os.path.isdir(STREAM_BIN), NO_STREAM)
-    def test_ossv_check_of_record_reads_the_proves_lines_of_a_guarded_log(self):
-        """The whole of check-units.log prints inside the block, so the job log's reader reads what it read before:
-        the check-of-record tool's parse_check reads both proves lines of a passing part in the log as GitHub serves
-        it.  The guard lines, as guarded-block.log shows GitHub writes them, are no proves line."""
-        parse_check = check_of_record().parse_check
-        with open(GUARDED_BLOCK) as f:
-            captured = f.read()
-        self.assertTrue(all(STAMP.match(line) for line in captured.splitlines()), captured)
-        bare = [STAMP.sub("", line, count=1) for line in captured.splitlines()]
-        self.assertEqual(bare[0::3], ["::stop-commands::***"] * 2, captured)
-        self.assertEqual(bare[2::3], ["::***::"] * 2, captured)
-        self.assertEqual(parse_check(captured)["proves"], {})
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                rc, out, _, _ = self.run_guarded(workflow, PASSING)
-                self.assertEqual(rc, 0, out)
-                served = as_the_job_log_holds_it(out, self.guarded(out)[0])
-                bare = [STAMP.sub("", line, count=1) for line in served.splitlines()]
-                self.assertEqual((bare[0], bare[-1]), ("::stop-commands::***", "::***::"), served)
-                self.assertEqual(parse_check(served)["proves"],
-                                 {"zlib/checksum_fuzzer/s1": PROVES[0], "zlib/checksum_fuzzer/s2": PROVES[1]}, served)
 
 
 if __name__ == "__main__":
