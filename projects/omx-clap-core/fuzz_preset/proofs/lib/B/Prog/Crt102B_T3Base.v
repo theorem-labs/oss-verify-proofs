@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Loop_kitQ.v, with its module paths and module names changed; 678 of its 721 lines of code are new or changed and 153 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* kb round (the contract's wild budget in crt_live): S and O1 carry crt_live at kb 64, the budget of U and W
    ((prh_wk F_round_trip_text + prh_wk F_round_trip_text)%nat, the glue's spelling); pj_string, pj_set and
    fuzz_alloc_ran_out have no wild site, so the journal stays at the budget it had at U. crt3_ff / crt3_home_keep /
@@ -419,7 +420,7 @@ intros x Hx. destruct (Z_lt_le_dec x (a + k)) as [Hlt|Hge].
 Qed.
 End tv.
 
-(* a word read through readers that agree on its 8 bytes (S10Env.v:223 ts_rdword_keep, which is image-A' only) *)
+(* a word read through readers that agree on its 8 bytes (S10Env.v:226 ts_rdword_keep, which is image-A' only) *)
 Lemma crt3_rdword_keep : forall (rd rd' : reader) a, (forall j, 0 <= j < 8 -> rd' (a + j) = rd (a + j)) ->
   rdword rd' a = rdword rd a.
 Proof.
@@ -588,7 +589,7 @@ Definition crt3_tblk (Db : list (Z * Z)) : Prop :=
 
 (* ---- copy's HEADER CAP: crt_at_U_B's own conjunct (Crt102Glue.v, `cap = Z.of_nat (PresetReqAt.ncap (length ms))`
    at the copy's pj_hdrR), CITED, never re-derived. It is pj_set's `cap` argument (prhPj_set_evs .. n cap, supplied
-   through prhPj_set_evs_supply, PRH_FnPj.v:456-457). Crt102Model.cm_cap_of_tblk still asks the ORDERED block list,
+   through prhPj_set_evs_supply, PRH_FnPj.v:549-552). Crt102Model.cm_cap_of_tblk still asks the ORDERED block list,
    which no instance has at this base; the row holder's counterexample in the glue shows the Permutation does not fix
    cap. U carries this through pj_string's call to S. ---- *)
 Definition crt3_cap (Wc : world SEGS) (memc : word -> option byte) (p : Z)
@@ -743,7 +744,7 @@ Definition crt_at_O1_3 (fxk : YK11.FPState) (lyc : alayout) (Sc : astate) (Hpc :
      crt3_copy_tblk Dc /\
      crt3_copy_fo Wc memc Lamc (F_ lyc pos + CRT_OFF_COPY) Dc).
 
-(* ---- the stage statements: each boundary is `the run from this configuration reaches QF` (Crt102Glue.v:245-248).
+(* ---- the stage statements: each boundary is `the run from this configuration reaches QF` (Crt102Glue.v:246-249).
    CRT3_X is the glue's CRT_B_AT_X at CRT_PC := CRT_PC_B, CRT_X_OFF := CRT_X_OFF_B, convertible to it
    (Crt102B_T3.v checks it by reflexivity). ---- *)
 Definition CRT3_X : Prop :=

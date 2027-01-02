@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AD29.v (donor image sha256 7093581aab04), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AD29.v (donor image sha256 43654a025fd0), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -21,6 +23,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AE2k AD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section c.
 Variable B : asyms.
@@ -56,6 +59,8 @@ destruct (r_base r) as [[|n]|]; try discriminate X; cbn [base_val] in Hw.
 - apply andb_prop in X as [X1 X2].
 apply orb_prop in X1 as [X1|X1]; apply Z.leb_le in X1; apply orb_prop in X2 as [X2|X2]; apply Z.leb_le in X2; lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma so_not_owned : forall ly S W mem md a, AR tfibsegs B ly S W mem md -> STDOUT_MUT a -> ~ aowned B ly S a.
 Proof.
 intros ly S W mem md a HAR Ha X.

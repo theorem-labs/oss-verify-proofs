@@ -1,5 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image B (asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43; relocated from pin f8f98a95bc52 by alreloc c4338d099cfb8025), the
    CALL SEGMENT of the FREE interceptor over ARcf: __wrap_free's entry (B 0x53820 `j ___interceptor_free`) to
    Deallocate's entry (YB1w's symbol entry tfib_A__ZN6__asan9Allocator10Deallocate..., B 0x32390 = AU/CfImgB.v's
@@ -8,7 +11,7 @@
    asan_free (0x32368) up to its tail jump `j Deallocate` (0x3238c). Code read: the runtime decode table
    YB1t.tfibtbl_rtF (lib/Reusable/YB1t.v at the base; it covers internal_allocator, asan_free and Deallocate).
    Ported BY STATEMENT from the ARm donors over cgif's ARm on image B:
-   - the prefix to UnwindImpl: lib/Reusable/YFga.v:170-342 segA (run to internal_allocator, its spec IA1, the map
+   - the prefix to UnwindImpl: lib/Reusable/YFga.v:177-349 segA (run to internal_allocator, its spec IA1, the map
      slot region at atom 37, the pins of a1 = p >> 47 = 0 at +0x34 and of a2 = the slot at +0x48, run to UnwindImpl,
      its spec U1), with YFh1.v:119-274 segN's region indices (the seed is YFgn.REG0, WrapFreeBSeed.v) and YFgn's
      IAL-aware window and tail facts (YFgn.v:337-415);
@@ -68,7 +71,7 @@ Local Notation tr := (YFgn.tr ly regs0 ch).
 Local Notation pa := (bv_unsigned (getr regs0 10)).
 Local Notation ii := (st_internal_inited S).
 
-(* The entry facts, from acall_pre_cf (YG0dcf.v:221-250) and TfibSyms. *)
+(* The entry facts, from acall_pre_cf (YG0dcf.v:223-252) and TfibSyms. *)
 Lemma LY : layout_ok ly. Proof. exact (amc_layout _ _ _ _ _ (proj1 (proj1 PRE))). Qed.
 Lemma IMG : img_cover ly. Proof. destruct PRE as ((_ & LED & _) & _). exact (img_cover_of_ledger_cf ly S md0 LED). Qed.
 Lemma Hra : YK0s.ret_ok (getr regs0 1). Proof. destruct PRE as (_ & H & _). exact H. Qed.
@@ -427,7 +430,7 @@ pose proof Hsp as (Hlo & Hbot & Hhi). pose proof LYB as LB. pose proof LY as LY.
 pose proof Hal as Hsp_al. pose proof Hch as Hch. pose proof Hra4096 as Hra4096. pose proof IMR as IMR.
 pose proof ial_vals as HIAL.
 assert (Usp : 0 <= sp0 < 2 ^ 64) by (unfold sp0; apply u64_range).
-(* YFga.v:175-199: the run to internal_allocator(), and its spec IA1 at the caller's flag. *)
+(* YFga.v:182-206: the run to internal_allocator(), and its spec IA1 at the caller's flag. *)
 srr_run_to_sh tfibtbl_rtF_ok HS B_INTERNAL_ALLOCATOR_PC.
 pose proof (st_ok_restrict_mkst tfibsegs (w_H W) E0 _ _ HS eq_refl) as Hshape; cbn [ss_pc] in Hshape. rewrite Hshape.
 rreg HS (2%bv : bv 5) R2. rewrite E2 in R2.
@@ -490,7 +493,7 @@ pose proof (tail_facts En1 r' HEn1 Hr') as (Y1 & Y2 & Y3 & Y4 & Y5);
 unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite (HEn1 2%nat ltac:(cbv; lia)), E2;
 clear - Y1 Y2; unfold IFRAME, ASTACK in *; lia ] ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS1.
-(* YFga.v:237-256: the pointer's map slot (atom 37), 8 zero bytes at +8 (IAL_POST's zero zone), and a0 =
+(* YFga.v:244-263: the pointer's map slot (atom 37), 8 zero bytes at +8 (IAL_POST's zero zone), and a0 =
    TFIB_IAL_LO, internal_allocator()'s result. *)
 apply (st_ok_add_region _ _ _ (YP09.mkRegion (Some 37%nat) 8 16 0 0 [YP09.mkChunk 8 (CZero 8)])) in HS1;
 [ | reflexivity
@@ -519,7 +522,7 @@ assert (MEQ1 : MEQI mem1).
 apply HF. intros Hw. apply Hx. exact (windows_WIN E0 (ss_mem SS0f) _ (fun k _ => eq_refl) ltac:(vm_compute; reflexivity) Hw).
 - exact (conj IV1 (conj IV2 (conj IV3 (conj IV4 IV5)))). }
 clear HF HFr Hfr Hfr'.
-(* YFga.v:264-276: the pointer's high bits (a1 = p >> 47 = 0 at +0x34), its map slot (a2 at +0x48), the run to the
+(* YFga.v:271-283: the pointer's high bits (a1 = p >> 47 = 0 at +0x34), its map slot (a2 at +0x48), the run to the
    unwinder. *)
 srr_run_sh tfibtbl_rtF_ok HS. meq_acc HEn1.
 apply (st_ok_pin_regU _ _ _ 11%bv (SLit 0)) in HS. 2:{ intros X; discriminate. }

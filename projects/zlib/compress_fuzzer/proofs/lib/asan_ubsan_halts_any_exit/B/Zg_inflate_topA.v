@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/I_read.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 721 of its 750 lines of code are new or changed and 506 lines of the source are left out. *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared stream result. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Segment Private.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -24,6 +25,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit ZA_ikit ZA_env ZA_ienv Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Z_infl_lvkitA Zg_infl_leaveA Zg_infl_leaveA1 Zg_infl_leaveA2
   Z_infl_proA5 Zg_infl_proA5 Zg_infl_loopA Zg_infl_armsA Z_updwA2 Zg_infl_defsA Zg_infl_ifaceA Zg_inflate_memA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.

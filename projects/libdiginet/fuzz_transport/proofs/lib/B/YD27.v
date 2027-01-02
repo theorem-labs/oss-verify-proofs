@@ -3,7 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD27.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 4 comments reworded; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which
+   tries without the equations of quotients and remainders first; other line numbers in 2 comments. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YD27.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -96,6 +99,7 @@ Proof.
 intros [|]; repeat first [apply submem_nil | (apply submem_keep; [solve [lazymatch goal with |- ?P ?a _ => change (P a a) end; repeat split; try lia; auto] | idtac]) | apply submem_drop].
 Qed.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require Import YE2k YD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section f.
 Variable B : asyms.
@@ -133,6 +137,8 @@ destruct Ha as [Ha|Ha].
 - apply (aview_kept_run STDOUT_LO STDOUT_HI E rs H m m' a HF (proj1 H1) U0); unfold STDOUT_LO, STDOUT_HI in *; lia.
 - apply (aview_kept_run SOBUF_LO SOBUF_HI E rs H m m' a HF (proj2 H1) U0); unfold SOBUF_LO, SOBUF_HI in *; lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma se_not_owned : forall ly S W mem md a, AR tfibsegs B ly S W mem md -> STDERR_MUT a -> ~ aowned B ly S a.
 Proof.
 intros ly S W mem md a HAR Ha X.
@@ -466,7 +472,7 @@ apply apresent_of_writable; [lia|]. replace a with (usp + (a - usp)) by lia. app
 Qed.
 Theorem tfib_cannot_open : cannot_open_tfa B.
 Proof.
-(* [cannot_open_tfa] is launch-indexed now (YD1v.v:119-136): [brk mbase rnd] and the three
+(* [cannot_open_tfa] is launch-indexed now (YD1v.v:120-137): [brk mbase rnd] and the three
    launch premises replace [entry_stack_fits], in YL0q's order. *)
 intros sp brk mbase inp xw xd W regs mem md ly a0 p rnd e
 Hsp Hargv Hva Hve Hvl Hlau Hvi Hregs Hmem HG HR HAI HAR HTOP Hfs Hfds Hcr He.
@@ -475,7 +481,7 @@ set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp))
 [a0; p] (in_envp inp) (in_execfn inp) xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* The strings block is TOP-anchored, so [usp <= z_strs] is no longer an [unfold z_strs]
-   away: it is [YP08.str_bounds]'s first conjunct (YP08.v:665-671). *)
+   away: it is [YP08.str_bounds]'s first conjunct (YP08.v). *)
 assert (SB : usp <= z_strs ztop (in_argv inp) (in_envp inp) (in_execfn inp)
 /\ z_strs ztop (in_argv inp) (in_envp inp) (in_execfn inp)
 + Z.of_nat (total_arg_bytes_nat (in_argv inp)) + Z.of_nat (total_arg_bytes_nat (in_envp inp))
@@ -594,9 +600,9 @@ rewrite E1_0. intros a Ha. exact (apresent_some' _ _ _ (Hwin1 a Ha)).
 - split; [rewrite !wvb_fds', Hfds; reflexivity | split; [reflexivity | rewrite !YK04.wvb_channel_reader; exact Hcr]].
 - rewrite !wvb_fs'. exact Hfs.
 Qed.
-(* [YP08.E0] is now TOP-anchored and launch-indexed (YP08.v:209-210): it takes the entry
+(* [YP08.E0] is now TOP-anchored and launch-indexed (YP08.v): it takes the entry
    draw's top, the run's own [kb_rseq] flag and the execfn, and [YP08]'s [ew*] lemmas are
-   discharged over YP08's section header (YP08.v:477-493), which speaks of [in_argv inp]
+   discharged over YP08's section header (YP08.v), which speaks of [in_argv inp]
    rather than a free [argv].  So this lemma is indexed by the whole [ProcInput] and the
    entry draw, exactly as YN3e's Section f is (YN3e.v:184-194). *)
 Lemma us_run : forall (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw) xw xd
@@ -647,7 +653,7 @@ set (argv := in_argv inp) in *. set (envp := in_envp inp) in *. set (efn := in_e
 set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) argv envp efn xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* [z_strs] counts down from [ztop], so the old "[z_strs] unfolds to [usp + head]" step is
-   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v:665-671). *)
+   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v). *)
 assert (SB : usp <= z_strs ztop argv envp efn
 /\ z_strs ztop argv envp efn + Z.of_nat (total_arg_bytes_nat argv) + Z.of_nat (total_arg_bytes_nat envp)
 + Z.of_nat (length efn) + 1 + 8 = ztop)
@@ -951,9 +957,9 @@ apply (run_to_exit 4%nat S_JFr E6 W2 _ md6 ly6 S6 usp (in_fs inp) 2 0%nat IMG_X 
 Qed.
 Theorem tfib_short_leaf : short_leaf_tfa B.
 Proof.
-(* [short_leaf_tfa] is launch-indexed now (YD1w.v:74-81): binders [sp brk mbase] .. [rnd]
+(* [short_leaf_tfa] is launch-indexed now (YD1w.v:76-83): binders [sp brk mbase] .. [rnd]
    after [cap], premises [Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs].  [YP08.E0] is the
-   EIGHT-argument TOP-anchored form (YP08.v:209-210); YD1w spells it [ELV], a #[local]
+   EIGHT-argument TOP-anchored form (YP08.v); YD1w spells it [ELV], a #[local]
    notation, so it is written out here. *)
 intros sp brk mbase inp xw xd ws W ms md ly S a0 p data pb cap rnd
 Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs Hlk Hdl HT.

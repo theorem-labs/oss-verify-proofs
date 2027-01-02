@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 409 of its 423 lines of code are new or changed and 234 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/reac_box_model_block_epi.v; 182 of its 261 lines of code are new or changed and 344 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires reac_box_model_block_binv.v, reac_box_model_block_binv2.v, reac_box_model_block_body.v and the reac_box_model_block_cases*.v files without F, which it did not use. *)
 (* Footprint (_F) re-run of reac_box_model_block.v at a working branch (proved v1.9 run of
    record) over lib/Lib/StepF, in three stretches cut at its two allocator events (main_pre_F, main_mid_F, main_post_F, below); reac_box_model_block_holds_of_F has a new proof.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -58,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2 reac_box_model_block_cases reac_box_model_block_cases0a reac_box_model_block_cases0b reac_box_model_block_cases0c reac_box_model_block_cases0 reac_box_model_block_cases2 reac_box_model_block_body reac_box_model_block.
+  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF asan_memcpy_cF
   reac_box_model_block_cF reac_box_model_block_baseF reac_box_model_block_epiF
   reac_box_model_block_binvF
@@ -77,8 +78,6 @@ Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BBODY := reac_box_model_block_body.
 Module SRON := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
 Module C_ON := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_box_model_block_c_on.
 

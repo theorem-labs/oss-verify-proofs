@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DGbigm.v (the Deallocate big arm, closed at cgif; file sha256 3d944043aa15) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 47 image addresses moved by code-verified function pairs (46 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); 1 data addresses the tool read as sizes, by the same value MAPS prediction, and 2 pcs named in comments; 2 hand maps (the internal file resolve-all.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: then from plugin-hostd/fuzz_reply lib/A to image B (fuzz_reply.asan-ubsan, pin 10ffb5f9202a, unstripped twin 3389287e1d61) by alreloc 56664a20986eb62e, same unit A -> B. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and
+   with only the facts that it needs. *)
 (* Theorem Labs, 2026-10 (the Deallocate big-block arm): DGgm.v copied, the seed and frame facts of the walk of a
    block above the quarantine's max_size (kQuarantineMax < nn): Quarantine::Put's size test (0x35f7c) then
    takes the pass-through side, RecyclePassThrough (compiler-rt llvmorg-20.1.8 sanitizer_quarantine.h:96-108,
@@ -62,6 +65,8 @@ Variables (p nn hb1 : Z) (q : qcache) (j1 j2 j3 : Z).
 (* The registers at Deallocate's entry, over the virtual regs0 of E0 (REGS_G). *)
 Variable regsU : bvmap 5 word.
 Variable mat0 : list word.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let SOv : Z := bv_unsigned (getr regs0 13).
 Let BPv : Z := bv_unsigned (getr regs0 12).
@@ -483,7 +488,9 @@ Proof. open_FH. intros a Ha. exact (zone3_off_img _ _ a Hp ltac:(clear - Ha; lia
 Lemma off_P8 : forall a, p - 16 <= a < p + 8 -> off_img a.
 Proof. intros a Ha. pose proof N8_ge as [N8a _]. apply off_P. clear - Ha N8a. lia. Qed.
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize; tac
 | apply off_C; tac
 | apply off_P8; tac

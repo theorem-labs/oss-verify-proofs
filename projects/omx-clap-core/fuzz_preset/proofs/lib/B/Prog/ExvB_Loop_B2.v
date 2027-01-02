@@ -17,6 +17,8 @@
    Numerals: 0x774, 0x77c (DERIVED: B 0x83ca0 / 0x83ca8 minus B's ex_value entry); 8, 16, 24, 32, 40 (LENGTH: struct
    ex fields); 288, 304 (LENGTH: ex_value's frame realignment); 2 ^ 64, 2 ^ 32, 4096 (LENGTH: bounds); register numbers 1-4,
    8-10, 18-27 (WORD). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two commands that only wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -50,6 +52,8 @@ Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure: the whitespace skip leaves a suffix, and skipping twice is skipping once ---- *)
 Lemma b2_skip_suffix : forall y : list Z, exists k, PjGrammar.skip y = skipn k y.
 Proof.
@@ -296,8 +300,6 @@ apply (HPOST E ly2 S2 Hp2 W2 regs2 mem2 md2 (k + k1) pos c i cap acc (exv_len E 
     unfold exv_spill in *; (eapply (b2_val_kept2 _ _ memc mem2); [| eassumption]);
     intros x Hx; change (Z.of_nat 8) with 8 in Hx; apply KK; lia.
 Qed.
-Print Assumptions exvl_B2.
 End b2.
 
 About exvl_B2.
-Print Assumptions exvl_B2.

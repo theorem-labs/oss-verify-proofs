@@ -1,0 +1,6 @@
+# The seconds of each test of this package's targets, which gen.py's split reads: <id><TAB><seconds>, the id as pytest names it from the target's working folder.
+tests/test_check.py::Controls::test_a_negative_control_that_is_not_refused_or_is_gone_fails_the_script	1.50
+tests/test_check.py::Controls::test_a_positive_control_that_assumes_an_axiom_fails_the_script	0.95
+tests/test_check.py::Controls::test_controls_that_do_what_they_claim_pass	0.95
+tests/test_check.py::Judge::test_a_control_counts_as_refused_only_by_a_verdict_for_its_own_reason	0.05
+tests/test_check.py::overhead	4.31

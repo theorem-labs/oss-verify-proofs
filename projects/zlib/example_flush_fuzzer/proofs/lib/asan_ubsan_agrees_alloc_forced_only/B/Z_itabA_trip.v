@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -18,6 +20,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_iimgA ZA_itab_kit Z_infl_ifaceA Z_itabA_defs Z_itabA_ldefs Z_itabA_exit Z_itabA_head Z_itabA_fill Z_itabA_next Z_itabA_sub.
 Require OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A.ZA_itab_safe29.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -107,7 +110,7 @@ Proof using AF.
     - cbv zeta. intros Hm. apply Bw3; [apply Z.ltb_ge; lia| apply Z.leb_le; lia].
     - cbv zeta. intros ELN Hm. rewrite ELN in W29, Hm |- *. cbn [codetype_eqb it_match] in W29, Hm |- *.
       apply Bool.orb_prop in W29 as [W|W]; apply Z.ltb_lt in W; lia.
-    - (* [B14] the CODES bound of this step (it_w29), for 1.4's zero CODES base / extra *)
+    - (* the CODES bound of this step (it_w29), for 1.4's zero CODES base / extra *)
       intros EC. rewrite EC in W29. cbn [codetype_eqb] in W29. apply Z.ltb_lt in W29. lia. }
   cbv beta. intros ms1 (y10 & y12 & y16 & HL1). clear HL.
 
@@ -224,7 +227,7 @@ Lemma itab_loop : forall k X root max st q ms,
   ITL X root max PC_IT_TRIP q (t_count st) (t_work st) (t_tbl st) ms -> TREGS X st q -> LINV X root st ->
   itx_okA X -> itx_rtA RT Σ X -> IST haII bsegs (tx_m0 X) (tx_L X) (tx_s X) -> 1 <= root <= 15 -> 1 <= max <= 15 ->
   it_loop_ok k (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max) 288 320 1444 st = true ->
-  ZA_itab_safe29.it_loop29 k (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max) st = true ->   (* [B14] lext (B) *)
+  ZA_itab_safe29.it_loop29 k (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max) st = true ->   (* the loop's LENS and CODES bounds *)
   tx_call X = it_fin (tx_table X) root (tx_bits X) (it_loop_n (itm_ctx (tx_ty X) (tx_lens X) (tx_lofs X) (tx_table X) root max) (Z.of_nat k) st) ->
   evt bsegs (itab_postA X) ms.
 Proof using AF.

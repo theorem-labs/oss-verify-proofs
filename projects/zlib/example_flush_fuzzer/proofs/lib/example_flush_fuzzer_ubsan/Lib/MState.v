@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Checksum/Lib/MState.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 7-40, 77-80, 82-117, 126-159, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma v_addi_lit, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -76,14 +77,6 @@ Proof.
   intros. apply bv_eq. rewrite bv_add_unsigned, !Z_to_bv_unsigned.
   unfold bv_wrap. rewrite <- Zplus_mod. reflexivity.
 Qed.
-
-Lemma v_addi_lit : forall p i, v_addi (Z_to_bv 64 p) i = Z_to_bv 64 (p + i).
-Proof.
-  intros p i. unfold v_addi. rewrite Z_to_bv_unsigned. apply bv_eq.
-  rewrite !Z_to_bv_unsigned. unfold bv_wrap. rewrite Zplus_mod_idemp_l. reflexivity.
-Qed.
-
-
 
 Lemma Z_to_bv_bv_unsigned : forall (x : word), Z_to_bv 64 (bv_unsigned x) = x.
 Proof. intros. apply bv_eq. rewrite Z_to_bv_unsigned. apply bv_wrap_small. apply bv_unsigned_in_range. Qed.

@@ -34,6 +34,8 @@
    SRrG run, at any R. YA0nH is imported for SRrG. ajournal_xw_fix1R: ajournal_xw_fix1 with the journal at any R (R
    implicit, read off the journal); ajournal_xw_fix1 is its instance at wle, statement unchanged. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -199,7 +201,7 @@ ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) ->
 (forall h, In h Hp -> ~ (p <= h < p + req_size n)) ->
 block_shadow (aview segs (w_H W) mem) SHADOW_OFF p (req_size n) /\
 shadow_hull_vis (aview segs (w_H W) mem) p (req_size n).
-(* cgif's YG0d.v:435-438 AR_zshadow_law over ARx (= YG0dcf.v:278 of the second instance): the ranges the runtime keeps
+(* cgif's YG0d.v:435-438 AR_zshadow_law over ARx (= YG0dcf.v:279 of the second instance): the ranges the runtime keeps
    at shadow 0 - the REAL STACK (the head of zero_shadow_ranges, (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly)) and the
    image's own zero-shadow ranges - read 0. A walk that reads a caller's struct on the real stack needs it. *)
 Definition ARx_zshadow_law : Prop :=
@@ -261,7 +263,7 @@ ARx ly S Hp W mem md ->
 (forall cid pos, In (cid, pos) (frames S) ->
    fst (ly_img ly) + snd (ly_img ly) <= frame_addr ly cid pos).
 (* FIELD 18: THE LAYOUT IS WELL FORMED. The layout of every ARx state is layout_ok (YG0f.v), as at both instances
-   (cgif's AR: ARm's am_layout, as FCiface.v:185; ARcf: ARmcf's amc_layout, as FCifaceCf.v:136). Not derivable
+   (cgif's AR: ARm's am_layout, as FCiface.v:186; ARcf: ARmcf's amc_layout, as FCifaceCf.v:138). Not derivable
    from fields 1-17: none bounds ly_stk_lo / ly_stk_hi absolutely. Named ARx_layout_ok_law, not ARx_layout_law
    (field 7, the layout_le monotonicity law). Section l derives the stack bounds stk_bounds_x and the stack
    alignment stk_aligned_x from it. *)
@@ -368,7 +370,7 @@ qtight S.
    the wild traces the segment's own allocator calls may store (YG01.v wild_part; a fixed trace is never wild).
    ajournal_x is the journal at the empty budget, the form of every function with no wild site: Coq has no default
    arguments, so the budget WS is a parameter of ajournal_xw and ajournal_x is ajournal_xw at WS = []; every
-   statement that names ajournal_x keeps its text except ajournal_x_after_write (its premise `st_depot S' = st_depot Sc`, :1091). Read a journal through the projections ajx_* below, never by a
+   statement that names ajournal_x keeps its text except ajournal_x_after_write (its premise `st_depot S' = st_depot Sc`, :1085). Read a journal through the projections ajx_* below, never by a
    positional destruct. ajournal_xb is the journal's body: the entry ghost set Hp occurs in no conjunct, so the
    projections are stated over ajournal_xb, whose every argument occurs in its body (Coq infers each of them from a
    journal hypothesis of any of the three forms). ajournal_xbR is the body over a world relation R (the fourth
@@ -2273,7 +2275,7 @@ exact (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 H6))))).
   destruct (al_shadow _ _ L ly S W mem md b n HAR Hin) as [H1 H2]. split; [exact H1 | intros _; exact H2].
 - intros ly S Hp W mem md p n a HAR Hin Ha. exact (Ltail ly S W mem md p n a HAR Hin Ha).
 - intros ly S Hp W mem md HAR. exact (Lconst ly S W mem md HAR).
-- (* field 17: ly_img covers every segment (ALedger's al_img, as FCiface.v:186), and a live fake frame lies at or
+- (* field 17: ly_img covers every segment (ALedger's al_img, as FCiface.v:187), and a live fake frame lies at or
      above the image's top: the fake stack is disjoint from ly_img (YG0s.frame_facts), starts at or above 4096
      and is longer than kImgLo (= fst (ly_img ly), layout_ok's lo_img), so it cannot start below the image's end *)
   intros ly S Hp W mem md HAR. pose proof HAR as (M & LG & _). split.
@@ -2286,7 +2288,7 @@ exact (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 H6))))).
       unfold kImgLo, kFakeStackSize in *. split; [lia | left; lia]. }
     pose proof (Z.mul_nonneg_nonneg cid (2 ^ 20) ltac:(lia) ltac:(lia)) as CN.
     unfold frame_addr, kFakeFramesOff in *. lia.
-- (* field 18: the layout is layout_ok, ARm's am_layout (as FCiface.v:185) *)
+- (* field 18: the layout is layout_ok, ARm's am_layout (as FCiface.v:186) *)
   intros ly S Hp W mem md HAR. exact (am_layout _ _ _ _ (proj1 HAR)).
 - (* field 19: YG0s.frame_facts' first conjunct *)
   intros ly S Hp W mem md cid pos (M & _) Hin. exact (proj1 (YG0s.frame_facts B ly S _ cid pos M Hin)).

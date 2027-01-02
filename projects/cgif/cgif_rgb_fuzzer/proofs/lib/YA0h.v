@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the asan start-up section stated over the run's ProcInput in place of its separate argv, envp, fs, uid, hwcap and other fields, with the launch premises valid_launch and entry_launch_ok_va in place of entry_stack_fits and the recorded-kernel premise on the run's kernel; SINV0, argH0, E0, FULL0 and model0 over the input and the mmap base; the run's CONFIG_RSEQ flag passed to x_stmt, check, init_acs_of_g and check_sound; the start-up munmap node node_munmap2, which may refuse or cut, discharged; and SINV0_sp0's projection named for node_brk2_sound; valid_input's channel-reader conjunct Hrdr, which init_cs_ok_g takes for cs_ok's new co_rdr field). *)
+(* Modified by Theorem Labs, 2026-12: asan_check_from follows projects/curl/fuzz_bufq/proofs/lib/R/Reusable/YA0h.v to apply check soundness from an intermediate state, with this unit's ProcInput and CONFIG_RSEQ flag; the start-up theorems keep their statements. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -166,6 +167,31 @@ intros id args. unfold XNG. destruct (Nat.eqb id XN_SPLITVIS); [eapply xn_splitv
 destruct id as [|i].
 - eapply xn_havoccell_sound; eauto.
 - apply XN1_sound.
+Qed.
+Lemma asan_check_from : forall cs p s E R FULL model,
+check segs IT0 A NX0G LIM (APC.rseq_z (kb_rseq (in_kernel inp))) (XNG segs XN1) XE0 XB0 HS hole_le KC0 BFUEL FUEL None cs p = COk s ->
+lv p = true -> cs_ok segs A LIM TOP SINV argH FSQ E cs R FULL model ->
+srealizes segs (cfg_of segs R (pc cs) FULL model) (sd HOLES t_nil E (m_fs model) s).
+Proof.
+clear startup_cert startup_live startup_plan startup_shape.
+assert (NSYS : forall y, sys_stmt segs A NX0G LIM TOP SINV argH FSQ y) by (eapply node_sys_sound; eauto).
+assert (SSP : forall E M, SINV E M -> uE E e_sp0 = TOP + 8388608)
+by (intros E M H; exact (proj1 (SS1 E M H))).
+assert (NBRK : brk2_stmt segs A NX0G LIM TOP SINV argH FSQ) by (eapply node_brk2_sound; eauto).
+assert (NMM2 : mm2_stmt segs A NX0G LIM TOP SINV argH FSQ (node_mmap2g A NX0G LIM)) by (eapply node_mmap2g_sound_OBL; eauto).
+assert (NMIN : forall hole, mm3_stmt segs A NX0G LIM TOP SINV argH FSQ (node_mmapin_g A LIM hole)) by (eapply node_mmapin_g_sound_OBL; eauto).
+assert (NMIN2 : mm2_stmt segs A NX0G LIM TOP SINV argH FSQ (node_mmapin2_g A LIM)) by (eapply node_mmapin2_g_sound_OBL; eauto).
+assert (NMPR : mm2_stmt segs A NX0G LIM TOP SINV argH FSQ (node_mprotect2g A LIM)) by (eapply node_mprotect2g_sound_OBL; eauto).
+assert (NMUN : mm2_stmt segs A NX0G LIM TOP SINV argH FSQ (node_munmap2 A)) by (eapply node_munmap2_sound; eauto).
+assert (NEXIT : exit_stmt segs A LIM TOP SINV argH FSQ) by (eapply node_exit_sound; eauto).
+assert (NJOIN : join_stmt segs A NX0G LIM TOP SINV argH FSQ) by (eapply node_join_sound; eauto).
+intros cs p s E R FULL model Hc Hlv HC.
+exact (check_sound segs IT0 IT0_ok A NX0G LIM TOP (APC.rseq_z (kb_rseq (in_kernel inp))) HS (XNG segs XN1) XE0 XB0
+SEGS_wx SEGS_in_hull TOK HULL_ok SHADOW_ok SINV argH AH AA SF SA
+HOLES HOLES_agree HOLES_nil hole_le HOLES_le FSQ KC0
+NSYS NBRK NMM2 NMIN NMIN2 NMPR NMUN NEXIT node_x_sound_all NJOIN XNG_sound
+(XE0_sound _ _ _ _ _ _ _ _) (XB0_sound _ _ _ _ _ _ _ _) HOLES_sound
+FUEL BFUEL None p cs s Hc true E R FULL model t_nil HC I eq_refl Hlv).
 Qed.
 Theorem asan_startup_gen :
 srealizes segs (cfg_of segs (R0 sp) (a_entry A) (FULL0 A ph sp rdraw mbase inp)

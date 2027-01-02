@@ -29,6 +29,25 @@ Local Open Scope Z_scope.
 Local Notation mem := (word -> option byte).
 Local Notation wz := (Z_to_bv 64).
 
+(** Linear arithmetic only on a goal that is built from comparisons and equalities of integers or naturals and does not
+    mention the credit compaction cr_compaN (that goal is closed once cr_compaN is unfolded). *)
+Local Ltac fl_ar T :=
+  lazymatch T with
+  | ?A /\ ?B => fl_ar A; fl_ar B
+  | ?A \/ ?B => fl_ar A; fl_ar B
+  | ~ ?A => fl_ar A
+  | @eq Z _ _ => idtac
+  | @eq nat _ _ => idtac
+  | Z.le _ _ => idtac
+  | Z.lt _ _ => idtac
+  | Z.ge _ _ => idtac
+  | Z.gt _ _ => idtac
+  | le _ _ => idtac
+  | lt _ _ => idtac
+  | ge _ _ => idtac
+  | gt _ _ => idtac
+  end.
+Local Ltac fl_lia := lazymatch goal with |- context [cr_compaN] => fail | |- ?G => fl_ar G end; lia.
 (** A C int below 5 as an unsigned word is in 0..4. *)
 Lemma int_umod_le4 : forall v, - 2 ^ 31 <= v < 2 ^ 31 -> v mod 18446744073709551616 <= 4 -> 0 <= v <= 4.
 Proof.
@@ -1277,9 +1296,9 @@ Proof using Hcomp Hzero HPHI0 HKC HC Hcri Hlvzc Hfkc Hfkz Hnobs Hwr_frame Hstk_c
            rewrite <- EA1 in Hwc3. rewrite EA2.
            apply (gzflush_tail g g1 s s' m c lo flush (CF (Some g) + cr_of FGz_error) Σ Σ' (fun _ => True)
                     (cfg_model cf') c3' ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 ms5);
-             try assumption; try lia; try exact fdfs_only_true; try exact mat_stable_true.
+             try assumption; try fl_lia; try exact fdfs_only_true; try exact mat_stable_true.
            all: try exact (Hwok g eq_refl Hmw).
-           all: try (unfold cr_compaN; lia).
+           all: try (unfold cr_compaN; fl_lia).
            all: try congruence.
            all: try (rewrite Hfr', Hfr1'; lia).
            all: try (rewrite (rt_ceil_vsh RT Σ Σ' (eq_trans Hvsh' Hvs1)); lia).

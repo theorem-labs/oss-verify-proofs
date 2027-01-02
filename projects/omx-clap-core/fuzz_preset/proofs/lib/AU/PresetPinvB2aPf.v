@@ -13,6 +13,7 @@
    ends and re-run with lib/Reusable/YA0oInv.v's srr_run_with_inv / srr_run_to_with_inv at P := memnorm
    (YSRrMemnorm.srr_inv_laws_memnorm_k); the openat node and the hand steps keep the memory.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -46,11 +47,11 @@ Hypothesis HDIR : dir_arm_tfa_cf B.
 Variables (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw)
 (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
 (* The entry stack is TOP-anchored at 75d69e00: [YP08.z_strs] counts DOWN from
-   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:200-203 against
-   YP08.v:494-505, where [zsp] and [ztop] are two different abbreviations and
-   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:756-761).  So this
+   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (common/Reusable/YP08.v, where
+   [zsp] and [ztop] are two different abbreviations and
+   [layout_facts]'s fourth and seventh conjuncts separate them).  So this
    section carries the entry draw, and with it the launch premises YP08's own section header
-   now takes (YP08.v:477-493).  Premise order and names copied from the ported donor
+   now takes (its Section [t]).  Premise order and names copied from the ported donor
    YL0q Section b / YL0p.v:39-45: [Hsp Hargv Hva Hve Hvl Hlau Hvi], with
    [entry_stack_fits] DROPPED -- [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722) and nothing here consumed it as a

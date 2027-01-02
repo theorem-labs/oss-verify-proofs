@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ErrnoApartS.v, with its module paths changed; 1 of its 93 lines of code is new or changed and 2 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 7 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 10 line numbers in comments corrected. *)
 (* errno lies apart from the zones the secondary Allocate path frames out (AGif4: sfin, ifs_depot, ifs_post_grant).
 
    Moved here from ErrnoApart.v, names and statements unchanged: the secondary path's image facts
@@ -46,7 +49,7 @@ Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {IM : AImg}.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The secondary path (AImgS): sfin (AGif4.v:84-89) and ifs_post_grant's block (AGif4.v:313, :318).                *)
+(* The secondary path (AImgS): sfin (AGif4.v:88-93) and ifs_post_grant's block (AGif4.v:319, :324).                *)
 Section s. Context {IMS : AImgS}.
 
 (* Image fact: the secondary walk's depot zone. *)
@@ -55,7 +58,7 @@ forall B ly a, im_syms B -> layout_ok ly -> im_img_cover ly -> ims_dzone ly a ->
 (* Image fact: the shadow map, at and above its offset. *)
 Definition errno_apart_shadow_s : Prop :=
 forall B a, im_syms B -> ImgBaseAGS.SHBv <= a -> ~ (as_errno B <= a < as_errno B + 4).
-(* Image fact: an application zone (a kernel grant: AGif4.ifs_apart, AGif4.v:282). *)
+(* Image fact: an application zone (a kernel grant: AGif4.ifs_apart, AGif4.v:285). *)
 Definition errno_apart_zone3_s : Prop :=
 forall B x sz a, im_syms B -> ims_zone3 x sz -> x <= a < x + sz -> ~ (as_errno B <= a < as_errno B + 4).
 
@@ -66,7 +69,7 @@ intros HI B ly a TS LY IMG Hw. apply (errno_apart_thread HI B ly a TS LY IMG).
 unfold ImgBaseAGS.WINT in Hw. unfold kThreadObjSize, t_unwinding in *. lia.
 Qed.
 
-(* sfin's depot window DXz (AGif4.v:88). *)
+(* sfin's depot window DXz (AGif4.v:65). *)
 Lemma errno_apart_dx : errno_in_img -> errno_apart_dzone_s -> forall B ly sp0 a, im_syms B -> layout_ok ly ->
 im_img_cover ly -> ly_stk_lo ly + ImgBaseAGS.AFSTACK <= sp0 -> DXz ly sp0 a -> ~ (as_errno B <= a < as_errno B + 4).
 Proof.
@@ -75,14 +78,14 @@ intros HI HD B ly sp0 a TS LY IMG HSP Hw. unfold DXz in Hw. destruct Hw as [Hw|H
 - exact (HD B ly a TS LY IMG Hw).
 Qed.
 
-(* sfin's pointer-array commit QRz (grow arm, AGif4.v:88). *)
+(* sfin's pointer-array commit QRz (grow arm, AGif4.v:92). *)
 Lemma errno_apart_qr : errno_in_img -> forall B ly res a, im_syms B -> layout_ok ly -> im_img_cover ly ->
 0 <= res -> QRz ly res a -> ~ (as_errno B <= a < as_errno B + 4).
 Proof.
 intros HI B ly res a TS LY IMG Hr Hq. apply (errno_apart_Q HI B ly a TS LY IMG). unfold QRz in Hq. lia.
 Qed.
 
-(* ifs_post_grant's block [Uv mb, + req_size n) (AGif4.v:313, :318), inside the granted map [mb, mb + MSv n). *)
+(* ifs_post_grant's block [Uv mb, + req_size n) (AGif4.v:319, :324), inside the granted map [mb, mb + MSv n). *)
 Lemma errno_apart_blk_s : errno_apart_zone3_s -> forall B n mb a, im_syms B -> ims_zone3 mb (ImgBaseAGS.MSv n) ->
 0 <= n -> ImgBaseAGS.Uv mb <= a < ImgBaseAGS.Uv mb + req_size n -> ~ (as_errno B <= a < as_errno B + 4).
 Proof.
@@ -97,7 +100,7 @@ End s.
 (* The secondary path's instance windows (AImgS's geometry, AGImg's instance window). *)
 Section gs. Context {AG : AGImg} {IMS : AImgS}.
 
-(* sfin's instance windows WINI (AGif4.v:87 via WIN). *)
+(* sfin's instance windows WINI (AGif4.v:91 via WIN). *)
 Lemma errno_apart_wini_s : errno_apart_inst_ag -> forall B regs0 n a, im_syms B ->
 ag_inst_ok (bv_unsigned (getr regs0 11)) -> 0 <= n <= MALLOC_MAX ->
 ImgBaseAGS.WINI regs0 n a -> ~ (as_errno B <= a < as_errno B + 4).
@@ -116,7 +119,7 @@ unfold ImgBaseAGS.WINI, ImgBaseAGS.BSLv, ImgBaseAGS.LGv in Hw.
 unfold o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats in Hw. lia.
 Qed.
 
-(* sfin's window WIN (AGif4.v:87). *)
+(* sfin's window WIN (AGif4.v:91). *)
 Lemma errno_apart_win_s : errno_in_img -> errno_apart_shadow_s -> errno_apart_zone3_s -> errno_apart_inst_ag ->
 forall B ly regs0 n idx mb a, im_syms B -> layout_ok ly -> im_img_cover ly ->
 ly_stk_lo ly + ImgBaseAGS.AFSTACK <= bv_unsigned (getr regs0 2) ->

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the heap interface's stack-bottom premise hiA_bot <= lo: jo_new_object_A3_stmt and lh_kchar_table_new_A3_cps take it after alloc_ceiling <= lo). *)
+(* Modified by Theorem Labs, 2026-12: two proofs that a table size is in the list of sizes point at its first entry in place of a tauto over the whole context; no statement changed. *)
 
 From Stdlib Require ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType State Run.
@@ -243,7 +244,7 @@ split; [assumption|]. split.
 split; [unfold lhnew_costB; cbn [bB charge]; lia|]. split; [cbn [bD charge uw_cost]; destruct u; cbn [uw_cost] in *; lia|].
 right. split; [exact Hr|]. exists [(r, 56); (q, 40 * 16)]. split; [| split; [exists q; reflexivity |]].
 * exists q, 16, [], (init_svs 16 16). split; [reflexivity|]. split; [reflexivity|].
-split; [| split; [exact SL16 | split; [| split; [constructor | split; [cbn; tauto | split; [cbn; lia | rewrite init_svs_length; lia]]]]]].
+split; [| split; [exact SL16 | split; [| split; [constructor | split; [left; reflexivity | split; [cbn; lia | rewrite init_svs_length; lia]]]]]].
 -- unfold lh_hdr, lh_hdrf. cbn [length Z.of_nat hd_of tl_of nth_error].
 match goal with H : rw_cells asegs _ r (?c1 :: ?c2 :: ?c3 :: ?rest) |- _ =>
 apply (rw_cells_recast_prefix asegs _ r [c1; c2; c3] [C4 (Z_to_bv 64 16); C4 (Z_to_bv 64 0); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0)] rest) in H;
@@ -809,7 +810,7 @@ split; [assumption|]. split.
 split; [unfold lhnew_costB; cbn [bB charge]; lia|]. split; [cbn [bD charge uw_cost]; destruct u; cbn [uw_cost] in *; lia|].
 right. split; [exact Hr|]. exists [(r, 56); (q, 40 * 16)]. split; [| split; [exists q; reflexivity |]].
 * exists q, 16, [], (init_svs 16 16). split; [reflexivity|]. split; [reflexivity|].
-split; [| split; [exact SL16 | split; [| split; [constructor | split; [cbn; tauto | split; [cbn; lia | rewrite init_svs_length; lia]]]]]].
+split; [| split; [exact SL16 | split; [| split; [constructor | split; [left; reflexivity | split; [cbn; lia | rewrite init_svs_length; lia]]]]]].
 -- unfold lh_hdr, lh_hdrf. cbn [length Z.of_nat hd_of tl_of nth_error].
 match goal with H : rw_cells asegs _ r (?c1 :: ?c2 :: ?c3 :: ?rest) |- _ =>
 apply (rw_cells_recast_prefix asegs _ r [c1; c2; c3] [C4 (Z_to_bv 64 16); C4 (Z_to_bv 64 0); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0)] rest) in H;

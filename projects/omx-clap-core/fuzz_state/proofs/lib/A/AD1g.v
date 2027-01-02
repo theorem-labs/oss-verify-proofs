@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1g.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: GENERATED rows: the lower page bounds of TFIB_RANGES' KRange (EVar 273/275/424/500/501/254/109) and of the lemmas uQ uC uF uNB uSB u254 u109 are the bounds all 50 collected hand-off states of A/AB01.v carry (1533 = fuzz_state.asan's image end 0x5fd000 >> 12; the upper bounds already agreed), set by a Theorem Labs lane's ad1g_ranges.py. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/A/AD1g.v). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; checks by computation run once, as a VM cast in the kernel, not twice; slow calls
+   of lia get only the facts that they need; lia and tauto get no hypothesis where they need none. *)
 (* Read from: fuzz_state.asan (omx-clap-core/fuzz_state asan) sha256 64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0; unstripped twin sha256 7c4afaee248b8017a370860e6a03a41f552f7666067c565774544e0b8115b23b *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -154,6 +157,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16515072) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -916,18 +921,21 @@ destruct Ho as [-> | ->]; unfold eoff; cbn [Z.eqb]; change (0 / 4096) with 0 in 
 + rewrite uE_add; rewrite ?(uE_litv E 4096); lia.
 - cbn [map TFIB_TAIL12] in Ht.
 destruct Ht as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]]]]]];
-first [ exfalso; apply (NE dF); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dD); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dC); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dT); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dQ); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dP); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dHigh); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dGap); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| exfalso; apply (NE dLow); [rewrite KNOWN_eq; cbn; tauto | reflexivity]
-| change (dmm (mk e292 4096 KRW)) with d292; unfold d292; rewrite u_snd_dm, u_fst_dm by lia; lia
-| change (dmm (mk e254 3727360 KRW)) with d254; unfold d254; rewrite u_snd_dm, u_fst_dm by lia; lia
-| change (dmm (mk e109 65536 KRW)) with d109; unfold d109; rewrite u_snd_dm, u_fst_dm by lia; lia ].
+first [ exfalso; apply (NE dF); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dD); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dC); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dT); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dQ); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dP); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dHigh); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dGap); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| exfalso; apply (NE dLow); [rewrite KNOWN_eq; cbn; (clear; tauto) | reflexivity]
+| change (dmm (mk e292 4096 KRW)) with d292; unfold d292; rewrite u_snd_dm, u_fst_dm by (clear; lia);
+(clear - R292; lia)
+| change (dmm (mk e254 3727360 KRW)) with d254; unfold d254; rewrite u_snd_dm, u_fst_dm by (clear; lia);
+(clear - R254; lia)
+| change (dmm (mk e109 65536 KRW)) with d109; unfold d109; rewrite u_snd_dm, u_fst_dm by (clear; lia);
+(clear - R109; lia) ].
 Qed.
 Lemma extra_facts : Forall (fun e => YG0f.page_aligned (fst e) /\ 0 < snd e <= 2 ^ 24 /\ 4096 <= fst e /\ fst e + snd e <= ASAN_CEIL
 /\ (fst e + snd e <= kLowShadowBeg \/ kHighMemBeg <= fst e)) extra.
@@ -1287,9 +1295,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x5ed000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).

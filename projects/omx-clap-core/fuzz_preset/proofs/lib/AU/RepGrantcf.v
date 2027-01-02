@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/RepGrantcf.v (file sha256 ee1b793f286c) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepGrantcf.v (cf refill round 3; file sha256 c23f271ec80e) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, RepF4Append's relation side): a placement witness for the errbuf mmap
    of __asan::AppendToErrorMessageBuffer (RepIFcf.append_spec_cf), from the cf relation alone.  It is half (A) of
    RepF4Append's slice premise errb_map_fits_cf: a grant exists, so the MmapOrDie refusal branch needs only the
@@ -14,9 +15,9 @@
    ifs_grant_w_cf is stated over ImgBase's im_segs (an AImg instance) and this walk's segments are tfibsegs.
    Its four ledger facts are ALedger_cf's alc_img / alc_reserved / alc_top / alc_cover word for word: alc_cover's
    zone list lazy_zones ly ++ sec_extents ly S ++ errb_zone ly S is ledger_cover's lazy_zones ly ++ zs at
-   zs := sec_extents ly S ++ xs_cf ly S (errb_zone := xs_cf, YG0ncf.v:109), so nothing is weakened.
+   zs := sec_extents ly S ++ xs_cf ly S (errb_zone := xs_cf, YG0ncf.v:105), so nothing is weakened.
    The live count needs ONE more than CfParams' cf_sec_live_ok (cf_sec_live_max <= cf_place_limit) gives, because
-   xs_cf adds up to one extent: that is CfParams' field cf_sec_live_place_lt (YGcfNames.v:135, added for this). *)
+   xs_cf adds up to one extent: that is CfParams' field cf_sec_live_place_lt (YGcfNames.v:136, added for this). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

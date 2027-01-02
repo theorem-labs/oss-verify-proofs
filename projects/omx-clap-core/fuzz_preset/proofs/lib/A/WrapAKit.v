@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image A (asan, pin d83eb25dbf0d, unstripped twin f0d2e8d40c7e),
    the kit the interceptor walks (WrapMallocA*.v, WrapFreeA*.v) take their seeds from: the facts cgif's free / malloc
-   site files read off cgif's ARm, read here off ARcf's ARmcf (YG0ncf.v:89-116) and ALedger_cf (YG0ncf.v:254).
+   site files read off cgif's ARm, read here off ARcf's ARmcf (YG0ncf.v:89-116) and ALedger_cf (YG0ncf.v:255).
    The image-A twin of lib/AU/WrapBKit.v (a Theorem Labs lane, image B), with the SAME lemma names.
    Ported BY STATEMENT, each from its image-A donor, with ARm -> ARmcf (am_const -> amc_const, am_cells -> amc_cells
    over acells_cf, am_layout -> amc_layout) and ALedger -> ALedger_cf (al_img -> alc_img):
    - cf_const_lookup / cf_const_lookup_sym: AF0x.v:210-229 tfib_const_lookup / tfib_const_lookup_sym;
    - cf_cell_state / cf_unwinding_val: AFg3.v:63-73 cell_state / unwinding_val (thread_cells is acells_cf's ninth
-     part, as it is acells' ninth, YG0n.v:119-122, YG0ncf.v:50-53);
+     part, as it is acells' ninth, YG0n.v:119-122, YG0ncf.v:51-54);
    - img_cover_of_ledger_cf: AF0x.v:58-65 img_cover_of_ledger (the image's segments Asan.Asan_segment_000 /
      Asan_segment_003, as the donor reads them);
    - HIGH_cf / SX_cf: AFf0.v:63-68 SX and :105-124 HIGH, whose proofs read only layout_ok and img_cover.

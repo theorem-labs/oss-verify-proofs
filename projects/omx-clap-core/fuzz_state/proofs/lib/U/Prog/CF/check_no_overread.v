@@ -6,33 +6,39 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/CF/past_nul.v, with its module paths and module names changed; 715 of its 794 lines of code are new or changed and 580 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/CF/check_as_written.v, with its module paths, module names, addresses and numbers changed; 1718 of its 1788 lines of code are new or changed and 724 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 10 other modules in place of removed files with the same code; AllocSlots and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; named definitions are unfolded by cbv, not by cbn. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import B.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memcpy_c memset_c bcmp_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import past_nul_c past_nul.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import check_no_overread_blocks check_no_overread_cmp.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import MemNorm.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YL01 YI04 YO10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract AllocSlots.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YL01 YI04 YO10.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract AllocSlots.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger LedgerFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState WriterSpec.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import HStateRoom.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import fuzz_free_c preset_base64_decode_c check_no_overread_c check_reject_clean_starved.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import HStateRoom CFS KindBGlueCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import fuzz_free_c preset_base64_decode_c
+  check_no_overread_c check_reject_clean_starved ContractCF FrameCF.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpecFacts.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition xin (E : list (Z * Z)) (y : Z * Z) : bool :=
   existsb (fun e => (fst e =? fst y) && (snd e =? snd y)) E.
 
@@ -1858,8 +1864,8 @@ End C.
 (* Every block the function makes is given back: the bound returns. *)
 Lemma cno_nor_rb : forall b n ok, hs_rb b (nor_ops n ok) = b.
 Proof.
-  intros [l y c] n [|]; unfold nor_ops, dec_ops, dec_free_ops; cbn [app hs_rb];
-    unfold sb_malloc, sb_free; cbn [sb_live sb_bytes sb_cap]; f_equal; lia.
+  intros [l y c] n [|]; cbv beta iota zeta delta [nor_ops dec_ops dec_free_ops app hs_rb sb_malloc sb_free sb_live
+    sb_bytes sb_cap]; f_equal; lia.
 Qed.
 
 Section T.

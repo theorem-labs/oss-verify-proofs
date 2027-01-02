@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas hs_if_some_ok, base_asan_of and base_asan_rc, which no proof uses,
+   are taken out; files that nothing here uses are no longer loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -10,8 +12,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.World Require
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanTablesA AsanStartup
   StartupHSAsan StartupPlanAsan AsanStartupCert AsanRenumLarge StartupPlanAsan727 StartupHSAsanLarge727.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import RT_iface RT_rep D_libiface I_iodefs L_libA TopA_iodefs RT_io TopA_start TopA.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import ProofBase TopLevelA.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Spec.ProgNoEnomem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import TopLevelA.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require TargetSafeR.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.FO Require FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -34,10 +35,6 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma hs_ok_3000_r1 : hs_all_ok (rseq_z true) HS_asan727_3000_r1 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Lemma hs_if_some_ok : forall (P : acs -> Prop) (b : bool) (s : acs) (r : option acs) (ch : acs),
-  P s -> (r = Some ch -> P ch) -> (if b then Some s else r) = Some ch -> P ch.
-Proof. intros P b s r ch Ps Pr H. destruct b; [injection H as <-; exact Ps | exact (Pr H)]. Qed.
-
 Lemma HS_asan727_ok : forall b h ch, HS_asan727 (rseq_z b) h = Some ch -> hs_all_ok (rseq_z b) ch = true.
 Proof.
   intros b h ch H. unfold HS_asan727 in H.
@@ -51,27 +48,8 @@ Qed.
 Lemma startup_shape_holes : holes_only startup_shape = true.
 Proof. reflexivity. Qed.
 
-Theorem base_asan_of : rt_contracts RTA -> (forall Σ m, ART RTA Σ m -> io_consts m) -> fuzz_one_cps RTA OUT_repA ERR_repA IO_FPA LIB_A ->
-  ckexit_contract RTA OUT_repA ERR_repA (D_trdefs.XCB X_xdefs.XENVA X_xdefs.XENV_FPA) ->
-  TargetSafeR.NoCkFail ->
-  impl_P_stmt ->
-  strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
-    (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs)
-    (mkImage Tgt_compress_fuzzer_asan.M.loaded_segments Tgt_compress_fuzzer_asan.M.init_pc Tgt_compress_fuzzer_asan.M.phdrs).
-Proof.
-  intros RC IOC FUZZ CKX NoCk IMPLP.
-  exact (base_asan_of_cert IT0 IT0_ok HS_asan727 startup_plan727 startup_shape KC0 BFUEL FUEL startup_cert startup_shape_holes HS_asan727_ok
-           RC IOC FUZZ CKX NoCk IMPLP Spec.ProgNoEnomem.prog_no_enomem_P_2G).
-Qed.
-
-Theorem base_asan_rc : rt_contracts RTA -> fuzz_one_cps RTA OUT_repA ERR_repA IO_FPA LIB_A -> ckexit_contract RTA OUT_repA ERR_repA (D_trdefs.XCB X_xdefs.XENVA X_xdefs.XENV_FPA) -> TargetSafeR.NoCkFail -> impl_P_stmt ->
-  strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
-    (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs)
-    (mkImage Tgt_compress_fuzzer_asan.M.loaded_segments Tgt_compress_fuzzer_asan.M.init_pc Tgt_compress_fuzzer_asan.M.phdrs).
-Proof. intros RC FUZZ CKX NoCk IMPLP. exact (base_asan_of RC rta_io FUZZ CKX NoCk IMPLP). Qed.
-
 (** The halting reading at any budget from [AsanInit.LIMIT] up:
-    [halts_A_lim] at the startup certificate, as [base_asan_of] reads [base_asan_of_cert]. *)
+    [halts_A_lim] at the startup certificate. *)
 Theorem halts_asan_rc_lim : rt_contracts RTA -> fuzz_one_cps RTA OUT_repA ERR_repA IO_FPA LIB_A ->
   ckexit_contract RTA OUT_repA ERR_repA (D_trdefs.XCB X_xdefs.XENVA X_xdefs.XENV_FPA) ->
   forall lim, AsanInit.LIMIT <= lim -> forall en inp,

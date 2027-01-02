@@ -16,8 +16,8 @@ then `oft generate --skip-shared` lists `OSSVerify.Common` in its proofs'
 and its library's `dune` files. Such a harness requires each module of it in
 one of the two forms that can name nothing but `common/`:
 `From OSSVerify.Common Require Import X.` or
-`Require Import OSSVerify.Common.X.`. `oft lint` and `oft check` count no
-other form as a use, so a harness whose only `Require` of the library is
+`Require Import OSSVerify.Common.X.`. `oft check` counts no other form as a use,
+and `oft lint` does not look at it. So a harness whose only `Require` of the library is
 `From OSSVerify Require Common.X.` (which Rocq could also find as the
 harness's own `lib/Common/X.v`) is refused while it holds `uses-common`. Every
 `.v` file of `common/` is held to the same rules as a proof (below). `Proof.v`
@@ -62,8 +62,8 @@ may change both:
   proof of a statement uses yet is checked when the list names it. A whole
   program's library must have the list, and an empty list names no lemma.
 - `proofs/lib/dependencies.yaml` names the dependencies that the proofs of the
-  unit may read. Today the one dependency is the model gateway's formal model,
-  `dev/gateway-model` (below).
+  unit may read. The one dependency that it may name is the model gateway's
+  formal model, `dev/gateway-model` (below), which the tree does not hold today.
 
 ## What a proof may use
 
@@ -84,9 +84,15 @@ attribute as one, although Rocq opens it: use one with no such attribute),
 carry a `deprecated` or `warn` attribute (`#[...]` or the
 `Attributes` command), go back in the file with `Reset`, load a plugin, touch
 files or switch a checker off; `oft lint` refuses those on sight (its
-`proofs` rule), and what the wrapper's `Print Assumptions` lists, every entry
-checked against [toolchain/allowed-axioms.txt](../toolchain/allowed-axioms.txt),
-is the authority. Lint's limit on attributed Sections and Modules has two more
+`proofs` rule). `oft check` checks every entry that the wrapper's
+`Print Assumptions` lists against
+[toolchain/allowed-axioms.txt](../toolchain/allowed-axioms.txt). A proof must
+pass both ([trust.md](trust.md)). For now lint refuses one axiom of the allowed list,
+`propositional_extensionality`, and the library file that states it,
+`PropExtensionality`: it takes neither name in any Rocq file of the repository,
+outside comments and strings ([checking.md](checking.md#axioms) says why).
+`PropExtensionalityFacts` does not load the axiom, and passes.
+Lint's limit on attributed Sections and Modules has two more
 effects, both intended. For lint, the `End` of an attributed one closes the
 Section or Module around it, so lint can refuse a `Variable`, `Hypothesis` or
 `Context` after that `End`, also one that Rocq reads inside a Section. And lint
@@ -114,10 +120,64 @@ in `_seal_t`: those module types can declare their Parameters as axioms.
 It reads the whole sentence, ignoring comments and strings but not `@{...}`
 universe annotations, and joins qualified names across Rocq's blanks around
 dots. So it also refuses a listed name that includes nothing there and adds
-no axiom: one used bare in a term (`S` in `Include Base with Definition n :=
-S O.`), a universe (`t@{Typ}`) or the type of a functor's parameter (`Typ` in
-`Module Type T (X : Typ with Definition t := nat).`). For a term, define it
-first in a `Definition` of its own and name that definition in the sentence.
+no axiom: one used bare in a term (`S` in `Module Type U := Base with
+Definition n := S O.`), a universe (`t@{Typ}`) or the type of a functor's
+parameter (`Typ` in `Module Type T (X : Typ with Definition t := nat).`). For
+a term, define it first in a `Definition` of its own and name that definition
+in the sentence.
+In every `.v` file of the repository, `with Definition` may stand only in a
+sentence that begins with `Module Type`. After `Module M : T with Definition
+x := c.`, a `vm_compute` that reaches `M.x` can stop with Rocq's anomaly
+"Missing VM index"
+([rocq#22449](https://github.com/rocq-prover/rocq/issues/22449)). Name the
+type first (`Module Type T' := T with Definition x := c.`), then use `T'`
+(`Module M <: T'.`). Where `c` names a functor's own parameter, give the named
+type that parameter too: `Module Type U' (X : T) := U with Definition y :=
+X.x.`, then `Module F (X : T) <: U' X.` Lint also refuses `with Definition` in
+places that give no anomaly: after `<:` and in a functor's parameter, which it
+cannot tell from a type that seals, and in an `Include`, so that the rule asks
+for the first words of a sentence alone. A type on `LIBRARY_MODULE_TYPES`
+cannot be narrowed by `with Definition` in a proof, because lint refuses the
+`Module Type` sentence that would name it.
+
+In every `.v` file of the repository, `Module M : T`, which makes a sealed
+module, is refused, and so is a functor whose result has a type after `:`, also
+after `Import` or `Export` and with `with Definition` or `with Module`. Write
+`Module M <: T`. No proof needs one but the sealed tie described above. Without
+it, each lemma's proof stands where a reviewer looks for it.
+
+Rocq works out the universes of a proof by itself, so a proof declares none. A
+cumulative inductive type is refused for now: Theorem's fork of Rocq has a
+change to such types, taken from
+[rocq#21773](https://github.com/rocq-prover/rocq/pull/21773), and that change
+has an open bug. In every `.v` file of the repository, outside comments and
+strings, lint refuses:
+
+- `Cumulative` and `Cumulativity` anywhere;
+- the commands `Universe`, `Universes` and `Constraint`;
+- `Polymorphic`, `Monomorphic` and `NonCumulative` before a command;
+- `Set` and `Unset` of an option whose name holds `Universe`, `Universes`,
+  `Polymorphic` or `Polymorphism`, `Printing Universes` among them;
+- `polymorphic` and `cumulative` in an attribute (`#[...]` or the `Attributes`
+  command), with any value (`#[universes(template)]` passes);
+- `@{...}` after a name, where the name is declared (`Definition f@{u}`) and
+  where it is used (`f@{Set}`, `Type@{u}`), and any `@{...}` that holds a `<` or
+  a `=`.
+
+Leave the annotation out. `Type@{L}` passes where L is one full name that begins
+with `OSSVerify.Proofs.` stdpp's `x =@{T} y` passes; where the type `T` holds a
+`<` or a `=`, give that type a name first.
+
+In every `.v` file, a comment starts after a blank or right after another
+comment, because lint and Rocq can read it in two ways otherwise. For the same
+reason, no string of a `Notation`, `Infix` or `where` holds a `"`, a `(` inside
+a token (but right after `.`, a backquote or `:`), or a token that ends in `.`
+(but `..`). In a `Tactic Notation` and a `Ltac2 Notation`, each string is one
+token. `tools/oft/lint-exceptions.yaml` lists the comments that stood without
+the blank before this rule: after a change adds the blank to one, lint reports
+its entry as unused, and a maintainer removes the entry.
+A goal selector before a brace names one goal, with no blank in the name,
+because lint and Rocq can read it in two ways otherwise.
 Nor may a proof set a wall-clock limit, which can fail a check on a loaded
 machine: no `Set Default Timeout`, no `Timeout` command, no
 Ltac `timeout` tactical, no Ltac2 `Control.timeout` or `Control.timeoutf`
@@ -258,7 +318,9 @@ command with it.
 
 The check that counts for a pull request is the one that CI runs, or a check
 of record that CI takes in its place ([checking.md](checking.md#what-ci-runs));
-these commands run the same check on your own machine.
+these commands run the same check on your own machine. A proof must also pass
+`oft lint`. Step 3 of [adding-a-proof.md](adding-a-proof.md#steps) gives its
+command.
 
 `--ulimit stack=-1:-1` gives Rocq the stack it needs ([checking.md](checking.md#stack-size)).
 

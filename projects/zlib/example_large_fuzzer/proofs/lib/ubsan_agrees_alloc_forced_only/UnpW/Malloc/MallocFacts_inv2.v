@@ -1,3 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Malloc/MallocFacts_inv2.v,
+   SHA-256 7a21114be19751c9cdc69a801d6d9d344a7942813305735f2c0deb77aef6dd5d, with the same code but for load lines and
+   folder names. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)

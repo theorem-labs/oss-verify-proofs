@@ -1,23 +1,31 @@
-(* reloc-zl14c 472c9f40da83772c4ba69094b6152f55 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/example_dict_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the faster step tactics of
+   asan_agrees_alloc_forced_only/Lib/WalkFast.v are loaded; a comment that says nothing about the proof is taken
+   out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Zg_infl_leave2.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Zg_infl_leave2.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_ikit Z_infl_defs Zg_infl_defs Z_infl_pure Z_infl_pure2 Zg_infl_pure Zh_kit Z_ukit Z_updwin_pure Z_updwin Zg_updwin_pure Zg_updwin_iface Z_infl_leave Zg_infl_leave Z_infl_leave2.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefUpdWin1 RefInflate_runA.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import InflateArms Inflate
+  RefInflateSafeD RefInflateSafeTY RefUpdWin1 RefInflate_runA.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-Definition updw_core_wlen := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P.Zg_infl_leave2.updw_core_wlen.
+Definition updw_core_wlen := OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P.Zg_infl_leave2.updw_core_wlen.
 
 Lemma leave_decideG : forall W X w mode x12 wsize o ms,
   ILVT W X w PC_LV_WIN (wz mode) x12 (wz (il_S (ix_L X))) (wz wsize) (wz o) ms ->

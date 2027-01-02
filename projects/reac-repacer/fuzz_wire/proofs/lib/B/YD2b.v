@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/B/YD2b.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> WireSyms. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the reader fact threaded through the read loop; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: other cited places in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -35,7 +36,7 @@ Variable B : asyms.
 Hypothesis HB : WireSyms B.
 Hypothesis ARL : AR_laws tfibsegs B.
 Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
-(* Shape copied from the in-tree ported donor YD1v.v:119-125 / YL0q.v Section b: binders
+(* Shape copied from the in-tree ported donor YD1v.v's [cannot_open_tfa] / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
@@ -49,7 +50,7 @@ Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v:214-215): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).

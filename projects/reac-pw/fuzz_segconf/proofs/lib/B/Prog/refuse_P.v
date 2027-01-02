@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/numberB.v, with its module paths and module names changed; 646 of its 709 lines of code are new or changed and 368 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3...): refuse's prefix
    walk, from the cut RB_PRE (0x894ac) through the two snprintf arms to the canonical cut state ss_txt at RB_TEXT
    (0x894e4), and on through refuse_Pt.v's rbp_txt (the vsnprintf call, checks 4 and 5, the UBSan traps T4 and T5,
@@ -145,11 +147,11 @@ Qed.
 Lemma rpp_br_ge : forall E ln, ew E 11 = Z_to_bv 64 ln -> 0 <= ln < 2 ^ 31 ->
 branch_taken BC_GE (sv_denot E (SLit 0)) (sv_denot E (SOff 11 0)) = (ln <=? 0).
 Proof.
-intros E ln H Hl. rewrite OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YO0c.branch_ge.
+intros E ln H Hl. rewrite OSSVerify.Common.Reusable.YO0c.branch_ge.
 change (bv_unsigned (sv_denot E (SLit 0))) with (U E (SLit 0)).
 change (bv_unsigned (sv_denot E (SOff 11 0))) with (U E (SOff 11 0)).
 rewrite U_lit by lia. rewrite (U_atom E 11 ln H) by lia.
-rewrite !OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YO0b.s64_small by lia.
+rewrite !OSSVerify.Common.Reusable.YO0b.s64_small by lia.
 destruct (Z.leb_spec ln 0); destruct (Z.ltb_spec 0 ln); cbn [negb]; first [reflexivity | lia].
 Qed.
 (* 64-bit words as the executor's terms leave them (trim_k.v's w64_mod / md_mul_lit) *)

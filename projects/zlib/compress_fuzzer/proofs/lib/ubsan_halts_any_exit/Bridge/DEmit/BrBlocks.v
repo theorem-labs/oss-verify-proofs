@@ -119,5 +119,3 @@ Proof.
       exists (snd (SDfl.deflate_trailer (DS.set_status s1 DS.FINISH_STATE))), t'.
       split; [exact Et'|]. split; [reflexivity | exact (dst_rel_strm _ _ _ _ Hs')].
 Qed.
-
-Print Assumptions br_blocks_finish.

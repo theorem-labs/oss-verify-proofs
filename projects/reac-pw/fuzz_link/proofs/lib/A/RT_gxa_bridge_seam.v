@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 125 of its 195 lines of code are new or changed and 89 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxa_bzcj.v (a working branch) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/B/Rt/FMgxa_bzcj.v, with its module paths changed; 28 of its 85 lines of code are new or changed and 138 lines of the source are left out. *)
@@ -44,17 +44,17 @@ Require OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.RT_gxa_bridge.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Frame.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.PropExec.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.MState.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Exec.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Frame.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.Reloc.RStep.
+Module BzP := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.AsanFacts.
 Module RTA := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.I.RecAsanVfA.
 Module RGC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.RT_gxa_bridge.

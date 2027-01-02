@@ -3,7 +3,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemma IMEM_regs, which no proof uses, is taken out; the faster step tactics
+   of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -15,6 +16,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_i
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned R_unwind_chain RT_iface D_defs D_kit D_clx I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ikit ZA_env ZA_ienv Z_dimgA Z_iimgA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -338,15 +340,6 @@ Lemma IMEMg_intro : forall fr X w m, fr X (w_r w) m -> isaved X m -> ifake X m -
 Proof. intros. unfold IMEMg, IREP. repeat (split; [first [assumption| split; assumption]|]). assumption. Qed.
 Definition IMEM_intro := IMEMg_intro iframe.
 Definition IMEML_intro := IMEMg_intro iframeL.
-
-Lemma IMEM_regs : forall X s c r r' m, IMEM X (mkW s c r) m ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> ir_next r' = ir_next r ->
-  IMEM X (mkW s c r') m.
-Proof.
-  intros X s c r r' m (HF & HR) E1 E2 E3 E4 E5. unfold IMEM, IMEMg in *. cbn [w_s w_c w_r] in *. split; [| rewrite E4; exact HR].
-  destruct HF as (j0 & j112 & j512 & j520 & HF). exists j0, j112, j512, j520. unfold iframe_cells, islots in *. cbv zeta in HF. cbv zeta.
-  rewrite E1, E2, E3, E4, E5. exact HF.
-Qed.
 
 Lemma IMEML_of_IMEM : forall X s c r r' m, IMEM X (mkW s c r) m ->
   ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> IMEML X (mkW s c r') m.

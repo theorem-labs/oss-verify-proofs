@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFip.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AFip.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFip.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFip.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -21,6 +23,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YB1w YE3d YFhy YFis YFhz YFho.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -276,6 +279,8 @@ apply (st_ok_pin_regU _ _ _ 19%bv (SOff aKL 0)) in HS;
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts sr_set] in HS;
 apply (YP03.st_ok_prune tfibsegs _ _ _ [] []) in HS;
 lazymatch type of HS with st_ok _ _ ?ss _ => replace ss with SS_L in HS by (vm_compute; reflexivity) end.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma segA : SRr tfibsegs W cfg0 (at_ST SS_L).
 Proof.
 pose proof Hwx_tfa as Hwx. pose proof SEED as HS.

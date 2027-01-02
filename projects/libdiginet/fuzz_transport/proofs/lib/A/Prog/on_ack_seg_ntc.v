@@ -7,6 +7,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths and module names changed; 987 of its 1030 lines of code are new or changed and 1037 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/m_rx_seg_head.v, with its module names changed; 1031 of its 1126 lines of code are new or changed and 935 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/diginet_session_wake_seg_ntc.v, with its module names and numbers changed; 773 of its 1107 lines of code are new or changed and 792 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* on_ack_seg_ntc: Lemma onack_ntc_piece : onack_ntc_stmt (lib/A/Prog/on_ack_segs.v), the notice piece of on_ack,
    offsets +0x180 .. +0x248 of the listing lib/A/Prog/DgnTransportList.v (fuzz_transport.asan 0x885ac .. 0x88674),
    then the after-notice cut +0x24c, which the onack_aft_at it is given closes.
@@ -67,7 +71,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -76,9 +80,9 @@ Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module WN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.WalkNotify.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -517,7 +521,7 @@ Ltac ont_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)

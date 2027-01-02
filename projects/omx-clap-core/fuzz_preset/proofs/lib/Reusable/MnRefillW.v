@@ -2,13 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: taken by path from proofs/cgif/cgif_file_fuzzer/lib/MnRefillW.v (a working branch, file sha256 b478ec0a403a), the generic cf instance layer, field round 3 part 3c; module paths changed only: 42 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 15 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    rule 24: no function proved (interface statements and window arithmetic over an abstract refill window; no machine
    walk is written).
 
    WHY.  AGif0n.AIfaceM.if_refill's post AGif0n.rleaf (AGif0n.v:254-269: view frame :262, raw frame :266, presence :267)
-   and its add-ons ErrnoG.rleaf_ev / rleaf_e (ErrnoG.v:399-430) and MnRefill.rleaf_em (MnRefill.v:41-57: :49 / :52 /
-   :55) fix the refill's stack window at ImgBaseAG.RSTACK = 1024 below the refill's sp.  A refill whose class-full path
+   and its add-ons ErrnoG.rleaf_ev / rleaf_e (ErrnoG.v:400-431) and MnRefill.rleaf_em (MnRefill.v:42-58: :50 / :53 /
+   :56) fix the refill's stack window at ImgBaseAG.RSTACK = 1024 below the refill's sp.  A refill whose class-full path
    reports (Printf / SharedPrintfCode frames) writes more than that, so if_refill is false for it whatever the refill
    text.
 
@@ -42,7 +44,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import AllocG ImgBase ImgBaseAG AGif0n.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoG MemnormT MnRefill YAkMemnorm.
-(* round 3: the read-only data predicate arodata_ok_cf (YG0dcf.v:76) reads CfImg's RELRO bounds *)
+(* round 3: the read-only data predicate arodata_ok_cf (YG0dcf.v:86) reads CfImg's RELRO bounds *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YGcfNames YG0dcf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -71,7 +73,7 @@ wle W W' /\ aregs_preserved regs regs' /\ same_io md md' /\
 (forall a, spZ regs - RW <= a < spZ regs -> apresent (w_H W') mem' a) /\
 getr regs' 10 = w64 (match pc_chunks (cache (snd r) cl) with [] => 0 | _ => 1 end).
 
-(* copy of ErrnoG.v:399-414 with ImgBaseAG.RSTACK -> RW *)
+(* copy of ErrnoG.v:400-415 with ImgBaseAG.RSTACK -> RW *)
 Definition rleaf_ev_w (RW : Z) (B : asyms) (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
 (AOX : alayout -> astate -> Z -> Prop) (lpost : astate -> Prop)
 (inst : Z) (ly : alayout) (S0 : astate) (n cl : Z) (W : world im_segs) (regs : bvmap 5 word) (mem : word -> option byte)
@@ -89,7 +91,7 @@ ErrnoG.errno_kept_v im_segs B W W' mem mem' /\
 (forall a, spZ regs - RW <= a < spZ regs -> apresent (w_H W') mem' a) /\
 getr regs' 10 = w64 (match pc_chunks (cache (snd r) cl) with [] => 0 | _ => 1 end).
 
-(* copy of ErrnoG.v:415-430 with ImgBaseAG.RSTACK -> RW *)
+(* copy of ErrnoG.v:416-431 with ImgBaseAG.RSTACK -> RW *)
 Definition rleaf_e_w (RW : Z) (B : asyms) (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
 (AOX : alayout -> astate -> Z -> Prop) (lpost : astate -> Prop)
 (inst : Z) (ly : alayout) (S0 : astate) (n cl : Z) (W : world im_segs) (regs : bvmap 5 word) (mem : word -> option byte)
@@ -107,7 +109,7 @@ ErrnoG.errno_kept B mem mem' /\
 (forall a, spZ regs - RW <= a < spZ regs -> apresent (w_H W') mem' a) /\
 getr regs' 10 = w64 (match pc_chunks (cache (snd r) cl) with [] => 0 | _ => 1 end).
 
-(* copy of MnRefill.v:41-57 with ImgBaseAG.RSTACK -> RW *)
+(* copy of MnRefill.v:42-58 with ImgBaseAG.RSTACK -> RW *)
 Definition rleaf_em_w (RW : Z) (B : asyms) (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
 (AOX : alayout -> astate -> Z -> Prop) (lpost : astate -> Prop)
 (inst : Z) (ly : alayout) (S0 : astate) (n cl : Z) (W : world im_segs) (regs : bvmap 5 word) (mem : word -> option byte)
@@ -173,7 +175,7 @@ amreal im_segs (rtree (chunk_class n) (set_nev (st_nev S0 + 1) S0)) W
   (cfg_at im_segs ag_refill regs mem (with_vm_backing (m_vm_lazy md0) mat md0))
   (rleaf_w RW ARX AOX lpost inst ly S0 n (chunk_class n) W regs mem (with_vm_backing (m_vm_lazy md0) mat md0)).
 
-(* copy of ErrnoG.ame_refill_v_t (ErrnoG.v:467-481) over rleaf_ev_w RW *)
+(* copy of ErrnoG.ame_refill_v_t (ErrnoG.v:468-482) over rleaf_ev_w RW *)
 Definition ame_refill_v_w_t : Prop :=
 forall inst ly S0 W mem0 md0 n (sp0 : Z) (regs : bvmap 5 word) (mem : word -> option byte) (mat : list word),
 ARX inst ly S0 W mem0 md0 -> rpre S0 n -> arodata_ok_cf im_segs B mem0 ->
@@ -191,7 +193,7 @@ amreal im_segs (rtree (chunk_class n) (set_nev (st_nev S0 + 1) S0)) W
   (cfg_at im_segs ag_refill regs mem (with_vm_backing (m_vm_lazy md0) mat md0))
   (rleaf_ev_w RW B ARX AOX lpost inst ly S0 n (chunk_class n) W regs mem (with_vm_backing (m_vm_lazy md0) mat md0)).
 
-(* copy of ErrnoG.ame_refill_t (ErrnoG.v:482-496) over rleaf_e_w RW *)
+(* copy of ErrnoG.ame_refill_t (ErrnoG.v:483-497) over rleaf_e_w RW *)
 Definition ame_refill_w_t : Prop :=
 forall inst ly S0 W mem0 md0 n (sp0 : Z) (regs : bvmap 5 word) (mem : word -> option byte) (mat : list word),
 ARX inst ly S0 W mem0 md0 -> rpre S0 n -> arodata_ok_cf im_segs B mem0 ->
@@ -209,7 +211,7 @@ amreal im_segs (rtree (chunk_class n) (set_nev (st_nev S0 + 1) S0)) W
   (cfg_at im_segs ag_refill regs mem (with_vm_backing (m_vm_lazy md0) mat md0))
   (rleaf_e_w RW B ARX AOX lpost inst ly S0 n (chunk_class n) W regs mem (with_vm_backing (m_vm_lazy md0) mat md0)).
 
-(* copy of MnRefill.amm_refill_t (MnRefill.v:77-91) over rleaf_em_w RW *)
+(* copy of MnRefill.amm_refill_t (MnRefill.v:78-92) over rleaf_em_w RW *)
 Definition amm_refill_w_t : Prop :=
 forall inst ly S0 W mem0 md0 n (sp0 : Z) (regs : bvmap 5 word) (mem : word -> option byte) (mat : list word),
 ARX inst ly S0 W mem0 md0 -> rpre S0 n -> arodata_ok_cf im_segs B mem0 ->
@@ -227,7 +229,7 @@ amreal im_segs (rtree (chunk_class n) (set_nev (st_nev S0 + 1) S0)) W
   (cfg_at im_segs ag_refill regs mem (with_vm_backing (m_vm_lazy md0) mat md0))
   (rleaf_em_w RW B ARX AOX lpost inst ly S0 n (chunk_class n) W regs mem (with_vm_backing (m_vm_lazy md0) mat md0)).
 
-(* copy of MnRefill.amm_refill_e (MnRefill.v:93-100) over RW *)
+(* copy of MnRefill.amm_refill_e (MnRefill.v:94-101) over RW *)
 Lemma amm_refill_w_e : amm_refill_w_t -> ame_refill_w_t.
 Proof.
 intros H inst ly S0 W mem0 md0 n sp0 regs mem mat H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 H11 H12 H13 H14 H15 H16 H17 H18 H19
@@ -347,7 +349,7 @@ Record AIfaceMw (B : asyms) (U : list Z -> astate -> Prop) (mt : Z -> list Z -> 
     AOX ly Sp a -> AOX ly (st_final Sp (chunk_class n) l off n tr z) a
 }.
 
-(* copy of ErrnoG.v:499-520 (ame_depot_miss_t) with the depot equation, as ifw_depot_miss *)
+(* copy of ErrnoG.v:500-521 (ame_depot_miss_t) with the depot equation, as ifw_depot_miss *)
 Definition ame_depot_miss_w_t (B : asyms) (U : list Z -> astate -> Prop)
 (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
 (dpost : Z -> alayout -> astate -> world im_segs -> list Z -> Z -> (word -> option byte) -> Prop) : Prop :=
@@ -373,7 +375,7 @@ SRr im_segs W (mkCfg (mkst regs (Z_to_bv 64 ag_depot_put) mem (seg_rom im_segs))
   (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a) /\
   dpost inst ly Sp W tr z mem').
 
-(* copy of ErrnoG.v:534-539 (AIfaceME) with the refill fields over RW and the depot field with the depot equation *)
+(* copy of ErrnoG.v:535-540 (AIfaceME) with the refill fields over RW and the depot field with the depot equation *)
 Record AIfaceMEw (B : asyms) (U : list Z -> astate -> Prop) (mt : Z -> list Z -> M sptr)
 (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
 (AOX : alayout -> astate -> Z -> Prop) (rpre : astate -> Z -> Prop) (nmax lmax : Z) (lpost : astate -> Prop)

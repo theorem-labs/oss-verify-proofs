@@ -1,23 +1,97 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2B/InfB_llfill.v, SHA-256
+   1d9cc44b64a48a09d05e961523c20ac9506d176a03854f9bf822a52ea858a49a; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr Bytes ZBridge Tac InitMem StoreFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More.
+Import Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac InitMem
+  StoreFast.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanCtrl.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells ABase ABytes AMalloc_iface AUri_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require BImg
+  Stdio_kitAndRtCells.
+Import BImg Stdio_kitAndRtCells.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface.
+Import C8_Iface.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import ABase.
+
+Import C8_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import ABytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothStatementsAndWalkKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require KitCore_general.
+Import KitCore_general.ABase BothStatementsAndWalkKit.AMalloc_iface.
+Import BothStatementsAndWalkKit.AUri_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AKit U2AArr.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2AShadow U2AKit
+  U2AArrAnd3More.
+Import U2AShadow U2AKit U2AArrAnd3More.U2AArr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AObj.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import U2AStore InfAGlue InfPure InfPure_type InfPure_w7 InfPure_table InfPure_itab InfPure_lenlens ItAPure.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import U2BObj U2BClient U2BIface InfBBase InfBKit InfB_w7base InfB_w6base InfB_w6kit U2BIface_fit2_draft InfB_itcall InfB_llcall.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import U2BKit U2BKit_p04 InfBTraps InfB_w6base InfB_w6garm.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require U2ABlobAndU2AStore
+  InfAGlue InfPure_entryAnd3More InfPure_type InfPure_w7 InfPure_table InfPure_cldAnd2More InfPure_codelensAnd2More
+  ItAPureAndItBridgeA.
+Import U2ABlobAndU2AStore.U2AStore
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfAGlue
+  InfPure_entryAnd3More.InfPure
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfPure_type InfPure_w7
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfPure_table
+  InfPure_cldAnd2More.InfPure_itab InfPure_codelensAnd2More.InfPure_lenlens ItAPureAndItBridgeA.ItAPure.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require U2BObj
+  U2GlueAndU2Client U2IfaceAnd2More InfBBase InfBKit Inf_uwAnd6More InfB_w6kit U2Iface_fit2AndIt_glue InfB_itcall
+  InfB_llcall.
+Import U2BObj U2GlueAndU2Client.U2BClient U2IfaceAnd2More.U2BIface InfBBase InfBKit Inf_uwAnd6More.InfB_w7base
+  Inf_uwAnd6More.InfB_w6base InfB_w6kit U2Iface_fit2AndIt_glue.U2BIface_fit2 InfB_itcall InfB_llcall.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require U2BKit
+  U2BKit_p04 InfBTraps InfB_w6garmAndCPostXB.
+Import U2BKit U2BKit_p04 InfBTraps Inf_uwAnd6More.InfB_w6base InfB_w6garmAndCPostXB.InfB_w6garm.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require InfB_llfill_general.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= STRW_memsetAndRunDraw.RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -32,6 +106,7 @@ Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast se
 Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= farr_store_extra m a bs n Hn Ha Hl.
 Local Ltac transport_call_extra segs W m m' MU WM ::= farr_call_extra segs W m m' MU WM.
 
+Import InfB_llfill_general.InfB_llfill.
 Section CANSEC1. Context {rc : runConstT}.
 Section S.
   Variable AI : AMallocIface.
@@ -44,19 +119,6 @@ Section S.
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
   Notation GARM2 cx ly Lb X := (garm2_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
-  Lemma lxor_ones64 : forall x, 0 <= x < 18446744073709551616 -> Z.lxor x 18446744073709551615 = 18446744073709551615 - x.
-  Proof.
-    intros x Hx. change 18446744073709551615 with (Z.ones 64).
-    assert (LL : Z.land (Z.lxor x (Z.ones 64)) x = 0).
-    { apply Z.bits_inj'. intros k Hk. rewrite Z.land_spec, Z.lxor_spec, Z.bits_0.
-      destruct (Z.ltb_spec k 64).
-      - rewrite Z.ones_spec_low by lia. destruct (Z.testbit x k); reflexivity.
-      - rewrite Z.ones_spec_high by lia. rewrite (Z.bits_above_log2 x k); [reflexivity| lia| ].
-        destruct (Z.eq_dec x 0) as [->|N]; [cbn; lia|]. assert (Z.log2 x < 64) by (apply Z.log2_lt_pow2; lia). lia. }
-    pose proof (Z.add_nocarry_lxor _ _ LL) as A.
-    rewrite (Z.lxor_comm x (Z.ones 64)) in A at 2. rewrite Z.lxor_assoc, Z.lxor_nilpotent, Z.lxor_0_r in A. lia.
-  Qed.
-
   Lemma ll_fill_loop : forall (N : nat) (cx : ictx) (ly : ilay) (st : ist) (cs : Z) (lf cf wf fo : Z -> Z) (v0 v8 v16 v24 v240 v328 j544 j552 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
       (x1 x6 x7 x11 x15 x17 x23 x28 x29 x30 x31 : word) (m : amem) (j : Z),
     (Z.to_nat (19 - j) <= N)%nat -> t_shave st <= j -> 0 <= j < 19 ->
@@ -66,10 +128,10 @@ Section S.
     inf_vis cx ly (st_cin st cs) lf cf wf fo payload v0 v8 v16 v24 v240 v328 (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) j544 j552 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m ->
     HIDm cx ly m -> KALLB cx ly (meas cx st) ->
     evtF bsegs RNG POST
-      (* the 1.4 combined fill loop (0x8f65c .. 0x8f6bc; 1.3.1 0x8f120 .. 0x8f180): the loop offset
-         2 j is in a3 (1.3.1 t0), codes in t0 (0x8f644 ld t0,88(s1); 1.3.1 t1), bits saved in s6 (0x8f620 mv s6,t0;
-         1.3.1 t2), the have shadow in s3 (0x8f624; 1.3.1 s6), avail_in in s4, next_in in s10, hold in s7, shadow base
-         in s5, shadow(F0) in s8 (1.3.1 s3, s5, s8, s9, s4). &next is no longer kept in a register (0x8f700 loads it). *)
+      (* the 1.4 combined fill loop: the loop offset 2 j is in a3 (1.3.1 t0), codes in t0 (ld t0,88(s1); 1.3.1 t1), bits
+         saved in s6 (mv s6,t0; 1.3.1 t2), the have shadow in s3 (1.3.1 s6), avail_in in s4, next_in in s10, hold in s7,
+         shadow base in s5, shadow(F0) in s8 (1.3.1 s3, s5, s8, s9, s4). &next is no longer kept in a register (it is
+         loaded after the loop). *)
       (MS (mkR x1 (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (c_p cx + 1384)) x6 x7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
                (Z_to_bv 64 (141376 + 2 * j)) x11 (Z_to_bv 64 141376) (Z_to_bv 64 (2 * j)) (Z_to_bv 64 (141376 + 2 * j)) x15 (Z_to_bv 64 (j + 1)) x17
                (Z_to_bv 64 (l_Zs ly)) (Z_to_bv 64 (Z.shiftr (c_p cx + 156) 3 + 2147450880)) (Z_to_bv 64 (c_n cx - t_cin st)) (Z_to_bv 64 2147450880)
@@ -108,7 +170,7 @@ Section S.
         | exact (proj1 (sinv_have _ _ lf cf shave (fupd lf (order_f j) 0) SI MODE SH0 SH1 RLF' ltac:(intros i Hi; apply L7'; icx_cbn; lia)))
         | exact L7'| exact ARR| inf_vis_close_sn| inf_hid_close| exact KA].
     -
-      (* ll_call's 1.4 entry is the join 0x8f700 (see InfB_llcall) *)
+      (* ll_call's 1.4 entry is the join (see InfB_llcall) *)
       zrung [0x8f6c8].
       assert (L19 : forall i, 0 <= i < 19 -> fupd lf (order_f j) 0 (order_f i) <= 7) by (intros i Hi; apply L7'; lia).
       destruct (sinv_have _ _ lf cf 19 (fupd lf (order_f j) 0) SI MODE ltac:(lia) ltac:(lia) RLF' L19) as (SI19 & ME19).
@@ -130,8 +192,8 @@ Section S.
     inf_vis cx ly (st_cin st cs) lf cf wf fo payload v0 v8 v16 v24 v240 v328 (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) j544 j552 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m ->
     HIDm cx ly m -> KALLB cx ly (meas cx st) ->
     evtF bsegs RNG POST
-      (* the 1.4 file at 0x8f624: bits in t0 and already saved in s6 (0x8f620 mv s6,t0), avail_in in
-         s4, next_in in s10, hold in s7, shadow base in s5, shadow(F0) in s8; s3 is free (0x8f624 sets it) *)
+      (* the 1.4 file: bits in t0 and already saved in s6 (mv s6,t0), avail_in in s4, next_in in s10, hold in s7, shadow
+         base in s5, shadow(F0) in s8; s3 is free (it is set later) *)
       (MS (mkR x1 (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (t_bits st)) x6 x7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
                (Z_to_bv 64 (c_p cx + 156)) x11 (Z_to_bv 64 141376) x13 x14 x15 x16 x17
                (Z_to_bv 64 (l_Zs ly)) x22 (Z_to_bv 64 (c_n cx - t_cin st)) (Z_to_bv 64 2147450880)
@@ -149,7 +211,7 @@ Section S.
                 (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) cs lf cf wf fo);
         [exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| icx_cbn; lia| exact SI| exact ARR| exact VISf| exact HID| exact KA].
     - zrung [0x8f624].
-      (* the order table is at 141408 (0x22860) at 1.4; the mover had moved one of the two literals *)
+      (* the order table's address stands on both sides *)
       rewrite ?shl1_2x. replace (2 * shave + 141376) with (141376 + 2 * shave) by lia.
       eapply (ll_fill_loop (Z.to_nat (19 - shave)) (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) cs lf cf wf fo
                 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ shave);

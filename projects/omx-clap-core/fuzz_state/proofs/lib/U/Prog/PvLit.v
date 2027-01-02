@@ -1,13 +1,19 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract KindBGlue Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i YL01.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Contract
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Exec Cells Step Image.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require PjRoundTrip.
@@ -18,19 +24,19 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require ReaderKB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require PvNum PvDisp PvItems literal_c strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Exec := OSSVerify.Common.Lib.Exec.
 
-Lemma stk_norm : forall m lo hi, U.MemNorm.ro_agree rsegs m ->
+Lemma stk_norm : forall m lo hi, MemNorm.ro_agree rsegs m ->
   (forall a, lo <= a < hi -> Mem.ro_addr rsegs (Z_to_bv 64 a) = false) ->
-  Frame.stk rsegs m lo hi -> Frame.stk rsegs (U.MemNorm.normalize rsegs m) lo hi.
+  Frame.stk rsegs m lo hi -> Frame.stk rsegs (MemNorm.normalize rsegs m) lo hi.
 Proof.
-  intros m lo hi HRO Hn (H1 & H2 & H). pose proof (U.MemNorm.mem_rel_normalize rsegs m HRO) as HR.
+  intros m lo hi HRO Hn (H1 & H2 & H). pose proof (MemNorm.mem_rel_normalize rsegs m HRO) as HR.
   split; [exact H1|]. split; [exact H2|]. intros a Ha. destruct (H a Ha) as (Hw & b & Hb). split.
-  - pose proof (U.MemNorm.wview_rel_rw rsegs m _ (Mem.wa a) HR (Hn a Ha)) as E. rewrite E. exact Hw.
-  - exists b. pose proof (U.MemNorm.mrd_rel rsegs m _ (Mem.wa a) HR) as E. rewrite <- E. exact Hb.
+  - pose proof (MemNorm.wview_rel_rw rsegs m _ (Mem.wa a) HR (Hn a Ha)) as E. rewrite E. exact Hw.
+  - exists b. pose proof (MemNorm.mrd_rel rsegs m _ (Mem.wa a) HR) as E. rewrite <- E. exact Hb.
 Qed.
 
 Lemma stk_patch : forall W m m' lo hi, Frame.stk rsegs m lo hi -> Frame.munch W m m' -> Frame.wmono rsegs m m' ->
@@ -129,11 +135,11 @@ Proof.
   assert (NRO : forall a, 0 <= a < 2 ^ 64 -> ~ in_img B a -> Mem.ro_addr rsegs (Z_to_bv 64 a) = false).
   { intros a Ha Hn. rewrite <- SEG. exact (not_img_ro B SEG a Ha Hn). }
   assert (NIH : forall a, 0x55000 <= a -> ~ in_img B a) by (intros a Ha Hi; apply (img_iff B SEG) in Hi; lia).
-  assert (ROS : U.MemNorm.ro_same rsegs mem m').
+  assert (ROS : MemNorm.ro_same rsegs mem m').
   { intros a Ha. apply MU. pose proof (ro_low B SEG a ltac:(rewrite SEG; exact Ha)) as Hx.
     cbn [Frame.outside]. split; [lia|]. split; [lia | exact I]. }
   destruct RC as (RO0 & RCg).
-  assert (RO' : U.MemNorm.ro_agree rsegs m') by (rewrite SEG in RO0; exact (U.MemNorm.ro_agree_same rsegs mem m' RO0 ROS)).
+  assert (RO' : MemNorm.ro_agree rsegs m') by (rewrite SEG in RO0; exact (MemNorm.ro_agree_same rsegs mem m' RO0 ROS)).
   assert (MID0 : pv_mid B API (PARSE_VALUE_K d) (spZ regs) L A mem md (fun _ => True) L A m' md).
   { apply (pv_mid_A0 B API d L A regs mem md q m' (fun _ => True) _ SEG PRE Hd Hq MU); [rewrite SEG; exact WM|].
     intros x Hx Ho. destruct (outside2 _ _ _ _ _ Ho) as [H|H]; [left; exact H | right; split; [lia | exact I]]. }
@@ -153,7 +159,7 @@ Proof.
     _ Hh1 Hl1).
   { rewrite SEG. unfold rmk. unfold literal_c.literal_contract in LIT.
     eapply Exec.evt_mono.
-    { apply (U.MemNorm.evt_normalize rsegs); [exact ReaderKB.rk_wx | exact RO' |].
+    { apply (MemNorm.evt_normalize rsegs); [exact ReaderKB.rk_wx | exact RO' |].
       eapply LIT with (q := q) (text := text) (len := len) (p := P) (d := Z.of_nat d) (txt := tb) (w := wa)
         (cw := map (Z_to_bv 8) w) (slack := slack) (ty := ty) (v := v) (lo := spZ regs - PARSE_VALUE_K d).
       - exact R10.
@@ -169,7 +175,7 @@ Proof.
       - exact Hty.
       - exact V0.
       - exact Hv8.
-      - apply (U.MemNorm.wr_at_norm rsegs m' _ v 4 (U.MemNorm.mem_rel_normalize rsegs m' RO')).
+      - apply (MemNorm.wr_at_norm rsegs m' _ v 4 (MemNorm.mem_rel_normalize rsegs m' RO')).
         + split; [lia|]. split; [lia|]. intros i Hi. exact (proj1 (proj2 (proj2 Hvs) (v + i) ltac:(lia))).
         + intros i Hi. apply NRO; [lia|]. exact (proj2 (proj2 (Hvn i ltac:(lia)))).
       - cbn [Frame.disjoint_from]. split; [lia|]. split; [lia | exact I].
@@ -178,23 +184,23 @@ Proof.
       - change (bv_unsigned (getr regs' 2)) with (spZ regs'). rewrite Hsp. lia.
       - change (bv_unsigned (getr regs' 2)) with (spZ regs'). rewrite Hsp. cbn [Frame.disjoint_from].
         split; [lia|]. split; [lia|]. split; [lia | exact I].
-      - exact (U.MemNorm.mem_inv_normalize rsegs m'). }
+      - exact (MemNorm.mem_inv_normalize rsegs m'). }
     intros ms (s0 & HQ & Hrel & Hros).
     destruct HQ as (t0' & t1' & t2' & r & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m0' &
       -> & MU2 & WM2 & MI2 & ST2 & Hout).
     destruct (PvNum.pvn_ms_rel _ _ _ _ _ _ _ _ Hrel) as (mm & -> & HR2).
-    change (U.MemNorm.ro_same rsegs m' mm) in Hros.
-    pose proof (U.MemNorm.mem_rel_normalize rsegs m' RO') as HR1.
+    change (MemNorm.ro_same rsegs m' mm) in Hros.
+    pose proof (MemNorm.mem_rel_normalize rsegs m' RO') as HR1.
     change (bv_unsigned (getr regs' 2)) with (spZ regs') in MU2, Hout. rewrite Hsp in MU2, Hout.
     do 2 eexists. exists mm. split; [reflexivity|]. split; [reflexivity|]. split; [cs_tac|].
-    split; [exact (U.MemNorm.munch_rel rsegs _ m' _ mm m0' HR1 HR2 Hros MU2)|].
-    split; [exact (U.MemNorm.wmono_rel rsegs m' _ mm m0' HR1 HR2 Hros WM2)|].
+    split; [exact (MemNorm.munch_rel rsegs _ m' _ mm m0' HR1 HR2 Hros MU2)|].
+    split; [exact (MemNorm.wmono_rel rsegs m' _ mm m0' HR1 HR2 Hros WM2)|].
     destruct Hout as [(Hit & -> & PJ2 & B2)|(Hmiss & -> & MU3 & PJ2)].
     - left. split; [exact Hit|]. split; [reflexivity|]. rewrite length_map in PJ2.
       split; [exact (pj_in_ok_back mm m0' _ _ _ _ _ _ HR2 PJ2)|].
-      exact (proj2 (U.MemNorm.bytes_at_rel rsegs mm m0' _ _ HR2) B2).
+      exact (proj2 (MemNorm.bytes_at_rel rsegs mm m0' _ _ HR2) B2).
     - right. split; [exact Hmiss|]. split; [reflexivity|].
-      split; [exact (U.MemNorm.munch_rel rsegs _ m' _ mm m0' HR1 HR2 Hros MU3)|].
+      split; [exact (MemNorm.munch_rel rsegs _ m' _ mm m0' HR1 HR2 Hros MU3)|].
       exact (pj_in_ok_back mm m0' _ _ _ _ _ _ HR2 PJ2). }
   intros R pc' mm regs2 (-> & HCS & MU2 & WM2 & Hout) Hg.
   assert (RP2 : regs_preserved regs regs2).

@@ -46,6 +46,8 @@
        CountDrvA's drv_secs_first (lib/A/PresetDrvSecsA.v); the file arm hands it to rd0_file_tfa_cf.
    Nothing in this file is a proof of a function (rule 24: the driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -78,8 +80,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Section pf.
-Let Hfinv_run : finv_run_pinv_B := finv_run_pinv_B_holds.     (* CwPinvA, lib/AU/PresetPinvBPf.v:117 *)
-Let Hfinv_site : finv_site_pinv_B := finv_site_pinv_B_holds.  (* CwPinvA, lib/AU/PresetPinvBPf.v:156 *)
+Let Hfinv_run : finv_run_pinv_B := finv_run_pinv_B_holds.     (* CwPinvA, lib/AU/PresetPinvBPf.v:118 *)
+Let Hfinv_site : finv_site_pinv_B := finv_site_pinv_B_holds.  (* CwPinvA, lib/AU/PresetPinvBPf.v:157 *)
 
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape} {ci : CfImg} {cp : CfParams}.
 Section M1.
@@ -168,7 +170,7 @@ srealizes tfibsegs (mkCfg ms md) KB.
 Proof.
 intros KB CONT.
 assert (EL0 : bv_unsigned (ew EL 0) = usp) by reflexivity.
-(* YD26.v:88 EL6, over this Section's names *)
+(* YD26.v:89 EL6, over this Section's names *)
 assert (EL6 : usp <= bv_unsigned (ew EL 6)).
 { change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).
 assert (Hz : z_rand usp (kb_rseq (in_kernel inp)) (in_argv inp) envp + 16 < 2 ^ 63)

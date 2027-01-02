@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE23.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -285,7 +287,7 @@ repeat (destruct Hin as [Hq|Hin]; [symmetry in Hq; injection Hq; intros; subst; 
 first [ apply (wseg_writable m F_STDOUT FILE_SZ a wz_stdout); unfold F_STDOUT, FILE_SZ in *; lia
 | apply (wseg_writable m F_STDERR FILE_SZ a wz_stderr); unfold F_STDERR, FILE_SZ, B_STDERR_FILE_CELL in *; lia
 | apply (wseg_writable m B_FINISHED_ATEXIT_CELL 0x130 a wz_atexit); lia
-| apply (wseg_writable m B_EXIT_EXIT_LOCK_CELL 4 a wz_exitlock); lia
+| apply (wseg_writable m B_EXIT_EXIT_LOCK_CELL 4 a wz_exitlock); (clear - Ha; lia)
 | exfalso; unfold F_STDIN, FILE_SZ, A_GOT_canary, A_canary, B_STDIN_FILE_CELL, B_GOT_0XCE8, B_STACK_CHK_GUARD_CELL in *; lia ] |]).
 destruct Hin.
 Qed.
@@ -299,7 +301,7 @@ unfold ex_rest, skeleton in Hin. cbn in Hin. destruct r as [b lo hi wlo whi cs].
 cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Ha. unfold ex_cell_range, vo_file, vf_file, B_BUF_STDERR_CELL, B_BUILTIN_OFF_118_CELL, B_DEFAULT_STACKSIZE_CELL, B_EXIT_EXIT_LOCK_CELL, B_EXIT_EXIT_LOCK_OFF_4_END_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_GOT_0X30, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD28, B_LIBC_OFF_3_CELL, B_LIBC_OFF_4_CELL, B_OFL_LOCK_CELL, B_OFT_IN_CALLBACK_CELL, B_OFT_IN_CALLBACK_OFF_1_END_CELL, B_PREINIT_CELL, B_STDERR_USED_CELL, B_STDIN_FILE_CELL, B_STDIN_USED_CELL, B_STDOUT_FILE_CELL, B_STDOUT_USED_CELL.
 repeat (destruct Hin as [Hq|Hin]; [symmetry in Hq; injection Hq; intros; subst; cbn [base_val] in Ha; rewrite ?H4 in Ha;
 unfold F_STDOUT, F_STDERR, F_STDIN, FILE_SZ, A_GOT_canary, A_canary, B_STDERR_FILE_CELL, B_STDIN_FILE_CELL, B_GOT_0XCE8, B_STACK_CHK_GUARD_CELL in *;
-first [ left; split; [vm_compute; reflexivity | lia] | right; lia ] |]).
+first [ left; split; [vm_compute; reflexivity | (clear - Ha; lia)] | right; (clear - Ha; lia) ] |]).
 destruct Hin.
 Qed.
 Lemma ex_phase : forall (W : world tfibsegs) E ss ss' st ms md,
@@ -449,6 +451,8 @@ Hypothesis HB : TfibSyms B.
 Hypothesis X1 : xret_realizes tfibsegs B X1_PC XW1 XTRUE.
 Hypothesis X2 : xret_realizes_noar tfibsegs B X2_PC XW2 XTRUE.
 Hypothesis X3 : xret_realizes tfibsegs B X3_PC XW3 X3PRE.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ex_entryP : forall (W : world tfibsegs) regs mem tid cval sew,
 2 ^ 44 <= spZ regs -> spZ regs <= 2 ^ 47 -> spZ regs mod 16 = 0 ->
 (forall a, spZ regs - VF_STK <= a < spZ regs -> apresent (w_H W) mem a) ->
@@ -532,7 +536,7 @@ exact Htid.
 - apply pairwise_disjoint_of_extents. unfold ex_regions, cellr, img_ro_region, extent_of_region, B_ASAN_MODULE_DTOR_PC, B_BUF_STDERR_CELL, B_BUILTIN_CELL, B_BUILTIN_OFF_108_CELL, B_BUILTIN_OFF_10_CELL, B_BUILTIN_OFF_110_CELL, B_BUILTIN_OFF_118_CELL, B_BUILTIN_OFF_8_CELL, B_CALL_PC, B_CXA_FINALIZE_PC, B_DO_FINI_PC, B_EXIT_EXIT_LOCK_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_FINI_CELL, B_GOT_0X30, B_GOT_0X38, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD20, B_GOT_0XD28, B_HEAD_CELL, B_LIBC_OFF_3_CELL, B_LOCK_CELL, B_OFL_HEAD_CELL, B_OFL_LOCK_CELL, B_OFT_EXIT_GUARD_PC, B_OFT_IN_CALLBACK_CELL, B_PREINIT_CELL, B_SANITIZER_COV_DUMP_PC, B_SLOT_CELL, B_STDERR_USED_CELL, B_STDIN_USED_CELL, B_STDOUT_USED_CELL.
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E4.
 unfold F_STDOUT, F_STDERR, F_STDIN, FILE_SZ, A_GOT_canary, A_canary, B_STDERR_FILE_CELL, B_STDIN_FILE_CELL, B_GOT_0XCE8, B_STACK_CHK_GUARD_CELL.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; (clear - Hsp1 HVF; lia).
 - split; [|split; exact I].
 cbn [ex_facts0 f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E2.
 change (2 ^ 4) with 16. repeat split; lia.
@@ -620,7 +624,7 @@ exact Htid.
 - apply pairwise_disjoint_of_extents. unfold ex_regions1, cellr, img_ro_region, extent_of_region, B_ASAN_MODULE_DTOR_PC, B_BUF_STDERR_CELL, B_BUILTIN_CELL, B_BUILTIN_OFF_108_CELL, B_BUILTIN_OFF_118_CELL, B_BUILTIN_OFF_8_CELL, B_CALL_PC, B_CXA_FINALIZE_PC, B_DO_FINI_PC, B_EXIT_EXIT_LOCK_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_FINI_CELL, B_GOT_0X30, B_GOT_0X38, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD20, B_GOT_0XD28, B_HEAD_CELL, B_LIBC_OFF_3_CELL, B_LOCK_CELL, B_OFL_HEAD_CELL, B_OFL_LOCK_CELL, B_OFT_IN_CALLBACK_CELL, B_PREINIT_CELL, B_SANITIZER_COV_DUMP_PC, B_SLOT_CELL, B_STDERR_USED_CELL, B_STDIN_USED_CELL, B_STDOUT_USED_CELL.
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E4.
 unfold F_STDOUT, F_STDERR, F_STDIN, FILE_SZ, A_GOT_canary, A_canary, B_STDERR_FILE_CELL, B_STDIN_FILE_CELL, B_GOT_0XCE8, B_STACK_CHK_GUARD_CELL.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; (clear - Hsp1 HVF; lia).
 - split; [|split; exact I].
 cbn [ex_facts0 f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E2.
 change (2 ^ 4) with 16. repeat split; lia.
@@ -710,7 +714,7 @@ exact Htid.
 - apply pairwise_disjoint_of_extents. unfold ex_regions, cellr, img_ro_region, extent_of_region, B_ASAN_MODULE_DTOR_PC, B_BUF_STDERR_CELL, B_BUILTIN_CELL, B_BUILTIN_OFF_108_CELL, B_BUILTIN_OFF_10_CELL, B_BUILTIN_OFF_110_CELL, B_BUILTIN_OFF_118_CELL, B_BUILTIN_OFF_8_CELL, B_CALL_PC, B_CXA_FINALIZE_PC, B_DO_FINI_PC, B_EXIT_EXIT_LOCK_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_FINI_CELL, B_GOT_0X30, B_GOT_0X38, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD20, B_GOT_0XD28, B_HEAD_CELL, B_LIBC_OFF_3_CELL, B_LOCK_CELL, B_OFL_HEAD_CELL, B_OFL_LOCK_CELL, B_OFT_EXIT_GUARD_PC, B_OFT_IN_CALLBACK_CELL, B_PREINIT_CELL, B_SANITIZER_COV_DUMP_PC, B_SLOT_CELL, B_STDERR_USED_CELL, B_STDIN_USED_CELL, B_STDOUT_USED_CELL.
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E4.
 unfold F_STDOUT, F_STDERR, F_STDIN, FILE_SZ, A_GOT_canary, A_canary, B_STDERR_FILE_CELL, B_STDIN_FILE_CELL, B_GOT_0XCE8, B_STACK_CHK_GUARD_CELL.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; (clear - Hsp1 HVF; lia).
 - split; [|split; exact I].
 cbn [ex_facts0 f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E2.
 change (2 ^ 4) with 16. repeat split; lia.
@@ -801,7 +805,7 @@ exact Htid.
 - apply pairwise_disjoint_of_extents. unfold ex_regions, cellr, img_ro_region, extent_of_region, B_ASAN_MODULE_DTOR_PC, B_BUF_STDERR_CELL, B_BUILTIN_CELL, B_BUILTIN_OFF_108_CELL, B_BUILTIN_OFF_10_CELL, B_BUILTIN_OFF_110_CELL, B_BUILTIN_OFF_118_CELL, B_BUILTIN_OFF_8_CELL, B_CALL_PC, B_CXA_FINALIZE_PC, B_DO_FINI_PC, B_EXIT_EXIT_LOCK_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_FINI_CELL, B_GOT_0X30, B_GOT_0X38, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD20, B_GOT_0XD28, B_HEAD_CELL, B_LIBC_OFF_3_CELL, B_LOCK_CELL, B_OFL_HEAD_CELL, B_OFL_LOCK_CELL, B_OFT_EXIT_GUARD_PC, B_OFT_IN_CALLBACK_CELL, B_PREINIT_CELL, B_SANITIZER_COV_DUMP_PC, B_SLOT_CELL, B_STDERR_USED_CELL, B_STDIN_USED_CELL, B_STDOUT_USED_CELL.
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E4.
 unfold F_STDOUT, F_STDERR, F_STDIN, FILE_SZ, A_GOT_canary, A_canary, B_STDERR_FILE_CELL, B_STDIN_FILE_CELL, B_GOT_0XCE8, B_STACK_CHK_GUARD_CELL.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; (clear - Hsp1 HVF; lia).
 - split; [|split; exact I].
 cbn [ex_factsF f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E2, E34, (unsigned_lit_small wp) by lia.
 change (2 ^ 4) with 16. rewrite Z.pow_0_r, Z.mod_1_r. unfold STDOUT_BUFA, STDOUT_BSZ in *. repeat split; lia.
@@ -975,8 +979,11 @@ HS4 eq_refl eq_refl Usp2 G3_2 G4_2 eq_refl eq_refl eq_refl eq_refl eq_refl eq_re
 eq_refl eq_refl eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
 ltac:(vm_compute; reflexivity)
-ltac:(reflexivity) ltac:(unfold OSP_X23; lia) ltac:(unfold OSP_X23; lia) ltac:(unfold X23_RA; lia) ltac:(reflexivity)
-(ex_rest_ok E2 xP_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia) ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia))
+ltac:(reflexivity) ltac:(unfold OSP_X23; (clear - HES HVF; lia)) ltac:(unfold OSP_X23; (clear; lia))
+ltac:(unfold X23_RA; (clear; lia)) ltac:(reflexivity)
+(ex_rest_ok E2 xP_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia))
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia)))
 ltac:(intros r a Hr Ha; destruct (ex_rest_range E2 xP_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 r a Hr Ha) as [[HcanR Hcr]|Hcr];
 [ split; [left; exact HcanR | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold A_GOT_canary, B_GOT_0XCE8 in Hcr; GEO]
 | split; [right; apply HXown; exact Hcr | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold ex_cell_range, vo_file, vf_file, B_BUF_STDERR_CELL, B_BUILTIN_OFF_118_CELL, B_DEFAULT_STACKSIZE_CELL, B_EXIT_EXIT_LOCK_CELL, B_EXIT_EXIT_LOCK_OFF_4_END_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_GOT_0X30, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD28, B_LIBC_OFF_3_CELL, B_LIBC_OFF_4_CELL, B_OFL_LOCK_CELL, B_OFT_IN_CALLBACK_CELL, B_OFT_IN_CALLBACK_OFF_1_END_CELL, B_PREINIT_CELL, B_STDERR_USED_CELL, B_STDIN_FILE_CELL, B_STDIN_USED_CELL, B_STDOUT_FILE_CELL, B_STDOUT_USED_CELL in Hcr; GEO] ])
@@ -1173,8 +1180,11 @@ HS4 eq_refl eq_refl Usp2 G3_2 G4_2 eq_refl eq_refl eq_refl eq_refl eq_refl eq_re
 eq_refl eq_refl eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
 ltac:(vm_compute; reflexivity)
-ltac:(reflexivity) ltac:(unfold OSP_X23; lia) ltac:(unfold OSP_X23; lia) ltac:(unfold X23_RA; lia) ltac:(reflexivity)
-(ex_rest_ok E2 xP1_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia) ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia))
+ltac:(reflexivity) ltac:(unfold OSP_X23; (clear - HES HVF; lia)) ltac:(unfold OSP_X23; (clear; lia))
+ltac:(unfold X23_RA; (clear; lia)) ltac:(reflexivity)
+(ex_rest_ok E2 xP1_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia))
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia)))
 ltac:(intros r a Hr Ha; destruct (ex_rest_range E2 xP1_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 r a Hr Ha) as [[HcanR Hcr]|Hcr];
 [ split; [left; exact HcanR | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold A_GOT_canary, B_GOT_0XCE8 in Hcr; GEO]
 | split; [right; apply HXown; exact Hcr | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold ex_cell_range, vo_file, vf_file, B_BUF_STDERR_CELL, B_BUILTIN_OFF_118_CELL, B_DEFAULT_STACKSIZE_CELL, B_EXIT_EXIT_LOCK_CELL, B_EXIT_EXIT_LOCK_OFF_4_END_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_GOT_0X30, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD28, B_LIBC_OFF_3_CELL, B_LIBC_OFF_4_CELL, B_OFL_LOCK_CELL, B_OFT_IN_CALLBACK_CELL, B_OFT_IN_CALLBACK_OFF_1_END_CELL, B_PREINIT_CELL, B_STDERR_USED_CELL, B_STDIN_FILE_CELL, B_STDIN_USED_CELL, B_STDOUT_FILE_CELL, B_STDOUT_USED_CELL in Hcr; GEO] ])
@@ -1371,8 +1381,11 @@ HS4 eq_refl eq_refl Usp2 G3_2 G4_2 eq_refl eq_refl eq_refl eq_refl eq_refl eq_re
 eq_refl eq_refl eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
 ltac:(vm_compute; reflexivity)
-ltac:(reflexivity) ltac:(unfold OSP_X23; lia) ltac:(unfold OSP_X23; lia) ltac:(unfold X23_RA; lia) ltac:(reflexivity)
-(ex_rest_ok E2 xE_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia) ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia))
+ltac:(reflexivity) ltac:(unfold OSP_X23; (clear - HES HVF; lia)) ltac:(unfold OSP_X23; (clear; lia))
+ltac:(unfold X23_RA; (clear; lia)) ltac:(reflexivity)
+(ex_rest_ok E2 xE_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia))
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia)))
 ltac:(intros r a Hr Ha; destruct (ex_rest_range E2 xE_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 r a Hr Ha) as [[HcanR Hcr]|Hcr];
 [ split; [left; exact HcanR | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold A_GOT_canary, B_GOT_0XCE8 in Hcr; GEO]
 | split; [right; apply HXown; exact Hcr | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold ex_cell_range, vo_file, vf_file, B_BUF_STDERR_CELL, B_BUILTIN_OFF_118_CELL, B_DEFAULT_STACKSIZE_CELL, B_EXIT_EXIT_LOCK_CELL, B_EXIT_EXIT_LOCK_OFF_4_END_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_GOT_0X30, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD28, B_LIBC_OFF_3_CELL, B_LIBC_OFF_4_CELL, B_OFL_LOCK_CELL, B_OFT_IN_CALLBACK_CELL, B_OFT_IN_CALLBACK_OFF_1_END_CELL, B_PREINIT_CELL, B_STDERR_USED_CELL, B_STDIN_FILE_CELL, B_STDIN_USED_CELL, B_STDOUT_FILE_CELL, B_STDOUT_USED_CELL in Hcr; GEO] ])
@@ -1588,8 +1601,11 @@ HS4 eq_refl eq_refl Usp2 G3_2 G4_2 eq_refl eq_refl eq_refl eq_refl eq_refl eq_re
 eq_refl eq_refl eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
 ltac:(vm_compute; reflexivity)
-ltac:(reflexivity) ltac:(unfold OSP_X23; lia) ltac:(unfold OSP_X23; lia) ltac:(unfold X23_RA; lia) ltac:(reflexivity)
-(ex_rest_ok E2 xF_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia) ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; lia))
+ltac:(reflexivity) ltac:(unfold OSP_X23; (clear - HES HVF; lia)) ltac:(unfold OSP_X23; (clear; lia))
+ltac:(unfold X23_RA; (clear; lia)) ltac:(reflexivity)
+(ex_rest_ok E2 xF_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia))
+ltac:(rewrite HTP; unfold TFIB_TPX, B_BUILTIN_TLS_OFF_C8_CELL; (clear; lia)))
 ltac:(intros r a Hr Ha; destruct (ex_rest_range E2 xF_rest4 (as_tp B) ltac:(vm_compute; reflexivity) U4_2 r a Hr Ha) as [[HcanR Hcr]|Hcr];
 [ split; [left; exact HcanR | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold A_GOT_canary, B_GOT_0XCE8 in Hcr; GEO]
 | split; [right; apply HXown; exact Hcr | unfold XW2, B_ASAN_GLOBALS_REGISTERED_CELL, B_DO_INIT_INITIALIZED_CELL, B_MU_FOR_GLOBALS_CELL, B_MU_FOR_GLOBALS_OFF_8_CELL, B_SHADOW_ASAN_GLOBALS_CELL, B_SHADOW_END_OF_SECTION_ASAN_GLOBALS_CELL, YImgCellsB.shadow_of; unfold ex_cell_range, vo_file, vf_file, B_BUF_STDERR_CELL, B_BUILTIN_OFF_118_CELL, B_DEFAULT_STACKSIZE_CELL, B_EXIT_EXIT_LOCK_CELL, B_EXIT_EXIT_LOCK_OFF_4_END_CELL, B_FINISHED_ATEXIT_CELL, B_FINI_ARRAY_0X0, B_GOT_0X30, B_GOT_0X40, B_GOT_0XD18, B_GOT_0XD28, B_LIBC_OFF_3_CELL, B_LIBC_OFF_4_CELL, B_OFL_LOCK_CELL, B_OFT_IN_CALLBACK_CELL, B_OFT_IN_CALLBACK_OFF_1_END_CELL, B_PREINIT_CELL, B_STDERR_USED_CELL, B_STDIN_FILE_CELL, B_STDIN_USED_CELL, B_STDOUT_FILE_CELL, B_STDOUT_USED_CELL in Hcr; GEO] ])

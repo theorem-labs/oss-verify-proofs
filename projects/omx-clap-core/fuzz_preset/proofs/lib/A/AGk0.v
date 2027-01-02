@@ -4,13 +4,18 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0.v (a working branch, file sha256 5165b80b5ea7) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 14 image addresses moved by code-verified function pairs (10 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 1 code pcs the tool read as sizes, by the internal file funcpair.py); 3 hand maps (the internal file agreloc-resolve-A.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); 5 model labels (YG00 mcheck / spin tags) kept; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (5 lines name this file); 9 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: nine lemmas name the hypotheses of their section that they take, so that their
+   arguments stay the same; slow calls of lia get only the facts that they need; tauto gets no hypothesis where it needs
+   none; other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* The SECONDARY arms of the frame-generic Allocate walk (n >= 64513, LargeMmapAllocator::Allocate), over the
    interfaces AGif0n.AIface and AGif4.AIfaceS.
 
    Ported from proofs/cgif/cgif_file_fuzzer/lib/YFk0.v, with the prefix of YFio.malloc_sec and the mmap node
    YFjs.nodeS, with the caller's frame made abstract and cgif's allocator relation replaced by the opaque [ARX]:
    - [sec_arms] starts at Allocate's entry with the model tree at the kernel's mmap ask (its caller has eaten the tick
-     and the size check through ifs_shape, as AGioM.alloc_sec_w_em does before the memnorm twin AGk0M.sec_arms_w_em, AGioM.v:185-191); it runs AGjh.seg0, AGji.seg1 and the mmap node [node_sec];
+     and the size check through ifs_shape, as AGioM.alloc_sec_w_em does before the memnorm twin AGk0M.sec_arms_w_em, AGioM.v:188-194); it runs AGjh.seg0, AGji.seg1 and the mmap node [node_sec];
    - [refuseS] is the ENOMEM arm (AGjj.segR, then ifs_post_null);
    - [grantS_ne] / [grantS_eq] are the grant arms (_eq also commits the next pointer-array page, AGjt.nodeV);
      their tail ends in [finEG] / [finOG] (AGif4.sfin), and the leaf comes from ifs_post_grant;
@@ -168,7 +173,7 @@ Variable dpost : Z -> alayout -> astate -> world tfibsegs -> list Z -> Z -> (wor
 Variables (mtag stag : Z).
 Hypothesis IF : AGif0n.AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis IFS : AGif4.AIfaceS B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
-(* The call site's three bounds (in this unit: [sec_arms] below, :1368, at cgif's constants; AGioM.alloc_sec_w_em, AGioM.v:67-70, for AGk0M's copy of this section): the size NMAXW, the instance's grant-existence bound NOBW
+(* The call site's three bounds (in this unit: [sec_arms] below, :1369, at cgif's constants; AGioM.alloc_sec_w_em, AGioM.v:69-72, for AGk0M's copy of this section): the size NMAXW, the instance's grant-existence bound NOBW
    (cgif: ImgBaseAGS.NOB = 2 ^ 29) and its room below the vm limit ROOMW (cgif: the model's VM_HEAD = 2 ^ 30).
    The walk asks the kernel for a map of MSv < n + 12296 bytes and exposes it with its shadow hull, so it needs
    the map inside NOBW, and 2 * MSv + MSv / 8 + 2 pages inside ROOMW plus, on the grow arm, the
@@ -240,9 +245,10 @@ Proof. split; [exact Hsp|]. split; [exact Htrlen|]. split; [exact Hso|]. split; 
 Lemma aregs_of_RCS : forall regs' : bvmap 5 word,
 (forall r : bv 5, In r [2; 3; 4; 8; 9; 18; 19; 20; 21; 22; 23; 24; 25; 26; 27]%bv -> getr regs' r = getr regs0 r) ->
 aregs_preserved regs0 regs'.
-Proof.
+Proof using Hinst HnW Htrlen Nrange S ly res.
 intros regs' RCS r Hr. apply RCS. unfold acallee_saved in Hr.
-assert (H18 : r = 2 \/ r = 3 \/ r = 4 \/ r = 8 \/ r = 9 \/ r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/ r = 23 \/ r = 24 \/ r = 25 \/ r = 26 \/ r = 27) by lia.
+assert (H18 : r = 2 \/ r = 3 \/ r = 4 \/ r = 8 \/ r = 9 \/ r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/ r = 23 \/ r
+= 24 \/ r = 25 \/ r = 26 \/ r = 27) by (clear - Hr; lia).
 clear - H18.
 assert (E5 : forall k : Z, 0 <= k < 32 -> forall b : bv 5, bv_unsigned b = k -> Z_to_bv 5 k = b) by (intros k Hk b Hb; apply bv_eq; rewrite Z_to_bv_unsigned; unfold bv_wrap, bv_modulus; change (2 ^ Z.of_N 5) with 32; rewrite Z.mod_small by lia; symmetry; exact Hb).
 destruct H18 as [->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->| ->]]]]]]]]]]]]]];
@@ -365,11 +371,11 @@ Qed.
 Lemma SH_hull : forall A, AGif4.SHLO A <= shadow_addr A /\ shadow_addr A + MSv / 8 <= AGif4.SHHI A MSv /\
 AGif4.SHHI A MSv - AGif4.SHLO A <= MSv / 8 + 8192 /\
 AGif4.SHLO A mod 4096 = 0 /\ AGif4.SHHI A MSv mod 4096 = 0 /\ AGif4.SHLO A <= AGif4.SHHI A MSv.
-Proof.
+Proof using BPv Hinst HnW Htrlen Nrange Qb S SOv T res sp0.
 intros A. pose proof size_facts as (_ & _ & _ & _ & _ & _ & _ & Z8 & Z9 & _). unfold AGif4.SHLO, AGif4.SHHI.
 pose proof (Z.div_mod (shadow_addr A) 4096 ltac:(lia)) as D1. pose proof (Z.mod_pos_bound (shadow_addr A) 4096 ltac:(lia)) as B1.
 pose proof (Z.div_mod (shadow_addr A + MSv / 8 + 4095) 4096 ltac:(lia)) as D2. pose proof (Z.mod_pos_bound (shadow_addr A + MSv / 8 + 4095) 4096 ltac:(lia)) as B2.
-repeat split; first [apply Z_mod_mult | lia].
+repeat split; first [apply Z_mod_mult | (clear - D1 B1 D2 B2 Z8; lia)].
 Qed.
 
 (* The refusal arm: the kernel answered ENOMEM. *)
@@ -380,7 +386,8 @@ Proof. pose proof (SEED mb) as SEEDm. intros W' c' H. eapply AGjj.segR; try eass
 Theorem refuseS : forall (mat : list word) c',
 at_S W (with_vm_backing (m_vm_lazy md0) mat md0) WINP PBUF (resume S_N (SLit ENOMEM_RETv) (ss_mem S_N) (ss_facts S_N)) W c' ->
 amreal tfibsegs (KSEC 0) W c' QLEAF.
-Proof.
+Proof using HARX HRP Hbp Hi11 Hidx Hidx_def Hinst Hlive HnW Hnmax Hpres0 Hra Hres Hres_def Hso Hsp Htp Htr Htrlen IF
+  IFS IMG LY Nrange SEED SV TS.
 intros mat c' HR. change (amreal tfibsegs (KSEC 0) W c' QLEAF) with (SRr tfibsegs W c' (QLEAF (PNull, S1))).
 apply at_S_wvb in HR. eapply SRr_mono; [exact (segR_ _ _ HR)|].
 intros W2 c2 _ (-> & regs' & mem' & mat2 & -> & R10 & RCS & MEQ & PRS & ((HB & VOOM) & (Vunw & Vres & Vnch & Vmtx & PRT & VISI))).
@@ -445,7 +452,7 @@ node_ok tfibsegs c1 I (fun _ => []) nx /\
 (forall i, sp i = false -> bit i = 1) /\
 (forall i, sp i = true -> AI tfibsegs (w_H W) (w_A W) (cfg_model (nx i)) -> srealizes tfibsegs (nx i) t_nil) /\
 (forall i, sp i = false -> amreal tfibsegs (K (bit i)) W (nx i) Q).
-Proof.
+Proof using HARX HNOB HROOM HRP Hinst HnW Htrlen IFG IFR IFS Nrange.
 intros RT sN K Q c1 HN HAI Haok KEEP GRANT IO0.
 pose proof size_facts as (Z1 & Z2 & Z3 & Z4 & Z5 & Z6 & Z7 & Z8 & Z9 & _).
 pose proof (AGif4.ifs_mwf _ _ _ _ _ _ _ _ _ _ _ _ IFS inst ly S W mem0 md0 HARX) as MW.
@@ -603,7 +610,9 @@ Qed.
 Lemma GAP : Forall (zdisjoint (mb, MSv)) (static_extents ly ++ vis0_zones ly ++ sec_extents ly S).
 Proof. exact (proj1 (proj2 APART)). Qed.
 Lemma HmapD : zdisjoint (mb, MSv) (ly_D ly, 4096).
-Proof. apply (proj1 (Forall_forall _ _) GAP). apply in_app_iff. left. unfold static_extents, owned_extents. apply in_app_iff. left. cbn. tauto. Qed.
+Proof using GOK HARX Hbp Hcf Hidx Hinst Hmap Hmap_apart HnW Hres Hso Hsp Htrlen IFA Nrange VM2.
+apply (proj1 (Forall_forall _ _) GAP). apply in_app_iff. left. unfold static_extents, owned_extents. apply in_app_iff.
+left. cbn. clear; tauto. Qed.
 Lemma SHZ : forall a, SMv <= a < SMv + MSv / 8 -> w_H W3 (w64 a) = false /\ ms_mem ms (w64 a) = Some (Z_to_bv 8 0).
 Proof.
 intros a Ha. pose proof map_facts as (M1 & M2 & M3 & _ & _ & _ & _ & _ & _ & _ & _ & SM1 & SM2 & _ & _ & SMA). pose proof map_zoneN as MZ. pose proof (SH_hull mb) as (H1 & H2 & _).
@@ -642,14 +651,15 @@ destruct P0 as [Hh [b Hb']]. split; [exact (MON3 _ Hh)|]. exists b. rewrite zfil
 unfold AGjm.WINP, AGjm.WINT, AGjm.WINI. pose proof BSLv_range as HBS. pose proof high_facts as (F1 & _). pose proof Hinst as HIN. destruct Hsp as (S1' & _ & S3' & _).
 pose proof stack_ivs as (_ & _ & _ & SI4). pose proof HCX as (_ & _ & QT & _). unfold zdisjoint in QT. cbn [fst snd] in QT.
 clear - Hu F1 F9 F10 HI HRS HBS HIN S1' S3' SI4 QT MZ. ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, AGjm.QSv, kHighMemBeg, ASAN_CEIL, kPtrArrayResv, kMaxNumChunks, AFSTACK, t_unwinding, kThreadObjSize, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats in *.
-try unfold Qb in *. try unfold T in *. try unfold sp0 in *. try unfold INSTv in *. zlia.
+try unfold Qb in *. try unfold T in *. try unfold sp0 in *. try unfold INSTv in *.
+clear - Hu F9 HI HBS HIN SI4 QT; zlia.
 - rewrite Umb. unfold w64. rewrite !unsigned_lit_small by (clear - Ru M1 M2 Z8 MZ; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END, kHighMemBeg, ASAN_CEIL, SEC_NMAX in *; zlia).
 destruct Hmap_apart as (_ & _ & _ & MQ & _). unfold zdisjoint in MQ. cbn [fst snd] in MQ. clear - Hu MQ HI HRS F9 F10 MZ. unfold AGjm.QSv, kPtrArrayResv, kMaxNumChunks in *. try unfold Qb in *. zlia.
 Qed.
 
 (* The depot callee (ifs_depot): the const-cell zone the walk leaves alone, then the callee at any later world. *)
 Lemma CZS_untouched : forall a, AGif4.CZS ly inst a -> 0 <= a < 2 ^ 64 /\ ~ WIN a /\ ~ QR a.
-Proof.
+Proof using GOK HARX Hbp Hcf Hi11 Hidx Hinst Hmap Hmap_apart HnW Hres Hso Hsp Htrlen IF IFA IMG LY Nrange VM2.
 intros a Ha. pose proof INSTv_inst as EI. pose proof inst_rng as (HIN & HIN2 & _).
 pose proof high_facts as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & F10 & _).
 pose proof map_facts as (M1 & M2 & _ & _ & _ & _ & _ & _ & _ & _ & _ & SM1 & SM2 & _). pose proof map_zoneN as MZ. pose proof size_facts as (_ & _ & _ & _ & _ & _ & _ & Z8 & _).
@@ -678,11 +688,14 @@ unfold kPtrArrayResv, kPtrArrayEntriesPerCommit, kMaxNumChunks, kCtxMapSize, kHi
 o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats in *. unfold AGjm.QSv in *.
 try rewrite !EI in *. try unfold T in *. try unfold Qb in *. try unfold sp0 in *.
 destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]].
-- clear - Ha HI HRS HBS S1 S3 T4 T7 TI QI NI BI MI SM1 MZ HIN HIN2 EI. split; [clear - Ha MZ HIN HIN2; zlia|]. split; [|zlia]. intros HW.
+- clear - Ha HI HRS HBS S1 S3 T4 T7 TI QI NI BI MI SM1 MZ HIN HIN2 EI. split; [clear - Ha MZ HIN HIN2; zlia|].
+split; [|(clear - Ha HIN HIN2 HI HRS QI; zlia)]. intros HW.
 try rewrite !EI in HW. try rewrite !EI in HBS.
-destruct HW as [HW|[HW|[HW|HW]]]; [zlia | zlia | | zlia]. destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]]; zlia.
+destruct HW as [HW|[HW|[HW|HW]]]; [(clear - Ha HIN2 S1 T7 HW; zlia) | (clear - Ha HIN HIN2 TI HW; zlia) | |
+(clear - Ha HIN HIN2 MZ HI QI HW; zlia)]. destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]]; (clear - Ha HBS HW; zlia).
 - clear - Ha HI HRS HBS S1 S3 T4 T7 TH QH NH BH MH SM1 MZ HIN HIN2 EI. try rewrite !EI in HBS. repeat split; zlia.
-- clear - Ha F2 T4096 QT MT SI1 TNB TSB HI HRS SM1 SM2 HBS TI TH MZ HIN HIN2 EI. try rewrite !EI in HBS. repeat split; zlia.
+- clear - Ha F2 T4096 QT MT SI1 TNB TSB HI HRS SM1 SM2 HBS TI TH MZ HIN HIN2 EI. try rewrite !EI in HBS.
+repeat split; (clear - Ha T4096 F2 HIN HIN2 MZ SI1 QT HI MT HBS TI TH HRS; zlia).
 - clear - Ha F8 C4096 CQ MC SI3 CNB CSB CT HI HRS SM1 SM2 HBS CI CH MZ HIN HIN2 EI. try rewrite !EI in HBS. repeat split; zlia.
 - clear - Ha HI HRS HBS S1 S3 T4 T7 TI QI NI BI MI SM1 MZ HIN HIN2 EI. try rewrite !EI in HBS. repeat split; zlia.
 - clear - Ha DH DT DQD MD DSTK DNB DSB DI DHH HI HRS SM1 SM2 Z8 HBS S1 S3 MZ HIN HIN2 EI. try rewrite !EI in HBS. repeat split; zlia.
@@ -703,7 +716,8 @@ regs_preserved regs regs' /\
 (forall x : word, ~ (sp0 - 128 - DEP_STK <= bv_unsigned x < sp0 - 128) -> ~ DZONE (bv_unsigned x) -> mem' x = mem x) /\
 (forall a, apresent (w_H Wy) mem a -> apresent (w_H Wy) mem' a) /\
 DPOST z mem').
-Proof.
+Proof using GOK HARX Hbp Hcf Hgp Hi11 Hidx Hinst Hmap Hmap_apart HnW Hres Hso Hsp Htr Htrlen IF IFA IFS IMG LY Nrange
+  VM2.
 intros Wy MONy X regs mem md HXQ R10 R11 R3 R4 R1 Rsp BUF PRES MEQ' MUT0.
 pose proof INSTv_inst as EI.
 pose proof Hsp as (S1' & S2' & S3' & S4'). pose proof Hbp as (BP1 & BP2 & BP3).
@@ -773,7 +787,11 @@ Lemma at_S_depot_ : forall (Wy : world tfibsegs) (md1 : Model) (RX : (word -> op
 forall (X : Z -> Prop), (forall a, X a -> WIN a \/ QR a) -> (forall a, WIN a -> X a) ->
 forall c, at_S Wy md1 X (PSR Wy SH2 RX) T_PD Wy c ->
 SRr tfibsegs Wy c (fun W2 c2 => exists z, at_S Wy md1 (fun a => X a \/ DX a) (PSR Wy SH2 (PDX Wy RX z)) T_2 W2 c2).
-Proof. pose proof (SEED mb) as SEEDm. intros Wy md1 RX RXs RXt RXd MONy X HXQ HXW c HR. pose proof (D1W_gen Wy MONy) as D1w. eapply AGjp.at_S_depot; try eassumption. Unshelve. all: try exact DPOST; try exact S; try exact mem0; try exact md0; try exact 0%Z. Qed.
+Proof using GOK HARX Hbp Hcf Hgp Hi11 Hidx Hidx_def Hinst Hmap Hmap_apart HnW Hres Hres_def Hso Hsp Htr Htrlen IF IFA
+  IFS IMG LY Nrange SEED VM2.
+pose proof (SEED mb) as SEEDm. intros Wy md1 RX RXs RXt RXd MONy X HXQ HXW c HR. pose proof (D1W_gen Wy MONy) as D1w.
+eapply AGjp.at_S_depot; try eassumption. Unshelve. all: try exact DPOST; try exact S; try exact mem0; try exact md0; try
+exact 0%Z. Qed.
 Lemma segT2_ : forall (Wy : world tfibsegs) (md1 : Model) (RX : (word -> option byte) -> Prop), rstable RX -> pstable WIN1T RX ->
 forall (X : Z -> Prop) z, (forall a, WIN a -> X a) ->
 forall W' c, at_S Wy md1 X (PSR Wy SH2 (PDX Wy RX z)) T_2 W' c -> SRr tfibsegs W' c (at_S Wy md1 X (PSR Wy SH4 (PDX Wy RX z)) T_R).
@@ -1125,7 +1143,9 @@ Qed.
 
 (* The arm where the pointer array still has a reserved slot. *)
 Theorem grantS_ne : idx <> res -> amreal tfibsegs (KSEC 1) W3 ccont QLEAF.
-Proof.
+Proof using A3 GOK HARX HB HE' HRP HS Hbp Hcf Hgp Hi11 Hidx Hidx_def Hinst Hlive Hmap Hmap_apart Hn HnW Hnmax Hpres0
+  Hra Hres Hres_def Hso Hsp Htp Htr Htrlen IF IFA IFS IMG IO2 LE3 LY MEQ MON3 MW2 Nrange OUT3 PRS SEED SUB3 SV VISH3
+  VISM3 VM2.
 intros NE. pose proof Hidx as HI. pose proof Hres as [HRS HRA].
 pose proof (grant_cont_ W3 md2 (QSPX W3 (fun _ => True)) SUB3 VISM SHZ (conj (QSP3 NE) I)) as HR.
 unfold KSEC. change (1 =? 0) with false. cbn iota. unfold sec_body. rewrite !bind_assoc_eq.
@@ -1266,7 +1286,7 @@ End g.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The secondary arms from Allocate's entry: the prefix to the mmap ecall at mb := 0, the node, and the arms at the
-   granted base.  The leaf is AGif4.alloc_leaf0 over regs0, without the model path (in this unit only [sec_arms] below uses this lemma; AGioM.alloc_sec_w_em adds the path over the memnorm twin's leaf, AGioM.v:197-199). *)
+   granted base.  The leaf is AGif4.alloc_leaf0 over regs0, without the model path (in this unit only [sec_arms] below uses this lemma; AGioM.alloc_sec_w_em adds the path over the memnorm twin's leaf, AGioM.v:200-202). *)
 Lemma sec_arms_w :
 amreal tfibsegs ((ob <- sec_alloc n ;; ImgBaseAGS.malloc_K_t stag n tr ob) (set_nev (st_nev S + 1) S)) W
 (cfg_at tfibsegs A_Allocate regsU mem0 md0)
@@ -1304,7 +1324,8 @@ assert (HapartA : zdisjoint (A, AGjm.MSv n) (ly_T ly, kThreadObjSize) /\ zdisjoi
 zdisjoint (A, AGjm.MSv n) (ly_prim ly, kPrimResvSize) /\ zdisjoint (A, AGjm.MSv n) (ly_Q ly, kPtrArrayResv) /\
 zdisjoint (A, AGjm.MSv n) (ly_NB ly, kNodesBlockSize) /\ zdisjoint (A, AGjm.MSv n) (ly_SB ly, kStoreBlockSize) /\
 zdisjoint (A, AGjm.MSv n) (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly)).
-{ repeat split; apply GAx; unfold static_extents, owned_extents, vis0_zones; rewrite !in_app_iff; cbn [In]; tauto. }
+{ repeat split; apply GAx; unfold static_extents, owned_extents, vis0_zones; rewrite !in_app_iff; cbn [In];
+(clear; tauto). }
 destruct (Z.eq_dec idx res) as [EQ|NE].
 + eapply (grantS_eq A); eassumption.
 + eapply (grantS_ne A); eassumption.
@@ -1315,7 +1336,7 @@ End f.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The secondary arms at the cgif model's bound MALLOC_MAX: sec_arms_w at NMAXW := MALLOC_MAX, where ifs_apart_w is
    AIfaceS's own ifs_apart.  The section repeats Section f's declarations at that bound, so the statement is the
-   unwidened one (no lemma in this unit uses it; AGioM.alloc_sec_em, AGioM.v:260, goes through alloc_sec_w_em). *)
+   unwidened one (no lemma in this unit uses it; AGioM.alloc_sec_em, AGioM.v:263, goes through alloc_sec_w_em). *)
 Section fc.
 Variable B : asyms.
 (* The trace premise (C5): a predicate on the trace and the call's state (cgif: In tr (as_universe B)). *)

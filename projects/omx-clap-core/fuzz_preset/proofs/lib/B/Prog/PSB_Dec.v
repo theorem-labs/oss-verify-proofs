@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 1110 of its 1140 lines of code are new or changed and 322 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PSB_Tail.v, with its module paths and module names changed; 2151 of its 2263 lines of code are new or changed and 1028 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; slow
+   calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset lib/B, parse_string on image B (asan-ubsan): the DECODE LOOP BODY stretch of the walk, proved against
    the cut layer lib/A/Prog/PS_Gen.v + lib/B/Prog/PSB_Base.v: psb_dec_step_holds (psb_dec_lt m -> psb_dec_lt (S m)),
    ending in ps_postR (wle' segs RZ_cf) CW D (SRr' segs RZ_cf: the turn may reach the bad escape's fuzz_free).
@@ -90,6 +94,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* the loop's measure falls by at least one byte. `lia` is the pruning variant in this unit's Import chain and does
    not split nat subtraction, so the step is spelled with Nat's own lemmas. *)
 Lemma pdc_meas_step : forall Q a b m : nat, (a < Q)%nat -> (1 <= b)%nat -> (Q - a < Nat.succ m)%nat ->
@@ -414,7 +420,7 @@ Variable SK : YI16.sink_head.
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
 (* The kit's ONE spelling of the head width (PRH_Base.v:233-241), discharged by a Theorem Labs lane's preset_head_wide at
-   CfParams_preset (lib/A/CfParamsPreset.v:103): the harness head is at least one shadow granule wide *)
+   CfParams_preset (lib/A/CfParamsPreset.v:140): the harness head is at least one shadow granule wide *)
 Hypothesis HW : prh_head_wide.
 
 (* ---- THE GENERIC INVARIANT (the internal working note, not in this delivery; a Theorem Labs lane 12:18Z / 12:22Z): every proof below is over an ABSTRACT P with
@@ -692,7 +698,7 @@ Proof.
         rewrite E9, E19, E20, !unsigned_lit_small by lia.
         cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
         destruct Hqt as [Hqt|Hqt]; destruct Hwr0 as [Hwr0|Hwr0]; destruct Hwr1 as [Hwr1|Hwr1];
-          repeat split; lia.
+          repeat split; (clear - Esp Hsp Hspq Hoc Hh0 Hwr1 Hqt Htp Hpr1 Hwr0 Hw2 Hbs Htc Hw1; lia).
       * cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val].
         rewrite E9, E19, E20, !unsigned_lit_small by lia.
         cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
@@ -779,7 +785,7 @@ Proof.
   unfold SHADOW_OFF in *. lia.
 Qed.
 
-(* a byte that stays present stays writable (PRW_StepKit.v:107 writable_kept, at this walk's world) *)
+(* a byte that stays present stays writable (PRW_StepKit.v:113 writable_kept, at this walk's world) *)
 Lemma pdc_writable_kept : forall (W : world segs) (m m2 : word -> option byte) a,
   (apresent (w_H W) m a -> apresent (w_H W) m2 a) ->
   writable_at segs (rdW W m) a -> writable_at segs (rdW W m2) a.
@@ -875,7 +881,7 @@ Proof.
     - assert (Hbne : (a - cf_head, kk + cf_head) <> (out - cf_head, Z.of_nat Q + 1 + cf_head))
         by (intros Eq; injection Eq as E1 _; apply Hne; lia).
       pose proof (sep_blocks_x segs B ARx LAWS ly S Hp W mem md _ _ _ _ HAR Hblk Hin_o Hbne) as Hdj.
-      unfold zdisjoint in Hdj. cbn [fst snd] in Hdj. rewrite Rka, Rqo in Hdj. lia. }
+      unfold zdisjoint in Hdj. cbn [fst snd] in Hdj. rewrite Rka, Rqo in Hdj. clear - Hw1 Hw2 Hhw Hi Hk0 Ew Hdj; lia. }
   assert (HKEPT : KEPT STK_parse_string (spZ (pi_regs D)) [(pi_q D, pi_q D + 8)] []
     (pi_ly D) (pi_S D) (pi_W D) (pi_mem D) (pi_md D) ly S W mem2 md2).
   { apply (@cj_kept_trans rc SK segs B PST ARx cf_head LAWS
@@ -908,7 +914,7 @@ Proof.
   { destruct HSV as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11 & S12 & S13).
     unfold PS_Gen.ps_saved in *. rewrite Esp in *.
     repeat apply conj;
-      (apply (pdc_val_kept W mem mem2); [intros x Hx; apply KC; lia | assumption]). }
+      (apply (pdc_val_kept W mem mem2); [intros x Hx; apply KC; (clear - Hsp Hspq Hq47 Hx; lia) | assumption]). }
   assert (HSRC2 : src_rd W mem2 (pi_text D) (pi_tb D)).
   { split; [|split; [exact H4096|split; [exact Hsc|split; [exact Hamr|split]]]].
     - apply (pdc_garr_kept W mem mem2); [intros x Hx; apply KT; lia | exact Hsb].
@@ -1070,11 +1076,13 @@ Proof.
       rewrite S24. symmetry. exact (pdc_sv_shx E 9 (pi_q D + 8) Ereg9 ltac:(lia) Ereg23).
     - vm_compute. reflexivity.
     - apply Forall_cons; [|apply Forall_nil].
-      exact (pdc_rok_inx E _ (pi_q D + 8) (pi_text D + pi_len D) 32 Ereg9 Ereg32 ltac:(lia) ltac:(lia) ltac:(lia) Ve2).
+      exact (pdc_rok_inx E _ (pi_q D + 8) (pi_text D + pi_len D) 32 Ereg9 Ereg32 ltac:((clear - Esp Hsp Hspq C1; lia))
+      ltac:((clear - Hq47; lia)) ltac:((clear - Ht62 Ht0 Hlen; lia)) Ve2).
     - apply pairwise_disjoint_of_extents. unfold pdc_rg_in_t, extent_of_region.
       cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val]. cbn [zpairwise_disjoint zall_disjoint]. repeat split.
     - split; [|split; [exact I | exact I]]. cbn [pdc_afacts_t f_atoms atoms_ok]. split; [|split; [|exact I]].
-      + apply (pdc_afact_rng E 9 (pi_q D + 8)); [exact Ereg9 | lia | lia | | lia].
+      + apply (pdc_afact_rng E 9 (pi_q D + 8)); [exact Ereg9 | (clear - Esp Hsp Hspq Hq47 C1; lia) |
+      (clear - Esp Hsp Hspq Hq47 C1; lia) | | (clear; lia)].
         change (2 ^ 3) with 8. rewrite Z.add_mod, Hq8 by lia. reflexivity.
       + apply (pdc_afact_rng E 23 SHADOW_OFF);
           [exact Ereg23 | lia | unfold SHADOW_OFF; lia | rewrite Z.pow_0_r, Z.mod_1_r; reflexivity | lia]. }
@@ -1095,8 +1103,8 @@ Proof.
       by (rewrite U_SOff, Ereg9; unfold w64; rewrite unsigned_lit_small by lia; rewrite Z.add_0_r;
           symmetry; apply zcanon_id; unfold M64; lia).
     exact (pdc_stack_ra ly S Hp W mem2 md2 (pi_q D + 8) 8 HAR2
-      ltac:(change (2 ^ 3) with 8 in *; rewrite Z.add_mod, Hq8 by lia; reflexivity)
-      ltac:(reflexivity) ltac:(lia) ltac:(lia) ltac:(lia)). }
+      ltac:(change (2 ^ 3) with 8 in *; rewrite Z.add_mod, Hq8 by (clear; lia); reflexivity)
+      ltac:(reflexivity) ltac:((clear - Hspq Hslo Hstk144; lia)) ltac:((clear - Hqhi; lia)) ltac:((clear; lia))). }
   { cbn [ss_mem]. apply awr_ok_cons_ro; [cbn; lia | apply awr_ok_nil]. }
   (* the tail writes nothing *)
   lazymatch goal with |- _ => idtac end.
@@ -1106,7 +1114,8 @@ Proof.
     lazymatch type of Hc with
     | branch_taken _ (sv_denot ?Ex _) _ = _ =>
       rewrite (pdc_br_ltu Ex 21 32 (r + j) (pi_text D + pi_len D)
-        ltac:(pdc_ew Ereg21) ltac:(pdc_ew Ereg32) ltac:(lia) ltac:(lia)) in Hc
+        ltac:(pdc_ew Ereg21) ltac:(pdc_ew Ereg32) ltac:((clear - Ht0 Htp Htc Hlen C1 Hr2 Hrjlt; lia))
+        ltac:((clear - Ht62 Ht0 Hlen; lia))) in Hc
     end.
     apply Z.ltb_ge in Hc. lia. }
   (* back at the decode head with (w + 1, r + j) *)
@@ -1142,7 +1151,7 @@ Proof.
   split; [split; [|split]|].
   - cbn [ms_regs]. rewrite T23. subst E. rewrite Eimg_low by (unfold A_TEXT; lia).
     rewrite (ew_Ereg_nat regs2 _ 23 23%bv eq_refl). exact S23.
-  - cbn [ms_regs]. rewrite T22. subst E. rewrite Eimg_low by (unfold A_TEXT; lia).
+  - cbn [ms_regs]. rewrite T22. subst E. rewrite Eimg_low by (unfold A_TEXT; (clear; lia)).
     rewrite (ew_Ereg_nat regs2 _ 22 22%bv eq_refl). exact S22.
   - cbn [ms_regs]. rewrite T24. exact (pdc_shx_alu E 9 (pi_q D + 8) Ereg9 ltac:(lia) Ereg23).
   - split; [split|].
@@ -1153,15 +1162,15 @@ Proof.
     + split.
       * split; [cbn [ms_regs]; rewrite T25; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
                 rewrite (ew_Ereg_nat regs2 _ 25 25%bv eq_refl); exact C25|].
-        split; [cbn [ms_regs]; rewrite T26; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
+        split; [cbn [ms_regs]; rewrite T26; subst E; rewrite Eimg_low by (unfold A_TEXT; (clear; lia));
                 rewrite (ew_Ereg_nat regs2 _ 26 26%bv eq_refl); exact C26|].
-        split; [cbn [ms_regs]; rewrite T27; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
+        split; [cbn [ms_regs]; rewrite T27; subst E; rewrite Eimg_low by (unfold A_TEXT; (clear; lia));
                 rewrite (ew_Ereg_nat regs2 _ 27 27%bv eq_refl); exact C27|].
-        split; [cbn [ms_regs]; rewrite T14; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
+        split; [cbn [ms_regs]; rewrite T14; subst E; rewrite Eimg_low by (unfold A_TEXT; (clear; lia));
                 rewrite (ew_Ereg_nat regs2 _ 14 14%bv eq_refl); exact C14|].
-        split; [cbn [ms_regs]; rewrite T15; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
+        split; [cbn [ms_regs]; rewrite T15; subst E; rewrite Eimg_low by (unfold A_TEXT; (clear; lia));
                 rewrite (ew_Ereg_nat regs2 _ 15 15%bv eq_refl); exact C15|].
-        split; [cbn [ms_regs]; rewrite T16; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
+        split; [cbn [ms_regs]; rewrite T16; subst E; rewrite Eimg_low by (unfold A_TEXT; (clear; lia));
                 rewrite (ew_Ereg_nat regs2 _ 16 16%bv eq_refl); exact C16|].
         split; [cbn [ms_regs]; rewrite T17; subst E; rewrite Eimg_low by (unfold A_TEXT; lia);
                 rewrite (ew_Ereg_nat regs2 _ 17 17%bv eq_refl); exact C17|].
@@ -1659,7 +1668,8 @@ Proof.
   psrr_branch_tok RUN BR HS SHOK pdc_Bspan.
   2:{ pdc_hc_ge33 Hc 101 EW33. apply negb_false_iff, Z.ltb_lt in Hc. rename Hc into Hb12f.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1669,7 +1679,8 @@ Proof.
   psrr_branch_tok RUN BR HS SHOK pdc_Bspan.
   2:{ pdc_hc_ge33 Hc 113 EW33. apply negb_false_iff, Z.ltb_lt in Hc. rename Hc into Hb6f.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1700,7 +1711,8 @@ Proof.
   2:{ pdc_hc_ne33 Hc 117 EW33. apply negb_false_iff, Z.eqb_eq in Hc. rename Hc into Hb1f.
   (* the \u escape: hand the walk to psb_seg_u at m *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_U).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1717,13 +1729,21 @@ Proof.
   psb_pc_fold PSB_U.
   apply (pdc_u_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 HLT HU HPRE HDEC HJ2);
     [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn
+    [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16;
+    reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18 | cbn [ms_regs]; rewrite T19; pdc_ew EW19 | cbn [ms_regs]; rewrite T20; pdc_ew EW20
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T10; pdc_ew EW10 | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9
-    | rewrite (pdc_rest_nth (pi_tb D) (pi_text D) r ltac:(lia)); f_equal; rewrite <- Hb92;
-      unfold pdc_b; f_equal; lia
-    | rewrite (pdc_rest_nth (pi_tb D) (pi_text D) (r + 1) ltac:(lia)); f_equal; rewrite <- Hb1f;
+    | rewrite (pdc_rest_nth (pi_tb D) (pi_text D) r ltac:((clear - Hr1 Htp' Hlentb Hr; lia))); f_equal; rewrite <- Hb92;
+      unfold pdc_b; f_equal; (clear; lia)
+    | rewrite (pdc_rest_nth (pi_tb D) (pi_text D) (r + 1) ltac:((clear - Hr1 Htp' Hlentb Hr; lia))); f_equal; rewrite <-
+    Hb1f;
       unfold pdc_b; f_equal; lia
     | exact Hmeas ].
   }
@@ -1744,12 +1764,14 @@ Proof.
     [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM
     | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18 | cbn [ms_regs]; rewrite T8; pdc_ew EW8
     | rewrite Hrest2; apply (pdc_dec_esc_bad (pdc_b D r 1));
-      [lia | unfold PjGrammar.escape; repeat (rewrite (proj2 (Z.eqb_neq _ _)) by lia); reflexivity] ].
+      [(clear - Hb1t; lia) | unfold PjGrammar.escape; repeat
+      (rewrite (proj2 (Z.eqb_neq _ _)) by (clear - Hb12f Hb6f Hb3f Hb2f; lia)); reflexivity] ].
   }
   pdc_hc_eq33 Hc 116 EW33. apply Z.eqb_eq in Hc. rename Hc into Hb2t.
   (* the escape byte 116 stores 9 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1775,19 +1797,26 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 9 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 9);
-        [lia | rewrite Hb2t; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb2t; lia) | rewrite Hb2t; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_eq33 Hc 114 EW33. apply Z.eqb_eq in Hc. rename Hc into Hb3t.
   (* the escape byte 114 stores 13 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1813,18 +1842,25 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 13 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 13);
-        [lia | rewrite Hb3t; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb3t; lia) | rewrite Hb3t; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_ge33 Hc 113 EW33. apply negb_true_iff, Z.ltb_ge in Hc. rename Hc into Hb6t.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1834,7 +1870,8 @@ Proof.
   psrr_branch_tok RUN BR HS SHOK pdc_Bspan.
   2:{ pdc_hc_eq33 Hc 102 EW33. apply Z.eqb_neq in Hc. rename Hc into Hb5f.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1845,7 +1882,8 @@ Proof.
   2:{ pdc_hc_ne33 Hc 110 EW33. apply negb_false_iff, Z.eqb_eq in Hc. rename Hc into Hb4f.
   (* the escape byte 110 stores 10 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1871,14 +1909,20 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 10 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 10);
-        [lia | rewrite Hb4f; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb4f; lia) | rewrite Hb4f; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_ne33 Hc 110 EW33. apply negb_true_iff, Z.eqb_neq in Hc. rename Hc into Hb4t.
   (* a bad escape in (101, 113]: the escape is not one of the eight, so decode is None *)
@@ -1897,12 +1941,14 @@ Proof.
     [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM
     | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18 | cbn [ms_regs]; rewrite T8; pdc_ew EW8
     | rewrite Hrest2; apply (pdc_dec_esc_bad (pdc_b D r 1));
-      [lia | unfold PjGrammar.escape; repeat (rewrite (proj2 (Z.eqb_neq _ _)) by lia); reflexivity] ].
+      [(clear - Hb6t; lia) | unfold PjGrammar.escape; repeat
+      (rewrite (proj2 (Z.eqb_neq _ _)) by (clear - Hb12f Hb5f Hb4t Hb6t; lia)); reflexivity] ].
   }
   pdc_hc_eq33 Hc 102 EW33. apply Z.eqb_eq in Hc. rename Hc into Hb5t.
   (* the escape byte 102 stores 12 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1928,18 +1974,25 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 12 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 12);
-        [lia | rewrite Hb5t; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb5t; lia) | rewrite Hb5t; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_ge33 Hc 101 EW33. apply negb_true_iff, Z.ltb_ge in Hc. rename Hc into Hb12t.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1949,7 +2002,8 @@ Proof.
   psrr_branch_tok RUN BR HS SHOK pdc_Bspan.
   2:{ pdc_hc_lt33 Hc 91 EW33. apply Z.ltb_ge in Hc. rename Hc into Hb11f.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1959,7 +2013,8 @@ Proof.
   psrr_branch_tok RUN BR HS SHOK pdc_Bspan.
   2:{ pdc_hc_eq33 Hc 34 EW33. apply Z.eqb_neq in Hc. rename Hc into Hb8f.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1970,7 +2025,8 @@ Proof.
   2:{ pdc_hc_ne33 Hc 47 EW33. apply negb_false_iff, Z.eqb_eq in Hc. rename Hc into Hb7f.
   (* the escape byte 47 stores 47 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -1996,14 +2052,20 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 47 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 47);
-        [lia | rewrite Hb7f; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb7f; lia) | rewrite Hb7f; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_ne33 Hc 47 EW33. apply negb_true_iff, Z.eqb_neq in Hc. rename Hc into Hb7t.
   (* a bad escape at or below 91: the escape is not one of the eight, so decode is None *)
@@ -2022,12 +2084,14 @@ Proof.
     [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM
     | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18 | cbn [ms_regs]; rewrite T8; pdc_ew EW8
     | rewrite Hrest2; apply (pdc_dec_esc_bad (pdc_b D r 1));
-      [lia | unfold PjGrammar.escape; repeat (rewrite (proj2 (Z.eqb_neq _ _)) by lia); reflexivity] ].
+      [(clear - Hb11f; lia) | unfold PjGrammar.escape; repeat
+      (rewrite (proj2 (Z.eqb_neq _ _)) by (clear - Hb8f Hb11f Hb7t; lia)); reflexivity] ].
   }
   pdc_hc_eq33 Hc 34 EW33. apply Z.eqb_eq in Hc. rename Hc into Hb8t.
   (* the escape byte 34 stores 34 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2053,18 +2117,25 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 34 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 34);
-        [lia | rewrite Hb8t; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb8t; lia) | rewrite Hb8t; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_lt33 Hc 91 EW33. apply Z.ltb_lt in Hc. rename Hc into Hb11t.
   paj_run_tok_x_inv RUN HS HJ2 SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2085,7 +2156,8 @@ Proof.
   2:{ pdc_hc_ne33 Hc 98 EW33. apply negb_false_iff, Z.eqb_eq in Hc. rename Hc into Hb9f.
   (* the escape byte 98 stores 8 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2111,14 +2183,20 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 8 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 8);
-        [lia | rewrite Hb9f; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb9f; lia) | rewrite Hb9f; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
   }
   pdc_hc_ne33 Hc 98 EW33. apply negb_true_iff, Z.eqb_neq in Hc. rename Hc into Hb9t.
   (* a bad escape in (91, 101]: the escape is not one of the eight, so decode is None *)
@@ -2137,12 +2215,14 @@ Proof.
     [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM
     | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18 | cbn [ms_regs]; rewrite T8; pdc_ew EW8
     | rewrite Hrest2; apply (pdc_dec_esc_bad (pdc_b D r 1));
-      [lia | unfold PjGrammar.escape; repeat (rewrite (proj2 (Z.eqb_neq _ _)) by lia); reflexivity] ].
+      [(clear - Hb12t; lia) | unfold PjGrammar.escape; repeat
+      (rewrite (proj2 (Z.eqb_neq _ _)) by (clear - Hb11t Hb10f Hb9t Hb12t; lia)); reflexivity] ].
   }
   pdc_hc_eq33 Hc 92 EW33. apply Z.eqb_eq in Hc. rename Hc into Hb10t.
   (* the escape byte 92 stores 92 *)
   paj_run_to_tok_x_inv RUNTO HS HJ2 SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2168,14 +2248,20 @@ Proof.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k2 2 92 HLT HPRE HDEC HJ2);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia))
+    ltac:((clear - Hoc Hh0 C1 Hdl Hww HALout Hrj2; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 2 EW20 ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia))
+    ltac:((clear - Hr1 Ht0 Htc C1 Htp' Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest2; apply (pdc_dec_esc (pdc_b D r 1) 92);
-        [lia | rewrite Hb10t; vm_compute; reflexivity]
-    | exact Hscan2 | lia | exact Hrj2 | exact Hmeas ].
+        [(clear - Hb10t; lia) | rewrite Hb10t; vm_compute; reflexivity]
+    | exact Hscan2 | (clear; lia) | exact Hrj2 | exact Hmeas ].
 Qed.
 
 (* ---- THE STRETCH at P: the decode loop body, from the head at offset 324 ---- *)
@@ -2286,7 +2372,8 @@ Proof.
   psrr_branch_tok RUN BR HS SHOK pdc_Bspan.
   1:{ pdc_hc_ltu32 Hc 32 EW32. apply Z.ltb_lt in Hc. rename Hc into Hctl.
   paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM pdc_Bspan (PSB_OFF + PSB_FREE).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2303,7 +2390,8 @@ Proof.
   }
   pdc_hc_ltu32 Hc 32 EW32. apply Z.ltb_ge in Hc. rename Hc into Hge32.
   paj_run_tok_x_inv RUN HS HJ SHOK HPM pdc_Bspan.
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2320,7 +2408,8 @@ Proof.
       by (unfold rest_atR; apply skipn_all2; lia).
     rewrite Erest in Hsync. cbn [PjGrammar.scan] in Hsync. discriminate. }
   paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM pdc_Bspan (PSB_OFF + PSB_ESC).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2331,11 +2420,14 @@ Proof.
   1:{ exfalso.
     lazymatch type of Hc with branch_taken _ (sv_denot ?Ex _) _ = _ =>
       rewrite (pdc_br_geu_off Ex 20 10 r (pi_text D + pi_len D) 1 ltac:(pdc_ew EW20) ltac:(pdc_ew EW10)
-        ltac:(lia) ltac:(lia) ltac:(lia)) in Hc end.
+        ltac:((clear - C1 H4096 Hsc Htp' Hlentb Hr Hr1 Hc; lia))
+        ltac:((clear - C1 H4096 Hsc Htp' Hlentb Hr Hr1 Hc; lia)) ltac:((clear - H4096 Ht62 Hlentb Hr1 Hc; lia))) in Hc
+        end.
     apply negb_true_iff, Z.ltb_ge in Hc. lia. }
   clear Hc.
   paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM pdc_Bspan (PSB_OFF + PSB_ESC).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2361,7 +2453,8 @@ Proof.
   pdc_hc_ne32 Hc 92 EW32. apply negb_true_iff, Z.eqb_neq in Hc. rename Hc into Hne92.
   (* the plain byte: store it and rejoin the head *)
   paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM pdc_Bspan (PSB_OFF + PSB_JOIN).
-  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | lia | lia]. }
+  { apply (pdc_awr_w D ly S Hp W mem md out w Q _ _); [pdc_wr1 EW19 | exact HAL | exact HAR | (clear - Hw1; lia) |
+  (clear - Hw2; lia)]. }
   pose proof (fun (x : word) (Hx : bv_unsigned x <> w) =>
     eq_trans (HFr x ltac:(pdc_nowr EW19 Hx)) (HFR x Hx)) as HFRn.
   pose proof (fun (a : Z) (Ha : apresent (w_H W) mem a) =>
@@ -2380,39 +2473,46 @@ Proof.
   | region_ok _ ?Ex ?M _ =>
     assert (Vw : val_mem segs M w 1 (pdc_b D r 0));
     [ replace w with (bv_unsigned (ew Ex 19%nat) + 0)
-        by (rewrite (pdc_uval Ex 19%nat _ ltac:(pdc_ew EW19) ltac:(lia)); lia);
+        by (rewrite (pdc_uval Ex 19%nat _ ltac:(pdc_ew EW19) ltac:((clear - Hout Hw2 Hoc Hh0 C1 Hdl; lia)));
+        (clear; lia));
       exact (pdc_field1 Ex _ 19%nat _ _ _ _ _ _ 0 (SOff 32 0) (pdc_b D r 0) RO eq_refl
-        ltac:(left; reflexivity) ltac:(exact (pdc_denot_atom Ex 32%nat _ ltac:(pdc_ew EW32) ltac:(lia)))
-        ltac:(lia))
+        ltac:(left; reflexivity) ltac:(exact (pdc_denot_atom Ex 32%nat _ ltac:(pdc_ew EW32) ltac:((clear - B0; lia))))
+        ltac:((clear - B0; lia)))
     | ] end.
   pmkst HS.
   psb_pc_fold PSB_JOIN.
   apply (pdc_store_leaf CTX CW m D ly S Hp W regs mem md out w r Q _ _ _ k 1 (pdc_b D r 0)
     HLT HPRE HDEC HJ);
-    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | lia
-    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split; [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:(lia) EW23)]] | split; [cbn [ms_regs]; rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
-    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:(lia) ltac:(lia))
-    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 1 EW20 ltac:(lia) ltac:(lia))
+    [ repeat (apply pdc_md_wvb); exact HMD | exact HFR | exact HGR | exact HPM | exact Vw | (clear - B0; lia)
+    | split; [cbn [ms_regs]; rewrite T23; pdc_ew EW23 | split;
+    [cbn [ms_regs]; rewrite T22; pdc_ew EW22 | cbn [ms_regs]; rewrite T24; exact
+    (pdc_shx_alu E 9 (pi_q D + 8) EW9 ltac:((clear - Esp Hsp Hspq Hq47 C1; lia)) EW23)]] | split; [cbn [ms_regs];
+    rewrite T3; pdc_ewr EW3; exact Hgp2 | cbn [ms_regs]; rewrite T4; pdc_ewr EW4; exact Htp2] | cbn [ms_regs]; rewrite
+    T2; pdc_ew EW2 | cbn [ms_regs]; rewrite T18; pdc_ew EW18
+    | cbn [ms_regs]; rewrite T10; exact (pdc_off_val E 19 w 1 EW19 ltac:((clear - Hout Hw2 Hoc Hh0 C1 Hdl; lia))
+    ltac:((clear - Hout Hw2 Hoc Hh0 C1 Hdl; lia)))
+    | cbn [ms_regs]; rewrite T21; exact (pdc_off_val E 20 r 1 EW20
+    ltac:((clear - Hrlt C1 H4096 Hsc Htp' Hlentb Hr; lia)) ltac:((clear - Hrlt C1 H4096 Hsc Htp' Hlentb Hr; lia)))
     | cbn [ms_regs]; rewrite T8; pdc_ew EW8 | cbn [ms_regs]; rewrite T9; pdc_ew EW9 | cbn [ms_regs]; rewrite T25; reflexivity | cbn [ms_regs]; rewrite T26; reflexivity | cbn [ms_regs]; rewrite T27; reflexivity | cbn [ms_regs]; rewrite T14; reflexivity | cbn [ms_regs]; rewrite T15; reflexivity | cbn [ms_regs]; rewrite T16; reflexivity | cbn [ms_regs]; rewrite T17; reflexivity | cbn [ms_regs]; rewrite T5; reflexivity
     | rewrite Hrest1; exact (pdc_dec_plain (pdc_b D r 0) _ Hne34 Hge32 Hne92)
     | rewrite Hrest1, (pdc_scan_plain (pdc_b D r 0) _ Hne34 Hne92);
       destruct (PjGrammar.scan (rest_atR (pi_tb D) (pi_text D) (r + 1))); cbn [option_map];
-        [f_equal; cbn [Z.to_nat Pos.to_nat Pos.iter_op]; lia | reflexivity]
-    | lia
+        [f_equal; cbn [Z.to_nat Pos.to_nat Pos.iter_op]; (clear; lia) | reflexivity]
+    | (clear; lia)
     | (* r + 1 <= p + 1 + Q *)
       rewrite Hrest1, (pdc_scan_plain (pdc_b D r 0) _ Hne34 Hne92) in Hsync;
       destruct (PjGrammar.scan (rest_atR (pi_tb D) (pi_text D) (r + 1))) as [k1|] eqn:Ek1;
         cbn [option_map] in Hsync; [|discriminate];
       injection Hsync as Hsync;
       assert (Hle1 : (Z.to_nat (r - (pi_p D + 1)) <= Q)%nat)
-        by (apply (proj2 (Nat2Z.inj_le _ _)); rewrite Z2Nat.id by lia; lia);
-      assert (Hge1 : (1 <= Q - Z.to_nat (r - (pi_p D + 1)))%nat) by (rewrite <- Hsync; lia);
+        by (apply (proj2 (Nat2Z.inj_le _ _)); rewrite Z2Nat.id by (clear - Hpr1; lia); (clear - Hr; lia));
+      assert (Hge1 : (1 <= Q - Z.to_nat (r - (pi_p D + 1)))%nat) by (rewrite <- Hsync; (clear; lia));
       assert (Hsum1 : (Z.to_nat (r - (pi_p D + 1)) + 1 <= Q)%nat)
         by (rewrite <- (Nat.sub_add _ Q Hle1); rewrite (Nat.add_comm (Z.to_nat (r - (pi_p D + 1))) 1);
             apply Nat.add_le_mono_r; exact Hge1);
       assert (HZ1 : Z.of_nat (Z.to_nat (r - (pi_p D + 1)) + 1) <= Z.of_nat Q)
         by (apply Nat2Z.inj_le; exact Hsum1);
-      rewrite Nat2Z.inj_add, Z2Nat.id in HZ1 by lia; cbn [Z.of_nat] in HZ1; lia
+      rewrite Nat2Z.inj_add, Z2Nat.id in HZ1 by (clear - Hpr1; lia); cbn [Z.of_nat] in HZ1; (clear - HZ1; lia)
     | exact Hmeas ].
   }
   (* the closing quote: r is at p + 1 + Q and decode finishes *)

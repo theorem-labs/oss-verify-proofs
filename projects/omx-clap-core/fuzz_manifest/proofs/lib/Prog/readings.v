@@ -6,8 +6,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import Manife
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import printf_facts_c snprintf_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require ManifestB.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition rd_cells (ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (junk : list byte) : list cell :=
   [CB 72 junk; C8 s11; C8 s10; C8 s9; C8 s8; C8 s7; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra].
 
@@ -410,7 +418,7 @@ Proof.
   destruct (Z.leb_spec 73728 a); destruct (Z.leb_spec (a + 1) (73728 + 49152));
   destruct (Z.leb_spec 122880 a); destruct (Z.leb_spec (a + 1) (122880 + 4096));
   destruct (Z.leb_spec 126976 a); destruct (Z.leb_spec (a + 1) (126976 + 200704));
-  cbn [andb negb]; split; intros HH; try discriminate; try reflexivity; lia.
+  cbn [andb negb]; split; intros HH; try discriminate; try reflexivity; (clear - H H0 H2 H4 H5 HH H6 H3 H1; lia).
 Qed.
 
 Lemma ro_slack : forall a j, 0 <= a < 2 ^ 64 -> ro_addr rsegs (Z_to_bv 64 a) = true -> a <= j < 8 * ((a + 8) / 8) ->
@@ -960,6 +968,8 @@ Proof.
   exact (KindB.mbyte_munch _ W mem mem' (ms_got_guard B + i) MU ltac:(lia) (LOW (ms_got_guard B + i) ltac:(lia))).
 Qed.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Lemma rd_cstr_keep : forall L A mem L' A' m' md' s tb ts,
   ro_agree rsegs mem -> ro_agree rsegs m' -> MR L' A' m' md' ->
   cstr_at mem s tb ts -> Z.of_nat (length ts) = (- (s + Z.of_nat (length tb) + 1)) mod 8 ->
@@ -1001,6 +1011,8 @@ Proof.
       apply (ro_slack (s + Z.of_nat (length tb))); [lia | exact R0 | lia].
 Qed.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma rd_str_vs_block : forall L A L1 A1 m1 md1 s (tb : list byte) r w n b1 b2,
   MR L1 A1 m1 md1 -> str_home L A s (Z.of_nat (length tb + 1)) -> 0 <= s -> s + Z.of_nat (length tb) + 1 <= 2 ^ 64 ->
   r = (- (s + Z.of_nat (length tb) + 1)) mod 8 ->
@@ -1599,9 +1611,9 @@ Proof.
       destruct (present_bytes m2 (w + Z.of_nat (length ub) + 3) _ Ps0 Ps1 PS) as (ns & Lns & Bns).
       pose proof (rd_str_vs_block B API) as RSB. rfeed RSB.
       pose proof (RSB L A L1 A1 m2 md1 _ ub (Z.of_nat (length su)) w (Z.of_nat (length ub) + 3) b1 b2 HM2 HU Bu0
-        ltac:(lia) Lsu E1 E2 ltac:(lia) Wm16) as DU.
+        ltac:((clear - Hacv ULO; lia)) Lsu E1 E2 ltac:((clear; lia)) Wm16) as DU.
       pose proof (RSB L A L1 A1 m2 md1 _ tb (Z.of_nat (length st)) w (Z.of_nat (length ub) + 3) b1 b2 HM2 HT Bt0
-        ltac:(lia) Lst E1 E2 ltac:(lia) Wm16) as DT.
+        ltac:((clear - Hacv TLO; lia)) Lst E1 E2 ltac:((clear; lia)) Wm16) as DT.
       assert (E2_8 : reg_get regs2 8 = reg_get regs 12) by (rgp 8 RP2 XR1).
       assert (E2_9 : reg_get regs2 9 = reg_get regs 11) by (rgp 9 RP2 XR1).
       assert (E2_10 : reg_get regs2 10 = Z_to_bv 64 w) by exact R2_10.
@@ -1637,8 +1649,9 @@ Proof.
         - exact LU.
         - apply bytes_at_normalize_cj_low; [exact RA2 | | exact (proj2 (proj2 IMG2))].
           change (Z.of_nat (length (map (Z_to_bv 8) (ManifestB.fmt_whole ++ [0])))) with 5.
-          unfold ManifestB.FMT_WHOLE_STR. lia.
-        - rewrite WU. apply rw_cells_norm_cj; [exact RA2 | exact WB | cbn [cells_size csize]; lia |].
+          unfold ManifestB.FMT_WHOLE_STR. clear - Hacv KB HAC TS; lia.
+        - rewrite WU. apply rw_cells_norm_cj; [exact RA2 | exact WB | cbn [cells_size csize];
+        (clear - KB HAC TS WE; lia) |].
           intros i Hi. cbn [cells_size csize] in Hi. apply RFB. lia.
         - rewrite WU. apply bytes_at_normalize_cj_low; [exact RA2 | | exact Bns].
           rewrite Lns, Z2Nat.id by (apply Z.mod_pos_bound; lia). Z.div_mod_to_equations. lia.
@@ -1654,8 +1667,10 @@ Proof.
         - rewrite WU, Lst2. lia.
         - lia.
         - lia.
-        - apply bytes_at_normalize_cj_low; [exact RA2 | rewrite length_le8; unfold GOT_GUARD; lia | exact (c8_bytes _ _ _ GG2)].
-        - apply bytes_at_normalize_cj_low; [exact RA2 | rewrite length_le8; unfold GUARD; lia | exact (c8_bytes _ _ _ GD2)]. }
+        - apply bytes_at_normalize_cj_low; [exact RA2 | rewrite length_le8; unfold GOT_GUARD;
+        (clear - Hacv KB HAC TS; lia) | exact (c8_bytes _ _ _ GG2)].
+        - apply bytes_at_normalize_cj_low; [exact RA2 | rewrite length_le8; unfold GUARD; (clear - Hacv KB HAC TS; lia)
+        | exact (c8_bytes _ _ _ GD2)]. }
       intros ms3 (can3 & (s3 & POST3 & REL3 & ROS3) & EQV3).
       destruct POST3 as (v0 & v1 & v2 & v3 & v4 & v5 & v6 & v7 & v8 & v9 & v10 & v11 & v12 & v13 & F' & fc' & m3' &
         E3 & MU3 & WM3 & MI3 & FRM3 & ST3 & FR3).
@@ -1689,7 +1704,7 @@ Proof.
         - unfold call_pre_k. rewrite S3'.
           split; [exact HM3|]. split; [exact HWF2|]. split; [exact HBD2|].
           split; [rewrite E3_1; apply ret_ok_even; vm_compute; reflexivity|].
-          split; [Z.div_mod_to_equations; lia|]. split; [lia|]. split; [lia|].
+          split; [Z.div_mod_to_equations; (clear - H16 H H0 H30; lia)|]. split; [lia|]. split; [lia|].
           split; [intros a Ha; unfold writable_at; rewrite SEG; apply WM3'; apply HSC2; unfold scratch_k; left;
                   rewrite S1'; lia|].
           split; [rewrite E3_4; exact HTP|].
@@ -1755,7 +1770,7 @@ Proof.
       assert (LZ : (length (ManifestMem.zbytes ub) =? 0)%nat = false).
       { destruct ub; [exfalso; exact (UNE eq_refl) | reflexivity]. }
       assert (LTB : length (ManifestMem.zbytes tb) = length tb) by (unfold ManifestMem.zbytes; apply length_map).
-      assert (TB64 : bv_unsigned (reg_get regs 10) + Z.of_nat (length tb) < 2 ^ 64) by lia.
+      assert (TB64 : bv_unsigned (reg_get regs 10) + Z.of_nat (length tb) < 2 ^ 64) by (clear - Hacv TLO; lia).
       assert (TB0 : 0 < bv_unsigned (reg_get regs 10)) by lia.
       destruct (Z.eq_dec (bv_unsigned (rd_found (reg_get regs 10) tb ub)) 0) as [F0|F0].
       * pose proof (proj1 (rd_found_zero _ tb ub TB0 TB64) F0) as WH.

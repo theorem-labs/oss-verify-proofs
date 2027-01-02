@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormSecLoc.v (a working branch, file sha256 8ae4fc6e3a4e) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 2 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, full Allocate): the two cgif_file location lemmas the secondary Allocate arms'
    memnorm twins need (measurement, the internal file secondary-frames.md).
    rule 24: no function proved (kind: image / location lemmas).
@@ -10,11 +13,11 @@
    Each arm of AGk0.sec_arms_w ends in an arm-level raw frame relative to Allocate's entry memory, and every zone of it
    is mn_safe (not read-only, below TASK_SIZE), so MemnormT.memnorm_frame gives the keep:
    - [memnorm_winpn]: the refusal arm's frame (at_RETS's MEQ over AGjn.WINPN = AGjm.WINP, the OOM byte and errno;
-     AGk0.refuseS, AGk0.v:353-388): the stack window (MemnormHitG.mn_safe_high), the thread-object cells AGjm.WINT
-     (MemnormHitG.mn_safe_owned), the instance cells AGjm.WINI (RW statics: AGk0's Hinst, AGk0.v:182, and
+     AGk0.refuseS, AGk0.v:359-395): the stack window (MemnormHitG.mn_safe_high), the thread-object cells AGjm.WINT
+     (MemnormHitG.mn_safe_owned), the instance cells AGjm.WINI (RW statics: AGk0's Hinst, AGk0.v:184, and
      AGjm.BSLv_range, cgif/cgif_file_fuzzer lib/AGjm.v (file sha256 be34ff735589; donor not released) :374: INSTv + 296 <= BSLv <= INSTv + 400), the OOM byte and errno (MemnormSafeA.mn_safe_rw);
-   - [memnorm_sfin_win]: the grant arms' frame (AGif4.sfin's sf_MEQF, AGif4.v:87-89, over AGjm.WIN, AGif4.QRz on grow
-     and AGif4.DXz; the premise shape of AGif5.frame_grant_raw, AGif5.v:977-979): besides the above, the pointer-array
+   - [memnorm_sfin_win]: the grant arms' frame (AGif4.sfin's sf_MEQF, AGif4.v:90-92, over AGjm.WIN, AGif4.QRz on grow
+     and AGif4.DXz; the premise shape of AGif5.frame_grant_raw, AGif5.v:979-981): besides the above, the pointer-array
      slot and the next commit (inside the owned extent (ly_Q, kPtrArrayResv), YG0f.v:293-296), the new map (a zone3
      extent below ASAN_CEIL, MemnormLoc.mn_safe_zone3), its shadow (at or above kImgEnd), the depot's stack window and
      the depot zone AGjm.DZONE (RW static, NB and SB blocks).

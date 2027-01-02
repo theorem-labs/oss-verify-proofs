@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0l.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 15-21, 30-31, 43-47, 159-219, 229-230, 248-260, 286-287, 639-648, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas msteps_to_rd, msteps_to_out and msteps_star, which no proof uses, are
+   taken out, and so is what is left of the section Traces; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Fs.ReadWrite.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv ExitSim PropExec CatSim CatExec SeqExec StreamExec WallSim StreamSim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim PropExec CatSim CatExec SeqExec WallSim StreamSim.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -29,31 +31,6 @@ End Proc.
 
 Definition block_ok (cnt : word) (bs : list byte) : Prop :=
   (1 <= Z.of_nat (length bs))%Z /\ (Z.of_nat (length bs) <= bv_unsigned cnt)%Z.
-
-
-
-Section Traces.
-Context {A : Type}.
-Variable cnt : word.
-Variable f : A -> byte -> option A.
-Variable out : A -> list byte.
-Variable ec : word.
-
-
-
-
-
-
-
-
-
-
-
-End Traces.
-
-
-
-
 
 Section Drain.
 Context {A : Type}.
@@ -111,55 +88,7 @@ Inductive to_rd : A -> machine_state -> Prop :=
     RiscvSemantics.step segs ms = MachineOk ms' ->
     to_rd a ms' -> to_rd a ms.
 
-Lemma msteps_to_rd : forall a ms ms',
-  msteps segs ms ms' -> to_rd a ms' -> to_rd a ms.
-Proof.
-  intros a ms ms' H; induction H; [auto|].
-  intro Hrd. eapply trd_step; eauto.
-Qed.
-
-Lemma msteps_to_out : forall bs ms ms',
-  msteps segs ms ms' -> to_out bs ms' -> to_out bs ms.
-Proof.
-  intros bs ms ms' H; induction H; [auto|].
-  intro Ho. eapply tout_step; eauto.
-Qed.
-
-
 Variable H_LH : forall a ms, LH a ms -> to_rd a ms.
-
-
-
-
-Lemma msteps_star : forall ms ms' model,
-  m_halted model = None -> m_vm_lazy model = [] -> msteps segs ms ms' ->
-  star segs (mkCfg ms model) [] (mkCfg ms' model).
-Proof.
-  intros ms ms' model Hh Hlazy H. induction H as [ms | ms ms1 ms2 Hsvc Hstep H IH].
-  - apply star_refl.
-  - change ([] : list event) with (([] : list event) ++ []).
-    eapply star_step; [apply (sstep_instr segs ms model ms1 model) | exact IH];
-      try assumption.
-    rewrite (mi_account_step_no_lazy segs ms model Hlazy), Hstep. reflexivity.
-Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 Definition dinv (c : config) : Prop :=
   (M_loop (cfg_model c) /\ exists a, to_rd a (cfg_ms c))
@@ -183,6 +112,3 @@ Definition dinv (c : config) : Prop :=
 
 
 End Drain.
-
-
-

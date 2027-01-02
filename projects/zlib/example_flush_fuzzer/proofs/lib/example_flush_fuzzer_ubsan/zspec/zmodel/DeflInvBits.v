@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: dsr in place of dsf in one proof. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateInvKeep OverlayFBS.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import DeflateInv.
@@ -102,7 +103,7 @@ Proof.
   { subst s5. destruct (negb (len =? 0)); [destruct buf|]; dsf; repeat split; reflexivity. }
   remember s5 as s6 eqn:E6; clear E6. subst s5.
   destruct E5 as (E5a & E5b & E5c). destruct H4 as [A4 B4' C4].
-  pose proof (bo_bv _ H). unfold bvol in *. repeat split; dsf; rewrite ?E5a, ?E5b, ?E5c; lia.
+  pose proof (bo_bv _ H). unfold bvol in *. repeat split; dsr; rewrite ?E5a, ?E5b, ?E5c; lia.
 Qed.
 
 

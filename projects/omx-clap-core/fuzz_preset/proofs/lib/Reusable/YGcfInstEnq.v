@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstEnq.v (a working branch, file sha256 b4f82d2cae76), the generic cf instance layer, field round 3 part 3c; module paths changed only: 67 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
    The cf twins of proofs/cgif/cgif_file_fuzzer/lib/CLenqcgif.v, CLenqcgifE.v, MnEnqcgif.v and MnEnqArms.v at c5:
    QuarantineCache::Enqueue at Put's call, at the cf relation, in every form the Deallocate interfaces
@@ -17,14 +18,14 @@
    Main 23:2xZ / 23:4xZ):
    - dropped: CLenq.v:71's cgif-budget clause; refill_reg's two ceiling conjuncts (YG0m.v:63-64, over YG01.v:166-167
      and :202-203); qloosem's cgif-meter room half (YG0n.v:545-547).  The room for the miss arm's class-24 map comes
-     from bytes: [batch_room_cf] (YG00cf.v:350-351, map_more_user_ok_cf's premise, YG03cf.v:441) and the walk
+     from bytes: [batch_room_cf] (YG00cf.v:363-364, map_more_user_ok_cf's premise, YG03cf.v:441) and the walk
      relation's byte budget.  The miss arm's refill reads its own refill contract (lane B2's ei_refill), not this pre;
    - replaced (a Theorem Labs lane / Main 00:3xZ): CLenq.v:72's batch-count clause and refill_reg's prim clause (YG0m.v:64),
      both LOWER bounds on the event count, are not premises: the pre says instead that X is Put's Enqueue call state
      [qx S0 k0 z tr] (DGif0.v:78-79: Deallocate's tick, the depot answer, the chunk's flip) of a Wf_cf state S0, and
      [enq_tick_bounds_cf] / [enq_pre_tick_cf] derive both bounds from it (Wf_cf's wfc_batches_ev / wfc_prim_ev,
-     YG01cf.v:146 / :143, one tick ahead).  The one credit covers Enqueue's single class-24 map (map_post_y3,
-     YG03cf.v:437): depot_put maps nothing between the tick and Enqueue;
+     YG01cf.v:147 / :144, one tick ahead).  The one credit covers Enqueue's single class-24 map (map_post_y3,
+     YG03cf.v:447): depot_put maps nothing between the tick and Enqueue;
    - kept: qloose (bytes), the call registers and the chunk facts, verbatim;
    - added (a Theorem Labs lane 02:3xZ, decision (a)): `ck_n k <= kQuarantineMax`, the text of free_cf's quarantine guard
      (Put's `size > max_size` test: a block of exactly max_size bytes is enqueued); lane B2's strict NMAXD is
@@ -104,7 +105,7 @@ Proof. intros B ly X X' a E1 E2 H. unfold aowned, aclient_byte, sec_extents, fra
 
 (* The batch-count and prim-mapped lower bounds at Put's Enqueue call state qx S k z tr (DGif0.v:78-79: the depot
    answer and the chunk's change after Deallocate's +1 tick), from Wf_cf at Deallocate's entry state S: they are
-   Wf_cf's own wfc_batches_ev / wfc_prim_ev (YG01cf.v:146, :143) moved by the tick, nothing more. *)
+   Wf_cf's own wfc_batches_ev / wfc_prim_ev (YG01cf.v:147, :144) moved by the tick, nothing more. *)
 Lemma enq_tick_bounds_cf : forall U S k z tr, Wf_cf U S ->
 Z.of_nat (length (all_batches (qx S k z tr))) + 1 <= st_nev (qx S k z tr) /\
 prim_user_mapped (qx S k z tr) + kUserMapSize <= kUserMapSize * st_nev (qx S k z tr).

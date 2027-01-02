@@ -31,6 +31,8 @@
    can_fill (acf) is a Section variable: each unit's walk passes its own.
    No image constant; no function is proved here (rule 24). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -44,7 +46,7 @@ Local Open Scope Z_scope.
 
 Section G. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {IM : AImg}.
 
-(* The stack room at the interceptor's entry: acall_pre_cf's fifth conjunct (YG0dcf.v:52), at any segment list. *)
+(* The stack room at the interceptor's entry: acall_pre_cf's fifth conjunct (YG0dcf.v:54), at any segment list. *)
 Lemma acall_prefix_cf_ok : forall (segs : list Segment) (B : asyms), YGcfReallocCompose.acall_prefix_cf segs B.
 Proof.
 intros segs B ly S Hp W regs mem md ch PRE.

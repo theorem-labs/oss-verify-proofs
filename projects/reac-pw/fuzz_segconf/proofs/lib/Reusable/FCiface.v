@@ -5,7 +5,7 @@
    ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop,
    whose third argument is the poisoned-head set Hp of the second allocator instance (YGcfNames.v).
    Every Hp runs unchanged from the pre to the post: a frame-area call neither poisons nor unpoisons a head.
-   - ecall_pre_x              = YG0d.v ecall_pre (:278-284) with `AR segs B ly S W mem md` -> `ARx ly S Hp W mem md`.
+   - ecall_pre_x              = YG0d.v ecall_pre (:286-292) with `AR segs B ly S W mem md` -> `ARx ly S Hp W mem md`.
    - astack_malloc_realizes_x = YG0d.v astack_malloc_realizes (:285-300), the same substitution, Hp quantified.
    - aset_shadow_realizes_x   = cgif_rgb_fuzzer lib/YG0e.v aset_shadow_realizes (:48-59), the same substitution.
    - fs_iface: exactly the facts the walks read from AR (cgif_file A/AF0s.v, cgif_rgb YF9q.v, YF8u.v).
@@ -14,6 +14,7 @@
      proves fs_iface for ARcf the same way, from ARmcf.
    No address and no image numeral appears in this file. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/FCiface.v (sha256 72b16d2a0987aa9a1c38d37336da27698408f3ccb0cc1a72da073b2ab6835484) with only its module paths changed to plugin-hostd/fuzz_command's. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -157,9 +158,9 @@ ly_F ly <= a < ly_F ly + kFakeFramesOff -> aowned B ly S a;
 fi_malloc_law : astack_malloc_law_x;
 (* AR_laws.al_stack (YG0d.v:504); AF0s.v:474 *)
 fi_stack : AR_stack_law_x;
-(* AR_laws.al_frame (YG0d.v:500); cgif_rgb YF8u.v:157 *)
+(* AR_laws.al_frame (YG0d.v:508); cgif_rgb YF8u.v:157 *)
 fi_frame : AR_frame_law_x;
-(* AR_laws.al_frames (YG0d.v:501); cgif_rgb YF8u.v:73 *)
+(* AR_laws.al_frames (YG0d.v:509); cgif_rgb YF8u.v:73 *)
 fi_frames : AR_frames_law_x
 }.
 End b.

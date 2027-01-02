@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMcdR.v (CacheDealloc walk (H3 DMcd* + FG*N, a prior worker DMcdGWb / DMcdGW); file sha256 0e41a3a4f172) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 3 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdR.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (3 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 5 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1 slice H3 of a Theorem Labs lane's walk lanes; brief
    a Theorem Labs lane's internal working note, not in this delivery, interface DMwalkIF.v, frozen): the READ FIELDS of
    the CacheDealloc walk (SizeClassAllocator64LocalCache::Deallocate, 0x34d00) over an OPAQUE cut relation [ARXr].
@@ -27,7 +30,7 @@
                    byte budget for the grant, the new map's shadow present                                      [F7-F10]
    - rd_growT      ARXr re-established after the grant (world / vm / eager_used change), with its frame        [F11]
    - rd_step       ARXr re-established after the no-growth step, from the walk's own frame + written values     [F12]
-   [F3] / [F4] are cd_model's conjuncts (DMwalkIF.v:449-460). *)
+   [F3] / [F4] are cd_model's conjuncts (DMwalkIF.v:451-462). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -83,7 +86,7 @@ forall inst ly X W mem md c, ARXr inst ly X W mem md -> 1 <= c <= 30 ->
 forall a, YFgk.FAv ly c <= a < YFgk.FAv ly c + rg_mapped_fa (reg X c) -> apresent (w_H W) mem a.
 
 (* [F6] the per-class cache words and the region-info words equal the model (YFfi.cache_vals / slot_vals /
-   region_vals, YFfi.v:159-196, at cgif from its cells). *)
+   region_vals, YFfi.v:161-198, at cgif from its cells). *)
 Definition rd_cache : Prop :=
 forall inst ly X W mem md c, ARXr inst ly X W mem md -> 1 <= c <= 30 -> st_cache_inited X = true ->
 val_mem tfibsegs (m_of W mem) (YFgk.PCv ly c) 4 (Z.of_nat (length (pc_chunks (cache X c)))) /\
@@ -105,19 +108,19 @@ val_mem tfibsegs (m_of W mem) (RG + 56) 8 0.
    six constant words (space base, region-info base, the mask, ...; YFfi.const_vals) are cells of this list
    (DMcdF.const_vals), and EnsureFreeArraySpace's seed reads about 25 of them (FGkN.v:204-254) through
    FGtN.efa_pre_lk.  Stated for the head's symbol record B (cd_pre_cx's), so [cd_reads] takes B; at cf it is the
-   projection amr_const of ARmcfR (YGcfInstDrainR.v:62; a Theorem Labs lane 04:21Z). *)
+   projection amr_const of ARmcfR (YGcfInstDrainR.v:145; a Theorem Labs lane 04:21Z). *)
 Definition rd_img : Prop :=
 forall inst ly X W mem md, ARXr inst ly X W mem md ->
 Forall (cell_holds B ly (aview tfibsegs (w_H W) mem)) (as_const B ly).
 
 (* the walk's allocator object is the symbols' (cd_pre_cx states it; MnRecycle.cd_pre_x, cdealloc_m_t's premise, does
-   not, a Theorem Labs lane 06:32Z): at cf ARXr_cf's first conjunct IOK inst (YGcfInstDrainR.v:281-282) with IOK_ok
-   (YGcfInstBase.v:174). *)
+   not, a Theorem Labs lane 06:32Z): at cf ARXr_cf's first conjunct IOK inst (YGcfInstDrainR.v:283-284) with IOK_ok
+   (YGcfInstBase.v:597). *)
 Definition rd_inst : Prop :=
 forall inst ly X W mem md, ARXr inst ly X W mem md -> inst = as_inst B.
 
 (* the growth arm's byte budget at the BATCH class's call (cdealloc_m_t's premise DMiface.cd_pre_x does not state
-   it; cd_pre_cx does, DMwalkIF.v:452-453): a Theorem Labs lane 07:33Z, a field; at cf from room_rec_cf via room_wA_parts_cf. *)
+   it; cd_pre_cx does, DMwalkIF.v:455-456): a Theorem Labs lane 07:33Z, a field; at cf from room_rec_cf via room_wA_parts_cf. *)
 Definition rd_budget_x : Prop :=
 forall inst ly X z W regs mem md, cd_pre_x B ARXr inst ly X z W regs mem md ->
 (* the pending items' byte bound is only in DRq_cf at cf (CfF2bRChunk, a Theorem Labs lane 08:29Z) *)
@@ -154,7 +157,7 @@ forall inst ly X W mem md c, ARXr inst ly X W mem md -> 1 <= c <= 30 ->
 let mf := rg_mapped_fa (reg X c) in
 let fadr := YFk5.FAv ly c + mf in
 mf + kFreeArrayMapSize <= kFreeArrayMax ->
-(* the grant's byte budget is the CALL's fact (cd_pre_cx's last conjunct, DMwalkIF.v:452-453; at cf fm port's
+(* the grant's byte budget is the CALL's fact (cd_pre_cx's last conjunct, DMwalkIF.v:455-456; at cf fm port's
    room_rec_cf), not derivable from ARXr alone (a Theorem Labs lane, a Theorem Labs lane 07:22Z): a premise here *)
 eager_used md + A_bytes (w_A W) + 2 * kUserMapSize + 32768 <= vm_limit (m_vmmaps md) ->
 region_free (vm_reserved (m_vmmaps md)) (w64 fadr) (w64 kUserMapSize) = true /\
@@ -225,7 +228,7 @@ ARXr inst ly S'' W3 mem' (with_vm_backing (m_vm_lazy md2) mat' md2) /\
 (forall a, WING1 a -> ~ (sp0 - 240 - RSTACK <= a < sp0) -> AOX ly X a).
 
 (* [F12] ARXr after the no-growth step (a Theorem Labs lane 00:20Z, WalkB1's wording): the model takes cache_dealloc's state
-   YFez.S' X c off, the world and the vm are unchanged, and the memory is the walk's leaf (YFgk.at_RETK, YFgk.v:394-405):
+   YFez.S' X c off, the world and the vm are unchanged, and the memory is the walk's leaf (YFgk.at_RETK, YFgk.v:399-410):
    equal to the entry's outside YFgk.WIN, present on WIN, with the written count / slot words and, when the cache
    was full, the region words and the copied free-array slots.  Ownership after the step is within the entry's. *)
 Definition rd_step : Prop :=

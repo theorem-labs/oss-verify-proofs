@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemmas fw_din and fw_epi, which no proof uses, are taken out, and so is what
+   is left of the section KIT; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -50,33 +51,3 @@ Definition fw_post_gen (r : sregs) (F : bvmap 5 word) (fc : bv 32) (L : dlay) (d
     /\ wmono psegs m m' /\ mem_inv psegs m'
     /\ stk psegs m' lo (bv_unsigned (r_sp r))
     /\ DREP m' L dF /\ din m' L inp.
-
-Section KIT.
-Variables (L : dlay) (inp : list Z) (nout lo : Z) (r : sregs) (fj : list byte) (F : bvmap 5 word) (fc : bv 32) (me : mem).
-Hypothesis CTX : fw_ctx L inp nout lo r me.
-
-Lemma fw_din : forall m, munch (fw_W L lo r) me m -> din m L inp.
-Proof.
-  intros m MU. destruct CTX as [LOsp SP16 LAY BEL IO DIN]. unfold Z_FILLWIN_STACK in LOsp. unfold din in *.
-  eapply bytes_at_transport; [exact DIN| exact MU|]. unfold fw_W. cbn [disjoint_from]. rewrite zb8_length.
-  below_open BEL. pose proof IO as I0. io_open I0. unfold zlength in *.
-  pose proof (io_is _ _ _ _ IO) as J1. pose proof (io_iw _ _ _ _ IO) as J2. pose proof (io_ip _ _ _ _ IO) as J3.
-  pose proof (io_ih _ _ _ _ IO) as J4. pose proof (io_ib _ _ _ _ IO) as J5.
-  unfold apart, zlength in *. repeat split; lia.
-Qed.
-
-Lemma fw_epi : forall (dF : deflate_state)
-    (y1 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31 : word) (m' : mem),
-  FWINV L inp lo r fj me dF m' ->
-  evt psegs (fw_post_gen r F fc L dF inp lo me)
-    (MS (mkR y1 (wz (bv_unsigned (r_sp r) + -112)) (r_gp r) (r_tp r) y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31)
-        F (wz Z_FW_EPI) fc None m' (seg_rom psegs)).
-Proof.
-  intros until m'. intros (DR & DIN & FR & STK & MU & WM & MI). unfold fw_frame in FR. unfold Z_FW_EPI.
-  pose proof (fc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_FILLWIN_STACK in LOsp.
-  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-  do 13 zs. release_frame FR STK (bv_unsigned (r_sp r)). zs. zs.
-  apply evt_done. unfold fw_post_gen. do 15 eexists. exists m'.
-  split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact STK|]. split; [exact DR| exact DIN].
-Qed.
-End KIT.

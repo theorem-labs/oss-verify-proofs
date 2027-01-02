@@ -7,6 +7,11 @@
    libreac/fuzz_decode's calloc wrapper in image A (fuzz_decode.asan); module paths changed, and every address,
    cell and offset below is decode's own. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/DecodeCallocWrap.v, with its module paths and module names changed; 3365 of its 3449 lines of code are new or changed and 788 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first; cf_win rewrites in the one hypothesis on the window, not in the whole context. *)
 (* LLVMFuzzerTestOneInput_seg_cfg: proves no function (kind: segment lemma of LLVMFuzzerTestOneInput's image-B walk).
    lc_cfg_ok (K1 : lc_rom_view_stmt B MT XL RLO RHI) (K2 : lc_src_ro_stmt B MT XL RLO RHI) : lc_cfg_stmt B MT XL RLO RHI
    (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the segment CFG of fuzz_transport.asan-ubsan's LLVMFuzzerTestOneInput,
@@ -69,10 +74,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb TSess0 TOps TWorldLemmas.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim Require InitOk.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -80,7 +86,7 @@ Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module IOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.InitOk.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
@@ -646,6 +652,8 @@ rewrite !Z.mod_small by lia. symmetry. exact Hbv.
 Qed.
 
 Section seat. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Local Abbreviation segs := tfibsegs.
 Local Abbreviation VAL := (@pa_val _ transportb_listing PI_transportb).
 Local Abbreviation BASE := (@pa_val _ transportb_listing PI_transportb A_TEXT).
@@ -1824,11 +1832,11 @@ Ltac cf_rbk RG off U :=
       | cf_rng
       | cbn; lia ] end end.
 
-(* the window of the run's regions lies in cf_wr *)
-Ltac cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 :=
+(* the window of the run's regions lies in cf_wr; Hx: the byte lies in the window *)
+Ltac cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 :=
   first [ exfalso; lia
-        | rewrite ?U9, ?U21, ?U408, ?U409, ?U410, ?U411 in *; rewrite ?P8, ?P9, ?P10, ?P11 in *;
-          unfold cf_wr, cf_gwr, TB_g_cfg, TB_g_raw, TB_g_now, TB_g_fail_next, TB_g_last_counter in *; lia ].
+        | rewrite ?U9, ?U21, ?U408, ?U409, ?U410, ?U411, ?P8, ?P9, ?P10, ?P11 in Hx;
+          unfold cf_wr, cf_gwr, TB_g_cfg, TB_g_raw, TB_g_now, TB_g_fail_next, TB_g_last_counter in Hx |- *; lia ].
 
 (* the write rights of run C *)
 Ltac cf_awr U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 :=
@@ -1855,6 +1863,8 @@ Ltac cf_reg HS r H :=
   end.
 
 Section runc. Context {rc : YM05.RunCeil}.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Variable B : asyms.
 Variable MT : ameter_ops.
 Variable XL : Z -> Z.
@@ -2030,7 +2040,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2136,7 +2146,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2242,7 +2252,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2348,7 +2358,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2454,7 +2464,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2560,7 +2570,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2666,7 +2676,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2772,7 +2782,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2878,7 +2888,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -2984,7 +2994,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -3090,7 +3100,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -3196,7 +3206,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -3302,7 +3312,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -3408,7 +3418,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -3514,7 +3524,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).
@@ -3620,7 +3630,7 @@ assert (KV : forall a, 0 <= a < 2 ^ 64 -> ~ cf_wr cx a ->
       lazymatch type of Hin with In ?y ?l => let l' := eval vm_compute in l in change (In y l') in Hin end;
       cbn [In] in Hin;
       repeat (destruct Hin as [Hin | Hin];
-        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
+        [injection Hin as <- <- <-; cbn [base_val] in Hx; cf_win Hx U9 U21 U408 U409 U410 U411 P8 P9 P10 P11 |]);
       destruct Hin).
 assert (GP : forall a, apresent (w_H W) mem a -> apresent (w_H W) (ms_mem ms) a)
   by (intros a Ha; exact (apresent_grows _ _ _ a HG Ha)).

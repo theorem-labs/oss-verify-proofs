@@ -3,6 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v, with its module paths, module names and addresses changed; 43 of its 95 lines of code are new or changed and 30 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_state's ASan side TFIB_T (COMP-A's lib/A/FSTfib.v:19-26) from the relocated runtime core of
    cgif_file_fuzzer, in the form of cgif_file_fuzzer's A/AD2o.v (TFIB_T_of_partsXF).  The program part is a
    library invariant LI (a Section variable) and three Section hypotheses: LIBX_ALL, the ASan contract of fs's
@@ -51,15 +56,14 @@ Open Scope Z_scope.
    here, #[global] so the removal holds wherever this file is loaded. Nothing in this file uses an implicit sink
    argument: `Set Printing All` over TFIB_T_of_lib's statement and fs_srealizesX_rc's proof term names no sink_head /
    sink_syms constant (a Theorem Labs lane 06:53Z, (internal path)). Every A sink use is
-   written `@... AE2k.tfib_sink_head`. The two `Fail` lines below check that no instance of A's classes is left;
-   they use the full paths, because inside this file the short `Reusable.YI14` can resolve to lib.U.Reusable.YI14.
-   Port-from: lib/A/FSH_Gen.v:48-52 (the same guard over lib/Reusable/YI5b). *)
+   written `@... AE2k.tfib_sink_head`. The two `Fail` lines below (with full paths) check that no instance is left.
+   Port-from: lib/A/FSH_Gen.v:53-57 (the same guard over lib/Reusable/YI5b). *)
 #[global] Remove Hints
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.YI5c.src0_sink_laws
   OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.AE2k.tfib_sink_head : typeclass_instances.
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 (* The per-call meter budgets of the library contract (cgif_file_fuzzer A/ACfi.v:56). *)

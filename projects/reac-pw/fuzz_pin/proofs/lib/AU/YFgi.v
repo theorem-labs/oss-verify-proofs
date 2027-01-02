@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgi.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFgi.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFgi.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFgi.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -274,6 +276,8 @@ destruct (Z_lt_le_dec (p - 16) (sp0 - 16384)).
 + destruct (Hp_static (sp0 - 16384)) as [N1 _]; [lia|]. apply N1. lia.
 + destruct (Hp_static (p - 16)) as [N1 _]; [lia|]. apply N1. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma derived_ranges :
 4096 + 16 <= p /\ p + N8v <= ASAN_CEIL /\
 SHADOW_OFF + 514 <= SPv /\ SPv + CNT8v + 1 <= kHighMemBeg /\ SPv = SHADOW_OFF + p / 8 /\ p = 8 * (p / 8) /\

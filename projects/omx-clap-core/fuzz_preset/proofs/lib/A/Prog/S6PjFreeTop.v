@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 97 of its 134 lines of code are new or changed and 741 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset image A, slice S6 (WalkS6): pj_free's walk COMPOSED (rule 24: proves pj_free (kind: walk composition;
    the segment files carry the instructions: S6PjFreeEnt.v, S6PjFreeLH.v, S6PjFreeLKC.v, S6PjFreeTail.v).
    RULE-24 CONFIRM (lead 18:00Z, checker PjFreeR24): no released and no unreleased proof of pj_free on image A, old
-   pin (entry 0x85fa8, lib/A/PAImg_prog.v:453 A_entry_pj_free): the released lib/Prog/pj_free.v pj_free_holds is the
+   pin (entry 0x85fa8, lib/A/PAImg_prog.v:487 A_entry_pj_free): the released lib/Prog/pj_free.v pj_free_holds is the
    PLAIN image (0x156c0); the unreleased lib/A walks at 0x85df4 are a different asan binary (harness pins asan
    1288455872ab, not d83eb25d). The census-1 sweep covered 14,805 cold heads twice (17:44-17:47Z, 17:56-17:59Z;
    positive control: S6PjFreeEnt.v 4f0dc65c26fd); classification a Theorem Labs lane's worker record, the internal file pjfree-r24.tsv.

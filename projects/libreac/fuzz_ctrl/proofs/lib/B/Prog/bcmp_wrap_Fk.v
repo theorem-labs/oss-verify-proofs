@@ -1,9 +1,9 @@
 (* lib/B/Prog/bcmp_wrap_Fk.v -- the helper lemmas of lib/B/Prog/bcmp_wrap_F.v 6feca7363ed (the blob this tree had at release), lines 1-344 (segs_in ..
    stk_join) over image B's lib/B/MemNormP.v instead of the root lib/MemNormP.v, for bcmp_wrap_on.v, so its closure
-   holds one normalization twin (lib.B.MemNorm) only (two Theorem Labs lanes 15:30Z). TEXT: the tree's bcmp_wrap_F.v lines 1-344 byte for
-   byte except line 17 (the MemNormP Require). bcmp_wrap_F.v itself is unchanged apart from comment text (its users AuditClosedB /
-   reac_ctrl_identity_fragment_F_closed keep it). B twin of a Theorem Labs lane's lib/A/Prog/bcmp_wrap_Fk.v.
-   rule 24: no function proved (helper lemmas; bcmp_wrap's run is proved in bcmp_wrap_F.v / bcmp_wrap_on.v). *)
+   holds one normalization twin (lib.B.MemNorm) only (two Theorem Labs lanes 15:30Z). TEXT: the former bcmp_wrap_F.v lines 1-344 byte for
+   byte except line 17 (the MemNormP Require). bcmp_wrap_F.v itself is no longer in this tree (no proof needed it; B/ACtlAll
+   named it). B twin of a Theorem Labs lane's lib/A/Prog/bcmp_wrap_Fk.v.
+   rule 24: no function proved (helper lemmas; bcmp_wrap's run is proved in bcmp_wrap_on.v, in this folder). *)
 (* This delivery then edited comment text only: the code is unchanged from release, the comments are not. *)
 (* The footprint proof of the bcmp wrapper of image B. ORIGINAL AUTHOR a Theorem Labs lane, taken BY PATH from
    a working branch lib/B/Prog/bcmp_wrap_F.v (that ref's own bcmp_wrap_c.v,
@@ -349,3 +349,4 @@ Proof.
   - unfold wview. rewrite E. exact Hw.
   - exists b. unfold mrd. rewrite E. exact Hb.
 Qed.
+(* Modified by Theorem Labs, 2026-12: the comment at the head says that bcmp_wrap_F.v is no longer in this tree. *)

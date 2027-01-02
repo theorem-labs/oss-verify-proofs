@@ -1,15 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The one fact of the frame's symbols the SR glue of LLVMFuzzerTestOneInput (U/Prog/T/LLVMFuzzerTestOneInput_glue.v,
    hypothesis SINK) asks: the sink words of src0_sink (ofl_head, libc.threaded, ofl_lock; U/Reusable/YI5c.v) lie in
    the image, apart from the allocator's statics, its context, errno and the world. By the symbol values of
    U/Reusable/YH03.v (0x63ae0, 0x636b1, 0x63ad8), as src0_sink_laws (U/Reusable/YI5c.v) proves the first two. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN03.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI06 YI14 YI5b YI5c.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0d YN03 YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH03 YH02 YI06 YI14 YI5b YI5c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import receive_c LLVMFuzzerTestOneInput_glue.
 Local Open Scope Z_scope.

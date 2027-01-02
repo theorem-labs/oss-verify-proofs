@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* Test file (a Theorem Labs lane): a Theorem Labs lane's standing acceptance gate (06:19Z) for every glue green. A Theorem Labs lane's ruled PALibF
    (lib/AU/Prog/SceneFrame.v, the same blob at a Theorem Labs lane and a Theorem Labs lane) states
    palf_sm8 = StackMalloc8Tbl.PC_STACK_MALLOC_8, and that field closes by vm_compute at scene's concrete B
@@ -22,5 +23,3 @@ Lemma g_palf_sm8_TfibB : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   @pa_sigma rc scene_listing (@PI_scene rc) SS___asan_stack_malloc_8 = StackMalloc8Tbl.PC_STACK_MALLOC_8.
 Proof. intros rc fx. exact (palf_sm8 YD2l.TfibB (G_Close.g_TLF rc fx)). Qed.
 Check G_Close.g_TLF.
-Print Assumptions G_Close.g_TLF.
-Print Assumptions g_palf_sm8_TfibB.

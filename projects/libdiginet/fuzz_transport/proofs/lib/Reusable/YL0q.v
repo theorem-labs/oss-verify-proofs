@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YL0q.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in YL0l and YL0q; the image import of YL0q; MD0, MD_file and MD_dir over the entry draw; the open path's two symbolic runs as lemmas, so they are not recomputed inline); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -39,7 +41,7 @@ Definition ss_o3 : sstate := Eval vm_compute in
 Lemma grun_m1 : sym_run_toN src0segs src0tbl FUEL src0_A_malloc ss_o3 = (ss_m1, RS_running).
 Proof. vm_compute. reflexivity. Qed.
 
-(* `sym_run_with` (YP03:695) and `sym_run_to_with` (YP04:258) with the run equation taken as a
+(* `sym_run_with` (YP03:697) and `sym_run_to_with` (YP04:260) with the run equation taken as a
    GIVEN opaque lemma and the result as a NAMED constant, instead of being recomputed and
    inlined at every use.  Everything else is theirs, unchanged. *)
 Ltac sym_run_ecall_eq tblok HS ss0 ssz Hrun :=
@@ -80,14 +82,14 @@ Hypothesis Hfits : entry_stack_fits sp [a0; path] (in_envp inp).
 Hypothesis HCO : cannot_open_hyp.
 Hypothesis Hcr : in_channel_reader inp = true.
 Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
-(* G1StartupChain: at this revision `read_cstr_of_rdn` (YK0p.v:304) and
-   `read_cstr_toolong_of_rdn` (YK0p.v:340) carry a THIRD premise, the user-address-space bound
+(* G1StartupChain: at this revision `read_cstr_of_rdn` (YK0p.v) and
+   `read_cstr_toolong_of_rdn` (YK0p.v) carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
-   (YK0i.v:88-94 records the same repair for vfs_write's access_ok).  Every call below needs it
-   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:696)
-   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:775) and
-   `layout_facts` (YP08.v:750) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
+   (YK0i.v records the same repair for vfs_write's access_ok).  Every call below needs it
+   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v)
+   bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v) and
+   `layout_facts` (YP08.v) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
    arithmetic on two numerals.  No premise is added to any statement: all five hypotheses used
    are the section's own. *)
 Lemma argv1_room :

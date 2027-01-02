@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: IMAGE-B TWIN of lib/A/CfPoison.v. The two contracts of YGcfHp.v
    (apoison_realizes_cf, aunpoison_realizes_cf) at omx-clap-core/fuzz_preset's ASan+UBSan image B
    (fuzz_preset.asan-ubsan, the #102 pin: stripped d663f82d, twin c90d4fa54d43160b; PAU pau-preset-102),
@@ -145,7 +146,7 @@ intros E rs a HW Hin. destruct (in_wrange_windows E rs a Hin) as (b & lo & hi' &
 repeat (destruct Ht as [Hq | Ht]; [injection Hq as <- <- <-; cbn [base_val] in Hw; unfold PO_WIN; first [left; lia | right; lia | exfalso; lia] |]). destruct Ht.
 Qed.
 
-(* The memnorm keep (YGcfHp's last conjunct, a Theorem Labs lane's leaves2): memnorm (YAkMemnorm.v:41) is pointwise, so a memory
+(* The memnorm keep (YGcfHp's last conjunct, a Theorem Labs lane's leaves2): memnorm (YAkMemnorm.v:43) is pointwise, so a memory
    that differs from a memnorm memory only on windows outside the image and below TASK_SIZE is memnorm. The walk writes
    only the 64-byte frame below sp and the two head shadow bytes. *)
 Lemma win_dec : forall lo hi z : Z, {lo <= z < hi} + {~ (lo <= z < hi)}.

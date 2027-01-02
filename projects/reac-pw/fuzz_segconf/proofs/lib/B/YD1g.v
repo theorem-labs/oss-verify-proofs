@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD1g.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AD1g.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv layout over the CONFIG_RSEQ flag; the start-up hand-off states computed per CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; two checks by computation run once, as a VM cast in the kernel, not twice. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -162,6 +164,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16519168) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -1300,9 +1304,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x5f2000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma iout_prefix_bytes, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -41,15 +42,6 @@ Proof.
 Qed.
 
 #[local] Transparent iout_bytes.
-Lemma iout_prefix_bytes : forall m L rest0 c put, iout m L rest0 c put -> 0 <= put <= Z.of_nat (length rest0) ->
-  bytes_at psegs m (il_NO L) (av8 (ic_outbuf c) put).
-Proof.
-  intros m L rest0 c put H Hp. unfold iout in H.
-  pose proof (u8arr_sub_bytes m _ _ 0 (Z.to_nat put) H) as HB.
-  rewrite Nat2Z.inj_0, Z.add_0_r in HB. cbn [skipn] in HB.
-  unfold iout_bytes in HB. rewrite firstn_app, av8_length, Nat.sub_diag, firstn_O, app_nil_r, firstn_all2 in HB by (rewrite av8_length; lia).
-  apply HB. rewrite length_app, av8_length, length_skipn. lia.
-Qed.
 #[local] Opaque iout_bytes.
 
 Lemma av8_sub : forall a N so n, 0 <= so -> 0 <= n -> so + n <= N ->

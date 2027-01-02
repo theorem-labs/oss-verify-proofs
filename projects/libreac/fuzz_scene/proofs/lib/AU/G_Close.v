@@ -5,6 +5,7 @@
    (a working branch); module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed TF, HS). *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* The closing of fuzz_scene's asan-ubsan statements (rule 24: no function proved; this file is assembly).
    SceneAsanTop.ASAN_UBSAN_T and Statements.asan_ubsan_agrees / asan_ubsan_halts follow from ASAN_UBSAN_T_of_glue (G_Top.v)
    applied to these instances: the budgets EV_LIB 2000, LIVE_LIB 2^33,
@@ -39,7 +40,7 @@
    AMALLOC / AFREE close by a Theorem Labs lane's SceneAlloc.scene_AMALLOC / scene_AFREE. FPO / FPR / FPU close by
    YD1l.tfib_fprintf_open_site / _rderr_site / _usage_site, and DRV by YD1p.tfib_drv_main at LS := scene_shape.
    No Section Variable or Hypothesis is left (the Lets are definitions). Every owner sha the closing terms come from is
-   in records/libreac-fuzz_scene/glue/G_OWNERS.md on the glue branch. Print Assumptions at the end lists the kernel's primitives,
+   in records/libreac-fuzz_scene/glue/G_OWNERS.md on the glue branch. The three results rest on the kernel's primitives,
    FunctionalExtensionality.functional_extensionality_dep (the owners' proved walks) and Classical_Prop.classic
    (through SceneAsanTop's *_of_asan_side and through SceneAlloc.scene_AFREE, over YF0q). *)
 From Stdlib Require Import ZArith NArith List Lia Bool String.
@@ -447,8 +448,4 @@ Theorem scene_asan_ubsan_agrees_of_rows : Statements.asan_ubsan_agrees.
 Proof. exact (SceneAsanTop.asan_ubsan_agrees_of_asan_side ASAN_UBSAN_T_of_rows). Qed.
 Theorem scene_asan_ubsan_halts_of_rows : Statements.asan_ubsan_halts.
 Proof. exact (SceneAsanTop.asan_ubsan_halts_of_asan_side ASAN_UBSAN_T_of_rows). Qed.
-(* R14 (a Theorem Labs lane): where the axioms come from. *)
-Print Assumptions ASAN_UBSAN_T_of_rows.
-Print Assumptions scene_asan_ubsan_agrees_of_rows.
-Print Assumptions scene_asan_ubsan_halts_of_rows.
 End close.

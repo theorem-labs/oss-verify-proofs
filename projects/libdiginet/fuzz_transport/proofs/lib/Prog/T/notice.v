@@ -212,6 +212,8 @@ Ltac inc_ok HM x :=
                                         | reflexivity]);
   unfold int_inc in HM; rewrite E in HM; cbv beta iota in HM.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem notice_holds : check_state_online_contract -> check_inflight_acked_contract -> check_inflight_lost_contract ->
   check_state_desk_contract -> check_state_data_contract -> notice_contract.
 Proof.
@@ -274,7 +276,7 @@ Proof.
       destruct (Z.eqb_spec (n_kind n) N_DATA) as [E|_]; [unfold N_DATA in E; lia|].
       destruct (Z.eqb_spec (n_kind n) N_FOREIGN) as [E|_]; [unfold N_FOREIGN in E; lia|].
       intros E. inversion E. reflexivity. }
-    subst B'. eapply EPI; eassumption. }
+    subst B'. eapply EPI; [exact FR | exact ST | exact MU | exact WO | exact MI | exact WM]. }
   assert (KC : n_kind n = 1 \/ n_kind n = 2 \/ n_kind n = 3 \/ n_kind n = 4 \/ n_kind n = 5 \/ n_kind n = 6) by lia.
   destruct KC as [Ek|[Ek|[Ek|[Ek|[Ek|Ek]]]]]; rewrite Ek in HM |- *;
     unfold N_STATE, N_ACKED, N_ACK_LOST, N_DESK, N_DATA, N_FOREIGN in HM; cbn [Z.eqb Pos.eqb] in HM;
@@ -372,7 +374,7 @@ Proof.
     + (* GOT.n >= 16: no record *)
       replace (GOT_n B <? 16) with false in HM by (symmetry; apply Z.ltb_ge; lia). cbv beta iota in HM.
       inc_ok HM (GOT_n B).
-      eapply TAIL; eassumption.
+      eapply TAIL; [exact FR | exact ST | exact MU | exact WO | exact MI | exact WM | exact HM].
     + (* 0 <= GOT.n <= 15: GOT.t[GOT.n] := (state, old, reason) *)
       replace (GOT_n B <? 16) with true in HM by (symmetry; apply Z.ltb_lt; lia). cbv beta iota in HM.
       assert (G0 : 0 <= GOT_n B).

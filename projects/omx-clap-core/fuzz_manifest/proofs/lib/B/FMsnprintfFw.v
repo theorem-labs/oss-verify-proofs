@@ -7,6 +7,8 @@
    vf_windows_sound with the stderr FILE replaced by the snprintf sink. The kit (Section g) is generic in the call's
    band top sp0 + T, so FMsnprintfFl.v reuses it for vfprintf's flush. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the lemmas that do not need them, lia gets no equations of quotients and
+   remainders. *)
 (* __fwritex (s, l, f) on the snprintf FILE, called from printf_core's out(): the bytes go to vfprintf's 80-byte
    internal buffer, or, when they do not fit, sn_write copies the buffer and the bytes to the destination behind the
    cookie and writes a NUL after them. Stated over the sink invariant SNK (FMsnprintfI.v); no truncation. *)
@@ -32,6 +34,8 @@ Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition w1_s : sstate := Eval vm_compute in (fw0).
 Definition w1_e : sstate := Eval vm_compute in fst (RUN w1_s).
 Lemma r_w1 : RUN w1_s = (w1_e, RS_stopped (SR_branch BC_GEU (SAlu ALU_SUB (SLit 0) (SOff 33 (-80))) (SOff 11 0))). Proof. vm_compute. reflexivity. Qed.
@@ -81,6 +85,8 @@ Definition wN6_s : sstate := Eval vm_compute in (set_regs_pc wN5_e [] 0x92368).
 Definition wN6_e : sstate := Eval vm_compute in fst (RUN wN6_s).
 Lemma r_wN6 : RUN wN6_s = (wN6_e, RS_stopped (SR_jalr (SOff 1 0))). Proof. vm_compute. reflexivity. Qed.
 End r.
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* ---- value and branch arithmetic over the engine's U (YP0e.v) ---- *)
 Lemma zc_add : forall a b, zcanon (zcanon a + zcanon b) = zcanon (a + b).
 Proof. intros a b. unfold zcanon. rewrite <- Zplus_mod. reflexivity. Qed.

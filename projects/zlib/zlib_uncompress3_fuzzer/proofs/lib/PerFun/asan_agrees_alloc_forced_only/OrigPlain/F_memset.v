@@ -1,0 +1,205 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); addresses written as names of Symbols.Plain. *)
+(* Modified by Theorem Labs, 2026-12: 12 Local redefinitions of tactics from Stdlib's Zify and PreOmega and
+   from asan_agrees_alloc_forced_only's Lib/Step.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/F_memset.v, SHA-256
+   3ee80bdd161df9ba59a96fd1652195f7b88507d4930542e94f7d7546fb67a9c2; asan_agrees_alloc_forced_only/Plain/F_memset.v for
+   the plain program without the zlib patch: its image, the names and addresses of its functions and data; names of
+   files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: one definition that nothing uses left out. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/OrigPlain/F_memset.v, SHA-256
+   a7c20edb3fad4513579a9abf32f452e110967d57e7237ee9d171c26f831e2cbf; with the module paths and addresses of this target.
+   *)
+(* The text of asan_agrees_alloc_forced_only/Plain/F_memset.v
+   for the plain program without the zlib patch: that program's image, names and addresses. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib Require Import Tac Arr.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Common Require Import
+  StrFun.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.STRW_memset.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.OrigPlain Require Import
+  PImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.PerFun.zshared Require SFModel_generalAndF_memset_general.
+Local Ltac is_concrete_map R ::= is_concrete_map_of_tac R.
+Local Ltac map_cbv_get ::= map_cbv_get_of_tac.
+Local Ltac map_cbv_set ::= map_cbv_set_of_tac.
+Local Ltac mem_after_store ::= mem_after_store_of_tac.
+Local Ltac mem_after_store_opt ::= mem_after_store_opt_of_tac.
+Local Ltac solve_load ::= solve_load_of_tac.
+Local Ltac step_core segs R F pc fc rv m ro ::= step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_of_tac segs m a bs.
+Local Ltac zstep ::= zstep_of_stepfast.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope bv_scope.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress3_fuzzer.lib.PerFun Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+
+
+Import SFModel_generalAndF_memset_general.F_memset_general.F_memset.
+
+
+Definition memset_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
+    (a0 a1 a2 : word) (m : word -> option byte) : machine_state -> Prop :=
+  fun ms' => exists t0 t1 t2 a1' a2' a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1' a2' a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             F (ret_pc ra) fc None m' (seg_rom psegs)
+    /\ munch [(bv_unsigned a0, bv_unsigned a0 + bv_unsigned a2)]%Z m m' /\ wmono psegs m m' /\ mem_inv psegs m'
+    /\ rw_cells psegs m' (bv_unsigned a0)
+         [CB (Z.to_nat (bv_unsigned a2)) (repeat (Z_to_bv 8 (bv_unsigned a1 mod 256)) (Z.to_nat (bv_unsigned a2)))].
+
+Section Proofs.
+  Variables (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+            (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte).
+  Hypothesis MI0 : mem_inv psegs m.
+  Hypothesis AB : (0 <= bv_unsigned a0 /\ bv_unsigned a0 + bv_unsigned a2 <= 2^64 /\ 0 <= bv_unsigned a2 < 2^64)%Z.
+
+  Notation A := (bv_unsigned a0).
+  Notation n := (bv_unsigned a2).
+  Notation W := [(bv_unsigned a0, bv_unsigned a0 + bv_unsigned a2)]%Z.
+  Notation POST := (memset_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc a0 a1 a2 m).
+  Notation ST pc mm x11 x12 x13 x14 x15 x16 :=
+    (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 x11 x12 x13 x14 x15 x16 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+        F (Z_to_bv 64 pc) fc None mm (seg_rom psegs)).
+
+
+  Lemma memset_loop : forall (K : nat) (c p r e : Z) (m1 : word -> option byte) (bs : list byte) (Q : Z -> Prop)
+      (x15 x16 : word),
+    Z.to_nat r = K ->
+    c = (bv_unsigned a1 mod 256)%Z ->
+    u8arr psegs m1 A bs -> filled (Z_to_bv 8 c) bs Q -> length bs = Z.to_nat n ->
+    mem_inv psegs m1 -> munch W m m1 -> wmono psegs m m1 ->
+    (forall j, (0 <= j < p \/ e <= j < n) -> Q j)%Z ->
+    (0 <= p)%Z -> (32 <= r)%Z -> (exists q, r = 4 * q)%Z -> (p + r <= n)%Z -> (e + 28 <= p + r)%Z ->
+    evt psegs POST (ST 0x20710 m1 (Z_to_bv 64 (A + p)) (Z_to_bv 64 (c * BC8)) (Z_to_bv 64 31) (Z_to_bv 64 r) x15 x16).
+  Proof using AB.
+    induction K as [K IH] using lt_wf_ind; intros c p r e m1 bs Q x15 x16 HK Hc ARR FIL LEN MI MU WM HQ Hp Hr [q4 Hq4]
+      Hpr He;
+      assert (Rc : (0 <= c < 256)%Z) by (subst c; apply Z.mod_pos_bound; lia).
+    mst p 8%nat ltac:(symmetry; apply le8_bcast; lia).
+    mst (p + 8)%Z 8%nat ltac:(symmetry; apply le8_bcast; lia).
+    mst (p + 16)%Z 8%nat ltac:(symmetry; apply le8_bcast; lia).
+    mst (p + 24)%Z 8%nat ltac:(symmetry; apply le8_bcast; lia).
+    zstep. zstep. zstep.
+    if_cases KK; zify_cond KK.
+    -
+      replace (A + p + 32)%Z with (A + (p + 32))%Z by lia.
+      replace (r + -32)%Z with (r - 32)%Z by lia.
+      eapply (IH (Z.to_nat (r - 32)) ltac:(lia) c (p + 32)%Z (r - 32)%Z e _ _ _ x15 x16 eq_refl Hc ARR); try
+        eassumption; try lia.
+      2:{ exists (q4 - 8)%Z. lia. }
+      intros j Hj.
+      destruct (Z_lt_le_dec j p) as [Hlt|Hge]. { left; left; left; left. apply HQ. lia. }
+      destruct (Z_lt_le_dec j (p + 32)) as [Hlt2|Hge2]. 2:{ left; left; left; left. apply HQ. lia. }
+      assert (D : ((p <= j < p + 8 \/ p + 8 <= j < p + 16) \/ (p + 16 <= j < p + 24 \/ p + 24 <= j < p + 32))%Z) by lia.
+      destruct D as [[?|?]|[?|?]]; [left; left; left; right| left; left; right| left; right| right]; lia.
+    - fin_with ltac:(intros j Hj; destruct (Z_lt_le_dec j p); [repeat left; apply HQ; lia|];
+                      destruct (Z_lt_le_dec j (p + 32)); [|repeat left; apply HQ; lia]; disj_lia).
+  Qed.
+
+  Lemma memset_body : forall junk,
+    rw_cells psegs m A [CB (Z.to_nat n) junk] ->
+    evt psegs POST (ST Symbols.OrigPlain.s_memset m a1 a2 a3 a4 a5 a6).
+  Proof using AB MI0.
+    intros junk DST. pose proof MI0 as MI.
+    pose proof (munch_refl W m) as MU. pose proof (wmono_refl psegs m) as WM.
+    pose proof (zr_word a1) as R1. unfold inr64 in R1.
+    remember (bv_unsigned a1 mod 256)%Z as c eqn:Hc.
+    assert (Rc : (0 <= c < 256)%Z) by (subst c; apply Z.mod_pos_bound; lia).
+    pose proof (u8arr_of_rw_cells _ _ _ _ _ DST) as ARR.
+    pose proof (rw_cells_CB_length _ _ _ _ _ DST) as LEN.
+    pose proof (filled_init (Z_to_bv 8 c) junk) as FIL.
+    zstep. if_cases K0; zify_cond K0. { fin. }
+    assert (MF : ms_facts A n 0 1) by (unfold ms_facts; lia).
+    pose proof (ms_store_ok psegs _ A n _ 0 1 a0 ARR LEN MF (eq_sym (Z_to_bv_plus0 a0))) as SOK.
+    zstep. ms_arr_store MF ltac:(rewrite Hc, le1_byte; reflexivity).
+    zstep. zstep. mst (n - 1)%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    zstep. if_cases K3; zify_cond K3. { fin. }
+    mst 1%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    mst 2%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    zstep.
+    mst (n - 3)%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    mst (n - 2)%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    zstep. if_cases K7; zify_cond K7. { fin. }
+    mst 3%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    zstep.
+    mst (n - 4)%Z 1%nat ltac:(rewrite Hc, le1_byte; reflexivity).
+    zstep. if_cases K9; zify_cond K9. { fin. }
+    zstep. zstep.
+    setreg 16%Z (Z_to_bv 64 (c * 2^56)) ltac:(apply Z_to_bv_eqm; rewrite Z.shiftl_mul_pow2 by lia; subst c;
+      Z.div_mod_to_equations; lia).
+    zstep. zstep.
+    remember (Z.land (bv_swrap 32 (0 - A) mod 18446744073709551616) 3) as k eqn:Hk.
+    assert (Rk : (0 <= k < 4 /\ (A + k) mod 4 = 0)%Z).
+    { subst k. change 3%Z with (2^2 - 1)%Z. rewrite zb_land_mask by lia.
+      unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus.
+      change (2 ^ (Z.of_N 32 - 1))%Z with (2^31)%Z. change (2 ^ Z.of_N 32)%Z with (2^32)%Z.
+      Z.div_mod_to_equations. lia. }
+    clear Hk.
+    zstep. zstep. zstep. zstep. zstep.
+    change 18446744073709551612%Z with (2^64 - 2^2)%Z. rewrite land_align_down by lia.
+    remember (n - k - (n - k) mod 2^2)%Z as n4 eqn:Hn4.
+    assert (Rn4 : (exists q, n4 = 4 * q)%Z /\ (n - k - 3 <= n4 <= n - k)%Z).
+    { split. { exists ((n - k) / 4)%Z. subst n4. Z.div_mod_to_equations. lia. } subst n4. Z.div_mod_to_equations. lia. }
+    clear Hn4. destruct Rn4 as [[q4 Hq4] Rn4].
+    zstep. setreg 12%Z (Z_to_bv 64 (c * BC4)) ltac:(unfold BC4; brute256 c Rc).
+    mst k 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    zstep. mst (k + n4 - 4)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    zstep. if_cases K9'; zify_cond K9'. { fin. }
+    mst (k + 4)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + 8)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    zstep.
+    mst (k + n4 - 12)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + n4 - 8)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    zstep. if_cases K25; zify_cond K25. { fin. }
+    mst (k + 12)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + 16)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + 20)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + 24)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    zstep.
+    remember (Z.land (A + k) 4) as k4 eqn:Hk4.
+    assert (Rk4 : ((k4 = 0 \/ k4 = 4) /\ (A + k + k4 + 24) mod 8 = 0)%Z).
+    { subst k4. rewrite land4_of_aligned by lia. Z.div_mod_to_equations. lia. }
+    clear Hk4.
+    zstep. zstep. zstep.
+    mst (k + n4 - 28)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + n4 - 24)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + n4 - 20)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    mst (k + n4 - 16)%Z 4%nat ltac:(symmetry; apply le4_bcast; lia).
+    zstep. if_cases K32; zify_cond K32. { fin. }
+    zstep. zstep. zstep. zstep. setreg 12%Z (Z_to_bv 64 (c * BC8)) ltac:(unfold BC4, BC8; brute256 c Rc).
+    zstep.
+    replace (A + k + (k4 + 24))%Z with (A + (k + k4 + 24))%Z by lia.
+    eapply (memset_loop _ c (k + k4 + 24) _ (k + n4 - 28) _ _ _ _ _ eq_refl Hc ARR); try eassumption; try lia.
+    exists (q4 - Z.div k4 4 - 6)%Z. lia.
+  Qed.
+End Proofs.
+
+Lemma memset_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5
+  t6
+    (F : bvmap 5 word) fc (m : word -> option byte) (junk : list byte),
+  rw_cells psegs m (bv_unsigned a0) [CB (Z.to_nat (bv_unsigned a2)) junk] ->
+  mem_inv psegs m ->
+  evt psegs (memset_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc a0 a1 a2 m)
+    (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+        F (Z_to_bv 64 Symbols.OrigPlain.s_memset) fc None m (seg_rom psegs)).
+Proof.
+  intros until junk. intros DST MI.
+  eapply memset_body; [exact MI | | exact DST].
+  pose proof (rw_cells_bound _ _ _ _ DST) as B. cbn [cells_size csize Nat.add] in B.
+  pose proof (bv_unsigned_in_range 64 a2) as R. unfold bv_modulus in R. cbn in R. cbn. lia.
+Qed.

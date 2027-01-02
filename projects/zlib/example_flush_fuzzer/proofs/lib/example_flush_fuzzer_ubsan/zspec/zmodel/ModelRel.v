@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out, and so is what is left of the section
+   MRel. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface.
@@ -16,35 +18,6 @@ Fixpoint mrel {A B : Type} (Q : A -> B -> Prop) (m1 : M A) (m2 : M B) : Prop :=
   | MExit c1 => match m2 with MExit c2 => c1 = c2 | _ => False end
   | MTry k1 => match m2 with MTry k2 => forall b, mrel Q (k1 b) (k2 b) | _ => False end
   end.
-
-Section MRel.
-  Context {A B : Type}.
-
-
-
-End MRel.
-
-
-
-
-
-Lemma mrel_trans : forall {A B C : Type} (Q : A -> B -> Prop) (R : B -> C -> Prop)
-    (m1 : M A) (m2 : M B) (m3 : M C),
-  mrel Q m1 m2 -> mrel R m2 m3 -> mrel (fun a c => exists b, Q a b /\ R b c) m1 m3.
-Proof.
-  intros A B C Q R m1. induction m1 as [a|bs k IH|c|k IH]; intros m2 m3 H12 H23;
-    destruct m2; cbn in *; try contradiction; destruct m3; cbn in *; try contradiction.
-  - exists a0. split; assumption.
-  - destruct H12 as [-> H12]. destruct H23 as [-> H23]. split; [reflexivity|]. eapply IH; eassumption.
-  - congruence.
-  - intro b. eapply IH; [apply H12 | apply H23].
-Qed.
-
-
-
-
-
-
 
 Fixpoint mall {A : Type} (P : A -> Prop) (m : M A) : Prop :=
   match m with
@@ -94,50 +67,6 @@ Section SRel.
 
 
 End SRel.
-
-
-Lemma iterK_nat_rel : forall {A1 A2 B1 B2} (RA : A1 -> A2 -> Prop) (RB : B1 -> B2 -> Prop)
-    n (step1 : A1 -> A1 + B1) (step2 : A2 -> A2 + B2) a1 a2,
-  (forall a b, RA a b -> sum_rel RA RB (step1 a) (step2 b)) ->
-  RA a1 a2 ->
-  sum_rel RA RB (iterK_nat n step1 a1) (iterK_nat n step2 a2).
-Proof.
-  intros A1 A2 B1 B2 RA RB n. induction n as [|n IH]; intros step1 step2 a1 a2 Hs Ha; cbn.
-  - exact Ha.
-  - pose proof (Hs a1 a2 Ha) as H. destruct (step1 a1) as [x1|y1], (step2 a2) as [x2|y2]; cbn in H; try contradiction.
-    + apply IH; assumption.
-    + exact H.
-Qed.
-
-Lemma iterZ_rel : forall {A1 A2 B1 B2} (RA : A1 -> A2 -> Prop) (RB : B1 -> B2 -> Prop)
-    n (step1 : A1 -> A1 + B1) (step2 : A2 -> A2 + B2) d1 d2 a1 a2,
-  (forall a b, RA a b -> sum_rel RA RB (step1 a) (step2 b)) ->
-  (forall a b, RA a b -> RB (d1 a) (d2 b)) ->
-  RA a1 a2 ->
-  RB (iterZ n step1 d1 a1) (iterZ n step2 d2 a2).
-Proof.
-  intros A1 A2 B1 B2 RA RB n step1 step2 d1 d2 a1 a2 Hs Hd Ha.
-  rewrite !iterZ_nat.
-  pose proof (iterK_nat_rel RA RB (Z.to_nat n) step1 step2 a1 a2 Hs Ha) as H.
-  destruct (iterK_nat _ step1 a1) as [x1|y1], (iterK_nat _ step2 a2) as [x2|y2]; cbn in H; try contradiction.
-  - apply Hd. exact H.
-  - exact H.
-Qed.
-
-Lemma loopZ_rel : forall {A1 A2} (RA RB : A1 -> A2 -> Prop)
-    n (step1 : A1 -> bool * A1) (step2 : A2 -> bool * A2) a1 a2,
-  (forall a b, RA a b ->
-     fst (step1 a) = fst (step2 b) /\
-     (if fst (step1 a) then RA (snd (step1 a)) (snd (step2 b)) else RB (snd (step1 a)) (snd (step2 b)))) ->
-  (forall a b, RA a b -> RB a b) ->
-  RA a1 a2 ->
-  RB (loopZ n step1 a1) (loopZ n step2 a2).
-Proof.
-  intros A1 A2 RA RB n step1 step2 a1 a2 Hs Hd Ha. unfold loopZ.
-  apply (iterZ_rel RA RB); [|exact Hd|exact Ha].
-  intros a b Hab. pose proof (Hs a b Hab) as [Hc Hr].
-  destruct (step1 a) as [c1 x1], (step2 b) as [c2 x2]; cbn in *. subst c2. destruct c1; cbn; exact Hr.
-Qed.
 
 Lemma forZ_unfold : forall {A} lo hi (body : Z -> A -> A) a,
   forZ lo hi body a = if lo <? hi then forZ (lo + 1) hi body (body lo a) else a.
@@ -204,13 +133,3 @@ Section Agree.
 
 
 End Agree.
-
-
-
-
-
-
-
-
-
-

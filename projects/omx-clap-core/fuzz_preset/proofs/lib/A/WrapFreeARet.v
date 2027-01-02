@@ -23,6 +23,8 @@
    window and errno, unowned by AR_laws_ok_cf's stack law, and below no freed block: YGcfBlockRange.block_user_range_cf)
    and AR_laws_ok_cf's frame law (memory unchanged, the model changes by materialization only). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -172,7 +174,7 @@ H (Z_to_bv 64 a) = false -> H' (Z_to_bv 64 a) = false -> m' (Z_to_bv 64 a) = m (
 mbyte tfibsegs (mrestrict H' m') a = mbyte tfibsegs (mrestrict H m) a.
 Proof. intros H H' m m' a E1 E2 E3. unfold mbyte, mrestrict. rewrite E1, E2, E3. reflexivity. Qed.
 
-(* Field F2 wf_ret of the Record wrap_free_walk_cf (YGcfMallocCompose.v:353-367) at image A, for ANY call-site
+(* Field F2 wf_ret of the Record wrap_free_walk_cf (YGcfMallocCompose.v:355-369) at image A, for ANY call-site
    relation ARX that gives ARcf (HXA) and survives a view-equal memory and materialization (HXF) (the
    WrapMallocARetG.v method), so a change of the record's ARX re-instantiates it: segs := tfibsegs, atpD := 1, K := K_A. *)
 Theorem wf_ret_gen : forall B, TfibSyms B -> forall ARX : YGcfMallocCompose.ARXh_t tfibsegs,

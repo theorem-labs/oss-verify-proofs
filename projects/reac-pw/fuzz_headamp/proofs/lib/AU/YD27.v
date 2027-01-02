@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AD27.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AD27.v (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AD27.v was made and quote its ASan-build values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -471,7 +472,7 @@ apply apresent_of_writable; [lia|]. replace a with (usp + (a - usp)) by lia. app
 Qed.
 Theorem tfib_cannot_open : cannot_open_tfa B.
 Proof.
-(* [cannot_open_tfa] is launch-indexed now (YD1v.v:119-136): [brk mbase rnd] and the three
+(* [cannot_open_tfa] is launch-indexed now (YD1v.v:120-137): [brk mbase rnd] and the three
    launch premises replace [entry_stack_fits], in YL0q's order. *)
 intros sp brk mbase inp xw xd W regs mem md ly a0 p rnd e
 Hsp Hargv Hva Hve Hvl Hlau Hvi Hregs Hmem HG HR HAI HAR HTOP Hfs Hfds Hcr He.
@@ -480,7 +481,7 @@ set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp))
 [a0; p] (in_envp inp) (in_execfn inp) xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* The strings block is TOP-anchored, so [usp <= z_strs] is no longer an [unfold z_strs]
-   away: it is [YP08.str_bounds]'s first conjunct (YP08.v:665-671). *)
+   away: it is [YP08.str_bounds]'s first conjunct (YP08.v:672-674). *)
 assert (SB : usp <= z_strs ztop (in_argv inp) (in_envp inp) (in_execfn inp)
 /\ z_strs ztop (in_argv inp) (in_envp inp) (in_execfn inp)
 + Z.of_nat (total_arg_bytes_nat (in_argv inp)) + Z.of_nat (total_arg_bytes_nat (in_envp inp))
@@ -599,9 +600,9 @@ rewrite E1_0. intros a Ha. exact (apresent_some' _ _ _ (Hwin1 a Ha)).
 - split; [rewrite !wvb_fds', Hfds; reflexivity | split; [reflexivity | rewrite !YK04.wvb_channel_reader; exact Hcr]].
 - rewrite !wvb_fs'. exact Hfs.
 Qed.
-(* [YP08.E0] is now TOP-anchored and launch-indexed (YP08.v:209-210): it takes the entry
+(* [YP08.E0] is now TOP-anchored and launch-indexed (YP08.v:211-212): it takes the entry
    draw's top, the run's own [kb_rseq] flag and the execfn, and [YP08]'s [ew*] lemmas are
-   discharged over YP08's section header (YP08.v:477-493), which speaks of [in_argv inp]
+   discharged over YP08's section header (YP08.v:482-497), which speaks of [in_argv inp]
    rather than a free [argv].  So this lemma is indexed by the whole [ProcInput] and the
    entry draw, exactly as YN3e's Section f is (YN3e.v:184-194). *)
 Lemma us_run : forall (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw) xw xd
@@ -652,7 +653,7 @@ set (argv := in_argv inp) in *. set (envp := in_envp inp) in *. set (efn := in_e
 set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) argv envp efn xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* [z_strs] counts down from [ztop], so the old "[z_strs] unfolds to [usp + head]" step is
-   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v:665-671). *)
+   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v:672-674). *)
 assert (SB : usp <= z_strs ztop argv envp efn
 /\ z_strs ztop argv envp efn + Z.of_nat (total_arg_bytes_nat argv) + Z.of_nat (total_arg_bytes_nat envp)
 + Z.of_nat (length efn) + 1 + 8 = ztop)
@@ -956,9 +957,9 @@ apply (run_to_exit 4%nat S_JFr E6 W2 _ md6 ly6 S6 usp (in_fs inp) 2 0%nat IMG_X 
 Qed.
 Theorem tfib_short_leaf : short_leaf_tfa B.
 Proof.
-(* [short_leaf_tfa] is launch-indexed now (YD1w.v:74-81): binders [sp brk mbase] .. [rnd]
+(* [short_leaf_tfa] is launch-indexed now (YD1w.v:75-82): binders [sp brk mbase] .. [rnd]
    after [cap], premises [Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs].  [YP08.E0] is the
-   EIGHT-argument TOP-anchored form (YP08.v:209-210); YD1w spells it [ELV], a #[local]
+   EIGHT-argument TOP-anchored form (YP08.v:211-212); YD1w spells it [ELV], a #[local]
    notation, so it is written out here. *)
 intros sp brk mbase inp xw xd ws W ms md ly S a0 p data pb cap rnd
 Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs Hlk Hdl HT.

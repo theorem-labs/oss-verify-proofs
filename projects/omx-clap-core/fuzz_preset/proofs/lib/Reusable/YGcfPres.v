@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: what acall_post_cf (YG0dcf.v:57-65) gives about PRESENCE (apresent, YG0n.v:28-29).
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* Theorem Labs, 2026-10: what acall_post_cf (YG0dcf.v:255-263) gives about PRESENCE (apresent, YG0n.v:28-29).
    The frame clause keeps the VIEW (aview) of every byte outside aowned B ly S, aowned B ly' S', ascratch and E.
    A kept view is a kept presence only off the loaded segments: aview falls back to seg_rom when the memory has
    no byte, so on a segment byte the frame clause cannot tell a present byte from a lost one.

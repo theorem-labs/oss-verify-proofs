@@ -1,13 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   ubsan_halts_any_exit; 23 lemmas that no proof uses are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MState.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MState Mem Exec ITree Nodes.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Mem OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Nodes.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MState Mem Exec ITree Nodes.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Mem OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Nodes.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad PrintfModel PrintfFormats Stdio.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Monad PrintfModel
+  PrintfFormats Stdio.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Printf_mlib.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -63,10 +66,6 @@ Section Outs.
     - destruct (256 <=? w - l); [discriminate|]. inversion P; subst. cbn [outsk].
       eapply implM_bind_ext; [|exact H]. intros [] s' ms' H'. exact H'.
   Qed.
-
-  Lemma out_outs : forall {B} p (K : unit -> M St B) s Q ms,
-    implM (mbind (OUT p) K) s Q ms -> implM (outsk [p] (K tt)) s Q ms.
-  Proof. intros B p K s Q ms H. cbn [outsk]. eapply implM_bind_ext; [|exact H]. intros [] s' ms' H'. exact H'. Qed.
 
   Lemma conv_tail_outs : forall {B} cnt fl w p prefix body ps r (K : Z -> M St B) s Q ms,
     tail_pieces cnt fl w p prefix body = Some (ps, r) ->
@@ -284,9 +283,6 @@ Qed.
 
 Ltac ppl_step := rewrite ppl_unfold; match goal with |- ?l = _ => let l' := eval cbv -[printf_pieces_loop conv_pieces] in l in change l with l' end.
 
-Lemma printf_pieces_emit0 : printf_pieces FMT_emit [PA_i 0] = Some (pieces_emit_0, 2).
-Proof. vm_compute. reflexivity. Qed.
-
 Lemma printf_pieces_usage : forall s, zlength s < INT_MAX - 256 ->
   printf_pieces FMT_usage [PA_s s] = Some (pieces_usage s, 14 + zlength s).
 Proof.
@@ -319,137 +315,3 @@ Qed.
 
 Lemma printf_pieces_too_big : printf_pieces FMT_too_big [PA_u 67108864] = Some (pieces_too_big, 38).
 Proof. vm_compute. reflexivity. Qed.
-
-Lemma printf_pieces_unreached : forall s, zlength s < INT_MAX - 256 ->
-  printf_pieces FMT_unreached [PA_s s] = Some (pieces_precond_reached s, 34 + zlength s).
-Proof.
-  intros s Hs. pose proof (zlength_nonneg' s) as H0. unfold printf_pieces.
-  change (Datatypes.length FMT_unreached) with 37%nat.
-  ppl_step. ppl_step. rewrite conv_pieces_s by lia.
-  rewrite (ppl_noargs_shift 35 [10; 0] (33 + zlength s) [[10]] 1 ltac:(vm_compute; reflexivity)) by lia.
-  unfold pieces_precond_reached. cbv -[zlength Z.add]. do 2 f_equal; try lia.
-Qed.
-
-Lemma printf_pieces_precond : forall x fn, zlength x < 2^20 -> zlength fn < 2^20 ->
-  printf_pieces FMT_precond [PA_s x; PA_s fn] = Some (pieces_precond_fail x fn, 25 + zlength x + zlength fn).
-Proof.
-  intros x fn Hx Hf. pose proof (zlength_nonneg' x) as H0. pose proof (zlength_nonneg' fn) as H1. unfold printf_pieces.
-  change (Datatypes.length FMT_precond) with 30%nat.
-  ppl_step. ppl_step. rewrite conv_pieces_s by (unfold INT_MAX; lia).
-  change [39; 32; 110; 111; 116; 32; 116; 114; 117; 101; 32; 97; 116; 32; 37; 115; 10; 0]
-    with ([39; 32; 110; 111; 116; 32; 116; 114; 117; 101; 32; 97; 116; 32] ++ 37 :: [115; 10; 0]).
-  rewrite ppl_lit_cons; [ | discriminate | repeat (constructor; [lia|]); apply Forall_nil | right; split; [reflexivity | cbn; lia] | replace (zlength [39; 32; 110; 111; 116; 32; 116; 114; 117; 101; 32; 97; 116; 32]) with 14 by reflexivity; unfold INT_MAX; lia ].
-  change (zlength [39; 32; 110; 111; 116; 32; 116; 114; 117; 101; 32; 97; 116; 32]) with 14.
-  remember (10 + zlength x + 14) as c1 eqn:Ec1.
-  ppl_step. rewrite conv_pieces_s by (unfold INT_MAX; lia).
-  rewrite (ppl_noargs_shift 26 [10; 0] (c1 + zlength fn) [[10]] 1 ltac:(vm_compute; reflexivity)) by (unfold INT_MAX; lia).
-  unfold pieces_precond_fail. subst c1. cbv -[zlength Z.add]. do 2 f_equal; try lia.
-Qed.
-
-Lemma tail_pieces_plain : forall cnt p body, 0 <= cnt -> 1 <= zlength body -> p <= zlength body -> cnt + zlength body <= INT_MAX ->
-  tail_pieces cnt 0 0 p [] body = Some ([[]; body], cnt + zlength body).
-Proof.
-  intros cnt p body Hc Hb Hp HI. unfold tail_pieces. cbv zeta. change (zlength (@nil Z)) with 0.
-  replace (Z.max p (zlength body)) with (zlength body) by lia.
-  replace (INT_MAX - 0 <? zlength body) with false by (symmetry; apply Z.ltb_ge; lia).
-  replace (Z.max 0 (0 + zlength body)) with (zlength body) by lia.
-  replace (INT_MAX - cnt <? zlength body) with false by (symmetry; apply Z.ltb_ge; lia).
-  unfold pad_pieces.
-  replace (zlength body <=? 0 + zlength body) with true by (symmetry; apply Z.leb_le; lia).
-  rewrite Z.leb_refl. cbn [orb negb Z.land Z.lxor Z.lor Z.eqb Z.lnot ZERO_PAD LEFT_ADJ]. reflexivity.
-Qed.
-Lemma tail_pieces_zero1 : forall cnt, 0 <= cnt -> cnt + 1 <= INT_MAX ->
-  tail_pieces cnt 0 0 1 [] [] = Some ([[]; [48]; []], cnt + 1).
-Proof.
-  intros cnt Hc HI. unfold tail_pieces. cbv zeta. change (zlength (@nil Z)) with 0.
-  change (Z.max 1 0) with 1. change (Z.max 0 (0 + 1)) with 1.
-  replace (INT_MAX - 0 <? 1) with false by reflexivity.
-  replace (INT_MAX - cnt <? 1) with false by (symmetry; apply Z.ltb_ge; lia).
-  unfold pad_pieces. cbn. reflexivity.
-Qed.
-
-Lemma conv_pieces_zu : forall cnt u, 0 <= cnt -> 0 <= u < 2^64 -> cnt + 21 <= INT_MAX ->
-  conv_pieces cnt {| d_fl := 0; d_w := 0; d_p := -1; d_xp := false; d_t := 117; d_ty := T_SIZET |} (PA_z u)
-  = Some ((if u =? 0 then [[]; [48]; []] else [[]; dec_digits u]), cnt + (if u =? 0 then 1 else zlength (dec_digits u))).
-Proof.
-  intros cnt u Hc Hu HI. pose proof (dec_digits_zlength u) as DL.
-  destruct (Z.eqb_spec u 0) as [->|NZ].
-  - unfold conv_pieces. cbn [d_fl d_w d_p d_xp d_t d_ty]. cbv beta iota zeta delta [Z.eqb Z.land LEFT_ADJ negb T_SIZET Pos.eqb andb Z.ltb Z.compare].
-    unfold int_pieces. cbn [andb Z.eqb]. rewrite dec_digits_0. change (zlength (@nil Z)) with 0.
-    change (Z.max (-1) (0 + 1)) with 1. apply tail_pieces_zero1; lia.
-  - replace (u =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
-    unfold conv_pieces. cbn [d_fl d_w d_p d_xp d_t d_ty]. cbv beta iota zeta delta [Z.land LEFT_ADJ negb T_SIZET Pos.eqb andb Z.ltb Z.compare].
-    change (117 =? 117) with true. change (T_SIZET =? T_SIZET) with true. cbn [negb andb]. cbv iota. cbv beta iota.
-    unfold int_pieces. cbn [andb].
-    replace (u =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [andb].
-    pose proof (dec_digits_nz u ltac:(lia)) as NE.
-    assert (L1 : 1 <= zlength (dec_digits u)) by (destruct (dec_digits u); [contradiction | unfold zlength; cbn; lia]).
-    rewrite Z.add_0_r. change (20 =? 20) with true. change (0 =? 0) with true. cbv iota. cbv beta iota.
-    rewrite tail_pieces_plain by lia. reflexivity.
-Qed.
-
-Lemma conv_pieces_sn : forall cnt, 0 <= cnt -> cnt + 6 <= INT_MAX ->
-  conv_pieces cnt {| d_fl := 0; d_w := 0; d_p := -1; d_xp := false; d_t := 115; d_ty := T_PTR |} PA_sn
-  = Some ([[]; NULLSTR], cnt + 6).
-Proof.
-  intros cnt Hc HI.
-  unfold conv_pieces. cbn [d_fl d_w d_p d_xp d_t d_ty]. cbv beta iota zeta delta [Z.eqb Z.land LEFT_ADJ negb T_PTR Pos.eqb andb Z.ltb Z.compare].
-  change (zlength NULLSTR) with 6 in *. change (INT_MAX <=? 6) with false. cbv iota.
-  change (firstn (Z.to_nat 6) NULLSTR) with NULLSTR.
-  rewrite (tail_pieces_plain cnt 6 NULLSTR) by (change (zlength NULLSTR) with 6; lia). reflexivity.
-Qed.
-
-Lemma printf_pieces_msg_gen : forall (a1 : parg) (f : list Z) n msg,
-  (a1 = PA_s f \/ (a1 = PA_sn /\ f = NULLSTR)) ->
-  zlength f < 2^20 -> 0 <= n < 2^64 -> zlength msg < 2^20 ->
-  printf_pieces FMT_msg [a1; PA_z n; PA_s msg]
-  = Some (pieces_msg f n msg, zlength f + 1 + (if n =? 0 then 1 else zlength (dec_digits n)) + 2 + zlength msg).
-Proof.
-  intros a1 f n msg Ha Hf Hn Hm. pose proof (zlength_nonneg' f) as H0. pose proof (zlength_nonneg' msg) as H1.
-  pose proof (dec_digits_zlength n) as DL.
-  unfold printf_pieces. change (Datatypes.length FMT_msg) with 11%nat.
-  ppl_step.
-  assert (C1 : conv_pieces 0 {| d_fl := 0; d_w := 0; d_p := -1; d_xp := false; d_t := 115; d_ty := T_PTR |} a1 = Some ([[]; f], 0 + zlength f)).
-  { destruct Ha as [-> | [-> ->]]; [apply conv_pieces_s; unfold INT_MAX; lia | apply conv_pieces_sn; unfold INT_MAX; lia]. }
-  cbv delta [T_PTR] in C1. rewrite C1. clear C1.
-  remember (0 + zlength f) as c1 eqn:Ec1.
-  change [58; 37; 122; 117; 58; 32; 37; 115; 0] with ([58] ++ 37 :: [122; 117; 58; 32; 37; 115; 0]).
-  rewrite ppl_lit_cons; [ | discriminate | repeat (constructor; [lia|]); apply Forall_nil | right; split; [reflexivity | cbn; lia] | change (zlength [58]) with 1; unfold INT_MAX; lia ].
-  change (zlength [58]) with 1.
-  remember (c1 + 1) as c2 eqn:Ec2.
-  ppl_step. pose proof (conv_pieces_zu c2 n ltac:(lia) Hn ltac:(unfold INT_MAX; lia)) as C2. cbv delta [T_SIZET] in C2. rewrite C2. clear C2.
-  remember (if n =? 0 then [[]; [48]; []] else [[]; dec_digits n]) as P2 eqn:EP2.
-  remember (if n =? 0 then 1 else zlength (dec_digits n)) as l2 eqn:El2.
-  assert (Hl2 : 0 <= l2 <= 20) by (subst l2; destruct (n =? 0); lia).
-  remember (c2 + l2) as c3 eqn:Ec3.
-  change [58; 32; 37; 115; 0] with ([58; 32] ++ 37 :: [115; 0]).
-  rewrite ppl_lit_cons; [ | discriminate | repeat (constructor; [lia|]); apply Forall_nil | right; split; [reflexivity | cbn; lia] | change (zlength [58; 32]) with 2; unfold INT_MAX; lia ].
-  change (zlength [58; 32]) with 2.
-  remember (c3 + 2) as c4 eqn:Ec4.
-  ppl_step. pose proof (conv_pieces_s c4 msg ltac:(lia) ltac:(unfold INT_MAX; lia)) as C3. cbv delta [T_PTR] in C3. rewrite C3. clear C3.
-  rewrite (ppl_noargs_shift 6 [0] (c4 + zlength msg) [] 0 ltac:(vm_compute; reflexivity)) by (unfold INT_MAX; lia).
-  cbn [app]. unfold pieces_msg. subst c4 c3 c2 c1.
-  f_equal. f_equal; [|lia]. subst P2. destruct (n =? 0); reflexivity.
-Qed.
-
-Lemma pass1_ok_emit : pass1_ok FMT_emit = true. Proof. reflexivity. Qed.
-Lemma pass1_ok_usage : pass1_ok FMT_usage = true. Proof. vm_compute. reflexivity. Qed.
-Lemma pass1_ok_cannot_open : pass1_ok FMT_cannot_open = true. Proof. vm_compute. reflexivity. Qed.
-Lemma pass1_ok_read_error : pass1_ok FMT_read_error = true. Proof. vm_compute. reflexivity. Qed.
-Lemma pass1_ok_too_big : pass1_ok FMT_too_big = true. Proof. vm_compute. reflexivity. Qed.
-Lemma pass1_ok_precond : pass1_ok FMT_precond = true. Proof. vm_compute. reflexivity. Qed.
-Lemma pass1_ok_unreached : pass1_ok FMT_unreached = true. Proof. vm_compute. reflexivity. Qed.
-Lemma pass1_ok_msg : pass1_ok FMT_msg = true. Proof. vm_compute. reflexivity. Qed.
-Lemma fp_calls_s : forall fmt s, In fmt [FMT_usage; FMT_cannot_open; FMT_read_error; FMT_unreached] ->
-  fp_calls (Datatypes.length fmt) fmt [PA_s s] = [].
-Proof. intros fmt s [<-|[<-|[<-|[<-|[]]]]]; vm_compute; reflexivity. Qed.
-Lemma fp_calls_emit : forall i, fp_calls (Datatypes.length FMT_emit) FMT_emit [PA_i i] = [].
-Proof. intros. vm_compute. reflexivity. Qed.
-Lemma fp_calls_too_big : fp_calls (Datatypes.length FMT_too_big) FMT_too_big [PA_u 67108864] = [].
-Proof. vm_compute. reflexivity. Qed.
-Lemma fp_calls_precond : forall x fn, fp_calls (Datatypes.length FMT_precond) FMT_precond [PA_s x; PA_s fn] = [].
-Proof. intros. vm_compute. reflexivity. Qed.
-Lemma fp_calls_msg : forall f n msg, fp_calls (Datatypes.length FMT_msg) FMT_msg [PA_s f; PA_z n; PA_s msg] = [].
-Proof. intros. vm_compute. reflexivity. Qed.
-Lemma fp_calls_msg_null : forall n msg, fp_calls (Datatypes.length FMT_msg) FMT_msg [PA_sn; PA_z n; PA_s msg] = [].
-Proof. intros. vm_compute. reflexivity. Qed.

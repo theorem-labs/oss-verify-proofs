@@ -1,10 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: a sum with zero is closed by its lemma; the faster lia of WalkLia.v is loaded.
+   *)
 
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees HuffTree HuffFib HuffHeap HuffBuild HuffBuild2 HuffGen.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import TreeModel BuildTreeModel GenBitlenModel.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -217,7 +220,7 @@ Proof.
   assert (S2 : SUM (fun h => phi (nd (arr_get HP7 h))) 573 = K0 + isum (fun i => phi (nd (y i))) (k - 1)).
   { unfold HuffGen.SUM.
     transitivity (zsum (map (fun h => (if leafp h then phi (nd (arr_get HP7 h)) else 0) + (if negb (leafp h) then phi (nd (arr_get HP7 h)) else 0)) (rng 573))).
-    { apply zsum_map_ext. intros h _. destruct (leafp h); cbn; lia. }
+    { apply zsum_map_ext. intros h _. destruct (leafp h); cbn [negb]; [rewrite Z.add_0_r | rewrite Z.add_0_l]; reflexivity. }
     rewrite zsum_map_add. f_equal.
     - rewrite zsum_filter_map. unfold K0. rewrite <- (zsum_map_perm _ _ _ LPOS). rewrite map_map. reflexivity.
     - rewrite zsum_filter_map. unfold isum.

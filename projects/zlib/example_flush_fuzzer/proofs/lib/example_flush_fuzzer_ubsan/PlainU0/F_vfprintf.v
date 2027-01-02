@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma rw_cells_CB0, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -79,13 +80,4 @@ Lemma rwc_eq : forall m A A' cs, rw_cells psegs m A cs -> A = A' -> rw_cells pse
 Proof. intros m A A' cs H <-. exact H. Qed.
 Ltac piece H := eapply rwc_eq; [exact H | cbn [cells_size csize Nat.add app]; lia].
 
-Lemma rw_cells_CB0 : forall m B, 0 <= B -> B <= 2^64 -> rw_cells psegs m B [CB 0 []].
-Proof.
-  intros m B H0 H1. split; [split|].
-  - cbn. split; [reflexivity | exact I].
-  - cbn [cells_bytes cbytes app]. split; [lia|]. split; [cbn; lia|]. intros i Hi. cbn in Hi. lia.
-  - cbn [cells_size csize Nat.add]. split; [lia|]. split; [lia|]. intros i Hi. lia.
-Qed.
-
 Definition VF_FRAME : Z := 368.
-

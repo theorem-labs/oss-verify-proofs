@@ -1,17 +1,117 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/AFake_arep2L.v, SHA-256
+   93504e5614a80c3ef1c28a3282d250d6b26a2b6ea32471073a7614927982b6f5; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac InitMem ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import ExecF ITreeA Shadow.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MemAnd3More Cells.
+Import MemAnd3More.Mem Cells MemAnd3More.Exec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineStepsAndNumberGoals.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import MachineStepsAndNumberGoals.Step.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require RegsEquivAnd2More Arr
+  Tac InitMem ITree Nodes Decode.
+Import RegsEquivAnd2More.Frame Arr
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac InitMem ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF ITreeA
+  Shadow.
+Import StepFAndExecF.ExecF ITreeA Shadow.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import BImg RtCells AProto ABase ABytes AMalloc_iface ADepot_iface ARep ALayout AHeapP ARepExt
-     FsKit AFake_iface F_tlsga F_m2s_b AFake_sm0 AFake_sm2 AFake_sm2L AFake_arep.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require BImg
+  Stdio_kitAndRtCells.
+Import BImg Stdio_kitAndRtCells.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface C8_IfaceHeap.
+Import C8_Iface.RtCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AProtoAnd2More.
+Import AProtoAnd2More.AProto.
+
+Import C8_Iface.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import ABase.
+Import C8_Iface.ABase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import ABytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothStatementsAndWalkKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general2And3More
+  KitCore_general.
+Import BothRuntimeState_general2And3More.ABase_general.ABase KitCore_general.ABase
+  BothStatementsAndWalkKit.AMalloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  BothRuntimeState.
+Import BothRuntimeState.ADepot_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require KitCore.
+Import AsanW.KitCore.ARep.
+
+Import BothRuntimeState_general2And3More.BothRuntimeState_general2.ARep BothRuntimeState.ARep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general.
+Import BothRuntimeState_general.ALayout BothRuntimeState.ALayout.
+Import BothRuntimeState.AHeapP.
+Import C8_Iface.AHeapP.
+
+Import C8_IfaceHeap.ARepExt.
+Import C8_Iface.FsKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  FakeCellsAndAFake_iface_data.
+Import FakeCellsAndAFake_iface_data.AFake_iface_data2.AFake_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.AFake_arep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  ATsafeProgAndAFake_iface F_tlsgaAnd5More F_m2s_b AFake_arep.
+Import ATsafeProgAndAFake_iface.AFake_iface F_tlsgaAnd5More.F_tlsga
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW.F_m2s_b
+  F_tlsgaAnd5More.AFake_sm0 F_tlsgaAnd5More.AFake_sm2 F_tlsgaAnd5More.AFake_sm2L
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW.AFake_arep.
+Import StepFAndExecF.StepF.
+Import FakeCellsAndAFake_iface_data.FakeCells.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
+Local Notation in_ranges := NodesAAndSysStepF.NodesA.in_ranges.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -25,7 +125,6 @@ Notation AH := (AFake_arep.AH DI AQ ASEC).
 Hypothesis HL : ahole_laws AH.
 Variable CI : list (Z * Z).
 Hypothesis CI_OK : forall iv, In iv CI -> 0 <= fst iv /\ snd iv <= AIMG_HI.
-Local Notation AREP_frame_ext' := (AFake_arep.AREP_frame_ext' DI AQ ASEC HL).
 Local Notation AREP_cells := (AFake_arep.AREP_cells DI AQ ASEC).
 Local Notation HB_FAKE := (AFake_arep.HB_FAKE DI AQ ASEC).
 Local Notation arep_ext_sm2 := (AFake_arep.arep_ext_sm2 DI AQ ASEC HL).
@@ -36,8 +135,6 @@ Notation FB2 F := (mkABlock (ABFake 2) F 256).
 
 Definition atmost1_c2 (LB : list ablock) : Prop :=
   forall F1 n1 F2 n2, In (mkABlock (ABFake 2) F1 n1) LB -> In (mkABlock (ABFake 2) F2 n2) LB -> F1 = F2.
-Lemma atmost1_c2_none : forall LB, (forall F n, ~ In (mkABlock (ABFake 2) F n) LB) -> atmost1_c2 LB.
-Proof. intros LB N F1 n1 F2 n2 H1 _. exfalso. exact (N _ _ H1). Qed.
 
 Theorem stack_malloc_2_P1 : forall (L : alayout) (RNG : footprint)
     (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -58,7 +155,9 @@ Proof.
   pose proof HFK as (G & CE & (h0 & h1 & h2 & hs & HNT) & LOG & NGC & DC1 & DC2 & FL & LV).
   pose proof G as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & G9 & G10 & G11).
   pose proof (ablk_lin _ _ G2) as (GL1 & GL2 & GL3 & GL4). pose proof G5 as (G5s & G5i & G5l). pose proof G7 as (G7s & G7i & G7l).
-  unfold sclr, KLS in G5s, G7s. pose proof G7i as G7I. unfold iclr, AIMG_LO in G7I. pose proof atop_range as ATR.
+  unfold BothRuntimeState_general2And3More.ABase_general.ABase.sclr, KLS in G5s, G7s. pose proof G7i as G7I. unfold
+    iclr, AIMG_LO in G7I. pose proof
+    atop_range as ATR.
   destruct CE as (REAL & DTVP & DV & DTV1 & BD & CF & VERB & T48).
   pose proof (alayout_t L ALO) as (TL1 & TL2 & TL3 & TL4). pose proof (alayout_t_lin L ALO) as (TL5 & _).
   pose proof (alayout_ctx L ALO) as (CL1 & CL2 & CL3 & CL4 & CL5).
@@ -118,7 +217,9 @@ Proof.
     clearbody h pos flag F.
     eapply evtF_mono.
     { eapply (stack_malloc2_cspec RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-                 FR fc m lo (al_ctx L) (al_t L) (al_dtls L) 0x65cf78 (al_fake L) h pos flag F j24 j56 sh0 sh1 sh2 sh3 h0 h1 hs);
+                 FR fc m lo (BothRuntimeState_general2And3More.ABase_general.ABase.al_ctx L)
+                   (BothRuntimeState_general2And3More.ABase_general.ABase.al_t L) (al_dtls L) 0x65cf78 (al_fake L)
+                   h pos flag F j24 j56 sh0 sh1 sh2 sh3 h0 h1 hs);
         try exact MI; try exact ST; try exact TP; try eassumption; try reflexivity; try (unfold AIMG_HI; lia).
       all: try (unfold tlsga_cells; split; [exact REAL|]; split; [exact DESC|]; split; [exact DTVP|]; split; [exact DTV1|];
         split; [exact R2|]; split; [exact CF|]; split; [exact GB0|]; split; [exact VERB|]; split; [exact G08|];
@@ -288,7 +389,9 @@ Proof.
     clearbody h pos flag F.
     eapply evtF_mono.
     { eapply (stack_malloc2L_cspec RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-                 FR fc m lo (al_ctx L) (al_t L) (al_dtls L) 0x65cf78 (al_fake L) h pos1 flag1 (bv_unsigned fb1) pos flag F j24 j56 sh0 sh1 sh2 sh3 h0 h1 hs);
+                 FR fc m lo (BothRuntimeState_general2And3More.ABase_general.ABase.al_ctx L)
+                   (BothRuntimeState_general2And3More.ABase_general.ABase.al_t L) (al_dtls L) 0x65cf78 (al_fake L)
+                   h pos1 flag1 (bv_unsigned fb1) pos flag F j24 j56 sh0 sh1 sh2 sh3 h0 h1 hs);
         try exact MI; try exact ST; try exact TP; try eassumption; try reflexivity; try (unfold AIMG_HI; lia).
       all: try (unfold tlsga_cells; split; [exact REAL|]; split; [exact DESC|]; split; [exact DTVP|]; split; [exact DTV1|];
         split; [exact R2|]; split; [exact CF|]; split; [exact GB0|]; split; [exact VERB|]; split; [exact G08|];

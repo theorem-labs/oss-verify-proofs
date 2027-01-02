@@ -10,7 +10,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType St
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From OSSVerify.Core Require Shapes.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_example_dict_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts Require ExitsIn HaltsUOkr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require plain_halts.ExitsIn ubsan_halts.HaltsUOkr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

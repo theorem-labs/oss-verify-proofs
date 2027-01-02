@@ -34,6 +34,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10-29: the image-B twin of lib/A/FSRealloc_S1.v (a working branch): image B's modules (lib/B/Yxxx for lib/A/Axxx) and fuzz_state.asan-ubsan's addresses (a Theorem Labs lane's realloc-thin/fs-addr-map.tsv, capstone-checked). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; goals on numbers alone call lia without any fact first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -61,10 +65,12 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Set Printing Depth 100. Set Printing Width 200.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma wvb_self : forall md, with_vm_backing (m_vm_lazy md) (m_vm_materialized md) md = md.
 Proof. intros [fd [maps lazy mat] io fs proc lim tm]. reflexivity. Qed.
 Lemma same_io_wvb : forall md mat, same_io md (with_vm_backing (m_vm_lazy md) mat md).
@@ -81,8 +87,8 @@ Let rp : Z := sptr_addr B ly pp.
 Let sp0 : Z := bv_unsigned (getr regs 2).
 (* the allocator's reading of memory: fs's ARU reads the user-poisoned shadow bytes as 0 *)
 Local Notation memu := (FSupoison.unpoison Up mem).
-(* acall_pre (YG0d.v:225) with AR over the unpoisoned reading and every other fact over the machine's memory: what
-   realloc_pre (ReallocG.v:109) at FS_ARX gives; the same shape as acall_pre, so the donor's destruct patterns apply *)
+(* acall_pre (YG0d.v:234) with AR over the unpoisoned reading and every other fact over the machine's memory: what
+   realloc_pre (ReallocG.v:129) at FS_ARX gives; the same shape as acall_pre, so the donor's destruct patterns apply *)
 Hypothesis PRE : AR tfibsegs B ly S W memu md /\ aregime S /\
 YK0s.ret_ok (getr regs 1) /\
 spZ regs mod 16 = 0 /\ ly_stk_lo ly + ASTACK <= spZ regs /\ ly_bot ly < spZ regs /\ spZ regs <= ly_stk_hi ly /\
@@ -326,7 +332,8 @@ Ltac offw := first [ lia | apply off_img_high; unfold TFIB_IMG_END, kHighMemBeg 
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply vm_lo; [lia | unfold SHADOW_OFF; cbn; lia | apply cell_lit; vm_compute; reflexivity] | cbn; lia | cbn; lia] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) FSRealloc_S1_u.REG0.
 Proof.
@@ -863,4 +870,3 @@ all: first [ exact TB | exact PRE | exact OKU | exact POU | exact HBLK | exact H
            | exact tfib_unwind_ok | exact HTSD | exact HBOT ].
 Qed.
 End b.
-

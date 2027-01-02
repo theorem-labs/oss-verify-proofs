@@ -7,6 +7,8 @@
    file is new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_role/lib/A/RPgScanHead.v, with its module paths, module names, addresses and numbers changed; 807 of its 943 lines of code are new or changed and 878 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address measured on the unstripped twin
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, same loaded bytes except .note.gnu.build-id): the block lemmas of the
@@ -304,6 +306,8 @@ val_mem rsegs (mrestrict (w_H (x_W cx)) mem1) (e_R (x_e cx) + 0x150) 8 ((3 * e_c
  ~ (e_R (x_e cx) + 0x150 <= a < e_R (x_e cx) + 0x158) -> ~ (e_R (x_e cx) - ESTACK <= a < e_R (x_e cx)) ->
  aview rsegs (w_H (x_W cx)) mem1 a = aview rsegs (w_H (x_W cx)) (x_memc cx) a).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mb_A : forall cx r ev (Q : world rsegs -> config -> Prop),
 mb_f cx r ev ->
 (forall regs1 mem1 md1, mb_A_post cx regs1 mem1 md1 -> SRr rsegs (x_W cx) (cfg_at rsegs MB_A1 regs1 mem1 md1) Q) ->

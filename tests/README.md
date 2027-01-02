@@ -6,20 +6,20 @@ In that model's pinned checker, run `bash tests/scripted/check.sh` from the repo
 It checks the two refutations, the counting and non-counting input values, their wrong halves, and both mutations.
 
 Everything here is ours (MIT) and small. In the release checker, `dune build`
-compiles the ordinary positive controls. On the ordinary suite, `./tests/check.sh` runs the same check CI
-runs on a proof (docs/checking.md), and fails unless each positive control
-passes and each negative control is refused for the reason it states.
+compiles the ordinary positive controls. On the ordinary suite, `./tests/check.sh` runs the controls,
+and fails unless each positive control passes and each negative control is
+refused for the reason it states.
 `./tests/check.sh --rocqchk` also re-checks this repository's libraries and
 the candidate's with rocqchk, loading the installed toolchain by digest;
 `./tests/check.sh --full` also re-checks, in one more rocqchk run, everything
 the positive controls depend on, which for these controls includes
 linux-process-semantics' own test library: about 15 minutes and 2 GB of
 memory in the checker image.
-`./tests/check.sh --part build+controls` runs only the script's own tests
-and the positive, negative and instance controls.
+`./tests/check.sh --part build+controls` runs only `tests/test_check.py`, the
+test of the script itself, and the positive, negative and instance controls.
 `./tests/check.sh --part mutate:K/M` (0 <= K < M) runs only the mutation
-controls (below) whose index is K modulo M, with `tests/test_mutate.py` in
-part 0, and needs no `dune build`.  Together, `build+controls` and
+controls (below) whose index is K modulo M, and needs no `dune build`.
+Together, `build+controls` and
 `mutate:0/M` to `mutate:M-1/M` run each control once, so CI can run the parts
 side by side.  Each part's closing line names it and counts only what it ran.
 pr.yml runs all three parts in one hosted four-core controls job: `build+controls`, `mutate:0/1`
@@ -111,19 +111,25 @@ a valid input in each half and shows that the ebreak image faults on both.
 
 ## Negative controls (`negative/`), which must be refused
 
-Each directory holds a candidate `Proof.v` and a `claim.yaml` naming the
-statement it claims, the step at which the check must refuse it, and a string
-the refusal must contain.
+Each directory holds a candidate `Proof.v` of the exit0 toy's `plain_halts` and
+a `claim.yaml` naming the step at which the check must refuse it and a string
+the refusal must contain.  `tests/negative.py`, which `./tests/check.sh` runs,
+makes a small project tree in which each control is the proof of a unit
+`toy/<control>`, and checks each with
+`python3 -m oft.check --parts statements,proofs`, the check CI runs on a proof.
+So a fault in `oft check` that lets one of them pass fails `./tests/check.sh`,
+also when `oft check` prints the refusal and exits 0.  `CONTROLS` in
+`tests/negative.py` is the number of the directories: raise it with a new one.
 
 | control | refused at | because |
 |---|---|---|
 | `admitted` | axioms | the theorem is `Admitted`, so it is an axiom |
 | `extra_axiom` | axioms | it declares `Axiom cheat : False` |
 | `admit_axiom` | axioms | it uses `Stdlib.Compat.AdmitAxiom.proof_admitted`, an axiom of the standard library that is `False` |
-| `wrong_statement` | wrapper | it proves `plain_halts_may_fail` under the name `plain_halts` expects |
-| `doctored_statement` | wrapper | it was compiled against a `Statements.v` in which `plain_halts` is `True` |
+| `wrong_statement` | wrapper | it states `plain_halts_may_fail`, the unit's other statement, under the name `plain_halts` expects |
+| `doctored_statement` | wrapper | it proves the `plain_halts` of a `Statements.v` of its own, which is `True` |
 | `hidden_axiom_note` | axioms | it rests on `Hypothesis cheat : False` outside a Section, and its theorem's deprecation note prints "Closed under the global context" in the wrapper's compile |
-| `hidden_axiom_string` | axioms | it rests on a `Hypothesis` outside a Section whose printed type holds the line "Closed under the global context" |
+| `hidden_axiom_string` | assumptions | it rests on a `Hypothesis` outside a Section whose printed type holds the line "Closed under the global context" |
 
 `toy/Controls.v` holds the controls that live inside Rocq: images that are not
 well formed are refused by `check_image_wf`; a shape stated with another
@@ -236,7 +242,8 @@ primitive-type axioms of Rocq's core library (63-bit integers, strings,
 arrays) and six axioms of the standard library: `Classical_Prop.classic`,
 `FunctionalExtensionality.functional_extensionality_dep`,
 `IndefiniteDescription.constructive_indefinite_description`,
-`PropExtensionality.propositional_extensionality`, and
+`PropExtensionality.propositional_extensionality`, which `oft lint` refuses for
+now ([docs/checking.md](../docs/checking.md#axioms) says why), and
 `ClassicalDedekindReals.sig_forall_dec` and `sig_not_dec`.  It is NOT every
 axiom of every installed library: that set contains
 `Stdlib.Compat.AdmitAxiom.proof_admitted`, which is `False`, and the

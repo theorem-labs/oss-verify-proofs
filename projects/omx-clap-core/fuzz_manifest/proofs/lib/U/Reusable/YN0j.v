@@ -3,19 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN2e and 12 other modules in place of removed files with the same code; Reusable.YK02 and 15 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0f YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0a YO0c YN2e YN2j.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0f YO0d YK11 YK0h YK0i YK14 YK1b YK15
+  YK0n YK0v YK02 YP0n YM06 YO0a YO0c YN2e YN2j YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YM05.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YH00 YH03 YH02 YV00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -85,7 +82,7 @@ Definition R_auxp : region := mkRegion None (LIBC + 8) (LIBC + 16) 0 0 [mkChunk 
     THE TERMINATOR IS NOT OPTIONAL AND THE COMPILER SAYS SO.  A 26-pair region ending at 416 was
     tried and [run_i2] below failed with
       sym_run_toN .. PC_A2 ss_i2 = (.., RS_stopped (SR_load (Some 44%nat) 416))
-    -- mallocng's secret read walks to AT_NULL (YO0d.v:74) rather than stopping at AT_RANDOM, so
+    -- mallocng's secret read walks to AT_NULL (YO0d.v:75) rather than stopping at AT_RANDOM, so
     it loads pair 26's type word.  With AT_NULL present the file compiles.
     AT_NULL's PAIR INDEX IS rs-DEPENDENT (26 when la_rseq is false, 28 when true) and this state
     is a closed term that [Eval vm_compute] must reduce, so it can encode exactly ONE layout.

@@ -7,6 +7,8 @@
    (a working branch). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_check_no_loss.v, with its module paths and module names changed; 1008 of its 1108 lines of code are new or changed and 4874 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; nia gets no hypothesis where
+   it needs none. *)
 (* fuzz_preset image B' (asan-ubsan, #102), parse_value 0x8637c, segment D (the DISPATCH): the STRING
    CALL ARM. From parse_string's entry (`jal parse_string` at B 0x8655c, a0 = q, the type word 4 stored at v by
    0x86554) to the shared exit 0x8664c: the kit's parse_string text (lib/A/PRH_FnReader.v tparse_string_specX CTX0 CW, the batch kit
@@ -615,7 +617,7 @@ set (q := pe_q en) in *. set (v := pe_v en) in *. set (text := pe_text en) in *.
 change (spZ (pe_regs en)) with sp0 in *.
 set (p1 := text + len - Z.of_nat (length (34 :: y))) in *.
 assert (HSTKe : pe_STK en = Z.of_nat (S (PjGrammar.MAXD - pe_d en)) * 320 + 16560) by reflexivity.
-assert (HSTK : 16880 <= pe_STK en) by (rewrite HSTKe; nia).
+assert (HSTK : 16880 <= pe_STK en) by (rewrite HSTKe; (clear; nia)).
 assert (HpsV : STK_parse_string = 16560) by (vm_compute; reflexivity).
 (* ---- bounds ---- *)
 assert (Hsp_lo : alloc_ceiling + 4272 <= sp0) by (clear - Hceil0 Hslo0 HSTK; lia).
@@ -663,7 +665,7 @@ assert (Hnth34 : nth_error (pe_tb en) (Z.to_nat (p1 - text)) = Some 34).
   rewrite <- Hn. apply nth_error_nth'. exact Hl. }
 assert (Hrest2 : rest_atR (pe_tb en) text (p1 + 1) = y).
 { pose proof Hrest1 as H. unfold rest_atR in H |- *.
-  replace (Z.to_nat (p1 + 1 - text)) with (1 + Z.to_nat (p1 - text))%nat by lia.
+  replace (Z.to_nat (p1 + 1 - text)) with (1 + Z.to_nat (p1 - text))%nat by (clear - Hp0r Hp1b; lia).
   rewrite <- skipn_skipn, H. reflexivity. }
 (* parse_string's two live-count premises at the call state (the text's, over the all-granted events prhPs_evs .. []):
    pv_pre's over parse_value's granted run, which at the quote IS parse_string's, at the call state by pv_reader0's
@@ -861,7 +863,7 @@ eapply (YA0nH.SRrG_bind SEGS (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf) (YA0nH.wle'_
     { intros a Hr Ho Her. rewrite (J3 a (pvcs_ro_img a Hr) Ho Her (RONP a Hr)).
       - exact (HRO a Hr Ho Her).
       - apply fp_spares_closed. apply sink_closed_pos. unfold pe_FP.
-        repeat (apply Forall_cons; [cbn [fst]; lia|]). apply Forall_nil. }
+        repeat (apply Forall_cons; [cbn [fst]; (clear - HAC Hsp_lo Hq_lo Hv4k; lia)|]). apply Forall_nil. }
     assert (HFP3 : fpre B ARx STK_parse_string lyc Sc (pe_Hp en) W' regs mem mdc ch1).
     { split; [exact HAFN3|]. split; [exact HRO3|]. split; [rewrite HspY, Eshi; clear - Hhi64 HYb; lia|].
       split; [exact Hra3 | exact Hfrm0]. }
@@ -871,9 +873,11 @@ eapply (YA0nH.SRrG_bind SEGS (YA0nH.wle' SEGS YGcfRehidePost.RZ_cf) (YA0nH.wle'_
     exact (TPSTR (pe_CTX0 en) (pe_CW en) (pe_most en) (pe_own en) lyc Sc (pe_Hp en) W' regs mem mdc ch1
       (sp0 + ee - Y) q text len p1
       (Z.of_nat (pe_d en)) (pe_tb en) (pe_Lam en) (pe_peak en) (pe_cnt en) (pe_fail en) (pe_ran en)
-      HFP3 HUNIV HCCH HCLOW HCWOK ltac:(rewrite HspY; lia) (proj1 HROOMc) HWRc HPKS3 HPK243 HHULLs R10 HCUR3 Hp1end
+      HFP3 HUNIV HCCH HCLOW HCWOK ltac:(rewrite HspY; (clear - HYb Hq_lo; lia)) (proj1 HROOMc) HWRc HPKS3 HPK243 HHULLs
+      R10 HCUR3 Hp1end
       Hnth34
-      HWIN3 ltac:(rewrite HspY; lia) ltac:(rewrite HspY; lia) HQRA3 HSRC3 HHOME HLED3 ltac:(clear - Hcntb; lia)
+      HWIN3 ltac:(rewrite HspY; (clear - HYb Hq_lo; lia)) ltac:(rewrite HspY; (clear - Hqhi; lia)) HQRA3 HSRC3 HHOME
+      HLED3 ltac:(clear - Hcntb; lia)
       HROOM3).
   - intros a Ha. left. destruct Ha as (r & Hr & Hwr). destruct Hr as [<- | []].
     exists (q, q + 8). split; [unfold pe_FP; left; reflexivity | exact Hwr]. }
@@ -967,7 +971,7 @@ assert (HRA4 : range_addressable (aview SEGS (w_H W4) mem4) SHADOW_OFF (v + 16) 
         pose proof (sep_blocks_x SEGS B ARx LAWS _ _ _ _ _ _ _ _ _ _ HAR Hinb Hab Hne) as Hd.
         pose proof (pvh_req_ge m). assert (Hkc : 0 < k0 + cf_head) by lia.
         pose proof (pvh_req_eq (k0 + cf_head) Hkc) as Er.
-        unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Er in Hd. lia. }
+        unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite Er in Hd. clear - HHEAD H1 H2 Eh Hkk0 Hd H; lia. }
     refine (proj1 (pva_home_shadow B ARx LAWS pvh_img_vis pvh_zs_al PA_BOX ly4 S4 Hp4 W4 mem4 md4 Lam4 pk4 cn4 fl4
       rn4 (pe_most en) (pe_own en)
       (v + 16) 8 HAR4 HLED4 ltac:(lia) _)).
@@ -977,7 +981,7 @@ assert (HRA4 : range_addressable (aview SEGS (w_H W4) mem4) SHADOW_OFF (v + 16) 
     assert (Hn0 : 0 <= Z.of_nat Q + 1 + cf_head) by lia.
     destruct (pvcs_newblock lyc Sc ly4 S4 Hp4 W4 mem4 md4 _ _ HAR4 EA Hn0) as (_ & Hd).
     pose proof (Hd b m Hinb) as H. pose proof (pvh_req_ge m). pose proof (req_size_pos _ Hn0) as Hr.
-    unfold zdisjoint in H. cbn [fst snd] in H. lia.
+    unfold zdisjoint in H. cbn [fst snd] in H. clear - H1 H2 Eb H H0 Hr; lia.
   - (* a caller's fake frame: its shadow is kept by the call, and it was addressable at the dispatch *)
     intros x Hx. destruct (HVRA x ltac:(lia)) as (s & Hs & Hok). exists s. split; [|exact Hok].
     rewrite <- Hs.
@@ -997,7 +1001,8 @@ assert (HRA4 : range_addressable (aview SEGS (w_H W4) mem4) SHADOW_OFF (v + 16) 
           lia. }
         rewrite (fs_frame_bytes_eq cid Hc0) in H2 |- *.
         pose proof (Z.pow_pos_nonneg 2 cid ltac:(lia) Hc0).
-        unfold in_zr, shadow_addr, shadow_of_addr. cbn [fst snd]. remember (2 ^ cid) as P eqn:EP. clear EP. lia.
+        unfold in_zr, shadow_addr, shadow_of_addr. cbn [fst snd]. remember (2 ^ cid) as P eqn:EP. clear EP.
+        clear - H1 H2 Hx; lia.
       * intros (r & Hr & Hwr). destruct Hr as [<- | []]. cbn [fst snd] in Hwr.
         clear - Hwr Hsx Hsp_lo Hq_lo HAC. unfold SHADOW_OFF in *. lia.
     + apply AVC; [clear - Hsx; unfold SHADOW_OFF in *; lia|]. intros Hvx.
@@ -1028,7 +1033,8 @@ assert (HS : st_ok_pi SEGS VAL E pvcs_ss
   - cbn [pairwise_disjoint all_disjoint]. exact (conj I I).
   - split; [|split; [exact I | exact I]].
     cbn [f_atoms atoms_ok pvcs_facts]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-    rewrite U19, U23. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r. repeat split; try lia. }
+    rewrite U19, U23. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
+    repeat split; try (clear - Hv4k HAC Hvceil Hv8; lia). }
 assert (HBx : U E PVCS_Bx = SHADOW_OFF) by (unfold PVCS_Bx; rewrite U_SOff, U23; reflexivity).
 assert (SHOK : sh_ok SEGS PVCS_Bx pvcs_SH E (rdW W4 mem4)).
 { unfold pvcs_SH. constructor; [|constructor].
@@ -1095,11 +1101,12 @@ assert (Hfa_v : forall a, fa <= a < fa + 64 -> ~ (v <= a < v + 56)).
 { intros a Ha Hv. destruct (pvcs_loc_of_at _ _ _ _ _ _ _ _ _ _ _ _ _ HLED0 Hat0) as
     [(b & m & Hinb & H1 & H2) | (cid & c & Hinf & H1 & H2)].
   - rewrite <- Habl in Hinb. pose proof (sep_block_frame_x SEGS B ARx LAWS _ _ _ _ _ _ _ _ _ _ HAR Hinb HinF) as Hd.
-    unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite <- Efa, Efb in Hd. lia.
+    unfold zdisjoint in Hd. cbn [fst snd] in Hd. rewrite <- Efa, Efb in Hd. clear - Ha Hv H1 H2 Hd; lia.
   - destruct (in_split _ _ Hinf) as (l2 & l3 & Hl).
     pose proof (sep_frames_pos_x SEGS B ARx LAWS lyc Sc (pe_Hp en) W' mem mdc (0, pos) (cid, c) [] l2 l3 HAR
       ltac:(rewrite Hfrs, Hl; reflexivity)) as Hd.
-    unfold frame_rng, zdisjoint in Hd. cbn [fst snd] in Hd. rewrite <- Efa, EF, Efb in Hd. lia. }
+    unfold frame_rng, zdisjoint in Hd. cbn [fst snd] in Hd. rewrite <- Efa, EF, Efb in Hd. clear - Ha Hv H1 H2 Hd; lia.
+    }
 assert (Hp1d : p1 = pe_text en + pe_len en - Z.of_nat (length (PjGrammar.skip (pe_rest en))))
   by (unfold p1; rewrite Hsk; reflexivity).
 pmkst HS.
@@ -1122,7 +1129,7 @@ split.
   change (zcanon 0) with 0. change (zcanon (-1)) with (2 ^ 64 - 1).
   destruct (Z.eqb_spec res 0) as [E0 | N0].
   - rewrite E0. vm_compute. reflexivity.
-  - replace (0 <? res) with true by (symmetry; apply Z.ltb_lt; lia). vm_compute. reflexivity. }
+  - replace (0 <? res) with true by (symmetry; apply Z.ltb_lt; (clear - Hres64 N0; lia)). vm_compute. reflexivity. }
 split.
 { (* pv_body_x: the frame, parse_value's fake frame on top, the journal unbased from the post-call depot at the
      callee's budget WS1 (its wbudget CW 0 is the callee post's P), the window *)
@@ -1136,8 +1143,10 @@ split.
         assert (fa / 8 < 2 ^ 44 - 8) by (apply Z.div_lt_upper_bound; lia). lia. }
       rewrite AVF.
       2:{ destruct Ha as [Ha | [Ha | Ha]]; [lia | lia | specialize (Hsh Ha); unfold SHADOW_OFF in *; lia]. }
-      2:{ destruct Ha as [Ha | [Ha | Ha]]; [lia | pose proof (Hfa_v a Ha); lia |].
-          specialize (Hsh Ha). unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, SHADOW_OFF in Hvam, Hsh. lia. }
+      2:{ destruct Ha as [Ha | [Ha | Ha]]; [(clear - Hsp_lo HYb Hvceil Ha; lia) | pose proof (Hfa_v a Ha);
+      (clear - H; lia) |].
+          specialize (Hsh Ha). unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, SHADOW_OFF in Hvam, Hsh.
+          clear - Hvam Hsh; lia. }
       assert (HnF : ~ inFP [(q, q + 8)] a).
       { intros (r & Hr & Hra). destruct Hr as [<- | []]. cbn [fst snd] in Hra.
         destruct Ha as [Ha | [Ha | Ha]]; [lia | lia | specialize (Hsh Ha); unfold SHADOW_OFF in *; lia]. }
@@ -1219,7 +1228,7 @@ apply (pvD_Qm_str B ARx en pos p1 res (if res =? 0 then -1 else 0) y lyc Sc W' m
 - (* the new block: 64-bit, fresh, off the node *)
   intros Q HQ Hr0. fold text in HQ. rewrite Hrest2 in HQ. revert HM. rewrite Hrest2, HQ. intros HM.
   destruct HM as [(_ & Er & _) | [(_ & Er & _) | [(_ & Er & _) | (_ & Hres & _ & s & r & _ & _ & EA & _)]]];
-    [lia | lia | lia |].
+    [(clear - Hr0 Er; lia) | (clear - Hr0 Er; lia) | (clear - Hr0 Er; lia) |].
   assert (Hn0 : 0 <= Z.of_nat Q + 1 + cf_head) by lia.
   pose proof (pvcs_node_new lyc Sc ly4 S4 Hp4 W4 mem4 md4 _ _ v HAR4 EA Hn0
     ltac:(rewrite Hfrs4; apply incl_refl) EFc Hlocc) as HNN.

@@ -4,6 +4,9 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3i.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0w and 2 other modules in place of removed files with the same code; Reusable.YK0h and 7 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its
+   statement stays the same. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -12,6 +15,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 
   YM05.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH03.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -699,6 +703,8 @@ rewrite H1 in H2. injection H2 as H3. exact H3.
 Qed.
 Lemma v_xor_0 : forall v : word, v_xor v (Z_to_bv 64 0) = v.
 Proof. intros v. unfold v_xor. rewrite u_lit0, Z.lxor_0_r. apply Z_to_bv_bv_unsigned. Qed.
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma mc_words : forall k regs (w c : Z),
 w + 8 * Z.of_nat k = E - E mod 8 ->
 P <= w ->
@@ -796,6 +802,8 @@ rewrite !getr_other by assumption. reflexivity.
 Qed.
 Hypothesis Hrom : forall a : Z, src0_D_const_HIGHS_0x8080808080808080 <= a < (src0_D_const_ONES_0x0101010101010100 + 8) ->
 rdn src0segs mem (Z_to_bv 64 a) 1 = rdn src0segs (fun _ : word => @None byte) (Z_to_bv 64 a) 1.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 Lemma rd_C1 : exists bs, rdn src0segs mem (Z_to_bv 64 src0_D_const_ONES_0x0101010101010100) 8 = Some bs /\ bytes_le_to_Z bs = C1.
 Proof.
 rodc.
@@ -810,6 +818,8 @@ rewrite (rdn_ext1 src0segs 8 mem (fun _ : word => @None byte) (Z_to_bv 64 src0_D
 - eexists. split; [vm_compute; reflexivity|]. vm_compute. reflexivity.
 - intros k Hk. rewrite word_add_nat, u_Z2bv by lia. apply Hrom. lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma mc_aligned : forall regs (q c : Z),
 P <= q <= E -> q mod 8 = 0 ->
 getr regs 10 = Z_to_bv 64 q ->
@@ -1138,6 +1148,8 @@ Proof.
 intros s0 s1 a Ha Hout. apply rdn_ext; [rewrite u_Z2bv by lia; cbn; lia|].
 intros x Hx. rewrite u_Z2bv in Hx by lia. cbn in Hx. apply strnlen_mem_out. lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma ref_strnlen_sec : forall regs,
 getr regs 10 = p ->
 getr regs 11 = n ->

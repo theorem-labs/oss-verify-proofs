@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjh.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AFjh.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -21,6 +23,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1w AE3d AB1q AFhy AFhz AFi0 AFi4 AFi9 AB1h AFjm AFid AFjv AFjw AFjx.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -457,6 +460,8 @@ eapply val_mem_frame; [|exact (HB i Hi)]. intros k Hk. apply FR.
 rewrite unsigned_lit_small by (clear - Hi Hk LEN S1 T7 U2; numconst; unfold IFRAME, sp0 in *; zlia).
 apply mid_not_WIN1. clear - Hi Hk LEN. unfold IFRAME. zlia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma seg0 : SRr tfibsegs W cfg0 (at_S W md0 WINP PBUF S_1).
 Proof.
 clearP. pose proof Hwx_tfa as Hwx. pose proof SEED_ok as HS.

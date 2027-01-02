@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk
-  TreeModel FillWinModel SendModel BitsModel AdlerModel ZChkAdl SymEx2Expr RefFlushPend1 .
+  TreeModel FillWinModel SendModel BitsModel AdlerModel ZChkAdl RefFlushPend1 .
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -70,5 +71,3 @@ Definition awpost (s : deflate_state) (left : Z) : deflate_state :=
 Definition tripA_wf (s : deflate_state) : Prop :=
   0 <= ds_bi_valid s <= 16 /\ 0 <= cs_avail_out (ds_strm s) < 2 ^ 32 /\ 0 <= cs_avail_in (ds_strm s) < 2 ^ 32
   /\ 0 <= ds_block_start s <= ds_strstart s /\ ds_strstart s < 2 ^ 31.
-
-

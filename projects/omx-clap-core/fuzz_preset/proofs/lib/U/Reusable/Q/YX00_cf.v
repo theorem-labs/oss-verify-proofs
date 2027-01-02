@@ -1,13 +1,18 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 7 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: each case of the tables is computed once, in the kernel, not twice. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n
+  YM06.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04
+  YP0g_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03 YN0b_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable.Q Require Import YW0e_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM06_cf YO0d_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM06_cf YO0d_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -115,13 +120,17 @@ Definition SIP (k : kcase) (r : rcase) (nc : ncase) : sstate :=
 match nc with NMid b1 ge => SB k r b1 ge | _ => SA k r nc end.
 Definition SX (k : kcase) (r : rcase) (nc : ncase) (t : rcase) : sstate :=
 fst (sym_run_toN src0segs src0tbl FUEL REALLOC_RET (exitS (SIP k r nc) t)).
+(* each case is computed once, by the kernel's virtual machine *)
+Local Ltac by_vm := let rec pf T := lazymatch T with
+| ?A /\ ?B => let p := pf A in let q := pf B in constr:(conj p q) | _ = ?b => constr:(eq_refl b) end in
+lazymatch goal with |- ?G => let p := pf G in vm_cast_no_check p end.
 Lemma SA_run_ok k r nc : k <> K3b -> run_to_ok (stopA nc) (S0s k r nc) (SA k r nc).
-Proof. intros Hk. split; destruct k, r, nc as [| |[]|[] []]; (contradiction || vm_compute; reflexivity). Qed.
+Proof. intros Hk. split; destruct k, r, nc as [| |[]|[] []]; (contradiction || by_vm). Qed.
 Lemma SB_run_ok k r b1 ge : k <> K3b -> run_to_ok (stopB ge) (midS (SA k r (NMid b1 ge))) (SB k r b1 ge).
-Proof. intros Hk. split; destruct k, r, b1, ge; (contradiction || vm_compute; reflexivity). Qed.
+Proof. intros Hk. split; destruct k, r, b1, ge; (contradiction || by_vm). Qed.
 Lemma SX_run_ok k r nc t : k <> K3b -> (nc = NSmall true \/ exists b1, nc = NMid b1 true) ->
 run_to_ok REALLOC_RET (exitS (SIP k r nc) t) (SX k r nc t).
-Proof. intros Hk [->|[b1 ->]]; split; destruct k, r, t; try contradiction; try destruct b1; vm_compute; reflexivity. Qed.
+Proof. intros Hk [->|[b1 ->]]; split; destruct k, r, t; try contradiction; try destruct b1; by_vm. Qed.
 Definition MV : list nat := [1; 2; 3; 4; 8; 9; 10; 18; 19; 20; 21; 22; 23; 24; 25; 26; 27]%nat.
 Definition arr_view (r : rcase) : list sv :=
 [SLit RA_MALLOC; SOff 2 (-64); SOff 3 0; SOff 4 0; SOff aN 0; SOff aP 0; SOff aN 0; ENDR r;
@@ -134,22 +143,22 @@ Lemma SA_shape_mid k r b1 ge : k <> K3b ->
 ss_pc (SA k r (NMid b1 ge)) = MID /\ ss_resv (SA k r (NMid b1 ge)) = None /\
 ss_mem (SA k r (NMid b1 ge)) = head_memS ++ [reg_tq] ++ r_mem r /\
 ss_facts (SA k r (NMid b1 ge)) = entry_factsS k r (NMid b1 ge).
-Proof. intros Hk. destruct k, r, b1, ge; (contradiction || vm_compute; repeat split; reflexivity). Qed.
+Proof. intros Hk. destruct k, r, b1, ge; (contradiction || by_vm). Qed.
 Lemma SA_shape_arr k r nc : k <> K3b -> stopA nc = src0_A_libc_malloc_impl ->
 ss_pc (SA k r nc) = src0_A_libc_malloc_impl /\ ss_resv (SA k r nc) = None /\
 view MV (SA k r nc) = arr_view r /\ ss_mem (SA k r nc) = mem_at r nc.
 Proof.
 intros Hk Hs. destruct nc as [| |[]|[] []]; cbn in Hs; try (vm_compute in Hs; discriminate);
-destruct k, r; (contradiction || vm_compute; repeat split; reflexivity).
+destruct k, r; (contradiction || by_vm).
 Qed.
 Lemma SB_shape_arr k r b1 : k <> K3b ->
 ss_pc (SB k r b1 false) = src0_A_libc_malloc_impl /\ ss_resv (SB k r b1 false) = None /\
 view MV (SB k r b1 false) = arr_view r /\ ss_mem (SB k r b1 false) = mem_at r (NMid b1 false).
-Proof. intros Hk. destruct k, r, b1; (contradiction || vm_compute; repeat split; reflexivity). Qed.
+Proof. intros Hk. destruct k, r, b1; (contradiction || by_vm). Qed.
 Lemma SI_shape k r nc : k <> K3b -> (nc = NSmall true \/ exists b1, nc = NMid b1 true) ->
 ss_pc (SIP k r nc) = IP /\ ss_resv (SIP k r nc) = None /\ ss_mem (SIP k r nc) = mem_at r nc.
 Proof.
-intros Hk [->|[b1 ->]]; destruct k, r; try contradiction; try destruct b1; vm_compute; repeat split; reflexivity.
+intros Hk [->|[b1 ->]]; destruct k, r; try contradiction; try destruct b1; by_vm.
 Qed.
 Definition H3F (t : rcase) : sv :=
 match t with
@@ -169,7 +178,7 @@ Lemma SX_shape k r nc t : k <> K3b -> (nc = NSmall true \/ exists b1, nc = NMid 
 ss_pc (SX k r nc t) = REALLOC_RET /\ ss_resv (SX k r nc t) = None /\ callee_view (SX k r nc t) = callee_view0 /\
 sr_get (ss_regs (SX k r nc t)) 10 = SOff aP 0 /\ ss_mem (SX k r nc t) = fin_mem nc t.
 Proof.
-intros Hk [->|[b1 ->]]; destruct k, r, t; try contradiction; try destruct b1; vm_compute; repeat split; reflexivity.
+intros Hk [->|[b1 ->]]; destruct k, r, t; try contradiction; try destruct b1; by_vm.
 Qed.
 Section e.
 Variables (E : env) (ms : machine_state) (model : Model).

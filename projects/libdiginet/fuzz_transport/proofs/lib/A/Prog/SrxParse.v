@@ -6,6 +6,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths changed; 663 of its 1139 lines of code are new or changed and 8 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths and module names changed; 572 of its 634 lines of code are new or changed and 1077 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* SrxParse: Theorem srx_parse_ok : srx_parse_stmt (lib/A/Prog/SrxCut.v), the parse piece of the walk of
    diginet_session_rx on fuzz_transport.asan (AF_diginet_session_rx = 0x6330, BASE + 0x6330 = 0x87594), from the parse
    cut (+0x130, 0x876c4) to the mac cut (+0x170) or the ignored cut (+0x1c8). The walk holds the caller's G journal
@@ -64,7 +68,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -73,8 +77,8 @@ Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module DLib := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module DLib := OSSVerify.Common.Spec.DgnLib.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -289,7 +293,7 @@ End sp.
 (* The value of register r in the machine state of a symbolic state HS: its symbolic value, computed, then tac. *)
 Ltac srxp_reg HS r v H tac :=
   lazymatch type of HS with
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -307,7 +311,7 @@ Ltac srxp_kreg HS rg r n Q H :=
 Ltac srxp_after_run HS W KD GR m0 msF :=
   lazymatch type of HS with
   | st_ok_pi _ _ _ _ (restrict _ ?mf) => rename mf into msF
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ _ _ (restrict _ ?mf) => rename mf into msF
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ _ _ (restrict _ ?mf) => rename mf into msF
   end;
   assert (KD : forall a, aview tfibsegs (w_H W) (ms_mem msF) a = aview tfibsegs (w_H W) m0 a);
   [ let a := fresh "a" in let Ha := fresh "Ha" in

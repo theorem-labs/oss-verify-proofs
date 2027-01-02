@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfr.v, with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: geom bounds rmuc strictly by kFreeArrayOffset instead of 2 ^ 31, so they hold at any EV_MAX with kUserMapSize * EV_MAX < kFreeArrayOffset: the bound comes from YG06Free.mapped_user_le_free_array or from cfacts, no restated proof unfolds EV_MAX, and the proofs that read the bounds unfold kFreeArrayOffset. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -83,6 +85,8 @@ Local Notation RIv := (AFgs.RIv ly).
 Local Notation RGv := (AFgs.RGv ly rcl).
 Local Notation SZv := (AFgs.SZv rcl).
 Local Notation RELv := (AFgs.RELv ly rcl rbase).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma geom : 1 <= rcl <= 30 /\ rbase = SB + off /\ region_off rcl = rcl * 2 ^ 32 /\ RELv = off - region_off rcl /\
 0 <= RELv /\ RELv mod SZv = 0 /\ RELv + SZv <= rg_alloc_user (reg X rcl) /\ rg_alloc_user (reg X rcl) <= rmuc < kFreeArrayOffset /\
 rbase mod 16 = 0 /\ 16 <= rrz <= 2048 /\ rrz mod 16 = 0 /\ 1 <= rnn < 2 ^ 28 /\ rrz + rnn <= SZv /\ ck_extent k = SZv /\

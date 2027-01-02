@@ -1,3 +1,4 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the call-site form of lib/Reusable/YCbq.v's aj_bcmp_at (lines 2262-2310), restated
    for the strcmp wrapper's contract astrcmp_realizes of lib/Reusable/AStrcmpDef.v (fuzz_identity's text, module paths
    changed): the same journal threading through ecall_pre_at and ajournal_after_write, with the strcmp contract's
@@ -9,6 +10,8 @@
    when d = 0) in place of str_meet and strcmp_res; role's string lemmas (cstr_at, str_meet_of_cstr, the range
    lemmas, rl_cstr_args) are replaced by hc_awrap_of, hc_awrap_cstr and hc_awrap_blk, which give the wrapper's
    premises from headamp's string facts; hc_aro_of_arodata and the call-site lemma hc_strncmp_key_call are new. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; every address below is measured on the
    unstripped twin b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a, whose loaded sections are
@@ -25,7 +28,7 @@
    as the hypothesis STRNCMP, with the four definitions unfolded and
    beta-reduced word for word: the port of the wrapper's walk (fuzz_pin lib/A/PPgWrapNcmp.v pin_astrncmp, which
    proves exactly that text at pin's 0x41914) gives `astrncmp_realizes segs B 0x41ba4` here,
-   which is convertible to STRNCMP's type and discharges it by `exact`. strncmp_model is lib/Spec/StrFun.v:157.
+   which is convertible to STRNCMP's type and discharges it by `exact`. strncmp_model is in common/Spec/StrFun.v.
 
    THE TWO CALL SITES (capstone over the unstripped twin):
      0x83190 in LLVMFuzzerTestOneInput (fuzz_headamp.c:120, the key test of expect_of): `jal` 0x41ba4, ra 0x83194,

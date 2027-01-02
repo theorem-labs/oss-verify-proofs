@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas skipn_cons_nth and firstn_S_nth, which no proof uses, are taken out.
+   *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import MState Mem Cells Step Arr Bytes.
@@ -141,13 +143,6 @@ Fixpoint strncmp_walk (l r : list byte) (k : nat) {struct l} : option Z :=
       else match k with O => Some (bv_unsigned a - bv_unsigned b) | S k' => strncmp_walk l' r' k' end
   | _, _ => None
   end.
-Lemma skipn_cons_nth : forall {X} (l : list X) i a l', skipn i l = a :: l' -> nth_error l i = Some a /\ l' = skipn (S i) l.
-Proof.
-  intros X l i a l' H. split.
-  - rewrite <- (firstn_skipn i l), H. rewrite nth_error_app2 by (rewrite firstn_length; pose proof (skipn_length i l) as L; rewrite H in L; cbn in L; lia).
-    rewrite firstn_length. replace (i - _)%nat with 0%nat by (pose proof (skipn_length i l) as L; rewrite H in L; cbn in L; lia). reflexivity.
-  - replace (S i) with (1 + i)%nat by lia. rewrite <- skipn_skipn, H. reflexivity.
-Qed.
 
 Fixpoint memcmp_model (l r : list byte) (n : nat) {struct n} : option Z :=
   match n with
@@ -452,14 +447,3 @@ Lemma land_1 : forall x, Z.land x 1 = x mod 2.
 Proof. intros x. change 1 with (2^1 - 1) at 1. rewrite zb_land_mask by lia. reflexivity. Qed.
 Lemma land_3 : forall x, Z.land x 3 = x mod 4.
 Proof. intros x. change 3 with (2^2 - 1). rewrite zb_land_mask by lia. reflexivity. Qed.
-
-
-Lemma firstn_S_nth : forall {X} (l : list X) p x, nth_error l p = Some x -> firstn (S p) l = firstn p l ++ [x].
-Proof.
-  intros X l; induction l as [|a l IH]; intros [|p] x H; cbn in *; try discriminate.
-  - injection H as ->. reflexivity.
-  - rewrite (IH p x H). reflexivity.
-Qed.
-
-
-

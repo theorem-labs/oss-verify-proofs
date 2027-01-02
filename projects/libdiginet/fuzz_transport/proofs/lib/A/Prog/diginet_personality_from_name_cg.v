@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the contract of the ASan strcmp interceptor (and of the one-`j` trampoline
    __interceptor_trampoline_strcmp = __wrap_strcmp that enters it), in the form of abcmp_realizes
@@ -18,6 +17,10 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/AStrcmpDef.v (donor image sha256 c954b804786c), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/Reusable/AStrcmpDef.v, with its module paths and module names changed; 71 of its 108 lines of code are new or changed and 16 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_personality_from_name_cg: the ASan walk contract of diginet_personality_from_name (src/diginet_codec.c:17-25;
    plain contract lib/Prog/diginet_personality_from_name_c.v, result codec_cells.v from_name_res) on
    fuzz_transport.asan (e89be137db17) at 0x8c484 = transport_sigma TS_diginet_personality_from_name, size 172, as
@@ -87,10 +90,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require codec_cells.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module CC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.codec_cells.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink

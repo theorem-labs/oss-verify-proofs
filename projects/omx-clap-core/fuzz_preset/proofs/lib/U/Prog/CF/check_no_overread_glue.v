@@ -1,18 +1,20 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 4 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit fuzz_alloc_ran_out_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import fuzz_alloc_ran_out_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_c SRCF.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -41,7 +43,7 @@ Lemma cno_k_le : 10096 <= CNO_K <= 2 ^ 20.
 Proof. split; unfold Z.le; vm_compute; discriminate. Qed.
 
 Section G.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Let MR := aa_MR API.
@@ -101,7 +103,7 @@ Lemma cno_blocks_sep : forall L A m md x y, MR L A m md -> In x (blocks L A) -> 
 Proof.
   intros L A m md x y HM Hx Hy Hne.
   destruct (cno_pairwise_in _ _ x y (mr_blocks_disjoint _ _ (aa_laws API) L A m md HM) Hx Hy Hne) as [H|H];
-    unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YO0f.ranges_disjoint in H; lia.
+    unfold OSSVerify.Common.Reusable.YO0f.ranges_disjoint in H; lia.
 Qed.
 
 Lemma cno_never_owned_img : forall L A m md a, MR L A m md -> in_img B a -> ~ static_owned B a ->
@@ -503,7 +505,7 @@ Qed.
 
 End G.
 
-Lemma cno_ledger_perm : forall {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil} B L A mem Lam Lam' pk ct fl,
+Lemma cno_ledger_perm : forall {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil} B L A mem Lam Lam' pk ct fl,
   Permutation Lam Lam' -> ledger B L A mem Lam pk ct fl -> ledger B L A mem Lam' pk ct fl.
 Proof.
   intros fx rc B L A mem Lam Lam' pk ct fl HP (AW & P & C & F & ND & FA).

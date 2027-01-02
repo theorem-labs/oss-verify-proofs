@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  AdlerModel DeflateInv DeflateInvKeep DeflInvTally RefDeflateRel RefDeflatePost RefDeflateHdr5 DeflInvFbo DeflInvCore DeflInvMain DeflInvTk
+  AdlerModel DeflateInv DeflateInvKeep DeflInvTally RefDeflateRel RefDeflatePost RefDeflateHdr5 DeflInvFbo DeflInvCore DeflInvMain
   BoundArith BoundInv BoundCore BoundRc.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -79,5 +80,3 @@ Proof.
     replace (0 - 0 - (0 - 0)) with 0 by lia. change (0 / KBLK) with 0.
     change (INIT_STATE =? FINISH_STATE) with false. change (1 <=? 0) with false. lia.
 Qed.
-
-

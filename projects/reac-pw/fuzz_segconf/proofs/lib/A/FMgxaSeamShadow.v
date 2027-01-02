@@ -1,9 +1,12 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamShadow.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 7 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); by hand (each with its reason in that table): 0x20d00 -> 0x210a0; GXA symbol keys kept (0x1029e); names: TfibSyms -> SegBSyms. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the ASAN SHADOW.
    (Its code is that of plugin-hostd/fuzz_command's lib/A/FMgxaSeamShadow.v with module paths, image numbers and the name CmdBSyms changed for fuzz_segconf.asan; the Copied from comment above gives that file's history, except that it ends on `TfibSyms -> SegBSyms` where that file's ends on `TfibSyms -> CmdBSyms`: this copy renamed CmdBSyms to SegBSyms.)
    The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:19):
-   `range_addressable rd SHADOW_OFF p n` (YG0v.v:33) asks, for each byte x of [p, p + n), a shadow byte
-   s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (YG0v.v:29), and
+   `range_addressable rd SHADOW_OFF p n` (common/Reusable/YG0v.v) asks, for each byte x of [p, p + n), a shadow byte
+   s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (common/Reusable/YG0v.v), and
    `amem_range p n` (YG0d.v:325) puts the range in low or high application memory.
    GXA states them over the CJ store (lib/CJ/RL/GXA/AsanFacts.v): `addr_byte`, `addressable`,
    `pf_rng`, `shadow_rw`, with the shadow byte at `a / 8 + ASAN_K` read SIGNED (`shadow_ok`).
@@ -16,7 +19,7 @@
    gives.
 
    The musl prefix (GXA's musl_prefix_addressable, AsanFacts.v:83): the nine image bytes at
-   `sym 0x1029e` = 0x10b77 (RT_IImgA.v:41) lie in fuzz_segconf.asan's first zero-shadow range
+   `sym 0x1029e` = 0x10b77 (RT_IImgA.v:43) lie in fuzz_segconf.asan's first zero-shadow range
    (0x10000, 0x20ff8 - 0x10000) (AF0m.v:2582-2583), which AR's am_zshadow (YG0n.v:219) covers whenever that
    range is in `as_zero_shadow B` (SegBSyms' ts_zsh gives it).  musl_prefix_of_AR states it for AR;
    musl_prefix_of_ARU states it for ARU (lib/A/Rt/RtPFupoison.v:42), the form the shared contract's

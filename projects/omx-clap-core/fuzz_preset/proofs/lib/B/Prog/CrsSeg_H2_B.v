@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module names changed; 683 of its 755 lines of code are new or changed and 856 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrsSeg_H1_B.v, with its module names and numbers changed; 345 of its 916 lines of code are new or changed and 184 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_preset, image B' (the #102 pins, asan-ubsan): segment H2 of the walk of check_reject_clean_starved against
    the kit's text tcheck_reject_clean_starved_specX, row H2_B (a Theorem Labs lane's internal file BRIEF-crcs-Bprime-seg.md; lane CrsX2H2,
    a working branch). It proves the row's closing lemma over the FROZEN B' kit lib/B/Prog/CrsKitBp.v
@@ -99,6 +101,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======================================================================================================== *)
 (* ---- the word arithmetic of the stretch (no state) ---- *)
 Lemma hw_eq : forall a b, a mod 2 ^ 64 = b mod 2 ^ 64 -> w64 a = w64 b.

@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* send_data_seg_mid: Lemma sd_mid : sd_mid_stmt (lib/A/Prog/send_data_segs.v), the middle piece of the image-A
    G-form walk of send_data (fuzz_transport.asan 0x8a12c = transport_sigma TS_send_data), offsets +0x180 .. +0x2a0
    of the listing lib/A/Prog/DgnTransportList.v (0x8a2ac .. 0x8a3cc). It takes the release cut sd_rel_at and gives
@@ -161,9 +164,9 @@ Qed.
 Lemma sdm_put_cong32 : forall u v, u mod 2 ^ 32 = v mod 2 ^ 32 -> TW.put 4 u = TW.put 4 v.
 Proof.
   intros u v H. unfold TW.put.
-  rewrite <- (OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.Z_to_le_bytes_mod 4 u 32) by (cbn; lia).
+  rewrite <- (OSSVerify.Common.Lib.Mem.Z_to_le_bytes_mod 4 u 32) by (cbn; lia).
   rewrite H.
-  apply OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.Z_to_le_bytes_mod. cbn; lia.
+  apply OSSVerify.Common.Lib.Mem.Z_to_le_bytes_mod. cbn; lia.
 Qed.
 
 Lemma sdm_swrap32_mod : forall z, bv_swrap 32 z mod 2 ^ 32 = z mod 2 ^ 32.
@@ -395,8 +398,8 @@ Qed.
 Lemma sdm_lts0 : forall v, -2^63 <= v < 2^63 -> bv_lts (Z_to_bv 64 v) (Z_to_bv 64 0) = (v <? 0).
 Proof.
   intros v Hv.
-  rewrite OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.bv_lts_zero_r,
-    OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.unsigned_lit_wrap.
+  rewrite OSSVerify.Common.Lib.ZBridge.bv_lts_zero_r,
+    OSSVerify.Common.Lib.MState.unsigned_lit_wrap.
   destruct (Z.ltb_spec v 0) as [L|L].
   - apply Z.leb_le.
     replace (v mod 2 ^ 64) with (v + 2 ^ 64);
@@ -407,7 +410,7 @@ Qed.
 Lemma sdm_eqb0 : forall v, -2^63 <= v < 2^63 -> bv_eqb (Z_to_bv 64 v) (Z_to_bv 64 0) = (v =? 0).
 Proof.
   intros v Hv. unfold bv_eqb.
-  rewrite !OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.unsigned_lit_wrap.
+  rewrite !OSSVerify.Common.Lib.MState.unsigned_lit_wrap.
   change (0 mod 2^64) with 0.
   destruct (Z.eqb_spec v 0) as [->|N]; [reflexivity|].
   apply Z.eqb_neq. intros E. apply Z.mod_divide in E; [|lia]. destruct E as [c Ec]. nia.

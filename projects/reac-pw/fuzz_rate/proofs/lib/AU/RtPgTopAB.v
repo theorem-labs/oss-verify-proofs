@@ -2,6 +2,8 @@
    (fuzz_rate.asan-ubsan): rate_lib_x_A_close's discharge of the pieces by their walks, at image B's pieces
    (lib/AU/RtPgSegB.v), image B's walk lanes (lib/AU) and image B's runtime entries, cells and traces; the static law
    from image B's read-only facts by lib/AU/RtPgStaticB.v. *)
+(* Modified by Theorem Labs, 2026-12: the three Print Assumptions sentences are taken out, and a comment on them has
+   other words. *)
 (* reac-pw/fuzz_rate image B (fuzz_rate.asan-ubsan, pinned sha256
    c30584a7214902c43e35abebe35194418b7fdefacb6e7ed16fe0492228ec1d14; addresses from the unstripped twin
    a1e5fa55ae27e657ea2719297ec4c037110f10fa9047c3ea7bb6ea7fcb358cb1): THE WHOLE RUN OF LLVMFuzzerTestOneInput
@@ -265,9 +267,5 @@ all: first
   | (eapply RtPgX01B.rtxb_S_X01; rt_kit)
   | eassumption ].
 Qed.
-(* inside the Section: the Section hypotheses the theorem uses show as its hypotheses *)
-Print Assumptions rate_lib_x_B.
+(* after the Section the Section hypotheses that the theorem uses are its arguments *)
 End i.
-
-Print Assumptions rate_B_strlen_w7b.
-Print Assumptions rate_lib_x_B.

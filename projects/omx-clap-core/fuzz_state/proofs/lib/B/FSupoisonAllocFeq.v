@@ -8,6 +8,8 @@
    new batch is a batch-class chunk, never a live block, so the run's write window stays in application memory, off
    UP's shadow. *)
 (* Modified by Theorem Labs, 2026-10: the image-B port (fuzz_state.asan-ubsan) of lib/A/FSupoisonAllocFeq.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), every statement is over B's tfibsegs (lib/B/YB1v.v), the kit is lib/B/FSupoisonAllocR / Rf / Rt; the pcs are by name: PC_ENQ_RA. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -39,7 +41,7 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 Local Open Scope am_scope.
 (* The pcs inside a function, by name: the entry is lib/B/YFeu.v / lib/B/YFew.v A_xxx or the lib/B/YB1w.v row, the offset is the B donor's pc minus that entry. *)
-(* the return address of Enqueue's new-batch call (lib/B/YFgr.v:129, SS0's pc; lib/B/YFg6.v:276 R_ra). *)
+(* the return address of Enqueue's new-batch call (lib/B/YFgr.v:134, SS0's pc; lib/B/YFg6.v:276 R_ra). *)
 Definition PC_ENQ_RA : Z := A_Enqueue + 0x154.
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
 Module FSU := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoisonU.
@@ -82,7 +84,7 @@ Lemma cfg_ret : forall (regs' : bvmap 5 word) (m0 : word -> option byte) (md' : 
 Proof. intros regs' m0 md'. unfold cfg_at, raZ, w64. rewrite Z_to_bv_bv_unsigned. reflexivity. Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 1. Room in the last batch (lib/B/YFg4.v:370 tfib_enqueue_room_arm).                                               *)
+(* 1. Room in the last batch (lib/B/YFg4.v:371 tfib_enqueue_room_arm).                                               *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section room.
 Hypothesis HNB : need_new_batch (st_qthread X) = false.
@@ -137,7 +139,7 @@ Qed.
 End room.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 2. A new batch, taken from the batch-class cache (lib/B/YFg5.v:628 tfib_enqueue_hit_arm).                          *)
+(* 2. A new batch, taken from the batch-class cache (lib/B/YFg5.v:629 tfib_enqueue_hit_arm).                          *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section hit.
 Hypothesis HNB : need_new_batch (st_qthread X) = true.
@@ -201,7 +203,7 @@ Qed.
 End hit.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 3. A new batch, with the batch-class cache empty: refill first (lib/B/YFg6.v:868 tfib_enqueue_miss_arm).           *)
+(* 3. A new batch, with the batch-class cache empty: refill first (lib/B/YFg6.v:869 tfib_enqueue_miss_arm).           *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section miss.
 Hypothesis HNB : need_new_batch (st_qthread X) = true.

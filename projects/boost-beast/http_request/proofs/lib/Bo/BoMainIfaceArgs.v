@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up invariant over the run's whole input with its mmap base; the argument lemmas restated for the revised entry block, with the strings at its top and the argument bytes read through the image at some launch base, and re-proved as text). *)
+(* Modified by Theorem Labs, 2026-12: [arg_facts] takes argv[0]'s address from [AsanInitL.SINV0L_vals], which computes it in steps, in place of one computation inside the proof. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -285,42 +286,9 @@ Scheme kc__1 := Elimination for Corelib.Init.Logic.and Sort Prop.   (* [comment 
     pose proof (co_sinv _ _ _ _ _ _ _ _ _ _ _ HC) as SI.
     assert (USP : uE E e_sp0_early = sp0z) by (eapply SINV0L_sp0; eassumption).
     rewrite e_sp0_early_eq in USP.
-    (* [uE E e_str0 = STRB] computed from the valuation's own words, not through [AsanInitL.SINV0L_vals]
-       (a Section lemma whose discharged hypotheses this Section does not all hold; supplying the image
-       facts and the entry word was not enough): sp0's digits ([BoMainFacts.cs_v0], [cs_v6], [cs_v10]),
-       argc, envc, the gap and rseq words through [SINV0L_ev] against [vals0], and the pad ([W_facts]);
-       e_str0 = sp0 + 8 argc + 16 + 8 envc + 8 + (432 + 32 R) + 8 G + 16 + V_W (AsanPlanCore) *)
-    assert (US0 : uE E e_str0 = STRB).
-    { pose proof (SINV0L_ev _ _ _ _ _ _ _ _ SI) as HE.
-      pose proof (cs_v0 _ _ _ _ _ _ _ _ _ HC) as C0. pose proof (cs_v6 _ _ _ _ _ _ _ _ _ HC) as C6.
-      pose proof (cs_v10 _ _ _ _ _ _ _ _ _ HC) as C10.
-      pose proof W_facts as (W1 & W2).
-      pose proof Vsp as [VS1 [VS2 VS3]]. unfold sp_window_lo, sp_window_hi in VS1, VS2.
-      pose proof Vav as ([LA1 LA2] & _). pose proof Vev as [LE _].
-      pose proof (rseq_z_range (kb_rseq (in_kernel inp))) as RR.
-      pose proof (auxv_size_rseq (kb_rseq (in_kernel inp))) as HA.
-      pose proof (Nat.mod_upper_bound (block_items argv envp) 2 ltac:(lia)) as GB.
-      assert (V1 : vE E 1 = argc)
-        by (unfold vE; rewrite (HE 1%nat) by (unfold NX0; lia); cbn [ev E0 vals0 nth]; apply u_of_Z; lia).
-      assert (V2 : vE E 2 = envc)
-        by (unfold vE; rewrite (HE 2%nat) by (unfold NX0; lia); cbn [ev E0 vals0 nth]; apply u_of_Z; lia).
-      assert (V11 : vE E 11 = Z.of_nat (block_items argv envp mod 2))
-        by (unfold vE; rewrite (HE 11%nat) by (unfold NX0; lia); cbn [ev E0 vals0 nth]; apply u_of_Z; lia).
-      assert (V12 : vE E 12 = rseq_z (kb_rseq (in_kernel inp)))
-        by (unfold vE; rewrite (HE 12%nat) by (unfold NX0; lia); cbn [ev E0 vals0 nth]; apply u_of_Z; lia).
-      unfold e_str0, e_atrandom, e_auxv, e_auxsz, e_envp, e_sp0, e_pg, eadd, eaddz, escale, uE.
-      rewrite !mkAlu_denot, !mkMd_denot, !edenot_lit, !u_add64, !u_mul64, !u_of_Z by lia.
-      change (bv_unsigned (edenot E (EVar V_S1))) with (vE E 0).
-      change (bv_unsigned (edenot E (EVar V_S2))) with (vE E 6).
-      change (bv_unsigned (edenot E (EVar V_S3))) with (vE E 10).
-      change (bv_unsigned (edenot E (EVar V_ARGC))) with (vE E 1).
-      change (bv_unsigned (edenot E (EVar V_ENVC))) with (vE E 2).
-      change (bv_unsigned (edenot E (EVar V_R))) with (vE E 12).
-      change (bv_unsigned (edenot E (EVar V_G))) with (vE E 11).
-      change (bv_unsigned (edenot E (EVar V_W))) with (vE E 4).
-      rewrite C0, C6, C10, V1, V2, V11, V12, W2.
-      unfold block_head_size, block_items in GB |- *. cbv zeta in GB |- *.
-      lia. }
+    (* [AsanInitL.SINV0L_vals] is closed over [AsanInit]'s image and address table as well, which its
+       statement does not name: this unit's own are given. *)
+    assert (US0 : uE E e_str0 = STRB) by (eapply SINV0L_vals; first [eassumption | exact BSEGS2 | exact BOTH_H]).
     destruct args_block as (mb & (_ & Hlau) & _). pose proof (launch_lay mb Hlau) as (_ & HS & HT).
     pose proof W_facts as (W1 & W2). pose proof cs_v3 as V3.
     pose proof Vsp as [VS1 [VS2 _]]. unfold sp_window_lo, sp_window_hi in VS1, VS2.
@@ -348,8 +316,7 @@ Scheme kc__1 := Elimination for Corelib.Init.Logic.and Sort Prop.   (* [comment 
       assert (Hab : split_lit e_atrandom = (fst e_atrb, snd e_atrb))
         by (unfold e_atrb; destruct (split_lit e_atrandom); reflexivity).
       assert (Hak : 0 <= snd e_atrb <= 456) by (vm_compute; split; discriminate).
-      (* [AsanInit.split_u]'s proof inline: that lemma is discharged over [AsanInit]'s Section variables
-         ([segs] first), which this Section does not have; [APS.split_lit_denot] takes none *)
+      (* [AsanInit.split_u]'s proof inline, from [APS.split_lit_denot], which takes no image and no address table *)
       assert (HSU : bv_unsigned (edenot E (fst e_atrb)) + snd e_atrb = uE E e_atrandom).
       { assert (Hle : snd e_atrb <= uE E e_atrandom) by lia.
         pose proof (APS.split_lit_denot E e_atrandom (fst e_atrb) (snd e_atrb) Hab) as SD.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 881 of its 941 lines of code are new or changed and 718 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* kb round (the kb Glue, the B' twin of lib/A/Prog/Crt102Entry.v at the A' kb head): the
    continuation at M takes crt_live at kb = 0 (the entry -> M stretch makes no wild call: the frame call and
    __asan_memset have old posts, so the journal's budget is [], wbudget [] 0 []). *)
@@ -112,6 +114,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image B': check_round_trip's entry and the cuts this file walks to (Crt102Img's B names) ---- *)
 Definition CRT102EB_PC : Z := Crt102ImgB.CRT_PC_B.
 Definition CRT102EB_E2_OFF : Z := Crt102ImgB.CRT_FLAG_LW_B.   (* +0x58: lw a2, 0(a2), the use-after-return flag *)

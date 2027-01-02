@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, ex_word (fuzz_preset.c :295-305): the BOUNDED text, the PRE
    tex_word_specX (lib/A/PRH_FnEx.v blob 76731d160419, kit) with ONE added premise, the range of v, stated
    as an explicit argument. Kit (PRH_FnEx.v blob d32e3229d5dc) took the range into tex_word_specX itself
@@ -12,7 +14,7 @@
    frame (the prologue's `sd ra,72(sp)` at B 0x848d8 overwrites it before the check at B 0x84990).
    THE PREMISE (ex_word_vrange): v <> 0 -> 0 <= v /\ v + 4 <= 2 ^ 47. It kills both: w64 v = 0 only at v = 0, and the
    shadow bytes of [v, v + 4) lie at or below 0x10007fff7fff, under CEIL_MIN = 0x7fff7f800000 <= YM05.alloc_ceiling
-   (the RunCeil field, YM05.v:21 alloc_ceiling_value) and so under every
+   (the RunCeil field, YM05.v:24 alloc_ceiling_value) and so under every
    byte ex_word's run writes before the check. ex_value, the one caller in B's listing (B 0x8395c), pays it from its tree
    facts (ExvB_Open_kt.v exv_foot_rng).
    tex_word_specX_vr below is the pre tex_word_specX VERBATIM plus the line `ex_word_vrange v ->` after the

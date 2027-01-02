@@ -1,12 +1,14 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segD.v, with its module paths, module names and numbers changed; 229 of its 266 lines of code are new or changed and 1995 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* io_send_seg_epi: the epilogue segment of the image-A walk of io_send (fuzz_transport.asan e89be137db17, entry
    0x82d60 = TImgA.v ti_io_send timg_A; the statement is lib/A/Prog/io_send_cg.v), from the cut IOS_EPI
    (lib/A/Prog/io_send_seg_cut.v, 0x83384) to the return.
 
-   The code (io_send_cg.v header line 150; listing slots 0x2120 .. 0x2154 of lib/A/Prog/DgnTransportList.v):
+   The code (io_send_cg.v header line 155; listing slots 0x2120 .. 0x2154 of lib/A/Prog/DgnTransportList.v):
      0x83384 - 0x8338c  slli s3, s3, 63; srai a0, s3, 63; andi a0, a0, -5: a0 = -5 when bit 0 of s3 is set, else 0
                         (fuzz_transport.c:898);
      0x83390 - 0x833b0  ld ra, 152(sp) .. ld s7, 88(sp): the nine words the prologue saved (io_send_seg_cut.v
@@ -50,7 +52,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.

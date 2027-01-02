@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 1482 of its 1577 lines of code are new or changed and 831 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/take_seg_kit.v; 176 of its 298 lines of code are new or changed and 1455 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* take_seg_nf: the refusal (:373-375) of the image-B walk of take (lib/B/Prog/take_cgW.v, kit
    lib/B/Prog/take_seg_kit.v, runs lib/B/Prog/take_seg_run.v): from TK_NF (+0x268), kept = i skips the copy, else
    the copy of :374 (the kit's tkw_cpyq) and its return; both reach the end of the turn (the cut tkw_join_P, a
@@ -36,7 +38,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.

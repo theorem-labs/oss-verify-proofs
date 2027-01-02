@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths, module names and numbers changed; 1223 of its 1346 lines of code are new or changed and 1016 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/diginet_session_poll_seg_head.v, with its module paths and module names changed; 422 of its 475 lines of code are new or changed and 1293 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* receive_seg_cpy: Lemma recv_cpy : recv_cpy_stmt (lib/B/Prog/receive_seg_cut.v), the cpy piece of the image-B ASan
    walk of receive (fuzz_transport.asan-ubsan 0x836a8 = transportb_sigma TB_receive, AF_receive = 0x2408 of
    lib/B/Prog/DgnTransportBList.v), from the mal cut RECV_MAL (+0x038, 0x836e0) to the opb cut RECV_OPB (+0x054,
@@ -75,7 +77,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module AGF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.TransportGFrame.
@@ -100,7 +102,7 @@ Ltac rcb_reg HS rr v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) rr) in
       assert (H : YK11.getr (ms_regs msx) rr = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx rr HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) rr) in
       assert (H : YK11.getr (ms_regs msx) rr = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx rr HS) _); change (sv_denot Ex e = v); tac)

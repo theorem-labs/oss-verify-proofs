@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YA0e.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the vDSO pair and vDSO steps; the reserved ledger with the vDSO pair; the placement rule of mmap grants). *)
+(* Modified by Theorem Labs, 2026-12: entails_sound reads entails' fact test through kn_incl_ok (Reusable/YK09.v); the code for it is taken from projects/curl/fuzz_bufq/proofs/lib/BudgetWit/AW/YA0e_w.v. *)
+(* Modified by Theorem Labs, 2026-12: entails_sound reads the plain fact test of common/Reusable/YK09.v again; the code
+   that names kn_incl_ok is out. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.

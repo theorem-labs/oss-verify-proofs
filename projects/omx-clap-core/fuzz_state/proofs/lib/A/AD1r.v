@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: ml_free gets the trace's length (tr_admit_len) instead of its membership in the universe (C5 model laws). *)
 (* Modified by Theorem Labs, 2026-10: the driver loop carries the library invariant LI (ported from: a working branch A/AD1r.v): the call site takes LI (Z.of_nat j) and gives LI (Z.of_nat j + 1), and that invariant is carried over the printf / vfprintf frames of one iteration to the next (pstat_frame over pstat_win_ok, the window test of fs's FS_PSTAT_FP). pst_avoids / pst_avoids_sound are the (lo, hi) twins of this file's ext_avoids / ext_avoids_sound (A/AD1y.v, which reads (base, len) pairs), because FS_PSTAT_FP holds (lo, hi) pairs. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/A/AD1r.v). *)
+(* Modified by Theorem Labs, 2026-12: lia tries without the division equations first; statements and proof scripts unchanged. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -162,6 +163,12 @@ Proof. intros ch l1 l2 T. unfold wr. rewrite map_app. apply t_emit_app. Qed.
 Lemma map_single {X Y : Type} : forall (f : X -> Y) (l : list X) (y : Y), map f l = [y] -> exists x, l = [x] /\ f x = y.
 Proof. intros f [|x [|x' l]] y H; cbn in H; try discriminate H. injection H as <-. exists x. split; reflexivity. Qed.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AE2k AD1u.
+(* Imported files switch on the division equations of [lia] here: each call then turns each [mod]
+   and [/] of the context into new variables and cases.  Here a call tries without them, and only
+   if that fails with them. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac lia := first [ Zify.zify; xlia zchecker
+                        | Zify.zify; Z.to_euclidean_division_equations; xlia zchecker ].
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Lemma refines_subregions : forall E3 (m : word -> option byte) rs rs', subregions_chk rs' rs = true -> refines E3 m rs (map (fun r => [r]) rs').
 Proof.

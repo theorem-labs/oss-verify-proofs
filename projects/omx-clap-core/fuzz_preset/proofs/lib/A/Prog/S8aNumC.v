@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 asan 1be0f53d, twin bff8519b), ex_value piece 5 (ev_number), lane C:
    ev_C_stmt of S8aNumCut.v, the sub-piece CS (+0x8c0, 0x83b64) -> CR (+0x924, 0x83bc8): in->scratch's shadow check,
    __asan_memcpy (scratch, x0 + i1, j - i1), in's shadow check, the scratch byte's 1-byte check and its NUL store,
@@ -35,6 +36,9 @@
    (LENGTH: the shadow granule and its log); 18446744073709551615 and -1 (WORD: 2 ^ 64 - 1, the engine's negation
    form); register and atom numbers (WORD: RISC-V register numbers; DERIVED: the engine's atom numbering, 240 = A_TEXT,
    32 33 the extra atoms). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; a member of a short list is
+   found by steps along the list, not by intuition or tauto. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -329,7 +333,7 @@ Hypothesis LAWS : AR_laws_x segs B ARx hl.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 Hypothesis ERRIMG : forall a, as_errno B <= a < as_errno B + 4 -> in_img segs a.
 
-(* ajournal_x_after_write (YCbqG.v:299-417) with errno allowed to change as well, Sc / Hpc / own unchanged:
+(* ajournal_x_after_write (YCbqG.v:301-419) with errno allowed to change as well, Sc / Hpc / own unchanged:
    the errno word is in the image, so below alloc_ceiling and the frame shadows, off every block and frame;
    the image and ly_extra clauses exclude it by their own premise. *)
 Lemma evc_journal_errno : forall STK sp0 FP ly S Hp W mem md own lyc Sc Hpc Wc memc mdc k memc' mdc' (Wr : Z -> Prop),
@@ -632,7 +636,7 @@ assert (HS1 : st_ok_pi (fx := fxc) SEGS VAL E1 ss1
   - split; [|split; [exact I | exact I]]. unfold fa_s1, fa_q, fa_bx. cbn [f_atoms atoms_ok]. unfold afact_ok.
     cbn [af_lo af_hi af_al2]. rewrite U1_9, U1_19, U1_24. unfold EVC_CEIL, EVC_TOP, EVC_TOPQ.
     change (2 ^ 5) with 32. change (2 ^ 3) with 8. change (2 ^ 0) with 1. rewrite Z.mod_1_r.
-    repeat split; lia. }
+    repeat split; (clear - C1 Hceil Hslo HS1lo HSTK Hspq Hqd Hshi H47 EtS Esp0 Etq; lia). }
 assert (SHOK1 : sh_ok SEGS EVC_Bx SH12 E1 (mrestrict (w_H W) mem)).
 { unfold sh_ok, SH12. constructor; [|constructor]. unfold shent_ok, app_apart. cbn [she_m she_lo she_hi].
   unfold EVC_Bx. rewrite !U_SOff, U1_24, U1_19, !Z.add_0_r.
@@ -660,7 +664,7 @@ assert (K1 : forall z, 0 <= z < 2 ^ 64 -> ~ (ea_S1 a + 96 <= z < ea_S1 a + 104) 
   aview SEGS (w_H W) (ms_mem ms1) z = aview SEGS (w_H W) mem z).
 { intros z Hz Hn1 Hn2. apply (evc_aview_of_frame SEGS (w_H W) E1 (ss_mem ss1) mem (ms_mem ms1) z HFr); [|exact Hz].
   intros (r & Hin & Hr). vm_compute in Hin. destruct Hin as [<- | [<- | [<- | []]]];
-  cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U1_9, ?U1_19 in Hr; lia. }
+  cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U1_9, ?U1_19 in Hr; (clear - Hn1 Hr Hn2; lia). }
 clear HFr.
 assert (RK1 : forall x, In x EVC_KL -> getr (ms_regs ms1) x = getr regs x) by (rk_all HS1 E1r EVC_KL).
 assert (T11 : getr (ms_regs ms1) 11 = getr regs 11) by rk_goal HS1 E1r.
@@ -677,13 +681,16 @@ lazymatch type of HS1 with st_ok _ ?Ex ?ssx _ =>
   let rga := eval vm_compute in (nth 0 (ss_mem ssx) r1_a) in
   let rgb := eval vm_compute in (nth 1 (ss_mem ssx) r1_a) in
   pose proof (st_chunk_val SEGS Ex ssx _ 0 rga 9 96 8 (shx 19 24) (ea_S1 a) (shadow_addr (ea_q a + 24)) HS1
-    ltac:(vm_compute; reflexivity) eq_refl ltac:(cbn; intuition) U1_9
-    (evc_U_shx E1 19 24 (ea_q a) E1_19 ltac:(lia) ltac:(lia) E1_24)
-    ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(cbn; lia)) as V96;
+    ltac:(vm_compute; reflexivity) eq_refl ltac:(cbn; repeat (first [left; reflexivity | right])) U1_9
+    (evc_U_shx E1 19 24 (ea_q a) E1_19 ltac:((clear - C1 Hspq Hqd Hceil Hslo Hshi H47 Esp0 HSTK; lia))
+    ltac:((clear - C1 Hspq Hqd Hceil Hslo Hshi H47 Esp0 HSTK; lia)) E1_24)
+    ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 Hspq Hqd Hceil Hslo Hshi H47 Esp0 HSTK; lia))
+    ltac:(cbn; (clear; lia))) as V96;
   pose proof (st_chunk_val SEGS Ex ssx _ 1 rgb 9 120 8 (SOff 19 24) (ea_S1 a) (ea_q a + 24) HS1
-    ltac:(vm_compute; reflexivity) eq_refl ltac:(cbn; intuition) U1_9
-    ltac:(rewrite denot_lit_U, (U_atom_off E1 19 (ea_q a) 24 E1_19) by lia; reflexivity)
-    ltac:(cbn; lia) ltac:(cbn; lia)) as V120
+    ltac:(vm_compute; reflexivity) eq_refl ltac:(cbn; repeat (first [left; reflexivity | right])) U1_9
+    ltac:(rewrite denot_lit_U, (U_atom_off E1 19 (ea_q a) 24 E1_19) by
+    (clear - C1 Hspq Hqd Hceil Hslo Hshi H47 Esp0 HSTK; lia); reflexivity)
+    ltac:(cbn; (clear - C1 Hspq Hqd Hceil Hslo Hshi H47 Esp0 HSTK; lia)) ltac:(cbn; (clear; lia))) as V120
 end.
 cbn [ms_mem restrict] in V96, V120. change (N.to_nat 8) with 8%nat in V96, V120.
 assert (KW1 : forall z, 0 <= z < 2 ^ 64 -> ~ ev_wz B a z -> aview SEGS (w_H W) (ms_mem ms1) z = aview SEGS (w_H W) mem z).
@@ -692,7 +699,8 @@ pose proof (MIDK a ly S Hp W mem md k _ _ _ (ms_mem ms1) _ k HPRE HMID HJa KW1 H
 pose proof MID1 as (_ & _ & _ & _ & _ & HCUR1 & HSRC1 & HWD1 & _ & _ & _).
 pose proof HWD1 as (_ & _ & _ & Hscrw1 & Hscrra1 & Hscrhv1).
 pose proof HSRC1 as (Hxg1 & _ & _ & _ & Hxra1 & Hxhv1).
-assert (T2 : getr (ms_regs ms1) 2 = w64 (ea_S1 a)) by (rewrite (RK1 2%bv ltac:(cbn; intuition)); exact R2).
+assert (T2 : getr (ms_regs ms1) 2 = w64 (ea_S1 a)) by (rewrite
+(RK1 2%bv ltac:(cbn; repeat (first [left; reflexivity | right]))); exact R2).
 (* ---- the __asan_memcpy call (YGcallMxmn.aj_intrin_at_xm, CPY's memnorm keep) ---- *)
 eapply SRr_bind.
 { eapply (aj_intrin_at_xm (SK := SK) SEGS B (@prh_pst PI) ARx LAWS (@pa_segs_low _ _ PA) OCpy (SIGMA AS___asan_memcpy)
@@ -710,8 +718,8 @@ eapply SRr_bind.
     rewrite Z.mul_comm. apply Z_mod_mult.
   - lia.
   - unfold ESTACK. lia.
-  - rewrite (RK1 3%bv ltac:(cbn; intuition)), R3. exact Hgp0.
-  - rewrite (RK1 4%bv ltac:(cbn; intuition)), R4. exact Htp0.
+  - rewrite (RK1 3%bv ltac:(cbn; repeat (first [left; reflexivity | right]))), R3. exact Hgp0.
+  - rewrite (RK1 4%bv ltac:(cbn; repeat (first [left; reflexivity | right]))), R4. exact Htp0.
   - exact T1.
   - apply (ret_ok_codeptr_v (PI := PA)); [lia | reflexivity].
   - intros a0 Ha0. split.
@@ -782,7 +790,7 @@ assert (HS2 : st_ok_pi (fx := fxc) SEGS VAL E2 ss2
   - split; [|split; [exact I | exact I]]. unfold fa_s1, fa_q, fa_bx. cbn [f_atoms atoms_ok]. unfold afact_ok.
     cbn [af_lo af_hi af_al2]. rewrite U2_9, U2_19, U2_24. unfold EVC_CEIL, EVC_TOP, EVC_TOPQ.
     change (2 ^ 5) with 32. change (2 ^ 3) with 8. change (2 ^ 0) with 1. rewrite Z.mod_1_r.
-    repeat split; lia. }
+    repeat split; (clear - C1 Hceil Hslo HS1lo HSTK Hspq Hqd Hshi H47 EtS Esp0 Etq; lia). }
 assert (SHOK2 : sh_ok SEGS EVC_Bx SH12 E2 (mrestrict (w_H W) mem2)).
 { unfold sh_ok, SH12. constructor; [|constructor]. unfold shent_ok, app_apart. cbn [she_m she_lo she_hi].
   unfold EVC_Bx. rewrite !U_SOff, U2_24, U2_19, !Z.add_0_r.
@@ -871,7 +879,8 @@ assert (SHOK3 : sh_ok SEGS EVC_Bx SH3 E3 (mrestrict (w_H W) mem3)).
   split.
   - change (YCbn.rd_of SEGS (mrestrict (w_H W) mem3)) with (aview SEGS (w_H W) mem3). rewrite Z.sub_0_r.
     eapply range_addressable_sub; [exact Hscrra3 | lia | lia].
-  - intros z0 Hz0. unfold amem_range, kLowMemEnd, kHighMemBeg in Hscram. unfold SHADOW_OFF. lia. }
+  - intros z0 Hz0. unfold amem_range, kLowMemEnd, kHighMemBeg in Hscram. unfold SHADOW_OFF.
+  clear - Hscram Hn32 Hz0; lia. }
 pose proof HJb as HJc.
 paj_run_tok_x_inv RUN HS3 HJc SHOK3 HPM EVC_Bspan.
 { intros z0 (r & Hin & Hz0). vm_compute in Hin.
@@ -887,13 +896,14 @@ assert (K4 : forall z, 0 <= z < 2 ^ 64 -> z <> ea_scr a + nZ ->
   aview SEGS (w_H W) (ms_mem ms4) z = aview SEGS (w_H W) mem3 z).
 { intros z Hz Hn. apply (evc_aview_of_frame SEGS (w_H W) E3 (ss_mem ss3) mem3 (ms_mem ms4) z HFr); [|exact Hz].
   intros (r & Hin & Hr). vm_compute in Hin. destruct Hin as [<- | [<- | [<- | []]]];
-  cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U3_10, ?U3_9, ?U3_19 in Hr; lia. }
+  cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U3_10, ?U3_9, ?U3_19 in Hr; (clear - Hn Hr; lia). }
 clear HFr.
 lazymatch type of HS3 with st_ok _ ?Ex ?ssx _ =>
   let rg := eval vm_compute in (nth 0 (ss_mem ssx) r3_b) in
   assert (U4 : bv_unsigned (ew Ex 10) = ea_scr a + nZ) by (cbn [ew ewset Nat.eqb]; exact U3_10);
   pose proof (st_chunk_val SEGS Ex ssx _ 0 rg 10 0 1 (SLit 0) (ea_scr a + nZ) 0 HS3
-     ltac:(vm_compute; reflexivity) eq_refl ltac:(cbn; intuition) U4 eq_refl ltac:(cbn; lia) ltac:(cbn; lia)) as V4
+     ltac:(vm_compute; reflexivity) eq_refl ltac:(cbn; repeat (first [left; reflexivity | right])) U4 eq_refl
+     ltac:(cbn; lia) ltac:(cbn; lia)) as V4
 end.
 cbn [ms_mem restrict] in V4. change (N.to_nat 1) with 1%nat in V4. rewrite Z.add_0_r in V4.
 assert (RK3 : forall x, In x EVC_KL -> getr (ms_regs ms4) x = getr regs3 x) by (rk_all HS3 E3r EVC_KL).
@@ -1024,17 +1034,21 @@ assert (V96_5 : val_mem SEGS (rdW W mem5) (ea_S1 a + 96) 8 (shadow_addr (ea_q a 
 assert (KALL : forall z, 0 <= z < 2 ^ 64 -> ~ (ea_S1 a - 16384 <= z < ea_S1 a + 128) ->
   ~ (ea_scr a <= z < ea_scr a + ea_len a + 1) -> ~ (ea_fr a + 32 <= z < ea_fr a + 40) ->
   ~ (as_errno B <= z < as_errno B + 4) -> aview SEGS (w_H W) mem5 z = aview SEGS (w_H W) mem z).
-{ intros z Hz H1 H2 H3 H4. rewrite (K5 z Hz H3 H4) by lia. rewrite (K4 z) by lia. rewrite (K3 z) by lia.
-  rewrite (K2 z) by lia. apply K1; lia. }
+{ intros z Hz H1 H2 H3 H4. rewrite (K5 z Hz H3 H4) by lia. rewrite (K4 z) by (clear - Hz Hn32 H2; lia). rewrite (K3 z)
+by lia.
+  rewrite (K2 z) by (clear - Hz Hn32 H2 H1; lia). apply K1; (clear - Hz H1; lia). }
 assert (FSH5 : aview SEGS (w_H W) mem5 (shadow_addr (ea_fr a) + 4) = Some 0 /\
   aview SEGS (w_H W) mem5 (shadow_addr (ea_fr a) + 8) = Some 0).
 { destruct HFSH as [FS4 FS8]. unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in Hfrapp, Hbsa2.
-  split; [rewrite KALL; [exact FS4 | unfold shadow_addr, SHADOW_OFF; lia ..] |
-          rewrite KALL; [exact FS8 | unfold shadow_addr, SHADOW_OFF; lia ..]]. }
+  split; [rewrite KALL; [exact FS4 | unfold shadow_addr, SHADOW_OFF;
+  (clear - C1 Ef1 Hfr4096 Hfrc Hceil Hslo HS1lo HSTK Hbs1 Hbs2 Hbsa2 Hrs Hfrapp He3; lia) ..] |
+          rewrite KALL; [exact FS8 | unfold shadow_addr, SHADOW_OFF;
+          (clear - C1 Ef1 Hfr4096 Hfrc Hceil Hslo HS1lo HSTK Hbs1 Hbs2 Hbsa2 Hrs Hfrapp He3; lia) ..]]. }
 assert (G5 : garr8 SEGS (rdW W mem5) (ea_scr a) (txt ++ [0])).
 { apply (evc_garr8_move SEGS (w_H W) (w_H W) (ms_mem ms4) mem5 (ea_scr a) (ea_scr a) _ G4).
   intros jj Hjj. rewrite length_app in Hjj. cbn [length] in Hjj.
-  apply K5; [lia | lia | | lia].
+  apply K5; [(clear - C1 Hbs1 Hbs2 Htxtlen Hn32 Hbsc Hbsa1 Hjj; lia) | (clear - Hbs1 Hbs2 Htxtlen Hn32 Hsbf Hjj; lia) |
+  | (clear - Hj Hbs2 Hceil Hslo Elen HS1lo HSTK Htxtlen Hbsc Hjj; lia)].
   intros He. exact (blk_img_x SEGS B ARx LAWS ly S Hp W mem md bs mss (ea_scr a + Z.of_nat jj) HAR Hbs
     ltac:(rewrite Hrs; lia) (ERRIMG _ He)). }
 lazymatch goal with |- SRr _ _ ?cc _ => replace cc with (ev_cfg (PA := PA) fx' regs5 0x924 mem5 md5) end.

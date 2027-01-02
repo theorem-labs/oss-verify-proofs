@@ -25,6 +25,9 @@
    2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64 (LENGTH: the low page, the shadow's size, the length, stack, address-space and word
    bounds); 2 ^ 31, 0x7fff8000 (LENGTH: a bound above kLowMemEnd, and kLowMemEnd's value, the top of the image
    segments' range). No ADDRESS: every pc is exv_pc of a DERIVED offset or a callee's B_prog_sigma. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one bound on the stack is proved by transitivity: lia computed the
+   closed terms in it to compare them. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -65,6 +68,8 @@ Open Scope Z_scope.
 #[local] Existing Instance prh_img_B.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======== the pcs of the piece (DERIVED offsets of ex_value's entry; callee entries from the listing) ======== *)
 Definition EXE_CC : Z := exv_pc EXN_CC.        (* the cut CC *)
 Definition EXE_CD : Z := exv_pc EXN_CD.        (* the cut CD *)
@@ -583,7 +588,7 @@ assert (HZ : 16384 <= zmaxl [STK_RT_ECALL; STK_RT_STR; STK_RT_STRTOD; STK_ex_str
   pose proof (Z.le_max_l STK_RT_STRTOD (Z.max STK_ex_string (Z.max STK_ex_word (Z.max STK_ex_ws 0)))) as M1.
   pose proof (Z.le_max_r STK_RT_STR (Z.max STK_RT_STRTOD (Z.max STK_ex_string (Z.max STK_ex_word (Z.max STK_ex_ws 0))))) as M2.
   pose proof (Z.le_max_r STK_RT_ECALL (Z.max STK_RT_STR (Z.max STK_RT_STRTOD (Z.max STK_ex_string (Z.max STK_ex_word (Z.max STK_ex_ws 0)))))) as M3.
-  lia. }
+  exact (Z.le_trans _ _ _ (Z.eq_le_incl _ _ (eq_sym HS)) (Z.le_trans _ _ _ M1 (Z.le_trans _ _ _ M2 M3))). }
 pose proof (Nat2Z.is_nonneg (e_n E)) as Hn. rewrite Nat2Z.inj_succ. nia.
 Qed.
 

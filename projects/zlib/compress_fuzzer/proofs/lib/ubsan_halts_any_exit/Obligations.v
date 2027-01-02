@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma base_ubsan_from_obligations, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -46,17 +47,3 @@ Record base_obligations : Type := {
       trace_equiv (tree_traces (the_prog psegs pstage inp enP) (mo0 psegs source_alloc_limit enP inp))
                   (tree_traces (the_prog usegs ustage inp enU) (mo0 usegs target_alloc_limit enU inp))
 }.
-
-Theorem base_ubsan_from_obligations :
-  base_obligations ->
-  strong_universal_error_free_T_scfg FOCore.alloc_forced_cfg
-    (mkImage SrcP.M.loaded_segments SrcP.M.init_pc SrcP.M.phdrs)
-    (mkImage Tgt_compress_fuzzer_ubsan.M.loaded_segments Tgt_compress_fuzzer_ubsan.M.init_pc Tgt_compress_fuzzer_ubsan.M.phdrs).
-Proof.
-  intros [HP HU HE].
-  apply (error_free_from_trees (the_prog psegs pstage) (the_prog usegs ustage) the_post the_post).
-  - exact HP.
-  - exact HU.
-  - exact HE.
-Qed.
-

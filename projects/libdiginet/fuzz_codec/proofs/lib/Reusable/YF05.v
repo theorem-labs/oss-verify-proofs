@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YF05.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YF05.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the mmap decline; grant_ok's Linux placement and the call's hint; the run's segment list); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma place_declined_b_null of common/Reusable/YK0v.v is named in full,
+   because the target has a YK0v.v of its own. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -187,7 +189,7 @@ fails [place_declined_b]'s first conjunct.  Qualified because this file reaches
 [YK0v] transitively rather than by its own Require, as it already does for
 [YA09.node_chk_grant_mat] below. *)
 pose proof (fun eff => mmap_rw_check segs ms (getr regs 17) md eff flags Hno Hne1 G2 G3 Hcore G4 G5
-ltac:(unfold ms; rewrite pend_gpr0, H10; apply YK0v.place_declined_b_null)) as Hchk.
+ltac:(unfold ms; rewrite pend_gpr0, H10; apply OSSVerify.Common.Reusable.YK0v.place_declined_b_null)) as Hchk.
 cbv zeta in Hchk. rewrite Hl1 in Hchk. fold nZ n in Hchk. rewrite Hb0 in Hchk.
 (* mmap_rw_check states the hint as the call's addr register; H10 is this trace
    writing NULL into a0, so fold it here. *)

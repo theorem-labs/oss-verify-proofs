@@ -2,6 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 4213 of its 4307 lines of code are new or changed and 684 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; slow calls of lia get only the facts that they need; a member of a short list is found by steps along
+   the list, not by intuition or tauto; three commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses; 1
+   line number in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move): the walk sits at the world relation
    R := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (the contract note, the internal working note, not in this delivery): the
    journals AJ / AJW are ajournal_xR / ajournal_xwR at R, every segment statement is YA0nH.SRr' SEGS RZ_cf, and the
@@ -135,6 +141,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- A GRANTED READING'S OUTCOMES GIVE THE ALL-GRANTED FREE LIST, and THE ROOM COUNTS FROM A POSITION
    (Rtt102CmpPNA.v pn_ag_some / pn_ag_none / pn_jf_cont_agree / pn_jf_agree / pn_pj_frees_agree / pn_ok_upto_some /
    pn_pkR_bound / pn_firstn_add / pn_cnt_subm / pn_pkR_pos, verbatim
@@ -1015,7 +1023,7 @@ assert (X22 : getr (ms_regs ms) 22 = w64 1) by (rewrite Q22; reflexivity).
 assert (HBR1 : bregsA (ms_regs ms) F).
 { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
             crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbv; tauto); assumption. }
+            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 assert (HE2 : bv_unsigned (ew (TE regs rg []) 2) = sp0) by (rewrite (te_entry regs rg [] 2%bv 2) by reflexivity; reflexivity).
 assert (HSTKr : @STK_fuzz_alloc_ran_out prh_img_A = 0) by (vm_compute; reflexivity).
 destruct (crt_live_journal HL1) as (WS_HJ1 & HJ1 & HB_HJ1). pose proof (crt_live_side HL1) as HSD1.
@@ -1683,7 +1691,7 @@ eapply (YSRrG.SRr'_bind SEGS YGcfRehidePost.RZ_cf).
     (YA0nH.wle'_trans SEGS YGcfRehidePost.RZ_cf) (SIGMA AS___wrap_strlen) (STRLEN fxk) Wc (ms_regs ms) (ms_mem ms) STKC sp0 []
     ly (set_depot (st_depot Sc) S) Hp W mem md [(CRT_CID, pos)]
     lyc Sc Hpc mdc kj px kx o (getr (ms_regs ms) 1) HJr X10 _ Xk0 Xk32 _ Hspz _ _ _ _ _ eq_refl _ Xfb _ _ _ Xra Xhv Xtl HRO).
-  all: try (unfold o in *; lia).
+  all: try (unfold o in *; (clear - X4 Xce C1 Hs16 Hs32 Hs1 HSTKC Hes Hsc; lia)).
   all: first [ rewrite R3; exact Hgp | rewrite R4; exact Htp
              | rewrite Hra; apply (ret_ok_codeptr_v (PI := PA)); [exact Hr3 | exact Hr2]
              | (intros a Ha; split; [apply Xvis; lia | rewrite Hspz; unfold o; lia])
@@ -2208,6 +2216,8 @@ Definition crt102rw_G712 : Prop :=
   crt102rw_Rst fxk lyc Sc Hpc Wc memc mdc kj pos Do Lamc peakc cntc rg ms c q cap ok -> getr rg 10 = w64 0 ->
   YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf Wc (cfgA fxk 712 rg memc mdc) QFa.
 
+(* the lia of YM05.v again: with the faster lia the lemma below would lose section hypotheses *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 (* ---- W (+0x2b4 .. +0x2c4): `mv s8, a0; beqz a0` (q <> 0: not taken), the first flag test of the second
    out_of_memory () (`lbu a0, -0x5b0(s9)`: g_own_ran_out = 0, no crossed text writes it), `jal fuzz_alloc_ran_out`; at
    its return (+0x2c8) a0 = g_ran_out = 0 (pj_write was granted) ---- *)
@@ -2288,7 +2298,7 @@ psrr_branch_tok RUN BR HS SHOK (0, 0).
   assert (HBR1 : bregsA (ms_regs ms1) F).
   { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
               crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-              crt_bregs_s11 := _ |}; rewrite !KR1 by (cbv; tauto); assumption. }
+              crt_bregs_s11 := _ |}; rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
   assert (HE2 : bv_unsigned (ew (TE regs rg []) 2) = sp0) by (rewrite (te_entry regs rg [] 2%bv 2) by reflexivity; reflexivity).
   destruct (crt_live_journal HL1) as (WS_HJ1 & HJ1 & HB_HJ1). pose proof (crt_live_side HL1) as HSD1.
   pose proof (crt_live_lam_perm HL1) as HPL1. pose proof (crt_live_blocks_perm HL1) as HPB1.
@@ -2317,7 +2327,7 @@ psrr_branch_tok RUN BR HS SHOK (0, 0).
     | rewrite (ts_ap (ms_regs ms1) regs2 26%bv HP) by ts_cs
     | rewrite (ts_ap (ms_regs ms1) regs2 27%bv HP) by ts_cs
     | rewrite (ts_ap (ms_regs ms1) regs2 21%bv HP) by ts_cs ];
-    rewrite !KR1 by (cbv; tauto); assumption. }
+    rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
   assert (X24' : getr regs2 24 = w64 q) by (rewrite (ts_ap (ms_regs ms1) regs2 24%bv HP) by ts_cs; exact X24).
   assert (X22' : getr regs2 22 = w64 1)
     by (rewrite (ts_ap (ms_regs ms1) regs2 22%bv HP) by ts_cs; rewrite (KR1 22%bv) by (cbv; tauto); exact R22).
@@ -2374,6 +2384,8 @@ psrr_branch_tok RUN BR HS SHOK (0, 0).
   split; [exact Ecap|]. split; [exact Ecnt|]. split; [exact HBS | exact HPOS].
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition crt102rw_G724 : Prop :=
   forall fxk lyc Sc Hpc Wc memc mdc kj pos Do Lamc peakc cntc rg ms c q cap ok,
   crt102rw_Rst fxk lyc Sc Hpc Wc memc mdc kj pos Do Lamc peakc cntc rg ms c q cap ok ->
@@ -2441,7 +2453,7 @@ assert (X10 : getr (ms_regs ms0) 10 = w64 q).
 assert (HBR1 : bregsA (ms_regs ms0) F).
 { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
             crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbv; tauto); assumption. }
+            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 destruct (crt_live_journal HL1) as (WS_HJ1 & HJ1 & HB_HJ1). pose proof (crt_live_side HL1) as HSD1.
 pose proof (crt_side_ledger HSD1) as HLED1.
 clear HF HG HFr.
@@ -2478,7 +2490,7 @@ assert (HDR2 : dregsA regs2 F).
   | rewrite (ts_ap (ms_regs ms0) regs2 26%bv HP) by ts_cs
   | rewrite (ts_ap (ms_regs ms0) regs2 27%bv HP) by ts_cs
   | rewrite (ts_ap (ms_regs ms0) regs2 21%bv HP) by ts_cs ];
-  rewrite !KR1 by (cbv; tauto); assumption. }
+  rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 assert (X24' : getr regs2 24 = w64 q)
   by (rewrite (ts_ap (ms_regs ms0) regs2 24%bv HP) by ts_cs; rewrite (KR1 24%bv) by (cbv; tauto); exact R24).
 assert (X22' : getr regs2 22 = w64 1)
@@ -2581,7 +2593,7 @@ Definition crt102rw_G740 : Prop :=
 (* UNIV-END is RETIRED by the landing cut: tparse_noting_specX no longer
    takes `In (text + len) DW` (the run-word list DW is gone; the closure's clause 4b holds the cursor free traces at
    every word), so the parse_noting call at +0x2e0 owes no membership of q + len.
-   SRC-CEIL is RETIRED by the landing cut too: the cut's src_rd (PRH_Base.v:1652-1663) asks `p + |l| <= alloc_ceiling`
+   SRC-CEIL is RETIRED by the landing cut too: the cut's src_rd (PRH_Base.v:1921-1932) asks `p + |l| <= alloc_ceiling`
    (its third conjunct, :1660) with NO `+ 8`, and this site needs ONLY that new form: every reader of a src_rd window
    reads [p, p + len) only (src_rd's own comment, PRH_Base.v:1653-1659), and nothing at the site reads q + len. The
    call state gives it at EVERY len, len = 0
@@ -2706,7 +2718,7 @@ assert (X12 : getr (ms_regs ms0) 12 = w64 (F + CRT_OFF_BACK)).
 assert (HBR1 : bregsA (ms_regs ms0) F).
 { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
             crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbv; tauto); assumption. }
+            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 assert (HE2 : bv_unsigned (ew (TE regs rg []) 2) = sp0) by (rewrite (te_entry regs rg [] 2%bv 2) by reflexivity; reflexivity).
 destruct (crt_live_journal HL1) as (WS_HJ1 & HJ1 & HB_HJ1). pose proof (crt_live_side HL1) as HSD1.
 pose proof (crt_live_lam_perm HL1) as HPL1. pose proof (crt_live_blocks_perm HL1) as HPB1.
@@ -2926,7 +2938,7 @@ refine (crt102rw_call_b LAWS HPRE fxk (@STK_parse_noting prh_img_A) [(F + CRT_OF
     | rewrite (ts_ap (ms_regs ms0) regs2 26%bv HP) by ts_cs
     | rewrite (ts_ap (ms_regs ms0) regs2 27%bv HP) by ts_cs
     | rewrite (ts_ap (ms_regs ms0) regs2 21%bv HP) by ts_cs ];
-    rewrite !KR1 by (cbv; tauto); assumption. }
+    rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
   assert (X24' : getr regs2 24 = w64 q)
     by (rewrite (ts_ap (ms_regs ms0) regs2 24%bv HP) by ts_cs; rewrite (KR1 24%bv) by (cbv; tauto); exact R24).
   assert (X25' : getr regs2 25 = w64 (VAL 315))
@@ -3061,7 +3073,7 @@ assert (X22 : getr (ms_regs ms0) 22 = w64 0) by (rewrite Q22; reflexivity).
 assert (HBR1 : bregsA (ms_regs ms0) F).
 { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
             crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbv; tauto); assumption. }
+            crt_bregs_s11 := _ |}; rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 assert (HE2 : bv_unsigned (ew (TE regs rg []) 2) = sp0) by (rewrite (te_entry regs rg [] 2%bv 2) by reflexivity; reflexivity).
 destruct (crt_live_journal HL1) as (WS_HJ1 & HJ1 & HB_HJ1). pose proof (crt_live_side HL1) as HSD1.
 pose proof (crt_live_lam_perm HL1) as HPL1.
@@ -3158,7 +3170,9 @@ refine {| crt_at_L0_obj := _; crt_at_L0_frm_zero := _; crt_at_L0_fregs := _; crt
   refine {| crt_dregs_bregs := {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _;
                 crt_bregs_s1 := _; crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _;
                 crt_bregs_s10 := _; crt_bregs_s11 := _ |}; crt_dregs_s5 := _ |};
-  rewrite !KR3 by (cbv; tauto); rewrite !KP by (cbv; tauto); rewrite !KR1 by (cbv; tauto); assumption. }
+  rewrite !KR3 by (cbn; repeat (first [left; reflexivity | right])); rewrite !KP by
+  (cbn; repeat (first [left; reflexivity | right])); rewrite !KR1 by (cbn; repeat (first [left; reflexivity | right]));
+  assumption. }
 { rewrite KR3, KP, KR1 by (cbv; tauto). exact R24. }
 { rewrite KR3, KP by (cbv; tauto). rewrite X22. rewrite (proj2 (Z.eqb_neq q 0) Hq0). reflexivity. }
 { rewrite EF2. exact VBACK3. }
@@ -3277,7 +3291,7 @@ assert (X1 : getr (ms_regs ms0) 1 = Z_to_bv 64 (BASE + (CRT_PC_A + CRT_W_OFF))) 
 assert (HBR0 : bregsA (ms_regs ms0) F).
 { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
             crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-            crt_bregs_s11 := _ |}; rewrite !KR0 by (cbv; tauto); assumption. }
+            crt_bregs_s11 := _ |}; rewrite !KR0 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 assert (HE2 : bv_unsigned (ew (TE regs regs3 []) 2) = sp0) by (rewrite (te_entry regs regs3 [] 2%bv 2) by reflexivity; reflexivity).
 destruct (crt_live_journal HL0) as (WS_HJ0 & HJ0 & HB_HJ0). pose proof (crt_live_side HL0) as HSD0.
 pose proof (crt_live_lam_perm HL0) as HPL0. pose proof (crt_live_blocks_perm HL0) as HPB0.
@@ -3390,7 +3404,7 @@ refine (crt102rw_call LAWS HPRE fx' (@STK_pj_write prh_img_A DOC_D) [] CRT_W_OFF
     | rewrite (ts_ap (ms_regs ms0) regs4 26%bv HP) by ts_cs
     | rewrite (ts_ap (ms_regs ms0) regs4 27%bv HP) by ts_cs
     | rewrite (ts_ap (ms_regs ms0) regs4 21%bv HP) by ts_cs ];
-    rewrite !KR0 by (cbv; tauto); assumption. }
+    rewrite !KR0 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
   assert (X22' : getr regs4 22 = w64 1) by (rewrite (ts_ap (ms_regs ms0) regs4 22%bv HP) by ts_cs; exact X22).
   assert (X25' : getr regs4 25 = w64 (VAL 315))
     by (rewrite (ts_ap (ms_regs ms0) regs4 25%bv HP) by ts_cs; rewrite (KR0 25%bv) by (cbv; tauto); exact R25).
@@ -3596,7 +3610,8 @@ unfold crt_cfg.
     split; [refine {| crt_dregs_bregs := {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _;
                         crt_bregs_s0 := _; crt_bregs_s1 := _; crt_bregs_s2 := _; crt_bregs_s4 := _;
                         crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _; crt_bregs_s11 := _ |};
-                      crt_dregs_s5 := _ |}; rewrite !KR by (cbv; tauto); assumption|].
+                      crt_dregs_s5 := _ |}; rewrite !KR by (cbn; repeat (first [left; reflexivity | right]));
+                      assumption|].
     split; [rewrite Q24; reflexivity|].
     split; [right; reflexivity|].
     split; [apply (range_addressable_agree (aview SEGS (w_H Wc) memc)); [|exact HRAb]; intros y _; apply aview_eq_of; apply Hm|].
@@ -3785,7 +3800,7 @@ psrr_branch_tok RUN BR HS SHOK (2 ^ 63, 2 ^ 63).
   assert (HBR2 : bregsA (ms_regs ms1) F).
   { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
               crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-              crt_bregs_s11 := _ |}; rewrite !KR2 by (cbv; tauto); assumption. }
+              crt_bregs_s11 := _ |}; rewrite !KR2 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
   assert (HE2 : bv_unsigned (ew (TE regs rg []) 2) = sp0) by (rewrite (te_entry regs rg [] 2%bv 2) by reflexivity; reflexivity).
   assert (Hsp1 : spZ (ms_regs ms1) = sp1) by (unfold spZ; rewrite (KR2 2%bv) by (cbv; tauto); rewrite R2; apply unsigned_lit_small; lia).
   (* the trees at the call: the runs wrote only the spill word s1 + 0x48 *)
@@ -4074,7 +4089,7 @@ psrr_branch_tok RUN BR HS SHOK (2 ^ 63, 2 ^ 63).
       | rewrite (ts_ap (ms_regs ms1) regs2 26%bv HP) by ts_cs
       | rewrite (ts_ap (ms_regs ms1) regs2 27%bv HP) by ts_cs
       | rewrite (ts_ap (ms_regs ms1) regs2 21%bv HP) by ts_cs ];
-      rewrite !KR2 by (cbv; tauto); assumption. }
+      rewrite !KR2 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
     (* the two locals stay open *)
     assert (HRAb1 : range_addressable (aview SEGS (w_H Wc) (ms_mem ms1)) SHADOW_OFF (F + CRT_OFF_BACK) 56).
     { apply (range_addressable_agree (aview SEGS (w_H Wc) memc)); [|exact HRAb].
@@ -4371,7 +4386,7 @@ assert (Z0 : forall o, 4 <= o <= 10 \/ 16 <= o <= 22 -> aview SEGS (w_H Wc) (ms_
     eq_refl ltac:(cbn; lia) ltac:(cbn; lia)).
   cbn [YP09.r_chunks]. assert (Ho' : o = 4 \/ o = 5 \/ o = 6 \/ o = 7 \/ o = 8 \/ o = 9 \/ o = 10 \/ o = 16 \/ o = 17 \/
     o = 18 \/ o = 19 \/ o = 20 \/ o = 21 \/ o = 22) by lia.
-  repeat (destruct Ho' as [-> | Ho']; [cbn; tauto|]). subst o. cbn; tauto. }
+  repeat (destruct Ho' as [-> | Ho']; [cbn; repeat (first [left; reflexivity | right])|]). subst o. cbn; tauto. }
 destruct (crt102rw_ff LAWS _ _ _ _ _ _ _ _ HJ) as (_ & _ & _ & _ & _ & Ffr1 & Fsh1).
 destruct (crt102rw_open_locals Wc (ms_mem ms0) F ltac:(lia) F32 Fb2 Z0 (fun i Hi => proj1 (Fsh1 i Hi)))
   as (HRAb & HRAv & HHVb & HHVv).
@@ -4417,7 +4432,7 @@ assert (KR2 : forall r : bv 5, In r [2; 3; 4; 8; 9; 18; 19; 20; 21; 23; 26; 27]%
 assert (HBR2 : bregsA (ms_regs ms1) F).
 { refine {| crt_bregs_sp := _; crt_bregs_gp := _; crt_bregs_tp := _; crt_bregs_s0 := _; crt_bregs_s1 := _;
             crt_bregs_s2 := _; crt_bregs_s4 := _; crt_bregs_s3 := _; crt_bregs_s7 := _; crt_bregs_s10 := _;
-            crt_bregs_s11 := _ |}; rewrite !KR2 by (cbv; tauto); assumption. }
+            crt_bregs_s11 := _ |}; rewrite !KR2 by (cbn; repeat (first [left; reflexivity | right])); assumption. }
 set (E1 := TE regs (ms_regs ms0) [w64 (Z.of_nat (length ms))]) in *.
 assert (X9 : bv_unsigned (ew E1 (xr 9)) = sp1).
 { unfold E1, xr. rewrite (te_cur regs (ms_regs ms0) _ 9%bv 9) by reflexivity. rewrite (KR 9%bv) by (cbv; tauto).
@@ -4793,11 +4808,8 @@ End crtA.
 
 (* The four OPEN_K0_* goals are proved at their sources (crt102rw_chain's note): the slice is a constant (Qed) *)
 Check crt102_rw.
-Print Assumptions crt102_rw.
-Print Assumptions crt102rw_chain.
 (* kb round: the parse_noting wild budget is a constant (Qed) *)
 Check crt102rw_wild_budget_pn_goal.
-Print Assumptions crt102rw_wild_budget_pn_goal.
 
 (* the FPState elaboration check (the walk owner's rule): implicits on, notations off - every FPState argument of the
    exported statements must be the contract's entry fx or a boundary's own named float state *)

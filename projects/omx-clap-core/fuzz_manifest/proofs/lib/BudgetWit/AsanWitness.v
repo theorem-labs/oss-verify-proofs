@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1p.v's argc <> 2 branch, A/AD1q.v's tfib_srealizesX (A/AD1p.v and A/AD1q.v are relocated from cgif_file_fuzzer.asan to this unit's ASan build) and A/FMTfibParts.v's run-ceiling instantiation, over the twins of lib/BudgetWit/AW at the 16 GiB limit, as libreac/fuzz_identity's lib/BudgetWit/AsanWitness.v is made; adds the budget-premise witness for the ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build; the channel-reader conjunct of fdchan; the run lift's configuration bound taken from the lift lemma's own premise). *)
+(* Modified by Theorem Labs, 2026-12: one unused import removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit.AW Require Impor
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit.AW Require Import YA0e_w YA0d_w YA0f_w YA02_w YA00_w YA0h_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import AB12.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit.AW Require Import AB1h_w AB1k_w YB1j_w AB1p_w AB1l_w.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit.AW Require Import AB05_w AB01r_w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit.AW Require Import AB01r_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YG0f YG00 YG01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.BudgetWit.AW Require Import YG0n_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import AF0m.

@@ -1,22 +1,32 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 8 other modules in place of removed files with the same code; Reusable.YK0s and 20 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: the symbolic step is the faster one of StepFast.v. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YO0x YO0u YK14 YI04 YI06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YO0x YO0u YK14 YI04 YI06.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Regs6ss RegisterBridge ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger ReaderRes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memset_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import fuzz_free_c pj_free_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger ReaderRes memset_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import fuzz_free_c pj_free_c ContractCF FrameCF
+  ReaderResCF.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF ReaderResCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS KindBGlueCF.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
 Definition seg_lo_hi (lo hi : Z) : bool :=
@@ -67,15 +77,15 @@ Proof.
   change (2 ^ 6) with 64. change (2 ^ 3) with 8. rewrite !unsigned_lit by lia. lia.
 Qed.
 
-Lemma pf_sltu_pos : forall z, 0 < z < 2 ^ 64 -> lib.Lib.PropExec.v_sltu (Z_to_bv 64 0) (Z_to_bv 64 z) = Z_to_bv 64 1.
+Lemma pf_sltu_pos : forall z, 0 < z < 2 ^ 64 -> OSSVerify.Common.Lib.PropExec.v_sltu (Z_to_bv 64 0) (Z_to_bv 64 z) = Z_to_bv 64 1.
 Proof.
-  intros z Hz. unfold lib.Lib.PropExec.v_sltu, lib.Lib.PropExec.c_ltu. rewrite bltu_lit by lia.
+  intros z Hz. unfold OSSVerify.Common.Lib.PropExec.v_sltu, OSSVerify.Common.Lib.PropExec.c_ltu. rewrite bltu_lit by lia.
   replace (0 <? z) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity.
 Qed.
 
-Lemma pf_sltiu_nz : forall z, 0 < z < 2 ^ 64 -> lib.Lib.PropExec.v_sltiu (Z_to_bv 64 z) 1 = Z_to_bv 64 0.
+Lemma pf_sltiu_nz : forall z, 0 < z < 2 ^ 64 -> OSSVerify.Common.Lib.PropExec.v_sltiu (Z_to_bv 64 z) 1 = Z_to_bv 64 0.
 Proof.
-  intros z Hz. unfold lib.Lib.PropExec.v_sltiu. rewrite unsigned_lit by lia. change (bv_wrap 64 1) with 1.
+  intros z Hz. unfold OSSVerify.Common.Lib.PropExec.v_sltiu. rewrite unsigned_lit by lia. change (bv_wrap 64 1) with 1.
   replace (z <? 1) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
 Qed.
 
@@ -83,7 +93,7 @@ Lemma pf_land7 : forall x, Z.land x 7 = x mod 8.
 Proof. intros x. change 7 with (Z.ones 3). rewrite Z.land_ones by lia. reflexivity. Qed.
 
 Lemma pf_ovf_ok : forall i, 0 <= i -> 56 * i < 2 ^ 62 ->
-  lib.Lib.PropExec.v_sltu (Z_to_bv 64 0)
+  OSSVerify.Common.Lib.PropExec.v_sltu (Z_to_bv 64 0)
     (Z_to_bv 64 (Z.lxor (bv_unsigned (Z_to_bv 64 (Z.shiftr (bv_signed (Z_to_bv 64 i) * 56) 64)))
                         (bv_unsigned (Z_to_bv 64 (Z.shiftr (bv_signed (Z_to_bv 64 (56 * i))) 63))))) =
   Z_to_bv 64 0.
@@ -91,7 +101,7 @@ Proof.
   intros i Hi Hi2. rewrite (pf_signed_lit i) by lia. rewrite (pf_signed_lit (56 * i)) by lia.
   rewrite !Z.shiftr_div_pow2 by lia. rewrite (Z.div_small (i * 56)) by lia. rewrite (Z.div_small (56 * i)) by lia.
   rewrite !unsigned_lit by lia. change (Z.lxor 0 0) with 0.
-  unfold lib.Lib.PropExec.v_sltu, lib.Lib.PropExec.c_ltu. rewrite bltu_lit by lia. reflexivity.
+  unfold OSSVerify.Common.Lib.PropExec.v_sltu, OSSVerify.Common.Lib.PropExec.c_ltu. rewrite bltu_lit by lia. reflexivity.
 Qed.
 
 Ltac rk_tac :=
@@ -111,7 +121,7 @@ Lemma ka_null : forall ra sp gp tp t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 
   rw_cells rsegs m (bv_unsigned sp + -48) [CB 48 junk] ->
   evt rsegs (fun ms => exists m', ms = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 0) a1 a2 a3 a4 a5 a6 a7 s2 s3
       s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) F (ret_pc ra) fc None m' (seg_rom rsegs) /\
-      lib.Lib.Frame.munch [(bv_unsigned sp + -48, bv_unsigned sp)] m m' /\ lib.Lib.Frame.wmono rsegs m m')
+      OSSVerify.Common.Lib.Frame.munch [(bv_unsigned sp + -48, bv_unsigned sp)] m m' /\ OSSVerify.Common.Lib.Frame.wmono rsegs m m')
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 0) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
       F (Z_to_bv 64 PJ_FREE) fc None m (seg_rom rsegs)).
 Proof.
@@ -167,7 +177,7 @@ Lemma ka_entry : forall ra sp gp tp t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4
       getr R (Z_to_bv 5 10) = Z_to_bv 64 kids /\
       rkeep R (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 v) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
         t3 t4 t5 t6) /\
-      lib.Lib.Frame.munch [(bv_unsigned sp + -48, bv_unsigned sp)] m m' /\ lib.Lib.Frame.wmono rsegs m m' /\
+      OSSVerify.Common.Lib.Frame.munch [(bv_unsigned sp + -48, bv_unsigned sp)] m m' /\ OSSVerify.Common.Lib.Frame.wmono rsegs m m' /\
       rw_cells rsegs m' (bv_unsigned sp + -48) [C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra] /\
       (n = 0 /\ pc' = Z_to_bv 64 FUZZ_FREE /\ getr R (Z_to_bv 5 1) = Z_to_bv 64 0x148a8 \/
        n <> 0 /\ pc' = Z_to_bv 64 PJ_FREE /\ getr R (Z_to_bv 5 1) = Z_to_bv 64 0x14864 /\
@@ -292,7 +302,7 @@ Proof.
     exists R, pc'. split; [exact E|]. split; [exact H2|]. split; [exact H8|]. split; [|exact HB].
     eapply rkeep_trans; [exact HK|]. rk_tac.
   - apply Z.eqb_neq in HY. specialize (RX HY). specialize (Hy8 HY).
-    step. rewrite (unsigned_lit keys) by lia. rewrite (lib.Lib.ZBridge.zb_lxor_ones keys) by lia.
+    step. rewrite (unsigned_lit keys) by lia. rewrite (OSSVerify.Common.Lib.ZBridge.zb_lxor_ones keys) by lia.
     step. rewrite bltu_lit by lia. if_false.
     step. step. rewrite (unsigned_lit (8 * i + keys)) by lia. rewrite pf_land7.
     replace (8 * i + keys) with (keys + i * 8) by lia. rewrite Z.mod_add, Hy8 by lia.
@@ -362,13 +372,13 @@ Proof.
   split; [rg_tac|]. split; [rg_tac|]. split; [rg_tac|]. split; [rg_tac|]. rk_tac.
 Qed.
 
-Lemma pf_wx : U.MemNorm.wx_apart rsegs = true.
+Lemma pf_wx : MemNorm.wx_apart rsegs = true.
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma ka_memset : memset_contract ->
   forall ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
     (F : bvmap 5 word) fc m v,
-  U.MemNorm.ro_agree rsegs m -> 0 <= v -> v + 56 <= 2 ^ 64 ->
+  MemNorm.ro_agree rsegs m -> 0 <= v -> v + 56 <= 2 ^ 64 ->
   (forall i, 0 <= i < 56 -> ro_addr rsegs (Z_to_bv 64 (v + i)) = false) ->
   stk rsegs m v (v + 56) ->
   evt rsegs (fun ms => exists R m', ms = MS R F (ret_pc ra) fc None m' (seg_rom rsegs) /\
@@ -376,8 +386,8 @@ Lemma ka_memset : memset_contract ->
         s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) /\
       getr R (Z_to_bv 5 2) = sp /\ getr R (Z_to_bv 5 8) = s0 /\ getr R (Z_to_bv 5 9) = s1 /\
       getr R (Z_to_bv 5 18) = s2 /\ getr R (Z_to_bv 5 19) = s3 /\ getr R (Z_to_bv 5 20) = s4 /\
-      lib.Lib.Frame.munch [(v, v + 56)] m m' /\ lib.Lib.Frame.wmono rsegs m m' /\
-      bytes_at rsegs m' v (repeat (Z_to_bv 8 0) 56) /\ wr_at rsegs m' v 56 /\ U.MemNorm.ro_same rsegs m m')
+      OSSVerify.Common.Lib.Frame.munch [(v, v + 56)] m m' /\ OSSVerify.Common.Lib.Frame.wmono rsegs m m' /\
+      bytes_at rsegs m' v (repeat (Z_to_bv 8 0) 56) /\ wr_at rsegs m' v 56 /\ MemNorm.ro_same rsegs m m')
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 v) (Z_to_bv 64 0) (Z_to_bv 64 56) a3 a4 a5 a6 a7
       s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) F (Z_to_bv 64 MEMSET) fc None m (seg_rom rsegs)).
 Proof.
@@ -385,18 +395,18 @@ Proof.
     HRO Hv Hv2 HNR ST.
   destruct (stk_carve rsegs m v (v + 56) 56 ST ltac:(lia)) as [_ [junk FR]].
   replace (v + 56 - Z.of_nat 56) with v in FR by lia.
-  pose proof (U.MemNorm.mem_rel_normalize rsegs m HRO) as HR.
-  assert (FRn : rw_cells rsegs (U.MemNorm.normalize rsegs m) (bv_unsigned (Z_to_bv 64 v))
+  pose proof (MemNorm.mem_rel_normalize rsegs m HRO) as HR.
+  assert (FRn : rw_cells rsegs (MemNorm.normalize rsegs m) (bv_unsigned (Z_to_bv 64 v))
                   [CB (Z.to_nat (bv_unsigned (Z_to_bv 64 56))) junk]).
   { rewrite !unsigned_lit by lia. destruct FR as [[Hwf Hb] Hw]. split; [split; [exact Hwf|]|].
-    - exact (U.MemNorm.bytes_at_normalize rsegs m v _ HRO Hb).
-    - apply (U.MemNorm.wr_at_norm rsegs m _ v _ HR Hw). intros i Hi. cbn [cells_size csize] in Hi.
+    - exact (MemNorm.bytes_at_normalize rsegs m v _ HRO Hb).
+    - apply (MemNorm.wr_at_norm rsegs m _ v _ HR Hw). intros i Hi. cbn [cells_size csize] in Hi.
       unfold wa. apply HNR. lia. }
   eapply evt_mono.
-  { apply (U.MemNorm.evt_normalize rsegs); [exact pf_wx | exact HRO |].
+  { apply (MemNorm.evt_normalize rsegs); [exact pf_wx | exact HRO |].
     exact (HMS ra sp gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 v) (Z_to_bv 64 0) (Z_to_bv 64 56) a3 a4 a5 a6 a7
-      s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc (U.MemNorm.normalize rsegs m) junk FRn
-      (U.MemNorm.mem_inv_normalize rsegs m)). }
+      s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc (MemNorm.normalize rsegs m) junk FRn
+      (MemNorm.mem_inv_normalize rsegs m)). }
   intros ms (s0' & Hpost & Hrel & Hro).
   destruct Hpost as (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m0' &
     -> & MU & WM & MI & RW).
@@ -408,13 +418,13 @@ Proof.
   split; [reflexivity|]. split; [rk_tac|].
   split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
   split; [reflexivity|].
-  split; [exact (U.MemNorm.munch_rel rsegs _ m _ mm m0' HR E8 Hro MU)|].
-  split; [exact (U.MemNorm.wmono_rel rsegs m _ mm m0' HR E8 Hro WM)|].
+  split; [exact (MemNorm.munch_rel rsegs _ m _ mm m0' HR E8 Hro MU)|].
+  split; [exact (MemNorm.wmono_rel rsegs m _ mm m0' HR E8 Hro WM)|].
   destruct RW as [[_ Hb] Hw]. cbn [cells_bytes cbytes app cells_size csize] in Hb, Hw. rewrite app_nil_r in Hb.
   change (Z.to_nat 56) with 56%nat in Hb, Hw.
   change (Z_to_bv 8 (bv_unsigned (Z_to_bv 64 0) mod 256)) with (Z_to_bv 8 0) in Hb.
-  split; [exact (proj2 (U.MemNorm.bytes_at_rel rsegs mm m0' v _ E8) Hb)|].
-  split; [exact (U.MemNorm.wr_at_rel rsegs mm m0' v _ E8 Hw)|].
+  split; [exact (proj2 (MemNorm.bytes_at_rel rsegs mm m0' v _ E8) Hb)|].
+  split; [exact (MemNorm.wr_at_rel rsegs mm m0' v _ E8 Hw)|].
   exact Hro.
 Qed.
 
@@ -489,17 +499,17 @@ Proof.
   - exact (pf_items_blocks m lblk _ ks _ _ _ _ IH HI b Hb).
 Qed.
 
-Lemma pf_bytes_agree : forall m m' a bs, lib.Lib.Mem.bytes_at segs m a bs ->
+Lemma pf_bytes_agree : forall m m' a bs, OSSVerify.Common.Lib.Mem.bytes_at segs m a bs ->
   (forall i, 0 <= i < Z.of_nat (length bs) -> mbyte segs m' (a + i) = mbyte segs m (a + i)) ->
-  lib.Lib.Mem.bytes_at segs m' a bs.
+  OSSVerify.Common.Lib.Mem.bytes_at segs m' a bs.
 Proof.
   intros m m' a bs (H1 & H2 & H3) HA. split; [exact H1|]. split; [exact H2|]. intros i Hi.
   rewrite <- (H3 i Hi). exact (HA (Z.of_nat i) ltac:(lia)).
 Qed.
 
-Lemma pf_stk_agree : forall m m' lo hi, lib.Lib.Frame.stk segs m lo hi ->
+Lemma pf_stk_agree : forall m m' lo hi, OSSVerify.Common.Lib.Frame.stk segs m lo hi ->
   (forall x, lo <= x < hi -> mbyte segs m' x = mbyte segs m x /\ (writable_at segs m x <-> writable_at segs m' x)) ->
-  lib.Lib.Frame.stk segs m' lo hi.
+  OSSVerify.Common.Lib.Frame.stk segs m' lo hi.
 Proof.
   intros m m' lo hi (H1 & H2 & H3) HA. split; [exact H1|]. split; [exact H2|]. intros a Ha.
   destruct (H3 a Ha) as [Hw (b & Hb)]. destruct (HA a Ha) as [Hm Hwr]. split.
@@ -511,7 +521,7 @@ Lemma pf_u64_agree : forall m m' a x, pj_u64 segs m a x ->
   (forall y, a <= y < a + 8 -> mbyte segs m' y = mbyte segs m y) -> pj_u64 segs m' a x.
 Proof.
   intros m m' a x (Hx & HB) HA. split; [exact Hx|]. apply (pf_bytes_agree m); [exact HB|].
-  rewrite lib.Lib.Mem.length_le8. intros i Hi. apply HA. lia.
+  rewrite OSSVerify.Common.Lib.Mem.length_le8. intros i Hi. apply HA. lia.
 Qed.
 
 Lemma pf_hdr_agree : forall m m' p ty num str kids keys n cap, pj_hdr segs m p ty num str kids keys n cap ->
@@ -521,7 +531,7 @@ Proof.
   intros m m' p ty num str kids keys n cap ((Hal & Hst) & (Ht & Bt) & H1 & H2 & H3 & H4 & H5 & H6) HA.
   assert (HM : forall y, p <= y < p + 56 -> mbyte segs m' y = mbyte segs m y) by (intros y Hy; exact (proj1 (HA y Hy))).
   split; [split; [exact Hal | exact (pf_stk_agree m m' p (p + 56) Hst HA)]|].
-  split; [split; [exact Ht|]; apply (pf_bytes_agree m); [exact Bt|]; rewrite lib.Lib.Mem.length_le4; intros i Hi; apply HM; lia|].
+  split; [split; [exact Ht|]; apply (pf_bytes_agree m); [exact Bt|]; rewrite OSSVerify.Common.Lib.Mem.length_le4; intros i Hi; apply HM; lia|].
   split; [apply (pf_u64_agree m); [exact H1 | intros y Hy; apply HM; lia]|].
   split; [apply (pf_u64_agree m); [exact H2 | intros y Hy; apply HM; lia]|].
   split; [apply (pf_u64_agree m); [exact H3 | intros y Hy; apply HM; lia]|].
@@ -638,7 +648,7 @@ Lemma pf_blocks_disj : forall L A mem md a1 n1 a2 n2, MR L A mem md ->
 Proof.
   intros L A mem md a1 n1 a2 n2 HM H1 H2 Hne Hn1 Hn2.
   pose proof (mr_blocks_disjoint _ _ (aa_laws API) L A mem md HM) as HP.
-  destruct (U.Reusable.YI06.pairwise_in2 _ _ _ _ HP H1 H2 Hne) as [Hd|Hd]; unfold ranges_disjoint in Hd; cbn in Hd; lia.
+  destruct (Reusable.YI06.pairwise_in2 _ _ _ _ HP H1 H2 Hne) as [Hd|Hd]; unfold ranges_disjoint in Hd; cbn in Hd; lia.
 Qed.
 
 Lemma pf_lraw : forall L A mem Lam peak cnt fail a k, ledger B L A mem Lam peak cnt fail -> In (a, k) Lam ->
@@ -654,7 +664,7 @@ Proof.
   intros L A mem Lam peak cnt fail a k k' (_ & _ & _ & _ & HN & _) H1 H2. exact (pf_nodup_fst Lam a k k' HN H1 H2).
 Qed.
 
-Lemma pf_mbyte_munch : forall W m m' a, lib.Lib.Frame.munch W m m' -> 0 <= a < 2 ^ 64 -> lib.Lib.Frame.outside W a ->
+Lemma pf_mbyte_munch : forall W m m' a, OSSVerify.Common.Lib.Frame.munch W m m' -> 0 <= a < 2 ^ 64 -> OSSVerify.Common.Lib.Frame.outside W a ->
   mbyte segs m' a = mbyte segs m a /\ (writable_at segs m a <-> writable_at segs m' a).
 Proof.
   intros W m m' a H Ha Ho. assert (E : m' (Z_to_bv 64 a) = m (Z_to_bv 64 a)).
@@ -741,7 +751,7 @@ Proof.
   intros L A mem md a HM Hs. pose proof (mr_owned_low _ _ (aa_laws API) L A mem md a HM (or_intror Hs)). lia.
 Qed.
 
-Lemma pf_out1 : forall lo hi x, x < lo \/ hi <= x -> lib.Lib.Frame.outside [(lo, hi)] x.
+Lemma pf_out1 : forall lo hi x, x < lo \/ hi <= x -> OSSVerify.Common.Lib.Frame.outside [(lo, hi)] x.
 Proof. intros lo hi x H. cbn. split; [lia | exact I]. Qed.
 
 Lemma pf_blk_range : forall L A mem md a k, MR L A mem md -> In (a, k) (blocks L A) ->
@@ -768,8 +778,8 @@ Qed.
 Lemma pf_present_wr : forall mem a, present mem a -> writable_at segs mem a.
 Proof. intros mem a (b & Hb). unfold writable_at, wview. rewrite Hb. discriminate. Qed.
 
-Lemma pf_MR_munch : forall L A mem mem' md W, MR L A mem md -> lib.Lib.Frame.munch W mem mem' ->
-  (forall x, 0 <= x < alloc_ceiling -> lib.Lib.Frame.outside W x) -> MR L A mem' md.
+Lemma pf_MR_munch : forall L A mem mem' md W, MR L A mem md -> OSSVerify.Common.Lib.Frame.munch W mem mem' ->
+  (forall x, 0 <= x < alloc_ceiling -> OSSVerify.Common.Lib.Frame.outside W x) -> MR L A mem' md.
 Proof.
   intros L A mem mem' md W HM Hm HW. pose proof alloc_ceiling_lt as Hc.
   assert (Heq : forall x, 0 <= x < alloc_ceiling -> mem' (Z_to_bv 64 x) = mem (Z_to_bv 64 x)).
@@ -805,7 +815,7 @@ Proof.
   split; [exact HM|]. split; [exact HW|]. split; [exact HB|]. split; [apply layout_le_refl|].
   split; [tauto|]. split; [intros _ i _; reflexivity|]. split; [lia|]. split; [intros p n Hin _; exact Hin|].
   split; [intros p n _ _; reflexivity|]. split; [intros r _; apply Hg|].
-  split; [exists (m_vmmaps md); apply U.Reusable.YI06.with_vmmaps_self|].
+  split; [exists (m_vmmaps md); apply Reusable.YI06.with_vmmaps_self|].
   split; [intros; split; [reflexivity | tauto]|]. split; [intros; split; [reflexivity | tauto]|].
   split; [intros; reflexivity|].
   intros a [Ha|Ha]; [apply HSW; exact Ha | apply HEW; exact Ha].
@@ -820,7 +830,7 @@ Definition rmk (regs : bvmap 5 word) : bvmap 5 word :=
     (getr regs 22) (getr regs 23) (getr regs 24) (getr regs 25) (getr regs 26) (getr regs 27) (getr regs 28)
     (getr regs 29) (getr regs 30) (getr regs 31).
 
-Lemma pf_getr_eqv : forall R R', lib.Lib.Regs6ss.xregs_eqv R R' -> forall r, getr R' r = getr R r.
+Lemma pf_getr_eqv : forall R R', OSSVerify.Common.Lib.Regs6ss.xregs_eqv R R' -> forall r, getr R' r = getr R r.
 Proof.
   intros R R' H r. unfold getr. destruct (bv_eqb r 0) eqn:E; [reflexivity|].
   symmetry. apply H. rewrite <- bv_eqb0_is_x0. exact E.
@@ -859,7 +869,7 @@ Lemma pf_g19 : forall R, getr R 19 = getr R (Z_to_bv 5 19). Proof. reflexivity. 
 Lemma pf_g20 : forall R, getr R 20 = getr R (Z_to_bv 5 20). Proof. reflexivity. Qed.
 
 Lemma pf_rmk_getr : forall regs r, getr (rmk regs) r = getr regs r.
-Proof. intros regs r. apply pf_getr_eqv. exact (lib.Lib.Regs6ss.mkR_of_eqv regs). Qed.
+Proof. intros regs r. apply pf_getr_eqv. exact (OSSVerify.Common.Lib.Regs6ss.mkR_of_eqv regs). Qed.
 
 Lemma pf_mod2_land : forall x, (x mod 2 ^ 64) mod 2 = x mod 2.
 Proof.
@@ -880,7 +890,7 @@ Proof.
   assert (Hz : bv_unsigned k = Z.land (bv_unsigned k) (-2) mod 2 ^ 64).
   { rewrite <- Hk at 1. rewrite Z_to_bv_unsigned, Z.add_0_r. reflexivity. }
   assert (Hm : bv_unsigned k mod 2 = 0) by (rewrite Hz, pf_mod2_land; apply pf_land_m2).
-  rewrite <- (lib.Lib.MState.Z_to_bv_bv_unsigned k). apply lib.Lib.MState.ret_pc_even; [exact Hr | exact Hm].
+  rewrite <- (OSSVerify.Common.Lib.MState.Z_to_bv_bv_unsigned k). apply OSSVerify.Common.Lib.MState.ret_pc_even; [exact Hr | exact Hm].
 Qed.
 
 Section Glue.
@@ -890,7 +900,7 @@ Local Notation segs := (ms_segs B).
 
 Lemma pf_run : forall regs pc mem md (Kp : bvmap 5 word -> word -> (word -> option byte) -> Prop) (P : config -> Prop),
   m_halted md = None -> m_vm_lazy md = [] ->
-  lib.Lib.Exec.evt segs (fun ms => exists R pc' mem', ms = MS R fp_regs pc' fp_csr None mem' (seg_rom segs) /\ Kp R pc' mem')
+  OSSVerify.Common.Lib.Exec.evt segs (fun ms => exists R pc' mem', ms = MS R fp_regs pc' fp_csr None mem' (seg_rom segs) /\ Kp R pc' mem')
     (MS (rmk regs) fp_regs pc fp_csr None mem (seg_rom segs)) ->
   (forall R pc' mem' regs', Kp R pc' mem' -> (forall r, getr regs' r = getr R r) ->
      SR segs (mkCfg (mkst regs' pc' mem' (seg_rom segs)) md) P) ->
@@ -943,7 +953,7 @@ Qed.
 Lemma z_ceil : 140735332483072 <= alloc_ceiling < 2 ^ 47.
 Proof. pose proof alloc_ceiling_value. pose proof alloc_ceiling_lt. lia. Qed.
 
-Lemma z_stk0 : lib.Lib.Frame.stk rsegs mem0 (sp0 - 48) sp0.
+Lemma z_stk0 : OSSVerify.Common.Lib.Frame.stk rsegs mem0 (sp0 - 48) sp0.
 Proof.
   destruct z_pre as (_ & _ & _ & _ & _ & _ & _ & HW & _).
   pose proof z_sp as (_ & Hsp & Hsp2). pose proof z_ceil. pose proof z_K as HK0. unfold ALLOC_STACK in HK0.
@@ -957,8 +967,8 @@ Proof.
   exfalso. pose proof (pf_img_bound B z_seg a (pf_find_img B z_seg a seg Fs)). lia.
 Qed.
 
-Lemma z_ro_munch : forall memc memc', lib.Lib.Frame.munch [(sp0 - 48, sp0)] memc memc' ->
-  U.MemNorm.ro_same segs memc memc'.
+Lemma z_ro_munch : forall memc memc', OSSVerify.Common.Lib.Frame.munch [(sp0 - 48, sp0)] memc memc' ->
+  MemNorm.ro_same segs memc memc'.
 Proof.
   intros memc memc' Hmu a Ha. apply Hmu. rewrite z_seg in Ha. unfold ro_addr in Ha.
   destruct (find_segment rsegs (bv_unsigned a) 1) as [sg|] eqn:Fs; [|discriminate].
@@ -988,7 +998,7 @@ Proof.
   apply Hwa; [exact K3|]. intros j Hj. apply HA. lia.
 Qed.
 
-Lemma z_post : forall mem' regs', lib.Lib.Frame.munch [(sp0 - 48, sp0)] mem0 mem' -> lib.Lib.Frame.wmono segs mem0 mem' ->
+Lemma z_post : forall mem' regs', OSSVerify.Common.Lib.Frame.munch [(sp0 - 48, sp0)] mem0 mem' -> OSSVerify.Common.Lib.Frame.wmono segs mem0 mem' ->
   (forall r, getr regs' r = getr regs0 r) ->
   rpost B API K L0 A0 regs0 mem0 md0 (pj_free_writes 0 []) (freed []) L0 A0 regs' mem' md0 /\
   rd_cells B mem' /\ ledger B L0 A0 mem' Lam0 peak cnt fail.
@@ -996,10 +1006,10 @@ Proof.
   intros mem' regs' Hmu Hwm Hg.
   pose proof z_pre as (HM & HW & HB & _ & _ & _ & _ & HSW & _ & HEW & _).
   pose proof z_sp as (_ & Hsp & Hsp2). pose proof z_ceil as Hc0. pose proof z_K as HK0. unfold ALLOC_STACK in HK0.
-  assert (Hout : forall x, 0 <= x < alloc_ceiling -> lib.Lib.Frame.outside [(sp0 - 48, sp0)] x)
+  assert (Hout : forall x, 0 <= x < alloc_ceiling -> OSSVerify.Common.Lib.Frame.outside [(sp0 - 48, sp0)] x)
     by (intros x Hx; apply pf_out1; lia).
   assert (HM' : MR L0 A0 mem' md0) by exact (pf_MR_munch B API L0 A0 mem0 mem' md0 _ HM Hmu Hout).
-  assert (HRO0 : U.MemNorm.ro_agree segs mem0)
+  assert (HRO0 : MemNorm.ro_agree segs mem0)
     by (destruct HENV as (_ & _ & _ & _ & _ & _ & _ & _ & _ & (H & _)); exact H).
   split.
   { split; [exact HM'|]. split; [exact HW|]. split; [exact HB|]. split; [apply layout_le_refl|].
@@ -1010,7 +1020,7 @@ Proof.
       exact (proj1 (pf_mbyte_munch B _ mem0 mem' (ms_libc B + 8 + i) Hmu ltac:(lia) (Hout (ms_libc B + 8 + i) ltac:(lia)))). }
     split; [lia|]. split; [intros p n Hin _; exact Hin|].
     split; [intros p n _ _; reflexivity|]. split; [intros r _; apply Hg|].
-    split; [exists (m_vmmaps md0); apply U.Reusable.YI06.with_vmmaps_self|].
+    split; [exists (m_vmmaps md0); apply Reusable.YI06.with_vmmaps_self|].
     split.
     { intros a Ha Hs _. apply (pf_mbyte_munch B _ mem0 mem' a Hmu ltac:(lia)). apply pf_out1.
       destruct (Z_lt_le_dec a (sp0 - 48)) as [Hw|Hw]; [left; exact Hw|].
@@ -1024,7 +1034,7 @@ Proof.
       exact (proj1 (pf_mbyte_munch B _ mem0 mem' (ptr_addr L0 p + i) Hmu ltac:(lia) (Hout (ptr_addr L0 p + i) ltac:(lia)))). }
     intros a [Ha|Ha]; unfold writable_at; apply Hwm; [apply HSW | apply HEW]; exact Ha. }
   split.
-  { split; [exact (U.MemNorm.ro_agree_same segs mem0 mem' HRO0 (z_ro_munch mem0 mem' Hmu))|].
+  { split; [exact (MemNorm.ro_agree_same segs mem0 mem' HRO0 (z_ro_munch mem0 mem' Hmu))|].
     destruct (ax_statics AX L0 A0 mem' md0 HM') as (Hg1 & (g & _ & Hg2) & _). split; [exact Hg1 | exists g; exact Hg2]. }
   apply (z_ledger_low mem' HM). intros x Hx.
   exact (proj1 (pf_mbyte_munch B _ mem0 mem' x Hmu ltac:(lia) (Hout x Hx))).
@@ -1043,11 +1053,11 @@ Proof.
   pose proof z_sp as (_ & Hsp0 & Hsp2). pose proof z_K as HK0. unfold ALLOC_STACK in HK0. pose proof z_ceil as Hc0.
   assert (H48 : Z.of_nat 48 = 48) by reflexivity.
   assert (Hle : sp0 - 48 <= sp0 - Z.of_nat 48) by (rewrite H48; lia).
-  destruct (lib.Lib.Frame.stk_carve rsegs mem0 (sp0 - 48) sp0 48 z_stk0 Hle) as (_ & junk & Hjunk).
+  destruct (OSSVerify.Common.Lib.Frame.stk_carve rsegs mem0 (sp0 - 48) sp0 48 z_stk0 Hle) as (_ & junk & Hjunk).
   rewrite H48 in Hjunk.
   apply (pf_run B regs0 (Z_to_bv 64 PJ_FREE) mem0 md0
     (fun R pc' mem' => pc' = getr regs0 1 /\ (forall r, getr R r = getr regs0 r) /\
-       lib.Lib.Frame.munch [(sp0 - 48, sp0)] mem0 mem' /\ lib.Lib.Frame.wmono rsegs mem0 mem') _ Hh Hl).
+       OSSVerify.Common.Lib.Frame.munch [(sp0 - 48, sp0)] mem0 mem' /\ OSSVerify.Common.Lib.Frame.wmono rsegs mem0 mem') _ Hh Hl).
   - rewrite z_seg. unfold rmk. rewrite HA0.
     eapply evt_mono.
     { eapply ka_null with (junk := junk).
@@ -1061,7 +1071,7 @@ Proof.
     unfold spZ. replace (bv_unsigned (getr regs0 2) - 48) with (bv_unsigned (getr regs0 2) + -48) by lia. exact Hmu.
   - intros R pc' mem' regs' (-> & HR & Hmu & Hwm) Hg. apply SR_ret.
     assert (Hg' : forall r, getr regs' r = getr regs0 r) by (intros r; rewrite Hg; apply HR).
-    assert (Hwm' : lib.Lib.Frame.wmono segs mem0 mem') by (rewrite z_seg; exact Hwm).
+    assert (Hwm' : OSSVerify.Common.Lib.Frame.wmono segs mem0 mem') by (rewrite z_seg; exact Hwm).
     destruct (z_post mem' regs' Hmu Hwm' Hg') as (HRP & Hrd & HL').
     exists L0, A0, regs', mem', md0, Lam0. split; [reflexivity|].
     split; [exact HRP|]. split; [exact Hrd|]. split; [apply Permutation_refl|]. split; [exact HL'|].
@@ -1080,7 +1090,7 @@ Definition pjf_at {fx : YK11.FPState} {rc : YM05.RunCeil} (B : malloc_syms) (API
     getr regs 10 = Z_to_bv 64 v ->
     (v = 0 /\ D = [] \/
      v <> 0 /\ pj_fd (ms_segs B) mem (lin Lam) d v D /\ rplace B L A Lam regs mem v /\
-     lib.Lib.Frame.disjoint_from [(v, v + 56)] (spZ regs - PJ_FREE_K d) (PJ_FREE_K d)) ->
+     OSSVerify.Common.Lib.Frame.disjoint_from [(v, v + 56)] (spZ regs - PJ_FREE_K d) (PJ_FREE_K d)) ->
     SR (ms_segs B) (mkCfg (mkst regs (Z_to_bv 64 PJ_FREE) mem (seg_rom (ms_segs B))) md)
       (fun c' => exists L' A' regs' mem' md' Lam',
          c' = mkCfg (mkst regs' (getr regs 1) mem' (seg_rom (ms_segs B))) md' /\
@@ -1192,7 +1202,7 @@ Proof.
   destruct n_pre as (HM & HW & HB & _ & _ & _ & _ & HSW & _ & HEW & _).
   split; [exact HM|]. split; [exact HW|]. split; [exact HB|]. split; [apply layout_le_refl|].
   split; [tauto|]. split; [lia|]. split; [intros p m H _; exact H|].
-  split; [exists (m_vmmaps md0); apply U.Reusable.YI06.with_vmmaps_self|].
+  split; [exists (m_vmmaps md0); apply Reusable.YI06.with_vmmaps_self|].
   split; [intros; split; [reflexivity | tauto]|]. split; [intros; split; [reflexivity | tauto]|].
   split; [intros; reflexivity|]. split; [|intros; reflexivity].
   intros a [Ha|Ha]; [apply HSW; exact Ha | apply HEW; exact Ha].
@@ -1215,18 +1225,18 @@ Proof.
 Qed.
 
 Lemma rrel_store : forall Lc Ac memc mdc memc', rrel Lc Ac memc mdc ->
-  lib.Lib.Frame.munch [(sp0 - 48, sp0)] memc memc' -> lib.Lib.Frame.wmono segs memc memc' -> rrel Lc Ac memc' mdc.
+  OSSVerify.Common.Lib.Frame.munch [(sp0 - 48, sp0)] memc memc' -> OSSVerify.Common.Lib.Frame.wmono segs memc memc' -> rrel Lc Ac memc' mdc.
 Proof.
   intros Lc Ac memc mdc memc' HR Hmu Hwm. pose proof HR as (HM & HW & HB & HL & HI & HLn & Hk & Hmd & HH & HG & HU & HSW & HAV).
   pose proof n_sp as (_ & Hsp & Hsp2). pose proof n_K as HKK. pose proof n_ceil as Hc. unfold ALLOC_STACK in HKK.
-  assert (Hout : forall x, 0 <= x < alloc_ceiling -> lib.Lib.Frame.outside [(sp0 - 48, sp0)] x)
+  assert (Hout : forall x, 0 <= x < alloc_ceiling -> OSSVerify.Common.Lib.Frame.outside [(sp0 - 48, sp0)] x)
     by (intros x Hx; apply pf_out1; lia).
   split; [exact (pf_MR_munch B API Lc Ac memc memc' mdc _ HM Hmu Hout)|].
   split; [exact HW|]. split; [exact HB|]. split; [exact HL|]. split; [exact HI|]. split; [exact HLn|].
   split; [exact Hk|]. split; [exact Hmd|].
   split.
   { intros a Ha Hs He. destruct (HH a Ha Hs He) as [E1 E2].
-    assert (Ho : lib.Lib.Frame.outside [(sp0 - 48, sp0)] a).
+    assert (Ho : OSSVerify.Common.Lib.Frame.outside [(sp0 - 48, sp0)] a).
     { apply pf_out1. destruct (Z_lt_le_dec a (sp0 - 48)) as [Hw|Hw]; [left; exact Hw|].
       destruct (Z_lt_le_dec a sp0) as [Hw'|Hw']; [exfalso; apply Hs; left; lia | right; exact Hw']. }
     destruct (pf_mbyte_munch B _ memc memc' a Hmu ltac:(lia) Ho) as [F1 F2]. split; [congruence | tauto]. }
@@ -1292,7 +1302,7 @@ Proof.
     rewrite (rrel_ptr Lc Ac memc mdc q m HR Hq). intro Eq. injection Eq as E1 E2. apply Hf. unfold freed.
     replace (ptr_addr L0 q + 16) with p by lia. replace (m - 16) with k by lia. exact HpD. }
   split.
-  { destruct Hmd as (vm & ->). destruct Hmd' as (vm' & ->). exists vm'. apply U.Reusable.YI06.with_vmmaps_twice. }
+  { destruct Hmd as (vm & ->). destruct Hmd' as (vm' & ->). exists vm'. apply Reusable.YI06.with_vmmaps_twice. }
   split.
   { intros a Ha Hs He. destruct (HH a Ha Hs He) as [E1 E2].
     assert (Ho : ~ owned B Lc Ac a) by (intro Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM Ho); lia).
@@ -1323,7 +1333,7 @@ Proof.
     destruct (HF a (or_introl Hac) Ho Ho' Hs' (HnFW a (proj1 Hac))) as [_ F2].
     apply F2. apply HSW. left. exact Ha. }
   intros Hf. exfalso. destruct (pf_blk_user _ _ _ _ Hraw) as (q & Hq & _).
-  assert (Hi : st_init_done Ac = true) by exact (U.Reusable.YI04.init_done_of_block Ac (q, k + 16) HW Hq).
+  assert (Hi : st_init_done Ac = true) by exact (Reusable.YI04.init_done_of_block Ac (q, k + 16) HW Hq).
   rewrite (Hin Hi) in Hf. discriminate.
 Qed.
 
@@ -1352,7 +1362,7 @@ Proof.
   { intros q m Hq Hf. apply Hk'; [apply Hk; assumption|].
     rewrite (rrel_ptr Lc Ac memc mdc q m HR Hq). intro Hf1. apply Hf. apply HDs. exact Hf1. }
   split.
-  { destruct Hmd as (vm & ->). destruct Hmd' as (vm' & ->). exists vm'. apply U.Reusable.YI06.with_vmmaps_twice. }
+  { destruct Hmd as (vm & ->). destruct Hmd' as (vm' & ->). exists vm'. apply Reusable.YI06.with_vmmaps_twice. }
   split.
   { intros a Ha Hs He. destruct (HH a Ha Hs He) as [E1 E2].
     destruct (HF a Ha (HSC a Hs) (fun Hw => He (HFE a Hw))) as [F1 F2].
@@ -1437,7 +1447,7 @@ Definition cur (ik iy : nat) (Lc : layout) (Ac : astate) (memc : word -> option 
     (Lamc Dfr Dr R : list (Z * Z)) : Prop :=
   rrel Lc Ac memc mdc /\ ledger B Lc Ac memc Lamc peak cnt fail /\
   (exists Df, Permutation Dfr Df /\ rf_ok F Ac (rf_frees F b0 Df)) /\
-  U.MemNorm.ro_agree segs memc /\ Permutation D (Dfr ++ Dr ++ R) /\ Permutation Lamc (Dr ++ R ++ Rest0) /\
+  MemNorm.ro_agree segs memc /\ Permutation D (Dfr ++ Dr ++ R) /\ Permutation Lamc (Dr ++ R ++ Rest0) /\
   pf_items segs mem0 (lin Lam0) Pd ks (kids + 56 * Z.of_nat ik) (keys + 8 * Z.of_nat ik) (Z.to_nat n - ik) Dr /\
   (forall x, FP ik iy Dr x -> mbyte segs memc x = mbyte segs mem0 x /\ (writable_at segs mem0 x <-> writable_at segs memc x)) /\
   frm memc /\ vplace Lc Ac.
@@ -1781,7 +1791,7 @@ Proof.
         exact (proj2 (pf_blk_present B API Lc Ac memc mdc _ _ _ HM Hkraw Hj2)).
       + intro Hs. exact (Hni (pf_statics_img B n_seg _ Hs)).
       + intro Hs. destruct HENV as (_ & _ & Her & _). rewrite Her in Hs. exact (Hni (pf_errno_img B n_seg _ Hs)). }
-  assert (Hdj : lib.Lib.Frame.disjoint_from [(c, c + 56)] (spZ regs_c - PJ_FREE_K d') (PJ_FREE_K d')).
+  assert (Hdj : OSSVerify.Common.Lib.Frame.disjoint_from [(c, c + 56)] (spZ regs_c - PJ_FREE_K d') (PJ_FREE_K d')).
   { cbn. split; [right; rewrite Hsp; lia | exact I]. }
   assert (Hc0' : c <> 0) by lia.
   eapply SR_bind.
@@ -1861,7 +1871,7 @@ Qed.
 Lemma n_present_of_mrd : forall m x b, ~ in_img B x -> 0 <= x < 2 ^ 64 -> mrd rsegs m (wa x) = Some b -> present m x.
 Proof.
   intros m x b Hn Hx H. unfold mrd in H. destruct (m (wa x)) as [b'|] eqn:E; [exists b'; exact E|].
-  exfalso. apply Hn. cbv beta iota delta [lib.Lib.PropExec.seg_rom memory_read] in H.
+  exfalso. apply Hn. cbv beta iota delta [OSSVerify.Common.Lib.PropExec.seg_rom memory_read] in H.
   match type of H with context [find_segment rsegs ?a ?nn] =>
     assert (Ea : a = x) by (first [apply wa_unsigned | apply unsigned_lit]; lia);
     assert (En : nn = 1) by reflexivity;
@@ -1883,7 +1893,7 @@ Proof.
 Qed.
 
 Lemma rrel_final : forall Lc Ac memc mdc mem' regs',
-  rrel Lc Ac memc mdc -> vplace Lc Ac -> lib.Lib.Frame.munch [(v, v + 56)] memc mem' -> lib.Lib.Frame.wmono segs memc mem' ->
+  rrel Lc Ac memc mdc -> vplace Lc Ac -> OSSVerify.Common.Lib.Frame.munch [(v, v + 56)] memc mem' -> OSSVerify.Common.Lib.Frame.wmono segs memc mem' ->
   (forall i, 0 <= i < 56 -> present mem' (v + i)) -> regs_preserved regs0 regs' ->
   rpost B API K L0 A0 regs0 mem0 md0 E (freed D) Lc Ac regs' mem' mdc.
 Proof.
@@ -1892,7 +1902,7 @@ Proof.
   pose proof n_v as (Hv1 & Hv2 & _). pose proof n_ceil as Hc0.
   assert (Hout : forall x, ~ (v <= x < v + 56) -> 0 <= x < 2 ^ 64 ->
     mbyte segs mem' x = mbyte segs memc x /\ (writable_at segs memc x <-> writable_at segs mem' x)).
-  { intros x Hx Hr. assert (Ho : lib.Lib.Frame.outside [(v, v + 56)] x) by (apply pf_out1; lia).
+  { intros x Hx Hr. assert (Ho : OSSVerify.Common.Lib.Frame.outside [(v, v + 56)] x) by (apply pf_out1; lia).
     exact (pf_mbyte_munch B _ memc mem' x Hmu Hr Ho). }
   assert (Hpm : forall x, ~ (v <= x < v + 56) -> 0 <= x < 2 ^ 64 -> present memc x -> present mem' x).
   { intros x Hx Hr (bb & Hb). exists bb. rewrite (Hmu (Z_to_bv 64 x)); [exact Hb|].
@@ -1978,8 +1988,8 @@ Definition Qf (c' : config) : Prop :=
 
 Lemma T_fin_post : forall ik iy Lc Ac memc mdc Lamc Dfr mem' regs',
   cur ik iy Lc Ac memc mdc Lamc Dfr [] [] ->
-  lib.Lib.Frame.munch [(v, v + 56)] memc mem' -> lib.Lib.Frame.wmono rsegs memc mem' ->
-  bytes_at rsegs mem' v (repeat (Z_to_bv 8 0) 56) -> wr_at rsegs mem' v 56 -> U.MemNorm.ro_same rsegs memc mem' ->
+  OSSVerify.Common.Lib.Frame.munch [(v, v + 56)] memc mem' -> OSSVerify.Common.Lib.Frame.wmono rsegs memc mem' ->
+  bytes_at rsegs mem' v (repeat (Z_to_bv 8 0) 56) -> wr_at rsegs mem' v 56 -> MemNorm.ro_same rsegs memc mem' ->
   regs_preserved regs0 regs' ->
   Qf (mkCfg (mkst regs' (getr regs0 1) mem' (seg_rom segs)) mdc).
 Proof.
@@ -1996,17 +2006,17 @@ Proof.
     replace (v + Z.of_nat (Z.to_nat i)) with (v + i) in Hzi by lia.
     assert (Hr : 0 <= v + i < 2 ^ 64) by lia.
     exact (n_present_of_mrd mem' (v + i) _ Hni Hr Hzi). }
-  assert (Hwm' : lib.Lib.Frame.wmono segs memc mem') by (rewrite n_seg; exact Hwm).
+  assert (Hwm' : OSSVerify.Common.Lib.Frame.wmono segs memc mem') by (rewrite n_seg; exact Hwm).
   assert (HRP : rpost B API K L0 A0 regs0 mem0 md0 E (freed D) Lc Ac regs' mem' mdc)
     by exact (rrel_final Lc Ac memc mdc mem' regs' HR HVp Hmu Hwm' Hpr Hrp).
   pose proof HRP as (HM' & _).
   assert (Hout : forall x, ~ (v <= x < v + 56) -> 0 <= x < 2 ^ 64 -> mbyte segs mem' x = mbyte segs memc x).
-  { intros x Hx Hr. assert (Ho : lib.Lib.Frame.outside [(v, v + 56)] x) by (apply pf_out1; lia).
+  { intros x Hx Hr. assert (Ho : OSSVerify.Common.Lib.Frame.outside [(v, v + 56)] x) by (apply pf_out1; lia).
     exact (proj1 (pf_mbyte_munch B _ memc mem' x Hmu Hr Ho)). }
-  assert (Hro' : U.MemNorm.ro_same segs memc mem') by (rewrite n_seg; exact Hro).
+  assert (Hro' : MemNorm.ro_same segs memc mem') by (rewrite n_seg; exact Hro).
   exists Lc, Ac, regs', mem', mdc, Lamc. split; [reflexivity|]. split; [exact HRP|].
   split.
-  { split; [exact (U.MemNorm.ro_agree_same segs memc mem' HRO Hro')|].
+  { split; [exact (MemNorm.ro_agree_same segs memc mem' HRO Hro')|].
     destruct (ax_statics AX Lc Ac mem' mdc HM') as (Hg1 & (g & _ & Hg2) & _). split; [exact Hg1 | exists g; exact Hg2]. }
   assert (HL' : Permutation Lamc Rest0) by exact HPm.
   split; [exact (Permutation_trans HREST (Permutation_app_head D (Permutation_sym HL')))|].
@@ -2070,7 +2080,7 @@ Proof.
     split; [reflexivity|]. split; [reflexivity|]. split; [exact E1|].
     split.
     { rewrite E2, H2, unsigned_lit by lia. replace (spZ regs0 - 48 + 48) with (spZ regs0) by lia.
-      unfold spZ. apply lib.Lib.MState.Z_to_bv_bv_unsigned. }
+      unfold spZ. apply OSSVerify.Common.Lib.MState.Z_to_bv_bv_unsigned. }
     split; [exact E8|]. split; [exact E9|]. split; [exact E18|]. split; [exact E19|]. split; [exact E20|].
     split; [exact E10|]. split; [exact E11|]. split; [exact E12|].
     eapply rkeep_trans; [exact HK1|]. eapply rkeep_trans; [|exact HKc]. rk_tac. }
@@ -2080,8 +2090,8 @@ Proof.
        getr R (Z_to_bv 5 2) = getr regs0 2 /\ getr R (Z_to_bv 5 8) = getr regs0 8 /\
        getr R (Z_to_bv 5 9) = getr regs0 9 /\ getr R (Z_to_bv 5 18) = getr regs0 18 /\
        getr R (Z_to_bv 5 19) = getr regs0 19 /\ getr R (Z_to_bv 5 20) = getr regs0 20 /\
-       lib.Lib.Frame.munch [(v, v + 56)] memc mem' /\ lib.Lib.Frame.wmono rsegs memc mem' /\
-       bytes_at rsegs mem' v (repeat (Z_to_bv 8 0) 56) /\ wr_at rsegs mem' v 56 /\ U.MemNorm.ro_same rsegs memc mem')
+       OSSVerify.Common.Lib.Frame.munch [(v, v + 56)] memc mem' /\ OSSVerify.Common.Lib.Frame.wmono rsegs memc mem' /\
+       bytes_at rsegs mem' v (repeat (Z_to_bv 8 0) 56) /\ wr_at rsegs mem' v 56 /\ MemNorm.ro_same rsegs memc mem')
     Qf Hh Hl).
   { rewrite n_seg. unfold rmk.
     rewrite (pf_g10 regs1), (pf_g11 regs1), (pf_g12 regs1), (Hg1 (Z_to_bv 5 10)), (Hg1 (Z_to_bv 5 11)),
@@ -2089,7 +2099,7 @@ Proof.
     assert (Hst : stk rsegs memc v (v + 56)).
     { destruct HHD as ((_ & Hst0) & _). rewrite <- n_seg.
       apply (pf_stk_agree segs mem0 memc v (v + 56) Hst0). intros x Hx. apply HA. left. exact Hx. }
-    assert (HRO' : U.MemNorm.ro_agree rsegs memc) by (rewrite <- n_seg; exact HRO).
+    assert (HRO' : MemNorm.ro_agree rsegs memc) by (rewrite <- n_seg; exact HRO).
     eapply evt_mono.
     { exact (ka_memset MSC _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ memc v HRO' ltac:(lia) ltac:(lia) n_ro_v Hst). }
     intros ms (R & m' & -> & HK2 & G2 & G8 & G9 & G18 & G19 & G20 & Hmu & Hwm & Hz & Hwr & Hro).
@@ -2256,7 +2266,7 @@ Proof.
   assert (Hf : FP ik iy Dr y) by (left; lia). exact (proj1 (HA y Hf)).
 Qed.
 
-Lemma n_ro_munch : forall memc memc', lib.Lib.Frame.munch [(sp0 - 48, sp0)] memc memc' -> U.MemNorm.ro_same segs memc memc'.
+Lemma n_ro_munch : forall memc memc', OSSVerify.Common.Lib.Frame.munch [(sp0 - 48, sp0)] memc memc' -> MemNorm.ro_same segs memc memc'.
 Proof.
   intros memc memc' Hmu a Ha. apply Hmu. rewrite n_seg in Ha. unfold ro_addr in Ha.
   destruct (find_segment rsegs (bv_unsigned a) 1) as [sg|] eqn:Fs; [|discriminate].
@@ -2283,7 +2293,7 @@ Proof.
   apply (n_word_agree memc); [exact K3|]. intros j Hj. apply HA. lia.
 Qed.
 
-Lemma n_stk0 : lib.Lib.Frame.stk rsegs mem0 (sp0 - 48) sp0.
+Lemma n_stk0 : OSSVerify.Common.Lib.Frame.stk rsegs mem0 (sp0 - 48) sp0.
 Proof.
   destruct n_pre as (_ & _ & _ & _ & _ & _ & _ & HW & _).
   pose proof n_sp as (_ & Hsp & Hsp2). pose proof n_ceil. pose proof n_K as HK0. unfold ALLOC_STACK in HK0.
@@ -2586,14 +2596,14 @@ Proof using All.
   destruct (mr_model _ _ (aa_laws API) _ _ _ _ HM) as (Hh & Hl & _).
   pose proof n_sp as (Hal & Hsp0 & Hsp2). pose proof n_ceil as Hc0. pose proof n_K as HK0. unfold ALLOC_STACK in HK0.
   pose proof n_v as (Hv1 & Hv2 & Hv8). pose proof n_hdr_vals as (Hs0 & Hk0 & Hy0 & Hn0). pose proof n_vbelow as Hvb.
-  assert (HRO0 : U.MemNorm.ro_agree segs mem0)
+  assert (HRO0 : MemNorm.ro_agree segs mem0)
     by (destruct HENV as (_ & _ & _ & _ & _ & _ & _ & _ & _ & (H & _)); exact H).
   assert (H48 : Z.of_nat 48 = 48) by reflexivity.
   assert (Hle : sp0 - 48 <= sp0 - Z.of_nat 48) by (rewrite H48; lia).
-  destruct (lib.Lib.Frame.stk_carve rsegs mem0 (sp0 - 48) sp0 48 n_stk0 Hle) as (_ & junk & Hjunk).
+  destruct (OSSVerify.Common.Lib.Frame.stk_carve rsegs mem0 (sp0 - 48) sp0 48 n_stk0 Hle) as (_ & junk & Hjunk).
   rewrite H48 in Hjunk.
   apply (pf_run B regs0 (Z_to_bv 64 PJ_FREE) mem0 md0
-    (fun R pc' mem' => rsite R /\ lib.Lib.Frame.munch [(sp0 - 48, sp0)] mem0 mem' /\ lib.Lib.Frame.wmono rsegs mem0 mem' /\
+    (fun R pc' mem' => rsite R /\ OSSVerify.Common.Lib.Frame.munch [(sp0 - 48, sp0)] mem0 mem' /\ OSSVerify.Common.Lib.Frame.wmono rsegs mem0 mem' /\
        frm mem' /\
        (n = 0 /\ pc' = Z_to_bv 64 FUZZ_FREE /\ getr R (Z_to_bv 5 1) = Z_to_bv 64 0x148a8 /\
           getr R (Z_to_bv 5 10) = Z_to_bv 64 kids \/
@@ -2629,15 +2639,15 @@ Proof using All.
       split; [rewrite E18; reflexivity|]. split; [rewrite E19; reflexivity | exact E20]. }
 
   intros R pc' m' regs1 (Hs & Hmu & Hwm & Hfr & Hbr) Hg.
-  assert (Hwm' : lib.Lib.Frame.wmono segs mem0 m') by (rewrite n_seg; exact Hwm).
+  assert (Hwm' : OSSVerify.Common.Lib.Frame.wmono segs mem0 m') by (rewrite n_seg; exact Hwm).
   assert (Hlow : forall x, 0 <= x < alloc_ceiling -> mbyte segs m' x = mbyte segs mem0 x).
-  { intros x Hx. assert (Ho : lib.Lib.Frame.outside [(sp0 - 48, sp0)] x) by (apply pf_out1; lia).
+  { intros x Hx. assert (Ho : OSSVerify.Common.Lib.Frame.outside [(sp0 - 48, sp0)] x) by (apply pf_out1; lia).
     exact (proj1 (pf_mbyte_munch B _ mem0 m' x Hmu ltac:(lia) Ho)). }
   assert (Hc : cur 0 0 L0 A0 m' md0 Lam0 [] Di R0).
   { split; [exact (rrel_store L0 A0 mem0 md0 m' rrel_init Hmu Hwm')|].
     split; [exact (n_ledger_low L0 A0 mem0 md0 m' Lam0 HM HLED Hlow)|].
     split; [exists []; split; [apply perm_nil | exact HRES]|].
-    split; [exact (U.MemNorm.ro_agree_same segs mem0 m' HRO0 (n_ro_munch mem0 m' Hmu))|].
+    split; [exact (MemNorm.ro_agree_same segs mem0 m' HRO0 (n_ro_munch mem0 m' Hmu))|].
     split; [exact (Permutation_trans HP (pf_perm4 Ds Dk Dy Di))|].
     split.
     { rewrite app_assoc. eapply Permutation_trans; [exact HREST|]. apply Permutation_app_tail.
@@ -2646,7 +2656,7 @@ Proof using All.
     { replace (kids + 56 * Z.of_nat 0) with kids by lia. replace (keys + 8 * Z.of_nat 0) with keys by lia.
       rewrite Nat.sub_0_r. exact HIT. }
     split.
-    { intros x Hx. assert (Ho : lib.Lib.Frame.outside [(sp0 - 48, sp0)] x).
+    { intros x Hx. assert (Ho : OSSVerify.Common.Lib.Frame.outside [(sp0 - 48, sp0)] x).
       { apply pf_out1. destruct (n_FP_rng 0 0 Di x n_Di_sub Hx) as [Hr|Hr]; lia. }
       assert (Hr : 0 <= x < 2 ^ 64) by (destruct (n_FP_rng 0 0 Di x n_Di_sub Hx) as [Hr|Hr]; lia).
       exact (pf_mbyte_munch B _ mem0 m' x Hmu Hr Ho). }

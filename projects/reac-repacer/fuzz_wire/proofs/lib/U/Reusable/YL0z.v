@@ -5,14 +5,16 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 10 other modules in place of removed files with the same code; Reusable.YK0h and 29 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0k
   YK0n YM06 YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o
-  YO09 YO06 YN03 YL0e YL0f YL0g YI16 YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK0p YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YO09 YO06 YN03 YL0e YL0f YL0g YI16 YM05 YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
   YH03 YH02 YN3e YL07 YL01 YL08 YL0d YL02 YL0a YL00 YL04 YL0c YL09 YL05 YL0k YL0o YL0m YL0u YL0r YL0s YI06 YI14 YI5b
   YI5c YL0i YL06 YL03 YL0l YL0t GIWalk YL11 YL10 YL16 YL17 YL18 YL19 YL12 YL13 YL14 YL15.
 Import ListNotations.

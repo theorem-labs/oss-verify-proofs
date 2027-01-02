@@ -2,6 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFj0.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one long conjunction every goal gets only the facts that it needs; each goal of
+   two long conjunctions on ranges, and two bounds, get only the few facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -281,6 +286,8 @@ Proof.
 pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|zlia]. apply Z.mod_divide in Hv2 as [w Hw]; [|zlia].
 unfold Kv, SB. rewrite Hq, Hw. apply Z.mod_divide; [zlia|]. exists (q * 2048 + cl * 2 ^ 27 + w). zlia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma PAIRS_ok : pairwise_disjoint E0 REG0.
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9). pose proof derived_ranges as DR. pose proof Kv_range as HKR.
@@ -296,7 +303,18 @@ pose proof blocks_facts as (_ & _ & _ & _ & _ & _ & _ & _ & PT). unfold zdisjoin
 pose proof RZ_num as RZN. clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR HKR SI1 SI2 SI3 CP CT PT Hcl Hcnt RZN.
 unfold TFIB_TP, TFIB_TSD, t_unwinding, ASTACK in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold PVv, SSLOTv, Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize in *.
-repeat split; zlia.
+destruct DR as (D1 & D2 & _ & D4 & D5 & _ & _ & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & _ & D22 &
+_).
+assert (Ub : Kv + 32 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR hf4 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+(* each goal tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - D10 D9 hf1; YM05.lf_lia_nodiv |
+  clear - D1 D4 D5 S1 T7 Ub hf7; YM05.lf_lia_nodiv | clear - CT D10 D11 D12 D4 D5 D9 hf1; YM05.lf_lia_nodiv |
+  clear - D10 D11 D12 D9 PT Pb SI1 Ub; YM05.lf_lia_nodiv | clear - CP D13 Pb SI2 Ub; YM05.lf_lia_nodiv |
+  clear - D14 SI3; YM05.lf_lia_nodiv ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms FG).
 Proof.

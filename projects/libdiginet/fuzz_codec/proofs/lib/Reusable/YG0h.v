@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YG0h.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YG0h.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pages; the reserved ledger with the vvar/vDSO pair; the mmap-base premise); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma region_free_cons of common/Reusable/YK0v.v is named in full, because the
+   target has a YK0v.v of its own. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import bitvector.
@@ -93,7 +95,7 @@ region_free l lo n = true -> In (b, s) l ->
 bv_unsigned lo + bv_unsigned n <= bv_unsigned b \/ bv_unsigned b + bv_unsigned s <= bv_unsigned lo.
 Proof.
 induction l as [|[b' s'] l IH]; intros lo n b s Hrf Hin; [destruct Hin|].
-apply YK0v.region_free_cons in Hrf as [Hd Hrf].
+apply OSSVerify.Common.Reusable.YK0v.region_free_cons in Hrf as [Hd Hrf].
 destruct Hin as [E | Hin]; [injection E as -> ->; exact Hd | exact (IH _ _ _ _ Hrf Hin)].
 Qed.
 Lemma region_free_reserved : forall (sgs : list Segment) lo len,

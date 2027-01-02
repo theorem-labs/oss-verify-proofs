@@ -1,5 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Import Spatial.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require ProtectedAnd6More.
+Import ProtectedAnd6More.Spatial.
 
 (* An ABI instance must exhibit its mutable destination, length cell and
    allocator resources. The immutable source belongs to [borrow]. *)

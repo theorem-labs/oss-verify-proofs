@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; `Proof using` keeps the
+   variables of the statement of wr16_wr8_comm and wr32_wr8_comm. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -20,6 +22,7 @@ Notation RMFACTS := (@MFACTS_g ref_reserved).
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Ltac std_lia__ := lia.
@@ -115,7 +118,7 @@ Qed.
 
 Lemma wr16_wr8_comm p q v w st : fst p = fst q -> snd q <> snd p -> snd q <> snd p + 1 ->
   wr8 q w (wr16 p v st) = wr16 p v (wr8 q w st).
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
+Proof using CE__ K0 P0 off. try (pose proof ceil_window_holds as CEIL_RANGE__).
   intros Hf H0 H1. unfold wr16.
   rewrite (wr8_comm q (aadd p 1)) by (unfold aadd; cbn; lia || auto).
   rewrite (wr8_comm q p) by (auto || lia). reflexivity.
@@ -123,7 +126,7 @@ Qed.
 
 Lemma wr32_wr8_comm p q v w st : fst p = fst q -> snd q + 1 = snd p ->
   wr8 q w (wr32 p v st) = wr32 p v (wr8 q w st).
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
+Proof using CE__ K0 P0 off. try (pose proof ceil_window_holds as CEIL_RANGE__).
   intros Hf H1. unfold wr32.
   rewrite (wr8_comm q (aadd p 3)) by (unfold aadd; cbn; lia || auto).
   rewrite (wr8_comm q (aadd p 2)) by (unfold aadd; cbn; lia || auto).

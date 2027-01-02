@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the generic part of proofs/cgif/cgif_file_fuzzer/lib/YC1i.v for libreac/fuzz_disco's program walk (ceil, alias_srlw_sll, req_size_pos', PTR, Bspan, region_kept_at1) over fuzz_disco's listing; cgif's create_byte_list_block walk is left out; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/Prog/YC1i.v, with its module names changed; 678 of its 708 lines of code are new or changed and 39 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in ob_s9b, the case split on the changed fields and the eight register checks run without the hypotheses, which they do not need; Proof using keeps the arguments that ob_s9b had. *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -546,7 +547,7 @@ Ltac o9x XV j := etransitivity; [exact (XV j ltac:(lia)) |];
   lazymatch goal with x := xv11 _ _ _ _ _ _ _ _ _ _ _ |- _ => unfold x end; unfold xv11; cbn [nth map].
 
 Theorem ob_s9b : ob_seg9b B MT XM_LIB RLO RHI tfib_K.
-Proof.
+Proof using rc SK PI B MT XM_LIB XN_LIB RLO RHI tfib_K LAWS TL FFL.
 intros cx h i n now op nb fr len Sg W c H.
 destruct H as (fq & ly3 & S3 & regs & mem3 & md3 & k & acc & -> & Hf0 & Hbase & HJ & Hfrs & Hk & Hnev & Hmo & Hacc &
   T & T' & ai & ow & ret & HOC & HTl0 & HTok0 & Hfind & Hain & How & HOM & Hsp24 & Hr24).
@@ -679,6 +680,7 @@ assert (DF : U Es (SAlu ALU_OR
   rewrite <- (slot_known.fr_role T Sg ai HSs1 HR2), <- (slot_known.fr_decl T Sg ai HSs2 BThd), <- (slot_known.fr_slots T Sg ai),
     <- (slot_known.fr_fam T Sg ai), <- (slot_known.fr_own T ow ai ltac:(lia) BTown).
   unfold slot_observe.c_ch.
+  clear.
   destruct (slot_known.want_role (s_role Sg) (role_of_e T ai) =? role_of_e T ai),
     ((if s_hd Sg =? 0 then hd_of T ai else 1) =? hd_of T ai),
     ((if s_hd Sg =? 0 then din_of T ai else s_din Sg) =? din_of T ai),
@@ -714,7 +716,7 @@ all: lazymatch goal with HS : st_ok_pi _ _ ?Ex ?ss (restrict _ ?ms) |- _ =>
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) MP
     Hi Hnow Hlen Hnb Hbody Hsp0 Hfrm);
   [ destruct HrL as (Hsp & Hgp & Htp & H8 & H9 & H18 & H20 & H25); unfold d_rL, spZ in *;
-    rewrite (RG 2%bv), (RG 3%bv), (RG 4%bv), (RG 8%bv), (RG 9%bv), (RG 18%bv), (RG 20%bv), (RG 25%bv) by (cbv; tauto);
+    rewrite (RG 2%bv), (RG 3%bv), (RG 4%bv), (RG 8%bv), (RG 9%bv), (RG 18%bv), (RG 20%bv), (RG 25%bv) by (clear; cbv; tauto);
     repeat split; assumption
   | exact (RX 14%bv 578%nat _ ltac:(vm_compute; reflexivity) EW578)
   | exact (RX 24%bv 579%nat _ ltac:(vm_compute; reflexivity) EW579)

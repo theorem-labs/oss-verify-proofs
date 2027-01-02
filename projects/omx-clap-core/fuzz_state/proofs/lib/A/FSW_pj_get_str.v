@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* pj_get_str (A 0x83868, pf.c:364-369) on fs.asan (sha256 64b53ff86172...), 32 words: its ASan contract
    FSH_Fn_reader.v pj_get_str_spec, proved by a symbolic walk of the machine code over fs's walk kit, in the per-function
    form of the released donor cgif_file_fuzzer as ported by a Theorem Labs lane.
@@ -150,11 +154,11 @@ Section W. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 (* image A's sink head (FSH_Fn_FORM.md: never inferred from a plain-side instance); every spec below names it *)
 #[local] Existing Instance AE2k.tfib_sink_head.
 Variable B : asyms.
-(* the image facts of the reader Section (FSH_Fn_reader.v:186, owner S0 / the final TfibB instance); unused by this walk *)
+(* the image facts of the reader Section (FSH_Fn_reader.v:191, owner S0 / the final TfibB instance); unused by this walk *)
 Hypothesis IMG : fs_img_facts tfibsegs B.
 (* owner RELOC: S0's FsShadowSyms (FSH_Base.v), discharged by A/ACeg.v's TfibLib tl_got_shadow / tl_shadow_cell *)
 Hypothesis HSS : FsShadowSyms B.
-(* owner READER (a Theorem Labs lane, pj_get walk): pj_get's ASan contract, FSH_Fn_reader.v:561 *)
+(* owner READER (a Theorem Labs lane, pj_get walk): pj_get's ASan contract, FSH_Fn_reader.v:567 *)
 Hypothesis PJGET : @pj_get_spec fx rc AE2k.tfib_sink_head tfibsegs B.
 
 Theorem pj_get_str_holds : @pj_get_str_spec fx rc AE2k.tfib_sink_head tfibsegs B.

@@ -1,21 +1,49 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/AsanTotal.v, SHA-256
+   cd4e3703855f63818650f67f617de7233eeb9448063666b2445d89786ffc8c8d; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date; comments reworded. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap Mprotect.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require MmapAndMprotect.
+Import MmapAndMprotect.Mmap MmapAndMprotect.Mprotect.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Nodes Decode.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanCtrlProps SizeHist Gap AsanInv AsanBudget AsanTotalCore AsanNodeSem AsanPlace.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AsanCtrl_data.
+Import AsanCtrl_data.AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree AsanCtrl
+  AsanCtrlProps RSimProgAnd5More RSimAnd8More AsanInvAnd3More.
+Import STree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl
+  AsanCtrlProps RSimProgAnd5More.SizeHist RSimAnd8More.Gap AsanInvAnd3More.AsanInv AsanInvAnd3More.AsanBudget
+  AsanInvAnd3More.AsanTotalCore AsanInvAnd3More.AsanNodeSem.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanVol.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* Spec/Gap's walk, keeping the base it finds. At the anonymous grant
+(* Spec/RSimAnd8More.Gap's walk, keeping the base it finds. At the anonymous grant
    is Linux's placement, which a free gap in the bottom-up window [task_unmapped_base, alloc_top) admits
    (Checks/Placement.linux_place_exists, its right disjunct); Gap's walk finds a free gap at or above FLOOR and below
    CEIL, so the window holds (FLOOR > task_unmapped_base, CEIL <= alloc_top). The walk below is Gap's walk_step /
@@ -71,18 +99,19 @@ Proof.
 Qed.
 End WalkW.
 
-(* The grant's two gap facts at once: P04's first fit (vm_gap_available) and linux-process-semantics' placement window. *)
+(* The grant's two gap facts at once: FO/P04's first fit (vm_gap_available) and linux-process-semantics' placement
+   window. *)
 Lemma gap_window_intro_N : forall mo nZ N R T,
   0 < nZ <= R -> CEIL <= alloc_top (m_vmmaps mo) ->
   let maps := vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo) in
   Z.of_nat (length (List.filter in_band_b maps)) <= N ->
   live_bytes maps <= T ->
   (N + 1) * (R + 4095) + T <= CEIL - FLOOR ->
-  Mmap.vm_gap_available (m_vmmaps mo) nZ = true /\ AsanNodeSem.grant_window mo nZ.
+  MmapAndMprotect.Mmap.vm_gap_available (m_vmmaps mo) nZ = true /\ AsanInvAnd3More.AsanNodeSem.grant_window mo nZ.
 Proof.
   intros mo nZ N R T HnZ Htop maps HN HT HB. split.
   - exact (vm_gap_available_intro_N (m_vmmaps mo) nZ N R T HnZ Htop HN HT HB).
-  - unfold AsanNodeSem.grant_window. fold maps.
+  - unfold AsanInvAnd3More.AsanNodeSem.grant_window. fold maps.
     set (L := Z.of_nat (length (List.filter in_band_b maps))) in *.
     assert (M1 : (L + 1) * (nZ + 4095) <= (N + 1) * (nZ + 4095)) by (apply Z.mul_le_mono_nonneg_r; lia).
     assert (M2 : (N + 1) * (nZ + 4095) <= (N + 1) * (R + 4095)) by (apply Z.mul_le_mono_nonneg_l; subst L; lia).
@@ -104,13 +133,13 @@ Qed.
 
 Section WithResv.
 Context {RESV : list (Z * Z)} {ATOP : Z}.
-Local Notation INV := (AsanInv.INV RESV ATOP).
-Local Notation AMI := (AsanInv.AMI RESV ATOP).
-Local Notation AINV := (AsanInv.AINV ATOP).
-Local Notation aok := (AsanNodeSem.aok ATOP).
-Local Notation apost := (AsanNodeSem.apost ATOP).
+Local Notation INV := (AsanInvAnd3More.AsanInv.INV RESV ATOP).
+Local Notation AMI := (AsanInvAnd3More.AsanInv.AMI RESV ATOP).
+Local Notation AINV := (AsanInvAnd3More.AsanInv.AINV ATOP).
+Local Notation aok := (AsanInvAnd3More.AsanNodeSem.aok ATOP).
+Local Notation apost := (AsanInvAnd3More.AsanNodeSem.apost ATOP).
 Local Notation atot := (atotal aok apost).
-Local Notation chunk_wf := (AsanInv.chunk_wf ATOP).
+Local Notation chunk_wf := (AsanInvAnd3More.AsanInv.chunk_wf ATOP).
 
 Lemma INV_atop : forall pc pb st mo, INV pc pb st mo -> atop_ok ATOP /\ alloc_top (m_vmmaps mo) = ATOP.
 Proof. intros pc pb st mo [_ HM]. exact (AMI_atop _ _ _ HM). Qed.
@@ -206,16 +235,6 @@ Proof.
   rewrite Z.div_add_l by lia. change (4095 / 4096) with 0. lia.
 Qed.
 
-Lemma region_free_above : forall l (a n : Z) R,
-  Forall (fun e => bv_unsigned (fst e) + bv_unsigned (snd e) <= R) l -> R <= a -> 0 <= a -> a + n < 2^64 -> 0 <= n ->
-  region_free l (Z_to_bv 64 a) (Z_to_bv 64 n) = true.
-Proof.
-  induction l as [|[b s] l IH]; intros a n R Hf HR Ha Han Hn; [reflexivity|].
-  apply Forall_cons_iff in Hf as [H1 Hf]. cbn [region_free]. rewrite (IH a n R Hf HR Ha Han Hn).
-  unfold iv_overlap. rewrite !unsigned_lit by lia. cbn [fst snd] in H1.
-  replace (a <? bv_unsigned b + bv_unsigned s) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
-Qed.
-
 (* a range inside a map that is apart from every entry of l is free in l (AsanInv's AMI now
    carries "every map is apart from every reserved range" in place of the RES_HI bound) *)
 Lemma region_free_inside_wsep : forall l (e : word * word) (a n : Z),
@@ -237,13 +256,6 @@ Proof.
   apply Forall_cons_iff in Hwf as [H1 Hwf]. rewrite secs_cons. apply Forall_app. split; [|apply IH; exact Hwf].
   destruct ch as [c n|mb ms n]; cbn [sec_of]; [constructor|]. constructor; [|constructor]. cbn [snd].
   cbn [chunk_wf] in H1. destruct H1 as (Hn & -> & _). pose proof (sec_map_size_bounds n ltac:(lia)). lia.
-Qed.
-
-Lemma INV_backing_bound : forall pc pb st mo, INV pc pb st mo ->
-  vm_backing_used mo <= EAGER0 + CBMAX + zsum2 (CH pc pb st).
-Proof.
-  intros pc pb st mo [HA HM]. pose proof (AMI_nonlazy_bound _ _ _ HM (CH_wf _ _ _ HA)).
-  pose proof (commit_bytes_bound _ _ _ HA). rewrite vm_backing_used_split. destruct HM as (-> & _). cbn [length Z.of_nat]. lia.
 Qed.
 
 Lemma INV_backing_vol : forall pc pb st mo, INV pc pb st mo ->
@@ -270,7 +282,7 @@ Proof.
   assert (HEok : bv_unsigned (fst E) + bv_unsigned (snd E) <= ATOP) by (destruct (proj1 (Forall_forall _ _) M6 E HinE) as (_ & _ & _ & ?); assumption).
   unfold RES_HI, ACEIL, ATOP_MAX in *. unfold B, S in *. pose proof (bv_unsigned_in_range 64 (fst E)) as HE0.
   assert (ML : mmap_len len = len) by (apply mmap_len_id; lia).
-  cbn [AsanNodeSem.aok]. split; [reflexivity|]. split; [lia|]. split; [exact T3|].
+  cbn [AsanInvAnd3More.AsanNodeSem.aok]. split; [reflexivity|]. split; [lia|]. split; [exact T3|].
   replace (a =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
   rewrite ML. split; [left; reflexivity|]. split; [lia|]. split; [lia|]. split; [lia|]. split; [|split].
   - exact HR.
@@ -281,8 +293,6 @@ Proof.
     pose proof (overlap_sum_contained (vm_maps (m_vmmaps mo)) E a (a + len) M9 HinE ltac:(unfold B; lia) ltac:(unfold B, S; lia) ltac:(lia)).
     unfold EAGER0, CBMAX, K_FREEARR_OFF, K_FREEARR_MAX, K_CHUNKS_BLOCK in *. lia.
 Qed.
-
-(* INV_resv_hi is LEFT OUT. *)
 
 Lemma INV_fixed_aok_high : forall pc pb st mo E a len,
   INV pc pb st mo -> In E (vm_maps (m_vmmaps mo)) -> B E <= a -> a + len <= B E + S E -> RES_HI <= a ->
@@ -299,46 +309,10 @@ Proof.
   apply (region_free_inside_wsep _ E a len (proj1 (Forall_forall _ _) M3 E HinE)); lia.
 Qed.
 
-Lemma INV_recommit_aok : forall pc pb st mo E a len,
-  INV pc pb st mo -> In E (vm_maps (m_vmmaps mo)) -> B E <= a -> a + len <= B E + S E -> RES_HI <= a ->
-  a mod 4096 = 0 -> len mod 4096 = 0 -> 0 < len <= 2^30 -> vroomL pc pb st ->
-  aok (AMmap a len PROT_RW F_FIXNORES) mo.
-Proof.
-  intros pc pb st mo E a len HI HinE HE1 HE2 HR Hal Hll Hlen HSB.
-  pose proof HI as [HA HM]. pose proof (AMI_ivs_wf _ _ _ HM) as Hwf.
-  pose proof HM as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & [[T1 T2] T3] & _).
-  assert (HEok : bv_unsigned (fst E) + bv_unsigned (snd E) <= ATOP) by (destruct (proj1 (Forall_forall _ _) M6 E HinE) as (_ & _ & _ & ?); assumption).
-  unfold RES_HI, ACEIL, ATOP_MAX in *. unfold B, S in *. pose proof (bv_unsigned_in_range 64 (fst E)) as HE0.
-  assert (ML : mmap_len len = len) by (apply mmap_len_id; lia).
-  cbn [AsanNodeSem.aok]. split; [reflexivity|]. split; [lia|]. split; [exact T3|].
-  replace (a =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
-  rewrite ML. split; [right; reflexivity|]. split; [lia|]. split; [lia|]. split; [lia|]. split; [|split].
-  - (* as INV_fixed_aok_high *)
-    apply (region_free_inside_wsep _ E a len (proj1 (Forall_forall _ _) M3 E HinE)); lia.
-  - apply (map_contains_In _ E); auto; rewrite !unsigned_lit by lia; lia.
-  - apply mmap_fixed_rw_budget_ok_recommit_intro; [reflexivity| exact Hwf| | | | |];
-      rewrite ?unsigned_lit by lia; unfold page_size; try lia.
-    apply Z.le_trans with HLIMIT; [| exact M2]. unfold HLIMIT. pose proof (INV_backing_vol _ _ _ _ HI) as BV. unfold vroomL, WCAP in HSB. rewrite VOL_CONST_val in BV. unfold EAGER0 in *. lia.
-Qed.
-
-Lemma INV_munmap_aok : forall pc pb st mo mb ms,
-  INV pc pb st mo -> In (mb, ms) (CH pc pb st) ->
-  0 < mb -> mb mod 4096 = 0 -> 0 < ms <= 2^31 -> ms mod 4096 = 0 -> mb + ms <= ATOP ->
-  aok (AMunmap mb ms) mo.
-Proof.
-  intros pc pb st mo mb ms [HA HM] Hin Hmb Hal Hms Hml Hce.
-  pose proof HM as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
-  assert (ML : mmap_len ms = ms) by (apply mmap_len_id; lia).
-  cbn [AsanNodeSem.aok]. rewrite ML. split; [lia|]. split; [lia|]. split; [lia|]. split; [lia|].
-  split; [| split; [exact M9| exact M6]].   (* AMI's seps and entry_ok, for aok's AMunmap arm *)
-  apply map_has_In. eapply Permutation_in; [apply Permutation_sym; exact HP|]. apply in_app_iff. right.
-  change (Z_to_bv 64 mb, Z_to_bv 64 ms) with (went (mb, ms)). apply in_map. exact Hin.
-Qed.
-
 Lemma live_bytes_perm' : forall l l', Permutation l l' -> live_bytes l = live_bytes l'.
 Proof. intros. rewrite !live_bytes_sum_count. apply sum_count_perm. assumption. Qed.
 Lemma live_bytes_app' : forall l1 l2, live_bytes (l1 ++ l2) = live_bytes l1 + live_bytes l2.
-Proof. intros. apply BackingAlgebra.live_bytes_app. Qed.
+Proof. intros. apply BackingAlgebraAnd2More.BackingAlgebra.live_bytes_app. Qed.
 
 Lemma INV_grant_aok : forall pc pb st mo n,
   INV pc pb st mo -> 64512 < n <= 2^30 -> vroomL pc pb st -> zlen (CH pc pb st) <= 16000 ->
@@ -352,9 +326,10 @@ Proof.
   { apply mmap_len_id; [lia|]. unfold sec_map_size, rup, PG.
     match goal with |- ?x mod 4096 = 0 => replace x with ((((needed_size n + 4096 - 1) / 4096) + 1) * 4096) by lia end.
     apply Z_mod_mult. }
-  cbn [AsanNodeSem.aok]. rewrite Z.eqb_refl. rewrite ML. split; [reflexivity|]. split; [lia|]. split; [exact T3|]. split; [reflexivity|]. split.
+  cbn [AsanInvAnd3More.AsanNodeSem.aok]. rewrite Z.eqb_refl. rewrite ML. split; [reflexivity|]. split; [lia|]. split;
+    [exact T3|]. split; [reflexivity|]. split.
   - apply Z.le_trans with HLIMIT; [| exact M2]. unfold HLIMIT. pose proof (INV_backing_vol _ _ _ _ HI) as BV. unfold vroomL, WCAP in HV. rewrite VOL_CONST_val in BV. unfold EAGER0 in *. lia.
-  - (* both gap facts (P04's first fit and linux-process-semantics' placement window) *)
+  - (* both gap facts (FO/P04's first fit and linux-process-semantics' placement window) *)
     apply (gap_window_intro_N _ _ (LEN0 + LEN0 + 16000) (2^30 + 2^20) (RTOT0 + TOT0 + 2^35)); [lia| | | |].
     + rewrite T3. unfold ACEIL in T1. rewrite CEIL_val. exact T1.
     + eapply Z.le_trans. { apply inj_le. apply length_filter_le. }
@@ -395,7 +370,6 @@ Proof. intros pc pb st H. destruct H as (_ & _ & _ & _ & _ & _ & _ & _ & G1 & G2
 
 Lemma rup_mod : forall x a, 0 < a -> rup x a mod a = 0.
 Proof. intros. unfold rup. apply Z_mod_mult. Qed.
-Lemma rup_ge' : forall x a, 0 < a -> x <= rup x a. Proof. exact rup_ge. Qed.
 
 Lemma is_err_small : forall a, 0 <= a <= TWO64 - 4096 -> is_err a = false.
 Proof. intros. unfold is_err. apply Z.ltb_ge. lia. Qed.
@@ -658,8 +632,6 @@ Proof.
   - rewrite commit_bytes_init_cache. lia.
 Qed.
 
-Lemma same_but_init_cache : forall c st, same_but c (init_cache st) st \/ True. Proof. intros. right. exact I. Qed.
-
 Lemma cache_alloc_ok : forall R (P : R -> Model -> Prop) pc pb st c n (k : astate -> bool -> AM R) mo,
   INV pc pb st mo -> 0 <= n -> is_primary n = true -> c = class_id (needed_size n) ->
   size_of_class c * (cntP c (all_chunks pc pb st) + nbatch c (qbatches pb st) + 8) + 2^20 <= K_FREEARR_OFF ->
@@ -731,7 +703,7 @@ Qed.
 Lemma AMI_perm : forall ch ch' st mo, Permutation ch ch' -> AMI ch st mo -> AMI ch' st mo.
 Proof.
   intros ch ch' st mo HP H. destruct H as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HPm & HS & HB).
-  unfold AsanInv.AMI. repeat (split; [assumption|]). exists L0. split; [|split; assumption].
+  unfold AsanInvAnd3More.AsanInv.AMI. repeat (split; [assumption|]). exists L0. split; [|split; assumption].
   eapply Permutation_trans; [exact HPm|]. apply Permutation_app_head. apply Permutation_map. exact HP.
 Qed.
 
@@ -787,7 +759,6 @@ Proof.
 Qed.
 
 Lemma rdn_le : forall x a, 0 < a -> rdn x a <= x. Proof. intros. unfold rdn. rewrite Z.mul_comm. apply Z.mul_div_le. lia. Qed.
-Lemma rdn_mod : forall x a, 0 < a -> rdn x a mod a = 0. Proof. intros. unfold rdn. apply Z_mod_mult. Qed.
 
 Lemma poison0_ok : forall R (P : R -> Model -> Prop) pc pb st (k : AM R) mo a s,
   INV pc pb st mo -> 0 <= a -> 0 <= s <= 2^31 ->
@@ -812,28 +783,6 @@ Proof.
   pose proof (HW _ HinLS) as W1. pose proof (HW _ HinGAP) as W2. pose proof (HW _ HinHS) as W3.
   unfold wsep, went in W1, W2, W3. cbn [fst snd] in W1, W2, W3.
   unfold ACEIL, LS_LO, LS_SZ, GAP_LO, GAP_SZ, HS_LO, HS_SZ, KHIGH in *. rewrite !unsigned_lit in W1, W2, W3 by lia. lia.
-Qed.
-
-Lemma filter_perm : forall {A} (f : A -> bool) l l', Permutation l l' -> Permutation (List.filter f l) (List.filter f l').
-Proof.
-  intros A f l l' HP. induction HP as [|x l l' HP IH|x y l|l l' l'' H1 IH1 H2 IH2]; cbn.
-  - constructor.
-  - destruct (f x); [apply perm_skip|]; exact IH.
-  - destruct (f y), (f x); try apply perm_swap; try apply perm_skip; apply Permutation_refl.
-  - eapply Permutation_trans; eassumption.
-Qed.
-Lemma zsizes_perm : forall l l', Permutation l l' -> zsizes l = zsizes l'.
-Proof. intros l l' HP. induction HP; cbn; lia. Qed.
-Lemma zsizes_filter_le : forall f l, Forall (fun e => 0 <= snd e) l -> zsizes (List.filter f l) <= zsizes l.
-Proof. induction l as [|e l IH]; intros HF; cbn; [lia|]. apply Forall_cons_iff in HF as [He HF]. specialize (IH HF). destruct (f e); cbn; lia. Qed.
-Lemma filter_none : forall {A} (f : A -> bool) l, Forall (fun x => f x = false) l -> List.filter f l = [].
-Proof. induction l as [|x l IH]; intros HF; cbn; [reflexivity|]. apply Forall_cons_iff in HF as [Hx HF]. rewrite Hx. apply IH. exact HF. Qed.
-Lemma zsizes_zent_went : forall ch, Forall (fun e => 0 <= snd e < 2^64) ch -> Forall (fun e => 0 <= fst e < 2^64) ch ->
-  zsizes (map zent (map went ch)) = zsum2 ch.
-Proof.
-  induction ch as [|[mb ms] ch IH]; intros H1 H2; cbn -[Z_to_bv bv_unsigned Z.pow]; [reflexivity|].
-  apply Forall_cons_iff in H1 as [A1 H1]. apply Forall_cons_iff in H2 as [A2 H2]. cbn [fst snd] in A1, A2.
-  rewrite unsigned_lit by lia. rewrite (IH H1 H2). reflexivity.
 Qed.
 
 Lemma achunks_all_chunks : forall pc pb st ch, In ch (achunks st) -> In ch (all_chunks pc pb st).

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/PixChk.v; 568 of its 592 lines of code are new or changed and 47 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the cf layer's realloc facts at the INDEX-KEYED dead set, image-free (only the generic model),
    taken by path by fuzz_preset's primed realloc composition and by the layer's. They are the PRODUCER side of the
    primed realloc composition (YGcfReallocComposeRh, YGcfInstReallocK.arealloc_realizes_cf_k_of_parts) at the index key: the realloc's dead set is
@@ -25,13 +27,13 @@
    (P1) every item of q_items S (YG01.v:303) that is a secondary PSec r _ has r < L;
    (P2) so has the freed chunk, find_user (st_chunks S) p.
    realloc_dead_ix_of_paths discharges both from Wf_cf at the realloc's entry: wq_items (YG01.v:390) puts every item in
-   st_chunks, chunk_ok_cf (YG01cf.v:111-120) gives every secondary chunk an st_secs entry, the entry step free_cf PNull and
+   st_chunks, chunk_ok_cf (YG01cf.v:113-122) gives every secondary chunk an st_secs entry, the entry step free_cf PNull and
    malloc_cf leave both queues alone (rx_null_free, malloc_cf_frame_ix), and malloc_cf adds only the chunk of the block q
    it returns, so the freed chunk is an entry chunk when q <> p.
-   THE KEY. The per-call dead set is the core's YGcfRehidePost.dead_shadow_new (:62-64), keyed by slot index: the slots
+   THE KEY. The per-call dead set is the core's YGcfRehidePost.dead_shadow_new (:63-65), keyed by slot index: the slots
    live at the call's entry S and dead at its exit. Its body is the core's (cgif/cgif_file_fuzzer lib/YGcfRehidePost.v, file sha256 628cbbe8b0a2; donor not
    released), which is the text of F6DeadShadowNull.v:247-249 (sha256 5d190a293bbb; internal record) verbatim under the name
-   dead_shadow_new. dead_sec, rh_lo and rh_hi are YGcfRehidePost.v's too (:34-36, :29-30).
+   dead_shadow_new. dead_sec, rh_lo and rh_hi are YGcfRehidePost.v's too (:35-37, :30-31).
    rec_live_lt is backward liveness (a slot live at the step's exit was live at its entry, with the same length) with
    an index guard.
    The every-return posts are YG0k.v's apost; rx_bind is YGcfRecStep.v's apost_bind_P and rx_base its sc_step, restated

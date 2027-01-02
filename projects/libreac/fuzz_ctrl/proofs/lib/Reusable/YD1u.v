@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: tfib_AIL gives asink_img_laws image B's sink head explicitly (SK := YE2k.tfib_sink_head) instead of leaving it to instance search. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1u.v (donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> CtrlTSyms and its addresses moved to libreac/fuzz_ctrl's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: tfib_AIL takes its six const cells from their fixed positions in Tfib_const_abs (Reusable/YF0m.v), in place of a search that carries the rest of the table through each step. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -29,7 +30,6 @@ Lemma owned_off : forall lo hi a, forallb (ext_avoids lo hi) Tfib_owned_static =
 Proof. intros lo hi a Hc Ha. rewrite (ts_owned B HB). exact (ext_avoids_sound lo hi _ a Hc Ha). Qed.
 Lemma const_abs_in : forall ly c, In c Tfib_const_abs -> In c (as_const B ly).
 Proof. intros ly c Hc. rewrite (ts_const B HB). unfold Tfib_const. apply in_app_iff. right. apply in_app_iff. left. exact Hc. Qed.
-Ltac in_list := cbn; repeat (first [left; reflexivity | right]).
 Ltac kcst := unfold A_threaded, A_need_locks, A_ofl_lock, A_ofl_head, FF_canary, FF_got_canary,
 FF_meta_ptr, FF_meta_mem, A_stdio_read, A_stdio_write, A_stdio_seek, A_stdio_close in *.
 Lemma tfib_owned_iff : forall a, Exists (in_zr a) (ak_owned tfib_K) <->
@@ -56,13 +56,15 @@ destruct Ha as [[Ha|[Ha|[Ha|Ha]]]|Ha].
 - intros a _. lia.
 - intros a Ha. rewrite tfib_owned_iff in Ha. cbn -[Z.add Z.lt Z.le]. kcst. lia.
 - intros a Ha. exact (tfib_core_owned a Ha).
-- intros ly. apply const_abs_in. in_list.
+- intros ly. apply const_abs_in. apply (nth_error_In _ 625%nat); reflexivity.
 - intros a Ha. unfold ak_ofl_head in *. cbn -[Z.add Z.lt Z.le] in Ha. cbn -[Z.add Z.lt Z.le]. kcst.
 split; [apply in_img_hull; lia|]. split; [apply (owned_off FF_meta_mem (FF_meta_mem + 8)); [vm_compute; reflexivity | kcst; lia]|]. rewrite EE. lia.
-- intros ly. apply const_abs_in. in_list.
+- intros ly. apply const_abs_in. apply (nth_error_In _ 632%nat); reflexivity.
 - intros a Ha. rewrite EE in Ha. apply in_img_hull. lia.
 - intros ly c Hc. cbn in Hc.
-destruct Hc as [<-|[<-|[<-|[<-|[]]]]]; apply const_abs_in; in_list.
+destruct Hc as [<-|[<-|[<-|[<-|[]]]]]; apply const_abs_in;
+[ apply (nth_error_In _ 633%nat); reflexivity | apply (nth_error_In _ 73%nat); reflexivity
+| apply (nth_error_In _ 634%nat); reflexivity | apply (nth_error_In _ 109%nat); reflexivity ].
 Qed.
 Definition FINV (ly : alayout) (H : word -> bool) (mem : word -> option byte) : Prop :=
 (exists M, ameta_inv segs tfib_K ly (mrestrict H mem) M) /\

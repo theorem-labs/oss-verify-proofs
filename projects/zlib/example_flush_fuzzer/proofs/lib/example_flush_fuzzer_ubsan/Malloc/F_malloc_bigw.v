@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma le4_sxv, which no proof uses, is taken out, and so is what is left of
+   the section SUCC. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -62,28 +64,5 @@ Proof.
   intros Hn. unfold meta_word, big_meta. cbn [m_last_idx m_freeable m_sizeclass m_maplen]. rewrite big_ml_eq by lia.
   Z.div_mod_to_equations. lia.
 Qed.
-
-
-Lemma le4_sxv v : le4 (wz (sxv v)) = le4 (wz v).
-Proof.
-  apply le4_congr. rewrite wz_unsigned by apply sxv_range. rewrite sxv_mod32.
-  unfold wz. rewrite Z_to_bv_unsigned. change (bv_modulus 64) with (2^64). symmetry. apply MallocRep.mod_mod_pow2. lia.
-Qed.
-
-Section SUCC.
-Variables (st : mstate) (m : mem) (g : aptr) (rid : N) (x n c lo : Z).
-Let G := conc st g.
-Hypothesis TK : ticks_ok st.
-Hypothesis G0 : get_meta_rec st g = meta0.
-Hypothesis MSL : meta_slot st g.
-Hypothesis RR : (s_regions st) !! rid = Some (mkRegion RKGroup x (n + IB + UNIT)).
-Hypothesis GN : forall off, (s_groups st) !! (rid, off) = None.
-Hypothesis AN : forall off, (s_areas st) !! (rid, off) = None.
-Hypothesis SHN : (s_shadow st) !! rid = None.
-Hypothesis HC : c_mmap_counter (ctx st) = c.
-Hypothesis CR : 0 <= c < 2^32.
-Hypothesis NR : MMAP_THRESHOLD <= n < 2^32.
-Hypothesis CLO : ATOP <= lo.
-End SUCC.
 
 End CANSEC2.

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFfk.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YFfk.v, with its module paths changed; 175 of its 234 lines of code are new or changed and 30 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* The amreal combinators over a general world relation (F1, group M2). YG0dH.amrealG is YG0d.amreal over
    YA0nH.SRrG segs Rel. This file gives the generic twins of the amreal combinators that the free / drain / recycle /
    quarantine-enqueue walks use: YFfk.amreal_ibind_ext, amreal_ibind_assoc, amreal_bind_assoc, amreal_bind_assoc',
@@ -170,7 +171,7 @@ intros t W c Q H. destruct t as [r | q snap k | pc | f]; cbn [amrealG] in *.
 - exact I.
 Qed.
 
-(* YFfj.v:27 amreal_bind (the continuation form of ibind). *)
+(* YFfj.v:28 amreal_bind (the continuation form of ibind). *)
 Lemma amrealG_bindK {A R} : forall (t : itree astate A) (f : A -> itree astate R) W c (Q : R -> world segs -> config -> Prop),
 amrealG segs Rel t W c (fun a W1 c1 => amrealG segs Rel (f a) W1 c1 Q) -> amrealG segs Rel (ibind t f) W c Q.
 Proof.
@@ -184,7 +185,7 @@ destruct HQ as (z & Hz & HR). exists z. split; [exact Hz|]. apply IH. exact HR.
 - exact I.
 Qed.
 
-(* YFfj.v:39 amreal_mbind (the continuation form of bind). *)
+(* YFfj.v:40 amreal_mbind (the continuation form of bind). *)
 Lemma amrealG_mbindK {A R} : forall (m : M A) (g : A -> M R) s W c (Q : R * astate -> world segs -> config -> Prop),
 amrealG segs Rel (m s) W c (fun r W1 c1 => amrealG segs Rel (g (fst r) (snd r)) W1 c1 Q) ->
 amrealG segs Rel (bind m g s) W c Q.
@@ -192,7 +193,7 @@ Proof.
 intros m g s W c Q H. unfold bind. apply amrealG_bindK. eapply amrealG_mono; [|exact H]. intros [a s'] W' c' HR. exact HR.
 Qed.
 
-(* YFi3.v:131 amreal_atok (there at tfibsegs). *)
+(* YFi3.v:132 amreal_atok (there at tfibsegs). *)
 Lemma amrealG_atok {R} : forall (t : itree astate R) ns (P : bool -> R -> Prop) W c (Q : R -> world segs -> config -> Prop),
 atok ns t P -> amrealG segs Rel t W c (fun r W' c' => (exists ns', P ns' r) -> Q r W' c') -> amrealG segs Rel t W c Q.
 Proof.
@@ -207,7 +208,7 @@ repeat (split; [assumption|]); intros i Hi; eapply IH; [apply Hk; apply N3 | exa
 - exact AM.
 Qed.
 
-(* YFfy.v:31 amreal_ask_depot (there at tfibsegs). *)
+(* YFfy.v:33 amreal_ask_depot (there at tfibsegs). *)
 Lemma amrealG_ask_depot {R} : forall trc s (k : Z -> itree astate R) Wx c Q,
 SRrG segs Rel Wx c (fun W1 c1 => exists z, aok s (KDepot trc) z /\ amrealG segs Rel (k z) W1 c1 Q) ->
 amrealG segs Rel (IAsk (KDepot trc) s k) Wx c Q.

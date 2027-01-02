@@ -15,6 +15,8 @@
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgEnt0OddW.v (its engine runs o_run1a .. o_run4 and their plumbing) for reac-pw/fuzz_rate's image A: module paths changed; the image is fuzz_rate.asan (images.Asan) in place of lib/A/Img0; the code is rate's 24 words 0x81b6c .. 0x81bcc; the shadow token's base is s2 (atom 18) in place of s7; the entry goes to s8 (x24) in place of s9; the copy's destination is s6 (x22) in place of s4; the last run is rate's lone `j` to G 0x8150c (no `mv s9,s8`); RPgSteps / RPgMem / RPgCfgChanges are lib/A/RtPgSteps.v, RtPgMem.v and lib/A/RtPgW7bBase.v's w7_kept_run / w7_same_io_wvb; AR_laws is the kernel theorem AR_laws_ok in place of a Section hypothesis. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_rate/lib/A/RtPgEnt0OddR.v, with its module paths, module names, addresses and numbers changed; 375 of its 437 lines of code are new or changed and 194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_role image A (fuzz_role.asan, pinned sha256
    614cffc0864cc31d9d1ced61322c4efd567b64bc89fe09a227a05b5126e0debb; addresses measured on the unstripped twin
    6da77bafc5c050954dd89149e1e55a24064c2211e3cbd351822d1c0a20900ad6): the walk of the DIG block of ent_build's
@@ -315,6 +317,8 @@ intros n Hn. rewrite ew_ewset_other by lia. exact (HA n Hn).
 Qed.
 Ltac dg_agree HAE := first [ exact HAE | apply dg_agree_step; [dg_agree HAE | apply Nat.leb_le; reflexivity] ].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma dg_run2 : forall STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k (regs : bvmap 5 word) F pos v,
 ajournal rsegs B STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k ->
 In (3, pos) own -> F = frame_addr lyc 3 pos ->

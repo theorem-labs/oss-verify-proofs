@@ -2,7 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -190,17 +190,6 @@ Definition ILOOP27 (X : ictx) (w : iw) (pc : Z) (x8 x12 x26 : word) : machine_st
             (ix_F X) (wz pc) (ix_fc X) None m (seg_rom psegs)
     /\ IMEM X w m.
 
-Lemma ILOOP27_intro : forall X w pc x8 x12 x1 x2 x3 x4 x5 x6 x7 x9 x10 x11 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m,
-  x1 = wz (ir_left (w_r w)) -> x2 = wz (bv_unsigned (ix_sp X) + -224) -> x3 = ix_gp X -> x4 = ix_tp X ->
-  x9 = wz (ir_have (w_r w)) -> x10 = wz (il_S (ix_L X)) -> x11 = wz (ix_flush X) ->
-  x18 = wz (il_NO (ix_L X) + ir_put (w_r w)) -> x19 = wz 16209 -> x20 = wz (-2) -> x21 = wz (il_As (ix_L X) + 168) ->
-  x22 = wz (ir_hold (w_r w)) -> x23 = wz (ir_bits (w_r w)) -> x24 = wz 75040 -> x25 = wz (il_As (ix_L X)) ->
-  x27 = wz (il_NI (ix_L X) + ir_next (w_r w)) -> x29 = wz 30 -> x31 = wz (-16180) -> F = ix_F X -> fc = ix_fc X ->
-  IMEM X w m ->
-  ILOOP27 X w pc x8 x12 x26 (MS (mkR x1 x2 x3 x4 x5 x6 x7 x25 x8 x10 x11 x12 x13 x14 x15 x16 x17 x9 x18 x19 x20 x21 x22 x23 x24 x27 x26 x28 x29 x30 x31)
-                          F (wz pc) fc None m (seg_rom psegs)).
-Proof. intros. subst. unfold ILOOP27. do 11 eexists. split; [reflexivity| assumption]. Qed.
-
 Definition NBJ (X : ictx) (s : inflate_state) (c : icall) (r : iregs) (n : Z) (pcj : Z) (x8 x26 : word) : machine_state -> Prop :=
   fun ms' =>
     (exists r1 x12, NEEDBITS n (mkW s c r) = ARun tt (mkW s c r1)
@@ -368,13 +357,6 @@ Proof. intros. unfold IMEMg, IREP. split; [assumption|]. split; [assumption|]. s
 Definition IMEM_intro := IMEMg_intro iframe.
 Definition IMEML_intro := IMEMg_intro iframeL.
 
-Lemma IMEM_regs : forall X s c r r' m, IMEM X (mkW s c r) m ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> IMEM X (mkW s c r') m.
-Proof.
-  intros X s c r r' m (HF & HR) E1 E2 E3 E4. unfold IMEM, IMEMg in *. cbn [w_s w_c w_r] in *. rewrite E4. split; [|exact HR].
-  destruct HF as (j & HF). exists j. unfold iframe_cells in *. rewrite E1, E2, E3. exact HF.
-Qed.
-
 Lemma IMEML_of_IMEM : forall X s c r r' m, IMEM X (mkW s c r) m ->
   ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> IMEML X (mkW s c r') m.
 Proof.
@@ -382,35 +364,6 @@ Proof.
   destruct HF as (j & HF). exists (wz (ir_ret r)), j. unfold iframe_cells in *. rewrite E1, E2. exact HF.
 Qed.
 
-Lemma PATI_regs : forall X s c r r1, PATI X (mkW s c r) ->
-  ir_put r1 = ir_put r -> ir_out r1 = ir_out r -> ir_left r1 = ir_left r -> PATI X (mkW s c r1).
-Proof. intros X s c r r1 H E1 E2 E3. unfold PATI, OBYT in *. cbn [w_s w_c w_r] in *. rewrite E1, E2, E3. exact H. Qed.
-
-Lemma PATI_step_out : forall X s c r s' c' r', PATI X (mkW s c r) ->
-  is_wrap s' = is_wrap s -> is_wbits s' = is_wbits s -> is_head s' = is_head s -> is_flags s' = 0 ->
-  ~ (FLAGS <= is_mode s' <= HCRC) -> is_window_blk s' = is_window_blk s ->
-  ic_input c' = ic_input c -> ic_outbuf c' = ic_outbuf c -> ir_put r' = ir_put r -> is_window s' = is_window s ->
-  0 <= ir_out r' - ir_left r' <= ir_put r' -> NOPUTb (is_mode s') (ir_put r') = false ->
-  ISR s' -> PATI X (mkW s' c' r').
-Proof.
-  intros X s c r s' c' r' (P1 & P2 & P3 & _ & _ & P6 & P7 & P8 & P9 & P10 & _ & (P12 & P13 & _ & _ & P16)) E1 E2 E3 E4 NG E6 E7 E8 E9 E10 HO HN HI.
-  unfold PATI, OBYT in *. cbn [w_s w_c w_r] in *. rewrite E1, E2, E3, E6, E7, E8, E10. rewrite E9 in *.
-  repeat (split; [first [assumption | left; assumption]|]). assumption.
-Qed.
-
-Lemma PATI_step : forall X s c r s' c' r', PATI X (mkW s c r) ->
-  is_wrap s' = is_wrap s -> is_wbits s' = is_wbits s -> is_head s' = is_head s -> is_flags s' = 0 ->
-  ~ (FLAGS <= is_mode s' <= HCRC) -> is_window_blk s' = is_window_blk s ->
-  ic_input c' = ic_input c -> ic_outbuf c' = ic_outbuf c -> ir_put r' = ir_put r -> is_window s' = is_window s ->
-  ir_out r' = ir_out r -> ir_left r' = ir_left r -> NOPUTb (is_mode s') (ir_put r') = false ->
-  ISR s' -> PATI X (mkW s' c' r').
-Proof.
-  intros X s c r s' c' r' HP E1 E2 E3 E4 NG E6 E7 E8 E9 E10 E11 E12 HN HI.
-  eapply PATI_step_out; try eassumption. rewrite E9, E11, E12.
-  destruct HP as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & (_ & _ & H & _)). exact H.
-Qed.
-
 Definition arm_stmt (flush M PC : Z) (arm : AM unit) : Prop := forall X w x12 ms,
   ix_flush X = flush -> ILOOP X w PC (wz (-3)) x12 ms -> ix_ok X -> WINV w -> ATY (w_s w) -> PATI X w -> is_mode (w_s w) = M ->
   evt psegs (fun ms' => IPOST X (arm w) ms' /\ PATI X (wof (arm w))) ms.
-

@@ -1,9 +1,9 @@
 (* reac_declared_vlan_add (reac_declared_vlan.c:65-80; fuzz_segconf.asan 0x89e4c, 492 bytes, 123 instructions;
    frame 112 bytes, no side-stack frame): the contract of the ASan build's code, in plugin-hostd/fuzz_command's
    lib/A/Prog form (afn_pre at the entry, SRr of apost_base at the return).
-   Functional content: the plain contract lib/Prog/reac_declared_vlan_add_c.v:11-151 (vtab_pre :54-60,
-   add_pre :64-70, vtab_W :74-76, the O3 lemmas add_W_spares_guard and add_guard_kept :115-133, the return value
-   :142, the write list :144-145, the post :147-149), restated over the ASan reader.
+   Functional content: the plain contract lib/Prog/reac_declared_vlan_add_c.v:11-150 (vtab_pre :53-59,
+   add_pre :63-69, vtab_W :73-75, the O3 lemmas add_W_spares_guard and add_guard_kept :114-132, the return value
+   :141, the write list :143-144, the post :146-148), restated over the ASan reader.
    What the code does (objdump of fuzz_segconf.asan, 0x89e4c-0x8a034): -1 when tab, n or parent is 0 (three beqz,
    0x89e88-0x89e98; the premise excludes them); lw of the count cell n (0x89ec4) into s10; when it is > 0 the search
    (0x89ed8 .. bnez 0x89f0c, s7 = tab + 18 i, s11 counting down) loads tab[i].vid (lhu at 0x89ee8) and, when it
@@ -18,7 +18,7 @@
    law); the count cell; the entries tab[0 .. count) (the vid fields inline, the parent strings through strcmp);
    the string at parent with its slack (strcmp, strncpy). It never reads or writes the guard entry tab[max]. What
    it writes outside its stack window: when it appends, the entry tab[count] (memset 18 bytes, strncpy 15, sh 2)
-   and the count cell. FOOTPRINT: vtab_W below, the plain write list (:74-76) without its first range [sp - depth,
+   and the count cell. FOOTPRINT: vtab_W below, the plain write list (:73-75) without its first range [sp - depth,
    sp), the stack window, which apost_base keeps by STK_reac_declared_vlan_add. No abort site
    (segA/evidence/program.asan.tsv line 33).
    ASAN FACTS ADDED over the plain contract (rd = aview segs (w_H W) mem):
@@ -83,6 +83,7 @@
        (image A __asan_memset 0x55d7c).
    They are NOT premises of this contract: the statement does not mention them. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/reac_declared_vlan_add_c.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 12 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -101,7 +102,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 (* The bytes add and reac_segconf_declared write outside their stack windows: the entries appended to a table of
-   length t that now has length t', and the count cell when the table grew (the plain vtab_W, :74-76, without its
+   length t that now has length t', and the count cell when the table grew (the plain vtab_W, :73-75, without its
    stack window range). *)
 Definition vtab_W (tab n : Z) (t t' : list (list Z * Z)) : list (Z * Z) :=
 [(tab + seg_spec.RVLAN_SIZE * Z.of_nat (length t), tab + seg_spec.RVLAN_SIZE * Z.of_nat (length t'))] ++
@@ -116,7 +117,7 @@ Section c.
 Variable segs : list Segment.
 Section d.
 Variable B : asyms.
-(* The table and count cell add and reac_segconf_declared receive (the plain vtab_pre, :54-60, over the reader
+(* The table and count cell add and reac_segconf_declared receive (the plain vtab_pre, :53-59, over the reader
    rd = aview segs (w_H W) mem; regs are the entry registers of the call that asks it): tab a nonzero 16-aligned
    live heap block of max + 1 entries whose first length t entries hold t (sa_rtab), length t <= max < 2 ^ 31,
    the entries tab[0 .. max) addressable with the band room strncpy's destination needs past them; the count cell
@@ -132,7 +133,7 @@ amem_range tab (seg_spec.RVLAN_SIZE * max + 8) /\
 n <> 0 /\ n mod 4 = 0 /\ sa_val (aview segs (w_H W) mem) n 4 (Z.of_nat (length t)) /\
 sa_dst segs B ly S W mem regs n 4 /\ sa_addr (aview segs (w_H W) mem) n 4 /\
 sa_disj n 4 tab (seg_spec.RVLAN_SIZE * (max + 1)).
-(* What add asks of its caller (the plain add_pre, :64-70): vtab_pre; parent the C string p with its slack (sa_str:
+(* What add asks of its caller (the plain add_pre, :63-69): vtab_pre; parent the C string p with its slack (sa_str:
    strcmp's and strncpy's word reads), its bytes and NUL addressable, the band room strncpy's source needs, in a heap
    block, a side-stack frame or the image, its read span apart from the block; vid the uint16_t. Outside the
    sections: add_pre segs B ly S W mem regs tab max n parent vid t p. *)

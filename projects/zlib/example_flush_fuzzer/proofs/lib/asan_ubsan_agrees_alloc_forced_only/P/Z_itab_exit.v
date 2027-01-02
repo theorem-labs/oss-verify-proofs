@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -33,7 +34,6 @@ Proof.
   - intros (((W1 & B1) & R1) & ((W2 & B2) & R2)). rewrite <- (cells_bytes_length cs1 W1) in B2. tauto.
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_frame_merge' : forall X m low ofsc cnt,
   rw_cells psegs m (bv_unsigned (tx_sp X) + -192) low -> Z.of_nat (cells_size low) = 26 ->
   rw_cells psegs m (bv_unsigned (tx_sp X) + -166) ofsc -> Z.of_nat (cells_size ofsc) = 30 ->
@@ -68,7 +68,6 @@ Proof.
   cbn [cells_size csize Nat.add]. rewrite u16s_length, av16s_length. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_ret_exit' : forall X low ofsc cnt wk tb ret m (x1 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   rw_cells psegs m (bv_unsigned (tx_sp X) + -192) low -> Z.of_nat (cells_size low) = 26 ->
   rw_cells psegs m (bv_unsigned (tx_sp X) + -166) ofsc -> Z.of_nat (cells_size ofsc) = 30 ->
@@ -97,7 +96,6 @@ Proof.
   apply IST_result; [exact XO'| apply isA_result_same; exact GA| exact GT| exact Gl| exact Gw| exact Gc| exact Gwin| exact LW| exact LT].
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_ret_exit : forall X low cnt ofs wk tb ret m (x1 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   ITM X low cnt ofs wk tb m -> Z.of_nat (cells_size low) = 26 ->
   itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> arr_len wk = 288 -> arr_len tb = 1444 ->
@@ -113,7 +111,6 @@ Proof.
   cbn [cells_size csize Nat.add]. rewrite u16s_length, av16s_length. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_fail_exit : forall X root max q cnt wk tb ms,
   ITL X root max PC_IT_EPI q cnt wk tb ms -> l16 q = wz 1 ->
   itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> arr_len wk = 288 -> arr_len tb = 1444 ->
@@ -126,9 +123,8 @@ Proof.
   eapply itab_ret_exit; [exact TM| reflexivity| exact XO| exact IST0| exact LW| exact LT| exact CALL].
 Qed.
 
-Definition PC_IT_DONE2 : Z := 0x1f7e0.    (* [comment removed for export] *)
+Definition PC_IT_DONE2 : Z := 0x1f7e0.
 
-(* [comment removed for export] *)
 Lemma itab_done_tail : forall X root max cnt wk tb ms used a0v x1 x6 x7 x8 x9 x10 x16 x22 x23 x24 x25 x26 x27 x30 x31,
   ITLg X root max PC_IT_DONE2 (mkLS x1 x6 x7 x8 x9 x10 x16 x22 x23 x24 x25 x26 x27 x30 x31) a0v cnt wk tb ms -> x30 = wz used ->
   itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> 1 <= root <= 15 -> 0 <= used < 65536 -> 0 <= tx_table X <= 1444 ->
@@ -138,7 +134,6 @@ Lemma itab_done_tail : forall X root max cnt wk tb ms used a0v x1 x6 x7 x8 x9 x1
 Proof.
   intros until x31; intros HL E30 XO IST0 Rroot Rused Rtab LW LT CALL. pose proof XO as XO'.
   itl_open HL; subst x30; destruct XO as [XLO XAS XWIN XCO ARRS LAY]; unfold Z_ITABLE_STACK in XLO.
-  (* [comment removed for export] *)
   pose proof (isA_munch (tx_m0 X) m _ _ _ (ist_A _ _ _ IST0) MU WM ltac:(cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as GA.
   pose proof (isT_munch (tx_m0 X) m _ _ _ (ist_T _ _ _ IST0) MU WM ltac:(cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as GT.
   pose proof (ilens_munch (tx_m0 X) m _ _ _ (ist_lens _ _ _ IST0) MU WM ltac:(cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as Gl.
@@ -163,7 +158,6 @@ Proof.
   all: unfold isA, it_res_state, it_bits_set; rewrite ED; unfold isA_cells; ired; close_cells GA.
 Qed.
 
-(* [comment removed for export] *)
 Lemma itab_done : forall X root max cnt wk tb ms (huff next bits used : Z) x1 x6 x7 x8 x9 x10 x16 x22 x23 x24 x25 x26 x27 x30 x31,
   ITL X root max PC_IT_DONE (mkLS x1 x6 x7 x8 x9 x10 x16 x22 x23 x24 x25 x26 x27 x30 x31) cnt wk tb ms ->
   x8 = wz (il_As (tx_L X) + 1384 + 4 * next) -> x9 = wz huff -> x24 = wz bits -> x30 = wz used ->
@@ -176,7 +170,7 @@ Proof.
   intros until x31; intros HL E8 E9 E24 E30 XO IST0 Rroot Rused Rtab Rhuff Rbits Rnext Rroom LW LT TYT CALL. pose proof XO as XO'.
   itl_open HL; subst x8 x9 x24 x30; destruct XO as [XLO XAS XWIN XCO ARRS LAY]; unfold Z_ITABLE_STACK in XLO.
   unfold PC_IT_DONE at 1. zs. br_cases K.
-  - (* [comment removed for export] *)
+  -
     replace (huff =? 0) with true in CALL by (symmetry; apply Z.eqb_eq; lia). cbn [negb] in CALL.
     eapply itab_done_tail; [unfold PC_IT_DONE2; itlg_close| reflexivity| exact XO'| exact IST0| exact Rroot| exact Rused| exact Rtab| exact LW| exact LT| exact CALL].
   - replace (huff =? 0) with false in CALL by (symmetry; apply Z.eqb_neq; lia). cbn [negb] in CALL. specialize (Rroom ltac:(lia)).

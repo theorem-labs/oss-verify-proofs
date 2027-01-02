@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: made from proofs/libreac/fuzz_identity/lib/A/IdentTop.v (a working branch; itself from fuzz_grant's GrantTop.v and a Theorem Labs lane's AGrantT.v) for fuzz_identity's ASan+UBSan build; on the composed B tree as the A closer is on the composed A tree. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed identb_srealizesX_rc, identb_srealizesX_top, identb_TFIB_TB_of_parts). *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* The closing file of fuzz_identity's ASan+UBSan build (image B): IdentityTFIB.TFIB_TB (lib/B/IdentityTFIB.v:20) and
    the two statements Statements.asan_ubsan_agrees and Statements.asan_ubsan_halts, from named parts only. The image-B
    twin of lib/A/IdentTop.v.
@@ -330,8 +331,5 @@ Proof. exact (AsanUbsanTop.identity_asan_ubsan_agrees_of_tfib identb_TFIB_TB_of_
 Theorem identb_asan_ubsan_halts_of_parts : Statements.asan_ubsan_halts.
 Proof. exact (AsanUbsanTop.identity_asan_ubsan_halts_of_tfib identb_TFIB_TB_of_parts). Qed.
 
-(* Inside the Section, Print Assumptions lists what the two statements rest on: no Section hypothesis is left, so
-   only the axioms toolchain/allowed-axioms.txt allows. *)
-Print Assumptions identb_asan_ubsan_agrees_of_parts.
-Print Assumptions identb_asan_ubsan_halts_of_parts.
+(* No Section hypothesis is left. *)
 End asan_ubsan.

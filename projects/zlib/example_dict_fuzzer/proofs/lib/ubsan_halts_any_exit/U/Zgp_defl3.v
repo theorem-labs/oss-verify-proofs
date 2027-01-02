@@ -2,15 +2,20 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: names and numbers changed for zlib/example_dict_fuzzer. *)
-(* reloc-zl14c b9f7744f08f2a010ebd84a8efc48fe93 *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; some files that nothing here uses are no longer loaded; a comment that says nothing about the
+   proof is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Z_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_defl_model.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Zp_drep Zp_dkit Zp_trees_iface Zp_defl_iface Zp_slow_kit Zp_defl_kit
-  Zgp_defl_path2 Zp_defl_arms Zg_adler32_iface Zgp_defl_iface Zgp_defl_path2 Zgp_defl_entry Zgp_defl_pend Zgp_defl_hdr Zgp_defl_blocks Zgp_defl_fin Zp_ukit Zg_fast_fe Zgp_defl_iface2 Zgp_defl_path2 Zgp_defl_blocks2
+  Zgp_defl_path2 Zp_defl_arms Zg_adler32_iface Zgp_defl_iface Zgp_defl_path2 Zgp_defl_entry Zgp_defl_pend Zgp_defl_blocks Zgp_defl_fin Zp_ukit Zg_fast_fe Zgp_defl_iface2 Zgp_defl_path2 Zgp_defl_blocks2
   Zgp_hr_fe Zgp_defl_path3 Zgp_defl_iface3 Zgp_huff_model Zgp_rle_model Zgp_defl_hdr3 Zgp_defl_blocks3.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel RefDeflFast6 RefDeflSlow6 RefDeflSafeS DeflateSafe RefDeflSafeFB RefFlushBlk13 RefDeflFast1.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

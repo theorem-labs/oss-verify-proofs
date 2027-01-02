@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** reac-pw/fuzz_segconf, UBSan build: what musl's printf family (snprintf_c.v and vsnprintf_c.v, the
     released P1/G2 forms) asks of every caller's machine, and the post form of a function that calls it. The
     contracts of reac_segconf's and the harness model's functions that print (refuse, cross_check,
@@ -7,7 +9,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Frame FP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import seg_spec.
 Import ListNotations.
 Open Scope Z_scope.

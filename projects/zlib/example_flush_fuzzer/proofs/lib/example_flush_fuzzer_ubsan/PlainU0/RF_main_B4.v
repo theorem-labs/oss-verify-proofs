@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the faster lia of WalkLia.v is loaded; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation Strings.String.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -16,6 +17,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.S
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PlainU0 Require Import RunDraw.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -107,7 +109,7 @@ Section B4.
     apply evt_done.
     lazymatch goal with |- impl _ _ (?tm _) _ ?msx => change (implM psegs tm (ps_init (reservedZ psegs) ATOP) POSTB msx) end.
     replace (map (Z_to_bv 8) (map bv_unsigned arg1)) with arg1 by (symmetry; apply zbytes_map_unsigned').
-    (* open_spec's TS premise ('s NOpen TASK_SIZE conjunct): argv[1] ends inside the entry block,
+    (* open_spec's TS premise (the TASK_SIZE conjunct of NOpen): argv[1] ends inside the entry block,
        which ends at RL_top <= 2^47 (pimg_end) *)
     pose proof VSP as VSP0. destruct VSP0 as (_ & _ & _ & ROK0).
     destruct (pimg_end sp0 argv envp uid hw draw ROK0) as [PE0 TW0].

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: lia's search for the signs of quotients is switched off; 7 lemmas that no proof
+   uses are taken out. *)
 
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees HuffTree HuffFib HuffHeap HuffBuild HuffBuild2 HuffGen HuffGen2.
@@ -8,6 +10,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.z
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
 Fixpoint nondec (l : list Z) : Prop :=
@@ -30,8 +33,6 @@ Proof.
     destruct (IH y Hl) as [_ A]. specialize (A z Hz). lia.
 Qed.
 Lemma nondec_cons : forall x l, nondec l -> (forall y, In y l -> x <= y) -> nondec (x :: l).
-Proof. intros x [|y l] H A; cbn; [tauto|]. split; [apply A; left; reflexivity| exact H]. Qed.
-Lemma noninc_cons : forall x l, noninc l -> (forall y, In y l -> y <= x) -> noninc (x :: l).
 Proof. intros x [|y l] H A; cbn; [tauto|]. split; [apply A; left; reflexivity| exact H]. Qed.
 
 Lemma nondec_app : forall a b, nondec (a ++ b) <-> nondec a /\ nondec b /\ (forall x y, In x a -> In y b -> x <= y).
@@ -61,25 +62,8 @@ Proof.
     subst y. f_equal. apply IH; [exact Sa| exact Sb|]. eapply Permutation_cons_inv. exact P.
 Qed.
 
-Lemma noninc_perm_eq : forall a b, noninc a -> noninc b -> Permutation a b -> a = b.
-Proof.
-  intros a b Sa Sb P.
-  assert (N : forall l, noninc l -> nondec (map Z.opp l)).
-  { induction l as [|x [|y l] IH]; intros H; cbn in *; [exact I| tauto|]. split; [lia|]. apply IH. tauto. }
-  assert (E : map Z.opp a = map Z.opp b) by (apply sorted_perm_eq; [apply N; exact Sa| apply N; exact Sb| apply Permutation_map; exact P]).
-  assert (I : forall l, map Z.opp (map Z.opp l) = l) by (induction l; cbn; [reflexivity|]; rewrite IHl; f_equal; lia).
-  rewrite <- (I a), <- (I b), E. reflexivity.
-Qed.
-
 Fixpoint dot (a b : list Z) : Z :=
   match a, b with x :: a', y :: b' => x * y + dot a' b' | _, _ => 0 end.
-
-Lemma dot_app_l : forall a1 a2 b, (length a1 <= length b)%nat ->
-  dot (a1 ++ a2) b = dot a1 (firstn (length a1) b) + dot a2 (skipn (length a1) b).
-Proof.
-  induction a1 as [|x a1 IH]; intros a2 b Hl; cbn; [reflexivity|].
-  destruct b as [|y b]; cbn in *; [lia|]. rewrite IH by lia. lia.
-Qed.
 
 Lemma dot_bubble : forall w d1 c0 d2,
   noninc w -> (forall e, In e d1 -> c0 <= e) -> (length (d1 ++ c0 :: d2) <= length w)%nat ->
@@ -112,10 +96,6 @@ Qed.
 
 Lemma dot_map : forall {A} (f g : A -> Z) l, dot (map f l) (map g l) = zsum (map (fun x => f x * g x) l).
 Proof. induction l; cbn; [reflexivity|]. rewrite IHl. reflexivity. Qed.
-
-Lemma combine_map : forall {A} (f g : A -> Z) l, combine (map f l) (map g l) = map (fun x => (f x, g x)) l.
-Proof. induction l; cbn; [reflexivity|]. rewrite IHl. reflexivity. Qed.
-
 
 Lemma hprof_length : forall d t, length (hprof d t) = length (hprof 0 t).
 Proof.
@@ -177,12 +157,6 @@ Proof.
   rewrite Nat2Z.inj_succ in E. rewrite (E b) by lia. destruct (arr_get B2 b =? 0); [|reflexivity]. apply IH. intros i Hi. apply E. lia.
 Qed.
 
-Lemma afind_range : forall f B b, b - Z.of_nat f <= afind f B b <= b.
-Proof.
-  induction f as [|f IH]; intros B b; cbn [afind]; [lia|]. rewrite Nat2Z.inj_succ.
-  destruct (arr_get B b =? 0); [|lia]. pose proof (IH B (b - 1)). lia.
-Qed.
-
 Definition lens_asc (B : Z -> Z) (ML : Z) : list Z :=
   flat_map (fun b => repeat b (Z.to_nat (B b))) (ziota 1 (Z.to_nat ML)).
 
@@ -224,24 +198,6 @@ Proof.
   intros v l. induction l as [|x l IH]; [cbn; unfold zcnt; cbn; split; [tauto|lia]|].
   rewrite zcnt_cons. cbn. pose proof (zcnt_nonneg v l). destruct (Z.eqb_spec x v); [split; [lia| intros; left; auto]|].
   rewrite IH. split; [intros [?|?]; [congruence|lia]| intros; right; lia].
-Qed.
-Lemma zcnt_length : forall l lo n,
-  (forall x, In x l -> lo <= x < lo + Z.of_nat n) ->
-  zsum (map (fun v => zcnt v l) (ziota lo n)) = Z.of_nat (length l).
-Proof.
-  intros l lo n H. induction l as [|x l IH].
-  - cbn [length]. change (Z.of_nat 0) with 0. unfold zcnt. cbn [map zsum]. induction (ziota lo n); cbn; lia.
-  - cbn [length]. rewrite Nat2Z.inj_succ.
-    transitivity (zsum (map (fun v => (if x =? v then 1 else 0) + zcnt v l) (ziota lo n))); [apply zsum_map_ext; intros; rewrite zcnt_cons; reflexivity|].
-    rewrite zsum_map_add, IH by (intros; apply H; right; assumption).
-    enough (zsum (map (fun v => if x =? v then 1 else 0) (ziota lo n)) = 1) by lia.
-    pose proof (H x (or_introl eq_refl)) as Hx. clear IH H. revert lo Hx. induction n as [|n IH]; intros lo Hx; [cbn in Hx; lia|].
-    cbn [ziota map zsum]. rewrite Nat2Z.inj_succ in Hx. destruct (Z.eqb_spec x lo).
-    + subst. enough (zsum (map (fun v : Z => if lo =? v then 1 else 0) (ziota (lo + 1) n)) = 0) by lia.
-      clear. assert (G : forall a, lo < a -> zsum (map (fun v : Z => if lo =? v then 1 else 0) (ziota a n)) = 0).
-      { induction n; intros a Ha; cbn; [reflexivity|]. destruct (Z.eqb_spec lo a); [lia|]. rewrite IHn by lia. reflexivity. }
-      apply G. lia.
-    + rewrite IH by lia. reflexivity.
 Qed.
 
 Lemma lens_asc_cnt_gen : forall B a n v, (forall b, a <= b < a + Z.of_nat n -> 0 <= B b) ->
@@ -363,13 +319,6 @@ Proof.
   destruct (p x); [|exact IH].
   destruct (filter p l) as [|y r] eqn:E; cbn; [tauto|]. split; [|exact IH].
   apply A. apply (filter_In p y l). rewrite E. left. reflexivity.
-Qed.
-
-Lemma sincr_NoDup : forall l, sincr l -> NoDup l.
-Proof.
-  induction l as [|x l IH]; intros H; constructor.
-  - apply sincr_cons_inv in H. destruct H as [_ A]. intros Hx. specialize (A x Hx). lia.
-  - apply IH. apply sincr_cons_inv in H. tauto.
 Qed.
 
 Lemma noninc_map_sincr : forall (g : Z -> Z) l, sincr l ->

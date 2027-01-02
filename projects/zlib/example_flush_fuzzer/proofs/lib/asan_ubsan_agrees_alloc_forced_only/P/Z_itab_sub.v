@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs Z_itab_head Z_itab_next.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -22,7 +23,6 @@ Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
   try match goal with |- context [length (_ ++ _)] => rewrite !length_app end; cbn [length].
 
 
-(* [comment removed for export] *)
 Lemma itab_left : forall n X root max cnt wk tb ms (k dp lft : Z)
     x1 x6 x7 x8 x9 x10 x16 x22 x23 x24 x25 x26 x27 x30 x31,
   ITL X root max PC_IT_LEFT (mkLS x1 x6 x7 x8 x9 x10 x16 x22 x23 x24 x25 x26 x27 x30 x31) cnt wk tb ms ->
@@ -39,19 +39,19 @@ Proof.
   replace (k <? max) with true by (symmetry; apply Z.ltb_lt; lia).
   unfold PC_IT_LEFT at 1. zs. zs. rewrite zext32_x2 by lia. zs. ld16 CNT cnt 16 (bv_unsigned (tx_sp X) + -136) k ltac:(lia).
   zs. zs. br_sgtz KL.
-  - (* [comment removed for export] *)
+  -
     replace (lft - arr_get cnt k <=? 0) with true by (symmetry; apply Z.leb_le; lia). cbn [fst].
     zs. zs. rewrite sllw_1 by lia.
     apply evt_done. do 2 eexists. unfold PC_IT_USED. itl_close.
-  - (* [comment removed for export] *)
+  -
     replace (lft - arr_get cnt k <=? 0) with false by (symmetry; apply Z.leb_gt; lia). cbn [fst snd].
     zs. zs. zs. br_cases KM.
-    + (* [comment removed for export] *)
+    +
       replace ((lft - arr_get cnt k) ≪ 1) with (2 * (lft - arr_get cnt k)) by (rewrite Z.shiftl_mul_pow2 by lia; lia).
       replace (k - dp + 1) with (k + 1 - dp) by lia.
       eapply IH; [unfold PC_IT_LEFT; itl_close| reflexivity| reflexivity| reflexivity| reflexivity| split; assumption| lia| lia| lia| | exact TYC| exact LC| lia].
       rewrite Z.pow_add_r by lia. change (2 ^ 1) with 2. lia.
-    + (* [comment removed for export] *)
+    +
       zs. zs. rewrite sllw_1 by lia.
       replace (fst (curr_rec cnt dp max n (k - dp + 1) ((lft - arr_get cnt k) ≪ 1))) with (max - dp).
       2:{ destruct n as [|n']; cbn [curr_rec]; [cbn [fst]; lia|]. rewrite curr_step_small' by lia.
@@ -59,7 +59,7 @@ Proof.
       apply evt_done. do 2 eexists. unfold PC_IT_USED. itl_close.
 Qed.
 
-Definition PC_IT_SUB2 : Z := 0x1f718.     (* [comment removed for export] *)
+Definition PC_IT_SUB2 : Z := 0x1f718.
 
 Definition used_post (X : itx) (root max : Z) (cnt wk tb : arr) (huff sym len next curr used low' c : Z) (x1 x27 : word) : machine_state -> Prop :=
   fun ms' =>
@@ -89,17 +89,16 @@ Proof.
   assert (RfD : 0 <= tx_fD X <= 1) by (unfold tx_fD; destruct (tx_ty X); lia).
   unfold used_post. cbv zeta. rewrite (not_enough_mach X) by lia.
   unfold PC_IT_USED at 1. zs. zs. zs. zs. zs. zs. zs. br_cases K5; rewrite (Z.add_comm (2 ^ c) used) in K5.
-  { (* [comment removed for export] *)
+  {
     replace (Z.land (tx_fL X) (Z.lxor (Z.b2z (used + 2 ^ c <? 853)) 1) =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [andb negb].
     apply evt_done. cbv beta. eexists (mkLS _ _ _ _ _ _ _ _ _ _ _ _ _ _ _). split; [unfold PC_IT_EPI; itl_close| reflexivity]. }
   replace (Z.land (tx_fL X) (Z.lxor (Z.b2z (used + 2 ^ c <? 853)) 1) =? 0) with true by (symmetry; apply Z.eqb_eq; lia). cbn [andb].
   zs. zs. zs. zs. zs. br_cases K6; rewrite (Z.add_comm (2 ^ c) used) in K6.
-  { (* [comment removed for export] *)
+  {
     replace (Z.land (tx_fD X) (Z.lxor (Z.b2z (used + 2 ^ c <? 593)) 1) =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb].
     apply evt_done. cbv beta. eexists (mkLS _ _ _ _ _ _ _ _ _ _ _ _ _ _ _). split; [unfold PC_IT_EPI; itl_close| reflexivity]. }
   replace (Z.land (tx_fD X) (Z.lxor (Z.b2z (used + 2 ^ c <? 593)) 1) =? 0) with true by (symmetry; apply Z.eqb_eq; lia). cbn [negb].
   specialize (ENT ltac:(rewrite not_enough_mach by lia; rewrite K5, K6; reflexivity)).
-  (* [comment removed for export] *)
   pose proof (isA_munch (tx_m0 X) m _ _ _ (ist_A _ _ _ IST0) MU WM ltac:(cbn [disjoint_from]; split; [lia| split; [lia| exact I]])) as GA.
   unfold isA, isA_cells in GA. change (is_next (tx_s X)) with (tx_table X) in GA.
   zs. zs. zs. rewrite zext32_x4' by lia. zs. zs. replace (low' ≪ 2) with (4 * low') by (rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 2) with 4; lia).
@@ -108,7 +107,6 @@ Proof.
     replace (d ≫ 2) with (next + 2 ^ curr - tx_table X) by (rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 2) with 4; Z.div_mod_to_equations; lia) end.
   set (idx := tx_table X + low'). set (A := il_As (tx_L X) + 1384) in *.
   pose proof (TYT idx) as Rc0. pose proof (av32_zlength tb 1444 ltac:(lia)) as L32.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part m A (av32 tb 1444) idx 0 1 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le1 ?w)) _) =>
@@ -118,7 +116,6 @@ Proof.
   clear Gc L32. store_done. rename Gc' into Gc.
   pose proof (av32_zlength (arr_set tb idx (put_b0 (arr_get tb idx) c)) 1444 ltac:(lia)) as L32.
   pose proof (put_b0_range (arr_get tb idx) c Rc0) as Rc1.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part _ A _ idx 1 1 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le1 ?w)) _) =>
@@ -128,7 +125,6 @@ Proof.
   clear Gc L32. store_done. rename Gc' into Gc.
   pose proof (av32_zlength (arr_set tb idx (put_b1 (put_b0 (arr_get tb idx) c) root)) 1444 ltac:(lia)) as L32.
   pose proof (put_b1_range _ root Rc1) as Rc2.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part _ A _ idx 2 2 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le2 ?w)) _) =>
@@ -161,11 +157,11 @@ Proof.
   rewrite it_subtable_curr_eq in * by lia.
   pose proof (curr_rec_bound cnt root max 16 (len - root) (2 ^ (len - root)) ltac:(lia) ltac:(lia) ltac:(lia)) as CB.
   unfold PC_IT_SUB2 at 1. zs. zs. rewrite sllw_1 by lia. zs. br_cases K4.
-  - (* [comment removed for export] *)
+  -
     revert CB SUBOK. cbn [curr_rec]. rewrite curr_step_small' by lia. replace (len - root + root <? max) with false by (symmetry; apply Z.ltb_ge; lia). cbn [fst].
     intros CB SUBOK.
     eapply itab_used; [unfold PC_IT_USED; itl_close| reflexivity..| exact XO'| exact IST0| | | | | | | | | | | exact LT| exact TYT| exact SUBOK]; lia.
-  - (* [comment removed for export] *)
+  -
     zs. zs.
     eapply evt_cut.
     { eapply (itab_left 16); [unfold PC_IT_LEFT; itl_close| reflexivity| reflexivity| reflexivity| reflexivity| exact XO'| lia| lia| lia| | exact TYC| exact LC| cbn; lia].
@@ -202,19 +198,18 @@ Proof.
   pose proof (pow2_root_bounds root Rroot) as Pr. pose proof (land_le_r huff (2 ^ root - 1) ltac:(lia)) as Rlm.
   unfold sub_post. cbv zeta.
   unfold PC_IT_NEXT at 1. zs. br_cases K1.
-  { (* [comment removed for export] *)
+  {
     replace (root <? len) with false by (symmetry; apply Z.ltb_ge; lia). cbn [andb].
     apply evt_done. do 5 eexists. unfold PC_IT_TRIP. itl_close. }
   replace (root <? len) with true by (symmetry; apply Z.ltb_lt; lia). cbn [andb].
   zs. zs. br_cases K2.
-  { (* [comment removed for export] *)
+  {
     apply (proj1 (lowx_test (Z.land huff (2 ^ root - 1)) low ltac:(lia) Rlow)) in K2.
     replace (Z.land huff (2 ^ root - 1) =? low) with true by (symmetry; apply Z.eqb_eq; lia). cbn [negb].
     apply evt_done. do 5 eexists. unfold PC_IT_TRIP. itl_close. }
   assert (NEL : Z.land huff (2 ^ root - 1) <> low) by (intros E; apply K2, (proj2 (lowx_test (Z.land huff (2 ^ root - 1)) low ltac:(lia) Rlow)), E). clear K2.
   replace (Z.land huff (2 ^ root - 1) =? low) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb].
   specialize (SUBOK ltac:(lia) NEL).
-  (* [comment removed for export] *)
   zs. zs. br_cases K3.
   - eapply itab_sub2; [unfold PC_IT_SUB2; itl_close| reflexivity..| exact XO'| exact IST0| | | | | | | | | | | exact TYC| exact LC| exact LT| exact TYT| exact SUBOK]; lia.
   - zs. replace drop with root by (rewrite <- Hdp; replace (drop =? 0) with false by (symmetry; apply Z.eqb_neq; lia); reflexivity).

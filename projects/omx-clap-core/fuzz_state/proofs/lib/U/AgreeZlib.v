@@ -4,12 +4,25 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.omx_clap_core.fuzz_state Require Statements Images.
 From OSSVerify.omx_clap_core.fuzz_state.images Require Import Ubsan.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o
-  YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YL0j YN03 YN2b YN33 YP09 DriverSlots YO0d_cf YL0i_cfw.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import
-  ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
-  SlotAgree AllocCf Agree AgreeWalk.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x
+  YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YI06 YI14 YI16.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YL01 YL0g YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL0k YL0s YL0j.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP09 DriverSlots YO0d_cf YL0i_cfw.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import ZImage.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import ZTraceSpec AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import ZComplete ZAllocator.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import FrameAPI FrameSlotG.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import SlotAgree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import AllocCf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Agree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import AgreeWalk.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

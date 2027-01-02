@@ -6,6 +6,11 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 274 of its 316 lines of code are new or changed and 1882 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/DgnBcRel.v, with its module paths and module names changed; 548 of its 585 lines of code are new or changed and 279 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; a Strategy line has named definitions unfolded first in a comparison of terms, so that the other side is
+   not computed. *)
 (* LLVMFuzzerTestOneInput_seg_head: proves no function (kind: segment lemma of LLVMFuzzerTestOneInput's walk, image B).
    lc_head_ok : lc_rom_view_stmt -> lc_head_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the segment HEAD of the
    image-B walk of fuzz_transport.asan-ubsan's LLVMFuzzerTestOneInput, +0x58c .. +0x5f0 of the listing
@@ -70,9 +75,9 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -108,6 +113,8 @@ Section run. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Abbreviation segs := tfibsegs.
 Local Abbreviation VAL := (@pa_val _ transportb_listing PI_transportb).
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [transportb_tpi transportb_tw].
 (* The run writes no memory (its regions are read-only), so the memory after it is the memory before; the model
    after it is the model before with its materialized part replaced. *)
 Lemma lh_run : forall (Bx : sv) (Bspan : Z * Z) (SH : list shent) (W : world segs) (E : env) (ss : sstate)

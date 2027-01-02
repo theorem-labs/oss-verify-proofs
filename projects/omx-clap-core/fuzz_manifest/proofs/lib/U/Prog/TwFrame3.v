@@ -1,23 +1,28 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrBytes and 5 other modules in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwSearchPf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch
+  TwSearchPf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import twoway_strstr_c memchr_c memchr TwFrame1 TwFrame2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require TacDiet2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_transport_chunks segs m a bs.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_mem_after_store.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_addr_eq_tac.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_word_eq_tac.
+Local Ltac OSSVerify.Common.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_transport_chunks segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.TacDiet2.diet_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.addr_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_addr_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require StepFast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.zstep ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sf_zstep.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require WeqGuard.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_word_eq_tac ].
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Common.Lib.WeqGuard.weq_guard; OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac ].
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require AndN.
 Import ListNotations.
 Open Scope Z_scope.
@@ -64,7 +69,7 @@ Proof.
   release_frame FR ST (bv_unsigned sp).
   apply evt_done. unfold twoway_strstr_post.
   repeat (lazymatch goal with |- ex _ => eexists end). split; [reflexivity|].
-  OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.AndN.and_splits; assumption.
+  OSSVerify.Common.Lib.AndN.and_splits; assumption.
 Qed.
 
 Variables (c p0 : nat) (bset tbl : list word) (j16 : list byte).

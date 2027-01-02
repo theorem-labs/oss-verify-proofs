@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: the entry of descriptors_panel_get's walk (plugin-hostd/fuzz_command.asan) and the two arms of the inlined record(), from 0x8d10c to the join at 0x8d180, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v (a segment proved from the next one's statement) with the shared seed pieces of lib/A/Prog/RecBTemplate.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/descriptors_panel_get_s7.v, with its module paths and module names changed; 762 of its 820 lines of code are new or changed and 839 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan): sub-walk NEW of segment A8b of reac_segconf_parse_file's
    walk (segment A8b's proof, by the G3 walk owner, 2026-10-30).
    proves no function (kind: segment lemma of reac_segconf_parse_file's walk); the lane's rule-24 record is
@@ -462,6 +464,8 @@ split.
 apply (pfk_pf_fsh _ _ _ _ _ _ _ _ KP HFSH); [lia | lia | unfold pfk_apart; lia].
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pfa8b_new : forall n : nat, HA_A8B_JOIN B n -> H_NEW (fx := fx) B n.
 Proof.
 intros n HJN. unfold H_NEW.

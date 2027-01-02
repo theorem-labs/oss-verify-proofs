@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; the primary chunk bound of cfacts is unfolded (kFreeArrayOffset instead of 2 ^ 31). *)
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below are image B's unless a comment says image A. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/YFf4.v (donor image sha256 fde52226dc48), with its module paths changed, names GrantSyms -> UciSyms and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -15,6 +17,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YF0m YF0x YFeq 
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YFfn.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Open Scope Z_scope.
@@ -428,6 +431,8 @@ apply D_cases in HD as [Y|[[Y _]|[[Y _]|[[Y _]|[[Y _]|[[Y _]|[Y _]]]]]]].
 - hnum. lia.
 - zd (MAPX 0 _ eq_refl).
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma ok_other : forall y a, In y (st_chunks X) -> ck_beg y <> ck_beg k -> ck_base B ly y <= a < ck_base B ly y + ck_extent y -> ok a.
 Proof. geo.
 intros y a Hy Hne Ha. pose proof (chunk_facts B ly X rd y M Hy) as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & GG).

@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (* Segment L02 of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan): the memory facts the inner walk
    (U/Prog/Seg/L02W.v) carries from 0x13aac to 0x13c34, how each callee's write set keeps them, and the callee
    premises they give. The UBSan twin of lib/Prog/Seg/L02W_inv.v, with this build's frame
@@ -20,7 +22,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env m_file_c printf_facts_c refuse_c.

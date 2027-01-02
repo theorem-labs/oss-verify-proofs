@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma H_INs, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -82,8 +83,6 @@ Hypothesis LOW : rt_sp0 RT Σ - STACK_WIN <= lo.
 Hypothesis LV : forall c, In c (dchunks L) -> In c (rt_live RT Σ).
 Hypothesis FW : fw_wf 32768 32768 X.
 Hypothesis INS : ds_insert X = 0.
-
-Lemma H_INs : In (dl_As L, 5968) (rt_live RT Σ). Proof. apply LV. do 4 right. left. reflexivity. Qed.
 
 Definition finpost (F : bvmap 5 word) (fc : bv 32) (m0 : mem) (dF : deflate_state) (zp1 zp2 zp3 : list byte) (zresv : word) : machine_state -> Prop :=
   fun ms => exists (v : word) (m' : mem),

@@ -5,19 +5,15 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0w.v for libdiginet/fuzz_transport; 4 image values moved to fuzz_transport's binaries by symbol and offset (provenance/evidence/kit-relocation/values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in the diagnostic providers; the Ubsan image import in the U twin; fpf_memchr's argv spelling and stack_tail_end at the call sites; the string scans over the runs ProcInput owns; auxv_bytes_range posed where the stack bound needs it); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 5 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k
-  YK0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP08.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP03 YP0f YP04.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n
+  YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO05 YO00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04.
 From OSSVerify.libdiginet.fuzz_transport.images Require Import Ubsan.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b YL0v YL0k YL0p.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.

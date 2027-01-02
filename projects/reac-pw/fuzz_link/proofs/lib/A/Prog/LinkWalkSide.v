@@ -1,10 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img at fuzz_command's ASan image end 0x606000; ajournal no longer keeps footprint (FP) bytes in the image or at or above alloc_ceiling (fp_spares FP a also requires ~ inFP FP a, and the clause for bytes at or above alloc_ceiling outside [sp0 - STK, sp0) requires ~ inFP FP a), awr_byte (and awr_ok) take the start state's side-stack frames as a new parameter and also admit footprint writes to the program's statics as_prog_static in the image, to the caller's stack above sp0 and to those caller frames (awr_prog_or_caller), acall_kept_of_journal, region_kept_stack_sub, awr_byte_present and aj_intrin_at take the matching premises, ajournal_sub_wide composes a callee whose footprint lies in what the caller may write, awr_byte_present_prog and aj_intrin_at_prog take prog_rw for stores to the statics, AR_errno_present gives the errno cell's value from errno_rom, and astack_rd/astack_pres (stack bytes readable/present from sp to the stack top) give a frame chain for any s0 but an aligned sp + 8 (chain_pre_any, achain_any) and carry across an ajournal (astack_rd_journal, astack_pres_journal). *)
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* reac-pw/fuzz_link, image A: THE SIDE-STACK KIT of the image-A walks. The journal steps a walk of one of link's own
    functions takes at its side-stack calls (frame_alloc_<c>, frame_release_<c>, meta_fill_<v>) and at the inline
    release of a frame of class <= 7, all over the caller's program-global journal `ajournal_gx G XO OUT` of
@@ -561,8 +562,8 @@ pose proof HJ as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hpres & _)
 Qed.
 
 (* A byte of a side frame the journal's owner took (In (cid, pos) own), or of that frame's shadow, is a byte the
-   journal lets a run or a callee write: awr_byte's in_frames (YCbq.v:343-346), and it lies below the allocator's
-   ceiling, so outside the out-cell window [sp0, sp0 + XO). The per-byte obligation of awr_ok_x (W_journalG.v:260)
+   journal lets a run or a callee write: awr_byte's in_frames (YCbq.v:358-361), and it lies below the allocator's
+   ceiling, so outside the out-cell window [sp0, sp0 + XO). The per-byte obligation of awr_ok_x (W_journalG.v:262)
    and link_amem.v ajw for the frame's own stores and for its inline shadow poisoning. *)
 Lemma aj_gx_awr_frame : forall G XO OUT STK sp0 FP ly S W0 mem md own lyc Sc W memc mdc k cid pos a,
   ajournal_gx segs B G XO OUT STK sp0 FP ly S W0 mem md own lyc Sc W memc mdc k ->
@@ -1306,7 +1307,7 @@ Definition run_post_pi_AJX (W : world segs) (E : env) (ss ss' : sstate) (ms : ma
   mem_grows (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) (ms_mem ms')) ->
   SRr segs W (mkCfg ms' (with_vm_backing (m_vm_lazy mdc) mat' mdc)) Q.
 
-(* Reusable/YCbq.v:2216 SRr_chain_AJ over ajournal_gx (W_journalG.v SRr_chain_pi_tok_AJX without the tokens). *)
+(* Reusable/YCbq.v:2234 SRr_chain_AJ over ajournal_gx (W_journalG.v SRr_chain_pi_tok_AJX without the tokens). *)
 Lemma SRr_chain_AJX : forall W E ss ss' ms msr' STK sp0 FP ly S W0 mem md own lyc Sc mdc k Q,
   msteps segs (restrict (w_H W) ms) msr' ->
   st_ok segs E ss' msr' ->

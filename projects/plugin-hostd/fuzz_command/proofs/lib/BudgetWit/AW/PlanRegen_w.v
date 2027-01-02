@@ -23,6 +23,7 @@
    A state computed this way is a definition, not an assumption: the certificate that names
    it re-runs the check, which must entail it; a wrong state can only make a certificate
    red. *)
+(* Modified by Theorem Labs, 2026-12: the join of two states goes through both fact lists in one order (kn_both), and a hand-off reached for the first time is not compared with itself; the code for it is taken from another project's file (its SHA-256 is in the last comment). *)
 From Stdlib Require Import ZArith NArith List Bool.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK0c YK09 YA01.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.BudgetWit.AW Require Import YA0c_w.
@@ -34,8 +35,21 @@ Open Scope Z_scope.
    ([a_totsz], [a_eager], [a_abytes] from above, [a_ylo] from below).  Registers, mappings,
    visibility, brk, fd and the tid flag are the first state's; the checks require them
    equal. *)
+(* The facts of [k] that [k2] has, in [k]'s order: one pass over both when their common facts come in one order, a
+   search of all of [k2] for a fact that does not. *)
+Fixpoint from_eq (K : kentry) (l : list kentry) : option (list kentry) :=
+match l with [] => None | T :: l' => if kentry_eqb K T then Some l' else from_eq K l' end.
+Fixpoint kn_both (k2 k l : list kentry) {struct k} : list kentry :=
+match k with
+| [] => []
+| K :: k' =>
+match from_eq K l with
+| Some l' => K :: kn_both k2 k' l'
+| None => if existsb (kentry_eqb K) k2 then K :: kn_both k2 k' l else kn_both k2 k' l
+end
+end.
 Definition join_states (a b : acs) : acs :=
-let k := filter (fun K => existsb (kentry_eqb K) (kn b)) (kn a) in
+let k := kn_both (kn b) (kn a) (kn b) in
 let ss := a_ss a in
 ACS (mk_ss (s_pc ss) (s_regs ss) k (Nat.max (nxt a) (nxt b))) (a_maps a)
 (Z.max (a_totsz a) (a_totsz b)) (Z.min (a_ylo a) (a_ylo b)) (Z.max (a_eager a) (a_eager b))
@@ -74,7 +88,8 @@ end.
    tid flag, a part of its knowledge, an empty log and weaker ledger bounds).  So
    [collect_handoffs]'s runs make their changes at the hand-offs in the order the run
    reaches them, and [hvisit] makes, at the hand-off reached, the changes they make there,
-   one per unit of fuel, until the map entails the reached state; then the run goes on.
+   one per unit of fuel, until the map holds the state reached, which it stores where it has
+   none, or a state that the one reached entails; then the run goes on.
    With the fuel spent it changes nothing more, as [collect_handoffs] stops.  The list is
    [collect_handoffs fuel run m]'s, in the same order (computed equal on
    reac-pw/fuzz_headamp's two start-up runs at both CONFIG_RSEQ flags). *)
@@ -83,7 +98,7 @@ match b with
 | O => (O, m)
 | S b' =>
 match hlookup m h with
-| None => hvisit_f b' h cs (hupd h cs m)
+| None => (b', hupd h cs m)
 | Some a => if entails cs a then (b, m) else hvisit_f b' h cs (hupd h (join_states a cs) m)
 end
 end.
@@ -290,3 +305,4 @@ end
 end
 | _ => None
 end.
+(* SHA-256 of the other project's file named above: cf3045a2e50b27b0a6eb1c9761fcb1c443a7a2d73164054d72542762be29d0ab *)

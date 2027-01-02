@@ -1,7 +1,7 @@
 # GitHub starts no run of a workflow file over 500 KB (docs.github.com/en/actions/reference/limits), so a guard inside
-# it never runs: this small file fails a change in which a workflow file is over 490,000 bytes, by pr.yml's step
-# (tools/oft/tests/test_workflow_size.py).  It runs no tool of the change but the stall guard, and one of the base:
-# OSSV-276's R53 caps the new workflow's files while pr.yml is there, counted by the base's
+# it never runs: this small file fails a change in which a workflow file is over 490,000 bytes, by pr.yml's step.
+# It runs no tool of the change but the stall guard, and one of the base:
+# OSSV-276's R53 caps the new workflow's files, counted by the base's
 # workflow_steps/new_workflow_size.py, so no change runs its own count.
 name: workflow-size
 
@@ -89,10 +89,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: /workflow_steps/
       - id: new-set-count
-        name: the new workflow's files are at most 12,300 bytes
+        name: each of the new workflow's files is at most 64,000 bytes
         if: hashFiles('base/workflow_steps/new_workflow_size.py') != ''
         run: python3 -I base/workflow_steps/new_workflow_size.py head
       - id: new-set-count-none
-        name: the new workflow's files are at most 12,300 bytes
+        name: each of the new workflow's files is at most 64,000 bytes
         if: hashFiles('base/workflow_steps/new_workflow_size.py') == '' && hashFiles('head/.github/workflows/ci.yml') != ''
         run: echo "::error::the base holds no workflow_steps/new_workflow_size.py to count the head's ci.yml"; exit 1

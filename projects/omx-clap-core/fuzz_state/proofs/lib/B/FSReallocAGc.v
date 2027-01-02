@@ -19,7 +19,7 @@
             ([fs_dif_cgif])
      B TS HDH   this file's Section variables (at YD2l.TfibBU: YD2l.TfibBU_syms, eq_refl, YD2l.v:34)
      H_refill_U H_difR_U   this file's Section hypotheses, in the texts of the conclusions of lib/B
-                FSupoisonARXmRf.fs_refill_U (FSupoisonARXmRf.v:99-101) and of lib/B FSupoisonARXmDR.fs_difR_U at
+                FSupoisonARXmRf.fs_refill_U (FSupoisonARXmRf.v:101-103) and of lib/B FSupoisonARXmDR.fs_difR_U at
                 L24 = 16385; after the Section they are FSupoisonARXmRf.fs_refill_U_closed (a Theorem Labs lane) and
                 FSupoisonARXmDRc.fs_difR_U_closed at 16385 (a Theorem Labs lane)
      the twelve image premises, each stated with Section g's text at the instances above:
@@ -32,7 +32,7 @@
        HSZ        FSReallocAG.fs_zones_free_CZS (lib/B) at AGjm.DZONE = DZONE_shape 0x17a308 0x5caa90    [fs_HSZ]
        HZ3        FSReallocAG.fs_zone3_app (lib/B)
        HWF        lib/A FSupoisonARXmS.wframe_up_AGif0n
-       HIZ / HIAL the B DImg_cgif's IZONE / IAL_POST (DGgi.v:519 / :154, the text of YFgi.v:484 / :560) by their
+       HIZ / HIAL the B DImg_cgif's IZONE / IAL_POST (DGgi.v:526 / :159, the text of YFgi.v:488 / :564) by their
                   literals: [TFIB_IAL_LO, TFIB_IAL_HI) and [TFIB_IAL_FLAG, +4) lie below the shadow, and IAL_POST
                   reads only IZONE cells                                                               [fs_HIZ / fs_HIAL]
 
@@ -152,7 +152,7 @@ unfold DGgi.IZONE, TFIB_IAL_LO, TFIB_IAL_HI, TFIB_IAL_FLAG in Ha. unfold SHADOW_
 Qed.
 
 (* HIAL: IAL_POST reads TFIB_IAL_FLAG, +1, TFIB_IAL_W .. +16 and [TFIB_IAL_LO, TFIB_IAL_HI), all IZONE cells
-   (the argument of DGgi.MEQI_frame, DGgi.v:609-616). *)
+   (the argument of DGgi.MEQI_frame, DGgi.v:616-623). *)
 Lemma fs_HIAL : FSupoisonARXmD.ial_local.
 Proof.
 intros W m1 m2 HEQ HP. change (DGgi.IAL_POST W m2). change (DGgi.IAL_POST W m1) in HP.
@@ -189,7 +189,7 @@ Hypothesis TS : TfibSyms B.
 Hypothesis HDH : forall t, as_dhash B t = YF0p.tfib_dhash t.
 
 (* Section g's H_refill_U at rtree := YFl1.refill_tree, in the text of lib/B FSupoisonARXmRf.fs_refill_U's conclusion
-   (FSupoisonARXmRf.v:98-100; PENDING a Theorem Labs lane). *)
+   (FSupoisonARXmRf.v:100-102; PENDING a Theorem Labs lane). *)
 Hypothesis H_refill_U : forall Up,
   FSupoisonARXmA.if_refill_t B (ARX_ARU im_segs B TFIB_INST Up) (aowned B) FS_rpreA qtight YFl1.refill_tree.
 (* Section g's H_difR_U at dbody := YFeu.drain_body, L24 := 16385, QB := qloose, DRq := DGif1dr.DRq_cgif, in the text of

@@ -7,6 +7,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths, module names and numbers changed; 1969 of its 2149 lines of code are new or changed and 959 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/diginet_session_wake_seg_head.v, with its module paths, module names and numbers changed; 1090 of its 1228 lines of code are new or changed and 2011 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* SrxSw: the switch piece of the image-A walk of diginet_session_rx (fuzz_transport.asan 0x87594; the cuts are those of
    lib/A/Prog/SrxCut.v), Theorem srx_sw_ok : srx_sw_stmt. It starts at the closed cut (+0x368) and ends in the cuts the
    switch reaches. The runs are the position-abstract runs of lib/A/Prog/TransportGRunA.v paj_run_x / paj_run_to_x over
@@ -74,8 +78,8 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
-Module YK00 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK00.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module YK00 := OSSVerify.Common.Reusable.YK00.
 Module YO0f := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YO0f.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
@@ -85,10 +89,10 @@ Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module DLib := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnLib.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module DLib := OSSVerify.Common.Spec.DgnLib.
+Module LMem := OSSVerify.Common.Lib.Mem.
+Module LC := OSSVerify.Common.Lib.Cells.
 Module PParse := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_frame_parse_c.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink

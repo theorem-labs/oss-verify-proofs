@@ -1,13 +1,15 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YL01 YO0x YO0u.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YL01 YO0x YO0u.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjStruct.
@@ -20,8 +22,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require strtod_c.
 Module YK11 := YK11.
 Module YK0s := YK0s.
 Module YM05 := YM05.
-Module YL01 := U.Reusable.YL01.
-Module MemNorm := U.MemNorm.
+Module YL01 := Reusable.YL01.
+Module MemNorm := MemNorm.
 Module strtod_c := U.Prog.strtod_c.
 Import YM05.
 Import ListNotations.

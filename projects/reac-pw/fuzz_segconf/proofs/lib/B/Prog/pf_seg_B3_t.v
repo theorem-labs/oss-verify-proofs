@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img at fuzz_command's ASan image end 0x606000; ajournal no longer keeps footprint (FP) bytes in the image or at or above alloc_ceiling (fp_spares FP a also requires ~ inFP FP a, and the clause for bytes at or above alloc_ceiling outside [sp0 - STK, sp0) requires ~ inFP FP a), awr_byte (and awr_ok) take the start state's side-stack frames as a new parameter and also admit footprint writes to the program's statics as_prog_static in the image, to the caller's stack above sp0 and to those caller frames (awr_prog_or_caller), acall_kept_of_journal, region_kept_stack_sub, awr_byte_present and aj_intrin_at take the matching premises, ajournal_sub_wide composes a callee whose footprint lies in what the caller may write, awr_byte_present_prog and aj_intrin_at_prog take prog_rw for stores to the statics, AR_errno_present gives the errno cell's value from errno_rom, and astack_rd/astack_pres (stack bytes readable/present from sp to the stack top) give a frame chain for any s0 but an aligned sp + 8 (chain_pre_any, achain_any) and carry across an ajournal (astack_rd_journal, astack_pres_journal). *)
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
@@ -7,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaRt.v, with its module paths and module names changed; 289 of its 338 lines of code are new or changed and 324 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3): the snprintf step and the "%s" format
    fact that segment B3 of reac_segconf_parse_file's walk (lib/B/Prog/pf_pieces.v's S_B3, the call
    snprintf(c->reading, 96, "%s", label ? label : "reac-pw.conf") at 0x880cc) needs. The B3 segment lane of the image-B G3 walk owner,
@@ -17,7 +18,7 @@
    ADAPTED (a copy, module paths to image B's kit and Rt carriers) from the image-A G3 walk owner's image-A file
    lib/A/Prog/pf_a8b_t.v (an image-A segment lane), itself the image-A refuse walk lane's
    refuse_pft.v r_snp_pre / r_snp_post / r_aj_snprintf_atSF with one premise changed (the destination off the image
-   as YCbq.off_img). Row 4 on image B is RtFormat.asnprintf_realizes = RtPFCmd.asnprintf_sh (lib/B/Rt/RtPFCmd.v:360,
+   as YCbq.off_img). Row 4 on image B is RtFormat.asnprintf_realizes = RtPFCmd.asnprintf_sh (lib/B/Rt/RtPFCmd.v:361,
    image B's constants CMD_GOTW 0xa3e98, CMD_SNP_K = 2 * ESTACK, CMD_IMG_LO 0x10000, CMD_IMG_HI kImgEnd); no lemma
    here names an image-A number.
    - b3t_snp_pre, b3t_snp_post, b3t_aj_snprintf_FF, b3t_aj_snprintf_atSF: the snprintf step through the walk's

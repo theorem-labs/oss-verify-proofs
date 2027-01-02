@@ -5,8 +5,7 @@ Import ListNotations.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec.PngModel Require Import
   Base Checksum Chunk ZBitsIn ZBitsOut InflateFast Inflate Deflate Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import
-  ZRepro Q6HuffResidue Q6FaceFinal Composite RtL9ZEmit RtL9ZPump.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import RtL9ZRt.
+  ZRepro Q6HuffResidue Composite RtL9ZEmit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import Composite14 Q6FaceFinal14 RtL9ZPump14 ZRepro14.
 
 Unset Lia Cache.
@@ -42,7 +41,6 @@ Proof.
            ltac:(lia) Hcap).
 Qed.
 
-(** ZRepro's round_trip shape (Z_FINISH both ways, avail_out = n + 1). *)
 
 Set Printing All.
 Set Printing Fully Qualified.

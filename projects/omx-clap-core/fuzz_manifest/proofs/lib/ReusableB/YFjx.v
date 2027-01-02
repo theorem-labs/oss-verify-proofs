@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFjx.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to omx-clap-core/fuzz_manifest's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction every goal gets only the facts that it needs; each goal of
+   two long conjunctions on ranges, and two bounds, get only the few facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -446,7 +450,11 @@ clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 hq1 hq2 SI1 SI2 
 unfold TFIB_TP, TFIB_TSD, TFIB_INST, o_sec, o_sec_chunks, o_sec_reserved, o_sec_n, o_sec_sorted, o_sec_stats, o_sec_mutex, t_unwinding, ASTACK in *.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize, kPtrArrayResv in *.
-repeat split; zlia.
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7, hq1.
+(* each goal needs few facts: none (two literals), the range of one block, or that two blocks lie apart *)
+(* each goal tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - HB hf1 hf7; YM05.lf_lia_nodiv |
+  clear - CT S1 SI1 T7; YM05.lf_lia_nodiv | clear - HB S1 SI3 T7; YM05.lf_lia_nodiv ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms FS).
 Proof.

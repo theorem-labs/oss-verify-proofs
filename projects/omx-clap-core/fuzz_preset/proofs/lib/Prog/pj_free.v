@@ -14,6 +14,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import Ledger P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import fuzz_free_c memset_c pj_free_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
 Definition seg_lo_hi (lo hi : Z) : bool :=
@@ -953,7 +959,7 @@ Qed.
 
 Lemma rrel_store : forall Lc Ac memc mdc memc', rrel Lc Ac memc mdc ->
   Frame.munch [(sp0 - 48, sp0)] memc memc' -> Frame.wmono segs memc memc' -> rrel Lc Ac memc' mdc.
-Proof.
+Proof using HENV HK HS HY.
   intros Lc Ac memc mdc memc' HR Hmu Hwm. pose proof HR as (HM & HW & HB & HL & HI & HLn & Hk & Hmd & HH & HG & HU & HSW & HAV).
   pose proof n_sp as (_ & Hsp & Hsp2). pose proof n_K as HKK. pose proof n_ceil as Hc. unfold ALLOC_STACK in HKK.
   assert (Hout : forall x, 0 <= x < alloc_ceiling -> Frame.outside [(sp0 - 48, sp0)] x)
@@ -966,11 +972,13 @@ Proof.
     assert (Ho : Frame.outside [(sp0 - 48, sp0)] a).
     { apply pf_out1. destruct (Z_lt_le_dec a (sp0 - 48)) as [Hw|Hw]; [left; exact Hw|].
       destruct (Z_lt_le_dec a sp0) as [Hw'|Hw']; [exfalso; apply Hs; left; lia | right; exact Hw']. }
-    destruct (pf_mbyte_munch B _ memc memc' a Hmu ltac:(lia) Ho) as [F1 F2]. split; [congruence | tauto]. }
+    destruct (pf_mbyte_munch B _ memc memc' a Hmu ltac:(lia) Ho) as [F1 F2].
+    split; [(clear - E1 F1; congruence) | (clear - E2 F2; tauto)]. }
   split.
   { intros a Ha Hno Hs He. destruct (HG a Ha Hno Hs He) as [E1 E2].
     pose proof (pf_img_bound B n_seg a Ha) as Hab.
-    destruct (pf_mbyte_munch B _ memc memc' a Hmu ltac:(lia) (Hout a ltac:(lia))) as [F1 F2]. split; [congruence | tauto]. }
+    destruct (pf_mbyte_munch B _ memc memc' a Hmu ltac:(lia) (Hout a ltac:(lia))) as [F1 F2].
+    split; [(clear - E1 F1; congruence) | (clear - E2 F2; tauto)]. }
   split.
   { intros p m i Hin Hin' Hi He. rewrite <- (HU p m i Hin Hin' Hi He).
     rewrite <- (rrel_ptr Lc Ac memc mdc p m HR Hin).
@@ -1008,7 +1016,7 @@ Lemma rrel_ff : forall Lc Ac memc mdc Lamc regs_c p k L' A' regs' mem' md',
   (length (st_regions Ac) <= length (st_regions A'))%nat ->
   ublocks_kept Lc Ac A' (p - 16, k + 16) ->
   rrel L' A' mem' md'.
-Proof.
+Proof using HENV HK HS HV HY.
   intros Lc Ac memc mdc Lamc regs_c p k L' A' regs' mem' md' HR HLc HpD HpL Hsp Hpost Hin Hlen Hkept.
   pose proof HR as (HM & HW & HB & HL & HI & HLn & Hk & Hmd & HH & HG & HU & HSW & HAV).
   pose proof Hpost as (HM' & HW' & HB' & HL' & HPA & _ & Hmd' & HF & HUB & HSW').
@@ -1035,14 +1043,14 @@ Proof.
     assert (Ho : ~ owned B Lc Ac a) by (intro Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM Ho); lia).
     assert (Ho' : ~ owned B L' A' a) by (intro Ho'; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM' Ho'); lia).
     destruct (HF a (or_introl Ha) Ho Ho' (HSC a Hs) (HnFW a (proj1 Ha))) as [F1 F2].
-    split; [rewrite F1; exact E1 | tauto]. }
+    split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
   split.
   { intros a Ha Hno Hs He. destruct (HG a Ha Hno Hs He) as [E1 E2].
     pose proof (pf_img_bound B n_seg a Ha) as Hab.
     assert (Hs' : ~ scratch_k B ALLOC_STACK regs_c a).
     { intros [Hw|Hw]; [unfold ALLOC_STACK in Hw; lia | apply Hs; right; exact Hw]. }
     destruct (HF a (or_intror Ha) (Hno _ _ _ _ HM) (Hno _ _ _ _ HM') Hs' (fun Hw => He (HFE a Hw))) as [F1 F2].
-    split; [rewrite F1; exact E1 | tauto]. }
+    split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
   split.
   { intros q m i Hq Hq' Hi He.
     destruct (in_dec ub_eq_dec (q, m) (user_blocks Ac)) as [Hc'|Hc'].
@@ -1069,7 +1077,7 @@ Lemma rrel_child : forall Lc Ac memc mdc regs_c d' c D1 L' A' regs' mem' md',
   (forall x, c <= x < c + 56 -> blk_set D x) ->
   rpost B API (PJ_FREE_K d') Lc Ac regs_c memc mdc (pj_free_writes c D1) (freed D1) L' A' regs' mem' md' ->
   rrel L' A' mem' md'.
-Proof.
+Proof using HAP HENV HK HLED HPL HREST HS HV HY.
   intros Lc Ac memc mdc regs_c d' c D1 L' A' regs' mem' md' HR Hd Hsp HDs Hc0 Hcb Hpost.
   pose proof HR as (HM & HW & HB & HL & HI & HLn & Hk & Hmd & HH & HG & HU & HSW & HAV).
   pose proof Hpost as (HM' & HW' & HB' & HL' & HI' & HAV' & HLn' & Hk' & HPA & _ & Hmd' & HF & HFG & HUB & HSW').
@@ -1093,11 +1101,11 @@ Proof.
   split.
   { intros a Ha Hs He. destruct (HH a Ha Hs He) as [E1 E2].
     destruct (HF a Ha (HSC a Hs) (fun Hw => He (HFE a Hw))) as [F1 F2].
-    split; [rewrite F1; exact E1 | tauto]. }
+    split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
   split.
   { intros a Ha Hno Hs He. destruct (HG a Ha Hno Hs He) as [E1 E2].
     destruct (HFG a Ha Hno (HSC a Hs) (fun Hw => He (HFE a Hw))) as [F1 F2].
-    split; [rewrite F1; exact E1 | tauto]. }
+    split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
   split.
   { intros q m i Hq Hq' Hi He.
     destruct (in_dec ub_eq_dec (q, m) (user_blocks Ac)) as [Hc'|Hc'].
@@ -1230,7 +1238,7 @@ Lemma T_ff : forall ik iy iy' Lc Ac memc mdc Lamc Dfr Dr R1 R2 regs_c p k ret,
     (fun c' => exists L' A' regs' mem' md' Lam',
        c' = mkCfg (mkst regs' (Z_to_bv 64 ret) mem' (seg_rom segs)) md' /\ regs_preserved regs_c regs' /\
        cur ik iy' L' A' mem' md' Lam' (Dfr ++ R1) Dr R2).
-Proof.
+Proof using FF HENV HHD HK HLED HND HREST HS HV HY.
   intros ik iy iy' Lc Ac memc mdc Lamc Dfr Dr R1 R2 regs_c p k ret Hc Hp1 HFP HFPin H10 H1 Hret Hret2 H2 H4.
   pose proof Hc as (HR & HLc & HRc0 & HRO & HPD & HPm & HIt & HA & HFr & HVp).
   destruct HRc0 as (Df & HDf & HRc).
@@ -1316,7 +1324,7 @@ Proof.
           destruct (pf_lraw B Lc Ac memc Lamc peak cnt fail a b HLc HabL) as (Hb0 & Hraw2).
           apply (Hkeep (a - 16) (b + 16) x Hraw2); [|lia|lia]. intro Eq. injection Eq as Ea Eb2.
           apply Hne. f_equal; [lia|]. assert (a = p) by lia. subst a. exact (pf_lfst B Lc Ac memc Lamc peak cnt fail p b k HLc HabL HpL). }
-      destruct HP2 as [F1 F2]. split; [rewrite F1; exact E1 | tauto]. }
+      destruct HP2 as [F1 F2]. split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
     split.
     { destruct HFr as (j & Hj). exists j. apply (pf_cells_agree rsegs memc mem' _ _ Hj). intros x Hx.
       cbn [cells_size csize Nat.add] in Hx. rewrite <- n_seg. apply Hhigh. lia. }
@@ -1454,7 +1462,7 @@ Lemma T_child : forall i Lc Ac memc mdc Lamc Dfr Dk1 D1 D2 regs_c d',
     (fun c' => exists L' A' regs' mem' md' Lam',
        c' = mkCfg (mkst regs' (Z_to_bv 64 0x15c48) mem' (seg_rom segs)) md' /\ regs_preserved regs_c regs' /\
        cur (S i) i L' A' mem' md' Lam' (Dfr ++ D1) D2 (Dk1 ++ R0)).
-Proof.
+Proof using AX HAP HENV HHD HK HLED HND HPL HREST HS HV HY IH.
   intros i Lc Ac memc mdc Lamc Dfr Dk1 D1 D2 regs_c d' Hc Hi Hd HD1 HI2 H10 H1 H2 H4.
   pose proof Hc as (HR & HLc & HRc0 & HRO & HPD & HPm & _ & HA & HFr & HVp).
   destruct HRc0 as (Df & HDf & HRc).
@@ -1591,13 +1599,13 @@ Proof.
   split; [exact HI2|].
   split; [|split; [exact Hfrm | exact Hvp]].
   intros x Hx. destruct (HA x (HFPs x Hx)) as [E1 E2]. destruct (Hagr x Hx) as [F1 F2].
-  split; [rewrite F1; exact E1 | tauto].
+  split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)].
 Qed.
 
 Lemma n_present_of_mrd : forall m x b, ~ in_img B x -> 0 <= x < 2 ^ 64 -> mrd rsegs m (wa x) = Some b -> present m x.
 Proof.
   intros m x b Hn Hx H. unfold mrd in H. destruct (m (wa x)) as [b'|] eqn:E; [exists b'; exact E|].
-  exfalso. apply Hn. cbv beta iota delta [lib.Lib.PropExec.seg_rom memory_read] in H.
+  exfalso. apply Hn. cbv beta iota delta [OSSVerify.Common.Lib.PropExec.seg_rom memory_read] in H.
   match type of H with context [find_segment rsegs ?a ?nn] =>
     assert (Ea : a = x) by (first [apply wa_unsigned | apply unsigned_lit]; lia);
     assert (En : nn = 1) by reflexivity;
@@ -1622,7 +1630,7 @@ Lemma rrel_final : forall Lc Ac memc mdc mem' regs',
   rrel Lc Ac memc mdc -> vplace Lc Ac -> Frame.munch [(v, v + 56)] memc mem' -> Frame.wmono segs memc mem' ->
   (forall i, 0 <= i < 56 -> present mem' (v + i)) -> regs_preserved regs0 regs' ->
   rpost B API K L0 A0 regs0 mem0 md0 E (freed D) Lc Ac regs' mem' mdc.
-Proof.
+Proof using HENV HHD HK HS HV HY.
   intros Lc Ac memc mdc mem' regs' HR HVp Hmu Hwm Hpr Hrp.
   pose proof HR as (HM & HW & HB & HL & HI & HLn & Hk & Hmd & HH & HG & HU & HSW & HAV).
   pose proof n_v as (Hv1 & Hv2 & _). pose proof n_ceil as Hc0.
@@ -1668,11 +1676,13 @@ Proof.
   split.
   { intros a Ha Hs He. destruct (HH a Ha Hs He) as [E1 E2].
     assert (Har : 0 <= a < 2 ^ 64) by lia.
-    destruct (Hout a (fun Hx => He (n_v_inE a Hx)) Har) as [F1 F2]. split; [rewrite F1; exact E1 | tauto]. }
+    destruct (Hout a (fun Hx => He (n_v_inE a Hx)) Har) as [F1 F2].
+    split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
   split.
   { intros a Ha Hno Hs He. destruct (HG a Ha Hno Hs He) as [E1 E2].
     pose proof (pf_img_bound B n_seg a Ha). assert (Har : 0 <= a < 2 ^ 64) by lia.
-    destruct (Hout a (fun Hx => He (n_v_inE a Hx)) Har) as [F1 F2]. split; [rewrite F1; exact E1 | tauto]. }
+    destruct (Hout a (fun Hx => He (n_v_inE a Hx)) Har) as [F1 F2].
+    split; [rewrite F1; exact E1 | (clear - E2 F2; tauto)]. }
   split.
   { intros p m i H1 H2 Hi He. rewrite <- (HU p m i H1 H2 Hi He).
     pose proof (rrel_ptr Lc Ac memc mdc p m HR H1) as Ep.
@@ -1718,7 +1728,7 @@ Lemma T_fin_post : forall ik iy Lc Ac memc mdc Lamc Dfr mem' regs',
   bytes_at rsegs mem' v (repeat (Z_to_bv 8 0) 56) -> wr_at rsegs mem' v 56 -> MemNorm.ro_same rsegs memc mem' ->
   regs_preserved regs0 regs' ->
   Qf (mkCfg (mkst regs' (getr regs0 1) mem' (seg_rom segs)) mdc).
-Proof.
+Proof using AX HENV HHD HK HLED HPL HREST HS HV HY.
   intros ik iy Lc Ac memc mdc Lamc Dfr mem' regs' Hc Hmu Hwm Hz Hwr Hro Hrp.
   pose proof Hc as (HR & HLc & HRc & HRO & HPD & HPm & _ & HA & _ & HVp).
   pose proof HR as (HM & _).
@@ -1776,7 +1786,7 @@ Lemma T_fin : forall ik iy Lc Ac memc mdc Lamc Dfr regs_c,
   cur ik iy Lc Ac memc mdc Lamc Dfr [] [] ->
   getr regs_c 2 = Z_to_bv 64 (sp0 - 48) -> getr regs_c 8 = Z_to_bv 64 v -> rkeep regs_c regs0 ->
   SR segs (mkCfg (mkst regs_c (Z_to_bv 64 0x15c88) memc (seg_rom segs)) mdc) Qf.
-Proof.
+Proof using AX HENV HHD HK HLED HPL HREST HS HV HY MSC.
   intros ik iy Lc Ac memc mdc Lamc Dfr regs_c Hc H2 H8 HKc.
   pose proof Hc as (HR & HLc & HRc & HRO & HPD & HPm & _ & HA & HFr & HVp).
   pose proof HR as (HM & _).
@@ -2099,7 +2109,7 @@ Lemma T_ffx : forall Lc Ac memc mdc Lamc Dfr R1 R2 regs_c p k ret,
     (fun c' => exists L' A' regs' mem' md' Lam',
        c' = mkCfg (mkst regs' (Z_to_bv 64 ret) mem' (seg_rom segs)) md' /\ rsite regs' /\
        cur NN NN L' A' mem' md' Lam' (Dfr ++ R1) [] R2).
-Proof.
+Proof using FF HENV HHD HK HLED HND HREST HS HV HY.
   intros Lc Ac memc mdc Lamc Dfr R1 R2 regs_c p k ret Hc Hsh Hs H10 H1 Hr1 Hr2.
   pose proof Hs as (H2 & H8 & Hkp).
   eapply SR_mono.

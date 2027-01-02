@@ -75,7 +75,6 @@ on:
     tags: ["v*"]
 permissions:
   contents: read
-# No job reads or writes the Actions cache (rule 9 of the CI rules of OSSV-276; tools/oft/tests/test_cache_mode.py).
 cache-mode: none
 defaults:
   run:
@@ -335,7 +334,7 @@ jobs:
       units: ${{ needs.ready.outputs.units }}
 
   # The build job of the attestations (above): the source archive of the tagged commit, built from the tag by the tag's
-  # own recipe, in a job that can get no identity token (CI rule 9's entry for the public attest job, condition 4).
+  # own recipe, in a job that can get no identity token.
   # Its if: has no term on who pushed the tag or on its name: a tag's push runs the tagged commit's release.yml, so the
   # tag's creator chooses this check anyway, and the recipe refuses a name that is no release number.  Its first step
   # is a filter, so that a lightweight tag makes no attestation and no red run: the job then says so and ends with
@@ -345,7 +344,7 @@ jobs:
       github.repository == 'theorem-labs/oss-verify-proofs' && github.event_name == 'push'
       && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
-    # CI rule 15's 45 minutes, over release 2026.12.3's fetch and build of its archive, 17 min 3 s (run 50572878212): a
+    # 45 minutes, over release 2026.12.3's fetch and build of its archive, 17 min 3 s (run 50572878212): a
     # limit that the job meets cannot be fixed for that release, since no one can move its tag and a re-run takes the
     # tag's own release.yml, and a limit left unused costs nothing
     timeout-minutes: 45
@@ -421,9 +420,8 @@ jobs:
           { echo "sha256=$got"; echo "name=$name"; } >> "$GITHUB_OUTPUT"
 
   # The attestations (above), of the archive that the build job named by its SHA-256 and its name.  The job checks out
-  # nothing and runs no file of the tag's tree, so no code of the tag runs where a signing token can be had (CI rule 9's
-  # entry for the public attest job, conditions 3 and 4).  Each value from the tag reaches a step through env: or a
-  # step's output.
+  # nothing and runs no file of the tag's tree, so no code of the tag runs where a signing token can be had.  Each value
+  # from the tag reaches a step through env: or a step's output.
   attest:
     needs: archive
     if: >-
@@ -432,7 +430,7 @@ jobs:
       && needs.archive.outputs.annotated == 'true'
     runs-on: ubuntu-24.04
     # 1.5 times the time of its three steps, rounded up: OSSV-1404's probe measured the two attest steps at 5 s, and
-    # the rehearsal measures the three; under the 45 minutes that CI rule 15 gives a job of a tag's push
+    # the rehearsal measures the three
     timeout-minutes: 10
     permissions:
       contents: read       # the tag's ref and its tag object

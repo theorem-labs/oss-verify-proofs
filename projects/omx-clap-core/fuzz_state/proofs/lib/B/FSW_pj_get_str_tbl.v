@@ -4,10 +4,11 @@
    proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v), as in lane CRT's FSW_crt_tbl.v and the image-A twin
    lib/A/FSW_pj_get_str_tbl.v (a working branch), for pj_get_str's text range in IMAGE B. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fs program part, READER lane (a Theorem Labs lane), image B (fs.asan-ubsan, sha256 5ac5ce0954f8...): the decode table of
    pj_get_str's own text, for the walk's symbolic runs (lib/B/FSW_K.v fsw_run_AJU / fsw_run_to_AJU take
    `table_ok tfibsegs tbl`). The range is lib/B/YB1w.v's names: tfib_A_pj_get_str = 0x83a54 .. tfib_E_pj_get_str =
-   0x83adc, 136 bytes. build_table steps pc + 4 (Reusable/YP02.v:19-22), so the count is in 32-bit words: 34. MEASURED
+   0x83adc, 136 bytes. build_table steps pc + 4 (common/Reusable/YP02.v), so the count is in 32-bit words: 34. MEASURED
    on the pinned fs.asan-ubsan (listing (internal path)):
    pj_get_str has 34 instructions, every one 4 bytes (objdump word widths), so it has no compressed instruction and
    every instruction it executes is a table entry. Its calls (pj_get 0x83a6c, __asan_report_load4 0x83ad4,

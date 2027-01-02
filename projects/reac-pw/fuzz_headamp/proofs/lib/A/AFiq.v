@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFiq.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFiq.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -328,6 +330,8 @@ destruct (Z_lt_le_dec a (sp0 - 2272)) as [H1|H1];
 pose proof derived_ranges as DR'; pose proof high_facts as LF'; pose proof stack_ivs as SI; pose proof Kv_range as HKR_;
 clear - H2 H3 DR' LF' SI HKR_ Hlo_ T7'; unfold WIN1, WINT, PBW, IFRAME; numconst; zlia
 | eapply (st_ok_window_apresent_off (w_H W) En _ _ 4 _ a HS); [reflexivity | clear - Ha Ra H1 H2 H3 Hlo_ Hhi_ T4' T7' HEn; cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 2%nat (ltHAV 2 eq_refl)), E2; addr_tac | off_by ltac:(addr_tac)] ] ] ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma seg2a_even : n mod 8 = 0 -> forall z W0 c, at_ST2 SS_PD z W0 c -> SRr tfibsegs W0 c (at_S2 false SS_Se z).
 Proof.
 intros H8 z W0 c (-> & ms & mat & En & regs2 & mem2 & -> & HEn & HS & MEQ0 & PRES & BUF & HP & Hfr & Hpr & HDP). pose proof Hwx_tfa as Hwx.

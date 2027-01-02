@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AD1z.v, with its module paths changed; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AD1z.v (donor image sha256 61768cf4739b), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -41,6 +43,7 @@ Lemma S_T_regs : sr_get (ss_regs S_T) 19%bv = sv_len1 /\ sr_get (ss_regs S_T) 21
 /\ ss_atoms_lt 78 S_HDR = true /\ facts_atoms_lt 60 RD_facts = true.
 Proof. vm_compute. repeat split; reflexivity. Qed.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AE2k AD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section g.
 Variable B : asyms.
@@ -134,6 +137,8 @@ Proof.
 intros H m m' buf len data lo hi Hfr Hni Hb0 Hbh Hoff HBk i Hi. rewrite <- (HBk i Hi).
 apply (restrict_of_aview H m m' (buf + i)); [lia | apply Hni; lia |]. apply Hfr; lia.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma loop_seg : forall (m : nat) (K : TSet) E (W : world tfibsegs) ms md ly S data (pb : sptr) (buf len cap : Z),
 (Z.to_nat (cap - len) <= m)%nat ->
 eagree E -> st_ok tfibsegs E S_RD (restrict (w_H W) ms) ->

@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: CJBridge in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; every address below is measured on the
    unstripped twin 1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, whose loaded sections are
@@ -26,19 +29,11 @@ From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK14 YK0s YK15 YK18 YK0i YK1b YP09 YI04 YI08 YN3v YI00 YI0m YI09.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YG0v.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK04 YA0i YA0n.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import
-YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YG0q YG05.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YI16 YE00 YE01.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK14 YK0s YK15 YK18 YK0i YK1b YP09 YI04 YI08
+  YN3v YI00 YI0m YI09 YG0v YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YG0q YG05 YO09 YI16 YE00 YE01 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YK0o.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require
-PropExec MState Mem Exec Frame FP Regs6ss RegisterBridge.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require CJBridge.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm CJBridge.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require PropExec MState Mem Exec Frame FP Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Lib Require MState.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Spec Require SoftFloat.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc Require RStep.

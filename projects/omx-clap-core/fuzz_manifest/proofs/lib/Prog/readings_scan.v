@@ -4,8 +4,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExe
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import ManifestModel ManifestMem LibcNeeds_c has_prefixed_c readings_scan_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma cw_le : forall f (l : list Z), (count_while f l <= length l)%nat.
 Proof. intros f l; induction l as [|x l IH]; cbn; [lia|]. destruct (f x); cbn; lia. Qed.
 
@@ -115,9 +123,13 @@ Proof.
   apply Bool.eqb_prop. exact T.
 Qed.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Lemma swrap_small_d : forall z, 0 <= z < 2^31 -> bv_swrap 32 z = z.
 Proof. intros z Hz. apply bv_swrap_small. unfold bv_half_modulus, bv_modulus. cbn. lia. Qed.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma eqb0 : forall x : word, bv_eqb x (Z_to_bv 64 0) = (bv_unsigned x =? 0).
 Proof. intros x. reflexivity. Qed.
 
@@ -647,7 +659,7 @@ Lemma sp1_loop : forall n Q m p ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 
      y26 = Z_to_bv 64 (bv_unsigned uri + -3 - (bv_unsigned txt + Z.of_nat q)) ->
      evt rsegs Q (stL 0x13dfc m ra' t0 t1 t2 y8 y10 y11 y12 a3 a4 a5 a6 a7 x21 y22 x23 y24 y25 y26 t3 t4 t5 t6)) ->
   evt rsegs Q (stL 0x13dd0 m ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6).
-Proof.
+Proof using ALT ALU DGC DGW DPL DT DU GW8 OPL OPU ORP OT OU TXR URR.
   intros n. induction n as [n IH] using lt_wf_ind.
   intros Q m p ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6
     Hn Hp BT H10 H22 H24 H8 H25 H26 K; subst a0 x22 x24 x8 x25 x26; unfold stL.
@@ -662,11 +674,13 @@ Proof.
     if_cases HC1; rewrite (sp_lt _ Rc) in HC1.
     + zstep. if_cases HC2; rewrite beq_lit in HC2 by lia.
       * zstep. u8fix. do 6 zstep.
-        eapply (IH (TL - S p)%nat ltac:(lia)); [reflexivity | lia | exact BT | reflexivity | weq | weq | weq | weq | weq |].
+        eapply (IH (TL - S p)%nat ltac:((clear - Hn Hlt; lia)));
+        [reflexivity | (clear - Hlt; lia) | exact BT | reflexivity | weq | weq | weq | weq | weq |].
         intros q y8 y10 y11 y12 y22 y24 y25 y26 Hq. apply K. rewrite Hq, (cw_step _ _ _ Lz), SP. lia.
       * exfalso. unfold is_space in *. bcontra.
     + zstep. u8fix. do 6 zstep.
-      eapply (IH (TL - S p)%nat ltac:(lia)); [reflexivity | lia | exact BT | reflexivity | weq | weq | weq | weq | weq |].
+      eapply (IH (TL - S p)%nat ltac:((clear - Hn Hlt; lia)));
+      [reflexivity | (clear - Hlt; lia) | exact BT | reflexivity | weq | weq | weq | weq | weq |].
       intros q y8 y10 y11 y12 y22 y24 y25 y26 Hq. apply K. rewrite Hq, (cw_step _ _ _ Lz), SP. lia.
   - assert (Hq : (p + count_while is_space (skipn p tz))%nat = p).
     { destruct (Nat.lt_ge_cases p TL) as [L|L].
@@ -720,7 +734,9 @@ Proof.
     zstep. rewrite (land255 _ Rc). zstep.
     if_cases HC1; rewrite ltu_lit in HC1 by lia.
     + zstep. u8fix. do 7 zstep.
-      eapply (IH (TL - S p)%nat ltac:(lia) Q m (S p) p1); [reflexivity | lia | lia | exact BT | reflexivity | weq | weq | weq | weq | weq | weq | |].
+      eapply (IH (TL - S p)%nat ltac:((clear - Hn Hlt; lia)) Q m (S p) p1);
+      [reflexivity | (clear - Hlt; lia) | (clear - Hp1; lia) | exact BT | reflexivity | weq | weq | weq | weq | weq |
+      weq | |].
       * intros y8 y10 y11 y12 y23 y24 y25 y26 Hb. apply KF. rewrite Hcw. replace (p + S _)%nat with (S p + count_while name_ok (skipn (S p) tz))%nat by lia. exact Hb.
       * intros q y8 y10 y11 y12 y23 y24 y25 y26 Hq. apply KC. rewrite Hq, Hcw. lia.
     + zstep. zstep. zstep.
@@ -729,7 +745,9 @@ Proof.
       * zstep. if_cases HC3; rewrite beq_lit in HC3 by lia.
         -- exfalso. unfold name_ok, is_space in *. bcontra.
         -- zstep. u8fix. do 7 zstep.
-           eapply (IH (TL - S p)%nat ltac:(lia) Q m (S p) p1); [reflexivity | lia | lia | exact BT | reflexivity | weq | weq | weq | weq | weq | weq | |].
+           eapply (IH (TL - S p)%nat ltac:((clear - Hn Hlt; lia)) Q m (S p) p1);
+           [reflexivity | (clear - Hlt; lia) | (clear - Hp1; lia) | exact BT | reflexivity | weq | weq | weq | weq | weq
+           | weq | |].
            ++ intros y8 y10 y11 y12 y23 y24 y25 y26 Hb. apply KF. rewrite Hcw. replace (p + S _)%nat with (S p + count_while name_ok (skipn (S p) tz))%nat by lia. exact Hb.
            ++ intros q y8 y10 y11 y12 y23 y24 y25 y26 Hq. apply KC. rewrite Hq, Hcw. lia.
   - assert (Hq : (p + count_while name_ok (skipn p tz))%nat = p).
@@ -763,7 +781,7 @@ Lemma sp2_loop : forall n Q m p ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 
      y26 = Z_to_bv 64 (bv_unsigned uri + -2 - (bv_unsigned txt + Z.of_nat q)) ->
      evt rsegs Q (stL 0x13e60 m ra' t0 t1 t2 y8 y10 y11 a2 a3 a4 a5 a6 a7 x21 x22 x23 y24 y25 y26 t3 t4 t5 t6)) ->
   evt rsegs Q (stL 0x13e3c m ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6).
-Proof.
+Proof using ALT ALU DGC DGW DPL DT DU GW8 OPL OPU ORP OT OU TXR URR.
   intros n. induction n as [n IH] using lt_wf_ind.
   intros Q m p ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6
     Hn Hp BT H24 H8 H25 H26 K; subst x24 x8 x25 x26; unfold stL.
@@ -778,11 +796,13 @@ Proof.
     if_cases HC1; rewrite (sp_lt _ Rc) in HC1.
     + zstep. if_cases HC2; rewrite beq_lit in HC2 by lia.
       * do 5 zstep.
-        eapply (IH (TL - S p)%nat ltac:(lia) Q m (S p)); [reflexivity | lia | exact BT | weq | weq | weq | weq |].
+        eapply (IH (TL - S p)%nat ltac:((clear - Hn Hlt; lia)) Q m (S p));
+        [reflexivity | (clear - Hlt; lia) | exact BT | weq | weq | weq | weq |].
         intros q y8 y10 y11 y24 y25 y26 Hq. apply K. rewrite Hq, (cw_step _ _ _ Lz), SP. lia.
       * exfalso. unfold is_space in *. bcontra.
     + do 5 zstep.
-      eapply (IH (TL - S p)%nat ltac:(lia) Q m (S p)); [reflexivity | lia | exact BT | weq | weq | weq | weq |].
+      eapply (IH (TL - S p)%nat ltac:((clear - Hn Hlt; lia)) Q m (S p));
+      [reflexivity | (clear - Hlt; lia) | exact BT | weq | weq | weq | weq |].
       intros q y8 y10 y11 y24 y25 y26 Hq. apply K. rewrite Hq, (cw_step _ _ _ Lz), SP. lia.
   - assert (Hq : (p + count_while is_space (skipn p tz))%nat = p).
     { destruct (Nat.lt_ge_cases p TL) as [L|L].
@@ -884,7 +904,7 @@ Lemma ncase_path : forall Q i m dw v ra' t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 x21 x2
    forall m' ra'' u0 u1 u2 b0 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6, mfacts m' dw v ->
    evt rsegs Q (stL 0x13da4 m' ra'' u0 u1 u2 (Z_to_bv 64 64) b0 (Z_to_bv 64 6) b2 b3 b4 b5 b6 b7 x21 x22 x23 x24 x25 x26 u3 u4 u5 u6)) ->
   evt rsegs Q (stL 0x13d68 m ra' t0 t1 t2 (Z_to_bv 64 64) a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6).
-Proof.
+Proof using ALT ALU DGC DGW DPL DPU DT DU GW8 LO NCASE NZT OPL OPU ORP OT OU RPR SPR T0 TXR U0 URR.
   intros Q i m dw v ra' t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6 Hi MF H21 K1 K2.
   subst x21. pose proof MF as MF0. open_mf MF. unfold stL.
   do 5 zstep.
@@ -910,7 +930,7 @@ Proof.
     eapply K1; [rewrite CI; reflexivity | close_mf].
   - assert (CI : ci_eqb (firstn 6 (skipn i tz)) prefix_lc = true) by (apply PO'; bcontra).
     zstep. zstep. zstep.
-    if_cases HC2; unfold bv_eqb in HC2; rewrite unsigned_lit in HC2 by lia.
+    if_cases HC2; unfold bv_eqb in HC2; rewrite unsigned_lit in HC2 by (clear - T0 TXR Hi; lia).
     + eapply K2; [|close_mf]. rewrite CI. destruct i as [|i']; [reflexivity|]. exfalso. bcontra.
     + destruct i as [|i']; [exfalso; bcontra|].
       pose proof (rd_byte m (bv_unsigned txt) tb ts i' BT ltac:(lia)) as HR.
@@ -941,23 +961,25 @@ Proof.
   subst a0 x21 x8 x22 x23 x24 x25 x26 close dw. pose proof MF as MF0. open_mf MF. unfold stL.
   assert (Li : (i < length tz)%nat) by (rewrite zbytes_length; exact Hi).
   zstep. zstep. zstep.
-  if_cases HC1; rewrite ltu_lit in HC1 by lia.
+  if_cases HC1; rewrite ltu_lit in HC1 by (clear - TL63 HclT U0 URR; lia).
   - assert (NM : matches tz uz ns nl2 = false).
     { unfold matches. rewrite (proj2 (Nat.ltb_ge _ _)); [reflexivity|]. rewrite zbytes_length. bcontra. }
     destruct (sc_nomatch tz uz i d f name nl ns nl2 (ns + nl2) Li Hdf NM) as [E1 E2]. rewrite E1, E2.
-    eapply cont98; [exact LF | lia | lia | exact Hd | reflexivity | reflexivity | exact MF0].
+    eapply cont98; [exact LF | (clear - HclT; lia) | (clear - Hf Hns HclT; lia) | exact Hd | reflexivity | reflexivity |
+    exact MF0].
   - assert (NL2 : (nl2 < UL)%nat) by bcontra.
     zstep. zstep. zstep.
     eapply evt_cut.
     { eapply NCMP.
       - exact (cstr0_full m (bv_unsigned uri) ub us BU NZU).
-      - eapply (cstr0_w m _ (bv_unsigned txt) tb ts ns BT NZT); [lia | rewrite unsigned_lit by lia; reflexivity].
+      - eapply (cstr0_w m _ (bv_unsigned txt) tb ts ns BT NZT);
+      [(clear - HclT; lia) | rewrite unsigned_lit by (clear - T0 TXR HclT; lia); reflexivity].
       - exact MI.
       - rewrite u_sp1. exact ST. }
     clear MF0. kpost.
     rewrite unsigned_lit in PO by lia.
-    match type of PO with context [Z.to_nat ?e] => replace (Z.to_nat e) with nl2 in PO by lia end.
-    rewrite !zbytes_skipn, !firstn_app_le in PO by (rewrite ?length_skipn, ?zbytes_length; lia).
+    match type of PO with context [Z.to_nat ?e] => replace (Z.to_nat e) with nl2 in PO by (clear; lia) end.
+    rewrite !zbytes_skipn, !firstn_app_le in PO by (rewrite ?length_skipn, ?zbytes_length; (clear - NL2 HclT; lia)).
     match type of PO with (bv_unsigned ?r = 0 <-> _) => rename r into rr end.
     zstep.
     if_cases HC2; rewrite eqb0 in HC2.
@@ -966,21 +988,23 @@ Proof.
       zstep. zstep. zstep.
       eapply evt_cut.
       { eapply LEN.
-        - eapply (cstr_at_w m _ (bv_unsigned uri) ub us nl2 BU NZU ALU); [lia | rewrite unsigned_lit by lia; lia].
+        - eapply (cstr_at_w m _ (bv_unsigned uri) ub us nl2 BU NZU ALU);
+        [(clear - NL2; lia) | rewrite unsigned_lit by (clear - U0 URR NL2; lia); (clear; lia)].
         - exact MI.
         - rewrite u_sp1. exact ST. }
       kpost.
       rewrite length_skipn in PO.
       match type of PO with ?r = _ => subst r end.
       zstep.
-      if_cases HC3; rewrite eqb0, unsigned_lit in HC3 by lia; [exfalso; bcontra|].
+      if_cases HC3; rewrite eqb0, unsigned_lit in HC3 by (clear - U0 URR; lia); [exfalso; bcontra|].
       zstep. zstep. zstep.
-      pose proof (rd_byte m (bv_unsigned uri) ub us (UL - 1) BU ltac:(lia)) as HR.
+      pose proof (rd_byte m (bv_unsigned uri) ub us (UL - 1) BU ltac:((clear; lia))) as HR.
       pose proof (byte_range ub (UL - 1)) as Rl.
       zstep. u8fix. zstep. zstep.
       assert (PNE : plain_name (skipn nl2 uz) = negb (byte_at uz (UL - 1) =? 46) && forallb plain_ok (skipn nl2 uz)).
       { unfold plain_name. destruct (skipn nl2 uz) eqn:SK.
-        - exfalso. apply (f_equal (@length _)) in SK. rewrite length_skipn, zbytes_length in SK. cbn in SK. lia.
+        - exfalso. apply (f_equal (@length _)) in SK. rewrite length_skipn, zbytes_length in SK. cbn in SK.
+        clear - NL2 SK; lia.
         - rewrite <- SK, last_skipn by (rewrite zbytes_length; lia). rewrite zbytes_length. reflexivity. }
       assert (MEQ : matches tz uz ns nl2 = plain_name (skipn nl2 uz)).
       { unfold matches. rewrite (proj2 (Nat.ltb_lt _ _)) by (rewrite zbytes_length; exact NL2).
@@ -988,7 +1012,8 @@ Proof.
       if_cases HC4; rewrite beq_lit in HC4 by lia.
       * assert (NM : matches tz uz ns nl2 = false) by (rewrite MEQ, PNE, HC4; reflexivity).
         destruct (sc_nomatch tz uz i d f name nl ns nl2 (ns + nl2) Li Hdf NM) as [E1 E2]. rewrite E1, E2.
-        eapply cont98; [exact LF | lia | lia | exact Hd | reflexivity | reflexivity | close_mf].
+        eapply cont98; [exact LF | (clear - HclT; lia) | (clear - Hf Hns HclT; lia) | exact Hd | reflexivity |
+        reflexivity | close_mf].
       * zstep.
         eapply (plain_loop (UL - nl2) _ m nl2 (Z_to_bv 64 (Z.of_nat d)) v); [reflexivity | exact NL2 | close_mf | weq | weq | |].
         -- intros Hall m' ra'' u0 u1 u2 y8 b0 b1 b2 b3 b4 b5 b6 b7 y25 y26 u3 u4 u5 u6 MF'.
@@ -1012,7 +1037,8 @@ Proof.
               eapply evt_cut.
               { eapply HP' with (q := Z.of_nat name).
                 - exact (cstr_txt _ BT).
-                - eapply (cstr_at_w _ _ (bv_unsigned uri) ub us nl2 BU NZU ALU); [lia | rewrite unsigned_lit by lia; lia].
+                - eapply (cstr_at_w _ _ (bv_unsigned uri) ub us nl2 BU NZU ALU);
+                [(clear - NL2; lia) | rewrite unsigned_lit by (clear - U0 URR NL2; lia); (clear; lia)].
                 - apply skipn_ne. exact NL2.
                 - exact GCl.
                 - exists g. exact GWd.
@@ -1021,13 +1047,14 @@ Proof.
                 - exact T0.
                 - exact TL63.
                 - lia.
-                - rewrite unsigned_lit by lia. lia.
-                - rewrite unsigned_lit by lia. reflexivity.
+                - rewrite unsigned_lit by (clear - TL63 Hnl; lia). lia.
+                - rewrite unsigned_lit by (clear - T0 TXR Hnl; lia). reflexivity.
                 - exact MI.
                 - rewrite u_sp1. exact ST.
                 - unfold HAS_PREFIXED_K. rewrite u_sp1. lia.
                 - unfold off_stack, HAS_PREFIXED_K. rewrite u_sp1. lia.
-                - unfold off_stack, HAS_PREFIXED_K. rewrite u_sp1, unsigned_lit by lia. rewrite length_skipn. lia. }
+                - unfold off_stack, HAS_PREFIXED_K. rewrite u_sp1, unsigned_lit by (clear - U0 URR NL2; lia).
+                rewrite length_skipn. clear - OU NL2; lia. }
               clear HP'. kpost.
               rewrite unsigned_lit, !Nat2Z.id, zbytes_skipn in PO by lia.
               match type of PO with ?r = _ => subst r end.
@@ -1042,17 +1069,20 @@ Proof.
                  zstep. zstep.
                  destruct (sc_next tz uz i d f name nl ns nl2 (ns + nl2) Li Hdf MT D15 TK) as [E1 E2].
                  rewrite E1, E2. apply POSTv_shift.
-                 eapply cont98; [exact LF | lia | lia | lia | reflexivity | reflexivity | close_mf].
+                 eapply cont98; [exact LF | (clear - HclT; lia) | (clear - Hf Hns HclT; lia) | (clear - HC5; lia) |
+                 reflexivity | reflexivity | close_mf].
         -- intros Hall m' ra'' u0 u1 u2 y8 b0 b1 b2 b3 b4 b5 b6 b7 y25 y26 u3 u4 u5 u6 MF'.
            assert (NM : matches tz uz ns nl2 = false) by (rewrite MEQ, PNE, Hall, andb_false_r; reflexivity).
            destruct (sc_nomatch tz uz i d f name nl ns nl2 (ns + nl2) Li Hdf NM) as [E1 E2]. rewrite E1, E2.
-           eapply cont98; [exact LF | lia | lia | exact Hd | reflexivity | reflexivity | exact MF'].
+           eapply cont98; [exact LF | (clear - HclT; lia) | (clear - Hf Hns HclT; lia) | exact Hd | reflexivity |
+           reflexivity | exact MF'].
     + assert (NM : matches tz uz ns nl2 = false).
       { unfold matches. rewrite (proj2 (Nat.ltb_lt _ _)) by (rewrite zbytes_length; exact NL2).
         destruct (zl_eqb (firstn nl2 (skipn ns tz)) (firstn nl2 uz)) eqn:Z; [|reflexivity].
         exfalso. apply zl_eqb_eq in Z. symmetry in Z. apply PO in Z. bcontra. }
       destruct (sc_nomatch tz uz i d f name nl ns nl2 (ns + nl2) Li Hdf NM) as [E1 E2]. rewrite E1, E2.
-      eapply cont98; [exact LF | lia | lia | exact Hd | reflexivity | reflexivity | close_mf].
+      eapply cont98; [exact LF | (clear - HclT; lia) | (clear - Hf Hns HclT; lia) | exact Hd | reflexivity | reflexivity
+      | close_mf].
 Qed.
 
 Lemma from_sp : forall f i d p0 m dw v ra' t0 t1 t2 x8 a0 a1 a2 a3 a4 a5 a6 a7 x21 x22 x23 x24 x25 x26 t3 t4 t5 t6,
@@ -1069,15 +1099,17 @@ Proof.
   subst x21 a1 a0 x22. pose proof MF as MF0. open_mf MF. unfold stL.
   assert (Li : (i < length tz)%nat) by (rewrite zbytes_length; exact Hi).
   do 7 zstep.
-  eapply (sp1_loop (TL - p0) _ m p0); [reflexivity | lia | exact BT | weq | weq | weq | weq | weq | weq |].
+  eapply (sp1_loop (TL - p0) _ m p0); [reflexivity | (clear - Hp0; lia) | exact BT | weq | weq | weq | weq | weq | weq
+  |].
   intros q y8 y10 y11 y12 y22 y24 y25 y26 Hq H10 H22 H24 H8 H25 H26. subst y10 y22 y24 y8 y25 y26. unfold stL.
   assert (Q1 : (q <= TL)%nat).
-  { pose proof (cw_le is_space (skipn p0 tz)) as C. rewrite length_skipn, zbytes_length in C. lia. }
+  { pose proof (cw_le is_space (skipn p0 tz)) as C. rewrite length_skipn, zbytes_length in C. clear - Hp0 Hq C; lia. }
   zstep. zstep.
   eapply (name_loop (TL - q) _ m q q); [reflexivity | lia | lia | exact BT | weq | weq | weq | weq | weq | weq | weq | |].
   - intros n8 n10 n11 n12 n23 n24 n25 n26 Hb.
     destruct (sc_none tz uz i d f Li (eq_trans Hdecl (db_ncolon _ _ _ _ SP Hq eq_refl Hb))) as [E1 E2].
-    rewrite E1, E2. eapply cont98; [exact LF | lia | lia | exact Hd | exact Hdw | reflexivity | exact MF0].
+    rewrite E1, E2. eapply cont98; [exact LF | (clear - Hi; lia) | (clear - Hf Hp0; lia) | exact Hd | exact Hdw |
+    reflexivity | exact MF0].
   - intros q2 n8 n10 n11 n12 n23 n24 n25 n26 Hq2 Hc H11 H23 H24 H8 H25 H26.
     subst n11 n23 n24 n8 n25 n26. unfold stL.
     assert (Q2 : (q2 < TL)%nat).
@@ -1087,14 +1119,16 @@ Proof.
     eapply (sp2_loop (TL - S q2) _ m (S q2)); [reflexivity | lia | exact BT | weq | weq | weq | weq |].
     intros q3 z8 z10 z11 z24 z25 z26 Hq3 H10 H24' H8' H25' H26'. subst z10 z24 z8 z25 z26. unfold stL.
     assert (Q3 : (q3 <= TL)%nat).
-    { pose proof (cw_le is_space (skipn (S q2) tz)) as C. rewrite length_skipn, zbytes_length in C. lia. }
+    { pose proof (cw_le is_space (skipn (S q2) tz)) as C. rewrite length_skipn, zbytes_length in C. clear - Q2 Hq3 C;
+    lia. }
     assert (Q23 : (S q2 <= q3)%nat) by lia.
     pose proof (byte_range tb q3) as Rc3.
     zstep. zstep.
     if_cases HC1; rewrite beq_lit in HC1 by lia.
     + assert (Hl : byte_at tz q3 <> 60) by bcontra.
       destruct (sc_none tz uz i d f Li (eq_trans Hdecl (db_nlt _ _ _ _ _ SP Hq Hq2 Hc Hq3 Hl))) as [E1 E2].
-      rewrite E1, E2. eapply cont98; [exact LF | lia | lia | exact Hd | exact Hdw | reflexivity | exact MF0].
+      rewrite E1, E2. eapply cont98; [exact LF | (clear - Hi; lia) | (clear - Hf Hp0; lia) | exact Hd | exact Hdw |
+      reflexivity | exact MF0].
     + assert (Hlt : byte_at tz q3 = 60) by bcontra.
       assert (Q3' : (q3 < TL)%nat).
       { destruct (Nat.lt_ge_cases q3 TL) as [L|L]; [exact L|].
@@ -1102,12 +1136,13 @@ Proof.
       zstep. zstep. zstep.
       eapply evt_cut.
       { eapply CHR.
-        - eapply (cstr_at_w m _ (bv_unsigned txt) tb ts (S q3) BT NZT ALT); [lia | rewrite unsigned_lit by lia; lia].
+        - eapply (cstr_at_w m _ (bv_unsigned txt) tb ts (S q3) BT NZT ALT);
+        [(clear - Q3'; lia) | rewrite unsigned_lit by (clear - T0 TXR Q3'; lia); (clear; lia)].
         - replace (bv_unsigned (Z_to_bv 64 62)) with 62 by reflexivity. lia.
         - exact MI.
         - rewrite u_sp1. exact ST.
         - unfold STRCHR_K. rewrite u_sp1. lia.
-        - unfold off_stack, STRCHR_K. rewrite u_sp1, unsigned_lit by lia. rewrite length_skipn. lia. }
+        - unfold off_stack, STRCHR_K. rewrite u_sp1, unsigned_lit by lia. rewrite length_skipn. clear - OT Q3'; lia. }
       clear MF0. kpost.
       replace (bv_unsigned (Z_to_bv 64 62)) with 62 in PO by reflexivity.
       rewrite zbytes_skipn in PO.
@@ -1116,12 +1151,13 @@ Proof.
       destruct (find_idx (fun c => c =? 62) (skipn (S q3) tz)) as [o|] eqn:FI.
       * subst rr.
         pose proof (find_idx_lt _ _ _ FI) as Ho. rewrite length_skipn, zbytes_length in Ho.
-        zstep. if_cases HC2; rewrite eqb0, unsigned_lit in HC2 by lia; [exfalso; bcontra|].
+        zstep. if_cases HC2; rewrite eqb0, unsigned_lit in HC2 by (clear - T0 TXR Ho; lia); [exfalso; bcontra|].
         zstep.
         assert (Hdf : decl tz i = DFound q (q2 - q) (S q3) o (S q3 + o)).
         { rewrite Hdecl, (db_res _ _ _ _ _ SP Hq Hq2 Hc Hq3 Hlt), FI. reflexivity. }
         eapply (match_part f i d q (q2 - q) (S q3) o (S q3 + o));
-          [exact LF | lia | lia | exact Hd | exact Hdw | exact Hdf | lia | lia | reflexivity | lia
+          [exact LF | (clear - Hi; lia) | (clear - Hf; lia) | exact Hd | exact Hdw | exact Hdf |
+          (clear - Hq2 Hq3 Ho; lia) | (clear - Hp0 Hq Hq2 Hq3; lia) | reflexivity | (clear - Ho; lia)
           | weq | weq | weq | weq | weq | weq | weq | weq | close_mf].
       * subst rr. zstep. if_cases HC2; [|litbad HC2].
         zstep.
@@ -1154,7 +1190,8 @@ Proof.
       assert (SP : is_space (byte_at tz p0) = false).
       { unfold is_space. rewrite HC2. destruct ((9 <=? byte_at tz p0) && (byte_at tz p0 <=? 13)); [discriminate HC1|reflexivity]. }
       destruct (sc_none tz uz i d f Li (eq_trans Hdecl (db_nsp _ _ SP))) as [E1 E2]. rewrite E1, E2.
-      eapply cont9c; [exact LF | lia | lia | exact Hd | exact Hdw | reflexivity | exact MF0].
+      eapply cont9c; [exact LF | (clear - Hi; lia) | (clear - Hf Hp0; lia) | exact Hd | exact Hdw | reflexivity | exact
+      MF0].
   - assert (H913 : (9 <=? byte_at tz p0) && (byte_at tz p0 <=? 13) = true)
       by (destruct ((9 <=? byte_at tz p0) && (byte_at tz p0 <=? 13)); [reflexivity | discriminate HC1]).
     eapply (from_sp f i d p0); [exact LF | exact Hi | exact Hf | exact Hd | exact Hdw | exact Hdecl | exact Hp0
@@ -1186,7 +1223,8 @@ Proof.
       do 4 zstep.
       eapply evt_cut.
       { eapply NCMP.
-        - eapply (cstr0_w m _ (bv_unsigned txt) tb ts (S i) BT NZT); [lia | rewrite unsigned_lit by lia; lia].
+        - eapply (cstr0_w m _ (bv_unsigned txt) tb ts (S i) BT NZT);
+        [(clear - Hlt; lia) | rewrite unsigned_lit by (clear - T0 TXR Hlt; lia); (clear; lia)].
         - replace (bv_unsigned (Z_to_bv 64 66582)) with 66582 by reflexivity. apply cstr0_pl. exact PL.
         - exact MI.
         - rewrite u_sp1. exact ST. }
@@ -1201,7 +1239,8 @@ Proof.
         assert (Hh : head tz i = Some (i + 7)%nat) by (rewrite (head_at _ _ Li B64), ZL; reflexivity).
         assert (L7 : (i + 7 <= TL)%nat).
         { apply zl_eqb_eq in ZL. apply (f_equal (@length _)) in ZL.
-          rewrite length_firstn, length_skipn, zbytes_length in ZL. change (length prefix_lc) with 6%nat in ZL. lia. }
+          rewrite length_firstn, length_skipn, zbytes_length in ZL. change (length prefix_lc) with 6%nat in ZL.
+          clear - ZL; lia. }
         zstep.
         eapply (from_p0 f i d (i + 7)); [exact LF | exact Hlt | lia | exact Hd | exact Hdw | exact Hh | lia
           | reflexivity | weq | close_mf].
@@ -1211,7 +1250,8 @@ Proof.
         eapply (ncase_path _ i m dw v); [exact Hlt | close_mf | reflexivity | |].
         -- intros _ m' ra'' u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 MF'.
            destruct (sc_none tz uz i d f Li (decl_none _ _ Hh)) as [E1 E2]. rewrite E1, E2.
-           eapply cont9c; [exact LF | lia | lia | exact Hd | exact Hdw | reflexivity | exact MF'].
+           eapply cont9c; [exact LF | (clear - Hlt; lia) | (clear - Hf Hlt; lia) | exact Hd | exact Hdw | reflexivity |
+           exact MF'].
         -- intros Hc. exfalso. rewrite (ci_at64 _ _ Li B64) in Hc. discriminate.
     + zstep. if_cases HC2; rewrite beq_lit in HC2 by lia; [exfalso; bcontra|].
       zstep.
@@ -1219,13 +1259,16 @@ Proof.
       * intros Hc m' ra'' u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 MF'.
         assert (Hh : head tz i = None) by (rewrite head_nat by bcontra; rewrite Hc; reflexivity).
         destruct (sc_none tz uz i d f Li (decl_none _ _ Hh)) as [E1 E2]. rewrite E1, E2.
-        eapply cont9c; [exact LF | lia | lia | exact Hd | exact Hdw | reflexivity | exact MF'].
+        eapply cont9c; [exact LF | (clear - Hlt; lia) | (clear - Hf Hlt; lia) | exact Hd | exact Hdw | reflexivity |
+        exact MF'].
       * intros Hc m' ra'' u0 u1 u2 b0 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 MF'.
         assert (Hh : head tz i = Some (i + 6)%nat) by (rewrite head_nat by bcontra; rewrite Hc; reflexivity).
         assert (L6 : (i + 6 <= TL)%nat).
         { apply andb_true_iff in Hc as [Hc _]. apply ci_len in Hc.
-          rewrite length_firstn, length_skipn, zbytes_length in Hc. change (length prefix_lc) with 6%nat in Hc. lia. }
-        eapply (from_p0 f i d (i + 6)); [exact LF | exact Hlt | lia | exact Hd | exact Hdw | exact Hh | lia
+          rewrite length_firstn, length_skipn, zbytes_length in Hc. change (length prefix_lc) with 6%nat in Hc.
+          clear - Hc; lia. }
+        eapply (from_p0 f i d (i + 6)); [exact LF | exact Hlt | (clear - Hf; lia) | exact Hd | exact Hdw | exact Hh |
+        (clear - L6; lia)
           | reflexivity | weq | exact MF'].
 Qed.
 

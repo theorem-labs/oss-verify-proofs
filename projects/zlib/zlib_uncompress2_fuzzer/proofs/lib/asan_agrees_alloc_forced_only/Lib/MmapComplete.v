@@ -3,33 +3,25 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS ; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/Z/MmapComplete.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Lib/MmapComplete.v, SHA-256
+   3b97defc6f54493d45e55d0eb663a57617ae7cea4e4f9c3201e7e3e01f63e0b6; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require Import Mmap.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.FO.P04 Require MmapAndMprotect.
+Import MmapAndMprotect.Mmap.
 Unset Lia Cache.
 Unset Nia Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Lemma vm_base_ok_sound : forall h nZ a,
-  vm_base_ok h nZ a = true ->
-  (bv_unsigned a mod page_size = 0)%Z
-  /\ (0 < bv_unsigned a)%Z
-  /\ (bv_unsigned a + nZ <= alloc_top h)%Z
-  /\ region_free (vm_reserved h ++ vm_maps h) a (Z_to_bv 64 nZ) = true.
-Proof.
-  intros h nZ a H. unfold vm_base_ok in H.
-  apply andb_true_iff in H as [H Hfree].
-  apply andb_true_iff in H as [H Hceil].
-  apply andb_true_iff in H as [Halign Hpos].
-  apply Z.eqb_eq in Halign. apply Z.ltb_lt in Hpos. apply Z.leb_le in Hceil.
-  repeat split; assumption.
-Qed.
-
-Lemma vm_find_base_gap_available : forall h nZ a,
-  vm_find_base h nZ = Some a -> vm_gap_available h nZ = true.
-Proof. intros h nZ a H. unfold vm_gap_available. now rewrite H. Qed.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 
 Lemma vm_base_round_aligned : forall z,
   (page_round_up_Z z mod page_size = 0)%Z.
@@ -186,15 +178,3 @@ Proof.
     reflexivity.
 Qed.
 
-Lemma vm_gap_available_complete : forall h nZ g,
-  (0 <= nZ)%Z ->
-  (bv_unsigned g mod page_size = 0)%Z ->
-  (0 < bv_unsigned g)%Z ->
-  (bv_unsigned g + nZ <= alloc_top h)%Z ->
-  region_free (vm_reserved h ++ vm_maps h) g (Z_to_bv 64 nZ) = true ->
-  vm_gap_available h nZ = true.
-Proof.
-  intros h nZ g Hn Hal Hpos Hhi Hfree.
-  destruct (vm_find_base_complete h nZ g Hn Hal Hpos Hhi Hfree) as [a Ha].
-  exact (vm_find_base_gap_available _ _ _ Ha).
-Qed.

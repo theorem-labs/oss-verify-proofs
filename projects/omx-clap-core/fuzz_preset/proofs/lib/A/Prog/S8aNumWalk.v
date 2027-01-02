@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A, ex_value piece 5 (ev_number): the composition of the sub-pieces of
-   S8aNumCut.v into WalkS8a's ev_number_spec (S8aIface.v:305). The continuation chain is
+   S8aNumCut.v into WalkS8a's ev_number_spec (S8aIface.v:346). The continuation chain is
    T -> F -> E -> D (with T) -> C -> B -> A (with T), each sub-piece taking the next cuts' realizes as premises.
    No numeral. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

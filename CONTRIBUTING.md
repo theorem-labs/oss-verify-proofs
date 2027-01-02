@@ -43,9 +43,9 @@ the build record before the merge, lint's `sources` rule refuses a build
 record with a `proofs:` block whose `proofs.sources` does not name each other
 fuzz target whose proofs folder a proof file of its fuzz target names
 (requirement 7 says when a file names one). In theorem-labs/oss-verify-proofs
-the `whole_tree_lint` job of CI lints every pull request that is not a draft
-with no kind, a contributor's included, so there a missing name fails that job
-until the maintainer adds it. Corrections to
+no job of CI finds a missing name on a contributor's pull request, so the
+maintainer who writes the record runs `./oft lint` over the whole tree before
+the merge. Corrections to
 a harness summary, a check or a reason are welcome as issues. Your own work is
 under the MIT licence, with a DCO sign-off (`git commit -s`). A pull request
 from outside may touch only a harness's `proofs/` and `counterexamples/`
@@ -65,11 +65,17 @@ zlib's statement kinds and its table of third-party proof files to
 `tools/oft/` and `theories/`, or a change of OSSV-1393 that the stages of its
 Buck2 build need in `tools/oft/`: the entries of `tools/oft/lint.py`'s
 lint-only lists for the files of that build, the build files of test folders
-under `tools/oft/tests/`, and each other change that a stage needs there, such
-as the cut of marked blocks in `tools/oft/release_tree.py`. A pull request that
-adds an internal value of the rule `private-data` or `cluster-word` adds it to
-`tools/publish/lint-internal-values.tsv`, not to `tools/oft/lint.py`, because
-the release cut copies `tools/oft/lint.py` to public `main`.
+under `tools/oft/tests/`, the declarations of their test files (the
+module-level literals, such as `TEST_DATA` and `SKIP_REASONS`, that
+`buck2/python/gen.py` reads), and each other change that a stage needs there,
+such as the cut of marked blocks in `tools/oft/release_tree.py`. A new test
+file under `tools/oft/tests/` declares what its tests read beyond its imports
+and each reason that they skip for, and its folder's build file is written
+again with `python3 -I buck2/python/gen.py` (`tools/oft/README.md`, "Tests").
+A pull request that adds an internal value of the rule `private-data` or
+`cluster-word` adds it to `tools/publish/lint-internal-values.tsv`, not to
+`tools/oft/lint.py`, because the release cut copies `tools/oft/lint.py` to
+public `main`.
 
 A file that the release cut copies, anything under `tools/oft/` with its tests
 and docstrings included, names no commit id of the internal repository's

@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD26.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the launch's twenty-field ProcInput; the auxv of 27 or 29 pairs by the CONFIG_RSEQ flag; the top-anchored entry stack of the revision; the channel-reader flag carried as fdchan's third conjunct (cs_ok's last field co_rdr), in reac-repacer/fuzz_uci's form); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which
+   tries without the equations of quotients and remainders first; other line numbers in 1 comment. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AD26.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -48,6 +50,7 @@ Qed.
 Lemma img_sub_oom1 : submem IMG_REGIONS (ss_mem ss_oom1).
 Proof. change (ss_mem ss_oom1) with ([WIN (-128)] ++ (firstn 2 rs_m1) ++ IMG_REGIONS). do 3 apply submem_drop. apply submem_refl. Qed.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AE2k AD1u.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section M1.
 Variable B : asyms.
@@ -59,7 +62,7 @@ Hypothesis RDF : rd0_file_tfa B.
 Hypothesis RDD : rd0_dir_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
 Hypothesis Hargv : in_argv inp = [a0; p].
-(* Shape copied from the in-tree ported donor AD1v.v:121-127 / YL0q.v Section b: binders
+(* Shape copied from the in-tree ported donor AD1v.v:122-128 / YL0q.v Section b: binders
    [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
    [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
     entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
@@ -70,7 +73,7 @@ Hypothesis Hargv : in_argv inp = [a0; p].
    Firing control for that zero: the same query fires twice in AD2i.v (:264, :754), genuine
    direct consumptions, in a section that is not this one.
    [Hva] is now [valid_argv (in_argv inp)] rather than [valid_argv [a0; p]], matching both
-   YP08's own section hypothesis (YP08.v:486) and AD1v's Props, so [eassumption] discharges
+   YP08's own section hypothesis (YP08.v) and AD1v's Props, so [eassumption] discharges
    the YP08 section lemmas below; [Hargv] converts whenever the [[a0; p]] spelling is wanted. *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -80,7 +83,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -180,6 +183,8 @@ Lemma wvb_fs' : forall l mat (m : Model), m_fs (with_vm_backing l mat m) = m_fs 
 Proof. intros l mat m. destruct m; reflexivity. Qed.
 Lemma wvb_fds' : forall l mat (m : Model), m_fds (with_vm_backing l mat m) = m_fds m.
 Proof. intros l mat m. destruct m; reflexivity. Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem m1_common : m_channel_reader md = true -> forall KB : TSet,
 (forall ws (W' : world tfibsegs) ms1 md1 ly' S' (pb : sptr),
 st_ok tfibsegs (havoc EL K_M1 ws) ss_rd0 (restrict (w_H W') ms1) ->

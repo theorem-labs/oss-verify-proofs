@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_preset.asan-ubsan (image B, f8f98a95) from proofs/omx-clap-core/fuzz_manifest/lib/A/Bz/A/F_achk.v: module paths (lib/A/Bz -> lib/AU/PSnpBz), the image binding Asan -> AsanUbsan, and 0 address numerals by alreloc (sha256 c4338d099cfb8025, --build asan-ubsan --from-build asan), each by symbol + offset in both images (per-numeral report: the relocation record, reloc-B). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require A.PSnpBz.BvWfKernel.
 (* [comment removed for export] *)
@@ -33,7 +34,7 @@ Proof.
   exists w1, w2. rewrite Z.add_0_r in W1. replace (p + (n - 1)) with (p + n - 1) in W2 by lia. split; assumption.
 Qed.
 
-(* Prefixes only (p' = p; ct: p <= p'): this tree's region_in_mem (I_consts.v:21-22) also bounds b + 7, which a
+(* Prefixes only (p' = p; ct: p <= p'): this tree's region_in_mem (I_consts.v:29-30) also bounds b + 7, which a
    later start p' does not keep. The one use (I_pcxchk2.v, the strnlen prefix of a %.Ns string) has p' = p. *)
 Lemma chkr_sub : forall m p n p' n', chkr m p n -> p' = p -> p' + n' <= p + n -> 0 <= n' -> chkr m p' n'.
 Proof.

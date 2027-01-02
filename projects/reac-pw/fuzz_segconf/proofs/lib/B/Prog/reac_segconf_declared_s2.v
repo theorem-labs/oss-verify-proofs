@@ -39,6 +39,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 610 of its 654 lines of code are new or changed and 409 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* The image-B port of lib/A/Prog/reac_segconf_declared_s2.v, ADAPTED:
    the same design (a token run over the checked stretch from KL, the frame's shadow made a writable region for a
    token run with an empty span to the call, the call of reac_declared_vlan_split through
@@ -316,7 +317,7 @@ Ltac dcs2_rr HS r Hr := prreg HS r Hr;
 Ltac dcs2_cs := cbv [acallee_saved];
   match goal with |- context [bv_unsigned ?x] => let z := eval vm_compute in (bv_unsigned x) in change (bv_unsigned x) with z end;
   lia.
-(* split's post (reac_declared_vlan_split_c.v:191-198) at a call with string s, parent and vid *)
+(* split's post (reac_declared_vlan_split_c.v:192-199) at a call with string s, parent and vid *)
 Definition dcs2_splitQ (s : list Z) (parent vid : Z) (ly : alayout) (S : astate) (W : world SEGS)
   (mem : word -> option byte) (regs : bvmap 5 word)
   : alayout -> astate -> world SEGS -> bvmap 5 word -> (word -> option byte) -> Model -> Prop :=

@@ -10,6 +10,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_check_no_overread.v, with its module paths and module names changed; 1341 of its 1416 lines of code are new or changed and 1088 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_check_no_overread_top.v, with its module paths, module names and addresses changed; 1416 of its 1530 lines of code are new or changed and 1302 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out; other line numbers in 1
+   comment. *)
 (* check_no_overread B 0x8124c (fs.c), fs.asan-ubsan: the FIRST span of the walk, segM_T of
    lib/B/FSW_check_no_overread_inv.v: from the return of __wrap_malloc (0x813a0, the symbolic boundary ss_M / INV_M)
    to the machine at the first preset_base64_decode call (INV_D1). Owner a Theorem Labs lane.
@@ -71,6 +75,8 @@ Open Scope Z_scope.
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= pure arithmetic of the two UBSan guards and the slow paths ================= *)
 (* `not rd, rs` is `xori rd, rs, -1`: over 64 bits it is 2 ^ 64 - 1 - t *)
 Lemma cno_not64 : forall t, 0 <= t < 2 ^ 64 -> Z.lxor t (2 ^ 64 - 1) = 2 ^ 64 - 1 - t.
@@ -150,7 +156,7 @@ replace (8 * Z.of_nat 0) with 0 in H0 by reflexivity. rewrite Z.shiftr_0_r in H0
 unfold aview. rewrite H0. cbn [option_map]. f_equal.
 rewrite Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 8) with 256. apply Z.mod_small. lia.
 Qed.
-(* regions appended to a state (lib/A/AD25.v:21, which this walk does not load) *)
+(* regions appended to a state (lib/A/AD25.v:24, which this walk does not load) *)
 Lemma cno_app_regions {fx : YK11.FPState} : forall E ss ms rs',
   st_ok tfibsegs E ss ms -> regions_wf rs' = true -> Forall (region_ok tfibsegs E (ms_mem ms)) rs' ->
   pairwise_disjoint E rs' -> (forall r1 r2, In r1 (ss_mem ss) -> In r2 rs' -> extent_disjoint E r1 r2) ->
@@ -1660,4 +1666,3 @@ Proof. intros HD1. exact (cno_seg_M1 (cno_seg_M2 (cno_seg_M3 HD1))). Qed.
 End M.
 
 Check @cno_segM.
-Print Assumptions cno_segM.

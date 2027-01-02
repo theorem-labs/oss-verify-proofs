@@ -3,10 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AB1k.v (RELOC's port of
    proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v), keeping only its table pattern (lane CRT's FSW_crt_tbl.v), for
    parse_value's text range. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fs program part, READER lane: the decode table of parse_value's own text (A 0x82f9c), for the walk's symbolic runs
    (FSW_K.v fsw_run_AJU / fsw_run_to_AJU / fsw_run_tok_AJU take `table_ok tfibsegs tbl`). The range is RELOC's AB1w.v
    names: tfib_A_parse_value = 0x82f9c .. tfib_E_parse_value = 0x83570, 1,492 bytes. build_table steps pc + 4
-   (Reusable/YP02.v:19-22), so the count is in 32-bit words: 373. MEASURED on the pinned fs.asan (sha256
+   (common/Reusable/YP02.v), so the count is in 32-bit words: 373. MEASURED on the pinned fs.asan (sha256
    64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0, capstone 5.0.7, RISCV64 + C): those 1,492 bytes
    decode to exactly 373 instructions, every one 4 bytes, so parse_value has no compressed instruction and every
    instruction it executes is a table entry. Its calls (__asan_stack_malloc_0 0x8300c, parse_string 0x831cc,

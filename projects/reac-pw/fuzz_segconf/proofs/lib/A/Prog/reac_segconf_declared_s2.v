@@ -10,6 +10,8 @@
    check and the same call once, for the first word; its lemmas are copied here with the prefix cw3_ and generalised
    over the pass index. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words_s3.v, with its module paths and module names changed; 887 of its 1005 lines of code are new or changed and 755 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* Segment S2 of the walk of reac_segconf_declared (fuzz_segconf.asan, image A, entry 0x89854), against
    dc_S2P of reac_segconf_declared_d.v: one pass of the loop over c->seg, from the cut KL i (0x899c0) to KT i
    (0x89a34) or KA i (0x89a00).
@@ -706,6 +708,8 @@ Ltac dcs2_awr_frS U19 :=
     unfold SHADOW_OFF; unfold SB in Ha; lia
   | ].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma dc_S2 : dc_S2P B STK_reac_segconf_declared RLO RHI GOTW GUARD.
 Proof using SPLIT ROIMG SSP SIGP LAWS RUN RUNTO.
 intros c i HPRE HKT HKA. unfold from_KL, dc_from. intros ti added ly3 S3 W3 regs3 mem3 md3 HINV.

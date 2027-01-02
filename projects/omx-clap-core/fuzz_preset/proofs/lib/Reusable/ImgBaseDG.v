@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFeu.v, with its module paths changed; its image addresses relocated to omx-clap-core/fuzz_preset's ASan build through code-verified pairs; entries with no preset counterpart are listed in the commit that relocated them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/AFeu.v; 75 of its 100 lines of code are new or changed and 257 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 14 comments. *)
 (* copy of proofs/cgif/cgif_file_fuzzer/lib/ImgBaseDG.v; do not edit. Changed from the donor: this line, the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib, which is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable, and one code edit, recycle_body's abort label (YFeuC, the mcheck at :88): 4 where the donor has 209280, the unit's model-label rewrite (every mcheck label is a tag 1..14, not an image address; 209280 -> 4, the same label as lib/Reusable/YG00.v's own recycle check). *)
 (* The image-free base of the Deallocate interface DGif0.DIface and its drain contract (DMspec / DMiface), beside
    ImgBase.
@@ -116,37 +117,37 @@ Variables (ly : alayout).
 Variables (p nn : Z) (q : qcache) (lastb : batch).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.
-(* copy of DGgi.v:63, remove when DGgi.v is ported *)
-Definition SPv : Z := SHADOW_OFF + p / 8.
-(* copy of DGgi.v:64, remove when DGgi.v is ported *)
-Definition N8v : Z := (nn + 7) / 8 * 8.
-(* copy of DGgi.v:65, remove when DGgi.v is ported *)
-Definition CNT8v : Z := N8v / 8.
-(* copy of DGgi.v:66, remove when DGgi.v is ported *)
-Definition Bv : Z := SB + b_self lastb.
-(* copy of DGgi.v:67, remove when DGgi.v is ported *)
-Definition BBv : Z := b_bytes lastb.
 (* copy of DGgi.v:68, remove when DGgi.v is ported *)
-Definition BCv : Z := Z.of_nat (length (b_items lastb)).
+Definition SPv : Z := SHADOW_OFF + p / 8.
 (* copy of DGgi.v:69, remove when DGgi.v is ported *)
-Definition SLOTv : Z := Bv + 24 + 8 * BCv.
+Definition N8v : Z := (nn + 7) / 8 * 8.
 (* copy of DGgi.v:70, remove when DGgi.v is ported *)
-Definition QSv : Z := Z.of_nat (length (qc_list q)).
+Definition CNT8v : Z := N8v / 8.
 (* copy of DGgi.v:71, remove when DGgi.v is ported *)
-Definition QFv : Z := match qc_list q with [] => 0 | b :: _ => SB + b_self b end.
+Definition Bv : Z := SB + b_self lastb.
 (* copy of DGgi.v:72, remove when DGgi.v is ported *)
+Definition BBv : Z := b_bytes lastb.
+(* copy of DGgi.v:73, remove when DGgi.v is ported *)
+Definition BCv : Z := Z.of_nat (length (b_items lastb)).
+(* copy of DGgi.v:74, remove when DGgi.v is ported *)
+Definition SLOTv : Z := Bv + 24 + 8 * BCv.
+(* copy of DGgi.v:75, remove when DGgi.v is ported *)
+Definition QSv : Z := Z.of_nat (length (qc_list q)).
+(* copy of DGgi.v:76, remove when DGgi.v is ported *)
+Definition QFv : Z := match qc_list q with [] => 0 | b :: _ => SB + b_self b end.
+(* copy of DGgi.v:77, remove when DGgi.v is ported *)
 Definition QBv : Z := qc_bytes q.
-(* copy of DGgi.v:113, remove when DGgi.v is ported *)
+(* copy of DGgi.v:118, remove when DGgi.v is ported *)
 Definition PSTATIC : Prop := forall a, p - 16 <= a < p + N8v ->
 ~ (ly_stk_lo ly <= a < ly_stk_hi ly) /\ ~ (T <= a < T + kThreadObjSize) /\ ~ (ly_C ly <= a < ly_C ly + 256) /\
 ~ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) /\ ~ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize) /\
 ~ (ly_D ly <= a < ly_D ly + 4096)  .
-(* copy of DGgi.v:117, remove when DGgi.v is ported *)
+(* copy of DGgi.v:122, remove when DGgi.v is ported *)
 Definition PBDISJ : Prop := Bv + kBatchBytes <= p - 16 \/ p + N8v <= Bv.
-(* copy of DGgi.v:344, remove when DGgi.v is ported *)
+(* copy of DGgi.v:349, remove when DGgi.v is ported *)
 Definition WINT (a : Z) : Prop :=
 (T + t_qc <= a < T + t_qc + 32) \/ (T + t_unwinding <= a < T + t_unwinding + 1) \/ (T + t_stats + 24 <= a < T + t_stats + 40).
-(* copy of DGgi.v:346, remove when DGgi.v is ported *)
+(* copy of DGgi.v:351, remove when DGgi.v is ported *)
 Definition WINB (a : Z) : Prop := (p - 16 <= a < p - 8) \/ (p <= a < p + 8) \/ (Bv + 8 <= a < Bv + 24) \/ (SLOTv <= a < SLOTv + 8).
 End WF.
 End DGgiC.

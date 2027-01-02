@@ -1,7 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP09 in place of a removed file that only loaded it. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Tac Bytes ZBridge.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP09.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import PvNum.
 Import ListNotations.

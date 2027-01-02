@@ -1,24 +1,34 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/S7LibStmt.v, SHA-256
+   75c368f903412f785eb1e51937d43dd094aa1c3aaadcc4b503b21c547c6a3583; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: one definition that nothing uses left out; loads and names of other files brought
+   up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim StoreOk Frame Hoare.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require StoreOkAnd2More.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasics. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasics.Frame.
+Import StoreOkAnd2More.Hoare.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import LiaFast.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Export ZlibStmtBase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require S7MemcpyBase_general.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 #[local] Abbreviation RSEGS := Src_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Import S7MemcpyBase_general.S7LibStmt.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Definition S7_BUF    : Z := 0x32eb0.
-Definition S7_BUF_N  : Z := 0x40000.
-Definition S7_INFL_N : Z := 7176.
 Definition S7_WIN_N  : Z := 32768.
-Definition S7_FRA    : Z := 1024.
 Definition S7_ZWD    : Z := 272.
 Definition S7_RO_LO  : Z := 0x10000.
 Definition S7_RO_HI  : Z := 0x21000.
@@ -34,7 +44,6 @@ Definition S7_T_ZE2  : Z := 0x171fc.
 Definition S7_ZC     : Z := 0x17200.
 Definition S7_RA2    : Z := 0x14ee4.   (* 1.4: uncompress2_z after jal inflateEnd *)
 Definition S7_HARN_RA : Z := 0x14f64. (* 1.4: the uncompress2 wrapper after jal uncompress2_z *)
-Definition S7_T_RET  : Z := 0x14c34.
 
 Definition WA_S7 (u p : Z) : list (word * Z) :=
   [(Z_to_bv 64 (u - S7_FRA), S7_FRA + 112); (Z_to_bv 64 (u + 168), 8); (Z_to_bv 64 (u + 176), 8);

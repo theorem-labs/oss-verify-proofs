@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD1d.v, with its module paths and module names changed; 315 of its 356 lines of code are new or changed and 270 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the launch's string area with the exec file name). *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on lw_pre_link_empty and lw_pre_link_block now says they state conjuncts 4-6, 8-13, 15 and 16, where it said 4-6 and 8-16; the comment on the first call says that the start-up hands main a state of lib/A/AB01r.v HS_tfib_r at the run's CONFIG_RSEQ flag, where it said one of the 50 states of lib/A/AB01.v HS_tfib_list. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The satisfiability witness of LLVMFuzzerTestOneInput's image-A entry Pre: lib/A/Prog/LinkEntry.v tfib_lib_pre_x at
    lib/A/Prog/LinkEntryA.v's instance (tfibsegs, PCAP_RLO / PCAP_RHI, A_LLVMF, RA_LLVMF, A_EMPTY, LLVMF_STK, G_HARNESS,
    link_amf, LA_NUL), at link's own start state. Image: fuzz_link.asan, the PUBLISHED pin (sha256 059dae63e07c...); listings
@@ -13,7 +15,7 @@
 
    THE FIRST CALL. The start-up certificate (lib/A/AB1n.v tfib_startup_T1) hands main (0x81d2c) a state of lib/A/AB01r.v
    HS_tfib_r at the run's CONFIG_RSEQ flag (AB1n.v HS_ok h ... c, c = cfg_of TSEGS R (pc ch) FULL model), with the world
-   AD2i.v W1 (w_H = AD2i.H1) and the memory FULL, which the contract reads as m1 = mrestrict H1 FULL (AD2i.v:736); the
+   AD2i.v W1 (w_H = AD2i.H1) and the memory FULL, which the contract reads as m1 = mrestrict H1 FULL (AD2i.v:738); the
    allocator is at init_state (AD1g.v tfib_ARm at ly0: no block, no frame, empty depot, st_nev 0). Then:
    - main opens argv[1] (0x81d68) and mallocs its 65536-byte buffer (0x81d7c, trace [0x5436c; 0x81d80]); it reads
      the file into read_stage [0x5cca90, 0x5dca90) (read at 0x81e10) and copies each piece into the buffer (0x81da8);

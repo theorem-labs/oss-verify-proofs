@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGju.v (a working branch, file sha256 6e24ebccf027) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 25 image addresses moved by code-verified function pairs (33 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: the low shadow band of the constant cells ends at 0x800b4000 (the page above fs's last constant shadow cell, which ends at 0x800b34c4; AF0m.v Tfib_const_shadow), as in fs's AFju.v, instead of the donor's 0x80050000 (the relocation tool had moved it to 0x80050398); the decimal 667336 (0xa2ec8), which the tool left at its cgif value, is 674696 (0xa4b88) as in AFju.v; fs's depot invariant (a working note, not in this delivery, 1.3, L): depot_ids_bound takes depot_inv and gives 20481 (AFix.v:357-361 / AFju.v:684-688 text), depot_mem_ok_agree takes ids up to 20482, and its use reads `depot_ids_bound S _ (wf_depot ..)`; the section's trace premise Htr is areq_ok S (KDepot tr), the premise fs's AFl0.tfib_depot_spec takes (fs's own form, AFju.v:571). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require AGif2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AGif2cgif.
@@ -216,7 +218,9 @@ Local Abbreviation off_NB := (@AGjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AGjm.off_shadow ly regs0 tr idx res mb Htrlen Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AGjm.DZONE ly).
@@ -618,7 +622,7 @@ repeat match type of Hin with
 | _ \/ _ => destruct Hin as [<-|Hin]; [cbn [padb c_at c_w aeval aoff z8 z4 z1 c8 c4 c1] in *; cbn in Hk; rewrite ?ETP, ?EIN, ?ETSD;
 unfold TFIB_TP, TFIB_INST, TFIB_TSD, o_space, o_rinfo, o_sec_chunks, o_sec, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats, kStackSpan in *;
 first [ do 2 right; left; zlia | do 3 right; left; zlia | do 4 right; left; zlia | do 5 right; zlia
-| left; left; zlia | left; do 5 right; zlia ] |]
+| left; left; zlia | left; do 5 right; (clear - Hk EIV; zlia) ] |]
 | False => destruct Hin
 end.
 - pose proof (proj1 (forallb_forall _ _) abs_cells_okS c Hin) as Hc. unfold abs_cell_okS in Hc. unfold padb.
@@ -673,8 +677,10 @@ TFIB_INST, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats 
 pose proof Hinst as HIN0. destruct HIN0 as (HIN & HIN2 & _).
 try unfold T in *. try unfold Qb in *. try unfold sp0 in *.
 destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]].
--   clear - Ha HI HRS HB S1 S3 T4 T7 TI QI NI BI MI SM1 MZ HIN HIN2. split; [clear - Ha MZ HIN HIN2; zlia|]. split; [|repeat split; zlia]. intros HW.
-destruct HW as [HW|[HW|[HW|HW]]]; [zlia | zlia | | zlia]. destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]]; zlia.
+-   clear - Ha HI HRS HB S1 S3 T4 T7 TI QI NI BI MI SM1 MZ HIN HIN2. split; [clear - Ha MZ HIN HIN2; zlia|].
+split; [|repeat split; (clear - Ha HI HRS QI HIN HIN2 S1 T7 NI BI; zlia)]. intros HW.
+destruct HW as [HW|[HW|[HW|HW]]]; [(clear - Ha S1 T7 HIN2 HW; zlia) | (clear - Ha TI HIN HIN2 HW; zlia) | |
+(clear - Ha MZ HI QI HIN HIN2 HW; zlia)]. destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]]; (clear - Ha HB HW; zlia).
 -   clear - Ha HI HRS HB S1 S3 T4 T7 TH QH NH BH MH SM1 MZ HIN HIN2. repeat split; zlia.
 -   clear - Ha F2 T4096 QT MT SI1 TNB TSB HI HRS SM1 SM2 HB TI TH MZ HIN HIN2. repeat split; zlia.
 -   clear - Ha F8 C4096 CQ MC SI3 CNB CSB CT HI HRS SM1 SM2 HB CI CH MZ HIN HIN2. repeat split; zlia.
@@ -711,15 +717,17 @@ assert (EZ : forall a, (TFIB_DEPOT <= a < TFIB_DEPOT + d_map1 + 8) \/ (TFIB_STOR
 split; [|split].
 - apply Forall_forall. intros c Hc. apply (cell_holds_agree rd); [| exact (proj1 (Forall_forall _ _) D1' c Hc)].
 intros k Hk. apply EZ. unfold depot_cells in Hc. cbn in Hc.
-destruct Hc as [<-|[<-|[<-|[<-|[]]]]]; cbn [c_at c_w aeval aoff z4 z8 c4 c8] in *; cbn in Hk; rewrite ?ED, ?ES; unfold d_nuniq, d_map1, s_total, s_block0 in *; zlia.
+destruct Hc as [<-|[<-|[<-|[<-|[]]]]]; cbn [c_at c_w aeval aoff z4 z8 c4 c8] in *; cbn in Hk; rewrite ?ED, ?ES; unfold
+d_nuniq, d_map1, s_total, s_block0 in *; (clear - Hk; zlia).
 - destruct D2 as (heads & links & H1 & H2 & H3). exists heads, links. split; [|split; [|exact H3]].
 + intros b Hb. destruct (H1 b Hb) as [Hh Hr]. split; [exact Hh|]. intros k Hk. rewrite EZ; [exact (Hr k Hk)|].
-rewrite ED. unfold d_tab_words, d_map1 in *. zlia.
+rewrite ED. unfold d_tab_words, d_map1 in *. clear - Hb Hk; zlia.
 + intros id Hid. destruct (H2 id Hid) as (L1 & L2 & L3). split; [exact L1|]. split.
-* intros k Hk. rewrite EZ; [exact (L2 k Hk)|]. unfold kNodesBlockSize. zlia.
-* intros k Hk. rewrite EZ; [exact (L3 k Hk)|]. unfold kNodesBlockSize. zlia.
+* intros k Hk. rewrite EZ; [exact (L2 k Hk)|]. unfold kNodesBlockSize. clear - HID Hid Hk; zlia.
+* intros k Hk. rewrite EZ; [exact (L3 k Hk)|]. unfold kNodesBlockSize. clear - HID Hid Hk; zlia.
 - apply Forall_forall. intros r Hr i Hi. rewrite EZ; [exact (proj1 (Forall_forall _ _) D3 r Hr i Hi)|].
-cbn in Hr. destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; cbn [fst snd aeval aoff] in *; rewrite ?ED, ?ES; unfold d_nuniq, d_map1 in *; zlia.
+cbn in Hr. destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]]; cbn [fst snd aeval aoff] in *; rewrite ?ED, ?ES; unfold d_nuniq,
+d_map1 in *; (clear - Hi; zlia).
 Qed.
 Lemma depot_mem_ok_ext : forall S' (rd rd' : reader), rd_ext rd rd' -> depot_mem_ok B ly S' rd -> depot_mem_ok B ly S' rd'.
 Proof.

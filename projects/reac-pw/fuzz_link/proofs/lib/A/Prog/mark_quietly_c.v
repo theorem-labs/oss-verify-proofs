@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* mark_quietly (fuzz_link.c:153-164) on image A (fuzz_link.asan 0x883d4, 124 bytes; listing
    (internal path) (internal record, sha256 83bb83545bf3)): open the harness's own stream
    once, rewind it, and run the marking policy. a0 = m (the marks block), a1 = ifname. The plain contract is
@@ -135,7 +139,7 @@
    - `(bv_unsigned (getr regs 10) <> 0 -> exists q n, In (q, n) (blocks L A) /\ ...)`, the plain gap 16: on image
      A it is stated over the block list the fx shapes hand the Pre. The marks block, when a0 <> 0:
      `amarks_ledger bl a0` (remember_c.v: `In (a0, MK_SIZE) bl` and `YCbq.off_img a0 MK_SIZE`), which remember's
-     snprintf destination needs through the tail call (`link_snp_place`, LinkSnpDef.v:167); on the
+     snprintf destination needs through the tail call (`link_snp_place`, LinkSnpDef.v:188); on the
      opening arm fmemopen's Post appends the FILE block to the list, so the marks block stays in it. The FILE
      block, on the later arm: `In (sink, AMF_BLOCK) bl`, which the libc rewind / fprintf / vfprintf contracts
      need (the slot gives both from the frame's `amf_gi_ledger`, lib/A/AMemFileSink.v, and its own calloc
@@ -144,7 +148,7 @@
    THE FLOATING-POINT STATE is the shapes'. Entry: `aleaf_fx` / `aleaf_alloc_fx` take
    `YK0o.frm_zero (fp_csr fx)`, as the plain contract does (lib/Prog/mark_quietly_c.v:152), because the tail
    call reaches the printf family, whose released contracts ask for rounding mode 0 at entry; it holds at every
-   call site, because the start-up fcsr is 0 (`fp_frm_zero_fx0`, Reusable/YK0o.v:15) and none of the 36
+   call site, because the start-up fcsr is 0 (`fp_frm_zero_fx0`, common/Reusable/YK0o.v) and none of the 36
    listings of link's own functions holds an f* or csr* instruction. Exit: `apostF` returns at some fx' with
    `BoxBase.fxr fx fx'` (every f register but f10 kept, the fcsr kept or its rounding mode 0), the image-A
    form of the plain contract's fresh `fx'` with `frm_zero`.

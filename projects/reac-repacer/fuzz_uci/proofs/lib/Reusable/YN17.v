@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN17.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair's reservations). *)
+(* Modified by Theorem Labs, 2026-12: both sides are unfolded before the last reflexivity. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -63,7 +64,7 @@ rewrite Hhd.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
 rewrite mlookup_mupdate_same.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
-reflexivity.
+unfold inst_st, upd_meta, am_inst, am_inst0, aidx_of; cbv zeta. reflexivity.
 Qed.
 Lemma mupdate_mupdate : forall l p x y, mupdate (mupdate l p x) p y = mupdate l p y.
 Proof.

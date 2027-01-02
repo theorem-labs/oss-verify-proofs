@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_s41.v, with its module paths, module names and numbers changed; 2758 of its 2894 lines of code are new or changed and 886 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/LLVMFuzzerTestOneInput_s20.v, with its module paths and module names changed; 1679 of its 1815 lines of code are new or changed and 2758 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): file group _s21, segment S13
    (0x857cc .. 0x858f0) of the test harness's entry function LLVMFuzzerTestOneInput (0x84d34).
 
@@ -500,6 +502,8 @@ Definition S21_T_stmt : Prop :=
   lt_tabs cx (rdW W mem) tab mt (x_tab0 cx) ->
   SRr SEGS W (cfg_at SEGS (BASE + S21_PT) regs mem md) (lt_post B MT cx).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s21_tail : LTA_K858f4 B MT 0 -> LTA_K85bd0 B MT -> S21_T_stmt.
 Proof.
 intros HK0 HBD. unfold S21_T_stmt.

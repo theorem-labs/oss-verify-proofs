@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFem.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: TFIB_DEPOT / 4 is fuzz_state's theDepot 0x189e18 / 4 = 403334, not fm's quotient moved as an address. *)
 (* Modified by Theorem Labs, 2026-10: the walk takes areq_ok S (KDepot tr) (the trace length) instead of In tr (as_universe B); the depot size bounds come from depot_inv (depot_inv_cap, depot_inv_frames): nD <= 20481, TOT <= 634974; depot_len_bound and depot_frames_bound are removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; two members of the list of constant cells are found by their place in the list. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -133,6 +136,8 @@ Lemma hashes_u64 : forall id, 0 <= hashes id < 2 ^ 64.
 Proof. intros id. unfold hashes. rewrite HDH. apply tfib_dhash_u64. Qed.
 Lemma hashes_mod : forall id, hashes id mod 2 ^ 64 = hashes id.
 Proof. intros id. apply Z.mod_small. apply hashes_u64. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma blocks_facts :
 4096 <= NB /\ NB + kNodesBlockSize <= 140737479966720 /\ 4096 <= SB /\ SB + kStoreBlockSize <= 140737479966720 /\
 NB mod 4096 = 0 /\ SB mod 4096 = 0 /\
@@ -1037,11 +1042,18 @@ Lemma rd_unchanged_mod : forall m a, INV m -> ~ WIN (a mod 2 ^ 64) -> aview tfib
 Proof. intros m a [IF _] Hw. apply (aview_same Hd). apply IF. rewrite Z_to_bv_unsigned. exact Hw. Qed.
 Lemma le_byte_mod64 : forall v k, YG0f.le_byte v 8 k = YG0f.le_byte (v mod 2 ^ 64) 8 k.
 Proof. intros v k. unfold YG0f.le_byte. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64). rewrite Z.mod_mod by lia. reflexivity. Qed.
+(* the cell whose address has property f, by its place in the list of constant cells *)
+Local Ltac const_cell f := lazymatch goal with |- In _ ?l => let n := eval vm_compute in
+((fix at_ (q : list acell) (k : nat) :=
+  match q with [] => k | y :: r => if f (c_at y) then k else at_ r (Datatypes.S k) end) l 0%nat) in apply (nth_error_In
+  l n); vm_compute; reflexivity end.
 Lemma tsd_val : ly_tsd ly mod 2 ^ 64 = TFIB_TSD.
-Proof.
+Proof using HB HCONST Hbuf_sp.
 pose proof HCONST as HC. rewrite (ts_const B HB) in HC.
-pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0)) ltac:(unfold Tfib_const, Tfib_const_sym; cbn; tauto)) as A.
-pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5daed8) 0x5fc2d8) ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; cbn; tauto)) as Bc.
+pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0))
+ltac:(const_cell (fun e => match e with ATp x => x =? -88 | _ => false end))) as A.
+pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5daed8) 0x5fc2d8)
+  ltac:(const_cell (fun e => match e with ANum x => x =? 0x5daed8 | _ => false end))) as Bc.
 cbn [cell_holds c_at c_w c_val c8 z8 aeval] in A, Bc. rewrite (ts_tp B HB) in A. change (TFIB_TP + -88) with 6139608 in A. rewrite Z.add_0_r in A.
 assert (E8 : forall k, (k < 8)%nat -> YG0f.le_byte (ly_tsd ly mod 2 ^ 64) 8 k = YG0f.le_byte 6275800 8 k).
 { intros k Hk. rewrite <- le_byte_mod64. specialize (A k Hk). specialize (Bc k Hk). rewrite A in Bc. injection Bc as E. exact E. }

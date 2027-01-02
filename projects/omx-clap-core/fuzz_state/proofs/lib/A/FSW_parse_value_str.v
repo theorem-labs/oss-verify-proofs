@@ -25,6 +25,10 @@
    pv_seg0 / pv_sm / pv_epi / pv_strcall, lib/A/FSW_parse_value_calls.v pvc_objcall), copied and re-measured for B. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/Prog/FSW_parse_value_holds.v, with its module paths, module names and addresses changed; 800 of its 894 lines of code are new or changed and 2063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* parse_value's STRING ARM as one segment (fs.asan, pf.c:283-298): from pv_front's string-arm hand-over at 0x831b0
    (the dispatch byte 34) to parse_value's return, into fpostU with parse_value_spec k's post for u = JStr s.
    The chain: FSH_parse_value.pv_str0 (0x831b0 -> A_parse_string), the parse_string call (pv_strcall', below, over
@@ -64,12 +68,14 @@ Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved.
    YI14 is required (not imported) so that the second probe names a loaded class. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI14.
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Section CHN. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ACem.rdword_of_val_mem, restated (ACem is not in this file's import set) *)
 Lemma pv_rdword : forall H mem a v,
   val_mem tfibsegs (mrestrict H mem) a 8 v -> 0 <= v < 2 ^ 64 -> rdword (aview tfibsegs H mem) a = Some v.
@@ -231,6 +237,8 @@ Section SC2. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_hea
 Variable B : asyms.
 Hypothesis HPS : parse_string_spec tfibsegs B.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* FSH_parse_value.pv_strcall with what the string arm carries across the callee ADDED: the frame's flag word (off the
    callee's FP FS_PSTAT_FP, in parse_value's own fake frame (0, pos) of S2: pvo_val_keep_call), v's 56 bytes (v in a
    frame or a live block of S2: FSW_pj_string.pjs_v_keep_call) and v's placement (FSW_rd.pobj_kept_call). Otherwise
@@ -358,6 +366,8 @@ Hypothesis FFL : frame_flag_lawP tfibsegs B.
 Hypothesis HPS : parse_string_spec tfibsegs B.
 Variable k : nat.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- small byte helpers ---- *)
 Lemma pvs_wr_of_mbyte : forall (m : word -> option byte) x b, 0 <= x < 2 ^ 64 -> ~ in_img tfibsegs x ->
   mbyte tfibsegs m x = Some b -> writable_at tfibsegs m x.

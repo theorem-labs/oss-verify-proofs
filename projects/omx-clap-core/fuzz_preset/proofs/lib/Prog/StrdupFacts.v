@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Lib/Step.v; 171 of its 200 lines of code are new or changed and 672 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Tac Bytes Step ZBridge.
@@ -47,7 +49,7 @@ Ltac sd_mas :=
     end
   end.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Step.mem_after_store_opt ::=
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::=
   lazymatch goal with
   | |- evt _ _ (MS _ _ _ _ _ (write_to_mem _ _ _) _) => rewrite ?sd_le1; fix_lit_store; sd_mas
   | _ => idtac

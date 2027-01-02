@@ -7,6 +7,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require
   fuzz_alloc_live_c fuzz_alloc_count_c fuzz_alloc_fail_c check_reject_clean_c fuzz_alloc_ran_out_c fuzz_alloc_ran_out
   LedgerCells.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 (* The walk of check_reject_clean_starved in the #102 ubsan twin 27566683 (entry 0x13c3c, frame 112, saved ra s0-s5).

@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_identity/lib/A/FMstrlen.v (donor image sha256 c954b804786c); module paths changed and addresses moved to reac-pw/fuzz_rate's ASan-UBSan build (fuzz_rate.asan sha256 22bc8613d780) by port_core.py 1e42da8952ec, cross-checked numeral by numeral with alreloc a5c53bb2bed4 (ledger provenance/reloc/A-Rt-Strlen.tsv). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMstrlen.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMstrlen.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMstrlen.v keeps its donor's comment text) is kept as lib/A/FMstrlen.v writes it. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -185,7 +186,7 @@ split; [exact Hsbm|]. split; [exact A10|]. split; [exact Hfr | exact Hpres'].
 Qed.
 Lemma sl_musl : MUSL_SL.
 Proof. exact FMstrlen_musl.tfib_musl_strlen. Qed.
-(* from the call of musl strlen onwards (A/AE7d.v:94 snl_tail, with the musl call of A/AE6x.v:110 mchr_tail) *)
+(* from the call of musl strlen onwards (A/AE7d.v:96 snl_tail, with the musl call of A/AE6x.v:112 mchr_tail) *)
 Lemma sl_tail : forall ly S (W : world tfibsegs) regs mem md (regs1 : bvmap 5 word) (mem1 : word -> option byte) mat1 x k,
 ecall_pre tfibsegs B ly S W regs mem md ->
 ly_stk_lo ly + 2 * ESTACK <= spZ regs -> (forall a, spZ regs - 2 * ESTACK <= a < spZ regs -> apresent (w_H W) mem a) ->
@@ -412,7 +413,7 @@ destruct (Z_lt_le_dec a' (sp0 - 2160)) as [L1|L1]; [apply (apresent_same H mem m
 destruct (Z_lt_le_dec a' sp0) as [L3|L3]; [apply PRS1; lia|].
 apply (apresent_same H mem mem1 a'); [apply MEQ1; rewrite unsigned_lit_small by lia; lia | exact Hp].
 Qed.
-(* the wrapper from its trampoline (A/AE7d.v:360 strnlen_icpt_srr) *)
+(* the wrapper from its trampoline (A/AE7d.v:362 strnlen_icpt_srr) *)
 Theorem strlen_icpt_srr : forall ly S (W : world tfibsegs) regs mem md x k,
 ecall_pre tfibsegs B ly S W regs mem md ->
 ly_stk_lo ly + 2 * ESTACK <= spZ regs ->

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fs program part, READER lane (a Theorem Labs lane): the GROW STEP of parse_items' member loop (pi_step_G),
    from the call-site invariant pi_IG at grow (A_grow) to pi_IP at the parse_string call (A_parse_string). Route: the
    grow call (FSW_parse_items_grow.pig_call_84b68 for the first member, pig_call_84e60 for a later one; frame pi_cs0 /
@@ -204,10 +206,10 @@ injection E as E. f_equal. apply bv_eq. exact E.
 Qed.
 (* a 4-byte field as pj_in_ok's le4 bytes (FSW_pitems_dev.pid_val_le4, restated) *)
 Lemma piG_val_le4 : forall m a z, val_mem tfibsegs m a 4 z -> 0 <= z < 2 ^ 32 -> 0 <= a -> a + 4 <= 2 ^ 64 ->
-  lib.Lib.Mem.bytes_at tfibsegs m a (lib.Lib.Mem.le4 (Z_to_bv 64 z)).
+  OSSVerify.Common.Lib.Mem.bytes_at tfibsegs m a (OSSVerify.Common.Lib.Mem.le4 (Z_to_bv 64 z)).
 Proof.
-intros m a z Hv Hr Ha Hb. split; [exact Ha|]. rewrite lib.Lib.Mem.length_le4. split; [lia|].
-intros i Hi. unfold lib.Lib.Mem.le4. rewrite MState.unsigned_lit by lia.
+intros m a z Hv Hr Ha Hb. split; [exact Ha|]. rewrite OSSVerify.Common.Lib.Mem.length_le4. split; [lia|].
+intros i Hi. unfold OSSVerify.Common.Lib.Mem.le4. rewrite MState.unsigned_lit by lia.
 rewrite KindBGlue.kb_nth_le_bytes by exact Hi.
 transitivity (mbyte tfibsegs m (a + Z.of_nat i)); [reflexivity|].
 rewrite (Hv i Hi). f_equal. rewrite fpj_le_byte_bv.

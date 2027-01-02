@@ -1,8 +1,8 @@
-(* reloc-zl14c 08f56521ca0be3506b62aefea58ef8ea *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: the lengths of the filled tables are proved by their lemmas; comments that say
+   nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -241,7 +241,11 @@ Proof using AF INs LAY.
                | unfold ddt, u16arr, init_block, set_Freq, set_tree_fc, tree_fc; dsred; exact Gdt'
                | unfold dbt, u16arr, init_block, set_Freq, set_tree_fc, tree_fc; dsred; exact Gbt'
                | exact Gblc| exact Gheap| exact Gdep| exact Gwin| exact Gprev| exact Ghead| exact Gpend
-               | close_lens_with LENS ltac:(unfold init_block, set_Freq, set_tree_fc, tree_fc)| exact LAY].
+               | destruct LENS; constructor; unfold init_block, set_Freq, set_tree_fc, tree_fc; dsred;
+                   repeat lazymatch goal with
+                     | |- arr_len (arr_set _ _ _) = _ => rewrite arr_len_set
+                     | |- arr_len (arr_fill _ _ _ _) = _ => rewrite arr_len_fill
+                     end; assumption| exact LAY].
 Qed.
 
 Definition ti_w_post (s : deflate_state) (lo : Z)

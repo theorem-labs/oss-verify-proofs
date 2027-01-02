@@ -6,6 +6,7 @@
    unfold of YImgTop's notations), at reac-pw/fuzz_role's image A and its start-up record TfibB; the rest of the file
    is written new. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_role image A (fuzz_role.asan, pinned sha256
    614cffc0864cc31d9d1ced61322c4efd567b64bc89fe09a227a05b5126e0debb; addresses from the unstripped twin
    6da77bafc5c050954dd89149e1e55a24064c2211e3cbd351822d1c0a20900ad6): lib/A/RPgLib.v's statement of the walk of
@@ -262,5 +263,3 @@ exact (@RPgTopI.role_lib_x_A fx rc AE2k.tfib_sink_head LS role_c_hofl TfibB
     eq_refl eq_refl)).
 Qed.
 End t.
-
-Print Assumptions role_lib_x_all.

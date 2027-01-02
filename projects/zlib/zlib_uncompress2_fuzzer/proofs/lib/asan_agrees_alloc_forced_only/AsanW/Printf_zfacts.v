@@ -1,21 +1,40 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 28 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/Printf_zfacts.v, SHA-256
+   79522a7ced0034faf33c86905427142958c45de00fea0b53c52f9c097dc2b0eb; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import FmtFp.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require FmtFpAnd2More.
+Import FmtFpAnd2More.FmtFp.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import Printf_model.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require Printf_zfacts_data.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(LiaTuning.lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma Zrange_forallb : forall (P : Z -> bool) (lo : Z) (n : nat),
   forallb P (map (fun k => lo + Z.of_nat k) (seq 0 n)) = true ->
   forall c, lo <= c < lo + Z.of_nat n -> P c = true.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros P lo n H c Hc. rewrite forallb_forall in H. apply H.
   apply in_map_iff. exists (Z.to_nat (c - lo)). split; [lia|]. apply in_seq. lia.
 Qed.
@@ -23,24 +42,25 @@ Qed.
 End CANSEC1.
 Notation M64 := 18446744073709551615.
 
+Import Printf_zfacts_data.Printf_zfacts.
 Section CANSEC2. Context {rc : runConstT}.
 Lemma digit_testb : forall c, 0 <= c < 0 + Z.of_nat 256 ->
   Bool.eqb (Z.land (c + -48) M64 <=? 9) (is_digit c) = true.
-Proof. apply Zrange_forallb. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply Zrange_forallb. vm_compute. reflexivity. Qed.
 Lemma digit_test : forall c, 0 <= c < 256 -> (Z.land (c + -48) M64 <= 9 <-> is_digit c = true).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros c Hc. pose proof (digit_testb c ltac:(cbn; lia)) as E.
   destruct (Z.leb_spec0 (Z.land (c + -48) M64) 9); destruct (is_digit c); cbn in E; try discriminate.
   all: split; intros; first [reflexivity | assumption | discriminate | lia].
 Qed.
 Lemma digit_range : forall c, is_digit c = true <-> 48 <= c <= 57.
-Proof. intros c. unfold is_digit. rewrite andb_true_iff, !Z.leb_le. lia. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros c. unfold is_digit. rewrite andb_true_iff, !Z.leb_le. lia. Qed.
 
 Lemma sp_testb : forall c, 0 <= c < 0 + Z.of_nat 256 ->
   Bool.eqb (Z.land (c + -32) M64 <? 32) ((32 <=? c) && (c <? 64)) = true.
-Proof. apply Zrange_forallb. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply Zrange_forallb. vm_compute. reflexivity. Qed.
 Lemma sp_test : forall c, 0 <= c < 256 -> (Z.land (c + -32) M64 < 32 <-> 32 <= c < 64).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros c Hc. pose proof (sp_testb c ltac:(cbn; lia)) as E.
   destruct (Z.ltb_spec0 (Z.land (c + -32) M64) 32); destruct (Z.leb_spec0 32 c); destruct (Z.ltb_spec0 c 64); cbn in E; try discriminate; lia.
 Qed.
@@ -49,29 +69,29 @@ Definition flagw (c : Z) : Z := Z.land (bv_swrap 32 (Z.shiftl 1 ((c + -32) mod 3
 
 Lemma flag_noneb : forall c, 32 <= c < 32 + Z.of_nat 32 ->
   Bool.eqb (Z.land (flagw c) 75913 =? 0) (match flag_bit c with None => true | Some _ => false end) = true.
-Proof. apply Zrange_forallb. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply Zrange_forallb. vm_compute. reflexivity. Qed.
 Lemma flag_none : forall c, 32 <= c < 64 -> (Z.land (flagw c) 75913 = 0 <-> flag_bit c = None).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros c Hc. pose proof (flag_noneb c ltac:(cbn; lia)) as E.
   destruct (Z.eqb_spec (Z.land (flagw c) 75913) 0); destruct (flag_bit c); cbn in E; try discriminate.
   all: split; intros; first [reflexivity | assumption | discriminate | congruence | lia].
 Qed.
 Lemma flag_someb : forall c, 32 <= c < 32 + Z.of_nat 32 ->
   match flag_bit c with None => true | Some b => (flagw c =? b) && (0 <=? b) && (b <? 131072) end = true.
-Proof. apply Zrange_forallb. vm_compute. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). apply Zrange_forallb. vm_compute. reflexivity. Qed.
 Lemma flag_some : forall c b, 32 <= c < 64 -> flag_bit c = Some b -> flagw c = b /\ 0 <= b < 131072.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros c b Hc Hb. pose proof (flag_someb c ltac:(cbn; lia)) as E. rewrite Hb in E.
   rewrite !andb_true_iff in E. destruct E as [[E1 E2] E3]. apply Z.eqb_eq in E1. apply Z.leb_le in E2. apply Z.ltb_lt in E3. lia.
 Qed.
 Lemma flag_bit_range : forall c, flag_bit c <> None -> 32 <= c < 64.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros c H. unfold flag_bit in H.
   destruct (Z.leb_spec0 32 c); destruct (Z.ltb_spec0 c 64); cbn in H; try lia; exfalso; apply H; reflexivity.
 Qed.
 
 Lemma lor_bound17 : forall a b, 0 <= a < 131072 -> 0 <= b < 131072 -> 0 <= Z.lor a b < 131072.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros a b Ha Hb. split; [apply Z.lor_nonneg; lia|].
   change 131072 with (2^17) in *.
   destruct (Z.eq_dec a 0) as [->|]; [rewrite Z.lor_0_l; lia|].
@@ -80,11 +100,11 @@ Proof.
 Qed.
 
 Lemma parse_flags_cons_some : forall c s fl b, flag_bit c = Some b -> parse_flags (c :: s) fl = parse_flags s (Z.lor fl b).
-Proof. intros c s fl b H. cbn. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros c s fl b H. cbn. rewrite H. reflexivity. Qed.
 Lemma parse_flags_cons_none : forall c s fl, flag_bit c = None -> parse_flags (c :: s) fl = (fl, c :: s).
-Proof. intros c s fl H. cbn. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros c s fl H. cbn. rewrite H. reflexivity. Qed.
 Lemma parse_flags_range : forall s fl, 0 <= fl < 131072 -> 0 <= fst (parse_flags s fl) < 131072.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction s as [|c s IH]; intros fl Hfl; cbn; [exact Hfl|].
   destruct (flag_bit c) as [b|] eqn:E; [|exact Hfl].
   apply IH. pose proof (flag_some c b (flag_bit_range c ltac:(congruence)) E) as [_ Hb]. apply lor_bound17; lia.
@@ -92,11 +112,11 @@ Qed.
 
 Lemma getint_cons_digit : forall c s i, is_digit c = true ->
   getint (c :: s) i = if (214748364 <? i) || (INT_MAX - 10 * i <? c - 48) then None else getint s (10 * i + (c - 48)).
-Proof. intros c s i H. cbn [getint]. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros c s i H. cbn [getint]. rewrite H. reflexivity. Qed.
 Lemma getint_cons_nondigit : forall c s i, is_digit c = false -> getint (c :: s) i = Some (i, c :: s).
-Proof. intros c s i H. cbn [getint]. rewrite H. reflexivity. Qed.
+Proof using . ltac2:(PinC.pin_clear []). intros c s i H. cbn [getint]. rewrite H. reflexivity. Qed.
 Lemma getint_some_range : forall s i w s', 0 <= i <= INT_MAX -> getint s i = Some (w, s') -> 0 <= w <= INT_MAX.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction s as [|c s IH]; intros i w s' Hi H; cbn [getint] in H.
   - inversion H; subst. exact Hi.
   - destruct (is_digit c) eqn:D.
@@ -106,7 +126,7 @@ Proof.
 Qed.
 
 Lemma lxor_imax : forall x, 0 <= x <= 2147483647 -> Z.lxor x 2147483647 = 2147483647 - x.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros x Hx. change 2147483647 with (Z.ones 31).
   assert (E : Z.lxor x (Z.ones 31) = (Z.lnot x) mod 2^31).
   { rewrite <- Z.land_ones by lia. apply Z.bits_inj'. intros i Hi.
@@ -131,7 +151,7 @@ Lemma parse_dir_shape : forall s d rest, parse_dir s = Some (d, rest) ->
   ( (c2 <> 46 /\ d_p d = -1 /\ d_xp d = false /\ d_t d = c2 /\ rest = s2b /\ conv_type c2 = Some (d_ty d))
   \/ (c2 = 46 /\ d_xp d = true /\ exists c3 s3b, s2b = c3 :: s3b /\ c3 <> 42 /\
       exists s3, getint s2b 0 = Some (d_p d, s3) /\ s3 = d_t d :: rest /\ conv_type (d_t d) = Some (d_ty d)) ).
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros s d rest H. unfold parse_dir in H.
   split. { destruct s as [|c0 [|c0b s0]]; try exact I. { destruct (is_digit c0); [discriminate|reflexivity]. } destruct (is_digit c0 && (c0b =? 36)); [discriminate|reflexivity]. }
   match type of H with (if ?pp then None else _) = _ => destruct pp; [discriminate|] end.
@@ -155,7 +175,7 @@ Proof.
 Qed.
 
 Lemma parse_flags_suffix : forall s acc fl s1, parse_flags s acc = (fl, s1) -> exists n, s1 = skipn n s /\ (n <= length s)%nat.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction s as [|c s IH]; intros acc fl s1 H; cbn in H.
   - injection H as _ <-. exists 0%nat. split; [reflexivity | cbn; lia].
   - destruct (flag_bit c) as [b|].
@@ -163,7 +183,7 @@ Proof.
     + injection H as _ <-. exists 0%nat. split; [reflexivity | cbn; lia].
 Qed.
 Lemma getint_suffix : forall s acc w s1, getint s acc = Some (w, s1) -> exists n, s1 = skipn n s /\ (n <= length s)%nat.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   induction s as [|c s IH]; intros acc w s1 H; cbn [getint] in H.
   - injection H as _ <-. exists 0%nat. split; [reflexivity | cbn; lia].
   - destruct (is_digit c).
@@ -171,41 +191,28 @@ Proof.
     + injection H as _ <-. exists 0%nat. split; [reflexivity | cbn; lia].
 Qed.
 
-Definition STATES0 : list Z :=
-  [25; 0; 11; 0; 25; 25; 25; 0; 0; 0; 0; 5; 0; 0; 0; 0; 0; 0; 9; 0; 0; 0; 0; 11; 0; 0; 0; 0; 0; 0; 0; 0; 25; 0; 10; 10; 25; 25; 25; 3; 10; 7; 0; 1; 27; 9; 11; 24; 0; 0; 9; 6; 11; 0; 0; 11; 0; 6].
 Lemma conv_type_range : forall t ty, conv_type t = Some ty -> 65 <= t <= 122.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros t ty H. unfold conv_type in H.
   repeat match type of H with (if ?c then _ else _) = _ => destruct c eqn:?; [try (injection H as <-)|] end; try discriminate;
   repeat match goal with E : (_ =? _) = true |- _ => apply Z.eqb_eq in E | E : (_ || _) = true |- _ => apply orb_true_iff in E; destruct E as [E|E] end; try lia.
 Qed.
 Lemma states0_conv : forall t ty, conv_type t = Some ty -> znth STATES0 (t - 65) = ty.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros t ty H. unfold conv_type in H.
   repeat match type of H with (if ?c then _ else _) = _ => destruct c eqn:?; [injection H as <-|] end; try discriminate;
   repeat match goal with E : (_ =? _) = true |- _ => apply Z.eqb_eq in E; subst; reflexivity | E : (_ || _) = true |- _ => apply orb_true_iff in E; destruct E as [E|E] end.
 Qed.
 Lemma conv_type_ty : forall t ty, conv_type t = Some ty -> ty = 9 \/ ty = 10 \/ ty = 11 \/ ty = 25.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros t ty H. unfold conv_type, T_PTR, T_INT, T_UINT, T_DBL in H.
   repeat match type of H with (if ?c then _ else _) = _ => destruct c; [injection H as <-; lia|] end. discriminate.
 Qed.
 
 Lemma land_M64_neg : forall x, - 2^64 <= x < 0 -> Z.land x 18446744073709551615 = x + 2^64.
-Proof.
+Proof using . ltac2:(PinC.pin_clear []).
   intros x Hx. change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia.
   rewrite <- (Z.mod_add x 1 (2^64)) by lia. rewrite Z.mod_small by lia. lia.
 Qed.
 
-Lemma nzmask_bits : forall n, 0 <= n < 0 + Z.of_nat 64 -> Bool.eqb (Z.testbit 18446744073709486079 n) (negb (Z.testbit 65536 n)) = true.
-Proof. apply Zrange_forallb. vm_compute. reflexivity. Qed.
-Lemma nzmask_eq : forall fl, 0 <= fl < 131072 -> Z.land fl 18446744073709486079 = Z.land fl (Z.lnot 65536).
-Proof.
-  intros fl Hfl. apply Z.bits_inj'. intros n Hn. rewrite !Z.land_spec, Z.lnot_spec by lia.
-  destruct (Z.lt_ge_cases n 64).
-  - pose proof (nzmask_bits n ltac:(cbn; lia)) as E. destruct (Z.testbit 18446744073709486079 n), (Z.testbit 65536 n); cbn in E; try discriminate; reflexivity.
-  - replace (Z.testbit fl n) with false; [reflexivity|]. symmetry.
-    destruct (Z.eq_dec fl 0) as [->|]; [apply Z.bits_0|]. apply Z.bits_above_log2; [lia|].
-    apply Z.lt_le_trans with 17%Z; [apply Z.log2_lt_pow2; cbn in *; lia|lia].
-Qed.
 End CANSEC2.

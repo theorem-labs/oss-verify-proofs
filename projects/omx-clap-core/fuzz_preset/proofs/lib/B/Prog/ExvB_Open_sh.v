@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B, ex_value: the SHADOW of EXB's text, scratch and Lam tree nodes at ANY
    allocator state, re-derived from the allocator laws (EXV_HYP's eh_laws, YCbqG's AR_laws_x at hl = cf_head) and the
@@ -28,7 +30,7 @@ Local Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
-(* the hull is closed under sub-ranges (YGcfHeadSh.v:94 shadow_hull_vis_sub_cf, restated: that file is the cf layer) *)
+(* the hull is closed under sub-ranges (YGcfHeadSh.v:96 shadow_hull_vis_sub_cf, restated: that file is the cf layer) *)
 Lemma exv_hull_sub : forall rd x n x' n',
   shadow_hull_vis rd x n -> x <= x' -> x' + n' <= x + n -> shadow_hull_vis rd x' n'.
 Proof.

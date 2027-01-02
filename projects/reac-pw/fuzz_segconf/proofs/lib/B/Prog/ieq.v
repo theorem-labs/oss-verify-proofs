@@ -58,6 +58,9 @@
    argument `word` is named wd here: `word` is also the machine-word type these lemmas use. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -442,6 +445,8 @@ rewrite restrict_mkst_fx. unfold ie_ss_epi. apply pa_entry_st_ok_full.
 - split; [|split; exact I]. cbn [f_atoms atoms_ok]. split; [|exact I]. unfold afact_ok, ie_spF. cbn [af_lo af_hi af_al2]. rewrite Usp.
   change (2 ^ 4) with 16. split; [lia|]. split; [|lia]. rewrite Zminus_mod, Hal16. reflexivity.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ie_epi : forall regs1 mem1 md1, ie_cut regs1 mem1 md1 -> getr regs1 10 = w64 ie_RES ->
   SRr SEGS W (mkCfg (mkst regs1 (Z_to_bv 64 (BASE + IE_EPI)) mem1 (seg_rom SEGS)) md1) ie_Q.
 Proof.
@@ -812,6 +817,8 @@ induction dd as [|dd IH]; intros i Hd r m d HLP.
 Qed.
 
 (* ---------- the entry: 0x87b70 .. 0x87bc8 ---------- *)
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma ie_stack_field : forall E H mem' cs off k v,
   region_ok SEGS E (mrestrict H mem') (YP09.mkRegion (Some 2%nat) (-48) 0 (-48) 0 cs) -> bv_unsigned (ew E 2) = spZ regs ->
   In (YP09.mkChunk off (CVal 8 (SOff k 0))) cs -> ew E k = w64 v -> 0 <= v < 2 ^ 64 ->
@@ -881,6 +888,7 @@ rewrite restrict_mkst_fx. unfold ie_ss_entry. apply pa_entry_st_ok_full.
   rewrite !Z.pow_0_r, !Z.mod_1_r.
   repeat split; try lia; exact Hal16.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ie_entry_gen :
   (forall r m d, ie_LP 0 r m d -> SRr SEGS W (mkCfg (mkst r (Z_to_bv 64 (BASE + IE_LOOP)) m (seg_rom SEGS)) d) ie_Q) ->
   SRr SEGS W (cfg_at SEGS (BASE + AF_ieq) regs mem md) ie_Q.
@@ -1073,6 +1081,7 @@ Qed.
 End w.
 
 (* ---------- the contract ---------- *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem ieq_walkB : ieq_contract SEGS B (BASE + AF_ieq) SegInstB.STK_ieq SegInstB.RLO_A SegInstB.RHI_A.
 Proof.
 unfold ieq_contract.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2027-01: one proof step computes only the two equations that it needs. *)
                                                   
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -237,7 +238,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     assert (TP : conc st tl + 4096 <= conc st p \/ conc st p + 4096 <= conc st tl).
     { destruct (N.eq_dec (fst tl) (fst p)) as [E|NE].
       - rewrite E, Hr in Hrt. assert (rt = r) by congruence. subst rt.
-        assert (NEo : snd tl <> snd p) by (intros E2; assert (tl = p) by (destruct tl, p; cbn in *; congruence); subst tl; rewrite ANone in Har; discriminate).
+        assert (NEo : snd tl <> snd p) by (intros E2; assert (tl = p) by (clear - E E2; destruct tl, p; cbn in *; congruence); subst tl; rewrite ANone in Har; discriminate).
         unfold pgal in SAL. clear - Ct Cp NEo SAL StL E. Z.div_mod_to_equations. lia.
       - destruct (DJ _ _ _ _ Hrt Hr NE); lia. }
     clear RBAt StL RFt DT1 DT23 DT2 St0 St1 LRt RBt RBCt DJ WA WG.

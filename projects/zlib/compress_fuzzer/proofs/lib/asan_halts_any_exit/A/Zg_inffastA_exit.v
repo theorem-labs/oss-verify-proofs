@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemma ff_exitA, which no proof uses, is taken out; the faster step tactics
+   of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -17,6 +18,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Imp
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Zg_inffastA_pro.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -73,7 +75,7 @@ Definition ff_exitA_postv (v504 : word) (X : ictx) (w : iw) (sv : ffsave) (F : b
                  (fs_x18 sv) (fs_x19 sv) (fs_x20 sv) (fs_x21 sv) (fs_x22 sv) (fs_x23 sv) (fs_x24 sv) (fs_x25 sv) (fs_x26 sv) (fs_x27 sv) x28 x29 x30 x31)
              F (ret_pc (fs_ra sv)) fc None m' (seg_rom asegs)
     /\ munch [(il_S (ix_L X), il_S (ix_L X) + 40); (il_As (ix_L X) + 96, il_As (ix_L X) + 108)] m m' /\ wmono asegs m m' /\ mem_inv asegs m'   (*  96 / 108 *)
-    /\ IMEMg (iframeFv v504) X (LOAD w) m'.   (* [K504] *)
+    /\ IMEMg (iframeFv v504) X (LOAD w) m'.
 Definition ff_exitA_post (X : ictx) := ff_exitA_postv (v504_home X) X.
 
 Lemma ff_exitAv : forall (v504 : word) (X : ictx) (Σ : rts RT) s c r sv f mm (x1 x5 x6 x9 x10 x11 x13 x15 x16 x19 x20 x21 x24 x25 x31 : word) (F : bvmap 5 word) (fc : bv 32) m,
@@ -144,7 +146,7 @@ Proof.
        unfold ff_fin; cbn [f_in f_out f_hold f_bits f_ob fset_in fset_bits fset_hold];
        rewrite Zg_inffast_exit.ff_giveback_bits, Zg_inffast_defs.zmask_ones, Zg_inffast_exit.shiftr3_div8, !Zg_inffast_exit.ff_avail_if
          by (rewrite ?Zg_inffast_exit.land7_mod8 by lia; Z.div_mod_to_equations; lia); fold q.
-  apply (IMEMg_intro (iframeFv v504)); inorm;   (* [K504] *)
+  apply (IMEMg_intro (iframeFv v504)); inorm;
      [ exists r0, k0, k112, k512, k520; cbn [ir_in ir_out ir_ret]; split; [split; [exact Q1| split; [exact Q2| exact Q4]]|];
        eapply rw_cells_transport; [exact FRK| exact MU| exact WM|];
        clear - SLO XS1 XAs;
@@ -169,12 +171,4 @@ Proof.
      | assumption ].
 Qed.
 
-(* [K504] the K frame's exit, the home instance *)
-Lemma ff_exitA : forall (X : ictx) (Σ : rts RT) s c r sv f mm (x1 x5 x6 x9 x10 x11 x13 x15 x16 x19 x20 x21 x24 x25 x31 : word) (F : bvmap 5 word) (fc : (bv 32)) m,
-  ix_ok X -> IΣ RT X Σ -> ART RT Σ m -> ff_restored s c r -> ff_typed (ixP X) s c r -> FINV (ixP X) s c f -> exit_ok f = true ->
-  FFMAg X s c r sv (brk_s s mm) (brk_c c mm) f m -> FSTAT X s r m ->
-  agree_on (CP X) (ix_m0 X) m -> wmono asegs (ix_m0 X) m ->
-  evt asegs (ff_exitA_post X (LOAD (ff_post s c r (ffx_of s c r) (ff_fin f) mm)) sv F fc m)
-    (FFXA X s c r F fc f x1 x5 x6 x9 x10 x11 x13 x15 x16 x19 x20 x21 x24 x25 x31 m).
-Proof. intros X. exact (ff_exitAv (v504_home X) X). Qed.
 End EXIT.

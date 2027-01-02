@@ -13,6 +13,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_s1.v, with its module paths, module names and numbers changed; 492 of its 627 lines of code are new or changed and 392 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the four Print Assumptions sentences are taken out, and two comments on them have
+   other words. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, twin 80e82127e8ca; 0x86140): the first half of the
    segment S_MF_ENTRY of m_file's image-B walk, from the entry 0x86140 to the snprintf return 0x862ac, against the
    cut statements of lib/B/Prog/m_file_m.v (MF_ENTRY_stmt) and lib/B/Prog/mf_entry_d.v (MFE_MID_F). A walk lane of the image-B m_file-family owner's G2B (a sub-lane).
@@ -681,9 +683,8 @@ Proof.
 intros MID. apply mfe_entry_p1.
 exact (mfe_p1_at B VOBJS (mfe_snp_step B SSP ASNP) MID).
 Qed.
-(* inside the Sections: the half's hypotheses as its assumptions *)
+(* inside the Sections: About names the Section hypotheses that the half uses *)
 About mfe_entry_at.
-Print Assumptions mfe_entry_at.
 
 End e.
 End f.
@@ -714,13 +715,10 @@ Hypothesis SSP : forall ly S (W : world SEGS) mem md, AR SEGS B ly S W mem md ->
 
 Lemma mfe_entry_F : MFE_MID_F B -> MF_ENTRY_F B.
 Proof. intros MID fx0. eapply (mfe_entry_at (fx := fx0) B); eassumption. Qed.
-(* inside the Sections: the half's hypotheses as its assumptions *)
+(* inside the Sections: About names the Section hypotheses that the half uses *)
 About mfe_entry_F.
-Print Assumptions mfe_entry_F.
 End i.
 End h.
 End g.
 About mfe_entry_at.
-Print Assumptions mfe_entry_at.
 About mfe_entry_F.
-Print Assumptions mfe_entry_F.

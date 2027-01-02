@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_infl_a_len1.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 537 of its 654 lines of code are new or changed and 286 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -17,6 +19,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_bkit ZA_kit Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_infl_a_dist1A Z_infl_a_len1A Zg_infl_defsA Zg_infl_c_kitA Zg_infl_c_kit2A.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -105,7 +108,7 @@ Proof.
   2:{ zs. zs. br_cases KG; [apply REST|]. zs. zs. zs. br_cases KL; [apply REST|]. zs. zs. br_true. apply REST. }
   intros y10 y11. unfold PC_LEN_S.
 
-  (* 1.4 hoists `ld a0,200(s1)` (0xa17a4, NEW in               ) above the first shadow test, so
+  (* 1.4 hoists `ld a0,200(s1)` (0xa17a4, new in 1.4) above the first shadow test, so
      6 steps before it and 4 after the `sw zero` (1.3.1: 5 and 5) *)
   zs. zs. zs. zs. zs. zs. if_true.
   pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs. clear XOS XSEP.

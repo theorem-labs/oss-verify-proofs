@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma mbind_assoc, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -48,20 +49,6 @@ Fixpoint to_beh (m : M unit) : beh :=
   | MTry k => BAlt (to_beh (k false)) (to_beh (k true))
   end.
 
-
-
-Lemma mbind_assoc : forall {A B C} (m : M A) (f : A -> M B) (g : B -> M C),
-  (forall (h1 h2 : bool -> M C), (forall b, h1 b = h2 b) -> MTry h1 = MTry h2) ->
-  mbind (mbind m f) g = mbind m (fun a => mbind (f a) g).
-Proof.
-  intros A B C m f g Hext. induction m as [a|bs k IH|c|k IH]; cbn.
-  - reflexivity.
-  - rewrite IH. reflexivity.
-  - reflexivity.
-  - apply Hext. intro b. apply IH.
-Qed.
-
-
 Definition blk := N.
 
 Inductive mtree (S : Type) : Type :=
@@ -91,4 +78,3 @@ Section WithMalloc.
     mtree_M (mm_malloc MM s n).
 
 End WithMalloc.
-

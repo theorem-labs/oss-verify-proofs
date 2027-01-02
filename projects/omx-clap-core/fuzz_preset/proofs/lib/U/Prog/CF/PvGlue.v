@@ -2,20 +2,21 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Mem := OSSVerify.Common.Lib.Mem.
 
 Lemma vm_twice : forall v1 v2 md, with_vmmaps v2 (with_vmmaps v1 md) = with_vmmaps v2 md.
 Proof. intros v1 v2 [f [mp lz mt] io fs pr li ti]. reflexivity. Qed.
@@ -317,12 +318,12 @@ Proof.
   intros j Hj. split; [lia|]. apply Out; [lia|]. right. exists a, k. split; [exact Hin | lia].
 Qed.
 
-Lemma mrd_eq : forall (m m' : word -> option byte) x, m' x = m x -> lib.Lib.Mem.mrd segs m' x = lib.Lib.Mem.mrd segs m x.
-Proof. intros m m' x E. unfold lib.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
+Lemma mrd_eq : forall (m m' : word -> option byte) x, m' x = m x -> OSSVerify.Common.Lib.Mem.mrd segs m' x = OSSVerify.Common.Lib.Mem.mrd segs m x.
+Proof. intros m m' x E. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
 
 Lemma rd_cells_A : forall mem mem' W, rd_cells B mem -> Frame.munch W mem mem' ->
   0 <= ms_got_guard B -> ms_got_guard B + 8 <= 2 ^ 64 -> 0 <= ms_guard B -> ms_guard B + 8 <= 2 ^ 64 ->
-  (forall x : word, lib.Lib.Mem.ro_addr segs x = true -> Frame.outside W (bv_unsigned x)) ->
+  (forall x : word, OSSVerify.Common.Lib.Mem.ro_addr segs x = true -> Frame.outside W (bv_unsigned x)) ->
   (forall k, 0 <= k < 8 -> Frame.outside W (ms_got_guard B + k) /\ Frame.outside W (ms_guard B + k)) ->
   rd_cells B mem'.
 Proof.

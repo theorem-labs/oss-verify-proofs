@@ -18,9 +18,17 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import preset_ba
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require preset_base64_encode_blocks.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require FrameAPI.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 Local Abbreviation alloc_ceiling := YM05.alloc_ceiling (only parsing).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition dec_mid (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (text lenp : Z) (tb : list Z) (m : word -> option byte) : machine_state -> Prop :=
   fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',

@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* reac_code_emit (reac_code.h:103-108) on image A (fuzz_link.asan 0x89be4, 464 bytes; listing
    (internal path) (internal record, sha256 102ac6881148)): write the daemon's code line
    and then the caller's format on the policy's stream. a0 = f, a1 = prefix, a2 = code, a3 = fmt, a4..a7 = the
@@ -47,7 +51,7 @@
    - K = 128 + 16 + 9216 = 9360: the 128-byte frame, the realignment slack of `andi sp, sp, -0x20` (link-a/form/FORM.md
      (internal record, sha256 13aeff774164) section 5), then the deepest callee window. The fprintf interceptor's window
      on link's own frame is FPI_STK = 9216 (lib/A/AE2t.v:36, AE2u, AE2v, AE2w, the relocated pcap kit), which covers musl
-     vfprintf's VF_STK = 912 + 2 * ESTACK = 9104 (AE3h.v:58); frame_alloc_0's is ESTACK = 4096. The vfprintf WRAPPER has
+     vfprintf's VF_STK = 912 + 2 * ESTACK = 9104 (AE3h.v:60); frame_alloc_0's is ESTACK = 4096. The vfprintf WRAPPER has
      no released window on link (link-a/libc/table.tsv (internal record, sha256 52efb25e5b91): NEW); this contract takes
      the fprintf interceptor's 9216 for it, because its path is the fprintf path without the fprintf frame. When the
      libc slice states the vfprintf wrapper, this number is to be re-checked. The plain K (6112) does not carry over.
@@ -115,7 +119,7 @@
    of that file's plain-image definitions (`pf_img_free` and `printf_post` over `rsegs`) is used.
    THE FLOATING-POINT STATE is `aleaf_fx`'s. Entry: the shape takes `YK0o.frm_zero (fp_csr fx)`, which the
    released printf-family contracts ask and the plain mark_quietly states (lib/Prog/mark_quietly_c.v:152); it
-   holds at every call site, because the start-up fcsr is 0 (`fp_frm_zero_fx0`, Reusable/YK0o.v:15) and none
+   holds at every call site, because the start-up fcsr is 0 (`fp_frm_zero_fx0`, common/Reusable/YK0o.v) and none
    of the 36 listings of link's own functions holds an f* or csr* instruction (checked over
    link-a/listings/*.fuzz_link.asan.s (36 internal records, the sha256 of each in the records MANIFEST)). Exit: `apostF`
    returns at some fx' with `BoxBase.fxr fx fx'` (every f register but f10 kept, the fcsr kept or its rounding mode 0),

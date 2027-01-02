@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFiq.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: the layout relation layout_grow, the StackDepot Put stated through AD3j, DPOST over the layout, world and model after the Put and the depot zone as KnBlockExt.DZONE_at; fuzz_knock derived its lib/AU/YFiq.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFiq.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the tactics zlia, numconst, off_by and addr_tac, and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/B/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/B/YFiq.v; fuzz_knock's local setting of Zify's Euclidean-division option and its local redefinition of YM03.lf_lia_orig are not kept. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -335,6 +337,8 @@ destruct (Z_lt_le_dec a (sp0 - 2272)) as [H1|H1];
 pose proof derived_ranges as DR'; pose proof high_facts as LF'; pose proof stack_ivs as SI; pose proof Kv_range as HKR_;
 clear - H2 H3 DR' LF' SI HKR_ Hlo_ T7'; unfold WIN1, WINT, PBW, IFRAME; numconst; zlia
 | eapply (st_ok_window_apresent_off (w_H Wx) En _ _ 4 _ a HS); [reflexivity | clear - Ha Ra H1 H2 H3 Hlo_ Hhi_ T4' T7' HEn; cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite (HEn 2%nat (ltHAV 2 eq_refl)), E2; addr_tac | off_by ltac:(addr_tac)] ] ] ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma seg2a_even : n mod 8 = 0 -> forall z W0 c, at_ST2 SS_PD z W0 c -> SRr tfibsegs W0 c (at_S2 false SS_Se z).
 Proof using fx rc W ly regs0 mem0 md0 n ch cl cnt v csz j0 jb j1 j2 j3 j4 kz Hcl Hv Hcnt Hjb Hv2 LY IMG Hn Hsp DPOST HSKpres Hkz Nrange Hcl_def l off sp0 T SB H0. clear - fx rc W ly regs0 mem0 md0 n ch cl cnt v csz j0 jb j1 j2 j3 j4 kz Hcl Hv Hcnt Hjb Hv2 LY IMG Hn Hsp DPOST HSKpres Hkz Nrange Hcl_def l off sp0 T SB H0.
 intros H8 z W0 c (ly' & md' & PE & LY' & IMG' & WLE & ms & En & regs2 & mem2 & -> & HEn & HS & MEQ0 & PRES & BUF & HP & Hfr & Hpr & HDP). pose proof Hwx_tfa as Hwx.

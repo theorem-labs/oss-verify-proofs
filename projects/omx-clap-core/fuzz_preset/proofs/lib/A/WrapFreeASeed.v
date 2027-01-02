@@ -9,6 +9,8 @@
    HA0 : a0 = 0 becomes a0 = p with 0 <= p < 2 ^ 47, the environment and the seed are lib/A/WrapFreeAEnv.v's E0 / SS0 (atom 37 = TFIB_IAL_LO + 8 * (p / 2 ^ 32), no a0 pin), and FACTS_ok's aIM fact is proved for that atom;
    tfib_ialloc_spec / tfib_unwind_spec are discharged by tfib_ialloc_ok (lib/A/AFfg.v:298) and tfib_unwind_ok (lib/A/AFl4.v:1207); the conclusion is WrapFreeAEnv.free_hyps (FH_ok_cf). The NULL arm's walk (CONST_OUT, FINH, afree_null_arm) is not copied. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -242,7 +244,7 @@ split. { apply (AF 37%nat (TFIB_IAL_LO + 8 * (p / 2 ^ 32))); [exact EaIM| | | |]
 - lia. }
 split; [|exact I]. { apply (AF 40%nat SHADOW_OFF); [exact EaSHB| | | |]. all: clear; unfold SHADOW_OFF; first [lia | reflexivity]. }
 Qed.
-(* AFg3.v:240-249 at WrapFreeAEnv.SS0 (tp pinned only, as lib/AU/WrapMallocBSeed.v:225-234). *)
+(* AFg3.v:240-249 at WrapFreeAEnv.SS0 (tp pinned only, as lib/AU/WrapMallocBSeed.v:227-236). *)
 Lemma SEED_ok : st_ok tfibsegs E0 WrapFreeAEnv.SS0 (restrict (w_H W) (mkst regs (w64 0x53734) mem (seg_rom tfibsegs))).
 Proof.
 destruct PRE as (_ & _ & _ & _ & _ & _ & _ & _ & Htp & _). rewrite (ts_tp _ TB) in Htp.

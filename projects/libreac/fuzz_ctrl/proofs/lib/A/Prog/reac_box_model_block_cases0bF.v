@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v; 296 of its 313 lines of code are new or changed and 231 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires the files without F of the same runs; H8 is that of reac_box_model_block_cases0aF.v. The comments below cite reac_box_model_block_cases0b.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has. *)
 (* Footprint (_F) re-run of reac_box_model_block_cases0b.v at a working branch (proved v1.9
    run of record) over lib/Lib/StepF: gram_eq by the same script, mc0A_F and tail0A_F with `hide_sec.` moved first and footprint steps added, and the new lemmas sh_cover_sub and sh_word_on_sub.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
@@ -27,8 +28,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2
-  reac_box_model_block_cases0a reac_box_model_block_cases0b.
+  reac_box_model_block_base reac_box_model_block_epi.
 (* The footprint twins of the files the original imports, and the shared _F callee contracts. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF asan_memcpy_cF
   reac_box_model_block_cF reac_box_model_block_baseF reac_box_model_block_epiF reac_box_model_block_binvF
@@ -40,9 +40,6 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
-Module BINV := reac_box_model_block_binv.
-Module BCASES0A := reac_box_model_block_cases0a.
-Module C0B := reac_box_model_block_cases0b.
 Module BF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
 Module BINVF := reac_box_model_block_binvF.
@@ -236,7 +233,7 @@ Section MainF.
   Notation Q0 := (B.Q0 ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m p b o FS row nb).
   Notation BV := (BINVF.BV_F ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m p b o FS A row nb).
   Notation RB := (BINVF.RB_F sp gp tp p o off A).
-  Notation H8 := (BCASES0A.H8 row).
+  Notation H8 := (BCASES0AF.H8 row).
 
   (* The pure facts of reac_box_model_block_base.v / _binv.v / _cases0a.v at this section's variables. Under the
      narrowed SR0 the facts of the PROVED files that go through the universal shadow_rw cannot be re-imported:
@@ -345,7 +342,7 @@ Section MainF.
       right. right. left. split; [exact Hp0|].
       apply (sh_word_on_sub p 296 (p + 254) 11 aa); [clear; lia | clear; lia | clear; lia | exact Haa].
     - intros u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 mc2 PI2.
-      rewrite (rs_upd_fill H8 (slots row) (tail row) 12 20) in PI2 by (unfold BCASES0A.H8; cbn [length]; lia).
+      rewrite (rs_upd_fill H8 (slots row) (tail row) 12 20) in PI2 by (unfold BCASES0AF.H8; cbn [length]; lia).
       rewrite LT in PI2. change (12 - 11)%nat with 1%nat in PI2.
       unfold RB, BINVF.RB_F. step. step. step. step.
       eapply (osum0_F 31 0 fr f spc j n w56 mc2 J); try eassumption.
@@ -401,7 +398,7 @@ Section MainF.
       + intros u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 mc2 PI2.
         change (Z_to_bv 8 3) with (bz 3) in PI2.
         rewrite (rs_upd_fill H8 P (repeat (bz 3) (12 - k)) (24 - k) (8 + k)) in PI2
-          by (unfold BCASES0A.H8; cbn [length]; rewrite ?repeat_length; lia).
+          by (unfold BCASES0AF.H8; cbn [length]; rewrite ?repeat_length; lia).
         rewrite EP, repeat_length in PI2. replace (24 - k - (12 - k))%nat with 12%nat in PI2 by lia.
         eapply (mc0A_F fr f spc j n w56 mc2 J); eassumption.
   Qed.

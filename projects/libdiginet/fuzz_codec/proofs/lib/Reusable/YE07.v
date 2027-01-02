@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YE07.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YE07.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma step_sb_at of common/Reusable/YK0v.v is named in full, because the
+   target has a YK0v.v of its own. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -79,7 +81,7 @@ eapply step_sw_at with (a := aa) (v := vv);
 eapply step_sh_at with (a := aa) (v := vv);
 [ exact F | reflexivity | exact D | vclose | vclose | oktac ]
 | decode_any _ = Some (Store SZ1 _ _ _, _) =>
-eapply YK0v.step_sb_at with (a := aa) (v := vv);
+eapply OSSVerify.Common.Reusable.YK0v.step_sb_at with (a := aa) (v := vv);
 [ exact F | reflexivity | exact D | vclose | vclose | reflexivity | oktac ]
 end
 | step_simpl; push_store ].

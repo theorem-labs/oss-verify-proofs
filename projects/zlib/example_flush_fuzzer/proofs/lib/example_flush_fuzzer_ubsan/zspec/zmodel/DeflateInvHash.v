@@ -1,16 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas land_mask_mod and slide_hash_loop_len, which no proof uses, are taken
+   out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState DeflateLz.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
-
-
-Lemma land_mask_mod : forall p k, 0 <= k -> Z.land p (2 ^ k - 1) = p mod 2 ^ k.
-Proof. intros p k Hk. replace (2 ^ k - 1) with (Z.ones k) by (unfold Z.ones; rewrite Z.shiftl_1_l; lia). apply Z.land_ones. exact Hk. Qed.
-
 
 Definition hc_inv (Ins : Z -> Prop) (str ws : Z) (head prev : arr) (hs : Z) : Prop :=
   (forall p, Ins p -> 0 <= p < str)
@@ -59,13 +56,6 @@ Lemma hc_inv_insert_str : forall Ins str ws head prev hs h,
   hc_inv (fun q => Ins q \/ q = str) (str + 1) ws
          (arr_set head h (wrap16 str)) (arr_set prev (str mod ws) (arr_get head h)) hs.
 Proof. intros. apply (hc_inv_insert Ins str); try assumption; lia. Qed.
-
-
-Lemma slide_hash_loop_len : forall f a n ws, arr_len (slide_hash_loop f a n ws) = arr_len a.
-Proof.
-  induction f as [|f IH]; intros a n ws; cbn [slide_hash_loop]; [reflexivity|].
-  destruct (negb (n - 1 =? 0)); [rewrite IH|]; rewrite arr_len_set; reflexivity.
-Qed.
 
 Lemma slide_hash_loop_get : forall f a n ws i,
   Z.of_nat f = n -> 0 <= n <= arr_len a -> 0 <= ws ->

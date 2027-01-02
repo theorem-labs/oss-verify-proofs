@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AE3k.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AE3k.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,6 +22,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG00 YG0
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AWalkFw0 AB1v AE34 AF0l AE3e AE3f AE3g AE6g AE39 AE2p AE3i AE3h AF0m AE22 AF0x AE20 AE2y AE7f.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -134,6 +137,8 @@ Hypothesis ASTRNLEN : astrnlen_realizesM B (pc_wrap_strnlen (as_code B)).
 Let HBcode := ts_code B TL.
 Lemma lit_rderr1_range : Forall (fun z => 0 <= z < 256) lit_rderr1. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
 Lemma lit_rderr2_range : Forall (fun z => 0 <= z < 256) lit_rderr2. Proof. apply Forall_range_of_forallb. vm_compute. reflexivity. Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem tfib_vfprintf_rderr_A1 : forall ly S (W : world tfibsegs) regs mem md ch ap s (str : list byte) L cval T,
 ecall_pre tfibsegs B ly S W regs mem md ->
 2 ^ 44 <= spZ regs -> ly_stk_lo ly + VF_STK <= spZ regs ->

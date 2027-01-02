@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/diginet_session_wake_seg_head.v, with its module paths and module names changed; 546 of its 625 lines of code are new or changed and 2070 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/receive_seg_mrx.v, with its module paths, module names and numbers changed; 169 of its 243 lines of code are new or changed and 551 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* receive_seg_srf: Lemma recv_srf : recv_srf_stmt (lib/B/Prog/receive_seg_cut.v), the call of spec_read_frame from
    receive's frame in the image-B ASan walk of receive (fuzz_transport.asan-ubsan 0x836a8 = transportb_sigma
    TB_receive). receive makes it twice: the `jal` at +0x0a4 (0x8374c, a1 = n, return address 0x83750) in the rf piece
@@ -86,7 +88,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TCt := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.TContract.

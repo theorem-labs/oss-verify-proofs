@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 635 of its 665 lines of code are new or changed and 322 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsRet.v, with its module names changed; 738 of its 816 lines of code are new or changed and 587 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset lib/A, slice S4 (parse_string's decode stretch): the WALK KIT of S4_PsDec.v. The symbolic states the
    stretch runs from (one per cut: the decode loop head PS_DEC, the hex loop head PS_HEX, the \u tail, the returns of
    hex4 and put_utf8) built from concrete facts, and the facts a run's leaf hands back.
@@ -317,7 +319,7 @@ Variable SK : YI16.sink_head.
 Variable P : (word -> option byte) -> Prop.
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 (* The kit's head width (PRH_Base.v prh_head_wide, the cut's blob ef7c8ca98529): discharged at the preset instance
-   by a Theorem Labs lane's preset_head_wide (CfParamsPreset.v:103) *)
+   by a Theorem Labs lane's preset_head_wide (CfParamsPreset.v:204) *)
 Hypothesis HW : prh_head_wide.
 
 Lemma ps_head8 : 8 <= cf_head.

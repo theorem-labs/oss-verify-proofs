@@ -1,10 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
-(* reloc_lits: moved to the unpatched link *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast caller proof. *)
+(* Modified by Theorem Labs, 2027-01: the loop invariant is stated once; comments that say nothing about the proof are
+   taken out. *)
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -132,6 +132,8 @@ Proof.
   unfold LOAD, RESTORE, InflateState.wset_r in HM', PST. cbv zeta in HM'. cbv zeta in PST. unfold LOAD, RESTORE, InflateState.wset_r. cbv zeta.
   unfold RESTORE in Hmd, CUR, PUTM, EIN, ELEN. cbv zeta in Hmd. cbv zeta in CUR. cbv zeta in PUTM. cbv zeta in EIN. cbv zeta in ELEN.
   ired_in HM'. ired_in PST. ired_in Hmd. ired_in CUR. ired_in PUTM. ired_in EIN. ired_in ELEN. ired.
+  (* the invariant is stated again as it stands now, so that Qed compares the two forms once *)
+  match type of HM' with ?T => assert (HMr : T) by exact HM' end. clear HM'. rename HMr into HM'.
   rewrite HM in Hmd.
   destruct CUR as (Cn1 & Ca1 & Cna & Cp1 & Cl1 & Cpl).
   assert (RMD : 0 <= md < 2^31) by (destruct Hmd as [E|[E|E]]; rewrite E; unfold LEN, TYPE, BAD; lia).

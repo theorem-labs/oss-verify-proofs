@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43):
    the walk of check_reject_clean (#102 source fuzz_preset.c:538-555, body unchanged; B' 0x8208c, 21 instructions of
    the whole-program listing lib/B/Listing_prog.v c97cc46b3e13, no UBSan check branch) against the text
@@ -290,7 +291,7 @@ Definition cr_img_shadow_vis_B : Prop :=
   aview SEGS (w_H W) mem (shadow_addr a) <> None.
 (* callee texts: fuzz_alloc_live's (a Theorem Labs lane, lib/A/PRH_FnAlloc.v:110, blob 740f4d11d144 at kit: the
    ledger with `most own`, the m-form post fpostm; owner slice S2, the accessors) and the bcmp wrapper's in the keep form
-   (YGcallMxmn.v:265 abcmp_realizes_xm, blob b47cf7942c3d: YGcallMx.v abcmp_realizes_x plus the memnorm keep; owner
+   (YGcallMxmn.v:266 abcmp_realizes_xm, blob b47cf7942c3d: YGcallMx.v abcmp_realizes_x plus the memnorm keep; owner
    a Theorem Labs lane's bcmp row, po_bcmp_cf pays it) *)
 Hypothesis FLIVE : tfuzz_alloc_live_specX (cp := CP) (PI := prh_img_B) (PA := PA) B ARx SK.
 Hypothesis BCMP : YGcallMxmn.abcmp_realizes_xm SEGS B ARx (SIGMA AS___wrap_bcmp).

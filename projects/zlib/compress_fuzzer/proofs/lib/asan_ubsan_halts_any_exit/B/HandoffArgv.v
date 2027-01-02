@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the section takes the run's whole launch input; argv's strings are read from the top of the start block, just under the stack's end, instead of right after the auxv; hs_argv_ok looks for the argv words at addresses that move with the auxv's CONFIG_RSEQ-dependent size; the proofs follow bzip2_compress_target's port of this file; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/B/HandoffArgv.v, 157 lines within its lines 18-399. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/simdjson/fuzz_dump/proofs/lib/B/HandoffArgv.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 149 of its 360 lines of code are new or changed and 142 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemma e_argv1w_vars, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs StackLayout.
@@ -51,8 +52,6 @@ Proof. split; reflexivity. Qed.
 Lemma e_str0_vars : forall b : bool, expr_vars_lt NX0 (e_str0 (rseq_z b)) = true /\ ev_only (e_str0 (rseq_z b)) = true.
 Proof. intros []; split; reflexivity. Qed.
 Lemma e_str1_vars : forall b : bool, expr_vars_lt NX0 (e_str1 (rseq_z b)) = true /\ ev_only (e_str1 (rseq_z b)) = true.
-Proof. intros []; split; reflexivity. Qed.
-Lemma e_argv1w_vars : forall b : bool, expr_vars_lt NX0 (e_argv1w (rseq_z b)) = true /\ ev_only (e_argv1w (rseq_z b)) = true.
 Proof. intros []; split; reflexivity. Qed.
 
 Lemma argc_vars : expr_vars_lt NX0 (EVar V_ARGC) = true /\ ev_only (EVar V_ARGC) = true.

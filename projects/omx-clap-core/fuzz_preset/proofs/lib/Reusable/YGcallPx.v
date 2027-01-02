@@ -7,22 +7,24 @@
    over a journal at a reflexive and transitive R (binders first; no law of R is read); the old names are their
    instances at wle. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the harness's two shadow calls, __asan_poison_memory_region and
    __asan_unpoison_memory_region, GENERIC over the allocator invariant ARx of YCbqG.v (Section Variables
    segs B PST ARx) and a head length hd (preset instantiates hd := cf_head, which is 16 at CfParams_preset).
    No allocator instance, no image class, no address and no ledger is named here.
 
    1. THE TEXTS (Section px): apoison_realizes_x / aunpoison_realizes_x are a Theorem Labs lane's cf contracts
-      apoison_realizes_cf / aunpoison_realizes_cf (YGcfHp.v:128-154, a Theorem Labs lane) word for word with
+      apoison_realizes_cf / aunpoison_realizes_cf (YGcfHp.v:130-156, a Theorem Labs lane) word for word with
       ARcf segs B -> ARx, cf_head -> hd, cf_pc_poison / cf_pc_unpoison -> the parameter pc, ecall_pre_cf ->
       ecall_pre_x (FCiface.v, the x twin of YG0d.v:278-284), and ONE difference: the size premise is
-      `hd <= req_size n`, where YGcfHp.v:132 / :146 has `cf_head < req_size n`, so that a harness block of user
+      `hd <= req_size n`, where YGcfHp.v:134 / :148 has `cf_head < req_size n`, so that a harness block of user
       size 0 (one head of 16 bytes and nothing after it) is covered; PresetS1 asked a Theorem Labs lane to relax the cf
       texts to `<=`. Until that lands the walks take these texts as STAND-INs for the relaxed cf texts;
       YGcallPcf.v proves each generic text implies its cf text (the cf text is the generic one with the size
       premise narrowed), and becomes the equation by reflexivity once the cf texts read `<=`. Their shape is
       a Theorem Labs lane's (FMupoison.v:
-      ARU_poison_step :263, ARU_unpoison_step :333): a poison of
+      ARU_poison_step :274, ARU_unpoison_step :344): a poison of
       [p, p + hd) for p the base of a live block of more than hd bytes returns with ARx at p :: Hp and the head's
       hd / 8 shadow bytes 0xf7 (YGcfNames.shUserPoison); an unpoison of p in Hp returns with ARx at
       remove Z.eq_dec p Hp and those bytes 0. The post is cgif's aintrin_realizes (YG0d.v:318-336): W unchanged,
@@ -32,7 +34,7 @@
    2. THE CALL-SITE RULES (Section l): ecall_pre_at_x is cgif's ecall_pre_at (YCbq.v:1913) over ajournal_x.
       ajournal_x_shd_write is the journal step of a write to the shadow of a live block plus a stack window:
       the shadow bytes are runtime-owned and not application addresses, so YCbqG.v's ajournal_x_after_write
-      (:246) does not cover them; every journal clause is re-proved from the address bands (the shadow lies in
+      (:248) does not cover them; every journal clause is re-proved from the address bands (the shadow lies in
       [SHADOW_OFF, kHighShadowEnd), below alloc_ceiling, above the image, off every block, frame and extra
       range). aj_poison_at_x / aj_unpoison_at_x are cgif's aj_intrin_at (YCbq.v:1955) shape; aj_poison_x /
       aj_unpoison_x are the same from a symbolic state, as cgif's aj_free (:2111) over aj_free_at.
@@ -84,7 +86,7 @@ unfold SHADOW_OFF, kHighShadowEnd in Ha. lia.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* 1. The texts: YGcfHp.v:128-154 over ARx, hd and pc, with `hd <= req_size n` (YGcallPcf.v). *)
+(* 1. The texts: YGcfHp.v:130-156 over ARx, hd and pc, with `hd <= req_size n` (YGcallPcf.v). *)
 Definition apoison_realizes_x (pc : Z) : Prop :=
 forall ly S Hp (W : world segs) regs mem md p n,
 ecall_pre_x segs B ARx ly S Hp W regs mem md ->
@@ -128,7 +130,7 @@ rewrite Ec. rewrite Hx in Hg |- *. split.
 - split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; lia.
 Qed.
 
-(* The unpoison post's shadow fact in cgif's range_addressable form (YG0v.v:33). *)
+(* The unpoison post's shadow fact in cgif's range_addressable form (common/Reusable/YG0v.v). *)
 Lemma shd0_range_addressable : forall (rd : reader) b,
 (forall g, b <= g < b + hd -> rd (shadow_addr g) = Some 0) -> range_addressable rd SHADOW_OFF b hd.
 Proof. intros rd b H x Hx. exists 0. split; [exact (H x Hx) | left; reflexivity]. Qed.

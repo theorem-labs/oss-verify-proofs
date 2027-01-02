@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; comments are brought up to date. *)
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
 From Stdlib Require Import Bool.
@@ -618,7 +619,7 @@ Proof.
     [ injection Hin as <- <-;
       lazymatch goal with |- P (Z_to_bv 5 ?k) _ =>
         (* the save slots are by prologue position (s0 at 208 ... s11 at 120) in 1.3.1 and 1.4 alike, so this
-           register-to-slot map is the natural one; the 1.4 literal pass had permuted it *)
+           register-to-slot map is the natural one *)
         first [ replace (Z_to_bv 5 k : reg) with (1%bv : reg) by (apply bv_eq; reflexivity); exact A1
               | replace (Z_to_bv 5 k : reg) with (8%bv : reg) by (apply bv_eq; reflexivity); exact A2
               | replace (Z_to_bv 5 k : reg) with (9%bv : reg) by (apply bv_eq; reflexivity); exact A3
@@ -928,7 +929,7 @@ Section Call.
         let X := fresh in let k := eval vm_compute in (bv_unsigned r) in
         pose proof (Fsv k o) as X;
         replace (Z_to_bv 5 k : reg) with r in X by (apply bv_eq; reflexivity);
-        apply X; cbn; tauto
+        apply X; clear; cbn; tauto
       end.
   Qed.
 
@@ -976,4 +977,3 @@ Section Call.
 End Call.
 End FXG.
 End Infl6A.
-

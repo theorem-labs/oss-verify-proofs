@@ -7,6 +7,8 @@
    build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg10.v, with its module paths and module names changed; 2634 of its 2686 lines of code are new or changed and 608 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_parse_value.v, with its module paths and module names changed; 63 of its 98 lines of code are new or changed and 2651 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* parse_value 0x82f9c on fs.asan: parse_value_holds, the composition of the walk into FSH_Fn_reader.v
    parse_value_spec k (a Theorem Labs lane's agreed shape: the callees parse_string_spec and, for k <= 1, parse_items_spec k
    as premises; the mutual recursion with parse_items (k + 1) is closed at the reader's top, FSW_reader_top.v).
@@ -49,7 +51,7 @@ Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved.
    YI14 is required (not imported) so that the second probe names a loaded class. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI14.
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Section PVH. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.

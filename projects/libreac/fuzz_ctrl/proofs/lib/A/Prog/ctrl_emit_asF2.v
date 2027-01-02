@@ -2625,8 +2625,3 @@ Proof.
   clear RWSH0 RFSH0 RROWS0 RMDS0 RDBS0 RSBS0 RTM0 RNB0 RGB0 ROB0 RJ140 RJ130.
   eapply amain_split; eassumption.
 Qed.
-
-(* The three tops of this file rest on nothing but the semantics' own axioms (the build log shows the list). *)
-Print Assumptions ctrl_emit_as_pre_lay_F.
-Print Assumptions ctrl_emit_as_post_lay_F.
-Print Assumptions ctrl_emit_as_holds_F_of_split.

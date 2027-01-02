@@ -18,6 +18,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T Require Import digine
   notice_c on_announce_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T Require Import on_announce_lem.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 Section OnAnnounce.
@@ -115,6 +116,8 @@ Proof.
   split; [exact MU|]. split; [exact WMO|]. split; [exact MI|]. split; [exact ST|]. split; [exact WM | exact GF].
 Qed.
 
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* 0x1699c: diginet_session.c:204-205, the state test after the e0 *)
 Lemma oa_e0w : forall (ra' t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' s2' s3' s4' s5' s6' s7' s8' t3' t4' t5' t6' : word)
     (m : word -> option byte) (B3 : list byte) (J0 J1 J2 J3 : list byte),
@@ -314,6 +317,8 @@ Proof.
                  | exact ST3 | exact MU | exact WMO | exact MI3].
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 (* 0x169d4: an e1 naming another host (diginet_session.c:215-220): foreign = 1, the FOREIGN notice, then a WAKING
    or ONLINE session is lost (session_lost and set_state inlined: the STATE notice) *)
 Lemma oa_fg : forall (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s1' s2' s3' s4' s5' s6' s7' s8' t3' t4' t5' t6' : word)

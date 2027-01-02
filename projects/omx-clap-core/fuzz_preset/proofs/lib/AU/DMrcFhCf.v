@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcFhCf.v (H4 cf instance set (reply-rccf); file sha256 836bb4a95e1c) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 3 image addresses moved by code-verified function pairs (9 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); 1 data addresses the tool read as sizes, by the same value MAPS prediction; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMrcFhCf.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (3 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments taken out. *)
 (* Theorem Labs, 2026-10-30 (lane B1, slice H4): H4's cut-read field DMrcReads.rc_prim_fh_t at cgif's image, from the
    cf layer's named cut-read interface YGcfInstRcPrim.rc_fh_cut_facts (CF1-CF8).
    rule 24: no function proved (kind: field discharge).
@@ -13,7 +14,7 @@
    rc_prim_fh_t B ARXr DRq: the instance object, the TSD slot, the image's constant cells, and the premise record
    YFgs.free_hyps of the released primary Recycle walk.
 
-   HOW.  The proof is YFfr.FH_ok's (YFfr.v:471) with each ARm projection replaced by a cut fact and rcc_pre by
+   HOW.  The proof is YFfr.FH_ok's (YFfr.v) with each ARm projection replaced by a cut fact and rcc_pre by
    DMiface.rcc_pre_x:
    - layout, image window, TSD slot: CF2 (+ TfibSyms.ts_tsd);
    - REG0's literal and symbolic image cells: CF3 + TfibSyms.ts_const (cell_lit / cell_sym);

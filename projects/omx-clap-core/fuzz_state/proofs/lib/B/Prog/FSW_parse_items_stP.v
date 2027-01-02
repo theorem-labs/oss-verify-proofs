@@ -10,6 +10,8 @@
    into fss_retT 0x85048 144 pib_csL pib_rs pib_gfP under pib_xsK.
    rule 24: proves no function (kind: call-step lemma). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -47,6 +49,8 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the resume env's extra words with the key (pib_xsK), by index *)
 Lemma pib_xsK_nth : forall p0 e d xr0 k' y' n cap' a kl, length xr0 = 13%nat ->
   let xs := pib_xsK p0 e d xr0 k' y' n cap' a kl in

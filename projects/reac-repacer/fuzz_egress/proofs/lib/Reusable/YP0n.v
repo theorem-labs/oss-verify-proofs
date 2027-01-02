@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments lift (RomStableK, sys_rob in node_ok); the TIOCGWINSZ arm closed explicitly; the hint-taking mmap refusability and linux_place_is placement; check_mmap_fixed_overflow unfolded beside check_mmap; the check_mprotect vDSO gate; the place_declined_b premise of the mmap decline threaded to its callers). *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -123,6 +125,8 @@ Lemma pend_cstr_ext : forall regs pc mem rom rom' a, rom_ext rom rom' ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) a <> CstrFault ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom')) a = read_cstr (ms_read_byte (pend_at regs pc mem rom)) a.
 Proof. intros regs pc mem rom rom' a Hr Hnf. apply read_cstr_ext; [apply pend_mem_ext; exact Hr | exact Hnf]. Qed.
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [read_cstr].
 Lemma pend_oci_ext : forall regs pc mem rom rom', rom_ext rom rom' ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) (getr regs 11) <> CstrFault ->
 open_copyins (pend_at regs pc mem rom') = open_copyins (pend_at regs pc mem rom).

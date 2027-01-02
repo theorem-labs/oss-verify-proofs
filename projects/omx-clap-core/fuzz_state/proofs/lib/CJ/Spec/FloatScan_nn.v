@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -21,8 +23,8 @@ Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.
 Import ListNotations.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase.
 Import LinuxProcessSemantics.Riscv.Fpu LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Lib.FP.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.DoubleOps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.
+Import OSSVerify.Common.CJ.Lib.FP.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.DoubleOps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Open Scope Z_scope.
@@ -292,7 +294,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.P Require FmtFp_facts3.
 Module FloatScan_junk.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScanProps FloatScan_split.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScanProps FloatScan_split.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.P.FmtFp_facts3.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -789,8 +791,8 @@ Module SF_ClassConv.
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase.
 Import LinuxProcessSemantics.Riscv.Fpu LinuxProcessSemantics.Riscv.Sem.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Lib.FP.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.DoubleOps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul.
+Import OSSVerify.Common.CJ.Lib.FP.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.DoubleOps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -887,8 +889,8 @@ Module SF_ClassMisc.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Lib.FP.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.DoubleOps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassAdd.
+Import OSSVerify.Common.CJ.Lib.FP.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan.DoubleOps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassAdd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Open Scope Z_scope.
@@ -1002,8 +1004,8 @@ Module SF_ClassFmod.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Lib.FP.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScanProps FloatScan_split OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassAdd SF_ClassMisc.
+Import OSSVerify.Common.CJ.Lib.FP.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScanProps FloatScan_split OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassAdd SF_ClassMisc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Open Scope Z_scope.
@@ -1205,8 +1207,8 @@ Module SF_ClassAlg.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Lib.FP.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassAdd SF_ClassMisc SF_ClassFmod OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv SF_ClassConv.
+Import OSSVerify.Common.CJ.Lib.FP.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FloatScan OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_Class OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassMul OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv.SF_ClassAdd SF_ClassMisc SF_ClassFmod OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SF_ClassDiv SF_ClassConv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Open Scope Z_scope.

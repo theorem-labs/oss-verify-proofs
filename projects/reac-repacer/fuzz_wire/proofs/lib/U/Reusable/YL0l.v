@@ -5,14 +5,16 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the launch's ProcInput, mmap base and entry draw; the reader fact threaded through the read loop; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YL0e and 6 other modules in place of removed files with the same code; Reusable.YK0h and 29 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06
   YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06
-  YN03 YL0e YL0f YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK0p YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YN03 YL0e YL0f YM05 YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
   YH03 YH02 YN3e YN35 YN3f YN3g YN34 YL07 YL01 YL08 YL0d YL02 YL0a YL0b YL00 YL0c YL09 YL0k YL0o YL0m.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

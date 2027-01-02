@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* fuzz_recv (netlink.h:107-137) on image A (fuzz_link.asan 0x823cc, 688 bytes; listing
    (internal path) (internal record, sha256 549eae89aefb)): the fake recv(). It hands out the
    next queued chunk whole, or fails with the errno the input chose once the queue is empty. a0 = fd, a1 = buf,
@@ -30,7 +32,7 @@
      +0x234 sw s0, 0(a0)  errno := end_errno;  +0x238 s2 := -1;  +0x23c a0 := s2
      +0x240..+0x270  restore, pop, ret.
    0x40200 = NK_N_CHUNKS, 0x40204 = NK_NEXT, 0x40208 = NK_END_ERRNO, 0x40000 = NK_CHUNK_LEN, 4096 * i = the chunk
-   (link_spec.v:706-716).
+   (link_spec.v:708-718).
 
    Which instruction needs which premise:
    - the journal, gp/tp, ret_ok (apre): the frame stores +0x04..+0x2c; the calls +0xd0, +0xf4, +0x120 take

@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin sha256
    c3796c0b38f3666f32a3ecff43c9fdb55ead356833af6013a07c404bd0254509, unstripped twin 80e82127e8ca; m_file at 0x86140):
    the premise bundle of m_file's snprintf call at 0x862a8 (the jal to the snprintf trampoline),
@@ -14,9 +17,9 @@
    image number appears in them; the image bound kImgEnd they name is image B's (lib/B/YG0f.v:20, 0x602000), and every
    image-bound step takes it from AR (al_img and lo_img of image B's kit), never from image A's 0x601000.
 
-   The callee contract is lib/B/Rt/RtPFSeg.v:243-244 `seg_asnprintf_realizes img_lo img_hi cr pc gotw guard` =
-   RtPFCmd.cmd_asnprintf_realizes (lib/B/Rt/RtPFCmd.v:324) at the family FR_seg (RtPFSeg.v:175-183: fmt_at,
-   pf_args_asan, cmd_args_slack / cmd_args_amem of RtPFCmd.v:89-101), over the vocabulary of lib/B/Rt/RtPFShared.v:54-82 (str_end to snp_out).
+   The callee contract is lib/B/Rt/RtPFSeg.v:244-245 `seg_asnprintf_realizes img_lo img_hi cr pc gotw guard` =
+   RtPFCmd.cmd_asnprintf_realizes (lib/B/Rt/RtPFCmd.v:326) at the family FR_seg (RtPFSeg.v:176-184: fmt_at,
+   pf_args_asan, cmd_args_slack / cmd_args_amem of RtPFCmd.v:90-102), over the vocabulary of lib/B/Rt/RtPFShared.v:54-82 (str_end to snp_out).
    These lemmas turn the reader-level facts of lib/B/Prog/SegABase.v (sa_str, sa_addr, sa_heap, sa_fframe, sa_img,
    sa_lit, sa_disj) into that contract's premises, so the walk supplies only reader-level facts:
    - mf_str_end_span: RtPFShared.str_end's slack is seg_spec.cstr_span (the read span SegABase keeps apart);

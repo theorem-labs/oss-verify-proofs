@@ -1501,7 +1501,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YGcfRoom.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require CfParamsPreset.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetRoom PresetRoomPos.
 
-(* YD23.v:51 (A/AD23.v:48) in the zsum form: the live request bytes are the sum of the live requests *)
+(* YD23.v:52 (A/AD23.v:49) in the zsum form: the live request bytes are the sum of the live requests *)
 Lemma blocks_bytes_zsum : forall S, blocks_bytes S = zsum (map snd (blocks S)).
 Proof.
   intros S. unfold blocks_bytes, blocks. rewrite map_map. cbn [snd].
@@ -1523,7 +1523,7 @@ Proof.
   - rewrite blocks_bytes_zsum, (zsum_perm _ _ Hp), zsum_app. reflexivity.
 Qed.
 
-(* M2: every live request of a Wf_cf state is below cf_malloc_max (chunk_ok_cf, YG01cf.v:108-109) *)
+(* M2: every live request of a Wf_cf state is below cf_malloc_max (chunk_ok_cf, YG01cf.v:109-110) *)
 Theorem blocks_req_lt_cf : forall (cp : CfParams) U S z, @Wf_cf cp U S -> In z (map snd (blocks S)) ->
   0 <= z < cf_malloc_max.
 Proof.
@@ -1535,7 +1535,7 @@ Qed.
 
 (* the driver's blocks at preset's instance: 3 * (cf_malloc_max - 1) <= DRV_BYTES = 3 * (2 ^ 29 - 2 ^ 20 - 1), the
    value at the cf_malloc_max (the internal working note, not in this delivery, section 2, DRVc). int102 lowered cf_malloc_max to
-   2 ^ 28 + 2 ^ 27 (CfParamsPreset.v:94, b60d0f63c926), so drv_bytes uses only cf_malloc_max <= 2 ^ 29 - 2 ^ 20 and
+   2 ^ 28 + 2 ^ 27 (CfParamsPreset.v:95, b60d0f63c926), so drv_bytes uses only cf_malloc_max <= 2 ^ 29 - 2 ^ 20 and
    holds at either value (a Theorem Labs lane, PEAK-BYTES-102: the proof's `= 535822336 by reflexivity` failed on int102). *)
 Definition DRV_BYTES : Z := 1607467005.
 
@@ -1819,9 +1819,9 @@ Lemma call_tail_refused_noalloc : forall sm x, fst (jr_run sm x []) = None -> ca
 Proof. intros sm x Hn Hc. unfold call_tail. rewrite Hn, Hc. reflexivity. Qed.
 
 (* THE HARNESS ENTRY (the owner's addition (a)). The premises are, conjunct for conjunct, those of the walk's entry
-   premise ec_pre (lib/A/Ent102CutsA.v :388 `PresetRoomPos.iface_room_pos (e_sm E) (e_x E) (e_os E)
-   (e_i0 E) (e_H0 E) (e_hist0 E) (e_S E)` and :390 `e_i0 E = length (PresetRun.hruns (e_sm E) (e_x E) (e_os E))`),
-   and the conclusion at n := LIVE_LIB is its conjunct :397 `blocks_bytes (e_S E) + LIVE_LIB <= LIVE_MAX`, the top
+   premise ec_pre (lib/A/Ent102CutsA.v :390 `PresetRoomPos.iface_room_pos (e_sm E) (e_x E) (e_os E)
+   (e_i0 E) (e_H0 E) (e_hist0 E) (e_S E)` and :392 `e_i0 E = length (PresetRun.hruns (e_sm E) (e_x E) (e_os E))`),
+   and the conclusion at n := LIVE_LIB is its conjunct :399 `blocks_bytes (e_S E) + LIVE_LIB <= LIVE_MAX`, the top
    cut's budget (first used at lib/A/Prog/Ent102L0A.v:678, with ec_lcut E 0 <= LIVE_LIB from ec_lcut_ok :561).
    LIVE_LIB within CLOSED_ROOM: lib/A/PresetEntryLib.v live_lib_fits. *)
 Theorem entry_sum_closed :

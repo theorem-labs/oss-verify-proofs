@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10-29: copied from proofs/cgif/cgif_file_fuzzer/lib/YB1l.v (theorem-labs/oss-verify-proofs@6b32741d849a) with its module paths changed. It states no image address of its own: its only definition, tfib_XN1, is byte-equal to the one in the collector scratch file ZReplyB/YB1l.v of the image-B' run, a Theorem Labs lane's YB1l.v sha256 87a357f127631515470c94b5ea0baeacebe3482df4bf7f68c7ec365998508f4c (a Theorem Labs lane's tools/startup/replyscratch.py, run sha cf47e327b300f8ce; CHECKED here, the two tfib_XN1 bodies are the same text). The sealed-top pc/end that scratch file carries for this image, 0x661ec / 0x662a0 (GetMaxUserVirtualAddress 0x661b8 + 52 / + 232), live in lib/Reusable/YB1k.v in this unit and are regenerated there - checked equal. The theorem below consumes the plan of lib/Reusable/YB05.v, the table of lib/Reusable/YB12.v and the states of lib/Reusable/YB01.v and YB03.v, all of the same image-B' run. *)
 (* Modified by Theorem Labs, 2026-10-29: route R1 (a Theorem Labs lane; merged here) edits this file: SINV0, SINV0_frame and SINV0_agree are applied to TSEGS as their new first argument (the SINV notation and the tfib_hull_okP application). A re-relocation from cgif must re-apply it. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack). *)
+(* Modified by Theorem Labs, 2026-12: the words that are read from the image are computed by vm_compute. *)
 (* Read from: fuzz_preset.asan-ubsan (omx-clap-core/fuzz_preset asan-ubsan, harness fix #102) pin sha256 d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994; unstripped twin sha256 c90d4fa54d43160baf62e5aa387211a798dddbad13d2619d85acbf37aee0c175 *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -110,7 +111,8 @@ Proof.
 (* [asan_startup_init] is applied by unification: its Section grew ([kb], [execfn], [apc]
    and the launch premises), and the entry pc [apc] is fixed by the goal. *)
 eapply asan_startup_init;
-try solve [ assumption | reflexivity
+try solve [ assumption
+| lazymatch goal with |- fetch_word _ _ = Some _ => vm_compute end; reflexivity | reflexivity
 | exact tfib_img_facts | exact tfib_wx | exact tfib_in_hull | exact tfib_res_len
 | exact tfib_hull_ok | exact tfib_shadow_ok | exact tfib_res_cover | exact tfib_segs_wr
 | exact tfib_Xenv | exact tfib_Fe1 | exact tfib_Fe2 | exact tfib_Fe3 | exact tfib_Ee

@@ -1,6 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths and module names changed; 130 of its 146 lines of code are new or changed and 51 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/SlotPack.v; 127 of its 175 lines of code are new or changed and 98 lines of the source are left out. *)
@@ -9,14 +8,29 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-  YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i YK0o YK0s YK0h YK14 YK1b YK1a YK1i YK0n YP0n YP0m YP02 YN3f
-  YO0p YO0l YO0n YO0k YO0o YL01 YL00
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33
-  DriverSlots DriverPack YL0i_cfw.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotKept SlotTopR AllocPack SlotPack FrameSlotP
-  OutForm FrameSlotO SlotAgree AgreeZlib AllocPackGSF.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK15 YM06 YO0j YO0m YO03 YO0f YO0g YO0x YK0i YK0o
+  YK0s YK0h YK14 YK1b YK1a YK1i YK0n.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YP0m YP02.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YN3f.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YO0p YO0l YO0n YO0k YO0o.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YH00 YH02 YI06 YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL0i YL0k YL0s.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import DriverPack YL0i_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotKept
+  SlotTopR.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import AllocPack.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import SlotPack FrameSlotP OutForm FrameSlotO SlotAgree AgreeZlib
+  AllocPackGSF.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

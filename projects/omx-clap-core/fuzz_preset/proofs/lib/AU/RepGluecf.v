@@ -3,13 +3,14 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/RepGluecf.v (file sha256 9ab5ef8c4f26) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepGluecf.v (cf refill round 3; file sha256 4f2fa4d6843b) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, the class-full report walk, slice F4 / RepF4Append's glue): placement and
    apartness facts of the error-message buffer's map, for the Realloc walk (RepF4Append.ReallocWalk, RepReallocf.v).
    rule 24: proves no function (kind: invariant lemmas, no machine code runs in this file; the lane's reuse search is
    `proof-index UnmapOrDie internal_memset internal_memcpy internal_strlen GetNamedMappingFd IncreaseTotalMmap`,
    2026-10-30T02:55Z, 0 released lemmas; the non-cf original YG0j.anon_grant_facts is in this tree).
-   - anon_grant_facts_cf: the cf twin of YG0j.v:292 anon_grant_facts.  The proof body is YG0j's, with WfP_cf for WfP
-     (YG0scf.v:153 wf_no_prim_hole_cf for YG02.wf_noholes, YG08cf.v:151 sec_extents_sizes64P_cf for
+   - anon_grant_facts_cf: the cf twin of YG0j.v:312 anon_grant_facts.  The proof body is YG0j's, with WfP_cf for WfP
+     (YG0scf.v:177 wf_no_prim_hole_cf for YG02.wf_noholes, YG08cf.v:152 sec_extents_sizes64P_cf for
      YG08.sec_extents_sizes64P) and ALedger_cf for ALedger: the two fields that differ (alc_cover, alc_eager_x) are not
      read, the others sit at the same positions.
    - rep_grant_apart: a fresh grant of a page-multiple size is off the image (below TFIB_IMG_LO or at or above
@@ -39,7 +40,7 @@ Local Ltac ceil := let H := fresh "CR" in let H2 := fresh "CR" in pose proof (pr
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 Variable B : asyms.
 
-(* 1. YG0j.v:292's anon_grant_facts at the cf invariant and ledger. *)
+(* 1. YG0j.v:312's anon_grant_facts at the cf invariant and ledger. *)
 Lemma anon_grant_facts_cf : forall U pp cc bb (ly : alayout) (S : astate) (md : Model) (a n : word),
 layout_ok ly -> WfP_cf U pp cc bb S -> sec_placed ly S -> ALedger_cf tfibsegs ly S md ->
 grant_ok_na_pin (Z_to_bv 64 0) md a (bv_unsigned n) = true -> 0 < bv_unsigned n -> bv_unsigned n mod 4096 = 0 ->

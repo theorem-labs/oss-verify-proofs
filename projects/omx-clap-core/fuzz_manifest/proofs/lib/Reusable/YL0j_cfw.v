@@ -4,6 +4,9 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/Reusable/YL0j.v; 48 of its 196 lines of code are new or changed and 47 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the vDSO pair and its reserved region; the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; the
+   reader's fact is tried as it is before the model is rewritten; reflexivity is called alone where it is faster than
+   after another tactic. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
@@ -47,6 +50,8 @@ Hypothesis RIres : forall pl j T A, RI pl j T A -> exists b, res_ok_slots A b.
 Hypothesis MRC : forall fx' : FPState, @malloc_realizes_cf fx' rc src0_msyms (aa_MR API).
 Hypothesis FRC : forall fx' : FPState, @free_realizes_cf fx' rc src0_msyms (aa_MR API).
 Hypothesis LIMLAW : forall L A mem md, aa_MR API L A mem md -> SRC_LIM_MIN <= vm_limit (m_vmmaps md).
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma dir_arm_cf : forall sp brk mbase tid lim a0 inp rnd ms1,
 in_argv inp = [a0; dot_path] ->
 valid_sp sp -> YM05.ceil_of_top (bv_unsigned sp - stack_max_size) ->
@@ -63,7 +68,7 @@ assert (HvaI : valid_argv (in_argv inp)) by (rewrite Hargv; exact Hva).
 assert (HfitsI : entry_stack_fits sp (in_argv inp) (in_envp inp)) by (rewrite Hargv; exact Hfits).
 unfold SPEC_dir. rewrite (tset_bind_eq _ _ _ _ _ (dir_m_eq init_state)).
 eapply (src0_malloc1_cf API AX MRC LIMLAW sp brk mbase tid lim inp rnd Hsp Hbrk Hlim HvaI Hve Hvl Hlau HfitsI Hceil Hcr ms1 (MD_dir tid brk mbase sp lim inp rnd));
-[ unfold MD_dir, MD0, init_model; autorewrite with model; reflexivity
+[ reflexivity
 | reflexivity | reflexivity | reflexivity | exact HS | exact HR | |].
 - exact (jinv_head_eq _ _ _ _ _ (dir_m_eq init_state) (dir_jinv dot_path (in_fs inp))).
 - intros res A' L' ms' md' g tr HS' HSA' HMR' HW' HB' [vm' Hmd] Hpath Hfr Hres.
@@ -72,7 +77,8 @@ assert (Hch : fdchan (Z_to_bv 64 2) (Z_to_bv 64 2) md').
 { split; [| split; [reflexivity|]].
   - rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. rewrite MD0_fds. reflexivity.
   - rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model.
-    first [ rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr ]. }
+    first [ exact Hcr | rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact
+    Hcr ]. }
 assert (Hfs : m_fs md' = in_fs inp).
 { rewrite Hmd. autorewrite with model. unfold MD_dir. autorewrite with model. apply MD0_fs. }
 assert (HR' : runs_at (bv_unsigned sp) (ms_mem ms') (runs_main true sp inp rnd)).
@@ -110,7 +116,7 @@ pose proof (DRV data) as HL. rewrite (driver_tree_eq data) in HL.
 assert (HSA0 : forall G, anchored_atoms G = anchored_atoms RD_facts -> stack_anchored (E_main sp inp tid rnd) G).
 { intros G HG. apply (anchored_main API AX sp brk mbase tid lim inp rnd Hsp Hbrk Hlim HvaI Hve Hvl Hlau HfitsI Hceil Hcr G tid). rewrite HG. vm_compute. reflexivity. }
 eapply (src0_malloc1_cf API AX MRC LIMLAW sp brk mbase tid lim inp rnd Hsp Hbrk Hlim HvaI Hve Hvl Hlau HfitsI Hceil Hcr ms1 (MD_file path tid brk mbase sp lim inp rnd));
-[ unfold MD_file, MD0, init_model; autorewrite with model; reflexivity
+[ reflexivity
 | reflexivity | reflexivity | reflexivity | exact HS | exact HR | |].
 - exact (jinv_head_eq _ _ _ _ _ (driver_tree_eq data) HJ).
 - intros res A' L' ms' md' g tr HS' HSA' HMR' HW' HB' [vm' Hmd] Hpath Hfr Hres.
@@ -119,7 +125,8 @@ assert (Hch : fdchan (Z_to_bv 64 2) (Z_to_bv 64 2) md').
 { split; [| split; [reflexivity|]].
   - rewrite Hmd. autorewrite with model. unfold MD_file. autorewrite with model. rewrite MD0_fds. reflexivity.
   - rewrite Hmd. autorewrite with model. unfold MD_file. autorewrite with model.
-    first [ rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr ]. }
+    first [ exact Hcr | rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact
+    Hcr ]. }
 assert (Hfs : m_fs md' = in_fs inp).
 { rewrite Hmd. autorewrite with model. unfold MD_file. autorewrite with model. apply MD0_fs. }
 assert (HR' : runs_at (bv_unsigned sp) (ms_mem ms') (runs_main true sp inp rnd)).
@@ -216,7 +223,8 @@ apply (f_equal bv_unsigned) in Heq. rewrite H3 in Heq. change (bv_unsigned (Z_to
 + exact Hh.
 + exact Hlz.
 + split; [reflexivity | split; [reflexivity |]].
-  first [ rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr | cbn; exact Hcr ].
+  first [ exact Hcr | rewrite MD0_channel_reader; exact Hcr | unfold MD0, init_model; autorewrite with model; exact Hcr
+  | cbn; exact Hcr ].
 Qed.
 End c.
 End b.

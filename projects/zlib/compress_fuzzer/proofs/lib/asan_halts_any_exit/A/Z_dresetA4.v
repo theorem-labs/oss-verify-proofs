@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma DST_LM, which no proof uses, is taken out, and so is what is left of
+   the section DR2. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -32,43 +34,3 @@ Qed.
 
 Definition lm_keep (L : dlay) (x : Z) : Prop :=
   dl_As L + 212 <= x < dl_As L + 5881 \/ dl_Aw L <= x < dl_Aw L + DS_WIN \/ dl_Ap L <= x < dl_Ap L + 2 * DS_NPREV \/ dl_Ab L <= x < dl_Ab L + DS_PEND.
-
-Lemma DST_LM : forall (m2 m5 : mem) L X k1 k2 k3 k4 k5 hd0 hd1 hd2 hd3 hd4,
-  DST haI asegs m2 L X -> (forall x, lm_keep L x -> m5 (wa x) = m2 (wa x)) ->
-  rw_cells asegs m5 (dl_As L) (dsA_cells L (LM X) k1 k2 k3 k4 k5) -> rw_cells asegs m5 (dl_As L + 5881) (dsD_cells L (LM X) hd0 hd1 hd2 hd3 hd4) ->
-  u8arr asegs m5 (dl_Ah L) (repeat (Z_to_bv 8 0) (Z.to_nat 65534)) -> rw_cells asegs m5 (dl_Ah L + 65534) [C2 (wz 0)] ->
-  ds_hash_size X = 32768 -> DST haI asegs m5 L (LM X).
-Proof.
-  intros m2 m5 L X k1 k2 k3 k4 k5 hd0 hd1 hd2 hd3 hd4 ST AG GA GD HZ HC EHX. open_DST ST.
-  assert (G : forall lo hi, (forall x, lo <= x < hi -> lm_keep L x) -> agree_iv lo hi m2 m5) by (intros lo hi H a Ha; apply AG, H, Ha).
-  constructor.
-  - exists k1, k2, k3, k4, k5. exact GA.
-  - apply (dsB_agree haI asegs m2 m5 L); [exact GB| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (dsC_agree asegs m2 m5 L); [exact GC| apply G; intros x Hx; unfold lm_keep; lia].
-  - exists hd0, hd1, hd2, hd3, hd4. exact GD.
-  - apply (dlt_agree asegs m2 m5 L); [exact Glt| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (ddt_agree asegs m2 m5 L); [exact Gdt| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (dbt_agree asegs m2 m5 L); [exact Gbt| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (dblc_agree asegs m2 m5 L); [exact Gblc| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (dheap_agree asegs m2 m5 L); [exact Gheap| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (ddep_agree asegs m2 m5 L); [exact Gdep| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (dwin_agree asegs m2 m5 L); [exact Gwin| apply G; intros x Hx; unfold lm_keep; lia].
-  - apply (dprev_agree asegs m2 m5 L); [exact Gprev| apply G; intros x Hx; unfold lm_keep; lia].
-  - exact (dhead_LM_cleared asegs m5 L X EHX LENS HZ HC).
-  - apply (dpend_agree asegs m2 m5 L); [exact Gpend| apply G; intros x Hx; unfold lm_keep; lia].
-  - destruct LENS as [l1 l2 l3 l4 l5 l6 l7 l8 l9 l10 l11 l12 l13].
-    constructor; unfold LM, clear_hash; dsred; rewrite ?arr_len_fill, ?arr_len_set;
-      [exact l1| exact l2| exact l3| exact l4| exact l5| exact l6| exact l7| exact l8| exact l9| exact l10| exact l11| exact l12| exact l13].
-  - exact LAY.
-Qed.
-
-Section DR2.
-Variable RT : rt_sig.
-Hypothesis AF : art_facts RT.
-Hypothesis AXF : art_xfacts RT.
-Hypothesis MSET : memset_icontract RT e_asan_memset.
-Hypothesis TRINIT : tr_init_cpsA RT.
-
-Local Ltac walk_cps W c Hc Σ MST := to_cps RT AF W c Hc Σ MST.
-
-End DR2.

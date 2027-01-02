@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* RELOCATED B -> B' (a Theorem Labs lane's #102 row, 2026-10-29): the walk (OLD
    pin f8f98a95, unstripped twin 3b5e1a09) moved to the #102 pin B' (asan-ubsan d663f82d7f48, unstripped twin
    c90d4fa54d43, facts) by alreloc c4338d099cfb8025, on int102 with the kit.
@@ -18,7 +20,7 @@
    o's shadow branch by its shadow entry (the scratch is addressable: ExsB_Lib.v es_inblk_ra) and q's by its (the
    real stack: es_stk_ra).
    Numerals: atoms 32 .. 44 (DERIVED: the saved words); 0x470, 0x4b0 (DERIVED: cut offsets); region bounds 1, 8
-   (LENGTH); 2 ^ 44, 2 ^ 46, 2 ^ 47 (LENGTH: address-space widths); 0x7fffff800000 (DERIVED: CEIL_MAX, YM05.v:12). *)
+   (LENGTH); 2 ^ 44, 2 ^ 46, 2 ^ 47 (LENGTH: address-space widths); 0x7fffff800000 (DERIVED: CEIL_MAX, YM05.v:15). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

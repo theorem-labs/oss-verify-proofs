@@ -4,18 +4,21 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3f.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (node_ok's sys_rob conjunct). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 1 other module in place of removed files with the same code; Reusable.R.Cfg and 11 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP02.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n
+  YP0m YP02 YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -551,6 +554,8 @@ msteps src0segs (mkst regs (Z_to_bv 64 0x19144) mem rom) (mkst regs' (Z_to_bv 64
 /\ (forall a, ~ inW SP a -> mem' a = mem a)
 /\ store_ok src0segs mem' (Z_to_bv 64 (SP + 8)) 32 = true
 /\ iov_mem mem' SP c' b0' l0' b1' l1'.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma body_A : c = 2 -> n <= l0 -> body_post 2 (b0 + n) (l0 - n) b1 l1.
 Proof.
 intros Hc2 Hnl. open_pre. rewrite Hc2 in R18, R19, Hrem, Hiov. cbn in Hrem. destruct Hiov as [H01 [Hm1 Hl1]]. destruct (H01 eq_refl) as [Hm0 Hl0].
@@ -865,6 +870,8 @@ Definition wl_inv (ri : reg) (regs : bvmap 5 word) (mem : word -> option byte)
 Ltac access_ok_tac :=
 unfold access_okb, TASK_SIZE; rewrite ?u_Z2bv by lia;
 apply andb_true_intro; split; apply Z.leb_le; lia.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma wl_node : forall ri pc regs mem c b0 l0 b1 l1 bs0 bs1 (TT : nat -> TSet),
 wl_inv ri regs mem c b0 l0 b1 l1 bs0 bs1 ->
 (forall n, (1 <= n)%nat -> (n <= length (bs0 ++ bs1))%nat ->

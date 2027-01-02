@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0p.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0p_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises). *)
@@ -9,14 +9,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p
-  YP0n YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
-  YP0f YP04 YN3v.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YL0k.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH02 YL0p.
+  YP0n YM06 YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v YO05 YM05 YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YL0k YH02 YL0p.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

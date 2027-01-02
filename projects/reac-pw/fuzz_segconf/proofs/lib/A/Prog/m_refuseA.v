@@ -62,6 +62,8 @@
    The block after the call: m_refuseA_enc.v (mr_enc_lt8 / mr_enc_ge8, the text bridge mr_pf_line / mr_pf_noline /
    mr_sn_text). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -223,6 +225,8 @@ intros a Ha. apply Hbpres. lia.
 Qed.
 
 (* the entry state *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mr_entry : forall ly S W regs mem md ch c n r,
 afn_pre SEGS B SegInstA.STK_m_refuse ly S W regs mem md ch ->
 getr regs 10 = w64 c -> c mod 16 = 0 -> sa_heap B ly S c seg_spec.SEG_M_SIZE ->

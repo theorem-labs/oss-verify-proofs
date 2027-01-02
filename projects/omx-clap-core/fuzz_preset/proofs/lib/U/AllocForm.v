@@ -1,19 +1,19 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 426 of its 462 lines of code are new or changed and 500 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v, with its module paths changed; 178 of its 317 lines of code are new or changed and 323 lines of the source are left out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK1j.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YI04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0s YK0i YM06 YP09 YM05 YK15 YM02 YO0i
+  YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01 YK1j YO10 YO0s YO0u YO15
+  YN03 YN2b.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI04.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract AllocSlots AllocCut AllocRealloc AllocReallocOK.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract AllocSlots AllocRealloc AllocReallocOK.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import AllocCut.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.

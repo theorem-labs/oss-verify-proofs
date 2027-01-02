@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -30,23 +30,6 @@ Definition sto_frame (j0 : list byte) (flush ai0 lz : Z) (r : sregs) : list cell
    C8 (wz (if flush =? 4 then 1 else 0));
    C8 (r_s11 r); C8 (r_s10 r); C8 (r_s9 r); C8 (r_s8 r); C8 (r_s7 r); C8 (r_s6 r); C8 (r_s5 r); C8 (r_s4 r);
    C8 (r_s3 r); C8 (r_s2 r); C8 (r_s1 r); C8 (r_s0 r); C8 (r_ra r)].
-
-Lemma sto_c32 : forall flush, 0 <= flush <= 5 ->
-  Z.b2z (0 <? flush mod 18446744073709551616) = (if flush =? 0 then 0 else 1).
-Proof.
-  intros flush H.
-  assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
-  destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-Qed.
-
-Lemma sto_c48 : forall flush, 0 <= flush <= 5 ->
-  Z.b2z ((flush + -4) mod 18446744073709551616 <? 1) = (if flush =? 4 then 1 else 0).
-Proof.
-  intros flush H.
-  assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
-  destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-Qed.
-
 
 Ltac sr :=
   lazymatch goal with
@@ -115,50 +98,6 @@ Section KIT.
 Variables (L : dlay) (flush ai0 : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
 Hypothesis CTX : sto_ctx L inp rest0 lo r me.
 
-Lemma sto_din : forall m, munch (sto_W L rest0 lo r) me m -> din m L inp.
-Proof using CTX.
-  intros m MU. destruct CTX as [LOsp SP16 LAY BEL IO DIN]. unfold Z_STORED_STACK in LOsp. unfold din in *.
-  eapply bytes_at_transport; [exact DIN| exact MU|]. unfold sto_W, slow_W. cbn [disjoint_from]. rewrite zb8_length.
-  below_open BEL. pose proof IO as I0. io_open I0. unfold zlength in *.
-  pose proof (io_is _ _ _ _ IO) as J1. pose proof (io_iw _ _ _ _ IO) as J2. pose proof (io_ip _ _ _ _ IO) as J3.
-  pose proof (io_ih _ _ _ _ IO) as J4. pose proof (io_ib _ _ _ _ IO) as J5. pose proof (io_io _ _ _ _ IO) as J6.
-  unfold apart, zlength in *. repeat split; lia.
-Qed.
-
-Lemma sto_epi : forall (lz : Z) (dF : deflate_state) (code : Z),
-  TK10 L flush ai0 lz rest0 lo r F fc me (slow_post_gen r F fc L dF code inp rest0 lo me) Z_STO_EPI code dF.
-Proof using CTX.
-  intros lz dF code. unfold TK10. intros until m'. intros (DR & DOUT & _ & (j0 & FR) & STK & MU & WM & MI). unfold sto_frame in FR. unfold Z_STO_EPI, stoR, stoR7.
-  pose proof (sto_din m' MU) as DIN. unfold sto_W, slow_W in MU.
-  pose proof (tc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_STORED_STACK in LOsp.
-  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-  do 13 zs.
-  release_frame FR STK (bv_unsigned (r_sp r)). zs. zs.
-  apply evt_done. unfold slow_post_gen. do 14 eexists. exists m'.
-  split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact STK|].
-  split; [exact DR|]. split; [exact DIN| exact DOUT].
-Qed.
 Definition Z_STO_EPIBU : Z := 0x18578.
 
-(* 1.4: li a1,8; sw a1,16(s7) (s->bi_used = 8, a junk cell); j epi *)
-Lemma sto_epi_bu : forall (lz : Z) (dF : deflate_state) (code : Z),
-  TK10 L flush ai0 lz rest0 lo r F fc me (slow_post_gen r F fc L dF code inp rest0 lo me) Z_STO_EPIBU code dF.
-Proof using CTX.
-  intros lz dF code. pose proof (sto_epi lz dF code) as E. unfold TK10 in E |- *. intros until m'. intros INV.
-  pose proof INV as (DR & DOUT & RM & (j0 & FR) & STK & MU & WM & MI). unfold sto_frame in FR. unfold Z_STO_EPIBU, stoR, stoR7.
-  pose proof (tc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_STORED_STACK in LOsp.
-  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
-  destruct DR as [ZS ST]. pose proof (st_lay _ _ _ _ ST) as LAY. lay_open LAY.
-  pose proof (tc_bel _ _ _ _ _ _ CTX) as BEL. below_open BEL. pose proof (tc_io _ _ _ _ _ _ CTX) as IO. pose proof IO as IO'. io_open IO'.
-  open_DST ST. open_D GD. unfold sto_W, slow_W in MU.
-  pose proof (munch_refl [(dl_As L + 5881, dl_As L + 5968)] m') as MUf. pose proof (wmono_refl psegs m') as WMf.
-  zs. zs. zs. name_mem mB.
-  unfold stoR, stoR7 in E. eapply E.
-  tr_groups MUf WMf.
-  split; [split; [first [exact ZS| eapply dzs_munch; [exact ZS| exact MUf| exact WMf| cbn [disjoint_from]; slia]]|]|].
-  { constructor; [exact GA| exact GB| exact GC| eexists _, _, _, _, _; unfold dsD_cells; dsred; close_cells GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
-                 | exact Gwin| exact Gprev| exact Ghead| exact Gpend| exact LENS| exact LAY]. }
-  split; [first [exact DOUT| eapply (dout_munch _ m' mB); [exact DOUT| exact RM| exact MUf| exact WMf| cbn [disjoint_from]; slia]]|].
-  split; [exact RM|]. split; [eexists; unfold sto_frame; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| assumption].
-Qed.
 End KIT.

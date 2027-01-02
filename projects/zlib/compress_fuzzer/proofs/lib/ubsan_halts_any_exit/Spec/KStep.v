@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma region_free_above, which no proof uses, is taken out; comments are
+   brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -271,9 +273,8 @@ Proof.
   pose proof alloc_ceiling_lt as Hcl.
   assert (Hnr : mmap_noreserve_b (Z_to_bv 64 MAPFX) = false) by reflexivity.
   pose proof (nstep_mm_vm_only (NMmap a PGSZ PROT_NONE MAPFX) mo rsp mo' evs Hnr H) as (Hv & -> & _). split; [reflexivity|]. split; [exact Hv|].
-  (* Forced-only port: under patch 04 this arm offered no errno at all; on the unpatched spec its two
-     -ENOMEM resolutions (range kept, range destroyed) are refusals beside the always-admitted
-     replacement at [aw] (never charged, range given), so the filtered node relation has neither. *)
+  (* The spec has two -ENOMEM resolutions of this call (range kept, range destroyed).  Both are refusals beside the
+     always-admitted replacement at [aw] (never charged, range given), so the filtered node relation has neither. *)
   assert (Haw_ok : errno_ret_in mmap_errnos aw = false).
   { destruct (errno_ret_in mmap_errnos aw) eqn:E; [exfalso|reflexivity].
     apply errno_ret_in_true in E as (e & HIn & He). cbn in HIn. destruct HIn as [<-|[]].
@@ -842,14 +843,6 @@ Proof.
   destruct Hprot as [-> | ->].
   - change (PROT_NONE =? 0) with true. cbv iota. apply (ev_mmap_core L G s0 len true HG Hq Hlen).
   - change (PROT_RW =? 0) with false. cbv iota. apply (ev_mmap_core L G s0 len false HG Hq Hlen).
-Qed.
-
-Lemma region_free_above : forall maps aw nw, (forall e, In e maps -> ehi e <= bv_unsigned aw) -> region_free maps aw nw = true.
-Proof.
-  induction maps as [|[e sz] maps IH]; intros aw nw H; [reflexivity|]. cbn [region_free].
-  rewrite IH by (intros e' He'; apply H; right; exact He'). unfold iv_overlap.
-  specialize (H (e, sz) (or_introl eq_refl)). unfold ehi in H; cbn in H.
-  replace (bv_unsigned aw <? bv_unsigned e + bv_unsigned sz) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
 Qed.
 
 Lemma ev_mmap_fixed_ok : forall L G s0 cur, frame_ok G -> ld_brk L = BPGuard cur ->

@@ -34,7 +34,7 @@
 
    One premise of the theorem the contract does not carry: the format's range.  GXA reads the
    format as image data below the GOT (65536 <= f and f + |fmt| <= sym 0x22e18,
-   G_vfprintf_snf.v:210).  pf_family_ro's two bounds are that range: the theorem takes them as
+   G_vfprintf_snf.v:212).  pf_family_ro's two bounds are that range: the theorem takes them as
    fam_lo / fam_hi with 65536 <= fam_lo, fam_hi <= sym 0x22e18.  And one static fact about the
    constant list, ro_covered cr: it covers every read-only byte of the image.
 
@@ -45,6 +45,9 @@
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeam.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan (rebuilt pin, by path from a Theorem Labs lane via a Theorem Labs lane), lib/A/PSnpBz -> lib/AU/PSnpBz, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Preset B's numbers, each by vm_compute against CJ.RL.I.IImgB.N_img_asan: GLOBALS_TOP = sym 0x35000 = 0x600000, sym 0x22e18 = 0xa2ff8 (the GOT cell of __stack_chk_guard), sym 0x34288 = 0x5fe1d0 (the guard). Sentences above that name image A or fm describe the A twin. *)
 (* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSeam.v.reloc.tsv. Comment numerals are as written. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -78,10 +81,10 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* the modules below are named by their full paths: lib/Lib has modules of the same short names *)
-Module RE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Regs6ss.
-Module CJE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Exec.
-Module CJC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Cells.
-Module PRL := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.Prelim.
+Module RE := OSSVerify.Common.Lib.Regs6ss.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module PRL := OSSVerify.Common.CJ.Spec.Prelim.
 Module GXC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 Module GAF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.AsanFacts.
 Module GVA := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.G_vfprintf_snf.
@@ -339,7 +342,7 @@ Section S. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
 (* the AR_laws_x fields the seam uses (YCbqG.v), each under its field's name, and the engine lemma stk_bounds_x's
-   statement (YCbqG.v:309; preset's instance passes `YCbqG.stk_bounds_x tfibsegs B ARx LAWS`) *)
+   statement (YCbqG.v:311; preset's instance passes `YCbqG.stk_bounds_x tfibsegs B ARx LAWS`) *)
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow : ARx_zshadow_law tfibsegs B ARx.

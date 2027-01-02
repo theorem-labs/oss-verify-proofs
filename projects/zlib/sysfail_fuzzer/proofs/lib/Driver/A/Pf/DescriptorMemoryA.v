@@ -15,14 +15,6 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShzArit
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipOpenModeFrameA GzipOpenModeEntryA.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
 Import ListNotations. Local Open Scope Z_scope.
-Module B:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.
-Module Inv:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.
-Module K:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmLocalKitSA.
-Module FrameKit:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmFrameKitSA.
-Module LR:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.
-Module HP:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.
-Module MF:=GzipOpenModeFrameA.
-Module Entry:=GzipOpenModeEntryA.
 #[local] Abbreviation segs := psegsAS.
 #[local] Abbreviation zeros := [C1 (Z_to_bv 8 0);C1 (Z_to_bv 8 0)].
 Section Prefix.
@@ -41,19 +33,19 @@ Record tracked (m:mem) (c:vmc) (mx:mem) (q:Z) := {
 }.
 Context (R:footprint) (d:dstate AsanCtrl.aptr zt zobj) (s:PStateA) (m:mem) (c:vmc)
   (la lbl:list (AsanCtrl.aptr*Z*Z)) (err:word).
-Context (ok:actx_okA F) (stack:ac_sp F=sp+SA_DS_FRAME) (fake:B.ablk fb (fb+1024)) (fp:fpA F R)
-  (inv:Inv.MemInvAo LR.librepFullA HP.hpA AI (arm_ctxA F fb) R d s m c la lbl err).
+Context (ok:actx_okA F) (stack:ac_sp F=sp+SA_DS_FRAME) (fake:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk fb (fb+1024)) (fp:fpA F R)
+  (inv:OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.MemInvAo OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA AI (arm_ctxA F fb) R d s m c la lbl err).
 Lemma bounds :
-  Forall (MF.writes F fb 100) windows /\ disjoint_from windows (fb+800) 16 /\
+  Forall (GzipOpenModeFrameA.writes F fb 100) windows /\ disjoint_from windows (fb+800) 16 /\
   disjoint_from operands (sh+100) 2 /\ disjoint_from [(sh+100,sh+102)] v VSIZE.
 Proof.
-  pose proof ok as (_ & low & room & _). pose proof (MF.below F fb ok fake) as (vlow & flow & slow).
-  destruct (FrameKit.arm_fb_apartSA LR.librepFullA HP.hpA AI F fb R d s m c la lbl err ok inv) as [_ separate].
-  pose proof (K.fk_bandsLK fb fake). pose proof (B.ablk_lin _ _ fake) as (_ & base & top & _).
+  pose proof ok as (_ & low & room & _). pose proof (GzipOpenModeFrameA.below F fb ok fake) as (vlow & flow & slow).
+  destruct (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmFrameKitSA.arm_fb_apartSA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA AI F fb R d s m c la lbl err ok inv) as [_ separate].
+  pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmLocalKitSA.fk_bandsLK fb fake). pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk_lin _ _ fake) as (_ & base & top & _).
   assert (vmarea:amem_rng v SA_V_SIZE) by (unfold actx_okA in ok;tauto).
   assert (outside_vm:sh+108<=v \/ v+SA_V_SIZE<=sh).
   { rewrite shadow_of_div. unfold amem_rng,SHB,HIGHMEM_LO in *;Z.div_mod_to_equations;lia. }
-  unfold SA_DS_FRAME,ARM_STACK_A in *. unfold windows,operands,MF.writes.
+  unfold SA_DS_FRAME,ARM_STACK_A in *. unfold windows,operands,GzipOpenModeFrameA.writes.
   split;[repeat (apply Forall_cons;[cbn [fst snd];unfold SA_V_SIZE;lia|]);constructor|].
   cbn [disjoint_from]. unfold SA_V_SIZE,VSIZE in *. lia.
 Qed.
@@ -81,13 +73,13 @@ Qed.
 Lemma capture mx q lo mid sv :
   fb mod 64=0 -> length sv=13%nat -> dframeA F fb lo mid sv m -> dfkA fb m ->
   dinv d -> d_pc d<=q<=d_fe d -> tracked m c mx q -> rw_cells segs mx (sh+100) zeros ->
-  exists buf,Inv.MemInvAo LR.librepFullA HP.hpA AI (arm_ctxA F fb) R (sd_pc d q) s mx (set_pc c q) la lbl err /\
-    K.arm_slotA LR.librepFullA HP.hpA AI F fb R (sd_pc d q) s mx (set_pc c q) sv 800 100 [CB 16 buf] [Z_to_bv 8 0;Z_to_bv 8 0] /\
+  exists buf,OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.MemInvAo OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA AI (arm_ctxA F fb) R (sd_pc d q) s mx (set_pc c q) la lbl err /\
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.ArmLocalKitSA.arm_slotA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA AI F fb R (sd_pc d q) s mx (set_pc c q) sv 800 100 [CB 16 buf] [Z_to_bv 8 0;Z_to_bv 8 0] /\
     presFA AI (arm_ctxA F fb) (winArmSA F fb) m mx /\ dinv (sd_pc d q) /\ mfSA 0 d (sd_pc d q).
 Proof.
   intros align count frame fk di limit [vm good write grow] zero.
   destruct bounds as (located & apart & _).
-  eapply (Entry.start true F fb R d s m c la lbl err fp inv fk mx q windows lo mid sv);
+  eapply (GzipOpenModeEntryA.start true F fb R d s m c la lbl err fp inv fk mx q windows lo mid sv);
     first [eassumption|exact apart|exact zero].
 Qed.
 End Prefix.

@@ -442,7 +442,7 @@ Qed.
    to `shadow_rw_on (reac_ctrl_parse_shadow_R f n o S FS) m` and the post's `shadow_rw m'` stated as
    `forall P, shadow_rw_on P m -> shadow_rw_on P m'`. The four Definitions above stay byte-identical; the run lemmas
    that take callee contracts (reac_ctrl_parse.v (not in this delivery), reac_ctrl_parseF.v) are to prove the `_on` forms from the callees' `_on`
-   contracts (a Theorem Labs lane 09:58Z ruling; in this delivery image B's reac_ctrl_parseF.v proves no `_on` form (its run is reac_ctrl_parse_x_F_holds), and the B files that use the `_on` forms take them as hypotheses, PARSE and HPC). Each `_on` Definition below is its old Definition with exactly those two
+   contracts (a Theorem Labs lane 09:58Z ruling; in this delivery image B's reac_ctrl_parseF.v proves no `_on` form (it has lemmas and tactics but no run), and the B files that use the `_on` forms take them as hypotheses, PARSE and HPC). Each `_on` Definition below is its old Definition with exactly those two
    changes. Image-B twin of a Theorem Labs lane's image-A block (lib/A/Prog/reac_ctrl_parse_c.v, a working branch).
    rule 24: proof-index reac_ctrl_parse (2026-10-29 10:55Z, exit 0): 16 named files + 10 released
    lemma rows, plain / ubsan builds of fuzz_ctrl / fuzz_disco / fuzz_grant / fuzz_scene.
@@ -940,3 +940,4 @@ Proof.
     split; [exact (shadow_rw_of_on_all m' (Hsw' (fun _ => True) (shadow_rw_on_of_shadow_rw _ m Hsw)))|].
     split; [exact Haddr'|]. split; [exact Hfp'|]. exact Htls'.
 Qed.
+(* Modified by Theorem Labs, 2026-12: the comment on route (C) says what reac_ctrl_parseF.v holds now. *)

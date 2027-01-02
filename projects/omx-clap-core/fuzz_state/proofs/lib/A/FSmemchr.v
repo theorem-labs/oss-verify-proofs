@@ -8,6 +8,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSstrlen.v, with its module paths, module names, addresses and numbers changed; 123 of its 239 lines of code are new or changed and 604 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fs.asan's memchr interceptor (PC_memchr 0x4266c), its runtime contract in S0's ARU form: amemchr_realizesU.
    rule 24: no function proved. This file composes existing pieces:
    - the Bz body walk: a working branch lib/A/Bz/A/I_memchrw.v imemchr_spec (from
@@ -26,7 +29,7 @@
    proofs/libreac/fuzz_disco/lib/Rt/MemchrDef.v:37 amemchr_realizesM lo hi pc (U = [] only; read-only bytes by consts_view lo hi; the whole window
    [x, x + n) addressable, where fs states the prefix up to the first match).
    The free bridge from fs's U form to the U = [] case: S0 a working branch lib/A/FSupoison.v:37
-   unpoison_nil, :39 ARU_nil, lib/A/FSH_Gen.v:258 ecall_preU_k_nil, :419 rt_post_ro_of_U, giving amemchr_realizes_of_U (FSH_Gen.v:491).
+   unpoison_nil, :39 ARU_nil, lib/A/FSH_Gen.v:259 ecall_preU_k_nil, :420 rt_post_ro_of_U, giving amemchr_realizes_of_U (FSH_Gen.v:510).
    The two texts are not derived from each other; revisit only if a third unit needs the poisoned form. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -63,7 +66,7 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module NM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.MemNorm.
-Module L6 := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Regs6ss.
+Module L6 := OSSVerify.Common.Lib.Regs6ss.
 Module I0 := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.Img0.
 Module SL := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSsl.
 Module BE := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.Bz.Lib.Exec.

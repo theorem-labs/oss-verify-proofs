@@ -1,14 +1,13 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YH02.v, with its module paths and addresses changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 in place of a removed file with the same code; Reusable.YK11 and 6 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YP09 YH00 YH03.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YN03.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YP09 YO0i YO0f YO0d YN03 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH00 YH03.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

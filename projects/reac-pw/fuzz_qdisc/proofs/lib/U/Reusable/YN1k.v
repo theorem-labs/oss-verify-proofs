@@ -3,15 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1k.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP0n and 5 other modules in place of removed files with the
+   same code. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP0n. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM06.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO0a YO0c YN2e. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YN2j.
-From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YP06 YP03 YP04 YP0g. From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP01.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02 YP0n YM06.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YO0a YO0c YN2e YN2j.
+From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.U.Reusable Require Import YH00 YH03 YH02 YN0j.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM05.
 Import ListNotations.

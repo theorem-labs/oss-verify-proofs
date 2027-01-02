@@ -11,6 +11,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/rec_calls_equal.v, with its module paths, module names and numbers changed; 910 of its 1166 lines of code are new or changed and 1235 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The image-B port of lib/A/Prog/check_declared.v: the program walk of
    check_declared on reac-pw/fuzz_segconf image B (fuzz_segconf.asan-ubsan, BASE + AF_check_declared = 0x87664,
    114 instructions), against check_declared_contract (lib/B/Prog/check_declared_c.v); the strcmp wrapper's contract
@@ -555,6 +557,8 @@ rewrite restrict_mkst_fx. unfold cd_ss_epi. apply pa_entry_st_ok_full.
 - split; [|split; exact I]. cbn [f_atoms atoms_ok]. unfold afact_ok, cd_spF. cbn [af_lo af_hi af_al2]. rewrite Usp.
   change (2 ^ 4) with 16. repeat split; try lia; rewrite Zminus_mod, Hal16; reflexivity.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cd_epi : forall regs1 mem1 md1, cd_cut regs1 mem1 md1 ->
   SRr SEGS W (mkCfg (mkst regs1 (Z_to_bv 64 (BASE + CD_EPI)) mem1 (seg_rom SEGS)) md1) cd_Q.
 Proof using HPRE HCAP HL HC TL.

@@ -1,7 +1,9 @@
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16
+  YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import StatementHalts LLVMFuzzerTestOneInput
   memchr_c memcpy_c memset_c strlen_c bcmp_c fuzz_alloc_live_c fuzz_alloc_peak_c fuzz_alloc_peak_reset_c
   fuzz_alloc_fail_c check_bounded_alloc_c check_reject_clean_c check_no_overread_c check_as_written_c
@@ -70,7 +72,6 @@ Proof.
   apply (ubsan_halts_of_frame FR), LLVMFuzzerTestOneInput_holds, slot_callees_ubsan_of, CRT.
 Qed.
 
-Print Assumptions ubsan_halts_link.
 
 (* The frame's own statement is proved (FrameProof.v); check_round_trip's contract is the one open premise. *)
 Theorem ubsan_halts_closed : check_round_trip_ubsan -> Statements.ubsan_halts.
@@ -120,5 +121,3 @@ Qed.
 
 Theorem ubsan_halts_proved : Statements.ubsan_halts.
 Proof. exact (ubsan_halts_final parse_items_step_ubsan_holds parse_value_step_ubsan_holds). Qed.
-
-Print Assumptions ubsan_halts_proved.

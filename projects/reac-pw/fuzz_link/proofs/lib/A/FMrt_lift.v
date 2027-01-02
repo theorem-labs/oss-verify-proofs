@@ -8,6 +8,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 203 of its 227 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_lift.v (a working branch); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMrt_lift.table). *)
 (* fm's runtime contracts in the donor's form, the generic half (a Theorem Labs lane).
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
@@ -17,7 +20,7 @@
    - A walk that returns to ra with the callee-saved registers kept and changes nothing but a window
      of K <= STK bytes below sp gives the donor-form post `rt_post_ro` (FMH_Rt.v:88); AR is kept by
      the donor's frame law (al_frame, YG0d.v:439), as cgif_file A/AE2j.v:142 keeps it.  Inside fm's
-     user-poison window the same walk gives `rt_post_roU` (FMH_Rt.v:96), ARU kept by
+     user-poison window the same walk gives `rt_post_roU` (FMH_Rt.v:40), ARU kept by
      SnUpoison.ARU_frame.
    - A body walk of lib/A/Bz (its own copy of `evt`) is read the same way (srr_of_canon_bz). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -40,11 +43,11 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module LE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Exec.
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.MState.
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Regs6ss.
-Module RB := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Exec.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RB := OSSVerify.Common.Lib.RegisterBridge.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

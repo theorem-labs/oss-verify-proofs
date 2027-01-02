@@ -1,8 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3g.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_rate/lib/U/Reusable/YN3g.v, with its module paths and module names changed; 12 of its 234 lines of code are new or changed and 231 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YP02 and 2 other modules in place of removed files with the same code; Reusable.YK0h and 12 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -11,12 +12,10 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YN3v YH00 YN3f YN3g.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YM05 YO0d YH02 YK15_cfw YN3f_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0m YP0e
+  YP09 YP02 YP0l YP0k YM05 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YN3v YH00 YN3f YN3g YH02
+  YK15_cfw YN3f_cfw.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

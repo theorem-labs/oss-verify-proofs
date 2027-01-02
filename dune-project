@@ -3138,7 +3138,7 @@
  (name rocq-oss-verify-ffmpeg-proofs)
  (synopsis "Proofs of statements about ffmpeg's OSS-Fuzz harnesses")
  (license MIT)
- (depends rocq-oss-verify-core)
+ (depends rocq-oss-verify-core rocq-oss-verify-common)
  (allow_empty))
 
 (package
@@ -3698,7 +3698,7 @@
  (name rocq-oss-verify-libdiginet-proofs)
  (synopsis "Proofs of statements about libdiginet's fuzz targets")
  (license MIT)
- (depends rocq-oss-verify-core)
+ (depends rocq-oss-verify-core rocq-oss-verify-common)
  (allow_empty))
 
 (package
@@ -4510,7 +4510,7 @@
  (name rocq-oss-verify-omx-clap-core-proofs)
  (synopsis "Proofs of statements about omx-clap-core's fuzz targets")
  (license MIT)
- (depends rocq-oss-verify-core)
+ (depends rocq-oss-verify-core rocq-oss-verify-common)
  (allow_empty))
 
 (package
@@ -4972,7 +4972,7 @@
  (name rocq-oss-verify-reac-pw-proofs)
  (synopsis "Proofs of statements about reac-pw's fuzz targets")
  (license MIT)
- (depends rocq-oss-verify-core)
+ (depends rocq-oss-verify-core rocq-oss-verify-common)
  (allow_empty))
 
 (package

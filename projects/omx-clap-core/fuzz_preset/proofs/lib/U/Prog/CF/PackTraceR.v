@@ -1,8 +1,9 @@
 From Stdlib Require Import ZArith List Bool Lia Arith Permutation.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require SlotSizes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import AllocPack.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import AllocPack.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar PjRoundTrip PjGrowUp.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes PackOwn PackReparse PackVec PackBand.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes PackOwn PackReparse PackVec.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PackBand.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_round_trip_c pj_set_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterValue WriterApp TxModel.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import PjWriteHyp round_trip_text_c.

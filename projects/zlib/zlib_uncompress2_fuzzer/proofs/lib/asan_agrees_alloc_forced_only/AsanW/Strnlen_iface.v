@@ -1,38 +1,67 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: region moved to lib/A/Prog/ATypes.v; lia's entry points first run ZArithSel's
+   hypothesis selection (Local redefinitions after its Requires); tlia likewise; Proof using lines that clear unused
+   section variables on 18 section lemmas. Addresses of this build written as names of its symbol module, Symbols.Asan,
+   with offsets; 2 definitions and lemmas that only the ck/ copies used moved to ck/C7.v. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and from
+   asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); tlia likewise; Proof using lines that clear unused section variables on 2 section lemmas.
+   Addresses of this build written as names of its symbol module, Symbols.Asan. *)
+(* Modified by Theorem Labs, 2026-12: 4 Local redefinitions of tactics from Stdlib's Zify and PreOmega and
+   from asan_agrees_alloc_forced_only's Lib/ZifyLit.v, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/Stdio_kit.v, SHA-256
+   390d7f9b390c611a62f9b98ae7c9f99456fe638081aefd0952da1e07d548b54e and
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/Strnlen_iface.v, SHA-256
+   b3da58ba2e9d8f0e485b438100c2786d9a8ec21221e5bd34dfa161cad2050251; 2 files joined in one, each a module with its old
+   name; the region round the output buffer: the place of the lock differs here; addresses, sizes and names are this
+   target's; without the part that only one build uses, which has a file of that build. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/Stdio_kitAndStrnlen_iface.v,
+   SHA-256 9b2e490e4cba471f090d03bf20db3b214e42d36e4f90024a1131c4759fde2605; one module of it, as a file of its own;
+   loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode SysStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ITree Nodes Decode
+  SysStepAndMonadX.
+Import ITree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode SysStepAndMonadX.SysStep.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import StrFun.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import Shadow StepF.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import AImg RtCells Stdio_kit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  Printf_piecesAnd4More.
+Export Printf_piecesAnd4More.StrnlenRange.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Shadow
+  StepFAndExecF.
+Import Shadow StepFAndExecF.StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require BothRuntimeState_general2And3More.
+Import BothRuntimeState_general2And3More.Stdio_kit_general.Stdio_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require AImg
+  Stdio_kitAndRtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells Stdio_kitAndRtCells.Stdio_kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
+Local Ltac zify_pre_extra ::= atop_facts.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Local Ltac StoreFast.tlia ::= gdisp_t_core ltac:(idtac; StoreFast.sf_unhide) ltac:(tlia_body).
+Local Ltac StoreFast.lia3 ::= gdisp ltac:(lia3_body).
 Section CANSEC1. Context {rc : runConstT}.
-Definition strnlen_i_entry : Z := 0x4dcc4.
+Definition strnlen_i_entry : Z := Symbols.Asan.s____interceptor_strnlen.
 Definition STRNLEN_I_DEPTH : Z := 4400.
-
-Definition strnlen_rl (n : Z) (buf : list byte) : Z :=
-  match find_byte 0 (firstn (Z.to_nat n) buf) with Some j => Z.of_nat j + 1 | None => n end.
-
-Lemma strnlen_rl_res : forall n buf, 0 <= n -> strnlen_rl n buf = Z.min (strnlen_res n buf + 1) n.
-Proof.
-  intros n buf Hn. unfold strnlen_rl, strnlen_res.
-  destruct (find_byte 0 (firstn (Z.to_nat n) buf)) as [j|] eqn:E; [|lia].
-  pose proof (find_byte_Some _ _ _ E) as [Hj _]. rewrite length_firstn in Hj. lia.
-Qed.
-
-Lemma strnlen_rl_cstr : forall n (str slack : list byte), ~ In (Z_to_bv 8 0) str -> 0 <= n ->
-  strnlen_rl n (str ++ Z_to_bv 8 0 :: slack) = Z.min (Z.of_nat (length str) + 1) n.
-Proof.
-  intros n str slack NONUL Hn. unfold strnlen_rl. destruct (Z.lt_ge_cases (Z.of_nat (length str)) n).
-  - rewrite (find_byte_cstr 0 n str slack NONUL) by lia. lia.
-  - rewrite (find_byte_cstr_short 0 n str slack NONUL) by lia. lia.
-Qed.
 
 Definition strnlen_a_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (P n : Z) (buf : list byte) (lo : Z) (m : word -> option byte) : machine_state -> Prop :=

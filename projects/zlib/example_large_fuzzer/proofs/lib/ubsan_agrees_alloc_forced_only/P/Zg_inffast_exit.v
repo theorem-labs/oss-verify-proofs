@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Zg_inffast_exit.v,
+   SHA-256 ccd30ffce588a96282531bb50919556db06e4339df2bd0c1d3c4972c8e520956, with the same code but for load lines. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Lia Bool.
@@ -79,7 +85,9 @@ Proof.
   pose proof (munch_refl [(il_S (ix_L X), il_S (ix_L X) + 40); (il_As (ix_L X) + 96, il_As (ix_L X) + 108)] m) as MUf.
   pose proof (wmono_refl psegs m) as WMf.
 
-  destruct mm as [[md [g|]]|]; cbn [brk_s brk_c] in GA, ZS; open_isA GA; open_izs ZS;
+  (* the run below does not depend on the case of mm: keep the two states
+     abstract while it runs once, and split on mm only for IMEM_intro *)
+  remember (brk_s s mm) as s1 eqn:Es1. remember (brk_c c mm) as c1 eqn:Ec1. open_isA GA. open_izs ZS.
     (zs; rewrite srliw3_small by lia; pose proof (conj (Z.div_pos (f_bits f) 8 ltac:(lia) ltac:(lia)) (Z.div_lt_upper_bound (f_bits f) 8 8 ltac:(lia) ltac:(lia))) as RQ;
      set (q := f_bits f / 8) in *;
      do 10 zs; rewrite clang_mask32 by (rewrite land7_mod8 by lia; Z.div_mod_to_equations; lia);
@@ -90,7 +98,8 @@ Proof.
      unfold ff_post, LOAD; cbn [w_s w_c w_r];
      unfold ff_fin; cbn [f_in f_out f_hold f_bits f_ob fset_in fset_bits fset_hold];
      rewrite ff_giveback_bits, zmask_ones, shiftr3_div8, !ff_avail_if by (rewrite ?land7_mod8 by lia; Z.div_mod_to_equations; lia); fold q;
-     apply IMEM_intro; inorm;
+     destruct mm as [[md [g|]]|]; cbn [brk_s brk_c] in Es1, Ec1; subst s1 c1;
+     (apply IMEM_intro; inorm;
      [ exists jf; unfold iframe_cells; inorm; exact FRM
      | exact STK
      | eexists _, _, _, _, _; unfold izs_call_cells, izs_priv_cells, Z_ZCALLOC, Z_ZCFREE; cbn [app]; inorm; close_cells ZS
@@ -102,7 +111,7 @@ Proof.
        | unfold iarrs; inorm; exact ARRS | unfold ilay_ok; inorm; exact LAY ]
      | exact IN
      | unfold iout; erewrite iout_bytes_ext by reflexivity; exact OUT
-     | assumption | exact MU | exact WM ]).
+     | assumption | exact MU | exact WM ])).
   all: rewrite le4_swrap32_add; do 3 f_equal; lia.
 Qed.
 

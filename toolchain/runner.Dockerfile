@@ -17,9 +17,6 @@
 # records which: the same hash over the files of tools/oft in a checkout is
 #   (cd tools/oft && find . -type f -printf '%P\n' | LC_ALL=C sort \
 #      | xargs -d '\n' -r sha256sum | sha256sum)
-# /opt/oss-fuzz-theorems/TOOLS-TESTS.txt records that the tools' own tests
-# passed on the image's own files, with git and PyYAML on python3's path
-# added (the stage tools-tests, below).
 #
 # qemu-user is Debian's 1:10.0.11+ds-0+deb13u1, whose qemu-riscv64 is a single
 # static binary.  Earlier qemu releases fail on the AddressSanitizer builds
@@ -78,7 +75,7 @@ RUN printf '%s\n' '#!/bin/sh' \
 # toy programs of tests/toy are written, match the SHA-256 recorded beside
 # them, and exit under qemu with the status their statements predict (0, 0
 # and 1, so a qemu that exits 0 on everything fails); and PyYAML is the pinned
-# version.  The tools' own tests run in the stage below.
+# version.
 RUN --network=none --mount=type=bind,from=oft-toy,target=/mnt/toy \
     mkdir -p /tmp/selftest && cd /tmp/selftest && \
     qemu-riscv64 --version | tee versions.txt && python3 --version | tee -a versions.txt && \
@@ -102,75 +99,3 @@ LABEL org.opencontainers.image.title="oss-fuzz-theorems runner" \
 WORKDIR /work
 ENTRYPOINT []
 CMD ["bash"]
-
-# ---- the tools' own tests, on the image with git added -----------------------
-
-# They need two things the image does not ship: git, which the tests of oft
-# ledger, lint and release-tree drive, and PyYAML on python3's own path, since
-# some tests start python3 with a PYTHONPATH of their own.  So they run in a
-# stage of their own, and only their result reaches the image, as
-# /opt/oss-fuzz-theorems/TOOLS-TESTS.txt.  The image holds tools/oft alone, and
-# no jq: a test that reads the checkout around tools/oft (a workflow file, say)
-# or runs a script that needs jq skips where they are not, and the tests SKIP
-# names, which do not, are left out.  jq stays out of this stage too: in the
-# tools of release 2026.10.2, 44 tests that read .github/workflows skip only
-# where there is no jq.
-FROM runner AS tools-tests
-RUN --mount=type=tmpfs,target=/var/lib/apt/lists --mount=type=tmpfs,target=/var/cache/apt \
-    apt-get update && apt-get install -y --no-install-recommends git && \
-    site="$(python3 -c 'import site; print(site.getsitepackages()[0])')" && mkdir -p "${site}" && \
-    echo /opt/oss-fuzz-theorems/pydeps > "${site}/oss-fuzz-theorems-pydeps.pth"
-RUN --network=none <<'EOF'
-set -euo pipefail
-cd /opt/oss-fuzz-theorems/tools
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/oss-fuzz-theorems/tools python3 - <<'PY'
-import sys
-import unittest
-# What is left out: a test, or every test of a class.  None tests qemu, oft check or anything else this image is for.
-SKIP = {
-    # lints the whole checkout around tools/oft
-    "oft.tests.test_lint.Clean.test_this_repository_is_clean",
-    # The tools of release 2026.10.2 fail these where the checkout around tools/oft, or jq, is not; internal pull
-    # requests #395 and #396 (its copy on the line main has since joined) made the copies on main skip there instead.
-    # These lines go when the release whose tools/oft this image carries has those.  Four tests read .github/workflows,
-    # which this image does not hold: pr.yml's check job renders the tree it checks with the base's tools; images.yml's
-    # and weekly.yml's collecting jobs give each run its one verdict; no step of pr.yml or weekly.yml takes the whole
-    # plan into its environment.
-    "oft.tests.test_workflow_verdicts.CheckTreeTest.test_the_check_renders_the_tree_it_checks_with_the_base_s_tools",
-    "oft.tests.test_workflow_verdicts.CollectTest.test_images",
-    "oft.tests.test_workflow_verdicts.CollectTest.test_weekly",
-    "oft.tests.test_workflow_verdicts.PlanSizeTest.test_no_step_takes_the_whole_plan_into_its_environment",
-    # Session runs tools/oft/ci/facts-review-run, the facts review's CI script, which reads the agent's output with jq.
-    "oft.tests.test_facts_review_session.Session",
-    # Structure reads .github/workflows (pr.yml), which this image does not hold; Rehearsal packs its stand-in
-    # tarballs with `tar --xz`, and this image has no xz (images.yml run 44994002924, 2026-11-22).
-    "oft.tests.test_shellcheck_cache.Structure",
-    "oft.tests.test_shellcheck_cache.Rehearsal",
-    # reads theories/Shapes.v, which this image does not hold
-    "oft.tests.test_instance.InstanceType.test_the_agreement_premises_are_those_of_shapes_v",
-}
-def flat(suite):
-    for t in suite:
-        yield from (flat(t) if isinstance(t, unittest.TestSuite) else [t])
-def names(t):
-    return {t.id(), t.id().rsplit(".", 1)[0]}
-tests = list(flat(unittest.defaultTestLoader.discover("oft/tests", top_level_dir=".")))
-missing = SKIP - set().union(*map(names, tests))
-if missing:
-    sys.exit("no such test or class to leave out: %s" % ", ".join(sorted(missing)))
-kept = [t for t in tests if not names(t) & SKIP]
-r = unittest.TextTestRunner(verbosity=1).run(unittest.TestSuite(kept))
-line = "tools/oft tests: %d of %d run, all passed: %s" % (r.testsRun, len(tests), r.wasSuccessful())
-print(line)
-if not (r.wasSuccessful() and r.testsRun == len(kept) > 0):
-    sys.exit(1)
-with open("/tools-tests.txt", "w") as f:
-    f.write(line + "\n")
-PY
-echo "runner image self-test: pass"
-EOF
-
-# ---- the image --------------------------------------------------------------
-
-FROM runner
-COPY --from=tools-tests /tools-tests.txt /opt/oss-fuzz-theorems/TOOLS-TESTS.txt

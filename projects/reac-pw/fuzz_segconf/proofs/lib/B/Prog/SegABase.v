@@ -1,3 +1,4 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* reac-pw/fuzz_segconf, ASan builds: the vocabulary that the ASan-level contracts of segconf's 34 program
    functions (lib/A/Prog/<F>_c.v) share. Statement text only: no function of the binary is proved here.
 
@@ -56,7 +57,10 @@
    a contract file writes exactly the arity it reads here. The three Contexts (fx, rc, SK) are implicit and are
    inferred at every use. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/SegABase.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
-(* Theorem Labs, 2026-11: the line above describes the copy as derived; beside that line and this one, the comments now differ from the A file's in four places: on sa_frm0, where this file cites lib/Lib/FP.v's frm0; on sa_kept, where it gives 0x857a4 as image A's; on a3_amem_slack, where it gives image B's kImgEnd 0x602000 beside image A's 0x601000; and on sa_lit, where it names reac_segconf.c's 39 literals by their .str labels where the A file gives SegInstA's address ranges of the 57. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded; its first line is now the
+   comment for machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Theorem Labs, 2026-11: the 2026-10 line describes the copy as derived; beside it and this one, the comments now differ from the A file's in four places: on sa_frm0, where this file cites lib/Lib/FP.v's frm0; on sa_kept, where it gives 0x857a4 as image A's; on a3_amem_slack, where it gives image B's kImgEnd 0x602000 beside image A's 0x601000; and on sa_lit, where it names reac_segconf.c's 39 literals by their .str labels where the A file gives SegInstA's address ranges of the 57. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -223,13 +227,13 @@ sa_heap B ly S q n \/ sa_fframe ly S q n \/ sa_img segs B q n.
    property of the arm, not of those two functions, so it is fixed here once). A caller keeps such a pointer in
    s0 across a call -- role 0x89600 `mv s0,a2` across `jal reac_segconf_find` 0x89610, split 0x89bcc
    `mv s0,a3` across `jal name_ok` 0x89d08 -- and the callee's afn_pre asks `achain ly rd sp s0 ch`
-   (lib/Reusable/YCbq.v:274), whose chain needs the words at s0 - 8 and s0 - 16 (YG00.v:370-372). The frame and
-   heap arms give it for nothing: those addresses are below alloc_ceiling, so achain_low (YCbq.v:279) applies.
+   (lib/Reusable/YCbq.v:276), whose chain needs the words at s0 - 8 and s0 - 16 (YG00.v:370-372). The frame and
+   heap arms give it for nothing: those addresses are below alloc_ceiling, so achain_low (YCbq.v:281) applies.
    The real-stack arm does not: it made only [d, d + n) present, and AR gives nothing above sp. With
-   astack_pres the walk takes achain_any with astack_rd_of_pres (YCbq.v:411, :949).
+   astack_pres the walk takes achain_any with astack_rd_of_pres (YCbq.v:413, :953).
    Every caller can supply it: the only real-stack destination in segconf is the harness's own cell passed to
    reac_segconf_role, and LLVMFuzzerTestOneInput has astack_pres at its entry
-   (lib/A/Prog/LLVMFuzzerTestOneInput_c.v:172) and keeps it across a call by astack_pres_journal (YCbq.v:951);
+   (lib/A/Prog/LLVMFuzzerTestOneInput_c.v:172) and keeps it across a call by astack_pres_journal (YCbq.v:955);
    check_absent passes out = 0; every other destination of every other contract (trim's p, name_ok's s,
    reac_box_catalogue's c, reac_declared_vlan_add's count cell, split's parent and vid at their real call site)
    is a side-stack frame slot and takes the frame arm. The conjunct also implies the presence of [d, d + n),
@@ -272,7 +276,7 @@ Definition sa_room_n (n : Z) (S : astate) : Prop := Z.of_nat (length (frames S))
 
 (* ============================ band room past a string, from where it lies ============================ *)
 (* The printf rows' family ends with cmd_args_amem (fuzz_command lib/A/Rt/RtPFCmd.v:83-88, taken by the interceptor lane's
-   FR_seg, RtPFSeg.v:169-177): each %s / %.24s argument w of a string s needs amem_range w (|s| + 8), the
+   FR_seg, RtPFSeg.v:170-178): each %s / %.24s argument w of a string s needs amem_range w (|s| + 8), the
    arithmetic application-range predicate (lib/Reusable/YG0d.v:325), which sa_addr gives only over |s| + 1. It
    needs no premise: it follows from where every contract already places the string (a G3 walk lane
    raised it as STOP #5 and withdrew it after checking image A; image B's G3 walk lane found the same). A live

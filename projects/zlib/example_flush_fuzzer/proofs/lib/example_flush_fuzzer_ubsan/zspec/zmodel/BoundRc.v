@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas HF16', HF5' and blocks_rc, which no proof uses, are taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   DeflateInv DeflateInvKeep RefDeflateHdrKit RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr4 RefDeflateHdr5
@@ -41,13 +42,6 @@ Section RC.
 
   Let DCORE := dcore ws hs PBL ILEN OCAP tot0.
 
-  Lemma HF16' : 0 <= flush < 16.
-  Proof. destruct HFL as [-> | ->]; unfold Z_NO_FLUSH, Z_FINISH; lia. Qed.
-  Lemma HF5' : flush <= 5.
-  Proof. destruct HFL as [-> | ->]; unfold Z_NO_FLUSH, Z_FINISH; lia. Qed.
-
-
-
   Lemma f2_rc : forall s, DCORE s -> cs_avail_out (ds_strm s) <> 0 ->
     (ds_status s = FINISH_STATE -> flush = Z_FINISH /\ cs_avail_in (ds_strm s) = 0) ->
     (flush = Z_NO_FLUSH -> cs_avail_in (ds_strm s) <> 0) ->
@@ -79,26 +73,6 @@ Section RC.
       { destruct HFL as [F0|FF]; [| rewrite FF, Bool.andb_false_r; reflexivity].
         replace (cs_avail_in (ds_strm s) =? 0) with false by (symmetry; apply Z.eqb_neq; exact (HIN F0)). reflexivity. }
       rewrite E3. cbv beta iota. apply CONT; [apply status_set_last_flush | exact KA0].
-  Qed.
-
-
-  Lemma blocks_rc : forall s, ZB ws hs PBL ILEN OCAP tot0 s -> ds_status s = BUSY_STATE ->
-    let '(s2, r) := blocks_body s flush in
-    match r with
-    | Some rc => rc = Z_OK /\ (ds_status s2 = FINISH_STATE -> flush = Z_FINISH)
-    | None => (flush = Z_FINISH -> ds_status s2 = FINISH_STATE) /\ (ds_status s2 = FINISH_STATE -> flush = Z_FINISH)
-    end.
-  Proof.
-    intros s Z SB. pose proof HF16' as HF16. pose proof HF5' as HF5.
-    pose proof (blocks_inv ws hs PBL ILEN OCAP tot0 TS TR HPBL flush HF16 s Z SB HF5) as [_ BP].
-    pose proof (cfunc_inv ws hs PBL ILEN OCAP tot0 TS TR HPBL flush HF16 s Z SB HF5) as [_ CP].
-    revert BP. unfold blocks_body. destruct (run_compress_func s flush) as [s1 bs].
-    destruct CP as (_ & SB1 & _ & R).
-    destruct bs; cbn [block_state_eqb orb andb].
-    - destruct (cs_avail_out (ds_strm s1) =? 0); intros _; (split; [reflexivity|]); rewrite ?status_set_last_flush, SB1; intros X; discriminate X.
-    - destruct R as (_ & _ & _ & _ & _ & NF & NNF). exfalso. destruct HFL as [F|F]; [exact (NNF F) | exact (NF F)].
-    - destruct R as (_ & _ & F4 & _). destruct (cs_avail_out _ =? 0); intros _; (split; [reflexivity | intros _; exact F4]).
-    - destruct R as (_ & _ & _ & _ & F4). intros _. split; [intros _; reflexivity | intros _; exact F4].
   Qed.
 
 End RC.

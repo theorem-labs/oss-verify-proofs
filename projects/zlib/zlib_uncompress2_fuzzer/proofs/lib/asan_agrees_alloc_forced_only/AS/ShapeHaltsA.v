@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 2 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/ShapeHaltsA.v, SHA-256
+   7572d22cf6272fde6a3ddeacc4d4bd53d0389d5d436528f520bc9088439554f0; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: one lemma that nothing uses left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,6 +17,8 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition ends_in (S : list word) (T : TSet) : Prop :=
   (forall tr code fs, T (tr ++ [ExitEv code fs]) -> In code S)
   /\ (forall tr sig fs, ~ T (tr ++ [KillEv sig fs])).
@@ -20,15 +28,6 @@ Proof.
   intros S T T' Heq [HE HK]. split.
   - intros tr code fs H. apply (HE tr code fs). apply (proj2 (Heq _)). exact H.
   - intros tr sig fs H. apply (HK tr sig fs). apply (proj2 (Heq _)). exact H.
-Qed.
-
-Lemma is_prefix_snoc_inv {A} : forall (l : list A) x evs,
-  is_prefix (l ++ [x]) evs -> exists evs', evs = (l ++ [x]) ++ evs'.
-Proof.
-  induction l as [|y l IH]; intros x evs H; cbn in *.
-  - destruct evs as [|e evs]; cbn in H; [contradiction|]. destruct H as [-> _]. exists evs. reflexivity.
-  - destruct evs as [|e evs]; cbn in H; [contradiction|]. destruct H as [-> H].
-    destruct (IH x evs H) as [evs' ->]. exists evs'. reflexivity.
 Qed.
 
 Lemma ends_in_alt_emit : forall S (I : Type) (evs : I -> list event) (T : I -> TSet) i,
@@ -55,7 +54,7 @@ Definition halts_pre (S : list word) (c : config) : Prop :=
 
 Theorem realizes_must_exit : forall S c T,
   realizes segs c T -> ends_in S T -> halts_pre S c -> must_exit_in_at_cfg alloc_forced_cfg segs S c.
-Proof.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
   intros S c T H. induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq]; intros Hend Hpre.
   - destruct Hnode as [Hstep Hinv].
     pose proof (sstep_cfg_not_halted segs alloc_forced_cfg c (evs i0) (SNext (nx i0)) (Hstep i0)) as Hnone.
@@ -79,6 +78,7 @@ Qed.
 
 Corollary realizes_must_exit_init : forall S c T,
   realizes segs c T -> ends_in S T -> m_halted (cfg_model c) = None -> must_exit_in_at_cfg alloc_forced_cfg segs S c.
-Proof. intros S c T H He Hn. apply (realizes_must_exit S c T H He). left. exact Hn. Qed.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros S c T H He Hn. apply (realizes_must_exit S c T H He). left.
+  exact Hn. Qed.
 
 End WithSegs.

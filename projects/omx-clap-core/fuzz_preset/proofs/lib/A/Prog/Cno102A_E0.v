@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/AU/Prog/Ent102L0B.v, with its module paths and module names changed; 543 of its 737 lines of code are new or changed and 936 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): segment CA0 of
    the re-walk of check_no_overread (cno) against the text tcheck_no_overread_specX: the entry (A' 0x81904) to the
    cut CN_POISON (+160), with the class-3 fake frame of __asan_stack_malloc_3 (+112). FREE-PIECES-102 Part 7
@@ -64,6 +66,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image-free facts ---- *)
 (* the state program of __asan_stack_malloc_<cid> (YG00.v stack_malloc), inverted (A/FCm3r.v:306's lemma and proof,
    copied: that file is an old-pin image file) *)

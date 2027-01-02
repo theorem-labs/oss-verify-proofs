@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma link_op_lt16, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms.
@@ -111,14 +112,6 @@ Lemma code_bits_bound : forall e, 0 <= code_bits e < 256.
 Proof. intros e. unfold code_bits. change 255 with (Z.ones 8). apply land_ones_bound. lia. Qed.
 Lemma code_val_bound : forall e, 0 <= code_val e < 65536.
 Proof. intros e. unfold code_val. change 65535 with (Z.ones 16). apply land_ones_bound. lia. Qed.
-Lemma link_op_lt16 : forall e, Z.land (code_op e) 240 = 0 -> code_op e < 16.
-Proof.
-  intros e H. pose proof (code_op_bound e) as [H0 H1].
-  assert (E : code_op e = Z.land (code_op e) 255).
-  { unfold code_op. rewrite <- Z.land_assoc. reflexivity. }
-  rewrite E. replace 255 with (Z.lor 240 15) by reflexivity. rewrite Z.land_lor_distr_r, H, Z.lor_0_l.
-  change 15 with (Z.ones 4). pose proof (land_ones_bound (code_op e) 4 ltac:(lia)) as H2. cbn in H2. lia.
-Qed.
 
 Definition zupto (n : Z) : list Z := map Z.of_nat (seq 0 (Z.to_nat n)).
 Lemma zupto_spec : forall n i, In i (zupto n) <-> 0 <= i < n.
@@ -471,4 +464,3 @@ Ltac am_red :=
 Ltac am_red_in H :=
   lazy beta iota zeta delta [abind aret gs gc gr us ur uc aleave areturn amodify agets aget aput wset_s wset_r wset_c
                              set_mode set_msg go_bad set_adler_check BITS HOLD DROPBITS INITBITS BYTEBITS] in H.
-

@@ -21,9 +21,17 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import Ledger p
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import grow_c parse_string_c fuzz_free_c parse_value_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import parse_items_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require PvGlue.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 Local Notation calls := PjGrammar.calls (only parsing).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pi_mkR_of : forall x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25
     x26 x27 x28 x29 x30 x31 R,
   xregs_eqv (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25
@@ -205,8 +213,8 @@ Lemma pi_rest_len : forall tb text len p, Z.of_nat (length tb) = len -> text <= 
   Z.of_nat (length (rest_at tb text p)) = text + len - p.
 Proof. intros tb text len p H Hp. unfold rest_at, zb. rewrite length_map, length_skipn. lia. Qed.
 
-Lemma pi_mrd_eq : forall segs (m m' : word -> option byte) x, m' x = m x -> lib.Lib.Mem.mrd segs m' x = lib.Lib.Mem.mrd segs m x.
-Proof. intros segs m m' x E. unfold lib.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
+Lemma pi_mrd_eq : forall segs (m m' : word -> option byte) x, m' x = m x -> OSSVerify.Common.Lib.Mem.mrd segs m' x = OSSVerify.Common.Lib.Mem.mrd segs m x.
+Proof. intros segs m m' x E. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
 
 Lemma pi_wr_stk : forall segs m lo hi a n, stk segs m lo hi -> lo <= a -> a + n <= hi -> 0 <= n -> wr_at segs m a n.
 Proof. intros segs m lo hi a n (H0 & H1 & H) Ha Hn Hn0. split; [lia|]. split; [lia|]. intros i Hi. exact (proj1 (H (a + i) ltac:(lia))). Qed.
@@ -1438,9 +1446,9 @@ Proof.
   intros i Hi. rewrite pi_ok_skip, (OK i Hi). reflexivity.
 Qed.
 
-Lemma pi_ro_img : forall x : word, lib.Lib.Mem.ro_addr segs x = true -> in_img B (bv_unsigned x).
+Lemma pi_ro_img : forall x : word, OSSVerify.Common.Lib.Mem.ro_addr segs x = true -> in_img B (bv_unsigned x).
 Proof.
-  intros x H. unfold lib.Lib.Mem.ro_addr in H. rewrite pi_seg in H.
+  intros x H. unfold OSSVerify.Common.Lib.Mem.ro_addr in H. rewrite pi_seg in H.
   destruct (find_segment rsegs (bv_unsigned x) 1) as [s|] eqn:F; [|discriminate].
   destruct (rk_fs_some _ _ _ _ F) as (Hin & H1 & H2). apply (rk_seg_img pi_seg s _ Hin). lia.
 Qed.
@@ -2297,7 +2305,7 @@ Proof.
     destruct (Z_lt_le_dec x (v + 40)) as [A1|A1]; destruct (Z_lt_le_dec x (v + 48)) as [A2'|A2'];
     destruct (Z_lt_le_dec x q) as [A3|A3]; destruct (Z_lt_le_dec x (q + 8)) as [A4|A4];
     destruct (Z_lt_le_dec x (q + 16)) as [A5|A5]; destruct (Z_lt_le_dec x (q + 20)) as [A6|A6];
-    first [lia | exfalso; apply Ho; repeat split; lia]. }
+    first [(clear - Ho; lia) | exfalso; apply Ho; repeat split; lia]. }
   assert (OUT : forall x, ~ (v + 40 <= x < v + 48) -> ~ (q <= x < q + 24) ->
              outside [(v + 40, v + 48); (q, q + 8); (q + 16, q + 20)] x).
   { intros x H1 H2. cbn [outside]. split; [lia|]. split; [lia|]. split; [lia | exact I]. }
@@ -3035,12 +3043,12 @@ Proof using All.
     pose proof (pi_text_new vL vA vm vmd _ _ RP KB1 KB2) as TN.
     destruct (Z_le_gt_dec (text + len) vsl) as [Ha|Ha]; [right; exact Ha|].
     destruct (Z_le_gt_dec (vsl + 56) text) as [Hb|Hb]; [left; exact Hb|].
-    exfalso. apply (TN (Z.max text vsl - text) ltac:(lia)). lia. }
+    exfalso. apply (TN (Z.max text vsl - text) ltac:((clear - PLT TP0 Ha; lia))). lia. }
   assert (DJ2 : Frame.disjoint_from [(q, q + 24); (text, text + len); (vsl, vsl + 56)]
                   (spZ vR - PARSE_VALUE_K (S d)) (PARSE_VALUE_K (S d))).
-  { cbn [Frame.disjoint_from]. rewrite SP. unfold pi_f. lia. }
+  { cbn [Frame.disjoint_from]. rewrite SP. unfold pi_f. clear - KV LT KR HAC DJ; lia. }
   assert (CNTv : cnt0 + Z.of_nat (calls vtr) + 2 * Z.of_nat (length (rest_at tb text vP)) + 2 < 2 ^ 64 - 1)
-    by (pose proof CNT; pose proof vCB as CB; unfold pi_x in CB; lia).
+    by (pose proof CNT; pose proof vCB as CB; unfold pi_x in CB; (clear - H CB; lia)).
   assert (ROOMv : room_run RF (rf_run RF b0 vtr) (snd (fst (jr_value jr_strtod (S d) (rest_at tb text vP) []))))
     by (pose proof vROOM as RM; unfold jval in RM; exact (pi_room_bind RF _ _ _ _ _ RM)).
   eapply SR_bind.
@@ -3105,7 +3113,7 @@ Proof using All.
       * exact WNr.
       * lia.
       * lia.
-      * cbn [disjoint_from]. unfold pi_f. lia.
+      * cbn [disjoint_from]. unfold pi_f. clear - KP DJ; lia.
     + intros ms' (can & HQ & EQV). destruct HQ as (m3 & -> & CH3 & BV3).
       rewrite <- pi_seg. eapply pi_ret; [exact EQV|]. intros R' RPF R10F. left.
       exact (v_arm_fail fx2 L2 A2 regs2 mem2 md2 Lam2 peak2 cnt2 fail2 tv _ Dv m3 R' FZ2 FK2 RP2 RD2 LG2 JV' CN2 FA2 PL2 HP2 NL2
@@ -3252,7 +3260,7 @@ Proof.
     destruct (ledger_block_present B API Lc Ac m mdc Lamc _ _ _ kids _ (a - kids) M LG KL ltac:(lia)) as (b & Hb).
     replace (kids + (a - kids)) with a in Hb by lia.
     split; [unfold wview, wa; rewrite Hb; discriminate|].
-    exists b. unfold lib.Lib.Mem.mrd, wa. rewrite Hb. reflexivity. }
+    exists b. unfold OSSVerify.Common.Lib.Mem.mrd, wa. rewrite Hb. reflexivity. }
   assert (NI : forall i, 0 <= i < 56 -> ~ in_img B (kids + 56 * Z.of_nat n + i)).
   { intros i Hi. replace (kids + 56 * Z.of_nat n + i) with (kids + (56 * Z.of_nat n + i)) by lia.
     exact (ledger_block_not_img B Lc Ac m Lamc _ _ _ kids (56 * Z.of_nat cap) (56 * Z.of_nat n + i) LG KL ltac:(lia)). }
@@ -3283,7 +3291,8 @@ Proof.
     destruct (pi_lam_disj Lc Ac m mdc Lamc _ _ _ a k _ _ M LG Hb KL Hne); lia. }
   assert (HWA : forall x, 0 <= x < 2 ^ 64 -> ~ outside [(kids + 56 * Z.of_nat n, kids + 56 * Z.of_nat n + 56)] x ->
                   ~ in_img B x /\ ~ owned B Lc Ac x /\ (pi_E0 x \/ pi_fresh x)).
-  { intros x Hx Ho. cbn [outside] in Ho. assert (Hs : kids + 56 * Z.of_nat n <= x < kids + 56 * Z.of_nat n + 56) by tauto.
+  { intros x Hx Ho. cbn [outside] in Ho. assert (Hs : kids + 56 * Z.of_nat n <= x < kids + 56 * Z.of_nat n + 56) by
+  (clear - Ho; tauto).
     split; [replace x with (kids + 56 * Z.of_nat n + (x - (kids + 56 * Z.of_nat n))) by lia; apply NI; lia|].
     split.
     - pose proof LG as (_ & _ & _ & _ & _ & LF). rewrite Forall_forall in LF.
@@ -4230,7 +4239,7 @@ Proof using All.
       + left. split; [exact Er|]. split; [exact EL|]. split; [exact PJ2|].
         split.
         { intros x Hx0 _ Hx. destruct (HFr x Hx) as (F1 & F2). split; [|exact F2].
-          split; [lia|]. split; [exact F1|]. intros p n Hp Hpx.
+          split; [(clear - HLo Hx0 Hx; lia)|]. split; [exact F1|]. intros p n Hp Hpx.
           exact (F2 (ptr_addr L0 p) n (pi_blk_keep _ _ _ _ _ _ RP (rk_blk_of_user L0 A0 p n Hp)) Hpx). }
         exists [EAlloc (S Qn); EFree (S Qn)], (skipn (S (calls str)) pi_ok).
         split.
@@ -4320,7 +4329,7 @@ Proof.
               (map fst (rev acc)) Di).
   { intros m' CH.
     assert (CH' : chg [(v + 40, v + 48); (q, q + 8); (q + 16, q + 20)] m m')
-      by (eapply chg_weaken; [|exact CH]; intros z Hz; cbn [outside] in Hz |- *; tauto).
+      by (eapply chg_weaken; [|exact CH]; intros z Hz; cbn [outside] in Hz |- *; (clear - Hz; tauto)).
     destruct (pi_kA3 Lc Ac m mdc Lamc _ _ _ m' D RP RD LG PERM NB FR AUX CH') as (RP' & RD' & LG' & FR' & AUX' & _).
     pose proof CH as (MU & WM & _).
     assert (MBq : forall y, 0 <= y < 2 ^ 64 -> ~ (q <= y < q + 8) -> pis_same segs m m' y).
@@ -4337,19 +4346,19 @@ Proof.
     - lia.
     - intros a k Hak. exact (pis_open_lblk segs m (lin Lamc) v o num kids keys _ _ _ _ Di PO a k Hak).
     - intros y [Hy|[(Eo & Hy)|((a & k) & Hb & Hy)]].
-      + rewrite length_map, length_rev, LA in Hy. apply MBq; lia.
+      + rewrite length_map, length_rev, LA in Hy. apply MBq; (clear - LT KR1 KR2 HC Hy HAC KP QS; lia).
       + rewrite length_map, length_rev, LA in Hy.
         assert (YS : In (keys, 8 * Z.of_nat cap) Lamc).
         { apply (pis_open_incl segs m Lamc v o num kids keys _ _ _ _ Di PO). apply in_or_app. left.
           unfold pis_slots, kids_blk, keys_blk. rewrite Eo, (proj2 (Z.eqb_neq (Z.of_nat cap) 0)) by lia.
           cbn. right. left. reflexivity. }
         destruct (ledger_block_range B API Lc Ac m mdc Lamc _ _ _ _ _ M LG YS) as (Y1 & Y2 & _).
-        apply MBq; lia.
+        apply MBq; (clear - LT HC Hy Y1 Y2 HAC KP QS; lia).
       + unfold pj_holds in Hy; cbn [fst snd] in Hy.
         assert (HbL : In (a, k) Lamc)
           by (apply (pis_open_incl segs m Lamc v o num kids keys _ _ _ _ Di PO); apply in_or_app; right; exact Hb).
         destruct (ledger_block_range B API Lc Ac m mdc Lamc _ _ _ a k M LG HbL) as (Y1 & Y2 & _).
-        apply MBq; lia. }
+        apply MBq; (clear - HC Hy Y1 Y2 HAC KP QS; lia). }
   unfold pi_frm in FR.
   rewrite pi_seg.
   eapply rk_kA; [exact Hh | exact Hl | |].
@@ -4504,11 +4513,11 @@ Proof.
   assert (INW : forall x, ~ outside W x ->
              spZ regs0 - 80 <= x < spZ regs0 \/ v <= x < v + 4 \/ q <= x < q + 8 \/ q + 16 <= x < q + 20).
   { intros x Ho.
-    destruct (Z_le_gt_dec (spZ regs0 - 80) x); [destruct (Z_lt_ge_dec x (spZ regs0)); [left; lia|]|];
+    destruct (Z_le_gt_dec (spZ regs0 - 80) x); [destruct (Z_lt_ge_dec x (spZ regs0)); [left; (clear - l l0; lia)|]|];
     (destruct (Z_le_gt_dec v x); [destruct (Z_lt_ge_dec x (v + 4)); [right; left; lia|]|]);
     (destruct (Z_le_gt_dec q x); [destruct (Z_lt_ge_dec x (q + 8)); [right; right; left; lia|]|]);
     (destruct (Z_le_gt_dec (q + 16) x); [destruct (Z_lt_ge_dec x (q + 20)); [right; right; right; lia|]|]);
-    exfalso; apply Ho; unfold W; cbn [outside]; repeat split; lia. }
+    exfalso; apply Ho; unfold W; cbn [outside]; repeat split; (clear - g g0 g1 g2; lia). }
   assert (MB : forall x, 0 <= x < 2 ^ 64 -> ~ (spZ regs0 - 80 <= x < spZ regs0) -> ~ (v <= x < v + 4) ->
                  ~ (q <= x < q + 24) -> pis_same segs mem0 m' x).
   { intros x Hx H1 H2 H3. assert (Ho : outside W x) by (unfold W; cbn [outside]; repeat split; lia).

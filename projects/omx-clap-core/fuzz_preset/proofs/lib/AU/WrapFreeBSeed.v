@@ -1,15 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image B (asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43; relocated from pin f8f98a95bc52 by alreloc c4338d099cfb8025), the
    SEED of the FREE interceptor walk over ARcf: the symbolic state at __wrap_free's first instruction
-   (B 0x53820, YImgCellsB.B_WRAP_FREE_PC) from acall_pre_cf (YG0dcf.v:221-250), TfibSyms B and the pointer's range
+   (B 0x53820, YImgCellsB.B_WRAP_FREE_PC) from acall_pre_cf (YG0dcf.v:223-252), TfibSyms B and the pointer's range
    (a0 < 2 ^ 47, which every free argument meets: PNull is 0 and a live block lies below ASAN_CEIL,
    YGcfBlockRange.block_user_range_cf).
    Ported BY STATEMENT from YFg3.v:110-249 (cgif's free-NULL site, its seed of YFgn.SS0 from acall_pre over ARm),
    in the cf form of lib/AU/WrapMallocBSeed.v (the malloc walk's seed):
    - the region list and the facts are YFgn.REG0 / YFgn.FFN (YFgn.v:60-85) unchanged;
    - the environment XWf is YFgn.XW (YFgn.v:41-42; free's trace, call_trace at B_INTERCEPTOR_FREE_PC_OFF_138) with
-     atom 37 (aIM) the internal allocator's map slot of the pointer, IMf p = YFgi.IMv p (YFgi.v:42), in place of the
+     atom 37 (aIM) the internal allocator's map slot of the pointer, IMf p = YFgi.IMv p (YFgi.v:44), in place of the
      slot of 0 (YFgn's a0 = 0 arm): the walk is one script for PNull and for a block;
    - SS0f is YFgn.SS0 (YFgn.v:86) without the a0 = 0 pin;
    - the proofs read ARmcf / ALedger_cf through WrapBKit.v (cf_const_lookup, cf_const_lookup_sym, cf_cell_state,
@@ -42,7 +45,7 @@ Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* YFgn.v:39-43 with aIM the pointer's map slot (YFgi.v:42). *)
+(* YFgn.v:39-43 with aIM the pointer's map slot (YFgi.v:44). *)
 Definition IMf (p : Z) : Z := B_INTERNAL_ALLOC_PLACEHOLDER_CELL + 8 * (p / 2 ^ 32).
 Definition XWf (ly : alayout) (regs : bvmap 5 word) (ch : list (Z * Z * Z)) : list word :=
 [ w64 (ly_T ly); w64 (ly_C ly); w64 (ly_space ly); w64 (ly_top ly); w64 (YFgn.LENv ly regs ch);

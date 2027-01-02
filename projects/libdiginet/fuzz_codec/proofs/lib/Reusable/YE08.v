@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/YE08.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YE08.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma step_sb_at of common/Reusable/YK0v.v is named in full, because the
+   target has a YK0v.v of its own. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -179,7 +181,7 @@ MachineOk (mkst regs (v_addi pc 4) (memk (k + 1)) rom).
 Proof.
 intros regs pc rom w rs1 rs2 imm k k0 v Hf He Hd Hrs1 Hk Hrs2 Hb Hk0 Hk1.
 rewrite <- (memk_extend1 k) by lia.
-eapply YK0v.step_sb_at; [exact Hf | exact He | exact Hd | | exact Hrs2 | exact Hb |].
+eapply OSSVerify.Common.Reusable.YK0v.step_sb_at; [exact Hf | exact He | exact Hd | | exact Hrs2 | exact Hb |].
 - rewrite Hrs1, at_addi, Hk. reflexivity.
 - apply wr_dst; cbn; lia.
 Qed.

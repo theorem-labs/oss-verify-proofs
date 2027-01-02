@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma LI_start, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   ZChecksum AdlerModel DeflateInv DeflateInvKeep DeflInvTally DeflInvCore RefDeflateRel RefDeflatePost DeflInitLib DeflInvInit
@@ -62,19 +63,5 @@ Section DATA.
     li_ain : 0 <= cz_avail_in c <= 1;
     li_in : cz_next_in c + cz_avail_in c <= zlength d;
     li_len : arr_len compr = cb (zlength d) }.
-
-
-
-
-
-
-
-
-  Lemma LI_start : LI ds0 (mkCZS 0 0 0 0 (zr_strm zr0)) (zero_buf (cb (zlength d))).
-  Proof.
-    constructor; cbn [cz_next_in cz_next_out cz_z cz_avail_in]; [exact DB_ds0 | lia | lia |].
-    unfold zero_buf. rewrite arr_len_make. unfold cb. pose proof (cb_budget_le (zlength d) ltac:(lia)). unfold cb_budget in H. lia.
-  Qed.
-
 
 End DATA.

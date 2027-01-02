@@ -25,6 +25,11 @@ Ltac OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib.Step.sim
   rewrite ?length_le8, ?length_le4, ?length_le2, ?length_le1;
   try match goal with |- context [length (_ ++ _)] => rewrite !length_app end; cbn [length].
 
+(* lia case-splits on every disjunctive arithmetic fact in the context (x <> y, A \/ B, A -> B):
+   k such facts cost up to 2^k linear problems per lia call, and the steps below call lia hundreds
+   of times. Drop the Z disequalities once the proof no longer needs them. *)
+Local Ltac drop_neq := repeat match goal with H : ~ (@eq Z _ _) |- _ => clear H end.
+
 Lemma shr30_small : forall a, 0 <= a < 1073741824 -> a ≫ 30 = 0.
 Proof.
   intros a [H1 H2]. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 30) with 1073741824. apply Z.div_small. lia.
@@ -250,7 +255,7 @@ Proof.
   pose proof XO as XO'.
   itl_open HL; subst x26 x20 x9 x30 x21 x16 x29 x22 x31 x25; destruct XO as [XLO XAS XWIN XCO ARRS LAY]; unfold Z_ITABLE_STACK in XLO.
   assert (PA : 0 < il_As (tx_L X) + 1384 + 4 * next) by lia. assert (PB : il_As (tx_L X) + 1384 + 4 * next < 2 ^ 62) by lia.
-  assert (DR : drop = 0 \/ drop = root) by (revert Hdp; destruct (drop =? 0) eqn:E; intro H; [left; apply Z.eqb_eq in E; exact E | right; exact H]).
+  assert (DR : drop = 0 \/ drop = root) by (revert Hdp; destruct (drop =? 0) eqn:E; intro H; [left; apply Z.eqb_eq in E; exact E | right; exact H]). clear Hdp.
   pose proof (pow2_root_bounds root Rroot) as Pr. pose proof (land_le_r huff (2 ^ root - 1) ltac:(lia)) as Rlm.
   unfold sub_post. cbv zeta.
   unfold PC_IT_NEXT at 1. zs. br_cases K1.
@@ -286,8 +291,9 @@ Proof.
           rewrite (land_ones64 low) in K2 by lia. rewrite bv_swrap32_id in K2 by lia. rewrite (land_ones64 (low + 0)) in K2 by lia.
           apply K2. rewrite E. lia. }
       replace (Z.land huff (2 ^ root - 1) =? low) with false by (symmetry; apply Z.eqb_neq; exact NEL). cbn [negb].
+      specialize (SUBOK ltac:(lia) NEL). clear NEL Rlow.
       br_cases K4.
-      * repeat zs. br_cases K5.
+      * clear DR. repeat zs. br_cases K5.
         -- exfalso. lia.
         -- repeat zs. br_cases K6.
            ++ exfalso. exact (trap_ones6 _ _ PA PB (shr_mask_nonneg _) (shr_mask_bound _) K6).
@@ -308,7 +314,7 @@ Proof.
                        destruct (Z.ltb_spec0 (used + 2 ^ (len - root)) 853) as [H | H]; [exact H | exfalso].
                        apply K10. replace (used + 2 ^ (len - root) <? 853) with false by (symmetry; apply Z.ltb_nlt; lia).
                        vm_compute; try reflexivity. }
-                     repeat zs. br_cases K11.
+                     drop_neq. repeat zs. br_cases K11.
                      + rewrite (mask_ones_sum (len - root) used) in K11 by lia.
                        apply evt_done. unfold used_post. cbv zeta. cbv beta.
                        rewrite (proj1 (k11_iff (tx_ty X) _ Hu0 HLk) K11). cbv iota.
@@ -334,7 +340,8 @@ Proof.
                                { destruct (it_not_enough (tx_ty X) (used + 2 ^ (len - root))) eqn:Eq; [| reflexivity].
                                  exfalso. exact (proj2 (k11_iff (tx_ty X) _ Hu0 HLk) Eq K11). }
 
-                               pose proof (SUBOK ltac:(lia) NEL ltac:(rewrite it_subtable_curr_eq by lia; cbn [curr_rec]; rewrite curr_step_small' by lia; replace (len - root + root <? max) with false by (symmetry; apply Z.ltb_ge; lia); cbn [fst]; exact Hne)) as ENT0.
+                               pose proof (SUBOK ltac:(rewrite it_subtable_curr_eq by lia; cbn [curr_rec]; rewrite curr_step_small' by lia; replace (len - root + root <? max) with false by (symmetry; apply Z.ltb_ge; lia); cbn [fst]; exact Hne)) as ENT0.
+                               clear SUBOK HLk. drop_neq.
                                repeat zs. rewrite Z.shiftl_mul_pow2 by lia.
                                set (idx := tx_table X + Z.land huff (2 ^ root - 1)) in *.
                                set (A := il_As (tx_L X) + 1384) in *.
@@ -399,7 +406,7 @@ Proof.
                        destruct (Z.ltb_spec0 (used + 2 ^ c) 853) as [H | H]; [exact H | exfalso].
                        apply K10. replace (used + 2 ^ c <? 853) with false by (symmetry; apply Z.ltb_nlt; lia).
                        vm_compute; try reflexivity. }
-                     repeat zs. br_cases K11.
+                     drop_neq. repeat zs. br_cases K11.
                      + rewrite (mask_ones_sum c used) in K11 by lia.
                        apply evt_done. unfold used_post. cbv zeta. cbv beta.
                        rewrite (proj1 (k11_iff (tx_ty X) _ Hu0 HLk) K11). cbv iota.
@@ -425,7 +432,8 @@ Proof.
                                { destruct (it_not_enough (tx_ty X) (used + 2 ^ c)) eqn:Eq; [| reflexivity].
                                  exfalso. exact (proj2 (k11_iff (tx_ty X) _ Hu0 HLk) Eq K11). }
 
-                               pose proof (SUBOK ltac:(lia) NEL ltac:(rewrite it_subtable_curr_eq by lia; exact Hne)) as ENT0.
+                               pose proof (SUBOK ltac:(rewrite it_subtable_curr_eq by lia; exact Hne)) as ENT0.
+                               clear SUBOK HLk. drop_neq.
                                repeat zs. rewrite Z.shiftl_mul_pow2 by lia.
                                set (idx := tx_table X + Z.land huff (2 ^ root - 1)) in *.
                                set (A := il_As (tx_L X) + 1384) in *.
@@ -479,7 +487,7 @@ Proof.
                  { exfalso. lia. }
                  { repeat zs. cbn [negb]. br_cases K9.
                    { assert (Hd0 : drop = root) by (destruct DR as [D0|D0]; [exfalso; subst drop; first [apply K4; reflexivity | apply K4; vm_compute; reflexivity | (revert K4; vm_compute; intro H; apply H; reflexivity) | (revert K4; vm_compute; tauto) | (revert K4; cbn; lia)] | exact D0]).
-                     rewrite Hd0 in *. clear Hd0.
+                     rewrite Hd0 in *. clear Hd0 DR.
                    rewrite it_subtable_curr_eq by lia. cbn [curr_rec]. rewrite curr_step_small' by lia. replace (len - root + root <? max) with false by (symmetry; apply Z.ltb_ge; lia). cbn [fst]. repeat zs. br_cases K10.
                    { apply evt_done. unfold used_post. cbv zeta. cbv beta. 
                      rewrite (mask_ones_sum (len - root) used) in K10 by lia.
@@ -492,7 +500,7 @@ Proof.
                        destruct (Z.ltb_spec0 (used + 2 ^ (len - root)) 853) as [H | H]; [exact H | exfalso].
                        apply K10. replace (used + 2 ^ (len - root) <? 853) with false by (symmetry; apply Z.ltb_nlt; lia).
                        vm_compute; try reflexivity. }
-                     repeat zs. br_cases K11.
+                     drop_neq. repeat zs. br_cases K11.
                      + rewrite (mask_ones_sum (len - root) used) in K11 by lia.
                        apply evt_done. unfold used_post. cbv zeta. cbv beta.
                        rewrite (proj1 (k11_iff (tx_ty X) _ Hu0 HLk) K11). cbv iota.
@@ -518,7 +526,8 @@ Proof.
                                { destruct (it_not_enough (tx_ty X) (used + 2 ^ (len - root))) eqn:Eq; [| reflexivity].
                                  exfalso. exact (proj2 (k11_iff (tx_ty X) _ Hu0 HLk) Eq K11). }
 
-                               pose proof (SUBOK ltac:(lia) NEL ltac:(rewrite it_subtable_curr_eq by lia; cbn [curr_rec]; rewrite curr_step_small' by lia; replace (len - root + root <? max) with false by (symmetry; apply Z.ltb_ge; lia); cbn [fst]; exact Hne)) as ENT0.
+                               pose proof (SUBOK ltac:(rewrite it_subtable_curr_eq by lia; cbn [curr_rec]; rewrite curr_step_small' by lia; replace (len - root + root <? max) with false by (symmetry; apply Z.ltb_ge; lia); cbn [fst]; exact Hne)) as ENT0.
+                               clear SUBOK HLk. drop_neq.
                                repeat zs. rewrite Z.shiftl_mul_pow2 by lia.
                                set (idx := tx_table X + Z.land huff (2 ^ root - 1)) in *.
                                set (A := il_As (tx_L X) + 1384) in *.
@@ -563,7 +572,7 @@ Proof.
                                  all: try (rewrite (mask_sum2 (len - root) used) by lia; reflexivity).
                                  all: try itm_close. all: apply (Z.lt_irrefl 0). } } } } } } }
                    { assert (Hd0 : drop = root) by (destruct DR as [D0|D0]; [exfalso; subst drop; first [apply K4; reflexivity | apply K4; vm_compute; reflexivity | (revert K4; vm_compute; intro H; apply H; reflexivity) | (revert K4; vm_compute; tauto) | (revert K4; cbn; lia)] | exact D0]).
-                     rewrite Hd0 in *. clear Hd0.
+                     rewrite Hd0 in *. clear Hd0 DR.
                      { zs. zs. rewrite sllw_1 by lia. zs. zs.
                      rewrite it_subtable_curr_eq by lia.
                      pose proof (curr_rec_bound cnt root max 16 (len - root) (2 ^ (len - root)) ltac:(lia) ltac:(lia) ltac:(lia)) as CB.
@@ -585,7 +594,7 @@ Proof.
                        destruct (Z.ltb_spec0 (used + 2 ^ c) 853) as [H | H]; [exact H | exfalso].
                        apply K10. replace (used + 2 ^ c <? 853) with false by (symmetry; apply Z.ltb_nlt; lia).
                        vm_compute; try reflexivity. }
-                     repeat zs. br_cases K11.
+                     drop_neq. repeat zs. br_cases K11.
                      + rewrite (mask_ones_sum c used) in K11 by lia.
                        apply evt_done. unfold used_post. cbv zeta. cbv beta.
                        rewrite (proj1 (k11_iff (tx_ty X) _ Hu0 HLk) K11). cbv iota.
@@ -611,7 +620,8 @@ Proof.
                                { destruct (it_not_enough (tx_ty X) (used + 2 ^ c)) eqn:Eq; [| reflexivity].
                                  exfalso. exact (proj2 (k11_iff (tx_ty X) _ Hu0 HLk) Eq K11). }
 
-                               pose proof (SUBOK ltac:(lia) NEL ltac:(rewrite it_subtable_curr_eq by lia; exact Hne)) as ENT0.
+                               pose proof (SUBOK ltac:(rewrite it_subtable_curr_eq by lia; exact Hne)) as ENT0.
+                               clear SUBOK HLk. drop_neq.
                                repeat zs. rewrite Z.shiftl_mul_pow2 by lia.
                                set (idx := tx_table X + Z.land huff (2 ^ root - 1)) in *.
                                set (A := il_As (tx_L X) + 1384) in *.

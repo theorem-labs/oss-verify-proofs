@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 12 lemmas that no proof uses are taken out, and so are 19 sections in which
+   nothing else is left. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -93,8 +95,6 @@ Proof. reflexivity. Qed.
 
 End FXG.
 Ltac mstep1 lem := rewrite abind_run; rewrite lem; cbv beta iota.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac irnorm := cbv beta iota delta [irset_next irset_have irset_put irset_left irset_hold irset_bits irset_in irset_out irset_ret
                                    w_s w_c w_r wset_s wset_c wset_r];
                cbn [ir_next ir_have ir_put ir_left ir_hold ir_bits ir_in ir_out ir_ret].
@@ -180,13 +180,6 @@ Lemma icset_msg_facts : forall c m,
   /\ ic_msg (icset_msg c m) = m.
 Proof. intros c m. destruct c. repeat split; reflexivity. Qed.
 
-Lemma wrap8_range : forall x, 0 <= wrap8 x < 256.
-Proof. intros x. unfold wrap8. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. apply Z.mod_pos_bound. lia. Qed.
-Lemma le1_wrap8 : forall x, Z_to_le_bytes 1 x = Z_to_le_bytes 1 (wrap8 x).
-Proof.
-  intros x. unfold wrap8. cbn. f_equal. apply bv_eq. rewrite !Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 8) with 256.
-  change 255 with (Z.ones 8). rewrite Z.land_ones by lia. change (2 ^ 8) with 256. rewrite Z.mod_mod by lia. reflexivity.
-Qed.
 Lemma wrap8_mod : forall x, wrap8 x = x mod 256.
 Proof. intros x. unfold wrap8. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. reflexivity. Qed.
 Lemma wrap32_pred : forall x, 0 < x < 2 ^ 32 -> wrap32 (x - 1) = x - 1.
@@ -205,9 +198,6 @@ Ltac open_ictx C :=
   pose proof (ic_d_IP _ C) as CIP; pose proof (ic_d_IW _ C) as CIW; pose proof (ic_d_PW _ C) as CPW;
   pose proof (ic_sp47 _ C) as Csp47; pose proof (ic_Sbelow _ C) as CSb;
   unfold INF_FRAME, INF_SCRATCH, IMG6_TOP in Csp, CfZ, CfS, CfI, CfP, CfW, CSb.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_lmem HM :=
   pose proof (lm_rod _ _ _ HM) as Mrod; pose proof (lm_sc _ _ _ HM) as Msc; pose proof (lm_lens _ _ _ HM) as Mlens;
   pose proof (lm_work _ _ _ HM) as Mwork; pose proof (lm_codes _ _ _ HM) as Mcodes; pose proof (lm_win _ _ _ HM) as Mwin;
@@ -217,26 +207,14 @@ Ltac open_lmem HM :=
   pose proof (lm_map_P _ _ _ HM) as Mmap_P; pose proof (lm_map_W _ _ _ HM) as Mmap_W;
   cbn [w_s w_c w_r] in Mrod, Msc, Mlens, Mwork, Mcodes, Mwin, Minp, Mout, Mzs, Mfr, Moutc, Mmap_f, Mmap_Z, Mmap_S, Mmap_P, Mmap_W;
   unfold INF_FRAME, INF_SCRATCH in Mfr, Moutc, Mmap_f.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_retc HRC := pose proof HRC as Mret; unfold RETC, INF_FRAME in Mret; cbn [w_r] in Mret.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_frame Mfr :=
   let X := fresh in pose proof Mfr as X; unfold iframe6, INF_FRAME in X;
   destruct X as (Fsv & F104 & F96 & F88 & F72 & F56 & F48 & F40 & F32 & F24 & F16 & F8 & Fd0);
   rewrite ?Z.add_0_r in Fd0.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_zs Mzs :=
   let X := fresh in pose proof Mzs as X; unfold izs6 in X;
   destruct X as (Z0 & Z8 & Z16 & Z24 & Z32 & Z40 & Z48 & Z56 & Z64 & Z72 & Z80 & Z96).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_lx HX :=
   let X := fresh in pose proof HX as X; unfold LX in X; cbn [w_s w_c w_r] in X;
   destruct X as (Xwrap & Xwbits & Xlive & Xflags & Xin & Xret & Xmsg & Xhd);
@@ -246,27 +224,18 @@ Ltac open_lx HX :=
              assert (Rg : 1 <= w <= 5) by (clear - Xw0; destruct Xw0 as [Xw1 | Xw1]; rewrite Xw1; clear; lia);
              change (@id Prop (w = 5 \/ w = 1)) in Xw0
          end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_fix HF :=
   let X := fresh in pose proof HF as X; unfold LFIX, INF_FRAME in X;
   destruct X as (G2 & G25 & G10 & G11 & G21 & G31 & G29 & G24 & G19 & G3 & G4).
 Ltac open_vars HV :=
   let X := fresh in pose proof HV as X; unfold LVARS in X; cbn [w_r] in X;
   destruct X as (G9 & G18 & G1 & G22 & G23 & G26).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_pinv HP :=
   let X := fresh in pose proof HP as X; unfold pinv in X;
   destruct X as ((PNI & PNO) & PL & PS & PX & PB & PC);
   cbn [w_s w_c w_r] in PS, PX, PB, PC;
   let Y := fresh in pose proof (proj1 (LRNGq_iff _ _ _ _ _ _ _) PL) as Y;
   destruct Y as (SR & CI & RI & WI & CR).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_rinv RI :=
   let X := fresh in pose proof RI as X; unfold RINV in X;
   destruct X as (Rnx0 & Rhv0 & Rnh & Rpt0 & Rlf0 & Rpl & Rin & Rout & Routp & Rbits & Rhold);
@@ -274,9 +243,6 @@ Ltac open_rinv RI :=
     assert (Rhold64 : 0 <= ho < 2 ^ 64)
       by (clear - Rhold Rbits; pose proof (Z.pow_lt_mono_r 2 bi 64 ltac:(lia) ltac:(lia)); lia)
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac open_cinv CI :=
   let X := fresh in pose proof CI as X; unfold CINV in X;
   destruct X as (Cil & Col & Cni0 & Cai0 & Cnai & Cno0 & Cao0 & Cnao & Cinb & Coutb & Cti & Cto & Cad & Cdt).
@@ -314,8 +280,6 @@ Ltac arm_symexP P C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms 
   symex s6_segs C fuel dirs rds pins vb NoRegions pv rvals Fam F0' ms R HR Hfr Hms.
 Ltac arm_symex C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms :=
   arm_symexP arm_pins C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac j11_symex C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms :=
   arm_symexP j11_pins C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms.
 Ltac j1011_symex C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms :=
@@ -333,16 +297,8 @@ Lemma wmod_range : forall f i, 0 <= wmod f i < 4294967296.
 Proof. intros. unfold wmod. apply Z.mod_pos_bound. lia. Qed.
 Lemma bmod_get : forall f i, 0 <= f i < 256 -> bmod f i = f i.
 Proof. intros. unfold bmod. apply Z.mod_small. lia. Qed.
-Lemma hmod_get : forall f i, 0 <= f i < 65536 -> hmod f i = f i.
-Proof. intros. unfold hmod. apply Z.mod_small. lia. Qed.
-Lemma wmod_get : forall f i, 0 <= f i < 2 ^ 32 -> wmod f i = f i.
-Proof. intros. unfold wmod. apply Z.mod_small. lia. Qed.
 Lemma cells_bmod : forall M P n f, cells s6_segs M P 1 1 n f -> (forall i, 0 <= i < n -> 0 <= f i < 256) -> cells s6_segs M P 1 1 n (bmod f).
 Proof. intros M P n f Hc Hr i Hi. rewrite bmod_get by (apply Hr; lia). exact (Hc i Hi). Qed.
-Lemma cells_hmod : forall M P n f, cells s6_segs M P 2 2 n f -> (forall i, 0 <= i < n -> 0 <= f i < 65536) -> cells s6_segs M P 2 2 n (hmod f).
-Proof. intros M P n f Hc Hr i Hi. rewrite hmod_get by (apply Hr; lia). exact (Hc i Hi). Qed.
-Lemma cells_wmod : forall M P n f, cells s6_segs M P 4 4 n f -> (forall i, 0 <= i < n -> 0 <= f i < 2 ^ 32) -> cells s6_segs M P 4 4 n (wmod f).
-Proof. intros M P n f Hc Hr i Hi. rewrite wmod_get by (apply Hr; lia). exact (Hc i Hi). Qed.
 Definition famA (c : icall) (s : inflate_state) (k : nat) : Z -> Z :=
   match k with
   | 0%nat => bmod (arr_get (ic_input c))
@@ -379,13 +335,6 @@ Ltac arm_begin C HM HRC HX HF HV HP :=
       unfold mapped in *
   end.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-Lemma arm6_pc_jt : forall m, HEAD <= m < SYNC -> arm6_pc m = jt6_entry (m - HEAD).
-Proof. intros m Hm. reflexivity. Qed.
-
-Lemma jt6_off_eq : forall k, jt6_off k = jt6_entry k - A6_JTAB.
-Proof. reflexivity. Qed.
 
 Definition JT (m : Z) : Z := jt6_off (m - HEAD).
 
@@ -428,13 +377,6 @@ Proof.
   - apply HE; [exact N1 | exact N2 | exact N3 | lia].
   - pose proof (u64_range x). lia.
 Qed.
-
-Lemma MFRAME_mono : forall v p0 p1 p1' M M', MFRAME v p0 p1 M M' -> p1 <= p1' -> MFRAME v p0 p1' M M'.
-Proof.
-  intros v p0 p1 p1' M M' (Hp & Hg & HE) H. split; [lia|]. split; [exact Hg|].
-  intros x N1 N2 N3 N4. apply HE; try assumption. lia.
-Qed.
-
 
 Section Stores.
   Variable v : icv.
@@ -685,17 +627,6 @@ Proof.
   rewrite !K by (cbn; tauto). repeat split; assumption.
 Qed.
 
-Lemma lazy34 : forall (R0 R R' : bvmap 5 word) L,
-  (forall rg, reg_in rg L = false -> getr R' rg = getr R rg) -> keeps_regs [3; 4]%bv L = true ->
-  getr R 3 = getr R0 3 -> getr R 4 = getr R0 4 -> getr R' 3 = getr R0 3 /\ getr R' 4 = getr R0 4.
-Proof.
-  intros R0 R R' L Hfr HL G3 G4.
-  split.
-  - rewrite (Hfr 3%bv (keeps_regs_in _ _ 3%bv HL ltac:(cbn; tauto))). exact G3.
-  - rewrite (Hfr 4%bv (keeps_regs_in _ _ 4%bv HL ltac:(cbn; tauto))). exact G4.
-Qed.
-
-
 Lemma same_blocks_refl : forall s, same_blocks s s.
 Proof. intros s. repeat split; reflexivity. Qed.
 Lemma same_blocks_trans : forall s1 s2 s3, same_blocks s1 s2 -> same_blocks s2 s3 -> same_blocks s1 s3.
@@ -723,18 +654,12 @@ Ltac off_side :=
       | Ho : 0 < ?k -> offimg ?b ?n |- _ => apply (off_lit' k b n a c x y Ho); [lia | cbv [IMG6_TOP]; lia | cbv [IMG6_TOP]; lia | lia | lia]
       end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac mod_side :=
   match goal with
   | |- 0 <= _ mod ?m => apply (proj1 (Z.mod_pos_bound _ m ltac:(lia)))
   | |- _ mod ?m < _ => eapply Z.lt_le_trans; [apply (proj2 (Z.mod_pos_bound _ m ltac:(lia))) | lia]
   | |- 0 <= _ mod ?m < _ => split; [apply (proj1 (Z.mod_pos_bound _ m ltac:(lia))) | eapply Z.lt_le_trans; [apply (proj2 (Z.mod_pos_bound _ m ltac:(lia))) | lia]]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac sep_side :=
   lazymatch goal with
   | |- _ <= _ \/ _ <= _ =>
@@ -765,9 +690,6 @@ Ltac sep_side :=
                   cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ] in *; lia ]
       end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac arm_side :=
   lazymatch goal with
   | |- exists _, _ =>
@@ -787,10 +709,6 @@ Ltac arm_side :=
         | match goal with H : rod6_clear ?m |- exists bs, rdn s6_segs ?m' (zw _) 4 = Some bs /\ _ => constr_eq m m'; jt_read_close H end
         | rewrite ?szwrap32_small by lia; rewrite ?Z.mod_small by lia; lia ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-End FXG.
 Ltac by_run Hms :=
   try (lazymatch goal with |- msteps _ (mkst _ (Z_to_bv 64 ?p0) _ _) _ => let q0 := eval vm_compute in p0 in change p0 with q0 end);
   try (lazymatch goal with |- msteps _ _ (mkst _ (Z_to_bv 64 ?p1) _ _) => let q1 := eval vm_compute in p1 in change p1 with q1 end);
@@ -873,23 +791,12 @@ Qed.
 
 End FXG.
 Ltac live_mode_tac := cbn; unfold live_mode; cbv [FLAGS HCRC SYNC HEAD TIME OS EXLEN EXTRA NAME COMMENT DICTID DICT TYPE TYPEDO STORED COPY_ COPY TABLE LENLENS CODELENS LEN_ LEN LENEXT DIST DISTEXT MATCH LIT CHECK LENGTH DONE BAD MEM]; lia.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-End FXG.
 Ltac fr_weak Hfr :=
   let r := fresh "r" in let Hr := fresh "Hr" in
   intros r Hr; apply Hfr; eapply reg_in_sub; [| exact Hr]; reflexivity.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac regs_via Hfr :=
   repeat match goal with |- _ /\ _ => split end;
   try (lazymatch goal with |- getr _ ?n = _ => rewrite (Hfr n eq_refl); assumption end).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 Lemma szwrap32_of_mod32 : forall x, - 2 ^ 31 <= x < 2 ^ 31 -> szwrap 32 (x mod 2 ^ 32) = x.
@@ -899,8 +806,6 @@ Proof.
 Qed.
 Lemma mod64_nz : forall x, x <> 0 -> - 2 ^ 64 < x < 2 ^ 64 -> x mod 2 ^ 64 <> 0.
 Proof. intros x Hx Hr. change (2 ^ 64) with 18446744073709551616 in *. Z.to_euclidean_division_equations. lia. Qed.
-Lemma mod64_z : forall x, x = 0 -> x mod 2 ^ 64 = 0.
-Proof. intros x ->. reflexivity. Qed.
 Lemma land7_mod : forall b, Z.land b 7 = b mod 8.
 Proof. intros b. change 7 with (Z.ones 3). rewrite Z.land_ones by lia. reflexivity. Qed.
 Lemma land_m8 : forall b, 0 <= b -> Z.land b (-8) = b - Z.land b 7.
@@ -923,10 +828,6 @@ Proof.
 Qed.
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-End FXG.
 Ltac retc_disj :=
   cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ];
   lazymatch goal with
@@ -1044,9 +945,6 @@ Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.exampl
 Lemma is6_scalars_win_contents : forall M S p s w,
   is6_scalars M S p (iset_window s w) = is6_scalars M S p s.
 Proof. intros M S p s w. unfold is6_scalars, is6_vals, isl_vals. destruct s; reflexivity. Qed.
-Lemma is6_scalars_win_blk : forall M S p s b,
-  is6_scalars M S p (iset_window_blk s b) = is6_scalars M S p s.
-Proof. intros M S p s b. unfold is6_scalars, is6_vals, isl_vals. destruct s; reflexivity. Qed.
 
 Section Win.
   Variable v : icv.

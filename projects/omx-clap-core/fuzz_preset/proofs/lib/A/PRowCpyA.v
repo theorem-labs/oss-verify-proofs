@@ -36,6 +36,7 @@
    __asan_shadow_memory_dynamic_address, kHighMemEnd, kMidMemBeg, kMidMemEnd, real_memcpy, real_memset: on both twins the
    same symbol + offset, and the same pinned values in the old and the #102 AE2y / AF0m.
    The zify flag override below is Local (it was global in the donor). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -2909,7 +2910,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Bal Hd Hn64 Bdn Hx0 Hrg Hn Hg0 Hg1 Hb8 Hgu Hge; lia); try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
 * apply U_inj. rewrite U_srl3, (U_atom EE 11 x E11), (U_atom EE 32 g0s E32) by lia. reflexivity.
@@ -2960,7 +2962,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Bal Hd Hn64 Bdn Hrg Bxn Hn Hg0 Hg1 Hb8 Hgu Hge Hx0; lia); try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
 * apply U_inj. rewrite U_srl3, (U_atom EE 11 x E11), (U_atom EE 32 g0s E32) by lia. reflexivity.
@@ -5322,7 +5325,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Hd Hn64 Hrg Hx0 Bxn Hn Hg0 Hg1 Hb8 Hgu Hge; lia); try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
@@ -5391,7 +5395,8 @@ cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHig
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
-change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
+change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8.
+repeat split; try (clear - Bsp Hrg Hn64 Bdn Hx0 Bxn Hn Hg0 Hg1 Hb8 Hgu Hge Hd; lia); try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].

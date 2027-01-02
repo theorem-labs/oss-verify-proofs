@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: generated for libreac/fuzz_scene by a Theorem Labs lane's start-up collector (tools/startup, ColA of 2026-10-28) from scene's pinned image; by a Theorem Labs lane. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB1m.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 as this unit's lib/A/AB1m.v is, with the 16 GiB twin module paths (changed startup_shape, startup_cert, tfibcert_fx, FSQ, tfib_startup_closed; added INP, RZ). *)
+(* Modified by Theorem Labs, 2026-12: its definitions are in AB1mb_w.v, and startup_cert takes its two closed
+   checks from AB1m0_w.v and AB1m1_w.v, one per flag. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -24,20 +26,13 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.BudgetWit.AW Require Import AB1h_w 
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.BudgetWit.AW Require Import YB1j_w.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.BudgetWit.AW Require Import AB1p_w AB1l_w.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.BudgetWit.AW Require Import AB05_w AB01r_w.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib.BudgetWit.AW Require Export AB1mb_w.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib.BudgetWit.AW Require Import AB1m0_w AB1m1_w.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Import ListNotations.
 Import AX2. Import AX2S. Import APG. Import APSG. Import APSXG.
 Open Scope Z_scope.
-Definition BFUEL : nat := 400000%nat.
-Definition KC0 : nat := 0%nat.
-Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tfib_ranges.
-Lemma IT0_ok : itab_sound TSEGS IT0.
-Proof. apply mk_itab_ranges_sound. Qed.
-Definition hole_le_tfib (h1 h2 : nat) : bool := true.
-Definition startup_shape : shape :=
-(SCase (EVar 6) 10 (SAlt2 (SAlt2 (SHole 8) (SHole 9)) (SAlt2 (SHole 0) (SHole 1))) (SCase (EVar 6) 1802 (SAlt2 (SAlt2 (SHole 24) (SHole 25)) (SAlt2 (SHole 16) (SHole 17))) (SAlt2 (SHole 36) (SHole 32)))).
 (* THE CERTIFICATE OVER A FREE CONFIG_RSEQ FLAG.  The flag is [kb_rseq] of the run's own
    kernel record, which [Run.valid_input] leaves free, so the plan term
    [init_acs_of_g (rseq_z rs) TFIB] is open; [destruct] on the free boolean gives two closed
@@ -49,7 +44,7 @@ Lemma startup_cert : forall rs : bool,
 check TSEGS IT0 TFIB NX0G YA02_w.LIMIT (rseq_z rs) (XNG TSEGS tfib_XN1) XE0 XB0 (HS_tfib_r (rseq_z rs)) hole_le_tfib KC0 BFUEL FUEL None
 (init_acs_of_g (rseq_z rs) TFIB) (startup_plan_tfib_r (rseq_z rs))
 = COk startup_shape.
-Proof. intros rs. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
+Proof. intros rs. destruct rs; [exact startup_cert_1 | exact startup_cert_0]. Qed.
 #[local] Instance tfibcert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word. Variable argv envp : list (list byte).

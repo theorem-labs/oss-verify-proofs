@@ -1,14 +1,21 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 6 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YI06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract KindBGlue Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI06.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Contract
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Exec Cells Step.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require PjRoundTrip.
@@ -20,12 +27,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require ReaderKB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require PvItems PvLit PvStr PvNum PvNumH MallocRuns strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
-Module Cells := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Cells.
-Module Step := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Cells := OSSVerify.Common.Lib.Cells.
+Module Step := OSSVerify.Common.Lib.Step.
 
 (* Proof speed (internal path, Proof speed (2)): the five lia sites of pv_num_ok that use rs_hide_all need
    none of the context's disjunctions or mod facts, so they are cleared before lia sees them (a tactic only: no new
@@ -172,7 +179,8 @@ Proof.
     split.
     { intros Hin'. rs_hide_all. rewrite Eb2 in Hin'. destruct (PD _ Hin') as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in Hd0; lia. }
     split.
-    { intros ra rk Hb Hrk. rewrite Eb2 in Hb. destruct (PD _ Hb) as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in Hd0; lia. }
+    { intros ra rk Hb Hrk. rewrite Eb2 in Hb. destruct (PD _ Hb) as [Hd0|Hd0]; unfold ranges_disjoint in Hd0; cbn in
+    Hd0; (clear - Hd0; lia). }
     split; [lia|]. split; [lia|].
     intros i Hi. split; [exact (HIm i Hi) | exact (HS i Hi)]. }
   assert (Hres : 0 <= res < 2 ^ 64).
@@ -335,7 +343,7 @@ Proof.
       unfold strtod_c.STRTOD_ERRNO, strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD.
       cbn [Frame.disjoint_from].
       split.
-      { destruct TLOC as [Ht|[Ht|(ra & rk & Hb & H1 & H2)]]; [lia | lia |].
+      { destruct TLOC as [Ht|[Ht|(ra & rk & Hb & H1 & H2)]]; [(clear - Hlo K1 Ht R2'; lia) | (clear - Ht IO; lia) |].
         destruct (HD ra rk Hb ltac:(lia)); lia. }
       split; [lia|].
       split.
@@ -349,7 +357,8 @@ Proof.
     - rewrite SPU. lia.
     - rewrite SPU. lia.
     - rewrite SPU. replace (spZ regs - 64 + 16) with (spZ regs - 48) by lia. exact FR2.
-    - rewrite SPU. unfold strtod_c.STRTOD_K. cbn [Frame.disjoint_from]. split; [lia|]. split; [lia|]. split; [lia | exact I].
+    - rewrite SPU. unfold strtod_c.STRTOD_K. cbn [Frame.disjoint_from]. split; [lia|]. split; [(clear - K1 D2'; lia)|].
+    split; [lia | exact I].
     - unfold strtod_c.STRTOD_ERRNO. cbn [Frame.disjoint_from]. split; [lia|]. split; [lia|]. split; [lia | exact I].
     - exact GGc.
     - exact GDc.
@@ -372,9 +381,10 @@ Proof.
     destruct Hk' as [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | ->]]]]]]]]]]]]]];
       try reflexivity;
       try (transitivity (Z_to_bv 64 (bv_unsigned (getr regs2 2) + 64)); [reflexivity|]; rewrite SPU;
-           replace (spZ regs - 64 + 64) with (spZ regs) by lia; unfold spZ; apply MState.Z_to_bv_bv_unsigned);
+           replace (spZ regs - 64 + 64) with (spZ regs) by (clear; lia); unfold spZ; apply MState.Z_to_bv_bv_unsigned);
       lazymatch goal with |- getr _ (Z_to_bv 5 ?kk) = _ =>
-        transitivity (getr regs2 (Z_to_bv 5 kk)); [reflexivity|]; rewrite (GR kk ltac:(lia)); exact (RK kk ltac:(lia)) end. }
+        transitivity (getr regs2 (Z_to_bv 5 kk)); [reflexivity|]; rewrite (GR kk ltac:((clear; lia))); exact
+        (RK kk ltac:((clear; lia))) end. }
   assert (VOUT : v + 56 <= 0x10000 \/ 0x55000 <= v).
   { destruct (Z_le_gt_dec (v + 56) 0x10000) as [H|H]; [left; exact H|].
     destruct (Z_le_gt_dec 0x55000 v) as [H'|H']; [right; exact H'|exfalso].
@@ -392,7 +402,7 @@ Proof.
     { apply (pv_A B API (PARSE_VALUE_K d) (spZ regs) L A mem2 md2 Lam peak ((cnt + 1) mod 2 ^ 64) (2 ^ 64 - 1) m'' W3 _ v
         SEG HM2 HWF2 HB2 LEDf RC2); [lia | lia | | exact HWSB | exact MU3 | exact WM3' | | exact Hvn | exact Hheads |].
       - intros k Hk. rewrite GG, GD. split; apply (img_iff B SEG); unfold strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD; lia.
-      - intros x Hx Ho. right. unfold W3 in Ho. cbn [Frame.outside] in Ho. split; lia.
+      - intros x Hx Ho. right. unfold W3 in Ho. cbn [Frame.outside] in Ho. split; (clear - Ho; lia).
       - intros i Hi Ho. apply (PvLit.pres_of_wr B m'' (v + i) SEG); [lia | exact (proj2 (proj2 (Hvn i Hi))) |].
         unfold writable_at. apply WM3. pose proof PZ2 as ((_ & (_ & _ & S2)) & _). exact (proj1 (S2 (v + i) ltac:(lia))). }
     destruct PA3 as (MIDC & LED3 & RC3).
@@ -486,8 +496,9 @@ Proof.
     { apply (rd_cells_A B mem2 m'' W3 RC2 MU3); rewrite ?GG, ?GD; unfold strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD;
         try (rs_hide_all; lia).
       - intros x Hro. pose proof (ro_low B SEG x Hro) as Hx. pose proof (bv_unsigned_in_range 64 x) as BR.
-        unfold bv_modulus in BR. cbn in BR. unfold W3. cbn [Frame.outside]. repeat split; lia.
-      - intros k Hk. unfold W3. cbn [Frame.outside]. repeat split; lia. }
+        unfold bv_modulus in BR. cbn in BR. unfold W3. cbn [Frame.outside].
+        repeat split; (clear - Hlo K1 Cb Hx IO VOUT Hq; lia).
+      - intros k Hk. unfold W3. cbn [Frame.outside]. repeat split; (clear - Hlo K1 Cb Hk IO VOUT Hq; lia). }
     pose proof (mid_seq B API _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ M12 MIDC) as M123.
     assert (SUB : forall x, ((q <= x < q + 8) \/ E2 x) \/ E3 x -> rd_writes q v [(res, n)] x).
     { intros x [[Hx|[Hx|(_ & Hx)]]|[Hx|[Hx|Hx]]].

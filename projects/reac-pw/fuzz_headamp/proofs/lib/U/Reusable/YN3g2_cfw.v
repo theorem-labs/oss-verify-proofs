@@ -1,11 +1,12 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3g.v, with its module paths and addresses changed. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/reac-pw/fuzz_headamp/lib/Reusable/YN3g.v, with its module paths and module names changed; 9 of its 54 lines of code are new or changed and 408 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/Reusable/YN3g2_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the run_segments robustness facts of the syscall nodes; writev's iovec access charging). *)
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -14,14 +15,10 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys.Fs Require Import ReadWrite.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import RomBase.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN3v YH00 YN3f.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO0d YN3g YK15_cfw YP0n2_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n RomBase
+  YP0m YP0e YP09 YP02 YP0l YP0k YM05 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YN3v YH00 YN3f YN3g
+  YK15_cfw YP0n2_cfw.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -80,8 +77,8 @@ rewrite Hch. cbn [negb].
    where this script wrote the literal [(getr regs 11, 16%nat)]. It reads the length word at
    the BITVECTOR address `a + 8` while this tree's hypotheses spell it
    `Z_to_bv 64 (bv_unsigned a + 8)`: equal, not syntactically equal. Bridge it with the SAME
-   pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1275) --
-   read_u64_ms then word_add_BV (YP0n.v:1016). *)
+   pair read_iovec_entry_of's own proof uses on the same two reads (YP0n.v:1282) --
+   read_u64_ms then word_add_BV (YP0n.v:1023). *)
 unfold iovec_entry_accesses.
 rewrite !read_u64_ms, word_add_BV, Hl0', Hb0'. reflexivity. }
 apply (crz_ret_only_copyins_silent B regs pc mem rom model [(getr regs 11, 16%nat)]

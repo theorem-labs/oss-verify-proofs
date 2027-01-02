@@ -20,7 +20,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpec Write
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* released newcap_pow's premise need <= 2^63 from need <= WMAX = 2^27 (FSH_Fn_writer.v:62) *)
+(* released newcap_pow's premise need <= 2^63 from need <= WMAX = 2^27 (FSH_Fn_writer.v:66) *)
 Lemma put_grow_need63 : forall need, need <= WMAX -> need <= 2 ^ 63.
 Proof.
   intros need H. unfold WMAX in H.
@@ -73,7 +73,7 @@ Proof.
     apply put_grow_dbl_le; [lia | exact Hcap | exact Hn].
 Qed.
 
-(* the class half rests on the released newcap_pow (put_blocks.v:264), whose need <= 2^63 follows from
+(* the class half rests on the released newcap_pow (put_blocks.v:270), whose need <= 2^63 follows from
    need <= WMAX = 2^27 *)
 Lemma put_grow_newcap_class : forall cap need,
   (cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j) -> cap <= WMAX -> need <= WMAX ->
@@ -85,7 +85,7 @@ Proof.
   exists j'. split; assumption.
 Qed.
 
-(* ---- 3. the grown buffer holds the text: released newcap_pow (put_blocks.v:264) ---- *)
+(* ---- 3. the grown buffer holds the text: released newcap_pow (put_blocks.v:270) ---- *)
 Lemma put_grow_need_le : forall cap need,
   (cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j) -> need <= WMAX ->
   need <= WriterSpec.newcap cap need.
@@ -94,10 +94,10 @@ Proof.
   destruct (put_blocks.newcap_pow cap need Hc (put_grow_need63 need Hn)) as (j' & _ & _ & Hle). exact Hle.
 Qed.
 
-(* ---- 4. the call's own trace (wcalls, FSH_Fn_writer.v:92): put1 (WriterApp.v:15-25) records one request on a
+(* ---- 4. the call's own trace (wcalls, FSH_Fn_writer.v:96): put1 (WriterApp.v:15-25) records one request on a
    grow, in both outcomes (w_calls st ++ [c'], :23 and :25), none on the fast arm (:19) and none once failed
-   (:16). So put_spec's journal count 3 * wcalls st' (FSH_Fn_writer.v:222) is 3 = EV_fuzz_realloc
-   (FSH_Gen.v:76) on a grow and 0 otherwise. ---- *)
+   (:16). So put_spec's journal count 3 * wcalls st' (FSH_Fn_writer.v:226) is 3 = EV_fuzz_realloc
+   (FSH_Gen.v:79) on a grow and 0 otherwise. ---- *)
 Lemma put_grow_wcalls_grow : forall text cap cnt fail (bs : list Z),
   cap < Z.of_nat (length text) + Z.of_nat (length bs) + 1 ->
   wcalls (WriterApp.put1 (WriterApp.mkW 0 text cap cnt fail []) bs) = 1.
@@ -128,7 +128,7 @@ Proof.
   destruct (Z.eqb_spec failed 0) as [E|_]; [contradiction | reflexivity].
 Qed.
 
-(* ---- 5. wbudget_kept (FSH_Fn_writer.v:109-110: cap' <= WMAX, blocks_bytes kept, cnt <= cnt') for the grow arm's
+(* ---- 5. wbudget_kept (FSH_Fn_writer.v:143-144: cap' <= WMAX, blocks_bytes kept, cnt <= cnt') for the grow arm's
    two outcomes. The count is (cnt + 1) mod 2^64 (WriterApp.v:23,25), which is cnt + 1 when cnt + 1 < 2^64. ---- *)
 Lemma put_grow_kept_refused : forall S S' cap cnt,
   cap <= WMAX -> 0 <= cnt -> cnt + 1 < 2 ^ 64 ->
@@ -151,8 +151,8 @@ Proof.
   rewrite Z.mod_small by lia. lia.
 Qed.
 
-(* the clause put_spec's post asks for (FSH_Fn_writer.v:219,225), on put1's grow arm (failed = 0, need > cap),
-   both outcomes at once; `cnt + 1 < 2^64` is read off put_spec's own wbudget_pre (:216, FSH_Fn_writer.v:96) with
+(* the clause put_spec's post asks for (FSH_Fn_writer.v:223,229), on put1's grow arm (failed = 0, need > cap),
+   both outcomes at once; `cnt + 1 < 2^64` is read off put_spec's own wbudget_pre (:218, FSH_Fn_writer.v:100) with
    put_grow_wcalls_grow, and `cap <= WMAX` from cap < need <= WMAX *)
 Lemma put_grow_kept_put1 : forall S S' live text cap cnt fail (bs : list Z),
   (cap = 0 \/ exists j, 0 <= j <= 51 /\ cap = 4096 * 2 ^ j) ->
@@ -178,7 +178,7 @@ Proof.
   - apply put_grow_kept_granted; [exact Hc | lia | exact Hn | exact Hc0 | exact Hcnt | exact Hbb].
 Qed.
 
-(* ---- 6. the buffer's block size (FSH_Fn_writer.v:82): newcap is never 0 (released WriterRet.v:163
+(* ---- 6. the buffer's block size (FSH_Fn_writer.v:86): newcap is never 0 (released WriterRet.v:163
    newcap_pos, from wout_ok's 0 <= cap) ---- *)
 Lemma put_grow_bsz_newcap : forall cap need, 0 <= cap ->
   bsz (WriterSpec.newcap cap need) = WriterSpec.newcap cap need + HEAD.

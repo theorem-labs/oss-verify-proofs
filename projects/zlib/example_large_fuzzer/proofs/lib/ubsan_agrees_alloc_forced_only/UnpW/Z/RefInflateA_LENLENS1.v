@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Z/RefInflateA_LENLENS1.v,
+   SHA-256 2430979c818af94adb43aeeed6cf5214ab234430a810ee17ef04e6cf32049967, with the same code but for load lines. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith.

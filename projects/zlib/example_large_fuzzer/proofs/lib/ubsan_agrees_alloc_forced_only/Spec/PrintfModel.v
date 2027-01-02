@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Spec/PrintfModel.v,
+   SHA-256 fa549bf0257ae26eb474e719f08c1d1fb8eb6192388ea7e1753f89c806543603, with the same code but for load lines. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Lia Bool String Ascii.

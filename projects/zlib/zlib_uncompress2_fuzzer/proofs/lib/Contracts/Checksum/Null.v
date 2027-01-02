@@ -1,7 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
 From Stdlib Require Import ZArith.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Import Spatial.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Checksum Require Export Spec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require ProtectedAnd6More.
+Import ProtectedAnd6More.Spatial.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Checksum Require AccessAndSpec.
+Export AccessAndSpec.Spec.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Adler Require Spec.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Crc Require Spec.
 

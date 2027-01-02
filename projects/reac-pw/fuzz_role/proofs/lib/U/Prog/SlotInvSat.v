@@ -1,7 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 6 other modules in place of removed files with the same code; AllocGS and 14 other modules in place of removed files that only loaded them; comments name the kept files. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Satisfiability of the slot invariant of reac-pw/fuzz_role LLVMFuzzerTestOneInput (UBSan): SlotFR.Inv_ENTRY
-   (U/Prog/SlotFR.v:185-192) holds of a concrete state at the frame's REAL instance, the one
+   (U/Prog/SlotFR.v:189-196) holds of a concrete state at the frame's REAL instance, the one
    U/FrameProof.frame_ubsan_holds exhibits (B = src0_msyms, APIf = @zlib_API, SH = src0_sink_head, SK = src0_sink,
-   ra = RA_LIB, empty = EMPTY), with the real allocator relation aa_MR (@zlib_API rc) = U/Reusable/YN2b.MRx src0_msyms; and
+   ra = RA_LIB, empty = EMPTY), with the real allocator relation aa_MR (@zlib_API rc) = Reusable/YN2b.MRx src0_msyms; and
    at that state's entry bound the resources of the two live harness blocks (SlotInv.hb_pp, hb_pod) have room:
    malloc(pp) of 19744 bytes from hb = [] and malloc(pod) of any pod length from hb = [(pp, 19744)].
    The plain file (lib/Prog/SlotInvSat.v, reac-pw/fuzz_pin's Prog/SlotInvSat.v form) with the UBSan image's
@@ -32,12 +35,23 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-  YK11 YM05 YO0i YO0f YO0d YO0j YO0m YO04 YO0s YH00 YH02 YN03 YN2b YN2h YN2m YN31 YL00 YL0g YL0s YL0k YI14 YI16
-  YI5b YI5c YM0b YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YM05 YO0i YO0f YO0d YO0j YO0m YO04 YO0s.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN2h YN2m.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL00.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL0s YL0k YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM0b YP09.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YN0i.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import
-  ZAllocator AllocSlots AllocRoom AllocSI AllocGS AllocMB FrameAPI Contract MemNorm Img0.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import ZAllocator.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import AllocSlots AllocRoom AllocSI AllocGS AllocMB.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import FrameAPI Contract.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import Mem.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Prog Require Import SlotFR SlotInv.
 Import ListNotations.

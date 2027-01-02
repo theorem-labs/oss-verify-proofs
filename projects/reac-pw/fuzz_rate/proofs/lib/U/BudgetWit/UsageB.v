@@ -1,26 +1,27 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0y.v, with its module paths, addresses and numbers changed. *)
 (* Modified by Theorem Labs, 2026-11: made from U/Reusable/YL0y.v: src0_usage restated over BudgetWit.Rzb.rzb as src0_usage_b, with YL0y and the BudgetWit modules imported last; msg_usage_eq (used from YL0y) and src0_usage_hyp left out. *)
 (* Modified by Theorem Labs, 2026-11: the UBSan build's copy of lib/BudgetWit/UsageB.v, over lib/U/Reusable; its module paths and code addresses changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxiliary vector sized by the run's CONFIG_RSEQ flag; the launch's ProcInput, mmap base and entry draw; the launch's string area with the exec file name). *)
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0m
+  YP0e YP09 YP02 YP0l YP0k YP08 YO05 YO00.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04.
 From OSSVerify.reac_pw.fuzz_rate.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b YL0v YL0k YL0p.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YL0y.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.BudgetWit Require Import Rzb RunB WritevF WritevG.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i
+  YN3b YL0v YL0k YL0p YL0y.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.BudgetWit Require Import Rzb.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.BudgetWit Require Import RunB WritevF WritevG.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -53,6 +54,8 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hfits : entry_stack_fits sp argv envp.
 Hypothesis Hargc : (length argv <> 2)%nat.
 Local Notation HvaI := Hva (only parsing).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem src0_usage_b : forall ms model,
 st_ok src0segs (E_main sp inp tid rnd) (add_cond ss_main_f (mkAC BC_NE (SOff 3 0) (SLit 2))) ms ->
 runs_at (bv_unsigned sp) (ms_mem ms) (runs_main false sp inp rnd) ->

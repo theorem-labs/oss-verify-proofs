@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 9 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
@@ -5,21 +8,20 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
 Import ListNotations.
 Open Scope Z_scope.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05 YL0i YL01 YL00 YL0g YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Contract FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l
+  YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YM05 YL0i YL01 YL00 YL0g YI16 YI14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import Regs6ss.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import Ledger ManifestModel ManifestMem ManifestB names_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import check_no_overread_c check_no_overread_glue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import check_reject_clean_starved_c check_round_trip_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import memchr_c memcpy_c fuzz_alloc_live_c
-fuzz_alloc_peak_reset_c fuzz_alloc_peak_c check_bounded_alloc_c check_as_written_c check_reject_clean_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import slot_steps_c slot_glue slot_img slot_kb
-StatementUbsan slot_c ManifestFF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import Ledger ManifestMem ManifestB names_c
+  check_no_overread_c check_no_overread_glue check_reject_clean_starved_c check_round_trip_c memchr_c memcpy_c
+  fuzz_alloc_live_c fuzz_alloc_peak_reset_c fuzz_alloc_peak_c check_bounded_alloc_c check_as_written_c
+  check_reject_clean_c slot_steps_c slot_glue slot_img slot_kb StatementUbsan slot_c ManifestFF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import ManifestModel.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require slot_sa slot_sb slot_sc KindB.
 Ltac gu := unfold Ledger.G_LIVE, Ledger.G_PEAK, Ledger.G_COUNT, Ledger.G_FAIL in *.
 

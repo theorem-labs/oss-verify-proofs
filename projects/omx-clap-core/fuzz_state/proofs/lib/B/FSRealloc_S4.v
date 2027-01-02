@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSRealloc_S1.v, with its module paths and module names changed; 390 of its 466 lines of code are new or changed and 721 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* fuzz_state image B: the thin realloc segment S4 (the NULL-return arm) of a Theorem Labs lane's realloc composition, i.e.
    RGtop's [seg_nret] at fs B's instance [FS_seg_nret] (lib/B/FSRealloc_inst.v), under fs's symbol fact [TfibSyms B]
    (B's errno cell is B's tp - 0xa4, see below; owner ruling a Theorem Labs lane 2026-10-29: the composition supplies
@@ -86,7 +89,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -189,7 +192,7 @@ first [ rewrite (E 2%bv eq_refl) | rewrite (E 3%bv eq_refl) | rewrite (E 4%bv eq
 Qed.
 Ltac inlist := cbn [In]; repeat (first [left; reflexivity | right]).
 
-(* An 8-byte word of present bytes has a value (B/YFfi.v:253 word_of_present, over any H / mem). *)
+(* An 8-byte word of present bytes has a value (B/YFfi.v:255 word_of_present, over any H / mem). *)
 Lemma word_of_present : forall (H : word -> bool) (mem : word -> option byte) a,
 (forall i, 0 <= i < 8 -> apresent H mem (a + i)) -> exists w, 0 <= w < 2 ^ 64 /\ val_mem tfibsegs (mrestrict H mem) a 8 w.
 Proof.
@@ -227,8 +230,8 @@ destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [..|lia];
 - apply (LB _ (0) _ 7%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * bv_unsigned b6)))))))); [lia | lia | lia | change (2 ^ (8 * Z.of_nat 7)) with 72057594037927936; lia | change (2 ^ (8 * Z.of_nat 7)) with 72057594037927936; lia | lia].
 Qed.
 
-(* The errno cell is in the image's writable part (AsanUbsan_segment_003, as B/YD1y.v:66 in_img_rw), and no owned
-   static range of fs B meets it (Tfib_owned_static, B/YF0m.v:897; the same gap 0x5daa90..0x5db3d8 as B/YD1y.v:18
+(* The errno cell is in the image's writable part (AsanUbsan_segment_003, as B/YD1y.v:67 in_img_rw), and no owned
+   static range of fs B meets it (Tfib_owned_static, B/YF0m.v:1145; the same gap 0x5daa90..0x5db3d8 as B/YD1y.v:19
    DRV_IVS).  Checked against the table of record a Theorem Labs lane's startup/regenB/YF0m.new4.v:1145 too: its list differs
    from a working branch's only in the first range's end (0xa4198 vs 0xa4208) and an added (0xa41c8, 0x18), and neither meets
    [0x5db38c, 0x5db390). *)

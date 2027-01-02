@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image A (asan, pin 1be0f53d96cb), field M2 (wm_ret) of
-   a Theorem Labs lane's Record wrap_malloc_walk_cf (lib/Reusable/YGcfMallocCompose.v:166) over ANY allocator relation ARX that
+   a Theorem Labs lane's Record wrap_malloc_walk_cf (lib/Reusable/YGcfMallocCompose.v:171) over ANY allocator relation ARX that
    ARcf frames (a Theorem Labs lane 2026-10-30 00:07Z: preset's AMALLOC assembly runs at a Theorem Labs lane's call-site relation ARXq_cf).
    wm_ret_gen is lib/A/WrapMallocARet.v's wm_ret_A with ARXh_A B replaced by a Section variable ARX and exactly two
    named hypotheses about it:
@@ -23,7 +25,7 @@
      and the caller's window from memA to mem2;
    - on a block, malloc_cf_apath_success (YGcfApath.v:38) puts (q, n) in blocks S2 and block_user_range_cf
      (YGcfBlockRange.v:31) puts it below ASAN_CEIL, hence off the stack and non-zero;
-   - after the run, ARcf at mem' by AR_frame_law_ok_cf (YG0qcf.v:668): the run writes only the caller's stack window
+   - after the run, ARcf at mem' by AR_frame_law_ok_cf (YG0qcf.v:803): the run writes only the caller's stack window
      and errno, neither owned (errno is inside the image and not in Tfib_owned_static), and neither in_band_rw.
    No Admitted / Axiom. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

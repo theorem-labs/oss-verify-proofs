@@ -5,13 +5,12 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YI00.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YI0t in place of a removed file with the same code; Reusable.YO0d and 2 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0d YP09 YI0t.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI04 YI08.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YI0t.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

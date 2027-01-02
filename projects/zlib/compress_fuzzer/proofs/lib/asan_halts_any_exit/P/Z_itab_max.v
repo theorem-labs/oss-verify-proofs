@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemmas find_min_rec_range and itab_cntx, which no proof uses, are taken out;
+   the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 ItableModel3 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -45,13 +47,6 @@ Proof.
 Qed.
 Lemma fm_end : forall (M : Z) cnt max n, M = find_min_rec cnt max n max -> M = max.
 Proof. intros M cnt max [|n] H; rewrite H; cbn [find_min_rec]; [reflexivity|]. rewrite Z.ltb_irrefl. reflexivity. Qed.
-Lemma find_min_rec_range : forall cnt max n mn, mn <= max -> mn <= find_min_rec cnt max n mn <= max.
-Proof.
-  intros cnt max n. induction n as [|n IH]; intros mn Hm; cbn [find_min_rec]; [lia|].
-  destruct (Z.ltb_spec mn max); cbn [andb]; [|lia]. destruct (arr_get cnt mn =? 0); [|lia].
-  specialize (IH (mn + 1) ltac:(lia)). lia.
-Qed.
-
 
 Lemma itab_ldbits : forall X m Q (pc : Z) (x1 x5 x6 x7 x8 x9 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   (pc = 0x1f204 \/ pc = 0x1f214) -> isA m (tx_L X) (tx_s X) -> 0 <= tx_bits X <= 15 ->
@@ -207,26 +202,6 @@ Proof.
   - rewrite itm_min_rec by lia. cbn [find_min_rec]. rewrite Z.ltb_irrefl. reflexivity.
   - unfold itm_root. destruct (Z.ltb_spec 1 (tx_bits X)); [reflexivity|]. destruct (Z.ltb_spec (tx_bits X) 1); lia.
 Qed.
-
-
-Lemma itab_cntx : forall (x1 x5 x6 x7 x8 x9 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
-  isA m (tx_L X) (tx_s X) ->
-  evt psegs (itab_post X)
-    (MS (mkR x1 (wz (bv_unsigned (tx_sp X) + -192)) (tx_gp X) (tx_tp X) x5 x6 x7 x8 x9 (wz (ity_code (tx_ty X)))
-             (wz (tx_lensA X)) (wz (tx_codes X)) (wz (il_As (tx_L X) + 160)) (wz (tx_bitsA X)) (wz (il_As (tx_L X) + 808)) x16 x17
-             x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-        (tx_F X) (wz PC_IT_CNTX) (tx_fc X) None m (seg_rom psegs)).
-Proof.
-  intros until x31; intros GA.
-  pose proof XO as XO'. destruct XO' as [XLO XAS XWIN XCO ARRS LAY]; unfold Z_ITABLE_STACK in XLO.
-  pose proof (cnt_cells_of_arr _ _ _ CNT) as CC. unfold cnt_cells in CC. pose proof (TYC 15) as R15.
-  pose proof (itm_max_rec cnt) as MX.
-  unfold PC_IT_CNTX. zs. rewrite zx16_small by lia.
-  apply (itab_ldbits X m _ 0x1f204); [left; reflexivity| exact GA| exact Rb|]. zs. br_cases K.
-  - apply itab_cascade; [| exact K]. exact (mx_next _ cnt _ 15 14 MX ltac:(lia) ltac:(lia) K).
-  - zs. zs. apply (itab_maxj 15); [exact (mx_stop _ cnt _ 15 MX ltac:(lia) K)| lia| reflexivity].
-Qed.
-
 
 Lemma itab_max0 : forall (x1 x5 x6 x7 x8 x9 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   isA m (tx_L X) (tx_s X) -> (forall i, arr_get cnt i = 0) ->

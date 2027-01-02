@@ -18,29 +18,6 @@ Local Notation wz := (Z_to_bv 64).
 
 Definition IMEMKJ_intro := IMEMg_intro iframeKJ.
 
-Lemma IMEMKJ_of_IMEMK : forall X w m, IMEMK X w m -> IMEMKJ X w m.
-Proof.
-  intros X w m (HF & HR). split; [| exact HR].
-  destruct HF as (r0 & j0 & j112 & j512 & j520 & E & HF).
-  exists r0, (wz (Z.shiftr (il_As (ix_L X) + 108) 3)), (wz (Z.shiftr (il_As (ix_L X) + 56) 3)), j0, j112, j512, j520. split; [exact E| exact HF].
-Qed.
-Lemma IMEMKJ_of_IMEM : forall X w m, IMEM X w m -> IMEMKJ X w m.
-Proof. intros X w m H. exact (IMEMKJ_of_IMEMK X w m (IMEMK_of_IMEM X w m H)). Qed.
-Lemma IMEMKJ_of_IMEMJ : forall X w m, IMEMJ X w m -> IMEMKJ X w m.
-Proof.
-  intros X w m (HF & HR). split; [| exact HR].
-  destruct HF as (v488 & v504 & j0 & j112 & j512 & j520 & HF).
-  exists (w_r w), v488, v504, j0, j112, j512, j520. split; [repeat split; reflexivity| exact HF].
-Qed.
-
-Lemma IMEMKJ_regs : forall X s c r r' m, IMEMKJ X (mkW s c r) m ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> IMEMKJ X (mkW s c r') m.
-Proof.
-  intros X s c r r' m (HF & HR) E22 E2 E3 E4. unfold IMEMKJ, IMEMg in *. cbn [w_s w_c w_r] in *. split; [| rewrite E4; exact HR].
-  destruct HF as (r0 & v488 & v504 & j0 & j112 & j512 & j520 & (F1 & F2 & F3 & F4) & HF). exists r0, v488, v504, j0, j112, j512, j520.
-  rewrite E22, E2, E3, E4. split; [repeat split; assumption| exact HF].
-Qed.
-
 Lemma IMEML_of_IMEMKJ : forall X s c r r' m, IMEMKJ X (mkW s c r) m ->
   ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_put r' = ir_put r -> IMEML X (mkW s c r') m.
 Proof.
@@ -51,27 +28,6 @@ Qed.
 
 Section J.
 Variable RT : rt_sig.
-
-Lemma ILOOPkJ_intro : forall X w Σ pc x22 x2 x3 x4 x5 x6 x1 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x24 x26 x30 x25 x27 x21 x20 x23 x31 x28 x29 x7 F (fc : bv 32) m,
-  x2 = wz (ix_spb X) -> x3 = ix_gp X -> x4 = ix_tp X -> x8 = ix_sp X -> x9 = wz (ix_spb X) ->
-  x18 = wz (il_S (ix_L X)) -> x24 = wz (shad (ix_Fr X)) -> x25 = wz (ix_Fr X) -> x21 = wz SHB ->
-  IMEMKJ X w m -> ART RT Σ m ->
-  ILOOPkJ RT X w Σ pc (mkSH x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x22 x23 x26 x27 x28 x29 x30 x31 F fc)
-         (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-             F (wz pc) fc None m (seg_rom asegs)).
-Proof. intros. subst. unfold ILOOPkJ. eexists. split; [reflexivity| split; assumption]. Qed.
-
-Lemma ILOOPkJ_of_ILOOPh : forall X w Σ pc q ms, ILOOPh RT X w Σ pc q ms -> ILOOPkJ RT X w Σ pc q ms.
-Proof. intros X w Σ pc q ms (m & E & HM & HA). exists m. split; [exact E| split; [exact (IMEMKJ_of_IMEM _ _ _ HM)| exact HA]]. Qed.
-Lemma ILOOPkJ_of_ILOOPk : forall X w Σ pc q ms, ILOOPk RT X w Σ pc q ms -> ILOOPkJ RT X w Σ pc q ms.
-Proof. intros X w Σ pc q ms (m & E & HM & HA). exists m. split; [exact E| split; [exact (IMEMKJ_of_IMEMK _ _ _ HM)| exact HA]]. Qed.
-
-Lemma ILOOPkJ_regs : forall X s c r r' Σ pc q ms, ILOOPkJ RT X (mkW s c r) Σ pc q ms ->
-  ir_in r' = ir_in r -> ir_out r' = ir_out r -> ir_ret r' = ir_ret r -> ir_put r' = ir_put r -> ILOOPkJ RT X (mkW s c r') Σ pc q ms.
-Proof.
-  intros X s c r r' Σ pc q ms (m & E & HM & HA) E22 E2 E3 E4. exists m. split; [exact E|]. split; [| exact HA].
-  eapply IMEMKJ_regs; [exact HM| assumption..].
-Qed.
 
 Definition NBGkJ (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (RES : ares unit) (pcj : Z) (Q : iregs -> iscrh -> Prop) : machine_state -> Prop :=
   fun ms' =>

@@ -5,6 +5,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjIn ReaderRes PvDefs.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma eqb0_word : forall z, -2 ^ 64 < z < 2 ^ 64 -> bv_eqb (Z_to_bv 64 z) (Z_to_bv 64 0) = (z =? 0).
@@ -499,7 +505,7 @@ Proof.
       right; right; right; left. exists (rest_at tb text (P + 1)).
       split; [rewrite RC, HQ; reflexivity|].
       split; [subst m2; apply munch_write;
-              [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto
+              [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto
               | lia | rewrite length_le4; lia | cbn [inside]; rewrite length_le4; lia]|].
       split; [subst m2; replace (bv_unsigned sp - 48) with (bv_unsigned sp + -64 + 16) by lia;
               apply stk_write; [exact STk | lia | rewrite length_le4; lia]|].
@@ -631,7 +637,7 @@ Proof.
     assert (PJx : pj_in_ok rsegs mm q text len p d tb)
       by (eapply pj_in_ok_transport; [exact PJ | exact MU | exact WM | cbn [disjoint_from]; lia | cbn [disjoint_from]; lia]);
     assert (MUw : munch [(bv_unsigned sp + -64, bv_unsigned sp); (q, q + 8)] m mm)
-      by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto)
+      by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto)
   end.
   pose proof (pj_in_ok_rd_p rsegs _ _ _ _ _ _ _ PJx) as RQ.
   pose proof (pj_in_ok_rd_end rsegs _ _ _ _ _ _ _ PJx) as RE.

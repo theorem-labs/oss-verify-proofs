@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 1 other module in place of removed files with the same code. *)
 (** m_file (UBSan build, image 1696d6c34ffd, 0x14268): the sub-piece S_MFU_KEYA of S_MF_LINE (family F3; the cuts are
     in U/Prog/mfu_cuts.v, the shared lemmas in U/Prog/mfu_kit.v). From the cut KEY 0x14528 (m_key inlined,
     fuzz_segconf.c:197-211) to the cut KDISP 0x145d8, or through the refusal 0x1467c-0x14688 to the tail 0x146b4.
@@ -21,8 +23,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame FP Tac ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec mfu_facts mfp_facts.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env m_file_c mfu_cuts mfu_kit.

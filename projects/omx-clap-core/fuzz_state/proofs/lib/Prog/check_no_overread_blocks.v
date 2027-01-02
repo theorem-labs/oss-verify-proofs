@@ -6,6 +6,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import memcpy_c memset_c bcmp_c past_nul_c past_nul.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import MemNorm.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma cno_rw_app : forall m A cs1 cs2, rw_cells rsegs m A (cs1 ++ cs2) ->

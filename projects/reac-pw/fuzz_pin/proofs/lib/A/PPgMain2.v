@@ -9,6 +9,8 @@
    [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_pin/lib/A/PPgRow.v, with its module paths, module names and numbers changed; 539 of its 613 lines of code are new or changed and 843 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* Segment S2 of the walk of reac-pw/fuzz_pin's LLVMFuzzerTestOneInput (0x806b4, fuzz_pin.asan sha256
    3e4859aed23f78a6eb028120d664abda29bcb8a3bfdea5d6ee5b32b646de9d16): from the cut ss_Q (0x8082c, malloc returned the
    block q) to ss_C (0x80868, the string is not empty) or ss_D (0x808bc, the empty string). rule 24 (reuse): no
@@ -219,6 +221,8 @@ split; [apply (range_addressable_of_block tfibsegs B LAWS ly3 S3 W3 mem3 md3 p n
 intros Hk; apply (shadow_hull_vis_of_block tfibsegs B LAWS ly3 S3 W3 mem3 md3 p n); [exact HAR3 | exact Hp3 | lia | rewrite Hrqn; lia | exact Hk].
 Qed.
 (* Q -> M: 0x8082c .. 0x80844, the k = 0 branch and the __asan_memcpy branch *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pm_S2q : rt_from B MT FP POST ss_M (INV_M B MT) -> rt_from B MT FP POST ss_Q (INV_Q B MT).
 Proof.
 intros RM. rt_prelude.

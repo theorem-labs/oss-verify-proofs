@@ -309,7 +309,7 @@ Proof.
     eapply memfile_at_frame; [|exact Hm]. intros x Hx. exact (Hb f x HT Hx).
 Qed.
 
-(* The conjuncts of call_post_k (YO0d.v:401-413) the frame step reads: all but layout_le, the block addresses'
+(* The conjuncts of call_post_k (YO0d.v:417-429) the frame step reads: all but layout_le, the block addresses'
    stability, regs_preserved and the user-block clause (mark_quietly's mq_post_k has these as they are). *)
 Definition lcall_post (K : Z) (L : layout) (A : astate) (regs : bvmap 5 word) (mem : word -> option byte)
     (md : Model) (E : Z -> Prop) (L' : layout) (A' : astate) (mem' : word -> option byte) (md' : Model) : Prop :=

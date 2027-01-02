@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102 pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b): SEGMENT L7 of the walk of
    LLVMFuzzerTestOneInput (B' 0x816cc), THE COMPOSITION. Proves entry_B_of_segs_stmt of the B' cut file
@@ -54,7 +55,7 @@ Variable ec_lcut : ecx -> nat -> Z.
 (* the lanes from L1 on are at wle' over the fixed zone (Ent102CutsB.v ec_laneR WLE') *)
 Local Notation WLE' := (wle' segs (@YGcfRehidePost.RZ_cf rc)).
 
-(* two lanes in a row are one lane (YA0nH.SRrG_bind at the transitive wle', YA0nH.v:156) *)
+(* two lanes in a row are one lane (YA0nH.SRrG_bind at the transitive wle', YA0nH.v:152) *)
 Lemma ec_bind {P Q R : world segs -> config -> Prop} :
   ec_laneR WLE' P Q -> ec_laneR WLE' Q R -> ec_laneR WLE' P R.
 Proof.

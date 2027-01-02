@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainE.v (Quarantine::Drain walk set; file sha256 1e5e2845a724) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 2 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainE.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (3 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; three lemmas name the hypotheses of their section that they take, so
+   that their arguments stay the same; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): the SEED of Quarantine::Drain's entry shell (YFgj.v, the walk at
    0x342b8), i.e. YFgj.free_hyps (YFgj.v:105-120) in full, from the facts DMiface.qview gives at Drain's entry
    (DMiface.v:75-107: the mutex bytes, both caches' headers, the batch cells, the two Quarantine constants, the
@@ -46,6 +50,8 @@ Section d.
 Variables (W : world tfibsegs) (ly : alayout).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte).
 Variables (gq tq : qcache).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.
@@ -70,7 +76,7 @@ Hypothesis Hstklo : kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
    derives it from layout_ok and img_cover by YF0x.zone3_intro) *)
 Hypothesis HTz : zone3 T kThreadObjSize.
 Hypothesis HSB : kHighMemBeg <= SB /\ SB + kSpaceSize <= ASAN_CEIL /\ SB mod 65536 = 0.
-(* drain_pre_cf's registers and stack (DMspec.v:95-99) *)
+(* drain_pre_cf's registers and stack (DMspec.v:96-100) *)
 Hypothesis Htp : getr regs0 4 = w64 TFIB_TP.
 Hypothesis Hra : YK0s.ret_ok (getr regs0 1).
 Hypothesis Hra4096 : 4096 <= bv_unsigned (getr regs0 1).
@@ -113,13 +119,15 @@ Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Lemma chunk_atom1 : forall base a (w : BinNums.N) k0 x, ew E0 k0 = w64 x -> 0 <= x < 2 ^ 64 ->
 val_mem tfibsegs m (base + a) (N.to_nat w) x -> 0 <= x < 2 ^ (8 * Z.of_N w) -> Z.of_N w <= 8 ->
 YP09.chunk_ok tfibsegs E0 m base (YP09.mkChunk a (CVal w (SOff k0 0))).
-Proof.
+Proof using HGcnt W mem0.
 intros base a w k0 x Hk0 Hr Hm Hx Hw. eapply chunk_ok_val; [| exact Hx | exact Hw | exact Hm].
-cbn [sv_denot]. rewrite Hk0. unfold w64. rewrite Zbv_add_unsigned. f_equal. lia.
+cbn [sv_denot]. rewrite Hk0. unfold w64. rewrite Zbv_add_unsigned. f_equal. clear; lia.
 Qed.
 (* writability of a word the view shows, off the image (YFev.val_mem_writable, YFev.v:215-216) *)
 Lemma val_mem_writable : forall a (w : nat) v o, val_mem tfibsegs m a w v -> a <= o < a + Z.of_nat w -> off_img o -> writable_at tfibsegs m o.
-Proof. intros a w v o Hv Ho Ha. apply vis_writable_off; [exact Ha|]. replace o with (a + (o - a)) by lia. eapply val_mem_vis; [exact Hv | lia]. Qed.
+Proof using HGcnt W ly mem0 regs0 tq.
+intros a w v o Hv Ho Ha. apply vis_writable_off; [exact Ha|]. replace o with (a + (o - a)) by (clear; lia).
+eapply val_mem_vis; [exact Hv | (clear - Ho; lia)]. Qed.
 Lemma Usp : 0 <= sp0 < 2 ^ 64.
 Proof. unfold sp0. apply u64_range. Qed.
 
@@ -152,7 +160,8 @@ apply Forall_cons.
 apply Forall_cons.
 { reg_intro. rewrite BVT. split; [unfold t_qc; lia|]. split; [unfold t_qc; lia|]. split.
   { intros o Ho. destruct (Z_lt_le_dec o 88); [apply (val_mem_writable _ _ _ _ Q0) | destruct (Z_lt_le_dec o 96); [apply (val_mem_writable _ _ _ _ Q1) | destruct (Z_lt_le_dec o 104); [apply (val_mem_writable _ _ _ _ Q2) | apply (val_mem_writable _ _ _ _ Q3)]]];
-    cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; first [unfold t_qc in *; lia | apply (zone3_off_img _ _ _ HTz); unfold t_qc in *; lia]. }
+    cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; first [unfold t_qc in *; lia | apply (zone3_off_img _ _ _ HTz); unfold t_qc
+    in *; (clear - Ho; lia)]. }
   apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]]]].
   - apply (chunk_atom1 _ _ 8 38%nat TSZv); [reflexivity | lia | | r8 | cbn; lia].
     cbn [N.to_nat]. match goal with |- val_mem _ _ ?a _ _ => replace a with (T + t_qc) by lia end. exact Q0.
@@ -179,19 +188,19 @@ apply Forall_cons; [|apply Forall_nil].
 Qed.
 
 Lemma PAIRS_ok : pairwise_disjoint E0 YFgj.REG0.
-Proof.
+Proof using HGF HGL HGcnt HLY HSB HT HTF HTL HTstk HTz Hsp Hsp_al Hstk Hstklo.
 pose proof Usp as U. destruct Hstk as [S1 S2]. destruct HT as (T1 & T2 & T3).
 pose proof (lo_disj ly HLY) as HD. unfold static_extents, owned_extents in HD. cbn [pairwise app] in HD.
 apply pairwise_disjoint_of_extents. unfold YFgj.REG0, YFgj.R_QW, YFgj.R_QG, YFgj.R_QT, flit8, extent_of_region.
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite (E0r 2 2%bv eq_refl). fold sp0. rewrite YFgj.EqT. unfold w64.
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, DSTACK, kThreadObjSize, t_qc in *.
-rewrite !unsigned_lit_small by lia. unfold A_QUAR, A_ALLOCATOR, o_quar.
+rewrite !unsigned_lit_small by (clear - HT CR0; lia). unfold A_QUAR, A_ALLOCATOR, o_quar.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 destruct Hsp as [P1 P2]. unfold DSTACK in P1.
 destruct Hstklo as [SL1 SL2]. destruct HTz as (Z0 & Z1 & Z2).
 unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg in Z2. unfold kThreadObjSize in HTstk, Z0, Z1, Z2.
-repeat split; lia.
+repeat split; (clear - Hstk HTstk P1 P2 HT; lia).
 Qed.
 
 Lemma FACTS_ok : atoms_ok E0 (f_atoms YFgj.FFD).
@@ -203,17 +212,28 @@ assert (AF : forall k0 Xv lo hi al, ew E0 k0 = w64 Xv -> 0 <= Xv < 2 ^ 64 -> lo 
 assert (E2' : ew E0 2 = w64 sp0) by (rewrite (E0r 2 2%bv eq_refl); unfold sp0, w64; symmetry; apply Z_to_bv_bv_unsigned).
 cbn [YFgj.FFD f_atoms atoms_ok].
 ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, DSTACK, kThreadObjSize, kSpaceSize, kQuarantineCacheMax in *.
-split. { apply (AF 2%nat sp0); [exact E2' | | | |]. all: first [lia | change (2 ^ 4) with 16; exact Hsp_al]. }
-split. { apply (AF 32%nat T); [apply YFgj.EqT | | | |]. all: first [lia | change (2 ^ 12) with 4096; exact T3]. }
-split. { apply (AF 33%nat SB); [apply YFgj.EqSB | | | |]. all: first [lia | change (2 ^ 16) with 65536; exact B3]. }
-split. { apply (AF 34%nat GSZv); [apply YFgj.EqGSZ | | | |]. all: first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
-split. { apply (AF 35%nat GFv); [apply YFgj.EqGF | | | |]. all: first [lia | change (2 ^ 13) with 8192; exact F2]. }
-split. { apply (AF 36%nat GLv); [apply YFgj.EqGL | | | |]. all: first [lia | change (2 ^ 13) with 8192; exact L2]. }
-split. { apply (AF 37%nat GBv); [apply YFgj.EqGB | | | |]. all: first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
-split. { apply (AF 38%nat TSZv); [apply YFgj.EqTSZ | | | |]. all: first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
-split. { apply (AF 39%nat TFv); [apply YFgj.EqTF | | | |]. all: first [lia | change (2 ^ 13) with 8192; exact N2]. }
-split. { apply (AF 40%nat TLv); [apply YFgj.EqTL | | | |]. all: first [lia | change (2 ^ 13) with 8192; exact M2]. }
-split; [|exact I]. { apply (AF 41%nat TBv); [apply YFgj.EqTB | | | |]. all: first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
+split. { apply (AF 2%nat sp0); [exact E2' | | | |]. all: first
+[(clear - Hstk Hsp_al; lia) | change (2 ^ 4) with 16; exact Hsp_al]. }
+split. { apply (AF 32%nat T); [apply YFgj.EqT | | | |]. all: first
+[(clear - HT CR0 T3; lia) | change (2 ^ 12) with 4096; exact T3]. }
+split. { apply (AF 33%nat SB); [apply YFgj.EqSB | | | |]. all: first
+[(clear - HSB CR0 B3; lia) | change (2 ^ 16) with 65536; exact B3]. }
+split. { apply (AF 34%nat GSZv); [apply YFgj.EqGSZ | | | |]. all: first
+[(clear - HGcnt; lia) | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
+split. { apply (AF 35%nat GFv); [apply YFgj.EqGF | | | |]. all: first
+[(clear - F1 CR0 F2; lia) | change (2 ^ 13) with 8192; exact F2]. }
+split. { apply (AF 36%nat GLv); [apply YFgj.EqGL | | | |]. all: first
+[(clear - L1 CR0 L2; lia) | change (2 ^ 13) with 8192; exact L2]. }
+split. { apply (AF 37%nat GBv); [apply YFgj.EqGB | | | |]. all: first
+[(clear - HGB; lia) | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
+split. { apply (AF 38%nat TSZv); [apply YFgj.EqTSZ | | | |]. all: first
+[(clear - HTcnt; lia) | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
+split. { apply (AF 39%nat TFv); [apply YFgj.EqTF | | | |]. all: first
+[(clear - N1 CR0 N2; lia) | change (2 ^ 13) with 8192; exact N2]. }
+split. { apply (AF 40%nat TLv); [apply YFgj.EqTL | | | |]. all: first
+[(clear - M1 CR0 M2; lia) | change (2 ^ 13) with 8192; exact M2]. }
+split; [|exact I]. { apply (AF 41%nat TBv); [apply YFgj.EqTB | | | |]. all: first
+[(clear - HTB; lia) | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
 Qed.
 
 Lemma dr_seed : st_ok tfibsegs E0 YFgj.SS0 (restrict (w_H W) (mkst regs0 (w64 0x342b8) mem0 (seg_rom tfibsegs))).

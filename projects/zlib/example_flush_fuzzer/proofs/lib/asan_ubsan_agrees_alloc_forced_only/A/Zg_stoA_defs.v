@@ -1,8 +1,8 @@
-(* reloc-zl14c 37cf633447a95a93976e951a5d6418ba *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemmas sto_c72 and stoA_wclient, which no proof uses, are taken out;
+   comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -71,31 +71,3 @@ Definition stoRA (L : dlay) (sp : Z) (gp tp : word) (x1 x5 x6 x7 x8 x10 x11 x12 
   let s := dl_As L in
   mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 x8 (wz (s + 96)) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x24 (wz (gsh s)) (wz 65535) (wz SHB) (wz (s + 5928)) (wz s)
       x28 x29 x30 x31.
-
-Lemma sto_c72 : forall flush, 0 <= flush <= 5 ->
-  Z.b2z (Z.land (flush + -4) 18446744073709551615 <? 1) = (if flush =? Z_FINISH then 1 else 0).
-Proof.
-  intros flush H.
-  assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
-  destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-Qed.
-
-Lemma stoA_wclient : forall (RT : rt_sig) (Σ : rts RT) L rest0 lo sp,
-  (forall c, In c (dchunks L) -> In c (rt_live RT Σ)) ->
-  (exists f k, In (f, k) (rt_frames RT Σ) /\ f <= dl_S L /\ dl_S L + 112 <= f + fs_size k - 8) ->
-  (rest0 = [] \/ in_chunk (rt_live RT Σ) (dl_NO L) (Z.of_nat (length rest0))) ->
-  sp <= USTACK_TOP ->
-  wclient (slow_W L rest0 lo sp) (rt_live RT Σ) (rt_frames RT Σ) lo.
-Proof.
-  intros RT Σ L rest0 lo sp LV (f & k & INf & F1 & F2) INO TOP lo' hi' x Hin Hx. unfold slow_W in Hin.
-  destruct Hin as [E|[E|[E|[E|[E|[E|[E|[E|[]]]]]]]]]; inversion E; subst lo' hi'.
-  - left. lia.
-  - right; right; right; left. exists f, k. split; [exact INf| lia].
-  - right; right; left. exists (dl_As L), 5968. split; [apply LV; do 4 right; left; reflexivity| lia].
-  - right; right; left. exists (dl_Aw L), 65536. split; [apply LV; do 3 right; left; reflexivity| lia].
-  - right; right; left. exists (dl_Ap L), 65536. split; [apply LV; do 2 right; left; reflexivity| lia].
-  - right; right; left. exists (dl_Ah L), 65536. split; [apply LV; right; left; reflexivity| lia].
-  - right; right; left. exists (dl_Ab L), 65536. split; [apply LV; left; reflexivity| lia].
-  - destruct INO as [E0|(p & kk & INp & P1 & P2)]; [rewrite E0 in Hx; cbn in Hx; lia|].
-    right; right; left. exists p, kk. split; [exact INp| lia].
-Qed.

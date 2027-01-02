@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4e1.v, with its module paths and module names changed; 507 of its 559 lines of code are new or changed and 3060 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtl.v; 727 of its 778 lines of code are new or changed and 508 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires B/Prog/bcmp_wrap_F.v, of which it used nothing; no other file required it, so it is removed. *)
 (* lib/B/ACtlAll.v -- the TOP of fuzz_ctrl image B's (asan-ubsan) cgif-form walk of LLVMFuzzerTestOneInput in ROUTE (C)
    (the cut carries B.ACtlRtC.ctl_rt_C; no AR_states_vis0_shadow / AR_states_owned_ro anywhere), closed as far as the
    route-C stage lemmas reach.  proves no function (kind: merge; rule 24: a composition of proved stage lemmas, no
@@ -66,7 +67,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Rt.SetShadow Reusable.SetS
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.C_reac_ctrl_identity_reply B.Prog.C_reac_ctrl_parse B.Prog.reac_identity_init_c B.Prog.bcmp_wrap_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.reac_ctrl_identity_fragment_F_closed B.Prog.reac_identity_init_F_closed B.Rt.Memchr.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.declaration_of_F_closed B.Prog.declaration_of_c B.Prog.C_reac_ctrl_classify_box_frame B.Prog.C_reac_box_catalogue_match B.Prog.rng_asan B.ACtlCutP.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YE2s B.ProgWorld_Fs B.ProgWorldRt B.ProgWorldCtlRt B.Prog.bcmp_wrap_F B.Rt.StackMalloc6 B.Rt.StackFree6S.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YE2s B.ProgWorld_Fs B.ProgWorldRt B.ProgWorldCtlRt B.Rt.StackMalloc6 B.Rt.StackFree6S.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.ProgWorldBlkApart.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.reac_ctrl_headamp_record_verify_F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.reac_box_catalogueF B.Prog.reac_identity_initF B.Prog.asan_memsetF_on B.Prog.memset B.ACtlOwn6 B.Prog.declaration_of_c B.Prog.joined_byte_c B.Prog.C_reac_ctrl_build_as Reusable.AStrcmpDef B.Prog.strcmp_wrap_c.

@@ -101,7 +101,7 @@ Definition l7_factsF : facts :=
 Definition l7_ssF : sstate := mkSS L7_HEAD l7_regs [l7_rtF] None l7_factsF.
 Definition l7_SHF : list shent := [mkSHE 25 0 1].
 
-(* ---- the plain proof's invariant, on this build's lists (released check_round_trip_loops.v:611-612 cs_pre / cs_j,
+(* ---- the plain proof's invariant, on this build's lists (released check_round_trip_loops.v:617-618 cs_pre / cs_j,
    over HState.zs instead of map bv_unsigned) ---- *)
 Definition l7_txt (tb : list byte) : list Z := HState.zs (tb ++ [Z_to_bv 8 0]).
 Definition l7_byte (tb : list byte) (i : Z) : Z := nth (Z.to_nat i) (l7_txt tb) 0.
@@ -1019,7 +1019,7 @@ Proof.
   end.
 Qed.
 
-(* the whole loop, by induction on the trips left (released check_round_trip_loops.v:768 cs_loop) *)
+(* the whole loop, by induction on the trips left (released check_round_trip_loops.v:774 cs_loop) *)
 Lemma l7_loop : forall (n : nat) (i : Z) regs mem md (Q : world tfibsegs -> config -> Prop),
   Z.to_nat (Z.of_nat (length tb) - i) = n -> 0 <= i <= Z.of_nat (length tb) ->
   l7_at regs mem md i ->

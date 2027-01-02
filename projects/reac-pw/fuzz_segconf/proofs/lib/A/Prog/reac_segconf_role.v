@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: the walk of check_groupa on fuzz_grant.asan, written for libreac/fuzz_grant with proof steps adapted from proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v, proofs/cgif/cgif_file_fuzzer/lib/A/ACa2.v, proofs/cgif/cgif_file_fuzzer/lib/A/ACam.v, proofs/cgif/cgif_file_fuzzer/lib/A/ACb8.v, proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v, proofs/cgif/cgif_file_fuzzer/lib/A/AChf.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/CheckGroupaWalk.v, with its module paths, module names and numbers changed; 710 of its 769 lines of code are new or changed and 1128 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_segconf_role on fuzz_segconf image A (fuzz_segconf.asan, entry 0x895f0 = BASE + AF_reac_segconf_role,
    50 instructions, 32-byte frame, no side-stack frame): the walk that proves its contract
    (lib/A/Prog/reac_segconf_role_c.v), in plugin-hostd/fuzz_command's released A/Prog form: an entry seed, the
@@ -352,6 +354,8 @@ Ltac rol_awr_at OAWR nn A Usp1 bb :=
   | cbn [extK]; rewrite ?ew_ewset_other by lia; rewrite A; apply unsigned_lit_small; lia
   | let a := fresh "a" in let Ha := fresh "Ha" in intros a Ha; cbn [YP09.r_wlo YP09.r_whi] in Ha; apply OAWR; lia
   | awr_ok_tac; rol_ew Usp1 ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem reac_segconf_role_walk :
   reac_segconf_role_contract SEGS B (BASE + AF_reac_segconf_role) STK_reac_segconf_role RLO_A RHI_A.
 Proof using FIND TL SIGP.

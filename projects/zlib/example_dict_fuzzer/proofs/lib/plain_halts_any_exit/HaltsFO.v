@@ -1,31 +1,32 @@
 (* SPDX-License-Identifier: MIT *)
-(** * HaltsFO — example_dict_fuzzer plain halts over the filtered run (twin of the plain half of [Halts])
+(** * HaltsFO: the plain build of example_dict_fuzzer halts, over the filtered run
 
-    [Halts.halts_plain] proved the may-fail statement over the lps patch-04 spec, from
-    the tree facts of [Spec.ProgDet.prog_model_ok_run] and the no-refusal fact
-    [Spec.ProgNoEnomem.prog_no_enomem_P] (every kernel-placed [mmap] and every [mprotect] the program
-    makes answers without an errno).  On the unpatched spec that may-fail statement is false: a refused
-    allocation inside [deflateInit2] makes [test_dict_deflate] return before it sets [compr], and the
-    harness then frees an uninitialised pointer.  Since the port the node relation is the FILTERED one
-    ([Nodes.nstep] drops a refusal beside a grant, [Nodes.nodes_sound_fo]), the no-refusal fact holds
-    again (a -ENOMEM survives the filter only when it is forced, and [Spec.Unforced] shows it never is
-    at zlib's sizes), and the same tree facts give the forced-only core directly through
-    [MustExitTreeFO.tree_at_must_exit_in_cfg], with no budget premise ([FOCore.halts_core]).  The UBSan
-    build is not part of this file, so its cone stays out of the build. *)
+    The node relation is the filtered one: [Nodes.nstep] drops a refusal beside a grant ([Nodes.nodes_sound_fo]).  A
+    -ENOMEM survives the filter only when it is forced, and [Spec.Unforced] shows that it never is at zlib's sizes.  So
+    every kernel-placed [mmap] and every [mprotect] of the program answers without an errno
+    ([Spec.ProgNoEnomem.prog_no_enomem_P]).  With this, the tree facts of [Spec.ProgDet.prog_model_ok_run] give the
+    forced-only core ([FOCore.halts_core]) through [MustExitTreeFO.tree_at_must_exit_in_cfg], with no budget premise.
+
+    The filter is needed: after a refused allocation inside [deflateInit2], [test_dict_deflate] returns before it sets
+    [compr], and the harness then frees an uninitialised pointer. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv Image.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState
+  Frame Exec ITree Nodes RegsEquiv Image.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import MustExitTree.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO MustExitTreeFO.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit Require Import TopLevel Obligations.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prog ModelInv ProgDet.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require ProgDetIface ProgNoEnomem.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.ITreeFO
+  asan_agrees_alloc_forced_only.Lib.RegsEquivFO plain_halts_any_exit.Lib.MustExitTreeFO.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel Obligations.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prog ModelInv
+  ProgDet.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require ProgDetIface ProgNoEnomem.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_example_dict_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.P Require Rnd Zlib_iface Zlib_closed Impl_closed.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Rnd Zlib_iface Zlib_closed
+  Impl_closed.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

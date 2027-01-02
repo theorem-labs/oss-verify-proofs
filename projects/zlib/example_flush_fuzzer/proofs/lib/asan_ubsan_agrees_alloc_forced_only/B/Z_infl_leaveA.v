@@ -1,8 +1,8 @@
-(* reloc-zl14c 3e8afeda8313094049d0dd515f151f78 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses; the faster step tactics of Lib/WalkMem.v are
+   loaded; comments no longer have tags of work steps. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -19,6 +19,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit Z_adler32.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA Z_iimgA Z_bkit Z_infl_defsA Z_infl_c_kitA Z_infl_lvkitA.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -172,15 +173,15 @@ Proof.
     { lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) =>
         apply (adler32_len1_specA (ix_spb X) (ix_lo X) (is_check s) (il_NO (ix_L X)) (arr_get (ic_outbuf c) 0) b);
         [ first [exact STK| eapply stk_wmono'; [exact STK| exact WM]] | lia| lia| lia| lia| lia| lia| exact RBY| exact BY
-        | split; [cbn; tauto| cbn [cells_bytes cbytes app]; exact SHC]| exact SHOK
+        | split; [clear; cbn; tauto| cbn [cells_bytes cbytes app]; exact SHC]| exact SHOK
         | exact (af_client_consts RT AF Σ mc (AM mc MU WM))| assumption] end. }
     cbv beta. intros ms1 (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m1 & -> & MUa & WMa & MI1 & STK1).
     unfold ZA_ADLER32_RA. rewrite (ret_pc_even 0xa3120) by lia.
     lazymatch type of MUa with munch _ ?mc _ => transport_after_call_fast bsegs mc m1 MUa WMa end. clear MUa WMa.
 
     zs. zs. zs. zs. zs. zs. zs. if_true.
-    zs. zs. zs. zs. zs. zs. if_true.   (* [B14] a5bfc sd check .. a5c0c (5) + the a5c10 beq a0 (taken) *)
-    zs. zs.   (* [B14] a5c18, a5c1c sd adler -> PC_LV_J *)
+    zs. zs. zs. zs. zs. zs. if_true.   (* a5bfc sd check .. a5c0c (5) + the a5c10 beq a0 (taken) *)
+    zs. zs.   (* a5c18, a5c1c sd adler -> PC_LV_J *)
     apply evt_done. unfold s_rest, c_rest. cbn [fst snd]. eapply ILVJ_intro; ired; try reflexivity; try exact (AM _ MU WM); try (f_equal; lia).
     clear XSEP. lv_close_imeml RT AF m c.
 Qed.

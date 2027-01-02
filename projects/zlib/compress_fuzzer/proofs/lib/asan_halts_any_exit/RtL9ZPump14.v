@@ -1,21 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
-(** * RtL9ZPump — the (9, 15) zlib-format pump face, CLOSED.
+(** * RtL9ZPump14 — the (9, 15) zlib-format pump face, CLOSED.
 
-    One of the per-level files made from a single template; keep the levels alike.
+    The files of the levels 1 to 9 differ in the level alone; keep them alike.
 
-    The theorem below is Gap7WrappersD.ZRepro_Pump_default_zlib_holds
-    EXTRACTED VERBATIM from the model tree by the generator, with exactly
-    these substitutions (each checked to occur the stated number of
-    times):
-      Theorem ZRepro_Pump_default_zlib_holds : ZRepro_Pump_default_zlib.
-        -> Theorem ZRepro_Pump_l9z_holds : ZR_PumpSucceeds 9 15.   (x1)
-      unfold ZRepro_Pump_default_zlib, ZR_PumpSucceeds.
-        -> unfold ZR_PumpSucceeds.   (x1)
-      ZRepro_Emitter_default_zlib_holds
-        -> ZRepro_Emitter_l9z_holds   (x1)
-      ZREmitDecode.zlib_body_strict_holds
-        -> zr_l9z_body_strict_holds   (x2)
-    Nothing else in the level-6 proof depends on the level: the pump
+    The theorem below has the proof of level 6, at level 9.
+    Little in that proof depends on the level: the pump
     consumes the emitter face (Some-injection, frame split, bytes) and the
     strict body supply, both re-supplied at level 9 by RtL9ZEmit, and
     every inflate-side lemma it cites is level-independent.
@@ -67,7 +56,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Impor
   Gap7Strict Gap7WrappersD RtL9ZEmit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Decapp DecappStrict
   Q6TailPos ZREmitDecode ZReproG6RawLen GtBodySelect BsAsm.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import RtL9ZPump.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import BsAsm14 Gap7WrappersD14 GtInfTotal14 Q6AsmSupport14 Q6TailPos14 Spec.PngModel.Inflate14 Spec.PngModel.Inflate14Iter ZRepro14 ZRepro14T ZReproL0E14.
 
 Import SymbolIdDeclIface.

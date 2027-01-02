@@ -1,33 +1,42 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 10 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 FrameAPI SlotPack KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract SlotPack KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger GIInit LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require
-  fuzz_malloc_c fuzz_free_c fuzz_realloc_c fuzz_strdup_c fuzz_alloc_live_c fuzz_alloc_peak_c fuzz_alloc_peak_reset_c fuzz_alloc_count_c fuzz_alloc_fail_c strlen_c strcmp_c bcmp_c memcpy_c memset_c memchr_c memcmp_c memcpy_same_c strtod_c snprintf_c snprintf_stk_c put_utf8_c hex4_c literal_c skip_ws_c pj_parse_c pj_free_c pj_string_c pj_set_c pj_get_c pj_get_str_c grow_c parse_string_c parse_value_c parse_items_c put_c indent_c put_string_c write_value_c pj_write_c tx_put_c tx_line_c tx_string_c tx_value_c ex_hex4_c ex_string_c ex_word_c ex_ws_c ex_value_c same_c check_reject_clean_c check_bounded_alloc_c check_as_written_c check_no_overread_c check_reject_clean_starved_c round_trip_text_c check_round_trip_c PjWriteNeed PjWriteHyp.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require
-  PjWriteAdapt ReaderLink bcmp check_as_written check_bounded_alloc check_no_overread check_reject_clean check_reject_clean_starved check_round_trip ex_hex4 ex_string ex_value ex_word ex_ws fuzz_alloc_count fuzz_alloc_fail fuzz_alloc_live fuzz_alloc_peak fuzz_alloc_peak_reset fuzz_free fuzz_malloc fuzz_realloc fuzz_strdup hex4 indent literal memchr memcmp memcpy memcpy_same memset pj_get pj_get_str pj_write put put_string put_utf8 round_trip_text same skip_ws snprintf strcmp strlen strtod tx_line tx_put tx_string tx_value write_value.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require
-  fuzz_alloc_ran_out_c fuzz_alloc_ran_out_reset_c parse_noting_c fuzz_alloc_ran_out fuzz_alloc_ran_out_reset parse_noting.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require
-  fuzz_alloc_most_c fuzz_alloc_most read_members_c read_members.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_malloc_c fuzz_free_c fuzz_realloc_c
+  fuzz_strdup_c fuzz_alloc_live_c fuzz_alloc_peak_c fuzz_alloc_peak_reset_c fuzz_alloc_count_c fuzz_alloc_fail_c
+  strlen_c strcmp_c bcmp_c memcpy_c memset_c memchr_c memcmp_c memcpy_same_c strtod_c snprintf_c snprintf_stk_c
+  put_utf8_c hex4_c literal_c skip_ws_c pj_parse_c pj_free_c pj_string_c pj_set_c pj_get_c pj_get_str_c grow_c
+  parse_string_c parse_value_c parse_items_c put_c indent_c put_string_c write_value_c pj_write_c tx_put_c tx_line_c
+  tx_string_c tx_value_c ex_hex4_c ex_string_c ex_word_c ex_ws_c ex_value_c same_c check_reject_clean_c
+  check_bounded_alloc_c check_as_written_c check_no_overread_c check_reject_clean_starved_c round_trip_text_c
+  check_round_trip_c PjWriteNeed PjWriteHyp PjWriteAdapt ReaderLink bcmp check_as_written check_bounded_alloc
+  check_no_overread check_reject_clean check_reject_clean_starved check_round_trip ex_hex4 ex_string ex_value ex_word
+  ex_ws fuzz_alloc_count fuzz_alloc_fail fuzz_alloc_live fuzz_alloc_peak fuzz_alloc_peak_reset fuzz_free fuzz_malloc
+  fuzz_realloc fuzz_strdup hex4 indent literal memchr memcmp memcpy memcpy_same memset pj_get pj_get_str pj_write put
+  put_string put_utf8 round_trip_text same skip_ws snprintf strcmp strlen strtod tx_line tx_put tx_string tx_value
+  write_value fuzz_alloc_ran_out_c fuzz_alloc_ran_out_reset_c parse_noting_c fuzz_alloc_ran_out fuzz_alloc_ran_out_reset
+  parse_noting fuzz_alloc_most_c fuzz_alloc_most read_members_c read_members.
 Local Open Scope Z_scope.
 
 (* Second build: every callee contract of the entry at F := pack_form, bottom-up from the slot givens.
    #102 ubsan pin (twin 27566683952ebd54): malloc = default_malloc 0x18390, free 0x18250, realloc 0x19bfc
    (LLVMFuzzerTestOneInput_c.slot_syms). *)
 Section LinkU.
-Context {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil} {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState}.
+Context {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil} {fx : OSSVerify.Common.Reusable.YK11.FPState}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Hypothesis SYMS : slot_syms B.
 Hypothesis GLOB : slot_globals B.
-Hypothesis FA : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @frame_allocator rc fx' B API.
+Hypothesis FA : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @frame_allocator rc fx' B API.
 
 Lemma lu_segs : ms_segs B = rsegs.
 Proof. exact (proj1 SYMS). Qed.
@@ -76,16 +85,16 @@ Qed.
 Lemma lu_globals : globals_free B API omx_G.
 Proof. exact (@OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_malloc.omx_globals_free fx rc B API lu_segs lu_ax lu_frame_own lu_frame_G). Qed.
 
-Lemma lu_malloc_r : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @malloc_contract_r fx' rc B API pack_form.
+Lemma lu_malloc_r : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @malloc_contract_r fx' rc B API pack_form.
 Proof. intros fx'. destruct (FA fx') as (H & _). exact H. Qed.
 
-Lemma lu_free_r : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @free_contract_r fx' rc B API pack_form.
+Lemma lu_free_r : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @free_contract_r fx' rc B API pack_form.
 Proof. intros fx'. destruct (FA fx') as (_ & H & _). exact H. Qed.
 
-Lemma lu_realloc_r : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @realloc_contract_r fx' rc B API pack_form 0x19bfc.
+Lemma lu_realloc_r : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @realloc_contract_r fx' rc B API pack_form 0x19bfc.
 Proof. intros fx'. destruct (FA fx') as (_ & _ & _ & H & _). exact (proj1 (H _ lu_realloc_at)). Qed.
 
-Lemma lu_realloc_null_r : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @realloc_null_contract_r fx' rc B API pack_form 0x19bfc.
+Lemma lu_realloc_null_r : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @realloc_null_contract_r fx' rc B API pack_form 0x19bfc.
 Proof. intros fx'. destruct (FA fx') as (_ & _ & _ & H & _). exact (proj2 (H _ lu_realloc_at)). Qed.
 
 Lemma lu_strlen : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.strlen_c.strlen_contract.
@@ -130,27 +139,27 @@ Proof. exact OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_co
 Lemma lu_alloc_fail : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_fail_c.fuzz_alloc_fail_contract.
 Proof. exact OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_fail.fuzz_alloc_fail_holds. Qed.
 
-Lemma lu_fuzz_malloc : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_malloc_c.fuzz_malloc_contract fx' rc B API pack_form.
+Lemma lu_fuzz_malloc : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_malloc_c.fuzz_malloc_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_malloc.fuzz_malloc_holds B API pack_form lu_segs lu_malloc_at lu_errno lu_globals (lu_malloc_r fx')).
 Qed.
 
-Lemma lu_fuzz_free : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_free_c.fuzz_free_contract fx' rc B API pack_form.
+Lemma lu_fuzz_free : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_free_c.fuzz_free_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_free.fuzz_free_holds B API pack_form lu_segs lu_free_at lu_frame_G lu_ax lu_frame_own (lu_free_r fx')).
 Qed.
 
-Lemma lu_fuzz_realloc : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_realloc_c.fuzz_realloc_contract fx' rc B API pack_form.
+Lemma lu_fuzz_realloc : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_realloc_c.fuzz_realloc_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_realloc.fuzz_realloc_holds B API lu_segs lu_errno lu_globals pack_form (lu_realloc_r fx') (lu_fuzz_malloc fx')).
 Qed.
 
-Lemma lu_fuzz_strdup : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_strdup_c.fuzz_strdup_contract fx' rc B API pack_form.
+Lemma lu_fuzz_strdup : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_strdup_c.fuzz_strdup_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_strdup.fuzz_strdup_holds B API pack_form lu_segs lu_errno lu_strlen lu_memcpy (lu_fuzz_malloc fx')).
 Qed.
 
-Lemma lu_reader : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState,
+Lemma lu_reader : forall fx' : OSSVerify.Common.Reusable.YK11.FPState,
   @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_parse_c.pj_parse_contract fx' rc B API pack_form /\ @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_free_c.pj_free_contract fx' rc B API pack_form /\
   @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_string_c.pj_string_contract fx' rc B API pack_form /\ @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_set_c.pj_set_contract fx' rc B API pack_form /\
   OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_get_c.pj_get_contract /\ OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_get_str_c.pj_get_str_contract /\
@@ -162,54 +171,54 @@ Proof.
     lu_fuzz_strdup lu_memset lu_memcpy lu_strtod lu_strcmp lu_literal lu_put_utf8 lu_hex4 lu_skip_ws).
 Qed.
 
-Lemma lu_pj_parse : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_parse_c.pj_parse_contract fx' rc B API pack_form.
+Lemma lu_pj_parse : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_parse_c.pj_parse_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (proj1 (lu_reader fx')). Qed.
-Lemma lu_pj_free : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_free_c.pj_free_contract fx' rc B API pack_form.
+Lemma lu_pj_free : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_free_c.pj_free_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (proj1 (proj2 (lu_reader fx'))). Qed.
-Lemma lu_pj_string : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_string_c.pj_string_contract fx' rc B API pack_form.
+Lemma lu_pj_string : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_string_c.pj_string_contract fx' rc B API pack_form.
 Proof. intros fx'. destruct (lu_reader fx') as (_ & _ & H & _). exact H. Qed.
-Lemma lu_pj_set : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_set_c.pj_set_contract fx' rc B API pack_form.
+Lemma lu_pj_set : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_set_c.pj_set_contract fx' rc B API pack_form.
 Proof. intros fx'. destruct (lu_reader fx') as (_ & _ & _ & H & _). exact H. Qed.
 Lemma lu_pj_get : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_get_c.pj_get_contract.
 Proof. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_get.pj_get_holds lu_strcmp). Qed.
 Lemma lu_pj_get_str : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_get_str_c.pj_get_str_contract.
 Proof. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_get_str.pj_get_str_holds lu_pj_get). Qed.
-Lemma lu_grow : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.grow_c.grow_contract fx' rc B API pack_form.
+Lemma lu_grow : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.grow_c.grow_contract fx' rc B API pack_form.
 Proof. intros fx'. destruct (lu_reader fx') as (_ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
-Lemma lu_parse_string : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.parse_string_c.parse_string_contract fx' rc B API pack_form.
+Lemma lu_parse_string : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.parse_string_c.parse_string_contract fx' rc B API pack_form.
 Proof. intros fx'. destruct (lu_reader fx') as (_ & _ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
 
-Lemma lu_put : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.put_c.put_contract fx' rc B API pack_form.
+Lemma lu_put : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.put_c.put_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.put.put_holds B API pack_form (lu_fuzz_realloc fx') lu_memcpy). Qed.
 
-Lemma lu_indent : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.indent_c.indent_contract fx' rc B API pack_form.
+Lemma lu_indent : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.indent_c.indent_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.indent.indent_holds B API pack_form lu_segs lu_ax lu_ctx (lu_put fx')). Qed.
 
-Lemma lu_put_string : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.put_string_c.put_string_contract fx' rc B API pack_form.
+Lemma lu_put_string : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.put_string_c.put_string_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.put_string.put_string_holds B API pack_form lu_ax lu_ctx lu_put lu_snprintf lu_strlen). Qed.
 
-Lemma lu_write_value : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.write_value_c.write_value_contract fx' rc B API pack_form.
+Lemma lu_write_value : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.write_value_c.write_value_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.write_value.write_value_holds B API pack_form lu_ax lu_ctx lu_put lu_indent lu_put_string lu_strlen lu_slack).
 Qed.
 
-Lemma lu_pj_write : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.pj_write_contract fx' rc B API pack_form.
+Lemma lu_pj_write : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.pj_write_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write.pj_write_holds B API pack_form lu_segs lu_ax lu_ctx (lu_write_value fx') lu_put lu_fuzz_free).
 Qed.
 
-Lemma lu_tx_put : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_put_c.tx_put_contract fx' rc B API pack_form.
+Lemma lu_tx_put : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_put_c.tx_put_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_put.tx_put_holds B API pack_form lu_segs lu_errno (lu_realloc_r fx') (lu_realloc_null_r fx') lu_memcpy).
 Qed.
 
-Lemma lu_tx_line : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_line_c.tx_line_contract fx' rc B API pack_form.
+Lemma lu_tx_line : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_line_c.tx_line_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_line.tx_line_holds B API lu_segs lu_errno lu_ax lu_ctx pack_form (lu_tx_put fx')). Qed.
 
-Lemma lu_tx_string : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_string_c.tx_string_contract fx' rc B API pack_form.
+Lemma lu_tx_string : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_string_c.tx_string_contract fx' rc B API pack_form.
 Proof. intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_string.tx_string_holds B API lu_segs lu_errno lu_ax lu_ctx lu_globals pack_form (lu_tx_put fx')). Qed.
 
-Lemma lu_tx_value : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_value_c.tx_value_contract fx' rc B API pack_form.
+Lemma lu_tx_value : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_value_c.tx_value_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.tx_value.tx_value_holds B API lu_segs lu_errno lu_ax lu_ctx lu_globals lu_slack pack_form
     (lu_tx_put fx') (lu_tx_line fx') (lu_tx_string fx') lu_strlen).
@@ -243,20 +252,20 @@ Proof. exact OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.fuzz_alloc_mo
 Lemma lu_read_members : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.read_members_c.read_members_contract.
 Proof. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.read_members.read_members_holds lu_pj_get lu_pj_get_str). Qed.
 
-Lemma lu_check_as_written : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_as_written_c.check_as_written_contract fx' rc B API pack_form.
+Lemma lu_check_as_written : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_as_written_c.check_as_written_contract fx' rc B API pack_form.
 Proof.
   exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_as_written.check_as_written_holds B API pack_form lu_malloc_at lu_free_at lu_ax lu_errno_unowned
     lu_malloc_r lu_free_r lu_ex_value lu_ex_ws lu_globals lu_alloc_ran_out).
 Qed.
 
 
-Lemma lu_parse_noting : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.parse_noting_c.parse_noting_contract fx' rc B API pack_form.
+Lemma lu_parse_noting : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.parse_noting_c.parse_noting_contract fx' rc B API pack_form.
 Proof.
   intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.parse_noting.parse_noting_holds B API pack_form lu_globals
     lu_alloc_live lu_alloc_ran_out_reset (lu_pj_parse fx') lu_alloc_ran_out).
 Qed.
 
-Lemma lu_check_no_overread : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_no_overread_c.check_no_overread_contract fx' rc B API pack_form.
+Lemma lu_check_no_overread : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_no_overread_c.check_no_overread_contract fx' rc B API pack_form.
 Proof.
   exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_no_overread.check_no_overread_holds B API pack_form lu_malloc_at lu_free_at lu_ax lu_globals
     lu_malloc_r lu_free_r lu_memcpy lu_memset lu_parse_noting lu_pj_free lu_same).
@@ -267,7 +276,7 @@ Proof. intros L A mem md a M Ha O. pose proof (mr_owned_low _ _ (aa_laws API) _ 
 
 Lemma lu_pj_write_need : forall KW : Z,
   (forall t, (PjTree.depth t <= 32)%nat -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.PJW_K t <= KW) ->
-  forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState,
+  forall fx' : OSSVerify.Common.Reusable.YK11.FPState,
     @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.PjWriteNeed.pj_write_need fx' rc B API pack_form KW.
 Proof.
   intros KW HK fx'. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.PjWriteNeed.pj_write_need.
@@ -339,28 +348,28 @@ Qed.
 
 Lemma lu_check_reject_clean_starved_kw : forall KW : Z,
   (forall t, (PjTree.depth t <= 32)%nat -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.PJW_K t <= KW) ->
-  forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_reject_clean_starved_c.check_reject_clean_starved_contract fx' rc B API pack_form KW.
+  forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_reject_clean_starved_c.check_reject_clean_starved_contract fx' rc B API pack_form KW.
 Proof.
   intros KW HK fx'.
   exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_reject_clean_starved.check_reject_clean_starved_holds B API KW pack_form lu_ax lu_globals
     lu_alloc_live lu_alloc_count lu_alloc_fail lu_check_reject_clean lu_pj_parse (lu_pj_write_need KW HK) lu_fuzz_free).
 Qed.
 
-Lemma lu_check_reject_clean_starved : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState,
+Lemma lu_check_reject_clean_starved : forall fx' : OSSVerify.Common.Reusable.YK11.FPState,
   @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_reject_clean_starved_c.check_reject_clean_starved_contract fx' rc B API pack_form LU_KW.
 Proof. exact (lu_check_reject_clean_starved_kw LU_KW lu_pjw_kw). Qed.
 
-Lemma lu_round_trip_text : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.round_trip_text_c.round_trip_text_contract fx' rc B API pack_form.
+Lemma lu_round_trip_text : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.round_trip_text_c.round_trip_text_contract fx' rc B API pack_form.
 Proof.
   intros fx'.
   exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.round_trip_text.round_trip_text_holds_w B API pack_form lu_segs FA lu_free_at lu_free_r lu_pj_write
     lu_tx_put lu_tx_value lu_strcmp lu_strlen lu_same lu_memcpy lu_parse_noting lu_alloc_ran_out lu_fuzz_free lu_pj_free).
 Qed.
 
-Lemma lu_pj_write_hyp : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.PjWriteHyp.pj_write_hyp fx' rc B API pack_form OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.PJW_K.
+Lemma lu_pj_write_hyp : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.PjWriteHyp.pj_write_hyp fx' rc B API pack_form OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.PJW_K.
 Proof. intros fx'. exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.PjWriteAdapt.pj_write_adapt B API pack_form lu_ax lu_pj_write). Qed.
 
-Lemma lu_check_round_trip : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_round_trip_c.check_round_trip_contract fx' rc B API pack_form.
+Lemma lu_check_round_trip : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, @OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_round_trip_c.check_round_trip_contract fx' rc B API pack_form.
 Proof.
   exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_round_trip.check_round_trip_holds B API pack_form lu_ax lu_globals lu_round_trip_text lu_pj_string lu_pj_set
     OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.pj_write_c.PJW_K OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.round_trip_text.rtt_pjw_k lu_pj_write_hyp lu_parse_noting lu_fuzz_free lu_pj_free

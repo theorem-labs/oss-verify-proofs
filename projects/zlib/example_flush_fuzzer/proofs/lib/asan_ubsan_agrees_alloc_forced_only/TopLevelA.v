@@ -36,16 +36,6 @@ Proof.
   exact (prog_det_gen psegs pstage SrcPA.M.init_pc SrcPA.M.phdrs lim segs_ok_psegs Hne en inp He Hie tr).
 Qed.
 
-Theorem P_canon :
-  impl_P_stmt ->
-  prog_no_enomem_stmt psegs pstage SrcPA.M.init_pc SrcPA.M.phdrs source_alloc_limit ->
-  forall en inp,
-    valid_entry (mkImage psegs SrcPA.M.init_pc SrcPA.M.phdrs) en inp -> valid_input inp ->
-    trace_equiv (bh_traces (run_scfg alloc_forced_cfg (mkImage psegs SrcPA.M.init_pc SrcPA.M.phdrs) source_alloc_limit en inp))
-                (canonT (argv_Z (in_argv inp)) (in_fs inp))
-    /\ ~ bh_errors (run_scfg alloc_forced_cfg (mkImage psegs SrcPA.M.init_pc SrcPA.M.phdrs) source_alloc_limit en inp).
-Proof. exact (P_canon_lim source_alloc_limit). Qed.
-
 Section TargetSide.
 Variables (tsegs : list Segment) (tpc : N) (tph : PhdrInfo).
 
@@ -69,21 +59,6 @@ Proof.
   split.
   - intros tr. exact (srealizes_obs_iff _ _ _ Hr tr).
   - exact (srealizes_no_error _ _ _ Hr).
-Qed.
-
-Theorem error_free_of_S3s :
-  impl_P_stmt ->
-  prog_no_enomem_stmt psegs pstage SrcPA.M.init_pc SrcPA.M.phdrs source_alloc_limit ->
-  S3s_stmt ->
-  strong_universal_error_free_T_scfg alloc_forced_cfg
-    (mkImage SrcPA.M.loaded_segments SrcPA.M.init_pc SrcPA.M.phdrs)
-    (mkImage tsegs tpc tph).
-Proof.
-  intros HP Hne HS enS enT inp HeS HeT Hi.
-  destruct (P_canon_lim source_alloc_limit HP Hne enS inp HeS Hi) as [HtrP HerrP].
-  destruct (T_canon HS enT inp HeT Hi) as [HtrT HerrT].
-  split; [exact HerrP|]. split; [exact HerrT|].
-  intros tr. rewrite (HtrP tr). symmetry. exact (HtrT tr).
 Qed.
 
 Theorem error_free_of_S3s_budgets :

@@ -93,6 +93,8 @@ Hypothesis H_imgvis : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> IMG_LO 
 Hypothesis Hfr144 : pi_frame F_parse_items = 144.
 Hypothesis Hs0c : pi_s0cur F_parse_items = Some 0.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the symbolic state of a step that touches no memory ---- *)
 Definition vk_EI (regs : bvmap 5 word) : env := @Eimg _ A_prog_listing PAI (Ereg regs []).
 Definition vk_ss (k : nat) : sstate := mkSS (4 * Z.of_nat k) sr_atoms [] None (mkFacts [] [] []).
@@ -197,7 +199,7 @@ Proof.
     { unfold vrd_iframe in *. cbn [ip_regs ip_mem ip_W]. rewrite HM, R2. exact (conj FR1 FRrest). }
     split.
     { unfold vrd_iregs. cbn [ip_regs].
-      rewrite !HR by (cbn; tauto).
+      rewrite !HR by (cbn; (clear; tauto)).
       exact (conj G3 (conj G4 (conj G8 (conj G9 (conj G18 (conj G19 (conj G20 (conj G21 (conj G22 (conj G23
         (conj G24 (conj G25 (conj G26 G27))))))))))))). }
     split.
@@ -768,7 +770,7 @@ Proof.
               ltac:(apply vk_rest_len; destruct Hp' as [-> | (-> & _)]; lia))
     as (W1 & W2 & W3 & W4).
   split; [exact W1|]. split.
-  { unfold vrd_iregs in *. vk_proj. rewrite !HR by (cbn; tauto). exact HRG. }
+  { unfold vrd_iregs in *. vk_proj. rewrite !HR by (cbn; (clear; tauto)). exact HRG. }
   split; [exact W2|]. split; [exact W3|]. split; [exact W4|].
   split.
   { pose proof HMD as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8).
@@ -2292,7 +2294,8 @@ Proof.
              (ip_Lam Pc) (ip_peak Pc) (ip_cnt Pc) (ip_fail Pc) (ip_ran Pc) [true] (snd (fst (ip_cont Pc [])))
              [PjGrammar.EAlloc (S Q)] [(x, Z.of_nat (S Q))] ((x, Z.of_nat (S Q)) :: ip_Lam Pc)
              (Z.max (ip_peak Pc) (Ledger.lsum (ip_Lam Pc) + Z.of_nat (S Q))) (ip_cnt Pc + 1) (ip_fail Pc) (ip_ran Pc)).
-    all: first [lia | exact M3 | exact M8 | apply vle_lsz_alloc | (apply vle_alloc; lia)]. }
+    all: first [lia | exact M3 | exact M8 | apply vle_lsz_alloc |
+    (apply vle_alloc; (clear - Hcp0 Hcnt Hcf Hls0c Hpk0c; lia))]. }
   pose proof HLM2 as (_ & _ & _ & HPL2 & _).
   (* the position facts at P2 *)
   assert (Hfresh : forall a k, In (a, k) [(x, Z.of_nat (S Q))] ->
@@ -3277,7 +3280,7 @@ Proof.
   split; [exact F'|].
   split.
   { unfold vrd_iregs in *. cbn [ip_regs].
-    rewrite !HR by (cbn; tauto). exact HRG. }
+    rewrite !HR by (cbn; (clear; tauto)). exact HRG. }
   split; [exact N'|].
   split.
   { unfold vrd_icur. cbv zeta.
@@ -3393,7 +3396,7 @@ Proof.
   assert (Hx2 : x + k - 1 < YM05.alloc_ceiling)
     by (eapply (vk_D_low B ARx LAWS); [exact HAR | exact HBM | exact HxD | unfold pj_holdsR; cbn [fst snd]; lia]).
   unfold vk_key. split; [exact W1|]. split.
-  { unfold vrd_iregs in *. vk_proj. rewrite !HR by (cbn; tauto). exact HRG. }
+  { unfold vrd_iregs in *. vk_proj. rewrite !HR by (cbn; (clear; tauto)). exact HRG. }
   split; [exact W2|]. split; [exact W3|]. split; [exact W4|].
   split.
   { pose proof HMD as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8).
@@ -3485,11 +3488,16 @@ Proof.
     by (replace (spZ (ip_regs P) + 32) with (spZ (ie_regs E) - 112) by lia; exact F17).
   destruct (vk_seatK (ip_fx P) (ip_W P) (ip_regs P) (ip_mem P) (ie_q E) (ip_p P) (ie_text E + ie_len E) (spZ (ip_regs P))
               (ie_v E) (ip_keys P) (ip_n P) VK_RET_SLOT G8 G26 G23 G27 R2 G20 G22 G18 Hq1 Hq2 Hq8
-              ltac:(lia) ltac:(lia) ltac:(rewrite Hf0; exact Hsp16) ltac:(lia) ltac:(lia) ltac:(lia)
-              ltac:(destruct Hqv; [right | left]; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hslv
-              Vp Ve ltac:(lia) ltac:(lia) Vfr Vkeys Vn Hslrw Hraq Hrav
-              ltac:(intros y Hy; unfold in_app in Happv; unfold SHADOW_OFF, kLowShadowBeg in *; lia)
-              Hplra ltac:(intros y Hy Hs; exact (Hplsh y ltac:(lia) ltac:(lia)))) as [HS SHOK].
+              ltac:((clear - Hf0 C1 Hsp1; lia)) ltac:((clear - Hf0 Bq0; lia)) ltac:(rewrite Hf0; exact Hsp16)
+              ltac:((clear - Bv; lia)) ltac:((clear - C1 Bv56; lia)) ltac:((clear - Hf0 Hsp1 Bv56; lia))
+              ltac:(destruct Hqv; [right | left]; (clear - H; lia)) ltac:((clear - C1 Hk4; lia))
+              ltac:((clear - Hnc0 Hcap; lia)) ltac:((clear - Hpl1; lia)) ltac:((clear - Hf0 Hpl2; lia)) Hslv
+              Vp Ve ltac:((clear - Hpp Ht4 Htl8 C1; lia)) ltac:((clear - Hlen Ht4 Htl8 C1; lia)) Vfr Vkeys Vn Hslrw Hraq
+              Hrav
+              ltac:(intros y Hy; unfold in_app in Happv; unfold SHADOW_OFF, kLowShadowBeg in *;
+              (clear - C3 Happv Hy; lia))
+              Hplra ltac:(intros y Hy Hs; exact (Hplsh y ltac:((clear - Hy; lia)) ltac:((clear - Hs; lia))))) as [HS
+              SHOK].
   set (EK := vk_EK (ip_regs P) (ip_p P) (ie_text E + ie_len E) (ip_keys P) (ip_n P)) in *.
   assert (HEI : img_env VAL A_LIM EK) by (unfold EK, vk_EK; apply Eimg_env).
   assert (E36u : bv_unsigned (ew EK 36) = ip_keys P + 8 * ip_n P).
@@ -3586,20 +3594,21 @@ Proof.
                          ltac:(cbn [ew ewset Nat.eqb]; exact E36) ltac:(cbn [ew ewset Nat.eqb]; exact E26) Hsl47);
               unfold shadow_addr;
               assert (0 <= (ip_keys P + 8 * ip_n P) / 8 < 2 ^ 44)
-                by (split; [apply Z.div_pos | apply Z.div_lt_upper_bound]; lia);
+                by (split; [apply Z.div_pos | apply Z.div_lt_upper_bound]; (clear - Hpl1 Hsl47; lia));
               unfold bv_wrap; change (bv_modulus 64) with (2 ^ 64);
-              rewrite Z.mod_small by (unfold SHADOW_OFF; lia); reflexivity);
+              rewrite Z.mod_small by (unfold SHADOW_OFF; (clear - H; lia)); reflexivity);
         assert (Hraw : forall y : word, ~ (ip_keys P + 8 * ip_n P <= bv_unsigned y < ip_keys P + 8 * ip_n P + 8) ->
                   ms_mem ms2 y = ip_mem P y) by (vk_rawK (ip_keys P + 8 * ip_n P) E36u);
         assert (Vx : val_mem SEGS (mrestrict (w_H (ip_W P)) (ms_mem ms2)) (ip_keys P + 8 * ip_n P) 8 x)
           by (replace (ip_keys P + 8 * ip_n P) with (base_val E2 (Some 36%nat) + 0)
-                by (cbn [base_val ew ewset Nat.eqb]; rewrite E36u; lia);
+                by (cbn [base_val ew ewset Nat.eqb]; rewrite E36u; (clear; lia));
               refine (vk_val_of_st _ E2 ss2 ms2 (w_H (ip_W P)) (Some 36%nat) 0 8 0 8
                         [YP09.mkChunk 0 (CVal 8 (SOff 10 0))] 0 8%N (SOff 10 0) x HSe _ _ _ _ _);
               [ vm_compute; repeat (first [left; reflexivity | right]) | left; reflexivity
-              | cbn [sv_denot ew ewset Nat.eqb]; rewrite E10; unfold w64; rewrite unsigned_lit_small by lia;
+              | cbn [sv_denot ew ewset Nat.eqb]; rewrite E10; unfold w64; rewrite unsigned_lit_small by
+              (clear - C1 HxD; lia);
                 rewrite Z.add_0_r; reflexivity
-              | cbn; lia | cbn; lia ]);
+              | cbn; (clear - C1 HxD; lia) | cbn; (clear; lia) ]);
         lazymatch type of HJ with ajournal_xR _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?MD ?K2 =>
           pose proof (vk_key_after CTX CTX0 CW E P x k nm (ms_regs ms2) (ms_mem ms2) MD K2 HEN HK Hraw Vx HRk
                         (vrd_ijrn_unbase B ARx SK E P _ _ _ _ _ _ _ HJN HJ)) as HKY;
@@ -3651,20 +3660,21 @@ Proof.
                          ltac:(cbn [ew ewset Nat.eqb]; exact E36) ltac:(cbn [ew ewset Nat.eqb]; exact E26) Hsl47);
               unfold shadow_addr;
               assert (0 <= (ip_keys P + 8 * ip_n P) / 8 < 2 ^ 44)
-                by (split; [apply Z.div_pos | apply Z.div_lt_upper_bound]; lia);
+                by (split; [apply Z.div_pos | apply Z.div_lt_upper_bound]; (clear - Hpl1 Hsl47; lia));
               unfold bv_wrap; change (bv_modulus 64) with (2 ^ 64);
-              rewrite Z.mod_small by (unfold SHADOW_OFF; lia); reflexivity);
+              rewrite Z.mod_small by (unfold SHADOW_OFF; (clear - H; lia)); reflexivity);
         assert (Hraw : forall y : word, ~ (ip_keys P + 8 * ip_n P <= bv_unsigned y < ip_keys P + 8 * ip_n P + 8) ->
                   ms_mem ms2 y = ip_mem P y) by (vk_rawK (ip_keys P + 8 * ip_n P) E36u);
         assert (Vx : val_mem SEGS (mrestrict (w_H (ip_W P)) (ms_mem ms2)) (ip_keys P + 8 * ip_n P) 8 x)
           by (replace (ip_keys P + 8 * ip_n P) with (base_val E2 (Some 36%nat) + 0)
-                by (cbn [base_val ew ewset Nat.eqb]; rewrite E36u; lia);
+                by (cbn [base_val ew ewset Nat.eqb]; rewrite E36u; (clear; lia));
               refine (vk_val_of_st _ E2 ss2 ms2 (w_H (ip_W P)) (Some 36%nat) 0 8 0 8
                         [YP09.mkChunk 0 (CVal 8 (SOff 10 0))] 0 8%N (SOff 10 0) x HSe _ _ _ _ _);
               [ vm_compute; repeat (first [left; reflexivity | right]) | left; reflexivity
-              | cbn [sv_denot ew ewset Nat.eqb]; rewrite E10; unfold w64; rewrite unsigned_lit_small by lia;
+              | cbn [sv_denot ew ewset Nat.eqb]; rewrite E10; unfold w64; rewrite unsigned_lit_small by
+              (clear - C1 HxD; lia);
                 rewrite Z.add_0_r; reflexivity
-              | cbn; lia | cbn; lia ]);
+              | cbn; (clear - C1 HxD; lia) | cbn; (clear; lia) ]);
         lazymatch type of HJ with ajournal_xR _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?MD ?K2 =>
           pose proof (vk_key_after CTX CTX0 CW E P x k nm (ms_regs ms2) (ms_mem ms2) MD K2 HEN HK Hraw Vx HRk
                         (vrd_ijrn_unbase B ARx SK E P _ _ _ _ _ _ _ HJN HJ)) as HKY;
@@ -3808,11 +3818,16 @@ Proof.
     by (replace (spZ (ip_regs P) + 32) with (spZ (ie_regs E) - 112) by lia; exact F17).
   destruct (vk_seatK (ip_fx P) (ip_W P) (ip_regs P) (ip_mem P) (ie_q E) (ip_p P) (ie_text E + ie_len E) (spZ (ip_regs P))
               (ie_v E) (ip_keys P) (ip_n P) VK_RET_SLOT G8 G26 G23 G27 R2 G20 G22 G18 Hq1 Hq2 Hq8
-              ltac:(lia) ltac:(lia) ltac:(rewrite Hf0; exact Hsp16) ltac:(lia) ltac:(lia) ltac:(lia)
-              ltac:(destruct Hqv; [right | left]; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Hslv
-              Vp Ve ltac:(lia) ltac:(lia) Vfr Vkeys Vn Hslrw Hraq Hrav
-              ltac:(intros y Hy; unfold in_app in Happv; unfold SHADOW_OFF, kLowShadowBeg in *; lia)
-              Hplra ltac:(intros y Hy Hs; exact (Hplsh y ltac:(lia) ltac:(lia)))) as [HS SHOK].
+              ltac:((clear - Hf0 C1 Hsp1; lia)) ltac:((clear - Hf0 Bq0; lia)) ltac:(rewrite Hf0; exact Hsp16)
+              ltac:((clear - Bv; lia)) ltac:((clear - C1 Bv56; lia)) ltac:((clear - Hf0 Hsp1 Bv56; lia))
+              ltac:(destruct Hqv; [right | left]; (clear - H; lia)) ltac:((clear - C1 Hk4; lia))
+              ltac:((clear - Hnc0 Hcap; lia)) ltac:((clear - Hpl1; lia)) ltac:((clear - Hf0 Hpl2; lia)) Hslv
+              Vp Ve ltac:((clear - Hpp Ht4 Htl8 C1; lia)) ltac:((clear - Hlen Ht4 Htl8 C1; lia)) Vfr Vkeys Vn Hslrw Hraq
+              Hrav
+              ltac:(intros y Hy; unfold in_app in Happv; unfold SHADOW_OFF, kLowShadowBeg in *;
+              (clear - C3 Happv Hy; lia))
+              Hplra ltac:(intros y Hy Hs; exact (Hplsh y ltac:((clear - Hy; lia)) ltac:((clear - Hs; lia))))) as [HS
+              SHOK].
   set (EK := vk_EK (ip_regs P) (ip_p P) (ie_text E + ie_len E) (ip_keys P) (ip_n P)) in *.
   assert (HEI : img_env VAL A_LIM EK) by (unfold EK, vk_EK; apply Eimg_env).
   assert (E36u : bv_unsigned (ew EK 36) = ip_keys P + 8 * ip_n P).
@@ -3872,7 +3887,7 @@ Proof.
                   mrestrict (w_H (ip_W P)) (ms_mem ms2) y = mrestrict (w_H (ip_W P)) (ip_mem P) y)
           by (intros y Hy; unfold mrestrict; rewrite (Hraw y Hy); reflexivity);
         assert (Hsp2 : spZ (ms_regs ms2) = spZ (ip_regs P))
-          by (unfold spZ; rewrite (HRk 2%bv ltac:(cbn; tauto)); reflexivity);
+          by (unfold spZ; rewrite (HRk 2%bv ltac:(cbn; repeat (first [left; reflexivity | right]))); reflexivity);
         destruct (vk_slot_store_keep_core B ARx SK LAWS HW PST_IMG CTX CTX0 CW E P [] (ms_regs ms2) (ms_mem ms2) MD K2
                     (ip_keys P) 8 Hfr144 Hs0c HEN HFR HND HJN Hin Hraq Hled HLM Hin8 Hnc HKm Hsp2
                     (vrd_ijrn_unbase B ARx SK E P _ _ _ _ _ _ _ HJN HJ))

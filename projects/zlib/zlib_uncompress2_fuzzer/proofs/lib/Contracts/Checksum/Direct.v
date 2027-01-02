@@ -3,16 +3,26 @@
 (* Modified by Theorem Labs, 2026-11: relocate P6AdlerIface to the zlib scripted driver library. *)
 (* Modified by Theorem Labs, 2026-12: parameterize the Adler-32 machine statement by layout, input width and result and prove its frame rule. *)
 (* Modified by Theorem Labs, 2026-12: interpret input ownership and preserve the supplied bytes. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/Contracts/Checksum/Direct.v, SHA-256
+   1176a271ed723fc13f83c5f06eec27646b2ff14cd97458a67eb384ee2e2c037f; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Lib Require Mem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Lib Require MemAnd2More.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec SeqExec StoreOk Hoare Frame RefMemcpyLib FuzzMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Import Spatial.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Resource.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require PropExec StreamSimAnd8More
+  RefMemcpyLib FuzzMem.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.PropExec StreamSimAnd8More.CatExec
+  StreamSimAnd8More.SeqExec StreamSimAnd8More.StoreOk StreamSimAnd8More.Hoare StreamSimAnd8More.Frame
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.RefMemcpyLib
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.FuzzMem.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require ProtectedAnd6More.
+Import ProtectedAnd6More.Spatial.
+
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Checksum Require DirectBytes.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Checksum Require Access.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Checksum Require Import Spec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Checksum Require AccessAndSpec.
+Import AccessAndSpec.Spec.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -58,9 +68,9 @@ Definition returned (s : call) (value : Z) (n : heap) :=
   getr r 10 = Z_to_bv 64 value /\ keeps_cs (regs s) r /\
   frame_mod (ram s) n [(Z_to_bv 64 (sp s-k), k)].
 
-Definition reader := Access.Build_layout call ram writes pre
-  (fun _ => Resource.direct (seg_rom segs)) returned.
-Definition abi_for := Access.abi reader.
+Definition reader := AccessAndSpec.Access.Build_layout call ram writes pre
+  (fun _ => ProtectedAnd6More.Resource.direct (seg_rom segs)) returned.
+Definition abi_for := AccessAndSpec.Access.abi reader.
 
 Variable digest : input -> Z.
 Definition stack_frame top m n := frame_mod m n [(Z_to_bv 64 (top-k), k)].
@@ -80,9 +90,9 @@ Definition native (effect : Z -> heap -> heap -> Prop) :=
 
 Lemma lift_for : 0 <= k -> native stack_frame -> implements abi_for digest.
 Proof.
-  intros D H. apply (Access.lift reader).
+  intros D H. apply (AccessAndSpec.Access.lift reader).
   intros [r m ro ret top v] [a p bs].
-  cbn [Access.setup reader]. unfold pre. cbn [regs ram rom ra sp raw_length seed pointer contents].
+  cbn [AccessAndSpec.Access.setup reader]. unfold pre. cbn [regs ram rom ra sp raw_length seed pointer contents].
   intros (R1 & Ret & R2 & R10 & R11 & R12 & V & Len & A & P & Bound & Stack & Ok & Dis & Img) [Buffer _].
   destruct (DirectBytes.unpack segs m p bs Buffer) as [Read Data].
   destruct (H r m ro ret top a p v _ R1 Ret R2 R10 R11 R12 V Len A P Bound Stack Ok Dis Img Read)
@@ -92,7 +102,7 @@ Proof.
   - exists r'. exact (conj Run (conj Val (conj Keep Mod))).
   - intros x X. apply (proj1 Mod). split; [|exact I]. unfold in_rng.
     change (~ (top - k <= bv_unsigned x < top)) in X.
-    fold (Mem.wa (top-k)). rewrite Mem.wa_unsigned by lia. lia.
+    fold (MemAnd2More.Mem.wa (top-k)). rewrite MemAnd2More.Mem.wa_unsigned by lia. lia.
 Qed.
 
 Lemma lower_for : implements abi_for digest -> native stack_frame.
@@ -110,7 +120,7 @@ Proof.
   { apply separate_stack. rewrite E. intros N. specialize (Dis N). unfold placement in Dis. destruct below; auto. }
   assert (N : Z.of_nat (Z.to_nat len) = len).
   { unfold q in E. cbn [contents] in E. now rewrite bytes_at_length in E. }
-  destruct (Access.run reader digest H s q Ready) as (n & (r' & Run & Val & Keep & Mod) & _ & _).
+  destruct (AccessAndSpec.Access.run reader digest H s q Ready) as (n & (r' & Run & Val & Keep & Mod) & _ & _).
   - intros x X [Y|Y]; [exact (Sep x X Y)|contradiction].
   - split; [|exact I]. apply DirectBytes.pack; [lia| |].
     + lia.

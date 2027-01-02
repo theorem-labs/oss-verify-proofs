@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Read from: fuzz_transport.asan-ubsan (the libdiginet/fuzz_transport asan-ubsan pin) sha256 41113a03c82fde8282db830ab5f4fbe376e392a38d22670b8cb8c9f02969ece4; unstripped twin sha256 e217cb0a84f1e1810805155304b281a259ef83a85f50efcf0c65b40697bfa4dc; generator gen_exitB.py (sha256 99d42401e998; internal record). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -21,6 +23,7 @@ YB1v YE34 YF0l YF0m YE3e YE3f YE3g YE6g
 YE2p YE3i YE3h YE3m YE22 YF0x YE20 YE2y YE7f.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -448,6 +451,8 @@ Hypothesis HB : TransportSyms B.
 Hypothesis X1 : xret_realizes tfibsegs B X1_PC XW1 XTRUE.
 Hypothesis X2 : xret_realizes_noar tfibsegs B X2_PC XW2 XTRUE.
 Hypothesis X3 : xret_realizes tfibsegs B X3_PC XW3 X3PRE.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma ex_entryP : forall (W : world tfibsegs) regs mem tid cval sew,
 2 ^ 44 <= spZ regs -> spZ regs <= 2 ^ 47 -> spZ regs mod 16 = 0 ->
 (forall a, spZ regs - VF_STK <= a < spZ regs -> apresent (w_H W) mem a) ->

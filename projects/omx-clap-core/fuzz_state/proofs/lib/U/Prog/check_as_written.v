@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/A/RTW_q_rec2.v, with its module paths and module names changed; 648 of its 746 lines of code are new or changed and 1953 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, addresses and numbers changed; 976 of its 1075 lines of code are new or changed and 647 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_reject_clean_starved.v, with its module names and numbers changed; 714 of its 791 lines of code are new or changed and 998 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; AllocSlots and 19 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -69,14 +70,14 @@ Lemma caw_align : forall x, x + (- x) mod 8 = 8 * ((x + 7) / 8).
 Proof. intros x. Z.div_mod_to_equations. lia. Qed.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YL01 YO10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract MemNorm AllocSlots.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YL01 YO10.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract MemNorm AllocSlots.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import check_as_written_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB past_nul check_reject_clean_starved.

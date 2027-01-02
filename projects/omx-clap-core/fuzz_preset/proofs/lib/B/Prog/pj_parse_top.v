@@ -42,6 +42,7 @@
    Pins (B' listing lib/B/Listing_prog.v, PAImg_prog.v; B_entry_pj_parse 0x862ec, slot 4872): the calls at +0x40 /
    +0x4c / +0x58 / +0x6c (__asan_memset, parse_value, skip_ws, pj_free), the cuts +0x4c / +0x54 / +0x68 / +0x74. No
    ADDRESS numeral in this file. *)
+(* Modified by Theorem Labs, 2026-12: three commands that only wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -255,6 +256,3 @@ End inst.
 Set Printing Implicit. Unset Printing Notations.
 Check pj_parse_holds_Bp.
 Unset Printing Implicit. Set Printing Notations.
-Print Assumptions pj_parse_holds_Bp.
-Print Assumptions pjz_vac_univ_B.
-Print Assumptions pjz_vac_cw_B.

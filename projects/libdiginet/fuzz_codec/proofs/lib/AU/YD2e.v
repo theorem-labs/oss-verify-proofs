@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_scene/proofs/lib/A/AD2e.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD2e.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD2e.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its premises; the top-anchored stack strings; the CONFIG_RSEQ auxv layout; the channel-reader premise of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -21,6 +23,7 @@ Unset Lia Cache. Unset Nia Cache.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import YD21 YD25 YD23 YD2h YD1w YD2f YD2b YD2g YD1s YD2c YD2d YD29.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Definition rsPM : smem := Eval vm_compute in rs_PM true 1.
@@ -91,6 +94,8 @@ ss_mem (if c0 then S_PF0 else S_PF1 k) = WIN (-208) :: rsPM /\ ss_pc (if c0 then
 /\ run_lp (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cNULL A_PBLK)) = (if c0 then S_PF0 else S_PF1 k)
 /\ reabs_check LT180 (if c0 then S_PF0 else S_PF1 k) CM_regs CM_facts = true.
 Proof. intros c0 k. destruct c0; vm_compute; repeat split; reflexivity. Qed.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma PC_if : forall (c0 : bool) k,
 ss_mem (if c0 then S_PC0 else S_PC1 k) = WIN (-208) :: rsPM /\ ss_pc (if c0 then S_PC0 else S_PC1 k) = A_icpt_memcpy /\ ss_resv (if c0 then S_PC0 else S_PC1 k) = None
 /\ run_lp (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cPTR A_PBLK)) = (if c0 then S_PC0 else S_PC1 k)

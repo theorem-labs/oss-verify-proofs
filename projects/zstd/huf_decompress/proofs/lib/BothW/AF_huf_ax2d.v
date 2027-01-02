@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: no longer imports AF_huf_ax2b and AF_huf_ax2c, which no proof here uses. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 (* [comment removed for export] *)
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require Import STree AsanCtrl
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require HufHarness.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.LibA Require Import ExecF Shadow StepF.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import BImg RtCells AProto ABase AMalloc_iface AProg_kit AHarness_iface.
-From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AH_huf_iface AF_huf_dec_iface AF_huf_ax2 AF_huf_ax2b AF_huf_ax2c.
+From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AH_huf_iface AF_huf_dec_iface AF_huf_ax2.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import RunDraw.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.

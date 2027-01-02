@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43): the
    walk of check_reject_clean (CrcB.v check_reject_clean_holds_B) at the B' instance with its callee fuzz_alloc_live
    DISCHARGED (a Theorem Labs lane's request through a Theorem Labs lane, 19:3xZ; the image-B' twin of a Theorem Labs lane's A' file
@@ -18,7 +21,7 @@
    - EMPTY_RO / EMPTY_ZS by CrcBRomRefute.v cr_empty_ro_B / cr_empty_zs_B (vm_compute at TfibB);
    - IMGV at ARcf /\ xs_placed_cf from the same fact at ARcf ALONE (the relation implies ARcf), so the premise left is
      stated at a Theorem Labs lane's own relation.
-   The two premises left: BCMP, the bcmp row with the memnorm keep (YGcallMxmn.v:265 abcmp_realizes_xm) at the
+   The two premises left: BCMP, the bcmp row with the memnorm keep (YGcallMxmn.v:273 abcmp_realizes_xm) at the
    listing's __wrap_bcmp and this relation (owner a Theorem Labs lane, its bcmp row; the A' file leaves the same one), and
    cr_img_shadow_vis_B at ARcf (CrcB.v; image B's CfImg_B bounds; owner a Theorem Labs lane: tfib_img_shadow_vis_cf_B,
    lib/AU/AImgShadowVisCfB.v on a working branch, pending). No numeral. *)

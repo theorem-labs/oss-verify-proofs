@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths, names and numbers changed for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma PATG_noput, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -27,9 +28,6 @@ Definition PATG (X : ictx) (w : iw) : Prop :=
 Lemma PATG_regs : forall X s c r r1, PATG X (mkW s c r) ->
   ir_put r1 = ir_put r -> ir_out r1 = ir_out r -> ir_left r1 = ir_left r -> PATG X (mkW s c r1).
 Proof. intros X s c r r1 H E1 E2 E3. unfold PATG, OBYT in *. cbn [w_s w_c w_r] in *. rewrite E1, E2, E3. exact H. Qed.
-
-Lemma PATG_noput : forall X s c r, PATG X (mkW s c r) -> NOPUTb (is_mode s) (ir_put r) = false.
-Proof. intros X s c r (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & (_ & _ & _ & H & _)). exact H. Qed.
 
 Lemma PATG_step_out : forall X s c r s' c' r', PATG X (mkW s c r) ->
   is_wrap s' = is_wrap s -> is_wbits s' = is_wbits s -> is_head s' = is_head s -> is_flags s' = 0 ->

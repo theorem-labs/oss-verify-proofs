@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1132 of its 1198 lines of code are new or changed and 712 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move; the wle' contract, the internal working note, not in this delivery):
    every journal of this file is at RZW := YA0nH.wle' SEGS YGcfRehidePost.RZ_cf (ajournal_xR / ajournal_xwR) and every
    stretch statement concludes YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf (crt102_tail, ct_J_call, ct_at_Z, ct_at_F).
@@ -274,7 +275,7 @@ cbn [pairwise app] in H. destruct H as [Hz Hl]. destruct H1 as [<- | H1].
 Qed.
 
 (* ======================================================================================================== *)
-(* __asan_set_shadow_f5 WITH THE MEMNORM KEEP: the engine's YGcallMxmn.aset_shadow_realizes_xm (the contract, FCiface.v:70
+(* __asan_set_shadow_f5 WITH THE MEMNORM KEEP: the engine's YGcallMxmn.aset_shadow_realizes_xm (the contract, FCiface.v:71
    plus the keep) and YGcallMxmn.aj_set_shadow_at_xm (the call rule, YGcallSx.v:147 plus the keep), engine of record
    at YGcallMxmn.v b47cf7942c3d. This file carried both as local copies until base
    (Crt102Tail.v a901d1bca110); the definition and the rule's statement are word-for-word the engine's (MN is

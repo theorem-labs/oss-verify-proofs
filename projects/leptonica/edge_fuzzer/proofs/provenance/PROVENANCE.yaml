@@ -236,6 +236,9 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'lib/K5/AS/AsanPlanFast.v, lib/K5/AS/AsanPlanFast2.v, lib/KReplay.v: the files at the same paths of leptonica/pix_orient_fuzzer,
+    projects/leptonica/pix_orient_fuzzer/proofs/, with the names of the fuzz target changed'
 flags:
   note: as written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends
     -O3 -DNDEBUG), see the pin and recipes.sh

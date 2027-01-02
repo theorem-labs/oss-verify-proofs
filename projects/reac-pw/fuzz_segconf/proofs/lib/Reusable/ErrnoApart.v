@@ -2,6 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* errno lies apart from every zone the frame-generic Allocate / Deallocate walks frame out.
 
    ErrnoG.v states errno-kept posts.  An arm proves one from its frame clauses, which keep memory outside the zones the
@@ -9,7 +10,7 @@
    states that ONCE per zone family, image-free; ErrnoApartcgif.v discharges each image fact ONCE for cgif_file.
 
    The zones, measured from every frame clause of AGif0n / AGif4 / DGif0 / DMiface / DMspec / DIfaceR:
-   - stack windows [sp0 - k, sp0): ascratch (YG0d.v:214-215, used by DMspec.v:109, DIfaceR.v:55, AllocG / DeallocG),
+   - stack windows [sp0 - k, sp0): ascratch (YG0d.v:216-217, used by DMspec.v:110, DIfaceR.v:55, AllocG / DeallocG),
      at_RETw / at_RETkw (AGif0n.v:89, :112, inside WIN), if_depot / if_depot_miss (AGif0n.v:192, :349), if_refill's
      premise (AGif0n.v:288, :291), rleaf (AGif0n.v:263-267), sfin (AGif4.v:87-88, inside WIN and DXz), ifs_depot
      (AGif4.v:261), di_depot (DGif0.v:294), dmem_c / dmem_m / dmem_n (DGif0.v:160, :184, :195), dmem_q (DMiface.v:120);

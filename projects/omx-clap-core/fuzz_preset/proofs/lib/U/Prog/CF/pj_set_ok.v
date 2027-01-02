@@ -1,33 +1,38 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YL01 YO0x YO0u.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YL01 YO0x YO0u.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac
+  Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes parse_items_shape.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import pj_set_runs pj_set_shape.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_set_kb.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import memcpy_c memset_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_free_c fuzz_strdup_c pj_set_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_set_tail pj_set_post pj_set_fail.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes parse_items_shape pj_set_runs
+  pj_set_shape memcpy_c memset_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_set_kb pj_free_c fuzz_strdup_c pj_set_c
+  pj_set_tail pj_set_post pj_set_fail SRCF.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Module YK11 := YK11.
 Module YK0s := YK0s.
 Module YM05 := YM05.
-Module YL01 := U.Reusable.YL01.
-Module MemNorm := U.MemNorm.
+Module YL01 := Reusable.YL01.
+Module MemNorm := MemNorm.
 Module strtod_c := U.Prog.strtod_c.
 Import YM05.
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition hid (P : Prop) : Prop := P.
 
 Section OK.
@@ -407,7 +412,7 @@ Proof.
     - lia.
     - lia.
     - lia.
-    - pose proof (ledger_block_aligned B API Lg Ag memg mdg Lamg _ _ _ yg (8 * capg) HMRg HLg Hygl). lia.
+    - pose proof (ledger_block_aligned B API Lg Ag memg mdg Lamg _ _ _ yg (8 * capg) HMRg HLg Hygl). clear - H; lia.
     - lia.
     - lia.
     - lia.
@@ -419,9 +424,9 @@ Proof.
     - exact RW3m.
     - exact DW.
     - rewrite HSP. lia.
+    - rewrite HSP. clear - K96 HDJ; lia.
     - rewrite HSP. lia.
-    - rewrite HSP. lia.
-    - rewrite HSP. lia.
+    - rewrite HSP. clear - K96 HDJ; lia.
     - exact KW.
     - exact OW.
     - lia.
@@ -631,8 +636,9 @@ Proof.
         destruct (g_lam_disj B API L3 A3 m3 md3 _ _ _ _ a kk yg (8 * capg) HMR3 HL3 Hin (HinL3 _ _ Hygl) Hne); lia.
       + destruct (Ho3 (x - o) ltac:(lia)) as (_ & O2 & _). replace (o + (x - o)) with x in O2 by lia.
         split; [exact O2|]. intros a kk Hin Ha.
-        destruct (vloc_heads B API L3 A3 _ m3 md3 _ _ _ (spZ regs) o ro rko a kk (proj1 HVo3) HMR3 HL3 ltac:(lia) Hin);
-          lia.
+        destruct (vloc_heads B API L3 A3 _ m3 md3 _ _ _ (spZ regs) o ro rko a kk (proj1 HVo3) HMR3 HL3
+        ltac:((clear - Hspc K96; lia)) Hin);
+          clear - Hx' Ha H; lia.
       + split; [intros Hs; apply (Hni_blk kg (56 * capg) x Hkgl ltac:(lia));
           exact (g_img_consts B HSEG Herrno x (or_introl Hs))|].
         intros a kk Hin Ha. destruct (Z.eq_dec a kg) as [->|Ha']; [lia|].
@@ -740,7 +746,7 @@ Proof.
       pose proof (HSLL a kk Hb) as HinL.
       destruct (ledger_block_range B API Lg Ag memg mdg Lamg _ _ _ a kk HMRg HLg HinL) as (R1 & R2 & _).
       apply (g_same_trans (ms_segs B) memg m3 m4 x (HBS a kk x HinL Hx)).
-      apply HS4; [lia | exact H1 | lia | exact H3 | exact Hnw]. }
+      apply HS4; [(clear - Hceil Hx R1 R2; lia) | exact H1 | (clear - Hno; lia) | exact H3 | exact Hnw]. }
     pose proof (g_lam_disj B API Lg Ag memg mdg Lamg _ _ _ kg (56 * capg) yg (8 * capg) HMRg HLg Hkgl Hygl Hneky) as KY.
     assert (HO4 : pis_open (ms_segs B) m4 (lin ((res, Z.of_nat (length kname) + 1) :: Lamg)) o true num kg yg capg
         (n + 1) (map snd ms) (map fst ms) Di).
@@ -759,7 +765,7 @@ Proof.
           { intros E0. rewrite E0 in Hb. exact (pis_nodup_app_disj _ _ _ _ HNDg Hks0 Hb). }
           pose proof (g_lam_disj B API Lg Ag memg mdg Lamg _ _ _ a kk yg (8 * capg) HMRg HLg HinL Hygl Hne1) as D1.
           pose proof (g_lam_disj B API Lg Ag memg mdg Lamg _ _ _ a kk kg (56 * capg) HMRg HLg HinL Hkgl Hne2) as D2.
-          apply (HS4b a kk x Hb'); lia. }
+          apply (HS4b a kk x Hb'); (clear - Hx En Hncap D1 D2; lia). }
     assert (HNmem : pj_node (ms_segs B) m4 (lin ((res, Z.of_nat (length kname) + 1) :: Lamg))
         (kg + 56 * Z.of_nat (length (map snd ms))) tv Dw).
     { rewrite length_map. replace (Z.of_nat (length ms)) with n by lia.
@@ -773,7 +779,7 @@ Proof.
         pose proof (g_lam_disj B API Lg Ag memg mdg Lamg _ _ _ a kk yg (8 * capg) HMRg HLg HinL Hygl Hne1) as D1.
         pose proof (g_lam_disj B API Lg Ag memg mdg Lamg _ _ _ a kk kg (56 * capg) HMRg HLg HinL Hkgl Hne2) as D2.
         apply (g_same_trans (ms_segs B) memg m3 m4 x (HBS a kk x HinL Hx)).
-        apply HS4; [lia | lia | | lia |].
+        apply HS4; [(clear - Hceil Hx R1 R2; lia) | (clear - En Hncap Hx D1; lia) | | (clear - En Hncap Hx D2; lia) |].
         + intros H'. exact (HAw (a, kk) x Hb ltac:(unfold pj_holds; cbn [fst snd]; lia) ltac:(lia)).
         + intros H'. exact (HADw (a, kk) x Hb ltac:(unfold pj_holds; cbn [fst snd]; lia) H').
       - unfold hid in Hkg16. lia.
@@ -796,7 +802,7 @@ Proof.
       split; [exact (g_zb_pos kname Hkn)|]. rewrite map_app, g_zb_map. cbn [map].
       apply (g_bytes B m3 m4 res _ BS3). intros x Hx. rewrite length_app in Hx. cbn [length] in Hx.
       destruct (HRk x ltac:(lia)) as (H1 & H3).
-      apply (mbyte_munch (ms_segs B) _ m3 m4 x MU4 ltac:(lia)). cbn [Frame.outside].
+      apply (mbyte_munch (ms_segs B) _ m3 m4 x MU4 ltac:((clear - Hceil Rr1 Rr2 Hx; lia))). cbn [Frame.outside].
       destruct (HRo x ltac:(lia)); destruct (HRw x ltac:(lia)); refine (conj _ (conj _ (conj _ (conj _ I)))); lia. }
     assert (HND5 : NoDup (pis_slots true kg yg capg ++ Di ++ [(res, Z.of_nat (length kname) + 1)] ++ Dw)).
     { pose proof HL4 as (_ & _ & _ & _ & HND & _).

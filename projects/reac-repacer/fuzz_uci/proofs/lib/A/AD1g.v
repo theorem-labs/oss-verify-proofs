@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1g.v, with its module paths changed, names TfibSyms -> UciSyms and its addresses moved to libreac/fuzz_grant's ASan build; the runtime's mapped regions start at or above page 1530 (fuzz_grant.asan's image top 0x5fa000 >> 12), as the collected hand-off states bound them, not cgif_file_fuzzer.asan's 1531. *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/A/AD1g.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> UciSyms and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch input that leaves the SIGPIPE default free; the run's own kernel record and CONFIG_RSEQ flag; the exec file name; the start-up hand-off states computed from the run; the stack invariant taken abstract; as libreac/fuzz_decode's port). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two checks by computation run once, as a VM cast in the kernel, not
+   twice. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,6 +22,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Import AX2. Import AX2B. Import AX2S. Import APC. Import APG. Import APSG.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Open Scope Z_scope.
 Definition epg (v : nat) : expr := EMd M_MUL (ELit 4096) (EVar v).
@@ -153,6 +157,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16515072) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -1286,9 +1292,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x5e4000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).

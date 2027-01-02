@@ -1,7 +1,8 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/SegPfText.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* GXA's model of musl's printf (lib/CJ/RL/GX/Printf_model.v printf_model, the statement musl vfprintf's released
    walk takes, lib/CJ/RL/GXA/G_vfprintf_snf.v) renders a segconf format (lib/A/Rt/RtPFSeg.v seg_parse / seg_text) as
-   seg_text does: seg_printf_text_ok is Printf_text.v:869 printf_text_ok over seg_piece, with the model's argument
+   seg_text does: seg_printf_text_ok is Printf_text.v:873 printf_text_ok over seg_piece, with the model's argument
    list seg_pargs.
    The released agreement (Printf_text.v pt_pieces, :714-801) is proved over GXA's own copy of the released pieces and
    cannot see %u, %zu or %.24s, whose bytes its parser refuses. This file repeats its induction over the format bytes

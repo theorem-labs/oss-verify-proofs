@@ -2,7 +2,8 @@
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec FuzzMem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require Import Spatial Resource.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.Contracts.Framework Require ProtectedAnd6More.
+Import ProtectedAnd6More.Spatial ProtectedAnd6More.Resource.
 Import ListNotations.
 Open Scope Z_scope.
 

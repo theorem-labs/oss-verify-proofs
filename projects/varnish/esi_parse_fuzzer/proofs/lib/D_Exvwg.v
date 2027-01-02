@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
    paths there. *)
+(* Modified by Theorem Labs, 2026-12: ref_wseg_1c and store_ok_data name the segment's first address Z_to_bv 64 0x31000, the form that wseg_ok_of_range gives, so that no conversion compares two wseg_ok walks over the whole segment. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -69,7 +70,11 @@ Proof.
     by (rewrite Z_to_bv_unsigned; apply bv_wrap_small; change (bv_modulus 64) with (2 ^ 64)%Z; rewrite Nat2Z.inj_succ in Hn; lia).
   apply wseg_ok_all; rewrite E; [exact Hn|]. exact (SegScan.SEGSCAN.range_okI_spec _ _ _ _ H).
 Qed.
-Lemma ref_wseg_1c : wseg_ok RSEGS (0x31000 : word) 204800%nat = true.
+(* The address is [Z_to_bv 64 0x31000], not [0x31000 : word].  That literal is [BV 64 0x31000 _], which is equal to it but
+   not convertible: the two range proofs differ.  Where [wseg_ok] at one of the two words is given for [wseg_ok] at the
+   other, the unifier and the kernel have to convert one walk over the segment into the other, which is slow here.  The VM
+   checks [range_okI] at the integer 0x31000, and [wseg_ok_of_range] gives [wseg_ok] from it. *)
+Lemma ref_wseg_1c : wseg_ok RSEGS (Z_to_bv 64 0x31000) 204800%nat = true.
 Proof.
   apply (wseg_ok_of_range RSEGS 204800%nat 0x31000%Z).
   - discriminate.
@@ -82,7 +87,7 @@ Lemma store_ok_data : forall m (a : word) n,
   store_ok RSEGS m a n = true.
 Proof.
   intros m a n Hlo Hhi.
-  eapply (store_ok_window RSEGS m (0x31000 : word) a 204800%nat n 0x31000 0x63000);
+  eapply (store_ok_window RSEGS m (Z_to_bv 64 0x31000) a 204800%nat n 0x31000 0x63000);
     [reflexivity | reflexivity | lia | exact ref_wseg_1c | exact Hlo | exact Hhi].
 Qed.
 

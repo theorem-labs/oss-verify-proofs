@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two names of one sum are compared summand by summand. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102 pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994): the B' twin of lib/A/Ent102PaySat.v (made on the
    lane llvm102-sat3, taken by path into the seam line: lib/AU/Prog/Ent102SeamB.v imports it for ec_pay) (blob efe80985b1f8): the same proof over lib/AU/Ent102CutsB.v's ecx /
@@ -205,7 +206,10 @@ Lemma sat_live_crs_eq : forall (x : list Z) (t : jv),
 Proof. reflexivity. Qed.
 Lemma sat_live_crt_eq : forall t,
   LIVE_check_round_trip t = PjLiveBound.live_check_round_trip YGcfNames.cf_head ReaderRes.jr_strtod t.
-Proof. reflexivity. Qed.
+Proof.
+intros t. unfold LIVE_check_round_trip, PjLiveBound.live_check_round_trip.
+refine (f_equal2 Z.add (f_equal2 Z.add (f_equal2 Z.add (f_equal2 Z.add (f_equal2 Z.add _ _) _) _) _) _); reflexivity.
+Qed.
 
 Lemma sat_maxb : forall x : list Z, Z.of_nat (length x) <= EC_NMAX -> Z.of_nat (length x) <= PresetReqAt.MAXB.
 Proof. intros x H. unfold PresetReqAt.MAXB, EC_NMAX in *. lia. Qed.

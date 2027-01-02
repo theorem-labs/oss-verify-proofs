@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the client's hand-off premise is taken for each CONFIG_RSEQ value over the hand-off states the start-up certificate computes; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/A/TopA_final.v, lines 14, 20, 33. *)
+(* Modified by Theorem Labs, 2026-12: AsanStartupStates.v, which now holds the hand-off states, is imported in place of AsanStartupCert.v. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -11,7 +12,7 @@ From OSSVerify.simdjson.fuzz_print_json.images Require Import Plain.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.A Require Import RT_iface RT_iface2 RT_state RT_rep RT_malcore_stmt RT_refillstmt RT_sys_stmt RT_sys_fixed
   RT_sys_grant RT_sys_madvise RT_sys_munmap RT_refill RT_contracts RT_contracts2 RT_malsec RT_freestmt RT_drain_ldefs RT_drain_istmt RT_drain_fin
   RT_freeFin RT_dsec RT_drain_rhead RT_freeP D_client TopA_cert.
-From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanStartupCert.
+From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanStartupStates.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib Require Import ProofBase TopLevelA.
 From OSSVerify.Proofs.simdjson.fuzz_print_json.lib.Lib Require Import Cfg.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

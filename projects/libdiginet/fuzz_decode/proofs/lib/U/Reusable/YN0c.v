@@ -5,23 +5,16 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN0c.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv memory facts (26 common pairs, the rseq pairs, AT_NULL) derived from the entry runs before the start-up cut; the vDSO-aware reserved-pair capacity, native brk guards, kernel identity ledger transports and new-brk mmap-base callers; src0_reserved_bytes tightened to leave room for the vvar and vDSO pair; the YO0q import that page_round_mod needs; AUXV_RAND_K unfolded after auxv_pre_ext's witnesses so that lia sees the literal); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.PlaceGap and 22 other modules in place of removed files with the same code; Reusable.YK02 and 28 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0z YO0y YO0q YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0n
-  YK0v YK02 YP0n YM06 YM02 YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g
-  YP01.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH03 YH02 YV00.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN03 YN02 YN2b YN2e.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN04 YN0g.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0s YO0u YO0v YO10.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN2c YN2f YN2g YN2d.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN0d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0z YO0y YO0q YO0d YK11
+  YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00 YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g
+  YP01 YO0a YO0b YO0c YN03 YN02 YN2b YN2e YO0s YO0u YO0v YO10 YN2c YN2f YN2g YN2d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH03 YH02 YV00 YN04 YN0g YN0d.
 From Stdlib Require Import List.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import PlaceGap.

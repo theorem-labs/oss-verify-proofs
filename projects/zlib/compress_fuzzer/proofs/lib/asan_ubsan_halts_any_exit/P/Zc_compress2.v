@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
-(* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_halts_any_exit/P/Zc_compress2.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_halts_any_exit/P/Zc_compress2.v (SHA-256 f0b5f3dab666eb1bd75b31f9fa0050cc9107a2a35fe0277c265b247d7d4a1a0d) of this fuzz target, with its module paths changed. *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+(* Modified by Theorem Labs, 2027-01: the SHA-256 in an older line above is added, because the file that this line
+   names is gone. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Segment Private.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.

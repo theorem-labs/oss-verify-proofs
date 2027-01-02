@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2e.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AD2e.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and its entry-launch facts; the channel-reader conjunct of fdchan; the CONFIG_RSEQ-symbolic auxiliary vector; the stack strings at the top of the stack VMA (with the exec file name)). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -90,6 +93,8 @@ ss_mem (if c0 then S_PF0 else S_PF1 k) = WIN (-208) :: rsPM /\ ss_pc (if c0 then
 /\ run_lp (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cNULL A_PBLK)) = (if c0 then S_PF0 else S_PF1 k)
 /\ reabs_check LT180 (if c0 then S_PF0 else S_PF1 k) CM_regs CM_facts = true.
 Proof. intros c0 k. destruct c0; vm_compute; repeat split; reflexivity. Qed.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma PC_if : forall (c0 : bool) k,
 ss_mem (if c0 then S_PC0 else S_PC1 k) = WIN (-208) :: rsPM /\ ss_pc (if c0 then S_PC0 else S_PC1 k) = A_icpt_memcpy /\ ss_resv (if c0 then S_PC0 else S_PC1 k) = None
 /\ run_lp (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cPTR A_PBLK)) = (if c0 then S_PC0 else S_PC1 k)
@@ -168,7 +173,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).

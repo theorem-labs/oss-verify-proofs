@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB1h.v, with its module paths changed, its addresses moved to plugin-hostd/fuzz_command's ASan build, and the segment sizes measured from fuzz_command.asan's program headers. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AB1h.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of AB13.v, not a second scan of the same bytes. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -12,6 +13,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK1a
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import AB1v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK0c YK09 YA01 YA0c YA0e YA0f YA02.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import AB12.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require AB13.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import APC. Import APG.
@@ -75,7 +77,7 @@ Qed.
 Lemma tfib_hex2 : scanN Asan_seg_bytes_002 64 0 12288 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN Asan_seg_bytes_003 64 0 5623808 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact AB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_002) / 2) = 12288%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_003) / 2) = 5623808%N.

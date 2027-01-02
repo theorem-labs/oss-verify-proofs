@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bignum/lib/BnP/BnKit2.v, with its module paths and module names changed; 1014 of its 1028 lines of code are new or changed and 33 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/tx_put.v; 64 of its 422 lines of code are new or changed and 670 lines of the source are left out. *)
@@ -11,6 +10,8 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_shU.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 3 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/RT_pf_shU.table); YImgTop zify_pre_hook added after the last Require. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_pf_shU.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv); the zify hook that unfolds YImgTop.IMG_TOP / IMG_LO dropped (rate's YImgTop states both as notations, which lia reads as they are). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* ASan's printf_common at fuzz_manifest.asan in the shared contracts' form: sh_apcommon_realizesUz (FMsnprintfSx.v)
    for printf_common's family RT_pf_sh.FF_pcom, from the relocated Bz walk (RT_pf_bz.v pcom_call). The grammar part
    and the family are RT_pf_sh.v; Param lifts this contract to the chain's family and constants (FMsnprintfSx.v
@@ -63,13 +64,13 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.ImageA.
-Module BzMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
+Module BzMS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_qck.
@@ -79,7 +80,7 @@ Module BzP := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pck.
 Module BzB := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pcbits.
 Module BzRR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pcrr.
 Module BzH := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pchead.
-Module BzG := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Common.A.Bz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.K.I_vprintfw.
 Module LMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib.MState.

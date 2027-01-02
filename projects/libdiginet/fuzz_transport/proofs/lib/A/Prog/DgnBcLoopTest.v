@@ -6,6 +6,10 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 274 of its 316 lines of code are new or changed and 1882 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/DgnBcRel.v; 509 of its 547 lines of code are new or changed and 278 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* DgnBcLoopTest: Lemma bl_test : bl_test_stmt (lib/A/Prog/DgnBcLoopCut.v), the second half of one turn of the
    msg_next loop of diginet_body_check (fuzz_decode.asan 0x826dc = dgndec_sigma DD_diginet_body_check), offsets
    +0x178 .. +0x1e4 and +0x404 of the listing lib/A/Prog/DgnDecodeList.v. No function is proved here.
@@ -61,10 +65,10 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module BMN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_msg_next_cg.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
-Module BTMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LC := OSSVerify.Common.Lib.Cells.
+Module BTMem := OSSVerify.Common.Lib.Mem.
 Module PMsg := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_msg_next_c.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink

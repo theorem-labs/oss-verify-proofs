@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readDefs.v, with its module names changed; 1004 of its 1049 lines of code are new or changed and 319 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/copy_attr.v, with its module names changed; 373 of its 423 lines of code are new or changed and 999 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/kernel_setup.v, with its numbers changed; 1383 of its 1444 lines of code are new or changed and 362 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: kernel's DISPATCH phase, kin_loop (+0x63c) -> the eight kind entries / kin_qmsg (+0x1e9c) (link-a/plan/kernel-plan.md
    (internal record, sha256 440bf3b40ab7) section 4; link-a/plan/kernel-lanes.md (internal record, sha256 18c8d69749d5)).
 
@@ -360,6 +362,8 @@ Ltac dp_acc W0 base0 UNa HPa :=
       clear HFr0 HG0 UNa HPa; rename U into UNa; rename P into HPa
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma dp_tail : forall (Q : world SEGS -> config -> Prop)
     (cx : kcx) (fpos k2 : Z) (ly3 : alayout) (S3 : astate) (W3 : world SEGS) (ms3 : machine_state) (md3 : Model)
     (rl : list (nat * Z)) (sl : list (Z * Z)) (sh : list Z) (live : bool) (adv : Z) (g : option Z) (b : Z),

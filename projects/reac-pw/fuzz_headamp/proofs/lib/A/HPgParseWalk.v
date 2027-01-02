@@ -12,6 +12,8 @@
    cells; the last body byte by a branch in place of a mask); the call's stop (pw_exit_call), the run of WALK from
    0x84910 (hp_segWALK_A) and the segment ADV (hp_segADV_A) are new. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_headamp_prop_parse_result 0x845b4 of reac-pw/fuzz_headamp's ASan image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; unstripped twin
    b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a, the same loaded bytes except .note.gnu.build-id): the two segments of the
@@ -755,6 +757,8 @@ Ltac pw_find_temps :=
 (* ---------------------------------- LAST 0x84994 -> ADV ---------------------------------- *)
 (* 0x84994 .. 0x849a0: the 1-byte check of a0 = s7 + 8 + size - 1 (shadow entry mkSHE 10 0 1), 0x849a4 lbu b;
    0x849a8 beqz b: ADV with s8 = s7 + 8 (the key slot cc), else 0x849ac s8 = 0 and ADV. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pw_last_ok : forall (x : pctx) r cc n cl keys rf, call_ok B x ->
 (forall ko', ADV_ok B MT x r cc n ko' cl keys rf) -> LAST_ok x r cc n cl keys rf.
 Proof.

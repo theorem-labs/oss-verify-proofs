@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemmas FSTATv_home, FSTAT_v and ff_prologueA, which no proof uses, are taken
+   out; the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -16,6 +17,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_i
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem RefInffast17 RefInffast_run.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -35,7 +37,7 @@ Ltac fs := zs; try (first [if_true | if_false]).
 Ltac at_pc p := lazymatch goal with |- evt _ _ (MS _ _ (Z_to_bv 64 ?q0) _ _ _ _) => constr_eq q0 p end.
 Ltac fs_to p := repeat (tryif at_pc p then fail else fs).
 
-(* [K504] the caller's frame, generic in slot 504 (slot 488 at its home); the K frame is v504 := v504_home X *)
+(* the caller's frame, generic in slot 504 (slot 488 at its home); the K frame is v504 := v504_home X *)
 Definition v504_home (X : ictx) : word := wz (Z.shiftr (il_As (ix_L X) + 56) 3).
 Definition iframeKv (v504 : word) (X : ictx) (r : iregs) (m : mem) : Prop :=
   exists r0 j0 j112 j512 j520, (ir_in r0 = ir_in r /\ ir_out r0 = ir_out r /\ ir_put r0 = ir_put r /\ ir_ret r0 = ir_ret r)
@@ -52,10 +54,6 @@ Lemma IMEMK_v : forall X w m, IMEMK X w m -> IMEMg (iframeKv (v504_home X)) X w 
 Proof. intros X w m H. exact H. Qed.
 Lemma IMEMFv_home : forall X w m, IMEMg (iframeFv (v504_home X)) X w m -> IMEMF X w m.
 Proof. intros X w m H. exact H. Qed.
-Lemma FSTATv_home : forall X s r m, FSTATv (v504_home X) X s r m -> FSTAT X s r m.
-Proof. intros X s r m H. exact H. Qed.
-Lemma FSTAT_v : forall X s r m, FSTAT X s r m -> FSTATv (v504_home X) X s r m.
-Proof. intros X s r m H. exact H. Qed.
 
 Section PRO.
 Variable RT : rt_sig.
@@ -139,7 +137,7 @@ Proof.
     split; [exact Gc|]. split; [exact GW|]. split; [unfold iin; exact IN|].
     split; [unfold iout; rewrite (Z_infl_defs2.iout_bytes_ext _ (icset_outbuf c (ic_outbuf c)) c) by reflexivity; exact OUT|].
     split; [assumption|]. split; [exact ARR|]. split; [exact LAY| exact ZSH]. }
-  unfold FSTATv. split.   (* [K504] *)
+  unfold FSTATv. split.
   { (*  at 1.4 iframeK quantifies 4 junk lists after r0 (j0 j112 j512 j520) *)
     destruct FRK as (r0 & j0 & j112 & j512 & j520 & EQS & FRK). exists r0, j0, j112, j512, j520. split; [exact EQS|].
     eapply rw_cells_transport; [exact FRK| exact MU| exact WM|]. unfold islots. cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ app length disjoint_from]. split; [lia| exact I]. }
@@ -150,13 +148,4 @@ Proof.
   split; [exact STK|]. split; [exact Gl| exact Gw].
 Qed.
 
-(* [K504] the K frame's prologue, the home instance *)
-Lemma ff_prologueA : forall (X : ictx) (Σ : rts RT) s c r (ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
-    (F : bvmap 5 word) (fc : (bv 32)) m,
-  IMEMK X (mkW s c r) m -> ART RT Σ m -> ix_ok X -> IΣ RT X Σ -> ff_restored s c r -> ff_typed (ixP X) s c r ->
-  evt asegs (ff_proA_post X s c r (mkFS ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27) F fc m)
-    (MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 (wz (il_S (ix_L X))) (wz (ir_out r)) x12 x13 x14 x15 x16 x17
-             x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-        F (wz ZA_INFFAST) fc None m (seg_rom asegs)).
-Proof. intros X. exact (ff_prologueAv (v504_home X) X). Qed.
 End PRO.

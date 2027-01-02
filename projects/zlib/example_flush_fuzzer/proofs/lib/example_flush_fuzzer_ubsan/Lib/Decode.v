@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 5 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -8,7 +9,7 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
 (* [Require] without [Import]: the two names used below are written qualified
    ([Placement.linux_place_is_admissible], [Placement.page_round_up_Z_aligned]),
    so no name resolution in this file moves.  Qualifying matters for the second:
-   lib/AS/AllocSim.v:471 and the model's Checks/Placement.v:63 both define
+   lib/AS/StoreOk.v and the model's Checks/Placement.v:63 both define
    [page_round_up_Z_aligned] with DIFFERENT statements, and this Lib file must
    not reach across to the AS layer. *)
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Placement.
@@ -17,15 +18,8 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-
-Lemma nret_strip_ci : forall ms r ws zs us cs ci,
-  nret ms (mkEffectU r ws zs us cs ci) = nret ms (mkEffectU r ws zs us cs []).
-Proof. reflexivity. Qed.
-
 Definition eff0_ci (ci : list (word * nat)) (r : word) : resp := mkEffectU r [] [] [] [] ci.
 Definition efferr_ci (ci : list (word * nat)) (e : Z) : resp := eff0_ci ci (errno_ret e).
-Lemma eff0_ci_nil : forall r, eff0_ci [] r = eff0 r. Proof. reflexivity. Qed.
-Lemma efferr_ci_nil : forall e, efferr_ci [] e = efferr e. Proof. reflexivity. Qed.
 
 Definition errno_of (r : word) : option Z :=
   if (2^64 - 4095 <=? bv_unsigned r)%Z then Some (2^64 - bv_unsigned r)%Z else None.
@@ -276,12 +270,6 @@ Definition dec_mmap_none (atop len : Z) (avoid : list (Z * Z)) (rsp : resp) : op
   | _ => None
   end.
 
-Lemma avoids_In : forall a n avoid lo hi, avoids a n avoid = true -> In (lo, hi) avoid -> (a + n <= lo \/ hi <= a)%Z.
-Proof.
-  intros a n avoid lo hi H Hin. unfold avoids in H. rewrite forallb_forall in H.
-  specialize (H _ Hin). cbn in H. apply orb_prop in H as [H|H]; [left|right]; apply Z.leb_le; exact H.
-Qed.
-
 Lemma mmap_addr_ok_true : forall atop len avoid a, mmap_addr_ok atop len avoid a = true ->
   (a mod page_size = 0 /\ 0 < a /\ a + mmap_len len <= atop)%Z /\ avoids a (mmap_len len) avoid = true.
 Proof.
@@ -424,18 +412,6 @@ Proof.
     + exists p, off, data. auto.
   - destruct H as [-> ->]. exists (RdErr EISDIR). split; [reflexivity| auto].
   - destruct H as [-> ->]. exists (RdErr EBADF). split; [reflexivity| auto].
-Qed.
-
-Lemma nstep_dec_write : forall fd bs mo rsp mo' evs,
-  (Z.of_nat (length bs) < 2^64)%Z ->
-  nstep (NWrite fd bs) mo rsp mo' evs ->
-  exists k, dec_write (Z.of_nat (length bs)) rsp = Some k /\ (1 <= k <= Z.of_nat (length bs))%Z
-    /\ mo' = mo /\ evs = map (WriteEv (Z_to_bv 64 fd)) (firstn (Z.to_nat k) bs).
-Proof.
-  intros fd bs mo rsp mo' evs Hl (k & Hk & -> & -> & ->). exists k. split; [|auto].
-  unfold dec_write, dec_count, eff0. rewrite unsigned_lit by lia.
-  replace (1 <=? k)%Z with true by (symmetry; apply Z.leb_le; lia).
-  replace (k <=? Z.of_nat (length bs))%Z with true by (symmetry; apply Z.leb_le; lia). reflexivity.
 Qed.
 
 Lemma nstep_dec_writev : forall fd bufs mo rsp mo' evs,
@@ -703,7 +679,7 @@ Proof.
   change (mmap_anon_b (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS))) with true in H. cbn [negb] in H.
   rewrite w_is0_lit in H by lia. replace (len =? 0)%Z with false in H by (symmetry; apply Z.eqb_neq; lia).
   change (mmap_modeled_b (Z_to_bv 64 (PROT_READ + PROT_WRITE)) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with true in H.
-  rewrite place_declined_b_null in H.  (* the NULL-hint decline (LPS #146) *)
+  rewrite place_declined_b_null in H.  (* the NULL-hint decline *)
   cbv iota beta in H. destruct ws; [|discriminate]. destruct us; [|destruct zs; discriminate].
   destruct cs; [|destruct zs; discriminate]. destruct ci; [|destruct zs; discriminate].
   fold h in H. rewrite unsigned_lit in H by lia. fold (mmap_len len) in H.
@@ -715,17 +691,14 @@ Proof.
     match type of H with (if ?c then _ else _) = _ => destruct c eqn:E; [|discriminate] end.
     unfold with_mmap_backing in H. rewrite mmap_flags_plain in H.
     inversion H; subst; clear H.
-    (* LPS : [check_mmap]'s modeled arm (model Checks/Sys/Mm/Mmap.v:111)
-       now gates on the single predicate
+    (* [check_mmap]'s modeled arm (model Checks/Sys/Mm/Mmap.v:111)
+       gates on the single predicate
        [linux_place_is (m_vmmaps m) (kb_thp (m_kernel m)) addr nZ r], so this
        conjunction is THREE conjuncts (placement gate, [mmap_noreserve_backed_ok],
-       effect shape) where the old peeling destructured six.  The four facts the
-       old [E1..E4] carried - alignment, positivity, the top bound and
-       [region_free] - are exactly what [Placement.linux_place_is_admissible]
-       gives at Linux's own address, so they are taken from there.  Same port as
-       the sibling unit simdjson/fuzz_atpointer (, ).
-       [Htop : alloc_top h <= atop] stays load-bearing in the [Z.leb_le] step
-       below, so this lemma's STATEMENT and every caller are unchanged. *)
+       effect shape).  Alignment, positivity, the top bound and
+       [region_free] are exactly what [Placement.linux_place_is_admissible]
+       gives at Linux's own address, so they are taken from there.
+       [Htop : alloc_top h <= atop] is load-bearing in the [Z.leb_le] step below. *)
     apply andb_prop in E as [E E6]. apply andb_prop in E as [Epl E5].
     apply listNN_eqb_eq in E6. subst zs.
     assert (HnZpos : (0 < mmap_len len)%Z) by lia.
@@ -769,7 +742,7 @@ Proof.
   rewrite w_is0_lit in H by lia. replace (len =? 0)%Z with false in H by (symmetry; apply Z.eqb_neq; lia).
   change (mmap_modeled_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with false in H.
   change (mmap_noaccess_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with true in H.
-  rewrite place_declined_b_null in H.  (* the NULL-hint decline (LPS #146) *)
+  rewrite place_declined_b_null in H.  (* the NULL-hint decline *)
   cbv iota beta in H. destruct ws; [|discriminate]. destruct zs; [|destruct us; discriminate].
   destruct cs; [|destruct us; discriminate]. destruct ci; [|destruct us; discriminate].
   fold h in H. rewrite unsigned_lit in H by lia. fold (mmap_len len) in H.
@@ -781,11 +754,9 @@ Proof.
     match type of H with (if ?c then _ else _) = _ => destruct c eqn:E; [|discriminate] end.
     unfold with_mmap_backing in H. rewrite mmap_flags_plain in H.
     inversion H; subst; clear H.
-    (* as in [nstep_dec_mmap]: at the noaccess arm gates on
-       [linux_place_is] too (model Checks/Sys/Mm/Mmap.v:135), so this arm is TWO
-       conjuncts - the placement gate and the effect shape - where the old
-       peeling destructured five.  [Htop] stays load-bearing below and the
-       statement is unchanged. *)
+    (* as in [nstep_dec_mmap]: the model's noaccess arm asks for
+       [linux_place_is] too (Checks/Sys/Mm/Mmap.v:135), so this arm is TWO
+       conjuncts - the placement gate and the effect shape. [Htop] is load-bearing below. *)
     apply andb_prop in E as [Epl E5].
     apply listNN_eqb_eq in E5. subst us.
     assert (HnZpos : (0 < mmap_len len)%Z) by lia.
@@ -806,7 +777,7 @@ Qed.
 Lemma m_vmmaps_with_mmap_destroyed : forall a n h m, m_vmmaps (with_mmap_destroyed a n h m) = h.
 Proof. reflexivity. Qed.
 
-(* LPS : [mmap_fixed_destroyed_next] (model Sys/Mm/Mmap.v:1488) builds the
+(* [mmap_fixed_destroyed_next] (model Sys/Mm/Mmap.v:1488) builds the
    surviving [vm_maps] with [maps_subtract] over the request, not with
    [map_remove] of the whole entry.  The two agree as soon as every other entry
    is a positive-sized interval lying apart from the request.  [Spec.KLink]'s
@@ -906,7 +877,7 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _). exists (RgErr EINVAL). split; [|auto].
     unfold dec_munmap. rewrite errno_of_errno_ret by (unfold EINVAL; lia). reflexivity. }
   destruct (map_has (vm_maps h) a n) eqn:Hhas.
-  - (* LPS : the injected errno arm answers before the kept arm, so the
+  - (* the injected errno arm answers before the kept arm, so the
        node's own refusal filter has to be discharged first.  The granting
        witness is the 0-return exact unmap at the same input and model. *)
     (* the node relation already carries the
@@ -935,10 +906,8 @@ Proof.
     unfold dec_munmap. subst a n. rewrite !bv_eqb_refl. reflexivity.
   - destruct (munmap_free_ok h a (mmap_len len)) eqn:Hrf.
     { apply check_ret_only_ok_iff in H as (-> & -> & _). exists (RgDone false). split; [reflexivity| auto]. }
-    (* LPS Checks/Sys/Mm/Mmap.v:442 added a PARTIAL-unmap arm under
-       [munmap_cut_ok], carrying the same errno-first dispatch as the [map_has]
-       arm above, where the pre-revision check fell straight through to
-       [CheckUnmodeled].  A bare [discriminate] no longer reaches it.
+    (* Checks/Sys/Mm/Mmap.v has a PARTIAL-unmap arm under [munmap_cut_ok], with the same errno-first
+       dispatch as the [map_has] arm above.
 
        The arm is vacuous HERE rather than needing the statement widened.
        [munmap_cut_ok h a nZ] (Sys/Mm/Mmap.v:2729) asks only that the range miss
@@ -947,8 +916,7 @@ Proof.
        disjoint from [a, a+n), and [Hhas] says [(a, n)] is not an entry at all
        ([map_has] is exact membership, State.v:6991).  So the range is free of
        [vm_maps] as well, and with cut_ok's reserved half that is precisely
-       [munmap_free_ok] (Sys/Mm/Mmap.v:2723) -- which [Hrf] denies.  The
-       statement is therefore unchanged and no consumer moves. *)
+       [munmap_free_ok] (Sys/Mm/Mmap.v:2723) -- which [Hrf] denies. *)
     exfalso.
     destruct (munmap_cut_ok h a (mmap_len len)) eqn:Hcut; [|discriminate].
     unfold munmap_cut_ok in Hcut. apply andb_prop in Hcut as [Hres Htop]. fold n in Hres.
@@ -956,7 +924,7 @@ Proof.
     { unfold munmap_free_ok in Hrf. fold n in Hrf. rewrite Hfree, Htop in Hrf. cbn in Hrf. discriminate. }
     apply region_free_false in Hfree as (b & sz & Hin & Hov).
     apply in_app_or in Hin as [Hin|Hin].
-    + (* the model's [State.region_free_In] (iv_overlap form); this text's own [region_free_In] is the disjunction *)
+    + (* the model's [State.region_free_In] (iv_overlap form); the [region_free_In] of this file is the disjunction *)
       rewrite (State.region_free_In _ _ _ _ _ Hres Hin) in Hov. discriminate.
     + destruct (bv_eqb b a && bv_eqb sz n) eqn:Eb.
       * apply andb_prop in Eb as [Eb1 Eb2]. apply bv_eqb_eq in Eb1. apply bv_eqb_eq in Eb2. subst b sz.
@@ -1002,8 +970,8 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _). exists (RgErr ENOMEM). split; [|auto].
     unfold dec_mprotect. rewrite errno_of_errno_ret by (unfold ENOMEM; lia). reflexivity. }
   cbv zeta in H.
-  (* declines (unmodeled) a range meeting the vDSO pair first
-     (Checks/Sys/Mm/Mprotect.v l.32-37); an Ok answer is past that test (as Decode ). *)
+  (* the model declines (unmodeled) a range meeting the vDSO pair first
+     (Checks/Sys/Mm/Mprotect.v l.32-37); an Ok answer is past that test. *)
   match type of H with (if negb ?c then CheckUnmodeled else _) = _ => destruct c; cbn [negb] in H; [|discriminate] end.
   destruct (map_contains (vm_noaccess h) a n && map_contains (vm_maps h) a n) eqn:Hc.
   - destruct ws; [|discriminate]. destruct us; [|destruct zs; discriminate].

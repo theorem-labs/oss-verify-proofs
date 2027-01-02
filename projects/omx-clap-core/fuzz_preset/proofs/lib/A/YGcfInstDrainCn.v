@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstDrainCn.v (blob 4925f88e67fe) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 0 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: five lemmas name the hypotheses of their section that they take, so that their
+   arguments stay the same; slow calls of nia and tauto get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -82,11 +84,11 @@ Proof. intros i j x y Hij Hi Hj. exact (pairwise_nth_n zdisjoint _ i j x y (lo_d
 Ltac sx i j := let D := fresh "DJ" in pose proof (cnSX i j _ _ ltac:(lia) eq_refl eq_refl) as D; unfold zdisjoint in D; cbn [fst snd] in D.
 
 Lemma AGn : forall a, okn a -> rd1 a = rd a.
-Proof.
+Proof using HWH Hc Hsp Hstk MEQ1.
 intros a [H1 H2]. unfold aview, mbyte, mrestrict.
 rewrite (MEQ1 (Z_to_bv 64 a)); [|rewrite unsigned_lit_small by exact H1; exact H2].
 rewrite (HWH (Z_to_bv 64 a)); [reflexivity| |];
-rewrite unsigned_lit_small by exact H1; intros HD; apply H2; unfold cnwin; tauto.
+rewrite unsigned_lit_small by exact H1; intros HD; apply H2; unfold cnwin; (clear - HD; tauto).
 Qed.
 
 Lemma VISn : forall a, rd a <> None -> rd1 a <> None.
@@ -307,12 +309,14 @@ destruct (RL.extent_zone_cf B ly X Hp _ k cnM Hk) as [[P1 P2]|(m & len & Hin & E
     pose proof (wrc_alloc _ _ _ _ _ _ (wfr_classes _ _ _ _ _ cnWF c2 ltac:(lia))) as ALx.
     pose proof cn_space as [S1 S2].
     unfold region_base in Gbase. rewrite RO2 in Gbase.
-    assert (BELOW : a < RG) by (unfold kRegionInfoOff, kSpaceSize, kFreeArrayOffset in *; nia).
+    assert (BELOW : a < RG) by (unfold kRegionInfoOff, kSpaceSize, kFreeArrayOffset in *;
+    (clear - Hc Ha Gc Gext Gbase Gxs RO2 MBx ALx; nia)).
     apply okn_prim; [lia | lia | lia | lia |].
     * intros Hm. pose proof cn_fa as [[M0 M1] M2]. unfold fa_base, region_base in Hm. rewrite RO in Hm.
       unfold kFreeArrayOffset, kFreeArrayMax, kUserMapSize, kFreeArrayMapSize in *.
-      destruct (Z.lt_trichotomy c2 c) as [L|[E|L]]; [nia | | nia].
-      clearbody c2. subst c2. unfold ck_base in *. nia.
+      destruct (Z.lt_trichotomy c2 c) as [L|[E|L]]; [(clear - Ha Gext Gbase Gxs RO2 MBx ALx Hm M0 L; nia) | |
+      (clear - Hgrow Ha Gbase Gx RO2 Hm L; nia)].
+      clearbody c2. subst c2. unfold ck_base in *. clear - Ha RO2 Gal Gxs Gbase Gext Hm M0; nia.
   + destruct GG as (-> & _ & Gbase & Gext & Gin & _). exact (okn_sec _ a Gin ltac:(unfold kPage in *; cbn [fst snd]; lia)).
 - exact (okn_sec (m, len) a Hin ltac:(cbn [fst snd]; unfold kPage in *; lia)).
 Qed.
@@ -345,18 +349,19 @@ Proof. intros ce Hce. exact (proj1 (Forall_forall _ _) (amr_cells _ _ _ _ _ cnM)
 
 Lemma cn_cell_xfer : forall ce, cell_holds B ly rd ce ->
 (forall j, 0 <= j < Z.max 1 (Z.of_nat (c_w ce)) -> okn (aeval B ly (c_at ce) + j)) -> cell_holds B ly rd1 ce.
-Proof. intros ce Hce Hok. eapply (cell_holds_agree B ly rd rd1 ce Hce). intros j Hj. apply AGn, Hok, Hj. Qed.
+Proof using HWH Hc Hsp Hstk MEQ1.
+intros ce Hce Hok. eapply (cell_holds_agree B ly rd rd1 ce Hce). intros j Hj. apply AGn, Hok, Hj. Qed.
 
 Lemma cn_cells_ok_xfer : forall L, Forall (fun ce => forall j, 0 <= j < Z.max 1 (Z.of_nat (c_w ce)) -> okn (aeval B ly (c_at ce) + j)) L ->
 Forall (cell_holds B ly rd) L -> Forall (cell_holds B ly rd1) L.
-Proof.
+Proof using HWH Hc Hsp Hstk MEQ1.
 intros L OK O. apply Forall_forall. intros ce Hce. apply cn_cell_xfer;
 [exact (proj1 (Forall_forall _ _) O ce Hce) | exact (proj1 (Forall_forall _ _) OK ce Hce)].
 Qed.
 
 Lemma cn_cells_rng : forall L lo len, okrn lo len -> Forall (fun ce => lo <= aeval B ly (c_at ce) /\ aeval B ly (c_at ce) + Z.max 1 (Z.of_nat (c_w ce)) <= lo + len) L ->
 Forall (cell_holds B ly rd) L -> Forall (cell_holds B ly rd1) L.
-Proof.
+Proof using HWH Hc Hsp Hstk MEQ1.
 intros L lo len OK IN OLD. apply cn_cells_ok_xfer; [|exact OLD].
 eapply Forall_impl; [|exact IN]. intros ce [I1 I2] j Hj. apply OK. lia.
 Qed.
@@ -858,7 +863,7 @@ intros EOO HEB. apply (YGcfInstBase.errb_cells_cf_frame B ly ly X (cgX X c) rd r
 Qed.
 
 Lemma cn_pf : pf_cells_owned_t B -> pf_cells_cf B ly rd -> pf_cells_cf B ly rd1.
-Proof.
+Proof using HWH Hc Hgrow Hlenr Hsp Hstk MEQ1 MR V_MAP V_SH.
 intros PO HP. apply (pf_cells_frame_cf B ly rd rd1); [|exact HP].
 intros a Ha. apply AGn. apply okn_img.
 pose proof (proj1 (proj1 PO a Ha)) as OS. pose proof (amr_static_img _ _ _ _ _ cnM) as SI. apply Exists_exists in OS as (r & Hr & Ha').

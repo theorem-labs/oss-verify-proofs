@@ -4,6 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3d.v (donor image sha256 f834165f5002), with its module paths changed and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (Linux's mmap placement for the NULL hint; the mprotect gate over the reservations). *)
 (* Modified by Theorem Labs, 2026-12: other cited places in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded, 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -23,12 +27,12 @@ Local Open Scope Z_scope.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 (* What the model records as taken before the call: a nonempty extent that lies in the model's reserved or mapped
-   areas (the lists an anonymous mmap grant must avoid, grant_ok common/Reusable/YK0v.v:153-158 region_free), or one at
+   areas (the lists an anonymous mmap grant must avoid: region_free in grant_ok, common/Reusable/YK0v.v), or one at
    or above page_floor alloc_top (amendment 10). No grant reaches page_floor alloc_top: a grant x is
    page aligned, its size is a page multiple and x + size <= alloc_top (LPS Mmap.v:1425-1427), so
    x + size <= page_floor alloc_top (grant_end_page_floor below). Before amendment 10 the bound was alloc_top, but
-   alloc_top <= ly_stk_lo is not what the at-main facts give: al_top (YG0n.v:635, YM05.v:50) makes the ceiling page_floor
-   alloc_top, and the stack lies at or above that ceiling (the premise of stack_takes, YG0s.v:242). *)
+   alloc_top <= ly_stk_lo is not what the at-main facts give: al_top (YG0n.v:639, YM05.v:54) makes the ceiling
+   page_floor alloc_top, and the stack lies at or above that ceiling (the premise of stack_takes, YG0s.v:242). *)
 Definition md_takes (md : Model) (e : Z * Z) : Prop :=
   (0 < snd e /\ forall a, in_zr a e -> Exists (fun q => bv_unsigned (fst q) <= a < bv_unsigned (fst q) + bv_unsigned (snd q))
                                   (vm_reserved (m_vmmaps md) ++ vm_maps (m_vmmaps md)))
@@ -161,7 +165,7 @@ Variable mnr_stk : Z.
 (* S4, MmapNoReserveOrDie (0x654d8): a0 = size, a1 = name pointer, return to ra.
    PRE: the size is a positive page multiple; the cells the chain reads (mnr_cells); room for the grant
    (md_room, which makes every mmap refusal SPURIOUS at the ecall, so the node has no refused child, as
-   mnr_ecall_step (line 374) proves); the VM budget allow_expose asks for
+   mnr_ecall_step (line 378) proves); the VM budget allow_expose asks for
    (YG0b.v:424, charged ONCE: a 0x4022 grant is entirely lazy and adds nothing eager); and a 16-aligned sp whose
    touched band [sp - mnr_stk, sp) is present and lies in high memory, above the image, and which (with the two
    cells read after the ecall) the model already takes, so the grant cannot land on it.
@@ -184,7 +188,7 @@ Definition mnr_contract : Prop :=
   mnr_cells m -> md_room md size ->
   (* the model's own map list is well formed: every (base, size) ends below 2^64. The post's budget bookkeeping
      (MInv for the granted model) is read off eager_used, and eager_used only has its byte-counting form
-     (eager_used_sem_brk, YA08.v:127-129; live_msa, common/Reusable/YK0g.v:293-296) under this. It is the weakest part
+     (eager_used_sem_brk, YA08.v:127-129; live_msa, common/Reusable/YK0g.v) under this. It is the weakest part
      of amwf / MWF (YG0b.v:130, amwf_MWF YG0b.v:149) and is implied by either. *)
   YK0g.ivs_wf (vm_maps (m_vmmaps md)) ->
   eager_used md + A_bytes (w_A W) + size <= vm_limit (m_vmmaps md) ->
@@ -761,6 +765,8 @@ destruct Hin as [<-|[<-|[<-|[]]]].
 - cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hy. lia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ecall_and_tail : forall (ss : sstate) (ms : machine_state) (model : Model),
   ss_regs ss = ss_regs SM2 -> ss_mem ss = ss_mem SM2 -> ss_pc ss = 0x638d4 -> ss_resv ss = None ->
   st_ok_ecall tfibsegs E0 ss (restrict (w_H W) ms) ->

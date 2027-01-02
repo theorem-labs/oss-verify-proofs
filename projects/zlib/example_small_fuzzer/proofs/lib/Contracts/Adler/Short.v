@@ -2,10 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-12: share the single-byte and null-call frame proofs. *)
 (* Modified by Theorem Labs, 2026-12: borrow the byte and its range proof on the single-byte path. *)
+(* Modified by Theorem Labs, 2027-01: asan_halts_any_exit/Z/DeflateLz.v is loaded, whose adler32_len1 the lemma
+   singleton names; the tactics ordinary, prove_ordinary, lower_one and lower_null, which no proof uses, are removed;
+   a file of asan_halts_any_exit is loaded in place of its namesake in plain_halts_any_exit. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import PropExec MState Frame.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require DeflateLz.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Framework Require Import Spatial.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Adler Require Import Spec.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.Contracts.Adler Require Import Event.
@@ -94,7 +98,7 @@ Proof.
 Qed.
 
 Lemma singleton s p c : arg s = One p c -> 0 < p ->
-    checksum (query s) = OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z.DeflateLz.adler32_len1 (a s) c.
+    checksum (query s) = OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z.DeflateLz.adler32_len1 (a s) c.
 Proof.
   intros E P. unfold query, checksum. rewrite E. cbn [pointer address].
   rewrite (proj2 (Z.eqb_neq p 0) ltac:(lia)). reflexivity.
@@ -108,46 +112,3 @@ Ltac frame_short :=
   end;
   destruct H as [-> [M _]]; intros addr away;
   first [exact (M addr I) | exact (M addr (conj away I))].
-
-Ltac ordinary segs pc trace bytes_ok invariant P :=
-  refine ({| image_rom := seg_rom segs; area := fun _ _ _ => False;
-             admissible := fun mem _ _ payload =>
-               invariant segs mem /\
-               match payload with
-               | One p c => 0 < p < 2^63
-               | Reset n => 0 <= n < 2^32 /\ n <> 1
-               end;
-             execute := fun s => trace segs (start segs pc s);
-             post := fun s v =>
-               let 'Regs ra gp tp _ _ _ s0 s1 _ _ _ _ _ s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 _ _ _ _ F fc := r s in
-               P ra (sp s) gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc v (m s) |}).
-
-Ltac prove_ordinary one null :=
-  apply lift; [frame_short|];
-  intros [[ra gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc] stack low ram seed [p c|n]] [[A [Inv H]] Live];
-  [ pose proof H as B; destruct Live as [[By Range] _]; pose proof (Forall_inv Range) as C;
-    match goal with |- context [query ?s] => rewrite (singleton s p c eq_refl (proj1 B)) end;
-    exact (one ra stack gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-      F fc ram seed p c A B C By Inv)
-  | destruct H as [N Ne];
-    exact (null ra stack gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-      F fc ram seed n A N Ne Inv) ].
-
-
-Ltac lower_one L verified :=
-  intros ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-    F fc ram a p c A B C By Inv;
-  let args := constr:(Build_request
-    (Regs ra gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc)
-    sp 0 ram a (One p c)) in
-  pose proof (lower L verified args (conj (conj A (conj Inv B)) (conj (conj By (one_range c C)) I))
-    (fun _ H => False_rect _ H)) as K;
-  rewrite (singleton args p c eq_refl (proj1 B)) in K; exact K.
-
-Ltac lower_null L verified :=
-  intros ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-    F fc ram a n A N Ne Inv;
-  let args := constr:(Build_request
-    (Regs ra gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc)
-    sp 0 ram a (Reset n)) in
-  exact (lower L verified args (conj (conj A (conj Inv (conj N Ne))) (empty_input _ _)) (fun _ H => False_rect _ H)).

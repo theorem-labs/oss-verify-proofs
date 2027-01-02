@@ -12,6 +12,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgWrapNcmpH.v, with its module paths and module names changed; 179 of its 234 lines of code are new or changed and 331 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMrt_lift.v, through reac-pw/fuzz_pin's lib/A/Rt/FMrt_lift.v, unchanged apart from names, this unit's image and values, and the note on the W^X fact fm_wx, which is this unit's. omx-clap-core/fuzz_manifest's runtime contracts in the donor's form, the generic half.
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:214): the register map is moved with
@@ -43,11 +45,11 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module LE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Module RB := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RB := OSSVerify.Common.Lib.RegisterBridge.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

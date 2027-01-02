@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyUnitFactsB.v (file sha256 107ffaa7aff0) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 0 list indices re-picked, and 0 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, for a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply): reply's UNIT FACTS at
    image B (fuzz_reply.asan-ubsan, pin 10ffb5f9202a).
    rule 24: no function proved (kind: statement text; the unit-hypothesis rows of the cf layer, wired from their proved
@@ -88,12 +89,12 @@ Record PresetUnitFactsB (B : asyms) : Prop := MkPresetUnitFactsB {
   uf_HSHB : @ImgBaseAG.ag_shadow AImg_cgif AGImg_cgif = SHADOW_OFF;
   (* PresetImg_hdzo.hdzo_B *)
   uf_HDZO : forall ly' a, @ImgBaseAG.ag_dzone AImg_cgif AGif0cgif.AGImg_cgif ly' a -> Exists (in_zr a) (as_owned_static B) \/ (ly_NB ly' <= a < ly_NB ly' + kNodesBlockSize) \/ (ly_SB ly' <= a < ly_SB ly' + kStoreBlockSize);
-  (* PresetImg_hdzx.hdzx_B: HDZX (YGcfInstHit.v:155-156) *)
+  (* PresetImg_hdzx.hdzx_B: HDZX (YGcfInstHit.v:159-160) *)
   uf_HDZX : forall ly' a, layout_ok ly' -> @im_img_cover AImg_cgif ly' ->
     @ImgBaseAG.ag_dzone AImg_cgif AGif0cgif.AGImg_cgif ly' a ->
     ~ (as_inst B <= a < as_inst B + 3632) /\ ~ (as_ialloc_lo B <= a < as_ialloc_hi B) /\
     ~ (as_ialloc_flag B <= a < as_ialloc_flag B + 2);
-  (* PresetImg_hcw.hcw_B: HCW (YGcfInstHit.v:161-163) *)
+  (* PresetImg_hcw.hcw_B: HCW (YGcfInstHit.v:165-167) *)
   uf_HCW : forall ly' c j cl', layout_ok ly' -> @im_img_cover AImg_cgif ly' -> ly_tsd ly' = as_tsd B ->
     In c (as_const B ly') -> 0 <= j < Z.max 1 (Z.of_nat (c_w c)) -> 1 <= cl' <= 31 ->
     ~ ImgBaseAG.WINT ly' cl' (aeval B ly' (c_at c) + j);
@@ -162,7 +163,7 @@ Record PresetUnitFactsB (B : asyms) : Prop := MkPresetUnitFactsB {
   uf_ERRB_SEP : (forall B, @im_syms AImg_cgif B -> forall a, @cf_errbuf_obj CfImg_B <= a < @cf_errbuf_obj CfImg_B + 56 -> ~ (as_inst B <= a < as_inst B + 3632)) /\
     forall ly a, layout_ok ly -> @im_img_cover AImg_cgif ly -> ly_tsd ly = as_tsd B -> @cf_errbuf_obj CfImg_B <= a < @cf_errbuf_obj CfImg_B + 56 ->
     a <> as_oom_byte B /\ ~ (as_errno B <= a < as_errno B + 4) /\ ~ ims_dzone ly a /\ ~ ag_dzone ly a;
-  (* PresetImgRowsB.exh_off_B: EXH_OFF_t (YGcfImgRows.v:26) *)
+  (* PresetImgRowsB.exh_off_B: EXH_OFF_t (YGcfImgRows.v:27) *)
   uf_EXH_OFF : @cf_exh_off CfImg_B = 68;
   (* PresetImg_relro.silent_img_B *)
   uf_RELRO_silent : val_mem tfibsegs (fun _ => None) PresetImg_relro.C_SILENT_B 8 1;

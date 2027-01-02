@@ -1,20 +1,26 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AgreeLift and 6 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import ManifestModel ManifestMem.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import ManifestModel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import ManifestMem.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l
+  YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import Regs6ss.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import Ledger ManifestB names_c as_ruled_c KindB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import printf_facts_c snprintf_c plain_c strlen_c check_round_trip_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import crt_lib crt_inv crt_aux crt_text crt_ka0 crt_snp crt_whole crt_ka1 crt_ka2 crt_ka3.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import AgCf names_c_cf as_ruled_c_cf check_round_trip_c_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import crt_glue.
 Import ListNotations.
@@ -26,6 +32,8 @@ Local Open Scope Z_scope.
    after the call <= 2^29). The pure definitions and lemmas of crt_glue.v are reused through the local notations
    below (each one is the crt_glue constant applied to this section's variables). *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ka_step_cf : forall {fx1 : FPState} (B : malloc_syms) (P : machine_state -> Prop) regs1 pc mem1 md1 Q',
   ms_segs B = rsegs -> ro_agree rsegs mem1 -> m_halted md1 = None -> m_vm_lazy md1 = [] ->
   evt rsegs P (MS (mkR_of regs1) (@fp_regs fx1) pc (@fp_csr fx1) None (normalize_cj rsegs mem1) (seg_rom rsegs)) ->

@@ -12,6 +12,7 @@
    FSH_Fn_reader and the other lib/B FSW files); the image-agnostic FSupoison, FSupoisonU, FSH_YC20, FSH_Gen stay lib/A's.
    rule 24: proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The fake-frame kit steps of fs's ASan walks that need RELOC's FP-keyed core (the twin of FSW_frame.v, as FSW_K3.v is
    of FSW_K.v; when S0 merges RELOC each pair folds into one file). Owner: lane CRT (a Theorem Labs lane), per the walk-kit layout
    (a Theorem Labs lane 22:01Z, the FSW_frame / FSW_frame3 split agreed 23:27Z). A kit: no function's contract is proved here
@@ -30,7 +31,7 @@
      FSW_K3's fsw_ajournal_sub4 in place of ajournal_sub; it replaces the two-arm version removed from FSW_frame.v at
      a working branch. Shape asked by a Theorem Labs lane (starved) for all six fake-frame walks.
    - fsw_resume_after_stack_mallocU: a Theorem Labs lane's crcs_resume_sm (a working branch,
-     lib/A/FSH_check_reject_clean_starved.v:201-289), statement unchanged but for the crcs_ -> fsw_ names; the proof is
+     lib/A/FSH_check_reject_clean_starved.v:202-290), statement unchanged but for the crcs_ -> fsw_ names; the proof is
      now an instance of a Theorem Labs lane's fsw_resume_after_rtU_s0 (a working branch), keeping
      a Theorem Labs lane's region, disjointness and fact arguments for the slot and the frame.
    Rule 24 lookup outputs (index v5 built 2026-10-28T21:58:24Z, status read from a file, not through a pipe):

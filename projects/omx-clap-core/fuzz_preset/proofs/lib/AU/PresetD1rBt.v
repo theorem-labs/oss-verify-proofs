@@ -20,6 +20,7 @@
    YB13.v:25, YB1h.v:38 fail on FACTS). The text is lib/A's twin with the B modules; names and argument
    orders are final. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -66,7 +67,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
 
-(* AD29.v:90, restated here because AD29's copy is bound to that file's Section variables. *)
+(* AD29.v:91, restated here because AD29's copy is bound to that file's Section variables. *)
 Lemma EL6_t : usp <= bv_unsigned (ew EL 6).
 Proof.
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] envp)).
@@ -76,7 +77,7 @@ rewrite Hargv in Hz. pose proof (u64_range sp).
 unfold z_rand in *. rewrite u64_lit by lia. lia.
 Qed.
 
-(* AD29.v:122 *)
+(* AD29.v:123 *)
 Theorem tfib_main_tail_cf : forall E (W : world tfibsegs) ms md ly S data (pb : sptr) cap (v : Z) (k : nat) (fs : Fs),
 (forall j, (j < K_M1)%nat -> ew E j = ew EL j) -> ed E 2 = data -> (2 <= length data)%nat ->
 bv_unsigned (ew E A_BUF) = sptr_addr B ly pb -> bv_unsigned (ew E 180) = v -> (v = 0 \/ v = 2) ->

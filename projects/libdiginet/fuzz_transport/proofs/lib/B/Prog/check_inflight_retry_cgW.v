@@ -58,7 +58,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require check_inflight_retry.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 
 (* ---- small facts about bytes, lists and the reader ---- *)

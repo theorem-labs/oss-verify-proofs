@@ -34,6 +34,7 @@
    +0x48 (8 bytes), __asan_shadow_memory_dynamic_address, kHighMemEnd, kMidMemBeg, kMidMemEnd, real_memcpy, real_memset:
    on both twins the same symbol + offset (YImgCellsB old -> #102 checked by symbol + offset), the same pinned values.
    The zify flag override below is Local (it was global in the donor). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -108,7 +109,7 @@ exfalso. exact (hidden_not_writable W mem1 a ltac:(lia) Hh Hw1). }
 assert (SRCM : forall a, x <= a < x + n -> mem1 (Z_to_bv 64 a) = mem (Z_to_bv 64 a)).
 { intros a Ha. destruct (HSRC a Ha) as [_ Hns]. unfold ESTACK in Hns. apply MEQ1. rewrite unsigned_lit_small by lia. unfold sp0 in *. lia. }
 destruct (rdn_of_vis (mrestrict H mem1) x (Z.to_nat n) ltac:(lia) ltac:(lia)) as (bs & RDN & LEN & BS).
-{ intros i Hi. rewrite (YF0x.mbyte_mrestrict_same H mem mem1 (x + i) (SRCM (x + i) ltac:(lia))).
+{ intros i Hi. rewrite (YF0x.mbyte_mrestrict_same H mem mem1 (x + i) (SRCM (x + i) ltac:((clear - Hi; lia)))).
 exact (proj1 (aview_vis H mem (x + i)) (proj1 (HSRC (x + i) ltac:(lia)))). }
 assert (SOK : store_ok tfibsegs (mrestrict H mem1) (w64 d) (length bs) = true).
 { rewrite LEN. apply store_ok_of_all; unfold w64; rewrite unsigned_lit_small by lia; [lia|].
@@ -786,7 +787,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -822,7 +824,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -858,7 +861,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -1489,7 +1493,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -1525,7 +1530,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -1561,7 +1567,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -2192,7 +2199,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -2228,7 +2236,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -2905,10 +2914,12 @@ eapply (chunk_ok_val tfibsegs EE _ g1s _ 1 (SOff 34 0) b1); [cbn [sv_denot]; rew
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkS, shregs2, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E32, E33, !unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Hrg Bhi Hg0 Hg1 Bsp Hx0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by
+(clear - Hn Hd Hdn Hx0 Hxn Hg0 Hn64 Hrg Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
@@ -2956,10 +2967,12 @@ eapply (chunk_ok_val tfibsegs EE _ g1s _ 1 (SOff 34 0) b1); [cbn [sv_denot]; rew
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkS, shregs2, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E32, E33, !unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Bhi Bxn Hg0 Hg1 Bsp Hrg; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by
+(clear - Hn Hd Hdn Hx0 Hxn Hg0 Hn64 Hrg Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
@@ -3084,11 +3097,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Lz_e1)).
 { cbn [ss_mem q2Lz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hxn Hn64 Bhi Hrg' Hx0 Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Lz_e1 ms6 _ 56 (ss_mem q2Lz_e1) (gus + SB) (ges - gus) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hx0 Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hx0; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -3166,11 +3183,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Ln_e2)).
 { cbn [ss_mem q2Ln_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hxn Hn64 Bhi Hrg' Hx0 Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Ln_e2 ms7 _ 56 (ss_mem q2Ln_e2) (gus + SB) (ges - gus) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hx0 Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hx0; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -3370,11 +3391,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Hz_e1)).
 { cbn [ss_mem q2Hz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hxn Hn64 Bhi Hrg' Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Hz_e1 ms6 _ 56 (ss_mem q2Hz_e1) (gus + SB) (ges - gus) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hx0; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -3452,11 +3477,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Hn_e2)).
 { cbn [ss_mem q2Hn_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hxn Hn64 Bhi Hrg' Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Hn_e2 ms7 _ 56 (ss_mem q2Hn_e2) (gus + SB) (ges - gus) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hx0; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -3578,7 +3607,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -3633,7 +3663,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -3688,7 +3719,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -4155,7 +4187,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -4210,7 +4243,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -4265,7 +4299,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -4732,7 +4767,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -4787,7 +4823,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -4842,7 +4879,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -5318,10 +5356,12 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkD, shregs2, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, E43, !unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Hrg Bhi Hg0 Hg1 Bsp Hd; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by
+(clear - Hn Hd Hdn Hx0 Hxn Hg0 Hn64 Hrg Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
@@ -5387,10 +5427,12 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkD, shregs2, icpt_rodata, ro_region, extent_of_region, SB, B_GOT_0XBC8, B_REPLACE_INTRIN_CACHED_CELL, B_ASAN_INITED_CELL, B_GOT_0X58, B_ASAN_FLAGS_DONT_USE_DIRECTLY_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_KHIGHMEMEND_CELL, B_REAL_MEMCPY_CELL, B_MEMCPY_PC, B_MEMSET_PC, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, E43, !unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Bhi Bdn Hg0 Hg1 Bsp Hrg; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by
+(clear - Hn Hd Hdn Hx0 Hxn Hg0 Hn64 Hrg Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
@@ -5525,11 +5567,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Lz_e1)).
 { cbn [ss_mem w2Lz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hdn Hn64 Bhi Hrg' Hd Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Lz_e1 ms6 _ 56 (ss_mem w2Lz_e1) (gud + SB) (ged - gud) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hd Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hd; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -5607,11 +5653,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Ln_e2)).
 { cbn [ss_mem w2Ln_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hdn Hn64 Bhi Hrg' Hd Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Ln_e2 ms7 _ 56 (ss_mem w2Ln_e2) (gud + SB) (ged - gud) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hd Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hd; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -5752,11 +5802,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Hz_e1)).
 { cbn [ss_mem w2Hz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hdn Hn64 Bhi Hrg' Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Hz_e1 ms6 _ 56 (ss_mem w2Hz_e1) (gud + SB) (ged - gud) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hd; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -5834,11 +5888,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Hn_e2)).
 { cbn [ss_mem w2Hn_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn Hdn Hn64 Bhi Hrg' Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Hn_e2 ms7 _ 56 (ss_mem w2Hn_e2) (gud + SB) (ged - gud) (sp0 - 2208) B_ASAN_REGION_IS_POISONED_PC_OFF_174 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in *; lia) ltac:(lia)
-(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hd; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg, YImgTop.IMG_TOP_B in
+*; (clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit B_ASAN_REGION_IS_POISONED_PC_OFF_174 ltac:((clear; lia)) eq_refl)
+ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia)) SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).

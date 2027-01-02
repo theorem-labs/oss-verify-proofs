@@ -3,12 +3,12 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require MemNorm RoAdapt.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require MemNorm RoAdapt.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import memcmp_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import bcmp_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import memcmp_ro_c memcmp.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import RoAdapt.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import RoAdapt.
 Import ListNotations.
 Open Scope bv_scope.
 

@@ -30,6 +30,9 @@
    - the grant zones ims_zone3 = YF0x.zone3 (AGif4cgif.v:31; YF0x.v:65): off the image by YF0x.zone3_off_img (YF0x.v:73),
      while errno lies in [TFIB_IMG_LO, TFIB_IMG_END) = [0x10000, 0x601000) (YF0x.v:37, :25). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -53,7 +56,7 @@ Open Scope Z_scope.
 
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* ErrnoApartS.errno_apart_dzone_s (ErrnoApartS.v:52-53), unfolded, at AImg_cgif / AImgS_cgif. *)
+(* ErrnoApartS.errno_apart_dzone_s (ErrnoApartS.v:55-56), unfolded, at AImg_cgif / AImgS_cgif. *)
 Lemma errno_apart_dzone_s_B :
 forall B ly a, im_syms B -> layout_ok ly -> im_img_cover ly -> ims_dzone ly a -> ~ (as_errno B <= a < as_errno B + 4).
 Proof.
@@ -65,12 +68,12 @@ intros B ly a TS LY IMG Hd. destruct Hd as [Hd|[Hd|Hd]].
     ltac:(unfold owned_extents; right; right; right; right; right; left; reflexivity) Hd).
 Qed.
 
-(* ErrnoApartS.errno_apart_shadow_s (ErrnoApartS.v:55-56), unfolded, at AImg_cgif / AImgS_cgif. *)
+(* ErrnoApartS.errno_apart_shadow_s (ErrnoApartS.v:58-59), unfolded, at AImg_cgif / AImgS_cgif. *)
 Lemma errno_apart_shadow_s_B :
 forall B a, im_syms B -> ImgBaseAGS.SHBv <= a -> ~ (as_errno B <= a < as_errno B + 4).
 Proof. intros B a TS Ha. change (0x7fff8000 <= a) in Ha. rewrite (ts_errno B TS). unfold TFIB_ERRNO. lia. Qed.
 
-(* ErrnoApartS.errno_apart_zone3_s (ErrnoApartS.v:58-59), unfolded, at AImg_cgif / AImgS_cgif. *)
+(* ErrnoApartS.errno_apart_zone3_s (ErrnoApartS.v:61-62), unfolded, at AImg_cgif / AImgS_cgif. *)
 Lemma errno_apart_zone3_s_B :
 forall B x sz a, im_syms B -> ims_zone3 x sz -> x <= a < x + sz -> ~ (as_errno B <= a < as_errno B + 4).
 Proof.

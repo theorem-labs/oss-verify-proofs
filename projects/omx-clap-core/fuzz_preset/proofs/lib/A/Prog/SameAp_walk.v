@@ -15,6 +15,8 @@
    rows astrcmp_realizes_xrom / abcmp_realizes_xm, the callee's keep through the induction hypothesis); S' = S
    (sma_INV's S1 = S). The names are Wsame's with s9_ -> sma_ (SameB's smb_ -> sma_). lib/A/Prog/SameAp_final.v states
    it at the instance of record. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -72,6 +74,8 @@ Hypothesis BCMP : abcmp_realizes_xm rsegs B ARx SMA_BCMP.
    (proj1). It gives, by a8's YGcfBlockRange.v, a live block below cf_malloc_max and the user range of a live block,
    the real stack's 64-aligned top, and (YG0scf.v frame_facts_cf) 64-aligned fake frames. OWNER a Theorem Labs lane (ARcf) *)
 Hypothesis SMA_CF : forall ly S Hp (W : world rsegs) mem md, ARx ly S Hp W mem md -> ARcf rsegs B ly S Hp W mem md.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let SMA_BMAX : forall ly S Hp (W : world rsegs) mem md p n,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> 0 <= n < cf_malloc_max :=
   fun ly S Hp W mem md p n H Hin => ablock_n_lt_max_cf rsegs B ly S Hp W mem md p n (SMA_CF ly S Hp W mem md H) Hin.
@@ -557,7 +561,7 @@ pose proof HI as (HJc & HSc & HHpc & Hblc & _). pose proof HJc as (HARc & _).
 lazymatch type of HS6 with st_ok _ ?E6 ?ss6 (restrict _ ?msc) =>
   pose proof (st_ok_restrict_mkst rsegs (w_H W) E6 ss6 msc HS6 eq_refl) as Hshape;
   assert (Epc : ss_pc ss6 = SMA_STRCMP) by (vm_compute; reflexivity);
-  assert (A37 : ew E6 37 = Z_to_bv 64 strA) by (rewrite ew_havoc_old by lia; apply sma_ew_new1);
+  assert (A37 : ew E6 37 = Z_to_bv 64 strA) by (rewrite ew_havoc_old by (clear; lia); apply sma_ew_new1);
   assert (A38 : ew E6 38 = Z_to_bv 64 strB) by apply sma_ew_new1;
   assert (R10 : getr (ms_regs msc) 10 = w64 strA)
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E6 ss6 msc 10%bv HS6); sma_regv (SOff 37 0);
@@ -569,16 +573,17 @@ lazymatch type of HS6 with st_ok _ ?E6 ?ss6 (restrict _ ?msc) =>
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E6 ss6 msc 1%bv HS6); sma_regv (SLit (SMA_AT 0xfc)); reflexivity);
   assert (R3 : getr (ms_regs msc) 3 = w64 (as_gp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E6 ss6 msc 3%bv HS6); sma_regv (SOff 3 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E3);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E3);
   assert (R4 : getr (ms_regs msc) 4 = w64 (as_tp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E6 ss6 msc 4%bv HS6); sma_regv (SOff 4 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E4);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E4);
   assert (R2 : getr (ms_regs msc) 2 = sv_denot E6 (SOff 2 (-128)))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E6 ss6 msc 2%bv HS6); f_equal; vm_compute; reflexivity);
   assert (Rsp : spZ (ms_regs msc) = spZ regs + -128)
     by (unfold spZ; rewrite R2; change (bv_unsigned (sv_denot E6 (SOff 2 (-128)))) with (U E6 (SOff 2 (-128)));
         pose proof asan_consts as (AC1b & _);
-        rewrite (sma_U_off E6 2 (-128) (spZ regs)); [reflexivity | | lia | lia];
+        rewrite (sma_U_off E6 2 (-128) (spZ regs)); [reflexivity | | (clear - Hceil H47 HS0 AC1b; lia) |
+        (clear - Hceil H47 HS0 AC1b; lia)];
         rewrite <- Usp; symmetry; apply Z_to_bv_bv_unsigned);
   rename msc into MSC
 end.
@@ -617,9 +622,10 @@ end.
 { apply Forall_forall. intros r Hr. vm_compute in Hr.
   repeat (destruct Hr as [Hr | Hr]; [subst r; split;
     [ intros a Ha; cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi] in Ha; try rewrite Usp in Ha;
-      pose proof sma_obj_bounds; apply mbyte_of_aview; apply Hfr2; unfold ESTACK in *; lia
+      pose proof sma_obj_bounds; apply mbyte_of_aview; apply Hfr2; unfold ESTACK in *;
+      (clear - Hceil H47 HS0 AC1 Ha; lia)
     | intros a Ha _; cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi] in Ha; try rewrite Usp in Ha;
-      apply apresent_writable; apply HpresJ3; unfold ESTACK in *; lia ] |]).
+      apply apresent_writable; apply HpresJ3; unfold ESTACK in *; (clear - FS Ha; lia) ] |]).
   destruct Hr. }
 lazymatch type of HS6 with st_ok _ ?E6 ?ss6 _ =>
   pose proof (st_ok_after_call rsegs 39 E6 ss6 (restrict (w_H W) MSC) regs2 (mrestrict (w_H W) mem2) (ss_mem ss6)
@@ -631,11 +637,12 @@ lazymatch type of HS6 with st_ok _ ?E6 ?ss6 _ =>
   change (mkst regs2 (Z_to_bv 64 (SMA_AT 0xfc)) (mrestrict (w_H W) mem2) (seg_rom rsegs)) with
     (restrict (w_H W) (mkst regs2 (Z_to_bv 64 (SMA_AT 0xfc)) mem2 (seg_rom rsegs))) in HS7;
   assert (Usp3 : bv_unsigned (ew (havoc E6 39 (map (getr regs2) CLOB)) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOK3 : sh_ok rsegs sma_Bx sma_SH (havoc E6 39 (map (getr regs2) CLOB)) (mrestrict (w_H W) mem2))
     by (destruct (sma_ras _ _ _ _ _ _ _ HI3) as [Ra Rb];
-        apply sma_shok; [rewrite !ew_havoc_old by lia; exact E10 | rewrite !ew_havoc_old by lia; exact E11
-          | rewrite !ew_havoc_old by lia; exact E32 | rewrite <- (aview_rd_of rsegs); exact Ra
+        apply sma_shok; [rewrite !ew_havoc_old by (clear; lia); exact E10 | rewrite !ew_havoc_old by (clear; lia); exact
+        E11
+          | rewrite !ew_havoc_old by (clear; lia); exact E32 | rewrite <- (aview_rd_of rsegs); exact Ra
           | rewrite <- (aview_rd_of rsegs); exact Rb])
 end.
 clear HS6 HKR HJ SHOK Usp HI. rename HI3 into HI. rename HJ3 into HJ. rename SHOK3 into SHOK. rename Usp3 into Usp.
@@ -667,26 +674,29 @@ lazymatch type of HS7 with st_ok _ ?E7 ?ss7 (restrict _ ?msb) =>
   assert (Epc7 : ss_pc ss7 = SMA_BCMP) by (vm_compute; reflexivity);
   assert (Q10 : getr (ms_regs msb) 10 = w64 (pa + 8))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 10%bv HS7); sma_regv (SOff 10 8); unfold w64;
-        apply sma_denot_off; [rewrite !ew_havoc_old by lia; exact E10 | lia | lia]);
+        apply sma_denot_off; [rewrite !ew_havoc_old by (clear; lia); exact E10 | (clear - Pa1 Pa2; lia) |
+        (clear - Pa1 Pa2; lia)]);
   assert (Q11 : getr (ms_regs msb) 11 = w64 (pb + 8))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 11%bv HS7); sma_regv (SOff 11 8); unfold w64;
-        apply sma_denot_off; [rewrite !ew_havoc_old by lia; exact E11 | lia | lia]);
+        apply sma_denot_off; [rewrite !ew_havoc_old by (clear; lia); exact E11 | (clear - Pb1 Pb2; lia) |
+        (clear - Pb1 Pb2; lia)]);
   assert (Q12 : getr (ms_regs msb) 12 = w64 8)
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 12%bv HS7); sma_regv (SLit 8); reflexivity);
   assert (Q1 : getr (ms_regs msb) 1 = Z_to_bv 64 (SMA_AT 0x26c))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 1%bv HS7); sma_regv (SLit (SMA_AT 0x26c)); reflexivity);
   assert (Q3 : getr (ms_regs msb) 3 = w64 (as_gp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 3%bv HS7); sma_regv (SOff 3 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E3);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E3);
   assert (Q4 : getr (ms_regs msb) 4 = w64 (as_tp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 4%bv HS7); sma_regv (SOff 4 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E4);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E4);
   assert (Q2 : getr (ms_regs msb) 2 = sv_denot E7 (SOff 2 (-128)))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W) E7 ss7 msb 2%bv HS7); f_equal; vm_compute; reflexivity);
   assert (Qsp : spZ (ms_regs msb) = spZ regs + -128)
     by (unfold spZ; rewrite Q2; change (bv_unsigned (sv_denot E7 (SOff 2 (-128)))) with (U E7 (SOff 2 (-128)));
         pose proof asan_consts as (AC1b & _);
-        rewrite (sma_U_off E7 2 (-128) (spZ regs)); [reflexivity | | lia | lia];
+        rewrite (sma_U_off E7 2 (-128) (spZ regs)); [reflexivity | | (clear - Hceil H47 HS0 AC1b; lia) |
+        (clear - Hceil H47 HS0 AC1b; lia)];
         rewrite <- Usp; symmetry; apply Z_to_bv_bv_unsigned);
   rename msb into MSB
 end.
@@ -721,9 +731,10 @@ end.
 { apply Forall_forall. intros r Hr. vm_compute in Hr.
   repeat (destruct Hr as [Hr | Hr]; [subst r; split;
     [ intros a Ha; cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi] in Ha; try rewrite Usp in Ha;
-      pose proof sma_obj_bounds; apply mbyte_of_aview; apply Hfr3; unfold ESTACK in *; lia
+      pose proof sma_obj_bounds; apply mbyte_of_aview; apply Hfr3; unfold ESTACK in *;
+      (clear - Hceil H47 HS0 AC1 Ha; lia)
     | intros a Ha _; cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi] in Ha; try rewrite Usp in Ha;
-      apply apresent_writable; apply HpresJ4; unfold ESTACK in *; lia ] |]).
+      apply apresent_writable; apply HpresJ4; unfold ESTACK in *; (clear - FS Ha; lia) ] |]).
   destruct Hr. }
 lazymatch type of HS7 with st_ok _ ?E7 ?ss7 _ =>
   pose proof (st_ok_after_call rsegs 55 E7 ss7 (restrict (w_H W) MSB) regs3 (mrestrict (w_H W) mem3) (ss_mem ss7)
@@ -735,14 +746,15 @@ lazymatch type of HS7 with st_ok _ ?E7 ?ss7 _ =>
   change (mkst regs3 (Z_to_bv 64 (SMA_AT 0x26c)) (mrestrict (w_H W) mem3) (seg_rom rsegs)) with
     (restrict (w_H W) (mkst regs3 (Z_to_bv 64 (SMA_AT 0x26c)) mem3 (seg_rom rsegs))) in HS8;
   assert (Usp4 : bv_unsigned (ew (havoc E7 55 (map (getr regs3) CLOB)) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOK4 : sh_ok rsegs sma_Bx sma_SH (havoc E7 55 (map (getr regs3) CLOB)) (mrestrict (w_H W) mem3))
     by (destruct (sma_ras _ _ _ _ _ _ _ HI5) as [Ra Rb];
-        apply sma_shok; [rewrite !ew_havoc_old by lia; exact E10 | rewrite !ew_havoc_old by lia; exact E11
-          | rewrite !ew_havoc_old by lia; exact E32 | rewrite <- (aview_rd_of rsegs); exact Ra
+        apply sma_shok; [rewrite !ew_havoc_old by (clear; lia); exact E10 | rewrite !ew_havoc_old by (clear; lia); exact
+        E11
+          | rewrite !ew_havoc_old by (clear; lia); exact E32 | rewrite <- (aview_rd_of rsegs); exact Ra
           | rewrite <- (aview_rd_of rsegs); exact Rb]);
   assert (A59 : ew (havoc E7 55 (map (getr regs3) CLOB)) 59 = v3)
-    by (rewrite <- Hv3; exact (ew_havoc_new E7 55 (map (getr regs3) CLOB) 4 (getr regs3 10) ltac:(cbn; lia)))
+    by (rewrite <- Hv3; exact (ew_havoc_new E7 55 (map (getr regs3) CLOB) 4 (getr regs3 10) ltac:(cbn; (clear; lia))))
 end.
 clear HS7 HKR4 HJ SHOK Usp HI. rename HI5 into HI. rename HJ4 into HJ. rename SHOK4 into SHOK. rename Usp4 into Usp.
 (* the trees are the numbers (sA, numA) and (sB, numB); their values are equal exactly when bcmp answered 0 *)
@@ -873,9 +885,10 @@ end.
 { apply Forall_forall. intros r Hr. vm_compute in Hr.
   repeat (destruct Hr as [Hr | Hr]; [subst r; split;
     [ intros a Ha; cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi] in Ha; try rewrite Usp in Ha;
-      pose proof sma_obj_bounds; apply mbyte_of_aview; apply Hfr2; unfold ESTACK in *; lia
+      pose proof sma_obj_bounds; apply mbyte_of_aview; apply Hfr2; unfold ESTACK in *;
+      (clear - Hceil H47 HS0 AC1 Ha; lia)
     | intros a Ha _; cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi] in Ha; try rewrite Usp in Ha;
-      apply apresent_writable; apply HpresJ3; unfold ESTACK in *; lia ] |]).
+      apply apresent_writable; apply HpresJ3; unfold ESTACK in *; (clear - FS Ha; lia) ] |]).
   destruct Hr. }
 lazymatch type of HS6 with st_ok _ ?E6 ?ss6 _ =>
   pose proof (st_ok_after_call rsegs 39 E6 ss6 (restrict (w_H W) MSC) regs2 (mrestrict (w_H W) mem2) (ss_mem ss6)
@@ -887,14 +900,15 @@ lazymatch type of HS6 with st_ok _ ?E6 ?ss6 _ =>
   change (mkst regs2 (Z_to_bv 64 (SMA_AT 0x258)) (mrestrict (w_H W) mem2) (seg_rom rsegs)) with
     (restrict (w_H W) (mkst regs2 (Z_to_bv 64 (SMA_AT 0x258)) mem2 (seg_rom rsegs))) in HS7;
   assert (Usp3 : bv_unsigned (ew (havoc E6 39 (map (getr regs2) CLOB)) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOK3 : sh_ok rsegs sma_Bx sma_SH (havoc E6 39 (map (getr regs2) CLOB)) (mrestrict (w_H W) mem2))
     by (destruct (sma_ras _ _ _ _ _ _ _ HI3) as [Ra Rb];
-        apply sma_shok; [rewrite !ew_havoc_old by lia; exact E10 | rewrite !ew_havoc_old by lia; exact E11
-          | rewrite !ew_havoc_old by lia; exact E32 | rewrite <- (aview_rd_of rsegs); exact Ra
+        apply sma_shok; [rewrite !ew_havoc_old by (clear; lia); exact E10 | rewrite !ew_havoc_old by (clear; lia); exact
+        E11
+          | rewrite !ew_havoc_old by (clear; lia); exact E32 | rewrite <- (aview_rd_of rsegs); exact Ra
           | rewrite <- (aview_rd_of rsegs); exact Rb]);
   assert (A43 : ew (havoc E6 39 (map (getr regs2) CLOB)) 43 = v)
-    by (rewrite <- Hv; exact (ew_havoc_new E6 39 (map (getr regs2) CLOB) 4 (getr regs2 10) ltac:(cbn; lia)))
+    by (rewrite <- Hv; exact (ew_havoc_new E6 39 (map (getr regs2) CLOB) 4 (getr regs2 10) ltac:(cbn; (clear; lia))))
 end.
 clear HS6 HKR HJ SHOK Usp HI. rename HI3 into HI. rename HJ3 into HJ. rename SHOK3 into SHOK. rename Usp3 into Usp.
 (* the two trees are strings; they are equal exactly when strcmp answered 0 *)
@@ -1146,31 +1160,34 @@ pose proof (@alloc_ceiling_lt rc) as Hac47.
 pose proof HhAk as (_ & _ & _ & _ & (RkA & _) & _). pose proof HhBk as (_ & _ & _ & _ & (RkB & _) & _).
 (* ---- the registers at the call ---- *)
 lazymatch type of HS2 with st_ok _ ?E2 ?ss2 _ =>
-  assert (A58 : ew E2 58 = Z_to_bv 64 (56 * Z.of_nat i)) by (rewrite !ew_havoc_old by lia; apply sma_EL_i56);
-  assert (A59 : ew E2 59 = Z_to_bv 64 kidsA) by (rewrite ew_havoc_old by lia; apply sma_ew_new1);
+  assert (A58 : ew E2 58 = Z_to_bv 64 (56 * Z.of_nat i)) by (rewrite !ew_havoc_old by (clear; lia); apply sma_EL_i56);
+  assert (A59 : ew E2 59 = Z_to_bv 64 kidsA) by (rewrite ew_havoc_old by (clear; lia); apply sma_ew_new1);
   assert (A60 : ew E2 60 = Z_to_bv 64 kidsB) by apply sma_ew_new1;
   assert (R10 : getr (ms_regs MC) 10 = w64 (kidsA + 56 * Z.of_nat i))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 10%bv HS2); sma_regv (SAlu ALU_ADD (SOff 58 0) (SOff 59 0));
-        unfold w64; rewrite (Z.add_comm kidsA); apply sma_denot_add; [exact A58 | exact A59 | lia | lia | lia]);
+        unfold w64; rewrite (Z.add_comm kidsA); apply sma_denot_add;
+        [exact A58 | exact A59 | (clear; lia) | (clear - RkA; lia) | (clear - HkA Hac47; lia)]);
   assert (R11 : getr (ms_regs MC) 11 = w64 (kidsB + 56 * Z.of_nat i))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 11%bv HS2); sma_regv (SAlu ALU_ADD (SOff 58 0) (SOff 60 0));
-        unfold w64; rewrite (Z.add_comm kidsB); apply sma_denot_add; [exact A58 | exact A60 | lia | lia | lia]);
+        unfold w64; rewrite (Z.add_comm kidsB); apply sma_denot_add;
+        [exact A58 | exact A60 | (clear; lia) | (clear - RkB; lia) | (clear - HkB Hac47; lia)]);
   assert (R1 : getr (ms_regs MC) 1 = Z_to_bv 64 (SMA_AT 0x20c))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 1%bv HS2); sma_regv (SLit (SMA_AT 0x20c)); reflexivity);
   assert (R8 : getr (ms_regs MC) 8 = w64 1)
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 8%bv HS2); sma_regv (SLit 1); reflexivity);
   assert (R3 : getr (ms_regs MC) 3 = w64 (as_gp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 3%bv HS2); sma_regv (SOff 3 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E3);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E3);
   assert (R4 : getr (ms_regs MC) 4 = w64 (as_tp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 4%bv HS2); sma_regv (SOff 4 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E4);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E4);
   assert (R2 : getr (ms_regs MC) 2 = sv_denot E2 (SOff 2 (-128)))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 MC 2%bv HS2); f_equal; vm_compute; reflexivity);
   assert (Rsp : spZ (ms_regs MC) = spZ regs + -128)
     by (unfold spZ; rewrite R2; change (bv_unsigned (sv_denot E2 (SOff 2 (-128)))) with (U E2 (SOff 2 (-128)));
         pose proof asan_consts as (AC1b & _);
-        rewrite (sma_U_off E2 2 (-128) (spZ regs)); [reflexivity | | lia | lia];
+        rewrite (sma_U_off E2 2 (-128) (spZ regs)); [reflexivity | | (clear - Hceil H47 HS0 AC1b; lia) |
+        (clear - Hceil H47 HS0 AC1b; lia)];
         rewrite <- Usp; symmetry; apply Z_to_bv_bv_unsigned)
 end.
 (* the return pc SMA_AT 0x20c: even, at least 4096, below the ceiling (fpre's raZ conjunct of the callee) *)
@@ -1242,11 +1259,12 @@ lazymatch type of HS2 with st_ok _ ?E2 ?ss2 _ =>
   change (mkst regs3 (Z_to_bv 64 (SMA_AT 0x20c)) (mrestrict (w_H W3) mem3) (seg_rom rsegs)) with
     (restrict (w_H W3) (mkst regs3 (Z_to_bv 64 (SMA_AT 0x20c)) mem3 (seg_rom rsegs))) in HS3;
   assert (Usp3 : bv_unsigned (ew (havoc E2 61 (map (getr regs3) CLOB)) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOK3 : sh_ok rsegs sma_Bx sma_SH (havoc E2 61 (map (getr regs3) CLOB)) (mrestrict (w_H W3) mem3))
     by (destruct (sma_ras _ _ _ _ _ _ _ HI3) as [Ra Rb];
-        apply sma_shok; [rewrite !ew_havoc_old by lia; exact E10 | rewrite !ew_havoc_old by lia; exact E11
-          | rewrite !ew_havoc_old by lia; exact E32L | rewrite <- (aview_rd_of rsegs); exact Ra
+        apply sma_shok; [rewrite !ew_havoc_old by (clear; lia); exact E10 | rewrite !ew_havoc_old by (clear; lia); exact
+        E11
+          | rewrite !ew_havoc_old by (clear; lia); exact E32L | rewrite <- (aview_rd_of rsegs); exact Ra
           | rewrite <- (aview_rd_of rsegs); exact Rb]);
   assert (U65 : U (havoc E2 61 (map (getr regs3) CLOB)) (SOff 65 0) = bv_unsigned (getr regs3 10))
     by (unfold U; rewrite smak_SOff0; f_equal; exact (ew_havoc_new E2 61 (map (getr regs3) CLOB) 4 (getr regs3 10) ltac:(cbn; lia)))
@@ -1288,16 +1306,20 @@ lazymatch type of HS3 with st_ok _ ?Eb ?ssb (restrict _ ?mb) =>
   [ apply (sma_canonL Ex0 Eb ssb mb (w_H W3) (SMA_AT 0x188) _ _ HS3); [reflexivity | vm_compute; reflexivity
       | env_agree_chain HE40 | vm_compute; reflexivity | vm_compute; reflexivity
       | rewrite (st_ok_restrict_reg rsegs (w_H W3) Eb ssb mb 23%bv HS3); sma_regv (SOff 56 (-1));
-        rewrite (sma_denot_off Eb 56 (-1) (Z.of_nat rr)); [f_equal; lia | rewrite !ew_havoc_old by lia; apply sma_EL_r
-          | lia | lia]
+        rewrite (sma_denot_off Eb 56 (-1) (Z.of_nat rr)); [f_equal; (clear - Hr0; lia) | rewrite !ew_havoc_old by
+        (clear; lia); apply sma_EL_r
+          | (clear - Hri RnA; lia) | (clear - Hri Hr0 RnA; lia)]
       | rewrite (st_ok_restrict_reg rsegs (w_H W3) Eb ssb mb 24%bv HS3); sma_regv (SOff 57 8);
-        rewrite (sma_denot_off Eb 57 8 (8 * Z.of_nat i)); [f_equal; lia | rewrite !ew_havoc_old by lia; apply sma_EL_i8
-          | lia | lia]
+        rewrite (sma_denot_off Eb 57 8 (8 * Z.of_nat i)); [f_equal; (clear; lia) | rewrite !ew_havoc_old by
+        (clear; lia); apply sma_EL_i8
+          | (clear - HkB Hac47 RkB; lia) | (clear - HkB Hac47 RkB; lia)]
       | rewrite (st_ok_restrict_reg rsegs (w_H W3) Eb ssb mb 25%bv HS3); sma_regv (SOff 58 56);
-        rewrite (sma_denot_off Eb 58 56 (56 * Z.of_nat i)); [f_equal; lia | rewrite !ew_havoc_old by lia; apply sma_EL_i56
-          | lia | lia]
+        rewrite (sma_denot_off Eb 58 56 (56 * Z.of_nat i)); [f_equal; (clear; lia) | rewrite !ew_havoc_old by
+        (clear; lia); apply sma_EL_i56
+          | (clear - HkB Hac47 RkB; lia) | (clear - HkB Hac47 RkB; lia)]
       | exact HE0 | exact E32 ]
-  | apply (Hnext ltac:(lia) ltac:(lia) ltac:(lia) Hpre' Ex0 mb ly2 S2 Hp2 W3 _ _ HL' HI HE0 E32 E33) ]
+  | apply (Hnext ltac:((clear - Hr0 Hc1; lia)) ltac:((clear - Hri Hr0; lia)) ltac:((clear - Hr0 Hc1; lia)) Hpre' Ex0 mb
+  ly2 S2 Hp2 W3 _ _ HL' HI HE0 E32 E33) ]
 end.
 Qed.
 
@@ -1379,24 +1401,27 @@ lazymatch type of HS1 with st_ok _ ?E1 ?ss1 (restrict _ ?m1) =>
     ltac:(vm_compute; reflexivity) eq_refl
     ltac:(rewrite (st_ok_restrict_reg rsegs (w_H W1) E1 ss1 m1 10%bv HS1);
           sma_regv (SAlu ALU_ADD (SOff 57 0) (SOff 59 0)); rewrite (Z.add_comm keysA);
-          apply sma_denot_add; [rewrite !ew_havoc_old by lia; apply sma_EL_i8
-            | try (rewrite !ew_havoc_old by lia); apply sma_ew_new1 | lia | lia | lia])) as HSr;
+          apply sma_denot_add; [rewrite !ew_havoc_old by (clear; lia); apply sma_EL_i8
+            | try (rewrite !ew_havoc_old by lia); apply sma_ew_new1 | (clear; lia) | (clear - RksA; lia) |
+            (clear - Hac47 HsA7; lia)])) as HSr;
   let ssr := eval vm_compute in (set_regs_pc ss1 [(10%bv, SOff 60 0)] (ss_pc ss1)) in
   change (set_regs_pc ss1 [(10%bv, SOff 60 0)] (ss_pc ss1)) with ssr in HSr;
   pose proof (sma_st_ok_add_atom rsegs _ _ _ 60 (mkAF 4096 (2 ^ 47 - 8) 0) HSr
-    ltac:(unfold afact_ok; cbn [af_lo af_hi af_al2]; rewrite sma_ew_new1, unsigned_lit_small by lia;
-          change (2 ^ 0) with 1; rewrite Z.mod_1_r; lia)) as HSr2;
+    ltac:(unfold afact_ok; cbn [af_lo af_hi af_al2]; rewrite sma_ew_new1, unsigned_lit_small by
+    (clear - Hac47 HsA7; lia);
+          change (2 ^ 0) with 1; rewrite Z.mod_1_r; (clear - Hceil H47 FS HsA; lia))) as HSr2;
   let ssr2 := eval vm_compute in (add_atom ssr 60 (mkAF 4096 (2 ^ 47 - 8) 0)) in
   change (add_atom ssr 60 (mkAF 4096 (2 ^ 47 - 8) 0)) with ssr2 in HSr2;
   assert (Uspr : bv_unsigned (ew (havoc E1 60 [Z_to_bv 64 (keysA + 8 * Z.of_nat i)]) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOKr : sh_ok rsegs sma_Bx (sma_SH ++ [mkSHE 60 0 8]) (havoc E1 60 [Z_to_bv 64 (keysA + 8 * Z.of_nat i)])
     (mrestrict (w_H W1) (ms_mem m1)))
     by (unfold sh_ok; apply Forall_app; split;
         [ apply (sh_ok_agree rsegs sma_Bx sma_SH 60 E1); [apply env_agree_havoc | vm_compute; reflexivity | exact SHOK]
         | apply Forall_cons; [| apply Forall_nil];
           apply (sma_slot_shent _ _ _ _ _ _ _ _ 60 (keysA + 8 * Z.of_nat i) keysA (8 * capA) HI);
-          [apply sma_ew_new1 | rewrite !ew_havoc_old by lia; exact E32L | exact LkeyA | lia | lia] ])
+          [apply sma_ew_new1 | rewrite !ew_havoc_old by (clear; lia); exact E32L | exact LkeyA | (clear; lia) |
+          (clear - BkeyA; lia)] ])
 end.
 clear HS1 HSr SHOK Usp. rename HSr2 into HS1. rename SHOKr into SHOK. rename Uspr into Usp.
 (* ---- SMA_AT 0x1a4..0x1b8: the shadow of the slot and of b + 32; b + 32 from 8(sp); SMA_AT 0x1c0 ld a1, 0(a1): keys
@@ -1427,17 +1452,19 @@ lazymatch type of HS2 with st_ok _ ?E2 ?ss2 (restrict _ ?m2) =>
     ltac:(vm_compute; reflexivity) eq_refl
     ltac:(rewrite (st_ok_restrict_reg rsegs (w_H W1) E2 ss2 m2 11%bv HS2);
           sma_regv (SAlu ALU_ADD (SOff 57 0) (SOff 61 0)); rewrite (Z.add_comm keysB);
-          apply sma_denot_add; [rewrite !ew_havoc_old by lia; apply sma_EL_i8
-            | try (rewrite !ew_havoc_old by lia); apply sma_ew_new1 | lia | lia | lia])) as HSr;
+          apply sma_denot_add; [rewrite !ew_havoc_old by (clear; lia); apply sma_EL_i8
+            | try (rewrite !ew_havoc_old by lia); apply sma_ew_new1 | (clear; lia) | (clear - RksB; lia) |
+            (clear - Hac47 HsB7; lia)])) as HSr;
   let ssr := eval vm_compute in (set_regs_pc ss2 [(11%bv, SOff 62 0)] (ss_pc ss2)) in
   change (set_regs_pc ss2 [(11%bv, SOff 62 0)] (ss_pc ss2)) with ssr in HSr;
   pose proof (sma_st_ok_add_atom rsegs _ _ _ 62 (mkAF 4096 (2 ^ 47 - 8) 0) HSr
-    ltac:(unfold afact_ok; cbn [af_lo af_hi af_al2]; rewrite sma_ew_new1, unsigned_lit_small by lia;
-          change (2 ^ 0) with 1; rewrite Z.mod_1_r; lia)) as HSr2;
+    ltac:(unfold afact_ok; cbn [af_lo af_hi af_al2]; rewrite sma_ew_new1, unsigned_lit_small by
+    (clear - Hac47 HsB7; lia);
+          change (2 ^ 0) with 1; rewrite Z.mod_1_r; (clear - Hceil H47 FS HsB; lia))) as HSr2;
   let ssr2 := eval vm_compute in (add_atom ssr 62 (mkAF 4096 (2 ^ 47 - 8) 0)) in
   change (add_atom ssr 62 (mkAF 4096 (2 ^ 47 - 8) 0)) with ssr2 in HSr2;
   assert (Uspr : bv_unsigned (ew (havoc E2 62 [Z_to_bv 64 (keysB + 8 * Z.of_nat i)]) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOKr : sh_ok rsegs sma_Bx ((sma_SH ++ [mkSHE 60 0 8]) ++ [mkSHE 62 0 8])
     (havoc E2 62 [Z_to_bv 64 (keysB + 8 * Z.of_nat i)]) (mrestrict (w_H W1) (ms_mem m2)))
     by (unfold sh_ok; apply Forall_app; split;
@@ -1445,7 +1472,8 @@ lazymatch type of HS2 with st_ok _ ?E2 ?ss2 (restrict _ ?m2) =>
             [apply env_agree_havoc | vm_compute; reflexivity | exact SHOK]
         | apply Forall_cons; [| apply Forall_nil];
           apply (sma_slot_shent _ _ _ _ _ _ _ _ 62 (keysB + 8 * Z.of_nat i) keysB (8 * capB) HI);
-          [apply sma_ew_new1 | rewrite !ew_havoc_old by lia; exact E32L | exact LkeyB | lia | lia] ])
+          [apply sma_ew_new1 | rewrite !ew_havoc_old by (clear; lia); exact E32L | exact LkeyB | (clear; lia) |
+          (clear - BkeyB; lia)] ])
 end.
 clear HS2 HSr SHOK Usp. rename HSr2 into HS2. rename SHOKr into SHOK. rename Uspr into Usp.
 (* ---- SMA_AT 0x1c8..0x1d4: the shadow of b's slot; SMA_AT 0x1d8 ld a0, 0(a0) / SMA_AT 0x1dc ld a1, 0(a1): the key
@@ -1510,16 +1538,17 @@ lazymatch type of HS4 with st_ok _ ?E6 ?ss6 (restrict _ ?msc) =>
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E6 ss6 msc 1%bv HS4); sma_regv (SLit (SMA_AT 0x1e4)); reflexivity);
   assert (R3 : getr (ms_regs msc) 3 = w64 (as_gp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E6 ss6 msc 3%bv HS4); sma_regv (SOff 3 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E3);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E3);
   assert (R4 : getr (ms_regs msc) 4 = w64 (as_tp B))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E6 ss6 msc 4%bv HS4); sma_regv (SOff 4 0);
-        rewrite smak_SOff0, !ew_havoc_old by lia; exact E4);
+        rewrite smak_SOff0, !ew_havoc_old by (clear; lia); exact E4);
   assert (R2 : getr (ms_regs msc) 2 = sv_denot E6 (SOff 2 (-128)))
     by (rewrite (st_ok_restrict_reg rsegs (w_H W1) E6 ss6 msc 2%bv HS4); f_equal; vm_compute; reflexivity);
   assert (Rsp : spZ (ms_regs msc) = spZ regs + -128)
     by (unfold spZ; rewrite R2; change (bv_unsigned (sv_denot E6 (SOff 2 (-128)))) with (U E6 (SOff 2 (-128)));
         pose proof asan_consts as (AC1b & _);
-        rewrite (sma_U_off E6 2 (-128) (spZ regs)); [reflexivity | | lia | lia];
+        rewrite (sma_U_off E6 2 (-128) (spZ regs)); [reflexivity | | (clear - Hceil H47 HS0 AC1b; lia) |
+        (clear - Hceil H47 HS0 AC1b; lia)];
         rewrite <- Usp; symmetry; apply Z_to_bv_bv_unsigned);
   rename msc into MSC
 end.
@@ -1572,11 +1601,12 @@ lazymatch type of HS4 with st_ok _ ?E6 ?ss6 _ =>
   change (mkst regs2 (Z_to_bv 64 (SMA_AT 0x1e4)) (mrestrict (w_H W1) mem2) (seg_rom rsegs)) with
     (restrict (w_H W1) (mkst regs2 (Z_to_bv 64 (SMA_AT 0x1e4)) mem2 (seg_rom rsegs))) in HS7;
   assert (Usp3 : bv_unsigned (ew (havoc E6 65 (map (getr regs2) CLOB)) 2) = spZ regs)
-    by (rewrite ew_havoc_old by lia; exact Usp);
+    by (rewrite ew_havoc_old by (clear; lia); exact Usp);
   assert (SHOK3 : sh_ok rsegs sma_Bx sma_SH (havoc E6 65 (map (getr regs2) CLOB)) (mrestrict (w_H W1) mem2))
     by (destruct (sma_ras _ _ _ _ _ _ _ HI3) as [Ra Rb];
-        apply sma_shok; [rewrite !ew_havoc_old by lia; exact E10 | rewrite !ew_havoc_old by lia; exact E11
-          | rewrite !ew_havoc_old by lia; exact E32L | rewrite <- (aview_rd_of rsegs); exact Ra
+        apply sma_shok; [rewrite !ew_havoc_old by (clear; lia); exact E10 | rewrite !ew_havoc_old by (clear; lia); exact
+        E11
+          | rewrite !ew_havoc_old by (clear; lia); exact E32L | rewrite <- (aview_rd_of rsegs); exact Ra
           | rewrite <- (aview_rd_of rsegs); exact Rb]);
   assert (U69 : U (havoc E6 65 (map (getr regs2) CLOB)) (SOff 69 0) = bv_unsigned v)
     by (unfold U; rewrite smak_SOff0; rewrite <- Hv;
@@ -1602,11 +1632,11 @@ lazymatch type of HS7 with st_ok _ ?Eb ?ssb (restrict _ ?mb) =>
   [ apply (sma_canonL Ex0 Eb ssb mb (w_H W1) (SMA_AT 0x1e8) _ _ HS7); [vm_compute; reflexivity | vm_compute; reflexivity
       | env_agree_chain HE40 | vm_compute; reflexivity | vm_compute; reflexivity
       | rewrite (st_ok_restrict_reg rsegs (w_H W1) Eb ssb mb 23%bv HS7); sma_regv (SOff 56 0); rewrite smak_SOff0;
-        try (rewrite !ew_havoc_old by lia); apply sma_EL_r
+        try (rewrite !ew_havoc_old by (clear; lia)); apply sma_EL_r
       | rewrite (st_ok_restrict_reg rsegs (w_H W1) Eb ssb mb 24%bv HS7); sma_regv (SOff 57 0); rewrite smak_SOff0;
-        try (rewrite !ew_havoc_old by lia); apply sma_EL_i8
+        try (rewrite !ew_havoc_old by (clear; lia)); apply sma_EL_i8
       | rewrite (st_ok_restrict_reg rsegs (w_H W1) Eb ssb mb 25%bv HS7); sma_regv (SOff 58 0); rewrite smak_SOff0;
-        try (rewrite !ew_havoc_old by lia); apply sma_EL_i56
+        try (rewrite !ew_havoc_old by (clear; lia)); apply sma_EL_i56
       | exact HE0 | exact E32 ]
   | apply (Hkids ltac:(intros _; rewrite EiA, EiB; cbn; f_equal; exact Hnm) Hri Hr0 Hpre Ex0 mb ly1 S1 Hp1 W1 _ _ HL' HI
       HE0 E32 E33) ]

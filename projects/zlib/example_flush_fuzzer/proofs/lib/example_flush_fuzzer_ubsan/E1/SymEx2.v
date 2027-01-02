@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas ridx_roundtrip and nth_sr_id, which no proof uses, are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -471,21 +472,6 @@ Definition mkE (regs : bvmap 5 word) (vals : list Z) (F1 : nat -> Z -> Z) (F2 : 
 
 Lemma ridx_range : forall r : reg, (ridx r < 32)%nat.
 Proof. intro r. unfold ridx. pose proof (u5_range r). lia. Qed.
-
-Lemma ridx_roundtrip : forall r : reg, Z_to_bv 5 (Z.of_nat (ridx r)) = r.
-Proof.
-  intro r. apply bv_eq. unfold ridx. rewrite Z_to_bv_unsigned.
-  pose proof (u5_range r). rewrite Z2Nat.id by lia. apply bv_wrap_small.
-  change (bv_modulus 5) with 32. lia.
-Qed.
-
-
-Lemma nth_sr_id : forall n, (n < 32)%nat -> nth n sr_id (ELit 0) = EVar n.
-Proof.
-  intros n Hn. unfold sr_id.
-  do 32 (destruct n as [|n]; [reflexivity|]). lia.
-Qed.
-
 
 Lemma blookup_vb_id : forall n b, blookup vb_id n = Some b -> b = 2 ^ 64 /\ (n < 32)%nat.
 Proof.

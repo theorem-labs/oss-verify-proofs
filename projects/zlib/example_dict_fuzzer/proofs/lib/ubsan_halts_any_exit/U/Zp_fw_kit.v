@@ -1,13 +1,18 @@
-(* reloc-zl14c e5958f0585b00c18c3764a7532f281e7 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit Zp_slow_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Z_kit
+  asan_agrees_alloc_forced_only.P.Zp_slow_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Zp_drep Zp_dkit Zp_defl_iface Zp_fw_model.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState DeflateLz FillWinModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -16,7 +21,7 @@ Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 
 Definition Z_FW_EPI : Z := 0x1719c.
-Definition Z_FW_HIGH : Z := 0x170f8.     (* 1.4 UBSan: the high-water read is ld a2,20(s2) (high_water at s + 5952); small's 0x16c24 + 0x474 *)
+Definition Z_FW_HIGH : Z := 0x170f8.     (* 1.4 UBSan: the high-water read is ld a2,20(s2) (high_water at s + 5952) *)
 Definition Z_FW_READ : Z := 0x16f44.
 Definition Z_FW_TAIL : Z := 0x16fa0.
 Definition Z_FW_SLIDE : Z := 0x16e20.

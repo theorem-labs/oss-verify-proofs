@@ -20,6 +20,9 @@
    premise of tfib_arm_argv2_cf_B (after PINV; the composition seeds it at main from the start-up invariant) and of
    gr_grow_cf_B, and a premise of gr_grow's continuation (the read loop's invariant, port/mnloop-prefix-leaves.md
    §2.3a). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -61,7 +64,7 @@ Local Open Scope Z_scope.
       them bodies. *)
 
 (* ---------------------------------------------------------------------- *)
-(* 2. YD2a.v:386-401 (tfib_arm_argv2), over ARcf: the argv[1] open arms. *)
+(* 2. YD2a.v:468-484 (tfib_arm_argv2), over ARcf: the argv[1] open arms. *)
 Definition tfib_arm_argv2_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg) (cp : CfParams)
 (B : asyms) (NR : ProcInput -> Prop),
@@ -90,7 +93,7 @@ m_fs md = in_fs inp -> m_fds md = APSG.fds_std -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (CLOSEDX_args (LS := LS) [a0; p] (in_fs inp)).
 
 (* ---------------------------------------------------------------------- *)
-(* 3. YD23.v:269-326 (gr_refused, gr_grow), over ARcf: the read loop at its buffer-full test. Quantifiers: the donor's
+(* 3. YD23.v:271-328 (gr_refused, gr_grow), over ARcf: the read loop at its buffer-full test. Quantifiers: the donor's
       Section Gr and f (YD23.v:105-121, 249-267). Changes beyond the header's: the event bound `st_nev S + 2 <= EV_MAX`
       and its continuation `st_nev S' = st_nev S + 2` are replaced by the non-primary room NP S and NP S' (section 1:
       iface_room_np_tail gives the malloc and the free their room, iface_room_np_step hands NP across both calls);

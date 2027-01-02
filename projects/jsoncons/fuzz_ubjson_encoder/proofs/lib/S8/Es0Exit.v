@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the channel-reader premise of writev; new lemmas; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Src0Exit.v, lines 73, 80-84, 113-118, 156. *)
+(* Modified by Theorem Labs, 2026-12: the proofs run [lia] without the equations of Euclidean division, as the flag above the section says; the flag at the end of the file gives them back to the files that load this one. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -22,7 +23,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
-Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Ltac zaddr_rec H := zaddr H.
 Section FPX_1. Context {fx : PropExec.FPState}. Context {bmK : BMode}.

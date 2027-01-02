@@ -46,5 +46,3 @@ exact (seg_aalloc_calloc_of_depot B TS (AFem.tfib_depot_ok B TS HDH)).
 Qed.
 
 End a.
-
-Print Assumptions seg_aalloc_calloc_closed.

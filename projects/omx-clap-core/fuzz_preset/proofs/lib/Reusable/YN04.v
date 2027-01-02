@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN04.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -100,6 +104,8 @@ chain_step;
 | eapply step_branch_ft_gen; [ exact F | reflexivity | exact D | brz ]
 | step_simpl ].
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma length_word_to_le_bytes n v : length (word_to_le_bytes n v) = n.
 Proof. apply length_N_to_le_bytes. Qed.
 Lemma bytes2_value : forall (lo hi : byte) c, bv_unsigned lo + 256 * bv_unsigned hi = c ->
@@ -244,7 +250,7 @@ assert (R10 : 0 <= eT0i < 2 ^ 64) by (unfold eT0i; apply not64_range).
 assert (R11 : 0 <= eA7j < 2 ^ 64) by (unfold eA7j, negw; apply sx32_range).
 assert (R12 : 0 <= eA7k < 2 ^ 64) by (unfold eA7k; apply land_range64; lia).
 assert (R13 : 0 <= eA7l < 2 ^ 64) by (unfold eA7l, addw; apply sx32_range).
-repeat split; lia.
+repeat split; (clear - R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13; lia).
 Qed.
 Lemma bits_range : 0 <= bits < 2 ^ 64.
 Proof. unfold bits. split; [apply bits_nonneg; lia | apply bits_lt64; lia]. Qed.
@@ -580,8 +586,8 @@ destruct (reserved =? 0) eqn:Er'; [| destruct (reserved <? 5) eqn:Er5'];
 [ | apply Z.eqb_neq in Er'; apply Z.ltb_lt in Er5' | apply Z.eqb_neq in Er'; apply Z.ltb_ge in Er5' ];
 cbv zeta;
 rewrite ?wbytes_mbyte_out by (rewrite ?length_word_to_le_bytes; cbn [length]; lia);
-rewrite wbytes_mbyte_in by (cbn [length]; lia);
-replace (q - 3 - (q - 3)) with 0 by lia; reflexivity. }
+rewrite wbytes_mbyte_in by (cbn [length]; (clear - Hst Go Gq Hn Hst'; lia));
+replace (q - 3 - (q - 3)) with 0 by (clear; lia); reflexivity. }
 assert (Eidx : bv_unsigned (Z_to_bv 8 idx) = idx).
 { rewrite Z_to_bv_unsigned. apply bv_wrap_small. change (bv_modulus 8) with 256. lia. }
 eexists. split; [|reflexivity]. unfold memF. norm_pc.
@@ -714,7 +720,7 @@ repeat split.
 - mem_cases; peel; first [exact Hc4 | rewrite <- Hc4; f_equal; lia].
 - mem_cases; peel; rewrite ?(proj2 (Z.eqb_eq off 0) Eo), ?(proj2 (Z.eqb_neq off 0) Eo); fin0.
 - intros k Hk. mem_cases; peel; rewrite ?(proj2 (Z.eqb_eq off 0) Eo), ?(proj2 (Z.eqb_neq off 0) Eo); fink k.
-- mem_cases; peel; first [ fin0 | rewrite <- Hc4; f_equal; lia ].
+- mem_cases; peel; first [ fin0 | rewrite <- Hc4; f_equal; (clear - Gq Eo; lia) ].
 - mem_cases; peel; fin0.
 - intros k Hk. mem_cases; peel; fink k.
 Qed.
@@ -759,10 +765,10 @@ eapply msteps_trans; [exact M4|].
 replace (getr regs 1) with (getr r4 1); [exact M5|].
 rewrite F4, F3, F2, F1 by (intros E; discriminate E). reflexivity.
 - intros r Hr. unfold eclob in Hr.
-rewrite F5 by (intros E; apply Hr; rewrite E; tauto).
+rewrite F5 by (intros E; apply Hr; rewrite E; (clear; tauto)).
 rewrite F4 by (intros E; apply Hr; rewrite E; tauto).
 rewrite F3 by (intros E; apply Hr; rewrite E; tauto).
-rewrite F2 by (intros E; apply Hr; rewrite E; tauto).
+rewrite F2 by (intros E; apply Hr; rewrite E; (clear; tauto)).
 rewrite F1 by (intros E; apply Hr; rewrite E; tauto). reflexivity.
 Qed.
 End h.

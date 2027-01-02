@@ -1,5 +1,5 @@
 (* LeafCgFacts: LeafCgKit.v's cgif facts proved at decode's own definitions (image B, on the relocated core).
-   ret_ok_stmt at YK0s.ret_ok (lib/Reusable/YK0s.v:194, the relocated copy of cgif's YK0s.v:192) is the released
+   ret_ok_stmt at YK0s.ret_ok (lib/Reusable/YK0s.v, the relocated copy of cgif's YK0s.v:192) is the released
    lemma lib/Prog/KindB.v:189 ret_pc_of_ok.
    aview_ext_stmt / aview_some_stmt at YG0n.aview segs (lib/Reusable/YG0n.v:18, cgif's YG0n.v:17): one unfolding
    each, the same steps as YCbq.v:148 aview_eq_of / :135 aview_some_of_apresent.

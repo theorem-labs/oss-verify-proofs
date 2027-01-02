@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/EnqGbase.v (a working branch, file sha256 21597ef008ab), lane B2's frame-generic Enqueue arm on the cf layer (no image numeral); module paths changed only: 52 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs walk lanes; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the room / hit / miss
    arms as called from QuarantineChunk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x35800).
@@ -200,7 +201,7 @@ Record EnqIfaceHit : Prop := {
   ih_rmaxd_ok : 2 ^ 31 <= RMAXD <= kFreeArrayOffset;
   (* the class-24 region's mapped-user bound of this instance (RMAXD; no literal here).  cgif_file takes
      RMAXD := 2 ^ 31 (YFf2.nb_geom's fifth conjunct); the cf instance takes RMAXD := kFreeArrayOffset, which
-     [batch_room_cf] (YG00cf.v:350-351, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) gives at once. *)
+     [batch_room_cf] (YG00cf.v:363-364, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) gives at once. *)
   ih_rmax : forall inst ly X W regs mem md k l, EPRE inst ly X W regs mem md k ->
     need_new_batch (st_qthread X) = true -> pc_chunks (cache X kBatchClass) = l -> l <> [] ->
     rg_mapped_user (reg X kBatchClass) <= RMAXD;

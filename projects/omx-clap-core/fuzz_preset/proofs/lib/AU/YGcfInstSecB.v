@@ -5,6 +5,8 @@
    paths changed; every image address is this unit's named value (Reusable/YF0m.v TFIB_* / Tfib_const /
    Tfib_owned_static, Reusable/YF0x.v, AU/AGjm.v DZONE, AU/CfImgB.v, AU/AGif0cgif.v, AU/AGif4cgif.v, AU/AGif5.v), and
    no image address is typed in this file. *)
+(* Modified by Theorem Labs, 2026-12: one evaluation shows that no constant cell names a secondary region, not a proof
+   step for each cell. *)
 (* The secondary Allocate interfaces of the generic cf instance layer (lib/Reusable/YGcfInstSec.v: ifaceSw_cf, ifaceSE_cf)
    at preset's image B' (AImg_cgif, AGImg_cgif, AImgS_cgif of lib/AU; CfImg_B, CfParams_preset), every image row of
    YGcfInstSec.v's Section b discharged here at a symbol table with TfibSyms (Reusable/YF0m.v), and the two interfaces
@@ -350,8 +352,16 @@ Proof. intros ly1 ly2. rewrite !(ts_const B TS). reflexivity. Qed.
 
 Lemma CONST_LT_B : forall ly nn, Forall (cell_lt nn) (as_const B ly).
 Proof.
-intros ly nn. rewrite (ts_const B TS ly). clear. unfold Tfib_const, Tfib_const_sym, Tfib_const_abs, Tfib_const_shadow. cbn [app].
-repeat (apply Forall_cons; [exact (conj I I)|]). apply Forall_nil.
+intros ly nn. rewrite (ts_const B TS ly). clear.
+(* no cell of the list names a secondary region: one evaluation, not a proof step for each cell with the rest of the
+   list *)
+set (g := fix g (e : aexp) : bool := match e with ASec _ _ => false | ASh e' => g e' | _ => true end).
+assert (G : forall e, g e = true -> asec_lt nn e) by (induction e; cbn; intros H; try exact I;
+[discriminate H | exact (IHe H)]).
+assert (E : forallb (fun c => g (c_at c) && match c_val c with AV e => g e | AVmask _ _ => true end) (Tfib_const ly) =
+true) by (vm_compute; reflexivity).
+apply Forall_forall. intros c Hc. apply (proj1 (forallb_forall _ _) E), andb_prop in Hc. destruct Hc as [H1 H2].
+split; [exact (G _ H1)|]. destruct (c_val c); [exact (G _ H2) | exact I].
 Qed.
 
 Lemma JUNK_LY_B : forall ly1 ly2, as_junk B ly1 = as_junk B ly2.

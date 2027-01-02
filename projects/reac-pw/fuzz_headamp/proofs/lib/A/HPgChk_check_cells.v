@@ -424,6 +424,8 @@ split; [apply mo_le_refl; exact HMT|].
 split; [intros a Ha Hz _; exact (HK a Ha Hz) | exact I].
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem hd_check_cells_A : hd_check_cells_specX rsegs B MT A_CHECK_CELLS.
 Proof using MTL HBgot HBcell.
 unfold hd_check_cells_specX, hd_pre.

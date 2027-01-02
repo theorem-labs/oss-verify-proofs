@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas usages_length and usages_nth, which no proof uses, are taken out, and
+   so is what is left of the sections COARSE and SMALL. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -55,14 +57,6 @@ Lemma malloc_small_ctrl_eq {R} lay st n (k : mstate -> option (aptr * Z) -> Mall
   end.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). reflexivity. Qed.
 
-Lemma usages_length : forall st, length (usages st) = 48%nat.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). intros. unfold usages. rewrite length_map, length_seq. reflexivity. Qed.
-Lemma usages_nth : forall st sc, 0 <= sc < 48 -> nth_error (usages st) (Z.to_nat sc) = Some (wz (usage st sc)).
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
-  intros st sc Hsc. unfold usages. rewrite nth_error_map, nth_error_seq.
-  replace (Z.to_nat sc <? 48)%nat with true by (symmetry; apply Nat.ltb_lt; lia). cbn. rewrite Z2Nat.id by lia. reflexivity.
-Qed.
-
 Lemma land_ones64 y : Z.land y 18446744073709551615 = y mod 2^64.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). change 18446744073709551615 with (Z.ones 64). apply Z.land_ones. lia. Qed.
 
@@ -73,11 +67,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   - intros H. exists (x / 2). lia.
   - intros [k ->]. rewrite Z.mul_comm, Z_mod_mult. reflexivity.
 Qed.
-
-Section COARSE.
-Variables (st : mstate) (LB : list block) (m1 : mem) (t : N).
-Let st1 := set_tick t st.
-End COARSE.
 
 Definition lor1_check : bool :=
   forallb (fun sc => negb ((4 <=? sc) && (sc <? 32) && Z.even sc) || (size_class sc <=? size_class (Z.lor sc 1))) (zseq 0 48).
@@ -112,18 +101,4 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   cbv zeta. destruct (_ <=? 12); [right|left]; auto.
 Qed.
 
-Section SMALL.
-Context {R : Type}.
-Variables (K : mstate -> option (aptr * Z) -> Malloc.M R) (bail : Malloc.M R) (o m0 : mem) (st : mstate) (LB : list block) (s : PState)
-          (Q : R -> PState -> machine_state -> Prop).
-Variables (ra sp gp tp s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s0v : word) (F : bvmap 5 word) (fc : bv 32) (n lo : Z) (t : N).
-Variables (as_pre : mstate -> mstate -> Z -> Z -> nat -> Prop) (as_inv : mstate -> mstate -> mstate -> Z -> Z -> Prop).
-Hypothesis CLO : alloc_ceiling <= lo.
-Hypothesis LO : lo <= bv_unsigned sp - 64 - AS_STACK FUEL.
-Hypothesis N0 : 0 <= n < 2^32.
-Hypothesis NT : n < MMAP_THRESHOLD.
-Hypothesis BL : brk_link_ps st s.
-
-Let st1 := set_tick t st.
-End SMALL.
 End WithCeiling0.

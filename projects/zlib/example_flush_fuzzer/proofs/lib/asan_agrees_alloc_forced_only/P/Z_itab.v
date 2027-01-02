@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,6 +11,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs Z_itab_exit
      Z_itab_offs Z_itab_sort Z_itab_init Z_itab_kraft Z_itab_max Z_itab_nosym Z_itab_lx.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 ItableModel3 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,7 +23,6 @@ Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
   rewrite ?length_le8, ?length_le4, ?length_le2, ?length_le1;
   try match goal with |- context [length (_ ++ _)] => rewrite !length_app end; cbn [length].
 
-(* [comment removed for export] *)
 Record ITCM (X : itx) (low ofsc : list cell) (cnt wk tb : arr) (m : mem) : Prop := mkITCM {
   cm_low : rw_cells psegs m (bv_unsigned (tx_sp X) + -192) low;
   cm_ofs : rw_cells psegs m (bv_unsigned (tx_sp X) + -166) ofsc;
@@ -38,7 +40,6 @@ Definition low_shape (low : list cell) : Prop := exists j1 ja jb j2, low = [CB 8
 Definition ofs_shape (ofsc : list cell) : Prop :=
   exists o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12 o13 o14 o15, ofsc = ofs_junk o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12 o13 o14 o15.
 
-(* [comment removed for export] *)
 Section Phases.
 Variables (X : itx) (low ofsc : list cell) (cnt : arr) (m : mem).
 Hypothesis CM : ITCM X low ofsc cnt (is_work (tx_s X)) (is_codes (tx_s X)) m.
@@ -78,7 +79,7 @@ Proof.
   assert (NZ : itm_max (itm_count (tx_lens X) (tx_lofs X) (tx_codes X)) <> 0) by (rewrite <- Ecnt; lia).
   eapply itab_kraft; [exact LOW| reflexivity| exact OFSC| exact CNT| exact SAV| exact ST| exact Gw| exact Gc| exact Gl| exact MI| exact MU| exact WM
     | exact XO| exact IST0| apply cnt_ty16| apply cnt_len| exact LW| exact LT| |].
-  - (* [comment removed for export] *)
+  -
     intros R. unfold tx_call. apply inflate_table_eq_reject; [exact NZ|]. rewrite <- Ecnt, EM. exact R.
   - intros NR x7' x16' x27'.
     pose proof (it_safe_sort _ _ _ _ _ _ _ _ SAFE NZ) as SS. cbv zeta in SS. rewrite <- Ecnt, EM, EMIN, ER, LW, LT in SS.
@@ -113,8 +114,6 @@ Proof.
 Qed.
 End Phases.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Definition cnt_post (X : itx) (low ofsc : list cell) (wk tb : arr) (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
     : machine_state -> Prop :=
   fun ms' => exists x6 x7 m',
@@ -156,18 +155,16 @@ Proof.
   assert (Ec' : arr_set cnt len (wrap16 (c + 1)) = itm_count_k (tx_lens X) (tx_lofs X) (k + 1)).
   { rewrite itm_count_k_step by lia. cbv zeta. rewrite <- Ec. reflexivity. }
   zs. br_cases K.
-  - (* [comment removed for export] *)
+  -
     replace (tx_lensA X + 2 * k + 2) with (tx_lensA X + 2 * (k + 1)) by lia.
     eapply (IH X low ofsc _ wk tb _ (k + 1)); [| exact Ec'| exact SZ| exact SZO| exact XO'| exact TYL| exact L15| lia| lia| exact LW| exact LT].
     split; assumption.
-  - (* [comment removed for export] *)
+  -
     apply evt_done. unfold cnt_post, PC_IT_CNTX. do 3 eexists.
     replace (tx_lensA X + 2 * k + 2) with (tx_lensA X + 2 * tx_codes X) by lia. split; [reflexivity|].
     replace (tx_codes X) with (k + 1) by lia. rewrite <- Ec'. split; assumption.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Lemma low_split : forall m A junk, rw_cells psegs m A [CB 26 junk] -> exists low, rw_cells psegs m A low /\ low_shape low.
 Proof.
   intros m A junk H. pose proof (rw_cells_split_CB psegs m A [] 26 junk [] [8; 8; 8; 2]%nat H eq_refl) as H'.
@@ -198,8 +195,6 @@ Proof.
   pose proof (xo_As X XO) as HA. unfold tx_W1. cbn [disjoint_from]. split; [lia| split; [lia| exact I]].
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Lemma itab_function : forall X (x5 x6 x7 x16 x17 x28 x29 x30 x31 : word),
   itx_ok X -> IST (tx_m0 X) (tx_L X) (tx_s X) -> mem_inv psegs (tx_m0 X) ->
   stk psegs (tx_m0 X) (tx_lo X) (bv_unsigned (tx_sp X)) ->
@@ -233,11 +228,11 @@ Proof.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?m1 _) =>
     assert (CM : ITCM X low ofsc (itm_count_k (tx_lens X) (tx_lofs X) 0) (is_work (tx_s X)) (is_codes (tx_s X)) m1) by (split; assumption) end.
   zs. br_cases K.
-  - (* [comment removed for export] *)
+  -
     assert (Ecnt : itm_count_k (tx_lens X) (tx_lofs X) 0 = itm_count (tx_lens X) (tx_lofs X) (tx_codes X)) by (rewrite itm_count_eq, K; reflexivity).
     eapply (itab_max0 X _ _ CNT XO' ltac:(intros i; apply itm_count_k_range) Rb);
       [ eapply itab_KR; eassumption| eapply itab_KN; eassumption| eapply ITCM_isA; eassumption| intros i; rewrite itm_count_k_0 by lia; apply it_zero_count_spec].
-  - (* [comment removed for export] *)
+  -
     zs. zs. rewrite zext32_x2 by lia. zs. zs. zs.
     replace (wz (tx_lensA X)) with (wz (tx_lensA X + 2 * 0)) at 2 by (f_equal; lia).
     eapply evt_cut; [eapply (itab_count_loop (Z.to_nat (tx_codes X)) X low ofsc _ _ _ _ 0);
@@ -247,8 +242,6 @@ Proof.
       [ eapply itab_KR; try eassumption; symmetry; apply itm_count_eq| eapply itab_KN; try eassumption; symmetry; apply itm_count_eq| eapply ITCM_isA; eassumption].
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Theorem inflate_table_proof : inflate_table_stmt.
 Proof.
   unfold inflate_table_stmt.
@@ -267,4 +260,3 @@ Proof.
   - exact L15.
   - exact H286.
 Qed.
-

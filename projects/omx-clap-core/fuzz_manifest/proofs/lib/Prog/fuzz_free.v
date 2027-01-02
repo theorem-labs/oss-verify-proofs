@@ -11,7 +11,7 @@ Module FreeRun.
 Import PropExec MState Mem Exec Frame Tac Bytes Step ZBridge Img0.
 Local Open Scope Z_scope.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store_opt ::= idtac.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::= idtac.
 
 Lemma wfin : forall m o bs, 0 <= o -> o + Z.of_nat (length bs) <= 2 ^ 64 ->
   bytes_at rsegs (write_to_mem m (wa o) bs) o bs /\

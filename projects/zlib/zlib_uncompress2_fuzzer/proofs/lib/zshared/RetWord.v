@@ -1,0 +1,7 @@
+(* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
+(* The code of a function that only returns: the one instruction word of `ret`. *)
+From Stdlib Require Import ZArith.ZArith Lists.List.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require OffsetPairAnd3More.
+Import Stdlib.Lists.List.ListNotations.
+
+Notation ret_code := [OffsetPairAnd3More.CodeAt.IW 0x00008067%Z] (only parsing).

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module names changed; 299 of its 346 lines of code are new or changed and 731 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fuzz_preset, image A' (asan, sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the A'-ONLY part of lane RttFR1's
    kit (WalkRtt102 for the text owner): the concrete steps of register-only code, whose premises compute on A''s listing, and
    the image facts the generic kit Rtt102FR1Kit.v takes as Section hypotheses, discharged at A'.
@@ -355,7 +356,7 @@ Proof. Time cbn [pa_segs pa_relro_lo pa_relro_hi PI_prog_A]. Time exact pst_not_
    own code table by TOTAL PROJECTIONS: every premise a step asks is then a CLOSED equation. The image-generic twin
    is the listing's own certificate (YP0b.v pi_slot_check's PHi / PLdHi rows through YC1fP.v cert_slot), which gives
    the decoding and `auipc_val pc imm = pa_val (A_HI j)` / `pa_val (A_HI j) + bv_signed imm = pa_val a + off` at every
-   image; it needs one bridge lemma (v_auipc against auipc_val, through YK11.v:782 b_auipc) that this lane has not
+   image; it needs one bridge lemma (v_auipc against auipc_val, through YK11.b_auipc) that this lane has not
    written. B' has no row that reads these two slots. *)
 #[local] Definition RTT_K_A : Z := 4 * Z.of_nat (A_prog_slot AS_round_trip_text).
 Definition rtt_w_A (k : Z) : Z := match clookup pa_tbl (BASE + k) with Some w => w | None => 0 end.

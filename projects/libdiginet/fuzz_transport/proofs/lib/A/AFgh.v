@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgh.v, with its module paths changed and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactics tA, tV and tR try the case that mostly succeeds first and
+   give it only the facts that it needs. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AFgh.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -21,6 +24,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1w AFeq AFew AFeu AFgj.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -198,7 +202,8 @@ lazymatch r with Some ?rg =>
 let cs := eval cbv in (YP09.r_chunks rg) in
 let j := chunk_index cs off 0%nat in memv HS i j end end.
 Ltac tA := cbn [base_val YP09.r_base]; rewrite ?Z.add_0_l;
-first [ reflexivity | zlia | numconst; zlia
+first [ reflexivity | match goal with B : bv_unsigned (ew _ ?k) = _ |- context [ew _ ?k] => rewrite B end; clear;
+numconst; lia | zlia | numconst; zlia
 | match goal with B : bv_unsigned (ew _ 32) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 2) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 36) = _ |- _ => rewrite B end; numconst; zlia ].
@@ -206,16 +211,23 @@ Ltac tV HG := first
 [ reflexivity
 | cbn [sv_denot]; rewrite ?AFgj.EqT, ?AFgj.EqSB, ?AFgj.EqGSZ, ?AFgj.EqGF, ?AFgj.EqGL, ?AFgj.EqGB,
 ?AFgj.EqTSZ, ?AFgj.EqTF, ?AFgj.EqTL, ?AFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
-first [ reflexivity | f_equal; unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia
-| first [ rewrite (AFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 8 8%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 9 9%bv eq_refl)
+first [ reflexivity | first [ rewrite (AFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 8 8%bv eq_refl) |
+rewrite (AFgj.Er _ _ _ _ 9 9%bv eq_refl)
 | rewrite (AFgj.Er _ _ _ _ 18 18%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 19 19%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 20 20%bv eq_refl)
 | rewrite (AFgj.Er _ _ _ _ 12 12%bv eq_refl) | rewrite (AFgj.Er _ _ _ _ 13 13%bv eq_refl) ];
-rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ] ]
+rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ]
+| f_equal; unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; match goal with DR :
+0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; zlia ]
 | apply denot_by_zev; [ reflexivity | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; numconst; zlia
 | cbn [zev zalu_raw zmd_raw]; unfold zalu_raw, zmd_raw; rewrite ?Z.add_0_r;
 repeat match goal with R : rho_of _ ?k = _ |- context [rho_of _ ?k] => rewrite R end;
-unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ] ].
-Ltac tR HG := first [ zlia | apply u64_range | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
+unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ]
+| cbn [sv_denot]; rewrite ?AFgj.EqT, ?AFgj.EqSB, ?AFgj.EqGSZ, ?AFgj.EqGF, ?AFgj.EqGL, ?AFgj.EqGB,
+?AFgj.EqTSZ, ?AFgj.EqTF, ?AFgj.EqTL, ?AFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
+f_equal; unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia ].
+Ltac tR HG := first [ clear; lia | apply u64_range | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota;
+cbn [length Z.of_nat]; match goal with DR : 0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; numconst; zlia
+| zlia | unfold AFgj.LFv, AFgj.LSZv, AFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
 Ltac reg_zev HS r HG :=
 let Q := fresh "Q" in
 pose proof (st_ok_reg_denot (w_H W) E0 _ _ r HS) as Q; cbn [ms_regs restrict] in Q;
@@ -295,6 +307,8 @@ destruct Ha as [Ha|[[Ha|[Ha|Ha]]|[_ Ha]]];
 | exfalso; clear - Ha Hh; numconst; zlia | exfalso; clear - Ha Hh; numconst; zlia
 | eapply (st_ok_window_apresent_off (w_H W) E0 _ _ iT _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV32; clear - Ha; numconst; zlia | off_by ltac:(clear - Ha LB; numconst; zlia) ]
 | eapply (st_ok_window_apresent_off (w_H W) E0 _ _ 0 _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV36; clear - Ha; zlia | off_by ltac:(clear - Ha L1 L2 LB; numconst; zlia) ] ].
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma segDN : qc_list gq <> [] ->
 (kQuarantineMax < LBv -> 2 * (kBatchBytes * LSZv) <= LBv) ->
 SRr tfibsegs W cfg0 postD.

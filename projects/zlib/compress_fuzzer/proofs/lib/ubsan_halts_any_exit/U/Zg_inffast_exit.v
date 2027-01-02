@@ -234,13 +234,14 @@ Proof.
   pose proof (av8_zlength (ix_input X) (arr_len (ix_input X)) ltac:(lia)) as LIN.
   pose proof (munch_refl [(il_S (ix_L X), il_S (ix_L X) + 40); (il_As (ix_L X) + 96, il_As (ix_L X) + 108)] m) as MUf.
   pose proof (wmono_refl usegs m) as WMf.
-  pose proof (xo_os _ XO) as SEPOS. unfold apart in SEPOS.
+  (* Kept folded, so that lia does not split it: the step tactics derive this separation themselves, and a split
+     into its two block orders doubles the paths below. *)
+  pose proof (xo_os _ XO) as SEPOS.
   assert (SEPO : il_NO (ix_L X) + Z.of_nat (length (ix_rest0 X)) <= il_S (ix_L X)) by (pose proof (xo_stack _ XO) as P1; pose proof (xo_no _ XO) as P2; destruct P1 as (A & B & C & D & E); destruct P2 as (F & G); lia).
   assert (LOBP : 0 <= f_out f <= Z.of_nat (length (ix_rest0 X))) by lia.
   pose proof (iout_bytes_length (ix_rest0 X) (icset_outbuf c (f_ob f)) (f_out f) LOBP) as LOB.
   apply (f_equal Z.of_nat) in LOB.
   destruct mm as [[md [g|]]|]; cbn [brk_s brk_c] in GA, ZS; open_isA GA; open_izs ZS;
-    destruct SEPOS as [SA|SA];
     (zs; rewrite srliw3_small by lia; pose proof (conj (Z.div_pos (f_bits f) 8 ltac:(lia) ltac:(lia)) (Z.div_lt_upper_bound (f_bits f) 8 8 ltac:(lia) ltac:(lia))) as RQ;
      set (q := f_bits f / 8) in *;
      zs; br_false; zs; zs; zs; zs; zs; rewrite (chk_false (il_NI (ix_L X) + f_in f) q ltac:(lia) ltac:(lia)); cbn iota; zs; zs; zs; zs; br_cases K1;

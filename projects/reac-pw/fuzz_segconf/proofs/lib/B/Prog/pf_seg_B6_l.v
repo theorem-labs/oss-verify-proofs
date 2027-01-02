@@ -25,9 +25,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 792 of its 874 lines of code are new or changed and 4971 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): segment B6 of
    reac_segconf_parse_file's walk (0x87e38), its LONG half: b6_long_ok : forall f0 n, HA_REF3 B n -> H_LONG (fx := f0) B n,
-   the first conjunct of S_B6 (lib/B/Prog/pf_pieces.v:926) with HA_REF3 for HA_TAIL (the REF3 half, H_REF3 from HA_TAIL,
+   the first conjunct of S_B6 (lib/B/Prog/pf_pieces.v:933) with HA_REF3 for HA_TAIL (the REF3 half, H_REF3 from HA_TAIL,
    is the lane's other file). The B6 segment lane of the image-B G3 walk owner, prover a B6 sub-lane, 2026-10-30.
    proves no function (kind: segment piece of reac_segconf_parse_file's image-B walk; the function's rule-24 record is
    the rule-24 lookup record: no released proof, ADAPTED from the image-A and UBSan walks).

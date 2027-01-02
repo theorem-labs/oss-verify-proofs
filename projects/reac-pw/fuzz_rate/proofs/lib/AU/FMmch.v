@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths changed; 142 of its 194 lines of code are new or changed and 691 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_mem_bz.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_rate/lib/A/RT_mem_bz.v, with its module paths changed; 18 of its 45 lines of code are new or changed and 167 lines of the source are left out. *)
@@ -31,8 +31,8 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_musl.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
 Module BzU := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_musl.
 Module MHc := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Prog.memchr_c.

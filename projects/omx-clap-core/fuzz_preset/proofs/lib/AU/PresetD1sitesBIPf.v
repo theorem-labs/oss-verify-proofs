@@ -16,6 +16,7 @@
    No address is typed in it (generated names, vm_compute values, cells read off a goal).
    Rule 24: no function is proved here (driver layer). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -72,7 +73,7 @@ assert (CF5 : YE3mcf.STDOUT_BSZ = ltac:(zval YE3mcf.STDOUT_BSZ)) by reflexivity;
 assert (CF6 : YE3mcf.F_STDOUT = ltac:(zval YE3mcf.F_STDOUT)) by reflexivity;
 assert (CF7 : YE2pcf.FILE_SZ = ltac:(zval YE2pcf.FILE_SZ)) by reflexivity.
 
-(* YD1k.v:148 tfib_img_not_owned over ARcf, through a8's alc_owned_image and YD1y's in_img_hull (the image hull
+(* YD1k.v:153 tfib_img_not_owned over ARcf, through a8's alc_owned_image and YD1y's in_img_hull (the image hull
    [TFIB_IMG_LO, TFIB_IMG_END), which covers every cell the exit and printf sites read). *)
 Lemma low_not_owned_cf : forall ly S Hp (W : world tfibsegs) mem md a,
 ARcf tfibsegs B ly S Hp W mem md -> YF0x.TFIB_IMG_LO <= a < YF0x.TFIB_IMG_END ->

@@ -2,7 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 16 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -91,10 +91,6 @@ Definition SDA (t : tree_id) : Z := match t with TL => 0x29478 | TD => 0x29498 |
 Definition sd_cells (t : tree_id) : list cell :=
   [C8 (wz (STP t)); C8 (wz (XP t)); C4 (wz (sd_extra_base t)); C4 (wz (sd_elems t)); C4 (wz (sd_max_length t))].
 
-Lemma SDA_range : forall t, 0x29478 <= SDA t <= 0x294b8. Proof. destruct t; cbn; lia. Qed.
-Lemma STP_range : forall t, 0 <= STP t < 2 ^ 32. Proof. destruct t; cbn; lia. Qed.
-Lemma XP_range : forall t, 0 <= XP t < 2 ^ 32. Proof. destruct t; cbn; lia. Qed.
-
 Ltac relro_cells A cs n :=
   let RC := fresh "RC" in intros m RC; unfold relro_clean, RELRO_LO, RELRO_HI in RC;
   apply (InitMem.rw_cells_recast psegs m A [CB n (cells_bytes cs)] cs);
@@ -102,78 +98,3 @@ Ltac relro_cells A cs n :=
     [ intros a Ha; apply RC; change (Z.of_nat (length (cells_bytes cs))) with (Z.of_nat n) in Ha; lia
     | vm_compute; reflexivity | lia | change (Z.of_nat (length (cells_bytes cs))) with (Z.of_nat n); lia ]
   | cbn; repeat split; exact I | vm_compute; reflexivity | reflexivity ].
-
-Lemma sdesc_relro_l : forall m, relro_clean m -> rw_cells psegs m 0x29478 [C8 (wz 0x11df0); C8 (wz 0x122e8); C4 (wz 257); C4 (wz 286); C4 (wz 15)].
-Proof. relro_cells 0x29478 [C8 (wz 0x11df0); C8 (wz 0x122e8); C4 (wz 257); C4 (wz 286); C4 (wz 15)] 28%nat. Qed.
-Lemma sdesc_relro_d : forall m, relro_clean m -> rw_cells psegs m 0x29498 [C8 (wz 0x12270); C8 (wz 0x1235c); C4 (wz 0); C4 (wz 30); C4 (wz 15)].
-Proof. relro_cells 0x29498 [C8 (wz 0x12270); C8 (wz 0x1235c); C4 (wz 0); C4 (wz 30); C4 (wz 15)] 28%nat. Qed.
-Lemma sdesc_relro_bl : forall m, relro_clean m -> rw_cells psegs m 0x294b8 [C8 (wz 0); C8 (wz 0x123d4); C4 (wz 0); C4 (wz 19); C4 (wz 7)].
-Proof. relro_cells 0x294b8 [C8 (wz 0); C8 (wz 0x123d4); C4 (wz 0); C4 (wz 19); C4 (wz 7)] 28%nat. Qed.
-
-Lemma sdesc_relro : forall t m, relro_clean m -> rw_cells psegs m (SDA t) (sd_cells t).
-Proof.
-  intros t m RC. destruct t; cbn [SDA sd_cells STP XP sd_extra_base sd_elems sd_max_length]; unfold LITERALS, L_CODES, D_CODES, BL_CODES, MAX_BITS, MAX_BL_BITS;
-    [apply sdesc_relro_l| apply sdesc_relro_d| apply sdesc_relro_bl]; exact RC.
-Qed.
-
-Lemma rod_extra_blbits : forall m, mem_inv psegs m -> bytes_at psegs m 0x123d4 (u32s (av32 extra_blbits_a 19)).
-Proof. intros m MI. apply ro_bytes_at; [exact MI| lia | vm_compute; intros; discriminate | apply ro_bytes_b_sound; vm_compute; reflexivity]. Qed.
-
-Lemma static_ltree_dl_range : forall n, 0 <= n < 288 -> 0 <= arr_get static_ltree_dl n < 16.
-Proof. intros n H. ztab_tac 288 (fun i => (0 <=? arr_get static_ltree_dl i) && (arr_get static_ltree_dl i <? 16)) H. lia. Qed.
-Lemma static_dtree_dl_range : forall n, 0 <= n < 30 -> 0 <= arr_get static_dtree_dl n < 16.
-Proof. intros n H. ztab_tac 30 (fun i => (0 <=? arr_get static_dtree_dl i) && (arr_get static_dtree_dl i <? 16)) H. lia. Qed.
-Lemma extra_blbits_range : forall c, 0 <= c < 19 -> 0 <= arr_get extra_blbits_a c < 16.
-Proof. intros c H. ztab_tac 19 (fun i => (0 <=? arr_get extra_blbits_a i) && (arr_get extra_blbits_a i <? 16)) H. lia. Qed.
-
-Lemma stree_view_of : forall t, stree_view t (STP t).
-Proof.
-  intros [| |]; cbn [STP].
-  - right. split; [lia|]. split; [reflexivity|]. intros mm node MI Hn. split.
-    + apply (u16ro_read mm Z_STATIC_LTREE (avct static_ltree_fc static_ltree_dl 288) (2 * node + 1)); [apply rod_static_ltree; exact MI| apply avct_nth_dl; lia| lia| unfold Z_STATIC_LTREE; f_equal; lia].
-    + cbn [stree_Len]. apply static_ltree_dl_range. lia.
-  - right. split; [lia|]. split; [reflexivity|]. intros mm node MI Hn. split.
-    + apply (u16ro_read mm Z_STATIC_DTREE (avct static_dtree_fc static_dtree_dl 30) (2 * node + 1)); [apply rod_static_dtree; exact MI| apply avct_nth_dl; lia| lia| unfold Z_STATIC_DTREE; f_equal; lia].
-    + cbn [stree_Len]. apply static_dtree_dl_range. lia.
-  - left. split; reflexivity.
-Qed.
-
-Lemma stree_view_n_of : forall t, stree_view_n t (STP t).
-Proof.
-  intros [| |]; cbn [STP]; unfold stree_view_n; cbn [sd_elems stree_has stree_Len]; unfold L_CODES, D_CODES.
-  - right. split; [lia|]. split; [reflexivity|]. intros mm n MI Hn. split.
-    + apply (u16ro_read mm Z_STATIC_LTREE (avct static_ltree_fc static_ltree_dl 288) (2 * n + 1)); [apply rod_static_ltree; exact MI| apply avct_nth_dl; lia| lia| unfold Z_STATIC_LTREE; f_equal; lia].
-    + apply static_ltree_dl_range. lia.
-  - right. split; [lia|]. split; [reflexivity|]. intros mm n MI Hn. split.
-    + apply (u16ro_read mm Z_STATIC_DTREE (avct static_dtree_fc static_dtree_dl 30) (2 * n + 1)); [apply rod_static_dtree; exact MI| apply avct_nth_dl; lia| lia| unfold Z_STATIC_DTREE; f_equal; lia].
-    + apply static_dtree_dl_range. lia.
-  - left. split; reflexivity.
-Qed.
-
-Lemma xbits_view_of : forall t, xbits_view t (XP t).
-Proof.
-  intros [| |]; unfold xbits_view; cbn [XP sd_extra_base sd_elems sd_extra_bits]; unfold LITERALS, L_CODES, D_CODES, BL_CODES; intros mm n MI Hn; split.
-  - apply (u32ro_read mm Z_EXTRA_LBITS (av32 extra_lbits_a 29) (n - (256 + 1))); [apply rod_extra_lbits; exact MI| apply av32_nth; lia| lia| unfold Z_EXTRA_LBITS; f_equal; lia].
-  - pose proof (extra_lbits_facts (n - (256 + 1)) ltac:(lia)). lia.
-  - apply (u32ro_read mm Z_EXTRA_DBITS (av32 extra_dbits_a 30) (n - 0)); [apply rod_extra_dbits; exact MI| apply av32_nth; lia| lia| unfold Z_EXTRA_DBITS; f_equal; lia].
-  - pose proof (extra_dbits_facts (n - 0) ltac:(lia)). lia.
-  - apply (u32ro_read mm 0x123d4 (av32 extra_blbits_a 19) (n - 0)); [apply rod_extra_blbits; exact MI| apply av32_nth; lia| lia| f_equal; lia].
-  - apply extra_blbits_range. lia.
-Qed.
-
-Lemma rw_cells_app_iff : forall m A l1 l2,
-  rw_cells psegs m A (l1 ++ l2) <-> rw_cells psegs m A l1 /\ rw_cells psegs m (A + Z.of_nat (cells_size l1)) l2.
-Proof.
-  intros m A l1 l2. unfold rw_cells, cells_at. rewrite cells_wf_app, cells_bytes_app, cells_size_app, Nat2Z.inj_add. split.
-  - intros (([W1 W2] & BY) & WR).
-    rewrite bytes_at_app in BY. destruct BY as [B1 B2]. rewrite (cells_bytes_length l1 W1) in B2.
-    apply wr_at_app in WR; [| lia| lia]. destruct WR as [R1 R2].
-    split; (split; [split|]); assumption.
-  - intros (([W1 B1] & R1) & ([W2 B2] & R2)). split; [split; [split; assumption|]|].
-    + apply bytes_at_app. rewrite (cells_bytes_length l1 W1). split; assumption.
-    + apply wr_at_app; [lia| lia|]. split; assumption.
-Qed.
-
-Lemma rw_cells_join2 : forall m A l1 l2 B, rw_cells psegs m A l1 -> rw_cells psegs m B l2 -> B = A + Z.of_nat (cells_size l1) ->
-  rw_cells psegs m A (l1 ++ l2).
-Proof. intros m A l1 l2 B H1 H2 ->. apply rw_cells_app_iff. split; assumption. Qed.

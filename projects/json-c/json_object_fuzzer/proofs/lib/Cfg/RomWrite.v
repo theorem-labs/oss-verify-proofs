@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the openat part of projects/bzip2/bzip2_compress_target/proofs/lib/Common/Cfg/RomWrite.v with its write-to-channel lemmas cut (json-c reaches no write node), namespace renamed, and json-c's own newfstatat, ioctl and writev cases ([RomBase.sys_rob] at the openat, newfstatat, ioctl and writev nodes). *)
+(* Modified by Theorem Labs, 2026-12: check_openat_ext and check_newfstatat_ext use the new local lemma cstr_access_len_ext; no statement changed. *)
 (* json-c copy of the openat part of projects/bzip2/bzip2_compress_target/proofs/lib/Common/Cfg/RomWrite.v
    (namespace renamed; its write-to-channel lemmas left out: json-c reaches no write (64) node), and
    the same argument for newfstatat.  [RomBase.sys_rob] for openat (56) and newfstatat (79): each check
@@ -20,6 +21,12 @@ Import ListNotations.
 Local Lemma in_mem_sys_input : forall segs ms x8, in_mem (sys_input segs ms x8) = ms_read_byte ms.
 Proof. reflexivity. Qed.
 
+(* cstr_access_len_aux_ext stated with read_cstr, as the two lemmas below have it.  Used directly there,
+   its premise about read_cstr_aux at path_max made each of them take over a minute. *)
+Local Lemma cstr_access_len_ext : forall mp mp' a, mem_ext mp mp' -> read_cstr mp a <> CstrFault ->
+  cstr_access_len_aux mp' a path_max = cstr_access_len_aux mp a path_max.
+Proof. intros mp mp' a. apply cstr_access_len_aux_ext. Qed.
+
 (** openat reads [in_mem] only through the path ([read_cstr] in [check_openat_body] and the
     copy-in record [cstr_access_len_aux]); a path read that does not fault is the same on a
     larger view ([RomBase.read_cstr_ext], [RomBase.cstr_access_len_aux_ext]). *)
@@ -29,7 +36,7 @@ Lemma check_openat_ext : forall i mp' dirfd pathp flags eff m,
 Proof.
   intros i mp' dirfd pathp flags eff m Hx Hnf.
   unfold check_openat, Open.check_openat_body. unfold with_mem. cbn [in_mem].
-  rewrite (cstr_access_len_aux_ext path_max (in_mem i) mp' pathp Hx Hnf).
+  rewrite (cstr_access_len_ext (in_mem i) mp' pathp Hx Hnf).
   rewrite (read_cstr_ext (in_mem i) mp' pathp Hx Hnf).
   reflexivity.
 Qed.
@@ -42,7 +49,7 @@ Lemma check_newfstatat_ext : forall i mp' dirfd pathp flag eff m,
 Proof.
   intros i mp' dirfd pathp flag eff m Hx Hnf.
   unfold check_newfstatat. unfold with_mem. cbn [in_mem].
-  rewrite (cstr_access_len_aux_ext path_max (in_mem i) mp' pathp Hx Hnf).
+  rewrite (cstr_access_len_ext (in_mem i) mp' pathp Hx Hnf).
   rewrite (read_cstr_ext (in_mem i) mp' pathp Hx Hnf).
   reflexivity.
 Qed.

@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMcdGW.v (CacheDealloc walk (H3 DMcd* + FG*N, a prior worker DMcdGWb / DMcdGW); file sha256 c7e0a3dd6406) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 6 image addresses moved by code-verified function pairs (6 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 13 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdGW.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (19 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and
+   with only the facts that it needs; slow calls of lia and tauto get only the facts that they need. *)
 (* Theorem Labs, 2026-10-30, a prior worker (lane B1 slice H3, W2 of CacheDealloc's growth arm): [w2] proves DMcdGI.w2_t.
    The walk from ReturnToAllocator's 0x3539c to CacheDealloc's return is the released YFgz.segK2 tail
    (lib/YFgz.v:313-521), ported: it starts from DMcdGWb.SS3 (the state after EnsureFreeArraySpace's growth leaf,
@@ -39,6 +42,8 @@ Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Local Ltac numconst := ceil; unfold zone3, zone3cases, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, DSTACK, KSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD, A_QUAR, A_ALLOCATOR, o_quar, kRegionInfoOff, kFreeArrayOffset, kFreeArrayMax, kMaxSize, kUserMapSize, kFreeArrayMapSize in *.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* A value read in one world and memory is read in another where the bytes and their visibility agree. *)
 Lemma val_mem_rebase : forall (H H' : word -> bool) (m m' : word -> option byte) a (n : nat) v,
   val_mem tfibsegs (mrestrict H m) a n v ->
@@ -106,7 +111,9 @@ Local Notation DST_notWINY := (DMcdGk.DST_notWINY W ly regs0 mem0 c off cnt old 
 Local Notation off_T := (DMcdGk.off_T W ly regs0 mem0 c off cnt old mf j80 j88 jst FH).
 Local Ltac open_FH := pose proof FH as FH_; destruct FH_ as [LY IMG Htp Hra Hra4096 Hsp Hsp_al Hpres Hc Hcnt Hoff Hslot Hjunk Hfull SEED].
 Local Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac | unfold off_img;
+unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Ltac pin_prep :=
 lazymatch goal with |- U _ _ = U _ (sr_get ?sr ?r) => let t := eval vm_compute in (sr_get sr r) in change (sr_get sr r) with t end;
 apply U_eq_by_zev; [reflexivity | reflexivity |].
@@ -231,7 +238,8 @@ eapply (cpyk_stretch W3 70%nat E3 _ msL _ DSTv SRCv (4 * Nv));
 1-2: cbn [ss_mem In] in Hr;
 repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end;
 cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?BV2, ?BV32, ?BV36, ?BV41;
-unfold DMcdGk.DSTv in *; clear - UDST USRC DR LB K5 F1 F2 F3 F4 Hlo Hhi Usp; numconst; zlia.
+unfold DMcdGk.DSTv in *; clear - UDST USRC DR LB K5 F1 F2 F3 F4 Hlo Hhi Usp; numconst;
+(clear - DR F2 F3 USRC LB F1 Hlo Hhi UDST; zlia).
 all: idtac "SIDE-LEFT".
 intros regs3' mem3' mat3 HS3 Hfr3 Hpr3 Hcp3. rewrite wvb_collapse.
 lazymatch type of HS3 with st_ok _ ?e ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS3; set (E' := e) in HS3 end.
@@ -309,7 +317,7 @@ eapply (call_stretch W3 73%nat E' ss _ _ mdx rs 0x353ec (YFgo.WIN (ms_regs msC))
 { unfold YFgo.WIN. rewrite USP. cbn [In] in Hr.
 repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end;
 cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Ha; rewrite ?BV2, ?BV32, ?BV36, ?BV40, ?BV41 in Ha;
-clear - Ha DR LB K5 F1 F2 F3 Hlo Hhi Usp; numconst; zlia. }
+clear - Ha DR LB K5 F1 F2 F3 Hlo Hhi Usp; numconst; (clear - Hlo Hhi LB DR Ha; zlia). }
 { cbn [In] in Hr. repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end; cbn; zlia. }
 idtac "CALL-OK".
 clear SEGO. intros regs4 mem4 mat4 HS4 HP4 Hfr4 Hpr4.
@@ -363,9 +371,11 @@ assert (DPRES : forall a, DSTv <= a < DSTv + 4 * Nv -> apresent (w_H W3) mem3' a
 split.
 { (* the frame, relative to the memory at 0x3539c *)
   intros x Hx. unfold DMcdGI.WING in Hx.
-  rewrite (MQ x) by (intros HY; apply Hx; unfold DMcdGk.WINY, DMcdGk.WINF, DMcdGk.WRG in HY; unfold DMcdGk.Nv, DMcdGk.MAXv in *; tauto).
-  rewrite (Hfr3 x) by (intros HD; apply Hx; unfold DMcdGk.Nv, DMcdGk.MAXv in *; tauto).
-  apply MQX. intros HX. apply Hx. unfold DMcdGk.WINX, DMcdGk.WRG in HX. unfold DMcdGk.Nv, DMcdGk.MAXv in *; tauto. }
+  rewrite (MQ x) by (intros HY; apply Hx; unfold DMcdGk.WINY, DMcdGk.WINF, DMcdGk.WRG in HY; unfold DMcdGk.Nv,
+  DMcdGk.MAXv in *; (clear - HY; tauto)).
+  rewrite (Hfr3 x) by (intros HD; apply Hx; unfold DMcdGk.Nv, DMcdGk.MAXv in *; (clear - HD; tauto)).
+  apply MQX. intros HX. apply Hx. unfold DMcdGk.WINX, DMcdGk.WRG in HX.
+  unfold DMcdGk.Nv, DMcdGk.MAXv in *; (clear - HX; tauto). }
 split.
 { (* present in the grown world: the post-call layout LO 0, SLOT 1, RG 2 / 3 / 4, PC 5, JST 6, HI 7 *)
   intros a Ha. unfold DMcdGI.WING in Ha.

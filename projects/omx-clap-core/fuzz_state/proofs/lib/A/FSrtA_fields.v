@@ -10,8 +10,8 @@
      rewrites that pc to PC_bcmp through TfibSyms' ts_code (lib/A/AF0l.v:15 pc_wrap_bcmp := 0x42668 = lib/A/FSH_Base.v
      PC_bcmp, sym __wrap_bcmp).
   - A10: lib/A/FSxSS.v:57 set_shadow_f5_contractU_x (a Theorem Labs lane, in S0 already).
-  - A3 / A5 (fr_strlen / fr_memchr, H_strlen / H_memchr at S0 FSClose.v:162 / :166): lib/A/FSstrlen.v:836 fs_strlen_realizesU
-    and lib/A/FSmemchr.v:269 fs_memchr_realizesU (a Theorem Labs lane, folded into S0 with its strfold),
+  - A3 / A5 (fr_strlen / fr_memchr, H_strlen / H_memchr at S0 FSClose.v:162 / :166): lib/A/FSstrlen.v:847 fs_strlen_realizesU
+    and lib/A/FSmemchr.v:281 fs_memchr_realizesU (a Theorem Labs lane, folded into S0 with its strfold),
     at PC_strlen / PC_memchr already; their FsRtCells premise is lib/A/FSrtcells.v fs_rt_cells_of, and
     FsShadowSyms TfibB (lib/A/FSH_Base.v:119, two GOT cells) holds by computation (fs_shadow_syms_TfibB below), so no
     TfibLib TfibB is needed here.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma hs_if_some_ok, which no proof uses, is taken out; comments are brought
+   up to date. *)
 
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -33,10 +35,6 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma hs_ok_3000_r1 : hs_all_ok (rseq_z true) HS_asan727_3000_r1 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Lemma hs_if_some_ok : forall (P : acs -> Prop) (b : bool) (s : acs) (r : option acs) (ch : acs),
-  P s -> (r = Some ch -> P ch) -> (if b then Some s else r) = Some ch -> P ch.
-Proof. intros P b s r ch Ps Pr H. destruct b; [injection H as <-; exact Ps | exact (Pr H)]. Qed.
-
 Lemma HS_asan727_ok : forall b h ch, HS_asan727 (rseq_z b) h = Some ch -> hs_all_ok (rseq_z b) ch = true.
 Proof.
   intros b h ch H. unfold HS_asan727 in H.
@@ -68,7 +66,7 @@ Theorem base_asan_rc : rt_contracts RTA -> fuzz_one_cps RTA OUT_repA ERR_repA IO
     (mkImage Tgt_example_flush_fuzzer_asan.M.loaded_segments Tgt_example_flush_fuzzer_asan.M.init_pc Tgt_example_flush_fuzzer_asan.M.phdrs).
 Proof. intros RC FUZZ CKX IMPLP. exact (base_asan_of RC rta_io FUZZ CKX IMPLP). Qed.
 
-(** The halting reading at any budget from [AsanInit.LIMIT] up (port-design, compress tier 1 halts):
+(** The halting reading at any budget from [AsanInit.LIMIT] up:
     [halts_A_lim] at the startup certificate, as [base_asan_of] reads [base_asan_of_cert]. *)
 Theorem halts_asan_rc_lim : rt_contracts RTA -> fuzz_one_cps RTA OUT_repA ERR_repA IO_FPA LIB_A ->
   ckexit_contract RTA OUT_repA ERR_repA (D_trdefs.XCB X_xdefs.XENVA X_xdefs.XENV_FPA) ->

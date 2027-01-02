@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFkk.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: each goal of two long conjunctions on ranges, and two bounds, get only the few
+   facts that they need; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -362,7 +364,8 @@ pose proof (fa_len_nonneg _ RU) as F0.
 pose proof (mapped_user_bound (as_universe B) 0 0 0 S c WF HcR) as MB. unfold kUserMapSize, EV_MAX in MB.
 rewrite <- Hnf_def in *. rewrite <- Hmf_def in *. rewrite <- Hau_def in *. rewrite <- Hmu_def in *.
 assert (A16 : au mod 16 = 0).
-{ apply Z.mod_divide in A3 as [q Hq]; [|zlia]. apply Z.mod_divide in K2 as [r Hr]; [|zlia]. apply Z.mod_divide; [zlia|]. exists (q * (r * 2)). zlia. }
+{ apply Z.mod_divide in A3 as [q Hq]; [|(clear - K1; zlia)]. apply Z.mod_divide in K2 as [r Hr]; [|zlia]. apply
+Z.mod_divide; [zlia|]. exists (q * (r * 2)). zlia. }
 unfold kFreeArrayOffset, kUserMapSize in *. repeat split; try assumption; zlia.
 Qed.
 Lemma reg_facts :
@@ -675,14 +678,21 @@ ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_C
 apply pairwise_disjoint_of_extents. unfold REG0R3, REG0R, lit1, lit4, lit8, lits8, atom8, extent_of_region, CTZ_TABLE, B_COMMON_FLAGS_DONT_USE_OFF_100_CELL, B_GOT_0XA0, B_GOT_0XA8, B_GOT_OFF_A8_VAL, B_SEALED_REPORT_IN_PROGRESS_CELL, B_ASAN_INITED_CELL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_BUILTIN_TLS_OFF_D8_CELL, B_CAN_POISON_MEMORY_CELL, B_COMMON_FLAGS_DONT_USE_OFF_78_CELL, B_COMMON_FLAGS_DONT_USE_OFF_90_CELL, B_GOT_0X40, B_GOT_0X50, B_GOT_0X58, B_GOT_0X60, B_GOT_0X68, B_GOT_0X70, B_GOT_0X78, B_GOT_0X80, B_GOT_OFF_40_VAL, B_GOT_OFF_50_VAL, B_GOT_OFF_58_VAL, B_GOT_OFF_60_VAL, B_GOT_OFF_68_VAL, B_GOT_OFF_70_VAL, B_GOT_OFF_78_VAL, B_GOT_OFF_80_VAL, B_INSTANCE_OFF_20_CELL, B_INSTANCE_OFF_28_CELL, B_INSTANCE_OFF_30_CELL, B_INSTANCE_OFF_38_CELL, B_KHIGHMEMEND_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_MEMSET_PC, B_MFHOOKS_CELL, B_PAGESIZECACHED_CELL, B_REAL_MEMSET_CELL, B_RODATA_0X158, B_RODATA_0X258, B_RODATA_0XD8, B_TSD_KEY_CELL, B_TSD_KEY_INITED_CELL. rewrite map_app. cbn [map app].
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_nat Pos.succ].
 unfold rSB, rSHB, rC, rT, rTOP, rP, rRG.
-rewrite E2, EaT, EaC, EaP, EaRG. unfold w64. rewrite !unsigned_lit_small by zlia.
+rewrite E2, EaT, EaC, EaP, EaRG. unfold w64. rewrite !unsigned_lit_small by (clear - hf7 hf2 DR; zlia).
 pose proof stack_ivsR as (SI1 & SI2 & SI3 & SI4 & SI5).
 pose proof (pairwise_ij _ _ 2 3 _ _ (lo_disj ly LY) eq_refl eq_refl) as CT. pose proof (pairwise_ij _ _ 0 1 _ _ (lo_disj ly LY) eq_refl eq_refl) as PT.
 pose proof (pairwise_ij _ _ 0 5 _ _ (lo_disj ly LY) eq_refl eq_refl) as PC. unfold zdisjoint in CT, PT, PC. cbn [fst snd] in CT, PT, PC.
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR SI1 SI2 SI3 SI4 SI5 CT PT PC HcR.
 unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_TP, TFIB_TSD, RSTACK, kThreadObjSize, kPrimResvSize, kHighMemBeg, kHighMemEnd, B_BUILTIN_TLS_OFF_C8_CELL, B_PTHREAD_TSD_MAIN_CELL in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold Pr, RGv in *. unfold t_cache, kRegionInfoOff in *.
-repeat split; zlia.
+destruct DR as (_ & D2 & _ & D4 & D5 & _ & _ & D8 & _ & _ & _ & _ & _ & _ & _ & _ & D17 & _).
+assert (Pb : ly_prim ly <= ly_space ly + 2 ^ 37 + 128 * c /\ ly_space ly + 2 ^ 37 + 128 * c + 128 <= ly_prim ly +
+137439023104) by (clear - D8 D17 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - SI4 D5; lia | clear - hf1 D2 D4; lia | clear - hf7; lia | clear - Pb SI1 SI2
+SI3 CT PT PC D2 D4; lia | zlia ].
 Qed.
 Lemma SPAN3_disj : all_disjoint E0 (YP09.mkRegion (Some rT) 292 2704 0 0 []) (dropAt 35 REG0R3).
 Proof. clear3.
@@ -699,7 +709,14 @@ pose proof (pairwise_ij _ _ 0 5 _ _ (lo_disj ly LY) eq_refl eq_refl) as PC. unfo
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR SI1 SI2 SI3 SI4 SI5 CT PT PC HcR.
 unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_TP, TFIB_TSD, RSTACK, kThreadObjSize, kPrimResvSize, kHighMemBeg, kHighMemEnd, B_BUILTIN_TLS_OFF_C8_CELL, B_PTHREAD_TSD_MAIN_CELL in *. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold Pr, RGv in *. unfold t_cache, kRegionInfoOff in *.
-repeat split; zlia.
+destruct DR as (_ & D2 & _ & D4 & D5 & _ & _ & D8 & _ & _ & _ & _ & _ & _ & _ & _ & D17 & _).
+assert (Pb : ly_prim ly <= ly_space ly + 2 ^ 37 + 128 * c /\ ly_space ly + 2 ^ 37 + 128 * c + 128 <= ly_prim ly +
+137439023104) by (clear - D8 D17 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - SI4 D5; lia | clear - hf1 D2 D4; lia | clear - hf7; lia | clear - SI1 CT PT
+Pb; lia | zlia ].
 Qed.
 Lemma FACTSR3_ok : atoms_ok E0 (f_atoms FR3).
 Proof.
@@ -768,8 +785,12 @@ Proof.
 rewrite restrict_mkst_fx. unfold SS0R3, REGS0R, w64, B_8PERCL_PC, B_INSTANCE_CELL. apply (entry_st_ok_full tfibsegs).
 - apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rCL) with (ew E0 36); rewrite EaCL, Ha3; unfold w64; rewrite unsigned_lit_small by zlia; f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; exact Ha2].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR; pose proof high_factsR; numconst; unfold T; zlia); f_equal; zlia].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; zlia); f_equal; unfold T; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite
+EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR as DR; pose proof high_factsR as HF;
+clear - DR HF; numconst; zlia); f_equal; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite
+EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; (clear - H; zlia));
+f_equal; unfold T; zlia].
 apply regs_ok_pin; [apply regs_ok_Ereg | intros X; discriminate | cbn [sv_denot]; exact Htp].
 - vm_compute. reflexivity.
 - cbn [ms_mem mkst]. exact REG0R3_ok.
@@ -783,7 +804,9 @@ Proof. try clear Hinited. intros HU.
 rewrite restrict_mkst_fx. unfold SS0U3, REGS0R, w64, B_8PERCL_PC, B_INSTANCE_CELL. apply (entry_st_ok_full tfibsegs).
 - apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rCL) with (ew E0 36); rewrite EaCL, Ha3; unfold w64; rewrite unsigned_lit_small by zlia; f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; exact Ha2].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR; pose proof high_factsR; numconst; unfold T; zlia); f_equal; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite
+EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR as DR; pose proof high_factsR as HF;
+clear - DR HF; numconst; zlia); f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; zlia); f_equal; unfold T; zlia].
 apply regs_ok_pin; [apply regs_ok_Ereg | intros X; discriminate | cbn [sv_denot]; exact Htp].
 - vm_compute. reflexivity.

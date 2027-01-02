@@ -1,10 +1,25 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_stored.v, SHA-256
+   5eff8bc999b8086a81d04021866fa672f3aae605d86e46446c4f3ecdc3719dd3 and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_table.v, SHA-256
+   cc4212aaa853a221a3ebed7da56baedd280f7e4a8bd400bdd2ff259765a1f606; 2 files joined in one, each a module with its old
+   name; loads name the new library's files; tactic settings that came from other files are Local lines. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfPure_tableAndInfPure_stored.v,
+   SHA-256 0149fffd477945ca4ce6830745b82f963137dbb1cd7c5d26cae808c2d6f32a67; one module of it, as a file of its own; one
+   lemma that nothing uses left out; loads and names of other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import IDefs.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require Import InfPure InfPure_type.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A Require InfPure_entryAnd3More
+  InfPure_type.
+Import InfPure_entryAnd3More.InfPure
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.U2A.InfPure_type.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -21,12 +36,6 @@ Proof.
   - replace (Z.testbit b i) with false; [reflexivity|]. symmetry. apply Z.bits_above_log2; [lia|].
     destruct (Z.eq_dec b 0) as [->|]; [cbn; lia|].
     apply Z.lt_le_trans with 5; [| lia]. apply Z.log2_lt_pow2; [lia|]. change (2 ^ 5) with 32. lia.
-Qed.
-Lemma low16_of_shift : forall h, 0 <= h < 18446744073709551616 ->
-  Z.shiftr (Z.shiftl h 48 mod 18446744073709551616) 48 = h mod 65536.
-Proof.
-  intros h Hh. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
-  change (2 ^ 48) with 281474976710656. lia.
 Qed.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 

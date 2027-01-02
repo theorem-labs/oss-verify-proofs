@@ -1,8 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/IDefs.v, SHA-256
+   90efc1b781925beb8c696cab35216fbc033b10f3cfdec74166c972e05f437e78; the address of inflate's table `order`, 67,132 in
+   both builds; the old number was no address of it; it stands only in lists of names to unfold; definitions that hold
+   an address of the plain and the UBSan program moved to ITableAddrs.v; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState InflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,8 +29,6 @@ Definition kS8 : positive := 25. Definition kS9 : positive := 26. Definition kS1
 Definition kS11 : positive := 28.
 Definition kT3 : positive := 29. Definition kT4 : positive := 30. Definition kT5 : positive := 31.
 Definition kT6 : positive := 32.
-
-Definition kept_keys : list positive := [kSP; kGP; kTP; kS0; kS1; kS2; kS3; kS4; kS5; kS6; kS7; kS8; kS9; kS10; kS11].
 
 Definition zs_next_in : Z := 8.    Definition zs_avail_in : Z := 16.  Definition zs_total_in : Z := 24.
 Definition zs_next_out : Z := 32.  Definition zs_avail_out : Z := 40. Definition zs_total_out : Z := 48.
@@ -47,19 +54,6 @@ Definition STATE_SIZE : Z := 7176.
 Definition N_LENS : Z := 320.    Definition N_WORK : Z := 288.    Definition N_CODES : Z := 1444.
 Definition WIN_SIZE : Z := 32768.
 
-Definition ORDER_ADDR : Z := 66116.
-Definition LENFIX_ADDR : Z := 67422.
-Definition DISTFIX_ADDR : Z := 69470.
-Definition LBASE_ADDR : Z := 67170.
-Definition LEXT_ADDR : Z := 67232.
-Definition DBASE_ADDR : Z := 67294.
-Definition DEXT_ADDR : Z := 67358.
-Definition JTAB_ADDR : Z := 67008.
-Definition MOD31_ADDR : Z := 66928.
-
-Definition Z_OK : Z := 0.  Definition Z_STREAM_END : Z := 1.  Definition Z_NEED_DICT : Z := 2.
-Definition Z_STREAM_ERROR : Z := -2.  Definition Z_DATA_ERROR : Z := -3.  Definition Z_MEM_ERROR : Z := -4.
-Definition Z_BUF_ERROR : Z := -5.
 
 Definition FRA : Z := 1024.
 Definition ROM_LO_ALL : Z := 65536.
@@ -148,12 +142,6 @@ Record ist := IST {
   t_whave : Z; t_wnext : Z
 }.
 
-Definition cp_addr (cx : ictx) (cp : codeptr) : Z :=
-  match cp with
-  | CDyn ofs => c_p cx + o_codes + 4 * ofs
-  | CLenfix => LENFIX_ADDR
-  | CDistfix => DISTFIX_ADDR
-  end.
 Definition rdc (cf : Z -> Z) (cp : codeptr) : Z -> Z :=
   match cp with
   | CDyn ofs => fun i => cf (ofs + i)
@@ -179,8 +167,6 @@ Lemma rank_range : forall m, 0 <= rank m <= 30.
 Proof. intros m. unfold rank. repeat (destruct (_ =? _); [lia|]). lia. Qed.
 
 Definition meas (cx : ictx) (st : ist) : Z := 32 * Wm cx st + rank (t_mode st).
-
-Definition meas2 (n osz cin cout bits : Z) : Z := (8 * (n - cin) + bits + (osz - cout)) * 134217728 + (n - cin).
 
 Definition reach (m : Z) : Prop := m = HEAD \/ (DICTID <= m /\ m <= MEM).
 
@@ -267,8 +253,6 @@ Definition rebase (cx : ictx) (cin cout W0 : Z) (K : positive -> Z) : ictx :=
 Definition with_win (cx : ictx) (w : Z) : ictx :=
   ICX (c_u cx) (c_p cx) (c_q cx) (c_n cx) (c_ob cx) (c_osz cx) w (c_cin0 cx) (c_cout0 cx) (c_W0 cx) (c_K cx) (c_zc cx).
 
-Lemma wsz_none : forall cx, c_w cx = 0 -> wsz cx = 0.
-Proof. intros cx H. unfold wsz. rewrite H. reflexivity. Qed.
 Lemma wsz_some : forall cx, c_w cx <> 0 -> wsz cx = WIN_SIZE.
 Proof. intros cx H. unfold wsz. destruct (Z.eqb_spec (c_w cx) 0); [contradiction | reflexivity]. Qed.
 

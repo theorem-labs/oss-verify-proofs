@@ -41,6 +41,8 @@
    No image constant; no function is proved here (rule 24). *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstReallocK.v (the cf layer of record, field round 3 part 3: MP), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -131,7 +133,7 @@ amreal' segs RZ_cf (ReallocP.realloc_tree_with malloc_cf free_cf p n (call_trace
  (fst r = PNull -> ReallocP.mt_refused malloc_cf free_cf n (call_trace ly cf_pc_realloc_ra0 regs ch) S (snd r))) /\
  ROOM_cf_k (snd r) k).
 
-(* YGcfRealloc.arealloc_null_realizes_cf (YGcfRealloc.v:108, arealloc_null_realizesP at the instance) written out, with
+(* YGcfRealloc.arealloc_null_realizes_cf (YGcfRealloc.v:110, arealloc_null_realizesP at the instance) written out, with
    ROOM_cf_k S (RK_malloc + k) at the entry and ROOM_cf_k (snd r) k after. *)
 Definition arealloc_null_realizes_cf_k (Hp : list Z) (pc : Z) (k : nat) : Prop :=
 forall ly S W regs mem md n ch,
@@ -170,7 +172,7 @@ exact (room_mid_cf S S1 S2 q n tr trc1 trc2
 Qed.
 
 Section R.
-(* YGcfReallocCompose's Section R variables, in its order (YGcfReallocCompose.v:187). *)
+(* YGcfReallocCompose's Section R variables, in its order (YGcfReallocCompose.v:189). *)
 Variables (nmax al atp acf atpD : Z).
 
 (* realloc(p, n) with headroom k, primed: YGcfReallocComposeRh.arealloc_realizes_cf_rp_rh_of_parts (the primed

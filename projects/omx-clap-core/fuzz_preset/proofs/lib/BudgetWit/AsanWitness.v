@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made as libreac/fuzz_identity's lib/BudgetWit/AsanWitness.v (PR #2351, from cgif_file_fuzzer's A/AD1p.v and A/AD1q.v) is made, over the twins of lib/BudgetWit/AW at the 16 GiB limit, from this unit's ASan usage path: the argc <> 2 branch of A/PresetD1pAPf.v's driver walk, here by A/AD27.v's tfib_usage at the start-up world W1, with the hand-off fact H8 from A/PWorldH8.v passed to tfib_main_entry and W1 as that walk passes it; A/AB1n.v's start-up, as A/PresetD1qA.v composes it; and the run ceiling at sp's window, as A/PresetD2oAPf.v takes it (YM05.RunCeilOf). This unit's record is TfibB (A/AD2l.v), its usage format site 0x158b3 (A/AD1l.v) and its library shape lib/ZTraceSpec.v checksum_shape. Adds the budget-premise witness for the ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build; the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: one unused import removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import YA0e_w YA0d_w YA0f_w YA02_w YA00_w YA0h_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import AB12.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import AB1h_w AB1k_w YB1j_w AB1p_w AB1l_w.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import AB05_w AB01r_w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import AB01r_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG0f YG00 YG01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.BudgetWit.AW Require Import YG0n_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import AF0m.

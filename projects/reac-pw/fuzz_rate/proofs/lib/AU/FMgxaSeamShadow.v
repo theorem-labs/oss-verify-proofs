@@ -1,10 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamShadow.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 3 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamShadow.table); by hand (numerals.py BY_HAND, reason in the table): 0x20d00 -> 0x20f98; GXA symbol keys kept (0x1029e); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamShadow.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the ASAN SHADOW.
 
    The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:18):
-   `range_addressable rd SHADOW_OFF p n` (YG0v.v:34) asks, for each byte x of [p, p + n), a shadow byte
-   s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (YG0v.v:30), and
+   `range_addressable rd SHADOW_OFF p n` (common/Reusable/YG0v.v) asks, for each byte x of [p, p + n), a shadow byte
+   s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (common/Reusable/YG0v.v), and
    `amem_range p n` (YG0d.v:318) puts the range in low or high application memory.
    GXA states them over the CJ store (lib/CJ/RL/GXA/AsanFacts.v): `addr_byte`, `addressable`,
    `pf_rng`, `shadow_rw`, with the shadow byte at `a / 8 + ASAN_K` read SIGNED (`shadow_ok`).
@@ -22,8 +23,11 @@
    range is in `as_zero_shadow B` (TfibSyms' ts_zsh gives it).  musl_prefix_of_AR states it for AR;
    musl_prefix_of_ARU states it for ARU (lib/A/FMupoison.v:32), the form the shared contract's
    ecall_preU carries: a user-poisoned shadow byte is the shadow of a live block's granule, and no
-   live block meets the image (AR_client_img_law, YG0d.v:491). *)
+   live block meets the image (AR_client_img_law, YG0d.v:501). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeamShadow.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeamShadow.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeamShadow.v keeps its donor's comment text) is kept as lib/A/FMgxaSeamShadow.v writes it. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

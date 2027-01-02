@@ -20,11 +20,11 @@
    lib/A/PinClose.v). About shows that no Section argument is left on the closed theorems. Names knock_* -> pin_*,
    module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out, so this file shows types
+   only. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require AD2o.
 Check AD2o.pin_asan_agrees_closed.
-Print Assumptions AD2o.pin_asan_agrees_closed.
 Check AD2o.pin_asan_halts_closed.
-Print Assumptions AD2o.pin_asan_halts_closed.
 About AD2o.ASAN_T_closed.
 About AD2o.pin_asan_agrees_closed.
 About AD2o.pin_asan_halts_closed.

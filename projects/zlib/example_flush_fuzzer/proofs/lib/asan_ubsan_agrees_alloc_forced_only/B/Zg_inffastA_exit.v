@@ -1,8 +1,8 @@
-(* reloc-zl14c 066064637fec2408023461c6d7ff0e7b *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments no longer have
+   tags of work steps. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -18,6 +18,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Z_bkit ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs Zg_inffastA_dkit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -235,7 +236,7 @@ Proof.
   all: apply evt_done; unfold ff_exitB_post; do 16 eexists; split; [reflexivity|];
        split; [exact MU|]; split; [exact WM|]; split; [assumption|].
   all: pose proof (ix_fr_apart RT AF X Σ m XO HS HA) as (FA1 & FA2 & _ & _); destruct XFr as (F0 & F32 & FLO & _ & FAs & FS & _); unfold apart in FAs, FS.
-  all: destruct FRK as (r0 & k0 & k8 & k16 & k232 & k320 & k544 & k552 & (Q1 & Q2 & Q3 & Q4 & Q5) & FRK).   (* [B14] the 1.4 frame's 7 junk lists *)
+  all: destruct FRK as (r0 & k0 & k8 & k16 & k232 & k320 & k544 & k552 & (Q1 & Q2 & Q3 & Q4 & Q5) & FRK).   (* the 1.4 frame's 7 junk lists *)
   all: subst s1 c1.
 
   all: rewrite ff_post_brk, <- Emd, <- Eg; unfold LOAD; cbn [w_s w_c w_r];

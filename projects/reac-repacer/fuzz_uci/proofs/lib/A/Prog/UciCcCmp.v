@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths changed; 663 of its 1139 lines of code are new or changed and 8 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v; 952 of its 1022 lines of code are new or changed and 1069 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* UciCcCmp: Lemma cc_cmp : cc_cmp_stmt of lib/A/Prog/UciCcCut.v, the five field comparisons of
    check_clamp, the offsets +0x124 .. +0x240 of the audited listing lib/A/Prog/UciPList.v.
    The piece writes no memory and calls nothing: it reads the caller's record (s3) and the leaf's
@@ -51,6 +53,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import UciCg UciCcKit UciCcLeafb.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import check_clamp_cg UciCcCut.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -738,6 +741,8 @@ Ltac cmp_kept regs HPR :=
           vm_compute; reflexivity)
   end.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma cmp_seg1 : forall (W : world segs) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model)
     (p : rp_hot) (pin F mm : Z) (Q : world segs -> config -> Prop),
   cmp_pre W regs mem p pin F mm ->

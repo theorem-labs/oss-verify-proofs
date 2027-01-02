@@ -1,27 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/zspec/zmodel/Inftrees.v, SHA-256
+   a68c48c6c7f2b4c5f83c53eaf003cfb40d9922f3a016e28ecd7104a3695ca5cd; only the library's path. *)
+(* Modified by Theorem Labs, 2026-12: with text from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/zshared/Inftrees_general.v, SHA-256
+   8c5c23ff26a995c2f03faf30fb6e622033560fad8e33086948305d2d6bfc57aa; items that other files hold now left out; loads and
+   names of other files brought up to date. *)
 
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog ZIface InflateState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require
+  Inftrees_data.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 
-Definition lbase_l : list Z :=
-  [3; 4; 5; 6; 7; 8; 9; 10; 11; 13; 15; 17; 19; 23; 27; 31;
-   35; 43; 51; 59; 67; 83; 99; 115; 131; 163; 195; 227; 258; 0; 0].
-Definition lext_l : list Z :=
-  [16; 16; 16; 16; 16; 16; 16; 16; 17; 17; 17; 17; 18; 18; 18; 18;
-   19; 19; 19; 19; 20; 20; 20; 20; 21; 21; 21; 21; 16; 71; 77].
-Definition dbase_l : list Z :=
-  [1; 2; 3; 4; 5; 7; 9; 13; 17; 25; 33; 49; 65; 97; 129; 193;
-   257; 385; 513; 769; 1025; 1537; 2049; 3073; 4097; 6145;
-   8193; 12289; 16385; 24577; 0; 0].
-Definition dext_l : list Z :=
-  [16; 16; 16; 16; 17; 17; 18; 18; 19; 19; 20; 20; 21; 21; 22; 22;
-   23; 23; 24; 24; 25; 25; 26; 26; 27; 27; 28; 28; 29; 29; 64; 64].
+Import Inftrees_data.Inftrees.
 Definition lbase_a : arr := arr_of_list lbase_l.
 Definition lext_a : arr := arr_of_list lext_l.
 Definition dbase_a : arr := arr_of_list dbase_l.

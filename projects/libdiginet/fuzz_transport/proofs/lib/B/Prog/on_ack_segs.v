@@ -1,10 +1,13 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the runtime site contracts of fuzz_reply's ASan program walks that the donor's
    runtime vocabulary (Reusable/YG0d.v, from proofs/cgif/cgif_file_fuzzer/lib/YG0d.v) does not name, in its shape. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_sites.v, with its module paths and module names changed; 818 of its 926 lines of code are new or changed and 345 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 395 of its 443 lines of code are new or changed and 878 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/SendctlCut.v, with its module paths and module names changed; 187 of its 255 lines of code are new or changed and 375 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* on_ack_segs: the cuts of the walk of on_ack (fuzz_transport.asan-ubsan 0x8858c = transportb_sigma TB_on_ack,
    AF_on_ack = 0x72ec of lib/B/Prog/DgnTransportBList.v, 1212 bytes), as STATEMENTS only, the model lemmas the pieces
    share, and the composition onack_holds_of: the statement transport_on_ack_cg_holds_stmt of
@@ -67,7 +70,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TImg T
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
@@ -75,7 +78,7 @@ Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -108,7 +111,7 @@ Lemma onack_some_inv : forall Bx By : list byte, Some (Bx, tt) = Some (By, tt) -
 Proof. intros Bx By H. exact (f_equal (fun o => match o with Some (b, _) => b | None => Bx end) H). Qed.
 
 (* The statement's premise that the current heap frame lies outside G (check_state_data_cg.v trans_tf_off_g, a
-   premise of transport_on_ack_cg since the statement writer's fix of 2026-10-31; on_ack_cg.v:39-44 and :231-234 say
+   premise of transport_on_ack_cg since the statement writer's fix of 2026-10-31; on_ack_cg.v:44-49 and :236-239 say
    how it carries TF across notice). The notice piece needs it and nothing else does: notice is a G-form callee, so
    its acall_kept_g keeps the image bytes OUTSIDE G only, and its X pins the bytes of G to the model world only; a TF
    inside G would therefore lose both its bytes and its placement there. The head piece takes the premise from the

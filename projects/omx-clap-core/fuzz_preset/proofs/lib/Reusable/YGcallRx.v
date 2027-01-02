@@ -13,6 +13,8 @@
    its text and implies arealloc_realizes_xR at R := wle (arealloc_realizes_x_R_wle); aj_realloc_at_x / aj_realloc_x
    keep their statements and are the R rules at R := wle, APOST := acall_post_x (POST_AR_x, POST_J_x). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the REALLOC call-site rule, GENERIC over the allocator invariant ARx of YCbqG.v, in the form of
    YGcallx.v's malloc / free rules. No allocator instance, no image class, no address and no ledger is named here.
 
@@ -38,8 +40,8 @@
             alloc_leaf at PNull; malloc_leaf_cf's NULL conjunct).
       arealloc_realizes_x is arealloc_realizes_allP (ReallocP.v:73-82) at these, written out, with rpre dropped and
       the freed base not hidden, ~ In (sptr_addr B ly p) Hp, after a0 (afree_realizes_x's premise and place,
-      YGcallx.v:201-202; a Theorem Labs lane's YGcfRealloc.v arealloc_realizes_cf takes it at the same place, :96-97): the
-      harness shows a hidden head before it reallocates (fuzz_realloc's disown, alloc.c:97, before its realloc,
+      YGcallx.v:203-204; a Theorem Labs lane's YGcfRealloc.v arealloc_realizes_cf takes it at the same place, :98-99):
+      the harness shows a hidden head before it reallocates (fuzz_realloc's disown, alloc.c:97, before its realloc,
       alloc.c:98), so the base is never hidden at the call. arealloc_null_realizes_x is arealloc_null_realizesP at
       these as it stands (its old pointer is NULL).
       realloc_model_law_x is the model part of the realloc text, in the four-fact form of YGcallx.v's

@@ -47,6 +47,9 @@ Ltac wnum := rewrite ?length_put;
 Ltac wlen := first [ assumption | (apply len_upd_W; [ wlen | wnum | wnum ]) ].
 Ltac wside := first [ wlen | wnum ].
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [notice_m check_state_online_m check_inflight_acked_m].
+Local Strategy expand [set_GOT_n set_GOT_t_reason set_GOT_t_old set_GOT_t_state set_GOT_acked].
 Lemma notice_state_acked_fail_next : forall I F B n B',
   (n_kind n = N_STATE \/ n_kind n = N_ACKED) -> length B = Z.to_nat W_LEN ->
   notice_m I F B n = Some (B', tt) -> g_fail_next B' = g_fail_next B.

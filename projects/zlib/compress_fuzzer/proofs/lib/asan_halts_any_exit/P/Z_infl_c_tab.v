@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/compress_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the lemma dlvl_of_dchk, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -103,31 +104,6 @@ Record dlvl (r : iregs) : Prop := mkDL {
      ir_bits (pullr c r) < need (code_at s p (index (ir_hold (pullr c r)))) ->
      DECODE_k 8 p index need (mkW s c r) = ALeave (mkW s c (pullr c r)) }.
 
-Lemma dlvl_of_dchk : forall r, dchk 8 c index need (ctab_size p) (code_at s p) r <> None -> 0 <= ir_have r <= 1 -> 0 <= ir_bits r -> dlvl r.
-Proof.
-  intros r HD Hh Hb.
-  destruct (dchk 8 c index need (ctab_size p) (code_at s p) r) as [r'|] eqn:E; [clear HD|contradiction].
-  assert (HV1 : ir_have r = 1 -> ir_have (pullr c r) = 0) by (intros E1; unfold pullr; cbn [ir_have]; rewrite E1; reflexivity).
-  assert (HB1 : 0 <= ir_bits (pullr c r)) by (unfold pullr; cbn [ir_bits]; apply wrap32_range).
-  pose proof (dchk_sound 8 s c p index need r r' E) as SND. cbv zeta in SND.
-  destruct SND as (SI & SN & _ & _ & _ & _ & _ & SF & SD).
-  destruct (Z.le_gt_cases (need (code_at s p (index (ir_hold r)))) (ir_bits r)) as [HF|HS].
-  -
-    destruct (dchk_found 8 c index need (ctab_size p) (code_at s p) r r' E HF) as [I0 ->].
-    constructor; try lia; try (intros; exfalso; lia).
-    intros _. split; [exact (SF HF)| exact E].
-  - destruct (dchk_step 8 c index need (ctab_size p) (code_at s p) r r' E HS) as (I0 & N0 & [[H0 ->]|[H1 E7]]).
-    + constructor; try lia; try (intros; exfalso; lia).
-      intros _ _. exact (proj2 (SD HS)).
-    + assert (H1' : ir_have r = 1) by lia.
-      destruct (Z.le_gt_cases (need (code_at s p (index (ir_hold (pullr c r))))) (ir_bits (pullr c r))) as [HF1|HS1].
-      * destruct (dchk_found 7 c index need (ctab_size p) (code_at s p) (pullr c r) r' E7 HF1) as [I1 ->].
-        constructor; try lia; try (intros; exfalso; lia).
-        intros _ _ _. split; [exact (SF HF1)| exact E].
-      * destruct (dchk_step 7 c index need (ctab_size p) (code_at s p) (pullr c r) r' E7 HS1) as (I1 & N1 & [[H0 ->]|[H1b _]]); [|exfalso; rewrite (HV1 H1') in H1b; apply H1b; reflexivity].
-        constructor; try lia; try (intros; exfalso; lia).
-        intros _ _ _. exact (proj2 (SD HS1)).
-Qed.
 End DLvl.
 
 Lemma decode_okb_lvl1 : forall two s c r p n, decode_okb two s c r p n = true ->

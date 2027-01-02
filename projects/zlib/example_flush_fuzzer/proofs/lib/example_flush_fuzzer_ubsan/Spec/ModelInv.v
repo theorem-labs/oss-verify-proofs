@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas own_after_node and reserved_top_ge, which no proof uses, are taken
+   out; comments are brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Lib Require Import ITree Nodes Decode Image.
@@ -46,13 +48,6 @@ Hypothesis Hrun : forall X cfg payload, zlength payload <= MAX_INPUT -> mspecP (
 Hypothesis Hown_minv : forall X s mo, own X s mo -> minv mo /\ m_halted mo = None.
 Hypothesis Hown_fds : forall X s mo mo', own X s mo ->
   m_vmmaps mo' = m_vmmaps mo -> minv mo' -> m_halted mo' = None -> own X s mo'.
-
-Lemma own_after_node : forall X s mo n rsp mo' evs,
-  own X s mo -> nstep n mo rsp mo' evs -> m_vmmaps mo' = m_vmmaps mo -> own X s mo'.
-Proof.
-  intros X s mo n rsp mo' evs Ho Hst Hvm. destruct (Hown_minv _ _ _ Ho) as [Hmi Hh].
-  destruct (minv_preserved n mo rsp mo' evs Hmi Hh Hst) as [Hh' Hmi']. eapply Hown_fds; eauto.
-Qed.
 
 Definition rd_inv (X : list ptr) (st : rd_st) : assn St := fun s mo =>
   own (rd_buf st :: X) s mo
@@ -335,21 +330,9 @@ Qed.
 Lemma s_emit_GI : forall X v, mspec (GI X) (s_emit ps_so set_so_ps v) (fun _ => GI X).
 Proof. intros X v. unfold s_emit. apply stdout_vprintf_GI. apply pieces_pct_d_short. Qed.
 
-
-
-
-
-
-
-Lemma reserved_top_ge : forall l e, In e l -> bv_unsigned (fst e) + bv_unsigned (snd e) <= reserved_top l.
-Proof.
-  induction l as [|[a sz] l IH]; intros e Hin; [destruct Hin|].
-  cbn [reserved_top]. destruct Hin as [<-|Hin]; cbn [fst snd]; [lia|]. specialize (IH e Hin). lia.
-Qed.
-
-(* the start model is with_vdso of init_model (TopLevel mo0 at
-   ), for any vDSO run v; + the image bound, mmap_base_min <= mbase and the channel reader (APPENDED; the
-   facts KLink KL_init takes, as LB_Init QI_init). The KL launch proof is KLink KL_init. *)
+(* the start model is with_vdso of init_model (TopLevel mo0),
+   for any vDSO run v. The image bound, mmap_base_min <= mbase and the channel reader are premises, for
+   KLink KL_init, as in LB_Init QI_init. The KL launch proof is KLink KL_init. *)
 Lemma GI_init : forall segs brk0 mbase sp lim inp atop v,
   valid_brk segs brk0 -> 0 < reserved_top (segments_reserved segs) ->
   sp_window_lo <= bv_unsigned sp <= sp_window_hi ->
@@ -375,5 +358,3 @@ Proof.
   intros argv (_ & _ & HF & _). unfold argv_Z. apply Forall_map. eapply Forall_impl; [|exact HF].
   intros a Ha. unfold zlength, ARG_MAX_LEN in *. rewrite length_map. lia.
 Qed.
-
-

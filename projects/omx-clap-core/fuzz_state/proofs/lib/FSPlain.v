@@ -6,7 +6,7 @@
      lib/FrameProof.v and lib/SlotTopG.v), restated because AgreeState.v also imports lib/U and lib/U/Prog/CF;
    - SBD_AG / driver_slots_AG / driver_RI_AG: lib/AgreeZlib.v:63-83, unchanged (byte-identical lines), copied as
      FsPlainSide.md section 3 measured: lib/AgreeFrame.v requires lib/AgreeZlib.v only for these, and the file's
-     other requirements (lib/AllocCf.v, lib/AgreeWalk.v, 137 `_cf` / `_cfw` files) are not on the plain side;
+     other requirements (lib/AllocCf.v, lib/AgreeWalk.v, `_cf` / `_cfw` files) are not on the plain side;
    - fs_plain_rz: the HC construction of lib/AgreeFrame.v:37-45 (ubsan_agrees_of_slots) and its call of
      lib/AgreeTop.v:16 plain_rz_of_contracts_R (AgreeFrame.v:52-54), with driver_RI_AG over
      AgreeShape.ag_room_calls, omx_G_inside / omx_GI_local (Prog/StatementHalts.v:40, :51) and omx_GI_init
@@ -15,9 +15,9 @@
    lead ruling 20:34Z: released slot-named plain-chain files used unchanged, each premise- and byte-checked by a Theorem Labs lane
    Imports: fs's plain lib only (no file of lib/U, no CF / _cf / _cfw / W6 file is named here). One transitive
    exception: lib/AgreeShape.v (ag_shape, ag_room_calls) requires lib/U/AgreeZlib.v for SBD_AG, a released, proved
-   file of fs's ubsan chain, and with it 443 released lib/U files and the released `_cf` / `_cfw`-named files they
-   require (lib/U/Reusable/*_cf.v, *_cfw.v and lib/Reusable/YM06_cf.v, YO03_cf.v, YO04_cfw.v, YO0d_cf.v, YO0j_cf.v,
-   YO0l_cf.v, YO0m_cf.v, YO0n_cf.v). Without that one edge the closure holds 796 other files and no lib/U, CF, _cf
+   file of fs's ubsan chain, and with it released lib/U files and the released `_cf` / `_cfw`-named files they
+   require (lib/U/Reusable/*_cf.v, *_cfw.v and such files of lib/Reusable), with lib/AgreeLift.v and
+   lib/AllocUnif.v. Without that one edge the closure holds no lib/U, CF, _cf
    or _cfw file.
    Every file of the closure except this one is (none is an open lane's file) and in the closure of
    fs's released ubsan_agrees/Proof.v.

@@ -146,4 +146,3 @@ About cl_trim.
 About cl_cross_check.
 About cl_reac_segconf_parse_file.
 About cl_reac_segconf_parse.
-Print Assumptions cl_reac_segconf_parse.

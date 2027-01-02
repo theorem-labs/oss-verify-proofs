@@ -18,7 +18,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require
   on_announce_seg_head on_announce_seg_lp on_announce_seg_ign on_announce_seg_pf on_announce_seg_fm
   on_announce_seg_dn on_announce_seg_e0 on_announce_seg_sl1 on_announce_seg_wk on_announce_seg_e1
   on_announce_seg_fn on_announce_seg_sl2 on_announce_seg_tail.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

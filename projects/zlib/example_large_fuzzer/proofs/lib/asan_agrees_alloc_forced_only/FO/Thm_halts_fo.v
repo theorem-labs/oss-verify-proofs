@@ -14,10 +14,6 @@ Definition img : Image :=
 Theorem halts_plain_core_af : halts_core alloc_forced_cfg source_alloc_limit AnyExit.codes img.
 Proof. exact (OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.HaltsFO.halts_plain_core). Qed.
 
-Theorem halts_plain_alloc_forced :
-  halts_allowed_T_scfg_budgets alloc_forced_cfg ShippedBudgets.lim_source AnyExit.codes img.
-Proof. apply halts_allowed_T_scfg_budgets_of_core, halts_plain_core_af. Qed.
-
 Theorem halts_plain_forced_only :
   halts_allowed_T_scfg_budgets forced_only_cfg ShippedBudgets.lim_source AnyExit.codes img.
 Proof.

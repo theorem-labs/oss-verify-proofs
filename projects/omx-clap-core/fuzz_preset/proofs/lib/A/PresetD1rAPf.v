@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 9 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset (asan image A), the PROOF of loop_L_x_A (lib/A/PresetD1rA.v), the
    driver's per-call loop over preset's second allocator instance. Rule 24: no function is proved here (composition /
    driver layer of a port).
@@ -16,7 +18,7 @@
      (ledger_img, exempted through the journal's PST); the driver's kept image chunks avoid them (led_L, by
      vm_compute), and the stdout and read-only bytes avoid them too;
    - the donor's ofl_head special case (a sink-token exemption of its journal) is gone: preset's footprint is empty;
-   - after the payload free, the model fact comes from a8's ml_free_cf (lib/Reusable/YG03dcf.v:429) through
+   - after the payload free, the model fact comes from a8's ml_free_cf (lib/Reusable/YG03dcf.v:436) through
      atok_cf_apath (YGcfTok.v:114), at the batch room ROOM_cf gives, in place of the donor's ml_free / atok_apath;
    - the float state: a harness call returns in a new float state fx' (the interface's continuation), so the loop
      is proved for every fx with frm_zero (fp_csr fx); after the call the machine state is carried over to fx' by
@@ -31,10 +33,10 @@
      (HMN'), then across the three runner segments vp_run / br_run / l2_run from the named premise H_memnorm_drv_A
      (the Section hypothesis HMND, a premise of the statement), and across the printf leaf (PF1 / PFN) from the keep
      `memnorm mem -> memnorm mem'`, the last premise of printf_post_cf's continuation (lane CwSites,
-     a working branch, lib/A/PresetD1sitesA.v:174). The fq_run / free / xm_run / exit
+     a working branch, lib/A/PresetD1sitesA.v:175). The fq_run / free / xm_run / exit
      path after the last call needs no memnorm.
      The loop head is not reached from the composition directly: RUNQM (PresetD2eA.v:591; since the split
-     PresetD2eAPf.v:462) and run_Q (PresetD2runQAPf.v:117), and their B twins, apply LOOPL deep inside their proofs,
+     PresetD2eAPf.v:464) and run_Q (PresetD2runQAPf.v:118), and their B twins, apply LOOPL deep inside their proofs,
      after start-up segments and
      library calls (malloc / memcpy / read); so the at-main FULL seed reaches the loop head only if every prefix leaf
      takes memnorm at entry and keeps it across its own runner segments and call sites.
@@ -212,7 +214,7 @@ Hypothesis Hvfs : valid_fs (in_fs inp).
 Hypothesis HNR : NR inp.
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
-(* AD1r.v:196 EL6, restated over this Section's names *)
+(* AD1r.v:204 EL6, restated over this Section's names *)
 Let EL6' : usp <= bv_unsigned (ew EL 6).
 Proof.
 change (ew EL 6) with (Z_to_bv 64 (z_rand usp (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp))).
@@ -247,7 +249,7 @@ intros a Hi Hns He Hl. apply Himg; [exact Hi | exact Hns | exact He | |].
 - apply YCbq.fp_spares_closed. exact YCbq.sink_closed_nil.
 Qed.
 
-(* lib/A/AD1r.v:226 journal_regions_kept over ARcf and the interface's journal (ajournal_link_A), at any world
+(* lib/A/AD1r.v:238 journal_regions_kept over ARcf and the interface's journal (ajournal_link_A), at any world
    relation R of the journal *)
 Lemma journal_regions_kept_cf : forall (R : world tfibsegs -> world tfibsegs -> Prop)
 E rs ly S (W : world tfibsegs) mem md ly' S' W' mem' md' k sp0 (WS : list (list Z)),
@@ -310,7 +312,7 @@ apply andb_prop in Hw as [Hw1 Hw2]. apply Z.leb_le in Hw1. apply Z.leb_le in Hw2
 unfold writable_at. rewrite Z.add_0_l. apply tfib_rw_window. rewrite u64_lit by lia. lia.
 Qed.
 
-(* lib/A/AD1r.v:291 lib_reseat over ARcf and the interface's journal, at any world relation R of the journal *)
+(* lib/A/AD1r.v:303 lib_reseat over ARcf and the interface's journal, at any world relation R of the journal *)
 Lemma lib_reseat_cf : forall (R : world tfibsegs -> world tfibsegs -> Prop)
 (fx : YK11.FPState) E (W W' : world tfibsegs) regs mem regs' mem' ly S md ly' S' md' k (WS : list (list Z)),
 st_ok tfibsegs E S_L (mkst regs (w64 A_LLVMF) (mrestrict (w_H W) mem) (seg_rom tfibsegs)) ->
@@ -405,7 +407,7 @@ unfold PCA.preset_lib_pre_x.
 repeat (split; [assumption|]); assumption.
 Qed.
 
-(* lib/A/AD1r.v:570 calls_loop over ARcf / PINV / the program interface. *)
+(* lib/A/AD1r.v:582 calls_loop over ARcf / PINV / the program interface. *)
 Theorem calls_loop_cf : forall (r : nat) (fx : YK11.FPState), YK0o.frm_zero (@YK11.fp_csr fx) ->
 forall (j : nat) E (W : world tfibsegs) ms md ly S data (buf cap q : Z) (fs : Fs) (N : nat) (cnt ran : Z),
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data ->
@@ -953,7 +955,7 @@ split; [subst mdL; rewrite wvb_fs'; exact HfsB |]. split; [exact Hsorted |].
 subst mdL. rewrite wvb_rdr'. exact HcrB.
 Qed.
 
-(* lib/A/AD1r.v:1012 tfib_loop_L_at over ARcf / PINV. *)
+(* lib/A/AD1r.v:1036 tfib_loop_L_at over ARcf / PINV. *)
 Theorem tfib_loop_L_at_cf : forall (fx : YK11.FPState), YK0o.frm_zero (@YK11.fp_csr fx) ->
 forall E (W : world tfibsegs) ms md ly S data (pb pq : sptr) (cap q : Z) (j r : nat) (fs : Fs) (cnt ran : Z),
 fs_lookup (in_fs inp) p = Some data -> 6 + config_len data <= dlen data ->
@@ -1010,7 +1012,7 @@ apply (calls_loop_cf r fx Hfz j E W ms md ly S data (sptr_addr B ly pb) cap q fs
 Qed.
 End g.
 
-(* lib/A/AD1r.v:1053 tfib_loop_L over ARcf / PINV / the program interface. *)
+(* lib/A/AD1r.v:1078 tfib_loop_L over ARcf / PINV / the program interface. *)
 Theorem tfib_loop_L_cf (B : asyms) (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (NR : ProcInput -> Prop)
 (sm : list Z -> Z * Z) (iface_room_np : astate -> Prop)
 (MT : ameter_ops) (XM_LIB XN_LIB : Z -> Z) (PAYLOAD_ROOM : list byte -> Prop) :

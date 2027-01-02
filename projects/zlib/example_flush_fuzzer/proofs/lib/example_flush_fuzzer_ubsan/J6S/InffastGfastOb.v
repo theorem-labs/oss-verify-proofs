@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: one f_equal names its function. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import Prog ZIface InflateState Inftrees InflateFast InflateGarbBase InflateGarbFast.
 Import ListNotations.
@@ -115,7 +116,7 @@ Section GOB.
     induction k as [|k IH]; intros here f ob; [reflexivity|].
     rewrite !dodistG_S. cbv zeta. rewrite !dist_pre_ob, !f_out_ob, !f_dist_ob, !fdrop_ob, !f_hold_ob, !IH.
     destruct (negb _); [| reflexivity]. destruct (_ <? _).
-    - destruct (_ && _); [reflexivity|]. rewrite !fset_op_ob, !placeG_ob. f_equal.
+    - destruct (_ && _); [reflexivity|]. rewrite !fset_op_ob, !placeG_ob. apply (f_equal (andb _)).
       edestruct (place_shape) as [ob1 E]; rewrite E, copy_while3G_ob. f_equal.
       edestruct (copy_while3_shape) as [ob2 E2]; rewrite E2, copy_tailG_ob. reflexivity.
     - rewrite !fset_from_ob, !copy_do3G_ob. f_equal.

@@ -3,20 +3,12 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_decode Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0i YM05 YO0d YO05 YO09 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YI06 YI14 YI16.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YI5b YI5c.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YL0g YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YL0k YL0s.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN03 YN2b.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import DriverSlots.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import ZTraceSpec.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZComplete ZAllocator SlotTopG.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import Contract.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import FrameAPI OutForm FrameSlotG.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import AllocSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0i YM05 YO0d YO05 YO09 YP09 YI06 YI14
+  YI16 YL0g YL0i YN03 YN2b DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0k YL0s YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import ZTraceSpec Contract AllocSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZComplete ZAllocator SlotTopG FrameAPI OutForm
+  FrameSlotG.
 Import ListNotations.
 Open Scope Z_scope.
 Section BridgeO.

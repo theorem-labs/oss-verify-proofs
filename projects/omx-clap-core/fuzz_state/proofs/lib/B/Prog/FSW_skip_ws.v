@@ -2,8 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_parse_items.v, with its module paths, module names and numbers changed; 1021 of its 1091 lines of code are new or changed and 499 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fs program part, READER group, image B (fs.asan-ubsan): the ASan+UBSan walk of skip_ws (A_skip_ws 0x83598,
-   pf.c:36-40), against lib/B/FSH_Fn_reader.v:552 skip_ws_spec. skip_ws is OUT OF LINE in image B only (A inlines it
+   pf.c:36-40), against lib/B/FSH_Fn_reader.v:561 skip_ws_spec. skip_ws is OUT OF LINE in image B only (A inlines it
    into pj_parse, parse_value and parse_items), so this is the whole function: entry, the white-space loop and the
    return.
 
@@ -39,7 +43,7 @@
      ps2_denot_lit -> skw_denot_lit, ps2_ewR -> skw_ewR, ps2_nz -> skw_nz, ps2_req -> skw_req,
      ps2_wins_b / ps2_frame_wins / ps2_awr_wins -> skw_wins_b / skw_frame_wins / skw_awr_wins.
    The white-space model bridge (skw_ws_gt32 / skw_wsmask) is image A's parse_items walk,
-   a working branch lib/A/FSW_parse_items.v:392-410 (pi_ws_gt32 / pi_wsmask), restated.
+   a working branch lib/A/FSW_parse_items.v:393-411 (pi_ws_gt32 / pi_wsmask), restated.
 
    THE CODE (capstone 5.0.7, CS_ARCH_RISCV, CS_MODE_RISCV64 | CS_MODE_RISCVC over the pinned
    projects/omx-clap-core/bin/fuzz_state/fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d050c481b7b0599cfd55ef554eadc0
@@ -81,7 +85,7 @@
    ticks) and writes only in->p, inside the caller's window: ajournal runs at [ot - (STK_skip_ws + (ot - sp)), ot),
    and the post's wkeep keeps every byte of [sp, ot) but in->p's word [q, q + 8) (a working branch):
    the one store is `sd` 0x83638 at q, and skw_keepM tracks exactly the frame and that word.
-   THE STATEMENT. skip_ws_holds : @skip_ws_spec fx rc SK tfibsegs B, i.e. lib/B/FSH_Fn_reader.v:552's Prop at segs :=
+   THE STATEMENT. skip_ws_holds : @skip_ws_spec fx rc SK tfibsegs B, i.e. lib/B/FSH_Fn_reader.v:561's Prop at segs :=
    tfibsegs (fs.asan-ubsan's loaded segments, the image the walk reads its code from), every sink argument explicit.
    SECTION HYPOTHESES: only HSS : FsShadowSyms B (lib/B/FSH_Base.v, the GOT word 0x9fc10 and the shadow-base cell
    0xa8438 the kit's entry state reads). No callee spec (skip_ws calls none) and no fs_img_facts clause is used.

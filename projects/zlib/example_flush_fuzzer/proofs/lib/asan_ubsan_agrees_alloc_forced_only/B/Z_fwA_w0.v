@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma W_INs, which no proof uses, is taken out, and so is what is left of
+   the section W. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -38,24 +40,3 @@ Ltac pg := match goal with |- ?g => idtac g end.
 Definition fwR (L : dlay) (sp : Z) (gp tp : word) (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x18 x20 x21 x22 x28 x29 x30 x31 : word) : bvmap 5 word :=
   mkR x1 (wz (sp + -288)) gp tp x5 x6 x7 (wz 3) (wz (dl_As L + 180)) x10 x11 x12 x13 x14 x15 x16 x17 x18 (wz (dl_As L + 5932)) x20 x21 x22
       (wz SHB) (wz (dl_As L + 120)) (wz (dl_As L + 128)) (wz (dl_As L + 112)) (wz (dl_As L + 88)) x28 x29 x30 x31.
-
-Section W.
-Variable RT : rt_sig.
-Hypothesis AF : art_facts RT.
-Variables (Σ : rts RT) (L : dlay) (d : deflate_state) (inp : list Z) (nout lo sp : Z).
-Variables (gp tp : word) (me : mem).
-Let S := dl_S L.
-Hypothesis LO : lo + 512 <= sp.
-Hypothesis LOS : 0x7fff7f800000 <= lo.
-Hypothesis SPH : sp + 16 <= 2^47.
-Hypothesis LAY : dlay_okA haI L.
-Hypothesis BEL : dlay_below L lo sp.
-Hypothesis IO : dio_sep haI L (zlength inp) nout lo.
-Hypothesis LOW : rt_sp0 RT Σ - STACK_WIN <= lo.
-Hypothesis LV : forall c, In c (dchunks L) -> In c (rt_live RT Σ).
-Hypothesis FW : fw_wf 32768 32768 d.
-Hypothesis INS : ds_insert d = 0.
-
-Lemma W_INs : In (dl_As L, 5968) (rt_live RT Σ). Proof. apply LV. do 4 right. left. reflexivity. Qed.
-
-End W.

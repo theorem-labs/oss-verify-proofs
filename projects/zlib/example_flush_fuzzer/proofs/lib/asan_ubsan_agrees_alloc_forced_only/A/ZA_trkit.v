@@ -1,8 +1,8 @@
-(* reloc-zl14c 9b5fcb5e2fd4590b32d0091fd6ec5146 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: 16 lemmas that no proof uses are taken out, and so is what is left of the
+   section ShzOr; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -81,17 +81,6 @@ Proof.
   intros m A a n i w v ARR Hi Hn E. rewrite (le1_Z8 w v E). apply (av8_write asegs m A a n i _ v ARR Hi Hn eq_refl).
 Qed.
 
-Lemma shr8_small : forall X, 0 <= X < 2^16 -> 0 <= Z.shiftr X 8 < 256.
-Proof. intros X HX. rewrite Z.shiftr_div_pow2 by lia. change (2^16) with (256 * 2^8) in HX. split; [apply Z.div_pos; lia| apply Z.div_lt_upper_bound; lia]. Qed.
-
-Lemma b1_val : forall X, 0 <= X < 2^16 ->
-  bv_unsigned (wz (bv_unsigned (Z_to_bv 8 (Z.shiftr X 8)))) mod 2^8 = wrap8 (Z.shiftr (wrap16 X) 8) mod 2^8.
-Proof.
-  intros X HX. pose proof (shr8_small X HX) as R.
-  assert (E : bv_unsigned (Z_to_bv 8 (Z.shiftr X 8)) = Z.shiftr X 8) by (apply Z_to_bv_small; unfold bv_modulus; cbn; lia).
-  rewrite E, unsigned_lit by lia. rewrite wrap16_mod, (Z.mod_small X) by lia. rewrite wrap8_mod, Z.mod_mod by lia. reflexivity.
-Qed.
-
 Ltac pb_store ARR a n A idx v RNG :=
   let SOK := fresh "SOK" in
   pose proof (u8arr_store_ok asegs _ A (av8 a n) idx (wa (A + idx)) ARR ltac:(lia) eq_refl) as SOK;
@@ -146,51 +135,7 @@ Ltac close_lens_with LENS U :=
 
 Fixpoint c2s (ws : list word) : list cell := match ws with [] => [] | w :: r => C2 w :: c2s r end.
 
-Lemma c2s_wf : forall ws, cells_wf (c2s ws).
-Proof. induction ws as [|w r IH]; cbn [c2s cells_wf cell_wf]; [exact I| split; [exact I| exact IH]]. Qed.
-Lemma c2s_bytes : forall ws, cells_bytes (c2s ws) = u16s ws.
-Proof. induction ws as [|w r IH]; cbn [c2s cells_bytes cbytes u16s]; [reflexivity| rewrite IH; reflexivity]. Qed.
-Lemma c2s_size : forall ws, cells_size (c2s ws) = (2 * length ws)%nat.
-Proof. induction ws as [|w r IH]; cbn [c2s cells_size csize length]; [reflexivity| rewrite IH; lia]. Qed.
-
-Lemma u16arr_to_cells : forall m A ws, u16arr asegs m A ws -> rw_cells asegs m A (c2s ws).
-Proof.
-  intros m A ws [Hb Hw]. split; [split|].
-  - apply c2s_wf.
-  - rewrite c2s_bytes. exact Hb.
-  - rewrite c2s_size, <- u16s_length. exact Hw.
-Qed.
-Lemma u16arr_of_cells : forall m A ws, rw_cells asegs m A (c2s ws) -> u16arr asegs m A ws.
-Proof.
-  intros m A ws [[_ Hb] Hw]. rewrite c2s_bytes in Hb. rewrite c2s_size, <- u16s_length in Hw. split; assumption.
-Qed.
-
 Definition ctw_z (fc dl : arr) (n : Z) (k : Z) : word := if Z.even k && (k / 2 <? n) then wz 0 else ctw fc dl k.
-
-Lemma avct_fill : forall fc dl N n, 0 <= n <= N -> N <= arr_len fc ->
-  avct (arr_fill fc 0 n 0) dl N = map (ctw_z fc dl n) (zseq (2 * N)).
-Proof.
-  intros fc dl N n Hn HN. unfold avct. apply list_ext_nth.
-  - rewrite !length_map. reflexivity.
-  - intros k Hk. rewrite length_map, zseq_length in Hk.
-    replace k with (Z.to_nat (Z.of_nat k)) by lia.
-    rewrite !map_zseq_nth by lia. f_equal. unfold ctw_z, ctw.
-    destruct (even_div2_cases (Z.of_nat k) ltac:(lia)) as [[E D]|[E D]]; rewrite E; cbn [andb]; [|reflexivity].
-    rewrite arr_get_fill. unfold arr_inb.
-    destruct (Z.ltb_spec (Z.of_nat k / 2) n) as [C|C].
-    + replace ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? 0 + Z.max 0 n) && ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? arr_len fc))) with true; [reflexivity|].
-      symmetry. rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt. lia.
-    + replace ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? 0 + Z.max 0 n) && ((0 <=? Z.of_nat k / 2) && (Z.of_nat k / 2 <? arr_len fc))) with false; [reflexivity|].
-      symmetry. rewrite !andb_false_iff, !Z.leb_gt, !Z.ltb_ge. lia.
-Qed.
-
-Lemma zseq_122 : ltac:(let v := eval vm_compute in (zseq 122) in exact (zseq 122 = v)).
-Proof. vm_compute. reflexivity. Qed.
-Lemma zseq_78 : ltac:(let v := eval vm_compute in (zseq 78) in exact (zseq 78 = v)).
-Proof. vm_compute. reflexivity. Qed.
-
-Lemma arr_fill_unfold : forall {X} (a : parr X) ofs n v, arr_fill_nat a ofs (Z.to_nat n) v = arr_fill a ofs n v.
-Proof. reflexivity. Qed.
 
 Ltac mv_group LEM H MUx :=
   lazymatch type of MUx with
@@ -264,49 +209,6 @@ Tactic Notation "callx" uconstr(SPEC) "drop" ne_hyp_list(HS) :=
 Definition shz_or (RT : rt_sig) (Σ : rts RT) (p n : Z) : Prop :=
   forall (m : mem) (E : Z) (a : word), ART RT Σ m -> p <= E < p + n -> a = wz (Z.shiftr E 3 + SHB) ->
   ov_read_bytes asegs m a 1 = Some [Z_to_bv 8 0].
-
-Lemma shz_acc : forall (m : mem) p n E, acc asegs m p n -> 0 <= p -> p mod 8 = 0 -> n mod 8 = 0 -> p <= E < p + n -> bytes_at asegs m (shad E) [z8].
-Proof.
-  intros m p n E ACC P0 P8 N8 HE.
-  assert (G0 : p <= E / 8 * 8 + 7 < p + n) by (Z.div_mod_to_equations; lia).
-  destruct (ACC (E / 8 * 8 + 7 - p) ltac:(lia)) as (b & HB & OK).
-  replace (p + (E / 8 * 8 + 7 - p)) with (E / 8 * 8 + 7) in HB, OK by lia.
-  replace (shad (E / 8 * 8 + 7)) with (shad E) in HB by (unfold shad; Z.div_mod_to_equations; lia).
-  assert (Eb : b = z8).
-  { apply bv_eq. unfold z8. rewrite Z_to_bv_unsigned. change (bv_wrap 8 0) with 0. destruct OK as [H0|(H3 & H4)]; [exact H0|].
-    replace ((E / 8 * 8 + 7) mod 8) with 7 in H4 by (Z.div_mod_to_equations; lia). lia. }
-  subst b. exact HB.
-Qed.
-
-Lemma shz_or_sub : forall RT (Σ : rts RT) p n p' n', shz_or RT Σ p n -> p <= p' -> p' + n' <= p + n -> shz_or RT Σ p' n'.
-Proof. intros RT Σ p n p' n' H H1 H2 m E a HA H3 Ha. exact (H m E a HA ltac:(lia) Ha). Qed.
-
-Section ShzOr.
-Variable RT : rt_sig.
-Hypothesis AF : art_facts RT.
-
-Lemma shz_or_live : forall Σ p n, (forall m, ART RT Σ m -> In (p, n) (rt_live RT Σ)) -> p mod 8 = 0 -> n mod 8 = 0 -> shz_or RT Σ p n.
-Proof using AF.
-  intros Σ p n HIN Hp Hn m E a HA HE ->. exact (shz_rd RT AF Σ m p n E _ HA (HIN m HA) Hp Hn HE eq_refl).
-Qed.
-
-Lemma shz_or_lits : forall Σ p n n8, In (p, n) ACC_LITS -> 0 <= p -> p mod 8 = 0 -> n8 mod 8 = 0 -> 0 <= n8 <= n -> shz_or RT Σ p n8.
-Proof using AF.
-  intros Σ p n n8 HIN P0 P8 N8 Hn m E a HA HE ->. change (Z_to_bv 8 0) with z8.
-  pose proof (proj1 (List.Forall_forall _ _) (af_acc_lits RT AF Σ m HA) _ HIN) as ACC. cbn [fst snd] in ACC.
-  apply (u8ro_read asegs m (shad E) [z8] 0 z8); [| reflexivity| lia| unfold wa, shad; rewrite Z.shiftr_div_pow2 by lia; f_equal; change (2 ^ 3) with 8; lia].
-  exact (shz_acc m p n8 E (acc_sub asegs m p n p n8 ACC ltac:(lia) ltac:(lia)) P0 P8 N8 HE).
-Qed.
-
-Lemma shz_or_static : forall Σ p n, 0 <= p -> p mod 8 = 0 -> n mod 8 = 0 ->
-  (forall i, 0 <= i < n -> client_static (p + i) /\ ~ (0xc04c0 <= p + i < 0xc1580)) -> shz_or RT Σ p n.
-Proof using AF.
-  intros Σ p n P0 P8 N8 CS m E a HA HE ->. change (Z_to_bv 8 0) with z8.
-  pose proof (af_acc_static RT AF Σ m p n HA P0 CS) as ACC.
-  apply (u8ro_read asegs m (shad E) [z8] 0 z8); [| reflexivity| lia| unfold wa, shad; rewrite Z.shiftr_div_pow2 by lia; f_equal; change (2 ^ 3) with 8; lia].
-  exact (shz_acc m p n E ACC P0 P8 N8 HE).
-Qed.
-End ShzOr.
 
 Ltac solve_load_shzo :=
   first

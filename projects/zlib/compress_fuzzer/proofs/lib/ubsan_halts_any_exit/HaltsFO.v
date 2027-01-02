@@ -3,23 +3,22 @@
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_halts_any_exit/Spec/ProgDet.v of this fuzz target, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from lib/asan_ubsan_halts_any_exit/Spec/ProgDet.v of this fuzz target, with its module paths and module names changed; 60 of its 98 lines of code are new or changed and 97 lines of the source are left out. *)
-(** * HaltsFO — compress_fuzzer plain halts over the filtered run, for the ISSUED (unpatched) binary
+(* Modified by Theorem Labs, 2027-01: the plain program's halting core is taken out and stands in
+   asan_ubsan_halts_any_exit/HaltsFO.v; comments are brought up to date. *)
+(** * HaltsFO — from a program-tree refinement to halting over the filtered run, for the issued binaries
 
-    A harness patch could make a failed assert exit 1;
-    the issued binary is not patched: a failed assert calls
-    __assert_fail, which aborts, and death by signal is exactly what the halting statement forbids.  So:
+    In these binaries a failed assert calls __assert_fail, which aborts, and death by signal is exactly what the
+    halting statement forbids.  So:
 
-    - every address the walks name was moved to the issued link (the relocation is applied to the
-      library files before anything else), and the harness walk stops at each failed check
-      ([P.Zc_fuzz.fz_check]), where the model now has an unreachable leaf ([Spec.ZTargetC.check_failM]);
-    - the model is shown never to reach that leaf on the runs where no allocation fails
-      ([Spec.TargetSafeR.fuzz_one_R], over [Spec.MSafeR]), from ONE hypothesis,
-      [Spec.TargetSafeR.NoCkFail] : forall d k, harness_outC ZApiInstC.zinstC d <> HC_exit k, the conclusion
-      of part C's [harness_no_ckfail_all];
-    - those runs are all the runs: the node relation is the filtered one ([Nodes.nodes_sound_fo]) and the
-      no-refusal fact [Spec.ProgNoEnomem] holds on it (as for example_dict_fuzzer).
+    - the harness walk stops at each failed check, where the model has an unreachable leaf
+      ([Spec.ZTargetC.check_failM]);
+    - the model never reaches that leaf on the runs where no allocation fails ([Spec.TargetSafeR.fuzz_one_R], over
+      [Spec.MSafeR]), from ONE hypothesis, [Spec.TargetSafeR.NoCkFail] : forall d k, harness_outC ZApiInstC.zinstC d
+      <> HC_exit k, which [FO.NoCkStandIn.no_ckfail] proves;
+    - those runs are all the runs: the node relation is the filtered one ([Nodes.nodes_sound_fo]), and no allocation
+      is refused on it ([Spec.ProgDetIface.prog_no_enomem_stmt]).
 
-    The result is the forced-only core with no budget premise, under [NoCkFail]. *)
+    [halts_core_of_impl] is the forced-only core of a build with no budget premise, under [NoCkFail]. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -31,7 +30,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Impo
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prog ModelInv MSafeR TargetSafeR.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec Require ProgDetIface Unforced ProgNoEnomem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.World Require Import Src_zlib_compress_fuzzer_repro.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Rnd Zlib_iface Zlib_closed Impl_closed.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.FO Require Import FOCore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -115,21 +113,4 @@ Proof.
               (valid_input_either_of_valid_input _ Hi)) as [Hl Hs].
   exact (must_exit_in_scfg_of_tree segs pc ph source_alloc_limit (the_prog segs rstage inp en) (epost the_post)
            en inp (valid_input_channel_reader _ Hi) (Himpl en inp He Hi) Hl Hs).
-Qed.
-
-Lemma prog_no_enomem_P :
-  ProgDetIface.prog_no_enomem_stmt psegs pstage Src_zlib_compress_fuzzer_repro.M.init_pc
-    Src_zlib_compress_fuzzer_repro.M.phdrs source_alloc_limit.
-Proof. apply ProgNoEnomem.prog_no_enomem_P_lim. unfold Unforced.KLIM, Unforced.SMALLREQ, source_alloc_limit. lia. Qed.
-
-(** The issued plain build: halting under memory forced-only, no budget premise, given [NoCkFail]. *)
-Theorem halts_plain_core : NoCkFail ->
-  halts_core alloc_forced_cfg source_alloc_limit AnyExit.codes
-    (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc
-             Src_zlib_compress_fuzzer_repro.M.phdrs).
-Proof.
-  intros NoCk.
-  exact (halts_core_of_impl NoCk psegs pstage _ _ segs_ok_psegs
-           (P.Impl_closed.impl_P_of_zlib (fun CE => @P.Zlib_closed.zR CE) P.Zlib_closed.zlib_closed_all)
-           prog_no_enomem_P).
 Qed.

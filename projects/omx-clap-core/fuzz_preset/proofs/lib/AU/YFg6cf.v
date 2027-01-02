@@ -16,6 +16,8 @@
    reply A / B: lane W).
    rule 24: no function proved (kind: relational transport of the allocator relation over Enqueue's miss arm). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -50,6 +52,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Local Open Scope Z_scope.
 Local Open Scope am_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma same_io_wvb2 : forall md md' mat mat', same_io (with_vm_backing (m_vm_lazy md) mat md) md' -> same_io md (with_vm_backing (m_vm_lazy md') mat' md').
 Proof.
 intros [fd [maps lazy mat0] io fs proc lim tm] [fd' [maps' lazy' mat0'] io' fs' proc' lim' tm'] mat mat'. unfold same_io. cbn. intros (I1 & I2 & I3 & I4). repeat split; congruence.

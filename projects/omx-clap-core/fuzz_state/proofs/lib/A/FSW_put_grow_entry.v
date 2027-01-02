@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fs WRITER walk, image A (fs.asan): the ENTRY segment of put's GROW arm (preset_file.c:454-476, A_put 0x8418c),
    the case `failed = 0 /\ cap < len + n + 1`. From the entry pc to the doubling-loop head 0x8424c (541260): the
    prologue, the inline ASan check of o, the need test 0x84234 (its BC_LTU side), the `cap <> 0` test 0x8423c and
@@ -21,7 +25,7 @@
 
    Template: lib/A/FSW_put.v put_fast_run (the entry env :668-715, the journal :716-720, the shadow entry :721-755,
    run 1 and the need test :773-798, run 2 :800-816), shapes only; the state re-seat follows FSW_K.v
-   fsw_reseat_atom (:839-857) over YP03.st_ok_abstract_reg, YI08.st_ok_set_reg and YP06.st_ok_facts.
+   fsw_reseat_atom (:840-858) over YP03.st_ok_abstract_reg, YI08.st_ok_set_reg and YP06.st_ok_facts.
 
    Rule 24 (proof-index v5 built 2026-10-29T01:50:18Z, run unpiped to a file, exit 0; lane copy
    (internal path), CONFIRMed by a Theorem Labs lane
@@ -79,7 +83,7 @@ Qed.
 
 Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 (* the loop head's re-seat: s6 (reg 22) holding the candidate c becomes the fresh atom 36, a1 (reg 11) holding 2 * c
-   is re-pinned to `c << 1`, and the facts are replaced by the head's (FSW_K.v:840-858 fsw_reseat_atom's steps) *)
+   is re-pinned to `c << 1`, and the facts are replaced by the head's (FSW_K.v:841-859 fsw_reseat_atom's steps) *)
 Lemma fsw_pge_seat : forall E ss ms c G,
   st_ok tfibsegs E ss ms -> ss_atoms_lt 36 ss = true ->
   getr (ms_regs ms) 22%bv = Z_to_bv 64 c -> getr (ms_regs ms) 11%bv = Z_to_bv 64 (2 * c) ->
@@ -105,7 +109,7 @@ Variable B : asyms.
 (* the dynamic shadow base's two cells, as FSW_K's entry asks them (lib/A/FSH_Base.v FsShadowSyms; as FSW_put.v) *)
 Hypothesis HSS : FsShadowSyms B.
 
-(* put's entry to the doubling-loop head on the GROW arm. Premises: put_spec's own (lib/A/FSH_Fn_writer.v:238-265),
+(* put's entry to the doubling-loop head on the GROW arm. Premises: put_spec's own (lib/A/FSH_Fn_writer.v:242-269),
    narrowed to failed = 0 and the grow test; 0 <= n is put_spec's Z.of_nat (length bs) = n. The continuation gets
    the head state over an env that agrees with the entry env below atom 36, atom 36 = the first candidate c. *)
 Lemma fsw_pg_entry_run :

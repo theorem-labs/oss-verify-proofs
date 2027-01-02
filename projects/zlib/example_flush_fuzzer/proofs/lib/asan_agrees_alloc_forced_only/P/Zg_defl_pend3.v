@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Z_defl.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67 for the binaries of zlib/example_flush_fuzzer. *)
+(* Modified by Theorem Labs, 2027-01: the rank test is walked once in place of once for each pair of flush values,
+   with the new tactic rank_cases; the faster step tactics of Lib/WalkFast.v are loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,6 +11,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Z_defl_kit Z_defl_arms F_memcpy.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel RefDeflFast1 RefDeflFastM DeflateSafe.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -19,6 +22,14 @@ Ltac join_x18 v pcj :=
   | |- evt _ _ (MS (TNode ?Lt None (TNode ?A ?o2 (TNode (TNode (TNode TEmpty (Some _) TEmpty) ?o10 ?B) ?o6 ?C))) ?F _ ?fc None ?m ?rom) =>
       eapply (evt_cut psegs (fun ms' => ms' = MS (TNode Lt None (TNode A o2 (TNode (TNode (TNode TEmpty (Some v) TEmpty) o10 B) o6 C))) F (wz pcj) fc None m rom))
   end.
+
+(** A branch fact [K] of the rank test (deflate.c's RANK(flush) <= RANK(old_flush)), for each last flush and each flush. *)
+Local Ltac rank_cases d flush RLF HFL K :=
+  revert K; revert RLF HFL; generalize (ds_last_flush d) flush; clear; intros lf fl RLF HFL;
+  assert (L8 : lf = -2 \/ lf = -1 \/ lf = 0 \/ lf = 1 \/ lf = 2 \/ lf = 3 \/ lf = 4 \/ lf = 5) by lia;
+  assert (F6 : fl = 0 \/ fl = 1 \/ fl = 2 \/ fl = 3 \/ fl = 4 \/ fl = 5) by lia;
+  clear RLF HFL; destruct L8 as [->|[->|[->|[->|[->|[->|[->| ->]]]]]]]; destruct F6 as [->|[->|[->|[->|[->| ->]]]]];
+  vm_compute; intros K; first [discriminate K | exact (K eq_refl) | reflexivity | intros K2; discriminate K2].
 
 Section PENDG3.
 Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
@@ -86,15 +97,12 @@ Proof.
       *
         zs. zs. zstep. if_cases KF4; zify_cond KF4; rewrite ?unsigned_lit in KF4 by lia.
         -- apply C_C1C; [reflexivity|]. unfold rank_err, Z_FINISH. lia.
-        -- assert (F05 : flush = 0 \/ flush = 5 \/ flush = 3) by lia.
-           assert (HLF : ds_last_flush d = -2 \/ ds_last_flush d = -1 \/ ds_last_flush d = 0 \/ ds_last_flush d = 1 \/ ds_last_flush d = 2
-                         \/ ds_last_flush d = 3 \/ ds_last_flush d = 4 \/ ds_last_flush d = 5) by lia.
-           destruct F05 as [F0|[F0|F0]]; rewrite F0 in *;
-           destruct HLF as [E|[E|[E|[E|[E|[E|[E|E]]]]]]]; rewrite E; do 11 zs; zstep; if_cases KR.
-
-           all: first [ exfalso; revert KR; vm_compute; intros KR; discriminate KR
-                      | clear KR; apply C_C1C; [reflexivity|]; unfold rank_err, RANK; rewrite E; cbn; lia
-                      | clear KR; eapply (defl_buferr L inp rest0 lo r F fc me CTX Q s1 0x17170); [right; left; reflexivity| exact DI1| apply KRK; unfold rank_err, RANK, Z_FINISH; rewrite E; cbn; lia] ].
+        -- do 11 zs. zstep. if_cases KR.
+           ++ assert (RK : RANK (ds_last_flush d) < RANK flush) by (rank_cases d flush RLF HFL KR).
+              apply C_C1C; [reflexivity|]. unfold rank_err. lia.
+           ++ assert (RK : RANK flush <= RANK (ds_last_flush d)) by (rank_cases d flush RLF HFL KR).
+              eapply (defl_buferr L inp rest0 lo r F fc me CTX Q s1 _);
+                [right; left; reflexivity| exact DI1| apply KRK; unfold rank_err, Z_FINISH; lia].
       * zs. apply C_C1C; [reflexivity|]. unfold rank_err. lia.
     +
       assert (PN0 : ds_pending d <> 0) by lia.

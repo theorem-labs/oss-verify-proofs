@@ -1,48 +1,39 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* the small lineage's TopLevel at LPS.  Its shared part is the P-shape
-   port's (TopLevel 30c99388: the run's list segs ++ vdso_segments, mo0 with the vDSO draw, and the TRANSFER section,
-   shape (B)) under this lineage's merged-module imports, with this lineage's four extra rows. *)
+(* Modified by Theorem Labs, 2027-01: segs_ok_usegs is the one of
+   projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/Spec/ModelInv.v, SHA-256
+   787cb3ccdc3c4ec18b75db75fc410f702496e9fe5621e671862b3bb3ed95aa96; files of asan_halts_any_exit are loaded in place
+   of their namesakes in plain_halts_any_exit and ubsan_halts_any_exit; 10 lemmas that no proof uses are taken out;
+   comments are brought up to date. *)
+(* From the node tree to the run. The run's list is segs ++ vdso_segments and its model [mo0] has the vDSO draw; the
+   TRANSFER section carries a tree over segs to that list. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MState.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require MState Frame Exec ITree Nodes RegsEquiv FP.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Frame OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.RegsEquiv OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.FP.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require ITreeFO RegsEquivFO.
-Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.ITreeFO OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib.RegsEquivFO.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MState.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require MState Frame Exec ITree Nodes
+  RegsEquiv FP.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MState.PropExec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.MState OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Frame OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Exec OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ITree OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.Nodes OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.RegsEquiv OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.FP.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require ITreeFO RegsEquivFO.
+Import OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.ITreeFO OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib.RegsEquivFO.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.FO Require Import FOCore.
 Import ListNotations.
 Open Scope bv_scope.
 
 Definition prog_tree (R : Type) : Type := ProcInput -> ExecEntry -> itree node R.
 
-(* 727298f3's launch takes (segs pc ph sp mbase draw inp) (Lib/RegsEquiv init_ms).  The argument list of
-   [ms0] is unchanged. *)
+(* the launch takes (segs pc ph sp mbase draw inp) (Lib/RegsEquiv init_ms). *)
 Definition ms0 (segs : list Segment) (pc : N) (ph : PhdrInfo)
     (en : ExecEntry) (inp : ProcInput) : machine_state :=
   init_ms segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp.
 
-(* the 727298f3 body of Lib/RegsEquiv's init_ms (launch arguments sp mbase draw inp). *)
-Lemma ms0_eq : forall segs pc ph en inp,
-  ms0 segs pc ph en inp =
-  MS (mkR_init (en_sp en)) bvmap_empty (Z_to_bv 64 (Z.of_N pc)) (Z_to_bv 32 0) None
-     (wrap_mem inp (en_mmap_base en) ph (Z_to_bv 64 (Z.of_N pc)) (en_sp en) (en_draw en)) (seg_rom segs).
-Proof. reflexivity. Qed.
-
-(* the run's initial model as [Run.init_config] builds it: the entry's vDSO draw is installed by
-   [with_vdso].  The argument list of [mo0] is unchanged. *)
+(* the run's initial model as [Run.init_config] builds it: the entry's vDSO draw is installed by [with_vdso]. *)
 Definition mo0 (segs : list Segment) (lim : Z) (en : ExecEntry) (inp : ProcInput) : Model :=
   with_vdso (vdso_run_init (ed_vdso (en_draw en)))
     (init_model (segments_reserved segs) (en_brk en) (en_mmap_base en) (en_sp en) lim inp).
-
-Lemma init_config_eq : forall segs pc ph lim en inp,
-  init_config segs pc ph (en_sp en) (en_brk en) (en_mmap_base en) (en_draw en) lim inp
-  = mkCfg (init_machine_state segs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp).
-Proof. reflexivity. Qed.
 
 Lemma mo0_alloc_top : forall segs lim en inp,
   alloc_top (m_vmmaps (mo0 segs lim en inp)) = (bv_unsigned (en_sp en) - stack_max_size)%Z.
@@ -71,23 +62,6 @@ Proof. intros v m H. unfold minv in *. exact H. Qed.
 Lemma mo0_minv : forall segs lim en inp, in_channel_reader inp = true -> minv (mo0 segs lim en inp).
 Proof. intros segs lim en inp Hrdr. unfold mo0. apply minv_with_vdso, minv_init. exact Hrdr. Qed.
 
-(* the same launch fact from [Run.valid_input_either] (the consumers that quantify over it). *)
-Lemma valid_input_either_channel_reader : forall inp, valid_input_either inp -> in_channel_reader inp = true.
-Proof.
-  intros inp H. red in H.
-  repeat match goal with H : _ /\ _ |- _ => destruct H end.
-  assumption.
-Qed.
-
-Lemma ms0_svc : forall segs pc ph en inp, ms_svc_pending (ms0 segs pc ph en inp) = None.
-Proof. reflexivity. Qed.
-
-Remark frm0_init : frm0 (Z_to_bv 32 0).
-Proof. reflexivity. Qed.
-
-Lemma ms0_frm0 : forall segs pc ph en inp, frm0 (ms_fcsr (ms0 segs pc ph en inp)).
-Proof. intros. exact frm0_init. Qed.
-
 Definition tree_ok {R : Type} (segs : list Segment) (pc : N) (ph : PhdrInfo) (lim : Z)
     (t : prog_tree R) (Q : R -> machine_state -> Prop) : Prop :=
   forall en inp, valid_entry (mkImage segs pc ph) en inp -> valid_input inp ->
@@ -107,16 +81,8 @@ Definition trees_equiv {RS RT : Type} (segsS : list Segment) (pcS : N) (phS : Ph
     trace_equiv (tree_traces (tS inp enS) (mo0 segsS source_alloc_limit enS inp))
                 (tree_traces (tT inp enT) (mo0 segsT target_alloc_limit enT inp)).
 
-Lemma trees_equiv_of_ttrace : forall {RS RT : Type} (tS : itree node RS) (tT : itree node RT) moS moT,
-  (forall tr, ttrace nstep nexit tS moS tr <-> ttrace nstep nexit tT moT tr) ->
-  trace_equiv (tree_traces tS moS) (tree_traces tT moT).
-Proof.
-  intros RS RT tS tT moS moT H tr. unfold tree_traces.
-  split; intros (full & Hf & Hp); exists full; split; auto; apply H; exact Hf.
-Qed.
-
 (* ------------------------------------------------------------------------- *)
-(* THE TRANSFER (shape (B)).  A step that succeeds over [segs]      *)
+(* THE TRANSFER.  A step that succeeds over [segs]                  *)
 (* succeeds over [segs ++ tail] with the same result when [tail] is never    *)
 (* executable; the ROM field, which no step reads, is carried along.         *)
 (* ------------------------------------------------------------------------- *)
@@ -440,21 +406,6 @@ Proof.
   rewrite run_segments_reserved. reflexivity.
 Qed.
 
-(* the run reads the run's list [segs ++ vdso_segments ...]; the model is [mo0]. *)
-Lemma run_eq : forall segs pc ph lim en inp,
-  run (mkImage segs pc ph) lim en inp =
-  let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
-  let c0 := mkCfg (init_machine_state vsegs pc ph (en_sp en) (en_mmap_base en) (en_draw en) inp) (mo0 segs lim en inp) in
-  {| bh_traces := obs_trace vsegs c0;
-     bh_errors := reaches_error vsegs c0;
-     bh_all_errors := all_traces_error vsegs c0;
-     bh_unmodeled := reaches_unmodeled vsegs c0 |}.
-Proof.
-  intros segs pc ph lim [sp brk mb rnd] inp. cbn [run en_sp en_mmap_base en_draw en_brk].
-  unfold mo0. cbn [en_sp en_mmap_base en_draw en_brk].
-  rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
-Qed.
-
 Lemma run_scfg_eq : forall cfg segs pc ph lim en inp,
   run_scfg cfg (mkImage segs pc ph) lim en inp =
   let vsegs := segs ++ vdso_segments (in_kernel inp) (en_sp en) (en_mmap_base en) in
@@ -469,10 +420,9 @@ Proof.
   rewrite <- (run_segments_reserved segs inp sp mb). reflexivity.
 Qed.
 
-(** Since the forced-only port the node relation is sound for the FILTERED run at the zlib re-issue's
-    configuration ([Nodes.nodes_sound_fo]), so a tree describes [run_scfg alloc_forced_cfg].
-: the tree over [segs] is carried to the run's list by [impl_lift]; [nodes_sound_fo] holds for every
-    list.  New premise: the launch's channel reader ([mo0_minv]). *)
+(** The node relation is sound for the FILTERED run under [alloc_forced_cfg] ([Nodes.nodes_sound_fo]), so a tree
+   describes [run_scfg alloc_forced_cfg]: the tree over [segs] is carried to the run's list by [impl_lift];
+   [nodes_sound_fo] holds for every list. The launch's channel reader is a premise ([mo0_minv]). *)
 Lemma run_of_tree : forall {R : Type} segs pc ph lim (t : itree node R) (Q : R -> machine_state -> Prop) en inp,
   in_channel_reader inp = true ->
   impl segs (at_node segs) t Q (ms0 segs pc ph en inp) ->
@@ -510,33 +460,6 @@ Proof. intros T1 T2 H tr. symmetry. apply H. Qed.
 Lemma trace_equiv_trans : forall T1 T2 T3, trace_equiv T1 T2 -> trace_equiv T2 T3 -> trace_equiv T1 T3.
 Proof. intros T1 T2 T3 H1 H2 tr. rewrite (H1 tr). apply H2. Qed.
 
-Theorem strong_universal_from_trees_gen :
-  forall {RS RT : Type}
-         (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
-         (segsT : list Segment) (pcT : N) (phT : PhdrInfo)
-         (tS : prog_tree RS) (tT : prog_tree RT)
-         (QS : RS -> machine_state -> Prop) (QT : RT -> machine_state -> Prop),
-    tree_ok segsS pcS phS source_alloc_limit tS QS ->
-    tree_ok segsT pcT phT target_alloc_limit tT QT ->
-    trees_equiv segsS pcS phS segsT pcT phT tS tT ->
-    strong_universal_T_scfg alloc_forced_cfg (mkImage segsS pcS phS) (mkImage segsT pcT phT).
-Proof.
-  intros RS RT segsS pcS phS segsT pcT phT tS tT QS QT HS HT HEQ enS enT inp HvS HvT Hvi.
-  pose proof (valid_input_channel_reader inp Hvi) as Hrdr.
-  destruct (HS enS inp HvS Hvi) as (HimplS & HleavesS & HsafeS).
-  destruct (HT enT inp HvT Hvi) as (HimplT & HleavesT & HsafeT).
-  destruct (run_of_tree segsS pcS phS source_alloc_limit (tS inp enS) QS enS inp Hrdr HimplS HleavesS HsafeS)
-    as (HtrS & _ & HmodS).
-  destruct (run_of_tree segsT pcT phT target_alloc_limit (tT inp enT) QT enT inp Hrdr HimplT HleavesT HsafeT)
-    as (HtrT & HerrT & _).
-  split.
-  - exact HmodS.
-  - right. split; [| exact HerrT].
-    eapply trace_equiv_trans; [exact HtrS|].
-    eapply trace_equiv_trans; [exact (HEQ enS enT inp HvS HvT Hvi)|].
-    apply trace_equiv_sym. exact HtrT.
-Qed.
-
 Theorem error_free_from_trees_gen :
   forall {RS RT : Type}
          (segsS : list Segment) (pcS : N) (phS : PhdrInfo)
@@ -562,24 +485,12 @@ Proof.
   apply trace_equiv_sym. exact HtrT.
 Qed.
 
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_example_small_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.World Require Import
+  Src_zlib_example_small_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.World Require Import
+  Tgt_example_small_fuzzer_ubsan.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Module SrcP := Src_zlib_example_small_fuzzer_repro.
-
-Theorem strong_universal_from_trees :
-  forall (tS tT : prog_tree (Exc.exc unit)) (postS postT : unit -> machine_state -> Prop),
-  tree_ok SrcP.M.loaded_segments SrcP.M.init_pc SrcP.M.phdrs
-          source_alloc_limit tS (epost postS) ->
-  tree_ok Tgt_example_small_fuzzer_ubsan.M.loaded_segments Tgt_example_small_fuzzer_ubsan.M.init_pc Tgt_example_small_fuzzer_ubsan.M.phdrs
-          target_alloc_limit tT (epost postT) ->
-  trees_equiv SrcP.M.loaded_segments SrcP.M.init_pc SrcP.M.phdrs
-              Tgt_example_small_fuzzer_ubsan.M.loaded_segments Tgt_example_small_fuzzer_ubsan.M.init_pc Tgt_example_small_fuzzer_ubsan.M.phdrs
-              tS tT ->
-  strong_universal_T_scfg alloc_forced_cfg
-    (mkImage SrcP.M.loaded_segments SrcP.M.init_pc SrcP.M.phdrs)
-    (mkImage Tgt_example_small_fuzzer_ubsan.M.loaded_segments Tgt_example_small_fuzzer_ubsan.M.init_pc Tgt_example_small_fuzzer_ubsan.M.phdrs).
-Proof. intros tS tT postS postT. apply strong_universal_from_trees_gen. Qed.
 
 Theorem error_free_from_trees :
   forall (tS tT : prog_tree (Exc.exc unit)) (postS postT : unit -> machine_state -> Prop),
@@ -594,3 +505,8 @@ Theorem error_free_from_trees :
     (mkImage SrcP.M.loaded_segments SrcP.M.init_pc SrcP.M.phdrs)
     (mkImage Tgt_example_small_fuzzer_ubsan.M.loaded_segments Tgt_example_small_fuzzer_ubsan.M.init_pc Tgt_example_small_fuzzer_ubsan.M.phdrs).
 Proof. intros tS tT postS postT. apply error_free_from_trees_gen. Qed.
+
+(* The premise of [Spec.ModelInv.prog_model_ok] about the segments, for the UBSan build. *)
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require ModelInv.
+Lemma segs_ok_usegs : ModelInv.segs_ok Image.usegs.
+Proof. unfold ModelInv.segs_ok. split; [vm_compute; reflexivity|]. split; vm_compute; discriminate. Qed.

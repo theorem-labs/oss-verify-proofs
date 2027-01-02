@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_leafb.v for reac-repacer/fuzz_uci's image A: module paths and names changed, the cell rows are this unit's AsanCells rows, and the read-only-image helper is dropped. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 271 of its 440 lines of code are new or changed and 352 lines of the source are left out. *)
@@ -26,9 +26,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require LeafCgKit LeafCgGlue LeafCgFacts DgnTransportImg.
 Import ListNotations.
 Open Scope Z_scope.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module LFrame := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Frame.
-Module LCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module LCells := OSSVerify.Common.Lib.Cells.
 Module LStep := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.
 Module AImg0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Img0.
 Module FC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.

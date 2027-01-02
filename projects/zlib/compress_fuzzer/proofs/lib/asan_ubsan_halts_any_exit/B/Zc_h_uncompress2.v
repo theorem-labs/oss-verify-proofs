@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reservation the system-call return clears and the path bound below the stack top). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/X_open.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 1244 of its 1263 lines of code are new or changed and 443 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemma ro_C1_of_bytes, which no proof uses, is taken out; comments are
+   brought up to date. *)
 (* compress A's graded 1.4 edits carried onto cB2's B text by a 3-way merge,
    then B's 1.4 uncompress2_z register shapes: B keeps PL in s3 and left in s5, shad PS
    in the slot spa+16 (A: s5), so B's U2ST (and TDS here) has no s5v; the code after U2_END goes to s6 over U2_MAX. *)
@@ -41,7 +43,7 @@ Qed.
 Lemma to_bytes_length : forall l, length (to_bytes l) = length l.
 Proof. intros. unfold to_bytes. apply length_map. Qed.
 
-(* the three uncompress traces end at uncompress2_z's record (RT_iface c70) *)
+(* the three uncompress traces end at uncompress2_z's record (RT_iface) *)
 Lemma u2_trace_iinit : In [ZA_IINIT_RA; ZHC_UNC_RA] SITE_TRACES.
 Proof. unfold SITE_TRACES. apply in_or_app. right. cbn. tauto. Qed.
 Lemma u2_trace_infl1 : In [ZA_UPDW_RA; U2_RA_I1; ZHC_UNC_RA] SITE_TRACES.
@@ -959,11 +961,6 @@ Proof.
     + destruct (G_fr0 f k Hin) as (_ & _ & _ & _ & _ & _ & A). clear - H A. lia.
   - destruct (G_live0 U dlen G_U) as (_ & _ & _ & A & _). clear - H A. lia.
   - clear - H B4. lia.
-Qed.
-
-Lemma ro_C1_of_bytes : forall (m : mem) a b, bytes_at bsegs m a [b] -> ro_cells bsegs m a [C1 b].
-Proof.
-  intros m a b H. split; [cbn; split; [| exact I]| cbn [cells_bytes cbytes]; rewrite app_nil_r; exact H]. pose proof (proj1 H). lia.
 Qed.
 
 Lemma strm_cells_of_junk2 : forall (m : mem) S ni ai (j jz jr : list byte),

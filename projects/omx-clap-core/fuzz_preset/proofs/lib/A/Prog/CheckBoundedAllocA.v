@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-29: omx-clap-core/fuzz_preset, image A' (the #102 asan image of the #102 pins route): the walk
    of fuzz_preset.c's check_bounded_alloc (:511-517) against the text tcheck_bounded_alloc_specX, proved VERBATIM at
    the WHOLE-PROGRAM listing instance PI_prog_A (row N10-CBAA; lead a Theorem Labs session, pool a Theorem Labs pool).
@@ -54,7 +55,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import S1Ledg
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Ledger.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YI5b.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnormFr.
-(* the PLAIN build's sink head must never fill SK here (YC1fP.v:24-34 does the same; repeated so this file is safe
+(* the PLAIN build's sink head must never fill SK here (YC1fP.v:25-35 does the same; repeated so this file is safe
    on its own): every SK below is passed explicitly *)
 #[global] Remove Hints YI5b.src0_sink_head : typeclass_instances.
 Import ListNotations.

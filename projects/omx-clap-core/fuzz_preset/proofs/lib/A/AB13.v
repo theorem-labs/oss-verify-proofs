@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for omx-clap-core/fuzz_preset's ASan image (ELF sha256 bff8519bbe3ea0e4) by the internal file gen_geom.py from proofs/cgif/cgif_file_fuzzer/lib/A/AB13.v: every image number is computed from that ELF (program headers, symbols, asan_globals), module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: checks by computation run once, as a VM cast in the kernel, not twice. *)
 (* Generator: tools/startup/gen_geom.py sha256 62d913384d64f806abd4c64988fe0dd3acec6cc5f7b3a7be6c55ff04693a6d93; image sha256 bff8519bbe3ea0e4d8edf35fa48015b5846960886633a77a5e9f86cb565bd590; donor A/AB13.v blob c68dc7fa455268e983603b84baa495b6312bec29. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -19,7 +20,7 @@ Proof. reflexivity. Qed.
 Lemma tfib_hex2 : scanN Asan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN Asan_seg_bytes_003 64 0 5623808 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_003) / 2) = 5623808%N.
@@ -73,7 +74,7 @@ destruct (N.lt_ge_cases i h) as [Hl|Hge].
 replace (base + h + (i - h))%N with (base + i)%N in IH by lia. exact IH.
 Qed.
 Lemma tfib_zero3 : zscanN Asan_seg_bytes_003 64 18400 5605408 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_rom3 : forall x, 0xa3000 <= x < 0x600000 ->
 seg_rom TSEGS (Z_to_bv 64 x) = hex_byte_at Asan_seg_bytes_003 (Z.to_N (x - 0xa3000)).
 Proof.
@@ -114,9 +115,9 @@ intros x Hx. destruct (Z.lt_ge_cases x 0xa3000) as [Hl|Hl].
 - rewrite tfib_rom3 by lia. exact (scanN_sound _ 64 0 5623808 tfib_hex3 (Z.to_N (x - 0xa3000)) ltac:(lia)).
 Qed.
 Lemma tfib_hex0 : scanN Asan_seg_bytes_000 64 0 135168 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_hex1 : scanN Asan_seg_bytes_001 64 0 458752 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len0 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_000) / 2) = 135168%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len1 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_001) / 2) = 458752%N.

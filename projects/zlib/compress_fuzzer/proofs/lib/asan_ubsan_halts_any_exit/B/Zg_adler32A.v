@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_adler32.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 293 of its 389 lines of code are new or changed and 191 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded. *)
 
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Adler Require Combined.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,6 +16,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_adler32 Zg_adler32_loops Zg_adler32.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift X_atexit Zh_kit Z_adler32 Zg_adler32_ifaceA Zg_adler32_kitA Zg_adler32_loopsA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -402,6 +404,8 @@ Proof.
     eapply az_finA; first [apply az_frameM_72; apply az_frameI_M; apply az_frameN_I; exact FR | exact ST | exact MI | exact MU2 | exact WM2 | lia].
   - replace (Z.of_nat (Init.Nat.min (K * NB) (length d))) with (5552 * Z.of_nat K) in BYr by (unfold NB in *; lia).
     rewrite (P.Zg_adler32.adl_raw_split (K * NB) d). rewrite <- (P.Zg_adler32.lor_congr (bZ (skipn (K * NB) d)) a' b' _ _ E1 E2).
+    (* E1 / E2 (mod ABASE, a named modulus) make zify split every later lia three ways per mod; last use above. *)
+    clear E1 E2.
     zs. zs. br_cases K16b.
     +
       assert (NE : skipn (K * NB) d <> []) by (intros E0; rewrite E0 in LR; cbn in LR; lia).

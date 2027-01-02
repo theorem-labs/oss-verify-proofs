@@ -83,12 +83,12 @@ Lemma rte_ro_munch : forall m m' lo hi, MemNorm.ro_agree (ms_segs B) m -> Frame.
 Proof.
   intros m m' lo hi Hro HM Hlo a Ha.
   assert (Hlt : bv_unsigned a < alloc_ceiling).
-  { unfold MemNorm.ro_agree, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr in Ha.
+  { unfold MemNorm.ro_agree, OSSVerify.Common.Lib.Mem.ro_addr in Ha.
     destruct (find_segment (ms_segs B) (bv_unsigned a) 1) as [seg|] eqn:Ef; [|discriminate].
     destruct (rtt_img_low B API HSEG FA) as [_ HI]. exact (proj2 (HI _ _ Ef)). }
-  assert (E : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m' a =
-              OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m a).
-  { unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
+  assert (E : OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m' a =
+              OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m a).
+  { unfold OSSVerify.Common.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
     apply outside_one. lia. }
   rewrite E. exact (Hro a Ha).
 Qed.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma cnt0_range, which no proof uses, is taken out, and so is what is left
+   of the sections HALVE and COUNT; files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,7 +15,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import Malloc_fp MallocKit_A2 Malloc_iface.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import MallocKit_A3 ASlot_W1 ASlot_W10.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Malloc Require Import MallocKit_A3 ASlot_W1.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -30,13 +32,6 @@ Proof.
   unfold small_cnt. rewrite !Nat2Z.id.
   do 9 (destruct n as [|n]; [do 3 (destruct k as [|k]; [cbn [nth small_cnt_tab]; lia|]); lia |]). lia.
 Qed.
-
-Section HALVE.
-Variables (usage size : Z).
-Hypothesis UR : 0 <= usage < 2^60.
-Hypothesis SZ : 16 <= size < 2^18.
-
-End HALVE.
 
 Lemma med_cnt_range i : 0 <= i < 4 -> 20 <= med_cnt i <= 32 /\ med_cnt i mod 4 = 0.
 Proof.
@@ -66,25 +61,6 @@ Proof.
   apply Z.ldiff_le; [lia|]. apply Z.bits_inj'. intros n Hn. rewrite Z.ldiff_spec, Z.land_spec, Z.bits_0.
   destruct (Z.testbit x n), (Z.testbit 3 n); reflexivity.
 Qed.
-
-Section COUNT.
-Variables (st : mstate) (m : mem) (sc : Z).
-Hypothesis SC : 0 <= sc < 48.
-Hypothesis UR : 0 <= usage st sc < 2^60.
-Let u := usage st sc.
-Let size := size_class sc * UNIT.
-Let cnt0 := if sc <? 9 then small_cnt_pick sc u else halve_big 8%nat (halve_even 8%nat (med_cnt (Z.land sc 3)) u) size.
-
-Lemma cnt0_range : 0 <= cnt0 <= 32.
-Proof.
-  unfold cnt0. destruct (Z.ltb_spec sc 9).
-  - unfold small_cnt_pick. pose proof (small_cnt_range sc 0). pose proof (small_cnt_range sc 1). pose proof (small_cnt_range sc 2).
-    destruct (negb _); [lia|]. destruct (negb _); lia.
-  - pose proof (med_cnt_range (Z.land sc 3) ltac:(pose proof (land3_range sc); lia)) as [X _].
-    pose proof (halve_even_range 8 (med_cnt (Z.land sc 3)) u ltac:(lia)).
-    pose proof (halve_big_range 8 (halve_even 8 (med_cnt (Z.land sc 3)) u) size ltac:(lia)). lia.
-Qed.
-End COUNT.
 
 Section CNT2.
 Variables (u size cnt0 : Z).

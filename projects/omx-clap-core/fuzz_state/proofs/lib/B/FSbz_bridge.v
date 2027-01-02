@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YEvtSRr.v, with its module paths changed; 17 of its 51 lines of code are new or changed and 88 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Image B (fs.asan-ubsan) twin of lib/A/FSbz_bridge.v, itself
    Ported from: a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/FMbz_bridge.v (a Theorem Labs lane).
    Changes from A's twin (a Theorem Labs lane, 2026-10-29): the Bz tree is image B's (lib/B/Bz, a Theorem Labs lane's, by path from
@@ -13,9 +14,9 @@
 
    Three facts make it one short file:
    - the two trees name the same image: `asegs = tfibsegs` by reflexivity (FSbz_str.asegs_tfibsegs);
-   - the two step relations are the same relation: Bz `mstep` (lib/B/Bz/Lib/Exec.v:15) is
+   - the two step relations are the same relation: Bz `mstep` (lib/B/Bz/Lib/Exec.v:19) is
      `ms_svc_pending ms = None /\ RiscvSemantics.step segs ms = MachineOk ms'`, which is what each
-     step of the donor's `msteps` (lib/Reusable/YK0i.v:284-290) asks;
+     step of the donor's `msteps` (common/Reusable/YK0i.v) asks;
    - the donor already lifts its own `msteps` into `SRr` (`SRr_msteps`, lib/Reusable/YA0n.v:148),
      and the donor's own walks of library code use it that way (cgif_file A/AE6x.v:190).
 

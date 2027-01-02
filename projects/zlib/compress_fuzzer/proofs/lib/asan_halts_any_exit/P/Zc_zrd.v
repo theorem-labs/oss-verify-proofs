@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -24,34 +25,6 @@ Definition zr_dC (m : mem) (S : Z) (LBz : list block) (x : dstream) : Prop :=
   exists (L : dlay) (sa : deflate_state) (b : bptr * bptr * bptr * bptr * bptr),
     LBz = zd_blocks b L /\ dl_S L = S /\ DREPq m L sa (dz_z x) /\ DREL sa x /\ PATG2 sa /\ dlay_ceil L /\ zstrm_okP (dz_z x).
 
-Lemma zr_dC_intro : forall m L sa b x, DREPq m L sa (dz_z x) -> DREL sa x -> PATG2 sa -> dlay_ceil L -> zstrm_okP (dz_z x) ->
-  zr_dC m (dl_S L) (zd_blocks b L) x.
-Proof.
-  intros m L sa b x H1 H2 H3 H4 H5. exists L, sa, b. split; [reflexivity|]. split; [reflexivity|]. split; [exact H1|]. split; [exact H2|].
-  split; [exact H3|]. split; [exact H4| exact H5].
-Qed.
-
-Lemma zr_dC_frame : forall m m' S LBz x, zr_dC m S LBz x ->
-  (forall a, 0 <= a < 2^64 -> (S + 48 <= a < S + 112 \/ in_block LBz a) ->
-     m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None)) ->
-  zr_dC m' S LBz x.
-Proof.
-  intros m m' S LBz x (L & sa & b & -> & <- & DQ & DR & PT & DC & ZO) FR. exists L, sa, b.
-  split; [reflexivity|]. split; [reflexivity|]. split; [|split; [exact DR| split; [exact PT| split; [exact DC| exact ZO]]]].
-  pose proof (st_lay _ _ _ _ (proj2 DQ)) as LAY.
-  destruct (lo_s L LAY) as (s1 & _ & s2 & _). destruct (lo_w L LAY) as (w1 & _ & w2 & _). destruct (lo_p L LAY) as (p1 & _ & p2 & _).
-  destruct (lo_h L LAY) as (h1 & _ & h2 & _). destruct (lo_b L LAY) as (b1 & _ & b2 & _). destruct (lo_S L LAY) as (S1 & _ & S2).
-  apply (DREPq_agree m m' L sa (dz_z x) DQ).
-  - unfold ag_blocks. split; [|split; [|split; [|split]]]; intros a0 Ha; (apply FR; [lia| right; apply in_zd_blocks; lia]).
-  - intros a0 Ha. apply FR; [lia| left; lia].
-Qed.
-
-Lemma zr_dC_stream : forall m S LBz x, zr_dC m S LBz x -> exists j : list byte, rw_cells psegs m (S + 48) [CB 64 j].
-Proof.
-  intros m S LBz x (L & sa & b & _ & <- & ((p3 & resv & DZ) & _) & _).
-  destruct (rw_cells_forget psegs m _ _ DZ) as (j & H). exists j. exact H.
-Qed.
-
 Lemma DREL_sizes : forall sa x, DREL sa x ->
   DD sa /\ dreach sa /\ DeflateTaintRel.INV sa /\ ds_w_size sa = 32768 /\ ds_hash_size sa = 32768 /\ ds_lit_bufsize sa = 16384.
 Proof.
@@ -64,18 +37,6 @@ Proof. intros lv Hl. unfold zdc_init. cbn [dz_z]. rewrite (dzC_of lv Hl). reflex
 
 Lemma zsC_init_okP : zstrm_okP (mkZS 0 0 1 2 MSG_NULL).
 Proof. unfold zstrm_okP. cbn [zs_total_in zs_total_out zs_adler zs_data_type]. lia. Qed.
-
-Theorem zr_dC_init : forall m L b (G : N -> Z -> Z) lv, 0 <= lv <= 9 ->
-  DREPq m L (dinitC_of G lv) (mkZS 0 0 1 2 MSG_NULL) -> dlay_ceil L ->
-  zr_dC m (dl_S L) (zd_blocks b L) (zdc_init lv).
-Proof.
-  intros m L b G lv Hl DQ DC. apply (zr_dC_intro m L (dinitC_of G lv) b (zdc_init lv)).
-  - rewrite (dzC_init_scalars lv Hl). exact DQ.
-  - exact (DREL_initC G lv Hl).
-  - exact (PATG2_dinitC G lv Hl).
-  - exact DC.
-  - rewrite (dzC_init_scalars lv Hl). exact zsC_init_okP.
-Qed.
 
 Lemma zr_dC_dend_rc : forall sa x, DREL sa x -> dend_rc sa = ZApiC.dc_end zinstC x.
 Proof. intros sa x DR. cbn [ZApiC.dc_end zinstC]. exact (DREL_dend_rc sa x DR). Qed.

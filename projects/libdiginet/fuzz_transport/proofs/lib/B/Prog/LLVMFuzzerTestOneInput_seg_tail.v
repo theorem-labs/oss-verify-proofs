@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths, module names and numbers changed; 302 of its 413 lines of code are new or changed and 1028 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/LLVMFuzzerTestOneInput_seg_entry.v, with its module names changed; 210 of its 255 lines of code are new or changed and 368 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_tail: proves lc_tail_ok, the TAIL segment (lc_tail_stmt of
    lib/B/Prog/LLVMFuzzerTestOneInput_segs.v) of the image-B walk of fuzz_transport.asan-ubsan's LLVMFuzzerTestOneInput:
    offsets +0x1670 .. +0x1688 and +0x588 of the listing lib/B/Prog/DgnTransportBList.v (0x82910 .. 0x82928, 0x81828).
@@ -55,7 +57,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.

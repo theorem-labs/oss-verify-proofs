@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the walk of reac_box_catalogue on fuzz_segconf.asan-ubsan (image B, pin sha256
    c3796c0b38f3, twin 80e82127e8ca; entry 0x8a8a0, 84 bytes, 21 instructions, a 16-byte frame, no side-stack
    frame): reac_box_catalogue_contract of lib/B/Prog/reac_box_catalogue_c.v (image B's copy of the image-A owner's FINAL
@@ -39,6 +38,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 110 of its 141 lines of code are new or changed and 422 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3...): the cut points of
    refuse's image-B walk and the statements of its segments. The image-B refuse walk lane of the image-B G3 walk owner, 2026-10-30; the
    segment shape is plugin-hostd/fuzz_command lib/B/Prog/numberB.v / numberR.v:
@@ -176,7 +177,7 @@ ew Ev 1028 = Z_to_bv 64 (frame_addr ly 0 fpos) -> ew Ev 1040 = Z_to_bv 64 (flag_
 ew Ev 1041 = Z_to_bv 64 (SB + frame_addr ly 0 fpos / 8) ->
 sa_rconf (rdW W (ms_mem ms)) c rcs2 ->
 SRr SEGS W (mkCfg ms md3) (RB_POST STK regs ly S W mem md c rcs rcs2).
-(* the contract's premises at the entry, as one conjunction (refuse_c.v refuse_contract, :145-155) *)
+(* the contract's premises at the entry, as one conjunction (refuse_c.v refuse_contract, :148-158) *)
 Definition rb_cx (STK RLO RHI : Z) (lit : list Z -> Z) (gotw guard : Z) ly S W (regs : bvmap 5 word) mem md ch
 (c line fp ln : Z) (rcs : rconf) (f : list Z) (args : list SegModel.arg) : Prop :=
 afn_pre SEGS B STK ly S W regs mem md ch /\

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* Modified by Theorem Labs, 2026-12. Use the shared stream result. *)
+(* Modified by Theorem Labs, 2026-12: the last steps of top_noask and top_ask_block_evt go through leave_end, stated over variables, and equations without pairs; Qed of the two is fast in this form; same statements. *)
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Stream Require Private.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -308,6 +309,51 @@ Section TOP.
         split; [exact POB|]. split; [exact G8|]. split; [exact POL|]. split; [exact PNP| exact PHW].
       + unfold bk_ok. rewrite updw_core_back, G5. exact PBK.
   Qed.
+  (* The last steps of [top_noask] and [top_ask_block_evt], stated over variables, with equations that hold no pairs.  With the
+     steps written inline on terms that hold [updw_core ..] and [lv_pre ..], these two proofs took most of the file's compile time. *)
+  Lemma fst_of : forall (T1 T2 : Type) (q : T1 * T2) y z, q = (y, z) -> fst q = y.
+  Proof. intros T1 T2 q y z Hq. rewrite Hq. reflexivity. Qed.
+  Lemma snd_of : forall (T1 T2 : Type) (q : T1 * T2) y z, q = (y, z) -> snd q = z.
+  Proof. intros T1 T2 q y z Hq. rewrite Hq. reflexivity. Qed.
+  Lemma lv_pre_updw_fst : forall s c r src e n, fst (lv_pre (updw_core s src e n) c r) = updw_core (fst (lv_pre s c r)) src e n.
+  Proof. intros. eapply fst_of. apply lv_pre_updw. Qed.
+  Lemma lv_pre_updw_snd : forall s c r src e n, snd (lv_pre (updw_core s src e n) c r) = snd (lv_pre s c r).
+  Proof. intros. eapply snd_of. apply lv_pre_updw. Qed.
+  Lemma lv_pre_fresh_fst : forall s c r wb g,
+    fst (lv_pre (iset_window (iset_window_blk s wb) g) c r) = iset_window (iset_window_blk (fst (lv_pre s c r)) wb) g.
+  Proof. intros. eapply fst_of. apply lv_pre_fresh. Qed.
+  Lemma lv_pre_fresh_snd : forall s c r wb g, snd (lv_pre (iset_window (iset_window_blk s wb) g) c r) = snd (lv_pre s c r).
+  Proof. intros. eapply snd_of. apply lv_pre_fresh. Qed.
+  Lemma w_s_mk : forall a b c, w_s (mkW a b c) = a.
+  Proof. reflexivity. Qed.
+  Lemma w_c_mk : forall a b c, w_c (mkW a b c) = b.
+  Proof. reflexivity. Qed.
+  Lemma lvw_s : forall w', w_s (lv_w w') = fst (lv_pre (w_s (lv_r w')) (w_c (lv_r w')) (w_r w')).
+  Proof.
+    intros w'. exact (w_s_mk (fst (lv_pre (s_rest (w_s w') (w_r w')) (c_rest (w_c w') (w_r w')) (w_r w')))
+                             (snd (lv_pre (s_rest (w_s w') (w_r w')) (c_rest (w_c w') (w_r w')) (w_r w'))) (w_r w')).
+  Qed.
+  Lemma lvw_c : forall w', w_c (lv_w w') = snd (lv_pre (w_s (lv_r w')) (w_c (lv_r w')) (w_r w')).
+  Proof.
+    intros w'. exact (w_c_mk (fst (lv_pre (s_rest (w_s w') (w_r w')) (c_rest (w_c w') (w_r w')) (w_r w')))
+                             (snd (lv_pre (s_rest (w_s w') (w_r w')) (c_rest (w_c w') (w_r w')) (w_r w'))) (w_r w')).
+  Qed.
+  Lemma leave_end : forall W X sv cv rv x10 x12 x18 ms,
+    ILVT W X (mkW sv cv rv) PC_LV_TOT x10 x12 (wz (ir_left rv)) x18 ms -> (W = ix_W X \/ W = ix_WF X) -> sub_fp (ix_W X) W -> ix_ok X ->
+    WINV (mkW sv cv rv) -> ATY sv -> PATG X (mkW sv cv rv) ->
+    ic_avail_in cv = ir_have rv -> ic_avail_out cv = ir_left rv -> ic_next_out cv = ir_put rv ->
+    ir_in rv = arr_len (ic_input cv) -> is_bits sv = ir_bits rv ->
+    0 <= ir_put rv <= Z.of_nat (length (ix_rest0 X)) -> (is_window_blk (fst (lv_pre sv cv rv)) <> None -> ix_hasw X = true) ->
+    0 <= ix_flush X <= 4 -> 0 <= ir_in rv < 2^32 -> 0 <= ir_have rv < 2^32 -> 0 <= ir_out rv < 2^32 -> 0 <= ir_left rv < 2^32 ->
+    - 2^31 <= ir_ret rv < 2^31 ->
+    evt usegs (IFIN W X (ret_model (ix_flush X) (wrap32 (ir_in rv - ir_have rv)) (wrap32 (ir_out rv - ir_left rv)) rv)
+                    (mkW (fst (lv_pre sv cv rv)) (snd (lv_pre sv cv rv)) rv)) ms.
+  Proof.
+    intros W X sv cv rv x10 x12 x18 ms H HWX HS XO H1 H2 H3 E1 E2 E3 E4 E5 B1 B2 B3 B4 B5 B6 B7 B8.
+    eapply evt_cut; [exact (leave_totG ADLER32 W X (mkW sv cv rv) x10 x12 x18 ms H HS XO H1 H2 H3 E1 E2 E3 E4 E5)|].
+    intros ms5 (dtz & x12' & x14' & D & H5).
+    exact (leave_tail W X (mkW (fst (lv_pre sv cv rv)) (snd (lv_pre sv cv rv)) rv) dtz x12' x14' ms5 H5 HWX XO D B1 B2 B3 B4 B5 B6 B7 B8).
+  Qed.
   Lemma top_noask : forall stop w' ms1,
     LPOST topX (stop, w') ms1 -> asked stop w' = false ->
     ir_in (w_r w') = arr_len (ic_input (w_c w')) -> - 2^31 <= ir_ret (w_r w') < 2^31 ->
@@ -351,18 +397,12 @@ Section TOP.
                    | rewrite Q6; exact Q8 | rewrite Q6; exact Q10 | rewrite Q6; exact Q9
                    | rewrite Q6; cbn [topX ix_rest0]; rewrite LR; lia | rewrite Q6; unfold lv_o in *; lia | unfold lv_o in *; lia ]. }
       intros ms4 (x10' & x12' & H4). rewrite Q6 in H4. unfold lv_o in H4.
-      eapply evt_cut.
-      { eapply (leave_totG ADLER32 (ix_WF topX) topX _ x10' x12' (wz (ir_bits (w_r w'))) ms4 H4 HSUBF XO HW2 HA2 HP2).
-        all: cbn [w_s w_c w_r].
-        all: first [ exact Q10 | exact Q9 | exact Q8 | rewrite Q11; exact HIN | exact Eb2 ]. }
-      intros ms5 (dtz & x12'' & x14'' & Hdtz & H5).
       eapply evt_mono.
-      { eapply (leave_tail (ix_WF topX) topX _ dtz x12'' x14'' ms5 H5 (or_intror eq_refl) XO Hdtz).
-        all: cbn [w_s w_c w_r topX ix_flush ix_rest0].
-        all: first [ intros _; exact HASW | rewrite LR; lia | lia | unfold lv_o in *; lia ]. }
+      { eapply (leave_end (ix_WF topX) topX _ _ _ x10' x12' (wz (ir_bits (w_r w'))) ms4 H4 (or_intror eq_refl) HSUBF XO HW2 HA2 HP2).
+        all: first [ exact Q10 | exact Q9 | exact Q8 | rewrite Q11; exact HIN | exact Eb2 | intros _; exact HASW
+                   | cbn [topX ix_rest0]; rewrite LR; lia | cbn [topX ix_flush]; lia | lia | unfold lv_o in *; lia ]. }
       intros ms' H. exists (ix_WF topX). split; [right; split; [reflexivity| exact (top_hasw HASW)]|].
-      cbn [w_s w_c w_r topX ix_flush] in H. fold topX in H.
-      rewrite lv_pre_updw in H. cbn [fst snd] in H. rewrite Q7 in H. exact H.
+      rewrite lv_pre_updw_fst, lv_pre_updw_snd, <- lvw_s, <- lvw_c, Q7 in H. exact H.
     -
       eapply evt_cut.
       { eapply (leave_totG ADLER32 (ix_W topX) topX (lv_r w') x10 x12 (wz (ir_bits (w_r w'))) ms3 H3 HSUB0 XO HW1 HA1 HP1).
@@ -877,7 +917,7 @@ Qed.
         split; [exact POB|]. split; [exact G8|]. split; [exact POL|]. split; [exact PNP| intros _; discriminate].
       + unfold bk_ok. rewrite G10, G5. exact PBK.
   Qed.
-  Local Opaque updw_core iarr_u8_of lv_pre gwb. (* r14: the kernel check of top_ask_block_evt ran over 600 s; keep these folded *)
+  Local Opaque updw_core iarr_u8_of lv_pre gwb. (* keep these folded for the kernel check *)
   Lemma top_ask_block_evt : forall w' A junk m2 t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 (fj : list byte) x18c x21 x22 x23 x25 x26 t3 t4 t5 t6,
     WINV w' -> ATY (w_s w') -> PATG topX w' -> is_window_blk (w_s (lv_r w')) = None ->
     ix_ok (topX2 A m2) -> blk_ok A 32768 ->
@@ -915,18 +955,13 @@ Qed.
                  | rewrite Q6; exact Q10 | rewrite Q6; exact Q9 | rewrite Q6; cbn [topX2 ix_rest0]; rewrite LR; lia
                  | rewrite Q6; unfold lv_o in *; lia ]. }
     intros ms4 (x10' & x12' & x18' & H4). rewrite Q6 in H4.
-    eapply evt_cut.
-    { eapply (leave_totG ADLER32 (ix_WF (topX2 A m2)) (topX2 A m2) _ x10' x12' x18' ms4 H4 HSUBF2 XO2 HW3 HA3 HP3).
-      all: cbn [w_s w_c w_r].
-      all: first [ exact Q10 | exact Q9 | exact Q8 | rewrite Q11; exact HIN | exact Eb3 ]. }
-    intros ms5 (dtz & x12'' & x14'' & Hdtz & H5).
+    unfold s_fresh in H4.
     eapply evt_mono.
-    { eapply (leave_tail (ix_WF (topX2 A m2)) (topX2 A m2) _ dtz x12'' x14'' ms5 H5 (or_intror eq_refl) XO2 Hdtz).
-      all: cbn [w_s w_c w_r topX2 ix_flush ix_rest0 ix_hasw].
-      all: first [ intros _; reflexivity | rewrite LR; lia | lia | unfold lv_o in *; lia ]. }
-    intros ms' H. cbn [w_s w_c w_r topX2 ix_flush fin_rc] in H |- *. fold (topX2 A m2) in H.
-    rewrite lv_pre_updw in H. cbn [fst snd] in H. unfold s_fresh in H. rewrite lv_pre_fresh in H. cbn [fst snd] in H.
-    rewrite Q7 in H. exact H.
+    { eapply (leave_end (ix_WF (topX2 A m2)) (topX2 A m2) _ _ _ x10' x12' x18' ms4 H4 (or_intror eq_refl) HSUBF2 XO2 HW3 HA3 HP3).
+      all: first [ exact Q10 | exact Q9 | exact Q8 | rewrite Q11; exact HIN | exact Eb3 | intros _; reflexivity
+                 | cbn [topX2 ix_rest0]; rewrite LR; lia | cbn [topX2 ix_flush]; lia | lia | unfold lv_o in *; lia ]. }
+    intros ms' H. cbn [fin_rc].
+    rewrite lv_pre_updw_fst, lv_pre_updw_snd, lv_pre_fresh_fst, lv_pre_fresh_snd, <- lvw_s, <- lvw_c, Q7 in H. exact H.
   Qed.
   Local Transparent updw_core iarr_u8_of lv_pre gwb.
   Lemma zi_step_eq : forall s_a0 x0 comprc0 gw ok ans s' zr ask,

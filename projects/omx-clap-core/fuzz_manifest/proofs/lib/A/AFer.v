@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 4 address literal(s) rewritten, module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -30,6 +32,8 @@ Open Scope Z_scope.
 Local Open Scope am_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma nth_error_last : forall {A} (l : list A) a, nth_error (l ++ [a]) (length l) = Some a.
 Proof. intros A l a. rewrite nth_error_app2 by lia. rewrite Nat.sub_diag. reflexivity. Qed.
 Lemma rev_last : forall {A} (l : list A) a, rev (l ++ [a]) = a :: rev l.

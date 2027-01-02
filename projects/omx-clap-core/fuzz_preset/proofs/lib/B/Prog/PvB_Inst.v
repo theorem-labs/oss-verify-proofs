@@ -28,6 +28,7 @@
    Rule 24: proves no function (kind: instance discharge). Numerals: 0, 10, 12, 64 are LENGTH / class numbers of the
    hypothesis texts; 169 is the index of the strtod guard's GOT cell in B' YF0m.v Tfib_const_abs (YF0m.v:203 = 33 +
    169); no address is written (every image value is computed by vm_compute on the closed record). *)
+(* Modified by Theorem Labs, 2026-12: six commands that only wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -449,9 +450,3 @@ End i.
 Set Printing Implicit. Unset Printing Notations.
 About pvInst_step_PV.
 About pvInst_compose.
-Print Assumptions pvInst_A.
-Print Assumptions pvInst_D.
-Print Assumptions pvInst_X.
-Print Assumptions pvInst_N.
-Print Assumptions pvInst_compose.
-Print Assumptions pvInst_step_PV.

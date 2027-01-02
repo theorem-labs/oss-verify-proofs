@@ -13,12 +13,13 @@
    segment lemmas with the slot); LLVMFuzzerTestOneInput's walk is closed here modulo the five callee contracts. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require FrameProof.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require Import SlotInv LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require memchr_c memchr memcpy_c memcpy strlen_c strlen
-  check_known_c check_row_c check_label_c fuzz_catalogue_row_c reac_box_pin_parse_c pin_mid PinSlot.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require memchr_c memchr memcpy_c memcpy strlen_c strlen check_known_c
+  check_row_c check_label_c fuzz_catalogue_row_c reac_box_pin_parse_c pin_mid PinSlot.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog.Seg Require E01 M01 X01.
 From OSSVerify.reac_pw.fuzz_pin Require Statements.
 

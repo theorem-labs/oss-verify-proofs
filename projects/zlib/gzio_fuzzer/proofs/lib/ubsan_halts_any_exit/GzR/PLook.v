@@ -401,10 +401,10 @@ Proof.
   split; [exact GH|]. split; [exact ZS|].
   split.
   { destruct Hf as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9).
-    refine (conj _ (conj _ (conj _ (conj F4 (conj F5 (conj F6 (conj _ (conj _ _)))))))).
+    refine (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ _)))))))).
     - intros H. exfalso. apply H. reflexivity.
     - intros [H _]. exfalso. apply H. reflexivity.
-    - intros [H _]. exfalso. apply H. reflexivity.
+    - intros [H _]. exfalso. apply H. reflexivity. - exact F4. - exact F5. - exact F6.
     - intros H. exfalso. apply H. reflexivity.
     - intros [H _]. exfalso. apply H. reflexivity.
     - (* size 0, and pl_gb sets next_in = NULL (SrcIn 0) and avail_in = 0 *)
@@ -445,10 +445,10 @@ Proof.
   split; [exact GH|]. split; [exact ZS|].
   split.
   { destruct Hf as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9).
-    refine (conj _ (conj _ (conj _ (conj F4 (conj F5 (conj F6 (conj _ (conj _ _)))))))).
+    refine (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ _)))))))).
     - intros _. exists i. split; reflexivity.
     - intros _. exists o. split; reflexivity.
-    - intros _ H. exfalso. exact (H Hmd Hh).
+    - intros _ H. exfalso. exact (H Hmd Hh). - exact F4. - exact F5. - exact F6.
     - intros H. exfalso. apply H. reflexivity.
     - intros (_ & Hw & _). exfalso. cbn [g_mode] in Hw. rewrite Hmd in Hw. unfold GZ_READ, GZ_WRITE in Hw.
       discriminate Hw.

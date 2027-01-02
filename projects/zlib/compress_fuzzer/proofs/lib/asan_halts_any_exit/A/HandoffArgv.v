@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma e_argv1w_vars, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs StackLayout.
@@ -49,8 +50,6 @@ Proof. split; reflexivity. Qed.
 Lemma e_str0_vars : forall b : bool, expr_vars_lt NX0 (e_str0 (rseq_z b)) = true /\ ev_only (e_str0 (rseq_z b)) = true.
 Proof. intros []; split; reflexivity. Qed.
 Lemma e_str1_vars : forall b : bool, expr_vars_lt NX0 (e_str1 (rseq_z b)) = true /\ ev_only (e_str1 (rseq_z b)) = true.
-Proof. intros []; split; reflexivity. Qed.
-Lemma e_argv1w_vars : forall b : bool, expr_vars_lt NX0 (e_argv1w (rseq_z b)) = true /\ ev_only (e_argv1w (rseq_z b)) = true.
 Proof. intros []; split; reflexivity. Qed.
 
 Lemma argc_vars : expr_vars_lt NX0 (EVar V_ARGC) = true /\ ev_only (EVar V_ARGC) = true.

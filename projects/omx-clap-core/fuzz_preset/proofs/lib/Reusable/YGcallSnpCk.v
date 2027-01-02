@@ -1,14 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the two CHECKS of YGcallSnp.v's snprintf row asnprintf_realizes_xrom. Image-free: no address,
    no image class instance.
 
    (a) asnprintf_cf_of_xrom: at ARx := ARcf segs B the text IMPLIES a Theorem Labs lane's cf twin sh_asnprintf_realizes_cf
        (FMsnprintfSharedCf.v:32-67, blob 878a56df57de, by path),
        at every format family, window, canary cells, image range, read-only ranges and pc, GIVEN THE READ-ONLY BRIDGE
-       snp_ro_bridge rlo rhi. A Theorem Labs lane's field aa_snprintf_cf (YGcfNames.v:443 / :469) at preset's
-       instance pa_snprintf_cf (CfApiPreset.v:91-94 there) states the earlier twin (blob d9695b89e004), whose
+       snp_ro_bridge rlo rhi. A Theorem Labs lane's field aa_snprintf_cf (YGcfNames.v:444 / :470) at preset's
+       instance pa_snprintf_cf (CfApiPreset.v:92-95 there) states the earlier twin (blob d9695b89e004), whose
        destination premise is amem_range8 d w; amem8_of_amem_range8 (FMsnprintfSharedCf.v:71) turns that premise into
        this twin's amem_range d (w + 8). Direction: text -> twin only. Two things differ, in the twin's favour or the
        text's:
@@ -25,7 +27,7 @@
        terms.
    (b) The stand-in a Theorem Labs lane uses today, PRW_S7bKit.asnprintf_esc_realizes_x (
        PRW_S7bKit.v:58-100), copied VERBATIM below as snp_esc_realizes_x with the one image name
-       STK_RT_PRINTF (PRH_Base.v:165, = 4 * ESTACK) made the parameter Kp: at Kp := STK_RT_PRINTF the copy and the
+       STK_RT_PRINTF (PRH_Base.v:228, = 4 * ESTACK) made the parameter Kp: at Kp := STK_RT_PRINTF the copy and the
        stand-in are the same term (`reflexivity`, scratch build against's file, 2026-10-29). The stand-in
        does NOT follow from the text:
        - its post keeps the WHOLE float state (c' = cfg_at .. at the caller's fx); the text's post (the shared top's)
@@ -109,7 +111,7 @@ End a.
 
 (* ---------------------------------------------------------------------------- *)
 (* (b) a Theorem Labs lane's stand-in, and what the text gives in its place.               *)
-(* a8's FF_preset (CfSnprintfPreset.v:34-42) with its image bounds as parameters *)
+(* a8's FF_preset (CfSnprintfPreset.v:35-43) with its image bounds as parameters *)
 Definition pf_esc_piece (p : pf_piece) : Prop :=
   match p with PLit _ | Pc | Px04 => True | _ => False end.
 Definition FF_esc (lo hi : Z) : fmt_fam := fun rd rs f ws T =>

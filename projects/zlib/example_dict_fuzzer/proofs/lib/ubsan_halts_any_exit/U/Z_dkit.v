@@ -1,13 +1,18 @@
-(* reloc-zl14c 711e707b5444d449a3e77d0a4b8de885 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit; the lemma arr_slice_length', which no proof uses, is taken out; a comment that says nothing
+   about the proof is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Z_kit.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep F_memcpy F_memset.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -185,7 +190,7 @@ Ltac io_open IO :=
   let a := fresh "IOi" in let b := fresh "IOo" in
   pose proof (io_ni _ _ _ _ IO) as a; pose proof (io_no _ _ _ _ IO) as b.
 
-Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib.Step.slia ::=
+Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Step.slia ::=
   first [ exact I | k1_zsep_fast
         | solve [ repeat (match goal with |- _ /\ _ => split end);
                   first [ exact I | k1_zsep_fast | lia | zsep ] ]
@@ -240,9 +245,6 @@ Ltac close_lens LENS :=
   let l8 := fresh in let l9 := fresh in let l10 := fresh in let l11 := fresh in let l12 := fresh in let l13 := fresh in
   destruct LENS as [l1 l2 l3 l4 l5 l6 l7 l8 l9 l10 l11 l12 l13];
   constructor; [exact l1| exact l2| exact l3| exact l4| exact l5| exact l6| exact l7| exact l8| exact l9| exact l10| exact l11| exact l12| exact l13].
-
-Lemma arr_slice_length' : forall {X} (a : parr X) ofs n, length (arr_slice a ofs n) = Z.to_nat n.
-Proof. intros. unfold arr_slice. apply arr_slice_nat_length. Qed.
 
 Ltac tr_groups MUf WMf :=
   lazymatch type of MUf with

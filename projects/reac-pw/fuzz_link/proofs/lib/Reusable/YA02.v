@@ -3,6 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the vvar/vDSO pair in the initial model and its reservations; the launch's ProcInput, mmap base and entry draw; the launch input with its SIGPIPE default free; the start-up nodes' CONFIG_RSEQ argument; the reserved tail past the image's segments and the maps kept clear of it; binary addresses; the launch's string area with the exec file name); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: in part made from reac-pw/fuzz_qdisc lib/Reusable/YA02.v,
+   SHA-256 4e64e7e1afac4f6d04c0c0ce7bf8fc3c63a658748dd4bdc7463a0a081d2bead5: the proofs about the start value of
+   [a_totsz] no longer count the kernel's own pair (vvar and vDSO), and [sum_sizes_app] and [resx_sum_bound], which only
+   they used, are taken out; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments taken out. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -156,7 +162,7 @@ Let L1 := Z.of_nat (length (nth 1 argv [])).
 (* the plan's CONFIG_RSEQ flag as 0 or 1: YK09's [rseq_z] at the free field *)
 Let RZ := rseq_z rseq.
 (* [StackLayout.block_items mod 2]: STACK_ROUND's 8-byte gap, in words.  This is
-   the plan's variable [V_G] at index 9 (YK09.v:2273-2282). *)
+   the plan's variable [V_G] at index 9 (YK09.v). *)
 Let G := Z.of_nat (block_items argv envp mod 2).
 (* V_W CHANGED MEANING, not merely value.
      OLD  W := (|bsb| - 16 - (8*argc + 8*envc + 184)) / 8
@@ -168,7 +174,7 @@ Let G := Z.of_nat (block_items argv envp mod 2).
    because the strings moved ABOVE the random bytes.  The old formula is not
    stale, it is FALSE. *)
 Let W := Z.of_nat (block_pad_len rseq sp top argv envp execfn).
-(* argv[0]'s first byte.  YK0h.v:281-283 has
+(* argv[0]'s first byte.  common/Reusable/YK0h.v has
    [cat_string_off = block_head_size + block_pad_len], so this IS the model's
    [usp + CHEAD + W]. *)
 Let STR0 := usp + Z.of_nat (cat_string_off rseq sp top argv envp execfn).
@@ -313,7 +319,7 @@ Proof. pose proof pad_bounds_Z. pose proof pad_eq. lia. Qed.
    whose [arch_align_stack] pad is near 4095 bytes lays a block longer than the
    span, and the span says nothing about the strings' NULs or the exec file name.
    Its replacement is the EQUALITY [length_entry_stack_image_launch]
-   (75d69e00 Common/PropExec.v:2534), vendored at YK11.v:2091. *)
+   (75d69e00 Common/PropExec.v:2534), vendored in common/Reusable/YK11.v. *)
 Lemma length_bsb_eq : Z.of_nat (length bsb) = stack_image_size sp top.
 Proof.
 unfold bsb, stack_image_size.
@@ -505,7 +511,7 @@ Qed.
 (* STATEMENT CHANGED, old beside new:
      OLD  uE E0 e_atr8 = usp / 8 + argc + envc + W
      NEW  uE E0 e_atr8 = usp / 8 + argc + envc + G
-   The plan's [e_atr8] reads [EVar V_G] where it read [EVar V_W] (YK09.v:2296),
+   The plan's [e_atr8] reads [EVar V_G] where it read [EVar V_W] (YK09.v),
    because the quantity it bounds is the shadow of the argument block below the
    random bytes -- the auxv size cancels out of it, which is why it is the one
    expression of this family that takes no [r].  [W] and [G] are no longer
@@ -554,10 +560,6 @@ m_halted model0 = None /\ m_fds model0 = fds_std /\ m_tid model0 = None
 /\ vm_limit (m_vmmaps model0) = LIMIT /\ vm_brk (m_vmmaps model0) = brk0 /\ vm_start_brk (m_vmmaps model0) = brk0
 /\ vm_mmap_base (m_vmmaps model0) = mbase /\ eager_used model0 = 0.
 Proof. unfold model0. repeat split; try reflexivity. apply vm_reserved_init_model. Qed.
-Lemma sum_sizes_app : forall l1 l2, APSG.sum_sizes (l1 ++ l2) = APSG.sum_sizes l1 + APSG.sum_sizes l2.
-Proof.
-induction l1 as [|iv l1 IH]; intro l2; cbn [app APSG.sum_sizes]; [lia|]. rewrite IH. lia.
-Qed.
 (* LPS 727298f3: [cs_ok]'s [co_rdr].  The launch input of this Section spells its
    channel-reader flag [true] ([inp] above), so the initial model's flag is a
    computation on that input, not an assumption: [Run.valid_input]'s own conjunct
@@ -598,18 +600,6 @@ destruct (Z.ltb_spec (VTOP - vdso_len (in_kernel inp)) page_size) as [Hsmall|Hba
     unfold KHI, vdso_len, vdso_vvar_pages, page_size,
       mmap_base_min, mmap_base_max, sp_window_hi in *; lia.
 Qed.
-Lemma resx_sum_bound : forall kb' vtop,
-  APSG.sum_sizes (vdso_reserved kb' vtop) <= resx_bytes.
-Proof.
-intros kb' vtop.
-pose proof (vdso_text_pages_pos kb'). pose proof (vdso_text_pages_le kb').
-pose proof (vdso_len_bounds kb').
-unfold vdso_reserved. cbv zeta.
-destruct (vtop - vdso_len kb' <? page_size); cbn [APSG.sum_sizes fst snd].
-- unfold resx_bytes. lia.
-- unfold vdso_len, vdso_vvar_pages, page_size in *.
-  rewrite !u64_lit by lia. unfold resx_bytes. lia.
-Qed.
 Lemma hid0_eq : forall a : word, hid0 a = (argH0 E0 a || negb (APSG.in_hull A (bv_unsigned a) || (TOP <=? bv_unsigned a)))%bool.
 Proof.
 intros a. unfold hid0, hid, vis. destruct model0_facts as (_&_&_&_&Hm&Hn&Hl&_). rewrite Hm. cbn [in_ivs existsb andb].
@@ -628,7 +618,7 @@ Qed.
    [max (top - stack_max_size) (mbase + guard_gap)], and [top > sp] always
    ([pad_eq] with [lstr_lo]), so [stack_window_lo > usp - 8388608] on every run --
    no hypothesis recovers the old window.  [stack_window_depth] is
-   [stack_max_size - stack_window_reach] (YK1b.v:117-122, 6144513), which is what
+   [stack_max_size - stack_window_reach] (YK1b.v, 6144513), which is what
    [stack_window_lo_valid] bounds the fill by.  Consumers re-checked: [Mr0_below]
    and [stack_window_ok] below (both restated), and [atrandom_ok] /
    [rdn_Mr0_stack], which only ever apply it at or above sp. *)
@@ -644,7 +634,7 @@ fold SIMG. rewrite Hs. unfold stack_window_depth, stack_window_reach, stack_max_
 replace (Z.leb (stack_window_lo (in_kernel inp) mbase rdraw) (bv_unsigned a)) with true by (symmetry; apply Z.leb_le; lia).
 replace (Z.ltb (bv_unsigned a) (bv_unsigned sp)) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity.
 Qed.
-(* STATEMENT UNCHANGED at 8388608: [stack_window_lo_ge_sp] (YK1b.v:187) gives
+(* STATEMENT UNCHANGED at 8388608: [stack_window_lo_ge_sp] (YK1b.v) gives
    [sp - stack_max_size <= stack_window_lo], so nothing BELOW the old window is
    filled either.  Only the filled side shrank. *)
 Lemma FULL0_low : forall a : word, bv_unsigned a < usp - 8388608 -> FULL0 a = None.
@@ -765,7 +755,7 @@ Qed.
      OLD  (0 <= i <= 9) -> ..
      NEW  (0 <= i <= 26 + 2 * RZ) -> ..
    Same two reasons as [auxv_word_ok]; the plan claims pair [26 + 2 * r]
-   (YK09.v:2742), which 9 excludes at either build. *)
+   (YK09.v), which 9 excludes at either build. *)
 Lemma auxw_ok : forall i ty v,
 (0 <= i <= 26 + 2 * RZ) ->
 nth (Z.to_nat (2 * i)) AUXW (Z_to_bv 64 0) = Z_to_bv 64 ty ->
@@ -881,7 +871,7 @@ Qed.
      OLD  Hst : .. = usp + |bsb| - 16   NEW  .. = usp + CHEAD - 16
      OLD  Hu  : .. = usp + off          NEW  .. = usp + CHEAD - 16
    [snd (e_atrb RZ)] is [24 + AUXSZ RZ] because [e_atrandom] now adds the auxv's
-   own size (YK09.v:2295); no literal can be right at both builds, and the tie to
+   own size (YK09.v); no literal can be right at both builds, and the tie to
    the model's [auxv_size] is the hypothesis-free [AUXSZ_of]. *)
 Lemma atrandom_ok : kentry_ok segs E0 Mr0 (KBlob (SA (fst (e_atrb RZ)) (snd (e_atrb RZ))) (ELit 16) K_RND).
 Proof.
@@ -989,7 +979,7 @@ apply bv_eq. rewrite Hp, word_add_nat, u64_lit by (unfold CHEAD, usp in *; lia).
 pose proof u_e_atrandom as U. unfold uE in U. rewrite U. unfold CHEAD, usp. lia.
 Qed.
 (* AT_NULL, the one claimed pair whose index moves with the flag: pair [26 + 2*RZ]
-   (YK09.v:2742, [auxv_words_null] above).  A symbolic [nth] no [cbn] can reduce,
+   (YK09.v, [auxv_words_null] above).  A symbolic [nth] no [cbn] can reduce,
    so this is the one case split. *)
 Lemma auxv_null_ok : know_ok segs E0 Mr0 (auxw (26 + 2 * RZ) 0 (ELit 0)).
 Proof.
@@ -1093,7 +1083,7 @@ apply Forall_cons; [apply kr_ok; rewrite U2; lia|].
 apply Forall_cons; [apply kr_ok; unfold eaddz, uE; rewrite mkAlu_denot, edenot_lit, u_add64, u64_lit by lia;
 pose proof u_e_atrandom as U; unfold uE in U; rewrite U; rewrite Z.mod_small by lia; lia|].
 (* [KRange e_atr8 .. (0xFFFFFFFFFC5 - 4*r)]: [8 * e_atr8 = e_atrandom - 456 - 32*r]
-   (YA01.v:720), so the bound IS [usp + CHEAD <= 2^47].  [AUXSZ] unfolded only so
+   (YA01.v), so the bound IS [usp + CHEAD <= 2^47].  [AUXSZ] unfolded only so
    [lia] sees a linear term in [RZ]. *)
 apply Forall_cons; [apply kr_ok; rewrite u_e_atr8; unfold AUXSZ in *; lia|].
 apply Forall_cons; [apply kr_ok; rewrite u_e_sp0; lia|].
@@ -1255,9 +1245,7 @@ unfold model0. apply init_sp_ok_init_model. exact Hsp.
 - intros z Hz. exact Hz.
 - constructor.
 - constructor.
-- rewrite app_nil_r, sum_sizes_app, (if_sizes _ _ _ IMG).
-pose proof (resx_sum_bound (m_kernel model0) (vdso_top (m_vmmaps model0))).
-lia.
+- rewrite app_nil_r, (if_sizes _ _ _ IMG). lia.
 - constructor.
 - unfold escale. rewrite mkMd_denot. cbn [edenot]. apply bv_eq. rewrite u_mul64, u64_lit by lia.
 destruct uE0 as (_ & _ & _ & _ & _ & _ & U7). unfold uE in U7. cbn [edenot] in U7. rewrite U7.
@@ -1336,9 +1324,7 @@ unfold model0. apply init_sp_ok_init_model. exact Hsp.
 - intros z Hz. exact Hz.
 - constructor.
 - constructor.
-- rewrite app_nil_r, sum_sizes_app, (if_sizes _ _ _ IMG).
-pose proof (resx_sum_bound (m_kernel model0) (vdso_top (m_vmmaps model0))).
-lia.
+- rewrite app_nil_r, (if_sizes _ _ _ IMG). lia.
 - constructor.
 - unfold escale. rewrite mkMd_denot. cbn [edenot]. apply bv_eq. rewrite u_mul64, u64_lit by lia.
 destruct uE0 as (_ & _ & _ & _ & _ & _ & U7). unfold uE in U7. cbn [edenot] in U7. rewrite U7.
@@ -1381,9 +1367,7 @@ unfold model0. apply init_sp_ok_init_model. exact Hsp.
 - intros z Hz. exact Hz.
 - constructor.
 - constructor.
-- rewrite app_nil_r, sum_sizes_app, (if_sizes _ _ _ IMG).
-pose proof (resx_sum_bound (m_kernel model0) (vdso_top (m_vmmaps model0))).
-lia.
+- rewrite app_nil_r, (if_sizes _ _ _ IMG). lia.
 - constructor.
 - unfold escale. rewrite mkMd_denot. cbn [edenot]. apply bv_eq. rewrite u_mul64, u64_lit by lia.
 destruct uE0 as (_ & _ & _ & _ & _ & _ & U7). unfold uE in U7. cbn [edenot] in U7. rewrite U7.

@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0y.v for libdiginet/fuzz_decode; 3 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in the diagnostic providers; the Ubsan image import in the U twin; fpf_memchr's argv spelling and stack_tail_end at the call sites; auxv_bytes_range posed where the stack bound needs it); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0k and 11 other modules in place of removed files with the same code; Reusable.YK0h and 13 other modules in place of removed files that only loaded them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -16,10 +17,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YP0m YP
   YP0f YP04.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.libdiginet.fuzz_decode.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN3v YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i
   YN3b YL0v YL0k YL0p.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -57,7 +57,7 @@ pose proof (argc_bounds src0segs Ubsan_phdrs inp mbase Ubsan_init_pc sp brk rnd 
 (* `SP_HI` unfolds to an expression carrying `AUXV_BYTES (kb_rseq (in_kernel inp))`, which is
    an atom with no bound of its own, so `lia` cannot get from z_argv_fits to `< 2 ^ 64`.
    Posed exactly as libreac/fuzz_boxreg's already-ported YL0w/YL0x/YL0y pose it, and as
-   YL0n.v:57 and YN3e.v:259 pose it in this unit. *)
+   YL0n.v:57 and YN3e.v:258 pose it in this unit. *)
 pose proof (layout_facts src0segs Ubsan_phdrs inp mbase Ubsan_init_pc sp brk rnd Hsp Hva Hve Hvl Hlau) as L. pose proof (auxv_bytes_range (kb_rseq (in_kernel inp))) as ARL. unfold SP_LO, SP_HI in L.
 pose proof (z_argv_bounds src0segs Ubsan_phdrs inp mbase Ubsan_init_pc sp brk rnd Hsp Hva Hve Hvl Hlau 0 ltac:(lia)) as B0.
 pose proof (argv_no_nul src0segs Ubsan_phdrs inp mbase Ubsan_init_pc sp brk rnd Hsp Hva Hve Hvl Hlau 0 ltac:(lia)) as Hnul.

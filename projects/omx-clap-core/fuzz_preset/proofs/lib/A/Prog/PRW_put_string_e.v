@@ -3,6 +3,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ex_ws_x.v, with its module paths and module names changed; 1951 of its 2020 lines of code are new or changed and 807 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/PRW_put_string_base.v; 1189 of its 1333 lines of code are new or changed and 1876 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out; other line numbers in 1
+   comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset image A, slice S7b (WalkS7b.S7bPutString.PsEsc; #102 re-fit WalkS7bR.PutStringF.PsEscF): put_string's
    walk, the ESCAPE stretch, over PRW_put_string_base.v: from the escape join ps_esc (A 0x88518, the return of the run
    put) through the escape's write into u = F + 32 (__asan_memcpy of .str.20 / .str.19 / .str.21 for c = 9 / 10 / 13,
@@ -19,7 +24,7 @@
    instance snprintf_xrom_A (lib/A/PSnpSnpRoot.v:141, blob 4edc9be9a050 at the cut; first read at int102) provides: the format family FF_esc IMG_LO
    gcan (its FF_preset_x lo got at lo := IMG_LO, got := gcan; the two families have the same body), the window
    STK_RT_PRINTF (>= its 8160), the canary cells gcan -> can, the image range [IMG_LO, IMG_TOP) and the read-only
-   ranges ps_snp_cr (its PSnpPcom.PCM_CR, PSnpPcom.v:83-84: the same body over SEGS). SNPI is STATIC (ps_snp_img: image
+   ranges ps_snp_cr (its PSnpPcom.PCM_CR, PSnpPcom.v:85-86: the same body over SEGS). SNPI is STATIC (ps_snp_img: image
    facts about SEGS, B and the listing, no state; witness PRW_S7bWit.v s7bw_ps_snp_img). The facts the row asks of the
    CALL STATE are derived here from the laws: the canary cells (pe_canary, AR_laws_x field 16 alx_const_cells), the
    read-only ranges' view (pe_consts_view, ps_commonR's arodata_okP and field 16), the frame above the image range
@@ -74,7 +79,9 @@ Open Scope Z_scope.
 (* image A's generated numbers (PRH_Img.v) are the PrhImg the texts read *)
 #[local] Existing Instance prh_img_A.
 
-(* the row's float clause gives fregs_kept_x (YCbqG.v:26): it keeps every f register but f10 *)
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* the row's float clause gives fregs_kept_x (YCbqG.v:61): it keeps every f register but f10 *)
 Lemma pe_fk_of_row : forall f f' : YK11.FPState,
   (forall k : bv 5, bv_unsigned k <> 10 ->
      LinuxProcessSemantics.Riscv.Sem.reg_get (@YK11.fp_regs f') k =
@@ -175,7 +182,7 @@ Definition pe_u (X : psx) (pos : Z) (i : nat) (Wc : world SEGS) (memc : word -> 
     aview SEGS (w_H Wc) memc (x_F X pos + 32 + Z.of_nat j) = Some (nth j (WriterSpec.esc (nth i (x_bs X) 0) ++ [0]) 0).
 (* ---- the snprintf row's instance (a Theorem Labs lane's snprintf_xrom_A, lib/A/PSnpSnpRoot.v:141, blob 4edc9be9a050 at the cut) ----
    the row's read-only ranges: each non-writable segment of the image as (base, size). This is the body of the
-   instance's PSnpPcom.PCM_CR (PSnpPcom.v:83-84 there) over SEGS, so at PA := PI_prog_A it is that list. *)
+   instance's PSnpPcom.PCM_CR (PSnpPcom.v:85-86 there) over SEGS, so at PA := PI_prog_A it is that list. *)
 Definition ps_snp_cr : list (Z * Z) :=
   map (fun s : Segment => (Z.of_N (seg_base s), Z.of_N (seg_size s))) (List.filter (fun s => negb (seg_writable s)) SEGS).
 (* the STATIC image facts of the instance at the canary cells gcan -> can (no state: facts about SEGS, B's records and
@@ -982,7 +989,7 @@ Variables gcan can : Z.
 (* STATIC IMAGE FACTS of the row's instance (ps_snp_img above; witness at PI_prog_A / AD2l.TfibB with gcan / can :=
    AImgCells.A_GOT_STACK_CHK_GUARD / A_STACK_CHK_GUARD: PRW_S7bWit.v s7bw_ps_snp_img) *)
 Hypothesis SNPI : ps_snp_img gcan can.
-(* the engine's snprintf ROW (YGcallSnp.v :94 asnprintf_realizes_xrom, owner a Theorem Labs lane) at __wrap_snprintf's entry,
+(* the engine's snprintf ROW (YGcallSnp.v :99 asnprintf_realizes_xrom, owner a Theorem Labs lane) at __wrap_snprintf's entry,
    at the CURRENT float state, at the parameters a Theorem Labs lane's snprintf_xrom_A (lib/A/PSnpSnpRoot.v:141, blob
    4edc9be9a050 at the cut) provides: rlo / rhi := pa_relro_lo / pa_relro_hi, FF_esc IMG_LO gcan (its FF_preset_x lo got at
    lo := IMG_LO, got := gcan; 0x10000 <= lo and got <= A_GOT_canary hold at the instance), K := STK_RT_PRINTF
@@ -1240,7 +1247,7 @@ assert (HJ2 : AJR (wle' SEGS RZ_cf) (STK_put_string + x_d X) (x_sp X + x_d X) (x
   - lia.
   - exact Hfrs.
   - exact HQT.
-  - (* the cut's ajournal_x_after_write (YCbqG.v 219748197d6b :734): the wild depot is kept *)
+  - (* the cut's ajournal_x_after_write (YCbqG.v 219748197d6b :735): the wild depot is kept *)
     reflexivity. }
 assert (KK0 : forall a, 0 <= a < 2 ^ 64 -> ~ (x_R X - STK_RT_PRINTF <= a < x_R X) -> ~ (x_F X pos + 32 <= a < x_F X pos + 40) ->
   aview SEGS (w_H Wc) mem2 a = aview SEGS (w_H Wc) memc a).
@@ -1511,6 +1518,5 @@ End h.
 End f.
 End d.
 
-Print Assumptions ps_esc_run.
 About ps_esc_run.
 Set Printing All. Check ps_esc_run. Unset Printing All.

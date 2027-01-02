@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AD26.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AD26.v (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AD26.v was made and quote its ASan-build values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -68,11 +71,11 @@ Hypothesis Hargv : in_argv inp = [a0; p].
    [entry_stack_fits] is DROPPED rather than kept: [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED for this file: the old
    [Hfit] was consumed at exactly one site, the [rd0_dir_tfa] call in [tfib_dir_arm_at],
-   and only to feed that Prop's old [entry_stack_fits] premise, which YD1v.v:279-294 drops.
-   Firing control for that zero: the same query fires twice in YD2i.v (:264, :754), genuine
+   and only to feed that Prop's old [entry_stack_fits] premise, which YD1v.v:280-295 drops.
+   Firing control for that zero: the same query fires twice in YD2i.v (:265, :755), genuine
    direct consumptions, in a section that is not this one.
    [Hva] is now [valid_argv (in_argv inp)] rather than [valid_argv [a0; p]], matching both
-   YP08's own section hypothesis (YP08.v:486) and YD1v's Props, so [eassumption] discharges
+   YP08's own section hypothesis (YP08.v:494) and YD1v's Props, so [eassumption] discharges
    the YP08 section lemmas below; [Hargv] converts whenever the [[a0; p]] spelling is wanted. *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -82,7 +85,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:211-212): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -182,6 +185,8 @@ Lemma wvb_fs' : forall l mat (m : Model), m_fs (with_vm_backing l mat m) = m_fs 
 Proof. intros l mat m. destruct m; reflexivity. Qed.
 Lemma wvb_fds' : forall l mat (m : Model), m_fds (with_vm_backing l mat m) = m_fds m.
 Proof. intros l mat m. destruct m; reflexivity. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem m1_common : m_channel_reader md = true -> forall KB : TSet,
 (forall ws (W' : world tfibsegs) ms1 md1 ly' S' (pb : sptr),
 st_ok tfibsegs (havoc EL K_M1 ws) ss_rd0 (restrict (w_H W') ms1) ->

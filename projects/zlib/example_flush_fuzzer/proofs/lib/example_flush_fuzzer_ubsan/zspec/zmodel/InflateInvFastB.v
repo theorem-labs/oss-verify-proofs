@@ -1,12 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: lia's search for quotients is switched off in this file, which needs none;
+   `Proof using` keeps the variables of five statements. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms InflateGarbBase InflateGarbFast.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import InflateInv InflateInvRun InflateInvTab InflateInvFastA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
+(* [lia] need not look for quotients in this file. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Local Open Scope Z_scope.
 
 Ltac fred :=
@@ -80,7 +84,7 @@ Section Trip.
       /\ 0 <= b1 < 64 /\ 0 <= h1 < 2 ^ b1 /\ i <= i1 <= NI
       /\ 8 * i1 - b1 = 8 * i - b + code_bits here + (code_op here - 16)
       /\ 1 <= d1 <= 32768.
-  Proof.
+  Proof using NO32 Xinb.
     intros here i o h b l d op fr ob m TM O16 HB Bb Hh Hi BUD.
     pose proof (term_ok_DISTS _ _ TM) as (Hbits & [(O1 & V1 & V2 & O2) | (I64 & I16 & _)]); [| exfalso; exact (O16 I16)].
     destruct (op_base_tests (code_op here) ltac:(lia)) as (E16 & E64 & E32 & E240 & E15 & NZ).
@@ -119,7 +123,7 @@ Section Trip.
       fpull2_if x (mkF i o h b l d op fr ob) = mkF i1 o h1 b1 l d op fr ob
       /\ 0 <= b1 < 64 /\ 0 <= h1 < 2 ^ b1 /\ i <= i1 <= NI /\ 15 <= b1
       /\ 8 * i1 - b1 = 8 * i - b /\ h1 mod 2 ^ b = h /\ (b1 = b \/ b1 < 31).
-  Proof.
+  Proof using NO32 Xinb.
     intros i o h b l d op fr ob Bb Hh Hi BUD. unfold fpull2_if. fred.
     destruct (Z.ltb_spec b 15) as [L|L].
     - destruct (fpull_eq x i o h b l d op fr ob ltac:(lia) ltac:(lia) Hh ltac:(apply Xinb; lia)) as [-> R2].
@@ -142,7 +146,7 @@ Section Trip.
       /\ 0 <= b1 < 64 /\ 0 <= h1 < 2 ^ b1 /\ i <= i1 <= NI /\ 15 <= b1
       /\ 8 * i1 - b1 = 8 * i - b + code_bits here + (code_op here - 16)
       /\ 3 <= l1 <= 258.
-  Proof.
+  Proof using NO32 Xinb.
     intros here i o h b l d op fr ob m TM O16 HB Bb Hh Hi BUD.
     pose proof (term_ok_LENS _ _ TM) as (Hbits & [(O0 & _) | [(O1 & V1 & V2 & O2) | (I64 & I16)]]);
       [exfalso; rewrite O0 in O16; apply O16; reflexivity | | exfalso; exact (O16 I16)].
@@ -185,7 +189,7 @@ Section Trip.
     /\ match r with FCont _ => o + 1 <= f_out f' | FBreak _ md _ => md = BAD \/ md = TYPE end.
 
   Lemma TPOST_w : forall i o b c i' b' c' r, TPOST i' o b' c' r -> i <= i' -> 8 * i' - b' + c' >= 8 * i - b + c -> TPOST i o b c r.
-  Proof.
+  Proof using NO32.
     intros i o b c i' b' c' r (A & B & C & D & E & F) H1 H2. unfold TPOST.
     split; [exact A|]. split; [exact B|]. split; [exact C|]. split; [lia|]. split; [lia | exact F].
   Qed.
@@ -211,7 +215,7 @@ Section Trip.
       /\ obytes NO ob2 /\ 0 <= l2 < 2 ^ 32 /\ o2 + l2 = o + l /\ o <= o2
       /\ cps_ok x NO (mkF i1 o2 h1 b1 l2 d1 op2 fr2 ob2) (Z.to_nat l2)
       /\ src_ok x NO (mkF i1 o2 h1 b1 l2 d1 op2 fr2 ob2) l2.
-  Proof.
+  Proof using NO32 Xwinb Xwh Xwn Xwlen Xws32.
     intros i1 o h1 b1 l d1 opw fr ob OB Ho Hl Hol Hopw Hd. cbv zeta.
     assert (WS : x_wsize x <> 0) by lia. pose proof (Xwlen WS) as WL.
     unfold placeG, place. fred.

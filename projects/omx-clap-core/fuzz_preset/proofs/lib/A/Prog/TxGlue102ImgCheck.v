@@ -39,13 +39,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v; 1356 of its 1435 lines of code are new or changed and 732 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Tx102Glue.v, with its module paths and module names changed; 37 of its 65 lines of code are new or changed and 1407 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 (* fuzz_preset, the IMAGE CHECK of the #102 tx glue's per-instance image bounds, at image A' and at image B'.
    OWNER a Theorem Labs lane (K0 / S10's owner), a working branch. This file changes no other file.
    THE TEXT UNDER CHECK is the #102 tx glue that S10's #102 move cites (a Theorem Labs lane's ruling 19:36Z), taken by path, unchanged:
    - lib/A/Prog/Tx102Glue.v ec9d6e6a0914 (owner a Theorem Labs lane, lane BTxValueB): s10_src_img, the route of a read-only
      literal, under its Section hypotheses img_shadow_vis_x (:1041), img_box (:1044) and img_cf_box (:1045);
-   - lib/A/Prog/TxStr102Glue.v bff94397b16a (owner a Theorem Labs lane, lane TxStrBp): the same three (:528, :530, :531), and
-     pa_hi_ok (:486), cf_img_ok (:488) and pal_uar_img (:509); it passes the three to s10_src_img (:1271).
+   - lib/A/Prog/TxStr102Glue.v bff94397b16a (owner a Theorem Labs lane, lane TxStrBp): the same three (:529, :531, :532), and
+     pa_hi_ok (:487), cf_img_ok (:489) and pal_uar_img (:510); it passes the three to s10_src_img (:1272).
    Both from a Theorem Labs lane's INT102-READY commits: TxStr102Glue.v from
    Tx102Glue.v (the same two blobs as, where this check
    first took them). Every bound there is the instance's pa_lo / pa_hi or the CfImg's cf_img_lo / cf_img_top; none is

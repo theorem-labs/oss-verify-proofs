@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2027-01: the lemma ceil8_le, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -97,8 +98,6 @@ Proof.
   destruct (Z.eq_dec (bv_unsigned b) 0) as [E|NE]; [|lia].
   exfalso. apply NI. replace (Z_to_bv 8 0) with b; [exact Hb|]. apply bv_eq. rewrite E. reflexivity.
 Qed.
-Lemma ceil8_le : forall e E, E mod 8 = 0 -> e <= E -> e + (- e) mod 8 <= E.
-Proof. intros e E H1 H2. Z.div_mod_to_equations. lia. Qed.
 
 Section Pieces.
   Variables (sp : word) (argv envp : list (list byte)) (uid : word) (m : mem).

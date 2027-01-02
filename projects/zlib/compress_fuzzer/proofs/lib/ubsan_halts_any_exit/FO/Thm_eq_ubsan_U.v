@@ -2,10 +2,11 @@
 (** * FO.Thm_eq_ubsan_U — compress_fuzzer plain/UBSan equivalence, forced-only: the row
 
     [FO.Thm_eq_ubsan_fo.eq_ubsan_budgets_of] applied to the U side's closed program refinement
-    (over the issued UBSan link: the U side relocated, its failed check an unreachable leaf).
+    (over the issued UBSan link, where a failed check is an unreachable leaf).
     The one remaining premise is [TargetSafeR.NoCkFail], which the row discharges with
     [FO.NoCkStandIn.no_ckfail]. *)
 
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Once.PlainRun.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import ProofBase.

@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane): memnorm, the overlay normal form, as the start-up kit
    carries it, with the step lemmas each start-up step uses.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
 
    memnorm here has the body of YAjMemnorm.memnorm (= Lib.Mem.mem_inv /\ MemNorm.task_mem), written out over LPS
    only; YAkMemnormJ.v gives the conversion. WHY A SECOND COPY: YAjMemnorm.v requires lib/Lib/Mem.v, which requires
-   lib/Lib/PropExec.v, which exports lib/Lib/LiaTwx2.v, and LiaTwx2.v:187 redefines `lia` globally (Ltac lia ::=).
-   A kit file that requires YAjMemnorm gets that lia in every proof after the Require. Measured on a build VM: with
-   `Require YAjMemnorm` in YA0e.v, APSG.A_wf_allowA lost its five section arguments HS XN XE XB KC, and YA09.v's
+   lib/Lib/PropExec.v, which exports lib/Lib/LiaTwx2.v, and common/Lib/LiaTwx2.v redefines `lia` globally (Ltac lia
+   ::=). A kit file that requires YAjMemnorm gets that lia in every proof after the Require. Measured on a build VM:
+   with `Require YAjMemnorm` in YA0e.v, APSG.A_wf_allowA lost its five section arguments HS XN XE XB KC, and YA09.v's
    `Let vis_add_sound' := APSG.vis_add_sound SEGS A LIMIT TOP HS XN XE XB ...` failed (HS where top_ok TOP was
    expected). This file requires only libraries the kit (YA0e.v) already loads, so no kit proof changes.
 

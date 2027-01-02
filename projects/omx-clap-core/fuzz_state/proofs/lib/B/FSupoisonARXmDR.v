@@ -7,6 +7,10 @@
    at DMspec.acall_post_x's raw frame clause and the stack window DMiface.KSTACK_CF. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/DGif1dr.v, with its module paths and module names changed; 431 of its 512 lines of code are new or changed and 338 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 7 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_state image B: DIfaceR (lib/Reusable/DIfaceR.v) at the any-user-poison instance ARX_ARU, the premise H_difR_U
    of lib/B/FSReallocAG.v (a Theorem Labs lane, 2026-10-29).
 
@@ -25,10 +29,10 @@
      dbody := drain_body, QB := qloose, DRq := DGif1dr.DRq_cgif B, 16385 <= L24.
    It is built with Build_DIfaceR from four field lemmas, each the ARU twin of its AR source:
      dr_enqueue  [dr_enqueue_U]  twin of CLenqcgifRaw.dr_enqueue_cgif (CLenqcgifRaw.v:55) over CLenqcgif.di_enqueue_cgif
-                                 (CLenqcgif.v:476) and DGif1.enq_bridge_cgif (DGif1.v:1885);
+                                 (CLenqcgif.v:476) and DGif1.enq_bridge_cgif (DGif1.v:1887);
      dr_drain    [dr_drain_U]    twin of DGif1d.dr_drain_cgif (DGif1d.v:57) = DGif1df.tfib_drain_ok_cf (DGif1df.v:361);
-     dr_rchunk   [dr_rchunk_U]   twin of DGif1dr.dgif1_rchunk_cgif / dgif1_rchunk_walk (DGif1dr.v:422 / :372);
-     dr_cdealloc [dr_cdealloc_U] twin of DGif1dr.dgif1_cdealloc_cgif / dgif1_cdealloc_walk (DGif1dr.v:488 / :433).
+     dr_rchunk   [dr_rchunk_U]   twin of DGif1dr.dgif1_rchunk_cgif / dgif1_rchunk_walk (DGif1dr.v:423 / :373);
+     dr_cdealloc [dr_cdealloc_U] twin of DGif1dr.dgif1_cdealloc_cgif / dgif1_cdealloc_walk (DGif1dr.v:489 / :434).
 
    THE GAP: FOUR U-RAW CALLEE SPECS (premises of fs_difR_U).  Every DIfaceR field carries the raw frame acall_raw_x
    (DIfaceR.v:52-57: mem' x = mem x on the RAW memory).  a Theorem Labs lane's U twins (lib/B/FSupoisonAllocFK.v:42-122) end in
@@ -41,20 +45,20 @@
    leaf, the FK spec is this spec by conversion.
      [drain_leafRU]   FK.drain_leafU (FK.v:45-49) + raw at DSTACK.   AR source: DIfaceR.drain_leaf_raw_cf (DIfaceR.v:86,
                       over :73-79), proved by DGif1df.drain_arm_x (DGif1df.v:354); the walk's MEQs: YFgj.at_RETD (FIN_x,
-                      DGif1df.v:110), YFer.ATDR + DoRecycle's raw (EPI_x, DGif1df.v:263); U: FSupoisonAllocFdn.v:330
+                      DGif1df.v:110), YFer.ATDR + DoRecycle's raw (EPI_x, DGif1df.v:263); U: FSupoisonAllocFdn.v:975
                       (tfib_drain_okU, :916).
-     [cd_leafRU]      FK.cd_leafU (FK.v:72-79) + raw at KSTACK.      AR source: DGif1dr.cd_leafR (DGif1dr.v:119-124),
-                      proved by cdealloc_okR (:133), from YFgk.MEQ (:147); U: FSupoisonAllocFcd.v:187-195 (cd_post_mu).
-     [rcc_leafRU]     FK.rcc_leafU (FK.v:88-95) + raw at KSTACK.     AR source: DGif1dr.rcc_leafR (DGif1dr.v:125-130),
-                      proved by rchunkR (:323) over rchunk_primR (:162, YFgs.MEQ :177) and rchunk_secR (:301, YFg8.LINKD /
-                      YFgv.MEQP); U: FSupoisonAllocFcd.v:356-364 (rc_post_mu), FSupoisonAllocFrs.v.
+     [cd_leafRU]      FK.cd_leafU (FK.v:72-79) + raw at KSTACK.      AR source: DGif1dr.cd_leafR (DGif1dr.v:120-125),
+                      proved by cdealloc_okR (:134), from YFgk.MEQ (:147); U: FSupoisonAllocFcd.v:193-201 (cd_post_mu).
+     [rcc_leafRU]     FK.rcc_leafU (FK.v:88-95) + raw at KSTACK.     AR source: DGif1dr.rcc_leafR (DGif1dr.v:126-131),
+                      proved by rchunkR (:324) over rchunk_primR (:163, YFgs.MEQ :177) and rchunk_secR (:302, YFg8.LINKD /
+                      YFgv.MEQP); U: FSupoisonAllocFcd.v:365-373 (rc_post_mu), FSupoisonAllocFrs.v.
      [enq_leafRU]     FK.enq_leafU (FK.v:109-117) + raw at QSTACK.   AR source: CLenq.enq_leaf_x's raw clause
                       (CLenq.v:62-63), proved per arm by CLenqcgif.enq_room_xs / enq_hit_xs / enq_miss_xs (CLenqcgif.v:82,
                       :144, :218) from YFgp / YFgq / YFgr MEQ; U: FSupoisonAllocFeqR.v (the three arms' post transfers).
    (FK.dr_leafU's raw text, a working note, not in this delivery, item 2, is what a Theorem Labs lane needs to prove [tfib_drain_specRU]; no DIfaceR field
    reads DoRecycle directly, so it is not a premise here.)
 
-   ONE DIFFERENCE FROM THE AR SOURCES.  AR's cd / rcc raw frame (DGif1dr.v:123-124, :129-130) excludes the stack window
+   ONE DIFFERENCE FROM THE AR SOURCES.  AR's cd / rcc raw frame (DGif1dr.v:124-125, :130-131) excludes the stack window
    only; the U texts exclude ascratch (the window and the errno cells).  DIfaceR's dr_rchunk / dr_cdealloc exclude
    ascratch KSTACK_CF, so the fields still follow; DGif1dr.pres_lift reads the stack-only form, so [pres_lift_s] re-proves
    it for the ascratch form (the errno cells lie in the image, below the stack).
@@ -101,7 +105,7 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -130,7 +134,7 @@ Definition tfib_drain_specRU : Prop :=
     FK.drain_preU B ly X U W regs mem md ->
     amreal tfibsegs (drain_body X X) W (cfg_at tfibsegs A_Drain regs mem md) (drain_leafRU ly X U W regs mem md).
 
-(* CacheDealloc: FK.cd_leafU (FSupoisonAllocFK.v:72-79) + raw at KSTACK (DGif1dr.cd_leafR, DGif1dr.v:119-124). *)
+(* CacheDealloc: FK.cd_leafU (FSupoisonAllocFK.v:72-79) + raw at KSTACK (DGif1dr.cd_leafR, DGif1dr.v:120-125). *)
 Definition cd_leafRU (ly : alayout) (X : astate) (U : list (Z * Z)) (W : world tfibsegs) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (r : unit * astate) (W' : world tfibsegs) (c' : config) : Prop :=
   exists regs' mem' md',
@@ -146,7 +150,7 @@ Definition tfib_cdealloc_specRU : Prop :=
     FK.cd_preU B ly X c off U W regs mem md ->
     amreal tfibsegs (cache_dealloc c off X) W (cfg_at tfibsegs A_CDealloc regs mem md) (cd_leafRU ly X U W regs mem md).
 
-(* Recycle: FK.rcc_leafU (FSupoisonAllocFK.v:88-95) + raw at KSTACK (DGif1dr.rcc_leafR, DGif1dr.v:125-130). *)
+(* Recycle: FK.rcc_leafU (FSupoisonAllocFK.v:88-95) + raw at KSTACK (DGif1dr.rcc_leafR, DGif1dr.v:126-131). *)
 Definition rcc_leafRU (ly : alayout) (X : astate) (k : chunk) (U : list (Z * Z)) (W : world tfibsegs) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (r : unit * astate) (W' : world tfibsegs) (c' : config) : Prop :=
   exists regs' mem' md',
@@ -323,7 +327,7 @@ split.
   apply (stack_off_ush tfibsegs B ly S Up W mem md a HARU). lia.
 Qed.
 
-(* DGif1dr.pres_lift (DGif1dr.v:346) with the raw frame in the U texts' form: ascratch excluded, so the errno cells
+(* DGif1dr.pres_lift (DGif1dr.v:347) with the raw frame in the U texts' form: ascratch excluded, so the errno cells
    too; they lie in the image (ts_errno), below the stack (FSupoison.stk_kHighMemBeg). *)
 Lemma pres_lift_s : forall ly S S' (W W' : world tfibsegs) mem mem' md md' (regs : bvmap 5 word),
   AR tfibsegs B ly S W mem md -> AR tfibsegs B ly S' W' mem' md' -> wle W W' ->
@@ -349,7 +353,7 @@ split; [|exists b; rewrite E; exact Hb].
 destruct (w_H W' (Z_to_bv 64 a)) eqn:E'; [|reflexivity]. rewrite (WLE _ E') in Hn. discriminate.
 Qed.
 
-(* ---- dr_cdealloc: the twin of DGif1dr.dgif1_cdealloc_walk (DGif1dr.v:433-487) ---- *)
+(* ---- dr_cdealloc: the twin of DGif1dr.dgif1_cdealloc_walk (DGif1dr.v:434-488) ---- *)
 Lemma dr_cdealloc_U : tfib_cdealloc_specRU B -> dr_cdealloc_t B ARXU (aowned B) (DGif1dr.DRq_cgif B).
 Proof.
 intros CDR inst ly X its z zs W regs mem md PREX RX.
@@ -402,7 +406,7 @@ split; [exact (DGif1dr.RIx_cd_step_its _ _ _ _ _ _ _ _ _ _ _ RX CP)|]. split; [e
 intros a O. exact (proj1 (aowned_cd_same B ly _ _ _ _ X kBatchClass _ ns S' CP a) O).
 Qed.
 
-(* ---- dr_rchunk: the twin of DGif1dr.dgif1_rchunk_walk (DGif1dr.v:372-421) ---- *)
+(* ---- dr_rchunk: the twin of DGif1dr.dgif1_rchunk_walk (DGif1dr.v:373-422) ---- *)
 Lemma dr_rchunk_U : tfib_rchunk_specRU B -> dr_rchunk_t B ARXU (aowned B) (DGif1dr.DRq_cgif B).
 Proof.
 intros RCR inst ly X k ks zs cbp W regs mem md PREX RX.
@@ -476,8 +480,8 @@ Qed.
 
 (* ---- dr_enqueue: the twin of CLenqcgifRaw.dr_enqueue_cgif (CLenqcgifRaw.v:55-71) ---- *)
 
-(* The pre at the quarantined state: DGif1.enq_bridge_cgif (DGif1.v:1885) at the unpoisoned memories, then ARU
-   rebuilt there (FSupoisonARXmD's di_post_c argument, FSupoisonARXmD.v:765-803, for qx in place of qfin_c). *)
+(* The pre at the quarantined state: DGif1.enq_bridge_cgif (DGif1.v:1887) at the unpoisoned memories, then ARU
+   rebuilt there (FSupoisonARXmD's di_post_c argument, FSupoisonARXmD.v:768-806, for qx in place of qfin_c). *)
 Lemma enq_bridge_U : forall L24, 16385 <= L24 ->
   forall inst ly S W mem0 md0 p n tr k z hb1 sp0 (regs : bvmap 5 word) (mem : word -> option byte) mat,
   ARXU inst ly S W mem0 md0 -> rpre_dealloc_cgif S n -> fpreU tfibsegs B Up ly S W mem0 p n -> In (p, n) (blocks S) ->

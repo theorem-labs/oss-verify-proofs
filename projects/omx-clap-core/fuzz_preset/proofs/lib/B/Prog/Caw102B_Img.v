@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExUtf8RunB.v, with its module paths and module names changed; 116 of its 146 lines of code are new or changed and 664 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset lib/B, the #102 re-walk of check_as_written on image B' (lane CawA102R for B', a Theorem Labs lane): the
    INSTANCE WITNESS of every static image premise of the walk (the 16:45Z witness rule: an image premise counts only
    beside a lemma closed by vm_compute at the real image record), and the walk's top AT THE INSTANCE.
@@ -24,7 +25,7 @@
    BASE OF RECORD: the kit's cut (text lib/A/PRH_FnCheck.v c40cf3fdcd2a
    :832-902), this row's lib/B/Prog/Caw102B.v (its statements); INT102-READY (prepared at batchprep
    on the batch kit's tip). WHAT CHANGED and why: the text lost the run-word list DW, so caw_B_top_inst
-   quantifies over CTX0 only; the room counts are the text's own entry premises (:862-863), so the named argument
+   quantifies over CTX0 only; the room counts are the text's own entry premises (:863-864), so the named argument
    CAW_CNT is no longer a premise of caw_B_top_inst. Every image premise is still closed here at PI_prog_B.
    The statics prh_pst are lib/B/PRH_ImgB.v 3216eca68342's prh_img_B (the #102 B' record, confirmed by a Theorem Labs lane 17:37Z).
    WHICH IMAGE: images.AsanUbsan is the build's pinned binary; this file is evidence for #102 B' only through the

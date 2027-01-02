@@ -1,21 +1,18 @@
 (* SPDX-License-Identifier: MIT *)
-(** * HaltsUFO — example_dict_fuzzer UBSan halts over the filtered run (twin of [Halts.halts_ubsan])
+(** * HaltsUFO: the UBSan build of example_dict_fuzzer halts, over the filtered run
 
-    [Halts.halts_ubsan] proved the may-fail statement over the lps patch-04 spec from the
-    UBSan build's program-tree refinement ([U.Impl_closed]) and the no-refusal fact
-    ([Spec.ProgNoEnomem.prog_no_enomem_any] at the source allocation limit).  [HaltsFO] moves the node
-    relation onto the filtered run and proves the plain build's forced-only core through
-    [HaltsFO.halts_core_of_impl]; the UBSan build takes the same route, with the same arguments as
-    [Halts.halts_ubsan]. *)
+    The program-tree refinement of the UBSan build ([U.Impl_closed]) and the no-refusal fact
+    ([Spec.ProgNoEnomem.prog_no_enomem_any] at the source allocation limit) give the forced-only core through
+    [HaltsFO.halts_core_of_impl]. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Image.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Image.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Stage.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit Require Import HaltsFO.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import ModelInv.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require ProgNoEnomem Unforced.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ModelInv.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require ProgNoEnomem Unforced.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_example_dict_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Zlib_iface Zlib_closed Impl_closed.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.

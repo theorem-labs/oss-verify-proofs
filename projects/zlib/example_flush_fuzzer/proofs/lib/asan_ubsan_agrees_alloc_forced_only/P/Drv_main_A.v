@@ -1,8 +1,8 @@
-(* reloc-r3 a9ba90e03c9c906cb32a746bb9575959 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemma ceil8_le, which no proof uses, is taken out; the faster step tactics
+   of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -99,8 +99,6 @@ Proof.
   destruct (Z.eq_dec (bv_unsigned b) 0) as [E|NE]; [|lia].
   exfalso. apply NI. replace (Z_to_bv 8 0) with b; [exact Hb|]. apply bv_eq. rewrite E. reflexivity.
 Qed.
-Lemma ceil8_le : forall e E, E mod 8 = 0 -> e <= E -> e + (- e) mod 8 <= E.
-Proof. intros e E H1 H2. Z.div_mod_to_equations. lia. Qed.
 
 Section Pieces.
   Variables (sp : word) (argv envp : list (list byte)) (uid : word) (m : mem).
@@ -108,8 +106,8 @@ Section Pieces.
   Hypothesis IMG : bytes_at psegs m usp (img_at sp argv envp uid).
   Hypothesis GEOM : launch_ok run_la sp (ed_top run_draw) argv envp run_execfn.
 
-  (* the old seven conjuncts in the old order, over P/InitMem's 727298f3 forms (the envp pointers and the two string
-     blocks are read by no caller of the walk; they still hold, so they are kept) *)
+  (* seven conjuncts over P/InitMem's forms (the envp pointers and the two string
+     blocks are read by no caller of the walk) *)
   Lemma stack_pieces :
     bytes_at psegs m usp (le8 (Z_to_bv 64 (argc argv))) /\
     bytes_at psegs m (usp + 8) (u64s (argv_ptrs (ed_top run_draw) argv envp run_execfn ++ [Z_to_bv 64 0])) /\
@@ -181,6 +179,7 @@ Ltac img_chunk0 NONE m A cs H :=
   | ].
 
 From Stdlib Require PrimString PrimInt63 Uint63.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Module PERF_HEX__.
 Import PrimInt63 Uint63.

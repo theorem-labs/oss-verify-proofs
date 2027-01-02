@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the decimal TFIB_TP literal 6132240 (cgif's 0x5d9210), which the relocation tool left unmoved, is fs's 6139696 (0x5daf30), as in fs's AFjd.v. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGjd.v (donor image sha256 64b53ff86172), with its module paths changed, names TfibSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The machine facts of the hit-k seed of the frame-generic Allocate walk (requests of 0..48 bytes), read from the
    view [AGif0cgif.hview] (no allocator model): the k twin of AGiz, over the k hub AGj6 (RZ = 16, NPv = max n 1).
 
@@ -330,6 +332,8 @@ Local Ltac h_reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi
 Local Ltac h_lit_region :=
 h_reg_intro; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0K_head_ok : Forall (region_ok tfibsegs E0 m0) (R_soG :: R_scrG :: R_slotG :: firstn 37 TAIL0KG).
 Proof using All.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9).
@@ -536,6 +540,7 @@ first [ apply off_img_high; tac
 | apply off_SB; unfold kStoreBlockSize; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0K_ok : Forall (region_ok tfibsegs E0 m0) REG0KG.
 Proof.
 pose proof HV as [HLY HIMG HTSD HCNT HVV HCONST HINST HCACHE HUNW HJUNK HCHUNK HSHADOW].

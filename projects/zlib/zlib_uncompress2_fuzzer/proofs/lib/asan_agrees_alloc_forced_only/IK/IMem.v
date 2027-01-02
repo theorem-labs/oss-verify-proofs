@@ -1,28 +1,35 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/IMem.v, SHA-256
+   ddba1b098ddebe677ccda1af109ef1b4a2be8f6fd6f584f6707fadfaa86c1bf6; names of files that are joined now; loads
+   ITableAddrs.v for the tables' addresses. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface InflateState.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim StoreOk ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import TSet ZStep ZMem ZPrune ZTac ZCall ZCallL ZArr IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require StoreOkAnd2More.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require ZStepAnd3More ZPrune
+  ZTac ZCall ZArrAnd2More IDefs ITableAddrs.
+Import ZStepAnd3More.TSet ZStepAnd3More.ZStep ZStepAnd3More.ZMem ZPrune ZTac ZCall ZArrAnd2More.ZCallL
+  ZArrAnd2More.ZArr IDefs ITableAddrs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Lemma disj_all_sub : forall rs a n a' n', disj_all a n rs -> a <= a' -> a' + n' <= a + n -> disj_all a' n' rs.
 Proof.
   induction rs as [|[lo len] rs' IH]; cbn; intros a n a' n' Hd H1 H2; [tauto|].
   destruct Hd as [X Y]. split; [lia_std | eapply IH; [exact Y | lia_std | lia_std]].
-Qed.
-
-Lemma mpost_mpostL : forall segs M M' lo1 hi1 lo2 hi2,
-  mpost segs M M' lo1 hi1 lo2 hi2 -> mpostL segs M M' [(lo1, hi1 - lo1); (lo2, hi2 - lo2)].
-Proof.
-  intros segs M M' lo1 hi1 lo2 hi2 [HA HW]. split; [| exact HW].
-  intros x Hx. cbn in Hx. destruct Hx as (H1 & H2 & _). apply HA; lia_std.
 Qed.
 
 Lemma mpost_mpostL1 : forall segs M M' lo hi,
@@ -102,15 +109,6 @@ Proof.
     [ exact HA | eassumption | lia_std | lia_std | eapply (disj_all_sub rs); [exact D | lia_std | lia_std] ]).
 Qed.
 
-Lemma st_rest_frame : forall cx st M a bs,
-  st_rest cx st M -> 0 <= c_p cx -> c_p cx + STATE_SIZE <= two64 -> 0 <= a -> 0 < Z.of_nat (length bs) -> a + Z.of_nat (length bs) <= two64 ->
-  (a + Z.of_nat (length bs) <= c_p cx + 12 \/ c_p cx + 168 <= a) ->
-  st_rest cx st (wbytes M (w64 a) bs).
-Proof.
-  intros cx st M a bs H Hp1 Hp2 Ha1 Hl Ha2 D. unfold st_rest, STATE_SIZE in *.
-  destruct H as (A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12 & A13 & A14 & A15 & A16 & A17).
-  repeat split; ((apply mem_u64_frame || apply mem_u32_frame); [assumption | unfold zdisj; lia_std]).
-Qed.
 Lemma st_rest_magreeL : forall cx st M0 M rs,
   magreeL M0 M rs -> st_rest cx st M0 -> 0 <= c_p cx -> c_p cx + STATE_SIZE <= two64 ->
   disj_all (c_p cx + 12) 156 rs -> st_rest cx st M.
@@ -120,16 +118,6 @@ Proof.
   repeat split;
     ((eapply mem_u64_magreeL || eapply mem_u32_magreeL);
     [ exact HA | eassumption | lia_std | lia_std | eapply (disj_all_sub rs); [exact D | lia_std | lia_std] ]).
-Qed.
-
-Lemma st_at_frame : forall cx st M a bs,
-  st_at cx st M -> 0 <= c_p cx -> c_p cx + STATE_SIZE <= two64 -> 0 <= a -> 0 < Z.of_nat (length bs) -> a + Z.of_nat (length bs) <= two64 ->
-  (a + Z.of_nat (length bs) <= c_p cx + 8 \/ c_p cx + 168 <= a) ->
-  st_at cx st (wbytes M (w64 a) bs).
-Proof.
-  intros cx st M a bs H Hp1 Hp2 Ha1 Hl Ha2 D. unfold st_at, st_rest, STATE_SIZE in *.
-  destruct H as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12 & A13 & A14 & A15 & A16 & A17).
-  repeat split; ((apply mem_u64_frame || apply mem_u32_frame); [assumption | unfold zdisj; lia_std]).
 Qed.
 
 Definition strm_at (cx : ictx) (st : ist) (M : mem) : Prop :=
@@ -152,17 +140,6 @@ Proof.
             | solve [eapply (disj_all_sub rs); [exact D2 | lia_std | lia_std]] ] ]).
 Qed.
 
-Lemma strm_at_frame : forall cx st M a bs,
-  strm_at cx st M -> 0 <= c_u cx -> c_u cx + 208 <= two64 -> 0 <= c_p cx -> c_p cx + STATE_SIZE <= two64 ->
-  0 <= a -> 0 < Z.of_nat (length bs) -> a + Z.of_nat (length bs) <= two64 ->
-  (a + Z.of_nat (length bs) <= c_u cx + 0 \/ c_u cx + 40 <= a) ->
-  (a + Z.of_nat (length bs) <= c_p cx + 96 \/ c_p cx + 108 <= a) ->
-  strm_at cx st (wbytes M (w64 a) bs).
-Proof.
-  intros cx st M a bs H Hu1 Hu2 Hp1 Hp2 Ha1 Hl Ha2 D1 D2. unfold strm_at, STATE_SIZE in *.
-  destruct H as (A1 & A2 & A3 & A4 & A5 & A6).
-  repeat split; ((apply mem_u64_frame || apply mem_u32_frame); [assumption | unfold zdisj; lia_std]).
-Qed.
 End WithSegs.
 
 End FXG.

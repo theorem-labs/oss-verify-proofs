@@ -3,8 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 1542 of its 1603 lines of code are new or changed and 390 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* pj_string 0x83e58 (pf.c:406-411), 49 instructions of fs.asan-ubsan (image B, sha256 5ac5ce0954f8...): the ASan walk
-   of the READER lane's B statement pj_string_spec (lib/B/FSH_Fn_reader.v:722, success form, statement unchanged), a
+   of the READER lane's B statement pj_string_spec (lib/B/FSH_Fn_reader.v:766, success form, statement unchanged), a
    symbolic walk of B's OWN code (decode table lib/B/FSW_pj_string_tbl.v over B's text 0x83e58 .. 0x83f1c).
 
    Rule 24: the function's released plain / ubsan proofs exist (lib/Prog/pj_string.v, lib/U/Prog); no
@@ -111,15 +115,15 @@ Section W. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}
 Variable B : asyms.
 Let LAWS : AR_laws tfibsegs B := AR_laws_ok tfibsegs B.
 (* owner S0 (lib/B/FSH_Rt.v fs_img_facts), proved once for build B's asyms: the image facts, the spec Section's IMG
-   (lib/B/FSH_Fn_reader.v:251) *)
+   (lib/B/FSH_Fn_reader.v:258) *)
 Hypothesis IMG : fs_img_facts tfibsegs B.
 (* owner S0 (lib/B/FSH_Base.v FsShadowSyms: B's GOT word 0x9fc10 and shadow-offset cell 0xa8438) *)
 Hypothesis HSS : FsShadowSyms B.
 (* owner RUNTIME / POISON-U: FSupoisonU's ARU form of the donor's __asan_memset contract, at fs.asan-ubsan's PC_memset
-   0x5222c (lib/B/FSH_Rt.v fr_memset; spec header lib/B/FSH_Fn_reader.v:90-92) *)
+   0x5222c (lib/B/FSH_Rt.v fr_memset; spec header lib/B/FSH_Fn_reader.v:95-97) *)
 Hypothesis fs_memset_realizesU : aintrin_realizesU tfibsegs B OSet PC_memset.
 (* owner ALLOC (a Theorem Labs lane): fuzz_strdup's contract (lib/B/FSH_Fn_alloc.v fuzz_strdup_spec, U form; spec header
-   lib/B/FSH_Fn_reader.v:81-83) *)
+   lib/B/FSH_Fn_reader.v:86-88) *)
 Hypothesis fs_fuzz_strdup : @fuzz_strdup_spec fx rc SK tfibsegs B.
 
 (* ---- user poison: an application byte is never a user-poisoned shadow byte ---- *)

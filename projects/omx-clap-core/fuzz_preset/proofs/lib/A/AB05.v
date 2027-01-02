@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for omx-clap-core/fuzz_preset's ASan image (ELF sha256 bff8519bbe3ea0e4) by the internal file gen_plan.py from proofs/cgif/cgif_file_fuzzer/lib/A/AB05.v: module paths changed, every code address moved by function pairing (pg-core the internal file port_core.py), one register_globals memset per registered global (59, read from asan_globals) plus one, and the instruction windows recomputed from the moved addresses. *)
 (* Modified by Theorem Labs, 2026-10-29: startup_plan_tfib_ranges regenerated for omx-clap-core/fuzz_preset's image (sha256 1be0f53d96cb9d6c) by tools/startup/gen_itab_text.py, the TEXT rule: one window per ELF executable section (SHF_EXECINSTR), .text [0x31374, 0xa09ec); the ELF section bounds, not the page-rounded segments of Asan.M.loaded_segments. The donor's 14 windows are not derivable from the donor's image; our rule covers them and is derived from ours. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges] is taken out, because the start-up run reads the
+   table of AB01rb.v now. *)
 (* Generator: tools/startup/gen_plan.py sha256 9a69304a61d3b3818a7addc4e66ace53b10a21f2924a1e40e9e773f44d987e73; image sha256 bff8519bbe3ea0e4d8edf35fa48015b5846960886633a77a5e9f86cb565bd590; staged AB05.v blob 6303b45ce2e8ea6fd54b0aa1b1516a761cff4be8; donor A/AB05.v blob e90544c9c9d6b79501c2bf73a56a0b9ba506fa15; map sha256 b7f893575970d8bb857fa1359c89aa16918491b255c066a157c02a4ae35de604. *)
 (* Generator: tools/startup/gen_itab_text.py sha256 09f9f09794827efce2faacf8ed859817179cb9d920b27d14757d7199b3c87664; image sha256 1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44; plan AB05.plan.v blob 79fdc71d4d32518aaf7f90afac86313359a663e8; donor image sha256 7093581aab040cfd94ed56f83bf44a37e6ec3c34db39cc57bf467e2949e870f0. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -7844,4 +7846,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x31374, 114078%nat)]%Z.

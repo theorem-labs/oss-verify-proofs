@@ -3,12 +3,15 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGioM.v (a working branch, file sha256 f4fd83e5ec40) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53; pin f8f98a95bc52); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin B (pinned fuzz_preset.asan-ubsan f8f98a95bc52, twin 3b5e1a099b53; this file) to B' (#102 pin d663f82d7f48, twin c90d4fa54d43) by the relocation route of record, frozen alreloc a5c53bb2bed4ad03 (a Theorem Labs lane's internal file alreloc.py.frozen-a5c53bb2bed4ad03), --assume-source, --resolve resolve-B102.txt (sha256 5cd2316e3413; internal record) (3 lines name this file); 2 numerals changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, full Allocate): the memnorm-kept twin of cgif's AGioE.alloc_sec_e (the SECONDARY arm
-   of the frame-generic Allocate contract): [alloc_sec_em] (:255) concludes MemnormT.alloc_leaf_em (ErrnoGcf.alloc_leaf_e plus
-   `memnorm mem -> memnorm mem'`, MemnormT.v:206) in place of ErrnoG.alloc_leaf_e, from AGioE's hypotheses (Section f, :244-253); this tree has no AGioE (cgif lib/AGioE.v, as history).
+   of the frame-generic Allocate contract): [alloc_sec_em] (:259) concludes MemnormT.alloc_leaf_em (ErrnoGcf.alloc_leaf_e plus
+   `memnorm mem -> memnorm mem'`, MemnormT.v:208) in place of ErrnoG.alloc_leaf_e, from AGioE's hypotheses (Section f, :245-254); this tree has no AGioE (cgif lib/AGioE.v, as history).
    rule 24: no function proved (kind: arm twin, frame corollary).
 
-   The proof (alloc_sec_w_em, :76-223) is cgif's AGioE.alloc_sec_w_e's (cgif lib/AGioE.v:73-212, as history), with AGk0MB.sec_arms_w_em (AGk0MB.v:676) for AGk0EB.sec_arms_w_e (AGk0EB.v:610) and the keep
+   The proof (alloc_sec_w_em, :77-224) is cgif's AGioE.alloc_sec_w_e's (cgif lib/AGioE.v:73-212, as history), with AGk0MB.sec_arms_w_em (AGk0MB.v:681) for AGk0EB.sec_arms_w_e (AGk0EB.v:615) and the keep
    carried through the leaf conversion (the virtual register file does not touch memory); the changed lines are marked
    (* memnorm *).  This tree has no AGioE.v, and lib/AU/AGio.v (AGio.alloc_sec_w / alloc_sec) is removed in this series, as history. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -58,7 +61,7 @@ Variable lpost : astate -> Prop.
 Variable dpost : Z -> alayout -> astate -> world tfibsegs -> list Z -> Z -> (word -> option byte) -> Prop.
 Variables (mtag stag : Z).
 Hypothesis IF : AGif0n.AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
-(* The widened bounds, this section's own (NMAXW / NOBW / ROOMW :62, premises HNW / HNOB / HROOM :63-65): the walk's own cap, the instance's grant-existence bound NOBW and
+(* The widened bounds, this section's own (NMAXW / NOBW / ROOMW :63, premises HNW / HNOB / HROOM :64-66): the walk's own cap, the instance's grant-existence bound NOBW and
    its room ROOMW (AGif4.AIfaceSw). *)
 Variables (NMAXW NOBW ROOMW : Z).
 Hypothesis HNW : NMAXW + 4 * 4096 <= 2 ^ 29.
@@ -175,7 +178,7 @@ assert (SEED : forall mb, st_ok tfibsegs (AGjm.E0 ly regs0 n tr idx res j0 j1 j2
     Hso Hbp Hinst HIO0 NrangeS Hidx Hres Hpres00 PSO0 PLEN0 HcfW regs HUo HU10 HU11 HU12 HU14
     (fun (_ : Z) (_ : word -> option byte) => True) B TS SVr Hj0 Hj1 Hj2 Hj3 Hj4 Hj5 Hj9 Hj6 Hj7 Hj8 Hi1 Hi2 Hi3). }
 (* The walk, over the virtual register file: the model's tree is the tick, the size check and the kernel's mmap
-   ask (ifs_shape), and AGk0MB.sec_arms_w_em (AGk0MB.v:676) runs the machine from Allocate's entry to its ret on both arms. *)
+   ask (ifs_shape), and AGk0MB.sec_arms_w_em (AGk0MB.v:681) runs the machine from Allocate's entry to its ret on both arms. *)
 assert (MAIN : amreal tfibsegs (mt n tr S) W (cfg_at tfibsegs A_Allocate regs mem md)
 (AGk0MB.alloc_leaf0_em B ARX AOX lpost TFIB_OOM inst ly S W regs0 mem md n)). (* memnorm *)
 { rewrite (Fsshape n tr S ltac:(lia) FP).

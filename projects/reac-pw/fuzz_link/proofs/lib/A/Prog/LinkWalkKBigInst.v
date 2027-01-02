@@ -109,6 +109,3 @@ End inst.
 About attr_text_aproof_pcapb.
 About nl_error_aproof_pcapb.
 About kernel_aproof_pcapb.
-Print Assumptions attr_text_aproof_pcapb.
-Print Assumptions nl_error_aproof_pcapb.
-Print Assumptions kernel_aproof_pcapb.

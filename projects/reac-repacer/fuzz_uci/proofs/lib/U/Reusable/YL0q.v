@@ -6,14 +6,17 @@
 (* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 4 other modules in place of removed files with the same code; Reusable.YK0h and 19 other modules in place of removed files that only loaded them; other line numbers in 3 comments. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader; other line numbers in 1 comment; 1 line number in comments corrected and 2
+   taken out. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.reac_repacer.fuzz_uci.images Require Import Ubsan.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06
-  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK0p YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YM05 YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
   YH03 YH02 YN3e YL07 YL01 YL08 YL0d YL0k YL0p.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -79,8 +82,8 @@ Hypothesis Hfits : entry_stack_fits sp [a0; path] (in_envp inp).
 Hypothesis HCO : cannot_open_hyp.
 Hypothesis Hcr : in_channel_reader inp = true.
 Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
-(* at this revision `read_cstr_of_rdn` (YK0p.v:306) and
-   `read_cstr_toolong_of_rdn` (YK0p.v:341) carry a THIRD premise, the user-address-space bound
+(* at this revision `read_cstr_of_rdn` (YK0p.v) and
+   `read_cstr_toolong_of_rdn` (YK0p.v) carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
    (YK0i.v:88-94 records the same repair for vfs_write's access_ok).  Every call below needs it
@@ -132,7 +135,7 @@ change (E0 _ _ _ _ _ _ _ _) with (E_main sp inp tid rnd) in H2. rewrite ?Hargv i
 (* the old `vm_compute; reflexivity` on this side condition normalises
    `sv_denot (E_main sp inp tid rnd) (SOff 3 0)` -- and since 08b1429 `E_main` is built from the
    whole ProcInput, so that is a vm_compute over an OPEN term and it is where this file's 8 GiB
-   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:210-215 is the
+   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:212-217 is the
    ported idiom for the same branch on the other arm: name argc with `ew3`, then the only
    computation left is on closed words. *)
 apply (st_ok_add_cond src0segs _ _ _ BC_EQ (SOff 3 0) (SLit 2)) in HS; [ | ].

@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemma FFL_intro, which no proof uses, is taken out; comments are brought up
+   to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -88,18 +89,6 @@ Definition FFX (f : ffs) (x1 x5 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27
           (wz (il_NI L + x_last xx)) (wz (il_NO L + x_end xx)) (wz (f_bits f))
           x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
      (ix_F X) (wz PC_FF_EXIT) (ix_fc X) None m (seg_rom psegs).
-
-Lemma FFL_intro : forall f pc x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m,
-  x2 = wz (ff_sp X) -> x3 = ix_gp X -> x4 = ix_tp X -> x5 = wz (-1) -> x6 = wz 14 ->
-  x8 = wz (win_addr L (is_window_blk s)) -> x9 = wz (cp_addr L (is_lencode s)) -> x10 = wz (il_S L) ->
-  x11 = wz (f_hold f) -> x12 = wz (il_As L) -> x13 = wz (il_NI L + f_in f) -> x14 = wz (il_NO L + f_out f) ->
-  x15 = wz (il_NI L + x_last xx) -> x16 = wz (il_NO L + x_end xx) -> x17 = wz (f_bits f) ->
-  x18 = wz (cp_addr L (is_distcode s)) -> x19 = wz (il_As L + 7160) -> x20 = wz (il_NO L + x_beg xx) ->
-  x22 = wz (x_lmask xx) -> x23 = wz (x_dmask xx) -> x24 = wz (win_addr L (is_window_blk s) + wrap32 (is_wnext s - 1) + 1) ->
-  x28 = wz 2 -> x29 = wz (is_wsize s) -> x30 = wz (is_whave s) -> x31 = wz (is_wnext s) -> F = ix_F X -> fc = ix_fc X ->
-  MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31) F (wz pc) fc None m (seg_rom psegs)
-  = FFL f pc x1 x7 x21 x25 x26 x27 m.
-Proof. intros. subst. reflexivity. Qed.
 
 Lemma FFL_intro2 : forall f pc y1 y7 y21 y25 y26 y27 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m,
   x1 = y1 -> x7 = y7 -> x21 = y21 -> x25 = y25 -> x26 = y26 -> x27 = y27 ->

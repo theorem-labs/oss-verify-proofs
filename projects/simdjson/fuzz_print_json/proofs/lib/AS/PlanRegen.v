@@ -1,4 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-12: regen is removed, since PlanWalk.v collects the join and hand-off states in one walk over the plan. *)
 (* Theorem Labs, 2026-11: the start-up certificate's recorded data made again in the build, at this
    port's model revision, by [check] itself (the method of cgif/cgif_file_fuzzer's PlanRegen.v and
    jsoncons/fuzz_bigint's PlanRegenK.v, for this unit's checker [AsanPlan.check]).
@@ -14,11 +15,9 @@
    per compaction depth ([F], depth 0 first), each a monotone step map read off the new run by a
    probe, never chosen.  The same pass puts in each [PVia]'s join state from [VJ].
 
-   2. [regen]: the join and hand-off states, collected by rerunning the check.  A [PVia] whose join
-   state is [JS_STOP] fails ([via_ok] wants 32 registers) and returns the state there; its join
-   state is then the join of its arms' end states ([merge]), which [PMerge] returns when it
-   refuses.  A [PHandoff] with no state returns the state there ([CErr 4]); a reached state the
-   recorded one does not cover returns it too ([CErr 3]) and the two are joined.
+   2. The join and hand-off tables.  PlanWalk.v fills them in one walk over the plan.  The join state of a [PVia] is the
+   join of its arms' end states ([merge]), which [PMerge] returns when it refuses; [merge] checks the arms again after
+   each refusal.
 
    A state made this way is a definition, not an assumption: the certificate that names it checks
    the plan again, and [check] must accept every state; a wrong state can only make it red. *)
@@ -161,40 +160,5 @@ Fixpoint merge (fuel : nat) (lo : nat) (runj : acs -> cres) (acc : option acs) :
           let e' := via_state lo e in
           merge f lo runj (Some (match acc with Some a => via_state lo (join_states a e') | None => e' end))
       | _ => (acc, r)
-      end
-  end.
-
-(* [run VJ HL] is the certificate's own check of the renumbered plan with join states [VJ] and
-   hand-off map [HL]; [arms j js lo cs ka] checks the arms [ka] of [PVia j] from [cs] under the
-   join context [check] builds there. *)
-Fixpoint regen (fuel : nat) (run : list (nat * acs) -> list (nat * acs) -> cres)
-    (arms : list (nat * acs) -> nat -> acs -> nat -> acs -> plan -> cres)
-    (VJ HL : list (nat * acs)) : list (nat * acs) * list (nat * acs) * cres :=
-  match fuel with
-  | O => (VJ, HL, CErr 0 PContra JS_STOP)
-  | S f =>
-      let r := run VJ HL in
-      match r with
-      | CErr 3 (PVia j _ lo ka _) cs =>
-          match hlookup VJ j with
-          | Some _ => (VJ, HL, r)
-          | None =>
-              match fst (merge 40 lo (fun js => arms HL j js lo cs ka) None) with
-              | Some js => regen f run arms (hupd j js VJ) HL
-              | None => (VJ, HL, r)
-              end
-          end
-      | CErr 3 (PMerge j) cs =>
-          match hlookup VJ j with
-          | Some a => regen f run arms (hupd j (join_states a cs) VJ) HL
-          | None => (VJ, HL, r)
-          end
-      | CErr 4 (PHandoff h) cs => regen f run arms VJ (hupd h cs HL)
-      | CErr 3 (PHandoff h) cs =>
-          match hlookup HL h with
-          | Some a => regen f run arms VJ (hupd h (join_states a cs) HL)
-          | None => (VJ, HL, r)
-          end
-      | _ => (VJ, HL, r)
       end
   end.

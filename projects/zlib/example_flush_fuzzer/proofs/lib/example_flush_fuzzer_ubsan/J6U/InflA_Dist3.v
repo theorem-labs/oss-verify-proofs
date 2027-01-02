@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas swrap32_mod32, mod64_mod32 and le4_BK, which no proof uses, are taken
+   out; the faster lia of WalkLia.v is loaded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import InflateGarbBase InflateInvTab.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -12,6 +14,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.D
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6S Require Import ISLayout InflMem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6U Require Import IS6 InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6 InflA_Match2 InflA_Match5. From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6U Require InflA_Distext3. Import OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6U.InflA_Distext3.InflA_Distext2. From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6U Require Import InflA_Distext3.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.J6U Require Import InflDec6.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -86,22 +89,6 @@ Qed.
 
 Lemma mod16_base : forall op, 16 <= op < 32 -> op mod 2 ^ 4 = op - 16.
 Proof. intros op H. symmetry. apply (Z.mod_unique_pos op (2 ^ 4) 1 (op - 16)); lia. Qed.
-Lemma swrap32_mod32 : forall x, swrap32 x mod 2 ^ 32 = x mod 2 ^ 32.
-Proof.
-  intros x. unfold swrap32, two31. rewrite wrap32_mod.
-  rewrite <- Zminus_mod_idemp_l. change (2^32) with 4294967296. rewrite Z.mod_mod by lia.
-  rewrite Zminus_mod_idemp_l. f_equal. lia.
-Qed.
-Lemma mod64_mod32 : forall x, (x mod 2 ^ 64) mod 2 ^ 32 = x mod 2 ^ 32.
-Proof.
-  intros x. change (2 ^ 64) with (2 ^ 32 * 2 ^ 32). rewrite Z.rem_mul_r by lia.
-  rewrite Z.mul_comm, Z.mod_add by lia. apply Z.mod_mod. lia.
-Qed.
-Lemma le4_BK : forall BK n, Z_to_le_bytes 4 (BK mod 2 ^ 64 + n) = Z_to_le_bytes 4 (swrap32 (BK + n)).
-Proof.
-  intros BK n. apply le4_eqm. rewrite swrap32_mod32. rewrite <- Zplus_mod_idemp_l, mod64_mod32, Zplus_mod_idemp_l. reflexivity.
-Qed.
-
 
 Lemma swrap32_smallv : forall x, - 2 ^ 31 <= x < 2 ^ 31 -> swrap32 x = x.
 Proof. intros x Hx. apply swrap32_id. exact Hx. Qed.

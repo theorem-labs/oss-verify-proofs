@@ -6,6 +6,10 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths and module names changed; 2256 of its 2344 lines of code are new or changed and 677 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_op4a: Lemma lc_op4a_ok : lc_op4a_stmt (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v), the
    segment OP4A of the image-A walk of fuzz_transport.asan's LLVMFuzzerTestOneInput: +0x48c .. +0xb08 of the listing
    lib/A/Prog/DgnTransportList.v (0x816f0 .. 0x81d6c), from the cut lc_st_arm cx op 4 to lc_st_subr (+0xb0c) or
@@ -73,7 +77,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -82,7 +86,7 @@ Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -428,7 +432,7 @@ Ltac op_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -683,7 +687,7 @@ op_reg HS (Z_to_bv 5 19) (Z_to_bv 64 (bv_swrap 32 q)) Q19
         rewrite Z.add_0_r, (zcanon_id q) by (unfold M64; lia); rewrite Z.mod_small by lia; apply op_zbv).
 assert (KR : forall r, acallee_saved r -> r <> 19 -> r <> 22 ->
   YK11.getr (ms_regs ms) (Z_to_bv 5 r) = YK11.getr regs (Z_to_bv 5 r)).
-{ lazymatch type of HS with OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex ?ssx (restrict ?Hh ?msx) =>
+{ lazymatch type of HS with OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex ?ssx (restrict ?Hh ?msx) =>
     pose proof (fun r => op_kr Ex regs [w64 q] (ss_regs ssx) _ r (fun m _ => eq_refl)
       (st_ok_restrict_reg segs Hh Ex ssx msx r HS)) as HKR end.
   intros r Hr. pattern r. revert Hr. revert r. apply op_saved_cases; intros H19 H22;
@@ -765,7 +769,7 @@ op_reg HS (Z_to_bv 5 11) (w64 0) Q11 ltac:(reflexivity).
 op_reg HS (Z_to_bv 5 12) (w64 224) Q12 ltac:(reflexivity).
 op_reg HS (1%bv : bv 5) (Z_to_bv 64 (BASE + O_R2)) Q1 ltac:(apply codeptr_val; exact HEI).
 assert (KR : forall r, acallee_saved r -> YK11.getr (ms_regs ms) (Z_to_bv 5 r) = YK11.getr regs (Z_to_bv 5 r)).
-{ lazymatch type of HS with OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex ?ssx (restrict ?Hh ?msx) =>
+{ lazymatch type of HS with OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex ?ssx (restrict ?Hh ?msx) =>
     pose proof (fun r => op_kr Ex regs [] (ss_regs ssx) _ r (fun m _ => eq_refl)
       (st_ok_restrict_reg segs Hh Ex ssx msx r HS)) as HKR end.
   intros r Hr. pattern r. revert Hr. revert r. apply op_saved_cases; apply HKR; vm_compute; reflexivity. }
@@ -947,7 +951,7 @@ op_reg HS (Z_to_bv 5 20) (w64 PG_GFN) Q20 ltac:(reflexivity).
 op_reg HS (1%bv : bv 5) (Z_to_bv 64 (BASE + O_R3)) Q1 ltac:(apply codeptr_val; exact HEI).
 assert (KR : forall r, acallee_saved r -> r <> 22 ->
   YK11.getr (ms_regs ms) (Z_to_bv 5 r) = YK11.getr regs (Z_to_bv 5 r)).
-{ lazymatch type of HS with OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex ?ssx (restrict ?Hh ?msx) =>
+{ lazymatch type of HS with OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex ?ssx (restrict ?Hh ?msx) =>
     pose proof (fun r => op_kr Ex regs [w64 gfn; w64 (F + 32)] (ss_regs ssx) _ r (fun m _ => eq_refl)
       (st_ok_restrict_reg segs Hh Ex ssx msx r HS)) as HKR end.
   intros r Hr. pattern r. revert Hr. revert r. apply op_saved_cases; intros H22;

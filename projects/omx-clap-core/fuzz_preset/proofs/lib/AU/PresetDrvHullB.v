@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset (asan-ubsan image B'), the END of row A18 of the COUNT meter
    (a Theorem Labs lane, lane CountDrvB; the asan twin is lane CountDrvA's lib/A/PresetDrvHullA.v): at every allocator call of
    the closed-walk driver the state meets a Theorem Labs lane's admission premise cf_hull_ok, stated by its two bounds (cf_hull_ok is
@@ -10,12 +12,12 @@
    drv_cf_hull_ok_drv, from A16's rp_count / rp_base, A17's nsec_run_prefix / tsec_run_prefix and sec_n_fits /
    sec_t_fits_exact, and A14's secs_steps_cf_holds); this file applies it at the B' driver's states.
    THE B' CALLS AND THEIR STATES (measured on this image's walk, lib/AU and lib/Reusable).
-   - The harness loop (lib/AU/PresetD1rBPf.v calls_loop_cf, :355-847): each harness call's allocator calls are at a
+   - The harness loop (lib/AU/PresetD1rBPf.v calls_loop_cf, :357-849): each harness call's allocator calls are at a
      position i of the model run, where the B' interface's clause PCB.iface_room_pos (= lib/Spec/PresetRoomPos.v
      iface_room_pos) holds: drv_cf_hull_ok_at_call_B. At a call's entry the clause is PCB.iface_room_at:
-     drv_cf_hull_ok_at_entry_B. Between two harness calls the loop makes NO allocator call: lib_reseat_cf (:481) and
-     the printf leaf (PF1 / PFN, :534 / :536; printf_post_cf keeps ARcf at the same state) keep S', and the next call
-     takes PCB.iface_room_at at os ++ [o] (:832); after the last call the loop only frees (FREEN :663 / FREE :678,
+     drv_cf_hull_ok_at_entry_B. Between two harness calls the loop makes NO allocator call: lib_reseat_cf (:482) and
+     the printf leaf (PF1 / PFN, :535 / :537; printf_post_cf keeps ARcf at the same state) keep S', and the next call
+     takes PCB.iface_room_at at os ++ [o] (:833); after the last call the loop only frees (FREEN :664 / FREE :679,
      then PresetD1rBt.tfib_main_tail_cf :762), and free_cf keeps both counts (A14 secs_free_step).
    - The driver before the loop: the first malloc(65536) from init_state (lib/AU/PresetD2runBPfM.v m1_common_cf,
      ss_m1 a0 = 65536 at main + 0x50, lib/Reusable/YD1t.v:48), each grow's malloc(2 cap) at main + 0xa8 and free of

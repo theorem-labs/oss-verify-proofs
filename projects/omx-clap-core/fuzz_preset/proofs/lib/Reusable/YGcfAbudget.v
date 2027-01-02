@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfAbudget.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfAbudget.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30: the cf budget's step lemmas (the ledger restatement, Main's decisions of record
    2026-10-30). ARcf's ledger conjunct is the raw `A_bytes (w_A W) <= abudget_cf S` at every state; abudget_cf
    (YG0ncf.v) counts prim_committed / 8 and the unit's hull term cf_hull (YGcfNames.v: preset sec_hulls_cf, cgif's
@@ -74,7 +75,7 @@ Section U. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : Cf
 
 (* ---------------------------------------------------------------------------- *)
 (* 3. The primary grants (item 3). prim_committed sums rg_mapped_user + rg_mapped_fa over the regions        *)
-(*    (YG01.v:219-220); a grant updates one region (set_region, YG00.v:215) by one map of 262144 bytes, so *)
+(*    (YG01.v:219-220); a grant updates one region (set_region, YG00.v:217) by one map of 262144 bytes, so *)
 (*    abudget_cf rises by the map and its exact shadow 262144 / 8 = 32768.                                 *)
 Lemma prim_fold_lupd : forall (rs : list region) i r0 r',
 nth_error rs i = Some r0 ->
@@ -238,7 +239,7 @@ pose proof (abudget_recycle_cf X X2 pre k post r off sm E E2 Hb Hn HL HZ HLen ES
 Qed.
 
 (* On wle (the world refunds only the map, wrefund, YFg8.v:76-77): the post world drops by at least LEN
-   (A_bytes_refund, YFfn.v:137), which is enough when the unit's cf_rec_drop is 0 there (preset). *)
+   (A_bytes_refund, YFfn.v:169), which is enough when the unit's cf_rec_drop is 0 there (preset). *)
 Lemma free_ledger_recycle_wle_cf : forall sg (W : world sg) X X2 pre k post r off sm,
 A_bytes (w_A W) <= abudget_cf X -> asecA ly X (w_A W) -> cf_rec_drop (sm_len sm) <= 0 ->
 st_chunks X = pre ++ k :: post -> st_chunks X2 = pre ++ post -> ck_beg k = PSec r off ->

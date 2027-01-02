@@ -4,6 +4,13 @@
 (* Modified by Theorem Labs, 2026-10: copied from cgif_file_fuzzer lib/A/AE2q.v with AE6k.v (mc_tail, section l), AE6l.v-AE6s.v and AE3c.v (section f) for libreac/fuzz_disco's __asan_memcpy called with the source equal to the destination: x = d in place of the disjointness premise, the branch at 0x520e0 taken past the overlap check, the musl memcpy source read through the bytes it has already written (src_read, rdn_bytes1); module paths; addresses. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/Rt/AcpySame.v, with its module paths and numbers changed; 760 of its 5870 lines of code are new or changed and 1151 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; 22 lemmas name the hypotheses of their section that they take, so that
+   their arguments stay the same; slow calls of lia get only the facts that they need; other line numbers in 1 comment.
+   *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* fuzz_state image A (fuzz_state.asan): __asan_memcpy (A 0x51d20, lib/A/FSH_Base.v PC_memcpy; AB1w
    tfib_A___asan_memcpy) under ARU (lib/A/FSupoison.v), for ANY set U of user-poisoned ranges (POISON-U lane; the
    statement is lib/A/FSupoisonU.v aintrin_realizesU OCpy, the FsRt field fr_memcpy of lib/A/FSH_Rt.v:121 and the
@@ -27,7 +34,7 @@
    FSupoisonAsanR.ro_regions_off + asan_memcpy_regions_off_ush (the walk's region condition, a named lemma, not a
    hidden premise); mc_tailU closes with FSupoison.ARU_frame / ARU_stack instead of al_frame / al_stack.
    The REAL(memcpy) call is AE6k's: `jalr` 0x51e18 through the cell 0xa1568 to musl memcpy 0x98a20 (AE6k MC_REAL =
-   AB1w tfib_A_memcpy, the musl one), closed by AE3c.v:2043 tfib_memcpy as in the AR walk.
+   AB1w tfib_A_memcpy, the musl one), closed by AE3c.v:2047 tfib_memcpy as in the AR walk.
    R2: every error branch of the walk is proved untaken by the walk itself, as in AE6k .. AE2q (st_ok_add_cond_neg on
    each branch condition toward a report; the SRr goal is reached only at the return). The arms (fs.asan, capstone
    5.0.7): overlap 0x51f2c (ReportStringFunctionMemoryRangesOverlap 0x578f4), size overflow 0x51ea0 / 0x51fe8
@@ -63,7 +70,7 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
 Module FSuR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoisonAsanR.
@@ -71,6 +78,8 @@ Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Section t.
 Variable B : asyms.
 Hypothesis LAWS : AR_laws tfibsegs B.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_tailU : forall ly S UP (W : world tfibsegs) regs mem md (regs1 : bvmap 5 word) (mem1 : word -> option byte) mat1 d x n,
 FSP.ecall_preU tfibsegs B ly S UP W regs mem md ->
 0 <= n < 2 ^ 32 -> 0 <= d -> d + n <= 2 ^ 63 -> 0 <= x -> x + n <= 2 ^ 63 ->
@@ -276,6 +285,8 @@ Hypothesis LAWS : AR_laws tfibsegs B.
 Hypothesis TB : TfibSyms B.
 Variables (ly : alayout) (S : astate) (UP : list (Z * Z)) (W : world tfibsegs) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (d x n : Z).
 Hypothesis HPRE : FSP.ecall_preU tfibsegs B ly S UP W regs mem md.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ARU of the real memory: ecall_preU's AR (which is of unpoison UP mem) with UP's two side conditions. *)
 Lemma HARU : FSP.ARU tfibsegs B ly S UP W mem md.
 Proof. destruct HPRE as ((HAR & _) & HOK & HPO). split; [exact HAR | split; [exact HOK | exact HPO]]. Qed.
@@ -347,7 +358,7 @@ Qed.
 Lemma shape_chunk : forall E ss ms r0 rest off i spv, st_ok tfibsegs E ss (restrict H ms) -> ss_mem ss = r0 :: rest ->
 YP09.r_base r0 = Some 2%nat -> bv_unsigned (ew E 2) = spv -> has_chunk ss off (SOff i 0) = true ->
 val_mem tfibsegs (mrestrict H (ms_mem ms)) (spv + off) 8 (bv_unsigned (ew E i)).
-Proof.
+Proof using Hd Hn Hx0 W ded des dud dus g0d g0s g1d g1s ged ges gud gus sp0.
 intros E ss ms r0 rest off i spv HS Hmem Hbase E2 Hc. unfold has_chunk in Hc. rewrite Hmem in Hc. apply existsb_exists in Hc as (c & Hin & Hc).
 apply chunk_is_sound in Hc. subst c.
 pose proof (st_ok_mem_ok tfibsegs E ss _ HS) as (_ & Hrs & _). cbn [ms_mem restrict] in Hrs. rewrite Hmem in Hrs.
@@ -537,7 +548,7 @@ Definition EnvD (ms : machine_state) (extra : list Z) : env := AE2y.Env (ms_regs
 Lemma EnvD_reg : forall ms extra i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew (EnvD ms extra) i = getr (ms_regs ms) r.
 Proof. intros. unfold EnvD. apply AE2y.Env_reg. assumption. Qed.
 Lemma EnvD_sv : forall ms extra j, (j < 10)%nat -> ew (EnvD ms extra) (32 + j) = Z_to_bv 64 (nth j SV 0).
-Proof.
+Proof using Hd Hn Hx0 ded des dud dus g0d g0s g1d g1s ged ges gud gus.
 intros ms extra j Hj. unfold EnvD. apply AE2y.Env_x. rewrite nth_error_app1 by (cbn; lia).
 apply nth_error_nth'. cbn. lia.
 Qed.
@@ -595,7 +606,8 @@ apply (FSuR.ro_regions_off B TB ly S UP W mem md (EnvD ms extra) (ms_mem ms) HAR
 - intros a Ha. apply MEQ. unfold kLowMemEnd in Ha. rewrite unsigned_lit_small by lia. unfold kHighMemBeg in Bhi. lia.
 Qed.
 Lemma entS0 : n = 0 -> st_ok tfibsegs (Env []) ssS0 (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 TB ded des dud dus g0d g0s g1d g1s ged ges gud gus.
+clear Hxn Hdn. (* so that lia does not use them *)
 intros Hn0. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 rewrite restrict_mkst_fx. unfold ssS0. unfold AE2y.Env. apply (entry_st_ok_full tfibsegs); change (Ereg regs (map (Z_to_bv 64) [])) with (Env []).
 - apply regs_ok_Ereg.
@@ -603,7 +615,8 @@ rewrite restrict_mkst_fx. unfold ssS0. unfold AE2y.Env. apply (entry_st_ok_full 
 - apply Forall_cons; [apply entS_stk | apply entS_ro].
 - apply pairwise_disjoint_of_extents. unfold stkS, icpt_rodata, ro_region, extent_of_region.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite (EnvS2 []). unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Bsp; lia).
 - split; [|split; exact I]. cbn [f_atoms atoms_ok factsS0]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite (EnvS2 []), (EnvS10 []), (EnvS11 []), (EnvS12 []), !unsigned_lit_small by lia.
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mod_1_r.
@@ -756,7 +769,8 @@ pose proof (st_ok_dropc EE _ _ HS3) as HSq. rewrite q0oA_canon in HSq. exact (CO
 Qed.
 Lemma entD1_0 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 0 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 0) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -790,7 +804,8 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -811,7 +826,8 @@ destruct Hr.
 Qed.
 Lemma entD1_1 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 1 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 1) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -837,15 +853,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -866,7 +888,8 @@ destruct Hr.
 Qed.
 Lemma entD1_2 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 2 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 2) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -892,15 +915,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -988,7 +1017,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_0_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -999,7 +1030,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_0_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_0_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -1029,7 +1061,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_0z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_0_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_0n_0)|].
@@ -1079,7 +1112,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr d / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0d; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (d + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1d; f_equal; f_equal; lia).
 destruct (hull_rdword H mem d n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem d n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem d n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (ED := EnvD ms0 [g0d; g1d; b1; q1; q2]).
 assert (EDreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED i = getr (ms_regs ms0) r) by (intros; apply EnvD_reg; assumption).
 assert (EDsv : forall j, (j < 10)%nat -> ew ED (32 + j) = Z_to_bv 64 (nth j SV 0)) by (intros; apply EnvD_sv; assumption).
@@ -1125,7 +1158,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_1_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -1136,7 +1171,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_1_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_1_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Hg0 Hh12; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -1166,7 +1202,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_1z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_1_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_1n_0)|].
@@ -1191,7 +1228,8 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_1n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma pathD1_2 : forall ms0 mat0, MIDP ms0 -> 1 <= n <= 64 -> g1d - g0d = 2 ->
 SRr tfibsegs W (mkCfg ms0 (with_vm_backing (m_vm_lazy md) mat0 md)) POSTc.
@@ -1262,7 +1300,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_2_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -1273,7 +1313,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_2_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_2_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -1303,7 +1344,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_2z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_2_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_2n_0)|].
@@ -1332,7 +1374,8 @@ destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | ex
 Qed.
 Lemma entD1_3 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 3 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 3) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -1358,15 +1401,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -1387,7 +1436,8 @@ destruct Hr.
 Qed.
 Lemma entD1_4 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 4 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 4) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -1413,15 +1463,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -1442,7 +1498,8 @@ destruct Hr.
 Qed.
 Lemma entD1_5 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 5 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 5) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -1468,15 +1525,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -1518,7 +1581,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr d / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0d; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (d + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1d; f_equal; f_equal; lia).
 destruct (hull_rdword H mem d n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem d n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem d n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (ED := EnvD ms0 [g0d; g1d; b1; q1; q2]).
 assert (EDreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED i = getr (ms_regs ms0) r) by (intros; apply EnvD_reg; assumption).
 assert (EDsv : forall j, (j < 10)%nat -> ew ED (32 + j) = Z_to_bv 64 (nth j SV 0)) by (intros; apply EnvD_sv; assumption).
@@ -1564,7 +1627,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_3_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -1575,7 +1640,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_3_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_3_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -1605,7 +1671,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_3z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_3_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_3n_0)|].
@@ -1630,7 +1697,8 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_3n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma pathD1_4 : forall ms0 mat0, MIDP ms0 -> 1 <= n <= 64 -> g1d - g0d = 4 ->
 SRr tfibsegs W (mkCfg ms0 (with_vm_backing (m_vm_lazy md) mat0 md)) POSTc.
@@ -1701,7 +1769,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_4_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -1712,7 +1782,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_4_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_4_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -1767,7 +1838,8 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_4n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma pathD1_5 : forall ms0 mat0, MIDP ms0 -> 1 <= n <= 64 -> g1d - g0d = 5 ->
 SRr tfibsegs W (mkCfg ms0 (with_vm_backing (m_vm_lazy md) mat0 md)) POSTc.
@@ -1792,7 +1864,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr d / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0d; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (d + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1d; f_equal; f_equal; lia).
 destruct (hull_rdword H mem d n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem d n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem d n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (ED := EnvD ms0 [g0d; g1d; b1; q1; q2]).
 assert (EDreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED i = getr (ms_regs ms0) r) by (intros; apply EnvD_reg; assumption).
 assert (EDsv : forall j, (j < 10)%nat -> ew ED (32 + j) = Z_to_bv 64 (nth j SV 0)) by (intros; apply EnvD_sv; assumption).
@@ -1838,7 +1910,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_5_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -1849,7 +1923,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_5_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_5_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -1879,7 +1954,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_5z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_5_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_5n_0)|].
@@ -1904,11 +1980,13 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_5n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma entD1_6 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 6 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 6) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -1934,15 +2012,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -1963,7 +2047,8 @@ destruct Hr.
 Qed.
 Lemma entD1_7 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 7 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 7) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -1989,15 +2074,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -2018,7 +2109,8 @@ destruct Hr.
 Qed.
 Lemma entD1_8 : forall ms b1 q1 q2, MIDP ms -> 1 <= n <= 64 -> g1d - g0d = 8 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; q1; q2]) (ssD1 8) (restrict H ms).
-Proof.
+Proof using HAM HAMX HDISJ HPRE HRA HRAX Hd Hdn Hn Hx0 TB.
+clear Hxn. (* so that lia does not use it *)
 intros ms b1 q1 q2 HM Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 pose proof HM as (Hms & M10 & M11 & M12 & M2 & M19 & M22 & M3 & M4 & M24 & M25 & M26 & M27 & MEQ & PRS & SAV). unfold MC_SCR in MEQ, PRS.
 set (EE := EnvD ms [g0d; g1d; b1; q1; q2]).
@@ -2044,15 +2136,21 @@ change (base_val EE (Some 42%nat)) with (bv_unsigned (ew EE 42)). rewrite E42, u
 split; [lia|]. split; [unfold kHighMemBeg in *; lia|]. split; [intros o Ho; exfalso; lia|].
 repeat apply Forall_cons; try apply Forall_nil.
 all: first
-[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by (unfold kHighMemBeg in *; lia); fold (mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
+[ apply chunk_ok_zero; intros i Hi; unfold mbyte; rewrite (MEM (g0d + 2147450880 + i)) by
+(unfold kHighMemBeg in *; (clear - Ht Bhi Bdn Hg1 Hi Hg0; lia)); fold
+(mbyte tfibsegs (mrestrict H mem) (g0d + 2147450880 + i));
 rewrite (AF0x.aview_byte H mem _ 0); [reflexivity|];
-rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:(lia) Hd); unfold SB; f_equal; lia
+rewrite <- (ra_granule_zero (aview tfibsegs H mem) d n (g0d + i) HRA ltac:((clear - Ht Hg0 Hg1 Hi; lia)) Hd); unfold SB;
+f_equal; (clear; lia)
 | eapply (chunk_ok_val tfibsegs EE _ g0d _ 1 (SOff 44 0) b1); [cbn [sv_denot]; rewrite E44, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | zside | zside |];
-apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by (unfold kHighMemBeg in *; lia); unfold kHighMemBeg in *; lia|];
-apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
+apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsigned_lit_small by
+(unfold kHighMemBeg in *; (clear - Ht Bdn Hg0 Hg1 Hk; lia)); unfold kHighMemBeg in *;
+(clear - Ht Bhi Bdn Hg1 Hk; lia)|];
+apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; (clear - Ht; lia) ].
 - apply pairwise_disjoint_of_extents. unfold stkD, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bdn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E42, E44, !unsigned_lit_small by lia.
@@ -2094,7 +2192,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr d / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0d; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (d + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1d; f_equal; f_equal; lia).
 destruct (hull_rdword H mem d n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem d n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem d n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (ED := EnvD ms0 [g0d; g1d; b1; q1; q2]).
 assert (EDreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED i = getr (ms_regs ms0) r) by (intros; apply EnvD_reg; assumption).
 assert (EDsv : forall j, (j < 10)%nat -> ew ED (32 + j) = Z_to_bv 64 (nth j SV 0)) by (intros; apply EnvD_sv; assumption).
@@ -2140,7 +2238,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_6_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -2151,7 +2251,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_6_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_6_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -2181,7 +2282,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_6z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_6_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_6n_0)|].
@@ -2206,7 +2308,8 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_6n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma pathD1_7 : forall ms0 mat0, MIDP ms0 -> 1 <= n <= 64 -> g1d - g0d = 7 ->
 SRr tfibsegs W (mkCfg ms0 (with_vm_backing (m_vm_lazy md) mat0 md)) POSTc.
@@ -2231,7 +2334,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr d / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0d; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (d + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1d; f_equal; f_equal; lia).
 destruct (hull_rdword H mem d n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem d n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem d n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (ED := EnvD ms0 [g0d; g1d; b1; q1; q2]).
 assert (EDreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED i = getr (ms_regs ms0) r) by (intros; apply EnvD_reg; assumption).
 assert (EDsv : forall j, (j < 10)%nat -> ew ED (32 + j) = Z_to_bv 64 (nth j SV 0)) by (intros; apply EnvD_sv; assumption).
@@ -2277,7 +2380,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_7_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -2288,7 +2393,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_7_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_7_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -2318,7 +2424,8 @@ clear HF7 HFr7.
 apply (finishD ED (ms_regs ms0) w1_7z_e0 ms7 mat7 HS7 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs ED _ _ BC_NE (RG w1_7_e3 15) (SLit 0) HS6 (eq_trans (br_hull ED 45 46 q1 q2 E45 E46 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W ED _ _ _ _ _ HS6' r_w1_7n_0)|].
@@ -2343,7 +2450,8 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_7n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma pathD1_8 : forall ms0 mat0, MIDP ms0 -> 1 <= n <= 64 -> g1d - g0d = 8 ->
 SRr tfibsegs W (mkCfg ms0 (with_vm_backing (m_vm_lazy md) mat0 md)) POSTc.
@@ -2414,7 +2522,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E45, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (w1_8_e2) ms3 _ 15%bv 15%bv 505731 h1 45 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr ED 42 g0d 2147450880 E42 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr ED 42 g0d 2147450880 E42 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bdn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bdn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -2425,7 +2535,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E46, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W ED (set_regs_pc w1_8_e2 [((15%bv : bv 5), SOff 45 0)] (ss_pc w1_8_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 46 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bdn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_SCR <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -2480,7 +2591,8 @@ clear HF8 HFr8.
 apply (finishD ED (ms_regs ms0) w1_8n_e1 ms8 mat8 HS8 eq_refl ltac:(vm_compute; reflexivity) EDreg EDsv M2 M10 M11 M12 M3 M4 M24 M25 M26 M27).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 Qed.
 Lemma entD2L : forall ms b1, MIDP ms -> 64 < n -> d + n <= kLowMemEnd - 1 -> aview tfibsegs H mem (SB + g1d) = Some b1 -> saddr_ok (d + n - 1) b1 ->
 st_ok tfibsegs (EnvD ms [g0d; g1d; b1; 0; 0; dud; ded; gud; ged]) ssD2L (restrict H ms).
@@ -2527,10 +2639,12 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkD, shregs2, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, E43, !unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Hrg Bhi Hg0 Hg1 Bsp Hd; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by
+(clear - Hd Hn64 Hrg Hx0 Bxn Hn Hg0 Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
@@ -2596,10 +2710,12 @@ apply (val_mem_frame H mem (ms_mem ms)); [intros k Hk; apply MEQ; rewrite unsign
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkD, shregs2, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E42, E43, !unsigned_lit_small by lia.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Bhi Bdn Hg0 Hg1 Bsp Hrg; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsD2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E42, E43, E44, E47, E48, E49, E50, !unsigned_lit_small by
+(clear - Hd Hn64 Bdn Hx0 Bxn Hn Hg0 Hrg Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [ rewrite (proj2 Hgu); rewrite Z.mul_comm; apply Z_mod_mult | rewrite (proj2 Hge); rewrite Z.mul_comm; apply Z_mod_mult
 | match goal with |- (?a - 2144) mod 16 = 0 => replace (a - 2144) with (a + (-134) * 16) by lia end; rewrite Z_mod_plus_full; exact Bal ].
@@ -2616,8 +2732,10 @@ match goal with |- sv_denot _ (sr_get ?a ?r) = sv_denot _ (sr_get ?b ?r2) =>
 let v := eval vm_compute in (sr_get a r) in change (sr_get a r) with v;
 let v2 := eval vm_compute in (sr_get b r2) in change (sr_get b r2) with v2 end;
 first [ reflexivity
-| apply U_inj; rewrite (U_add2 EE 10 12 d n E10 E12) by lia; symmetry; apply (U_atom EE 19 (d + n)); [subst EE; rewrite (EnvD_reg ms _ 19 19%bv eq_refl); exact M19 | lia]
-| cbn [sv_denot]; rewrite E12; subst EE; rewrite (EnvD_reg ms _ 22 22%bv eq_refl), M22, Z.add_0_r, Z_to_bv_bv_unsigned, unsigned_lit_small by lia; reflexivity ] |]).
+| apply U_inj; rewrite (U_add2 EE 10 12 d n E10 E12) by (clear - Hd Hn64 Hdn; lia); symmetry; apply
+(U_atom EE 19 (d + n)); [subst EE; rewrite (EnvD_reg ms _ 19 19%bv eq_refl); exact M19 | (clear - Hn64 Hrg; lia)]
+| cbn [sv_denot]; rewrite E12; subst EE; rewrite (EnvD_reg ms _ 22 22%bv eq_refl), M22, Z.add_0_r, Z_to_bv_bv_unsigned,
+unsigned_lit_small by (clear - Hn; lia); reflexivity ] |]).
 destruct Hr.
 Qed.
 Lemma pathD2L : forall ms0 mat0, MIDP ms0 -> 64 < n -> d + n <= kLowMemEnd - 1 ->
@@ -2734,11 +2852,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Lz_e1)).
 { cbn [ss_mem w2Lz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hd Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Lz_e1 ms6 _ 56 (ss_mem w2Lz_e1) (gud + SB) (ged - gud) (sp0 - 2208) 347480 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hd Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hd; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -2816,11 +2938,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Ln_e2)).
 { cbn [ss_mem w2Ln_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hd Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Ln_e2 ms7 _ 56 (ss_mem w2Ln_e2) (gud + SB) (ged - gud) (sp0 - 2208) 347480 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hd Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hd; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -2961,11 +3087,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Hz_e1)).
 { cbn [ss_mem w2Hz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Hz_e1 ms6 _ 56 (ss_mem w2Hz_e1) (gud + SB) (ged - gud) (sp0 - 2208) 347480 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hrg'; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -3043,11 +3173,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val ED (YP09.r_base r) + YP09.r_lo r /
 (base_val ED (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val ED (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem w2Hn_e2)).
 { cbn [ss_mem w2Hn_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?ED2, ?E42u, ?E43u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W ED w2Hn_e2 ms7 _ 56 (ss_mem w2Hn_e2) (gud + SB) (ged - gud) (sp0 - 2208) 347480 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hrg'; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (ED' := havoc ED 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (ED'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew ED' i = getr (ms_regs ms0) r).
@@ -3075,7 +3209,8 @@ destruct (ms_mem ms9 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | ex
 Qed.
 Lemma entS1_0 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 0 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 0) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3100,7 +3235,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -3111,7 +3247,8 @@ change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mo
 Qed.
 Lemma entS1_1 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 1 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 1) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3136,7 +3273,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -3147,7 +3285,8 @@ change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mo
 Qed.
 Lemma entS1_2 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 2 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 2) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3172,7 +3311,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -3250,7 +3390,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_0_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -3261,7 +3403,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_0_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_0_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -3292,7 +3435,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_0z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_0_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_0n_0)|].
@@ -3318,7 +3462,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_0n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_0o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -3330,7 +3475,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_0o_e0 10) (RG q1_0o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_0o_e0 10) (RG q1_0o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Hn64 Bdn; lia)) ltac:((clear - Hn64 Bxn Hg0; lia)))
+(proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_0oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -3400,7 +3547,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3446,9 +3593,12 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF3 HFr3.
 assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew EE 35))).
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
-intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh1 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_1_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -3459,7 +3609,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_1_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_1_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Hg0 Hh12; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -3490,7 +3641,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_1z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_1_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_1n_0)|].
@@ -3516,7 +3668,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_1n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_1o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -3528,7 +3681,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_1o_e0 10) (RG q1_1o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_1o_e0 10) (RG q1_1o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_1oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -3598,7 +3753,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3646,7 +3801,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_2_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -3657,7 +3814,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_2_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_2_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -3688,7 +3846,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_2z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_2_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_2n_0)|].
@@ -3714,7 +3873,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_2n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_2o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -3726,7 +3886,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_2o_e0 10) (RG q1_2o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_2o_e0 10) (RG q1_2o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_2oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -3777,7 +3939,8 @@ pose proof (st_ok_dropc EE _ _ HS3) as HSq. rewrite q1_2oA_canon in HSq. exact (
 Qed.
 Lemma entS1_3 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 3 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 3) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3802,7 +3965,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -3813,7 +3977,8 @@ change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mo
 Qed.
 Lemma entS1_4 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 4 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 4) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3838,7 +4003,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -3849,7 +4015,8 @@ change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mo
 Qed.
 Lemma entS1_5 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 5 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 5) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3874,7 +4041,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -3904,7 +4072,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -3950,9 +4118,12 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF3 HFr3.
 assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew EE 35))).
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
-intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh1 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_3_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -3961,9 +4132,11 @@ assert (Hrs2 : sv_denot EE (SAlu ALU_AND (SOff 32 2147450883) (SLit (-8))) = Z_t
 { rewrite (U_hull_addr EE 32 g0s 2147450883 E32) by lia. f_equal. subst h2. replace (g0s + 2147450883) with (g1s + 2147450880) by lia. reflexivity. }
 assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew EE 36))).
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
-intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh2 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_3_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_3_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -3994,7 +4167,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_3z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_3_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_3n_0)|].
@@ -4020,7 +4194,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_3n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_3o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -4032,7 +4207,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_3o_e0 10) (RG q1_3o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_3o_e0 10) (RG q1_3o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_3oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -4069,7 +4246,10 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF4 HFr4.
 pose proof (st_ok_dropc EE _ _ HS4) as HSq. rewrite q1_3oB_canon in HSq. exact (CONT ms4 mat4 HSq MEQ4 PSL4).
 +
-pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_3oA_e0 11) (RG q1_3oA_e0 19) HS2 (eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) (f_equal negb (proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
+pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_3oA_e0 11) (RG q1_3oA_e0 19) HS2
+(eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:((clear - Ht Bxn Hg0 Hg1; lia))
+ltac:((clear - Hd; lia)) ltac:((clear - Hn64; lia)) ltac:((clear - Hdn; lia))) (f_equal negb
+(proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS2' r_q1_3oA_1)|].
 cbv beta. intros W3 c3 _ (-> & ms3 & mat3 & -> & HS3 & HF3 & HFr3). rewrite ?wvb_wvb in *.
 assert (MEQ3 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms3 z = mem z).
@@ -4102,7 +4282,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4150,7 +4330,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_4_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -4161,7 +4343,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_4_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_4_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -4192,7 +4375,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_4z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_4_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_4n_0)|].
@@ -4218,7 +4402,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_4n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_4o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -4230,7 +4415,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_4o_e0 10) (RG q1_4o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_4o_e0 10) (RG q1_4o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_4oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -4267,7 +4454,10 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF4 HFr4.
 pose proof (st_ok_dropc EE _ _ HS4) as HSq. rewrite q1_4oB_canon in HSq. exact (CONT ms4 mat4 HSq MEQ4 PSL4).
 +
-pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_4oA_e0 11) (RG q1_4oA_e0 19) HS2 (eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) (f_equal negb (proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
+pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_4oA_e0 11) (RG q1_4oA_e0 19) HS2
+(eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:((clear - Ht Bxn Hg0 Hg1; lia))
+ltac:((clear - Hd; lia)) ltac:((clear - Hn64; lia)) ltac:((clear - Hdn; lia))) (f_equal negb
+(proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS2' r_q1_4oA_1)|].
 cbv beta. intros W3 c3 _ (-> & ms3 & mat3 & -> & HS3 & HF3 & HFr3). rewrite ?wvb_wvb in *.
 assert (MEQ3 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms3 z = mem z).
@@ -4300,7 +4490,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4346,9 +4536,12 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF3 HFr3.
 assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew EE 35))).
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
-intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh1 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_5_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -4357,9 +4550,11 @@ assert (Hrs2 : sv_denot EE (SAlu ALU_AND (SOff 32 2147450885) (SLit (-8))) = Z_t
 { rewrite (U_hull_addr EE 32 g0s 2147450885 E32) by lia. f_equal. subst h2. replace (g0s + 2147450885) with (g1s + 2147450880) by lia. reflexivity. }
 assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew EE 36))).
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
-intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh2 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_5_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_5_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -4390,7 +4585,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_5z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_5_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_5n_0)|].
@@ -4416,7 +4612,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_5n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_5o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -4428,7 +4625,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_5o_e0 10) (RG q1_5o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_5o_e0 10) (RG q1_5o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_5oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -4452,7 +4651,10 @@ assert (PSL3 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 { intros z Hz. rewrite (HF3 z); [apply PSL2; exact Hz|]. intros Hin.
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF3 HFr3.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_LTU (RG q1_5oB_e0 10) (RG q1_5oB_e0 21) HS3 (eq_trans (br_ltu_atom_add2 EE 10 11 12 d x n EE10 EE11 EE12 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) (proj2 (Z.ltb_ge d (x + n)) ltac:(lia)))) as HS3'.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_LTU (RG q1_5oB_e0 10) (RG q1_5oB_e0 21) HS3
+(eq_trans (br_ltu_atom_add2 EE 10 11 12 d x n EE10 EE11 EE12 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Hx0; lia)) ltac:((clear - Hn64; lia)) ltac:((clear - Hxn; lia))) (proj2 (Z.ltb_ge d (x + n))
+ltac:((clear - HDISJ Hov; lia))))) as HS3'.
 change (neg_bc BC_LTU) with BC_GEU in HS3'. clear HS3.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS3' r_q1_5oB_1)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HF4 & HFr4). rewrite ?wvb_wvb in *.
@@ -4465,7 +4667,10 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF4 HFr4.
 pose proof (st_ok_dropc EE _ _ HS4) as HSq. rewrite q1_5oB_canon in HSq. exact (CONT ms4 mat4 HSq MEQ4 PSL4).
 +
-pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_5oA_e0 11) (RG q1_5oA_e0 19) HS2 (eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) (f_equal negb (proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
+pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_5oA_e0 11) (RG q1_5oA_e0 19) HS2
+(eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:((clear - Ht Bxn Hg0 Hg1; lia))
+ltac:((clear - Hd; lia)) ltac:((clear - Hn64; lia)) ltac:((clear - Hdn; lia))) (f_equal negb
+(proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS2' r_q1_5oA_1)|].
 cbv beta. intros W3 c3 _ (-> & ms3 & mat3 & -> & HS3 & HF3 & HFr3). rewrite ?wvb_wvb in *.
 assert (MEQ3 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms3 z = mem z).
@@ -4479,7 +4684,8 @@ pose proof (st_ok_dropc EE _ _ HS3) as HSq. rewrite q1_5oA_canon in HSq. exact (
 Qed.
 Lemma entS1_6 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 6 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 6) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4504,7 +4710,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -4515,7 +4722,8 @@ change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mo
 Qed.
 Lemma entS1_7 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 7 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 7) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4540,7 +4748,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -4551,7 +4760,8 @@ change (2 ^ 4) with 16. change (2 ^ 0) with 1. repeat split; try lia; apply Z.mo
 Qed.
 Lemma entS1_8 : forall b1 q1 q2, 1 <= n <= 64 -> g1s - g0s = 8 -> aview tfibsegs H mem (SB + g1s) = Some b1 -> saddr_ok (x + n - 1) b1 ->
 st_ok tfibsegs (Env [g0s; g1s; b1; q1; q2]) (ssS1 8) (restrict H (mkst regs (Z_to_bv 64 MC_ENTRY) mem (seg_rom tfibsegs))).
-Proof.
+Proof using G10 G11 G12 HAM HAMX HDISJ HPRE HRA HRAX Hd Hn Hx0 Hxn TB ded dud g0d g1d ged gud.
+clear Hdn. (* so that lia does not use it *)
 intros b1 q1 q2 Hn64 Ht Hb1 Hok. pose proof basics as (Bsp & Bhi & Bal & Bdn & Bxn & Bpres & BM).
 set (EE := Env [g0s; g1s; b1; q1; q2]).
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4576,7 +4786,8 @@ rewrite <- (ra_granule_zero (aview tfibsegs H mem) x n (g0s + i) HRAX ltac:(lia)
 apply val_mem1_of_aview; rewrite <- Hb1; unfold SB; f_equal; lia ].
 - apply pairwise_disjoint_of_extents. unfold stkS, shreg1, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, E32, unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Ht Bhi Bxn Hg1 Bsp Hg0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS1]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite E2, E10, E11, E12, E32, E34, !unsigned_lit_small by lia.
@@ -4606,7 +4817,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4654,7 +4865,9 @@ assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew 
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
 intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_6_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -4665,7 +4878,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_6_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_6_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -4696,7 +4910,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_6z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_6_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_6n_0)|].
@@ -4722,7 +4937,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_6n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_6o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -4734,7 +4950,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_6o_e0 10) (RG q1_6o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_6o_e0 10) (RG q1_6o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_6oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -4804,7 +5022,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -4850,9 +5068,12 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF3 HFr3.
 assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew EE 35))).
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
-intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh1 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_7_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -4861,9 +5082,11 @@ assert (Hrs2 : sv_denot EE (SAlu ALU_AND (SOff 32 2147450887) (SLit (-8))) = Z_t
 { rewrite (U_hull_addr EE 32 g0s 2147450887 E32) by lia. f_equal. subst h2. replace (g0s + 2147450887) with (g1s + 2147450880) by lia. reflexivity. }
 assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew EE 36))).
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
-intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh2 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_7_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_7_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -4894,7 +5117,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_7z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_7_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_7n_0)|].
@@ -4920,7 +5144,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_7n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_7o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -4932,7 +5157,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_7o_e0 10) (RG q1_7o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_7o_e0 10) (RG q1_7o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_7oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -4956,7 +5183,10 @@ assert (PSL3 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 { intros z Hz. rewrite (HF3 z); [apply PSL2; exact Hz|]. intros Hin.
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF3 HFr3.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_LTU (RG q1_7oB_e0 10) (RG q1_7oB_e0 21) HS3 (eq_trans (br_ltu_atom_add2 EE 10 11 12 d x n EE10 EE11 EE12 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) (proj2 (Z.ltb_ge d (x + n)) ltac:(lia)))) as HS3'.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_LTU (RG q1_7oB_e0 10) (RG q1_7oB_e0 21) HS3
+(eq_trans (br_ltu_atom_add2 EE 10 11 12 d x n EE10 EE11 EE12 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Hx0; lia)) ltac:((clear - Hn64; lia)) ltac:((clear - Hxn; lia))) (proj2 (Z.ltb_ge d (x + n))
+ltac:((clear - HDISJ Hov; lia))))) as HS3'.
 change (neg_bc BC_LTU) with BC_GEU in HS3'. clear HS3.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS3' r_q1_7oB_1)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HF4 & HFr4). rewrite ?wvb_wvb in *.
@@ -4969,7 +5199,10 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF4 HFr4.
 pose proof (st_ok_dropc EE _ _ HS4) as HSq. rewrite q1_7oB_canon in HSq. exact (CONT ms4 mat4 HSq MEQ4 PSL4).
 +
-pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_7oA_e0 11) (RG q1_7oA_e0 19) HS2 (eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) (f_equal negb (proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
+pose proof (st_ok_add_cond tfibsegs EE _ _ BC_GEU (RG q1_7oA_e0 11) (RG q1_7oA_e0 19) HS2
+(eq_trans (br_geu_atom_add2 EE 11 10 12 x d n EE11 EE10 EE12 ltac:((clear - Ht Bxn Hg0 Hg1; lia))
+ltac:((clear - Hd; lia)) ltac:((clear - Hn64; lia)) ltac:((clear - Hdn; lia))) (f_equal negb
+(proj2 (Z.ltb_ge _ _) Hov)))) as HS2'. clear HS2.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS2' r_q1_7oA_1)|].
 cbv beta. intros W3 c3 _ (-> & ms3 & mat3 & -> & HS3 & HF3 & HFr3). rewrite ?wvb_wvb in *.
 assert (MEQ3 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms3 z = mem z).
@@ -5002,7 +5235,7 @@ assert (Hh12 : h1 <= h2) by (subst h1 h2; apply Z.mul_le_mono_nonneg_r; [lia|]; 
 assert (Hsh1 : shadow_addr x / 8 * 8 = h1) by (subst h1; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g0s; f_equal; f_equal; lia).
 assert (Hsh2 : shadow_addr (x + n - 1) / 8 * 8 = h2) by (subst h2; unfold shadow_addr; change SHADOW_OFF with SB; unfold SB; subst g1s; f_equal; f_equal; lia).
 destruct (hull_rdword H mem x n h1 HH ltac:(lia) ltac:(lia)) as (q1 & Hq1 & Rq1).
-destruct (hull_rdword H mem x n h2 HH ltac:(lia) ltac:(lia)) as (q2 & Hq2 & Rq2).
+destruct (hull_rdword H mem x n h2 HH ltac:((clear - Hh12 Hsh1; lia)) ltac:((clear - Hsh2; lia))) as (q2 & Hq2 & Rq2).
 set (EE := Env [g0s; g1s; b1; q1; q2]). assert (EEreg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE i = getr regs r) by (intros; apply EnvS_reg; assumption).
 pose proof (EnvS2 [g0s; g1s; b1; q1; q2]) as EE2. pose proof (EnvS10 [g0s; g1s; b1; q1; q2]) as EE10. pose proof (EnvS11 [g0s; g1s; b1; q1; q2]) as EE11. pose proof (EnvS12 [g0s; g1s; b1; q1; q2]) as EE12. fold EE in EE2, EE10, EE11, EE12.
 assert (E32 : ew EE 32 = Z_to_bv 64 g0s) by (apply (EnvS_x _ 0); reflexivity).
@@ -5048,9 +5281,12 @@ unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0
 clear HF3 HFr3.
 assert (HW4 : rdword (aview tfibsegs H (ms_mem ms3)) h1 = Some (bv_unsigned (ew EE 35))).
 { rewrite E35, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq1].
-intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
+intros i Hi. apply aview_same. apply MEQ3. rewrite unsigned_lit_small by (clear - Ht Bxn Hg0 Hg1 Hh1 Hi; lia).
+unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (q1_8_e2) ms3 _ 15%bv 15%bv 505731 h1 35 56 HS3 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (U_hull_addr EE 32 g0s 2147450880 E32 ltac:(lia) ltac:(lia) ltac:(lia)) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW4)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl
+(U_hull_addr EE 32 g0s 2147450880 E32 ltac:((clear - Hg0; lia)) ltac:((clear; lia)) ltac:((clear - Ht Bxn Hg1; lia)))
+ltac:((clear - Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Ht Bxn Hg1 Hh1; lia)) HW4)|].
 cbv beta. intros W4 c4 _ (-> & ms4 & mat4 & -> & HS4 & HM4).
 assert (MEQ4 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms4 z = mem z) by (intros z Hz; rewrite HM4; apply MEQ3; exact Hz).
 assert (PSL4 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms4 z <> None) by (intros z Hz; rewrite HM4; apply PSL3; exact Hz).
@@ -5061,7 +5297,8 @@ assert (HW5 : rdword (aview tfibsegs H (ms_mem ms4)) h2 = Some (bv_unsigned (ew 
 { rewrite E36, unsigned_lit_small by lia. apply (AF0x.rdword_ext (aview tfibsegs H mem)); [|exact Hq2].
 intros i Hi. apply aview_same. apply MEQ4. rewrite unsigned_lit_small by lia. unfold MC_STK, MC_SCR, kHighMemBeg in *. lia. }
 eapply SRr_bind; [apply (icpt_ld8 W EE (set_regs_pc q1_8_e2 [((15%bv : bv 5), SOff 35 0)] (ss_pc q1_8_e2 + 4)) ms4 _ 16%bv 16%bv 538627 h2 36 56 HS4 eq_refl
-ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2) ltac:(lia) ltac:(unfold kHighMemBeg in *; lia) HW5)|].
+ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_refl_bv) eq_refl (Hrs2)
+ltac:((clear - Ht Hg0; lia)) ltac:(unfold kHighMemBeg in *; (clear - Bxn Hg1 Hh2; lia)) HW5)|].
 cbv beta. intros W5 c5 _ (-> & ms5 & mat5 & -> & HS5 & HM5).
 assert (MEQ5 : forall z : word, ~ (sp0 - MC_STK <= bv_unsigned z < sp0) -> ms_mem ms5 z = mem z) by (intros z Hz; rewrite HM5; apply MEQ4; exact Hz).
 assert (PSL5 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> ms_mem ms5 z <> None) by (intros z Hz; rewrite HM5; apply PSL4; exact Hz).
@@ -5092,7 +5329,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms7, mat7. split; [reflexivity|].
 apply (midS EE q1_8z_e0 ms7 HS7 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ7. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms7 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL7 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 +
 pose proof (st_ok_add_cond tfibsegs EE _ _ BC_NE (RG q1_8_e3 15) (SLit 0) HS6 (eq_trans (br_hull EE 35 36 q1 q2 E35 E36 Rq1 Rq2) (f_equal negb (proj2 (Z.eqb_neq _ _) Hq)))) as HS6'. clear HS6.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS6' r_q1_8n_0)|].
@@ -5118,7 +5356,8 @@ apply SRr_ret. split; [reflexivity|]. exists ms8, mat8. split; [reflexivity|].
 apply (midS EE q1_8n_e1 ms8 HS8 eq_refl ltac:(vm_compute; reflexivity) EEreg).
 - intros z Hz. apply MEQ8. unfold MC_SCR, MC_STK in *. lia.
 - intros a Ha. unfold MC_SCR, MC_STK in *. split; [exact (proj1 (Bpres a ltac:(lia)))|].
-destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact (PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by lia; lia) Eb)].
+destruct (ms_mem ms8 (Z_to_bv 64 a)) as [b|] eqn:Eb; [exists b; reflexivity | exfalso; exact
+(PSL8 (Z_to_bv 64 a) ltac:(rewrite unsigned_lit_small by (clear - Bsp Ha; lia); (clear - Ha; lia)) Eb)].
 }
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS0 r_q1_8o_0)|].
 cbv beta. intros W1 c1 _ (-> & ms1 & mat1 & -> & HS1 & HF1 & HFr1). rewrite ?wvb_wvb in *.
@@ -5130,7 +5369,9 @@ assert (PSL1 : forall z : word, sp0 - MC_SCR <= bv_unsigned z < sp0 - MC_STK -> 
 unshelve epose proof (in_wrange_single_b EE _ (bv_unsigned z) 2 (- MC_STK) 0 sp0 _ EE2 Hin) as X; [vm_compute; reflexivity|]. unfold MC_STK, MC_SCR in *. lia. }
 clear HF1 HFr1.
 assert (Hdx : d <> x) by lia.
-pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_8o_e0 10) (RG q1_8o_e0 11) HS1 (eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:(lia) ltac:(lia)) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
+pose proof (st_ok_add_cond_neg tfibsegs EE _ _ BC_EQ (RG q1_8o_e0 10) (RG q1_8o_e0 11) HS1
+(eq_trans (br_eq_atoms EE 10 11 d x EE10 EE11 ltac:((clear - Hd Ht Bdn Hg0 Hg1; lia))
+ltac:((clear - Ht Bxn Hg0 Hg1; lia))) (proj2 (Z.eqb_neq _ _) Hdx))) as HS1n.
 change (neg_bc BC_EQ) with BC_NE in HS1n. clear HS1.
 eapply SRr_bind; [apply (icpt_phase W EE _ _ _ _ _ HS1n r_q1_8oA_0)|].
 cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HF2 & HFr2). rewrite ?wvb_wvb in *.
@@ -5216,10 +5457,12 @@ eapply (chunk_ok_val tfibsegs EE _ g1s _ 1 (SOff 34 0) b1); [cbn [sv_denot]; rew
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkS, shregs2, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E32, E33, !unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Hrg Bhi Hg0 Hg1 Bsp Hx0; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2L]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by
+(clear - Hd Hn64 Bdn Hx0 Hrg Hn Hg0 Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
@@ -5267,10 +5510,12 @@ eapply (chunk_ok_val tfibsegs EE _ g1s _ 1 (SOff 34 0) b1); [cbn [sv_denot]; rew
 apply val_mem1_of_aview. rewrite <- Hb1. unfold SB. f_equal. lia.
 - apply pairwise_disjoint_of_extents. unfold stkS, shregs2, icpt_rodata, ro_region, extent_of_region, SB.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N Nat.add]. rewrite E2, E32, E33, !unsigned_lit_small by lia. unfold MC_STK.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi. repeat split; lia.
+cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. unfold kHighMemBeg in Bhi.
+repeat split; (clear - Hn64 Bhi Bxn Hg0 Hg1 Bsp Hrg; lia).
 - split; [|split; [exact I|]].
 + cbn [f_atoms atoms_ok factsS2H]. unfold afact_ok. cbn [af_lo af_hi af_al2].
-rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by lia.
+rewrite E2, E10, E11, E12, E32, E33, E34, E37, E38, E39, E40, !unsigned_lit_small by
+(clear - Hd Hn64 Bdn Hx0 Bxn Hn Hg0 Hrg Hg1 Hb8 Hgu Hge; lia).
 change (2 ^ 4) with 16. change (2 ^ 0) with 1. change (2 ^ 3) with 8. repeat split; try lia; try apply Z.mod_1_r.
 all: first [rewrite (proj2 Hgu) | rewrite (proj2 Hge)]; rewrite Z.mul_comm; apply Z_mod_mult.
 + cbn [f_alias aliases2 alias_ok Nat.add]. split; [|split; [|split; [|split; [|split; [|split; [|exact I]]]]]].
@@ -5395,11 +5640,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Lz_e1)).
 { cbn [ss_mem q2Lz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hx0 Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Lz_e1 ms6 _ 56 (ss_mem q2Lz_e1) (gus + SB) (ges - gus) (sp0 - 2208) 347480 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hx0 Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hx0; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -5477,11 +5726,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Ln_e2)).
 { cbn [ss_mem q2Ln_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hx0 Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Ln_e2 ms7 _ 56 (ss_mem q2Ln_e2) (gus + SB) (ges - gus) (sp0 - 2208) 347480 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hx0 Hn64 Hrg' Hgu Hge; lia)) ltac:(unfold SB; (clear - Hx0; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -5681,11 +5934,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Hz_e1)).
 { cbn [ss_mem q2Hz_e1]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Hz_e1 ms6 _ 56 (ss_mem q2Hz_e1) (gus + SB) (ges - gus) (sp0 - 2208) 347480 HS6 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hrg'; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W7 c7 _ (-> & ms7 & mat7 & -> & HS7 & HM7 & HP7). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms7)) MZ_CLOB)) in HS7.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -5763,11 +6020,15 @@ assert (HOFF : Forall (fun r => 0 <= base_val EE (YP09.r_base r) + YP09.r_lo r /
 (base_val EE (YP09.r_base r) + YP09.r_hi r <= sp0 - 2208 - 8 \/ sp0 - 2208 <= base_val EE (YP09.r_base r) + YP09.r_lo r) /\
 YP09.r_lo r <= YP09.r_wlo r /\ YP09.r_whi r <= YP09.r_hi r) (ss_mem q2Hn_e2)).
 { cbn [ss_mem q2Hn_e2]. repeat (apply Forall_cons); try apply Forall_nil.
-all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK, SB, kHighMemBeg in *; repeat split; lia. }
+all: cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?EE2, ?E32u, ?E33u; unfold MC_STK,
+SB, kHighMemBeg in *; repeat split; (clear - Bsp Hg0 Hn64 Hrg' Bhi Hg1hi Hg1; lia). }
 eapply SRr_bind; [exact (icpt_memisz W EE q2Hn_e2 ms7 _ 56 (ss_mem q2Hn_e2) (gus + SB) (ges - gus) (sp0 - 2208) 347480 HS7 eq_refl eq_refl
 ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) (submem_refl _)
-R10 R11 R2 R1 ltac:(lia) ltac:(unfold SB; lia) ltac:(unfold SB, kHighMemBeg in *; lia) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *; lia) ltac:(lia)
-(ret_ok_lit 347480 ltac:(lia) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; lia) SLW SZERO HOFF)|].
+R10 R11 R2 R1 ltac:((clear - Hn Hn64 Hgu Hge; lia)) ltac:(unfold SB; (clear - Hrg'; lia))
+ltac:(unfold SB, kHighMemBeg in *; (clear - Hrg' Hge; lia)) ltac:(unfold TFIB_IMG_END, kHighMemBeg in *;
+(clear - Bsp; lia)) ltac:((clear; lia))
+(ret_ok_lit 347480 ltac:((clear; lia)) eq_refl) ltac:(left; unfold SB, kHighMemBeg in *; (clear - Bhi Hrg' Hge; lia))
+SLW SZERO HOFF)|].
 cbv beta. intros W8 c8 _ (-> & ms8 & mat8 & -> & HS8 & HM8 & HP8). rewrite ?wvb_wvb in *.
 set (EE' := havoc EE 56 (map (getr (ms_regs ms8)) MZ_CLOB)) in HS8.
 assert (EE'reg : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> ew EE' i = getr regs r).
@@ -5853,7 +6114,8 @@ clear HF3 HFr3.
 pose proof (st_ok_dropc EE _ _ HS3) as HSq. rewrite q2HoA_canon in HSq. exact (CONT ms3 mat3 HSq MEQ3 PSL3).
 Qed.
 Lemma t_cases : forall t, 0 <= t <= 8 -> t = 0 \/ t = 1 \/ t = 2 \/ t = 3 \/ t = 4 \/ t = 5 \/ t = 6 \/ t = 7 \/ t = 8.
-Proof. intros t Ht. lia. Qed.
+Proof using Hd Hn Hx0 ded des dud dus g0d g0s g1d g1s ged ges gud gus sp0.
+intros t Ht. lia. Qed.
 Lemma pathD : forall ms0 mat0, MIDP ms0 -> 0 < n -> SRr tfibsegs W (mkCfg ms0 (with_vm_backing (m_vm_lazy md) mat0 md)) POSTc.
 Proof.
 intros ms0 mat0 HM Hn0. destruct (Z_le_gt_dec n 64) as [Hle|Hgt].

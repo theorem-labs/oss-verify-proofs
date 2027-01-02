@@ -3,8 +3,7 @@
 
     [segs_ok_usegs] and [prog_no_enomem_U], stated as text over [Lib.Image.usegs] (the issued UBSan
     link).  Both UBSan rows (halts and
-    equivalence) use them, so they live here once.  [prog_no_enomem_U_lim] is the limit-generic form, as
-    [ProgNoEnomem.prog_no_enomem_P_lim] is for the source. *)
+    equivalence) use them, so they live here once.  [prog_no_enomem_U_lim] is the limit-generic form. *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

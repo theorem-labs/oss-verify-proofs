@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths, names and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: the lemmas room_OUT and slow_tail1, which no proof uses, are taken out; files
+   that nothing here uses are no longer loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_frame Z_slow_kit
-  Z_slow_fbA Z_slow_fbB Z_slow_fbC Z_slow_fill Z_slow_hash Z_slow_dist2 Z_slow_dist Z_slow_lit Z_slow_litT Z_slow_misc.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_frame Z_slow_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
   RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -42,21 +42,4 @@ Local Notation SKq := (SK L flush rest0 lo r F fc me).
 Local Notation SKr := (SKret L flush rest0 lo r F fc me).
 Local Notation ROOM s := (Box (OUT s <= length rest0)%nat).
 
-Lemma room_OUT : forall s, ROOM s -> (length (cs_out_rev (ds_strm s)) <= length rest0)%nat.
-Proof. intros s [H]. exact H. Qed.
-
-Lemma slow_tail1 : forall (Q : machine_state -> Prop) (X1 : deflate_state),
-  0 <= ds_match_available X1 <= 1 ->
-  (ds_match_available X1 = 0 -> SKq Q 0x19c54 X1) ->
-  (ds_match_available X1 <> 0 -> SKq Q 0x19bd8 X1) ->
-  SKq Q Z_SLOW_TAIL X1.
-Proof.
-  intros Q X1 Rma K0 K1. unfold SK. intros until m'. intros SI. pose proof SI as (DR & _).
-  destruct DR as [_ ST]. destruct ST as [GA _ _ _ _ _ _ _ _ _ _ _ _ _ _ _]. open_A GA. unfold slowR, Z_SLOW_TAIL.
-  zs. zstep. if_cases KM; zify_cond KM; rewrite ?unsigned_lit in KM by lia.
-  - eapply (K0 KM). exact SI.
-  - eapply (K1 KM). exact SI.
-Qed.
-
 End SLOW.
-

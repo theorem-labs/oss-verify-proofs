@@ -1,11 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1b.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-8, 11-90, 99-101, 108-110, 112-140, 179-180, 196-196, 199-229, 249-249, 306-312, 319-338, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas stack_window_depth_val and stack_window_lo_ge_sp, which no proof
+   uses, are taken out; files that nothing here uses are no longer loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase MemImageType RiscvSemantics StackLayout State Run.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import PropExec CatExec StepTac StreamSim AllocSim Footprint.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import PropExec CatExec StepTac StreamSim AllocSim.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -130,8 +132,8 @@ Qed.
 
 (** How low the window reaches for ANY admissible launch, counted from
     [sp].  Linux counts RLIMIT_STACK from the stack VMA's end
-    [StackLayout.ed_top] (mm/vma.c, [expand_downwards], Linux v6.18.46,
-    commit ), so what is left below [sp] is the 8 MiB less
+    [StackLayout.ed_top] (mm/vma.c, [expand_downwards], Linux v6.18.46),
+    so what is left below [sp] is the 8 MiB less
     the block between [sp] and that end.  [stack_window_reach] is an
     upper bound on that block plus the head room the other floor -- the
     guard gap above the mmap base -- costs; [stack_window_lo_valid]
@@ -141,9 +143,6 @@ Definition stack_window_reach : Z := 2244095.
 (** What is left of the 8 MiB below [sp] for every admissible launch:
     [stack_max_size - stack_window_reach] = 6144513 bytes. *)
 Definition stack_window_depth : Z := stack_max_size - stack_window_reach.
-
-Lemma stack_window_depth_val : stack_window_depth = 6144513.
-Proof. vm_compute. reflexivity. Qed.
 
 (** [mmap_base] page-aligns what it returns, and every number it
     subtracts from [STACK_TOP] is already a multiple of the page size,
@@ -166,8 +165,7 @@ Qed.
     ([State.stack_guard_gap_bytes_bounds]) and [STACK_TOP / 6 * 5] is
     117281240296105.  What is left is the kernel's own
     [gap = RLIMIT_STACK + stack_guard_gap (+ STACK_RND_MASK << PAGE_SHIFT)],
-    floored at MIN_GAP (mm/util.c, [mmap_base], Linux v6.18.46, commit
-    ). *)
+    floored at MIN_GAP (mm/util.c, [mmap_base], Linux v6.18.46). *)
 Lemma mmap_gap_sv48 : forall kb,
   mmap_gap Sv48 kb
   = (let g := (stack_max_size + (stack_guard_gap_bytes kb
@@ -225,23 +223,8 @@ Proof.
     apply H4096.
 Qed.
 
-(** The window never reaches below [sp - stack_max_size], the
-    image-independent line [MemSplit.win_lo] splits the overlay at:
-    RLIMIT_STACK is counted from [ed_top], which is at or above [sp]. *)
-Lemma stack_window_lo_ge_sp : forall inp (sp brk0 mbase : word) draw,
-  entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase draw) inp ->
-  (bv_unsigned sp - stack_max_size
-   <= stack_window_lo (in_kernel inp) mbase draw)%Z.
-Proof.
-  intros inp sp brk0 mbase draw (_ & Hsp & _).
-  pose proof (launch_sp_le_top inp (ed_top draw) sp Hsp).
-  unfold stack_window_lo.
-  apply Z.le_trans with (bv_unsigned (ed_top draw) - stack_max_size)%Z;
-    [lia | apply Z.le_max_l].
-Qed.
-
 (** The other floor of the window: the guard gap above the mmap base.
-    [mmap_base] (mm/util.c, Linux v6.18.46, commit ) puts
+    [mmap_base] (mm/util.c, Linux v6.18.46) puts
     the base at [STACK_TOP - gap - rnd] with [gap] at least
     [RLIMIT_STACK + stack_guard_gap] -- and, under PF_RANDOMIZE, at
     least [STACK_RND_MASK << PAGE_SHIFT] more -- so the base PLUS its

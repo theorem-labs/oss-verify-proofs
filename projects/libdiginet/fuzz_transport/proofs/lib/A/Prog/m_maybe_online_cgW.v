@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths, module names and numbers changed; 678 of its 962 lines of code are new or changed and 855 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/DgnBcHead.v, with its module paths and module names changed; 1104 of its 1184 lines of code are new or changed and 882 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* m_maybe_online: Theorem transport_m_maybe_online_cg_holds, the statement transport_m_maybe_online_cg_holds_stmt of
    lib/A/Prog/m_maybe_online_cg.v: the machine walk of m_maybe_online on fuzz_transport.asan at 0x850f0 (284 bytes,
    frame 16), with m_set (fuzz_transport.c:196-207) inlined.
@@ -77,7 +79,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
@@ -85,7 +87,7 @@ Module TCB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module YO := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YO0f.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK00.
+Module YKK := OSSVerify.Common.Reusable.YK00.
 
 (* ------------------------------------------------------------------ *)
 (* Bit-vector facts about the branch conditions                        *)

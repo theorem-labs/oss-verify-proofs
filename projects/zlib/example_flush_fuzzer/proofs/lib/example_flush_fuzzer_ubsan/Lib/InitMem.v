@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS ; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; comments are brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -85,10 +86,6 @@ Proof.
   intros i Hi. replace (a' + i)%Z with (a + (a' - a + i))%Z by lia. apply H. lia.
 Qed.
 
-Lemma rw_cells_of_parts : forall m A cs,
-  cells_wf cs -> bytes_at segs m A (cells_bytes cs) -> wr_at segs m A (Z.of_nat (cells_size cs)) -> rw_cells segs m A cs.
-Proof. intros m A cs Hwf Hb Hw. split; [split; assumption| exact Hw]. Qed.
-
 Lemma bytes_at_eqa : forall m a b bs, bytes_at segs m a bs -> a = b -> bytes_at segs m b bs.
 Proof. intros m a b bs H E. subst b. exact H. Qed.
 
@@ -157,14 +154,6 @@ Section Init.
     intros a H1 H2. rewrite init_at.
     replace (Z.leb (bv_unsigned sp) (bv_unsigned a)) with false by (symmetry; apply Z.leb_gt; lia).
     replace (Z.leb wlo (bv_unsigned a)) with false by (symmetry; apply Z.leb_gt; lia).
-    reflexivity.
-  Qed.
-
-  Lemma init_none_above : forall a : word, (bv_unsigned sp + Z.of_nat (length ent) <= bv_unsigned a)%Z -> m0 a = None.
-  Proof.
-    intros a Ha. rewrite init_at.
-    replace (Z.leb (bv_unsigned sp) (bv_unsigned a)) with true by (symmetry; apply Z.leb_le; lia).
-    replace (Z.ltb (bv_unsigned a - bv_unsigned sp) (Z.of_nat (length ent))) with false by (symmetry; apply Z.ltb_ge; lia).
     reflexivity.
   Qed.
 
@@ -600,8 +589,6 @@ Qed.
 Definition draw_canary (d : EntryDraw) : Z := bv_unsigned (bv_extract 0 64 (ed_random d)).
 Definition draw_secret (d : EntryDraw) : Z := bv_unsigned (bv_extract 64 64 (ed_random d)).
 
-Lemma draw_canary_range : forall d, (0 <= draw_canary d < 2^64)%Z.
-Proof. intros d. unfold draw_canary. pose proof (bv_unsigned_in_range 64 (bv_extract 0 64 (ed_random d))) as H. unfold bv_modulus in H. cbn in H. lia. Qed.
 Lemma draw_secret_range : forall d, (0 <= draw_secret d < 2^64)%Z.
 Proof. intros d. unfold draw_secret. pose proof (bv_unsigned_in_range 64 (bv_extract 64 64 (ed_random d))) as H. unfold bv_modulus in H. cbn in H. lia. Qed.
 
@@ -618,8 +605,6 @@ Proof.
 Qed.
 
 Definition rnd_bytes (d : EntryDraw) : list byte := at_random_bytes (ed_random d).
-Lemma rnd_bytes_length : forall d, length (rnd_bytes d) = 16%nat.
-Proof. reflexivity. Qed.
 
 Lemma rnd_bytes_split : forall d,
   rnd_bytes d = le8 (Z_to_bv 64 (draw_canary d)) ++ le8 (Z_to_bv 64 (draw_secret d)).
@@ -632,10 +617,8 @@ Definition entry_canary (en : ExecEntry) : Z := draw_canary (en_draw en).
 
 
 (* ------------------------------------------------------------------------- *)
-(* The launch conjunct, read as arithmetic.  [launch_sp_le_top] ...          *)
-(* [stack_window_lo_valid] are the model's own lemmas (Common/StepTac.v and   *)
-(* Common/StoreOk.v at ), copied here because this library does not   *)
-(* vendor those two files.                                                   *)
+(* The launch conjunct, read as arithmetic: [launch_sp_le_top] ...           *)
+(* [stack_window_lo_valid].                                                  *)
 (* ------------------------------------------------------------------------- *)
 
 Lemma geom_of_launch : forall v inp (sp brk mbase : word) draw,

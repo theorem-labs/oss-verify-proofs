@@ -24,6 +24,8 @@
    YAkMemnorm.memnorm segs mem'), as YG0dcf.v's malloc_leaf_cf / free_leaf_cf lost theirs; each now ends with the
    errno keep and the raw frame. No rule of this file read that conjunct. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the allocator CALL FORMS and the malloc / free CALL-SITE RULES, GENERIC over the allocator
    invariant ARx of YCbqG.v (Section Variables segs B PST ARx). No allocator instance, no image class, no address and
    no ledger is named here; YGcallcf.v shows that the cf instance's forms (YG0dcf.v) are these at ARx := ARcf.
@@ -39,8 +41,8 @@
       `blocks_bytes S + n <= LIVE_MAX`. cgif's originals: YG0d.v:226-277. ecall_pre_x (YG0d.v:278-284 over ARx) is
       NOT restated: it is the frame-class lane's frozen FCiface.v, imported.
       REUSED AS THEY STAND, because they name neither AR nor Wf: cfg_at, ascratch, chain_pre, call_trace (YG0d.v:213-225),
-      acall_kept (YCbq.v:824, here acall_kept_x), api_env (YCbq.v:808), in_ablocks (:836), map_eq_In (:853),
-      asptr_null_dec (:1352), call_trace_in (:319), and YCbqG.v's ajournal_x, ajournal_x_sub, blk_img_x, frm_img_x,
+      acall_kept (YCbq.v:839, here acall_kept_x), api_env (YCbq.v:823), in_ablocks (:836), map_eq_In (:853),
+      asptr_null_dec (:1369), call_trace_in (:324), and YCbqG.v's ajournal_x, ajournal_x_sub, blk_img_x, frm_img_x,
       sep_blocks_x, sep_block_frame_x, frames_bounds_x.
 
    2. THE MODEL LAWS (alloc_model_laws_x): what cgif's call-site rules take from model_laws (YG0d.v:513, ml_malloc /
@@ -57,7 +59,7 @@
    3. THE CALL-SITE RULES (Section r): the x twins of cgif's YCbq.v, released at a working branch
       proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (this tree's copy, lib/Reusable/YCbq.v, is the same text two lines lower):
       call_effect_journal :856, acall_post_journal :956, acall_kept_of_journal :971, sep_blocks_pos :710,
-      aj_free_at :990, aj_malloc_at :1352, aj_malloc :1715, aj_free :2109; the model laws are YG0d.v:513 model_laws.
+      aj_free_at :990, aj_malloc_at :1352, aj_malloc :1715, aj_free :2109; the model laws are YG0d.v:526 model_laws.
       Rule 24: `proof-index malloc free` (index of 2026-10-28T21:58Z) lists runtime walks of malloc / free in other
       units, none a call-site rule over a generic allocator invariant; cgif's YCbq.v is the released source ported.
       The differences, each minimal:
@@ -74,7 +76,7 @@
       (g) call_effect_journal_x takes the post ghost set Hp2 free (a call that moves Hp can use it);
       (h) every arm of the malloc and free rules adds, at the call's state, acall_pre_x, the admission of the call
           trace, the model path (`apath (mt n trace Sc) trc (p, S2)`, free: `apath (ft q trace Sc) trc (tt, S2)`)
-          with every ask granted (`gflag trc = true`, from amreal_SRr04, YG0d.v:185, where cgif's rule uses
+          with every ask granted (`gflag trc = true`, from amreal_SRr04, YG0d.v:190, where cgif's rule uses
           amreal_SRr), and the leaf at that result (malloc: with `p = PNull <-> res = 0` and, off NULL,
           `res = sptr_addr B ly2 p`; free: with `sptr_addr B lyc q = pa` and `In (q, n) (blocks Sc)`), so a text can
           derive the instance's refusal post (YG0dcf.v malloc_cf_null_post) and the room after the call from them;
@@ -107,7 +109,7 @@
    4. A TAIL CALL (fuzz_free's `j` to the free wrapper with ra = its caller's ra and sp = its entry sp) is aj_free_at_x_ct
       / aj_free_x_ct at o = 0 with raw = the entry ra: spZ = sp0 + 0, 0 mod 16 = 0, 0 <= 0, and ASTACK - 0 <= STK holds
       for STK_fuzz_free = FR F_fuzz_free + zmaxl [STK_RT_ALLOC; STK_RT_ECALL] with STK_RT_ALLOC = ASTACK (PRH_Base.v:98,
-      :141); ret_ok raw and 4096 <= raZ come from afn_pre_x, chain_pre from achain_chain_pre (YCbq.v:281) at the entry
+      :141); ret_ok raw and 4096 <= raZ come from afn_pre_x, chain_pre from achain_chain_pre (YCbq.v:286) at the entry
       sp and s0, the trace premise from the text's fixed trace `In (call_trace ly (pc_free_ra0 _) regs ch) _` by
       admits_ct_fix (YCbqG.v), and the post's journal back at the empty budget by ajournal_xw_fix1. The rule asks
       nothing a tail call cannot give.
@@ -218,7 +220,7 @@ Variable B : asyms.
 Variable PST : list (Z * Z).
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 (* the room / live-count conjuncts the allocator call carries on its state (cf: qmeter_cf, the live-secondary
-   bound and ERRB_ROOM, YG0dcf.v:40-47) *)
+   bound and ERRB_ROOM, YG0dcf.v:42-49) *)
 Variable QM : astate -> Prop.
 (* the call's trailing conjuncts on the state AND the call memory (cf: acall_pre_cf's, which end with arodata_ok_cf
    on mem since the layer's field round 3; part 3c took memnorm out); used ONLY in acall_pre_x. Non-cf: fun S _ => QM S. *)
@@ -234,7 +236,7 @@ Variable XS : alayout -> astate -> list (Z * Z).
 Local Abbreviation code := (as_code B).
 
 (* ---------------------------------------------------------------------------- *)
-(* 1. The call forms: YG0dcf.v:32-132 over ARx and QM.                            *)
+(* 1. The call forms: YG0dcf.v:34-134 over ARx and QM.                            *)
 Definition acall_pre_x (ly : alayout) (S : astate) (Hp : list Z) (W : world segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (ch : list (Z * Z * Z)) : Prop :=
 ARx ly S Hp W mem md /\

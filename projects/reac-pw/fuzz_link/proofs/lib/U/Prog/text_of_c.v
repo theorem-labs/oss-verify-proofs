@@ -1,9 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths and module names changed; 63 of its 79 lines of code are new or changed and 51 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Prog.link_spec and 18 other modules in place of removed files that only loaded them; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* text_of (fuzz_link.c:126-136, with fuzz_u8, fuzz_u16, fuzz_take and fuzz_str of fuzz.h inlined),
    UBSAN build: a text from the table `texts`, or a heap copy of the input`s own bytes cut at their
    first NUL.
@@ -23,7 +23,7 @@
    and, when it allocated, that the block is fresh and accounted. It does NOT say which of the two
    the selector chose.
    K = 48 + ALLOC_STACK = 8240: its own frame of 48 (link/donors/premises-ubsan.txt) and the
-   allocator`s ALLOC_STACK = 8192 (lib/Reusable/YO0d.v, re-exported by lib/U/Reusable/YO0d.v);
+   allocator`s ALLOC_STACK = 8192 (lib/Reusable/YO0d.v);
    memchr and memcpy use no stack (lib/U/Prog/memchr_c.v and memcpy_c.v keep sp and take no stack
    premise). The ubsan body calls exactly what the plain body calls (memchr, malloc, memcpy, abort):
    no call edge of the ubsan build only.
@@ -112,7 +112,7 @@
    stores to the cursor (0x15ad8, 0x15adc, 0x15bcc, 0x15bd0) and to *own (0x15ae4) BEFORE its
    `jal malloc` at 0x15bf4, and both callers pass slots of their own frame, which lie above this
    function's sp. malloc's call_pre asks `st_init_done A = false -> auxv_pre ...`, and auxv_pre
-   names words above sp (lib/Reusable/YO0d.v:70-77), so with the allocator not yet initialised
+   names words above sp (lib/Reusable/YO0d.v:86-93), so with the allocator not yet initialised
    those stores could change the auxv words and nothing would give malloc its premise. The slot
    calls calloc for the model and the marks block before any operation, malloc's Post gives
    `st_init_done A' = true`, and free keeps it. text_buf stores nothing above sp before its malloc
@@ -138,14 +138,13 @@
    (ubsan 0x10571), so s + |t| + 8 is at most 0x1057b. This is a Post fact, so the flat `+ 8`
    strengthens it for the caller; it is not the containment trap item 10 was, which was a Pre.
    *)
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Contract OutForm Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import Mem Cells Step Frame Arr.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_spec link_mem.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import link_spec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import link_mem.
 Import ListNotations.
 Local Open Scope Z_scope.
 

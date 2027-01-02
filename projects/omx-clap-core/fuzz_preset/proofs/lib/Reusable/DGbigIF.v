@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10 (a Theorem Labs lane, DeallocNmaxA): the interface of Allocator::Deallocate's BIG-BLOCK arm, an additive
    companion of DGif0.DIface (DGif0.v is not edited).
 
@@ -25,7 +26,7 @@
      `st_cache_inited X = true`, and its post does not state the flag. The general contract MnRecycle.de_rchunk_m_t
      cannot serve: it needs the flag, and the flag is false at a reachable big-arm state (a first malloc above
      kQuarantineMax goes through sec_alloc, which does not run init_cache_if_needed; a Theorem Labs lane's measurement,
-     YGcfInstFreeMid.v:82 ms_cinit). Recycle's secondary path does not read the flag (H4's measurement).
+     YGcfInstFreeMid.v:86 ms_cinit). Recycle's secondary path does not read the flag (H4's measurement).
    The block's size bound is the cf kit's: req_size n + 15 <= 2 ^ 30 (YG08cf.cf_malloc_max_bound with
    n < cf_malloc_max).
    cgif's instance is vacuous (DGbigcgif.v): cgif's blocks and chunks are below MALLOC_MAX = 2 ^ 28.

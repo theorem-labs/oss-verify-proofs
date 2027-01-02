@@ -28,11 +28,6 @@ Lemma inflateInit_okF : forall R : zreps, inflateInit_stmt R -> inflateInit_stmt
 Proof. intros R H. exact H. Qed.
 
 (* the model's inflateEnd rc on a related stream *)
-Lemma if_end_ok : forall (s_a : inflate_state) (x : istream), IREL s_a x -> if_end zf x = Z_OK.
-Proof.
-  intros s_a x HI. unfold IREL, ICALL in HI. destruct HI as (_ & _ & _ & HV).
-  cbn [if_end the_zapiF zinstF]. unfold iend_rc. rewrite (INV_check _ HV). reflexivity.
-Qed.
 Lemma if_end_okF : forall (s_a : inflate_state) (x : istream), ICALLF s_a (iz_s x) -> if_end zf x = Z_OK.
 Proof.
   intros s_a x HI. unfold ICALLF in HI. destruct HI as (_ & _ & _ & HV & _).

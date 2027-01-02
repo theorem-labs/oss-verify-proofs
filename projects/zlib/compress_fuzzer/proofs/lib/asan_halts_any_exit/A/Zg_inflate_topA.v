@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared stream result. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require Segment Private.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require 
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2 Z_updwin_pure Z_infl_cost Z_infl_top_pure.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_cost_bound.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_leave Z_infl_leave2 Z_updwin Z_inflate_glue Z_inflate_mem Z_inflate_top Z_infl_loop Zg_infl_defs Zg_inflate_glue Zg_inflate_mem Zg_inflate_top Zg_zlib_iface.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_leave Z_infl_leave2 Z_updwin Z_inflate_glue Z_inflate_top Z_infl_loop Zg_infl_defs Zg_inflate_glue Zg_inflate_mem Zg_inflate_top Zg_zlib_iface.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate HarnessSmall RefZApi RefInflateSafeD RefInflateSafeTY RefInflateSafeTY2 RefInflateEqS RefInflateSafeS1
   RefInflateArmLib RefInflateSafeS2 RefInflate_runA RefUpdWin1 RefInflateRel RefInflateEqB InflateFrameIn ZApiInst ZTaintI.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned R_unwind_chain RT_iface D_defs D_kit D_clx I_lift I_lkit X_atexit Zlib_iface Zh_kit.

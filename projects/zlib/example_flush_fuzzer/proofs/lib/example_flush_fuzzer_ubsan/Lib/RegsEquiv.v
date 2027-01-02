@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 17 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -17,8 +18,6 @@ Lemma regs_eqv_refl : forall R, regs_eqv R R.
 Proof. intros R r. reflexivity. Qed.
 Lemma regs_eqv_sym : forall R R', regs_eqv R R' -> regs_eqv R' R.
 Proof. intros R R' H r. symmetry. apply H. Qed.
-Lemma regs_eqv_trans : forall R1 R2 R3, regs_eqv R1 R2 -> regs_eqv R2 R3 -> regs_eqv R1 R3.
-Proof. intros R1 R2 R3 H1 H2 r. etransitivity; [apply H1|apply H2]. Qed.
 
 Lemma reg_get_set : forall (R : bvmap 5 word) (k r : reg) v,
   reg_get (bvmap_set k v R) r = if bv_eqb k r then v else reg_get R r.
@@ -112,30 +111,16 @@ Proof.
   destruct i; unfold_exec; rewrite ?HR, ?HF; eqv_struct HR HF.
 Qed.
 
-Lemma exec_eqv : forall sz i c c', core_eqv c c' -> eff_eqv (exec sz i c) (exec sz i c').
-Proof.
-  intros sz i [R F p f s] [R' F' p' f' s'] (HR & HF & Hp & Hf & Hs); simpl in *; subst.
-  apply exec_eqv_core; assumption.
-Qed.
-
-
 Definition ms_eqv (ms ms' : machine_state) : Prop :=
   regs_eqv (ms_regs ms) (ms_regs ms') /\ regs_eqv (ms_fregs ms) (ms_fregs ms') /\
   ms_pc_val ms = ms_pc_val ms' /\ ms_svc_pending ms = ms_svc_pending ms' /\
   ms_resv ms = ms_resv ms' /\ ms_fcsr ms = ms_fcsr ms' /\
   ms_mem ms = ms_mem ms' /\ ms_rom ms = ms_rom ms'.
 
-Lemma ms_eqv_refl : forall ms, ms_eqv ms ms.
-Proof. intros ms. repeat split; apply regs_eqv_refl. Qed.
 Lemma ms_eqv_sym : forall ms ms', ms_eqv ms ms' -> ms_eqv ms' ms.
 Proof.
   intros ms ms' (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8).
   repeat split; auto using regs_eqv_sym; congruence.
-Qed.
-Lemma ms_eqv_trans : forall a b c, ms_eqv a b -> ms_eqv b c -> ms_eqv a c.
-Proof.
-  intros a b c (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8) (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8).
-  repeat split; eauto using regs_eqv_trans; congruence.
 Qed.
 
 Definition res_eqv (r r' : machine_result (access_report machine_state)) : Prop :=
@@ -201,7 +186,7 @@ Proof.
   destruct (fetch_word_ov segs (ms_mem ms) (ms_pc_val ms)); [apply decode_exec_accesses_eqv; exact Heqv|].
   destruct (fetch_tail_any segs (ms_mem ms) (ms_pc_val ms)); [apply decode_exec_accesses_eqv; exact Heqv|].
   unfold fetch_failure.
-  (* : a pc in the vDSO text is MachineUnmodeled; split every test, both sides agree *)
+  (* a pc in the vDSO text is MachineUnmodeled; split every test, both sides agree *)
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; exact I.
 Qed.
 
@@ -247,7 +232,7 @@ Proof.
   unfold advance_past_svc, ms_pc; simpl. repeat split; auto.
 Qed.
 
-(* : helpers for the three vDSO arms of [sstep] / [sstep_cfg] and the vDSO shapes of [unmodeled_at].
+(* helpers for the three vDSO arms of [sstep] / [sstep_cfg] and the vDSO shapes of [unmodeled_at].
    [vdso_post] reads registers only through [ms_reg] (x0 reads as 0) and [ms_sp] (x2), so [ms_eqv] states
    agree on everything it reads. *)
 Lemma vd_unmodeled_eqv : forall ms1 ms2 mo, ms_eqv ms1 ms2 ->
@@ -324,97 +309,6 @@ Definition to_eqv (X X' : step_to) : Prop :=
   | _, _ => False
   end.
 
-Lemma sstep_eqv : forall ms ms' mo evs X, ms_eqv ms ms' ->
-  sstep segs (mkCfg ms mo) evs X ->
-  exists X', sstep segs (mkCfg ms' mo) evs X' /\ to_eqv X X'.
-Proof.
-  intros ms ms' mo evs X Heqv Hst.
-  pose proof (mi_account_step_eqv ms ms' mo Heqv) as Hres.
-  pose proof Heqv as (_ & _ & _ & Hsvc & _ & _ & _ & _).
-  assert (Epc : ms_pc ms = ms_pc ms') by (unfold ms_pc; destruct Heqv as (_ & _ & Hp & _); exact Hp).
-  inversion Hst; subst.
-  - match goal with Ha : mi_account_step segs ms mo = _ |- _ => rewrite Ha in Hres end. destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
-    destruct Hres as [Hres <-].
-    exists (SNext (mkCfg ms1' model')). split; [apply sstep_instr; auto; congruence|]. split; [exact Hres| reflexivity].
-  - match goal with Ha : mi_account_step segs ms mo = _ |- _ => rewrite Ha in Hres end. destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
-    exists SError. split; [apply sstep_instr_fault; auto; congruence| exact I].
-  - exists SError. split; [|exact I].
-    apply sstep_instr_unmodeled; first [assumption | congruence | eapply vd_unmodeled_eqv; eassumption | rewrite <- Epc; assumption].
-  - (* : sstep_vdso_call *)
-    eexists. split.
-    + eapply sstep_vdso_call;
-        first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
-            | rewrite <- Epc; eassumption | rewrite <- (sys_input_eqv ms ms' _ Heqv); eassumption
-            | eapply vd_call_unmodeled_eqv; eassumption ].
-    + split; [apply vd_post_eqv, Heqv | reflexivity].
-  - exists SError. split; [|exact I].
-    eapply sstep_vdso_materialization_fault;
-      first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
-            | rewrite <- Epc; eassumption | rewrite <- (sys_input_eqv ms ms' _ Heqv); eassumption
-            | eapply vd_call_unmodeled_eqv; eassumption ].
-  - exists SError. split; [|exact I].
-    eapply sstep_vdso_unmodeled;
-      first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
-            | rewrite <- Epc; eassumption | rewrite <- (sys_input_eqv ms ms' _ Heqv); eassumption
-            | eapply vd_call_unmodeled_eqv; eassumption ].
-  -
-    exists (SNext (mkCfg (advance_past_svc (apply_effect ms' eff)) model'')). split.
-    + apply (sstep_syscall segs ms' mo x8 eff model' model'' evs);
-        [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption| assumption].
-    + split; [| reflexivity]. apply advance_past_svc_eqv, apply_effect_eqv, Heqv.
-  -
-    exists SError. split; [|exact I].
-    apply (sstep_syscall_materialization_fault segs ms' mo x8 eff model' evs0);
-      [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption| assumption].
-  -
-    exists (SNext (mkCfg ms' model')). split.
-    + apply (sstep_exit segs ms' mo x8 eff model' evs0 code);
-        [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption| assumption].
-    + split; [exact Heqv| reflexivity].
-  -
-    exists (SNext (mkCfg ms' model')). split.
-    + apply (sstep_killed segs ms' mo x8 eff model' evs0 sig);
-        [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption].
-    + split; [exact Heqv| reflexivity].
-  - exists SError. split; [|exact I].
-    apply (sstep_syscall_unmodeled segs ms' mo x8);
-      [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption].
-Qed.
-
-Lemma sstep_cfg_eqv : forall c c' evs X, cfg_eqv c c' ->
-  sstep segs c evs X -> exists X', sstep segs c' evs X' /\ to_eqv X X'.
-Proof.
-  intros [ms mo] [ms' mo'] evs X [Hms Hmo] Hst; simpl in Hms, Hmo; subst.
-  apply (sstep_eqv ms ms'); assumption.
-Qed.
-
-Lemma star_eqv : forall c tr c1, star segs c tr c1 ->
-  forall c', cfg_eqv c c' -> exists c1', star segs c' tr c1' /\ cfg_eqv c1 c1'.
-Proof.
-  intros c tr c1 H. induction H as [c | c evs c2 tr c3 Hst Hstar IH]; intros c' Heqv.
-  - exists c'. split; [apply star_refl| exact Heqv].
-  - destruct (sstep_cfg_eqv c c' evs (SNext c2) Heqv Hst) as (X' & Hst' & HX).
-    destruct X' as [c2'|]; simpl in HX; [|contradiction].
-    destruct (IH c2' HX) as (c3' & Hstar' & H3).
-    exists c3'. split; [eapply star_step; eassumption| exact H3].
-Qed.
-
-Lemma obs_trace_eqv : forall c c' tr, cfg_eqv c c' -> obs_trace segs c tr -> obs_trace segs c' tr.
-Proof.
-  intros c c' tr Heqv (tr' & c1 & Hstar & Hp).
-  destruct (star_eqv c tr' c1 Hstar c' Heqv) as (c1' & Hstar' & _).
-  exists tr', c1'. split; assumption.
-Qed.
-
-Lemma reaches_error_eqv : forall c c', cfg_eqv c c' -> reaches_error segs c -> reaches_error segs c'.
-Proof.
-  intros c c' Heqv (tr & c1 & evs & Hstar & Hst).
-  destruct (star_eqv c tr c1 Hstar c' Heqv) as (c1' & Hstar' & H1).
-  destruct (sstep_cfg_eqv c1 c1' evs SError H1 Hst) as (X' & Hst' & HX).
-  destruct X'; simpl in HX; [contradiction|].
-  exists tr, c1', evs. split; assumption.
-Qed.
-
 Lemma unmodeled_at_eqv : forall c c', cfg_eqv c c' -> unmodeled_at segs c -> unmodeled_at segs c'.
 Proof.
   intros [ms mo] [ms' mo'] [Hms Hmo] Hun; simpl in Hms, Hmo; subst.
@@ -427,144 +321,6 @@ Proof.
   - right; left. split; [congruence|]. split; [exact (vd_unmodeled_eqv ms ms' mo' Hms Hstep)|].
     exists fn. split; [rewrite <- Epc; exact Hfn| exact (vd_call_unmodeled_eqv ms ms' mo' fn Hms Hu)].
   - right; right. exists x8. split; [congruence|]. rewrite <- (sys_input_eqv ms ms' x8 Hms). exact Hspec.
-Qed.
-
-Lemma reaches_unmodeled_eqv : forall c c', cfg_eqv c c' ->
-  reaches_unmodeled segs c -> reaches_unmodeled segs c'.
-Proof.
-  intros c c' Heqv (tr & c1 & Hstar & Hun).
-  destruct (star_eqv c tr c1 Hstar c' Heqv) as (c1' & Hstar' & H1).
-  exists tr, c1'. split; [exact Hstar'| eapply unmodeled_at_eqv; eassumption].
-Qed.
-
-Lemma all_traces_error_eqv : forall c, all_traces_error segs c ->
-  forall c', cfg_eqv c c' -> all_traces_error segs c'.
-Proof.
-  intros c H. induction H as [c Hprog Hnext IH]; intros c' Heqv.
-  constructor.
-  - destruct Hprog as (evs & to & Hst).
-    destruct (sstep_cfg_eqv c c' evs to Heqv Hst) as (X' & Hst' & _). eauto.
-  - intros evs c2' Hst'.
-    destruct (sstep_cfg_eqv c' c evs (SNext c2') (cfg_eqv_sym _ _ Heqv) Hst') as (X & Hst & HX).
-    destruct X as [c2|]; simpl in HX; [|contradiction].
-    apply (IH evs c2 Hst). apply cfg_eqv_sym. exact HX.
-Qed.
-
-Theorem behaviour_eqv : forall ms ms' mo, ms_eqv ms ms' ->
-  (forall tr, obs_trace segs (mkCfg ms mo) tr <-> obs_trace segs (mkCfg ms' mo) tr) /\
-  (reaches_error segs (mkCfg ms mo) <-> reaches_error segs (mkCfg ms' mo)) /\
-  (all_traces_error segs (mkCfg ms mo) <-> all_traces_error segs (mkCfg ms' mo)) /\
-  (reaches_unmodeled segs (mkCfg ms mo) <-> reaches_unmodeled segs (mkCfg ms' mo)).
-Proof.
-  intros ms ms' mo Heqv.
-  assert (H1 : cfg_eqv (mkCfg ms mo) (mkCfg ms' mo)) by (split; [exact Heqv| reflexivity]).
-  pose proof (cfg_eqv_sym _ _ H1) as H2.
-  split; [| split; [| split]]; [intros tr|..]; split; intros H.
-  - exact (obs_trace_eqv _ _ tr H1 H).
-  - exact (obs_trace_eqv _ _ tr H2 H).
-  - exact (reaches_error_eqv _ _ H1 H).
-  - exact (reaches_error_eqv _ _ H2 H).
-  - exact (all_traces_error_eqv _ H _ H1).
-  - exact (all_traces_error_eqv _ H _ H2).
-  - exact (reaches_unmodeled_eqv _ _ H1 H).
-  - exact (reaches_unmodeled_eqv _ _ H2 H).
-Qed.
-
-Lemma sstep_scfg_eqv : forall cfg ms ms' mo evs X, ms_eqv ms ms' ->
-  sstep_cfg segs cfg (mkCfg ms mo) evs X ->
-  exists X', sstep_cfg segs cfg (mkCfg ms' mo) evs X' /\ to_eqv X X'.
-Proof.
-  intros cfg ms ms' mo evs X Heqv Hst.
-  pose proof (mi_account_step_eqv ms ms' mo Heqv) as Hres.
-  pose proof Heqv as (_ & _ & _ & Hsvc & _ & _ & _ & _).
-  assert (Epc : ms_pc ms = ms_pc ms') by (unfold ms_pc; destruct Heqv as (_ & _ & Hp & _); exact Hp).
-  inversion Hst; subst.
-  - match goal with Ha : mi_account_step segs ms mo = _ |- _ => rewrite Ha in Hres end. destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
-    destruct Hres as [Hres <-].
-    exists (SNext (mkCfg ms1' model')). split; [apply sstep_cfg_instr; auto; congruence|]. split; [exact Hres| reflexivity].
-  - match goal with Ha : mi_account_step segs ms mo = _ |- _ => rewrite Ha in Hres end. destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
-    exists SError. split; [apply sstep_cfg_instr_fault; auto; congruence| exact I].
-  - exists SError. split; [|exact I].
-    apply sstep_cfg_instr_unmodeled; first [assumption | congruence | eapply vd_unmodeled_eqv; eassumption | rewrite <- Epc; assumption].
-  - (* : sstep_cfg_vdso_call *)
-    eexists. split.
-    + eapply sstep_cfg_vdso_call;
-        first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
-            | rewrite <- Epc; eassumption | rewrite <- (sys_input_eqv ms ms' _ Heqv); eassumption
-            | eapply vd_call_unmodeled_eqv; eassumption ].
-    + split; [apply vd_post_eqv, Heqv | reflexivity].
-  - exists SError. split; [|exact I].
-    eapply sstep_cfg_vdso_materialization_fault;
-      first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
-            | rewrite <- Epc; eassumption | rewrite <- (sys_input_eqv ms ms' _ Heqv); eassumption
-            | eapply vd_call_unmodeled_eqv; eassumption ].
-  - exists SError. split; [|exact I].
-    eapply sstep_cfg_vdso_unmodeled;
-      first [ eassumption | congruence | eapply vd_unmodeled_eqv; eassumption
-            | rewrite <- Epc; eassumption | rewrite <- (sys_input_eqv ms ms' _ Heqv); eassumption
-            | eapply vd_call_unmodeled_eqv; eassumption ].
-  - exists (SNext (mkCfg (advance_past_svc (apply_effect ms' eff)) model'')). split.
-    + apply (sstep_cfg_syscall segs cfg ms' mo x8 eff model' model'' evs);
-        [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption
-        | rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption| assumption].
-    + split; [| reflexivity]. apply advance_past_svc_eqv, apply_effect_eqv, Heqv.
-  - exists SError. split; [|exact I].
-    apply (sstep_cfg_syscall_materialization_fault segs cfg ms' mo x8 eff model' evs0);
-      [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption
-      | rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption| assumption].
-  - exists (SNext (mkCfg ms' model')). split.
-    + apply (sstep_cfg_exit segs cfg ms' mo x8 eff model' evs0 code);
-        [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption| assumption].
-    + split; [exact Heqv| reflexivity].
-  - exists (SNext (mkCfg ms' model')). split.
-    + apply (sstep_cfg_killed segs cfg ms' mo x8 eff model' evs0 sig);
-        [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption| assumption].
-    + split; [exact Heqv| reflexivity].
-  - exists SError. split; [|exact I].
-    apply (sstep_cfg_syscall_unmodeled segs cfg ms' mo x8);
-      [assumption| congruence| rewrite <- (sys_input_eqv ms ms' x8 Heqv); assumption].
-Qed.
-
-Lemma star_scfg_eqv : forall cfg c tr c1, star_cfg segs cfg c tr c1 ->
-  forall c', cfg_eqv c c' -> exists c1', star_cfg segs cfg c' tr c1' /\ cfg_eqv c1 c1'.
-Proof.
-  intros cfg c tr c1 H. induction H as [c | c evs c2 tr c3 Hst Hstar IH]; intros c' Heqv.
-  - exists c'. split; [apply star_cfg_refl| exact Heqv].
-  - destruct c as [ms mo], c' as [ms' mo'], Heqv as [Hms Hmo]; simpl in Hms, Hmo; subst mo'.
-    destruct (sstep_scfg_eqv cfg ms ms' mo evs (SNext c2) Hms Hst) as (X' & Hst' & HX).
-    destruct X' as [c2'|]; simpl in HX; [|contradiction].
-    destruct (IH c2' HX) as (c3' & Hstar' & H3).
-    exists c3'. split; [eapply star_cfg_step; eassumption| exact H3].
-Qed.
-
-Theorem behaviour_scfg_eqv : forall cfg ms ms' mo, ms_eqv ms ms' ->
-  (forall tr, obs_trace_cfg segs cfg (mkCfg ms mo) tr <-> obs_trace_cfg segs cfg (mkCfg ms' mo) tr) /\
-  (reaches_error_cfg segs cfg (mkCfg ms mo) <-> reaches_error_cfg segs cfg (mkCfg ms' mo)) /\
-  (reaches_unmodeled_cfg segs cfg (mkCfg ms mo) <-> reaches_unmodeled_cfg segs cfg (mkCfg ms' mo)).
-Proof.
-  intros cfg ms ms' mo Heqv.
-  assert (H1 : cfg_eqv (mkCfg ms mo) (mkCfg ms' mo)) by (split; [exact Heqv| reflexivity]).
-  pose proof (cfg_eqv_sym _ _ H1) as H2.
-  assert (Obs : forall c c' tr, cfg_eqv c c' -> obs_trace_cfg segs cfg c tr -> obs_trace_cfg segs cfg c' tr).
-  { intros c c' tr He (tr' & c1 & Hstar & Hp).
-    destruct (star_scfg_eqv cfg c tr' c1 Hstar c' He) as (c1' & Hstar' & _). exists tr', c1'. split; assumption. }
-  assert (Err : forall c c', cfg_eqv c c' -> reaches_error_cfg segs cfg c -> reaches_error_cfg segs cfg c').
-  { intros c c' He (tr & c1 & evs & Hstar & Hst).
-    destruct (star_scfg_eqv cfg c tr c1 Hstar c' He) as (c1' & Hstar' & [Hms Hmo]).
-    destruct c1 as [ms1 mo1], c1' as [ms1' mo1']; simpl in Hms, Hmo; subst mo1'.
-    destruct (sstep_scfg_eqv cfg ms1 ms1' mo1 evs SError Hms Hst) as (X' & Hst' & HX).
-    destruct X'; simpl in HX; [contradiction|]. exists tr, (mkCfg ms1' mo1), evs. split; assumption. }
-  assert (Unm : forall c c', cfg_eqv c c' -> reaches_unmodeled_cfg segs cfg c -> reaches_unmodeled_cfg segs cfg c').
-  { intros c c' He (tr & c1 & Hstar & Hun).
-    destruct (star_scfg_eqv cfg c tr c1 Hstar c' He) as (c1' & Hstar' & H1').
-    exists tr, c1'. split; [exact Hstar'| eapply unmodeled_at_eqv; eassumption]. }
-  split; [| split]; [intros tr|..]; split; intros H.
-  - exact (Obs _ _ tr H1 H).
-  - exact (Obs _ _ tr H2 H).
-  - exact (Err _ _ H1 H).
-  - exact (Err _ _ H2 H).
-  - exact (Unm _ _ H1 H).
-  - exact (Unm _ _ H2 H).
 Qed.
 
 End WithSegs.
@@ -599,20 +355,3 @@ Proof.
   intros. rewrite init_mkst. unfold mkst, init_ms, MS, regupd. cbn [fp_regs fp_csr fx0].
   split; [apply init_regs_mkR|]. repeat split; apply regs_eqv_refl.
 Qed.
-
-Theorem init_behaviour_eqv : forall segs pc ph sp mbase rnd inp mo,
-  let c0 := mkCfg (init_machine_state segs pc ph sp mbase rnd inp) mo in
-  let c0' := mkCfg (init_ms segs pc ph sp mbase rnd inp) mo in
-  (forall tr, obs_trace segs c0 tr <-> obs_trace segs c0' tr) /\
-  (reaches_error segs c0 <-> reaches_error segs c0') /\
-  (all_traces_error segs c0 <-> all_traces_error segs c0') /\
-  (reaches_unmodeled segs c0 <-> reaches_unmodeled segs c0').
-Proof. intros. apply behaviour_eqv. apply init_machine_state_eqv. Qed.
-
-Theorem init_behaviour_scfg_eqv : forall cfg segs pc ph sp mbase rnd inp mo,
-  let c0 := mkCfg (init_machine_state segs pc ph sp mbase rnd inp) mo in
-  let c0' := mkCfg (init_ms segs pc ph sp mbase rnd inp) mo in
-  (forall tr, obs_trace_cfg segs cfg c0 tr <-> obs_trace_cfg segs cfg c0' tr) /\
-  (reaches_error_cfg segs cfg c0 <-> reaches_error_cfg segs cfg c0') /\
-  (reaches_unmodeled_cfg segs cfg c0 <-> reaches_unmodeled_cfg segs cfg c0').
-Proof. intros. apply behaviour_scfg_eqv. apply init_machine_state_eqv. Qed.

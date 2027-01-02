@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma le4_of_bytes, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -100,17 +101,3 @@ Proof.
     rewrite (Z.shiftr_div_pow2 _ 8), Z.div_small by lia.
     rewrite Z.lor_0_l. exact IH.
 Qed.
-
-Lemma le4_of_bytes : forall bs : list byte, length bs = 4%nat -> le4 (le_bytes_to_word bs) = bs.
-Proof.
-  intros bs HL. unfold le4, le_bytes_to_word.
-  pose proof (bytes_le_to_Z_range bs) as HR. rewrite HL in HR. change (2 ^ (8 * Z.of_nat 4))%Z with (2^32)%Z in HR.
-  rewrite unsigned_lit by lia. rewrite <- HL. apply Z_to_le_bytes_to_Z.
-Qed.
-
-
-
-
-
-
-

@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* m_rx_seg_kit: the shared pieces of the image-A walk of m_rx (statement lib/A/Prog/m_rx_cg.v, entry 0x8488c =
    transport_sigma TS_m_rx, 1716 bytes, frame 144), split in segments m_rx_seg_*.v and closed in m_rx_cgW.v.
 
@@ -43,13 +48,13 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module EPI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.m_rx_epi.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
@@ -84,7 +89,7 @@ Definition MRX_SAVES : list (Z * Z) :=
 Definition mfb (fr : TI.tframe) (k : Z) : Z := DSpec.byte_at (TW.zs (TI.tf_bytes fr)) k.
 Definition mlen (fr : TI.tframe) : Z := Z.of_nat (length (TI.tf_bytes fr)).
 
-(* The header facts spec_read_frame's SPEC_OK case gives (DgnSpec.v :243-250): 30 <= n <= length, the ethertype,
+(* The header facts spec_read_frame's SPEC_OK case gives (common/Spec/DgnSpec.v): 30 <= n <= length, the ethertype,
    16 <= numbytes <= n - 14. *)
 Definition mrx_hdr (fr : TI.tframe) (n : Z) : Prop :=
   30 <= n <= mlen fr /\

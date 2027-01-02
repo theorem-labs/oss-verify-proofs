@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrStr and 2 other modules in place of removed files with the same code. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_TwSetup_c.v, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
 (* lib/A/Prog/TwSetup_c.v (RtStr's port, unchanged), stated over the
    local-shadow TW_ASAN and twoway contract (FMss_TwAsan.v, FMss_twoway_strstr_c.v); only the imports differ. *)
@@ -5,7 +7,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import U.Spec.StrStr U.Spec.TwoWay U.Spec.TwSearch.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrStr TwoWay TwSearch.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import twoway_strstr_c TwFrame1.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMss_TwAsan FMss_twoway_strstr_c.
 Import ListNotations.

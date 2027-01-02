@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD2a.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AD2a.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput; read_cstr's address bound). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -32,11 +34,11 @@ Hypothesis HDIR : dir_arm_tfa B.
 Variables (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw)
 (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
 (* The entry stack is TOP-anchored at 75d69e00: [YP08.z_strs] counts DOWN from
-   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:200-203 against
-   YP08.v:494-505, where [zsp] and [ztop] are two different abbreviations and
-   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:756-761).  So this
+   [bv_unsigned (ed_top rnd)], not up from [bv_unsigned sp] (YP08.v:202-205 against
+   YP08.v:506-507, where [zsp] and [ztop] are two different abbreviations and
+   [layout_facts]'s fourth and seventh conjuncts separate them, YP08.v:755-759).  So this
    section carries the entry draw, and with it the launch premises YP08's own section header
-   now takes (YP08.v:477-493).  Premise order and names copied from the ported donor
+   now takes (YP08.v:482-497).  Premise order and names copied from the ported donor
    YL0q Section b / YL0p.v:39-45: [Hsp Hargv Hva Hve Hvl Hlau Hvi], with
    [entry_stack_fits] DROPPED -- [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722) and nothing here consumed it as a
@@ -80,7 +82,7 @@ Qed.
    :475-479; at f1006fe8:415-418 and :447-450 neither had one), because [State.read_cstr_aux]
    now tests [access_okb a 1] at every byte it steps.  For this file the string is argv[1].
    It is TOP-anchored now, so the bound comes from [YP08.z_argv_fits] against [SP_HI]
-   (0x800000000000 = 2^47 = TASK_SIZE = kHighMemEnd, YP08.v:311, YG0f.v:13, State.v:403) --
+   (0x800000000000 = 2^47 = TASK_SIZE = kHighMemEnd, YP08.v:307, YG0f.v:13, State.v:403) --
    NOT from [Hfit], which bounded the old sp-relative form.  Same derivation as YL0q:655-664.
    The full local discharged prefix is explicit: unused segs/ph/pc/window cannot
    be inferred from this conclusion. *)
@@ -393,7 +395,7 @@ replace (length p + 1)%nat with (length (p ++ [NUL])) by (rewrite length_app; cb
 apply (success_branch W regs mem md' md'' ly (FdFile p (Z_to_bv 64 0)) _ Hregs Hmem HG HR HT HAR HFI HTOP0 Hfs Hfds Hcr HAI'' Hs).
 intros ms1 md1 HS1 HR1 HTk1 HAI1 HAR1 HTOP1 HFI1 Hfs1 Hfds1 Hcr1.
 (* [eapply] + [eassumption]: [file_arm_tfa] gained the entry draw and the launch premises
-   (YD1v.v:137-152), so no call hard-codes its order (rule 25j). *)
+   (YD1v.v:138-153), so no call hard-codes its order (rule 25j). *)
 eapply HFILE; eassumption.
 Qed.
 Theorem tfib_open_dir :
@@ -452,7 +454,7 @@ eapply (srz_openat_toolong_lazy tfibsegs (w_H W) (w_A W) regs _ mem (seg_rom tfi
 assert (Hlenf : length (firstn 4096 p) = 4096%nat) by (rewrite length_firstn; lia).
 apply (read_cstr_toolong_of_rdn tfibsegs mem _ (firstn 4096 p) Hlenf).
 + intros Hin. apply Hnul1. rewrite <- (firstn_skipn 4096 p). apply in_app_iff. left. exact Hin.
-+ (* 75d69e00's TASK_SIZE premise on [read_cstr_toolong_of_rdn] (YK0p.v:340); this branch
++ (* 75d69e00's TASK_SIZE premise on [read_cstr_toolong_of_rdn] (common/Reusable/YK0p.v); this branch
      has [4096 <= length p], so [Hts] gives it. *)
 lia.
 + pose proof (rdn_firstn tfibsegs mem (length (p ++ [NUL])) _ (p ++ [NUL]) 4096 Hrd ltac:(rewrite length_app; cbn; lia)) as Hf.

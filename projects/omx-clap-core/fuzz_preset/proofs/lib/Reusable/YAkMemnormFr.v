@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-29 (a Theorem Labs lane, engine owner): memnorm (YAkMemnorm.v) across two run frames. rule 24: proves
    no function (kind: segment lemma). Image-free: no address, no image number.
 
@@ -9,7 +10,7 @@
    memnorm. The proof is YAkMemnorm.memnorm_frame_off_segs: a byte off [lo, hi) is in neither window, so both frames
    keep it.
    SOURCE: a Theorem Labs lane's row N10-CBAA, lib/A/Prog/CheckBoundedAllocA.v
-   :252-256, where the same argument is inlined at the walk's 16-byte stack frame. This file states it once, generic.
+   :253-257, where the same argument is inlined at the walk's 16-byte stack frame. This file states it once, generic.
    WHY A SEPARATE FILE: frame_of and in_wrange are in YP09.v, which YAkMemnorm.v's Requires do not load. This leaf
    Requires YAkMemnorm and YP09, so YAkMemnorm's closure does not grow.
    Numerals: 1 (LENGTH: find_segment's one-byte query, as in YAkMemnorm.v). No ADDRESS. *)

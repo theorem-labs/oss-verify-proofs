@@ -25,6 +25,7 @@
    pv_seg0 / pv_sm / pv_epi / pv_strcall, lib/A/FSW_parse_value_calls.v pvc_objcall), copied and re-measured for B. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/Prog/FSW_parse_value_holds.v; 27 of its 62 lines of code are new or changed and 2122 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* fuzz_state image B (fs.asan-ubsan): the reader's closing theorem, the B twin of lib/A/FSW_reader_top.v.
 
    rule 24: proves no function (kind: segment lemma: the descending-depth composition of parse_value / parse_items
@@ -36,7 +37,7 @@
      parse_value 1  <- parse_items 1
      parse_items 0  <- parse_value 1
      parse_value 0  <- parse_items 0.
-   parse_value_holds B is the theorem lib/B/Prog/FSW_parse_value_holds.v:2301 (a working branch):
+   parse_value_holds B is the theorem lib/B/Prog/FSW_parse_value_holds.v:2340 (a working branch):
    five reader premises plus the nine runtime facts of the class-0 fake frame, which this Section takes.
    parse_items_holds B is the theorem lib/B/Prog/FSW_parse_items_holds.v:432 (a working branch):
    the memset contract in place of FsRt, as A's. No Section hypothesis stands for a holds any more. *)

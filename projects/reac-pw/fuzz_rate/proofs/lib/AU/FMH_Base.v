@@ -15,6 +15,7 @@
    fm's seven snprintf formats (disco's thirteen call-site formats are stated by SnFF's FF_disco over
    disco_fmt_lo / disco_fmt_hi, P2; s4printf/callsites.md), the STK_ / EV_ / LIVE_ / CNT bounds, afn_preU /
    apost_baseU, wdest_ok, fm_glob / fm_stat / fm_rblock, stk_sh0, str_homeA. No ManifestModel / YC20 Require. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -38,8 +39,8 @@ Variable segs : list Segment.
 Variable B : asyms.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 
-(* ecall_pre (YG0d.v:278) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:356), and the stack above
-   alloc_ceiling (astk_ok, YCbq.v:333), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
+(* ecall_pre (YG0d.v:289) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:356), and the stack above
+   alloc_ceiling (astk_ok, YCbq.v:346), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
 Definition ecall_pre_k (STK : Z) (ly : alayout) (S : astate) (W : world segs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) : Prop :=
   ecall_pre segs B ly S W regs mem md /\ alloc_ceiling <= ly_stk_lo ly /\ ly_stk_lo ly + STK <= spZ regs /\

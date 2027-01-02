@@ -40,7 +40,7 @@ Definition FS_AREALLOC_IPC_A : Z := 0x535b0.
    runtime prefix is shallower than malloc's. That is WRONG under a Theorem Labs lane's per-callee rule: realloc's four runtime
    frames (interceptor 0x7f0 + GetCurrentPc / unwind 0x70 + asan_realloc 0x10 + Reallocate 0x30 = 0x8a0, identical on
    A and B) sit ABOVE the inner Allocate / Deallocate, whose contracts need `ly_bot ly < sp_callee` (AllocG.v:76,
-   DeallocG.v:82; c5's realloc_pre carries it as RSTACK, ReallocG.v:122). The caller's astk_ok (YCbq.v:333) gives
+   DeallocG.v:82; c5's realloc_pre carries it as RSTACK, ReallocG.v:120). The caller's astk_ok (YCbq.v:339) gives
    only `ly_bot + STK < sp0 + ASTACK`, so the call budget must carry the prefix: arealloc_realizesU takes
    `ly_bot ly + 0x8a0 < spZ regs`, which `STK_RT_REALLOC - o <= STK` supplies. *)
 (* The NAMED HYPOTHESIS the lane table requires (owner a Theorem Labs lane), stated so that it is never absent:

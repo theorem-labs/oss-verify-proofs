@@ -36,8 +36,9 @@ Apache-2.0 OR MIT:
 - Each such file keeps its licence lines, and a file that we or a contributor
   changed has one more line under them that says so
   ([adding-a-proof.md](adding-a-proof.md), requirement 7). A file that restates
-  the instruction words of a program, or holds data computed from one, begins
-  with a one-line comment that says so instead of Anthropic's header; the
+  the instruction words of a program, or holds data computed from one, and that
+  was not copied, whole or in part, from a file with Anthropic's header, begins
+  with a one-line comment that says so instead of that header; the
   program's code in it keeps the program's licences.
 - The licence texts are
   [LICENSES/anthropic-proofs-LICENSE](../LICENSES/anthropic-proofs-LICENSE)
@@ -123,10 +124,7 @@ that links the C library and the compiler's runtime libraries, under the
 licences above. Both go into the project's binary archive with the builds, and
 the copyleft rule below applies to a harness as soon as it publishes any of
 them. [NOTICE](../NOTICE) and the [README](../README.md#licence) say this of
-them in one sentence. While a harness publishes a classifier or an original,
-`oft lint` refuses a tree whose NOTICE does not hold that sentence
-(`NOTICE_IMAGES` in [tools/oft/lint.py](../tools/oft/lint.py), rule
-`licence`).
+them in one sentence.
 
 In Theorem Labs' internal repository, `tools/enroll/facts-tree.sh` packs an
 enrolled project's binary archive again after `facts.py` writes the build
@@ -177,13 +175,12 @@ the build record of each harness, and is not read from the link.
 ## Source captured as test data
 
 The tests of the OSS Verify stream's tools keep some files of other
-repositories as test data under `dev/stream/`: for example, libreac's source
-files and its `LICENSE` that the test of the join of source lines reads, in
-`dev/stream/tests/data/captured/join/`. Each such file keeps its upstream
-licence and its bytes. A `-cmd.txt` file beside it names the repository it
-came from, the commit, its path there, its git blob id and its licence. No
-release carries these files: `oft release-tree` removes `dev/stream/` whole
-before a release is cut (`INTERNAL` in
+repositories as test data under `dev/stream/`: for example, text of
+rocq-linux-process-semantics with its `LICENSE`, in a folder under
+`dev/stream/tests/data/`. Each such file keeps its upstream licence. The folder's
+`README.md` names, for each file, the repository it came from, the commit, its
+path there and its licence. No release carries these files: `oft release-tree`
+removes `dev/stream/` whole before a release is cut (`INTERNAL` in
 [tools/oft/release_tree.py](../tools/oft/release_tree.py)).
 
 ## Copyleft binaries

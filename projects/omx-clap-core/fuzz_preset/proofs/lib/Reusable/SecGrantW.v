@@ -10,7 +10,7 @@
    [ifs_grant_w_P]   the field at any (nob, lim, mmax) satisfying SecGrantP's side conditions, from what each
                      pre-state of ARX gives: layout_ok, the chunk facts, the ledger cover over sec_extents ++ xs,
                      amwf, the live count, and the sizes of the extra extents xs.
-   [ifs_grant_w_cf]  the same at a unit's CfParams (YGcfNames.v:74-106): nob := cf_nob, lim := cf_place_limit,
+   [ifs_grant_w_cf]  the same at a unit's CfParams (YGcfNames.v:75-107): nob := cf_nob, lim := cf_place_limit,
                      mmax := cf_malloc_max, whose fields cf_nob_lo / cf_nob_al / cf_place_ok / cf_sizes_ok are
                      exactly SecGrantP's side conditions.  A unit takes this lemma by path and supplies its
                      instance's per-state facts.

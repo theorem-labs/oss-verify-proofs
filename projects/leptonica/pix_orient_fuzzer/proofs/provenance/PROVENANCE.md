@@ -48,6 +48,10 @@ Generated from `PROVENANCE.yaml` beside this file. The build files are in `recip
 
 The proof files of this entry point were made from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21 (sha256 4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a), libraries/leptonica/proofs/submission-10, libraries/openssl-b/proofs/submission-2, libraries/leptonica/proofs/submission-1, libraries/openssl-b/proofs/submission-1 and libraries/leptonica/proofs/submission-9 and are under Apache-2.0 OR MIT, at the recipient's option: the licence texts and the notice are `LICENSES/anthropic-proofs-LICENSE`, `LICENSES/anthropic-proofs-LICENSE-MIT` and `LICENSES/anthropic-proofs-NOTICE` in the repository's top directory; each changed file carries one line under its licence header saying so. The proofs of ubsan_agrees were written in this repository: the package has no complete proof of them.
 
+Where the library comes from:
+
+- `lib/K5/AS/AsanCheckSplit.v`: `lib/asan_agrees_alloc_forced_only/AS/AsanCheckSplit.v` of `zlib/example_large_fuzzer` (`projects/zlib/example_large_fuzzer/proofs/`), with the module names changed, with `check` without its CONFIG_RSEQ argument, and with `leaf_ok_fast`, the leaf test on `check_fast2`, added.
+
 ## Compiler and linker flags
 
 As written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends -O3 -DNDEBUG), see the pin and recipes.sh.

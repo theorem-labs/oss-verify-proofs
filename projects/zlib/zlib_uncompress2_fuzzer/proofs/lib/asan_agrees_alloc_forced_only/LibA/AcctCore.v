@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires). *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/LibA/AcctCore.v, SHA-256
+   46c744e0d361db51ae9c4790680d7e16ca67cb774caeb6418249d40a1745bf01; only the target's name and the library's path. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -12,6 +18,8 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(zs_lia_stdlib).
 Definition nonlazy_bytes (m : Model) : Z :=
   live_bytes (maps_subtract_all (vm_backed_maps (m_vmmaps m)) (m_vm_lazy m)).
 
@@ -33,25 +41,6 @@ Proof.
   intros lz AL N m [_ ND AW (L & NDL & LEN & INL) _].
   assert (List.incl (m_vm_materialized m) L) by (intros p Hp; auto).
   pose proof (NoDup_incl_length ND H). lia.
-Qed.
-
-Lemma ainv_within_limit : forall lz AL N m, ainv lz AL N m -> vm_backing_used m <= vm_limit (m_vmmaps m).
-Proof.
-  intros lz AL N m H. pose proof (ainv_len _ _ _ _ H) as LEN. destruct H as [_ _ _ _ ROOM].
-  rewrite vm_backing_used_split. unfold page_size in *. nia.
-Qed.
-
-Lemma ainv_within_limit_b : forall lz AL N m, ainv lz AL N m -> vm_backing_within_limit m = true.
-Proof. intros lz AL N m H. unfold vm_backing_within_limit. apply Z.leb_le. eapply ainv_within_limit; eauto. Qed.
-
-Lemma ainv_weaken : forall lz (AL AL' : word -> Prop) (N N' : nat) m,
-  ainv lz AL N m ->
-  (forall p, AL p -> AL' p) ->
-  (exists L', List.NoDup L' /\ (List.length L' <= N')%nat /\ forall p, AL' p -> List.In p L') ->
-  nonlazy_bytes m + Z.of_nat N' * page_size <= vm_limit (m_vmmaps m) ->
-  ainv lz AL' N' m.
-Proof.
-  intros lz AL AL' N N' m [LZ ND AW _ _] SUB FIN ROOM. constructor; auto.
 Qed.
 
 
@@ -144,14 +133,6 @@ Proof. intros mo mo' ->. destruct mo as [fd [mp lzz mt] io fs pr lm tm]; reflexi
 Lemma same_but_mat_nonlazy : forall mo mo', same_but_mat mo mo' -> nonlazy_bytes mo' = nonlazy_bytes mo.
 Proof. intros mo mo' ->. destruct mo as [fd [mp lzz mt] io fs pr lm tm]; reflexivity. Qed.
 
-Lemma ainv_same_but_mat : forall lz AL N m m',
-  same_but_mat m m' -> m_vm_materialized m' = m_vm_materialized m -> ainv lz AL N m -> ainv lz AL N m'.
-Proof.
-  intros lz AL N m m' SB EM [LZ ND AW FIN ROOM].
-  pose proof (same_but_mat_frame _ _ SB) as (_ & VM & LZ' & _).
-  constructor; rewrite ?EM, ?LZ', ?VM, ?(same_but_mat_nonlazy _ _ SB); auto.
-Qed.
-
 
 Lemma NoDup_app_intro : forall {A} (l1 l2 : list A),
   List.NoDup l1 -> List.NoDup l2 -> (forall x, List.In x l1 -> ~ List.In x l2) -> List.NoDup (l1 ++ l2).
@@ -214,17 +195,3 @@ Proof.
   exists mo'. unfold mi_account_step. rewrite Hs. cbn. rewrite Hm. auto.
 Qed.
 
-Lemma materialize_accesses_nonlazy : forall m accs,
-  (forall p, List.In p (accesses_pages accs []) -> page_in_ranges p (m_vm_lazy m) = false) ->
-  materialize_model_accesses m accs = Some m.
-Proof.
-  intros m accs NL. unfold materialize_model_accesses, materialize_accesses.
-  replace (newly_materialized_pages (m_vm_lazy m) (m_vm_materialized m) accs) with (@nil word).
-  - cbn. destruct m as [fd [maps lazy mat] io fs proc lim tm sc sg]; reflexivity.
-  - unfold newly_materialized_pages. symmetry.
-    assert (G : forall l, (forall p, List.In p l -> page_in_ranges p (m_vm_lazy m) = false) ->
-              List.filter (fun p => page_in_ranges p (m_vm_lazy m) && negb (page_mem p (m_vm_materialized m))) l = []).
-    { induction l as [|p l IH]; intros Hl; cbn; [reflexivity|].
-      rewrite (Hl p (or_introl eq_refl)). cbn. apply IH. intros q Hq. apply Hl. right; exact Hq. }
-    apply G. exact NL.
-Qed.

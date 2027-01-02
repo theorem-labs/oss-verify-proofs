@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 3 other modules in place of removed files with the same code; AllocSlots and 9 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (** * reac-pw/fuzz_link (UBSan): the harness's one memory FILE.
 
     [mark_quietly] (projects/reac-pw/fuzz_link/source/fuzz_link.c:150-164) opens
@@ -20,12 +23,10 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Namei.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YK11 YK0s YK15 YM06 YP09 YP02.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YI06 YI16 YI00 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YH00 YH03 YH02 YI5b YI5c.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05 YL0g YL0i.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import AllocSlots AllocRoom.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0s YK15 YM06 YP09 YP02 YO0i YO0f YO0d YI16
+  YM05 YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YI06 YI00 YI14 YH00 YH03 YH02 YI5b YI5c YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import AllocSlots AllocRoom.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

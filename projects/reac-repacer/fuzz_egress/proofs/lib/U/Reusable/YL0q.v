@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput spine in YL0q; the image import of YL0q). *)
@@ -83,8 +83,8 @@ Lemma HvaI : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
    `read_cstr_toolong_of_rdn` (YK0p.v:340) carry a THIRD premise, the user-address-space bound
    `bv_unsigned a + Z.of_nat (length str) < TASK_SIZE`, which the pre-revision lemmas did not
    have -- without it they were true of a walk that wraps at 2^64 and false of one that does not
-   (common/Reusable/YK0i.v:92-99 records the same repair for vfs_write's access_ok).  Every call below needs it
-   for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:697)
+   (common/Reusable/YK0i.v's [write1_check_n] records the same repair for vfs_write's access_ok).  Every call below
+   needs it for argv[1], so it is proved once here from the entry layout: `z_argv_fits` (YP08.v:697)
    bounds the string past the pointer by the stack ceiling, `z_argv_bounds` (YP08.v:776) and
    `layout_facts` (YP08.v:751) place the pointer above SP_LO, and SP_HI <= TASK_SIZE is
    arithmetic on two numerals.  No premise is added to any statement: all five hypotheses used

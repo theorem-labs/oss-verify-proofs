@@ -17,9 +17,9 @@
      addressability obligation on the entry memory: x0 + i (src_rd), q, q + 16, q + 32 (in's 40 bytes, s8c_q_ra),
      v' + 40 (prhex_tree's 56 bytes).
    - s8c_ZB, the ONE premise of the _zb lemmas: the per-byte zero-shadow law of the real stack, AR_laws_x's field
-     alx_zshadow_byte (YCbqG.v 219748197d6b, :317). It gives the shadow of `in` on the caller's real stack; the
+     alx_zshadow_byte (YCbqG.v 219748197d6b, :318). It gives the shadow of `in` on the caller's real stack; the
      journal cannot keep q's shadow (shadow_addr q ~ 0x1000_7fef_0000 < alloc_ceiling 0x7fff7f800000, so
-     ajournal_xb's clause at YCbqG.v:358 does not cover it), and alx_zshadow's range form misses the granule
+     ajournal_xb's clause at YCbqG.v:359 does not cover it), and alx_zshadow's range form misses the granule
      [q + 32, q + 40) unless ly_stk_lo ly mod 8 = 0.
      ev_items_end_holds / ev_items_close_holds (the last lemmas of this file) cite it as
      `alx_zshadow_byte SEGS B ARx LAWS`: they hold under LAWS only.
@@ -621,7 +621,7 @@ Qed.
 
 (* ---- the shadow of in (q, on the caller's real stack): the per-byte zero-shadow law of the stack band
    (AR_laws_x's field alx_zshadow_byte: the ONE extra premise of the _zb lemmas, ZB). The journal cannot keep q's
-   shadow: shadow_addr q is below alloc_ceiling, outside ajournal_xb's clause (YCbqG.v:358). ---- *)
+   shadow: shadow_addr q is below alloc_ceiling, outside ajournal_xb's clause (YCbqG.v:359). ---- *)
 Definition s8c_ZB : Prop := forall ly S Hp W mem md a, ARx ly S Hp W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly ->
   aview SEGS (w_H W) mem (SHADOW_OFF + a / 8) = Some 0.
 Lemma s8c_q_ra : s8c_ZB -> forall a ly S Hp W mem md k p dep dl, EVPRE a -> EVMID a ly S Hp W mem md k p dep dl ->

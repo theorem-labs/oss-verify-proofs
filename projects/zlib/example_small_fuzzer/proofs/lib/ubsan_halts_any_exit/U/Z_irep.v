@@ -1,15 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_halts_any_exit are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemmas iwin_agree, IREP_agree and iag_blocks_munch, which no
+   proof uses, are taken out; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image Arr.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prog.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image Arr.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prog.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep.
 From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface.
-From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.plain_halts_any_exit.Z Require Import InflateState RefInflateSafeTY ZApiInst ZTaintI.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import InflateState RefInflateSafeTY
+  ZApiInst ZTaintI.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -49,10 +53,9 @@ Definition ilay_ok (L : ilay) (s : inflate_state) : Prop :=
 Section Groups.
 Variables (m : mem) (L : ilay) (s : inflate_state).
 
-(* reqwrap (20) and reqbits (64) are new, with a pad after dmax (36) and one
-   after wnext (84); every field after wrap moves +4..+16 and the struct is 7176 bytes. reqwrap / reqbits are the
-   constants 5 / 15: this harness's one inflateInit_ (windowBits 15) sets them and nothing it calls writes them again.
-   The pads are zero: 1.4's inflateInit2_ zeroes the whole state. *)
+(* zlib 1.4 has the fields reqwrap (20) and reqbits (64), with a pad after dmax (36) and one after wnext (84); the
+   struct is 7176 bytes. reqwrap / reqbits are the constants 5 / 15: this harness's one inflateInit_ (windowBits 15)
+   sets them and nothing it calls writes them again. The pads are zero: 1.4's inflateInit2_ zeroes the whole state. *)
 Definition isA_cells : list cell :=
   [C8 (wz (il_S L));
    C4 (wz (is_mode s)); C4 (wz (is_last s)); C4 (wz (is_wrap s)); C4 (wz 5);
@@ -137,11 +140,6 @@ Lemma iwork_agree : iwork m L s -> agree_on (il_As L + 808) (il_As L + 808 + 576
 Proof. intros H AG. apply (u16arr_agree m); [exact H|]. rewrite av16_length. exact AG. Qed.
 Lemma icodes_agree : icodes m L s -> agree_on (il_As L + 1384) (il_As L + 1384 + 5776) m m' -> icodes m' L s.
 Proof. intros H AG. apply (u32arr_agree m); [exact H|]. rewrite av32_length. exact AG. Qed.
-Lemma iwin_agree : iwin m L s -> agree_on (il_Aw L) (il_Aw L + ZI_WIN) m m' -> iwin m' L s.
-Proof.
-  unfold iwin. destruct (is_window_blk s); [|intros; exact I].
-  intros H AG. apply (u8arr_agree m); [exact H|]. rewrite av8_length. exact AG.
-Qed.
 
 Lemma isA_munch : forall W, isA m L s -> munch W m m' -> wmono usegs m m' -> disjoint_from W (il_As L) 168 -> isA m' L s.
 Proof.
@@ -214,18 +212,7 @@ Proof.
   intros z [Z D] AB AS. split; [eapply izq_agree; [exact Z|]| apply IST_agree; assumption].
   eapply agree_on_sub; [exact AS| lia| lia].
 Qed.
-Lemma IREP_agree : forall c, IREP m L s c -> iag_blocks -> agree_on (il_S L) (il_S L + 112) m m' -> IREP m' L s c.
-Proof. intros c [Z D] AB AS. split; [eapply izs_agree; eauto| apply IST_agree; assumption]. Qed.
 End Frame.
-
-Lemma iag_blocks_munch : forall W m m' L s, ilay_ok L s -> munch W m m' -> wmono usegs m m' ->
-  disjoint_from W (il_As L) ZI_SIZE -> (is_window_blk s <> None -> disjoint_from W (il_Aw L) ZI_WIN) -> iag_blocks m m' L s.
-Proof.
-  intros W m m' L s [(s1 & _ & s2 & _) HW] MU WM D0 D1. split.
-  - apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact D0].
-  - intros NE. destruct (HW NE) as [(w1 & _ & w2 & _) _]. apply (agree_on_of_munch W); [exact MU|exact WM|lia|lia|exact (D1 NE)].
-Qed.
-
 
 Definition iblk_list (w : option bptr) (Aw : Z) (sp_ : bptr) (As : Z) : list block :=
   match w with Some wp => [(wp, Aw, ZI_WIN)] | None => [] end ++ [(sp_, As, ZI_SIZE)].

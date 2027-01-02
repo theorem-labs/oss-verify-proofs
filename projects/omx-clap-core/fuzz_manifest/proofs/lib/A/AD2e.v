@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed to omx-clap-core fuzz_manifest; image-region counts and positions are those of fuzz_manifest's 46 IMG_REGIONS; the driver's call-site view (IMG_LC, L_pieces) also clips out fuzz/alloc.c's statics FM_PSTAT_FP; the loop entry discharges the library invariant LI 0 (lib_inv_init) from the image bytes of those statics in the pre-loop state (PL_pstat_img); the join state at A_CM (CM_mem, built on IMG_L) also leaves out those statics, so PM_tailCM maps clipL over IMG_B. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the channel-reader conjunct of fdchan). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -90,6 +93,8 @@ ss_mem (if c0 then S_PF0 else S_PF1 k) = WIN (-208) :: rsPM /\ ss_pc (if c0 then
 /\ run_lp (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cNULL A_PBLK)) = (if c0 then S_PF0 else S_PF1 k)
 /\ reabs_check LT180 (if c0 then S_PF0 else S_PF1 k) CM_regs CM_facts = true.
 Proof. intros c0 k. destruct c0; vm_compute; repeat split; reflexivity. Qed.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma PC_if : forall (c0 : bool) k,
 ss_mem (if c0 then S_PC0 else S_PC1 k) = WIN (-208) :: rsPM /\ ss_pc (if c0 then S_PC0 else S_PC1 k) = A_icpt_memcpy /\ ss_resv (if c0 then S_PC0 else S_PC1 k) = None
 /\ run_lp (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cPTR A_PBLK)) = (if c0 then S_PC0 else S_PC1 k)
@@ -168,7 +173,7 @@ Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 Hypothesis Hvfs : valid_fs (in_fs inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210). *)
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v). *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).

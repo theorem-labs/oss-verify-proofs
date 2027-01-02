@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; munmap's ENOMEM refusal arm; the run_segments robustness facts of the syscall nodes; the mprotect gate over the reservations). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.R.Cfg and 16 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other cited places in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -331,7 +332,7 @@ mkCfg (advance_past_svc (apply_effect (pend_at regs pc mem rom) (munmap_eff (pen
    one.  So this repair adds no premise and no consumer anywhere changes.
    Its next function is the inlined cfg where this statement's is [munmap_nx], and
    [E] above is precisely their equality at [tt], so the three [node_ok] conjuncts
-   ([common/Reusable/YK15.v:193-199]) are transported pointwise rather than through functional extensionality --
+   ([common/Reusable/YK15.v]) are transported pointwise rather than through functional extensionality --
    the same shape [node_mprotect_rw] below uses. *)
 destruct (node_munmap_cfg segs (pend_at regs pc mem rom) model (getr regs 17) _
 Hh eq_refl Hno Hargs

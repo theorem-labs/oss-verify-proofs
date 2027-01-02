@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/B/Prog/NextEntry.v, with its module paths and module names changed; 542 of its 591 lines of code are new or changed and 711 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readExit.v, with its module paths and module names changed; 771 of its 824 lines of code are new or changed and 538 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; a rewrite is tried only in goals that are equations. *)
 (* reac_link_alias_write on image A: THE ARMS PIECE, the stretch +0x1a8 .. +0x1f0 from the MID cut, i.e.
 
      aw_arms : aw_exit_obl SK B -> aw_send_obl SK B -> aw_mid_obl SK B
@@ -139,6 +141,8 @@ Ltac awd_shape := cbn [ms_resv ms_svc_pending ms_rom ms_fregs ms_fcsr ms_regs ms
 (* ==========================================================================
    1. From +0x1ec (fuzz_if_nametoindex returned): ARM 8 (index 0) or the SEND cut
    ========================================================================== *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma aw_d_tail : aw_exit_obl SK B -> aw_send_obl SK B ->
   forall (cx : awcx) fpos ly S W ms md sn sa tab kbs,
   aw_pre SK B cx -> aw_base SK B cx fpos ly S W ms md -> aw_gnl_kept cx W (ms_mem ms) ->
@@ -219,7 +223,7 @@ Proof.
     split; [rewrite Q21; exact awd_m19|].
     split.
     { apply (aw_base_step_nomem SK B cx fpos ly S W ms md ms0 md4 HB Hmem);
-        try (rewrite Hms4 at 1; awd_shape).
+        try (lazymatch goal with |- _ = _ => rewrite Hms4 at 1; awd_shape end).
       - exact (proj1 (wvb_fds_fs (m_vm_lazy md) mat md)).
       - exact (proj2 (wvb_fds_fs (m_vm_lazy md) mat md)).
       - exact HJ.
@@ -288,7 +292,7 @@ Proof.
     split; [rewrite Q22; exact R22|]. split; [rewrite Q23; exact R23|].
     split; [rewrite Hmem; exact HG|].
     apply (aw_base_step_nomem SK B cx fpos ly S W ms md ms0 md4 HB Hmem);
-      try (rewrite Hms4 at 1; awd_shape).
+      try (lazymatch goal with |- _ = _ => rewrite Hms4 at 1; awd_shape end).
     + exact (proj1 (wvb_fds_fs (m_vm_lazy md) mat md)).
     + exact (proj2 (wvb_fds_fs (m_vm_lazy md) mat md)).
     + exact HJ.
@@ -376,7 +380,7 @@ Proof.
     split; [rewrite Q21; exact awd_m36|].
     split.
     { apply (aw_base_step_nomem SK B cx fpos ly S W ms md ms0 md4 HB Hmem);
-        try (rewrite Hms4 at 1; awd_shape).
+        try (lazymatch goal with |- _ = _ => rewrite Hms4 at 1; awd_shape end).
       - exact (proj1 (wvb_fds_fs (m_vm_lazy md) mat md)).
       - exact (proj2 (wvb_fds_fs (m_vm_lazy md) mat md)).
       - exact HJ.
@@ -443,7 +447,7 @@ Proof.
   (* the base at the call's state *)
   assert (HB5 : aw_base SK B cx fpos ly S W ms0 md5).
   { apply (aw_base_step_nomem SK B cx fpos ly S W ms md ms0 md5 HB Hmem);
-      try (rewrite Hms5 at 1; awd_shape).
+      try (lazymatch goal with |- _ = _ => rewrite Hms5 at 1; awd_shape end).
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md) mat md)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md) mat md)).
     - exact HJ.
@@ -788,7 +792,7 @@ Proof.
   set (md4 := with_vm_backing (m_vm_lazy md3) mat md3) in *.
   assert (HB4 : aw_base SK B cx fpos ly3 S3 W3 ms md4).
   { apply (aw_base_step_nomem SK B cx fpos ly3 S3 W3 ms3 md3 ms md4 HB Hmem);
-      try (rewrite Hms5 at 1; awd_shape).
+      try (lazymatch goal with |- _ = _ => rewrite Hms5 at 1; awd_shape end).
     - exact (proj1 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact (proj2 (wvb_fds_fs (m_vm_lazy md3) mat md3)).
     - exact HJ3.

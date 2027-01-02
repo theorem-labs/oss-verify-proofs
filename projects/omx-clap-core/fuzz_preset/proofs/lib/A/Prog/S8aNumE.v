@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 asan 1be0f53d, unstripped twin bff8519b), ex_value piece 5
    (ev_number), SUB-PIECE E of S8aNumCut.v: ev_E_stmt, from the cut CC (+0x958, 0x83bfc) to the cut CD (+0x9e4,
    0x83c88). Code walked: +0x958 .. +0x9e0 (0x83bfc-0x83c84, 35 instructions); the four ASan report arms +0xc4c,
@@ -27,7 +28,7 @@
    relation ARx (LAWS : AR_laws_x at the head length cf_head).
    SECTION HYPOTHESES: LAWS, Hent, MIDC (lane M's ev_mid_cur_stmt), and two open facts the cut / interface / generic
    kit does not carry: CUTFIX_blk32 (sent to a Theorem Labs lane) and CUTFIX_blk_amem8 (the shared eh_blk_amem8: a live block
-   is an amem_range8 region, which the strcmp row of the YGcallMx.v of record asks, YGcallMx.v:78-79, :161) (see
+   is an amem_range8 region, which the strcmp row of the YGcallMx.v of record asks, YGcallMx.v:79-80, :161) (see
    each). CUTFIX_rom (rom bytes not owned / errno / statics, for the old rom_view premise) is deleted: the xrom text
    takes arodata_okP, which evE_rod derives with no image fact. The real stack's shadow is AR_laws_x's
    alx_zshadow_byte (evE_qra); a harness block's shadow and hull alx_hshadow at cf_head, its granule tail alx_blocks +
@@ -52,6 +53,9 @@
    (havoc bases above the extra atoms) and the atom indices of the symbolic state (2 sp, 3 gp, 4 tp, 9 s1, 18 s2,
    19 s3, 22 s6, 23 s7, 24 s8; 32 v, 33 scratch, 34 differs, 35 type, 36 str; 52 / 68 the a0 of each call, CLOB's
    fifth entry). WORD: 3 (PjTree.tag of JNum), 0 / 1 (NULL, the differs flag), 6 (the largest tag). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -87,6 +91,8 @@ Open Scope Z_scope.
 
 (* ======== the symbolic states at CC (closed terms; vm_compute runs the engine over them) ======== *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the listing offset of ex_value + off (DERIVED: slot 1841 * 4 = 7364) *)
 Definition EVE_PC (off : Z) : Z := 7364 + off.
 (* the shadow address of atom n + c as the instrumented code computes it: ((n + c) >> 3) + s8 *)
@@ -579,14 +585,14 @@ Hypothesis MIDC : forall a, ev_mid_cur_stmt B ARx SK a.
 
 (* ---- the open facts (see the file header) ---- *)
 (* CUTFIX_blk32: a live block's size fits strcmp's int (astrcmp_realizes_x's `kx + 1 < 2 ^ 32` for v->str);
-   ARcf's AR_blocks_law_cf gives `0 <= n < cf_malloc_max`, 2 ^ 29 - 2 ^ 20 at the preset (CfParamsPreset.v:7). *)
+   ARcf's AR_blocks_law_cf gives `0 <= n < cf_malloc_max`, 2 ^ 29 - 2 ^ 20 at the preset (CfParamsPreset.v:9). *)
 Hypothesis CUTFIX_blk32 : forall ly S Hp W mem md p n,
   ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> n < 2 ^ 32.
 (* CUTFIX_blk_amem8: a live block is a region of the string rows' amem_range8 (the shared text: lib/B/Prog/ExvB_Stmt.v
    eh_blk_amem8, a working branch, MARKED, owner a Theorem Labs lane). CAUSE: the YGcallMx.v of
-   record states the strcmp row over amem_range8 (YGcallMx.v:78-79; astrcmp_realizes_x
-   `amem_range8 x (kx + 1)` / `amem_range8 y (ky + 1)`, YGcallMx.v:161), for v->str and the scratch at +0x9a8. No ARx
-   law gives it: alx_blocks (YCbqG.v:44) gives only in_app p (req_size n), whose high arm is `kHighMemBeg <= p`
+   record states the strcmp row over amem_range8 (YGcallMx.v:80-81; astrcmp_realizes_x
+   `amem_range8 x (kx + 1)` / `amem_range8 y (ky + 1)`, YGcallMx.v:163), for v->str and the scratch at +0x9a8. No ARx
+   law gives it: alx_blocks (YCbqG.v:334) gives only in_app p (req_size n), whose high arm is `kHighMemBeg <= p`
    (YG0f.v:277), and at a generic cp a block based at kHighMemBeg meets every AR_laws_x field (v->str's block when
    cf_head = 0; the scratch's block when its base is not in Hp). A sub-range with the same end inherits it
    (evE_amr8). *)
@@ -638,7 +644,7 @@ assert (HS1 : 256 <= ea_sp0 a - ea_S1 a <= 272 /\ ea_S1 a mod 32 = 0).
   assert (Hm16 : (ea_sp0 a - 256) mod 16 = 0) by (rewrite Zminus_mod, Hal16; reflexivity).
   assert (Hcase : (ea_sp0 a - 256) mod 32 = 0 \/ (ea_sp0 a - 256) mod 32 = 16).
   { pose proof (Z.div_mod (ea_sp0 a - 256) 32 ltac:(lia)) as E32.
-    pose proof (Z.div_mod (ea_sp0 a - 256) 16 ltac:(lia)) as E16. lia. }
+    pose proof (Z.div_mod (ea_sp0 a - 256) 16 ltac:(lia)) as E16. clear - Hm16; lia. }
   destruct Hcase as [Hc|Hc]; rewrite Hc.
   - split; [lia|]. replace (ea_sp0 a - 256 - 0) with (ea_sp0 a - 256) by lia. exact Hc.
   - split; [lia|]. rewrite Zminus_mod, Hc. reflexivity. }
@@ -1289,7 +1295,8 @@ destruct Hcur as (Cq0 & Cq8 & Cq16 & Cq24 & Cq32).
 assert (HCUR : prhex_cur W mem' (ea_q a) (ea_x0 a + Z.of_nat i1) (ea_x0 a + ea_len a)
                  (ea_dep a) (ea_scr a) dl').
 { split; [|split; [|split; [|split; [|exact Cdl]]]];
-  apply (eve_val_move SEGS (w_H W) mem mem'); solve [ intros i Hi; apply Hmem; lia | assumption ]. }
+  apply (eve_val_move SEGS (w_H W) mem mem'); solve [ intros i Hi; apply Hmem;
+  (clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV Hi; lia) | assumption ]. }
 apply (KDa fxc W regs' mem' md' ly S Hp k i1 c j (PjTree.JNum (ev_sub (ea_x a) i1 j) bits) HPRE HFX).
 unfold ev_CD. cbv zeta.
 split.
@@ -1403,7 +1410,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                      (ea_dep a) (ea_scr a) (ea_dl a)).
     { split; [|split; [|split; [|split]]];
       apply (eve_val_move SEGS (w_H W) mem (ms_mem ms));
-      solve [ intros i Hi; apply Hmem; lia | assumption ]. }
+      solve [ intros i Hi; apply Hmem; (clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV Hi; lia) | assumption ]. }
     unfold ev_CD. cbv zeta.
     split.
     { unfold ev_base. split.
@@ -1564,7 +1571,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
       paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM EVE_Bspan (EVE_PC 0x9e4).
       -- (* the 4-byte check of in->differs *)
          unfold EVE_Bx. rewrite !U_SOff, (HAG 19%nat ltac:(lia)), (HAG 24%nat ltac:(lia)), U19', U24.
-         rewrite (zcanon_id (ea_q a + 32)) by (unfold M64; lia).
+         rewrite (zcanon_id (ea_q a + 32)) by (unfold M64; (clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV; lia)).
          rewrite (zcanon_id (SHADOW_OFF + 0)) by (unfold M64, SHADOW_OFF; lia).
          replace (SHADOW_OFF + 0) with SHADOW_OFF by lia.
          change (rd_of SEGS (rdW W (ms_mem ms))) with (aview SEGS (w_H W) (ms_mem ms)).
@@ -1675,7 +1682,8 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
            intros i Hi. rewrite length_app in Hi. cbn [length] in Hi. apply HmemC; lia. }
          assert (Gy' : garr8 SEGS (rdW W (ms_mem ms0)) (ea_scr a) (ev_sub (ea_x a) i1 j ++ [0])).
          { apply (eve_garr_move SEGS (w_H W) mem (ms_mem ms0)); [|exact Hgarr].
-           intros i Hi. rewrite length_app in Hi. cbn [length] in Hi. apply HmemC; lia. }
+           intros i Hi. rewrite length_app in Hi. cbn [length] in Hi.
+           apply HmemC; (clear - HCV Hwhi Hscr4096 HlenT Hi HS1a HS1lo Hqsp; lia). }
          destruct (evE_gptp a HPRE) as [Hgp0 Htp0].
          pmkst HS.
          prreg HS (10%bv : bv 5) Pa0. prreg HS (11%bv : bv 5) Pa1. prreg HS (1%bv : bv 5) Pra.
@@ -1700,7 +1708,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
            - lia.
            - lia.
            - exact HspT.
-           - lia.
+           - clear - Hd16 HS1b Hsp16; lia.
            - lia.
            - unfold ESTACK. lia.
            - rewrite Pgp, (evE_ew regs _ _ _ _ str 3%nat 3%bv eq_refl ltac:(lia)), R3. exact Hgp0.
@@ -1731,9 +1739,10 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
              apply (range_addressable_sub _ _ (ea_scr a) (ea_len a + 1)); [exact Hwra | lia | lia].
            - apply (eve_hull_move SEGS (w_H W) mem (ms_mem ms0) (ea_scr a) (Z.of_nat (length (ev_sub (ea_x a) i1 j)) + 1) ltac:(lia) ltac:(lia) ltac:(lia) HAc).
              apply (eve_hull_sub _ (ea_scr a) (ea_len a + 1)); [exact (Hwhull ltac:(lia)) | lia | lia | lia].
-           - intros a0 Ha0. rewrite HmemC by lia. apply Htailx. lia.
-           - intros a0 Ha0. rewrite HmemC by lia.
-             apply (evE_scrtail a ly S Hp W mem md k _ _ _ HPRE HMID). lia.
+           - intros a0 Ha0. rewrite HmemC by (clear - HCV Hlen2 Hs4096 Hshi Ha0 HS1a HS1lo Hqsp; lia). apply Htailx.
+           lia.
+           - intros a0 Ha0. rewrite HmemC by (clear - HCV Hwhi Hscr4096 HlenT Ha0 HS1a HS1lo Hqsp; lia).
+             apply (evE_scrtail a ly S Hp W mem md k _ _ _ HPRE HMID). (clear - HlenT Ha0; lia).
            - (* the read-only bytes: fpre's, carried to the cut (evE_rod) and to the call (nothing below
                 alloc_ceiling written) *)
              exact (evE_rod_move W W mem (ms_mem ms0) (evE_rod a ly S Hp W mem md k _ _ _ HPRE HMID) HAc). }
@@ -1761,11 +1770,13 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
              rewrite ?ew_ewset_other in Hz by lia.
              rewrite (evE_ew regs _ _ _ _ str 9%nat 9%bv eq_refl ltac:(lia)), R9 in Hz.
              rewrite unsigned_lit_small in Hz by lia.
-             apply (mbyte_of_aview SEGS). apply Hfr2; [lia | unfold ESTACK; lia].
+             apply (mbyte_of_aview SEGS). apply Hfr2; [(clear - HS1lo HS1hi HCV Hz; lia) | unfold ESTACK;
+             (clear - Hz; lia)].
            - intros z Hz. cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hz. exfalso. lia.
            - intros z Hz. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Hz.
              rewrite ?ew_ewset_other in Hz by lia. rewrite U19' in Hz.
-             apply (mbyte_of_aview SEGS). apply Hfr2; [lia | unfold ESTACK; lia].
+             apply (mbyte_of_aview SEGS). apply Hfr2; [(clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV Hz; lia) | unfold
+             ESTACK; (clear - HS1a Hqsp Hz; lia)].
            - intros z Hz _. cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hz.
              rewrite ?ew_ewset_other in Hz by lia. rewrite U19' in Hz.
              apply (apresent_writable SEGS). apply Hpres2J. lia. }
@@ -1791,7 +1802,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
            intros (r & Hin & Hr). cbn [In] in Hin.
            destruct Hin as [Hin|[Hin|[]]]; subst r;
              cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hr; evE_ewn_in Hr;
-             [lia | rewrite U19' in Hr; lia]. }
+             [(clear - Hr; lia) | rewrite U19' in Hr; (clear - Hq Hr; lia)]. }
          psrr_branch_tok RUN BR HS SHOK EVE_Bspan.
          ++ (* strcmp <> 0: in->differs := 1 *)
             lazymatch goal with Hb : branch_taken BC_NE (sv_denot ?E (SOff 52 0)) _ = true |- _ =>
@@ -1804,7 +1815,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                    (ea_q a + 32) 4 HIMG HPRE HMID); lia. }
             paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM EVE_Bspan (EVE_PC 0x9e4).
             ** unfold EVE_Bx. rewrite !U_SOff. evE_ewn. rewrite U19', U24.
-               rewrite (zcanon_id (ea_q a + 32)) by (unfold M64; lia).
+               rewrite (zcanon_id (ea_q a + 32)) by (unfold M64; (clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV; lia)).
                rewrite (zcanon_id (SHADOW_OFF + 0)) by (unfold M64, SHADOW_OFF; lia).
                replace (SHADOW_OFF + 0) with SHADOW_OFF by lia. exact HRAq2.
             ** apply awr_ok_cons_ro; [cbn; lia|]. eapply awr_ok_cons_gen.
@@ -1819,7 +1830,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                  intros (r & Hin & Hr). cbn [In] in Hin.
                  destruct Hin as [Hin|[Hin|[]]]; subst r;
                    cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hr; evE_ewn_in Hr;
-                   [lia | rewrite U19' in Hr; lia]. }
+                   [(clear - Hr; lia) | rewrite U19' in Hr; (clear - Hq Hr; lia)]. }
                pmkst HS.
                let EE2 := lazymatch type of HS with st_ok_pi _ _ ?E _ _ => E | st_ok _ ?E _ _ => E end in
                let ss2 := lazymatch type of HS with st_ok_pi _ _ _ ?s _ => s | st_ok _ _ ?s _ => s end in
@@ -1862,7 +1873,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
               intros (r & Hin & Hr). cbn [In] in Hin.
               destruct Hin as [Hin|[Hin|[]]]; subst r;
                 cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hr; evE_ewn_in Hr;
-                [lia | rewrite U19' in Hr; lia]. }
+                [(clear - Hr; lia) | rewrite U19' in Hr; (clear - Hq Hr; lia)]. }
             assert (HAB : forall s0, 0 <= s0 < alloc_ceiling ->
                       aview SEGS (w_H W) (ms_mem ms2) s0 = aview SEGS (w_H W) mem s0)
               by (intros s0 Hs0; apply HmemB; lia).
@@ -1872,7 +1883,8 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
             pose proof Hbits2 as (Rb2 & _).
             assert (Vb2 : val_mem SEGS (rdW W (ms_mem ms2)) (ea_v a + 8) 8 bits2).
             { apply (eve_val_move SEGS (w_H W) mem (ms_mem ms2)); [|exact (proj2 Hbits2)].
-              intros i Hi. pose proof (hv_stack (ea_v a + 8 + i) ltac:(lia)). apply HmemB; lia. }
+              intros i Hi. pose proof (hv_stack (ea_v a + 8 + i) ltac:(lia)).
+              apply HmemB; (clear - Hvlo Hvhi Hi HSTK HS1a H Hvq; lia). }
             assert (Vf2 : val_mem SEGS (rdW W (ms_mem ms2)) (ea_fr a + 64) 8 bits).
             { apply (eve_val_move SEGS (w_H W) mem (ms_mem ms2)); [|exact Cnum].
               intros i Hi. apply HmemB; lia. }
@@ -1906,7 +1918,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
               - lia.
               - lia.
               - exact HspB.
-              - lia.
+              - clear - Hd16 HS1b Hsp16; lia.
               - lia.
               - unfold ESTACK. lia.
               - rewrite Pbgp, (evE_ew regs _ _ _ _ str 3%nat 3%bv eq_refl ltac:(lia)), R3. exact Hgp0.
@@ -1916,12 +1928,12 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
               - intros a0 Ha0. split.
                 + replace a0 with (ea_v a + 8 + Z.of_nat (Z.to_nat (a0 - (ea_v a + 8)))) by lia.
                   rewrite (eve_val8_aview SEGS (w_H W) (ms_mem ms2) (ea_v a + 8) bits2 _ Vb2) by lia. discriminate.
-                + pose proof (hv_stack a0 ltac:(lia)). rewrite HspB. unfold ESTACK. lia.
+                + pose proof (hv_stack a0 ltac:(lia)). rewrite HspB. unfold ESTACK. clear - HSTK HS1a H; lia.
               - intros a0 Ha0. split.
                 + replace a0 with (ea_fr a + 64 + Z.of_nat (Z.to_nat (a0 - (ea_fr a + 64)))) by lia.
                   rewrite (eve_val8_aview SEGS (w_H W) (ms_mem ms2) (ea_fr a + 64) bits _ Vf2) by lia. discriminate.
                 + rewrite HspB. unfold ESTACK. lia.
-              - intros a0 Ha0. pose proof (hv_stack a0 ltac:(lia)). unfold ESTACK. lia.
+              - intros a0 Ha0. pose proof (hv_stack a0 ltac:(lia)). unfold ESTACK. clear - HSTK HS1a H; lia.
               - intros a0 Ha0. unfold ESTACK. lia.
               - exact (evE_vamem8 a ly S Hp W mem md k _ _ _ HIMG HPRE HMID Hvn).
               - apply eve_in_app_amem. apply (in_app_sub _ _ _ _ Hfrapp); change (fs_frame_bytes 1) with 128; lia.
@@ -1931,13 +1943,15 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                 apply (eve_hull_sub _ (ea_v a) 56); [exact Hvhull | lia | lia | lia].
               - intros x0 Hx0. exists 0. split; [|left; reflexivity].
                 replace (shadow_of_addr SHADOW_OFF x0) with (shadow_addr (ea_fr a) + 8)
-                  by (unfold shadow_of_addr, shadow_addr; lia).
-                rewrite HAB by (unfold shadow_addr, SHADOW_OFF; lia). exact (proj2 HFSH).
-              - intros _ s0 Hs0. unfold shadow_addr in Hs0. rewrite HAB by (unfold SHADOW_OFF in *; lia).
+                  by (unfold shadow_of_addr, shadow_addr; (clear - Hfr32 Hx0; lia)).
+                rewrite HAB by (unfold shadow_addr, SHADOW_OFF; (clear - Hfrlo Hfrhi HCV; lia)). exact (proj2 HFSH).
+              - intros _ s0 Hs0. unfold shadow_addr in Hs0. rewrite HAB by
+              (unfold SHADOW_OFF in *; (clear - Hfrlo Hfrhi HCV Hs0; lia)).
                 apply (eve_apresent_aview SEGS).
                 replace s0 with (shadow_addr (ea_fr a) + (s0 - shadow_addr (ea_fr a))) by lia.
                 apply (proj1 (Hfsh (s0 - shadow_addr (ea_fr a))
-                  ltac:(change (fs_frame_bytes 1 / 8) with 16; unfold shadow_addr, SHADOW_OFF in *; lia))). }
+                  ltac:(change (fs_frame_bytes 1 / 8) with 16; unfold shadow_addr, SHADOW_OFF in *;
+                  (clear - Hfr32 Hs0; lia)))). }
             cbv beta. intros W3 c3 _ (-> & regs3 & mem3 & md3 & rv2 & -> & HJ3 & HP3 & Hres2 & Hcmp2 & Hfr3 & Hpres3 &
               HKM3).
             (* the call's keep: P at the memory after bcmp *)
@@ -1960,10 +1974,12 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
               - intros z Hz. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Hz. evE_ewn_in Hz.
                 rewrite (evE_ew regs _ _ _ _ str 9%nat 9%bv eq_refl ltac:(lia)), R9 in Hz.
                 rewrite unsigned_lit_small in Hz by lia.
-                apply (mbyte_of_aview SEGS). apply Hfr3; [lia | unfold ESTACK; lia].
+                apply (mbyte_of_aview SEGS). apply Hfr3; [(clear - HS1lo HS1hi HCV Hz; lia) | unfold ESTACK;
+                (clear - Hz; lia)].
               - intros z Hz. cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hz. exfalso. lia.
               - intros z Hz. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Hz. evE_ewn_in Hz. rewrite U19' in Hz.
-                apply (mbyte_of_aview SEGS). apply Hfr3; [lia | unfold ESTACK; lia].
+                apply (mbyte_of_aview SEGS). apply Hfr3; [(clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV Hz; lia) | unfold
+                ESTACK; (clear - HS1a Hqsp Hz; lia)].
               - intros z Hz _. cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hz. evE_ewn_in Hz.
                 rewrite U19' in Hz. apply (apresent_writable SEGS). apply Hpres3J. lia. }
             specialize (HSX HRKX). clear HRKX. rewrite <- restrict_mkst_fx in HSX.
@@ -1988,7 +2004,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
               intros (r & Hin & Hr). cbn [In] in Hin.
               destruct Hin as [Hin|[Hin|[]]]; subst r;
                 cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hr; evE_ewn_in Hr;
-                [lia | rewrite U19' in Hr; lia]. }
+                [(clear - Hr; lia) | rewrite U19' in Hr; (clear - Hq Hr; lia)]. }
             psrr_branch_tok RUN BR HS SHOK EVE_Bspan.
             ** (* bcmp = 0: the trees agree, in->differs kept *)
                lazymatch goal with Hb : branch_taken BC_EQ (sv_denot ?E (SOff 68 0)) _ = true |- _ =>
@@ -2007,7 +2023,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                      intros (r & Hin & Hr). cbn [In] in Hin.
                      destruct Hin as [Hin|[Hin|[]]]; subst r;
                        cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hr; evE_ewn_in Hr;
-                       [lia | rewrite U19' in Hr; lia]. }
+                       [(clear - Hr; lia) | rewrite U19' in Hr; (clear - Hq Hr; lia)]. }
                    pmkst HS.
                    let EE2 := lazymatch type of HS with st_ok_pi _ _ ?E _ _ => E | st_ok _ ?E _ _ => E end in
                    let ss2 := lazymatch type of HS with st_ok_pi _ _ _ ?s _ => s | st_ok _ _ ?s _ => s end in
@@ -2041,13 +2057,14 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                  pose proof (evE_br_eq_f E 68 rv2 ltac:(evE_ewn; exact Es2a0) Hb) as Hrv2 end.
                assert (Hbne : bits2 <> bits) by (intro Heq; apply Hrv2; apply Hcmp2'; exact Heq).
                assert (HRAq4 : range_addressable (aview SEGS (w_H W) (ms_mem ms3)) SHADOW_OFF (ea_q a + 32) 4).
-               { apply (eve_ra_move SEGS (w_H W) mem (ms_mem ms3) (ea_q a + 32) 4 ltac:(lia) ltac:(lia)).
+               { apply (eve_ra_move SEGS (w_H W) mem (ms_mem ms3) (ea_q a + 32) 4
+               ltac:((clear - HS1a HS1lo Hqsp HCV; lia)) ltac:((clear - Hqd Hdhi Hhi47; lia))).
                  - intros s0 Hs0. apply Hmem4; lia.
                  - apply (evE_qra a ly S Hp W mem md k (ea_x0 a + Z.of_nat i1) (ea_dep a) (ea_dl a)
                       (ea_q a + 32) 4 HIMG HPRE HMID); lia. }
                paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM EVE_Bspan (EVE_PC 0x9e4).
                --- unfold EVE_Bx. rewrite !U_SOff. evE_ewn. rewrite U19', U24.
-                   rewrite (zcanon_id (ea_q a + 32)) by (unfold M64; lia).
+                   rewrite (zcanon_id (ea_q a + 32)) by (unfold M64; (clear - HS1a HS1lo Hqsp Hqd Hdhi Hhi47 HCV; lia)).
                    rewrite (zcanon_id (SHADOW_OFF + 0)) by (unfold M64, SHADOW_OFF; lia).
                    replace (SHADOW_OFF + 0) with SHADOW_OFF by lia. exact HRAq4.
                --- apply awr_ok_cons_ro; [cbn; lia|]. eapply awr_ok_cons_gen.
@@ -2062,7 +2079,7 @@ destruct (Z.eq_dec (ea_v a) 0) as [Hv0|Hvn].
                      intros (r & Hin & Hr). cbn [In] in Hin.
                      destruct Hin as [Hin|[Hin|[]]]; subst r;
                        cbn [YP09.r_wlo YP09.r_whi YP09.r_base base_val] in Hr; evE_ewn_in Hr;
-                       [lia | rewrite U19' in Hr; lia]. }
+                       [(clear - Hr; lia) | rewrite U19' in Hr; (clear - Hq Hr; lia)]. }
                    pmkst HS.
                    let EE2 := lazymatch type of HS with st_ok_pi _ _ ?E _ _ => E | st_ok _ ?E _ _ => E end in
                    let ss2 := lazymatch type of HS with st_ok_pi _ _ _ ?s _ => s | st_ok _ _ ?s _ => s end in

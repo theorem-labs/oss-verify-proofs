@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed to omx-clap-core fuzz_manifest (no address literal changed). *)
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 for fuzz_manifest; primary-region offset bounds use kFreeArrayOffset instead of 2 ^ 31. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,6 +19,8 @@ Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (pro
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition batch_own_cells (b2 : batch) (nx : aexp) : list acell :=
 c8 (batch_exp b2) nx :: z8 (aoff (batch_exp b2) 8) (b_bytes b2) :: z8 (aoff (batch_exp b2) 16) (Z.of_nat (length (b_items b2)))
 :: map (fun iv => c8 (aoff (batch_exp b2) (24 + 8 * Z.of_nat (fst iv))) (sptr_exp (ck_hdr (snd iv)))) (combine (seq 0 (length (b_items b2))) (b_items b2)).

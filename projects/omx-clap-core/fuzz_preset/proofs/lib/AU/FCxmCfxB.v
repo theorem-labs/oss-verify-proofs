@@ -6,7 +6,7 @@
    A_prog_listing / PI_prog_A -> B_prog_listing / PI_prog_B), which the generator has no rule for, plus the _B suffix on both corollaries
    (:41, :51) and the added class-1 corollary stack_malloc1_contract_xm_cfx_B (:64-81, with its Requires YD2l / Img0 / CfParamsPreset /
    FCm01xm, :28, :32-34); no other code change. The texts are those of the Section hypotheses ASM3 (class 3) and SS5M (__asan_set_shadow_f5,
-   value 245) of the A' walks (lib/A/Prog/Cno102A_EC.v:80, Cno102A_FE.v:277), at SEGS := pa_segs PI_prog_B and SIGMA := pa_sigma PI_prog_B.
+   value 245) of the A' walks (lib/A/Prog/Cno102A_EC.v:80, Cno102A_FE.v:279), at SEGS := pa_segs PI_prog_B and SIGMA := pa_sigma PI_prog_B.
    - stack_malloc3_contract_xm_cfx_B: lib/AU/FCm3xm.v stack_malloc3_contract_xm at ARx := ARcf tfibsegs B (fs_iface from
      FCifaceCf.fs_iface_ARcf of YG0lawscf.AR_laws_ok_cf), lifted to ARcfx by YGcallMxmn.astack_malloc_realizes_xm_conj
      (xs_placed_cf is kept by set_fs: YGcallScf.xs_placed_cf_set_fs);

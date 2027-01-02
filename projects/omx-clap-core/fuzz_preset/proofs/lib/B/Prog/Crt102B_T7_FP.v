@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 971 of its 1034 lines of code are new or changed and 451 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan
    d663f82d7f488d30, unstripped twin c90d4fa54d43160b), FREE-PIECES-102 Part 7a row T7 = CRT-B-CEXIT: THE TWO FREES
    of the segment C (+0x6f8) ..
@@ -178,7 +179,7 @@ End tr.
 
 (* the ccnt24 entry premise of the two frees, from the room position (row T8's ct_hruns_big / ct_ccnt24,
    ref/Crt102TailB.v :109-129; copied, with its credit to
-   lib/AU/PresetCfnB.v:457-485) *)
+   lib/AU/PresetCfnB.v:458-486) *)
 Lemma t7f_hruns_big : forall sm x os, PresetReqAt.MAXB < Z.of_nat (length x) -> PresetRun.hruns sm x os = [].
 Proof.
 intros sm x os Hx. induction os as [|[[o1 o2] o0] os IH]; [reflexivity|].

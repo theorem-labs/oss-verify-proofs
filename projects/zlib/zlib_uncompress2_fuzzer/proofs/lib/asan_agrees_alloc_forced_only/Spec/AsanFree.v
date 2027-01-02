@@ -1,92 +1,54 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/AsanFree.v, SHA-256
+   c2bd1b6721c91e8605d38e7f914e700d2deeb37d992a5432533a4ef71398c97b; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Nodes Decode.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanCtrlProps SizeHist Gap AsanInv AsanBudget AsanTotalCore AsanNodeSem AsanTotal.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AsanCtrl_data.
+Import AsanCtrl_data.AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree AsanCtrl
+  AsanCtrlProps RSimProgAnd5More RSimAnd8More AsanInvAnd3More AsanTotal.
+Import STree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl
+  AsanCtrlProps RSimProgAnd5More.SizeHist RSimAnd8More.Gap AsanInvAnd3More.AsanInv AsanInvAnd3More.AsanBudget
+  AsanInvAnd3More.AsanTotalCore AsanInvAnd3More.AsanNodeSem AsanTotal.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanVol.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
 Section WithResv.
 Context {RESV : list (Z * Z)} {ATOP : Z}.
-Local Notation INV := (AsanInv.INV RESV ATOP).
-Local Notation AMI := (AsanInv.AMI RESV ATOP).
-Local Notation AINV := (AsanInv.AINV ATOP).
-Local Notation aok := (AsanNodeSem.aok ATOP).
-Local Notation apost := (AsanNodeSem.apost ATOP).
+Local Notation INV := (AsanInvAnd3More.AsanInv.INV RESV ATOP).
+Local Notation AINV := (AsanInvAnd3More.AsanInv.AINV ATOP).
+Local Notation aok := (AsanInvAnd3More.AsanNodeSem.aok ATOP).
+Local Notation apost := (AsanInvAnd3More.AsanNodeSem.apost ATOP).
 Local Notation atot := (atotal aok apost).
-Local Notation chunk_wf := (AsanInv.chunk_wf ATOP).
-
-Local Ltac cproj := cbn [c_mapped_user c_allocated_user c_num_freed c_mapped_free_array c_count
-                         cls_set_allocated_user cls_set_num_freed cls_set_mapped_free_array cls_set_mapped_user cls_set_count negb].
+Local Notation chunk_wf := (AsanInvAnd3More.AsanInv.chunk_wf ATOP).
 
 Definition nq (st : astate) : Z := zlen (qchunks (a_qloc st ++ a_qglob st)).
-
-Definition qframe (st st' : astate) : Prop :=
-  a_live st' = a_live st /\ a_next st' = a_next st /\ a_qloc st' = a_qloc st /\ a_qloc_bytes st' = a_qloc_bytes st
-  /\ a_qglob st' = a_qglob st /\ a_qglob_bytes st' = a_qglob_bytes st /\ a_space_beg st' = a_space_beg st /\ a_ptr_array st' = a_ptr_array st.
-Lemma qframe_refl : forall st, qframe st st. Proof. intros. unfold qframe. repeat split; reflexivity. Qed.
-Lemma qframe_trans : forall a b c, qframe a b -> qframe b c -> qframe a c.
-Proof. intros a b c (A1&A2&A3&A4&A5&A6&A7&A8) (B1&B2&B3&B4&B5&B6&B7&B8). unfold qframe. repeat split; congruence. Qed.
-Lemma qframe_same_but : forall c st st', same_but c st st' -> qframe st st'.
-Proof. intros c st st' (H1&H2&H3&H4&H5&H6&H7&H8&H9&H10&H11&H12). unfold qframe. repeat split; assumption. Qed.
-Lemma qframe_init_cache : forall st, qframe st (init_cache st).
-Proof. intros. unfold qframe, init_cache. destruct (a_cinit st); repeat split; reflexivity. Qed.
-Lemma qframe_lists : forall pc pb st st', qframe st st' ->
-  all_chunks pc pb st' = all_chunks pc pb st /\ qbatches pb st' = qbatches pb st /\ CH pc pb st' = CH pc pb st.
-Proof. intros pc pb st st' (H1&H2&H3&H4&H5&H6&_). unfold CH, all_chunks, qbatches, live_chunks. rewrite H1, H3, H5. repeat split; reflexivity. Qed.
-
-
-Lemma large_dealloc_ok : forall R (P : R -> Model -> Prop) pc pb st mb ms n (k : astate -> AM R) mo,
-  INV (CSec mb ms n :: pc) pb st mo ->
-  zsum2 (CH (CSec mb ms n :: pc) pb st) <= 2^35 ->
-  (forall mo', INV pc pb (set_nsec (a_nsec st - 1) st) mo' -> atot (k (set_nsec (a_nsec st - 1) st)) mo' P) ->
-  atot (large_dealloc st mb ms k) mo P.
-Proof.
-  intros R P pc pb st mb ms n k mo HI HSB Hk.
-  destruct (INV_atop _ _ _ _ HI) as [[AT1 AT2] AT3]. unfold ACEIL, ATOP_MAX in AT1, AT2.
-  pose proof HI as [HA HM]. pose proof HA as (_ & HW & _). rewrite all_chunks_cons in HW. apply Forall_cons_iff in HW as [Hwf _].
-  cbn in Hwf. destruct Hwf as (Hn & -> & Hal & Hmb & Hrange).
-  pose proof (sec_map_size_bounds n ltac:(lia)) as SB.
-  assert (MSA : sec_map_size n mod 4096 = 0).
-  { unfold sec_map_size, rup, PG. match goal with |- ?x mod 4096 = 0 => replace x with ((((needed_size n + 4096 - 1) / 4096) + 1) * 4096) by lia end. apply Z_mod_mult. }
-  unfold large_dealloc.
-  apply (poison0_ok _ _ (CSec mb (sec_map_size n) n :: pc) pb st _ mo mb (sec_map_size n) HI ltac:(lia) ltac:(lia) Hrange HSB).
-  intros mo1 HI1. unfold ev. apply atotal_vis.
-  { apply (INV_munmap_aok _ _ _ _ mb (sec_map_size n) HI1); try lia.
-    - rewrite CH_cons. cbn. left. reflexivity.
-    - unfold LS_LO, ACEIL in *. lia. }
-  intros z mo2 Hpost. cbn [apost] in Hpost. destruct Hpost as [-> ->]. rewrite Z.eqb_refl.
-  apply Hk.
-  assert (ML : mmap_len (sec_map_size n) = sec_map_size n) by (apply mmap_len_id; lia). rewrite ML.
-  destruct HI1 as [HA1 HM1]. split.
-  - unfold AINV in *. destruct HA1 as (HC & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9).
-    cbn [a_qloc_bytes a_qloc a_qglob_bytes a_qglob a_nsec a_nres a_live a_next a_space_beg a_ptr_array set_nsec a_cinit] in *.
-    rewrite all_chunks_set_nsec. change (qbatches pb (set_nsec (a_nsec st - 1) st)) with (qbatches pb st).
-    change (CH pc pb (set_nsec (a_nsec st - 1) st)) with (CH pc pb st).
-    rewrite all_chunks_cons in *. rewrite CH_cons in H6. cbn [sec_of app] in H6. rewrite zlen_cons in H6.
-    split. { intros c Hc. pose proof (HC c Hc) as X. unfold cls_inv in *. unfold get_cls, max_count in *. cbn [a_cls a_cinit set_nsec] in *.
-             rewrite all_chunks_set_nsec. rewrite all_chunks_cons, cntP_cons in X. cbn [is_prim_of] in X.
-             change (qbatches pb (set_nsec (a_nsec st - 1) st)) with (qbatches pb st). rewrite Z.add_0_l in X. exact X. }
-    split. { apply Forall_cons_iff in H2 as [_ H2]. exact H2. }
-    split; [exact H3|]. split; [exact H4|]. split; [exact H5|]. split; [lia|]. split; [exact H7|]. split; [exact H8|].
-    unfold live_budget, live_chunks in *. cbn [a_live set_nsec]. exact H9.
-  - change (CH pc pb (set_nsec (a_nsec st - 1) st)) with (CH pc pb st).
-    rewrite CH_cons in HM1. cbn [sec_of app] in HM1.
-    apply (AMI_munmap [] (CH pc pb st) st); auto; try lia; try (unfold LS_LO, ACEIL in *; lia).
-    unfold commit_bytes, csum, get_cls. cbn. lia.
-Qed.
-
-
-Lemma zsum2_perm : forall l l', Permutation l l' -> zsum2 l = zsum2 l'.
-Proof. intros l l' HP. induction HP; cbn; lia. Qed.
 
 Lemma AINV_requeue : forall pc pb pb' st ql lb qg gb,
   AINV pc pb st ->
@@ -154,59 +116,6 @@ Proof.
     exact (conj H7 (conj H8 H9)).
   - apply (AMI_perm (CH pc (b :: pb) st)); [| exact HM]. unfold CH. etransitivity; [| apply secs_perm; apply Permutation_sym; exact HPa]. cbn. apply Permutation_refl.
 Qed.
-
-
-Lemma merge_batches_spec : forall rest cur,
-  Forall batch_wf (cur :: rest) ->
-  let '(l, ex, exb) := merge_batches cur rest in
-  Permutation (qchunks (l ++ ex)) (qchunks (cur :: rest)) /\ zlen (l ++ ex) = zlen (cur :: rest)
-  /\ bsum l + exb = bsum (cur :: rest) /\ bsum ex = exb /\ Forall batch_wf (l ++ ex) /\ 0 <= exb.
-Proof.
-  induction rest as [|nx rest IH]; intros cur HB.
-  - cbn [merge_batches]. rewrite app_nil_r. cbn [bsum]. rewrite zlen_cons, zlen_nil. repeat split; auto; lia.
-  - cbn [merge_batches]. apply Forall_cons_iff in HB as [Hc HB]. pose proof HB as HB0. apply Forall_cons_iff in HB as [Hn HB].
-    destruct (Z.leb_spec (b_count cur + b_count nx) Q_BATCH) as [Hle|Hgt].
-    + set (cur' := mkABatch (b_count cur + b_count nx) (b_size cur + (b_size nx - Q_BATCH_BYTES)) (b_chunks nx ++ b_chunks cur)).
-      assert (Hc' : batch_wf cur').
-      { destruct Hc as (C1 & C2 & C3 & C4). destruct Hn as (N1 & N2 & N3 & N4). unfold batch_wf, cur'. cbn [b_count b_size b_chunks].
-        rewrite zlen_app, zsumc_app. repeat split; try lia. apply Forall_app; split; assumption. }
-      specialize (IH cur' ltac:(constructor; assumption)). destruct (merge_batches cur' rest) as [[l ex] exb]. destruct IH as (I1 & I2 & I3 & I4 & I5 & I6).
-      split; [|split; [|split; [|split; [|split]]]].
-      * rewrite !qchunks_app in *. rewrite qchunks_cons. cbn [b_chunks app]. rewrite !qchunks_cons.
-        eapply Permutation_trans. { rewrite app_nil_l || idtac. exact I1. }
-        rewrite qchunks_cons. unfold cur'. cbn [b_chunks]. rewrite <- app_assoc. eapply Permutation_trans; [apply Permutation_app_swap_app|]. rewrite app_assoc. apply Permutation_refl.
-      * rewrite !zlen_app, !zlen_cons in *. lia.
-      * cbn [bsum] in *. unfold cur' in I3. cbn [b_size] in I3. lia.
-      * cbn [bsum b_size]. lia.
-      * apply Forall_app in I5 as [I5a I5b]. apply Forall_app. split; [exact I5a|]. constructor; [|exact I5b].
-        unfold batch_wf. cbn. unfold Q_BATCH, Q_BATCH_BYTES. repeat split; try lia. constructor.
-      * unfold Q_BATCH_BYTES. lia.
-    + specialize (IH nx HB0). destruct (merge_batches nx rest) as [[l ex] exb]. destruct IH as (I1 & I2 & I3 & I4 & I5 & I6).
-      split; [|split; [|split; [|split; [|split]]]].
-      * cbn [app]. rewrite !qchunks_cons. apply Permutation_app_head. exact I1.
-      * cbn [app]. rewrite !zlen_cons in *. lia.
-      * cbn [bsum] in *. lia.
-      * exact I4.
-      * cbn [app]. constructor; assumption.
-      * exact I6.
-Qed.
-
-Lemma dequeue_while_spec : forall l bytes mn,
-  let '(taken, rest, bytes') := dequeue_while l bytes mn in
-  taken ++ rest = l /\ bytes' = bytes - bsum taken /\ (bytes' <= mn \/ rest = []).
-Proof.
-  induction l as [|b l IH]; intros bytes mn; cbn [dequeue_while].
-  - repeat split; auto. cbn. lia.
-  - destruct (Z.ltb_spec mn bytes).
-    + specialize (IH (bytes - b_size b) mn). destruct (dequeue_while l (bytes - b_size b) mn) as [[taken rest] bytes'].
-      destruct IH as (I1 & I2 & I3). cbn [app bsum]. rewrite I1. repeat split; auto. lia.
-    + repeat split; auto. cbn. lia.
-Qed.
-
-Lemma set_qloc_eta : forall st, set_qloc (a_qloc st) (a_qloc_bytes st) st = st.
-Proof. intros st. destruct st; reflexivity. Qed.
-Lemma set_qglob_eta : forall st, set_qglob (a_qglob st) (a_qglob_bytes st) st = st.
-Proof. intros st. destruct st; reflexivity. Qed.
 
 Lemma INV_pc_perm : forall pc pc' pb st mo, Permutation pc pc' -> INV pc pb st mo -> INV pc' pb st mo.
 Proof.

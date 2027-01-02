@@ -624,7 +624,7 @@ Section MainF.
      needs (the coordinating lane, 2026-10-29):
      - the ra slot is QUANTIFIED (ra'): x1 is not callee-saved, so cgif's allocator rule does not fix it after the
        call, and no instruction of [0x85bbc .. the epilogue reload of ra] reads it (the proved run passes it on as
-       the x1 binder of reac_box_model_block_binv.v:567 exit_r);
+       the x1 binder of exit_r in reac_box_model_block_binv.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds);
      - the post Q is INDEXED by the FK data of the run (fr f spc j n w56), so that a caller may conclude it for
        the frame cgif allocated only.  Q := fun _ _ _ _ _ _ => Q0 gives the proved run's form back. *)
   Definition KB_F (Q : Z -> Z -> Z -> Z -> Z -> word -> machine_state -> Prop) : Prop :=
@@ -947,3 +947,4 @@ Section MainF.
   Qed.
 End MainF.
 (* Audit rebuild 2026-10-29 (evidence rule, the coordinating lane 04:39Z). *)
+(* Modified by Theorem Labs, 2026-12: a comment names the public commit that holds the file reac_box_model_block_binv.v it cites, which this library no longer has. *)

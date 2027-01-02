@@ -12,6 +12,8 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T Require Import m_rx_e
 Import ListNotations.
 Open Scope Z_scope.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 (* 0x15744, the world B5 after the desk counter: OW.dn[OW.ndata] when OW.ndata < 2, OW.ndata++, m_tick. *)
 Lemma mrx_data6l : m_tick_contract ->
   forall (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)

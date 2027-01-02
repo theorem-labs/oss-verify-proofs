@@ -53,6 +53,8 @@
    Atoms: 430 .. 433, the after-call windows of the two calls, and ss_M's dead-register window 450 .. 469. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -359,6 +361,8 @@ Ltac call_run HS HJ AG fpos F EFA :=
   aj_run_tok tfibtbl_lib_ok HS HJ SH RTBspan;
   try (lazymatch goal with |- awr_ok _ _ _ _ _ _ _ _ _ => awrRT AG fpos F EFA end) end.
 (* ------------------------------ 0x8083c .. 0x80848: a0 = k + 1, malloc, the abort test (not taken), the join at ss_Q ------------------------------ *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pm_S1_tail : rt_from B MT FP POST ss_Q (INV_Q B MT) -> rt_from B MT FP POST ss_M (INV_M B MT).
 Proof.
 intros RQ. rt_prelude.

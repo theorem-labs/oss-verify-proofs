@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths, module names and numbers changed; 1072 of its 1332 lines of code are new or changed and 1047 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LLVMFuzzerTestOneInputEntry.v, with its module paths and module names changed; 458 of its 506 lines of code are new or changed and 1284 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* LLVMFuzzerTestOneInput on image A (fuzz_link.asan, the PUBLISHED pin, sha256 059dae63e07c...): op_mark's
    name selector (operation byte mod 6 = 2, entry +0x6a8) to its call of kernel(&cursor) at 0x832a4.
    Offsets from 0x827d4; listing (internal path)
@@ -182,6 +184,8 @@ Proof.
   exact (val_of_chunk_ok SEGS E _ base off 8 e v HC He ltac:(change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia) ltac:(lia)).
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma o2_sel : forall POST i, 0 <= i <= 47 ->
   FROM POST (o2_k_inv B MT MS la_nul LF_MO_SET LF_MO_OP i) ->
   FROM POST (lf_arm_inv B MT MS la_nul LF_MO_SET LF_MO_OP 2 i).

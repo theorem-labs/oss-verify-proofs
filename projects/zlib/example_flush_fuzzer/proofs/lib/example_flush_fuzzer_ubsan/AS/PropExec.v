@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK11.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-7, 9-9, 11-11, 15-20, 22-810, 812-830, 832-1852, 1854-1865, 1867-2046, 2069-2096, 2106-2107, 2120-2120, 2123-2126, 2129-2130, 2139-2140, 2142-2159, 2172-2174, 2177-2187, 2220-2222, 2230-2232, ported to the model. *)
+(* Modified by Theorem Labs, 2027-01: 85 lemmas that no proof uses are taken out; files that nothing here uses are no
+   longer loaded; comments are brought up to date. *)
 (** * Common.PropExec — propositional symbolic-execution engine.
 
     Image-INDEPENDENT proof infrastructure: a propositional single-step
     engine ([mkst]/[getr]/[regupd], value shapes [v_addi]/[v_mul]/[v_andi],
     conditions [c_lts]/[c_eq], per-instruction [step_*] lemmas) together with
-    the layout/read lemmas needed to drive a symbolic argv-byte read.
+    lemmas about the bytes of a memory.
 
     Built on stdpp-bitvector and the RISC-V ISA semantics in
     semantics: machine values are [word = bv 64], register indices are
@@ -19,11 +21,9 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.AS Require Import PlacementSearch.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Import ListNotations.
 Open Scope bv_scope.
-(* this copy's own header lines, kept verbatim *)
 Unset Lia Cache.
 Unset Nia Cache.
 
@@ -91,19 +91,6 @@ Proof.
   intros n a b Hne. unfold bv_eqb. apply Z.eqb_neq.
   intro Hu. apply Hne. apply bv_eq. exact Hu.
 Qed.
-
-(** The argument registers of the raw ecall record, as [reg] indices.
-    These collapse the [Z_to_bv 5 (10 + Z.of_nat k)] index shape (from
-    [record_gpr]/[reg_get regs (10 + k)]) to the literal [reg] a0/a1/a2.
-    Kept here (below every Common sim/exec file) so all of them — and
-    the FileSim-based examples — reuse a single copy instead of the
-    inline [assert (E1k : ...) by (apply bv_eq; reflexivity)] boilerplate. *)
-Lemma arg_reg_0 : Z_to_bv 5 (10 + Z.of_nat 0) = (10 : reg).
-Proof. apply bv_eq. reflexivity. Qed.
-Lemma arg_reg_1 : Z_to_bv 5 (10 + Z.of_nat 1) = (11 : reg).
-Proof. apply bv_eq. reflexivity. Qed.
-Lemma arg_reg_2 : Z_to_bv 5 (10 + Z.of_nat 2) = (12 : reg).
-Proof. apply bv_eq. reflexivity. Qed.
 
 (* ================================================================= *)
 (* Z-level range/bit helpers for the bridge proofs                   *)
@@ -344,23 +331,6 @@ Proof.
   apply bv_wrap_small. change (bv_modulus 8) with 256%Z. lia.
 Qed.
 
-(** Signed-load value bridges ([v_lb]/[v_lh] are defined above). *)
-Lemma b_lb_val : forall b : byte, sext 64 (bv_extract 0 8 (le_bytes_to_word [b])) = v_lb b.
-Proof.
-  intro b. rewrite le_word_1, b_extract8_id. apply bv_eq.
-  unfold sext, v_lb. rewrite bv_sign_extend_unsigned, Z_to_bv_unsigned.
-  reflexivity.
-Qed.
-
-Lemma b_lh_val : forall v : word, sext 64 (bv_extract 0 16 v) = v_lh v.
-Proof.
-  intro v. apply bv_eq. unfold sext, v_lh.
-  rewrite bv_sign_extend_unsigned, Z_to_bv_unsigned.
-  f_equal. unfold bv_signed.
-  rewrite bv_extract_unsigned, Z.shiftr_0_r.
-  apply bv_swrap_wrap.
-Qed.
-
 Lemma b_lw_val : forall v : word, sext 64 (bv_extract 0 32 v) = v_lw v.
 Proof.
   intro v. apply bv_eq. unfold sext, v_lw.
@@ -408,58 +378,6 @@ Proof.
   reflexivity.
 Qed.
 
-Lemma bytes_le_app : forall xs ys,
-  bytes_le_to_Z (xs ++ ys) =
-  Z.lor (bytes_le_to_Z xs) (Z.shiftl (bytes_le_to_Z ys) (8 * Z.of_nat (length xs))).
-Proof.
-  induction xs as [|x xs IH]; intro ys; cbn [bytes_le_to_Z app length].
-  - rewrite Z.mul_0_r, Z.shiftl_0_r, Z.lor_0_l. reflexivity.
-  - rewrite IH.
-    rewrite Z.shiftl_lor, Z.shiftl_shiftl by lia.
-    rewrite Z.lor_assoc. f_equal. f_equal. lia.
-Qed.
-
-Lemma le2_spec : forall b1 b0, bv_unsigned (le2 b1 b0) = bytes_le_to_Z [b0; b1].
-Proof.
-  intros b1 b0. unfold le2.
-  rewrite bv_concat_unsigned by reflexivity.
-  cbn [bytes_le_to_Z].
-  rewrite Z.shiftl_0_l, Z.lor_0_r. apply Z.lor_comm.
-Qed.
-
-Lemma le4_spec : forall b3 b2 b1 b0,
-  bv_unsigned (le4 b3 b2 b1 b0) = bytes_le_to_Z [b0; b1; b2; b3].
-Proof.
-  intros b3 b2 b1 b0. unfold le4.
-  rewrite bv_concat_unsigned by reflexivity.
-  rewrite !le2_spec.
-  change [b0; b1; b2; b3] with ([b0; b1] ++ [b2; b3]).
-  rewrite bytes_le_app. cbn [length]. apply Z.lor_comm.
-Qed.
-
-Lemma le8_spec : forall b7 b6 b5 b4 b3 b2 b1 b0,
-  bv_unsigned (le8 b7 b6 b5 b4 b3 b2 b1 b0) = bytes_le_to_Z [b0; b1; b2; b3; b4; b5; b6; b7].
-Proof.
-  intros. unfold le8.
-  rewrite bv_concat_unsigned by reflexivity.
-  rewrite !le4_spec.
-  change [b0; b1; b2; b3; b4; b5; b6; b7] with ([b0; b1; b2; b3] ++ [b4; b5; b6; b7]).
-  rewrite bytes_le_app. cbn [length]. apply Z.lor_comm.
-Qed.
-
-(* ================================================================= *)
-(* Record equality helper                                            *)
-(* ================================================================= *)
-
-Lemma ok_mkst_eq : forall (r1 r2 : bvmap 5 word) (p1 p2 : word) (m1 m2 ro : word -> option byte),
-  r1 = r2 -> p1 = p2 -> (forall a, m1 a = m2 a) ->
-  MachineOk (mkst r1 p1 m1 ro) = MachineOk (mkst r2 p2 m2 ro).
-Proof.
-  intros r1 r2 p1 p2 m1 m2 ro Hr Hp Hm.
-  assert (Em : m1 = m2) by (apply functional_extensionality; exact Hm).
-  subst. reflexivity.
-Qed.
-
 (* ================================================================= *)
 (* Per-width range views (unfolding [bv_modulus] to literals)        *)
 (* ================================================================= *)
@@ -485,23 +403,6 @@ Lemma bv_swrap_congr : forall n x y,
 Proof.
   intros n x y H. unfold bv_swrap. f_equal.
   rewrite <- (bv_wrap_add_idemp_l n x), H, bv_wrap_add_idemp_l. reflexivity.
-Qed.
-
-Lemma bv_swrap_add_swrap_l : forall n x y,
-  bv_swrap n (bv_swrap n x + y) = bv_swrap n (x + y).
-Proof.
-  intros n x y. apply bv_swrap_congr.
-  unfold bv_swrap.
-  replace (bv_wrap n (x + bv_half_modulus n) - bv_half_modulus n + y)%Z
-    with (bv_wrap n (x + bv_half_modulus n) + (y - bv_half_modulus n))%Z by lia.
-  rewrite bv_wrap_add_idemp_l.
-  f_equal. lia.
-Qed.
-
-Lemma bv_swrap_add_swrap_r : forall n x y,
-  bv_swrap n (x + bv_swrap n y) = bv_swrap n (x + y).
-Proof.
-  intros n x y. rewrite Z.add_comm, bv_swrap_add_swrap_l, Z.add_comm. reflexivity.
 Qed.
 
 (* ================================================================= *)
@@ -1618,158 +1519,6 @@ Proof.
 Qed.
 
 (* ================================================================= *)
-(* Branches (no alignment side conditions: the ISA model has no check) *)
-(* ================================================================= *)
-
-Lemma step_beq_tk : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_EQ rs1 rs2 imm, 4%Z) ->
-  c_eq (getr regs rs1) (getr regs rs2) = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (btgt pc (bv_signed imm)) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_tk_gen segs regs pc mem rom w BC_EQ rs1 rs2 imm Hf He Hd).
-  exact Hc.
-Qed.
-
-Lemma step_beq_ft : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_EQ rs1 rs2 imm, 4%Z) ->
-  c_eq (getr regs rs1) (getr regs rs2) = false ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_ft_gen segs regs pc mem rom w BC_EQ rs1 rs2 imm Hf He Hd).
-  exact Hc.
-Qed.
-
-(** Bne taken <=> c_eq rs1 rs2 = false; fall-through <=> = true. *)
-Lemma step_bne_tk : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_NE rs1 rs2 imm, 4%Z) ->
-  c_eq (getr regs rs1) (getr regs rs2) = false ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (btgt pc (bv_signed imm)) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_tk_gen segs regs pc mem rom w BC_NE rs1 rs2 imm Hf He Hd).
-  cbn [branch_taken]. unfold c_eq in Hc. rewrite Hc. reflexivity.
-Qed.
-
-Lemma step_bne_ft : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_NE rs1 rs2 imm, 4%Z) ->
-  c_eq (getr regs rs1) (getr regs rs2) = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_ft_gen segs regs pc mem rom w BC_NE rs1 rs2 imm Hf He Hd).
-  cbn [branch_taken]. unfold c_eq in Hc. rewrite Hc. reflexivity.
-Qed.
-
-(** Blt is the signed [<]; "false" = not-less = fall-through to pc+4. *)
-Lemma step_blt_tk : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_LT rs1 rs2 imm, 4%Z) ->
-  c_lts (getr regs rs1) (getr regs rs2) = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (btgt pc (bv_signed imm)) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_tk_gen segs regs pc mem rom w BC_LT rs1 rs2 imm Hf He Hd).
-  exact Hc.
-Qed.
-
-Lemma step_blt_ft : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_LT rs1 rs2 imm, 4%Z) ->
-  c_lts (getr regs rs1) (getr regs rs2) = false ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_ft_gen segs regs pc mem rom w BC_LT rs1 rs2 imm Hf He Hd).
-  exact Hc.
-Qed.
-
-(** Bge taken <=> c_lts rs1 rs2 = false; fall-through <=> = true. *)
-Lemma step_bge_tk : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_GE rs1 rs2 imm, 4%Z) ->
-  c_lts (getr regs rs1) (getr regs rs2) = false ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (btgt pc (bv_signed imm)) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_tk_gen segs regs pc mem rom w BC_GE rs1 rs2 imm Hf He Hd).
-  cbn [branch_taken]. unfold c_lts in Hc. rewrite Hc. reflexivity.
-Qed.
-
-Lemma step_bge_ft : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_GE rs1 rs2 imm, 4%Z) ->
-  c_lts (getr regs rs1) (getr regs rs2) = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_ft_gen segs regs pc mem rom w BC_GE rs1 rs2 imm Hf He Hd).
-  cbn [branch_taken]. unfold c_lts in Hc. rewrite Hc. reflexivity.
-Qed.
-
-Lemma step_bltu_tk : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_LTU rs1 rs2 imm, 4%Z) ->
-  c_ltu (getr regs rs1) (getr regs rs2) = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (btgt pc (bv_signed imm)) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_tk_gen segs regs pc mem rom w BC_LTU rs1 rs2 imm Hf He Hd).
-  exact Hc.
-Qed.
-
-Lemma step_bltu_ft : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_LTU rs1 rs2 imm, 4%Z) ->
-  c_ltu (getr regs rs1) (getr regs rs2) = false ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_ft_gen segs regs pc mem rom w BC_LTU rs1 rs2 imm Hf He Hd).
-  exact Hc.
-Qed.
-
-(** Bgeu taken <=> c_ltu rs1 rs2 = false. *)
-Lemma step_bgeu_tk : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_GEU rs1 rs2 imm, 4%Z) ->
-  c_ltu (getr regs rs1) (getr regs rs2) = false ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (btgt pc (bv_signed imm)) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_tk_gen segs regs pc mem rom w BC_GEU rs1 rs2 imm Hf He Hd).
-  cbn [branch_taken]. unfold c_ltu in Hc. rewrite Hc. reflexivity.
-Qed.
-
-Lemma step_bgeu_ft : forall segs regs pc mem rom w rs1 rs2 (imm : bv 13),
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Branch BC_GEU rs1 rs2 imm, 4%Z) ->
-  c_ltu (getr regs rs1) (getr regs rs2) = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst regs (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rs1 rs2 imm Hf He Hd Hc.
-  apply (step_branch_ft_gen segs regs pc mem rom w BC_GEU rs1 rs2 imm Hf He Hd).
-  cbn [branch_taken]. unfold c_ltu in Hc. rewrite Hc. reflexivity.
-Qed.
-
-(* ================================================================= *)
 (* Upper immediates, jumps, ecall                                    *)
 (* ================================================================= *)
 
@@ -1828,22 +1577,6 @@ Proof.
     rewrite ?b_jalr, ?b_npc4; reflexivity.
 Qed.
 
-Lemma step_ecall : forall segs regs pc mem rom w,
-  fetch_word segs pc = Some w -> is_ecall w = true ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk {| ms_regs := regs; ms_fregs := fp_regs; ms_pc_val := pc; ms_svc_pending := Some (getr regs 17);
-               ms_resv := None; ms_fcsr := fp_csr; ms_mem := mem; ms_rom := rom |}.
-Proof.
-  intros segs regs pc mem rom w Hfetch Hecall.
-  unfold RiscvSemantics.step, RiscvSemantics.step_accesses.
-  cbn [ms_pc ms_pc_val mkst].
-  rewrite Hfetch. cbv beta iota.
-  unfold RiscvSemantics.drop_access_report,
-    RiscvSemantics.decode_exec_accesses.
-  rewrite Hecall. cbv beta iota.
-  reflexivity.
-Qed.
-
 (* ================================================================= *)
 (* Loads                                                             *)
 (* ================================================================= *)
@@ -1866,41 +1599,6 @@ Proof.
   unfold getr in Hread; rewrite ?bv_eqb0_is_x0 in Hread.
   rewrite ov_rdn, b_addsext, Hread; cbv beta iota.
   rewrite Hz, b_npc4.
-  destruct (is_x0 rd); cbv beta iota;
-    reflexivity.
-Qed.
-
-Lemma step_lb : forall segs regs pc mem rom w rd rs (imm : bv 12) b,
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Load SZ1 true rd rs imm, 4%Z) ->
-  rdn segs mem (v_addi (getr regs rs) (bv_signed imm)) 1%nat = Some [b] ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst (if bv_eqb rd 0 then regs else regupd regs rd (v_lb b)) (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rd rs imm b Hfetch Hecall Hdecode Hread.
-  step_pipeline Hfetch Hecall Hdecode.
-  unfold getr; rewrite ?bv_eqb0_is_x0.
-  unfold getr in Hread; rewrite ?bv_eqb0_is_x0 in Hread.
-  rewrite ov_rdn, b_addsext, Hread; cbv beta iota.
-  rewrite b_lb_val, b_npc4.
-  destruct (is_x0 rd); cbv beta iota;
-    reflexivity.
-Qed.
-
-Lemma step_lh : forall segs regs pc mem rom w rd rs (imm : bv 12) bs v,
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Load SZ2 true rd rs imm, 4%Z) ->
-  rdn segs mem (v_addi (getr regs rs) (bv_signed imm)) 2%nat = Some bs ->
-  bytes_le_to_Z bs = bv_unsigned v ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst (if bv_eqb rd 0 then regs else regupd regs rd (v_lh v)) (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rd rs imm bs v Hfetch Hecall Hdecode Hread Hv.
-  step_pipeline Hfetch Hecall Hdecode.
-  unfold getr; rewrite ?bv_eqb0_is_x0.
-  unfold getr in Hread; rewrite ?bv_eqb0_is_x0 in Hread.
-  rewrite ov_rdn, b_addsext, Hread; cbv beta iota.
-  rewrite (le_word_v _ _ Hv), b_lh_val, b_npc4.
   destruct (is_x0 rd); cbv beta iota;
     reflexivity.
 Qed.
@@ -1930,24 +1628,6 @@ Proof.
   unfold getr in Hread; rewrite ?bv_eqb0_is_x0 in Hread.
   rewrite ov_rdn, b_addsext, Hread; cbv beta iota.
   rewrite (le_word_v _ _ Hv), Hz, b_npc4.
-  destruct (is_x0 rd); cbv beta iota;
-    reflexivity.
-Qed.
-
-Lemma step_lw : forall segs regs pc mem rom w rd rs (imm : bv 12) bs v,
-  fetch_word segs pc = Some w -> is_ecall w = false ->
-  decode_any w = Some (Load SZ4 true rd rs imm, 4%Z) ->
-  rdn segs mem (v_addi (getr regs rs) (bv_signed imm)) 4%nat = Some bs ->
-  bytes_le_to_Z bs = bv_unsigned v ->
-  RiscvSemantics.step segs (mkst regs pc mem rom) =
-  MachineOk (mkst (if bv_eqb rd 0 then regs else regupd regs rd (v_lw v)) (v_addi pc 4) mem rom).
-Proof.
-  intros segs regs pc mem rom w rd rs imm bs v Hfetch Hecall Hdecode Hread Hv.
-  step_pipeline Hfetch Hecall Hdecode.
-  unfold getr; rewrite ?bv_eqb0_is_x0.
-  unfold getr in Hread; rewrite ?bv_eqb0_is_x0 in Hread.
-  rewrite ov_rdn, b_addsext, Hread; cbv beta iota.
-  rewrite (le_word_v _ _ Hv), b_lw_val, b_npc4.
   destruct (is_x0 rd); cbv beta iota;
     reflexivity.
 Qed.
@@ -2007,210 +1687,11 @@ Qed.
 (* Value simplification lemmas                                       *)
 (* ================================================================= *)
 
-Lemma two64_pos : (0 < 2^64)%Z.
-Proof. lia. Qed.
-
-Lemma v_addi_nneg : forall x imm, (0 <= imm)%Z -> (bv_unsigned x + imm < 2^64)%Z ->
-  bv_unsigned (v_addi x imm) = (bv_unsigned x + imm)%Z.
-Proof.
-  intros x imm Hi Hs. unfold v_addi.
-  rewrite Z_to_bv_unsigned, bv_wrap64_mod.
-  apply Z.mod_small. pose proof (u64_range x). lia.
-Qed.
-
 Lemma v_addi_0 : forall x : word, v_addi x 0 = x.
 Proof.
   intro x. apply bv_eq. unfold v_addi.
   rewrite Z_to_bv_unsigned, Z.add_0_r. apply bv_wrap_bv_unsigned.
 Qed.
-
-Lemma v_add_small : forall x y : word, (bv_unsigned x + bv_unsigned y < 2^64)%Z ->
-  bv_unsigned (v_add x y) = (bv_unsigned x + bv_unsigned y)%Z.
-Proof.
-  intros x y H. unfold v_add.
-  rewrite Z_to_bv_unsigned, bv_wrap64_mod.
-  apply Z.mod_small. pose proof (u64_range x). pose proof (u64_range y). lia.
-Qed.
-
-Lemma v_sub_small : forall x y : word, (bv_unsigned y <= bv_unsigned x)%Z ->
-  bv_unsigned (v_sub x y) = (bv_unsigned x - bv_unsigned y)%Z.
-Proof.
-  intros x y H. unfold v_sub.
-  rewrite Z_to_bv_unsigned, bv_wrap64_mod.
-  apply Z.mod_small. pose proof (u64_range x). pose proof (u64_range y). lia.
-Qed.
-
-Lemma v_slli_3 : forall x : word, (8 * bv_unsigned x < 2^64)%Z ->
-  bv_unsigned (v_slli x 3) = (8 * bv_unsigned x)%Z.
-Proof.
-  intros x H8. unfold v_slli.
-  rewrite Z_to_bv_unsigned, bv_wrap64_mod.
-  rewrite Z.shiftl_mul_pow2 by lia.
-  change (2^3)%Z with 8%Z.
-  pose proof (u64_range x).
-  rewrite Z.mod_small by lia. lia.
-Qed.
-
-Lemma v_addi_0_1 : v_addi (Z_to_bv 64 0) 1 = Z_to_bv 64 1.
-Proof. apply bv_eq. reflexivity. Qed.
-
-Lemma v_addi_0_64 : v_addi (Z_to_bv 64 0) 64 = Z_to_bv 64 64.
-Proof. apply bv_eq. reflexivity. Qed.
-
-Lemma v_addi_Sj : forall j : nat, (Z.of_nat j + 1 < 2^64)%Z ->
-  v_addi (nat_to_word j) 1 = nat_to_word (S j).
-Proof.
-  intros j _. apply bv_eq. unfold v_addi, nat_to_word.
-  rewrite !Z_to_bv_unsigned.
-  rewrite bv_wrap_add_idemp_l. f_equal. lia.
-Qed.
-
-(* ================================================================= *)
-(* Comparison simplification lemmas                                  *)
-(* ================================================================= *)
-
-Lemma bv_signed_small : forall x : word, (bv_unsigned x < 2^63)%Z ->
-  bv_signed x = bv_unsigned x.
-Proof.
-  intros x Hx. unfold bv_signed. apply bv_swrap_small.
-  change (bv_half_modulus 64) with (2^63)%Z.
-  pose proof (u64_range x). lia.
-Qed.
-
-Lemma bv_signed_hi : forall x : word, (2^63 <= bv_unsigned x)%Z ->
-  bv_signed x = (bv_unsigned x - 2^64)%Z.
-Proof.
-  intros x Hx. unfold bv_signed.
-  rewrite (bv_swrap_hi 64);
-    [ change (bv_modulus 64) with (2^64)%Z; reflexivity
-    | discriminate
-    | change (bv_half_modulus 64) with (2^63)%Z; lia
-    | change (bv_modulus 64) with (2^64)%Z; apply u64_range ].
-Qed.
-
-Lemma c_lts_small : forall x y : word,
-  (bv_unsigned x < 2^63)%Z -> (bv_unsigned y < 2^63)%Z ->
-  c_lts x y = bv_ltu x y.
-Proof.
-  intros x y Hx Hy. unfold c_lts, bv_lts, bv_ltu.
-  rewrite !bv_signed_small by assumption. reflexivity.
-Qed.
-
-(** Sign lemmas for the [bltz]/[bgtz] branches around a syscall return,
-    and the [errno_ret] bounds/branch fact those branches use. *)
-Lemma c_lts_neg_0 : forall x : word, (2^63 <= bv_unsigned x)%Z ->
-  c_lts x (Z_to_bv 64 0) = true.
-Proof.
-  intros x Hx. unfold c_lts, bv_lts.
-  change (bv_signed (Z_to_bv 64 0)) with 0%Z.
-  rewrite bv_signed_hi by exact Hx.
-  apply Z.ltb_lt. pose proof (u64_range x). lia.
-Qed.
-
-Lemma c_lts_pos_0 : forall x : word, (bv_unsigned x < 2^63)%Z ->
-  c_lts x (Z_to_bv 64 0) = false.
-Proof.
-  intros x Hx. unfold c_lts, bv_lts.
-  change (bv_signed (Z_to_bv 64 0)) with 0%Z.
-  rewrite bv_signed_small by exact Hx.
-  apply Z.ltb_ge. pose proof (u64_range x). lia.
-Qed.
-
-(** [blez a0] falls through on a nonempty syscall return: the mirror of
-    [c_lts_pos_0] with the zero on the left.  This is the form every
-    retry loop meets after a short write, and the form the streamcat
-    read loops meet after a short read.  The bound is stated once, at
-    [2^63] — the signed boundary — rather than at any particular
-    buffer size, so a single lemma serves both; a caller holding a
-    tighter bound (a page, [rw_bytes_max], ...) discharges it by [lia].
-
-    Stated HERE, beside [c_lts_pos_0] and [c_lts_small], and not in the
-    per-shape libraries: a lemma of this name in [Common.WallSim] or
-    [Common.StreamExec] would shadow this one, and which one a caller
-    got would depend on the order of its [Require Import] line.  Both
-    files import this one, so there is nothing to shadow. *)
-Lemma c_lts_0_pos : forall n : word,
-  (1 <= bv_unsigned n)%Z -> (bv_unsigned n < 2^63)%Z ->
-  c_lts (Z_to_bv 64 0) n = true.
-Proof.
-  intros n H1 H2.
-  rewrite c_lts_small;
-    [ unfold bv_ltu; apply Z.ltb_lt;
-      change (bv_unsigned (Z_to_bv 64 0)) with 0%Z; lia
-    | change (bv_unsigned (Z_to_bv 64 0)) with 0%Z; lia
-    | lia ].
-Qed.
-
-Lemma errno_ret_range : forall e, (1 <= e)%Z -> (e <= 4095)%Z ->
-  (2^63 <= bv_unsigned (errno_ret e))%Z /\ (bv_unsigned (errno_ret e) < 2^64)%Z.
-Proof.
-  intros e H1 H2. unfold errno_ret.
-  rewrite Z_to_bv_unsigned, bv_wrap64_mod.
-  replace (- e)%Z with ((2^64 - e) + (-1) * 2^64)%Z by lia.
-  rewrite Z_mod_plus_full.
-  rewrite Z.mod_small by lia. lia.
-Qed.
-
-Lemma errno_ret_signed : forall e, (1 <= e)%Z -> (e <= 4095)%Z ->
-  bv_signed (errno_ret e) = (- e)%Z.
-Proof.
-  intros e H1 H2.
-  destruct (errno_ret_range e H1 H2) as [Hlo Hhi].
-  rewrite bv_signed_hi by exact Hlo.
-  unfold errno_ret in *.
-  rewrite Z_to_bv_unsigned, bv_wrap64_mod in *.
-  replace (- e)%Z with ((2^64 - e) + (-1) * 2^64)%Z by lia.
-  rewrite Z_mod_plus_full.
-  rewrite Z.mod_small by lia. lia.
-Qed.
-
-Lemma c_lts_errno : forall e, (1 <= e)%Z -> (e <= 4095)%Z ->
-  c_lts (errno_ret e) (Z_to_bv 64 0) = true.
-Proof.
-  intros e H1 H2. destruct (errno_ret_range e H1 H2) as [Hlo _].
-  apply c_lts_neg_0; assumption.
-Qed.
-
-(* ================================================================= *)
-(* c_eq / c_ltu simplification lemmas                                *)
-(* ================================================================= *)
-
-(** [c_eq] is [bv_eqb] definitionally; bound hypotheses are typed away. *)
-Lemma c_eq_small : forall x y : word, c_eq x y = bv_eqb x y.
-Proof. reflexivity. Qed.
-
-Lemma c_ltu_small : forall x y : word, c_ltu x y = bv_ltu x y.
-Proof. reflexivity. Qed.
-
-Lemma c_eq_0_false : forall x : word, bv_unsigned x <> 0%Z ->
-  c_eq x (Z_to_bv 64 0) = false.
-Proof.
-  intros x Hnz. unfold c_eq, bv_eqb. apply Z.eqb_neq.
-  change (bv_unsigned (Z_to_bv 64 0)) with 0%Z. exact Hnz.
-Qed.
-
-(** The positive counterpart of [c_eq_0_false]: the [beqz] a put loop
-    takes on full delivery, from an unsigned-level zero fact.
-
-    Stated HERE, beside [c_eq_0_false], for the reason [c_lts_0_pos] is:
-    with local copies, which one a bare [apply c_eq_0_of_u] got would
-    depend on whether the file defines its own.  Every caller imports
-    this file, so there is one lemma. *)
-Lemma c_eq_0_of_u : forall x : word, bv_unsigned x = 0%Z ->
-  c_eq x (Z_to_bv 64 0) = true.
-Proof.
-  intros x Hx. unfold c_eq, bv_eqb. rewrite Hx. reflexivity.
-Qed.
-
-Lemma c_eq_0_true : c_eq (Z_to_bv 64 0) (Z_to_bv 64 0) = true.
-Proof. reflexivity. Qed.
-
-Lemma c_eq_neq : forall x y : word, bv_unsigned x <> bv_unsigned y ->
-  c_eq x y = false.
-Proof. intros x y Hne. unfold c_eq, bv_eqb. apply Z.eqb_neq. exact Hne. Qed.
-
-Lemma c_eq_refl : forall x : word, c_eq x x = true.
-Proof. intro x. apply bv_eqb_refl. Qed.
 
 (* ================================================================= *)
 (* Register-file helpers                                             *)
@@ -2275,9 +1756,6 @@ Context {fx : FPState}.
 (* LE byte decoding                                                  *)
 (* ================================================================= *)
 
-Lemma bytes_le_single : forall b : byte, bytes_le_to_Z [b] = bv_unsigned b.
-Proof. intro b. cbn. apply Z.lor_0_r. Qed.
-
 Lemma bv_wrap8_mod : forall z : Z, bv_wrap 8 z = (z mod 2^8)%Z.
 Proof. reflexivity. Qed.
 
@@ -2317,31 +1795,9 @@ Proof.
   apply bytes_le_Z_to_le. apply u64_range.
 Qed.
 
-(** [word_le8] is [word_to_le_bytes 8]; the two are in fact
-    definitionally equal. *)
-Lemma n_to_le_8_spec : forall v : word, word_le8 v = word_to_le_bytes 8 v.
-Proof. reflexivity. Qed.
-
-Lemma bytes_le_n_to_le_8 : forall v : word, bytes_le_to_Z (word_le8 v) = bv_unsigned v.
-Proof.
-  intro v. rewrite n_to_le_8_spec, bytes_le_N.
-  change (2 ^ (8 * Z.of_nat 8))%Z with (2^64)%Z.
-  apply Z.mod_small. apply u64_range.
-Qed.
-
 (* ================================================================= *)
 (* Stack memory reads                                                *)
 (* ================================================================= *)
-
-Lemma nth_error_skipn_cons : forall {A} (bs : list A) d, (d < length bs)%nat ->
-  exists b, nth_error bs d = Some b /\ skipn d bs = b :: skipn (S d) bs.
-Proof.
-  intros A bs. induction bs as [|x bs IH]; intros d Hd; [cbn in Hd; lia|].
-  destruct d as [|d'].
-  - exists x. split; reflexivity.
-  - cbn [length] in Hd. destruct (IH d' ltac:(lia)) as [b [H1 H2]].
-    exists b. split; [exact H1|]. cbn [skipn]. exact H2.
-Qed.
 
 Lemma u_add1 : forall a : word, (bv_unsigned a + 1 < 2^64)%Z ->
   bv_unsigned (a + 1) = (bv_unsigned a + 1)%Z.
@@ -2350,34 +1806,6 @@ Proof.
   change (bv_unsigned (1 : word)) with 1%Z.
   rewrite bv_wrap64_mod. apply Z.mod_small.
   pose proof (u64_range a). lia.
-Qed.
-
-(** The address walk is a wrapping [bv] add, so the read lemmas need
-    the (always trivially satisfied in practice) no-overflow bound
-    [sp + length bytes < 2^64]. *)
-Lemma rdn_stack : forall segs sp bytes k addr,
-  (bv_unsigned sp <= bv_unsigned addr)%Z ->
-  (Z.to_nat (bv_unsigned addr - bv_unsigned sp) + k <= length bytes)%nat ->
-  (bv_unsigned sp + Z.of_nat (length bytes) < 2^64)%Z ->
-  rdn segs (stack_to_mem sp bytes) addr k =
-  Some (firstn k (skipn (Z.to_nat (bv_unsigned addr - bv_unsigned sp)) bytes)).
-Proof.
-  intros segs sp bytes k. induction k as [|k IH]; intros addr Hsp Hlen Hnw.
-  - cbn. reflexivity.
-  - cbn [rdn].
-    destruct (nth_error_skipn_cons bytes (Z.to_nat (bv_unsigned addr - bv_unsigned sp)) ltac:(lia)) as [b [Hnth Hskip]].
-    unfold stack_to_mem.
-    assert (Hle : Z.leb (bv_unsigned sp) (bv_unsigned addr) = true) by (apply Z.leb_le; lia).
-    rewrite Hle.
-    assert (Hlt : Z.ltb (bv_unsigned addr - bv_unsigned sp) (Z.of_nat (length bytes)) = true)
-      by (apply Z.ltb_lt; lia).
-    rewrite Hlt. rewrite Hnth.
-    assert (Hu1 : bv_unsigned (addr + 1) = (bv_unsigned addr + 1)%Z) by (apply u_add1; lia).
-    rewrite IH by lia.
-    rewrite Hskip.
-    replace (Z.to_nat (bv_unsigned (addr + 1) - bv_unsigned sp))
-      with (S (Z.to_nat (bv_unsigned addr - bv_unsigned sp))) by lia.
-    reflexivity.
 Qed.
 
 Lemma rdn_ext : forall segs k m1 m2 (a : word),
@@ -2400,321 +1828,9 @@ Qed.
 (* Stack layout decomposition                                        *)
 (* ================================================================= *)
 
-Lemma length_n_to_le_8 : forall v : word, length (word_le8 v) = 8%nat.
-Proof. reflexivity. Qed.
-
-Lemma length_flat_map_le8 : forall l : list word, length (flat_map word_le8 l) = (8 * length l)%nat.
-Proof.
-  induction l as [|x l IH]; [reflexivity|].
-  cbn [flat_map length]. rewrite length_app, IH, length_n_to_le_8. lia.
-Qed.
-
-(** The nat-valued companion of [Run.total_arg_bytes]: the spec states
-    its bound in [Z], but the stack-image length arithmetic below lives
-    in [nat] with [length], so the splitting lemmas use this form and
-    [total_arg_bytes_Z] bridges to the spec's bound. *)
+(** The nat-valued companion of [Run.total_arg_bytes]. *)
 Definition total_arg_bytes_nat (args : list (list byte)) : nat :=
   fold_right (fun a acc => length a + 1 + acc)%nat 0%nat args.
-
-Lemma total_arg_bytes_Z : forall l,
-  total_arg_bytes l = Z.of_nat (total_arg_bytes_nat l).
-Proof.
-  induction l as [|x l IH]; [reflexivity|].
-  cbv [total_arg_bytes total_arg_bytes_nat] in *. cbn [fold_right].
-  rewrite IH. lia.
-Qed.
-
-Lemma length_flatten_strings : forall l, length (flatten_strings l) = total_arg_bytes_nat l.
-Proof.
-  induction l as [|x l IH]; [reflexivity|].
-  cbv [flatten_strings total_arg_bytes_nat] in *. cbn [flat_map fold_right].
-  rewrite length_app, IH. rewrite length_app. cbn [length]. lia.
-Qed.
-
-Lemma len_word_nat : forall {A} (l : list A), len_word l = nat_to_word (length l).
-Proof. reflexivity. Qed.
-
-Lemma word1_nat : (1 : word) = nat_to_word 1.
-Proof. apply bv_eq. reflexivity. Qed.
-
-Lemma word_add_0 : forall a : word, a + nat_to_word 0 = a.
-Proof.
-  intro a. apply bv_eq. unfold nat_to_word.
-  rewrite bv_add_unsigned, Z_to_bv_unsigned.
-  change (bv_wrap 64 (Z.of_nat 0)) with 0%Z.
-  rewrite Z.add_0_r. apply bv_wrap_bv_unsigned.
-Qed.
-
-Lemma nat_to_word_merge : forall m k : nat,
-  nat_to_word m + nat_to_word k = nat_to_word (m + k).
-Proof.
-  intros m k. apply bv_eq. unfold nat_to_word.
-  rewrite bv_add_unsigned, !Z_to_bv_unsigned.
-  rewrite bv_wrap_add_idemp_l, bv_wrap_add_idemp_r.
-  f_equal. lia.
-Qed.
-
-Lemma nat_to_word_add_merge : forall (a : word) (m k : nat),
-  a + nat_to_word m + nat_to_word k = a + nat_to_word (m + k).
-Proof.
-  intros a m k.
-  rewrite <- (assoc_L bv_add).
-  rewrite nat_to_word_merge. reflexivity.
-Qed.
-
-Lemma string_addrs_fst_structure : forall strs (base : word),
-  fst (string_addrs base strs) =
-  match strs with
-  | [] => []
-  | s :: rest => base :: fst (string_addrs (base + len_word s + 1) rest)
-  end.
-Proof.
-  intros strs base. destruct strs as [|s rest]; [reflexivity|].
-  cbn [string_addrs].
-  destruct (string_addrs (base + len_word s + 1) rest) as [ptrs fin] eqn:E.
-  reflexivity.
-Qed.
-
-Lemma string_addrs_pair : forall strs (base : word),
-  string_addrs base strs = (fst (string_addrs base strs), base + nat_to_word (total_arg_bytes_nat strs)).
-Proof.
-  induction strs as [|s rest IH]; intro base.
-  - cbn. rewrite word_add_0. reflexivity.
-  - cbn [string_addrs].
-    rewrite (IH (base + len_word s + 1)).
-    cbn [fst]. f_equal.
-    rewrite len_word_nat, word1_nat, !nat_to_word_add_merge.
-    cbv [total_arg_bytes_nat]. cbn [fold_right]. f_equal. f_equal. lia.
-Qed.
-
-Lemma length_string_addrs_fst : forall strs (base : word),
-  length (fst (string_addrs base strs)) = length strs.
-Proof.
-  induction strs as [|s rest IH]; intro base; [reflexivity|].
-  rewrite string_addrs_fst_structure. cbn [length]. rewrite IH. reflexivity.
-Qed.
-
-(** The image IS the block.  [Run.entry_stack_image] is
-    [StackLayout.build_stack_bytes] at the launch's own auxv facts, so
-    a read-back lemma can be stated against either; this is the step
-    between the two, and it is a conversion. *)
-Lemma entry_stack_image_block : forall inp mbase ph entry (sp : word) draw,
-  entry_stack_image inp mbase ph entry sp draw
-  = build_stack_bytes (launch_auxv inp sp mbase) ph entry sp (ed_top draw)
-      (in_argv inp) (in_envp inp) (in_execfn inp)
-      (in_uid inp) (in_gid inp) (in_hwcap inp) draw.
-Proof. reflexivity. Qed.
-
-(** CONFIG_RSEQ is the one launch fact that moves the vector's length,
-    and [Run.launch_auxv] copies it straight out of the kernel build.
-    Named so the length arithmetic below can state its premises over
-    [State.kb_rseq], which is what [Run.launch_sp_hi] reads. *)
-Lemma la_rseq_launch_auxv : forall inp mbase (sp : word),
-  la_rseq (launch_auxv inp sp mbase) = kb_rseq (in_kernel inp).
-Proof. reflexivity. Qed.
-
-(** THE ENTRY STACK IMAGE IS EXACTLY [ed_top - sp] BYTES.
-
-    [Run.entry_stack_image] lays Linux's own block, from the entry
-    stack pointer up to the stack VMA's end ([setup_arg_pages],
-    fs/exec.c, Linux v6.18.46, commit ), so its size is not
-    something a closed form bounds — it IS the distance between the two
-    ends.  [Run] cannot prove that itself: the layout arithmetic lives
-    here.
-
-    The one thing to check is the pad.  [StackLayout.block_pad_len] is
-    "whatever is left over", clamped at 0 by [Z.to_nat] so that the
-    block is defined for every [sp] and [top], and the clamp is what
-    would break the sum.  It never bites under the launch conjunct: the
-    sp rule of [Run.valid_launch_sp] puts [sp] at or below
-    [align_down16 (top - 8 - L) - C], and [align_down16] only ever
-    rounds down, so [top - 8 - L - sp - C] is at or above zero.
-
-    This REPLACES [build_stack_bytes_within_span], which bounded the
-    model's old, shorter block by [Run.entry_stack_span].  That bound is
-    false for the kernel's block: a launch whose [arch_align_stack] pad
-    is near 4095 bytes lays a block longer than the span, and the span
-    says nothing about the strings' NULs or the exec file name the
-    model now publishes.  Everything that needs a size for the initial
-    stack image goes through this lemma. *)
-Lemma length_entry_stack_image_launch :
-  forall v inp mbase ph entry (sp brk : word) draw,
-  entry_launch_ok_va v (mkEntry sp brk mbase draw) inp ->
-  Z.of_nat (length (entry_stack_image inp mbase ph entry sp draw))
-  = (bv_unsigned (ed_top draw) - bv_unsigned sp)%Z.
-Proof.
-  intros v inp mbase ph entry sp brk draw Hok.
-  cbn [entry_launch_ok_va] in Hok.
-  destruct Hok as (_ & (_ & _ & Hhi) & _).
-  unfold entry_stack_image.
-  rewrite length_build_stack_bytes, la_rseq_launch_auxv.
-  unfold launch_sp_hi, align_down16 in Hhi.
-  pose proof (Z.mod_pos_bound
-    (bv_unsigned (ed_top draw) - 8
-     - Z.of_nat (launch_string_bytes (in_argv inp) (in_envp inp)
-                                     (in_execfn inp)))
-    16 ltac:(lia)) as Hm.
-  unfold block_pad_len.
-  rewrite !Nat2Z.inj_add.
-  rewrite Z2Nat.id by lia.
-  lia.
-Qed.
-
-(** The image does not wrap the address space, with no premise beyond
-    the launch conjunct: its top is [ed_top], a user address.  This is
-    the side condition every read-back lemma below carries, so a
-    consumer that has [Run.entry_launch_ok_va] never has to do the
-    arithmetic again. *)
-Lemma entry_stack_image_no_wrap :
-  forall v inp mbase ph entry (sp brk : word) draw,
-  entry_launch_ok_va v (mkEntry sp brk mbase draw) inp ->
-  (bv_unsigned sp
-   + Z.of_nat (length (entry_stack_image inp mbase ph entry sp draw))
-     < 2 ^ 64)%Z.
-Proof.
-  intros v inp mbase ph entry sp brk draw Hok.
-  rewrite (length_entry_stack_image_launch v inp mbase ph entry sp brk draw Hok).
-  pose proof (u64_range (ed_top draw)) as Hr. lia.
-Qed.
-
-(* ================================================================= *)
-(* Stack read corollaries                                            *)
-(* ================================================================= *)
-
-Lemma bsb_argc_prefix :
-  forall la ph entry (sp top : word) argv envp execfn uid gid hwcap draw,
-  exists tl,
-  build_stack_bytes la ph entry sp top argv envp execfn uid gid hwcap draw
-  = word_le8 (len_word argv) ++ tl.
-Proof.
-  intros la ph entry sp top argv envp execfn uid gid hwcap draw.
-  unfold build_stack_bytes. cbv zeta.
-  rewrite (string_addrs_pair argv). cbv beta iota.
-  rewrite (string_addrs_pair envp). cbv beta iota.
-  eexists. rewrite <- !app_assoc. reflexivity.
-Qed.
-
-Lemma read_at_offset : forall segs (sp : word) bytes pre mid post k,
-  bytes = pre ++ mid ++ post -> length mid = k ->
-  (bv_unsigned sp + Z.of_nat (length bytes) < 2^64)%Z ->
-  rdn segs (stack_to_mem sp bytes) (sp + nat_to_word (length pre)) k = Some mid.
-Proof.
-  intros segs sp bytes pre mid post k Hb Hk Hnw.
-  pose proof (u64_range sp) as Hsp64.
-  assert (Hlenpre : (length pre <= length bytes)%nat)
-    by (rewrite Hb, !length_app; lia).
-  assert (Hu : bv_unsigned (sp + nat_to_word (length pre)) = (bv_unsigned sp + Z.of_nat (length pre))%Z).
-  { unfold nat_to_word. rewrite bv_add_unsigned, Z_to_bv_unsigned.
-    rewrite bv_wrap_add_idemp_r, bv_wrap64_mod.
-    apply Z.mod_small. lia. }
-  assert (Hsp : (bv_unsigned sp <= bv_unsigned (sp + nat_to_word (length pre)))%Z) by lia.
-  assert (Hlen : (Z.to_nat (bv_unsigned (sp + nat_to_word (length pre)) - bv_unsigned sp) + k <= length bytes)%nat)
-    by (rewrite Hu, Hb, !length_app; lia).
-  rewrite (rdn_stack segs sp bytes k _ Hsp Hlen Hnw).
-  rewrite Hu.
-  replace (Z.to_nat (bv_unsigned sp + Z.of_nat (length pre) - bv_unsigned sp)) with (length pre) by lia.
-  rewrite Hb, skipn_app, skipn_all, Nat.sub_diag.
-  cbn [app]. rewrite skipn_O.
-  rewrite firstn_app, <- Hk, firstn_all, Nat.sub_diag.
-  cbn [firstn]. rewrite app_nil_r. reflexivity.
-Qed.
-
-(** A read of the image is a read of the block, because the image IS
-    the block: [Run.entry_stack_image] stops at [StackLayout.ed_top]
-    and nothing is mapped above it.  The lemma used to carry a bound
-    saying the read stayed below the block's top, because the image
-    then ran on to the next page boundary; it needs none now, and the
-    consumers that passed the bound can drop it. *)
-Lemma rdn_image_in_block :
-  forall segs inp mbase ph entry (sp : word) draw (a : word) n,
-  rdn segs (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw)) a n
-  = rdn segs (stack_to_mem sp
-        (build_stack_bytes (launch_auxv inp sp mbase) ph entry sp (ed_top draw)
-           (in_argv inp) (in_envp inp) (in_execfn inp)
-           (in_uid inp) (in_gid inp) (in_hwcap inp) draw)) a n.
-Proof. reflexivity. Qed.
-
-(** [read_at_offset] against the mapped image.  It is [read_at_offset]
-    itself now: the image and the block are one list, so there is no
-    step between them and no premise beyond the no-wrap side condition
-    [entry_stack_image_no_wrap] discharges. *)
-Lemma read_at_offset_image :
-  forall segs inp mbase ph entry (sp : word) draw pre mid post k,
-  entry_stack_image inp mbase ph entry sp draw = pre ++ mid ++ post ->
-  length mid = k ->
-  (bv_unsigned sp
-   + Z.of_nat (length (entry_stack_image inp mbase ph entry sp draw))
-     < 2 ^ 64)%Z ->
-  rdn segs (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw))
-      (sp + nat_to_word (length pre)) k
-  = Some mid.
-Proof.
-  intros segs inp mbase ph entry sp draw pre mid post k Hb Hk Hnw.
-  exact (read_at_offset segs sp _ pre mid post k Hb Hk Hnw).
-Qed.
-
-Lemma read_argc : forall inp mbase ph entry segs (sp : word) draw,
-  (bv_unsigned sp
-   + Z.of_nat (length (entry_stack_image inp mbase ph entry sp draw))
-     < 2 ^ 64)%Z ->
-  rdn segs (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw))
-      sp 8%nat
-  = Some (word_le8 (len_word (in_argv inp))).
-Proof.
-  intros inp mbase ph entry segs sp draw Hnw.
-  destruct (bsb_argc_prefix (launch_auxv inp sp mbase) ph entry sp (ed_top draw)
-              (in_argv inp) (in_envp inp) (in_execfn inp)
-              (in_uid inp) (in_gid inp) (in_hwcap inp) draw) as [tl E].
-  rewrite <- entry_stack_image_block in E.
-  pose proof (read_at_offset_image segs inp mbase ph entry sp draw
-                [] (word_le8 (len_word (in_argv inp))) tl 8%nat) as H.
-  cbn [length] in H.
-  rewrite word_add_0 in H.
-  apply H; [exact E|reflexivity|exact Hnw].
-Qed.
-
-Lemma read_byte_at : forall segs (sp : word) bytes pre s post j,
-  bytes = pre ++ s ++ post -> (j < length s)%nat ->
-  (bv_unsigned sp + Z.of_nat (length bytes) < 2^64)%Z ->
-  rdn segs (stack_to_mem sp bytes) (sp + nat_to_word (length pre + j)) 1%nat
-  = Some [nth j s (Z_to_bv 8 0)].
-Proof.
-  intros segs sp bytes pre s post j Hb Hj Hnw.
-  destruct (nth_error_skipn_cons s j Hj) as [b [Hnth Hskip]].
-  assert (Hsj : s = firstn j s ++ b :: skipn (S j) s)
-    by (rewrite <- Hskip; symmetry; apply firstn_skipn).
-  pose proof (read_at_offset segs sp bytes (pre ++ firstn j s) [b] (skipn (S j) s ++ post) 1%nat) as H.
-  rewrite length_app in H.
-  rewrite firstn_length_le in H by lia.
-  replace (nth j s (Z_to_bv 8 0)) with b by (symmetry; apply (nth_error_nth _ _ _ Hnth)).
-  apply H; [|reflexivity|exact Hnw].
-  rewrite Hb. rewrite Hsj at 1. rewrite <- !app_assoc. reflexivity.
-Qed.
-
-(** [read_byte_at] against the mapped image, for the same reason as
-    [read_at_offset_image]. *)
-Lemma read_byte_at_image :
-  forall segs inp mbase ph entry (sp : word) draw pre s post j,
-  entry_stack_image inp mbase ph entry sp draw = pre ++ s ++ post ->
-  (j < length s)%nat ->
-  (bv_unsigned sp
-   + Z.of_nat (length (entry_stack_image inp mbase ph entry sp draw))
-     < 2 ^ 64)%Z ->
-  rdn segs (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw))
-      (sp + nat_to_word (length pre + j)) 1%nat
-  = Some [nth j s (Z_to_bv 8 0)].
-Proof.
-  intros segs inp mbase ph entry sp draw pre s post j Hb Hj Hnw.
-  exact (read_byte_at segs sp _ pre s post j Hb Hj Hnw).
-Qed.
-
-(** Bytes are typed: every byte is below 256 by construction, with no
-    need for a separate [Forall (fun b => b < 256)] hypothesis. *)
-Lemma nth_app0_bound : forall (a1 : list byte) j,
-  (bv_unsigned (nth j (a1 ++ [Z_to_bv 8 0]) (Z_to_bv 8 0)) < 256)%Z.
-Proof.
-  intros a1 j. apply u8_range.
-Qed.
 
 (* ================================================================= *)
 (* THE WRAPPER BRIDGE                                                 *)
@@ -2727,36 +1843,9 @@ Qed.
 (* guard is false, so the wrapper agrees with [stack_to_mem].         *)
 (* ================================================================= *)
 
-(** The stack VMA's end is inside the user address space.
-
-    [Run.entry_page_top] is [StackLayout.ed_top] itself: the image runs
-    from [sp] to the VMA's end and there is no page tail above it, so
-    this is the second part of [Run.valid_stack_top_va] — the rule
-    [setup_arg_pages] (fs/exec.c, Linux v6.18.46, commit )
-    imposes.  [stack_top] starts at [STACK_TOP] and
-    [randomize_stack_top] (mm/util.c) and [arch_align_stack]
-    (arch/riscv/kernel/process.c) only ever move it DOWN.
-
-    It used to be a computation: the model laid a block shorter than
-    the kernel's, bounded its length by [Run.entry_stack_span] and
-    rounded the top up to a page.  With the kernel's own block the top
-    is a launch fact, so mapping the whole stack VMA still needs no
-    narrowing of the entry quantifier — the soundness hole
-    [Run.valid_entry]'s own note argues against. *)
-Lemma entry_page_top_within_window :
-  forall v inp mbase (sp brk : word) draw,
-  entry_launch_ok_va v (mkEntry sp brk mbase draw) inp ->
-  (entry_page_top draw <= va_stack_top v)%Z.
-Proof.
-  intros v inp mbase sp brk draw Hok.
-  cbn [entry_launch_ok_va] in Hok.
-  destruct Hok as ((_ & Htop & _) & _ & _).
-  unfold entry_page_top. exact Htop.
-Qed.
-
 (** The proof-side mirror of [Run.init_machine_state]'s [ms_mem].  Its
     arguments are the launch's, in [Run.entry_stack_image]'s own order:
-    the inputs (which now carry the kernel build and the exec file
+    the inputs (which carry the kernel build and the exec file
     name), the mmap base that the auxv's AT_SYSINFO_EHDR and the
     window's guard-gap floor read, the program headers, the entry
     point, the stack pointer and the entry draw. *)
@@ -2772,38 +1861,4 @@ Definition wrap_mem (inp : ProcInput) (mbase : word) (ph : PhdrInfo)
       then Some (Z_to_bv 8 0) else None
     end.
 
-Lemma init_mkst : forall segs (pc : N) ph (sp mbase : word) draw inp,
-  init_machine_state segs pc ph sp mbase draw inp =
-  @mkst fx0 (regupd (regupd bvmap_empty 10 (Z_to_bv 64 0)) 2 sp)
-       (Z_to_bv 64 (Z.of_N pc))
-       (wrap_mem inp mbase ph (Z_to_bv 64 (Z.of_N pc)) sp draw)
-       (seg_rom segs).
-Proof. intros. reflexivity. Qed.
-
-(** Above (or at) [sp], the wrapper equals the raw [stack_to_mem]:
-    the zero-fill branch is gated by [addr < sp], which is false. *)
-Lemma wrap_above_sp : forall inp mbase ph entry (sp : word) draw (x : word),
-  (bv_unsigned sp <= bv_unsigned x)%Z ->
-  wrap_mem inp mbase ph entry sp draw x
-  = stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw) x.
-Proof.
-  intros inp mbase ph entry sp draw x Hx. unfold wrap_mem.
-  destruct (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw) x)
-    as [b|] eqn:E; [reflexivity|].
-  assert (Hltf : Z.ltb (bv_unsigned x) (bv_unsigned sp) = false)
-    by (apply Z.ltb_ge; lia).
-  rewrite Hltf, andb_false_r. reflexivity.
-Qed.
-
-Lemma rdn_wrap_stack_above :
-  forall segs inp mbase ph entry (sp : word) draw (a : word) n,
-  (bv_unsigned sp <= bv_unsigned a)%Z ->
-  (bv_unsigned a + Z.of_nat n <= 2 ^ 64)%Z ->
-  rdn segs (wrap_mem inp mbase ph entry sp draw) a n
-  = rdn segs (stack_to_mem sp (entry_stack_image inp mbase ph entry sp draw)) a n.
-Proof.
-  intros segs inp mbase ph entry sp draw a n Hsp Hnw.
-  apply rdn_ext; [exact Hnw|].
-  intros x Hx. apply wrap_above_sp. lia.
-Qed.
 End WithFP3.

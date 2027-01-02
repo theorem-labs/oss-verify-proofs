@@ -7,6 +7,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct strtod_c ex_value_c ex_word_c ex_string_c strcmp_c bcmp_c memcpy_c ex_value_m ex_value_b.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Ltac slia ::= first [ exact I | repeat split; lia1 ].
@@ -100,6 +106,14 @@ Ltac fi_open HFI := let MU := fresh "MU" in let WM := fresh "WM" in let MI := fr
   apply ev_rec_iff in REC; destruct REC as (RP & RE & RD & RS & RF); unfold ex_value_b.ev_W in MU; unfold ex_value_b.ev_SAVED in FR.
 Ltac epi_go := eapply ev_epi; [fi_pack|unfold ex_value_b.ev_FIN].
 Ltac fi_pack2 := unfold ex_value_b.ev_FI; rewrite ?ev_rec_iff; repeat (first [ eassumption | apply conj | eexists ]).
+
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* the ranges in a store: first with only the facts on the frame and the record, or on the frame and the text *)
+Local Ltac slia ::= first [ exact I | repeat split; first
+  [ solve [clear - AQW SW SG2 SG SB X0 QG DD; unfold ex_apart in *; lia]
+  | solve [clear - AXW SW SG2 SG SB X0 QG DD; unfold ex_apart in *; lia]
+  | lia1 ] ].
 
 Lemma ev_ws_a : forall (n : nat) (i : Z) (y1 y5 y6 y7 y9 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29
     y30 y31 : word) (F' : bvmap 5 word) (fc' : bv 32) m' j dep dl',

@@ -10,7 +10,7 @@
 
    TEMPLATES.
    - the image-A walk, PROVED: a working branch lib/A/FSW_parse_string.v, Section W2
-     (:1049-1997: ps2_* helpers, the copy loop's states, ps2_step / ps2_post / ps2_exit / ps2_loop / ps2_r0,
+     (:1051-1999: ps2_* helpers, the copy loop's states, ps2_step / ps2_post / ps2_exit / ps2_loop / ps2_r0,
      ps2_blocks, pstr_stage2). Its structure, definitions and lemma names are ported; the addresses, the register
      allocation and the block layout are B's.
    - the bespoke image-B proof (cut points and registers only, not imported): a working branch
@@ -77,6 +77,8 @@ Variable B : asyms.
 Hypothesis TL_got : as_got_shadow B = tfib_D_GOT_asan_shadow_memory_dynamic_address.
 Hypothesis TL_cell : as_shadow_cell B = tfib_D_asan_shadow_memory_dynamic_address.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the walk's symbolic vocabulary: inside the body the shadow base is s7 (atom 23), and s6 / s8 hold the shadow
    cells of in->p / in->end as `(x >> 3) + s7`, the form the token engine reads (YCbn.v match_x) ---- *)
 Definition ps2_Bq : sv := SOff 23 0.
@@ -143,10 +145,10 @@ Lemma ps2_wr_eq : forall (H : word -> bool) m m' x, m' (Z_to_bv 64 x) = m (Z_to_
 Proof. intros H m m' x E. unfold writable_at, wview, mrestrict. rewrite E. reflexivity. Qed.
 Lemma ps2_bytes_at_eq : forall (H : word -> bool) m m' a bs,
   (forall k, (k < length bs)%nat -> m' (Z_to_bv 64 (a + Z.of_nat k)) = m (Z_to_bv 64 (a + Z.of_nat k))) ->
-  lib.Lib.Mem.bytes_at tfibsegs (mrestrict H m) a bs -> lib.Lib.Mem.bytes_at tfibsegs (mrestrict H m') a bs.
+  OSSVerify.Common.Lib.Mem.bytes_at tfibsegs (mrestrict H m) a bs -> OSSVerify.Common.Lib.Mem.bytes_at tfibsegs (mrestrict H m') a bs.
 Proof.
 intros H m m' a bs E (H0 & H1 & H2). split; [exact H0|]. split; [exact H1|]. intros k Hk.
-rewrite <- (H2 k Hk). unfold lib.Lib.Mem.mrd, lib.Lib.Mem.wa, mrestrict. rewrite (E k Hk). reflexivity.
+rewrite <- (H2 k Hk). unfold OSSVerify.Common.Lib.Mem.mrd, OSSVerify.Common.Lib.Mem.wa, mrestrict. rewrite (E k Hk). reflexivity.
 Qed.
 (* one byte of a region's 1-byte chunk *)
 Lemma ps2_chunk1 : forall E m n lo hi wlo whi cs off v,
@@ -633,9 +635,9 @@ split.
 { destruct HIN2 as (I1 & I2 & I3 & I4 & I5 & I6 & I7 & I8 & I9 & I10 & I11 & I12).
   refine (conj _ (conj _ (conj _ (conj _ (conj I5 (conj I6 (conj I7 (conj _ (conj I9 (conj _ (conj I11 I12))))))))))).
   - apply KindBGlue.word_mem_le8; [apply val_mem_word_mem; exact HP | lia | lia | lia].
-  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I2]. intros k Hk. rewrite lib.Lib.Mem.length_le8 in Hk.
+  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I2]. intros k Hk. rewrite OSSVerify.Common.Lib.Mem.length_le8 in Hk.
     apply KEEP; lia.
-  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I3]. intros k Hk. rewrite lib.Lib.Mem.length_le4 in Hk.
+  - apply (ps2_bytes_at_eq _ mem2 memF); [|exact I3]. intros k Hk. rewrite OSSVerify.Common.Lib.Mem.length_le4 in Hk.
     apply KEEP; lia.
   - destruct I4 as (W1 & W1' & W3). split; [lia|]. split; [lia|]. intros o Ho.
     destruct (Z_lt_le_dec o 8) as [Ho8|Ho8]; [exact (HPW o ltac:(lia))|].

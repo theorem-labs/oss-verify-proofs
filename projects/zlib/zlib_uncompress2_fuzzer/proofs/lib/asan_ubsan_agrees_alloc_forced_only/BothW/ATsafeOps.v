@@ -1,24 +1,93 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ATsafeOps.v, SHA-256
+   e1e9efd06200ab343e7e45443040de743625c0b26d7ed68617d0dbff4a42bd3b; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names the joined files without a walk for the modules that stand there
+   now; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree Stdio AsanCtrl AsanCtrlProps SizeHist AsanEmbed AsanProgDeps AsanInv AsanBudget AsanTotalCore AsanNodeSem AsanTotal AsanFree RSim RSimProg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import AsanOK.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes
+  Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore
+  StepFAndExecF ITreeA.
+Import AcctCore StepFAndExecF.ExecF ITreeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require
+  AsanMachineSteps_MmapAnswers.
+Import AsanMachineSteps_MmapAnswers.ModelX.
+Import AsanMachineSteps_MmapAnswers.MmXfer.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AsanCtrl_data.
+Import AsanCtrl_data.AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim StdioAnd5More
+  STree AsanCtrl AsanCtrlProps RSimProgAnd5More AsanEmbed AsanProgDepsAnd2More AsanInvAnd3More AsanTotal AsanFree
+  RSimAnd8More.
+Import Prelim StdioAnd5More.Monad STree StdioAnd5More.Stdio
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl AsanCtrlProps
+  RSimProgAnd5More.SizeHist AsanEmbed AsanProgDepsAnd2More.AsanProgDeps AsanInvAnd3More.AsanInv
+  AsanInvAnd3More.AsanBudget AsanInvAnd3More.AsanTotalCore AsanInvAnd3More.AsanNodeSem AsanTotal AsanFree
+  RSimAnd8More.RSim RSimProgAnd5More.RSimProg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanOK.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanVol.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import AsanVolOK.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import AProto ATsafeCore ATsafeEv ATsafeAlloc.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanVolOK.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AProtoAnd2More.
+Import AProtoAnd2More.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface.
+Import C8_Iface.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import
+  ATsafeCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ATsafeEv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import
+  ATsafeAlloc.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.
-Local Notation atot := (atotal aok apost).
 
 Section CANSEC1. Context {rc : runConstT}.
 Definition NLK0 : Z := EAGER0 + VOLCAP + OPB + 2^30.
@@ -243,48 +312,6 @@ Proof.
       * exists G', k'. split; [exact HQ'|]. split; [exact HAB|]. split; [exact HGA|]. split; [exact HBU|]. split; [exact Hk0| exact Hkv].
 Qed.
 
-Lemma U_annot : forall Y v q cap old new,
-  In (q, cap) Y -> 0 <= old <= cap -> 0 <= new <= cap -> (old = 0 \/ new = 0) ->
-  TSM (JJ Y v) (aannot_M q cap old new) (fun _ RNG A s mo => JJ Y v RNG A s mo).
-Proof.
-  intros Y v q cap old new Hin Hold Hnew Hmin. unfold aannot_M.
-  apply TSM_bind_get; [| intros RNG A s mo HJ; eapply JJ_acct; exact HJ].
-  intros s0.
-  eapply TSM_bind with (Q1 := fun st' RNG A s mo => s = s0 /\ aps_atop s0 = ATOP /\
-     exists G' b' k', RPst SB PA G' st' /\ (st' = aps_m s0 /\ INV (aps_resv s0) (aps_atop s0) [] [] (aps_m s0) mo) /\ minv (strip mo) /\ m_halted mo = None
-                      /\ KI b' G' A k' mo /\ k' + v / 1024 <= NMAXZ /\ RNG = fp_ok (m_vm_lazy mo) A /\ (0 <= v /\ acost (aps_m s0) + v <= Q_MAX)
-                      /\ Permutation Y (live_pairs (aps_m s0)) /\ a_qloc_bytes (aps_m s0) <= Q_CACHE /\ a_qglob_bytes (aps_m s0) <= Q_MAX).
-  - intros RNG A s mo (-> & HJ). destruct s0 as [st so RESV atp].
-    pose proof HJ as (HAI & HAT & -> & HSB' & HPA' & Hv & _). cbn [aps_m] in HSB', HPA'. cbn [aps_atop] in HAT. subst atp. unfold alift. cbn [aps_m aps_resv aps_atop].
-    pose proof HAI as (HI & HPY & Hq1 & Hq2 & Hmi & Hh). cbn [aps_m aps_resv aps_atop] in HI, HPY, Hq1, Hq2.
-    assert (Hin' : In (q, cap) (live_pairs st)) by (eapply Permutation_in; [exact HPY| exact Hin]).
-    destruct (live_pairs_In _ _ _ Hin') as (ch & Hl & Hsz).
-    destruct (KI_entry _ v _ A _ mo 0 HJ ltac:(lia)) as (G & k & HK & HQ & Hkv & HL & HNF). cbn [aps_m] in HK, HQ, HL, HNF.
-    eapply (TS_alift (aannotate st q cap old new) (mkAPS st so RESV ATOP) _ A mo _ _ (fun r => (r, mkAPS st so RESV ATOP))).
-    + eapply (TS_aembed NMAX SB PA Abase NLK0 HLIM ABASE_SH (aannotate st q cap old new) (RPst SB PA)
-                (fun st' mo' => (st' = st /\ INV RESV ATOP [] [] st mo') /\ FR mo mo') [] G (OPB + 0) A k k mo).
-      * apply atotal_FR. eapply (aannotate_core RESV ATOP); eauto.
-      * eapply evq_aannotate; [exact HL| exact HQ| exact Hl| lia].
-      * exact HK.
-      * constructor.
-      * cbn. lia.
-      * pose proof (Z.div_pos v 1024). lia.
-    + intros r RNG' A' mo' HA HP. cbn [fst snd aps_m aps_atop]. split; [reflexivity|]. split; [reflexivity|].
-      destruct HP as (G' & b' & k' & H1 & [H2 HF] & H3 & H4 & H5 & H6).
-      exists G', b', k'. split; [exact H1|]. split; [exact H2|].
-      destruct HF as (F1 & _ & _ & F4). split; [apply F1; exact Hmi|]. split; [rewrite F4; exact Hh|].
-      split; [exact H3|]. split; [lia|]. split; [exact H6|]. split; [exact Hv|]. split; [exact HPY|]. split; [exact Hq1| exact Hq2].
-  - intros st'. eapply TSM_post; [apply TSM_upd; intros RNG A s mo [HA _]; exact HA|]. cbv beta.
-    intros [] RNG A s mo HA (s1 & -> & _ & -> & HAT0 & HP).
-      destruct HP as (G' & b' & k' & [HL' HQ'] & [-> HI2] & Hmi & Hh & HK & Hkv & -> & Hv & HPY & Hq1 & Hq2).
-      destruct s0 as [st so RESV atp]. cbn [aps_atop] in HAT0. subst atp. cbn [aps_m aps_resv aps_atop] in HI2, HPY, Hq1, Hq2, HL', HQ'.
-      pose proof HK as (_ & _ & _ & HAB & HGA & HBU & Hk0).
-      split; [| split; [reflexivity| split; [reflexivity| split; [exact (proj1 HL')| split; [exact (proj1 (proj2 HL'))| split; [exact Hv|]]]]]].
-      * unfold AI. cbn [aps_m aset_m aps_so aps_resv aps_atop]. split; [exact HI2|]. split; [exact HPY|].
-        split; [exact Hq1|]. split; [exact Hq2|]. split; [exact Hmi| exact Hh].
-      * exists G', k'. split; [exact HQ'|]. split; [exact HAB|]. split; [exact HGA|]. split; [exact HBU|]. split; [exact Hk0| exact Hkv].
-Qed.
-
 
 Lemma JJ_perm : forall Y Y' v RNG A s mo, Permutation Y Y' -> JJ Y v RNG A s mo -> JJ Y' v RNG A s mo.
 Proof. intros Y Y' v RNG A s mo HP (HAI & H). split; [eapply AI_perm; [exact HP| exact HAI]| exact H]. Qed.
@@ -301,9 +328,6 @@ Qed.
 
 Lemma AMI_with_tid : forall RESV atop ch st t mo, AMI RESV atop ch st (with_tid t mo) <-> AMI RESV atop ch st mo.
 Proof. intros. unfold AMI, Pm. cbn. tauto. Qed.
-
-Lemma JJ_model : forall Y v RNG A s mo, JJ Y v RNG A s mo -> minvA mo /\ m_halted mo = None.
-Proof. intros Y v RNG A s mo (HAI & _). exact (AI_model _ _ _ HAI). Qed.
 
 Lemma JJ_io : forall n Y v RNG A s mo rsp mo' evs,
   io_node n -> nstep n mo rsp mo' evs -> JJ Y v RNG A s mo -> JJ Y v RNG A s mo'.

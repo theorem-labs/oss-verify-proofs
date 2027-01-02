@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1292 of its 1364 lines of code are new or changed and 442 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Cno102A_E2.v, with its numbers changed; 452 of its 950 lines of code are new or changed and 866 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c): segment CA4 of the re-walk of check_no_overread
    (cno): the THIRD PADDED COPY, CN_COPY3 (+532) to CN_INIT (+608) or, on the third NULL, CN_INIT3 (+792).
    FREE-PIECES-102 Part 7 row R7-3.
@@ -85,6 +87,8 @@ Hypothesis IMGSH : forall ly S Hp W mem md a, ARcf SEGS B ly S Hp W mem md -> pa
 Hypothesis AMALLOC : forall fz : YK11.FPState, YGcfMallocComposeKeep.amalloc_realizes_cf_keep (fx := fz) SEGS B.
 Hypothesis ACPY : forall fz : YK11.FPState, aintrin_realizes_xm (fx := fz) SEGS B ARcfx OCpy (SIGMA AS___asan_memcpy).
 Hypothesis ASET : forall fz : YK11.FPState, aintrin_realizes_xm (fx := fz) SEGS B ARcfx OSet (SIGMA AS___asan_memset).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let LAWS_cf : AR_laws_cf SEGS B := AR_laws_ok_cf SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx cf_head := AR_laws_x_xs SEGS B LAWS_cf.
 Let OWNLOW := ARx_owned_low_law_xs SEGS B LAWS_cf.
@@ -160,7 +164,8 @@ pose proof (proj1 (Forall_forall _ _) HCP r2 (or_intror (or_introl eq_refl))) as
 pose proof (e5_geo_of_base B ARcfx LAWS D fxk ly S Hp W regs mem md k HB) as [G HARc].
 pose proof G as (EFa & Fa0 & Fa1 & Fa32 & Fapp & S16g & Hacg & Hkbg & Hlog & H47g).
 (* +532 addi s9, s11, 32; +536 addi s5, s11, 128; +540 addi s10, s11, 224; +544 mv a0, s3; +548 jal __wrap_malloc *)
-apply (cn_hs_addi W fxk regs mem md _ 532 536 25%bv 27%bv 32); [vm_compute; reflexivity | reflexivity | lia | reflexivity |].
+apply (cn_hs_addi W fxk regs mem md _ 532 536 25%bv 27%bv 32);
+[vm_compute; reflexivity | reflexivity | (clear; lia) | reflexivity |].
 intros X1.
 apply (cn_hs_addi W fxk _ mem _ _ 536 540 21%bv 27%bv 128); [vm_compute; reflexivity | reflexivity | lia | reflexivity |].
 intros X2.
@@ -447,7 +452,7 @@ destruct (Z.eqb_spec res 0) as [Hz | Hnz].
     { unfold cn_saved in *.
       repeat (let H := fresh "Hs" in apply Forall_cons_iff in HSV as [H HSV]; apply Forall_cons;
         [cbn [fst snd] in H |- *; rewrite <- H; apply rdword_ext; intros q Hq;
-         apply KHI; unfold ASTACK, cn_sp0 in *; lia |]).
+         apply KHI; unfold ASTACK, cn_sp0 in *; (clear - Hceil Hslo H47 Hhi64 HSTK Hq HS1b; lia) |]).
       apply Forall_nil. }
     split; [rewrite (R6 3%bv ltac:(ro_in)); exact V3|]. split; [rewrite (R6 4%bv ltac:(ro_in)); exact V4|].
     intros a Hro Hno Herr2.
@@ -628,7 +633,8 @@ assert (AWR : forall a, res <= a < res + (cn_size D + 16) ->
 { intros a Ha. split; [|lia].
   right; right; left. exists res, (cn_size D + 16). split; [exact HinNB|]. split; [exact HNEW0|]. lia. }
 assert (AMR : forall d n, res <= d -> d + n <= res + (cn_size D + 16) -> 0 <= n -> amem_range d n).
-{ intros d n Hd1 Hd2 Hn. unfold amem_range, in_app, kLowShadowBeg, kLowMemEnd, ASAN_CEIL in *. lia. }
+{ intros d n Hd1 Hd2 Hn. unfold amem_range, in_app, kLowShadowBeg, kLowMemEnd, ASAN_CEIL in *. clear - C4 AC2 Hrapp Hrq
+Hd1 Hd2; lia. }
 assert (EF : ly_F ly2 = ly_F ly).
 { pose proof (ajx_ly HJ2) as HL2.
   destruct HL2 as (_ & _ & _ & _ & _ & EF2 & _).
@@ -648,7 +654,7 @@ assert (M19 : getr regsM 19%bv = w64 (cn_d3 D)).
 assert (M22 : getr regsM 22%bv = w64 res) by (unfold regsM; ro_getr; exact R622).
 assert (MR : forall r, In r [2%bv; 3%bv; 4%bv; 8%bv; 9%bv; 18%bv; 20%bv; 21%bv; 23%bv; 24%bv; 25%bv; 27%bv] ->
   getr regsM r = getr regs2 r).
-{ intros r Hr. rewrite <- (R6 r ltac:(cbn in Hr |- *; tauto)). cbn in Hr. unfold regsM.
+{ intros r Hr. rewrite <- (R6 r ltac:(cbn in Hr |- *; (clear - Hr; tauto))). cbn in Hr. unfold regsM.
   repeat (destruct Hr as [<- | Hr]; [ro_getr; reflexivity |]). destruct Hr. }
 assert (TAIL : forall regsX memX mdX,
   cn_J B ARcfx D ly2 S2 Hp W2 memX mdX (k + (st_nev S2 - st_nev S)) 0 -> P memX ->
@@ -756,7 +762,9 @@ assert (TAIL : forall regsX memX mdX,
       ltac:(apply in_map_iff; exists (CN_CID, ci_fpos D); split; [reflexivity | exact HFin])) as HdF.
     cbn [fst snd] in HdF. rewrite Eframe, Hfa, HFB in HdF.
     unfold zdisjoint in HdF. cbn [fst snd] in HdF.
-    rewrite (KE3 a ltac:(lia) ltac:(lia) ltac:(lia)), (KRB a ltac:(lia) ltac:(lia)).
+    rewrite (KE3 a ltac:((clear - Fa0 Fa1 AC2 Ha; lia)) ltac:((clear - Hrq Ha HdF; lia))
+    ltac:((clear - Fa1 HWIN Ha; lia))), (KRB a ltac:((clear - Fa0 Fa1 AC2 Ha; lia))
+    ltac:((clear - Hceil Hslo HSTK Fa1 HS1c Ha; lia))).
     apply (KD CN_CID (ci_fpos D) a); [rewrite Hfrs; left; reflexivity | | cbv beta; lia].
     left. unfold in_zr, frame_rng. cbn [fst snd]. rewrite Hfa, HFB. lia. }
   assert (L3 : prh_ledger B ly2 S2 Hp W2 mem3 (ci_Lam D) (ci_peak D) (ci_cnt D) SIZE_MAXZ (ci_ran D) (ci_most D) own).
@@ -781,7 +789,8 @@ assert (TAIL : forall regsX memX mdX,
     - intros Hr0 a Ha. destruct HCr as [E1 | (Hin1 & _)]; [contradiction|].
       pose proof (HAPART _ _ Hin1) as Hd. unfold zdisjoint in Hd. cbn [fst snd] in Hd.
       destruct (alx_blocks SEGS B ARcfx LAWS ly S Hp W mem md _ _ HAR Hin1) as (_ & Hb4096 & Hbtop & _).
-      rewrite (KE3 a ltac:(lia) ltac:(lia) ltac:(lia)).
+      rewrite (KE3 a ltac:((clear - AC2 Hrq Ha Hb4096 Hbtop; lia)) ltac:((clear - Hrq Ha Hd; lia))
+      ltac:((clear - Hrq HWIN Ha Hbtop; lia))).
       replace a with (r + (a - r)) by lia. apply (KBB r (cn_size D + 16) (a - r) Hin1). lia. }
   split.
   { (* cn_base *)
@@ -803,7 +812,7 @@ assert (TAIL : forall regsX memX mdX,
     { unfold cn_saved in *.
       repeat (let H := fresh "Hs" in apply Forall_cons_iff in HSV as [H HSV]; apply Forall_cons;
         [cbn [fst snd] in H |- *; rewrite <- H; apply rdword_ext; intros q Hq;
-         apply KHI3; unfold ASTACK, cn_sp0 in *; lia |]).
+         apply KHI3; unfold ASTACK, cn_sp0 in *; (clear - Hceil Hslo H47 Hhi64 HSTK Hq HS1c; lia) |]).
       apply Forall_nil. }
     split; [rewrite (G3R 3%bv ltac:(ro_in)), (MR 3%bv ltac:(ro_in)); exact V3|].
     split; [rewrite (G3R 4%bv ltac:(ro_in)), (MR 4%bv ltac:(ro_in)); exact V4|].
@@ -848,7 +857,8 @@ assert (TAIL : forall regsX memX mdX,
       intros q Hq. etransitivity; [|exact (Hv q Hq)]. apply e2_mbyte_of_aview2.
       assert (Eq : q = 0%nat) by lia. subst q. cbn [Z.of_nat]. rewrite !Z.add_0_r.
       assert (Hj' : 0 <= Z.of_nat j < cn_size D) by (unfold cn_size; lia).
-      rewrite (HKP3 (res + Z.of_nat j) ltac:(lia) ltac:(lia) ltac:(lia)).
+      rewrite (HKP3 (res + Z.of_nat j) ltac:((clear - AC2 Hr4096 Hrtop Hrq1 HS4096 HSce Hj; lia))
+      ltac:((clear - Hj'; lia)) ltac:((clear - Hrtop Hrq HWIN Hj'; lia))).
       rewrite (CX (Z.of_nat j) Hj'). apply SRCK. lia.
     - split; [lia|]. split; [unfold cn_size in *; lia|].
       split; [apply AMR; unfold cn_size in *; lia|].

@@ -1,52 +1,45 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: 10 duplicate tactics deleted (one copy of each is kept in
+   asan_agrees_alloc_forced_only/Common/STRW_tac.v); the Require of STRW_merge removed, as another of its Requires
+   already loads it (the Import of STRW_merge kept); its 7 tactics by_byte, cst, cst_core, inv_tac, mc_fin, name_list
+   and use_side are Local; its Tactic Notation use is Local; its tactics ld1, ld4, ms_arr_store, st4 and window are
+   renamed with the suffix _StrwF, each with a Local alias under its old name. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/LibA/StrwF.v, SHA-256
+   9428935b74d0b234af27f6bbf34ca3487c4a014bbb8b0324d5b72f2dd0dcc56c; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Export StrFun STRW_merge STRW_tac STRW_memset.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Export StepF.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require StrFun
+  SharedWalkLemmas STRW_memsetAndRunDraw.
+Export OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.StrFun
+  SharedWalkLemmas.STRW_merge
+  SharedWalkLemmas.STRW_tac
+  STRW_memsetAndRunDraw.STRW_memset.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Export StepFAndExecF.StepF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
-Ltac name_list xs L :=
+Local Ltac name_list xs L :=
   lazymatch type of L with
   | length _ = O => destruct xs; [clear L | cbn in L; discriminate]
   | length _ = S _ => let x := fresh "x" in let xs' := fresh "xs" in
       destruct xs as [|x xs']; [cbn in L; discriminate | cbn in L; apply Nat.succ_inj in L; name_list xs' L]
   end.
 
-Ltac window base k HW :=
+Ltac window_StrwF base k HW :=
   lazymatch goal with SRC : bytes_at ?segs ?m ?S ?src |- _ =>
     let xs := fresh "xs" in let L := fresh "L" in
     destruct (window_ex src base k ltac:(lia)) as [xs [HW L]]; name_list xs L
-  end.
-
-Ltac woff base c :=
-  let cz := eval vm_compute in (Z.of_nat c) in
-  lazymatch cz with 0%Z => base | _ => constr:((base + cz)%Z) end.
-
-Ltac anorm REG imm :=
-  lazymatch REG with
-  | Z_to_bv 64 ?E =>
-      let E' :=
-        lazymatch imm with
-        | 0%Z => E
-        | _ => lazymatch E with
-               | Z.add ?x ?a =>
-                   let isl := lazymatch a with Z0 => true | Zpos _ => true | Zneg _ => true | _ => false end in
-                   lazymatch isl with
-                   | true => let s := eval vm_compute in (a + imm)%Z in
-                             lazymatch s with 0%Z => x | _ => constr:(Z.add x s) end
-                   | false => constr:(Z.add E imm)
-                   end
-               | _ => constr:(Z.add E imm)
-               end
-        end in
-      constr:(Z_to_bv 64 E')
-  | _ => lazymatch imm with 0%Z => REG | _ => constr:(Z_to_bv 64 (bv_unsigned REG + imm)%Z) end
   end.
 
 Ltac cur_mem_addr :=
@@ -65,14 +58,7 @@ Ltac cur_mem_addr :=
         let REG := reg_val rz in anorm REG immz
     end end end.
 
-Ltac addr_tac :=
-  unfold wa;
-  first [ reflexivity
-        | f_equal; lia
-        | lazymatch goal with |- ?v = Z_to_bv 64 ?e =>
-            replace e with (bv_unsigned v) by lia; symmetry; apply Z_to_bv_bv_unsigned end ].
-
-Ltac ld1 HW c :=
+Ltac ld1_StrwF HW c :=
   lazymatch type of HW with firstn ?k (skipn (Z.to_nat ?base) ?src) = ?xs =>
   lazymatch goal with SRC : bytes_at ?segs ?m ?S src |- _ =>
     let i := woff base c in
@@ -84,7 +70,7 @@ Ltac ld1 HW c :=
     lazymatch goal with |- evtF _ _ _ ?ms => let ms' := eval cbv beta in ms in change ms with ms' end
   end end.
 
-Ltac ld4 HW c w :=
+Ltac ld4_StrwF HW c w :=
   lazymatch type of HW with firstn ?k (skipn (Z.to_nat ?base) ?src) = ?xs =>
   lazymatch goal with SRC : bytes_at ?segs ?m ?S src |- _ =>
     let i := woff base c in
@@ -96,48 +82,9 @@ Ltac ld4 HW c w :=
     zstep; try clear RD
   end end.
 
-Ltac zify_bytes :=
-  repeat match goal with
-  | |- context [bv_unsigned ?b] =>
-      lazymatch type of b with
-      | byte => pose proof (byte_range b); generalize dependent (bv_unsigned b); intros
-      end
-  end.
+Local Ltac by_byte := symmetry; apply le1_zxb.
 
-Ltac solve_le K :=
-  repeat match goal with H : ?w = _ :: _ |- _ => is_var w; subst w end;
-  first [ apply le4_of_mod32; [reflexivity|] | apply le1_of_mod8 ];
-  cbn [map le_val]; rewrite ?unsigned_lit_wrap; rewrite ?lw_unsigned4;
-  zify_bytes;
-  rewrite ?Z.shiftl_mul_pow2, ?Z.shiftr_div_pow2, ?bv_swrap32_eq, ?bv_wrap32_eq by lia;
-  lazymatch K with
-  | 0%Z => idtac
-  | _ => first [ rewrite (lor_add _ _ K); [ | lia | Z.div_mod_to_equations; lia | Z.div_mod_to_equations; lia ]
-               | rewrite (lor_add' _ _ K); [ | lia | Z.div_mod_to_equations; lia | Z.div_mod_to_equations; lia ] ]
-  end;
-  Z.div_mod_to_equations; lia.
-
-Ltac by_byte := symmetry; apply le1_zxb.
-
-Ltac by_lw := symmetry; lazymatch goal with |- le4 (sext 64 (bv_extract 0 32 (le_bytes_to_word ?w))) = _ =>
-                lazymatch goal with L : length w = 4%nat, E : w = _ |- _ => rewrite (le4_lw w L); exact E end end.
-
-Ltac by_le K :=
-  symmetry;
-  repeat match goal with H : ?w = _ :: _ |- _ => is_var w; subst w end;
-  first
-    [ lazymatch goal with
-      | |- le4 (Z_to_bv 64 (Z.lor (Z.modulo (bv_swrap 32 (Z.shiftr _ ?k)) _) _)) = _ =>
-          lazymatch k with 24%Z => apply merge_a24 | 16%Z => apply merge_a16 | 8%Z => apply merge_a8 end
-      | |- le4 (Z_to_bv 64 (Z.lor _ (Z.modulo (bv_swrap 32 (Z.shiftr _ ?k)) _))) = _ =>
-          lazymatch k with 24%Z => apply merge_r24 | 16%Z => apply merge_r16 | 8%Z => apply merge_r8 end
-      | |- le1 (Z_to_bv 64 (Z.shiftr _ ?k)) = _ =>
-          lazymatch k with 8%Z => apply lwb1 | 16%Z => apply lwb2 end
-      | |- le1 (sext _ _) = _ => apply lwb0
-      end
-    | solve_le K ].
-
-Ltac cst_core HW c k bytes_tac SF :=
+Local Ltac cst_core HW c k bytes_tac SF :=
   lazymatch type of HW with firstn ?kw (skipn (Z.to_nat ?base) ?src) = ?xsw =>
   let xs := eval cbv beta iota delta [firstn skipn] in (firstn k (skipn c xsw)) in
   let kz := eval vm_compute in (Z.of_nat k) in
@@ -163,9 +110,6 @@ Ltac cst_core HW c k bytes_tac SF :=
      rename MI' into MI; rename MU' into MU; rename WM' into WM
   end end.
 
-Ltac cst HW c k bytes_tac :=
-  lazymatch goal with SF : st_facts _ _ _ _ c k _ _ |- _ => cst_core HW c k bytes_tac SF end.
-
 Ltac st HW c k bytes_tac :=
   lazymatch type of HW with firstn ?kw (skipn (Z.to_nat ?base) ?src) = ?xsw =>
   lazymatch goal with
@@ -180,21 +124,9 @@ Ltac st HW c k bytes_tac :=
 
 Ltac st1 HW c := st HW c 1%nat by_byte.
 
-Ltac st4 HW c := st HW c 4%nat by_lw.
+Ltac st4_StrwF HW c := st HW c 4%nat by_lw.
 
-Ltac by_win HW c :=
-  lazymatch type of HW with firstn ?k (skipn (Z.to_nat ?base) ?src) = ?xs =>
-    first [ rewrite (window_sub src xs base k c 4 _ HW) by lia
-          | symmetry; rewrite (window_sub src xs base k c 4 _ HW) by lia ];
-    cbn [firstn skipn]; first [ assumption | symmetry; assumption | reflexivity ]
-  end.
-
-Ltac cp_norm P' :=
-  lazymatch goal with CP : copied ?src ?bs (Z.to_nat ?P) |- _ => replace (Z.to_nat P) with (Z.to_nat P') in CP by lia end.
-
-Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
-
-Ltac inv_tac :=
+Local Ltac inv_tac :=
   lazymatch goal with
   | |- mc_inv _ _ _ _ _ _ _ _ _ =>
       split; [eassumption | split; [eassumption | split; [ | repeat split; eassumption ]]];
@@ -202,21 +134,12 @@ Ltac inv_tac :=
         first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
   end.
 
-Ltac use_side :=
+Local Ltac use_side :=
   first [ inv_tac | idtac ]; try assumption; try (f_equal; lia); try lia;
   try (rewrite ?unsigned_lit by lia; Z.div_mod_to_equations; lia);
   try (rewrite ?Z.add_0_r, ?Z.sub_0_r; symmetry; apply Z_to_bv_bv_unsigned).
 
-Tactic Notation "use" uconstr(L) := eapply L; use_side.
-
-Ltac mc_fin :=
-  lazymatch goal with
-  | DST : u8arr _ ?m1 _ ?bs, CP : copied ?src ?bs (Z.to_nat ?P), L : length ?src = _ |- _ =>
-      let E := fresh "E" in
-      pose proof (copied_all _ _ _ CP ltac:(lia)) as E; rewrite E in DST; clear E CP;
-      apply rw_cells_of_u8arr in DST; rewrite L in DST
-  end;
-  finish2.
+Local Tactic Notation "use" uconstr(L) := eapply L; use_side.
 
 Ltac fix_lit_store :=
   try (lazymatch goal with
@@ -232,10 +155,8 @@ Ltac fix_lit_store :=
            change (le1 (Z_to_bv 64 z)) with [Z_to_bv 8 z]; mem_after_store
        end).
 
-Ltac lstep := zstep; fix_lit_store.
 
-
-Ltac ms_arr_store MF bytes_tac :=
+Ltac ms_arr_store_StrwF MF bytes_tac :=
   lazymatch goal with
   | ARR : u8arr ?segs ?m ?A ?bs, FIL : filled ?cb ?bs ?Q, LEN : length ?bs = Z.to_nat ?n,
     MI : mem_inv ?segs ?m, MU : munch _ ?m0 ?m, WM : wmono ?segs ?m0 ?m
@@ -263,6 +184,7 @@ Ltac ms_arr_store MF bytes_tac :=
      rename MI' into MI; rename MU' into MU; rename WM' into WM
     end
   end.
+Local Ltac ms_arr_store MF bytes_tac := ms_arr_store_StrwF MF bytes_tac.
 
 Ltac mst i k bytes_tac :=
   lazymatch goal with

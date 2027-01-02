@@ -16,10 +16,9 @@
       Soundness does not rest on this classification: the certificates compute through [psh] and
       re-check the renumbered plan, so a wrong map can only make a certificate fail.
 
-   2. [collect_handoffs]: the states a run hands off, computed by rerunning the certificate's own
-      check, starting from the empty table (a hand-off the table lacks, [CErr 4], records the
-      reached state; one the reached state does not imply, [CErr 3], joins the two).  A computed
-      state is a definition that the certificate re-checks, never an assumption. *)
+   2. The parts of a table of hand-off states ([hlookup], [hupd], [join_states]), from which
+      [CXFC.hand_table] (CxF/CxfCollect.v) computes one from the certificate's own runs.  A
+      computed state is a definition that the certificate re-checks, never an assumption. *)
 From Stdlib Require Import ZArith NArith List Bool.
 From OSSVerify.Proofs.openssl.hashtable.lib Require Import AxSymExec3 AsanPlanCore CxPlan.
 Import ListNotations. Import AX2. Import APC. Import CAP.
@@ -179,33 +178,8 @@ Definition join_states (a b : acs) : acs :=
       (Z.max (a_eager a) (a_eager b)) (a_vis a) (a_ghost a) (Z.max (a_abytes a) (a_abytes b))
       (a_brk a) (a_fd a) (a_tidset a).
 
-(* [run js] is the certificate's own check with hand-off table [js] *)
-Fixpoint collect_handoffs (fuel : nat) (run : (nat -> option acs) -> cres) (m : list (nat * acs)) : list (nat * acs) :=
-  match fuel with
-  | O => m
-  | S f =>
-      match run (hlookup m) with
-      | CErr code (PHandoff h) cs =>
-          if Z.eqb code 4%Z then collect_handoffs f run (hupd h cs m)
-          else if Z.eqb code 3%Z then
-            match hlookup m h with
-            | Some a => collect_handoffs f run (hupd h (join_states a cs) m)
-            | None => m
-            end
-          else m
-      | _ => m
-      end
-  end.
 Definition hstate (m : list (nat * acs)) (dflt : acs) (h : nat) : acs :=
   match hlookup m h with Some a => a | None => dflt end.
-
-(* several runs against one table (the two CONFIG_RSEQ values): the table one run leaves is where
-   the next starts, until none moves it *)
-Fixpoint collect_runs (fuel : nat) (runs : list ((nat -> option acs) -> cres)) (m : list (nat * acs)) : list (nat * acs) :=
-  match fuel with
-  | O => m
-  | S f => collect_runs f runs (fold_left (fun m0 run => collect_handoffs 20 run m0) runs m)
-  end.
 
 (* ---- the facts a computed hand-off state keeps, and the later recorded states ----
    (double-conversion/string_to_double_fuzzer's PlanRegen.v, over this unit's state type.)

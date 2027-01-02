@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AD1g.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AD1g.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the launch's string area with the exec file name; the driver numbers moved to the computed hand-off states' variables). *)
 (* Modified by Theorem Labs, 2026-11: the comment above TFIB_HEAD4 gives this image's values, EVar 925 for e615 and the bucket 0 key 0x5d3d80 (X2_ODR of AU/YE37.v), where it gave libreac/fuzz_scene's EVar 621, 0x5d5e80 and indicator symbol; the comment on arm_rows_cover_reads says that its STATUS and its load log are libreac/fuzz_scene's, that fuzz_scene's proof that its symbolic loads read outside the image is not made again at LPS 727298f3, that this library has no such theorem, and that e615 is epg 925 here. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; two checks by computation run once, as a VM cast in the kernel, not twice. *)
 (* Standing obligation arm_rows_cover_reads: every address the start-up walk reads has a row in this unit's const list
    (YF0m.v: Tfib_const_sym ++ Tfib_const_abs ++ Tfib_const_shadow). It is not a hypothesis here, because the construction
    of tfib_ARm (ARm_init_intro over tfib_init_facts) never uses it. The rows are the donor's list plus the generator's rules,
@@ -180,6 +182,8 @@ Definition hole_chk (ch : acs) : bool :=
 && (a_abytes ch <=? 2461292544) && (a_eager ch <=? 16519168) && (23112583966720 <=? a_ylo ch)
 && forallb (avis_ok ch) (a_vis ch) && existsb (pair_eqb STK_P) (a_vis ch)
 && kn_mem (KDisj (SA (ELit 2147446784) 0) (ELit 17592186048512) (SA (epg 364) 0) (ELit 4096)) ch.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tfib_holes_chk : forallb hole_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 Section g.
@@ -1318,9 +1322,9 @@ forallb (xzero ch0) IF_ZERO && forallb (xvis ch0) IF_VIS && forallb (xcell ch0) 
 && forallb (xcell ch0) TFIB_CONST
 && kn_mem (KZero STKZ_A STKZ_N) ch0.
 Lemma tfib_holes_if : forallb if_chk HS_tfib_list_all = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma xowned_all : forallb xowned TFIB_CONST = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma static_img_chk : forallb (fun r : Z * Z => (0x10000 <=? fst r) && (fst r + snd r <=? 0x10000 + 0x5e6000))%bool (Tfib_owned_static ++ Tfib_zero_shadow) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma zcovered_sound : forall z w k, zcovered z w = true -> 0 <= k < w -> Exists (in_zr (z + k)) (as_owned_static B).

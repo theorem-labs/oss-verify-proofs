@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 1540 of its 1601 lines of code are new or changed and 390 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_pj_string.v, with its module paths, module names and numbers changed; 998 of its 1074 lines of code are new or changed and 1525 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* pj_parse (A 0x82eac, pf.c:296-309) on fs.asan (sha256 64b53ff86172...), 60 words 0x82eac .. 0x82f9c: its ASan
    contract FSH_Fn_reader.v pj_parse_spec (the narrow SUCCESS form on the harness document), proved by a symbolic walk of
    the machine code over fs's walk kit (FSW_K / K3 / rres / ret / rd / pj), theorem pj_parse_holds.
@@ -1033,7 +1035,7 @@ destruct (fsw_after_callFPU_ot B STK_pj_parse (spZ regs) ([(out, out + 56)] ++ F
         by (apply Nat2Z.inj_lt; rewrite Z2Nat.id by lia; rewrite Hlentb; subst p'; lia).
       pose proof (proj2 (proj2 Q10) (Z.to_nat (p' - t0)) Hi) as Hb.
       rewrite Z2Nat.id in Hb by lia. replace (t0 + (p' - t0)) with p' in Hb by lia.
-      change (lib.Lib.Mem.mrd tfibsegs (mrestrict (w_H W3) mem3) (lib.Lib.Mem.wa p') = Some (Z_to_bv 8 10)).
+      change (OSSVerify.Common.Lib.Mem.mrd tfibsegs (mrestrict (w_H W3) mem3) (OSSVerify.Common.Lib.Mem.wa p') = Some (Z_to_bv 8 10)).
       rewrite Hb.
       assert (Hlw : length wt = Z.to_nat (p' - t0))
         by (apply Nat2Z.inj; rewrite ELEN, Z2Nat.id by lia; subst p'; lia).

@@ -186,5 +186,3 @@ Proof.
     assert (Hst2 : DS.ds_status s2 <> DS.FINISH_STATE) by (rewrite Hbusy; unfold DS.BUSY_STATE, DS.FINISH_STATE; lia).
     exact (br_blocks_finish c0 s s2 t2 pre_out pre_in HC0 HS2 Hroom Ep Hst2 Hrel2 Hmt2 Hblk).
 Qed.
-
-Print Assumptions br_deflate_entry.

@@ -16,6 +16,8 @@
      0x89fb4 and 0x89fec (a + 56i < a, b + 56i < b unsigned) and 0x8a064, 0x8a068 (~(a[i].args) < 8k, ~(b[i].args) < 8k)
      are refuted at the branch from the values of their operands. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/rec_calls_equal.v, with its module paths, module names and numbers changed; 1569 of its 1744 lines of code are new or changed and 1417 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_declared_vlan_add on fuzz_segconf.asan (image A, entry BASE + AF_reac_declared_vlan_add = 0x89e4c, 123
    instructions, 112-byte frame, no side-stack frame): the walk of lib/A/Prog/reac_declared_vlan_add_c.v
    (reac_declared_vlan_add_walk). Written for the walk lane of the G4 / G5 walk owner, in the form of plugin-hostd/fuzz_command's
@@ -356,6 +358,8 @@ rewrite restrict_mkst_fx. unfold vad_ss_epi. apply pa_entry_st_ok_full.
 - split; [|split; exact I]. cbn [f_atoms atoms_ok]. split; [|exact I]. unfold afact_ok, vad_spF. cbn [af_lo af_hi af_al2]. rewrite Usp.
   change (2 ^ 4) with 16. split; [lia|]. split; [|lia]. rewrite Zminus_mod, Hal16. reflexivity.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma vad_epi : forall v regs1 mem1 md1, vad_cutE regs1 mem1 md1 -> getr regs1 20 = w64 v -> v = fst VA ->
 sa_rtab (rdW W mem1) tab (snd VA) -> sa_val (rdW W mem1) n 4 (Z.of_nat (length (snd VA))) ->
 (sa_guardtab (rdW W mem) tab max -> sa_guardtab (rdW W mem1) tab max) ->

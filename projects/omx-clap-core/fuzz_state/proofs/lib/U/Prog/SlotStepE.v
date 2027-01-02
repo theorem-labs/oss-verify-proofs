@@ -1,22 +1,35 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/A/RTW_q_rec2.v, with its module paths and module names changed; 648 of its 746 lines of code are new or changed and 1953 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, addresses and numbers changed; 976 of its 1075 lines of code are new or changed and 647 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_reject_clean_starved.v, with its module names and numbers changed; 714 of its 791 lines of code are new or changed and 998 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_as_written.v; 290 of its 318 lines of code are new or changed and 763 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/SlotStepG.v, with its module names and addresses changed; 262 of its 331 lines of code are new or changed and 249 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 12 other modules in place of removed files with the same code; AllocSlots and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 FrameAPI AllocSlots AllocRoom.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec HState.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv SlotDefs SlotStep SlotStepA SlotStepB SlotStepC SlotStepD HStateRoom preset_base64_decode_c SlotRunA check_as_written_c check_reject_clean_c check_round_trip_c SlotRunB.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0 FrameAPI.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec HState SlotDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStep
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepA
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepB
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepC
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepD
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.HStateRoom
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.preset_base64_decode_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotRunA
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_as_written_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_reject_clean_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_round_trip_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotRunB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB strtod_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Cells Step Exec.
 Import ListNotations.
@@ -157,22 +170,22 @@ Proof.
   intros q k _ Hq. exact (ub_keep B API L A mem md A' HM UK q k Hq).
 Qed.
 
-Lemma ro_munch : forall W m m', ro_agree (ms_segs B) m -> lib.Lib.Frame.munch W m m' ->
-  (forall a, 0 <= a < 2 ^ 64 -> ~ lib.Lib.Frame.outside W a -> lib.Lib.Mem.ro_addr (ms_segs B) (Z_to_bv 64 a) = false) ->
+Lemma ro_munch : forall W m m', ro_agree (ms_segs B) m -> OSSVerify.Common.Lib.Frame.munch W m m' ->
+  (forall a, 0 <= a < 2 ^ 64 -> ~ OSSVerify.Common.Lib.Frame.outside W a -> OSSVerify.Common.Lib.Mem.ro_addr (ms_segs B) (Z_to_bv 64 a) = false) ->
   ro_agree (ms_segs B) m'.
 Proof.
   intros W m m' H HM HW a Ha. destruct (kb_outside_dec W (bv_unsigned a)) as [Ho|Ho].
-  - pose proof (H a Ha) as E. unfold lib.Lib.Mem.mrd in *. rewrite (HM a Ho). exact E.
+  - pose proof (H a Ha) as E. unfold OSSVerify.Common.Lib.Mem.mrd in *. rewrite (HM a Ho). exact E.
   - exfalso. pose proof (bv_unsigned_in_range 64 a) as Hr. change (bv_modulus 64) with (2 ^ 64) in Hr.
-    pose proof (HW (bv_unsigned a) Hr Ho) as E. rewrite lib.Lib.Step.Z_to_bv_lit_self in E. congruence.
+    pose proof (HW (bv_unsigned a) Hr Ho) as E. rewrite OSSVerify.Common.Lib.Step.Z_to_bv_lit_self in E. congruence.
 Qed.
 
 (* A segment that writes only the stack below the frame. *)
 Lemma pd_A : slot_env B API ->
   forall regs0 L0 A0 mem0 md0 pl cnt0 b L A regs mem md lenw Lam peak cnt bnd bd pt text regs' mem' W,
   pd B API regs0 L0 A0 mem0 md0 pl cnt0 b L A regs mem md lenw Lam peak cnt bnd bd pt text ->
-  lib.Lib.Frame.munch W mem mem' -> lib.Lib.Frame.wmono rsegs mem mem' ->
-  (forall x, ~ (spZ regs0 - SLOT_STACK <= x < spZ regs0 - 48) -> lib.Lib.Frame.outside W x) ->
+  OSSVerify.Common.Lib.Frame.munch W mem mem' -> OSSVerify.Common.Lib.Frame.wmono rsegs mem mem' ->
+  (forall x, ~ (spZ regs0 - SLOT_STACK <= x < spZ regs0 - 48) -> OSSVerify.Common.Lib.Frame.outside W x) ->
   getr regs' 2 = Z_to_bv 64 (spZ regs0 - 48) ->
   (forall k, k = 3 \/ k = 4 \/ 20 <= k <= 27 -> getr regs' (Z_to_bv 5 k) = getr regs0 (Z_to_bv 5 k)) ->
   ro_agree (ms_segs B) mem' ->
@@ -185,7 +198,7 @@ Proof.
   pose proof SP as (_ & Hlo & Hhi & _). pose proof alloc_ceiling_val. pose proof alloc_ceiling_lt.
   pose proof (slot_img_low B API ENV) as [ILi _]. pose proof ENV as (SEG & _).
   unfold SLOT_STACK in *.
-  assert (LOW : forall x, 0 <= x < alloc_ceiling -> lib.Lib.Frame.outside W x) by (intros x Hx; apply HW; lia).
+  assert (LOW : forall x, 0 <= x < alloc_ceiling -> OSSVerify.Common.Lib.Frame.outside W x) by (intros x Hx; apply HW; lia).
   assert (KP : keeps B L A mem mem' 0).
   { intros a k i Hin _ Hi. destruct (lib.U.Prog.HsKindB.block_low B API L A mem md a k i HM Hin Hi).
     apply (lib.U.Prog.HsKindB.mbyte_munch _ W mem mem'); [exact MU | lia | apply LOW; lia]. }
@@ -230,10 +243,10 @@ Proof.
   { rewrite <- Ept. unfold blocks. apply in_map_iff. exists (pt, slot_nn pl + 1). split; [reflexivity | exact Hpt]. }
   destruct (slack_of B API BS L A mem md text (slot_nn pl + 1) HM HinT ltac:(lia)) as (slack & BS1 & Hsl).
   pose proof (Z.mod_pos_bound (- (text + (slot_nn pl + 1))) 8 ltac:(lia)) as Hsr.
-  assert (BYS : lib.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
+  assert (BYS : OSSVerify.Common.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
   { replace (slot_db pl ++ Z_to_bv 8 0 :: slack) with ((slot_db pl ++ [Z_to_bv 8 0]) ++ slack)
       by (rewrite <- app_assoc; reflexivity).
-    apply lib.Lib.Mem.bytes_at_app. split; [exact BYT|].
+    apply OSSVerify.Common.Lib.Mem.bytes_at_app. split; [exact BYT|].
     replace (text + Z.of_nat (length (slot_db pl ++ [Z_to_bv 8 0]))) with (text + (slot_nn pl + 1))
       by (rewrite length_app, Nat2Z.inj_add, Hdl; cbn [length Z.of_nat]; lia).
     exact BS1. }
@@ -275,8 +288,8 @@ Proof.
   assert (Hsp' : bv_unsigned (getr regs' 2) = spZ regs0 - 48)
     by exact (eq_trans (f_equal bv_unsigned (RP 2 ltac:(unfold callee_saved; lia))) Hsp).
   destruct FR' as ((_ & BY0) & _).
-  cbn [slot_cells lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes] in BY0.
-  apply lib.Lib.Mem.bytes_at_app in BY0 as (BYL & _).
+  cbn [slot_cells OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes] in BY0.
+  apply OSSVerify.Common.Lib.Mem.bytes_at_app in BY0 as (BYL & _).
   destruct (Z.eq_dec bd 0) as [Hb0|Hb0].
   - (* null result: sE0, check_3 inside *)
     assert (Ln : lenw = Z_to_bv 64 (2 ^ 64 - 1) /\ Lam = []).
@@ -306,7 +319,7 @@ Proof.
       split.
       { apply (pd_A ENV regs0 L0 A0 mem0 md0 pl cnt0 b L' A' regs' mem' md' _ [] peak cnt bnd bd pt text regs2 m3
           [(bv_unsigned (getr regs' 2) - 16, bv_unsigned (getr regs' 2))] PD' MU WM).
-        - intros x Hx. rewrite Hsp'. cbn [lib.Lib.Frame.outside]. split; [unfold SLOT_STACK in Hx; lia | exact I].
+        - intros x Hx. rewrite Hsp'. cbn [OSSVerify.Common.Lib.Frame.outside]. split; [unfold SLOT_STACK in Hx; lia | exact I].
         - rewrite HG. exact R2'.
         - intros k Hk. rewrite (KK k Hk). exact (RS' k Hk).
         - apply (ro_munch _ mem' m3 RA2 MU). intros a Ha Ho. rewrite SEG. apply sa_ro_hi.

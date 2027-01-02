@@ -159,7 +159,7 @@ Proof.
 Qed.
 
 Lemma rm_ro_addr_eq : forall s a,
-  Mem.ro_addr s a = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr s a.
+  Mem.ro_addr s a = OSSVerify.Common.Lib.Mem.ro_addr s a.
 Proof. reflexivity. Qed.
 
 (* The two .rodata bytes round_trip_text passes to tx_put, re-measured on the #102 pins (not moved by a delta):

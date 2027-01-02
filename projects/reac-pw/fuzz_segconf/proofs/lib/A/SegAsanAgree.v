@@ -19,8 +19,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require LLVMFuzzerTestOneInp
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.Seg Require SegWalkMainA E01 M01 L01 L02T L03 M02 V01 X01.
 
 (* the plain segment lemmas at the plain walks' cut record, from the plain walks *)
-Lemma seg_plain_segs_closed : forall (fx : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YK11.FPState)
-  (rc : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YM05.RunCeil),
+Lemma seg_plain_segs_closed : forall (fx : OSSVerify.Common.Reusable.YK11.FPState)
+  (rc : OSSVerify.Common.Reusable.YM05.RunCeil),
   lib.Prog.LLVMFuzzerTestOneInput_c.seg_lemmas
     OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YH02.src0_msyms
     (@OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.ZAllocator.zlib_API)

@@ -1,6 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: diginet_announce_parse's leaf statement and its translation lemma, in the form of
    libreac/fuzz_decode's lib/A/Prog/reac_decode_cg.v. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's text of this unit's image-A statement lib/A/Prog/diginet_announce_parse_cg.v, now in the caller-journal form of this unit's lib/A/Prog/diginet_frame_parse_cg.v and no longer the leaf form (image B's diginet_announce_parse calls copy_strz twice, at 0x82d38 and 0x82d5c, and has a 32-byte frame), so it has no translation lemma: the content of image A's leaf contract lib/A/Prog/diginet_announce_parse_c.v (arguments, the bytes read at f, the body bytes, the 40 bytes written at ap, the result; with its amendment `0 < body < 2^64`) placed in the caller's journal (f a readable range of the caller's caller, the body in one of the caller's heap blocks, which also bounds body + length bb below alloc_ceiling, ap in a live side-stack frame of the caller); module paths lib/B (the image-B core's lib/B/YB1v.v, YE2k.v, YCbq.v / YC5d.v; lib/B/Prog/FrameBSyms.v / FrameBAddr.v / DgnFrameCg.v), every address fuzz_frame.asan-ubsan's, the holds statement takes copy_strz's leaf statement lib/B/Prog/copy_strz_cg.v, and image B's UBSan premises `f mod 8 = 0` (0x82c68 `andi a1,a0,7` / 0x82c6c `bnez a1`) and `ap mod 8 = 0` (0x82ce4 `andi a0,s0,7` / 0x82ce8 `bnez a0`), unimp at 0x82d80, while `0 < body` (image A's amended premise) also refutes image B's null checks of body (0x82d24, 0x82d48 `beqz a1`), in the shape of the UBSan image's lib/U/Prog/diginet_announce_parse_c.v. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_announce_parse_cg (image B): the ASan walk contract of diginet_announce_parse (fuzz_transport.asan-ubsan
    41113a03c82f, 0x8bdec = transportb_sigma TB_diginet_announce_parse, size 0x170 (368)), as STATEMENTS only (no
    proof). Image A's text of this name (lib/A/Prog/diginet_announce_parse_cg.v, with diginet_announce_parse_c.v and
@@ -133,8 +138,8 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require copy_strz_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module LC := OSSVerify.Common.Lib.Cells.
 (* The plain contract, for its cell list ann_cells (which does not depend on the image). *)
 Module PAnn := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_announce_parse_c.
 Module LCpy := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.copy_strz_cg.

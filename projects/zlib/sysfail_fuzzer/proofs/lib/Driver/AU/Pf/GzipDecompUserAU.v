@@ -23,8 +23,8 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AciLocaleS
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require GzInflCallSAU.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipDecompUserLoopAU GzipDecompEntryAU GzipDecompUserTailAU GzipGetcReadTraceAU.
 Import ListNotations. Local Open Scope Z_scope.
-Module Loop:=GzipDecompUserLoopAU. Module Chain:=Loop.Chain. Module Run:=GzipDecompUserTailAU.
-Module C:=Loop.C. Module Iter:=Loop.Iter. Module Base:=Loop.Base. Module W:=GzReadSAUW2.
+Module Run:=GzipDecompUserTailAU.
+Module Iter:=GzipDecompUserIterationAU. Module Base:=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.
 Local Notation img:=psegsAUS. Local Notation wz:=(Z_to_bv 64).
 Local Notation DS:=(DState.dstate AsanCtrl.aptr DslZlibS.zt DslZlibS.zobj).
 Local Notation block:=(AsanCtrl.aptr*Z*Z)%type.
@@ -60,10 +60,10 @@ Definition result (r:Z*list Z*gzst) dx sx Rx ms : Prop :=
       fx (ret_pc ra) fc None final (seg_rom img) /\
     post D sp tp L R lb lib0 fk window lo m0 sx dx final lib fc B Rx /\
     GzCallAU.gz_bkeepA d0 dx lib0 window /\ GzCallAU.gz_lkeepA d0 dx lib0 lib /\
-    Chain.Blocks.fresh_blocks d0 dx /\ DState.d_alloc_n d0<=DState.d_alloc_n dx /\
+    GzipGetsNativeFetchAU.fresh_blocks d0 dx /\ DState.d_alloc_n d0<=DState.d_alloc_n dx /\
     DState.d_sched32 dx=DState.d_sched32 d0 /\ DState.d_cfg dx=DState.d_cfg d0 /\
     GzStateBlkA.gz_in_heapA (tab dx lib) (snd r) lib /\
-    W.blk_mkeepA g0 (snd r) (tab d0 lib0) (tab dx lib) /\
+    GzReadSAUW2.blk_mkeepA g0 (snd r) (tab d0 lib0) (tab dx lib) /\
     Run.returned final (tab dx lib) p dest cap (snd (fst r)) (snd r) /\ (fst (fst r)= -1 \/ fst (fst r)=0).
 
 Theorem native_call f :
@@ -73,10 +73,10 @@ Theorem native_call f :
   pre resv D GzReadPW2.GZDECOMP_TICKS_W L R m0 st0 d0 lb lib0 fk ra sp tp fc0 lo B -> pin m0 tp ->
   rep m0 (tab d0 lib0) p g0 -> GzStateBlkA.gz_in_heapA (tab d0 lib0) g0 (lb++lib0) ->
   GzReadM.gz_rinv g0 -> GzReadRun.gz_msgok g0 -> GzReadRun.gz_rdW g0 -> gz_how g0=GZIP ->
-  W.rd_f2sA g0 d0 ->
+  GzReadSAUW2.rd_f2sA g0 d0 ->
   GzipDecompStaticOutputAU.inside dest cap -> 0<cap<=GzReadM.GZ_RD_LEN_MAX ->
   rw_cells img m0 (p+160) [C8 (wz dest)] -> rw_cells img m0 (p+168) [C4 (wz cap)] ->
-  impl R (lift (model f g0) d0) st0 (fun '(r,dx) sx Rx ms=>result r dx sx Rx ms /\ W.rd_f2sA (snd r) dx) initial.
+  impl R (lift (model f g0) d0) st0 (fun '(r,dx) sx Rx ms=>result r dx sx Rx ms /\ GzReadSAUW2.rd_f2sA (snd r) dx) initial.
 Proof.
   intros idepth rdepth singleton row free fuel arg entry pin0 phys owned [rh hv] msg rdw gzip
      (file & wf & errno) fixed request cursor remaining.
@@ -86,14 +86,14 @@ Proof.
   assert (range:0<cap<2^21) by (change (0<cap<=32768) in request;lia).
   pose proof rh as (_ & _ & [(_zero & _)|(_ & bi & ii & bo & oo & input & _ & out & _)] & _);[lia|].
   assert (inner:0<depth) by (assert (0<Iter.Native.INFZ_STACK_A) by (vm_compute;congruence);lia).
-  pose proof (Loop.Err.restrict_to_lib d0 lib0 g0 lb owned) as live.
+  pose proof (GzipDecompDiagnosticCallAU.restrict_to_lib d0 lib0 g0 lb owned) as live.
   pose proof entry as [(heap & _ & _ & _ & spbound & _ & _ & _ & floor & _) (thread & _ & _ & _ & high & _ & _ & tick0 & tick4 & _)].
   change (DState.d_alloc_n d0+4<2^31) in tick4. change (ATOP+4096<=lo) in floor.
   destruct (GzipLookReturnedAU.fields L R m0 _ _ lb lib0 fk p g0 heap phys rh) as (_ & _ & ptop & _).
   pose proof phys as (? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & ? & (self & hit & addr & extent) & _).
   assert (listed:In (GzCallAU.to_ablockS self) (GzCallAU.gz_blocksA lb lib0 fk))
      by (apply in_or_app;left;apply in_map,in_or_app;right;eapply bmapA_In;exact hit).
-  pose proof (C.gzc_aheap_above_imgA AInstanceFSAU.AI_SA _ _ _ _ _ _ heap listed) as above.
+  pose proof (GzCallInstSAU.gzc_aheap_above_imgA AInstanceFSAU.AI_SA _ _ _ _ _ _ heap listed) as above.
   change (AddrAUS.img_hi<=ab3_addr self) in above.
   assert (imgpos:0<AddrAUS.img_hi) by (apply Z.ltb_lt;reflexivity).
   change (ab3_addr self=p) in addr.
@@ -117,30 +117,30 @@ Proof.
         - intros write. pose proof (proj1 rh) as read;change (gz_mode g0=GZ_READ) in read;unfold GZ_READ,GZ_WRITE in *;lia. }
       pose proof (GzEntryKitAU.gz_chg_of_munchA m0 m1 lo top 160 ltac:(pose proof (proj1 geo) as bottom;change (lo+160<=top) in bottom;lia) ltac:(lia) push mono) as pushed.
       assert (pin1:pin m1 tp).
-      { rewrite thread in pin0 |- *. exact (GzipRuntimePinAU.across_stack C.gzc_RATPA loc
+      { rewrite thread in pin0 |- *. exact (GzipRuntimePinAU.across_stack GzCallInstSAU.gzc_RATPA loc
           ltac:(apply LocPin0InstSAU.gzc_locpin0_frameA;split;apply Z.leb_le;reflexivity) m0 m1 lo top pin0 ltac:(lia) pushed). }
       assert (ceiling:top<=Base.al_top L) by (pose proof entry as [_ (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & top_limit & _)];lia).
       set (exitQ:=fun '(r,dx) sx Rx ms=>result r dx sx Rx ms).
-      pose proof (Chain.start depth L lb fk lo B p dest cap (wz q) tp R m1 d0 lib0 g0 (wz 0) resv GzReadPW2.GZDECOMP_TICKS_W st0 fc0 parent) as first.
+      pose proof (GzipDecompUserLoopStateAU.start depth L lb fk lo B p dest cap (wz q) tp R m1 d0 lib0 g0 (wz 0) resv GzReadPW2.GZDECOMP_TICKS_W st0 fc0 parent) as first.
       assert (empty_out:rw_cells img m1 dest [CB 0 []]).
       { pose proof fixed as [beg end_].
         pose proof SAU_A44_write_buf.write_scio_range44 as (positive_io & width & _).
         split;[split;[cbn;tauto|apply bytes_at_nil;lia]|].
         unfold wr_at;split;[lia|]. split;[cbn;lia|intros j band;cbn in band;lia]. }
-      assert (start:Loop.resources depth L lb fk top lo B p dest cap tp R m1 d0 lib0 g0 bo oo fill ra
+      assert (start:GzipDecompUserLoopAU.resources depth L lb fk top lo B p dest cap tp R m1 d0 lib0 g0 bo oo fill ra
         v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 R m1 st0 d0 lib0 fc0 g0 []).
       { split;[exact first|]. split;[exact phys1|]. split;[exact live|]. split;[exact hv|].
         split;[rewrite gzip;discriminate|]. split;[exact out|]. split;[exact positive|].
         split;[exact saved1|]. split;[exact fp|]. split;[exact empty_out|]. split.
         - change (rw_cells img m1 (p+160) [C8 (wz (dest+0))]);now rewrite Z.add_0_r.
         - change (rw_cells img m1 (p+168) [C4 (wz (cap-0))]);now rewrite Z.sub_0_r. }
-      assert (end_loop:Loop.finish resv depth L lb fk top lo B p dest cap tp gp R m1 d0 lib0 g0 bo oo fill ra
+      assert (end_loop:GzipDecompUserLoopAU.finish resv depth L lb fk top lo B p dest cap tp gp R m1 d0 lib0 g0 bo oo fill ra
           v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 exitQ).
       { intros Rx mx sx dx lib fc h acc v last arm b0 b1 b2 y0 y1 y2 y3 y4 y5 y6 y7 b3 b4 b5 b6 fx
           (trace & physical & h_live & have & how & output & size & save & cover & data & ptr & space)
           ((rhinv & msg1) & _ & rdw1) len signed.
-        pose proof (Chain.effects depth L lb fk lo B p dest cap (wz q) tp R m1 d0 lib0 g0 Rx mx sx dx lib fc h trace) as accumulated.
-        pose proof (Chain.mapped depth L lb fk lo B p dest cap (wz q) tp R m1 d0 lib0 g0 (wz 0) resv
+        pose proof (GzipDecompUserLoopStateAU.effects depth L lb fk lo B p dest cap (wz q) tp R m1 d0 lib0 g0 Rx mx sx dx lib fc h trace) as accumulated.
+        pose proof (GzipDecompUserLoopStateAU.mapped depth L lb fk lo B p dest cap (wz q) tp R m1 d0 lib0 g0 (wz 0) resv
           GzReadPW2.GZDECOMP_TICKS_W st0 fc0 parent Rx mx sx dx lib fc h trace live h_live) as maps.
         eapply (Run.run resv D GzReadPW2.GZDECOMP_TICKS_W L R m0 st0 d0 lb lib0 fk ra sp gp tp fc0 lo B p g0
           v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 fill m1 v cap dest acc h mx sx dx lib fc Rx last arm
@@ -153,7 +153,7 @@ Proof.
         split;[exact final_owned|]. split.
         - intros id was now_. cbn [snd] in now_;rewrite GzDcK.blks_guser in now_;exact (maps id was now_).
         - split;[exact restored|]. cbn [fst];unfold Run.Tail.Exit.xresA;destruct (v=?1),(v=?0);auto. }
-      eapply (Loop.run resv depth GzReadPW2.GZDECOMP_TICKS_W L lb fk top lo B p dest cap tp gp (wz 0) R m1 st0 d0 lib0 g0 fc0
+      eapply (GzipDecompUserLoopAU.run resv depth GzReadPW2.GZDECOMP_TICKS_W L lb fk top lo B p dest cap tp gp (wz 0) R m1 st0 d0 lib0 g0 fc0
          bo oo fill ra v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 parent inner hand1 pin1 fixed geo ceiling p_range
          exitQ end_loop ltac:(lia) idepth rdepth singleton row free (DState.d_alloc_n d0+2) f g0 d0 cap 0 [] ready
          eq_refl R m1 st0 lib0 fc0 v3 ra t0 t1 t2 arg_out0 arg_out1 arg_out2 a3 a4 a5 a6 a7 t3 t4 t5 t6 fr start). }
@@ -161,7 +161,7 @@ Proof.
     (GzLiftSeqP.gzl_lift_leaves (ModelA.amallocD resv) ModelA.afreeD _ ZHooksD.G0 (model f g0) d0 ar _ replay) conditional) as actual.
   unfold impl in actual |- *. eapply SysStepF.implF_epost_evtF;[exact actual|].
   intros [[r dx] sx] Rx ms [output (same & _ & _ & _ & sys & err)]. cbn [fst snd] in same,sys,err. subst r.
-  apply evtF_done. split;[exact output|]. unfold W.rd_f2sA,W.rd_f2A.
+  apply evtF_done. split;[exact output|]. unfold GzReadSAUW2.rd_f2sA,GzReadSAUW2.rd_f2A.
   change (DslZlibS.zt_sys (DState.d_t dx)=sy) in sys. change (DslZlibS.zt_errno (DState.d_t dx)=er) in err.
   rewrite sys,err. exact (conj f2 (conj wf1 er1)).
 Qed.

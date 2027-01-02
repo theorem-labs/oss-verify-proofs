@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -39,12 +40,6 @@ Definition iframeK504 (X : ictx) (r : iregs) (m : mem) : Prop :=
 Definition IMEMK504 := IMEMg iframeK504.
 Definition IMEMK504_intro := IMEMg_intro iframeK504.
 
-Lemma IMEMK504_of_IMEMK : forall X w m, IMEMK X w m -> IMEMK504 X w m.
-Proof.
-  intros X w m (HF & HR). split; [| exact HR].
-  destruct HF as (r0 & j0 & j112 & j512 & j520 & E & HF).
-  exists r0, (wz (Z.shiftr (il_As (ix_L X) + 56) 3)), j0, j112, j512, j520. split; [exact E| exact HF].
-Qed.
 Lemma IMEMKJ_of_IMEMK504 : forall X w m, IMEMK504 X w m -> IMEMKJ X w m.
 Proof.
   intros X w m (HF & HR). split; [| exact HR].
@@ -75,7 +70,7 @@ Definition core_cpsJG (flush M PC : Z) (arm : iw -> ares unit) (cost : Z) : Prop
     (fun cf => exists Σ', za_same RT Σ Σ' cost /\ ASTA RT Σ' PMc (fun ms' => IPOSTJ RT X Σ' (arm w) ms' /\ PATG X (wof (arm w))) cf).
 
 (*  LENLENS falls into CODELENS, which reaches DISPATCH with frame slot 504 dirty,
-   so both cores post IPOSTJ (the keystone's IHEAD at DISPATCH) *)
+   so both cores post IPOSTJ (IHEAD of Z_infl_defsA at DISPATCH) *)
 Definition lenlens_coreG (flush : Z) : Prop := core_cpsJG flush LENLENS PC_LENLENS (arm_LENLENS ivar_ref flush) 3.
 
 Definition codelens_coreG (flush : Z) : Prop := forall X w Σ PMc q ms,
@@ -104,19 +99,10 @@ Lemma ILOOPk504_intro : forall X w Σ pc x22 x2 x3 x4 x5 x6 x1 x8 x9 x10 x11 x12
              F (wz pc) fc None m (seg_rom asegs)).
 Proof. intros. subst. unfold ILOOPk504. eexists. split; [reflexivity| split; assumption]. Qed.
 
-Lemma ILOOPk504_of_ILOOPk : forall X w Σ pc q ms, ILOOPk RT X w Σ pc q ms -> ILOOPk504 X w Σ pc q ms.
-Proof. intros X w Σ pc q ms (m & E & HM & HA). exists m. split; [exact E|]. split; [exact (IMEMK504_of_IMEMK X w m HM)| exact HA]. Qed.
-
-Lemma ILOOPkJ_of_ILOOPk504 : forall X w Σ pc q ms, ILOOPk504 X w Σ pc q ms -> ILOOPkJ RT X w Σ pc q ms.
-Proof. intros X w Σ pc q ms (m & E & HM & HA). exists m. split; [exact E|]. split; [exact (IMEMKJ_of_IMEMK504 X w m HM)| exact HA]. Qed.
-
 Definition hhomeKJ (X : ictx) (r : iregs) (q : iscrh) : Prop :=
   h1 q = wz (il_As (ix_L X) + 8) /\ h10 q = wz (ix_Fr X) /\ h30 q = wz (Z.shiftr (il_As (ix_L X) + 8) 3 + SHB)
   /\ h31 q = wz (il_As (ix_L X) + 108) /\ h28 q = wz (il_As (ix_L X) + 28)
   /\ h19 q = wz (ir_bits r) /\ h27 q = wz (ir_have r) /\ h20 q = wz (ir_hold r) /\ h29 q = wz (ir_left r).
-
-Lemma hhomeKJ_of_hhome : forall X r q, hhome X r q -> hhomeKJ X r q.
-Proof. intros X r q (E1 & E10 & E30 & E31 & E28 & _ & E19 & E27 & E20 & E29). repeat split; assumption. Qed.
 
 Definition len__coreK504 : Prop := forall X w Σ q ms,
   ILOOPk504 X w Σ PC_LEN_ q ms -> hhomeKJ X (w_r w) q -> h26 q = wz (il_NI (ix_L X) + ir_next (w_r w)) ->

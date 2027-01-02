@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_defl.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 281 of its 322 lines of code are new or changed and 1155 lines of the source are left out. *)
 
 (* Modified by Theorem Labs, 2026-12. Share the stream return and frame rules. *)
+(* Modified by Theorem Labs, 2027-01: 13 lemmas that no proof uses are taken out, and so is what is left of the
+   section DEFLG; comments are brought up to date. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require ReturnFrame.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -34,51 +36,6 @@ Notation dblk := B.Zg_defl_path.dblk.
 Notation fin_path := B.Z_defl_path.fin_path.
 Notation ole := B.Z_defl_path.ole.
 Notation blk_cond := B.Z_defl_path.blk_cond.
-
-Lemma zhdr_lbsg : forall X, ds_w_bits X = 15 -> 0 <= ds_strategy X <= 1 -> ds_lit_bufsize (zhdr_st X) = ds_lit_bufsize X.
-Proof. intros X WB SG. rewrite (zhdr_eqg X WB SG). cbv zeta. destruct (ds_strstart X =? 0); reflexivity. Qed.
-
-Lemma zhdr_avail_outg : forall X, ds_w_bits X = 15 -> 0 <= ds_strategy X <= 1 -> cs_avail_out (ds_strm (zhdr_st X)) = cs_avail_out (ds_strm X).
-Proof. intros X WB SG. rewrite (zhdr_eqg X WB SG). cbv zeta. destruct (ds_strstart X =? 0); reflexivity. Qed.
-
-Lemma put_adler_lbs : forall X, ds_lit_bufsize (put_adler X) = ds_lit_bufsize X.
-Proof. intros X. reflexivity. Qed.
-
-Lemma put_adler_strm : forall X, ds_strm (put_adler X) = ds_strm X.
-Proof. intros X. reflexivity. Qed.
-
-Lemma sym_end_flush_pending : forall s, ds_sym_end (flush_pending s) = ds_sym_end s.
-Proof.
-  intros s. destruct (RefDeflSafeL0.SF_fields s (flush_pending s) (DeflateTaintStored.SF_flush_pending s)) as (_ & _ & _ & _ & (_ & _ & _ & _ & E & _) & _). exact E.
-Qed.
-Lemma sym_end_zhdrg : forall X, ds_w_bits X = 15 -> 0 <= ds_strategy X <= 1 -> ds_sym_end (zhdr_st X) = ds_sym_end X.
-Proof. intros X WB SG. rewrite (zhdr_eqg X WB SG). cbv zeta. destruct (ds_strstart X =? 0); reflexivity. Qed.
-
-Lemma lookahead_flush_pending : forall s, ds_lookahead (flush_pending s) = ds_lookahead s.
-Proof.
-  intros s. destruct (RefDeflSafeL0.SF_fields s (flush_pending s) (DeflateTaintStored.SF_flush_pending s)) as (_ & (_ & _ & _ & _ & _ & _ & E & _) & _). exact E.
-Qed.
-Lemma avail_in_flush_pending : forall s, cs_avail_in (ds_strm (flush_pending s)) = cs_avail_in (ds_strm s).
-Proof.
-  intros s. pose proof (flush_pending_eq s) as E. cbv zeta in E. rewrite E. clear E.
-  destruct (fp_len (tr_flush_bits s) =? 0).
-  - rewrite P.Z_slow_model.tr_flush_bits_strm'. reflexivity.
-  - unfold fp_tail. cbv zeta. destruct (_ =? 0); cbn [ds_strm set_strm set_pending set_pending_out cs_avail_in cset_total_out cset_avail_out cs_emit cset_out_rev];
-      rewrite P.Z_slow_model.tr_flush_bits_strm'; reflexivity.
-Qed.
-Lemma costg_flush_pending : forall s, ZA_DEFL_COSTG (flush_pending s) = ZA_DEFL_COSTG s.
-Proof. intros s. unfold ZA_DEFL_COSTG. rewrite lookahead_flush_pending, avail_in_flush_pending. reflexivity. Qed.
-Lemma costg_zhdr : forall X, ds_w_bits X = 15 -> 0 <= ds_strategy X <= 1 -> ZA_DEFL_COSTG (zhdr_st X) = ZA_DEFL_COSTG X.
-Proof. intros X WB SG. unfold ZA_DEFL_COSTG. rewrite (zhdr_eqg X WB SG). cbv zeta. destruct (ds_strstart X =? 0); reflexivity. Qed.
-Lemma costg_set_last_flush : forall s f, ZA_DEFL_COSTG (set_last_flush s f) = ZA_DEFL_COSTG s.
-Proof. intros s f. reflexivity. Qed.
-
-Lemma za_slow_costg_nonneg : forall la ai, 0 <= la -> 0 <= ai -> 0 <= za_slow_costg la ai.
-Proof. intros la ai H1 H2. unfold za_slow_costg. apply Z.add_nonneg_nonneg; [| lia]. apply Z.mul_nonneg_nonneg; [lia|]. apply Z.div_pos; lia. Qed.
-
-Lemma room_of_ole' : forall (R : deflate_state * Z) (rest0 : list byte) X,
-  (length (cs_out_rev (ds_strm (fst R))) <= length rest0)%nat -> ole R X -> Box (length (cs_out_rev (ds_strm X)) <= length rest0)%nat.
-Proof. intros R rest0 X RM [OL _]. apply box. lia. Qed.
 
 Lemma fp_avail_out : forall s, 0 <= cs_avail_out (ds_strm s) ->
   0 <= cs_avail_out (ds_strm (flush_pending s)) <= cs_avail_out (ds_strm s).
@@ -240,7 +197,7 @@ Lemma cut_slowG : forall Σ c X,
   ds_w_size X = 32768 -> ds_hash_size X = 32768 -> ds_lit_bufsize X = 16384 -> ds_sym_end X = 49149 -> ds_wrap X <> 2 -> ds_wrap X <> 0 ->
   cs_avail_in (ds_strm X) < 2^31 -> 0 <= cs_avail_out (ds_strm X) < 2^31 ->
   (length (cs_out_rev (ds_strm (fst (deflate_slow X flush)))) <= length rest0)%nat -> c + ZA_SLOW_COSTG X <= B ->
-  - 2 <= ds_wrap X <= 2 ->  (* 1.4: deflate_slow_cpsG's wrap range (large A's [14]) *)
+  - 2 <= ds_wrap X <= 2 ->  (* 1.4: deflate_slow_cpsG's wrap range *)
   (forall Σ', DKSRG RT Σ0 L flush rest0 lo r me Σ' (c + ZA_SLOW_COSTG X) (CK Σ') (fst (deflate_slow X flush)) (snd (deflate_slow X flush))) ->
   DKSLG RT Σ0 L flush rest0 lo r me Σ c (CK Σ) X.
 Proof.
@@ -352,12 +309,3 @@ Hypothesis EXIT : forall Σ c X rc, c <= B -> R = (X, rc) -> DKE RT Σ0 L rest0 
 Hypothesis ROOMR : (length (cs_out_rev (ds_strm (fst R))) <= length rest0)%nat.
 
 End ASMG.
-
-Section DEFLG.
-Variable RT : rt_sig.
-Hypothesis AF : art_facts RT.
-Hypothesis HFP : flush_pending_cpsA RT.
-Hypothesis HSTO : deflate_stored_cpsA RT.
-Hypothesis HSLOW : deflate_slow_cpsG RT.
-
-End DEFLG.

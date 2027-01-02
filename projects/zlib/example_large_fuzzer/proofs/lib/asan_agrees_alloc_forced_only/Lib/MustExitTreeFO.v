@@ -1,9 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
-(** * Lib.MustExitTreeFO — [Lib.MustExitTree] over the filtered step relation
+(** * Lib.MustExitTreeFO: from a node tree to halting over the filtered run
 
-    [MustExitTree.tree_at_must_exit_in] turns a node tree's facts into [MustExit.must_exit_in_at] through
-    the unfiltered [ITree.node_sound].  Here the same induction, step for step, over
-    [ITreeFO.node_sound_cfg cfg], ending in [MustExit.must_exit_in_at_cfg cfg]. *)
+    [tree_at_must_exit_in_cfg] turns a node tree's facts into [MustExit.must_exit_in_at_cfg cfg], through the
+    soundness of the nodes over the filtered step relation ([ITreeFO.node_sound_cfg cfg]). *)
 
 From Stdlib Require Import List ZArith Lia.
 From stdpp Require Import bitvector.

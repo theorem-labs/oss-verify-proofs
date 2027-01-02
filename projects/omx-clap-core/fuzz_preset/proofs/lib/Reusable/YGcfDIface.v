@@ -4,14 +4,16 @@
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: di_shape_cf takes the premise req_size n <= kQuarantineMax (free_cf's enqueue side); the larger blocks take the big arm. A change request to a Theorem Labs lane. *)
 (* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfDIface.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), the MODEL-LEVEL fields of a Theorem Labs lane's
    Deallocate interface DIface (lib/Reusable/DGif0.v:271-387; cgif lib/DGif0.v:266-381) at the instance
      ft := free_cf, ARX := ARXs_cf B im_segs Hp, AOX := aowned B, rpre := rpre_dealloc_cf B, fpre := fpre_cf Hp,
      lpost := qtight, dbody := drain_body_cf (DMspec), U := admits (as_universe B) (P'', YG01.v:159; a Theorem Labs lane 22:05Z),
-   for EVERY ghost set Hp: a malloc / free call keeps the caller's Hp (YG0dcf.v:13), so the instance fixes it per call
+   for EVERY ghost set Hp: a malloc / free call keeps the caller's Hp (YG0dcf.v:15), so the instance fixes it per call
    and the post's ARcf is at that same Hp (Main, 2026-10-29: no `exists Hp`). AOX is cgif's aowned, as DGtop.v's cgif
-   corollaries take it, and not aowned-or-xs_cf: free_leaf_cf's exception set has no errbuf extent (YG0dcf.v:431-445).
-   fpre is the freed base not hidden, afree_realizes_cf's own premise (YG0dcf.v:451).
+   corollaries take it, and not aowned-or-xs_cf: free_leaf_cf's exception set has no errbuf extent (YG0dcf.v:432-446).
+   fpre is the freed base not hidden, afree_realizes_cf's own premise (YG0dcf.v:453).
    Each lemma di_<field>_cf below states the field's type at that instance.
    THE FILE NAMES NO IMAGE. The field types are a Theorem Labs lane's image-free ones: DGif0 / DMspec / DMiface state them over
    ImgBase.AImg (the segments im_segs, the image window im_img_cover) and ImgBaseDG.DImg (the zones dg_dzone /
@@ -71,8 +73,8 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {IM
 Local Open Scope am_scope.
 Context (B : asyms).
 
-(* ARX at a segment list and a ghost set Hp: ARcf at Hp and acall_pre_cf's state conjuncts (YG0dcf.v:229-245; not its
-   hull admission cf_hull_ok, :247). The errbuf slot's placement is ARcf's own (ARmcf's field amc_xs_placed, YG0ncf.v:239; YG0ncf.xs_placed_of_ARcf), not a conjunct here. The
+(* ARX at a segment list and a ghost set Hp: ARcf at Hp and acall_pre_cf's state conjuncts (YG0dcf.v:231-247; not its
+   hull admission cf_hull_ok, :249). The errbuf slot's placement is ARcf's own (ARmcf's field amc_xs_placed, YG0ncf.v:241; YG0ncf.xs_placed_of_ARcf), not a conjunct here. The
    instance object is the symbol table's (as_inst B). DIface's ARX is ARXs_cf B im_segs Hp. *)
 Definition ARXs_cf (segs : list Segment) (Hp : list Z) (inst : Z) (ly : alayout) (S : astate) (W : world segs)
 (mem : word -> option byte) (md : Model) : Prop :=
@@ -84,8 +86,8 @@ abudget_cf S + FA_GROW_MAX + FA_GROW_MAX / 8 <= CF_MAX /\ batch_room_cf S.
    YGcfRmodel.v:72, in place of the event regime, which the event-free model drops as acall_pre_cf does), qmeter_cf
    for qmeter, and the internal allocator initialized. *)
 Definition rpre_dealloc_cf (S : astate) (n : Z) : Prop := rpreD_cfr B S n /\ qmeter_cf S /\ st_internal_inited S = true.
-(* fpre: the freed base is not a hidden head (afree_realizes_cf's premise, YG0dcf.v:451); without it ARcf at Hp
-   after the free fails amc_hp_live (YG0ncf.v:234-235). cgif's fpre_cgif is True (projects/omx-clap-core/fuzz_state/proofs/lib/A/DeallocGcgif.v:26-27; cgif lib/DeallocGcgif.v:24-25). *)
+(* fpre: the freed base is not a hidden head (afree_realizes_cf's premise, YG0dcf.v:453); without it ARcf at Hp
+   after the free fails amc_hp_live (YG0ncf.v:235-236). cgif's fpre_cgif is True (projects/omx-clap-core/fuzz_state/proofs/lib/A/DeallocGcgif.v:26-27; cgif lib/DeallocGcgif.v:24-25). *)
 Definition fpre_cf (Hp : list Z) (ly : alayout) (S : astate) (W : world im_segs) (mem : word -> option byte) (p : sptr)
 (n : Z) : Prop :=
 ~ In (sptr_addr B ly p) Hp.

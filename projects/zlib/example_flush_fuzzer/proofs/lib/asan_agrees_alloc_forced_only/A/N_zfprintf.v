@@ -10,6 +10,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
   X_bridge X_bridge2 I_iodefs I_lift F_achk F_printf_iface Printf_stdio_iface F_stdio_write F_fwritex_stderr F_stdio_flush F_fprintf
   I_pck I_pcbits I_pchead I_pcfmt I_vprintfw I_fprintfw I_fpbridge I_vprintf F_fwrite FX_lib F_pop_arg F_pkit X_open I_read
   I_fprintf N_zfpc Zf_needs.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -54,9 +55,6 @@ Lemma zb8_app_nul : forall w sl, zb8 (w ++ 0 :: sl) = zb8 w ++ z8 :: zb8 sl.
 Proof. intros w sl. unfold zb8. rewrite map_app. reflexivity. Qed.
 
 Definition ZF_L2 : list Z := [101; 114; 114; 111; 114; 58; 32].
-
-Lemma zf_fmt_split : FMT_err = ([] ++ [37; 115] ++ (32 :: ZF_L2) ++ [37; 100] ++ [10]) ++ [0].
-Proof. reflexivity. Qed.
 
 Lemma zf_fmt_img : ro_bytes_b asegs ZHF_FMT_ERR (zb8 FMT_err) = true.
 Proof. vm_compute. reflexivity. Qed.

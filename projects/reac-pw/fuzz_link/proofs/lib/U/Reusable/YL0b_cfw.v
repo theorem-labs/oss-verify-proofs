@@ -1,17 +1,16 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0b.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0b_cfw.v, with its module paths changed; 1 of its 84 lines of code is new or changed and 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK0s YK15 YM06 YM02 YK0p YP0n.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP0l YP06 YP08 YP03 YP04 YP05.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YL07 YL0a.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YO0d YL0b YP0n2_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK0s YK15 YM06 YM02
+  YP0m YP0e YP09 YP0l YP08 YM05 YO0d YK0p.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP05 YL07 YL0a YL0b
+  YP0n2_cfw.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import SlotAgree.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: fuzz_preset literal KEEPS memnorm: the image-free part of lib/{A,B}/Prog/literal_mn.v.
    rule 24: proves function literal (reuse search: `proof-index skip_ws hex4 put_utf8 literal`, 2026-10-28T21:1xZ, exit 0; named-list cold grep 2026-10-29 exit 0; CONFIRM R24ReaderLeaf 2026-10-28T21:15Z). VERBATIM: `literal: 8 file(s) named for it, 22 file(s) use its address, 0 related; in an earlier delivery 1 named for it and 524 name(s) that hold it, in 741 tree(s)` - named hits are fuzz_preset/fuzz_state released PLAIN + UBSAN proofs; none on asan builds; cold AsanRT walks template only.
-   memnorm: YAkMemnorm.memnorm segs m (lib/Reusable/YAkMemnorm.v:41), the body of YAjMemnorm.memnorm written over LPS only.
+   memnorm: YAkMemnorm.memnorm segs m (lib/Reusable/YAkMemnorm.v:42), the body of YAjMemnorm.memnorm written over LPS only.
    WHAT:
    - tliteral_leaf_postXmn / tliteral_leafXmn: lib/Prog/literal_xs.v's tliteral_leaf_postX / tliteral_leafX (same quantifiers, same premises) with ONE conjunct appended LAST to the post, `YAkMemnorm.memnorm segs memc -> YAkMemnorm.memnorm segs mem2` (the m-form, PRH_Base.v fQmn); no entry premise. The post's two result arms share mem2, so the conjunct after the disjunction holds in each arm.
    - tliteral_leaf_postXP / tliteral_leafXP: the run's form, over an invariant Pinv of the full overlay: Pinv memc right after the journal premise, Pinv mem2 as the last conjunct.

@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YN3f.v for libdiginet/fuzz_transport; 66 image values moved to fuzz_transport's binaries by symbol and offset (provenance/evidence/kit-relocation/values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YN3f.v: its realizes lemmas restated over BudgetWit.Rzb.rzb. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the RomBase import); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -19,6 +21,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Cf
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN3f.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.BudgetWit Require Import Rzb.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -221,6 +224,8 @@ Let rom := seg_rom src0segs.
 Ltac access_ok_tac :=
 unfold access_okb, TASK_SIZE; rewrite ?u_Z2bv by lia;
 apply andb_true_intro; split; apply Z.leb_le; lia.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma wl_node_b : forall ri pc regs mem c b0 l0 b1 l1 bs0 bs1 (TT : nat -> TSet),
 wl_inv fd SP F mem0 regsK ri regs mem c b0 l0 b1 l1 bs0 bs1 ->
 (forall n, (1 <= n)%nat -> (n <= length (bs0 ++ bs1))%nat ->

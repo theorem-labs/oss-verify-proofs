@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 7 lemmas that no proof uses are taken out; a comment that says nothing about the
+   proof is taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -40,7 +42,6 @@ Import ITree.Exc.
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
-(* kitfix4 alias stage: Module OX := OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface expanded *)
 
 Lemma outside_Forall : forall (P : Z * Z -> Prop) (W : list (Z * Z)) x,
   Forall P W -> (forall iv, P iv -> ~ (fst iv <= x < snd iv)) -> outside W x.
@@ -101,12 +102,6 @@ Proof.
   intros e. rewrite unsigned_lit_wrap. change (2^64) with (2^32 * 2^32). apply Zaux.Zmod_mod_mult; lia.
 Qed.
 
-Lemma zbytes_pbytes : forall payload, Forall (fun c => 0 <= c < 256) payload -> OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.zbytes (map (Z_to_bv 8) payload) = payload.
-Proof.
-  intros payload HF. unfold OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.zbytes. rewrite map_map. induction HF as [|c l Hc _ IH]; cbn [map]; [reflexivity|].
-  f_equal; [| exact IH]. apply Z_to_bv_small. change (bv_modulus 8) with 256. lia.
-Qed.
-
 Lemma zeros_at_of_chunk : forall (m : word -> option byte) A k,
   rw_cells psegs m A [CB (Z.to_nat k) (repeat (Z_to_bv 8 0) (Z.to_nat k))] -> 0 <= k -> OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.zeros_at psegs m A k.
 Proof.
@@ -134,21 +129,6 @@ Lemma zeros_at_same_on : forall (P : Z -> Prop) m m' a k,
 Proof.
   intros P m m' a k SO HP Ha Hk Hak H. unfold OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.zeros_at in *. rewrite <- ?rdn_conv in *.
   rewrite (rdn_same_on P m m' a (Z.to_nat k) SO); [exact H| intros x Hx; apply HP; lia| lia| lia].
-Qed.
-
-Lemma holds_same_on : forall (P : Z -> Prop) m m' a zs,
-  same_on P m m' -> (forall x, a <= x < a + Z.of_nat (length zs) -> P x) -> 0 <= a < 2^64 -> a + Z.of_nat (length zs) <= 2^64 ->
-  OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.holds psegs m a zs -> OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.holds psegs m' a zs.
-Proof.
-  intros P m m' a zs SO HP Ha Hak H. unfold OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.holds in *. rewrite <- ?rdn_conv in *.
-  rewrite (rdn_same_on P m m' a (length zs) SO); [exact H| exact HP| lia| lia].
-Qed.
-
-Lemma rdn_of_bytes_at : forall (m : word -> option byte) D bs,
-  bytes_at psegs m D bs -> OP.rdn psegs m (Z_to_bv 64 D) (length bs) = Some bs.
-Proof.
-  intros m D bs BY. rewrite rdn_conv. pose proof (bytes_at_rdn psegs m D bs 0 (length bs) BY ltac:(lia)) as X.
-  cbn [skipn] in X. rewrite firstn_all in X. unfold wa in X. rewrite Z.add_0_r in X. exact X.
 Qed.
 
 Lemma relro_of_hc : forall m, harness_cells m -> relro_pristine m.
@@ -326,12 +306,6 @@ Lemma MID_pay_apart : forall LBx clx s m b, MID LBx clx s m -> 1 <= n -> In b LB
 Proof.
   intros LBx clx s m b H N1 Hb. unfold OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.apart. destruct PB as [[E _]|(b2 & Hb2 & B1 & B2)]; [lia|].
   pose proof (MID_disj _ _ _ _ b b2 H Hb Hb2). lia.
-Qed.
-
-Lemma pay_img : 1 <= n -> forall LBx clx s m, MID LBx clx s m -> D + n <= 0x10000 \/ 0x5c000 <= D.
-Proof.
-  intros N1 LBx clx s m H. destruct PB as [[E _]|(b2 & Hb2 & B1 & B2)]; [lia|].
-  pose proof (MID_blk _ _ _ _ b2 H ltac:(apply in_or_app; right; exact Hb2)) as (_ & _ & _ & _ & Q5). lia.
 Qed.
 
 Lemma MID_perm : forall LBx LBx' clx s m, MID LBx clx s m -> Permutation.Permutation LBx LBx' -> MID LBx' clx s m.
@@ -790,18 +764,6 @@ Lemma rdn_same_on8 : forall (P : Z -> Prop) m m' a k bs,
   OP.rdn psegs m (Z_to_bv 64 a) k = Some bs -> OP.rdn psegs m' (Z_to_bv 64 a) k = Some bs.
 Proof. intros P m m' a k bs SO HP Ha Hk H. rewrite (rdn_same_on P m m' a k SO HP Ha Hk). exact H. Qed.
 
-Lemma IE_CELLS_heap : forall LBp SPc m m' (pp : bptr) p w md,
-  rheap_pres LBp SPc m m' -> SPc <= usp + -208 -> In (pp, p, FL_ISTATE_N) LBp -> 0 <= p -> p + FL_ISTATE_N <= 2^64 ->
-  IE_CELLS m p w md -> IE_CELLS m' p w md.
-Proof.
-  intros LBp SPc m m' pp p w md HPR HS Ip Hp Hp2 (E1 & E2 & E3 & E4 & E5 & E6 & E7). pose proof usp_facts as (U1 & U2 & U3 & U4).
-  pose proof (same_on_rheap_pres _ _ _ _ HPR) as SO. unfold IE_CELLS, FL_ISTATE_N in *.
-  repeat split.
-  all: first [ eapply (rdn_same_on8 _ m m' _ _ _ SO); [| | | eassumption]; [| cbn; lia| cbn; lia];
-               first [ intros x Hx; left; cbn in Hx; lia
-                     | intros x Hx; right; right; exists (pp, p, 7176); split; [exact Ip| cbn [blk_addr blk_size fst snd]; cbn in Hx; lia] ] ].
-Qed.
-
 Lemma L_ic : forall clx s m (pc pu : bptr) (cp up s0v : Z)
     (x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x28 x29 x30 x31 : word),
   MID [(pu, up, n); (pc, cp, cl0)] clx s m ->
@@ -1076,18 +1038,6 @@ Proof. intros l k j Hk Hj Hkj. unfold ZI.zlength. rewrite length_firstn, length_
 Lemma cell4_same_on : forall (P : Z -> Prop) m m' a v,
   same_on P m m' -> (forall x, a <= x < a + 4 -> P x) -> 0 <= a -> a + 4 <= 2^64 -> OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.cell4 psegs m a v -> OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.cell4 psegs m' a v.
 Proof. intros P m m' a v SO HP Ha H4 H. unfold OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.ExSmallIface.cell4 in *. rewrite <- ?rdn_conv in *. rewrite (rdn_same_on P m m' a 4 SO); [exact H| exact HP| lia| cbn; lia]. Qed.
-
-Lemma izs_same_on : forall (P : Z -> Prop) m m' inp ai outp ao z p,
-  same_on P m m' -> (forall x, usp - 192 <= x < usp - 88 -> P x) ->
-  izs_cells (fl_msga CT1) m (usp + -192) inp ai outp ao z p FL_ZCALLOC FL_ZCFREE ->
-  izs_cells (fl_msga CT1) m' (usp + -192) inp ai outp ao z p FL_ZCALLOC FL_ZCFREE.
-Proof.
-  intros P m m' inp ai outp ao z p SO HP (C0 & C8 & C16 & C24 & C32 & C40 & C48 & C56 & C64 & C72 & C80 & C96).
-  pose proof usp_facts as (U1 & U2 & U3 & U4).
-  unfold izs_cells. repeat split.
-  all: first [ eapply (cell8_same_on P m m'); [exact SO| | | | eassumption]; [| lia| lia]; intros x Hx; apply HP; lia
-             | eapply (cell4_same_on P m m'); [exact SO| | | | eassumption]; [| lia| lia]; intros x Hx; apply HP; lia ].
-Qed.
 
 Lemma IE_of_strm : forall m p w inp ai outp ao z si,
   izs_cells (fl_msga CT1) m (usp + -192) inp ai outp ao z p FL_ZCALLOC FL_ZCFREE -> fl_irep CT1 m (IP (usp + -192) p w) si ->
@@ -2423,18 +2373,6 @@ Proof.
   apply (L_de2 s' m' ph pv pw ps pc pu hd prv wnd sa cp up st); [exact H'| exact ST| exact B| exact (DEC_heap _ _ m1 m' sa cp HPR ltac:(lia) DC)
     | exact (SPTR_heap _ _ m1 m' ps sa wnd prv hd HPR ltac:(do 3 right; left; reflexivity) ltac:(lia) ltac:(unfold FL_DSTATE_N; lia) SP1)
     | exact (TSh TS1)| exact (BYh BY1)| exact (TOTh _ TOT1)].
-Qed.
-
-Lemma zs_same_on : forall (P : Z -> Prop) m m' inp ai outp ao z sa,
-  same_on P m m' -> (forall x, usp - 200 <= x < usp - 96 -> P x) ->
-  zs_cells (fl_msga CT) m (usp + -200) inp ai outp ao z sa FL_ZCALLOC FL_ZCFREE ->
-  zs_cells (fl_msga CT) m' (usp + -200) inp ai outp ao z sa FL_ZCALLOC FL_ZCFREE.
-Proof.
-  intros P m m' inp ai outp ao z sa SO HP ((C0 & C8 & C16 & C24 & C32 & C40 & C48 & C56 & C64 & C72 & C80 & C96) & C88).
-  pose proof usp_facts as (U1 & U2 & U3 & U4).
-  unfold zs_cells, izs_cells. repeat split.
-  all: first [ eapply (cell8_same_on P m m'); [exact SO| | | | eassumption]; [| lia| lia]; intros x Hx; apply HP; lia
-             | eapply (cell4_same_on P m m'); [exact SO| | | | eassumption]; [| lia| lia]; intros x Hx; apply HP; lia ].
 Qed.
 
 Lemma drep_munch : forall W m m1 sa wnd prv hd pb ds,

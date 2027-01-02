@@ -11,7 +11,7 @@
    segment form and the post), A/ACfj.v:230-257 (tfib_lib_x_body: srz_enter, then the segments), A/ACfi.v:103-141
    (closed under the callee contracts), A/AChf.v:140-163 (the fake frame's realign through s0). Walk kit: lib/A/FSW_K.v
    (a working branch), FSW_frame.v (a working branch), FSW_ret.v (a working branch).
-   Atom convention (FSW_K.v:266-275): atom 2 = sp, atom 8 = s0; extra atoms from 32 under the env's extra list
+   Atom convention (FSW_K.v:267-276): atom 2 = sp, atom 8 = s0; extra atoms from 32 under the env's extra list
    fe_extra: 32 = the shadow base, 33..43 = the eleven values the prologue saves (ra, s0, s1, s2 .. s9 of the entry, at
    s0 - 8 .. s0 - 88), 44 = the fake frame's flag address, 45 = the fake frame's shadow address. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

@@ -2,14 +2,22 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjIn.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import strlen_c bcmp_c literal_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Local Ltac cur_mem := lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => mm end.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma memcmp_model_range : forall n l r v, memcmp_model l r n = Some v -> -256 < v < 256.
 Proof.
   induction n as [|n IH]; intros l r v H.
@@ -101,7 +109,7 @@ Proof.
     do 11 step.
     release_frame FR ST (bv_unsigned sp).
     apply evt_done. do 16 eexists. split; [reflexivity|].
-    split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto|].
+    split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto|].
     split; [exact WM|]. split; [exact MI|]. split; [exact ST|].
     right. split; [intros [Hl _]; lia|]. split; [reflexivity|]. split; [exact MU|exact PJx].
   - apply Z.ltb_ge in HC.
@@ -133,14 +141,14 @@ Proof.
       do 11 step.
       release_frame FR ST (bv_unsigned sp).
       apply evt_done. do 16 eexists. split; [reflexivity|].
-      split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto|].
+      split; [eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto|].
       split; [exact WM|]. split; [exact MI|]. split; [exact ST|].
       right. split; [intros [_ Hf]; apply HZ, VRZ; exact Hf|]. split; [reflexivity|]. split; [exact MU|exact PJy].
     + apply negb_false_iff, Z.eqb_eq in HZ. apply VRZ in HZ.
       pose proof (pj_in_ok_store_p rsegs _ _ _ _ _ _ _ PJy) as HSq.
       let mm := cur_mem in
       assert (MUf : munch [(bv_unsigned sp + -64, bv_unsigned sp); (q, q + 8); (v, v + 4)] m mm)
-        by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; tauto).
+        by (eapply munch_weaken; [|exact MU]; intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto).
       step.
       replace (Z.of_nat (length cw) + p) with (p + Z.of_nat (length cw)) by lia.
       step.

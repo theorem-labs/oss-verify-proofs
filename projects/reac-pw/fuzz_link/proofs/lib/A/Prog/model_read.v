@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/fuzz_recv_cp.v; 57 of its 96 lines of code are new or changed and 270 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/check_refused.v, with its module names changed; 11 of its 39 lines of code are new or changed and 68 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/check_mark.v, with its module names changed; 55 of its 79 lines of code are new or changed and 15 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out. *)
 (* model_read (fuzz_link.asan 0x8642c, listing offset AF_model_read = 0x4260) on image A against its contract
    lib/A/Prog/model_read_c.v `model_read_acontract` (aleaf_rd over the caller's journal), by the walk of
    lib/A/Prog/model_read*.v:
@@ -108,6 +109,3 @@ Proof.
   - exact TALK.
 Qed.
 End img.
-
-Print Assumptions model_read_aproof.
-Print Assumptions model_read_aproof_img.

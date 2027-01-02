@@ -14,6 +14,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/mf_entry_1.v, with its module paths and module names changed; 14 of its 52 lines of code are new or changed and 589 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out, and two comments on them have
+   other words. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin sha256 c3796c0b38f3666f32a3ecff43c9fdb55ead356833af6013a07c404bd0254509,
    unstripped twin 80e82127e8ca; 0x86140, 3,608 bytes): the segment S_MF_ENTRY of its walk, `S_MF_ENTRY_ok`, against the
    fixed cut statements of lib/B/Prog/m_file_m.v (S_MF_ENTRY B = (forall n, MF_HEAD_F B n) -> MF_EXIT_F B ->
@@ -52,7 +54,7 @@
      `bnez s7` is taken because the frame address is at least 4096); the snprintf trampoline 0x862a8 (stepped by
      mf_entry_1s.v mfe_snp_step over the row below, srr_after_artF / aj_art_own_atF / srr_art_postF_of_pf).
 
-   SECTION HYPOTHESES (Print Assumptions below lists exactly these and the standard axioms):
+   SECTION HYPOTHESES:
      VOBJS  seg_val_objs: the listing's objects against image B's addresses (the literals "%s" / "reac-pw.conf",
             m_key.words, the frame descriptor, the GOT words);
      TL, TLF  PALib B, PALibF B: the shadow GOT word / cell and the use-after-return GOT word / cell are A_OBJ 0 /
@@ -117,11 +119,9 @@ Proof.
 unfold S_MF_ENTRY. intros HEAD EXIT.
 exact (mfe_entry_F B VOBJS TL TLF ML SM1 SMP ASNP SSP (mfe_mid_F B VOBJS HEAD EXIT)).
 Qed.
-(* inside the Sections: the segment's hypotheses as its assumptions *)
+(* inside the Sections: About names the Section hypotheses that the segment uses *)
 About S_MF_ENTRY_ok.
-Print Assumptions S_MF_ENTRY_ok.
 End i.
 End h.
 End g.
 About S_MF_ENTRY_ok.
-Print Assumptions S_MF_ENTRY_ok.

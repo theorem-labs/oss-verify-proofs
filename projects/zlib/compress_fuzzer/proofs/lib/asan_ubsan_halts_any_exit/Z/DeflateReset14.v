@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflateInitLib.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 173 of its 209 lines of code are new or changed and 150 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: 6 lemmas that no proof uses are taken out. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -174,29 +175,6 @@ Qed.
 
 (** ** What a 1.4 reset leaves (for the walks' posts) *)
 
-Lemma deflateReset14_ret : forall s,
-  snd (deflateReset14 s) = if deflateStateCheck s then Z_STREAM_ERROR else Z_OK.
-Proof.
-  intros s. rewrite deflateReset14_eq. unfold deflateReset, deflateResetKeep.
-  destruct (deflateStateCheck s); reflexivity.
-Qed.
-
-Lemma deflateResetKeep14_ret : forall s,
-  snd (deflateResetKeep14 s) = if deflateStateCheck s then Z_STREAM_ERROR else Z_OK.
-Proof. intros s. unfold deflateResetKeep14. destruct (deflateStateCheck s); reflexivity. Qed.
-
-Lemma deflateReset14_gzhead : forall s,
-  deflateStateCheck s = false -> ds_gzhead (fst (deflateReset14 s)) = 0.
-Proof.
-  intros s H. rewrite deflateReset14_eq. unfold deflateReset. rewrite (deflateResetKeep_prefix s H).
-  reflexivity.
-Qed.
-
-Lemma deflateResetKeep14_gzhead : forall s,
-  deflateStateCheck s = false -> ds_gzhead (fst (deflateResetKeep14 s)) = 0.
-Proof. intros s H. unfold deflateResetKeep14. rewrite H. reflexivity. Qed.
-
-
 Definition rk_wrap14 (s : deflate_state) : deflate_state :=
   if ds_wrap s <? 0 then set_wrap s (- ds_wrap s) else s.
 
@@ -238,26 +216,4 @@ Lemma deflateReset14_eq_any : forall s, deflateStateCheck s = false ->
 Proof.
   intros s H. unfold deflateReset14. rewrite (deflateResetKeep14_eq_any s H).
   cbv beta iota zeta. rewrite Z.eqb_refl. cbv beta iota. rewrite lm_init14_LM. reflexivity.
-Qed.
-
-(** the fields the walks' posts read *)
-Lemma rk14_fields : forall s,
-  ds_gzhead (rk14 s) = 0 /\ ds_matches (rk14 s) = (if ds_level s =? 0 then ds_matches s else 0)
-  /\ ds_block_start (rk14 s) = ds_strstart s mod 2 ^ 32 /\ ds_lookahead (rk14 s) = 0
-  /\ ds_match_length (rk14 s) = 2 /\ ds_prev_length (rk14 s) = 2 /\ ds_match_available (rk14 s) = 0
-  /\ ds_strstart (rk14 s) = ds_strstart s /\ ds_level (rk14 s) = ds_level s /\ ds_last_flush (rk14 s) = -2.
-Proof. intros s. repeat split; reflexivity. Qed.
-
-Lemma deflateReset14_fields : forall s, deflateStateCheck s = false ->
-  let x := fst (deflateReset14 s) in
-  ds_gzhead x = 0 /\ ds_matches x = 0 /\ ds_strstart x = 0 /\ ds_block_start x = 0 /\ ds_lookahead x = 0
-  /\ ds_insert x = 0 /\ ds_match_length x = 2 /\ ds_prev_length x = 2 /\ ds_match_available x = 0
-  /\ ds_ins_h x = 0 /\ ds_last_flush x = -2 /\ ds_pending x = 0 /\ ds_pending_out x = 0
-  /\ ds_level x = ds_level s /\ ds_window_size x = 2 * ds_w_size s
-  /\ cs_total_in (ds_strm x) = 0 /\ cs_total_out (ds_strm x) = 0 /\ cs_msg (ds_strm x) = MSG_NULL
-  /\ cs_data_type (ds_strm x) = Z_UNKNOWN.
-Proof.
-  intros s H. cbv zeta. rewrite (deflateReset14_eq_any s H). cbn [fst].
-  (* level and w_size are read through [rk_wrap14 s], which is stuck on the wrap's sign *)
-  unfold rk_wrap14. destruct (ds_wrap s <? 0); repeat split; reflexivity.
 Qed.

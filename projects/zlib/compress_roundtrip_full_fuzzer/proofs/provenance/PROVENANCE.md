@@ -47,3 +47,17 @@ The library files of this entry point that carry Anthropic's licence header are 
 Where the library comes from:
 
 - Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `cgif/cgif_file_fuzzer` (`projects/cgif/cgif_file_fuzzer/proofs/`), `varnish/esi_parse_fuzzer` (`projects/varnish/esi_parse_fuzzer/proofs/`) and `zlib/checksum_fuzzer` (`projects/zlib/checksum_fuzzer/proofs/`).
+
+## The folders of the proof library
+
+The target has four programs: plain, with UBSan, with ASan, and with ASan and UBSan. The names of these folders say which programs their proofs are about:
+
+- `Core/`: programs with and without ASan. 3,037 of its 3,136 files serve all seven theorems.
+- `NoAsan/`: the plain program and the one with UBSan. `Ubsan/`: the one with UBSan, for one or both of its theorems.
+- `UbsanHalts/` and `UbsanAgrees/`: the program with UBSan, each for the one theorem of its name.
+- `Asan/`: both programs with ASan. `AsanOnly/`: the one with ASan alone. `AsanUbsan/`: the one with ASan and UBSan.
+
+`asan_agrees/`, `asan_ubsan_agrees/`, `plain_halts/`, `ubsan_agrees/`, `ubsan_halts/`, `Contracts/` and `SymAddr.v` are older. They hold 5,039 files that keep their path and every byte: stored proofs, which name other files by path, the files that these load, and eight more. Their names say nothing about their use:
+
+- `ubsan_halts/` is the base of all seven theorems: each of them loads 858 or more of its 1,500 files. It is not `UbsanHalts/`, which only the theorem `ubsan_halts` loads.
+- No theorem loads 3,488 of the 5,039 files. All but 22 files of `asan_agrees/`, `asan_ubsan_agrees/`, `plain_halts/` and `ubsan_agrees/` are among them. A change in such a file changes no theorem: edit the file with the same name in one of the folders of the first list, if there is one.

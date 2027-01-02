@@ -21,6 +21,7 @@
    YGcallx.v original VERBATIM (the _mR forms are proved by it), under its own name for the walks that apply it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallMxmn.v, with its module paths and module names changed; 489 of its 563 lines of code are new or changed and 2255 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (the #102 pins): segment R of the walk of check_reject_clean_starved against the text
    tcheck_reject_clean_starved_specX, row CR-R of the crs family's internal working note, not in this delivery. Its one export is
    crs_seg_R : .. -> crs_from_R B ARx CTX0 C (lib/A/Prog/CrsKitAp.v :626).
@@ -51,12 +52,12 @@
    PREMISES (a Theorem Labs lane's rulings, 2026-10-29): YGcallSx.aj_flag_store_x's three Section hypotheses that B / ARx / LAWS
    do not give, VERBATIM at segs := SEGS (lib/Reusable/YGcallSx.v blob 17d7d2cdbcd1 :214-226): HX_asfx (ASFX), HX_fflx
    (FFLX), HX_sfx (SFX); HX_fflp, the flag byte is present (the FFLP hypothesis of S10TxString.v and of a Theorem Labs lane's
-   Crt102Tail.v :384, blob 2f7b18811820; at ARcf AR_flag_law_ok_cf's first conjunct): the `sb zero` needs the byte
+   Crt102Tail.v :385, blob 2f7b18811820; at ARcf AR_flag_law_ok_cf's first conjunct): the `sb zero` needs the byte
    writable and no law of AR_laws_x gives it; HI_head8 : 8 <= cf_head (an instance fact, CfParams_preset has 16): the
    ledger's head word (PRH_Base.v prh_hblock) is 8 bytes at a - cf_head, and only cf_head >= 8 puts it inside its
    block, away from the runtime-owned flag byte the release writes. The position step is ONE lemma, crsR_pos_step.
    COPIED (not Required: the file is not on this base): YGcallMxmn.v's ak_wview_absent_seg / ak_wview_not_ro /
-   in_wrange_dec / memnorm_frame_of (a working branch, blob 2ca1815f60a8 :636-701), statement and proof,
+   in_wrange_dec / memnorm_frame_of (a working branch, blob 2ca1815f60a8 :637-702), statement and proof,
    renamed crsR_*. RESTATED for the E sweep: S1Ledger.v's prh_ledger_kept_aview as crsR_ledger_kept (S1Ledger.v on this
    base still states the pre-sweep ledger, so it is not Required).
    MODEL WALK READ, not cited: Crt102Tail.v ct_F_entry / ct_at_F / ct_qt_keep (the check_round_trip tail: the same
@@ -102,7 +103,7 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 
 (* ======================================================================================================== *)
-(* ---- COPIED from YGcallMxmn.v (blob 2ca1815f60a8 :636-701): memnorm across one symbolic-runner phase ---- *)
+(* ---- COPIED from YGcallMxmn.v (blob 2ca1815f60a8 :637-702): memnorm across one symbolic-runner phase ---- *)
 Lemma crsR_wview_absent_seg : forall segs m a, wview segs m a <> None -> m a = None ->
   find_segment segs (bv_unsigned a) 1 <> None.
 Proof.
@@ -487,7 +488,7 @@ Qed.
 
 (* ---- R (+688): THE SEGMENT. The premises, in a Theorem Labs lane's order: HX_asfx, HX_fflx, HX_sfx are YGcallSx.v's ASFX /
    FFLX / SFX (blob 17d7d2cdbcd1 :214-226) verbatim at segs := SEGS; HX_fflp is Crt102Tail.v's FFLP (blob
-   2f7b18811820 :384-385) verbatim; HI_head8 is the instance fact 8 <= cf_head (CfParams_preset: 16). ---- *)
+   2f7b18811820 :385-386) verbatim; HI_head8 is the instance fact 8 <= cf_head (CfParams_preset: 16). ---- *)
 Lemma crs_seg_R : forall CTX0 C
   (HX_asfx : forall ly S Hp W mem md mem' md' cid pos,
     ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->

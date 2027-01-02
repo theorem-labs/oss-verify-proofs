@@ -5,12 +5,15 @@
 (* Taken by path from cgif/cgif_file_fuzzer lib/AGioM.v (file sha256 375300ae0265; donor not released): the HNW weakening `NMAXW + 4 * 4096 <= 2 ^ 30`, taken before the donor's own round installs it. *)
 (* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's P'' delta to proofs/cgif/cgif_file_fuzzer/lib/AGioM.v (-> a working branch = cf layer + lanes H / M, file sha256 ecb060821ea6) applied at A' by a 3-way merge: base = the text relocated cgif -> A', theirs = the text relocated the same way, ours = this file; 2 lines changed, no image numeral in the delta (its one numeral change, Hypothesis HNW's 2 ^ 29 -> 2 ^ 30, is image-free). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, full Allocate): the memnorm-kept twin of cgif's AGioE.alloc_sec_e (the SECONDARY arm
-   of the frame-generic Allocate contract): [alloc_sec_em] (:259) concludes MemnormT.alloc_leaf_em (ErrnoGcf.alloc_leaf_e plus
-   `memnorm mem -> memnorm mem'`, MemnormT.v:206) in place of ErrnoG.alloc_leaf_e, from AGioE's hypotheses (Section f, :248-257); this tree has no AGioE (cgif lib/AGioE.v, as history).
+   of the frame-generic Allocate contract): [alloc_sec_em] (:263) concludes MemnormT.alloc_leaf_em (ErrnoGcf.alloc_leaf_e plus
+   `memnorm mem -> memnorm mem'`, MemnormT.v:208) in place of ErrnoG.alloc_leaf_e, from AGioE's hypotheses (Section f, :249-258); this tree has no AGioE (cgif lib/AGioE.v, as history).
    rule 24: no function proved (kind: arm twin, frame corollary).
 
-   The proof (alloc_sec_w_em, :80-227) is cgif's AGioE.alloc_sec_w_e's (cgif lib/AGioE.v:73-212, as history), with AGk0M.sec_arms_w_em (AGk0M.v:677) for AGk0E.sec_arms_w_e (AGk0E.v:611) and the keep
+   The proof (alloc_sec_w_em, :81-228) is cgif's AGioE.alloc_sec_w_e's (cgif lib/AGioE.v:73-212, as history), with AGk0M.sec_arms_w_em (AGk0M.v:685) for AGk0E.sec_arms_w_e (AGk0E.v:616) and the keep
    carried through the leaf conversion (the virtual register file does not touch memory); the changed lines are marked
    (* memnorm *).  This tree has no AGioE.v, and lib/AU/AGio.v (AGio.alloc_sec_w / alloc_sec) is removed in this series, as history. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -62,7 +65,7 @@ Variable lpost : astate -> Prop.
 Variable dpost : Z -> alayout -> astate -> world tfibsegs -> list Z -> Z -> (word -> option byte) -> Prop.
 Variables (mtag stag : Z).
 Hypothesis IF : AGif0n.AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
-(* The widened bounds, this section's own (NMAXW / NOBW / ROOMW :66, premises HNW / HNOB / HROOM :67-69): the walk's own cap, the instance's grant-existence bound NOBW and
+(* The widened bounds, this section's own (NMAXW / NOBW / ROOMW :67, premises HNW / HNOB / HROOM :68-70): the walk's own cap, the instance's grant-existence bound NOBW and
    its room ROOMW (AGif4.AIfaceSw). *)
 Variables (NMAXW NOBW ROOMW : Z).
 Hypothesis HNW : NMAXW + 4 * 4096 <= 2 ^ 30.
@@ -179,7 +182,7 @@ assert (SEED : forall mb, st_ok tfibsegs (AGjm.E0 ly regs0 n tr idx res j0 j1 j2
     Hso Hbp Hinst HIO0 NrangeS Hidx Hres Hpres00 PSO0 PLEN0 HcfW regs HUo HU10 HU11 HU12 HU14
     (fun (_ : Z) (_ : word -> option byte) => True) B TS SVr Hj0 Hj1 Hj2 Hj3 Hj4 Hj5 Hj9 Hj6 Hj7 Hj8 Hi1 Hi2 Hi3). }
 (* The walk, over the virtual register file: the model's tree is the tick, the size check and the kernel's mmap
-   ask (ifs_shape), and AGk0M.sec_arms_w_em (AGk0M.v:677) runs the machine from Allocate's entry to its ret on both arms. *)
+   ask (ifs_shape), and AGk0M.sec_arms_w_em (AGk0M.v:685) runs the machine from Allocate's entry to its ret on both arms. *)
 assert (MAIN : amreal tfibsegs (mt n tr S) W (cfg_at tfibsegs A_Allocate regs mem md)
 (AGk0M.alloc_leaf0_em B ARX AOX lpost TFIB_OOM inst ly S W regs0 mem md n)). (* memnorm *)
 { rewrite (Fsshape n tr S ltac:(lia) FP).

@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 1482 of its 1577 lines of code are new or changed and 831 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/take_seg_kit.v; 295 of its 421 lines of code are new or changed and 1451 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* take_cgW: Theorem transport_take_cg_holds, the statement transport_take_cg_holds_stmt of lib/B/Prog/take_cg.v:
    the G-form caller-journal walk of take (transport/src/diginet_session.c:353-386) on fuzz_transport.asan-ubsan at
    0x8a160 = transportb_sigma TB_take (1376 bytes, frame 256).
@@ -42,7 +45,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -55,6 +58,7 @@ Module FCs := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
 
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import take_seg_kit take_seg_exit take_seg_head.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Module TKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.take_seg_kit.
 Module TKX := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.take_seg_exit.
 Module TKH := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.take_seg_head.
@@ -229,6 +233,8 @@ Local Notation tkw_join_P := (@TKK.tkw_join_P fx rc B MT HCELLS HTC LAWS MTL HGX
 Local Notation tkw_exit := (@TKX.tkw_exit fx rc B MT HCELLS HTC LAWS MTL HGX HGN AIM ABC STK sp0 FP ly St W0 mem0 md0 own lyc Sc W memc mdc k regs bp blp hdp allow len hd taken body Bw Bw' HJ HRET HRA4 HGP HTP H10 H11 H12 H13 H14 HAL HWLO HWHI HALW HBP0 HFAKE HTWB HRDB HOWB HNGB HBL8 HTWL HRDL HOWL HNGL HHD4 HTWH HRDH HOWH HNGH SEP1 SEP2 SEP3 HW HGF HQL HMC HMB HCNT HNEV BF keptF HLP HBW' HFF) (only parsing).
 Local Notation tkw_head := (@TKH.tkw_head fx rc B MT HCELLS HTC LAWS MTL HGX HGN AIM ABC STK sp0 FP ly St W0 mem0 md0 own lyc Sc W memc mdc k regs bp blp hdp allow len hd taken body Bw Bw' HJ HRET HRA4 HGP HTP H10 H11 H12 H13 H14 HAL HWLO HWHI HALW HBP0 HFAKE HTWB HRDB HOWB HNGB HBL8 HTWL HRDL HOWL HNGL HHD4 HTWH HRDH HOWH HNGH SEP1 SEP2 SEP3 HW HGF HQL HMC HMB HCNT HNEV BF keptF HLP HBW' HFF) (only parsing).
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma tkw_holds : SRr segs W (@cfg_at fx segs (transportb_sigma TB_take) regs memc mdc) Q.
 Proof using All.
   pose proof HFF as (WFF & QFF & GFF & T0 & K0 & TK & QR & LR & BL & HDR & GF').

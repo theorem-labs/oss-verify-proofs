@@ -392,6 +392,27 @@ Local Ltac zc :=
   end.
 Local Ltac zr := zc; cbn [andb negb orb]; cbv beta iota zeta.
 
+(** gz_reset's result on a fresh read handle whose start offset was set to 0 is [mo_rs]'s: setting the start of
+    [mo_g0] to 0 leaves it unchanged. *)
+Lemma mo_rsk_rd : forall p q fd path dr lv st g4,
+  err_result (set_skip14 0 (set_again 0
+    (if g_mode (set_start 0 (mo_g0 p q GZ_READ fd path dr lv st)) =? GZ_READ
+     then set_junk (-1) (set_how LOOK (set_eof 0 (set_past 0 (set_have 0 (set_start 0 (mo_g0 p q GZ_READ fd path dr lv st))))))
+     else set_reset 0 (set_past 0 (set_have 0 (set_start 0 (mo_g0 p q GZ_READ fd path dr lv st))))))) Z_OK g4 ->
+  err_result (mo_rs GZ_READ (mo_g0 p q GZ_READ fd path dr lv st)) Z_OK g4.
+Proof. intros p q fd path dr lv st g4 H. exact H. Qed.
+
+(** ... and on a fresh append handle set to write mode, [mo_rs]'s for the write handle: [mo_g0] in append mode with
+    its mode set to write is [mo_g0] in write mode. *)
+Lemma mo_rsk_ap : forall p q fd path dr lv st g4,
+  err_result (set_skip14 0 (set_again 0
+    (if g_mode (set_mode GZ_WRITE (mo_g0 p q GZ_APPEND fd path dr lv st)) =? GZ_READ
+     then set_junk (-1) (set_how LOOK (set_eof 0 (set_past 0 (set_have 0
+            (set_mode GZ_WRITE (mo_g0 p q GZ_APPEND fd path dr lv st))))))
+     else set_reset 0 (set_past 0 (set_have 0 (set_mode GZ_WRITE (mo_g0 p q GZ_APPEND fd path dr lv st))))))) Z_OK g4 ->
+  err_result (mo_rs GZ_WRITE (mo_g0 p q GZ_WRITE fd path dr lv st)) Z_OK g4.
+Proof. intros p q fd path dr lv st g4 H. exact H. Qed.
+
 Lemma gzopen_m :
   gzopen_s dblocks iblocks dsinv obound strerror vsnprintf d_init2 d_deflate d_reset d_params d_end i_init2 i_inflate
     i_reset i_end.
@@ -466,7 +487,7 @@ Proof.
       - intros _. reflexivity.
       - intros g4 s5 mo5 (Ho5 & Ef5 & Efs5) Her Hmo4 Hmsg. unfold POST.
         refine (mo_final Y C path s0 s5 mo5 g4 p q GZ_READ _ lv st (FdFile (bytes_of path) (wz 0)) _ eq_refl _ Hl Hs Ha
-                  Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu Her Hmsg).
+                  Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu (mo_rsk_rd p q _ path _ lv st g4 Her) Hmsg).
         + left. split; [reflexivity| first [left; reflexivity| right; reflexivity]].
         + rewrite Ef5. unfold ml_moved. cbn [gs_fds set_ghost]. rewrite Efd3, Z_to_bv_bv_unsigned, md_insert_insert.
           reflexivity.
@@ -496,7 +517,7 @@ Proof.
       - intros _. reflexivity.
       - intros g4 s5 mo5 (Ho5 & Ef5 & Efs5) Her Hmo4 Hmsg. unfold POST.
         refine (mo_final Y C path s0 s5 mo5 g4 p q GZ_READ _ lv st (FdFile (bytes_of path) (wz 0)) _ eq_refl _ Hl Hs Ha
-                  Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu Her Hmsg).
+                  Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu (mo_rsk_rd p q _ path _ lv st g4 Her) Hmsg).
         + left. split; [reflexivity| first [left; reflexivity| right; reflexivity]].
         + rewrite Ef5. unfold ml_moved. cbn [gs_fds set_ghost]. rewrite Efd3, Z_to_bv_bv_unsigned, md_insert_insert.
           reflexivity.
@@ -574,7 +595,7 @@ Proof.
       - intros _. reflexivity.
       - intros g4 s5 mo5 (Ho5 & Ef5 & Efs5) Her Hmo4 Hmsg. unfold POST.
         refine (mo_final Y C path s0 s5 mo5 g4 p q GZ_WRITE _ lv st (FdFileA (bytes_of path) (wz 0)) _ eq_refl _ Hl Hs
-                  Ha Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu Her Hmsg).
+                  Ha Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu (mo_rsk_ap p q _ path _ lv st g4 Her) Hmsg).
         + right. split; [reflexivity| first [left; reflexivity| right; reflexivity]].
         + rewrite Ef5. unfold ml_moved. cbn [gs_fds set_ghost]. rewrite Efd3, Z_to_bv_bv_unsigned, md_insert_insert.
           reflexivity.
@@ -605,7 +626,7 @@ Proof.
       - intros _. reflexivity.
       - intros g4 s5 mo5 (Ho5 & Ef5 & Efs5) Her Hmo4 Hmsg. unfold POST.
         refine (mo_final Y C path s0 s5 mo5 g4 p q GZ_WRITE _ lv st (FdFileA (bytes_of path) (wz 0)) _ eq_refl _ Hl Hs
-                  Ha Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu Her Hmsg).
+                  Ha Hpb Hpl Hob HC Ho5 _ _ _ _ _ _ Hu (mo_rsk_ap p q _ path _ lv st g4 Her) Hmsg).
         + right. split; [reflexivity| first [left; reflexivity| right; reflexivity]].
         + rewrite Ef5. unfold ml_moved. cbn [gs_fds set_ghost]. rewrite Efd3, Z_to_bv_bv_unsigned, md_insert_insert.
           reflexivity.

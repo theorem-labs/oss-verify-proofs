@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
-(** * Q6ZlibFace — ZRepro_Inflater_zlib reduced to one named soundness core.
+(** * Q6ZlibFace14 — ZRepro_Inflater_zlib reduced to one named soundness core.
 
-    Third sibling of Q6RawFace/Q6GzipFace, at the
+    At the
     zlib config (windowBits 15, frame ZR_FramedZlib).  The core takes
     the FRAME-SHAPED stream ([b0;b1] ++ body ++ be32 ad) with ALL FOUR
     words quantified and NO header-validity premise: the model checks
@@ -10,8 +10,7 @@
     ALSO excludes — dies at
     [InfRet Z_NEED_DICT]), and every rejection is excluded by the
     success premise.  [ZlibHeaderOk] and [TrailerMatchesPayload] are
-    emitter-side obligations; soundness discards them here, exactly as
-    Q6GzipFace discards the gzip trailer values.
+    emitter-side obligations; soundness discards them here.
 
     THE CORE has `0 <= cap` — needed by
     the assembly (the walk's 0 <= o_left premise at the init
@@ -27,7 +26,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.PngModel
   InflateFast Inflate Deflate Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import
   DeclIface ZRepro ZReproL0F.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import Q6ZlibFace.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import ZRepro14 ZRepro14T ZReproL0F14.
 
 Import SymbolIdDeclIface.
@@ -68,4 +66,3 @@ Proof.
   rewrite HB in HD. injection HD as <-.
   exact Hy.
 Qed.
-

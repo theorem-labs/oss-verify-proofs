@@ -35,6 +35,9 @@
    2 ^ 40, 2 ^ 64: LENGTH / DERIVED. No ADDRESS. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSx.v, with its module names changed; 817 of its 892 lines of code are new or changed and 286 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset image A, slice S7b (WalkS7b.S7bPutString.PsTail): put_string's walk, the TAIL (A 0x8860c .. 0x886cc):
    from the tail join ps_tail (AF + 672) the closing put of the pending run (A 0x88618), the closing-quote put
    (A 0x8862c), the fake frame's release (magic, f5 shadow, flag byte cleared: A 0x88630 .. 0x88668), the epilogue and
@@ -94,6 +97,8 @@ Open Scope Z_scope.
 (* image A's generated numbers (PRH_Img.v) are the PrhImg the texts read *)
 #[local] Existing Instance prh_img_A.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the release stretch's seated state (A 0x88630 = AF + 708): closed, so the engine runs on it at top level.
    Atoms 32 / 33 / 34: the fake frame F, its flag cell FL, F's shadow SHF; atoms 35 .. 47: the entry's s11 .. s2, s1,
    s0, ra (PRW_put_string_base.v's ps_saved_list order), the values the epilogue restores. s5 and s8 hold F, s6 holds
@@ -339,7 +344,7 @@ apply (Hk ws (unrestrict (w_H W) (ms_mem ms) msr') (m_vm_materialized model') Hl
   + etransitivity; [exact E2 | symmetry; exact E1].
   + pose proof (ajxR_qt HJ) as HQT.
     apply (qtight_ext Sc); [reflexivity | reflexivity | reflexivity | exact HQT].
-  + (* the cut's ajournal_x_after_write (YCbqG.v 219748197d6b :734): the wild depot is kept *)
+  + (* the cut's ajournal_x_after_write (YCbqG.v 219748197d6b :735): the wild depot is kept *)
     reflexivity.
 - exact HPm'.
 - cbn [unrestrict ms_mem]. apply frame_of_unrestrict. exact Hfr.
@@ -1024,7 +1029,5 @@ End h.
 End f.
 End d.
 
-Print Assumptions ps_tail_run.
 Set Printing All.
-Print ps_tail_run.
 Unset Printing All.

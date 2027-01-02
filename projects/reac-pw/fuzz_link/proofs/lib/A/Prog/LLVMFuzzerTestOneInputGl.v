@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Prog/YC85.v, with its module paths and module names changed; 313 of its 404 lines of code are new or changed and 320 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LLVMFuzzerTestOneInputFree.v, with its module paths and module names changed; 1580 of its 1645 lines of code are new or changed and 339 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* LLVMFuzzerTestOneInput on image A (fuzz_link.asan, the PUBLISHED pin, sha256 059dae63e07c...; listing
    (internal path) (internal record, sha256 e84d6f0c6974)): the 64-turn g_names
    loop of its walk, +0x32c .. +0x3b4, and the odd table's set-up +0x3b8 .. +0x404 that the loop's exit
@@ -473,6 +475,8 @@ Proof.
 Qed.
 
 (* THE STATE AT SNPRINTF'S RETURN (+0x344): the two table slots are atoms of their own (35, 36) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma gl_mid : forall (fy : YK11.FPState) (cx : lcx) (W : world SEGS) (regs : bvmap 5 word) mem (nif j wa : Z),
   0 <= j < 64 -> 0 <= nif <= 60 -> 0 <= wa < 2 ^ 64 ->
   2 ^ 46 <= lf_sp1 cx -> lf_sp1 cx + 256 <= 2 ^ 47 -> lf_sp1 cx mod 32 = 0 ->

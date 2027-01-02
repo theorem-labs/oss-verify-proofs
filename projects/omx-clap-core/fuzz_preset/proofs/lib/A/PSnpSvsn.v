@@ -63,6 +63,12 @@
    one writable byte d; sn_post's keep is sw_frame's sixth conjunct. *)
 (* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by a Theorem Labs lane's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/A/PSnpSvsn.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses; 1
+   line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -91,6 +97,8 @@ Open Scope Z_scope.
 (* ---- the walk's symbolic states and runs. Atom 2 = the entry sp, atoms 0..31 the entry registers, atom 32 the
    canary value; the stack region is the walk's own frame [sp - 0x130, sp). ---- *)
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition sv_facts : facts := mkFacts [(2%nat, mkAF (2 ^ 44) (2 ^ 47) 4); (11%nat, mkAF 1 (2 ^ 31 - 1) 0)] [] [].
 Definition sv_stk0 : YP09.region := YP09.mkRegion (Some 2%nat) (-304) 0 (-304) 0 [].
 Definition sv_s0 : sstate := mkSS A_VSN sr_atoms [sv_stk0; gv_got; gv_can] None sv_facts.
@@ -243,6 +251,8 @@ Lemma s4_fields :
 Proof. vm_compute. repeat split; reflexivity. Qed.
 End r.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- two 4-byte fields read as one 8-byte word, and the range of a word read ---- *)
 Lemma sv_cat4 : forall m a lo hi v,
   val_mem tfibsegs m a 4 lo -> val_mem tfibsegs m (a + 4) 4 hi ->
@@ -282,7 +292,7 @@ Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option 
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow_byte : ARx_zshadow_byte_law tfibsegs ARx.
-(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, a Theorem Labs lane YCbqG.v:309,
+(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, a Theorem Labs lane YCbqG.v:311,
    which needs the whole AR_laws_x record): an instance passes `YCbqG.stk_bounds_x segs B ARx LAWS`; never proved here *)
 Hypothesis stk_bounds_x : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
   kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
@@ -361,6 +371,8 @@ Proof. intros E z HE. cbn [sv_denot]. rewrite (svOK_sp E HE). reflexivity. Qed.
 (* ---- numbers of the walk's windows ---- *)
 Lemma sv_pres : forall a, sp - K <= a < sp -> apresent (w_H W) mem a.
 Proof. svp. exact HPp. Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma sv_geom : 2 ^ 44 <= sp /\ sp <= 2 ^ 47 /\ sp mod 16 = 0 /\ ly_stk_lo ly + K <= sp /\ sp <= ly_stk_hi ly /\
   0 < d /\ d + w <= 2 ^ 63 /\ 1 <= w /\ 1 <= n < 2 ^ 31 /\ (d + w <= sp - K \/ sp <= d) /\
   17594333495296 <= sp - K /\ 4400 <= K.
@@ -417,6 +429,8 @@ Qed.
 (* ---- what a walk state at ANY FP state gives: the callee returns at its own fp_regs / fcsr, and the epilogue
    (canary check, restore, ret) runs there ---- *)
 Section e1. Context {fy : YK11.FPState}.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma sv_rd : forall E ss ms (r : bv 5), st_ok (fx:=fy) tfibsegs E ss (restrict (w_H W) ms) ->
   getr (ms_regs ms) r = sv_denot E (sr_get (ss_regs ss) r).
 Proof. intros E ss ms r HS. exact (st_ok_reg_denot (w_H W) E ss ms r HS). Qed.
@@ -427,6 +441,8 @@ Proof.
 intros E ss m m' a HE Hfo Hw Ha Hb. apply aview_same. apply Hfo. rewrite unsigned_lit_small by lia.
 intros Hin. pose proof (sv_win_sound E _ a Hw Hin) as X. cbn [base_val] in X. rewrite (svOK_sp E HE) in X. lia.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma sv_frame_run : forall XW E ss ss' ms ms1 mdX mat1,
   svFR XW (ms_mem ms) mdX -> svOK E -> st_ok (fx:=fy) tfibsegs E ss' (restrict (w_H W) ms1) ->
   frame_of E (ss_mem ss) (ms_mem ms) (ms_mem ms1) -> sv_win (ss_mem ss) = true -> sv_stk (ss_mem ss') = true ->
@@ -448,6 +464,8 @@ apply (sw_run tfibsegs B ARx alx_frame alx_stack stk_bounds_x ly S Hp W mem md (
     * rewrite Hb2, Hlo2, Hhi2. cbn [base_val]. rewrite (svOK_sp E HE). lia.
     * unfold TFIB_IMG_END. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the canary check and the epilogue, at the FP state the callee returned with *)
 Lemma sv_epi : forall E ms mdX,
   svOK E -> st_ok (fx:=fy) tfibsegs E sv_s5 (restrict (w_H W) ms) -> svFR svXW (ms_mem ms) mdX ->
@@ -612,6 +630,8 @@ split.
 - unfold aview, mbyte, mrestrict. rewrite Hh, HmD. reflexivity.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the call of __wrap_vfprintf = __interceptor_vfprintf (the FILE at sp - 0x130, f, ap) ---- *)
 Lemma sv_call2 : forall E ms mdX, svOK E -> st_ok tfibsegs E sv_e4 (restrict (w_H W) ms) ->
   svFR (fun a => a = d) (ms_mem ms) mdX -> aview tfibsegs (w_H W) (ms_mem ms) d = Some 0 ->

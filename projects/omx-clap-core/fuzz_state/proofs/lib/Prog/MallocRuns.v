@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Lib/Step.v; 276 of its 307 lines of code are new or changed and 670 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: the symbolic step is the faster one of StepFast.v. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Tac Bytes Step ZBridge.
@@ -9,6 +12,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Ledger.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma le1_one : forall v : word, le1 v = [Z_to_bv 8 (bv_unsigned v)].
@@ -60,7 +69,7 @@ Ltac my_mas :=
     end
   end.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.mem_after_store_opt ::=
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::=
   lazymatch goal with
   | |- evt _ _ (MS _ _ _ _ _ (write_to_mem _ _ _) _) => rewrite ?le1_one; fix_lit_store; my_mas
   | _ => idtac

@@ -1,24 +1,28 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/I7S/i7s_code_2.v, SHA-256
+   c1fb43c0e5b8f20dbb5fd500dcfede32b0cf10d874e7145d49222219b159b0d2; the library's path; names of files that are joined
+   now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 
 From Stdlib Require Import NArith ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Import ZStep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require ZStepAnd3More.
+Import ZStepAnd3More.ZStep.
 Import ListNotations.
 Open Scope bv_scope.
 
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.I7S Require Import i7s_code_0.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
-Ltac vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
-
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.AsanMemset_code.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+(* The numbers in the names are not addresses: in this module's statements RF_<n> the address is n + 96. *)
 Lemma RF_93348 : fetch_word R_segs (w64 93444) = Some 111521827. Proof. vm_refl. Qed.
 Lemma RE_93348 : is_ecall 111521827 = false. Proof. reflexivity. Qed.
 Lemma RD_93348 : decode_any 111521827 = Some (Store SZ8 11 10 96, 4%Z). Proof. vm_refl. Qed.

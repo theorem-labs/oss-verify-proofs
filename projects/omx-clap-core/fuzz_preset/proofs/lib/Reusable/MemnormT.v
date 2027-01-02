@@ -2,6 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: memnorm-keeping twins of the frozen Allocate / Deallocate contracts (task MEMNORM, a Theorem Labs lane;
    a Theorem Labs lane), image-free.  rule 24: no function proved (kind: top-level corollaries).
 
@@ -17,7 +19,7 @@
    WHY IT IS A COROLLARY (and not a run invariant): the posts carry a RAW frame.  AllocG.alloc_post (AllocG.v:100-101)
    and DeallocG.dealloc_post_raw (DeallocG.v:133-134) state `mem' x = mem x` for every x outside four zones: the
    owned sets AOX ly S and AOX ly' S', the scratch [ascratch B stk regs] (YG0d.v:214-215: the stack window
-   [sp - stk, sp) and errno's 4 bytes) and E (the new / freed block).  memnorm (YAkMemnorm.v:41-43) says of the raw
+   [sp - stk, sp) and errno's 4 bytes) and E (the new / freed block).  memnorm (YAkMemnorm.v:42-44) says of the raw
    overlay only: no byte at a read-only address (ro_addr) and every byte in a segment or below TASK_SIZE.  So
    memnorm_frame below: if every zone byte is [mn_safe] (ro_addr false, below TASK_SIZE), the keep holds.  Its proof
    cases on ro_addr (a bool) and on the bound (Z_lt_le_dec), never on zone membership, so no zone needs to be decidable.
@@ -28,13 +30,13 @@
    TASK_SIZE: neither countermodel is a state the post admits once the Props hold.
 
    WHERE THE PROPS FAIL (measured after this file was written): mn_owned_wr is FALSE at cgif_file.  tfibsegs' segment
-   [0x10000, 0x30000) is read-only, and the owned statics (YF0m.v:280-286 Tfib_owned_static, through YG0d.v:473
+   [0x10000, 0x30000) is read-only, and the owned statics (YF0m.v:280-286 Tfib_owned_static, through YG0d.v:486
    AR_owned_image_law) include bytes in it ((0x102e8, 8) ... (0x20e62, 0x1e)); a Theorem Labs lane reports the same at preset.  So
    at those instances the contract-level corollaries below do not close: the keep is taken instead from each arm's own
    raw frame (MemnormHitG.v, MemnormHitK.v, MemnormDnull.v, MemnormDcommon.v) and from the callee walks' window frames
    (MemnormLoc.v / MemnormLocG.v).  The other five Props are expected to hold at cgif, from these laws (no file
    discharges them, since the corollaries cannot close without mn_owned_wr): mn_owned_low (YG0d.v:471
-   AR_owned_low_law, below alloc_ceiling), mn_stack (layout_ok), mn_block (YG0d.v:422-428 AR_blocks_law, :489-494
+   AR_owned_low_law, below alloc_ceiling), mn_stack (layout_ok), mn_block (YG0d.v:435-441 AR_blocks_law, :489-494
    AR_client_img_law), mn_errno (errno in a writable segment), mn_new_block (YG07.v:291 with YG01.v:449-456).  The
    leaf definitions here (alloc_leaf_em, dealloc_leaf_raw_em, dealloc_leaf_em, ...) are the forms the arm twins
    conclude.
@@ -492,7 +494,7 @@ forall inst so bp ly S W regs mem md p n tr,
 dealloc_pre segs B U ARX rpre fpre atp inst so bp ly S W regs mem md p n tr -> MP mem ->
 amreal segs (ft p tr S) W (cfg_at segs pcD regs mem md) (dealloc_leaf_em inst ly S W regs mem md p n tr).
 
-(* raw -> view: dealloc_post_raw (DeallocG.v:124-135) holds dealloc_post (DeallocG.v:100-108) *)
+(* raw -> view: dealloc_post_raw (DeallocG.v:141-152) holds dealloc_post (DeallocG.v:117-125) *)
 Lemma dealloc_post_raw_post : forall inst ly S W regs mem md E ly' S' W' regs' mem' md',
   dealloc_post_raw segs B ARX AOX inst ly S W regs mem md E ly' S' W' regs' mem' md' ->
   dealloc_post segs B ARX AOX inst ly S W regs mem md E ly' S' W' regs' mem' md'.

@@ -18,4 +18,3 @@ Definition PcapB_AMALLOC4_DW : amalloc04_rule_dw (SK := SK) tfibsegs PcapB amete
 End b.
 
 About PcapB_AMALLOC4_DW.
-Print Assumptions PcapB_AMALLOC4_DW.

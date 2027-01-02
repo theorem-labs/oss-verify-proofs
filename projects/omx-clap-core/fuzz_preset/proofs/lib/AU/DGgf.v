@@ -3,6 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DGgf.v (file sha256 56fbdb3c0ce5) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 11 image addresses moved by code-verified function pairs (11 port_addr_check 8a1de5003757 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the symbolic state has one name while its registers are forgotten, so
+   that a step does not copy it; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -31,6 +35,8 @@ Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model) (tr 
 Variables (p nn hb1 : Z) (q : qcache) (j1 j2 j3 : Z).
 Variable regsU : bvmap 5 word.
 Variable mat0 : list word.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let SOv : Z := bv_unsigned (getr regs0 13).
 Let BPv : Z := bv_unsigned (getr regs0 12).
@@ -134,7 +140,9 @@ Local Notation off_P := (DGgm.off_P W ly regs0 mem0 tr p nn hb1 q j1 j2 j3 regsU
 Local Notation off_P8 := (DGgm.off_P8 W ly regs0 mem0 tr p nn hb1 q j1 j2 j3 regsU FH).
 Local Notation pres_off_of_frame := (DGgm.pres_off_of_frame W).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; unfold kThreadObjSize; tac | apply off_C; tac | apply off_P8; tac | apply off_P; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; unfold kThreadObjSize; tac | apply off_C; tac | apply off_P8; tac | apply
+off_P; tac
 | apply off_NB; unfold kNodesBlockSize; tac | apply off_SB; unfold kStoreBlockSize; tac | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Notation at_D1 := (DGgd.at_D1 W ly regs0 mem0 md0 tr p nn hb1 q j1 j2 j3).
 Ltac show_regs HS := lazymatch type of HS with st_ok _ _ ?ss _ => let r := eval vm_compute in (ss_pc ss, ss_regs ss) in idtac r end.
@@ -367,7 +375,8 @@ eapply (memset_stretch 102 En4 _ _ _ SPv CNT8v 0x36b3c);
 lazymatch type of Hr with In _ (map skel ?tl) => replace (map skel tl) with SKEL_TAIL in Hr by (vm_compute; reflexivity) end;
 pose proof (tail_facts En4 r HEn4 Hr) as (Y1 & Y2 & Y3 & Y4 & Y5 & Y6 & Y7); clear - DR Y1 Y2 Y3 Y4 Y7; numconst; zlia ].
 intros regs5 mem5 mat5 HS5 H10c Hfr5 Hpr5 Hfill. clear HS. rename HS5 into HS.
-lazymatch type of HS with st_ok _ ?E ?ss _ => set (En5 := E) in HS; let ss' := eval vm_compute in ss in change ss with ss' in HS end.
+lazymatch type of HS with st_ok _ ?E ?ss _ => set (En5 := E) in HS; let ss' := eval vm_compute in ss in change ss with
+ss' in HS; set (S5 := ss') in HS end.
 assert (HEn5 : forall k, (k < aHAVf)%nat -> ew En5 k = ew E0 k) by (intros k Hk; subst En5; unfold aHAVf in Hk; rewrite ew_havoc_old by zlia; apply HEn4; exact Hk).
 assert (EQ5 : EQS mem4 mem5).
 { split; [intros x Hx Hs; rewrite (Hfr5 x Hs); exact (EQM x Hx)|]. intros x Hs. rewrite (Hfill x Hs), RA1m. reflexivity. }
@@ -378,7 +387,7 @@ apply (st_ok_forget_reg _ _ _ 17%bv 110) in HS; [| intros X; discriminate | vm_c
 apply (st_ok_forget_reg _ _ _ 28%bv 111) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_facts_leb tfibsegs _ _ _ DGfw.F_R) in HS; [| vm_compute; reflexivity].
 cbn [ms_regs restrict] in HS.
-lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with DGfw.SS_R in HS end.
+lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with DGfw.SS_R in HS end. clear S5.
 assert (HEn6 : forall k, (k < aHAVf)%nat -> ew En6 k = ew E0 k) by (intros k Hk; subst En6; unfold aHAVf in Hk; rewrite !ew_havoc_old by zlia; apply HEn5; exact Hk).
 clearbody En6. clear En5 HEn5.
 srr_run_to_sh tfibtbl_rtF_ok HS 0x36b60. eqs_acc HEn6.
@@ -473,7 +482,8 @@ eapply (memset_stretch 102 En4 _ _ _ SPv CNT8v 0x36b3c);
 lazymatch type of Hr with In _ (map skel ?tl) => replace (map skel tl) with SKEL_TAIL in Hr by (vm_compute; reflexivity) end;
 pose proof (tail_facts En4 r HEn4 Hr) as (Y1 & Y2 & Y3 & Y4 & Y5 & Y6 & Y7); clear - DR Y1 Y2 Y3 Y4 Y7; numconst; zlia ].
 intros regs5 mem5 mat5 HS5 H10c Hfr5 Hpr5 Hfill. clear HS. rename HS5 into HS.
-lazymatch type of HS with st_ok _ ?E ?ss _ => set (En5 := E) in HS; let ss' := eval vm_compute in ss in change ss with ss' in HS end.
+lazymatch type of HS with st_ok _ ?E ?ss _ => set (En5 := E) in HS; let ss' := eval vm_compute in ss in change ss with
+ss' in HS; set (S5 := ss') in HS end.
 assert (HEn5 : forall k, (k < aHAVf)%nat -> ew En5 k = ew E0 k) by (intros k Hk; subst En5; unfold aHAVf in Hk; rewrite ew_havoc_old by zlia; apply HEn4; exact Hk).
 assert (EQ5 : EQS mem4 mem5).
 { split; [intros x Hx Hs; rewrite (Hfr5 x Hs); exact (EQM x Hx)|]. intros x Hs. rewrite (Hfill x Hs), RA1m. reflexivity. }
@@ -484,7 +494,7 @@ apply (st_ok_forget_reg _ _ _ 17%bv 110) in HS; [| intros X; discriminate | vm_c
 apply (st_ok_forget_reg _ _ _ 28%bv 111) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_facts_leb tfibsegs _ _ _ DGfw.F_R) in HS; [| vm_compute; reflexivity].
 cbn [ms_regs restrict] in HS.
-lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with DGfw.SS_R in HS end.
+lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with DGfw.SS_R in HS end. clear S5.
 assert (HEn6 : forall k, (k < aHAVf)%nat -> ew En6 k = ew E0 k) by (intros k Hk; subst En6; unfold aHAVf in Hk; rewrite !ew_havoc_old by zlia; apply HEn5; exact Hk).
 clearbody En6. clear En5 HEn5.
 srr_run_to_sh tfibtbl_rtF_ok HS 0x36b60. eqs_acc HEn6.

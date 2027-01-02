@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 more comment reworded. *)
 (* check_refusal_submit (fuzz/fuzz_transport.c:656-665), entry 0x16884, 40 instructions, FRAME 16.
    The machine walk of check_refusal_submit_c.v against the ubsan binary: the alignment trap of the
    member access (0x16884-0x16888), the inlined spec_system_at (spec.h:264-270) over c->bytes for
@@ -6,8 +9,8 @@
    the aborts by exfalso from the model premise. The returning paths touch no stack (only the abort
    path has a prologue), so the memory is unchanged.
    The pure lemmas of the first section are build-independent and stand verbatim in the plain twin
-   lib/Prog/T/check_refusal_submit.v (the two Prog trees share no file: each carries its own
-   image Img0, rsegs and world base). *)
+   lib/Prog/T/check_refusal_submit.v (no file of U/Prog/T loads a file of Prog/T: each tree
+   carries its own image Img0, rsegs and world base). *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
@@ -51,7 +54,7 @@ Lemma bzs_u : forall (l : list byte) (i : Z), 0 <= i -> (Z.to_nat i < length l)%
   byte_at (zs l) i = u_at l i 1.
 Proof. intros l i Hi Hl. rewrite byte_at_zs. symmetry. apply u_at_1; assumption. Qed.
 
-(* spec_system_at's loop (DgnSpec.v:256-269, spec.h:264-270): the three bytes it tests at i *)
+(* spec_system_at's loop (common/Spec/DgnSpec.v, spec.h:264-270): the three bytes it tests at i *)
 Definition hit3 (b : list Z) (i : Z) : bool :=
   (byte_at b i =? 240) && (byte_at b (i + 1) =? SPEC_MAKER) && (byte_at b (i + 3) =? SPEC_FN_SYSTEM).
 

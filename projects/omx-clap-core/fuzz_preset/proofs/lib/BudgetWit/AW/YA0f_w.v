@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YA0f.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
+(* Modified by Theorem Labs, 2026-12: the test of a call is decided in a small goal, not by a case split of the whole
+   goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -1785,7 +1787,8 @@ apply wbytes_fill_at; rewrite ?Hus; lia. }
 assert (MR'_out : forall a : word, bv_unsigned a < s0 \/ s0 + n <= bv_unsigned a -> MR' a = Mp a).
 { intros a Ha. unfold MR'. apply wbytes_out; rewrite repeat_length, Z2Nat.id, Hus by lia; lia. }
 unfold after_call in Hn.
-match type of Hn with context [if ?c then _ else _] => destruct c eqn:Hac; [|discriminate] end.
+match type of Hn with context [if ?c then _ else _] =>
+  assert (Hac : c = true) by (revert Hn; clear; case c; [reflexivity | discriminate]); rewrite Hac in Hn end.
 apply andb_prop in Hac as [Hac Hrvv]. apply andb_prop in Hac as [Hfresh Hkv]. injection Hn as <-.
 destruct (w_fresh_ok_parts cs Hfresh) as (Fsr & Fkn & Fmaps & Fallow & Fbrk & Ffd & Fle).
 set (E' := ext_call E (nxt cs) regs'). pose proof (ext_call_agree E (nxt cs) regs') as Hag. fold E' in Hag.
@@ -2072,7 +2075,8 @@ apply wbytes_fill_at; rewrite ?Hus; lia. }
 assert (MR'_out : forall a : word, bv_unsigned a < s0 \/ s0 + n <= bv_unsigned a -> MR' a = Mp a).
 { intros a Ha. unfold MR'. apply wbytes_out; rewrite repeat_length, Z2Nat.id, Hus by lia; lia. }
 unfold after_call in Hn.
-match type of Hn with context [if ?c then _ else _] => destruct c eqn:Hac; [|discriminate] end.
+match type of Hn with context [if ?c then _ else _] =>
+  assert (Hac : c = true) by (revert Hn; clear; case c; [reflexivity | discriminate]); rewrite Hac in Hn end.
 apply andb_prop in Hac as [Hac Hrvv]. apply andb_prop in Hac as [Hfresh Hkv]. injection Hn as <-.
 destruct (w_fresh_ok_parts cs Hfresh) as (Fsr & Fkn & Fmaps & Fallow & Fbrk & Ffd & Fle).
 set (E' := ext_call E (nxt cs) regs'). pose proof (ext_call_agree E (nxt cs) regs') as Hag. fold E' in Hag.

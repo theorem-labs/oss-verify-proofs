@@ -1,9 +1,9 @@
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the ASAN SHADOW.
 
-   The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:18):
-   `range_addressable rd SHADOW_OFF p n` (YG0v.v:33) asks, for each byte x of [p, p + n), a shadow byte
-   s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (YG0v.v:29), and
-   `amem_range p n` (YG0d.v:317) puts the range in low or high application memory.
+   The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:19):
+   `range_addressable rd SHADOW_OFF p n` (common/Reusable/YG0v.v) asks, for each byte x of [p, p + n), a shadow byte
+   s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (common/Reusable/YG0v.v), and
+   `amem_range p n` (YG0d.v:329) puts the range in low or high application memory.
    GXA states them over the CJ store (lib/CJ/RL/GXA/AsanFacts.v): `addr_byte`, `addressable`,
    `pf_rng`, `shadow_rw`, with the shadow byte at `a / 8 + ASAN_K` read SIGNED (`shadow_ok`).
 
@@ -20,10 +20,11 @@
    range is in `as_zero_shadow B` (TfibSyms' ts_zsh gives it).  musl_prefix_of_AR states it for AR;
    musl_prefix_of_ARU states it for ARU (lib/A/FMupoison.v:32), the form the shared contract's
    ecall_preU carries: a user-poisoned shadow byte is the shadow of a live block's granule, and no
-   live block meets the image (AR_client_img_law, YG0d.v:490). *)
+   live block meets the image (AR_client_img_law, YG0d.v:502). *)
 (* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset image A (L3-V2, the GXA seam over ARx, helper H2; parent a Theorem Labs lane 15:0xZ, split scratch/vfp/SEAM-SPLIT.txt) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamShadow.v: module paths fuzz_manifest -> fuzz_preset; the image record RT_IImgA.A_img -> preset's rebuilt-pin lib/CJ/RL/I/IImgA.v N_img_asan (a Theorem Labs lane); lib/A/FMupoison -> removed (its aview_vis_byte, FMupoison.v:72, copied here). R7 / R9 numerals (preset A, d83eb25d, literals proved by vm_compute or from Tfib_zero_shadow): the first segment [0x10000, 0x31000) (fm [0x10000, 0x30000)); GXA's musl prefix @sym N_img_asan 0x1029e = 0x10b74 (fm 0x10b4c); the first zero-shadow range (0x10000, 0x20f40 - 0x10000), A/AF0m.v Tfib_zero_shadow's head (IMG_LO, 0x20f40 - IMG_LO) with IMG_LO = 0x10000 (fm (0x10000, 0x20d00 - 0x10000)). R4 / R5 / R8: Section Sh takes ARx and alx_zshadow; prefix_ra_of_AR -> prefix_ra_of_ARx and musl_prefix_of_AR / musl_prefix_of_ARU -> musl_prefix_of_ARx, over ARx at Hp, from alx_zshadow (the U case and its al_client_img premise vanish with unpoison). Runtime-option cells (a Theorem Labs lane 15:22Z): this file holds no walk and reads no option cell. The sentences above name fm's files. *)
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamShadow.v, by the unit's image-B convention (lib/AU/FCxA.v's rule, as lib/AU/PSnpSeamBase.v): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Image-B literals (f8f98a95, by vm_compute against IImgB.N_img_asan or from Reusable/YF0m.v Tfib_zero_shadow): @sym N_img_asan 0x1029e = 0x10b7c (A 0x10b74); the first zero-shadow range (0x10000, 0x20f40 - 0x10000) is YF0m's head (IMG_LO_B, 0x20f40 - IMG_LO_B), IMG_LO_B = 0x10000; the first segment [0x10000, 0x31000) (0x10000 + 0x21000). Sentences above that name image A or fm describe the A twin. *)
 (* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSeamShadow.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

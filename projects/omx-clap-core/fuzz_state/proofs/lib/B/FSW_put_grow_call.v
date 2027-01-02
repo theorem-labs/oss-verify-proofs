@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S7a_put.v, with its module paths and module names changed; 1917 of its 1994 lines of code are new or changed and 2709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_put_grow_tail.v, with its module paths, module names and numbers changed; 10 of its 428 lines of code are new or changed and 1576 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 8 line numbers in comments corrected. *)
 (* fs WRITER walk, image B (fs.asan-ubsan): put's GROW arm, second half, the piece around the call of the PROGRAM
    function fuzz_realloc (A_fuzz_realloc 0x82bc4 = 535492, ra = 0x84580 = 542080):
    - pgt_callee_pre: fuzz_realloc's fpreU at the call (callee sp = put's sp - 112, ra = 542080, gp / tp kept, the frame
@@ -18,10 +21,10 @@
    (fsw_pg_cs) holds o + 8 at sp - 112 and the 13 saved words at sp - 104 .. sp - 8. B's s3 / s4 are A's swapped, so
    pgt_resume re-seats x19 = (atom 8) >> 3 and x20 = atom 8 + 24 (pgt_regs1's order). STK_fuzz_realloc + 112 <=
    STK_put is computed (vm_compute), never pinned.
-   TAKEN FROM: lib/A/FSW_put_grow_tail.v lines 377-729 (pgt_callee_pre, pgt_resume) at a working branch,
-   with the resume pc 541288 -> 542080 and B's s3 / s4; B kit lemmas: lib/B/FSW_ret.v:192
-   fsw_fpreU_atFP, lib/B/FSW_K3.v:71 fsw_ajournal_sub5, lib/B/FSW_K.v:124 fsw_sp, :193 fsw_got_shadow, :575
-   arodata_below, :103 fsw_aview_unpoison_high, :109 fsw_apresent_unpoison, lib/B/FSW_put.v:219 fsw_pf_chunk_move.
+   TAKEN FROM: lib/A/FSW_put_grow_tail.v lines 380-732 (pgt_callee_pre, pgt_resume) at a working branch,
+   with the resume pc 541288 -> 542080 and B's s3 / s4; B kit lemmas: lib/B/FSW_ret.v:197
+   fsw_fpreU_atFP, lib/B/FSW_K3.v:86 fsw_ajournal_sub5, lib/B/FSW_K.v:135 fsw_sp, :205 fsw_got_shadow, :587
+   arodata_below, :115 fsw_aview_unpoison_high, :121 fsw_apresent_unpoison, lib/B/FSW_put.v:233 fsw_pf_chunk_move.
    rule 24: proves no function (kind: segment lemma). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -333,7 +336,7 @@ assert (C0 : YP09.chunk_ok tfibsegs Er (mrestrict (w_H W2) mem2) (spZ regs - 112
   - cbn [sv_denot]. rewrite F8, E'10. reflexivity.
   - lia.
   - intros i Hi. cbn [Z.of_N] in Hi. apply KEEPC. lia. }
-(* the shadow-base cells on the memory after the call (as FSW_put.v:986-1004) *)
+(* the shadow-base cells on the memory after the call (as FSW_put.v:988-1006) *)
 destruct (fsw_got_shadow B ly2 S2 W2 (unpoison U2 mem2) md2 (proj1 HSS) (proj2 HSS) (proj1 HARU2)) as [Kgot Kcell].
 assert (MBL : forall x, 0 <= x < SHADOW_OFF ->
   mbyte tfibsegs (mrestrict (w_H W2) mem2) x = mbyte tfibsegs (mrestrict (w_H W2) (unpoison U2 mem2)) x).

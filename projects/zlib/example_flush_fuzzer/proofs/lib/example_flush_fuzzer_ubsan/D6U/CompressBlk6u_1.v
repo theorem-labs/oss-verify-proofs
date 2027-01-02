@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas srl_eq' and zw_not, which no proof uses, are taken out, and so are 3
+   sections in which nothing else is left. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -18,9 +20,6 @@ Import ListNotations.
 Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Local Opaque length_code_a dist_code_a extra_lbits_a base_length_a extra_dbits_a base_dist_a
              static_ltree_fc static_ltree_dl static_dtree_fc static_dtree_dl bl_order_a extra_blbits_a.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
@@ -67,10 +66,6 @@ Proof.
   rewrite <- !Z.shiftr_div_pow2 by lia. rewrite <- !Z.land_ones by lia.
   rewrite !Z.shiftr_land, <- !Z.land_assoc. f_equal.
 Qed.
-
-Lemma srl_eq' : forall v value bv, 0 <= v < 2 ^ 16 -> v = wrap16 value -> 1 <= bv <= 16 ->
-  (zaluw ALU_SRL v (szwrap 32 (0 - bv + 16))) mod 2 ^ 16 = Z.shiftr (wrap16 value) (Buf_size - bv).
-Proof. intros v value bv Hv Ev Hbv. replace (0 - bv + 16) with (16 - bv) by lia. apply srl_eq; assumption. Qed.
 
 Lemma szwrap16_mod : forall x, 0 <= x < 2 ^ 16 -> (szwrap 16 x) mod 2 ^ 16 = x.
 Proof. intros x Hx. rewrite (szwrap_eqm 16 x) by lia. apply Z.mod_small. exact Hx. Qed.
@@ -157,10 +152,6 @@ Proof.
   cbn beta in H. apply andb_prop in H as [H1 H2]. apply Z.leb_le in H1. apply Z.ltb_lt in H2. lia.
 Qed.
 
-
-Lemma zw_not : forall a, 0 <= a < 2 ^ 64 -> zw (Z.lxor a (-1)) = zw (2 ^ 64 - 1 - a).
-Proof. intros a Ha. apply zw_eqm. rewrite lxor_m1_mod64 by lia. rewrite Z.mod_small by lia. reflexivity. Qed.
-
 End FXG.
 Ltac keep_mod_facts :=
   repeat match goal with H := _ : _ |- _ => clearbody H end;
@@ -235,10 +226,6 @@ Ltac tab_range :=
   | |- 0 <= arr_get extra_dbits_a _ < _ => apply extra_dbits_bound
   | |- 0 <= arr_get base_dist_a _ < _ => apply base_dist_bound
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-End FXG.
 Ltac tab_bound :=
   lazymatch goal with
   | |- 0 <= arr_get ?tt ?i < _ =>
@@ -247,10 +234,6 @@ Ltac tab_bound :=
             | pose proof (extra_dbits_bound i) | pose proof (base_dist_bound i) ];
       lazymatch goal with H : 0 <= arr_get tt i < _ |- _ => lia end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-End FXG.
 Ltac cb_read :=
   lazymatch goal with
   | |- exists bs, rdn ?sg ?m (zw ?a) ?n = Some bs /\ bytes_le_to_Z bs = ?v =>

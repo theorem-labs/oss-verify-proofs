@@ -15,6 +15,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 442 lines of code are new or changed and 598 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrStr in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: the 25 cells are found by their places in the list of constant cells, not by a
+   search for each. *)
 (* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMstrstr.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
 (* fm's strstr runtime contract in the donor's form: astrstr_realizes PC_strstr (lib/A/FMH_Rt.v), the strstr
    interceptor (trampoline 0x4133c -> __interceptor_strstr 0x429bc -> musl strstr 0x93294 -> StrstrCheck 0x42a98)
@@ -43,7 +48,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require PropExec MStat
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Img0 AsanRT.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require FMss_shv FMss_TwAsan FMss_strstr_wrap_c FMss_strstr_wrap.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require strstr_wrap_c asan_memcpy.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require U.Spec.StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require StrStr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require B.Bz.A.I_qck A.Bz.A.Shadow.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require A.Bz.Lib.Mem.
 Import ListNotations.
@@ -51,11 +56,11 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Mem.
-Module LF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Frame.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module LF := OSSVerify.Common.Lib.Frame.
 (* LE (lib/Lib Exec), R6 (Regs6ss), RB (RegisterBridge) come from FMrt_lift *)
-Module LS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.MState.
-Module LP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.PropExec.
+Module LS := OSSVerify.Common.Lib.MState.
+Module LP := OSSVerify.Common.Lib.PropExec.
 Module IM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Img0.
 Module ART := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.AsanRT.
 Module SHV := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMss_shv.
@@ -65,10 +70,10 @@ Module SSW := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMss_strstr_wra
 Module SWc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.strstr_wrap_c.
 Module AMC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.asan_memcpy.
 Module SPS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMspec_str.
-Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Spec.StrStr.
+Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec.StrStr.
 Module BzQ := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_qck.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
+Module BzS := OSSVerify.Common.A.Bz.A.Shadow.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 
 (* ---- image facts (computed on fm.asan's segment table) ---- *)
 
@@ -283,9 +288,11 @@ Lemma ss_cells_const : forall ly, Forall (fun c => In c (as_const B ly)) ss_cell
 Proof.
   intros ly. rewrite (ts_const B TFS ly). unfold Tfib_const.
   apply Forall_forall. intros c Hc. apply in_or_app. right. apply in_or_app. left.
-  unfold ss_cells in Hc. cbn [In] in Hc.
-  repeat (destruct Hc as [<- | Hc]; [unfold Tfib_const_abs; cbn [In]; repeat (first [left; reflexivity | right]) |]).
-  destruct Hc.
+  assert (E : ss_cells = map (fun k => nth k Tfib_const_abs (z8 (ANum 0) 0))
+    [142; 317; 204; 75; 67; 30; 31; 193; 49; 144; 51; 52; 81; 50; 155; 57; 53; 147; 54; 145; 55; 146; 65; 66; 148]%nat)
+    by (vm_compute; reflexivity).
+  rewrite E in Hc. apply in_map_iff in Hc as (k & <- & Hk). apply nth_In. apply Nat.ltb_lt.
+  revert k Hk. apply forallb_forall. vm_compute. reflexivity.
 Qed.
 
 (* a constant cell below the shadow, read through ARU's memory, is a lib/Lib byte run of the walk's (cleaned) memory *)

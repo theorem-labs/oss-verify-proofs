@@ -1,7 +1,11 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/MallocP/RF_ntf_F.v,
+   SHA-256 90dfa60bfc0f240605a87b0af58ce601e97c22b60605ff2d1f14d3ab956d5896, with the same code but for load lines and
+   folder names; the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing about the proof are
+   taken out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -16,12 +20,11 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-(* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-(* [comment removed for export] *)
 Local Ltac std_lia__ := lia.
 Local Ltac lia := first [std_lia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_lia__].
 Local Ltac std_nia__ := nia.
@@ -52,9 +55,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   pose proof (meta_word_range _ MW) as MWR. pose proof MW as (LI & FB & SCR & ML).
   pose proof FR as [[[LJ _] _] _]. cbn in LJ.
   unfold RCTX, rntf_frame, OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in *; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
-  (* [comment removed for export] *)
   st1. rewrite ?(unsigned_lit sc) by lia. st1.
-  (* [comment removed for export] *)
   pose proof MR as (_ & (_ & _ & _ & _ & _ & C6) & _).
   pose proof (rw_cells_store_ok_at psegs m _ _ 0 (C1 (b8 (c_seq (ctx st)))) 1 (Z_to_bv 64 (371376 + 912)) C6 eq_refl eq_refl
                 ltac:(unfold wa; f_equal; lia)) as SOK.
@@ -64,7 +65,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     pose proof (rmrep_set_seq st mX ns MR NS) as MR1; unfold RCTX in MR1 end.
   rraw_store_finish (371376 + 912) [b8 ns] FR ST MU WM SOK.
   set (st1 := upd_ctx (set_seq ns) st) in MR1.
-  (* [comment removed for export] *)
   st1.
   assert (JOIN : forall m2 (a1' : word),
     rmrep (seq_st ns sc st) m2 -> mem_inv psegs m2 ->
@@ -81,7 +81,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     assert (Hr2 : forall q, get_meta_rec (seq_st ns sc st) q = get_meta_rec st q) by (intros; unfold seq_st; rewrite record_seq_eq; destruct (sc_in_seq_range sc); reflexivity).
     assert (Ho2 : forall q, oconc (seq_st ns sc st) q = oconc st q) by (intros [q|]; [apply Hc2|reflexivity]).
     rewrite !Hc2, !Hr2, !Ho2 in CH. rewrite Hmem in CH. cbn [oconc] in CH.
-    (* [comment removed for export] *)
     st1. st1. st1. st1. clear CH.
     rewrite ?(unsigned_lit (meta_word _)) by lia. rewrite land_pgmask by lia. rewrite (meta_word_pg _ MW).
     replace (4096 * m_maplen (get_meta_rec st g)) with (m_maplen (get_meta_rec st g) * 4096) by lia.
@@ -102,14 +101,12 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
           unfold seq_st; rewrite record_seq_eq; destruct (sc_in_seq_range sc); cbn; rewrite <- ?ER, <- ?ES, <- ?EG; try reflexivity; auto. }
     split; [eapply wmono_trans; [exact WM2|exact WM']|]. split; [exact MI'|]. split; [exact ST'|exact MR']. }
   if_cases K; zify_cond K.
-  - (* [comment removed for export] *)
-    assert (NR : sc_in_seq_range sc = false) by (apply (proj1 (seq_range_test sc ltac:(lia))); exact K).
+  - assert (NR : sc_in_seq_range sc = false) by (apply (proj1 (seq_range_test sc ltac:(lia))); exact K).
     eapply JOIN; try eassumption. unfold seq_st. rewrite record_seq_eq, NR. exact MR1.
   - assert (SR : sc_in_seq_range sc = true).
     { destruct (sc_in_seq_range sc) eqn:E; [reflexivity|]. exfalso. apply (proj2 (seq_range_test sc ltac:(lia))) in E. lia. }
     assert (SR' : 7 <= sc < 39).
     { unfold sc_in_seq_range in SR. apply andb_true_iff in SR. destruct SR as [Sa Sb]. apply Z.leb_le in Sa. apply Z.ltb_lt in Sb. lia. }
-    (* [comment removed for export] *)
     st1.
     pose proof MR1 as (_ & (_ & _ & _ & US & _) & _).
     pose proof (u8arr_store_ok psegs _ _ (unmap_seqs st1) (sc - 7) (Z_to_bv 64 (371376 + (sc + -7) + 848)) US
@@ -128,7 +125,6 @@ Qed.
 Lemma zeros32_cells : cells_bytes [C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0); C8 (Z_to_bv 64 0)] = zeros 32.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
 
-(* [comment removed for export] *)
 Lemma rntf_top : forall (ra sp gp tp t0 t1 t2 s0 s1 a1 a3 a4 a5 a6 a7 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word) F fc
     (m0 m : word -> option byte) (junk : list byte) (raw s0o s1o s2o s3o : word) st0 st (g p : aptr) (sc lo : Z),
   let mr := get_meta_rec st g in
@@ -152,21 +148,16 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   pose proof (meta_word_maplen _ MW) as M12.
   pose proof FR as [[[LJ _] _] _]. cbn in LJ.
   unfold RCTX, rntf_frame, OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in *; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *.
-  (* [comment removed for export] *)
   st1. rewrite M12. st1. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia. 2:{ exfalso. lia. } clear K.
-  (* [comment removed for export] *)
   pose proof (rmrep_seq_read st m (wa (RCTX + 912)) MR eq_refl) as RDS. unfold RCTX, wa in RDS.
   st1. clear RDS. st1.
-  (* [comment removed for export] *)
   st1. if_cases K; zify_cond K; rewrite ?wz_unsigned in K by lia.
-  - (* [comment removed for export] *)
-    st1.
+  - st1.
     replace (record_seq sc (step_seq st)) with (seq_st (c_seq (ctx st) + 1) sc st).
     2:{ unfold seq_st. rewrite (step_seq_eq st). replace (c_seq (ctx st) =? 255) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. }
     eapply (rntf_seq ra sp gp tp t0 t1 t2 s0 s1 _ a4 a5 a6 a7 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m0 m junk raw s0o s1o s2o s3o st0 st g p sc (c_seq (ctx st) + 1) lo);
       first [exact MR | exact MI | exact MSL | exact MW | exact HSC | exact Hmem | exact FMF | exact S1 | exact ER | exact ES | exact EG | exact MU | exact WM | exact FR | exact ST | unfold OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
-  - (* [comment removed for export] *)
-    pose proof MR as (_ & (_ & _ & _ & US & _) & _).
+  - pose proof MR as (_ & (_ & _ & _ & US & _) & _).
     pose proof (rw_cells_of_u8arr psegs m _ _ US) as UB. rewrite unmap_seqs_length in UB. clear US. unfold RCTX in UB.
     replace (371376 + 848) with 372224 in UB by reflexivity.
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mX _) =>
@@ -187,7 +178,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
       - right. split; [reflexivity| intros lo' hi' [E|[]]; inversion E; subst; unfold RCTX; lia].
       - right. split; [| intros lo' hi' [E|[]]; inversion E; subst; unfold RCTX; lia].
         unfold ctx_tail_cells, brk_word, ctx, stz. cbn [s_ctx upd_ctx c_seq c_brk set_unmap_seq_map]. reflexivity. }
-    (* [comment removed for export] *)
     st1. st1.
     replace (record_seq sc (step_seq st)) with (seq_st 1 sc stz).
     2:{ unfold seq_st, stz. rewrite (step_seq_eq st). fold (ctx st). replace (c_seq (ctx st) =? 255) with true by (symmetry; apply Z.eqb_eq; lia). reflexivity. }

@@ -7,10 +7,18 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct strtod_c ex_value_c ex_word_c ex_string_c strcmp_c bcmp_c memcpy_c ex_value_m ex_value_b.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Ltac slia ::= first [ exact I | repeat split; lia1 ].
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition ev_hid (P : Prop) : Prop := P.
 Ltac ev_stash := repeat match goal with H : ?T |- _ =>
   lazymatch T with
@@ -109,6 +117,12 @@ Ltac fi_open HFI := let MU := fresh "MU" in let WM := fresh "WM" in let MI := fr
 Ltac epi_go := eapply ev_epi; [fi_pack|unfold ex_value_b.ev_FIN].
 Ltac fi_pack2 := unfold ex_value_b.ev_FI; rewrite ?ev_rec_iff; repeat (first [ eassumption | apply conj | eexists ]).
 Ltac ev_fipack := try unfold ev_hid in *; fi_pack.
+
+(* the ranges in a store: first with only the facts on the frame and the record, or on the frame and the text *)
+Local Ltac slia ::= first [ exact I | repeat split; first
+  [ solve [clear - AQW SW SG2 SG SB X0 QG DD; unfold ex_apart in *; lia]
+  | solve [clear - AXW SW SG2 SG SB X0 QG DD; unfold ex_apart in *; lia]
+  | lia1 ] ].
 
 Lemma num_model : forall b i1 jz, X i1 = b :: X (i1 + 1) -> ws b = false ->
   b <> 123 -> b <> 91 -> b <> 34 -> b <> 116 -> b <> 102 -> b <> 110 ->
@@ -298,6 +312,8 @@ Lemma num_m43 : forall c : byte, (bv_unsigned c + -43) mod 18446744073709551616 
   (bv_unsigned c + -43) mod 18446744073709551616 = bv_unsigned c + -43.
 Proof. intros c H. pose proof (ev_byte_range c). Z.div_mod_to_equations. lia. Qed.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Lemma num_loop : forall (n : nat) (k : Z) (y1 y5 y6 y7 y8 y9 y13 y15 y16 y17 y18 y20 y21 y22 y23 y24 y25 y26 y27 y28
     y29 y30 y31 : word) (F' : bvmap 5 word) (fc' : bv 32) m',
   Z.to_nat (len - k) = n -> 0 <= k < len -> bytes_at rsegs m' x0 x ->
@@ -346,6 +362,8 @@ Proof.
         apply TAIL. exact MK.
 Qed.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma num_tag3 : forall t1, tag t1 = 3 -> exists txt bits, t1 = JNum txt bits.
 Proof. intros [| | |txt bits| ? | ? | ?] H; cbn in H; try discriminate. exists txt, bits. reflexivity. Qed.
 

@@ -8,6 +8,7 @@
    the plain side is fuzz_qdisc's (lib/AgreeQdisc.v ag_sil_shape, lib/Prog/QdiscSlot.v
    qdisc_slot in the roles of AgreeKnock / KnockSlot), names knock_* -> qdisc_*, module paths changed (a Theorem Labs lane). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ASan-side obligations take valid_entry's fifth conjunct, entry_launch_ok_va, which valid_entry gives); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the four Print Assumptions sentences are taken out. *)
 (* fuzz_qdisc's asan_agrees, asan_halts, asan_ubsan_agrees and asan_ubsan_halts, each from ONE ASan-side obligation,
    in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v:
    - ASAN_T / ASAN_UBSAN_T: from every valid start, the ASan (ASan+UBSan) build realizes, with no cut
@@ -168,8 +169,3 @@ Proof.
     exact (TFIB sp brk mb rnd inp Hsp Hbrk Hmb Hfit Hinp Hlau).
   - exact (SPECX_shape_ok inp).
 Qed.
-
-Print Assumptions asan_agrees_of_asan_side.
-Print Assumptions asan_ubsan_agrees_of_asan_side.
-Print Assumptions asan_halts_of_asan_side.
-Print Assumptions asan_ubsan_halts_of_asan_side.

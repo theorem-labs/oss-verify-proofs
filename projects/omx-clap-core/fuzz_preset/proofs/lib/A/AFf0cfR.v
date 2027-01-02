@@ -10,6 +10,7 @@
    D_owned_cf finds the owned static area by value over the whole Tfib_owned_static table (ADIfaceImgA.covers_b), where AFf0.v:516-517 typed the area's address. *)
 (* Modified by Theorem Labs, 2026-10-29: copied from lib/A/AFf0cf.v as its REALLOC twin, the step cgif_rgb's YF0u -> YF69 makes (fs-c5's A/FSRealloc_S1_f.v, made the same five-line change to fs's A/AFf0.v): DT also covers T + t_stats .. T + t_unwinding, because Reallocate bumps the thread stats words T + 2856 / T + 2864 (image A 0x33024-0x33038 after `jal` GetCurrentThreadStats 0x33020). And HII is dropped: the realloc interceptor initializes the internal allocator itself (internal_allocator, 0x53b78), so S may be uninitialized; WS' takes WfP_cf_set_internal_inited_cf (YG03cf.v), and free_finn_ARcf's IAL premise and conclusion are at S' S. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -311,7 +312,7 @@ apply in_app_iff in Hc as [Hc|Hc].
 Qed.
 Lemma OLD : forall c, In c (acells_cf B ly S) -> cell_holds B ly rd c.
 Proof. intros c Hc. exact (proj1 (Forall_forall _ _) (amc_cells B ly S Hp rd M) c Hc). Qed.
-(* old_in's `do N right; left` follows acells_cf's component order (Reusable/YG0ncf.v:50-53); revisit if a component is added. *)
+(* old_in's `do N right; left` follows acells_cf's component order (Reusable/YG0ncf.v:51-54); revisit if a component is added. *)
 Ltac old_in := apply Forall_forall; intros ? HIN; apply OLD; unfold acells_cf; rewrite !in_app_iff.
 Lemma EA : forall y d, In y (st_chunks S) -> aeval B ly (aoff (sptr_exp (ck_beg y)) d) = ck_base B ly y + d.
 Proof. geo'.

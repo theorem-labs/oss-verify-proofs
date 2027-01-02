@@ -4,6 +4,9 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YP0n.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise on node_mmap_rw04, rz_mmap_rw_ok, chk_mmap_none04, node_mmap_none04 and rz_mmap_none_ok; place_ok and the grant witnesses over Linux's placement; brk's page range and budget; check_ioctl's input; check_mprotect's vDSO gate; check_writev's reader gate and the three-way fdchan; access_okb on writes; sys_rob at each node (RomBase), for the lift to the run's segment list). *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: three sentences that shared one line (Import ListNotations and two Unset commands)
+   stand on lines of their own; 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -19,7 +22,8 @@ From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib.Reusabl
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib.Reusable Require Import RomBase RomWritev.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Import ListNotations.
-Unset Lia Cache. Unset Nia Cache.
+Unset Lia Cache.
+Unset Nia Cache.
 Open Scope bv_scope.
 Section f.
 Context {fx : FPState}.
@@ -1082,7 +1086,7 @@ else CheckReject
 | _ => CheckReject
 end.
 Proof.
-(* 08b1429: fdchan (YK0i.v:1195-1197) is a THREE-way conjunction at the revision --
+(* 08b1429: fdchan (common/Reusable/YK0i.v) is a THREE-way conjunction at the revision --
    fd_lookup .. = Some (FdChannel ch) /\ w_is0 ch = false /\ m_channel_reader model = true.
    The old two-way pattern left Hch as the PAIR, so `rewrite Hch` below quoted the whole
    first conjunct as its pattern and reported `Found no subterm matching "w_is0 ch = false"`.
@@ -1488,7 +1492,7 @@ unfold brk_model_next, brk_maps_next.
 rewrite (proj2 (Z.ltb_ge (bv_unsigned req) (bv_unsigned (vm_brk h)))) by lia.
 rewrite andb_false_r. rewrite brk_grants_grow; [| exact Hreq0 | lia | lia].
 (* collapse the page range back to the logical interval, as brk_zeros_aligned_grow
-   (YK02.v:485-491) and brk_grow_ok_unfold (:1287-1289 below) both do *)
+   (common/Reusable/YK02.v) and brk_grow_ok_unfold (below) both do *)
 assert (Hru : page_round_up_Z (bv_unsigned req) = (bv_unsigned (vm_brk h) + n)%Z).
 { rewrite Hreq. apply page_round_up_Z_aligned; [lia|].
 unfold page_size in *. rewrite Z.add_mod, Hnal, Hbal by lia. reflexivity. }
@@ -1536,14 +1540,14 @@ Qed.
    `negb (vm_place_available (m_vmmaps m) (kb_thp (m_kernel m)) hint nZ)` where it was
    `negb (vm_gap_available (m_vmmaps m) nZ)` (Reusable/Z/Placement.v:103-105). This file was
    the last site in the tree still on the three-argument form: YK0v.v's
-   grant_ok_not_refusable (:400-402), grant_of_not_refusable (:501) and the spurious-refusal
+   grant_ok_not_refusable (:400-402), grant_of_not_refusable (:526) and the spurious-refusal
    lemmas (:516, :519, :550, :1167) all already pass the hint, and SO DOES THIS TYPE'S ONLY
-   CONSUMER -- YN02.v:264 calls `grant_ok_not_refusable _ _ _ _ Ha` against the Hrf it
+   CONSUMER -- YN02.v:265 calls `grant_ok_not_refusable _ _ _ _ Ha` against the Hrf it
    destructs out of the LEFT branch below, which only typechecks with the hint present.
    So the shape is forced by the already-ported consumer, not chosen here.
    The witness changes with it: vm_find_base/vm_gap_available cannot discharge grant_ok,
    whose leading conjunct is now linux_place_is. Placement.v supplies the computational
-   replacement, vm_place_pick (:77-78) with vm_place_pick_ok (:80), and those need the size
+   replacement, vm_place_pick (:77-78) with vm_place_pick_ok (:81), and those need the size
    positive and page-aligned -- the two premises added here. They are NOT a weakening: nZ is
    always `page_round_up_Z ...` at the only call site, so both are facts of every state this
    is used on, and both are discharged there. No published statement is involved. *)

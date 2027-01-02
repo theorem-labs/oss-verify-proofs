@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the facts of the old block layout (the 160-byte auxv, the old argv addresses and string block, the 8 MiB stack window) give way to the model's zero-filled stack window and the start state's own layout facts per CONFIG_RSEQ value, the size bound counts the vDSO pair's reservations, and the facts are read against the hand-off states the build computes through a renaming fM read off probes of the run, in place of the recorded states and their hint lists. *)
+(* Modified by Theorem Labs, 2026-12: a comment names BothStartupStates.v, where HS_both2 is now. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan BothPlanImages MainExport MainHint MainRename PlanRegen BothStartupCert2.
@@ -1267,7 +1268,7 @@ Definition both_eager : Z := 16519168.   (* [comment removed for export] *)
 Definition both_abytes : Z := 2461311488.  (* [comment removed for export] *)
 
 (* LPS 727298f3: the facts above are in the numbering of the start-up the plans were recorded
-   against; the computed start-up ([BothStartupCert2.HS_both2], the plans renumbered by
+   against; the computed start-up ([BothStartupStates.HS_both2], the plans renumbered by
    [PlanRegen.vsteps] [(78, 4); (310, 2)], the same steps as the ASan image's) names its fresh
    variables elsewhere.  [fM] is the map read off the computed main-entry states against the
    recorded one (probes P5 and P6B, the unit's probe notes): the launch's variables 0 .. 12 keep

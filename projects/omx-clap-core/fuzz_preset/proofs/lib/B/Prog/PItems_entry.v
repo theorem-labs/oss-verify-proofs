@@ -18,6 +18,8 @@
    rule 24: no function proved
    proves no function (kind: segment lemma of an existing walk; the top theorem that proves parse_items is not
    this file's) *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; three commands that only
+   wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -506,12 +508,12 @@ split.
     pose proof (Hvapart (A_OBJ 12) ltac:(right; reflexivity)) as Dv12.
     pose proof (Hspapart (A_OBJ 0) ltac:(left; reflexivity)) as Ds0.
     pose proof (Hspapart (A_OBJ 12) ltac:(right; reflexivity)) as Ds12.
-    repeat split; lia.
+    repeat split; (clear - Ds0 Ds12 Hsq Hvsp HgcD Hsplo Hgot HIMG Dv0 Hcell Dv12 Hqv; lia).
   + split; [|split; [exact I | exact I]].
     cbn [f_atoms atoms_ok pie_facts]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp, E10, E11, E12, E32, E33, E34, E35, !unsigned_lit_small by (unfold SHADOW_OFF; try lia; destruct o; lia).
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
-    unfold SHADOW_OFF. repeat split; try lia; destruct o; cbn; lia.
+    unfold SHADOW_OFF. repeat split; try lia; destruct o; cbn; (clear; lia).
 - unfold sh_ok, pie_SH. constructor; [|constructor; [|constructor]].
   + apply (shent_ok_of_range SEGS (w_H W) mem E pie_Bx2 10 q 24 q 0 24 Hqra HBx);
     [ rewrite (U_atom E 10 q E10) by lia; reflexivity | lia | lia |].
@@ -1022,7 +1024,7 @@ assert (RWv : rd_rw SEGS (rdW W (ms_mem ms')) v 56)
 (* the node's bytes past the type word are kept, so they are still zero *)
 assert (KV : forall x, v + 4 <= x < v + 56 -> aview SEGS (w_H W) (ms_mem ms') x = aview SEGS (w_H W) mem x).
 { intros x Hx. apply KEPT; [lia|]. unfold pie_wset.
-  intros [Hf | [Hf | [Hf | Hf]]]; first [lia | destruct Hqv as [Hqv' | Hqv']; lia]. }
+  intros [Hf | [Hf | [Hf | Hf]]]; first [(clear - Hvsp Hx Hf Hqv; lia) | destruct Hqv as [Hqv' | Hqv']; lia]. }
 assert (Z8 : forall off, 8 <= off -> off + 8 <= 56 -> rd_u64 SEGS (rdW W (ms_mem ms')) (v + off) 0).
 { intros off H1 H2. destruct (pie_zero_u64 _ v off HZ ltac:(lia) H2) as [Hr Hvm]. split; [exact Hr|].
   apply (pi_val_kept (L := Lb) (PI := PIb) (w_H W) mem (ms_mem ms')); [|exact Hvm].
@@ -1482,10 +1484,11 @@ assert (RWv : rd_rw SEGS (rdW W (ms_mem ms')) v 56)
   by (intros x Hx; apply (writable_at_grows SEGS _ _ x HGR); apply Hvrw; exact Hx).
 (* what the prologue did not write *)
 assert (NWlow : forall a, 0 <= a < YM05.alloc_ceiling -> ~ (v <= a < v + 56) -> ~ pie_wset regs q v a).
-{ intros a Ha Hv. unfold pie_wset. intros [Hf | [Hf | [Hf | Hf]]]; lia. }
+{ intros a Ha Hv. unfold pie_wset. intros [Hf | [Hf | [Hf | Hf]]]; (clear - HSTK F1 Ha Hf Hq0 Hv; lia). }
 assert (NWsh : forall a, SHADOW_OFF <= a < kHighMemBeg -> ~ pie_wset regs q v a).
 { intros a Ha. unfold pie_wset.
-  intros [Hf | [Hf | [Hf | Hf]]]; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, SHADOW_OFF in *; lia. }
+  intros [Hf | [Hf | [Hf | Hf]]]; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, SHADOW_OFF in *;
+  (clear - CR HSTK F1 Ha Hf Hq0 Hvam; lia). }
 assert (KT : forall a, text <= a < text + len -> aview SEGS (w_H W) (ms_mem ms') a = aview SEGS (w_H W) mem a).
 { intros a Ha. apply KEPT; [lia|]. apply NWlow; [lia|]. destruct Htv; lia. }
 assert (KSH : forall a, 0 <= a < 2 ^ 47 ->
@@ -1493,7 +1496,7 @@ assert (KSH : forall a, 0 <= a < 2 ^ 47 ->
 { intros a Ha. unfold shadow_of_addr. apply KEPT; [unfold SHADOW_OFF; lia|]. apply NWsh. unfold SHADOW_OFF, kHighMemBeg; lia. }
 assert (KV : forall x, v + 4 <= x < v + 56 -> aview SEGS (w_H W) (ms_mem ms') x = aview SEGS (w_H W) mem x).
 { intros x Hx. apply KEPT; [lia|]. unfold pie_wset.
-  intros [Hf | [Hf | [Hf | Hf]]]; first [lia | destruct Hqv as [Hqv' | Hqv']; lia]. }
+  intros [Hf | [Hf | [Hf | Hf]]]; first [(clear - Hvsp Hx Hf Hqv; lia) | destruct Hqv as [Hqv' | Hqv']; lia]. }
 assert (Z8 : forall off, 8 <= off -> off + 8 <= 56 -> rd_u64 SEGS (rdW W (ms_mem ms')) (v + off) 0).
 { intros off H1 H2. destruct (pie_zero_u64 _ v off HZ ltac:(lia) H2) as [Hr Hvm]. split; [exact Hr|].
   apply (pi_val_kept (L := Lb) (PI := PIb) (w_H W) mem (ms_mem ms')); [|exact Hvm].
@@ -1704,7 +1707,7 @@ assert (FR2 : pi_frame regs regs2 W mem W2 mem2 e q v).
 { apply (pie_frame_win regs (ms_regs ms') regs2 W mem W W2 (ms_mem ms') mem2 e q v FRc Usp2
     ltac:(rewrite S3; reflexivity) ltac:(rewrite S4; reflexivity) Hsq).
   intros a Ha Hn. apply HX; [rewrite Usp in Ha; unfold PI_FRAME in *; lia|].
-  intros (r & Hr & Hrr). destruct Hr as [<- | []]. cbn [fst snd] in Hrr. lia. }
+  intros (r & Hr & Hrr). destruct Hr as [<- | []]. cbn [fst snd] in Hrr. clear - Hn Hrr; lia. }
 (* PItems_head.v's segment, at the entry's empty budget WS0 = [], its journal at wle' *)
 apply (HEAD fx fx ly S Hp W mem md ch CTX regs e q v o text len tb p Lam peak cnt fail ran most own kr ly2 S2 Hp2 W2 mem2
   md2 (k' + k1) regs2 []
@@ -1781,6 +1784,3 @@ End call.
 End core.
 
 Check pi_entry_holds.
-Print Assumptions pi_entry_holds.
-Print Assumptions pi_epi_holds.
-Print Assumptions pi_post_stable.

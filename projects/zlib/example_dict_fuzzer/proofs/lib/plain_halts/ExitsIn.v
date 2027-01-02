@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** * OKR.ExitsIn — the exit codes of a node tree, and the halting walk with the exit set {0, 2}
+(** * ExitsIn — the exit codes of a node tree, and the halting walk with the exit set {0, 2}
 
     [texits_in P t] says that every exit node of the tree [t] exits with a code [c] such that [P c].  A tree
     with that property that is safe for [Nodes.nsafe] is safe for the stronger node predicate [nsafe_in P]
@@ -13,8 +13,11 @@ From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Mem Exec ITree Nodes ITreeFO MustExitTree.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.PropExec
+  asan_agrees_alloc_forced_only.Lib.MState asan_agrees_alloc_forced_only.Lib.Mem asan_agrees_alloc_forced_only.Lib.Exec
+  asan_agrees_alloc_forced_only.Lib.ITree asan_agrees_alloc_forced_only.Lib.Nodes
+  asan_agrees_alloc_forced_only.Lib.ITreeFO plain_halts_any_exit.Lib.MustExitTree.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Monad.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.

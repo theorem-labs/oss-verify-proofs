@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 126 of its 195 lines of code are new or changed and 90 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxa_bzcj.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* The generic bridge between the Bz tree's walks (lib/A/Bz) and GXA's CJ call contracts (lib/CJ/RL/GXA), at the
@@ -39,17 +39,17 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.RT_IImgA.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.PropExec.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc.RStep.
+Module BzP := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module RTA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.RT_IImgA.
 
@@ -118,7 +118,7 @@ Qed.
 
 (* the quick check's aligned shadow words: eight readable bytes are an 8-byte cell (lib/A/FMbz_str.v:99-152) *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -185,7 +185,7 @@ Proof.
   cbn [nth_error]. rewrite Z.add_0_r. exact H.
 Qed.
 
-(* GXA reads a shadow byte signed (AsanFacts.v:20), the walks unsigned (Shadow.v:16); on 0..7 they agree *)
+(* GXA reads a shadow byte signed (AsanFacts.v:20), the walks unsigned (Shadow.sh_ok); on 0..7 they agree *)
 Lemma sh_ok_of_shadow_ok : forall (b : byte) a, GXF.shadow_ok a (bv_signed b) -> sh_ok b a.
 Proof.
   intros b a H. pose proof (bv_unsigned_in_range 8 b) as R.

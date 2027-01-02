@@ -5,6 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_answer.v, with its module paths and module names changed; 961 of its 1069 lines of code are new or changed and 505 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* the image-B port of lib/A/Prog/check_provenance.v: the walk of
    check_provenance on fuzz_segconf image B (asan-ubsan, BASE + AF_check_provenance = 0x87278, 61 instructions)
    against check_provenance_contract (lib/B/Prog/check_provenance_c.v, image B's copy of the FINAL contract),
@@ -130,6 +133,8 @@ Let RET := paj_ret_at (PL := PL_seg) (PI := PI).
 
 (* at image B's instance file's numbers (lib/B/Prog/SegInstB.v; cpv_STK_B / cpv_RLO_B / cpv_RHI_B name them in
    check_provenance_lem.v) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem check_provenance_walk :
   check_provenance_contract SEGS B (BASE + AF_check_provenance) SegInstB.STK_check_provenance SegInstB.RLO_A
     SegInstB.RHI_A.
@@ -204,7 +209,7 @@ unfold cfg_at. change (w64 (BASE + AF_check_provenance)) with (Z_to_bv 64 (BASE 
    sa_addr on the entry), the flag word role_set, the mask want + 0x3c or 0, then beq a0,a3. The run decides the
    UBSan branch at 0x87294 not taken by itself: atom 12 (a2 = want) carries the alignment fact 2 ^ 2 of
    cpv_facts, which cpv_entry proves from the contract's first conjunct want mod 4 = 0, so the simplifier turns
-   andi a1,a2,3 into the literal 0 (s_and_ptr, lib/Reusable/YP0m.v:969-975: a mask below the atom's alignment). *)
+   andi a1,a2,3 into the literal 0 (s_and_ptr, common/Reusable/YP0m.v: a mask below the atom's alignment). *)
 paj_run_tok RUN HS HJ SHOK CPspan.
 { cbn [ms_mem mkst]. rewrite (U_atom_off E 12 want 20 E12) by lia.
   apply (obl_of_block SEGS B LAWS ly S W mem md E Bxp _ 4 wb wm HAR Hwin UB); lia. }

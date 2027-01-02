@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/DMcdGz.v (file sha256 9c1f3b14c39a) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its image-row names to preset's (ReplyImg_* -> PresetImg_*, *reply -> *preset); its 4 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 5 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Theorem Labs, 2026-10-30, a prior worker (lane B1 slice H3): W1 of CacheDealloc's (0x34d00) GROWTH arm, from the entry to
    EnsureFreeArraySpace's entry 0x35560 (ra = 0x3539c), ending in DMcdGI.at_EFA.  The helpers (lines up to val_mem_move)
-   and the walk's prefix are the released YFgz.v (lib/YFgz.v:1-310, segK2) with YFgk renamed to its growth copy DMcdGk;
+   and the walk's prefix are the released YFgz.v (lib/YFgz.v:1-314, segK2) with YFgk renamed to its growth copy DMcdGk;
    the only change is the arm at 0x33fc0's room branch (growth taken, no-growth refuted) and the stop at 0x35560.
    rule 24: proves function SizeClassAllocator64LocalCache::Deallocate (W1 of its growth arm); reuse: YFgz.segK2 (released)
    walks the same prefix; `proof-index ReturnToAllocator EnsureFreeArraySpace 0x3539c 0x347c4` 2026-10-30T01:1xZ exit 4. *)
@@ -11,6 +11,7 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMcdGz.v (CacheDealloc walk (H3 DMcd* + FG*N, a prior worker DMcdGWb / DMcdGW); file sha256 0df8287a4bf5) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 6 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdGz.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (10 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

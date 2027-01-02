@@ -46,7 +46,7 @@ Open Scope Z_scope.
 
 (* ==== image B' (asan-ubsan, #102: PI_prog_B / prh_img_B on the #102 pins): image facts, the byte run, the text ==== *)
 (* the core's image facts of prh_img_B's seven statics, by computation over the concrete segments (as the A' file's
-   for prh_img_A), over S1ImgCheck.v's pst_allb (:24, :27; Required at :38) *)
+   for prh_img_A), over S1ImgCheck.v's pst_allb (:30, :27; Required at :38) *)
 Lemma fbm_pst_sep_B : YG0f.pairwise zdisjoint (@prh_pst prh_img_B).
 Proof.
 unfold prh_pst. cbn [YG0f.pairwise].

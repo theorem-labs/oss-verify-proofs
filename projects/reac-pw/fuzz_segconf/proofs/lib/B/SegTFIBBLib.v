@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v (tfib_srealizesX_rc, tfib_srealizesX_top, TFIB_T_of_partsXF) and the XL0 of its A/ACfi.v for plugin-hostd/fuzz_command, in the form of libreac/fuzz_grant's lib/A/AGrantT.v and lib/A/GrantTop.v: TFIB_T of lib/A/CmdTFIB.v from one hypothesis on the program, the contract tfib_lib_contract_x_all of lib/A/ACfn.v (fuzz_command's call index and GI_cmdA) at every run ceiling and call index, instead of cgif's three library-function contracts; the allocator laws, the allocator and interceptor contracts and the driver's sites are discharged as AD2o.v discharges them, on fuzz_command's ASan image; the start-up certificate classes of lib/A/CmdStartCert.v and the module destructor's contract (class DtorExit of lib/A/AE37.v) are Section hypotheses (with the certificate checks' classes of AD1g.v, AD2i.v, AD1d.v, AD1f.v, AD2k.v and the a_vis alignment check class TfibAvis8 of CmdWorldH8.v); the driver's free, printf and exit sites are discharged at every float state; the plain build's sink instances are removed as GrantTop.v removes them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/CmdTFIBLib.v for reac-pw/fuzz_segconf's image B (fuzz_segconf.asan-ubsan) as lib/B/SegTFIBBLib.v, in the form of image A's lib/A/SegTFIBLib.v: module paths (lib.A to lib.B); Cmd*/cmd_* -> Seg*/seg_*; TFIB_T -> lib/B/SegTFIBB.v TFIB_T_B; the start-up certificate classes are not taken, the core's de-classed lib/B/YD1q.v takes the generated start-up (lib/B/YB01.v, YB1n.v) in their place; the module destructor's contract is lib/B/Rt/RtDtorExit.v's instance cmd_dtor_exit; the driver's three fprintf literals at fuzz_segconf.asan-ubsan's addresses (0x1d8d2, 0x1d8e7, 0x15977, as lib/B/YD1l.v). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions command is gone; it only printed a list. *)
 (* C2 of image B's top chain (fuzz_command's lib/B/CmdTFIBBLib.v role): TFIB_T_B (lib/B/SegTFIBB.v) from one
    hypothesis on the program, LIBX (C3, lib/B/Prog/SegLibX.v), through the driver theorem of the core's de-classed
    lib/B/YD1q.v tfib_srealizesX, with the allocator, interceptor and driver-site premises discharged by image B's core
@@ -40,7 +43,7 @@ Open Scope Z_scope.
    head: a bare `sink_head` is image B's own head (lib/B/YE2k.v), as `sk_probe_is_asan_ubsan` shows. *)
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5b.src0_sink_head : typeclass_instances.
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5c.src0_sink : typeclass_instances.
-Definition sk_probe : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sink_head := _.
+Definition sk_probe : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Lemma sk_probe_is_asan_ubsan : sk_probe = YE2k.tfib_sink_head.
 Proof. reflexivity. Qed.
 (* the core YD1q's local shape is the close's seg_shape, the shape the plain side's lib/AgreeSeg.v
@@ -113,4 +116,3 @@ Qed.
 Theorem seg_TFIB_T_B_of_lib : TFIB_T_B.
 Proof. intros sp brk mbase rnd inp Hsp Hbrk Hmb Hfit Hinp Hlau. exact (seg_srealizesX_top sp rnd brk mbase inp Hsp Hbrk Hmb Hfit Hinp Hlau). Qed.
 End b.
-Print Assumptions seg_TFIB_T_B_of_lib.

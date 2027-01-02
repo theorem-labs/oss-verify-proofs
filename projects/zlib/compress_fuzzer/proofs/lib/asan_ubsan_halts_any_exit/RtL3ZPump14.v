@@ -35,12 +35,11 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Spec.Pn
   DynTblOkHolds.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import
   DeclIface ZRepro ZReproL0E ZReproL0C ZReproQ6A ZReproQ6I ZReproQ6W
-  W2Stream Q6AsmSupport Q6RawTail Q6ZlibEntry Q6GzipEntry GtInfTotal
-  GtAdlerChunk GtCrcChunk GtDecPump ZRRawShell ZrRawAsm ZREmitClose
+  W2Stream Q6AsmSupport Q6ZlibEntry Q6GzipEntry GtInfTotal
+  GtAdlerChunk GtCrcChunk GtDecPump ZRRawShell
   Gap7Strict Gap7WrappersD RtL3ZEmit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Decapp DecappStrict
-  Q6TailPos ZREmitDecode ZReproG6RawLen GtBodySelect BsAsm.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import RtL3ZPump.
+  Q6TailPos ZReproG6RawLen.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require Import BsAsm14 Gap7WrappersD14 GtInfTotal14 Q6AsmSupport14 Q6TailPos14 Spec.PngModel.Inflate14 Spec.PngModel.Inflate14Iter ZRepro14 ZRepro14T ZReproL0E14.
 
 Import SymbolIdDeclIface.

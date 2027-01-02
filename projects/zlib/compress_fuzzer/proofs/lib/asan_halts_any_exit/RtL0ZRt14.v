@@ -1,12 +1,12 @@
 (* SPDX-License-Identifier: MIT *)
-(** * RtL0ZRt — the (0, 15) zlib-format round trip at compress_fuzzer's
+(** * RtL0ZRt14 — the (0, 15) zlib-format round trip at compress_fuzzer's
       uncompress call shape.
 
     Level 0 is closed at the Z_FINISH reads only
     (ZReproL0C.ZRepro_RoundTrip_l0_zlib_holds at avail_out = n + 1 and
     ZReproL0C.zr_l0_roundtrip_tight_cap at avail_out = n).  compress_fuzzer's
-    [uncompress] reads with Z_NO_FLUSH at avail_out = n, so its fact was a
-    gap.  It closes by citation: ZReproL0E.zr_inflate_transfer moves a
+    [uncompress] reads with Z_NO_FLUSH at avail_out = n, which neither of
+    them says.  It follows by citation: ZReproL0E.zr_inflate_transfer moves a
     Z_FINISH success to any flush other than Z_BLOCK / Z_TREES, and the
     compressBound fit is ZReproL0D.ZRepro_Emitter_l0_zlib_holds's bound
     conjunct (deflateBound(15) = compressBound by
@@ -20,7 +20,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec.PngModel
   Base Checksum Chunk ZBitsIn Inflate Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import
   ZRepro ZReproL0C ZReproL0D ZReproL0E.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import RtL0ZRt.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit Require Import ZRepro14 ZReproL0C14 ZReproL0E14.
 
 Unset Lia Cache.

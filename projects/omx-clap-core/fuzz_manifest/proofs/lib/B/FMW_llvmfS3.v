@@ -50,6 +50,8 @@ Open Scope Z_scope.
 
 (* ---- from lib/A/FMW_crtB.v (a working branch), image-free, restated Local ---- *)
 Section h. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* a register the run left as a computed value v, U E v = z *)
 Local Lemma crt_reg_U : forall H E ss ms (r : bv 5) v z,
   st_ok tfibsegs E ss (restrict H ms) -> sr_get (ss_regs ss) r = v -> U E v = z -> getr (ms_regs ms) r = w64 z.
@@ -91,6 +93,8 @@ Local Ltac crt_sb_nil :=
       let H := fresh "SB" in pose proof (same_below_trans a b c (2 ^ 64) H1 H2) as H; clear H1 H2
   end.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- 0x80aa0 (A 0x80a0c): a0 := u + un (atom 32, by the alias), the shadow check of the byte at a0 (s5 = the shadow
    base), sb zero, 0(a0) into the 1-byte writable region at atom 32 ---- *)
 Definition LF3_A : Z := 0x80aa0.

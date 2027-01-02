@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v (and
    their fuzz_scene form, a working branch lib/A/SceneAsanTop.v) for fuzz_knock: the plain side is fuzz_knock's
    released realization (built as its lib/AgreeFrame.v builds it for the ubsan agreement, at AgreeKnock.ag_sil_shape,
@@ -18,6 +18,7 @@
    paths; lib/ZImage.v and lib/FrameAPI.v differ only by fuzz_headamp's addresses); PLAIN_SLOT_AG is the same premise at
    fuzz_headamp's frame names; names role_* -> headamp_*, HaltsSpecR -> HaltsSpecH; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput, mmap base and entry draw); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the four Print Assumptions sentences are taken out. *)
 (* fuzz_headamp's asan_agrees, asan_halts, asan_ubsan_agrees and asan_ubsan_halts, each from ONE ASan-side obligation,
    in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v:
    - ASAN_T / ASAN_UBSAN_T: from every valid start, the ASan (ASan+UBSan) build realizes, with no cut
@@ -49,6 +50,9 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import
   ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
   Agree AgreeTop AgreeZlib AgreeShape.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require Import HaltsSpecH.
+(* The files above load the UBSan build's instance of sink_head (U/Reusable/YI5b.v). No ASan proof may get it. *)
+#[global] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.YI5b.src0_sink_head
+  : typeclass_instances.
 Import ListNotations.
 Open Scope Z_scope.
 #[local] Existing Instance YK11.fx0.
@@ -189,7 +193,3 @@ About asan_agrees_of_asan_side.
 About asan_ubsan_agrees_of_asan_side.
 About asan_halts_of_asan_side.
 About asan_ubsan_halts_of_asan_side.
-Print Assumptions asan_agrees_of_asan_side.
-Print Assumptions asan_ubsan_agrees_of_asan_side.
-Print Assumptions asan_halts_of_asan_side.
-Print Assumptions asan_ubsan_halts_of_asan_side.

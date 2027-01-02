@@ -4,8 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainR.v (Quarantine::Drain walk set; file sha256 91a0ee79132a) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainR.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): the ranges of the post-merge lists, which the segment at 0x34504
-   (DMseg_rj.free_hyps, DMseg_rj.v:79-85) and the dequeue loop (DMdeq.deq_pre, DMdeq.v:676-703) ask of the kept
+   (DMseg_rj.free_hyps, DMseg_rj.v:79-85) and the dequeue loop (DMdeq.deq_pre, DMdeq.v:686-713) ask of the kept
    list and of the extracted list.  Everything here is derived from the MergeBatches slice's own facts
    (DMwalkIF.mb_pre's batch facts and DMwalkIF.mb_model_facts), so the drain's composition does not have to
    re-derive them from the allocator relation.
@@ -38,7 +40,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YFeu
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import DMspec DMiface. From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require Import DMwalkIF DMdrainQ.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
-(* the released idiom for ASAN_CEIL's range and for a chain of splits (DMdeq.v:45-48) *)
+(* the released idiom for ASAN_CEIL's range and for a chain of splits (DMdeq.v:46-49) *)
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.
 Local Set Warnings "-abstract-large-number".

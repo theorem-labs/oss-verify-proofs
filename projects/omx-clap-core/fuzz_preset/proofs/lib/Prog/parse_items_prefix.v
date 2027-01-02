@@ -6,8 +6,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjGramma
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjIn.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require ReaderRes.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition WSM : Z := 4294977024.
 
 Definition pres (m m' : word -> option byte) : Prop := forall x, m x <> None -> m' x <> None.
@@ -464,7 +472,7 @@ Ltac entry_fin tb x WSO CHX :=
     split; [rewrite E3, pip_sp_back; reflexivity|];
     split; [lia|]; split; [rewrite <- WSO; exact E2|];
     split; [ eapply chg_trans; [exact CHX | eapply chg_weaken; [|exact E4]];
-             intros z Hz; cbn [outside] in Hz |- *; tauto |];
+             intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto |];
     let MU := fresh "MU" in let WM := fresh "WM" in let PR := fresh "PR" in
     destruct E4 as (MU & WM & PR);
     lazymatch type of MU with munch _ ?m0 _ => transport_after_call rsegs m0 m' MU WM end;
@@ -565,7 +573,7 @@ Proof.
       lazymatch type of WX4 with chg _ ?m0 _ =>
         assert (CHX : chg [(bv_unsigned sp - 80, bv_unsigned sp); (v, v + 4); (q, q + 8); (q + 16, q + 20)] m mw)
           by (eapply chg_trans; [exact CH | eapply chg_weaken; [|exact WX4]];
-              intros z Hz; cbn [outside] in Hz |- *; tauto);
+              intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto);
         let MU := fresh "MU" in let WM := fresh "WM" in let PR := fresh "PR" in
         destruct WX4 as (MU & WM & PR);
         transport_after_call rsegs m0 mw MU WM; clear MU WM PR
@@ -863,7 +871,7 @@ Proof.
       lazymatch type of WX4 with chg _ ?m0 _ =>
         assert (CHX : chg [(keys + 8 * n, keys + 8 * n + 8); (q, q + 8)] m mw)
           by (eapply chg_trans; [exact CH | eapply chg_weaken; [|exact WX4]];
-              intros z Hz; cbn [outside] in Hz |- *; tauto);
+              intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto);
         let MU := fresh "MU" in let WM := fresh "WM" in let PR := fresh "PR" in
         destruct WX4 as (MU & WM & PR);
         transport_after_call rsegs m0 mw MU WM; clear MU WM PR
@@ -980,10 +988,10 @@ Proof.
       lazymatch type of WX4 with chg _ ?m0 _ =>
         assert (CHX2 : chg [(v + 40, v + 48); (q, q + 8)] m mw)
           by (eapply chg_trans; [exact CH2 | eapply chg_weaken; [|exact WX4]];
-              intros z Hz; cbn [outside] in Hz |- *; tauto);
+              intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto);
         assert (CHX3 : chg [(v + 40, v + 48); (q, q + 8); (q + 16, q + 20)] m mw)
           by (eapply chg_trans; [exact CH3 | eapply chg_weaken; [|exact WX4]];
-              intros z Hz; cbn [outside] in Hz |- *; tauto);
+              intros z Hz; cbn [outside] in Hz |- *; clear - Hz; tauto);
         let MU := fresh "MU" in let WM := fresh "WM" in let PR := fresh "PR" in
         destruct WX4 as (MU & WM & PR);
         transport_after_call rsegs m0 mw MU WM; clear MU WM PR

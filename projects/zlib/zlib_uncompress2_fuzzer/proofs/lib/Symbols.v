@@ -1,0 +1,1996 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the 926 Definitions made parse-only abbreviations, values unchanged; 2,744 names
+   added: 479 function and object symbols, 11 sections, 4 section ends, 4 load-segment bounds and 2,246 symbol plus
+   offset names; the header comment rewritten to match. *)
+(* Modified by Theorem Labs, 2026-12: made from projects/zlib/checksum_fuzzer/proofs/lib/Symbols.v, SHA-256
+   9075b31700aba6c87901955828d1b7ccceb3b7d05266f45141c75b199e512bb6; header comment; names for the unpatched programs;
+   this target's addresses; names that it needs beside the first target's; no name for a function that it does not have;
+   the sentence on the names has no target's name; a name that holds an address says this target's symbol and offset; no
+   name that no file uses. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
+(** * zlib / zlib_uncompress2_fuzzer: the symbols the contracts' records use
+
+    The symbols the family records name (Link/Rec_<Build>.v), cut from the builds' full symbol tables. The addresses
+    come from the builds' symbol tables; f_<hex> is a function that no table names. It also holds names for the other
+    proofs, from the same tables and the builds' load segments: more symbols and sections, section ends, load-segment
+    bounds and symbols plus offsets. Each name is used in these proofs. Each program image has a module of its own
+    (Plain, Ubsan, Asan, AsanUbsan, Classifier), and so have the unpatched plain and UBSan programs (OrigPlain,
+    OrigUbsan; their names are found by comparing the code with that of the patched programs). [s_<name>] is the address
+    of the function or object <name>, each character of <name> other than a letter, a digit or [_] written [_]; the
+    module [Sec] names the allocated sections the same way, less the leading [.]. [Sec.e_<section>] is the end of a
+    section: its start plus its size. The module [Seg] names load-segment bounds, rounded out to 4 KiB pages: [Seg.top]
+    is the end of the last load segment and [Seg.lo_<n>] the start of load segment <n> (from 0, in program-header
+    order); [Seg.text], [Seg.rw] and [Seg.data] are the first pages of the program's code, of the memory that it writes,
+    and of what stays writable after the start-up. [s_<name>_p<hex>] (in [Sec] too) is [s_<name>] + 0x<hex>. [s_gp] is
+    the program's global pointer. Each name is an abbreviation, only for parsing, so a term written with it is the same
+    term as one written with its numeral. *)
+From Stdlib Require Import ZArith.
+
+Module Plain.
+(* The harness's buffer, zlib's allocation functions, and points inside the harness and zlib's functions. *)
+Abbreviation s__ZL6buffer := 0x32eb0%Z (only parsing).
+Abbreviation s_zcalloc := 0x17218%Z (only parsing).
+Abbreviation s_zcfree := 0x17228%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput_p2c := 0x14d98%Z (only parsing).
+Abbreviation s_uncompress2_p34 := 0x14f64%Z (only parsing).
+Abbreviation s_inflateInit__p60 := 0x1516c%Z (only parsing).
+Abbreviation s_updatewindow_p4c := 0x1706c%Z (only parsing).
+Abbreviation s_updatewindow_p50 := 0x17070%Z (only parsing).
+Abbreviation s_inflateEnd_p68 := 0x171e4%Z (only parsing).
+Abbreviation s_inflateEnd_p6c := 0x171e8%Z (only parsing).
+Abbreviation s_inflateEnd_p80 := 0x171fc%Z (only parsing).
+Abbreviation s_inflateEnd_p84 := 0x17200%Z (only parsing).
+Abbreviation s_crc_table := 0x10fe0%Z (only parsing).
+Abbreviation s_gp := 0x10800%Z (only parsing).
+Abbreviation s_crc_braid_table := 0x113e0%Z (only parsing).
+Abbreviation s___malloc_size_classes := 0x1245c%Z (only parsing).
+Abbreviation s_small_cnt_tab := 0x124bc%Z (only parsing).
+Abbreviation s_med_cnt_tab := 0x124d7%Z (only parsing).
+Abbreviation s_states := 0x12624%Z (only parsing).
+Abbreviation s_xdigits := 0x127f4%Z (only parsing).
+Abbreviation s___EH_FRAME_LIST_END__ := 0x131f8%Z (only parsing).
+Abbreviation s__start_c := 0x1479c%Z (only parsing).
+Abbreviation s___do_init := 0x147c8%Z (only parsing).
+Abbreviation s___do_fini := 0x1483c%Z (only parsing).
+Abbreviation s_main := 0x148cc%Z (only parsing).
+Abbreviation s_target_alloc_init := 0x14b90%Z (only parsing).
+Abbreviation s_target_alloc_count := 0x14b94%Z (only parsing).
+Abbreviation s_target_run := 0x14b9c%Z (only parsing).
+Abbreviation s_oft_exit_guard := 0x14cf4%Z (only parsing).
+Abbreviation s_emit_printf := 0x14d24%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput := 0x14d6c%Z (only parsing).
+Abbreviation s_crc32_z := 0x17d38%Z (only parsing).
+Abbreviation s_crc32 := 0x1839c%Z (only parsing).
+Abbreviation s_adler32_z := 0x17230%Z (only parsing).
+Abbreviation s_adler32 := 0x175f4%Z (only parsing).
+Abbreviation s__init := 0x18904%Z (only parsing).
+Abbreviation s___init_libc := 0x18908%Z (only parsing).
+Abbreviation s___libc_start_init := 0x18b34%Z (only parsing).
+Abbreviation s___libc_start_main := 0x18b80%Z (only parsing).
+Abbreviation s_libc_start_main_stage2 := 0x18be0%Z (only parsing).
+Abbreviation s_libc_start_main_stage2_p44 := 0x18c24%Z (only parsing).
+Abbreviation s_static_init_tls := 0x18c28%Z (only parsing).
+Abbreviation s__Exit := 0x19130%Z (only parsing).
+Abbreviation s___funcs_on_exit := 0x18ed8%Z (only parsing).
+Abbreviation s___cxa_finalize := 0x18fa0%Z (only parsing).
+Abbreviation s_atexit := 0x18fa4%Z (only parsing).
+Abbreviation s_call := 0x19068%Z (only parsing).
+Abbreviation s__fini := 0x1906c%Z (only parsing).
+Abbreviation s___libc_exit_fini := 0x19070%Z (only parsing).
+Abbreviation s_exit := 0x190bc%Z (only parsing).
+Abbreviation s_open := 0x1914c%Z (only parsing).
+Abbreviation s___init_ssp := 0x19230%Z (only parsing).
+Abbreviation s___stack_chk_fail_local := 0x19290%Z (only parsing).
+Abbreviation s___syscall_ret := 0x19298%Z (only parsing).
+Abbreviation s____errno_location := 0x192d0%Z (only parsing).
+Abbreviation s_free := 0x192dc%Z (only parsing).
+Abbreviation s___libc_calloc := 0x192e0%Z (only parsing).
+Abbreviation s___libc_malloc := 0x19418%Z (only parsing).
+Abbreviation s_malloc := 0x1941c%Z (only parsing).
+Abbreviation s___libc_free := 0x19420%Z (only parsing).
+Abbreviation s_get_meta := 0x195ec%Z (only parsing).
+Abbreviation s_nontrivial_free := 0x196fc%Z (only parsing).
+Abbreviation s___malloc_alloc_meta := 0x19ad4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_pb4 := 0x19b88%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p108 := 0x19bdc%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p12c := 0x19c00%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p168 := 0x19c3c%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p18c := 0x19c60%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1b8 := 0x19c8c%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1e4 := 0x19cb8%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p218 := 0x19cec%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2a8 := 0x19d7c%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2b8 := 0x19d8c%Z (only parsing).
+Abbreviation s___libc_malloc_impl := 0x19dac%Z (only parsing).
+Abbreviation s_alloc_slot := 0x1a11c%Z (only parsing).
+Abbreviation s_alloc_slot_pc8 := 0x1a1e4%Z (only parsing).
+Abbreviation s_alloc_slot_pf4 := 0x1a210%Z (only parsing).
+Abbreviation s_alloc_slot_p11c := 0x1a238%Z (only parsing).
+Abbreviation s_alloc_slot_p128 := 0x1a244%Z (only parsing).
+Abbreviation s_alloc_slot_p1a0 := 0x1a2bc%Z (only parsing).
+Abbreviation s_alloc_slot_p1e0 := 0x1a2fc%Z (only parsing).
+Abbreviation s_alloc_slot_p1f8 := 0x1a314%Z (only parsing).
+Abbreviation s_alloc_slot_p204 := 0x1a320%Z (only parsing).
+Abbreviation s_alloc_slot_p2cc := 0x1a3e8%Z (only parsing).
+Abbreviation s_alloc_slot_p310 := 0x1a42c%Z (only parsing).
+Abbreviation s_alloc_slot_p3e0 := 0x1a4fc%Z (only parsing).
+Abbreviation s_alloc_slot_p3e4 := 0x1a500%Z (only parsing).
+Abbreviation s_alloc_slot_p458 := 0x1a574%Z (only parsing).
+Abbreviation s_alloc_slot_p6b0 := 0x1a7cc%Z (only parsing).
+Abbreviation s_enframe := 0x1a9c0%Z (only parsing).
+Abbreviation s___malloc_allzerop := 0x1ab10%Z (only parsing).
+Abbreviation s___vm_wait := 0x1ac88%Z (only parsing).
+Abbreviation s___mmap := 0x1ac8c%Z (only parsing).
+Abbreviation s___mprotect := 0x1ad78%Z (only parsing).
+Abbreviation s___munmap := 0x1adc0%Z (only parsing).
+Abbreviation s_fflush_unlocked := 0x1ae08%Z (only parsing).
+Abbreviation s___lockfile := 0x1af78%Z (only parsing).
+Abbreviation s___unlockfile := 0x1b074%Z (only parsing).
+Abbreviation s_fprintf := 0x1b0d4%Z (only parsing).
+Abbreviation s___fwritex := 0x1b138%Z (only parsing).
+Abbreviation s_fwrite_unlocked := 0x1b270%Z (only parsing).
+Abbreviation s___towrite := 0x1b328%Z (only parsing).
+Abbreviation s___stdio_exit := 0x1b37c%Z (only parsing).
+Abbreviation s___ofl_lock := 0x1b520%Z (only parsing).
+Abbreviation s___aio_close := 0x1b55c%Z (only parsing).
+Abbreviation s___stdio_close := 0x1b560%Z (only parsing).
+Abbreviation s___stdio_write := 0x1b58c%Z (only parsing).
+Abbreviation s___stdio_seek := 0x1b71c%Z (only parsing).
+Abbreviation s___stdout_write := 0x1b724%Z (only parsing).
+Abbreviation s_vfprintf := 0x1b7c4%Z (only parsing).
+Abbreviation s_printf_core := 0x1b974%Z (only parsing).
+Abbreviation s_pop_arg := 0x1c7a4%Z (only parsing).
+Abbreviation s_pad := 0x1c8d8%Z (only parsing).
+Abbreviation s_fmt_fp := 0x1c9ac%Z (only parsing).
+Abbreviation s_strerror := 0x1e074%Z (only parsing).
+Abbreviation s_wctomb := 0x1e0b8%Z (only parsing).
+Abbreviation s___extenddftf2 := 0x1e208%Z (only parsing).
+Abbreviation s___signbitl := 0x1e398%Z (only parsing).
+Abbreviation s___fpclassifyl := 0x1e3a0%Z (only parsing).
+Abbreviation s_frexpl := 0x1e3e4%Z (only parsing).
+Abbreviation s___cmptf2 := 0x1e4bc%Z (only parsing).
+Abbreviation s___multf3 := 0x1e584%Z (only parsing).
+Abbreviation s___floatsitf := 0x1ec84%Z (only parsing).
+Abbreviation s_scalbn := 0x1ed8c%Z (only parsing).
+Abbreviation s___subtf3 := 0x1ee24%Z (only parsing).
+Abbreviation s___addtf3 := 0x1ee34%Z (only parsing).
+Abbreviation s___fixunstfsi := 0x1f63c%Z (only parsing).
+Abbreviation s___floatunsitf := 0x1f6d0%Z (only parsing).
+Abbreviation s___fixtfsi := 0x1f7bc%Z (only parsing).
+Abbreviation s___divtf3 := 0x1f864%Z (only parsing).
+Abbreviation s_vprintf := 0x20168%Z (only parsing).
+Abbreviation s_memcpy := 0x20184%Z (only parsing).
+Abbreviation s_memset := 0x20588%Z (only parsing).
+Abbreviation s_strnlen := 0x20680%Z (only parsing).
+Abbreviation s_memchr := 0x206c4%Z (only parsing).
+Abbreviation s___lock := 0x20790%Z (only parsing).
+Abbreviation s___unlock := 0x20a18%Z (only parsing).
+Abbreviation s___syscall_cp_c := 0x20a8c%Z (only parsing).
+Abbreviation s___syscall_cp := 0x20ab0%Z (only parsing).
+Abbreviation s__exit := 0x20ac0%Z (only parsing).
+Abbreviation s_close := 0x20acc%Z (only parsing).
+Abbreviation s___lseek := 0x20b20%Z (only parsing).
+Abbreviation s_read := 0x20b2c%Z (only parsing).
+Abbreviation s___init := 0x21b60%Z (only parsing).
+Abbreviation s___fini := 0x21b68%Z (only parsing).
+Abbreviation s_stderr := 0x21b70%Z (only parsing).
+Abbreviation s___dso_handle := 0x22c18%Z (only parsing).
+Abbreviation s_oft_argc := 0x22c28%Z (only parsing).
+Abbreviation s___stderr_used := 0x22d28%Z (only parsing).
+Abbreviation s___stdout_FILE := 0x22d30%Z (only parsing).
+Abbreviation s___stdout_used := 0x22e18%Z (only parsing).
+Abbreviation s___do_init___initialized := 0x22e30%Z (only parsing).
+Abbreviation s___do_fini___finalized := 0x22e78%Z (only parsing).
+Abbreviation s_read_stage := 0x22e79%Z (only parsing).
+Abbreviation s_target_run_initialized := 0x32e80%Z (only parsing).
+Abbreviation s_oft_in_callback := 0x32e84%Z (only parsing).
+Abbreviation s____environ := 0x72eb0%Z (only parsing).
+Abbreviation s_finished_atexit := 0x92fc0%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x931e0%Z (only parsing).
+Abbreviation s___stack_chk_guard := 0x931e8%Z (only parsing).
+Abbreviation s___sysinfo := 0x931f0%Z (only parsing).
+Abbreviation s___progname := 0x931f8%Z (only parsing).
+Abbreviation s___progname_full := 0x93200%Z (only parsing).
+Abbreviation s___libc := 0x93208%Z (only parsing).
+Abbreviation s___libc_p1 := 0x93209%Z (only parsing).
+Abbreviation s___libc_p2 := 0x9320a%Z (only parsing).
+Abbreviation s___libc_p3 := 0x9320b%Z (only parsing).
+Abbreviation s___libc_p4 := 0x9320c%Z (only parsing).
+Abbreviation s___libc_p5 := 0x9320d%Z (only parsing).
+Abbreviation s___libc_p6 := 0x9320e%Z (only parsing).
+Abbreviation s___libc_p7 := 0x9320f%Z (only parsing).
+Abbreviation s___libc_p8 := 0x93210%Z (only parsing).
+Abbreviation s___libc_p30 := 0x93238%Z (only parsing).
+Abbreviation s___hwcap := 0x93270%Z (only parsing).
+Abbreviation s___malloc_lock := 0x93278%Z (only parsing).
+Abbreviation s___malloc_context := 0x93280%Z (only parsing).
+Abbreviation s___malloc_replaced := 0x93620%Z (only parsing).
+Abbreviation s___stdin_used := 0x93628%Z (only parsing).
+Abbreviation s_ofl_lock := 0x93630%Z (only parsing).
+Abbreviation s_builtin_tls := 0x72eb8%Z (only parsing).
+Abbreviation s_builtin_tls_p24 := 0x72edc%Z (only parsing).
+Abbreviation s_builtin_tls_p28 := 0x72ee0%Z (only parsing).
+Abbreviation s_builtin_tls_p78 := 0x72f30%Z (only parsing).
+Abbreviation s_builtin_tls_pc8 := 0x72f80%Z (only parsing).
+Abbreviation s_builtin_tls_pd8 := 0x72f90%Z (only parsing).
+Abbreviation s___thread_list_lock := 0x92f88%Z (only parsing).
+Abbreviation s_main_tls := 0x92f90%Z (only parsing).
+Abbreviation s_ofl_head := 0x93638%Z (only parsing).
+Module Sec.
+Abbreviation s_rodata := 0x10298%Z (only parsing).
+Abbreviation s_rodata_p21a4 := 0x1243c%Z (only parsing).
+Abbreviation s_text := 0x14780%Z (only parsing).
+Abbreviation s_got := 0x21b80%Z (only parsing).
+Abbreviation s_data := 0x22c18%Z (only parsing).
+Abbreviation s_bss := 0x22e30%Z (only parsing).
+Abbreviation s_bss_p10060 := 0x32e90%Z (only parsing).
+Abbreviation s_bss_p70818 := 0x93648%Z (only parsing).
+Abbreviation s_bss_p70820 := 0x93650%Z (only parsing).
+Abbreviation e_bss := 0x93a50%Z (only parsing).
+End Sec.
+Module Seg.
+Abbreviation text := 0x14000%Z (only parsing).
+Abbreviation rw := 0x21000%Z (only parsing).
+Abbreviation data := 0x22000%Z (only parsing).
+Abbreviation top := 0x94000%Z (only parsing).
+End Seg.
+End Plain.
+
+Module Ubsan.
+(* The harness's buffer, zlib's allocation functions, and points inside the harness and zlib's functions. *)
+Abbreviation s__ZL6buffer := 0x341a0%Z (only parsing).
+Abbreviation s_zcalloc := 0x17d88%Z (only parsing).
+Abbreviation s_zcfree := 0x17d98%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput_p2c := 0x14dc8%Z (only parsing).
+Abbreviation s_uncompress2_p4c := 0x14fc0%Z (only parsing).
+Abbreviation s_inflateInit__p6c := 0x151dc%Z (only parsing).
+Abbreviation s_updatewindow_p6c := 0x17b84%Z (only parsing).
+Abbreviation s_updatewindow_p70 := 0x17b88%Z (only parsing).
+Abbreviation s_inflateEnd_p74 := 0x17d50%Z (only parsing).
+Abbreviation s_inflateEnd_p78 := 0x17d54%Z (only parsing).
+Abbreviation s_inflateEnd_p8c := 0x17d68%Z (only parsing).
+Abbreviation s_inflateEnd_p90 := 0x17d6c%Z (only parsing).
+Abbreviation s_crc_table := 0x10fe0%Z (only parsing).
+Abbreviation s_gp := 0x10800%Z (only parsing).
+Abbreviation s_crc_braid_table := 0x113e0%Z (only parsing).
+Abbreviation s___malloc_size_classes := 0x1245c%Z (only parsing).
+Abbreviation s_small_cnt_tab := 0x124bc%Z (only parsing).
+Abbreviation s_med_cnt_tab := 0x124d7%Z (only parsing).
+Abbreviation s_states := 0x12624%Z (only parsing).
+Abbreviation s_xdigits := 0x127f4%Z (only parsing).
+Abbreviation s___EH_FRAME_LIST_END__ := 0x131f8%Z (only parsing).
+Abbreviation s__start_c := 0x147cc%Z (only parsing).
+Abbreviation s___do_init := 0x147f8%Z (only parsing).
+Abbreviation s___do_fini := 0x1486c%Z (only parsing).
+Abbreviation s_main := 0x148fc%Z (only parsing).
+Abbreviation s_target_alloc_init := 0x14bc0%Z (only parsing).
+Abbreviation s_target_alloc_count := 0x14bc4%Z (only parsing).
+Abbreviation s_target_run := 0x14bcc%Z (only parsing).
+Abbreviation s_oft_exit_guard := 0x14d24%Z (only parsing).
+Abbreviation s_emit_printf := 0x14d54%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput := 0x14d9c%Z (only parsing).
+Abbreviation s_crc32_z := 0x18c14%Z (only parsing).
+Abbreviation s_crc32 := 0x19390%Z (only parsing).
+Abbreviation s_adler32_z := 0x17da0%Z (only parsing).
+Abbreviation s_adler32 := 0x182d0%Z (only parsing).
+Abbreviation s__init := 0x19bf0%Z (only parsing).
+Abbreviation s___init_libc := 0x19bf4%Z (only parsing).
+Abbreviation s___libc_start_init := 0x19e20%Z (only parsing).
+Abbreviation s___libc_start_main := 0x19e6c%Z (only parsing).
+Abbreviation s_libc_start_main_stage2 := 0x19ecc%Z (only parsing).
+Abbreviation s_libc_start_main_stage2_p44 := 0x19f10%Z (only parsing).
+Abbreviation s_static_init_tls := 0x19f14%Z (only parsing).
+Abbreviation s__Exit := 0x1a41c%Z (only parsing).
+Abbreviation s___funcs_on_exit := 0x1a1c4%Z (only parsing).
+Abbreviation s___cxa_finalize := 0x1a28c%Z (only parsing).
+Abbreviation s_atexit := 0x1a290%Z (only parsing).
+Abbreviation s_call := 0x1a354%Z (only parsing).
+Abbreviation s__fini := 0x1a358%Z (only parsing).
+Abbreviation s___libc_exit_fini := 0x1a35c%Z (only parsing).
+Abbreviation s_exit := 0x1a3a8%Z (only parsing).
+Abbreviation s_open := 0x1a438%Z (only parsing).
+Abbreviation s___init_ssp := 0x1a51c%Z (only parsing).
+Abbreviation s___stack_chk_fail_local := 0x1a57c%Z (only parsing).
+Abbreviation s___syscall_ret := 0x1a584%Z (only parsing).
+Abbreviation s____errno_location := 0x1a5bc%Z (only parsing).
+Abbreviation s_free := 0x1a5c8%Z (only parsing).
+Abbreviation s___libc_calloc := 0x1a5cc%Z (only parsing).
+Abbreviation s___libc_malloc := 0x1a704%Z (only parsing).
+Abbreviation s_malloc := 0x1a708%Z (only parsing).
+Abbreviation s___libc_free := 0x1a70c%Z (only parsing).
+Abbreviation s_get_meta := 0x1a8d8%Z (only parsing).
+Abbreviation s_nontrivial_free := 0x1a9e8%Z (only parsing).
+Abbreviation s___malloc_alloc_meta := 0x1adc0%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_pb4 := 0x1ae74%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p108 := 0x1aec8%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p12c := 0x1aeec%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p168 := 0x1af28%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p18c := 0x1af4c%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1b8 := 0x1af78%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1e4 := 0x1afa4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p218 := 0x1afd8%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2a8 := 0x1b068%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2b8 := 0x1b078%Z (only parsing).
+Abbreviation s___libc_malloc_impl := 0x1b098%Z (only parsing).
+Abbreviation s_alloc_slot := 0x1b408%Z (only parsing).
+Abbreviation s_alloc_slot_pc8 := 0x1b4d0%Z (only parsing).
+Abbreviation s_alloc_slot_pf4 := 0x1b4fc%Z (only parsing).
+Abbreviation s_alloc_slot_p11c := 0x1b524%Z (only parsing).
+Abbreviation s_alloc_slot_p128 := 0x1b530%Z (only parsing).
+Abbreviation s_alloc_slot_p1a0 := 0x1b5a8%Z (only parsing).
+Abbreviation s_alloc_slot_p1e0 := 0x1b5e8%Z (only parsing).
+Abbreviation s_alloc_slot_p1f8 := 0x1b600%Z (only parsing).
+Abbreviation s_alloc_slot_p204 := 0x1b60c%Z (only parsing).
+Abbreviation s_alloc_slot_p2cc := 0x1b6d4%Z (only parsing).
+Abbreviation s_alloc_slot_p310 := 0x1b718%Z (only parsing).
+Abbreviation s_alloc_slot_p3e0 := 0x1b7e8%Z (only parsing).
+Abbreviation s_alloc_slot_p3e4 := 0x1b7ec%Z (only parsing).
+Abbreviation s_alloc_slot_p458 := 0x1b860%Z (only parsing).
+Abbreviation s_alloc_slot_p6b0 := 0x1bab8%Z (only parsing).
+Abbreviation s_enframe := 0x1bcac%Z (only parsing).
+Abbreviation s___malloc_allzerop := 0x1bdfc%Z (only parsing).
+Abbreviation s___vm_wait := 0x1bf74%Z (only parsing).
+Abbreviation s___mmap := 0x1bf78%Z (only parsing).
+Abbreviation s___mprotect := 0x1c064%Z (only parsing).
+Abbreviation s___munmap := 0x1c0ac%Z (only parsing).
+Abbreviation s_fflush_unlocked := 0x1c0f4%Z (only parsing).
+Abbreviation s___lockfile := 0x1c264%Z (only parsing).
+Abbreviation s___unlockfile := 0x1c360%Z (only parsing).
+Abbreviation s_fprintf := 0x1c3c0%Z (only parsing).
+Abbreviation s___fwritex := 0x1c424%Z (only parsing).
+Abbreviation s_fwrite_unlocked := 0x1c55c%Z (only parsing).
+Abbreviation s___towrite := 0x1c614%Z (only parsing).
+Abbreviation s___stdio_exit := 0x1c668%Z (only parsing).
+Abbreviation s___ofl_lock := 0x1c80c%Z (only parsing).
+Abbreviation s___aio_close := 0x1c848%Z (only parsing).
+Abbreviation s___stdio_close := 0x1c84c%Z (only parsing).
+Abbreviation s___stdio_write := 0x1c878%Z (only parsing).
+Abbreviation s___stdio_seek := 0x1ca08%Z (only parsing).
+Abbreviation s___stdout_write := 0x1ca10%Z (only parsing).
+Abbreviation s_vfprintf := 0x1cab0%Z (only parsing).
+Abbreviation s_printf_core := 0x1cc60%Z (only parsing).
+Abbreviation s_pop_arg := 0x1da90%Z (only parsing).
+Abbreviation s_pad := 0x1dbc4%Z (only parsing).
+Abbreviation s_fmt_fp := 0x1dc98%Z (only parsing).
+Abbreviation s_strerror := 0x1f360%Z (only parsing).
+Abbreviation s_wctomb := 0x1f3a4%Z (only parsing).
+Abbreviation s___extenddftf2 := 0x1f4f4%Z (only parsing).
+Abbreviation s___signbitl := 0x1f684%Z (only parsing).
+Abbreviation s___fpclassifyl := 0x1f68c%Z (only parsing).
+Abbreviation s_frexpl := 0x1f6d0%Z (only parsing).
+Abbreviation s___cmptf2 := 0x1f7a8%Z (only parsing).
+Abbreviation s___multf3 := 0x1f870%Z (only parsing).
+Abbreviation s___floatsitf := 0x1ff70%Z (only parsing).
+Abbreviation s_scalbn := 0x20078%Z (only parsing).
+Abbreviation s___subtf3 := 0x20110%Z (only parsing).
+Abbreviation s___addtf3 := 0x20120%Z (only parsing).
+Abbreviation s___fixunstfsi := 0x20928%Z (only parsing).
+Abbreviation s___floatunsitf := 0x209bc%Z (only parsing).
+Abbreviation s___fixtfsi := 0x20aa8%Z (only parsing).
+Abbreviation s___divtf3 := 0x20b50%Z (only parsing).
+Abbreviation s_vprintf := 0x21454%Z (only parsing).
+Abbreviation s_memcpy := 0x21470%Z (only parsing).
+Abbreviation s_memset := 0x21874%Z (only parsing).
+Abbreviation s_strnlen := 0x2196c%Z (only parsing).
+Abbreviation s_memchr := 0x219b0%Z (only parsing).
+Abbreviation s___lock := 0x21a7c%Z (only parsing).
+Abbreviation s___unlock := 0x21d04%Z (only parsing).
+Abbreviation s___syscall_cp_c := 0x21d78%Z (only parsing).
+Abbreviation s___syscall_cp := 0x21d9c%Z (only parsing).
+Abbreviation s__exit := 0x21dac%Z (only parsing).
+Abbreviation s_close := 0x21db8%Z (only parsing).
+Abbreviation s___lseek := 0x21e0c%Z (only parsing).
+Abbreviation s_read := 0x21e18%Z (only parsing).
+Abbreviation s___init := 0x22e50%Z (only parsing).
+Abbreviation s___fini := 0x22e58%Z (only parsing).
+Abbreviation s_stderr := 0x22e60%Z (only parsing).
+Abbreviation s___dso_handle := 0x23f08%Z (only parsing).
+Abbreviation s_oft_argc := 0x23f18%Z (only parsing).
+Abbreviation s___stderr_used := 0x24018%Z (only parsing).
+Abbreviation s___stdout_FILE := 0x24020%Z (only parsing).
+Abbreviation s___stdout_used := 0x24108%Z (only parsing).
+Abbreviation s___do_init___initialized := 0x24120%Z (only parsing).
+Abbreviation s___do_fini___finalized := 0x24168%Z (only parsing).
+Abbreviation s_read_stage := 0x24169%Z (only parsing).
+Abbreviation s_target_run_initialized := 0x34170%Z (only parsing).
+Abbreviation s_oft_in_callback := 0x34174%Z (only parsing).
+Abbreviation s____environ := 0x741a0%Z (only parsing).
+Abbreviation s_finished_atexit := 0x942b0%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x944d0%Z (only parsing).
+Abbreviation s___stack_chk_guard := 0x944d8%Z (only parsing).
+Abbreviation s___sysinfo := 0x944e0%Z (only parsing).
+Abbreviation s___progname := 0x944e8%Z (only parsing).
+Abbreviation s___progname_full := 0x944f0%Z (only parsing).
+Abbreviation s___libc := 0x944f8%Z (only parsing).
+Abbreviation s___libc_p1 := 0x944f9%Z (only parsing).
+Abbreviation s___libc_p2 := 0x944fa%Z (only parsing).
+Abbreviation s___libc_p3 := 0x944fb%Z (only parsing).
+Abbreviation s___libc_p4 := 0x944fc%Z (only parsing).
+Abbreviation s___libc_p5 := 0x944fd%Z (only parsing).
+Abbreviation s___libc_p6 := 0x944fe%Z (only parsing).
+Abbreviation s___libc_p7 := 0x944ff%Z (only parsing).
+Abbreviation s___libc_p8 := 0x94500%Z (only parsing).
+Abbreviation s___libc_p30 := 0x94528%Z (only parsing).
+Abbreviation s___libc_p38 := 0x94530%Z (only parsing).
+Abbreviation s___hwcap := 0x94560%Z (only parsing).
+Abbreviation s___malloc_lock := 0x94568%Z (only parsing).
+Abbreviation s___malloc_context := 0x94570%Z (only parsing).
+Abbreviation s___malloc_replaced := 0x94910%Z (only parsing).
+Abbreviation s___stdin_used := 0x94918%Z (only parsing).
+Abbreviation s_ofl_lock := 0x94920%Z (only parsing).
+Abbreviation s_ofl_head := 0x94928%Z (only parsing).
+Module Sec.
+Abbreviation s_bss_p10060 := 0x34180%Z (only parsing).
+Abbreviation s_rodata := 0x10298%Z (only parsing).
+Abbreviation s_rodata_p21a4 := 0x1243c%Z (only parsing).
+Abbreviation s_text := 0x147b0%Z (only parsing).
+Abbreviation s_got := 0x22e70%Z (only parsing).
+Abbreviation s_data := 0x23f08%Z (only parsing).
+Abbreviation s_data_p28 := 0x23f30%Z (only parsing).
+Abbreviation s_data_p208 := 0x24110%Z (only parsing).
+Abbreviation s_bss := 0x24120%Z (only parsing).
+Abbreviation s_bss_p1 := 0x24121%Z (only parsing).
+Abbreviation s_bss_p70818 := 0x94938%Z (only parsing).
+Abbreviation s_bss_p70820 := 0x94940%Z (only parsing).
+Abbreviation e_bss := 0x94d40%Z (only parsing).
+End Sec.
+Module Seg.
+Abbreviation text := 0x14000%Z (only parsing).
+Abbreviation rw := 0x22000%Z (only parsing).
+Abbreviation data := 0x23000%Z (only parsing).
+Abbreviation top := 0x95000%Z (only parsing).
+End Seg.
+End Ubsan.
+
+Module Asan.
+(* The harness's static buffer. *)
+Abbreviation s__ZL6buffer := 0x60af40%Z (only parsing).
+Abbreviation s_crc_table := 0x22da0%Z (only parsing).
+Abbreviation s_crc_braid_table := 0x232a0%Z (only parsing).
+Abbreviation s_states := 0x28228%Z (only parsing).
+Abbreviation s_xdigits := 0x283f8%Z (only parsing).
+Abbreviation s___do_fini := 0x3c00c%Z (only parsing).
+Abbreviation s__ZN6__asan9asan_freeEPvPN11__sanitizer18BufferedStackTraceENS_9AllocTypeE := 0x3ce58%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator10DeallocateEPvmmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeE :=
+  0x3ce80%Z (only parsing).
+Abbreviation s__ZN6__asan11asan_mallocEmPN11__sanitizer18BufferedStackTraceE := 0x3d138%Z (only parsing).
+Abbreviation s__ZN6__asan11asan_mallocEmPN11__sanitizer18BufferedStackTraceE_p2c := 0x3d164%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator8AllocateEmmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeEb :=
+  0x3d194%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator8AllocateEmmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeEb_p2a0 :=
+  0x3d434%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE5DrainEPNS_15QuarantineCacheIS2_EES2_ :=
+  0x3ee60%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE7RecycleEmS2_ :=
+  0x3f004%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE12MergeBatchesEPS3_ :=
+  0x3f1e8%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE9DoRecycleEPNS_15QuarantineCacheIS2_EES2_
+  := 0x3f36c%Z (only parsing).
+Abbreviation s__ZNK6__asan18QuarantineCallback7RecycleEPNS_9AsanChunkE := 0x3f4a4%Z (only parsing).
+Abbreviation
+  s__ZNK11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE13GetBlockBeginEPKv
+  := 0x3f728%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer30SizeClassAllocator64LocalCacheINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEEE10DeallocateEPS6_mPv
+  := 0x3f8a8%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE10DeallocateEPNS_14AllocatorStatsEPv
+  := 0x3fa70%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE20EnsureFreeArraySpaceEPNS5_10RegionInfoEmm
+  := 0x40108%Z (only parsing).
+Abbreviation s__ZN11__sanitizer29SealedHangOnAllocationFailureEv_p24 := 0x40274%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator15QuarantineChunkEPNS_9AsanChunkEPvPN11__sanitizer18BufferedStackTraceE :=
+  0x413e0%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE3PutEPNS_15QuarantineCacheIS2_EES2_PS3_m
+  := 0x41558%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE3PutEPNS_15QuarantineCacheIS2_EES2_PS3_m_p1a4
+  := 0x416fc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE7EnqueueES2_Pvm :=
+  0x41708%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE7EnqueueES2_Pvm_p154 :=
+  0x4185c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE7EnqueueES2_Pvm_p190 :=
+  0x41898%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEENS_33LargeMmapAllocatorPtrArrayDynamicEE8AllocateEPNS_30SizeClassAllocator64LocalCacheIS6_EEmm
+  := 0x418ec%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEENS_33LargeMmapAllocatorPtrArrayDynamicEE8AllocateEPNS_30SizeClassAllocator64LocalCacheIS6_EEmm_p2b0
+  := 0x41b9c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE8AllocateEPNS_14AllocatorStatsEmm
+  := 0x41bc4%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer30SizeClassAllocator64LocalCacheINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEEE6RefillEPNS7_8PerClassEPS6_m
+  := 0x4203c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE16GetFromAllocatorEPNS_14AllocatorStatsEmPjm
+  := 0x4213c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE17PopulateFreeArrayEPNS_14AllocatorStatsEmPNS5_10RegionInfoEm
+  := 0x42444%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE17PopulateFreeArrayEPNS_14AllocatorStatsEmPNS5_10RegionInfoEm_p1bc
+  := 0x42600%Z (only parsing).
+Abbreviation s__ZN6__asanL10RZSize2LogEj := 0x427b4%Z (only parsing).
+Abbreviation s__ZN6__asan18AddressDescriptionC1Emmb := 0x44b4c%Z (only parsing).
+Abbreviation s__ZN6__asan12ErrorGenericC1Ejmmmmbm := 0x46c18%Z (only parsing).
+Abbreviation s__ZN6__asan9FakeStack14HandleNoReturnEv := 0x48678%Z (only parsing).
+Abbreviation s__ZN6__asanL12ReportGlobalERK13__asan_globalPKc := 0x4a1bc%Z (only parsing).
+Abbreviation s___asan_register_globals := 0x4a4f0%Z (only parsing).
+Abbreviation s___asan_register_globals_pd0 := 0x4a5c0%Z (only parsing).
+Abbreviation s___asan_unregister_globals := 0x4b30c%Z (only parsing).
+Abbreviation s___asan_register_elf_globals_p38 := 0x4b910%Z (only parsing).
+Abbreviation s___asan_unregister_elf_globals := 0x4b944%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer12DenseMapBaseINS_8DenseMapImNS_13IntrusiveListIN6__asan14GlobalListNodeEEENS_12DenseMapInfoImEENS_6detail12DenseMapPairImS5_EEEEmS5_S7_SA_E16FindAndConstructERKm
+  := 0x4c5a4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer19RoundUpToPowerOfTwoEm := 0x4cd18%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer12DenseMapBaseINS_8DenseMapIPKcNS_13IntrusiveListIN6__asan13DynInitGlobalEEENS_12DenseMapInfoIS3_EENS_6detail12DenseMapPairIS3_S7_EEEES3_S7_S9_SC_E16FindAndConstructERKS3_
+  := 0x4cfb4%Z (only parsing).
+Abbreviation s___interceptor_trampoline_strnlen := 0x4d9a0%Z (only parsing).
+Abbreviation s___interceptor_trampoline_memchr := 0x4d9b4%Z (only parsing).
+Abbreviation s___interceptor_trampoline_frexpl := 0x4d9b8%Z (only parsing).
+Abbreviation s___interceptor_trampoline_read := 0x4d9bc%Z (only parsing).
+Abbreviation s___interceptor_trampoline_fwrite := 0x4d9c0%Z (only parsing).
+Abbreviation s___interceptor_trampoline_vprintf := 0x4d9cc%Z (only parsing).
+Abbreviation s___interceptor_trampoline_vfprintf := 0x4d9d0%Z (only parsing).
+Abbreviation s___interceptor_trampoline_fprintf := 0x4d9d8%Z (only parsing).
+Abbreviation s___interceptor_trampoline_wctomb := 0x4d9e8%Z (only parsing).
+Abbreviation s___interceptor_trampoline_strerror := 0x4d9ec%Z (only parsing).
+Abbreviation s___interceptor_trampoline__exit := 0x4d9f0%Z (only parsing).
+Abbreviation s___interceptor_trampoline_fflush := 0x4d9fc%Z (only parsing).
+Abbreviation s____interceptor_strnlen := 0x4dcc4%Z (only parsing).
+Abbreviation s____interceptor_memchr := 0x4f17c%Z (only parsing).
+Abbreviation s____interceptor_read := 0x4f6c4%Z (only parsing).
+Abbreviation s____interceptor_fwrite := 0x4f934%Z (only parsing).
+Abbreviation s____interceptor_vprintf := 0x5028c%Z (only parsing).
+Abbreviation s__ZL13printf_commonPvPKcS_ := 0x50328%Z (only parsing).
+Abbreviation s____interceptor_vfprintf := 0x50df0%Z (only parsing).
+Abbreviation s____interceptor_fprintf := 0x511bc%Z (only parsing).
+Abbreviation s__ZL21format_get_value_sizecPKcb := 0x5354c%Z (only parsing).
+Abbreviation s___interceptor_trampoline_memset := 0x5d0c4%Z (only parsing).
+Abbreviation s___interceptor_trampoline_memcpy := 0x5d0cc%Z (only parsing).
+Abbreviation s____interceptor_memset := 0x5d7ac%Z (only parsing).
+Abbreviation s____interceptor_memcpy := 0x5df5c%Z (only parsing).
+Abbreviation s___interceptor_trampoline_free := 0x5e8e0%Z (only parsing).
+Abbreviation s___interceptor_trampoline_malloc := 0x5e8e4%Z (only parsing).
+Abbreviation s____interceptor_free := 0x5e8f0%Z (only parsing).
+Abbreviation s____interceptor_free_p138 := 0x5ea28%Z (only parsing).
+Abbreviation s____interceptor_free_p1a8 := 0x5ea98%Z (only parsing).
+Abbreviation s____interceptor_malloc := 0x5eac0%Z (only parsing).
+Abbreviation s____interceptor_malloc_pc8 := 0x5eb88%Z (only parsing).
+Abbreviation s____interceptor_malloc_p134 := 0x5ebf4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14DlSymAllocatorI10DlsymAllocE8AllocateEmm := 0x5ec1c%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer11TwoLevelMapIhLy32768ELy4096ENS_21LocalAddressSpaceViewEE6CreateEm :=
+  0x5f164%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator32INS_4AP32EEENS_32LargeMmapAllocatorPtrArrayStaticEE24GetActuallyAllocatedSizeEPv
+  := 0x5f264%Z (only parsing).
+Abbreviation s__ZN6__asan15CanPoisonMemoryEv := 0x5fbf0%Z (only parsing).
+Abbreviation s__ZN6__asan12PoisonShadowEmmh := 0x5fc04%Z (only parsing).
+Abbreviation s___asan_region_is_poisoned := 0x6058c%Z (only parsing).
+Abbreviation s__ZN6__asan22PlatformUnpoisonStacksEv := 0x60c00%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanTSDGetEv := 0x60d6c%Z (only parsing).
+Abbreviation s__ZN6__asan19ScopedInErrorReportD2Ev := 0x61a08%Z (only parsing).
+Abbreviation s__ZN6__asan16ReportDoubleFreeEmPN11__sanitizer18BufferedStackTraceE := 0x61f5c%Z (only parsing).
+Abbreviation s__ZN6__asan27ReportNewDeleteTypeMismatchEmmmPN11__sanitizer18BufferedStackTraceE :=
+  0x621ec%Z (only parsing).
+Abbreviation s__ZN6__asan21ReportFreeNotMallocedEmPN11__sanitizer18BufferedStackTraceE := 0x62468%Z (only parsing).
+Abbreviation s__ZN6__asan23ReportAllocTypeMismatchEmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeES3_ :=
+  0x626d4%Z (only parsing).
+Abbreviation s__ZN6__asan26ReportAllocationSizeTooBigEmmmPN11__sanitizer18BufferedStackTraceE :=
+  0x62e10%Z (only parsing).
+Abbreviation s__ZN6__asan22ReportRssLimitExceededEPN11__sanitizer18BufferedStackTraceE := 0x6306c%Z (only parsing).
+Abbreviation s__ZN6__asan17ReportOutOfMemoryEmPN11__sanitizer18BufferedStackTraceE := 0x632a4%Z (only parsing).
+Abbreviation s__ZN6__asan39ReportStringFunctionMemoryRangesOverlapEPKcS1_mS1_mPN11__sanitizer18BufferedStackTraceE :=
+  0x634ec%Z (only parsing).
+Abbreviation s__ZN6__asan32ReportStringFunctionSizeOverflowEmmPN11__sanitizer18BufferedStackTraceE :=
+  0x637c0%Z (only parsing).
+Abbreviation s__ZN6__asan18ReportODRViolationEPK13__asan_globaljS2_j := 0x63a34%Z (only parsing).
+Abbreviation s__ZN6__asan18ReportGenericErrorEmmmmbmjb := 0x63d18%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanInitedEv := 0x64d60%Z (only parsing).
+Abbreviation s___asan_report_load1 := 0x64d78%Z (only parsing).
+Abbreviation s___asan_report_load4 := 0x64eb8%Z (only parsing).
+Abbreviation s__ZN6__asan15AsanInitFromRtlEv := 0x6592c%Z (only parsing).
+Abbreviation s__ZN6__asanL16AsanInitInternalEv := 0x659bc%Z (only parsing).
+Abbreviation s__ZN6__asan18TryAsanInitFromRtlEv := 0x65c70%Z (only parsing).
+Abbreviation s___asan_handle_no_return := 0x65d74%Z (only parsing).
+Abbreviation s__ZN6__asan19SealedReserveShadowEv_p1b0 := 0x666b0%Z (only parsing).
+Abbreviation s__ZN6__asan19SealedReserveShadowEv_p1c4 := 0x666c4%Z (only parsing).
+Abbreviation s__ZN6__asan19SealedReserveShadowEv_p1d8 := 0x666d8%Z (only parsing).
+Abbreviation s__ZN6__asan20GetMallocContextSizeEv := 0x669f8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindImplEmmPvbj := 0x66a08%Z (only parsing).
+Abbreviation s__ZN6__asan21GetCurrentThreadStatsEv := 0x6763c%Z (only parsing).
+Abbreviation s__ZN6__asan23IsInterceptorSuppressedEPKc := 0x679b4%Z (only parsing).
+Abbreviation s__ZN6__asan31HaveStackTraceBasedSuppressionsEv := 0x67a1c%Z (only parsing).
+Abbreviation s__ZN6__asan24IsODRViolationSuppressedEPKc := 0x67a94%Z (only parsing).
+Abbreviation s__ZN6__asan32IsAllocDeallocMismatchSuppressedEPKN11__sanitizer10StackTraceE := 0x67c48%Z (only parsing).
+Abbreviation s__ZN6__asan22IsStackTraceSuppressedEPKN11__sanitizer10StackTraceE := 0x67d24%Z (only parsing).
+Abbreviation s__ZN6__asan18asanThreadRegistryEv := 0x67ee8%Z (only parsing).
+Abbreviation s__ZN6__asan16GetCurrentThreadEv := 0x68470%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanThread9stack_topEv := 0x68634%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanThread12stack_bottomEv := 0x6868c%Z (only parsing).
+Abbreviation s__ZN6__asan22GetCurrentTidOrInvalidEv := 0x68e14%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18internal_allocatorEv := 0x6a4ec%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer13InternalAllocEmPNS_30SizeClassAllocator32LocalCacheINS_20SizeClassAllocator32INS_4AP32EEEEEm :=
+  0x6a644%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer12InternalFreeEPvPNS_30SizeClassAllocator32LocalCacheINS_20SizeClassAllocator32INS_4AP32EEEEE :=
+  0x6a768%Z (only parsing).
+Abbreviation s__ZN11__sanitizer26GetGlobalLowLevelAllocatorEv := 0x6a830%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17LowLevelAllocator8AllocateEm := 0x6a83c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer23SetAllocatorOutOfMemoryEv := 0x6a9f0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer22AllocatorMayReturnNullEv := 0x6aa00%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18IsRssLimitExceededEv := 0x6aa28%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator32INS_4AP32EEENS_32LargeMmapAllocatorPtrArrayStaticEE10DeallocateEPNS_30SizeClassAllocator32LocalCacheIS3_EEPv
+  := 0x6bd0c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer23ReportMmapFailureAndDieEmPKcS1_ib := 0x6c038%Z (only parsing).
+Abbreviation s__ZN11__sanitizer23ReportMmapFailureAndDieEmPKcS1_ib_p30 := 0x6c068%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17IncreaseTotalMmapEm := 0x6c6d0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14RunMallocHooksEPvm := 0x6cc44%Z (only parsing).
+Abbreviation s___sanitizer_malloc_hook := 0x6ccfc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer12RunFreeHooksEPv := 0x6cd00%Z (only parsing).
+Abbreviation s___sanitizer_ignore_free_hook := 0x6cdac%Z (only parsing).
+Abbreviation s___sanitizer_free_hook := 0x6cdb4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer8RawWriteEPKc := 0x6cea0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14internal_atollEPKc := 0x6fcd0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15internal_memchrEPKvim := 0x6ff18%Z (only parsing).
+Abbreviation s___sanitizer_internal_memcpy := 0x6ff70%Z (only parsing).
+Abbreviation s___sanitizer_internal_memset := 0x6ffec%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15internal_strchrEPKci := 0x700a0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15internal_strlenEPKc := 0x70140%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_strlcatEPcPKcm := 0x70274%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_strnlenEPKcm := 0x703a4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_strncpyEPcPKcm := 0x70418%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11mem_is_zeroEPKcm := 0x7051c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_iserrorEmPi := 0x707cc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer13internal_mmapEPvmiiiy := 0x707ec%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20internal_sched_yieldEv := 0x7094c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer24GetMaxUserVirtualAddressEv_p34 := 0x71634%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11GetPageSizeEv := 0x71718%Z (only parsing).
+Abbreviation s__ZN11__sanitizer19GetHandleSignalModeEi := 0x71a34%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15StaticSpinMutex8LockSlowEv := 0x71d68%Z (only parsing).
+Abbreviation s__ZN11__sanitizer9Semaphore4WaitEv := 0x71e28%Z (only parsing).
+Abbreviation s__ZN11__sanitizer9Semaphore4PostEj := 0x71e78%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21MmapOrDieOnFatalErrorEmPKc := 0x720b8%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL13MmapFixedImplEmmbPKc := 0x72504%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10ReportFile5WriteEPKcm := 0x72a70%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi := 0x72b98%Z (only parsing).
+Abbreviation s__ZN11__sanitizer6PrintfEPKcz := 0x7336c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer6ReportEPKcz := 0x73414%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17internal_snprintfEPcmPKcz := 0x73460%Z (only parsing).
+Abbreviation s__ZN11__sanitizer3DieEv := 0x77c28%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11CheckFailedEPKciS1_yy := 0x77cf4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer24ReserveShadowMemoryRangeEmmPKcb := 0x784fc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16SetErrnoToENOMEMEv := 0x788cc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18internal_sigactionEiPKvPv := 0x788ec%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20GetThreadStackAndTlsEbPmS0_S0_S0_ := 0x78fdc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17MonotonicNanoTimeEv := 0x794c4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer5AbortEv := 0x79d50%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18MmapFixedNoReserveEmmPKc_pc4 := 0x7a570%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20ReservedAddressRange4InitEmPKcm_pc4 := 0x7a700%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20ReservedAddressRange3MapEmmPKc := 0x7a73c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20ReservedAddressRange8MapOrDieEmmPKc := 0x7a888%Z (only parsing).
+Abbreviation s___sanitizer_cov_dump := 0x7c0d4%Z (only parsing).
+Abbreviation s___sanitizer_dump_coverage := 0x7c104%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10StackStore5StoreERKNS_10StackTraceEPm := 0x7c538%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10StackStore5AllocEmPmS1_ := 0x7c65c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14StackDepotNode5storeEjRKNS_10StackTraceEy := 0x7e84c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer12_GLOBAL__N_114CompressThread13NewWorkNotifyEv := 0x7e8a8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer13StackDepotPutENS_10StackTraceE := 0x7eb34%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14StackDepotBaseINS_14StackDepotNodeELi1ELi20EE3PutENS_10StackTraceEPb :=
+  0x7eb54%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer14StackDepotBaseINS_14StackDepotNodeELi1ELi20EE4findEjNS_10StackTraceEy :=
+  0x7f214%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14StackDepotBaseINS_14StackDepotNodeELi1ELi20EE4lockEPNS_15atomic_uint32_tE :=
+  0x7f2c8%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer11TwoLevelMapINS_14StackDepotNodeELy32768ELy65536ENS_21LocalAddressSpaceViewEE6CreateEm
+  := 0x7f358%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10StackTrace12GetCurrentPcEv := 0x7f4b8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindFastEmmmmj := 0x7f4c0%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer10StackTrace5PrintEv := 0x7fa60%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace6UnwindEjmmPvmmb := 0x7fb1c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21ScopedErrorReportLock4LockEv := 0x8555c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindSlowEmj := 0x85e84%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindSlowEmPvj := 0x86018%Z (only parsing).
+Abbreviation s___lsan_register_root_region := 0x88cb8%Z (only parsing).
+Abbreviation s___lsan_unregister_root_region := 0x88fe8%Z (only parsing).
+Abbreviation s__ZN6__lsan20DisabledInThisThreadEv := 0x8c034%Z (only parsing).
+Abbreviation s_main := 0x8c674%Z (only parsing).
+Abbreviation s_target_alloc_init := 0x8c938%Z (only parsing).
+Abbreviation s_target_alloc_count := 0x8c93c%Z (only parsing).
+Abbreviation s_target_run := 0x8c944%Z (only parsing).
+Abbreviation s_oft_exit_guard := 0x8ca9c%Z (only parsing).
+Abbreviation s_emit_printf := 0x8cacc%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput := 0x8cb14%Z (only parsing).
+Abbreviation s_asan_module_dtor := 0x8cd44%Z (only parsing).
+Abbreviation s_crc32_z := 0x93fd0%Z (only parsing).
+Abbreviation s_crc32 := 0x95150%Z (only parsing).
+Abbreviation s_adler32_z := 0x9515c%Z (only parsing).
+Abbreviation s_adler32 := 0x95b24%Z (only parsing).
+Abbreviation s___extenddftf2 := 0xbbbec%Z (only parsing).
+Abbreviation s___init_libc_p38 := 0xbbfe0%Z (only parsing).
+Abbreviation s___init_libc_p44 := 0xbbfec%Z (only parsing).
+Abbreviation s___init_libc_pfc := 0xbc0a4%Z (only parsing).
+Abbreviation s___init_libc_p108 := 0xbc0b0%Z (only parsing).
+Abbreviation s___libc_start_init := 0xbc1d4%Z (only parsing).
+Abbreviation s_libc_start_main_stage2 := 0xbc280%Z (only parsing).
+Abbreviation s_libc_start_main_stage2_p44 := 0xbc2c4%Z (only parsing).
+Abbreviation s___stack_chk_fail_local := 0xbc6b0%Z (only parsing).
+Abbreviation s____errno_location := 0xbc6b8%Z (only parsing).
+Abbreviation s_abort := 0xbc700%Z (only parsing).
+Abbreviation s__Exit := 0xbc794%Z (only parsing).
+Abbreviation s___assert_fail := 0xbc7b0%Z (only parsing).
+Abbreviation s___funcs_on_exit := 0xbc7e0%Z (only parsing).
+Abbreviation s___cxa_finalize := 0xbc8a8%Z (only parsing).
+Abbreviation s_atexit := 0xbc8ac%Z (only parsing).
+Abbreviation s_call := 0xbc970%Z (only parsing).
+Abbreviation s___libc_exit_fini := 0xbc978%Z (only parsing).
+Abbreviation s_exit := 0xbc9c4%Z (only parsing).
+Abbreviation s_open := 0xbcc38%Z (only parsing).
+Abbreviation s___syscall_ret := 0xbcd1c%Z (only parsing).
+Abbreviation s___libc_calloc := 0xbd4c0%Z (only parsing).
+Abbreviation s___libc_malloc := 0xbd5f8%Z (only parsing).
+Abbreviation s___malloc_allzerop := 0xbecec%Z (only parsing).
+Abbreviation s___cmptf2 := 0xbef3c%Z (only parsing).
+Abbreviation s___multf3 := 0xbf004%Z (only parsing).
+Abbreviation s___fpclassifyl := 0xbf704%Z (only parsing).
+Abbreviation s___addtf3 := 0xbf748%Z (only parsing).
+Abbreviation s___subtf3 := 0xbff50%Z (only parsing).
+Abbreviation s___floatsitf := 0xbff60%Z (only parsing).
+Abbreviation s___divtf3 := 0xc0068%Z (only parsing).
+Abbreviation s_scalbn := 0xc096c%Z (only parsing).
+Abbreviation s___fixtfsi := 0xc0a04%Z (only parsing).
+Abbreviation s___aio_close := 0xc1d84%Z (only parsing).
+Abbreviation s___stdio_close := 0xc1d88%Z (only parsing).
+Abbreviation s___stdio_read := 0xc1db4%Z (only parsing).
+Abbreviation s___stdio_seek := 0xc1ecc%Z (only parsing).
+Abbreviation s___stdio_write := 0xc1ed4%Z (only parsing).
+Abbreviation s___lockfile := 0xc20c8%Z (only parsing).
+Abbreviation s___unlockfile := 0xc21c4%Z (only parsing).
+Abbreviation s___stdio_exit := 0xc24b4%Z (only parsing).
+Abbreviation s___fwritex := 0xc28cc%Z (only parsing).
+Abbreviation s_fwrite := 0xc2a04%Z (only parsing).
+Abbreviation s___towrite := 0xc2878%Z (only parsing).
+Abbreviation s___ofl_lock := 0xc2abc%Z (only parsing).
+Abbreviation s___stdout_write := 0xc2af8%Z (only parsing).
+Abbreviation s_vfprintf := 0xc2c38%Z (only parsing).
+Abbreviation s_printf_core := 0xc2de8%Z (only parsing).
+Abbreviation s_pop_arg := 0xc3c18%Z (only parsing).
+Abbreviation s_pad := 0xc3d4c%Z (only parsing).
+Abbreviation s_fmt_fp := 0xc3e20%Z (only parsing).
+Abbreviation s___signbitl := 0xc54e8%Z (only parsing).
+Abbreviation s___fixunstfsi := 0xc54f0%Z (only parsing).
+Abbreviation s___floatunsitf := 0xc5584%Z (only parsing).
+Abbreviation s_vprintf := 0xc5d48%Z (only parsing).
+Abbreviation s_memchr := 0xc6300%Z (only parsing).
+Abbreviation s_memcpy := 0xc63fc%Z (only parsing).
+Abbreviation s_memcpy_p18 := 0xc6414%Z (only parsing).
+Abbreviation s_memcpy_p48 := 0xc6444%Z (only parsing).
+Abbreviation s_memcpy_p50 := 0xc644c%Z (only parsing).
+Abbreviation s_memcpy_p58 := 0xc6454%Z (only parsing).
+Abbreviation s_memcpy_p60 := 0xc645c%Z (only parsing).
+Abbreviation s_memcpy_p68 := 0xc6464%Z (only parsing).
+Abbreviation s_memcpy_p74 := 0xc6470%Z (only parsing).
+Abbreviation s_memcpy_pa4 := 0xc64a0%Z (only parsing).
+Abbreviation s_memcpy_p104 := 0xc6500%Z (only parsing).
+Abbreviation s_memcpy_p120 := 0xc651c%Z (only parsing).
+Abbreviation s_memcpy_p12c := 0xc6528%Z (only parsing).
+Abbreviation s_memcpy_p15c := 0xc6558%Z (only parsing).
+Abbreviation s_memcpy_p17c := 0xc6578%Z (only parsing).
+Abbreviation s_memcpy_p1ac := 0xc65a8%Z (only parsing).
+Abbreviation s_memcpy_p20c := 0xc6608%Z (only parsing).
+Abbreviation s_memcpy_p240 := 0xc663c%Z (only parsing).
+Abbreviation s_memcpy_p2a0 := 0xc669c%Z (only parsing).
+Abbreviation s_memcpy_p2ac := 0xc66a8%Z (only parsing).
+Abbreviation s_memcpy_p338 := 0xc6734%Z (only parsing).
+Abbreviation s_memcpy_p340 := 0xc673c%Z (only parsing).
+Abbreviation s_memcpy_p38c := 0xc6788%Z (only parsing).
+Abbreviation s_memcpy_p394 := 0xc6790%Z (only parsing).
+Abbreviation s_memcpy_p3c0 := 0xc67bc%Z (only parsing).
+Abbreviation s_memcpy_p3f8 := 0xc67f4%Z (only parsing).
+Abbreviation s_memset := 0xc6800%Z (only parsing).
+Abbreviation s_strnlen := 0xc6c88%Z (only parsing).
+Abbreviation s___lock := 0xc6ccc%Z (only parsing).
+Abbreviation s___unlock := 0xc6f54%Z (only parsing).
+Abbreviation s___syscall_cp_c := 0xc6fc8%Z (only parsing).
+Abbreviation s___syscall_cp := 0xc6fec%Z (only parsing).
+Abbreviation s___pthread_getspecific := 0xc80a4%Z (only parsing).
+Abbreviation s_close := 0xcba20%Z (only parsing).
+Abbreviation s___lseek := 0xcbacc%Z (only parsing).
+Abbreviation s_read := 0xcbb00%Z (only parsing).
+Abbreviation s__ZL7preinit := 0xccc90%Z (only parsing).
+Abbreviation s___dso_handle := 0xd1e00%Z (only parsing).
+Abbreviation s__ZN14__interception11real_memchrE := 0xd1e30%Z (only parsing).
+Abbreviation s__ZN14__interception9real_readE := 0xd1e40%Z (only parsing).
+Abbreviation s__ZN14__interception11real_fwriteE := 0xd1e48%Z (only parsing).
+Abbreviation s__ZN14__interception12real_vprintfE := 0xd1e60%Z (only parsing).
+Abbreviation s__ZN14__interception13real_vfprintfE := 0xd1e68%Z (only parsing).
+Abbreviation s__ZN14__interception19real___tls_get_addrE := 0xd1ea8%Z (only parsing).
+Abbreviation s__ZN14__interception12real_strnlenE := 0xd1f20%Z (only parsing).
+Abbreviation s__ZN14__interception11real_memcpyE := 0xd1f70%Z (only parsing).
+Abbreviation s__ZN14__interception11real_memsetE := 0xd1f78%Z (only parsing).
+Abbreviation s__ZN6__asanL17kSuppressionTypesE := 0xd1f80%Z (only parsing).
+Abbreviation s__ZN11__sanitizer22SecondaryAllocatorNameE := 0xd1fb0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11report_fileE := 0xd1fc8%Z (only parsing).
+Abbreviation s_oft_argc := 0xd4688%Z (only parsing).
+Abbreviation s___stderr_FILE := 0xd46e8%Z (only parsing).
+Abbreviation s___stderr_used := 0xd47d0%Z (only parsing).
+Abbreviation s___stdout_FILE := 0xd47d8%Z (only parsing).
+Abbreviation s___stdout_used := 0xd48c0%Z (only parsing).
+Abbreviation s___stdin_used := 0xd49b0%Z (only parsing).
+Abbreviation s____asan_globals_registered := 0xd5200%Z (only parsing).
+Abbreviation s___do_init___initialized := 0xd5208%Z (only parsing).
+Abbreviation s___do_fini___finalized := 0xd5250%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE := 0xd5258%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p20 := 0xd5278%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p28 := 0xd5280%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p30 := 0xd5288%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p38 := 0xd5290%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p40 := 0xd5298%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p50 := 0xd52a8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p58 := 0xd52b0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p70 := 0xd52c8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p80 := 0xd52d8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p88 := 0xd52e0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_pa8 := 0xd5300%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2a8 := 0xd5500%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2a9 := 0xd5501%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2b0 := 0xd5508%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2c0 := 0xd5518%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2d8 := 0xd5530%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p318 := 0xd5570%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p370 := 0xd55c8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p378 := 0xd55d0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p398 := 0xd55f0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_pe20 := 0xd6078%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE := 0xd60b8%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE_p2c := 0xd60e4%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE_p55 := 0xd610d%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE_p60 := 0xd6118%Z (only parsing).
+Abbreviation s_allow_after_dynamic_init := 0xd6130%Z (only parsing).
+Abbreviation s__ZL11ioctl_table_p1908 := 0xd7ac0%Z (only parsing).
+Abbreviation s__ZN6__asanL17can_poison_memoryE := 0xd811c%Z (only parsing).
+Abbreviation s__ZN6__asanL14tsd_key_initedE := 0xd8120%Z (only parsing).
+Abbreviation s__ZN6__asanL7tsd_keyE := 0xd8124%Z (only parsing).
+Abbreviation s__ZN6__asanL20error_message_bufferE := 0xd8128%Z (only parsing).
+Abbreviation s___asan_shadow_memory_dynamic_address := 0xd88b8%Z (only parsing).
+Abbreviation s___asan_option_detect_stack_use_after_return := 0xd88c0%Z (only parsing).
+Abbreviation s__ZN6__asanL11asan_initedE := 0xd9598%Z (only parsing).
+Abbreviation s__ZN6__asan21replace_intrin_cachedE := 0xd9599%Z (only parsing).
+Abbreviation s__ZN6__asan11kHighMemEndE := 0xd95a0%Z (only parsing).
+Abbreviation s__ZN6__asan10kMidMemBegE := 0xd95a8%Z (only parsing).
+Abbreviation s__ZN6__asan10kMidMemEndE := 0xd95b0%Z (only parsing).
+Abbreviation s__ZN6__asanL19malloc_context_sizeE := 0xd95bc%Z (only parsing).
+Abbreviation s__ZN6__asanL20unknown_thread_statsE := 0xd95e8%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL26internal_alloc_placeholderE := 0xd9ac0%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL27internal_allocator_cache_muE := 0x15ab00%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL23allocator_out_of_memoryE := 0x15ab20%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL18rss_limit_exceededE := 0x15ab22%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL24internal_allocator_cacheE := 0x15ab28%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL30internal_allocator_initializedE := 0x168348%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17sealed_init_frameE := 0x168350%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17current_verbosityE := 0x168358%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14PageSizeCachedE := 0x168360%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL7MFHooksE := 0x16a380%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL7MFHooksE_p8 := 0x16a388%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE := 0x16a3e8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p20 := 0x16a408%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p22 := 0x16a40a%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p50 := 0x16a438%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p78 := 0x16a460%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p80 := 0x16a468%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p89 := 0x16a471%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p90 := 0x16a478%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_pd8 := 0x16a4c0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_pf0 := 0x16a4d8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_pf8 := 0x16a4e0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p100 := 0x16a4e8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p104 := 0x16a4ec%Z (only parsing).
+Abbreviation s__ZN8__sancov12_GLOBAL__N_119pc_guard_controllerE := 0x16a760%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL10stackStoreE := 0x1aa788%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL8theDepotE := 0x1ba798%Z (only parsing).
+Abbreviation s__ZZN11__sanitizer17StackTracePrinter9GetOrInitEvE7init_mu := 0x5fa7c8%Z (only parsing).
+Abbreviation s_read_stage := 0x5faf10%Z (only parsing).
+Abbreviation s_target_run_initialized := 0x60af10%Z (only parsing).
+Abbreviation s_oft_in_callback := 0x60af14%Z (only parsing).
+Abbreviation s____environ := 0x65b9a8%Z (only parsing).
+Abbreviation s___stack_chk_guard := 0x67bab8%Z (only parsing).
+Abbreviation s___abort_lock := 0x67bac0%Z (only parsing).
+Abbreviation s_finished_atexit := 0x67bac8%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x67bce8%Z (only parsing).
+Abbreviation s___libc := 0x67bd08%Z (only parsing).
+Abbreviation s___libc_p30 := 0x67bd38%Z (only parsing).
+Abbreviation s___malloc_replaced := 0x67c128%Z (only parsing).
+Abbreviation s_ofl_lock := 0x67c168%Z (only parsing).
+Abbreviation s___pthread_tsd_main := 0x67ce20%Z (only parsing).
+Abbreviation s___stdin_FILE := 0xd48c8%Z (only parsing).
+Abbreviation s_ofl_head := 0x67c170%Z (only parsing).
+Module Sec.
+Abbreviation s_rodata := 0x102e0%Z (only parsing).
+Abbreviation s_rodata_p2dc := 0x105bc%Z (only parsing).
+Abbreviation s_rodata_p2fb := 0x105db%Z (only parsing).
+Abbreviation s_rodata_p520 := 0x10800%Z (only parsing).
+Abbreviation s_rodata_p9cd := 0x10cad%Z (only parsing).
+Abbreviation s_rodata_p1349 := 0x11629%Z (only parsing).
+Abbreviation s_rodata_p168b := 0x1196b%Z (only parsing).
+Abbreviation s_rodata_p1707 := 0x119e7%Z (only parsing).
+Abbreviation s_rodata_p1b9d := 0x11e7d%Z (only parsing).
+Abbreviation s_rodata_p244c := 0x1272c%Z (only parsing).
+Abbreviation s_rodata_p3f98 := 0x14278%Z (only parsing).
+Abbreviation s_rodata_p4945 := 0x14c25%Z (only parsing).
+Abbreviation s_rodata_p4b5d := 0x14e3d%Z (only parsing).
+Abbreviation s_rodata_p4d35 := 0x15015%Z (only parsing).
+Abbreviation s_rodata_p53b7 := 0x15697%Z (only parsing).
+Abbreviation s_rodata_p5424 := 0x15704%Z (only parsing).
+Abbreviation s_rodata_p5c13 := 0x15ef3%Z (only parsing).
+Abbreviation s_rodata_p5d7b := 0x1605b%Z (only parsing).
+Abbreviation s_rodata_p5e57 := 0x16137%Z (only parsing).
+Abbreviation s_rodata_p6467 := 0x16747%Z (only parsing).
+Abbreviation s_rodata_p7526 := 0x17806%Z (only parsing).
+Abbreviation s_rodata_p7546 := 0x17826%Z (only parsing).
+Abbreviation s_rodata_p7e6c := 0x1814c%Z (only parsing).
+Abbreviation s_rodata_p7ea7 := 0x18187%Z (only parsing).
+Abbreviation s_rodata_p8176 := 0x18456%Z (only parsing).
+Abbreviation s_rodata_p8b69 := 0x18e49%Z (only parsing).
+Abbreviation s_rodata_p9dc7 := 0x1a0a7%Z (only parsing).
+Abbreviation s_rodata_pa245 := 0x1a525%Z (only parsing).
+Abbreviation s_rodata_pa3d8 := 0x1a6b8%Z (only parsing).
+Abbreviation s_rodata_pa426 := 0x1a706%Z (only parsing).
+Abbreviation s_rodata_pa444 := 0x1a724%Z (only parsing).
+Abbreviation s_rodata_pab62 := 0x1ae42%Z (only parsing).
+Abbreviation s_rodata_pad27 := 0x1b007%Z (only parsing).
+Abbreviation s_rodata_pb32b := 0x1b60b%Z (only parsing).
+Abbreviation s_rodata_pb361 := 0x1b641%Z (only parsing).
+Abbreviation s_rodata_pb384 := 0x1b664%Z (only parsing).
+Abbreviation s_rodata_pb723 := 0x1ba03%Z (only parsing).
+Abbreviation s_rodata_pbb61 := 0x1be41%Z (only parsing).
+Abbreviation s_rodata_pbff0 := 0x1c2d0%Z (only parsing).
+Abbreviation s_rodata_pd0af := 0x1d38f%Z (only parsing).
+Abbreviation s_rodata_pe283 := 0x1e563%Z (only parsing).
+Abbreviation s_rodata_pe458 := 0x1e738%Z (only parsing).
+Abbreviation s_rodata_pe6f2 := 0x1e9d2%Z (only parsing).
+Abbreviation s_rodata_pe7cc := 0x1eaac%Z (only parsing).
+Abbreviation s_rodata_pe7e1 := 0x1eac1%Z (only parsing).
+Abbreviation s_rodata_p10e5e := 0x2113e%Z (only parsing).
+Abbreviation s_rodata_p10e94 := 0x21174%Z (only parsing).
+Abbreviation s_rodata_p10eaa := 0x2118a%Z (only parsing).
+Abbreviation s_rodata_p116b2 := 0x21992%Z (only parsing).
+Abbreviation s_rodata_p1173a := 0x21a1a%Z (only parsing).
+Abbreviation s_rodata_p11872 := 0x21b52%Z (only parsing).
+Abbreviation s_text := 0x3bf50%Z (only parsing).
+Abbreviation s_text_p241b0 := 0x60100%Z (only parsing).
+Abbreviation s_fini_array := 0xccc80%Z (only parsing).
+Abbreviation s_got := 0xd0060%Z (only parsing).
+Abbreviation s_got_p40 := 0xd00a0%Z (only parsing).
+Abbreviation s_got_p48 := 0xd00a8%Z (only parsing).
+Abbreviation s_got_p50 := 0xd00b0%Z (only parsing).
+Abbreviation s_got_p58 := 0xd00b8%Z (only parsing).
+Abbreviation s_got_p60 := 0xd00c0%Z (only parsing).
+Abbreviation s_got_p68 := 0xd00c8%Z (only parsing).
+Abbreviation s_got_p70 := 0xd00d0%Z (only parsing).
+Abbreviation s_got_p78 := 0xd00d8%Z (only parsing).
+Abbreviation s_got_p80 := 0xd00e0%Z (only parsing).
+Abbreviation s_got_p98 := 0xd00f8%Z (only parsing).
+Abbreviation s_got_pa0 := 0xd0100%Z (only parsing).
+Abbreviation s_got_pa8 := 0xd0108%Z (only parsing).
+Abbreviation s_bss := 0xd5200%Z (only parsing).
+Abbreviation s_bss_pf70 := 0xd6170%Z (only parsing).
+Abbreviation s_bss_p9314c := 0x16834c%Z (only parsing).
+Abbreviation s_bss_p5a6f80 := 0x67c180%Z (only parsing).
+Abbreviation s_bss_p5a6f88 := 0x67c188%Z (only parsing).
+End Sec.
+End Asan.
+
+Module AsanUbsan.
+(* The harness's static buffer. *)
+Abbreviation s__ZL6buffer := 0x60c440%Z (only parsing).
+Abbreviation s_crc_table := 0x22da0%Z (only parsing).
+Abbreviation s_crc_braid_table := 0x232a0%Z (only parsing).
+Abbreviation s_states := 0x28228%Z (only parsing).
+Abbreviation s_xdigits := 0x283f8%Z (only parsing).
+Abbreviation s___do_fini := 0x3c034%Z (only parsing).
+Abbreviation s__ZN6__asan9asan_freeEPvPN11__sanitizer18BufferedStackTraceENS_9AllocTypeE := 0x3ce80%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator10DeallocateEPvmmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeE :=
+  0x3cea8%Z (only parsing).
+Abbreviation s__ZN6__asan11asan_mallocEmPN11__sanitizer18BufferedStackTraceE := 0x3d160%Z (only parsing).
+Abbreviation s__ZN6__asan11asan_mallocEmPN11__sanitizer18BufferedStackTraceE_p2c := 0x3d18c%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator8AllocateEmmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeEb :=
+  0x3d1bc%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator8AllocateEmmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeEb_p2a0 :=
+  0x3d45c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE5DrainEPNS_15QuarantineCacheIS2_EES2_ :=
+  0x3ee88%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE7RecycleEmS2_ :=
+  0x3f02c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE12MergeBatchesEPS3_ :=
+  0x3f210%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE9DoRecycleEPNS_15QuarantineCacheIS2_EES2_
+  := 0x3f394%Z (only parsing).
+Abbreviation s__ZNK6__asan18QuarantineCallback7RecycleEPNS_9AsanChunkE := 0x3f4cc%Z (only parsing).
+Abbreviation
+  s__ZNK11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE13GetBlockBeginEPKv
+  := 0x3f750%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer30SizeClassAllocator64LocalCacheINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEEE10DeallocateEPS6_mPv
+  := 0x3f8d0%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE10DeallocateEPNS_14AllocatorStatsEPv
+  := 0x3fa98%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE20EnsureFreeArraySpaceEPNS5_10RegionInfoEmm
+  := 0x40130%Z (only parsing).
+Abbreviation s__ZN11__sanitizer29SealedHangOnAllocationFailureEv_p24 := 0x4029c%Z (only parsing).
+Abbreviation s__ZN6__asan9Allocator15QuarantineChunkEPNS_9AsanChunkEPvPN11__sanitizer18BufferedStackTraceE :=
+  0x41408%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE3PutEPNS_15QuarantineCacheIS2_EES2_PS3_m
+  := 0x41580%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer10QuarantineIN6__asan18QuarantineCallbackENS1_9AsanChunkEE3PutEPNS_15QuarantineCacheIS2_EES2_PS3_m_p1a4
+  := 0x41724%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE7EnqueueES2_Pvm :=
+  0x41730%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE7EnqueueES2_Pvm_p154 :=
+  0x41884%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15QuarantineCacheIN6__asan18QuarantineCallbackEE7EnqueueES2_Pvm_p190 :=
+  0x418c0%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEENS_33LargeMmapAllocatorPtrArrayDynamicEE8AllocateEPNS_30SizeClassAllocator64LocalCacheIS6_EEmm
+  := 0x41914%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEENS_33LargeMmapAllocatorPtrArrayDynamicEE8AllocateEPNS_30SizeClassAllocator64LocalCacheIS6_EEmm_p2b0
+  := 0x41bc4%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer18LargeMmapAllocatorIN6__asan20AsanMapUnmapCallbackENS_33LargeMmapAllocatorPtrArrayDynamicENS_21LocalAddressSpaceViewEE8AllocateEPNS_14AllocatorStatsEmm
+  := 0x41bec%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer30SizeClassAllocator64LocalCacheINS_20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEEEE6RefillEPNS7_8PerClassEPS6_m
+  := 0x42064%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE16GetFromAllocatorEPNS_14AllocatorStatsEmPjm
+  := 0x42164%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE17PopulateFreeArrayEPNS_14AllocatorStatsEmPNS5_10RegionInfoEm
+  := 0x4246c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE17PopulateFreeArrayEPNS_14AllocatorStatsEmPNS5_10RegionInfoEm_p1bc
+  := 0x42628%Z (only parsing).
+Abbreviation s__ZN6__asanL10RZSize2LogEj := 0x427dc%Z (only parsing).
+Abbreviation s__ZN6__asan18AddressDescriptionC1Emmb := 0x44b74%Z (only parsing).
+Abbreviation s__ZN6__asan12ErrorGenericC1Ejmmmmbm := 0x46c40%Z (only parsing).
+Abbreviation s__ZN6__asan9FakeStack14HandleNoReturnEv := 0x486a0%Z (only parsing).
+Abbreviation s__ZN6__asanL12ReportGlobalERK13__asan_globalPKc := 0x4a1e4%Z (only parsing).
+Abbreviation s___asan_register_globals := 0x4a518%Z (only parsing).
+Abbreviation s___asan_register_globals_pd0 := 0x4a5e8%Z (only parsing).
+Abbreviation s___asan_unregister_globals := 0x4b334%Z (only parsing).
+Abbreviation s___asan_register_elf_globals_p38 := 0x4b938%Z (only parsing).
+Abbreviation s___asan_unregister_elf_globals := 0x4b96c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer12DenseMapBaseINS_8DenseMapImNS_13IntrusiveListIN6__asan14GlobalListNodeEEENS_12DenseMapInfoImEENS_6detail12DenseMapPairImS5_EEEEmS5_S7_SA_E16FindAndConstructERKm
+  := 0x4c5cc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer19RoundUpToPowerOfTwoEm := 0x4cd40%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer12DenseMapBaseINS_8DenseMapIPKcNS_13IntrusiveListIN6__asan13DynInitGlobalEEENS_12DenseMapInfoIS3_EENS_6detail12DenseMapPairIS3_S7_EEEES3_S7_S9_SC_E16FindAndConstructERKS3_
+  := 0x4cfdc%Z (only parsing).
+Abbreviation s___interceptor_trampoline_strnlen := 0x4d9c8%Z (only parsing).
+Abbreviation s___interceptor_trampoline_memchr := 0x4d9dc%Z (only parsing).
+Abbreviation s___interceptor_trampoline_frexpl := 0x4d9e0%Z (only parsing).
+Abbreviation s___interceptor_trampoline_read := 0x4d9e4%Z (only parsing).
+Abbreviation s___interceptor_trampoline_fwrite := 0x4d9e8%Z (only parsing).
+Abbreviation s___interceptor_trampoline_vprintf := 0x4d9f4%Z (only parsing).
+Abbreviation s___interceptor_trampoline_vfprintf := 0x4d9f8%Z (only parsing).
+Abbreviation s___interceptor_trampoline_fprintf := 0x4da00%Z (only parsing).
+Abbreviation s___interceptor_trampoline_wctomb := 0x4da10%Z (only parsing).
+Abbreviation s___interceptor_trampoline_strerror := 0x4da14%Z (only parsing).
+Abbreviation s___interceptor_trampoline__exit := 0x4da18%Z (only parsing).
+Abbreviation s___interceptor_trampoline_fflush := 0x4da24%Z (only parsing).
+Abbreviation s____interceptor_strnlen := 0x4dcec%Z (only parsing).
+Abbreviation s____interceptor_memchr := 0x4f1a4%Z (only parsing).
+Abbreviation s____interceptor_read := 0x4f6ec%Z (only parsing).
+Abbreviation s____interceptor_fwrite := 0x4f95c%Z (only parsing).
+Abbreviation s____interceptor_vprintf := 0x502b4%Z (only parsing).
+Abbreviation s__ZL13printf_commonPvPKcS_ := 0x50350%Z (only parsing).
+Abbreviation s____interceptor_vfprintf := 0x50e18%Z (only parsing).
+Abbreviation s____interceptor_fprintf := 0x511e4%Z (only parsing).
+Abbreviation s__ZL21format_get_value_sizecPKcb := 0x53574%Z (only parsing).
+Abbreviation s___interceptor_trampoline_memset := 0x5d0ec%Z (only parsing).
+Abbreviation s___interceptor_trampoline_memcpy := 0x5d0f4%Z (only parsing).
+Abbreviation s____interceptor_memset := 0x5d7d4%Z (only parsing).
+Abbreviation s____interceptor_memcpy := 0x5df84%Z (only parsing).
+Abbreviation s___interceptor_trampoline_free := 0x5e908%Z (only parsing).
+Abbreviation s___interceptor_trampoline_malloc := 0x5e90c%Z (only parsing).
+Abbreviation s____interceptor_free := 0x5e918%Z (only parsing).
+Abbreviation s____interceptor_free_p138 := 0x5ea50%Z (only parsing).
+Abbreviation s____interceptor_free_p1a8 := 0x5eac0%Z (only parsing).
+Abbreviation s____interceptor_malloc := 0x5eae8%Z (only parsing).
+Abbreviation s____interceptor_malloc_pc8 := 0x5ebb0%Z (only parsing).
+Abbreviation s____interceptor_malloc_p134 := 0x5ec1c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14DlSymAllocatorI10DlsymAllocE8AllocateEmm := 0x5ec44%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer11TwoLevelMapIhLy32768ELy4096ENS_21LocalAddressSpaceViewEE6CreateEm :=
+  0x5f18c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator32INS_4AP32EEENS_32LargeMmapAllocatorPtrArrayStaticEE24GetActuallyAllocatedSizeEPv
+  := 0x5f28c%Z (only parsing).
+Abbreviation s__ZN6__asan15CanPoisonMemoryEv := 0x5fc18%Z (only parsing).
+Abbreviation s__ZN6__asan12PoisonShadowEmmh := 0x5fc2c%Z (only parsing).
+Abbreviation s___asan_region_is_poisoned := 0x605b4%Z (only parsing).
+Abbreviation s__ZN6__asan22PlatformUnpoisonStacksEv := 0x60c28%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanTSDGetEv := 0x60d94%Z (only parsing).
+Abbreviation s__ZN6__asan19ScopedInErrorReportD2Ev := 0x61a30%Z (only parsing).
+Abbreviation s__ZN6__asan16ReportDoubleFreeEmPN11__sanitizer18BufferedStackTraceE := 0x61f84%Z (only parsing).
+Abbreviation s__ZN6__asan27ReportNewDeleteTypeMismatchEmmmPN11__sanitizer18BufferedStackTraceE :=
+  0x62214%Z (only parsing).
+Abbreviation s__ZN6__asan21ReportFreeNotMallocedEmPN11__sanitizer18BufferedStackTraceE := 0x62490%Z (only parsing).
+Abbreviation s__ZN6__asan23ReportAllocTypeMismatchEmPN11__sanitizer18BufferedStackTraceENS_9AllocTypeES3_ :=
+  0x626fc%Z (only parsing).
+Abbreviation s__ZN6__asan26ReportAllocationSizeTooBigEmmmPN11__sanitizer18BufferedStackTraceE :=
+  0x62e38%Z (only parsing).
+Abbreviation s__ZN6__asan22ReportRssLimitExceededEPN11__sanitizer18BufferedStackTraceE := 0x63094%Z (only parsing).
+Abbreviation s__ZN6__asan17ReportOutOfMemoryEmPN11__sanitizer18BufferedStackTraceE := 0x632cc%Z (only parsing).
+Abbreviation s__ZN6__asan39ReportStringFunctionMemoryRangesOverlapEPKcS1_mS1_mPN11__sanitizer18BufferedStackTraceE :=
+  0x63514%Z (only parsing).
+Abbreviation s__ZN6__asan32ReportStringFunctionSizeOverflowEmmPN11__sanitizer18BufferedStackTraceE :=
+  0x637e8%Z (only parsing).
+Abbreviation s__ZN6__asan18ReportODRViolationEPK13__asan_globaljS2_j := 0x63a5c%Z (only parsing).
+Abbreviation s__ZN6__asan18ReportGenericErrorEmmmmbmjb := 0x63d40%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanInitedEv := 0x64d88%Z (only parsing).
+Abbreviation s___asan_report_load1 := 0x64da0%Z (only parsing).
+Abbreviation s___asan_report_load4 := 0x64ee0%Z (only parsing).
+Abbreviation s__ZN6__asan15AsanInitFromRtlEv := 0x65954%Z (only parsing).
+Abbreviation s__ZN6__asanL16AsanInitInternalEv := 0x659e4%Z (only parsing).
+Abbreviation s__ZN6__asan18TryAsanInitFromRtlEv := 0x65c98%Z (only parsing).
+Abbreviation s___asan_handle_no_return := 0x65d9c%Z (only parsing).
+Abbreviation s__ZN6__asan19SealedReserveShadowEv_p1b0 := 0x666d8%Z (only parsing).
+Abbreviation s__ZN6__asan19SealedReserveShadowEv_p1c4 := 0x666ec%Z (only parsing).
+Abbreviation s__ZN6__asan19SealedReserveShadowEv_p1d8 := 0x66700%Z (only parsing).
+Abbreviation s__ZN6__asan20GetMallocContextSizeEv := 0x66a20%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindImplEmmPvbj := 0x66a30%Z (only parsing).
+Abbreviation s__ZN6__asan21GetCurrentThreadStatsEv := 0x67664%Z (only parsing).
+Abbreviation s__ZN6__asan23IsInterceptorSuppressedEPKc := 0x679dc%Z (only parsing).
+Abbreviation s__ZN6__asan31HaveStackTraceBasedSuppressionsEv := 0x67a44%Z (only parsing).
+Abbreviation s__ZN6__asan24IsODRViolationSuppressedEPKc := 0x67abc%Z (only parsing).
+Abbreviation s__ZN6__asan32IsAllocDeallocMismatchSuppressedEPKN11__sanitizer10StackTraceE := 0x67c70%Z (only parsing).
+Abbreviation s__ZN6__asan22IsStackTraceSuppressedEPKN11__sanitizer10StackTraceE := 0x67d4c%Z (only parsing).
+Abbreviation s__ZN6__asan18asanThreadRegistryEv := 0x67f10%Z (only parsing).
+Abbreviation s__ZN6__asan16GetCurrentThreadEv := 0x68498%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanThread9stack_topEv := 0x6865c%Z (only parsing).
+Abbreviation s__ZN6__asan10AsanThread12stack_bottomEv := 0x686b4%Z (only parsing).
+Abbreviation s__ZN6__asan22GetCurrentTidOrInvalidEv := 0x68e3c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18internal_allocatorEv := 0x6a514%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer13InternalAllocEmPNS_30SizeClassAllocator32LocalCacheINS_20SizeClassAllocator32INS_4AP32EEEEEm :=
+  0x6a66c%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer12InternalFreeEPvPNS_30SizeClassAllocator32LocalCacheINS_20SizeClassAllocator32INS_4AP32EEEEE :=
+  0x6a790%Z (only parsing).
+Abbreviation s__ZN11__sanitizer26GetGlobalLowLevelAllocatorEv := 0x6a858%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17LowLevelAllocator8AllocateEm := 0x6a864%Z (only parsing).
+Abbreviation s__ZN11__sanitizer23SetAllocatorOutOfMemoryEv := 0x6aa18%Z (only parsing).
+Abbreviation s__ZN11__sanitizer22AllocatorMayReturnNullEv := 0x6aa28%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18IsRssLimitExceededEv := 0x6aa50%Z (only parsing).
+Abbreviation
+  s__ZN11__sanitizer17CombinedAllocatorINS_20SizeClassAllocator32INS_4AP32EEENS_32LargeMmapAllocatorPtrArrayStaticEE10DeallocateEPNS_30SizeClassAllocator32LocalCacheIS3_EEPv
+  := 0x6bd34%Z (only parsing).
+Abbreviation s__ZN11__sanitizer23ReportMmapFailureAndDieEmPKcS1_ib := 0x6c060%Z (only parsing).
+Abbreviation s__ZN11__sanitizer23ReportMmapFailureAndDieEmPKcS1_ib_p30 := 0x6c090%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17IncreaseTotalMmapEm := 0x6c6f8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14RunMallocHooksEPvm := 0x6cc6c%Z (only parsing).
+Abbreviation s___sanitizer_malloc_hook := 0x6cd24%Z (only parsing).
+Abbreviation s__ZN11__sanitizer12RunFreeHooksEPv := 0x6cd28%Z (only parsing).
+Abbreviation s___sanitizer_ignore_free_hook := 0x6cdd4%Z (only parsing).
+Abbreviation s___sanitizer_free_hook := 0x6cddc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer8RawWriteEPKc := 0x6cec8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14internal_atollEPKc := 0x6fcf8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15internal_memchrEPKvim := 0x6ff40%Z (only parsing).
+Abbreviation s___sanitizer_internal_memcpy := 0x6ff98%Z (only parsing).
+Abbreviation s___sanitizer_internal_memset := 0x70014%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15internal_strchrEPKci := 0x700c8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15internal_strlenEPKc := 0x70168%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_strlcatEPcPKcm := 0x7029c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_strnlenEPKcm := 0x703cc%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_strncpyEPcPKcm := 0x70440%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11mem_is_zeroEPKcm := 0x70544%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16internal_iserrorEmPi := 0x707f4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer13internal_mmapEPvmiiiy := 0x70814%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20internal_sched_yieldEv := 0x70974%Z (only parsing).
+Abbreviation s__ZN11__sanitizer24GetMaxUserVirtualAddressEv_p34 := 0x7165c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11GetPageSizeEv := 0x71740%Z (only parsing).
+Abbreviation s__ZN11__sanitizer19GetHandleSignalModeEi := 0x71a5c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer15StaticSpinMutex8LockSlowEv := 0x71d90%Z (only parsing).
+Abbreviation s__ZN11__sanitizer9Semaphore4WaitEv := 0x71e50%Z (only parsing).
+Abbreviation s__ZN11__sanitizer9Semaphore4PostEj := 0x71ea0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21MmapOrDieOnFatalErrorEmPKc := 0x720e0%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL13MmapFixedImplEmmbPKc := 0x7252c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10ReportFile5WriteEPKcm := 0x72a98%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17GetNamedMappingFdEPKcmPi := 0x72bc0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer6PrintfEPKcz := 0x73394%Z (only parsing).
+Abbreviation s__ZN11__sanitizer6ReportEPKcz := 0x7343c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17internal_snprintfEPcmPKcz := 0x73488%Z (only parsing).
+Abbreviation s__ZN11__sanitizer3DieEv := 0x77c50%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11CheckFailedEPKciS1_yy := 0x77d1c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer24ReserveShadowMemoryRangeEmmPKcb := 0x78524%Z (only parsing).
+Abbreviation s__ZN11__sanitizer16SetErrnoToENOMEMEv := 0x788f4%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18internal_sigactionEiPKvPv := 0x78914%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20GetThreadStackAndTlsEbPmS0_S0_S0_ := 0x79004%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17MonotonicNanoTimeEv := 0x794ec%Z (only parsing).
+Abbreviation s__ZN11__sanitizer5AbortEv := 0x79d78%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18MmapFixedNoReserveEmmPKc_pc4 := 0x7a598%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20ReservedAddressRange4InitEmPKcm_pc4 := 0x7a728%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20ReservedAddressRange3MapEmmPKc := 0x7a764%Z (only parsing).
+Abbreviation s__ZN11__sanitizer20ReservedAddressRange8MapOrDieEmmPKc := 0x7a8b0%Z (only parsing).
+Abbreviation s___sanitizer_cov_dump := 0x7c0fc%Z (only parsing).
+Abbreviation s___sanitizer_dump_coverage := 0x7c12c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10StackStore5StoreERKNS_10StackTraceEPm := 0x7c560%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10StackStore5AllocEmPmS1_ := 0x7c684%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14StackDepotNode5storeEjRKNS_10StackTraceEy := 0x7e874%Z (only parsing).
+Abbreviation s__ZN11__sanitizer12_GLOBAL__N_114CompressThread13NewWorkNotifyEv := 0x7e8d0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer13StackDepotPutENS_10StackTraceE := 0x7eb5c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14StackDepotBaseINS_14StackDepotNodeELi1ELi20EE3PutENS_10StackTraceEPb :=
+  0x7eb7c%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer14StackDepotBaseINS_14StackDepotNodeELi1ELi20EE4findEjNS_10StackTraceEy :=
+  0x7f23c%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14StackDepotBaseINS_14StackDepotNodeELi1ELi20EE4lockEPNS_15atomic_uint32_tE :=
+  0x7f2f0%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer11TwoLevelMapINS_14StackDepotNodeELy32768ELy65536ENS_21LocalAddressSpaceViewEE6CreateEm
+  := 0x7f380%Z (only parsing).
+Abbreviation s__ZN11__sanitizer10StackTrace12GetCurrentPcEv := 0x7f4e0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindFastEmmmmj := 0x7f4e8%Z (only parsing).
+Abbreviation s__ZNK11__sanitizer10StackTrace5PrintEv := 0x7fa88%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace6UnwindEjmmPvmmb := 0x7fb44%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21ScopedErrorReportLock4LockEv := 0x85584%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindSlowEmj := 0x85eac%Z (only parsing).
+Abbreviation s__ZN11__sanitizer18BufferedStackTrace10UnwindSlowEmPvj := 0x86040%Z (only parsing).
+Abbreviation s___lsan_register_root_region := 0x88ce0%Z (only parsing).
+Abbreviation s___lsan_unregister_root_region := 0x89010%Z (only parsing).
+Abbreviation s__ZN6__lsan20DisabledInThisThreadEv := 0x8c05c%Z (only parsing).
+Abbreviation s_main := 0x8c69c%Z (only parsing).
+Abbreviation s_target_alloc_init := 0x8c960%Z (only parsing).
+Abbreviation s_target_alloc_count := 0x8c964%Z (only parsing).
+Abbreviation s_target_run := 0x8c96c%Z (only parsing).
+Abbreviation s_oft_exit_guard := 0x8cac4%Z (only parsing).
+Abbreviation s_emit_printf := 0x8caf4%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput := 0x8cb3c%Z (only parsing).
+Abbreviation s_asan_module_dtor := 0x8cd6c%Z (only parsing).
+Abbreviation s_crc32_z := 0x94f84%Z (only parsing).
+Abbreviation s_crc32 := 0x961b8%Z (only parsing).
+Abbreviation s_adler32_z := 0x961c4%Z (only parsing).
+Abbreviation s_adler32 := 0x96cc8%Z (only parsing).
+Abbreviation s___extenddftf2 := 0xbd0f8%Z (only parsing).
+Abbreviation s___init_libc_p38 := 0xbd4ec%Z (only parsing).
+Abbreviation s___init_libc_p44 := 0xbd4f8%Z (only parsing).
+Abbreviation s___init_libc_pfc := 0xbd5b0%Z (only parsing).
+Abbreviation s___init_libc_p108 := 0xbd5bc%Z (only parsing).
+Abbreviation s___libc_start_init := 0xbd6e0%Z (only parsing).
+Abbreviation s_libc_start_main_stage2 := 0xbd78c%Z (only parsing).
+Abbreviation s_libc_start_main_stage2_p44 := 0xbd7d0%Z (only parsing).
+Abbreviation s___stack_chk_fail_local := 0xbdbbc%Z (only parsing).
+Abbreviation s____errno_location := 0xbdbc4%Z (only parsing).
+Abbreviation s_abort := 0xbdc0c%Z (only parsing).
+Abbreviation s__Exit := 0xbdca0%Z (only parsing).
+Abbreviation s___assert_fail := 0xbdcbc%Z (only parsing).
+Abbreviation s___funcs_on_exit := 0xbdcec%Z (only parsing).
+Abbreviation s___cxa_finalize := 0xbddb4%Z (only parsing).
+Abbreviation s_atexit := 0xbddb8%Z (only parsing).
+Abbreviation s_call := 0xbde7c%Z (only parsing).
+Abbreviation s___libc_exit_fini := 0xbde84%Z (only parsing).
+Abbreviation s_exit := 0xbded0%Z (only parsing).
+Abbreviation s_open := 0xbe144%Z (only parsing).
+Abbreviation s___syscall_ret := 0xbe228%Z (only parsing).
+Abbreviation s___libc_calloc := 0xbe9cc%Z (only parsing).
+Abbreviation s___libc_malloc := 0xbeb04%Z (only parsing).
+Abbreviation s___malloc_allzerop := 0xc01f8%Z (only parsing).
+Abbreviation s___cmptf2 := 0xc0448%Z (only parsing).
+Abbreviation s___multf3 := 0xc0510%Z (only parsing).
+Abbreviation s___fpclassifyl := 0xc0c10%Z (only parsing).
+Abbreviation s___addtf3 := 0xc0c54%Z (only parsing).
+Abbreviation s___subtf3 := 0xc145c%Z (only parsing).
+Abbreviation s___floatsitf := 0xc146c%Z (only parsing).
+Abbreviation s___divtf3 := 0xc1574%Z (only parsing).
+Abbreviation s_scalbn := 0xc1e78%Z (only parsing).
+Abbreviation s___fixtfsi := 0xc1f10%Z (only parsing).
+Abbreviation s___aio_close := 0xc3290%Z (only parsing).
+Abbreviation s___stdio_close := 0xc3294%Z (only parsing).
+Abbreviation s___stdio_read := 0xc32c0%Z (only parsing).
+Abbreviation s___stdio_seek := 0xc33d8%Z (only parsing).
+Abbreviation s___stdio_write := 0xc33e0%Z (only parsing).
+Abbreviation s___lockfile := 0xc35d4%Z (only parsing).
+Abbreviation s___unlockfile := 0xc36d0%Z (only parsing).
+Abbreviation s___stdio_exit := 0xc39c0%Z (only parsing).
+Abbreviation s___fwritex := 0xc3dd8%Z (only parsing).
+Abbreviation s_fwrite := 0xc3f10%Z (only parsing).
+Abbreviation s___towrite := 0xc3d84%Z (only parsing).
+Abbreviation s___ofl_lock := 0xc3fc8%Z (only parsing).
+Abbreviation s___stdout_write := 0xc4004%Z (only parsing).
+Abbreviation s_vfprintf := 0xc4144%Z (only parsing).
+Abbreviation s_printf_core := 0xc42f4%Z (only parsing).
+Abbreviation s_pop_arg := 0xc5124%Z (only parsing).
+Abbreviation s_pad := 0xc5258%Z (only parsing).
+Abbreviation s_fmt_fp := 0xc532c%Z (only parsing).
+Abbreviation s___signbitl := 0xc69f4%Z (only parsing).
+Abbreviation s___fixunstfsi := 0xc69fc%Z (only parsing).
+Abbreviation s___floatunsitf := 0xc6a90%Z (only parsing).
+Abbreviation s_vprintf := 0xc7254%Z (only parsing).
+Abbreviation s_memchr := 0xc780c%Z (only parsing).
+Abbreviation s_memcpy := 0xc7908%Z (only parsing).
+Abbreviation s_memcpy_p18 := 0xc7920%Z (only parsing).
+Abbreviation s_memcpy_p48 := 0xc7950%Z (only parsing).
+Abbreviation s_memcpy_p50 := 0xc7958%Z (only parsing).
+Abbreviation s_memcpy_p58 := 0xc7960%Z (only parsing).
+Abbreviation s_memcpy_p60 := 0xc7968%Z (only parsing).
+Abbreviation s_memcpy_p68 := 0xc7970%Z (only parsing).
+Abbreviation s_memcpy_p74 := 0xc797c%Z (only parsing).
+Abbreviation s_memcpy_pa4 := 0xc79ac%Z (only parsing).
+Abbreviation s_memcpy_p104 := 0xc7a0c%Z (only parsing).
+Abbreviation s_memcpy_p120 := 0xc7a28%Z (only parsing).
+Abbreviation s_memcpy_p12c := 0xc7a34%Z (only parsing).
+Abbreviation s_memcpy_p15c := 0xc7a64%Z (only parsing).
+Abbreviation s_memcpy_p17c := 0xc7a84%Z (only parsing).
+Abbreviation s_memcpy_p1ac := 0xc7ab4%Z (only parsing).
+Abbreviation s_memcpy_p20c := 0xc7b14%Z (only parsing).
+Abbreviation s_memcpy_p240 := 0xc7b48%Z (only parsing).
+Abbreviation s_memcpy_p2a0 := 0xc7ba8%Z (only parsing).
+Abbreviation s_memcpy_p2ac := 0xc7bb4%Z (only parsing).
+Abbreviation s_memcpy_p338 := 0xc7c40%Z (only parsing).
+Abbreviation s_memcpy_p340 := 0xc7c48%Z (only parsing).
+Abbreviation s_memcpy_p38c := 0xc7c94%Z (only parsing).
+Abbreviation s_memcpy_p394 := 0xc7c9c%Z (only parsing).
+Abbreviation s_memcpy_p3c0 := 0xc7cc8%Z (only parsing).
+Abbreviation s_memcpy_p3f8 := 0xc7d00%Z (only parsing).
+Abbreviation s_memset := 0xc7d0c%Z (only parsing).
+Abbreviation s_strnlen := 0xc8194%Z (only parsing).
+Abbreviation s___lock := 0xc81d8%Z (only parsing).
+Abbreviation s___unlock := 0xc8460%Z (only parsing).
+Abbreviation s___syscall_cp_c := 0xc84d4%Z (only parsing).
+Abbreviation s___syscall_cp := 0xc84f8%Z (only parsing).
+Abbreviation s___pthread_getspecific := 0xc95b0%Z (only parsing).
+Abbreviation s_close := 0xccf2c%Z (only parsing).
+Abbreviation s___lseek := 0xccfd8%Z (only parsing).
+Abbreviation s_read := 0xcd00c%Z (only parsing).
+Abbreviation s__ZL7preinit := 0xce1a0%Z (only parsing).
+Abbreviation s___dso_handle := 0xd3310%Z (only parsing).
+Abbreviation s__ZN14__interception11real_memchrE := 0xd3340%Z (only parsing).
+Abbreviation s__ZN14__interception9real_readE := 0xd3350%Z (only parsing).
+Abbreviation s__ZN14__interception11real_fwriteE := 0xd3358%Z (only parsing).
+Abbreviation s__ZN14__interception12real_vprintfE := 0xd3370%Z (only parsing).
+Abbreviation s__ZN14__interception13real_vfprintfE := 0xd3378%Z (only parsing).
+Abbreviation s__ZN14__interception19real___tls_get_addrE := 0xd33b8%Z (only parsing).
+Abbreviation s__ZN14__interception12real_strnlenE := 0xd3430%Z (only parsing).
+Abbreviation s__ZN14__interception11real_memcpyE := 0xd3480%Z (only parsing).
+Abbreviation s__ZN14__interception11real_memsetE := 0xd3488%Z (only parsing).
+Abbreviation s__ZN6__asanL17kSuppressionTypesE := 0xd3490%Z (only parsing).
+Abbreviation s__ZN11__sanitizer22SecondaryAllocatorNameE := 0xd34c0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer11report_fileE := 0xd34d8%Z (only parsing).
+Abbreviation s_oft_argc := 0xd5b98%Z (only parsing).
+Abbreviation s___stderr_FILE := 0xd5bf8%Z (only parsing).
+Abbreviation s___stderr_used := 0xd5ce0%Z (only parsing).
+Abbreviation s___stdout_FILE := 0xd5ce8%Z (only parsing).
+Abbreviation s___stdout_used := 0xd5dd0%Z (only parsing).
+Abbreviation s___stdin_used := 0xd5ec0%Z (only parsing).
+Abbreviation s____asan_globals_registered := 0xd6700%Z (only parsing).
+Abbreviation s___do_init___initialized := 0xd6708%Z (only parsing).
+Abbreviation s___do_fini___finalized := 0xd6750%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE := 0xd6758%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p20 := 0xd6778%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p28 := 0xd6780%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p30 := 0xd6788%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p38 := 0xd6790%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p40 := 0xd6798%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p50 := 0xd67a8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p58 := 0xd67b0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p70 := 0xd67c8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p80 := 0xd67d8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p88 := 0xd67e0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_pa8 := 0xd6800%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2a8 := 0xd6a00%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2a9 := 0xd6a01%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2b0 := 0xd6a08%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2c0 := 0xd6a18%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p2d8 := 0xd6a30%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p318 := 0xd6a70%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p370 := 0xd6ac8%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p378 := 0xd6ad0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_p398 := 0xd6af0%Z (only parsing).
+Abbreviation s__ZN6__asanL8instanceE_pe20 := 0xd7578%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE := 0xd75b8%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE_p2c := 0xd75e4%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE_p55 := 0xd760d%Z (only parsing).
+Abbreviation s__ZN6__asan28asan_flags_dont_use_directlyE_p60 := 0xd7618%Z (only parsing).
+Abbreviation s_allow_after_dynamic_init := 0xd7630%Z (only parsing).
+Abbreviation s__ZL11ioctl_table_p1908 := 0xd8fc0%Z (only parsing).
+Abbreviation s__ZN6__asanL17can_poison_memoryE := 0xd961c%Z (only parsing).
+Abbreviation s__ZN6__asanL14tsd_key_initedE := 0xd9620%Z (only parsing).
+Abbreviation s__ZN6__asanL7tsd_keyE := 0xd9624%Z (only parsing).
+Abbreviation s__ZN6__asanL20error_message_bufferE := 0xd9628%Z (only parsing).
+Abbreviation s___asan_shadow_memory_dynamic_address := 0xd9db8%Z (only parsing).
+Abbreviation s___asan_option_detect_stack_use_after_return := 0xd9dc0%Z (only parsing).
+Abbreviation s__ZN6__asanL11asan_initedE := 0xdaa98%Z (only parsing).
+Abbreviation s__ZN6__asan21replace_intrin_cachedE := 0xdaa99%Z (only parsing).
+Abbreviation s__ZN6__asan11kHighMemEndE := 0xdaaa0%Z (only parsing).
+Abbreviation s__ZN6__asan10kMidMemBegE := 0xdaaa8%Z (only parsing).
+Abbreviation s__ZN6__asan10kMidMemEndE := 0xdaab0%Z (only parsing).
+Abbreviation s__ZN6__asanL19malloc_context_sizeE := 0xdaabc%Z (only parsing).
+Abbreviation s__ZN6__asanL20unknown_thread_statsE := 0xdaae8%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL26internal_alloc_placeholderE := 0xdafc0%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL26internal_alloc_placeholderE_p81030 := 0x15bff0%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL27internal_allocator_cache_muE := 0x15c000%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL23allocator_out_of_memoryE := 0x15c020%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL18rss_limit_exceededE := 0x15c022%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL24internal_allocator_cacheE := 0x15c028%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL30internal_allocator_initializedE := 0x169848%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17sealed_init_frameE := 0x169850%Z (only parsing).
+Abbreviation s__ZN11__sanitizer17current_verbosityE := 0x169858%Z (only parsing).
+Abbreviation s__ZN11__sanitizer14PageSizeCachedE := 0x169860%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL7MFHooksE := 0x16b880%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL7MFHooksE_p8 := 0x16b888%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE := 0x16b8e8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p20 := 0x16b908%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p22 := 0x16b90a%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p50 := 0x16b938%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p78 := 0x16b960%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p80 := 0x16b968%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p89 := 0x16b971%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p90 := 0x16b978%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_pd8 := 0x16b9c0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_pf0 := 0x16b9d8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_pf8 := 0x16b9e0%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p100 := 0x16b9e8%Z (only parsing).
+Abbreviation s__ZN11__sanitizer21common_flags_dont_useE_p104 := 0x16b9ec%Z (only parsing).
+Abbreviation s__ZN8__sancov12_GLOBAL__N_119pc_guard_controllerE := 0x16bc60%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL10stackStoreE := 0x1abc88%Z (only parsing).
+Abbreviation s__ZN11__sanitizerL8theDepotE := 0x1bbc98%Z (only parsing).
+Abbreviation s__ZZN11__sanitizer17StackTracePrinter9GetOrInitEvE7init_mu := 0x5fbcc8%Z (only parsing).
+Abbreviation s_read_stage := 0x5fc410%Z (only parsing).
+Abbreviation s_target_run_initialized := 0x60c410%Z (only parsing).
+Abbreviation s_oft_in_callback := 0x60c414%Z (only parsing).
+Abbreviation s____environ := 0x65cea8%Z (only parsing).
+Abbreviation s___stack_chk_guard := 0x67cfb8%Z (only parsing).
+Abbreviation s___abort_lock := 0x67cfc0%Z (only parsing).
+Abbreviation s_finished_atexit := 0x67cfc8%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x67d1e8%Z (only parsing).
+Abbreviation s___libc := 0x67d208%Z (only parsing).
+Abbreviation s___libc_p30 := 0x67d238%Z (only parsing).
+Abbreviation s___malloc_replaced := 0x67d628%Z (only parsing).
+Abbreviation s_ofl_lock := 0x67d668%Z (only parsing).
+Abbreviation s___pthread_tsd_main := 0x67e320%Z (only parsing).
+Module Sec.
+Abbreviation s_rodata := 0x102e0%Z (only parsing).
+Abbreviation s_rodata_p2dc := 0x105bc%Z (only parsing).
+Abbreviation s_rodata_p2fb := 0x105db%Z (only parsing).
+Abbreviation s_rodata_p520 := 0x10800%Z (only parsing).
+Abbreviation s_rodata_p9cd := 0x10cad%Z (only parsing).
+Abbreviation s_rodata_p1349 := 0x11629%Z (only parsing).
+Abbreviation s_rodata_p168b := 0x1196b%Z (only parsing).
+Abbreviation s_rodata_p1707 := 0x119e7%Z (only parsing).
+Abbreviation s_rodata_p1b9d := 0x11e7d%Z (only parsing).
+Abbreviation s_rodata_p244c := 0x1272c%Z (only parsing).
+Abbreviation s_rodata_p3f98 := 0x14278%Z (only parsing).
+Abbreviation s_rodata_p4945 := 0x14c25%Z (only parsing).
+Abbreviation s_rodata_p4b5d := 0x14e3d%Z (only parsing).
+Abbreviation s_rodata_p4d35 := 0x15015%Z (only parsing).
+Abbreviation s_rodata_p53b7 := 0x15697%Z (only parsing).
+Abbreviation s_rodata_p5424 := 0x15704%Z (only parsing).
+Abbreviation s_rodata_p5c13 := 0x15ef3%Z (only parsing).
+Abbreviation s_rodata_p5d7b := 0x1605b%Z (only parsing).
+Abbreviation s_rodata_p5e57 := 0x16137%Z (only parsing).
+Abbreviation s_rodata_p6467 := 0x16747%Z (only parsing).
+Abbreviation s_rodata_p7526 := 0x17806%Z (only parsing).
+Abbreviation s_rodata_p7546 := 0x17826%Z (only parsing).
+Abbreviation s_rodata_p7e6c := 0x1814c%Z (only parsing).
+Abbreviation s_rodata_p7ea7 := 0x18187%Z (only parsing).
+Abbreviation s_rodata_p8176 := 0x18456%Z (only parsing).
+Abbreviation s_rodata_p8b69 := 0x18e49%Z (only parsing).
+Abbreviation s_rodata_p9dc7 := 0x1a0a7%Z (only parsing).
+Abbreviation s_rodata_pa245 := 0x1a525%Z (only parsing).
+Abbreviation s_rodata_pa3d8 := 0x1a6b8%Z (only parsing).
+Abbreviation s_rodata_pa426 := 0x1a706%Z (only parsing).
+Abbreviation s_rodata_pa444 := 0x1a724%Z (only parsing).
+Abbreviation s_rodata_pab62 := 0x1ae42%Z (only parsing).
+Abbreviation s_rodata_pad27 := 0x1b007%Z (only parsing).
+Abbreviation s_rodata_pb32b := 0x1b60b%Z (only parsing).
+Abbreviation s_rodata_pb361 := 0x1b641%Z (only parsing).
+Abbreviation s_rodata_pb384 := 0x1b664%Z (only parsing).
+Abbreviation s_rodata_pb723 := 0x1ba03%Z (only parsing).
+Abbreviation s_rodata_pbb61 := 0x1be41%Z (only parsing).
+Abbreviation s_rodata_pbff0 := 0x1c2d0%Z (only parsing).
+Abbreviation s_rodata_pd0af := 0x1d38f%Z (only parsing).
+Abbreviation s_rodata_pe283 := 0x1e563%Z (only parsing).
+Abbreviation s_rodata_pe458 := 0x1e738%Z (only parsing).
+Abbreviation s_rodata_pe6f2 := 0x1e9d2%Z (only parsing).
+Abbreviation s_rodata_pe7cc := 0x1eaac%Z (only parsing).
+Abbreviation s_rodata_pe7e1 := 0x1eac1%Z (only parsing).
+Abbreviation s_rodata_p10e5e := 0x2113e%Z (only parsing).
+Abbreviation s_rodata_p10e94 := 0x21174%Z (only parsing).
+Abbreviation s_rodata_p10eaa := 0x2118a%Z (only parsing).
+Abbreviation s_rodata_p116b2 := 0x21992%Z (only parsing).
+Abbreviation s_rodata_p1173a := 0x21a1a%Z (only parsing).
+Abbreviation s_rodata_p11872 := 0x21b52%Z (only parsing).
+Abbreviation s_text := 0x3bf78%Z (only parsing).
+Abbreviation s_text_p241b0 := 0x60128%Z (only parsing).
+Abbreviation s_fini_array := 0xce190%Z (only parsing).
+Abbreviation s_got := 0xd1570%Z (only parsing).
+Abbreviation s_bss := 0xd6700%Z (only parsing).
+Abbreviation s_bss_pf70 := 0xd7670%Z (only parsing).
+Abbreviation s_bss_p9314c := 0x16984c%Z (only parsing).
+Abbreviation s_bss_p5255d0 := 0x5fbcd0%Z (only parsing).
+End Sec.
+End AsanUbsan.
+
+Module Classifier.
+Abbreviation s_f_113a8 := 0x113a8%Z (only parsing).
+Abbreviation s___do_init := 0x113f0%Z (only parsing).
+Abbreviation s___do_init_p70 := 0x11460%Z (only parsing).
+Abbreviation s_main := 0x114f4%Z (only parsing).
+Abbreviation s__init := 0x11504%Z (only parsing).
+Abbreviation s___init_libc := 0x1150c%Z (only parsing).
+Abbreviation s___init_libc_p2c := 0x11538%Z (only parsing).
+Abbreviation s___init_libc_p38 := 0x11544%Z (only parsing).
+Abbreviation s___init_libc_p44 := 0x11550%Z (only parsing).
+Abbreviation s___init_libc_pbc := 0x115c8%Z (only parsing).
+Abbreviation s___init_libc_pfc := 0x11608%Z (only parsing).
+Abbreviation s___init_libc_p108 := 0x11614%Z (only parsing).
+Abbreviation s___libc_start_init := 0x11738%Z (only parsing).
+Abbreviation s___libc_start_init_p48 := 0x11780%Z (only parsing).
+Abbreviation s___libc_start_main := 0x11784%Z (only parsing).
+Abbreviation s___libc_start_main_p5c := 0x117e0%Z (only parsing).
+Abbreviation s___init_tls := 0x1182c%Z (only parsing).
+Abbreviation s___init_tls_pd8 := 0x11904%Z (only parsing).
+Abbreviation s___init_tls_p25c := 0x11a88%Z (only parsing).
+Abbreviation s___init_tls_p2ac := 0x11ad8%Z (only parsing).
+Abbreviation s__Exit_p8 := 0x11ae4%Z (only parsing).
+Abbreviation s__fini := 0x11af8%Z (only parsing).
+Abbreviation s_memset := 0x11fc0%Z (only parsing).
+Abbreviation s_memset_pd8 := 0x12098%Z (only parsing).
+Abbreviation s___init := 0x130c8%Z (only parsing).
+Abbreviation s___fini := 0x130d0%Z (only parsing).
+Abbreviation s___do_init___initialized := 0x14160%Z (only parsing).
+Abbreviation s____environ := 0x141b0%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x342c0%Z (only parsing).
+Abbreviation s___sysinfo := 0x342c8%Z (only parsing).
+Abbreviation s___progname := 0x342d0%Z (only parsing).
+Abbreviation s___progname_full := 0x342d8%Z (only parsing).
+Abbreviation s___libc := 0x342e0%Z (only parsing).
+Abbreviation s___libc_p38 := 0x34318%Z (only parsing).
+Abbreviation s___hwcap := 0x34348%Z (only parsing).
+Module Sec.
+Abbreviation s_data_p8 := 0x14158%Z (only parsing).
+Abbreviation s_bss_p1 := 0x14161%Z (only parsing).
+Abbreviation s_bss_p58 := 0x141b8%Z (only parsing).
+Abbreviation s_bss_pd0 := 0x14230%Z (only parsing).
+Abbreviation s_bss_p120 := 0x14280%Z (only parsing).
+Abbreviation s_bss_p130 := 0x14290%Z (only parsing).
+Abbreviation s_bss_pbea0 := 0x20000%Z (only parsing).
+Abbreviation s_bss_p20128 := 0x34288%Z (only parsing).
+Abbreviation s_bss_p20130 := 0x34290%Z (only parsing).
+Abbreviation e_bss := 0x34350%Z (only parsing).
+End Sec.
+Module Seg.
+Abbreviation top := 0x35000%Z (only parsing).
+End Seg.
+End Classifier.
+
+Module OrigPlain.
+Abbreviation s__ZL6buffer := 0x32ef0%Z (only parsing).
+Abbreviation s_zcalloc := 0x17260%Z (only parsing).
+Abbreviation s_zcfree := 0x17270%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput_p2c := 0x14d98%Z (only parsing).
+Abbreviation s_uncompress2_p34 := 0x14f64%Z (only parsing).
+Abbreviation s_inflateInit__p60 := 0x1516c%Z (only parsing).
+Abbreviation s_updatewindow_p4c := 0x170b4%Z (only parsing).
+Abbreviation s_updatewindow_p50 := 0x170b8%Z (only parsing).
+Abbreviation s_inflateEnd_p68 := 0x1722c%Z (only parsing).
+Abbreviation s_inflateEnd_p6c := 0x17230%Z (only parsing).
+Abbreviation s_inflateEnd_p80 := 0x17244%Z (only parsing).
+Abbreviation s_inflateEnd_p84 := 0x17248%Z (only parsing).
+Abbreviation s_crc_table := 0x10fe0%Z (only parsing).
+Abbreviation s_gp := 0x10800%Z (only parsing).
+Abbreviation s_crc_braid_table := 0x113e0%Z (only parsing).
+Abbreviation s___malloc_size_classes := 0x1245c%Z (only parsing).
+Abbreviation s_small_cnt_tab := 0x124bc%Z (only parsing).
+Abbreviation s_med_cnt_tab := 0x124d7%Z (only parsing).
+Abbreviation s_states := 0x12624%Z (only parsing).
+Abbreviation s_xdigits := 0x127f4%Z (only parsing).
+Abbreviation s___EH_FRAME_LIST_END__ := 0x131f8%Z (only parsing).
+Abbreviation s__start_c := 0x1479c%Z (only parsing).
+Abbreviation s___do_init := 0x147c8%Z (only parsing).
+Abbreviation s___do_fini := 0x1483c%Z (only parsing).
+Abbreviation s_main := 0x148cc%Z (only parsing).
+Abbreviation s_target_alloc_init := 0x14b90%Z (only parsing).
+Abbreviation s_target_alloc_count := 0x14b94%Z (only parsing).
+Abbreviation s_target_run := 0x14b9c%Z (only parsing).
+Abbreviation s_oft_exit_guard := 0x14cf4%Z (only parsing).
+Abbreviation s_emit_printf := 0x14d24%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput := 0x14d6c%Z (only parsing).
+Abbreviation s_crc32_z := 0x17d80%Z (only parsing).
+Abbreviation s_crc32 := 0x183e4%Z (only parsing).
+Abbreviation s_adler32_z := 0x17278%Z (only parsing).
+Abbreviation s_adler32 := 0x1763c%Z (only parsing).
+Abbreviation s__init := 0x1894c%Z (only parsing).
+Abbreviation s___init_libc := 0x18950%Z (only parsing).
+Abbreviation s___libc_start_init := 0x18b7c%Z (only parsing).
+Abbreviation s___libc_start_main := 0x18bc8%Z (only parsing).
+Abbreviation s_libc_start_main_stage2 := 0x18c28%Z (only parsing).
+Abbreviation s_libc_start_main_stage2_p44 := 0x18c6c%Z (only parsing).
+Abbreviation s_static_init_tls := 0x18c70%Z (only parsing).
+Abbreviation s__Exit := 0x19178%Z (only parsing).
+Abbreviation s___funcs_on_exit := 0x18f20%Z (only parsing).
+Abbreviation s___cxa_finalize := 0x18fe8%Z (only parsing).
+Abbreviation s_atexit := 0x18fec%Z (only parsing).
+Abbreviation s_call := 0x190b0%Z (only parsing).
+Abbreviation s__fini := 0x190b4%Z (only parsing).
+Abbreviation s___libc_exit_fini := 0x190b8%Z (only parsing).
+Abbreviation s_exit := 0x19104%Z (only parsing).
+Abbreviation s_open := 0x19194%Z (only parsing).
+Abbreviation s___init_ssp := 0x19278%Z (only parsing).
+Abbreviation s___stack_chk_fail_local := 0x192d8%Z (only parsing).
+Abbreviation s___syscall_ret := 0x192e0%Z (only parsing).
+Abbreviation s____errno_location := 0x19318%Z (only parsing).
+Abbreviation s_free := 0x19324%Z (only parsing).
+Abbreviation s___libc_calloc := 0x19328%Z (only parsing).
+Abbreviation s___libc_malloc := 0x19460%Z (only parsing).
+Abbreviation s_malloc := 0x19464%Z (only parsing).
+Abbreviation s___libc_free := 0x19468%Z (only parsing).
+Abbreviation s_get_meta := 0x19634%Z (only parsing).
+Abbreviation s_nontrivial_free := 0x19744%Z (only parsing).
+Abbreviation s___malloc_alloc_meta := 0x19b1c%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_pb4 := 0x19bd0%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p108 := 0x19c24%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p12c := 0x19c48%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p168 := 0x19c84%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p18c := 0x19ca8%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1b8 := 0x19cd4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1e4 := 0x19d00%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p218 := 0x19d34%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2a8 := 0x19dc4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2b8 := 0x19dd4%Z (only parsing).
+Abbreviation s___libc_malloc_impl := 0x19df4%Z (only parsing).
+Abbreviation s_alloc_slot := 0x1a164%Z (only parsing).
+Abbreviation s_alloc_slot_pc8 := 0x1a22c%Z (only parsing).
+Abbreviation s_alloc_slot_pf4 := 0x1a258%Z (only parsing).
+Abbreviation s_alloc_slot_p11c := 0x1a280%Z (only parsing).
+Abbreviation s_alloc_slot_p128 := 0x1a28c%Z (only parsing).
+Abbreviation s_alloc_slot_p1a0 := 0x1a304%Z (only parsing).
+Abbreviation s_alloc_slot_p1e0 := 0x1a344%Z (only parsing).
+Abbreviation s_alloc_slot_p1f8 := 0x1a35c%Z (only parsing).
+Abbreviation s_alloc_slot_p204 := 0x1a368%Z (only parsing).
+Abbreviation s_alloc_slot_p2cc := 0x1a430%Z (only parsing).
+Abbreviation s_alloc_slot_p310 := 0x1a474%Z (only parsing).
+Abbreviation s_alloc_slot_p3e0 := 0x1a544%Z (only parsing).
+Abbreviation s_alloc_slot_p3e4 := 0x1a548%Z (only parsing).
+Abbreviation s_alloc_slot_p458 := 0x1a5bc%Z (only parsing).
+Abbreviation s_alloc_slot_p6b0 := 0x1a814%Z (only parsing).
+Abbreviation s_enframe := 0x1aa08%Z (only parsing).
+Abbreviation s___malloc_allzerop := 0x1ab58%Z (only parsing).
+Abbreviation s___vm_wait := 0x1acd0%Z (only parsing).
+Abbreviation s___mmap := 0x1acd4%Z (only parsing).
+Abbreviation s___mprotect := 0x1adc0%Z (only parsing).
+Abbreviation s___munmap := 0x1ae08%Z (only parsing).
+Abbreviation s_fflush_unlocked := 0x1ae50%Z (only parsing).
+Abbreviation s___lockfile := 0x1afc0%Z (only parsing).
+Abbreviation s___unlockfile := 0x1b0bc%Z (only parsing).
+Abbreviation s_fprintf := 0x1b11c%Z (only parsing).
+Abbreviation s___fwritex := 0x1b180%Z (only parsing).
+Abbreviation s_fwrite_unlocked := 0x1b2b8%Z (only parsing).
+Abbreviation s___towrite := 0x1b370%Z (only parsing).
+Abbreviation s___stdio_exit := 0x1b3c4%Z (only parsing).
+Abbreviation s___ofl_lock := 0x1b568%Z (only parsing).
+Abbreviation s___aio_close := 0x1b5a4%Z (only parsing).
+Abbreviation s___stdio_close := 0x1b5a8%Z (only parsing).
+Abbreviation s___stdio_write := 0x1b5d4%Z (only parsing).
+Abbreviation s___stdio_seek := 0x1b764%Z (only parsing).
+Abbreviation s___stdout_write := 0x1b76c%Z (only parsing).
+Abbreviation s_vfprintf := 0x1b80c%Z (only parsing).
+Abbreviation s_printf_core := 0x1b9bc%Z (only parsing).
+Abbreviation s_pop_arg := 0x1c7ec%Z (only parsing).
+Abbreviation s_pad := 0x1c920%Z (only parsing).
+Abbreviation s_fmt_fp := 0x1c9f4%Z (only parsing).
+Abbreviation s_strerror := 0x1e0bc%Z (only parsing).
+Abbreviation s_wctomb := 0x1e100%Z (only parsing).
+Abbreviation s___extenddftf2 := 0x1e250%Z (only parsing).
+Abbreviation s___signbitl := 0x1e3e0%Z (only parsing).
+Abbreviation s___fpclassifyl := 0x1e3e8%Z (only parsing).
+Abbreviation s_frexpl := 0x1e42c%Z (only parsing).
+Abbreviation s___cmptf2 := 0x1e504%Z (only parsing).
+Abbreviation s___multf3 := 0x1e5cc%Z (only parsing).
+Abbreviation s___floatsitf := 0x1eccc%Z (only parsing).
+Abbreviation s_scalbn := 0x1edd4%Z (only parsing).
+Abbreviation s___subtf3 := 0x1ee6c%Z (only parsing).
+Abbreviation s___addtf3 := 0x1ee7c%Z (only parsing).
+Abbreviation s___fixunstfsi := 0x1f684%Z (only parsing).
+Abbreviation s___floatunsitf := 0x1f718%Z (only parsing).
+Abbreviation s___fixtfsi := 0x1f804%Z (only parsing).
+Abbreviation s___divtf3 := 0x1f8ac%Z (only parsing).
+Abbreviation s_vprintf := 0x201b0%Z (only parsing).
+Abbreviation s_memcpy := 0x201cc%Z (only parsing).
+Abbreviation s_memset := 0x205d0%Z (only parsing).
+Abbreviation s_strnlen := 0x206c8%Z (only parsing).
+Abbreviation s_memchr := 0x2070c%Z (only parsing).
+Abbreviation s___lock := 0x207d8%Z (only parsing).
+Abbreviation s___unlock := 0x20a60%Z (only parsing).
+Abbreviation s___syscall_cp_c := 0x20ad4%Z (only parsing).
+Abbreviation s___syscall_cp := 0x20af8%Z (only parsing).
+Abbreviation s__exit := 0x20b08%Z (only parsing).
+Abbreviation s_close := 0x20b14%Z (only parsing).
+Abbreviation s___lseek := 0x20b68%Z (only parsing).
+Abbreviation s_read := 0x20b74%Z (only parsing).
+Abbreviation s___init := 0x21ba8%Z (only parsing).
+Abbreviation s___fini := 0x21bb0%Z (only parsing).
+Abbreviation s_stderr := 0x21bb8%Z (only parsing).
+Abbreviation s___dso_handle := 0x22c60%Z (only parsing).
+Abbreviation s_oft_argc := 0x22c70%Z (only parsing).
+Abbreviation s___stderr_used := 0x22d70%Z (only parsing).
+Abbreviation s___stdout_FILE := 0x22d78%Z (only parsing).
+Abbreviation s___stdout_used := 0x22e60%Z (only parsing).
+Abbreviation s___do_init___initialized := 0x22e70%Z (only parsing).
+Abbreviation s___do_fini___finalized := 0x22eb8%Z (only parsing).
+Abbreviation s_read_stage := 0x22eb9%Z (only parsing).
+Abbreviation s_target_run_initialized := 0x32ec0%Z (only parsing).
+Abbreviation s_oft_in_callback := 0x32ec4%Z (only parsing).
+Abbreviation s____environ := 0x72ef0%Z (only parsing).
+Abbreviation s_finished_atexit := 0x93000%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x93220%Z (only parsing).
+Abbreviation s___stack_chk_guard := 0x93228%Z (only parsing).
+Abbreviation s___sysinfo := 0x93230%Z (only parsing).
+Abbreviation s___progname := 0x93238%Z (only parsing).
+Abbreviation s___progname_full := 0x93240%Z (only parsing).
+Abbreviation s___libc := 0x93248%Z (only parsing).
+Abbreviation s___libc_p1 := 0x93249%Z (only parsing).
+Abbreviation s___libc_p2 := 0x9324a%Z (only parsing).
+Abbreviation s___libc_p3 := 0x9324b%Z (only parsing).
+Abbreviation s___libc_p4 := 0x9324c%Z (only parsing).
+Abbreviation s___libc_p5 := 0x9324d%Z (only parsing).
+Abbreviation s___libc_p6 := 0x9324e%Z (only parsing).
+Abbreviation s___libc_p7 := 0x9324f%Z (only parsing).
+Abbreviation s___libc_p8 := 0x93250%Z (only parsing).
+Abbreviation s___libc_p30 := 0x93278%Z (only parsing).
+Abbreviation s___hwcap := 0x932b0%Z (only parsing).
+Abbreviation s___malloc_lock := 0x932b8%Z (only parsing).
+Abbreviation s___malloc_context := 0x932c0%Z (only parsing).
+Abbreviation s___malloc_replaced := 0x93660%Z (only parsing).
+Abbreviation s___stdin_used := 0x93668%Z (only parsing).
+Abbreviation s_ofl_lock := 0x93670%Z (only parsing).
+Abbreviation s_builtin_tls := 0x72ef8%Z (only parsing).
+Abbreviation s_builtin_tls_p24 := 0x72f1c%Z (only parsing).
+Abbreviation s_builtin_tls_p28 := 0x72f20%Z (only parsing).
+Abbreviation s_builtin_tls_p78 := 0x72f70%Z (only parsing).
+Abbreviation s_builtin_tls_pc8 := 0x72fc0%Z (only parsing).
+Abbreviation s_builtin_tls_pd8 := 0x72fd0%Z (only parsing).
+Abbreviation s___thread_list_lock := 0x92fc8%Z (only parsing).
+Abbreviation s_main_tls := 0x92fd0%Z (only parsing).
+Abbreviation s_ofl_head := 0x93678%Z (only parsing).
+Module Sec.
+Abbreviation s_rodata := 0x10298%Z (only parsing).
+Abbreviation s_rodata_p21a4 := 0x1243c%Z (only parsing).
+Abbreviation s_text := 0x14780%Z (only parsing).
+Abbreviation s_got := 0x21bc8%Z (only parsing).
+Abbreviation s_data := 0x22c60%Z (only parsing).
+Abbreviation s_bss := 0x22e70%Z (only parsing).
+Abbreviation s_bss_p10060 := 0x32ed0%Z (only parsing).
+Abbreviation s_bss_p70818 := 0x93688%Z (only parsing).
+Abbreviation s_bss_p70820 := 0x93690%Z (only parsing).
+Abbreviation e_bss := 0x93a90%Z (only parsing).
+End Sec.
+Module Seg.
+Abbreviation text := 0x14000%Z (only parsing).
+Abbreviation rw := 0x21000%Z (only parsing).
+Abbreviation data := 0x22000%Z (only parsing).
+Abbreviation top := 0x94000%Z (only parsing).
+End Seg.
+End OrigPlain.
+
+Module OrigUbsan.
+Abbreviation s__ZL6buffer := 0x341a0%Z (only parsing).
+Abbreviation s_zcalloc := 0x17d94%Z (only parsing).
+Abbreviation s_zcfree := 0x17da4%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput_p2c := 0x14dc8%Z (only parsing).
+Abbreviation s_uncompress2_p4c := 0x14fc0%Z (only parsing).
+Abbreviation s_inflateInit__p6c := 0x151dc%Z (only parsing).
+Abbreviation s_updatewindow_p6c := 0x17b90%Z (only parsing).
+Abbreviation s_updatewindow_p70 := 0x17b94%Z (only parsing).
+Abbreviation s_inflateEnd_p74 := 0x17d5c%Z (only parsing).
+Abbreviation s_inflateEnd_p78 := 0x17d60%Z (only parsing).
+Abbreviation s_inflateEnd_p8c := 0x17d74%Z (only parsing).
+Abbreviation s_inflateEnd_p90 := 0x17d78%Z (only parsing).
+Abbreviation s_crc_table := 0x10fe0%Z (only parsing).
+Abbreviation s_gp := 0x10800%Z (only parsing).
+Abbreviation s_crc_braid_table := 0x113e0%Z (only parsing).
+Abbreviation s___malloc_size_classes := 0x1245c%Z (only parsing).
+Abbreviation s_small_cnt_tab := 0x124bc%Z (only parsing).
+Abbreviation s_med_cnt_tab := 0x124d7%Z (only parsing).
+Abbreviation s_states := 0x12624%Z (only parsing).
+Abbreviation s_xdigits := 0x127f4%Z (only parsing).
+Abbreviation s___EH_FRAME_LIST_END__ := 0x131f8%Z (only parsing).
+Abbreviation s__start_c := 0x147cc%Z (only parsing).
+Abbreviation s___do_init := 0x147f8%Z (only parsing).
+Abbreviation s___do_fini := 0x1486c%Z (only parsing).
+Abbreviation s_main := 0x148fc%Z (only parsing).
+Abbreviation s_target_alloc_init := 0x14bc0%Z (only parsing).
+Abbreviation s_target_alloc_count := 0x14bc4%Z (only parsing).
+Abbreviation s_target_run := 0x14bcc%Z (only parsing).
+Abbreviation s_oft_exit_guard := 0x14d24%Z (only parsing).
+Abbreviation s_emit_printf := 0x14d54%Z (only parsing).
+Abbreviation s_LLVMFuzzerTestOneInput := 0x14d9c%Z (only parsing).
+Abbreviation s_crc32_z := 0x18c20%Z (only parsing).
+Abbreviation s_crc32 := 0x1939c%Z (only parsing).
+Abbreviation s_adler32_z := 0x17dac%Z (only parsing).
+Abbreviation s_adler32 := 0x182dc%Z (only parsing).
+Abbreviation s__init := 0x19bfc%Z (only parsing).
+Abbreviation s___init_libc := 0x19c00%Z (only parsing).
+Abbreviation s___libc_start_init := 0x19e2c%Z (only parsing).
+Abbreviation s___libc_start_main := 0x19e78%Z (only parsing).
+Abbreviation s_libc_start_main_stage2 := 0x19ed8%Z (only parsing).
+Abbreviation s_libc_start_main_stage2_p44 := 0x19f1c%Z (only parsing).
+Abbreviation s_static_init_tls := 0x19f20%Z (only parsing).
+Abbreviation s__Exit := 0x1a428%Z (only parsing).
+Abbreviation s___funcs_on_exit := 0x1a1d0%Z (only parsing).
+Abbreviation s___cxa_finalize := 0x1a298%Z (only parsing).
+Abbreviation s_atexit := 0x1a29c%Z (only parsing).
+Abbreviation s_call := 0x1a360%Z (only parsing).
+Abbreviation s__fini := 0x1a364%Z (only parsing).
+Abbreviation s___libc_exit_fini := 0x1a368%Z (only parsing).
+Abbreviation s_exit := 0x1a3b4%Z (only parsing).
+Abbreviation s_open := 0x1a444%Z (only parsing).
+Abbreviation s___init_ssp := 0x1a528%Z (only parsing).
+Abbreviation s___stack_chk_fail_local := 0x1a588%Z (only parsing).
+Abbreviation s___syscall_ret := 0x1a590%Z (only parsing).
+Abbreviation s____errno_location := 0x1a5c8%Z (only parsing).
+Abbreviation s_free := 0x1a5d4%Z (only parsing).
+Abbreviation s___libc_calloc := 0x1a5d8%Z (only parsing).
+Abbreviation s___libc_malloc := 0x1a710%Z (only parsing).
+Abbreviation s_malloc := 0x1a714%Z (only parsing).
+Abbreviation s___libc_free := 0x1a718%Z (only parsing).
+Abbreviation s_get_meta := 0x1a8e4%Z (only parsing).
+Abbreviation s_nontrivial_free := 0x1a9f4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta := 0x1adcc%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_pb4 := 0x1ae80%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p108 := 0x1aed4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p12c := 0x1aef8%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p168 := 0x1af34%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p18c := 0x1af58%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1b8 := 0x1af84%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p1e4 := 0x1afb0%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p218 := 0x1afe4%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2a8 := 0x1b074%Z (only parsing).
+Abbreviation s___malloc_alloc_meta_p2b8 := 0x1b084%Z (only parsing).
+Abbreviation s___libc_malloc_impl := 0x1b0a4%Z (only parsing).
+Abbreviation s_alloc_slot := 0x1b414%Z (only parsing).
+Abbreviation s_alloc_slot_pc8 := 0x1b4dc%Z (only parsing).
+Abbreviation s_alloc_slot_pf4 := 0x1b508%Z (only parsing).
+Abbreviation s_alloc_slot_p11c := 0x1b530%Z (only parsing).
+Abbreviation s_alloc_slot_p128 := 0x1b53c%Z (only parsing).
+Abbreviation s_alloc_slot_p1a0 := 0x1b5b4%Z (only parsing).
+Abbreviation s_alloc_slot_p1e0 := 0x1b5f4%Z (only parsing).
+Abbreviation s_alloc_slot_p1f8 := 0x1b60c%Z (only parsing).
+Abbreviation s_alloc_slot_p204 := 0x1b618%Z (only parsing).
+Abbreviation s_alloc_slot_p2cc := 0x1b6e0%Z (only parsing).
+Abbreviation s_alloc_slot_p310 := 0x1b724%Z (only parsing).
+Abbreviation s_alloc_slot_p3e0 := 0x1b7f4%Z (only parsing).
+Abbreviation s_alloc_slot_p3e4 := 0x1b7f8%Z (only parsing).
+Abbreviation s_alloc_slot_p458 := 0x1b86c%Z (only parsing).
+Abbreviation s_alloc_slot_p6b0 := 0x1bac4%Z (only parsing).
+Abbreviation s_enframe := 0x1bcb8%Z (only parsing).
+Abbreviation s___malloc_allzerop := 0x1be08%Z (only parsing).
+Abbreviation s___vm_wait := 0x1bf80%Z (only parsing).
+Abbreviation s___mmap := 0x1bf84%Z (only parsing).
+Abbreviation s___mprotect := 0x1c070%Z (only parsing).
+Abbreviation s___munmap := 0x1c0b8%Z (only parsing).
+Abbreviation s_fflush_unlocked := 0x1c100%Z (only parsing).
+Abbreviation s___lockfile := 0x1c270%Z (only parsing).
+Abbreviation s___unlockfile := 0x1c36c%Z (only parsing).
+Abbreviation s_fprintf := 0x1c3cc%Z (only parsing).
+Abbreviation s___fwritex := 0x1c430%Z (only parsing).
+Abbreviation s_fwrite_unlocked := 0x1c568%Z (only parsing).
+Abbreviation s___towrite := 0x1c620%Z (only parsing).
+Abbreviation s___stdio_exit := 0x1c674%Z (only parsing).
+Abbreviation s___ofl_lock := 0x1c818%Z (only parsing).
+Abbreviation s___aio_close := 0x1c854%Z (only parsing).
+Abbreviation s___stdio_close := 0x1c858%Z (only parsing).
+Abbreviation s___stdio_write := 0x1c884%Z (only parsing).
+Abbreviation s___stdio_seek := 0x1ca14%Z (only parsing).
+Abbreviation s___stdout_write := 0x1ca1c%Z (only parsing).
+Abbreviation s_vfprintf := 0x1cabc%Z (only parsing).
+Abbreviation s_printf_core := 0x1cc6c%Z (only parsing).
+Abbreviation s_pop_arg := 0x1da9c%Z (only parsing).
+Abbreviation s_pad := 0x1dbd0%Z (only parsing).
+Abbreviation s_fmt_fp := 0x1dca4%Z (only parsing).
+Abbreviation s_strerror := 0x1f36c%Z (only parsing).
+Abbreviation s_wctomb := 0x1f3b0%Z (only parsing).
+Abbreviation s___extenddftf2 := 0x1f500%Z (only parsing).
+Abbreviation s___signbitl := 0x1f690%Z (only parsing).
+Abbreviation s___fpclassifyl := 0x1f698%Z (only parsing).
+Abbreviation s_frexpl := 0x1f6dc%Z (only parsing).
+Abbreviation s___cmptf2 := 0x1f7b4%Z (only parsing).
+Abbreviation s___multf3 := 0x1f87c%Z (only parsing).
+Abbreviation s___floatsitf := 0x1ff7c%Z (only parsing).
+Abbreviation s_scalbn := 0x20084%Z (only parsing).
+Abbreviation s___subtf3 := 0x2011c%Z (only parsing).
+Abbreviation s___addtf3 := 0x2012c%Z (only parsing).
+Abbreviation s___fixunstfsi := 0x20934%Z (only parsing).
+Abbreviation s___floatunsitf := 0x209c8%Z (only parsing).
+Abbreviation s___fixtfsi := 0x20ab4%Z (only parsing).
+Abbreviation s___divtf3 := 0x20b5c%Z (only parsing).
+Abbreviation s_vprintf := 0x21460%Z (only parsing).
+Abbreviation s_memcpy := 0x2147c%Z (only parsing).
+Abbreviation s_memset := 0x21880%Z (only parsing).
+Abbreviation s_strnlen := 0x21978%Z (only parsing).
+Abbreviation s_memchr := 0x219bc%Z (only parsing).
+Abbreviation s___lock := 0x21a88%Z (only parsing).
+Abbreviation s___unlock := 0x21d10%Z (only parsing).
+Abbreviation s___syscall_cp_c := 0x21d84%Z (only parsing).
+Abbreviation s___syscall_cp := 0x21da8%Z (only parsing).
+Abbreviation s__exit := 0x21db8%Z (only parsing).
+Abbreviation s_close := 0x21dc4%Z (only parsing).
+Abbreviation s___lseek := 0x21e18%Z (only parsing).
+Abbreviation s_read := 0x21e24%Z (only parsing).
+Abbreviation s___init := 0x22e58%Z (only parsing).
+Abbreviation s___fini := 0x22e60%Z (only parsing).
+Abbreviation s_stderr := 0x22e68%Z (only parsing).
+Abbreviation s___dso_handle := 0x23f10%Z (only parsing).
+Abbreviation s_oft_argc := 0x23f20%Z (only parsing).
+Abbreviation s___stderr_used := 0x24020%Z (only parsing).
+Abbreviation s___stdout_FILE := 0x24028%Z (only parsing).
+Abbreviation s___stdout_used := 0x24110%Z (only parsing).
+Abbreviation s___do_init___initialized := 0x24120%Z (only parsing).
+Abbreviation s___do_fini___finalized := 0x24168%Z (only parsing).
+Abbreviation s_read_stage := 0x24169%Z (only parsing).
+Abbreviation s_target_run_initialized := 0x34170%Z (only parsing).
+Abbreviation s_oft_in_callback := 0x34174%Z (only parsing).
+Abbreviation s____environ := 0x741a0%Z (only parsing).
+Abbreviation s_finished_atexit := 0x942b0%Z (only parsing).
+Abbreviation s_exit_exit_lock := 0x944d0%Z (only parsing).
+Abbreviation s___stack_chk_guard := 0x944d8%Z (only parsing).
+Abbreviation s___sysinfo := 0x944e0%Z (only parsing).
+Abbreviation s___progname := 0x944e8%Z (only parsing).
+Abbreviation s___progname_full := 0x944f0%Z (only parsing).
+Abbreviation s___libc := 0x944f8%Z (only parsing).
+Abbreviation s___libc_p1 := 0x944f9%Z (only parsing).
+Abbreviation s___libc_p2 := 0x944fa%Z (only parsing).
+Abbreviation s___libc_p3 := 0x944fb%Z (only parsing).
+Abbreviation s___libc_p4 := 0x944fc%Z (only parsing).
+Abbreviation s___libc_p5 := 0x944fd%Z (only parsing).
+Abbreviation s___libc_p6 := 0x944fe%Z (only parsing).
+Abbreviation s___libc_p7 := 0x944ff%Z (only parsing).
+Abbreviation s___libc_p8 := 0x94500%Z (only parsing).
+Abbreviation s___libc_p30 := 0x94528%Z (only parsing).
+Abbreviation s___libc_p38 := 0x94530%Z (only parsing).
+Abbreviation s___hwcap := 0x94560%Z (only parsing).
+Abbreviation s___malloc_lock := 0x94568%Z (only parsing).
+Abbreviation s___malloc_context := 0x94570%Z (only parsing).
+Abbreviation s___malloc_replaced := 0x94910%Z (only parsing).
+Abbreviation s___stdin_used := 0x94918%Z (only parsing).
+Abbreviation s_ofl_lock := 0x94920%Z (only parsing).
+Abbreviation s_ofl_head := 0x94928%Z (only parsing).
+Module Sec.
+Abbreviation s_bss_p10060 := 0x34180%Z (only parsing).
+Abbreviation s_rodata := 0x10298%Z (only parsing).
+Abbreviation s_rodata_p21a4 := 0x1243c%Z (only parsing).
+Abbreviation s_text := 0x147b0%Z (only parsing).
+Abbreviation s_got := 0x22e78%Z (only parsing).
+Abbreviation s_data := 0x23f10%Z (only parsing).
+Abbreviation s_data_p28 := 0x23f38%Z (only parsing).
+Abbreviation s_data_p208 := 0x24118%Z (only parsing).
+Abbreviation s_bss := 0x24120%Z (only parsing).
+Abbreviation s_bss_p1 := 0x24121%Z (only parsing).
+Abbreviation s_bss_p70818 := 0x94938%Z (only parsing).
+Abbreviation s_bss_p70820 := 0x94940%Z (only parsing).
+Abbreviation e_bss := 0x94d40%Z (only parsing).
+End Sec.
+Module Seg.
+Abbreviation text := 0x14000%Z (only parsing).
+Abbreviation rw := 0x22000%Z (only parsing).
+Abbreviation data := 0x23000%Z (only parsing).
+Abbreviation top := 0x95000%Z (only parsing).
+End Seg.
+End OrigUbsan.

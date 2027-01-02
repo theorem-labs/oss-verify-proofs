@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 9 lemmas that no proof uses are taken out, and so is what is left of the section
+   RT. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -37,10 +39,6 @@ Proof. intros x. symmetry. apply Z_to_bv_bv_unsigned. Qed.
 Lemma mod64_land : forall a, a mod two64 = Z.land a ONES64.
 Proof. intros a. unfold ONES64. change 18446744073709551615 with (Z.ones 64). rewrite Z.land_ones by lia. reflexivity. Qed.
 
-Lemma mod32_land : forall a, a mod two32 = Z.land a 4294967295.
-Proof. intros a. change 4294967295 with (Z.ones 32). rewrite Z.land_ones by lia. reflexivity. Qed.
-
-
 Lemma mod32_range : forall a, 0 <= a mod two32 < two32.
 Proof. intros a. apply Z.mod_pos_bound. lia. Qed.
 
@@ -65,21 +63,11 @@ Proof. intros a b. rewrite !mod64_land. bits_ext. Qed.
 Lemma lxor_mod64 : forall a b, Z.lxor (a mod two64) (b mod two64) = (Z.lxor a b) mod two64.
 Proof. intros a b. rewrite !mod64_land. bits_ext. Qed.
 
-
-Lemma lor_mod32 : forall a b, Z.lor (a mod two32) (b mod two32) = (Z.lor a b) mod two32.
-Proof. intros a b. rewrite !mod32_land. bits_ext. Qed.
-
-
-
 Lemma mod32_mod64 : forall a, (a mod two64) mod two32 = a mod two32.
 Proof.
   intros a. change two64 with (two32 * two32).
   rewrite Z.rem_mul_r by lia. rewrite Z.mul_comm, Z.mod_add by lia. apply Z.mod_mod. lia.
 Qed.
-
-Lemma mod64_mod32 : forall a, (a mod two32) mod two64 = a mod two32.
-Proof. intros a. apply Z.mod_small. pose proof (mod32_range a). lia. Qed.
-
 
 Lemma zv_add : forall a b, v_add (Z_to_bv 64 a) (Z_to_bv 64 b) = Z_to_bv 64 (a + b).
 Proof. intros. unfold v_add. rewrite !u64_of_Z. apply zv_eq. rewrite <- Z.add_mod by lia. reflexivity. Qed.
@@ -120,15 +108,6 @@ Proof. intros. unfold v_ori. rewrite u64_of_Z, bv_wrap64_is_mod, lor_mod64. appl
 Lemma zv_xori : forall a i, v_xori (Z_to_bv 64 a) i = Z_to_bv 64 (Z.lxor a i).
 Proof. intros. unfold v_xori. rewrite u64_of_Z, bv_wrap64_is_mod, lxor_mod64. apply zv_mod. Qed.
 
-Lemma lxor_m1_64 : forall a, 0 <= a < two64 -> Z.lxor a (-1) mod two64 = ONES64 - a.
-Proof.
-  intros a Ha. rewrite Z.lxor_m1_r. unfold Z.lnot, ONES64.
-  rewrite <- (Z.mod_add _ 1) by lia. rewrite Z.mod_small by lia. lia.
-Qed.
-
-Lemma zv_not : forall a, 0 <= a < two64 -> v_xori (Z_to_bv 64 a) (-1) = Z_to_bv 64 (ONES64 - a).
-Proof. intros a Ha. rewrite zv_xori. apply zv_eq. rewrite lxor_m1_64 by lia. symmetry. apply Z.mod_small. unfold ONES64. lia. Qed.
-
 Lemma zv_slli : forall a s, 0 <= s -> v_slli (Z_to_bv 64 a) s = Z_to_bv 64 (a * 2 ^ s).
 Proof.
   intros a s Hs. unfold v_slli. rewrite u64_of_Z, Z.shiftl_mul_pow2 by lia. apply zv_eq.
@@ -152,11 +131,6 @@ Lemma zv_lui : forall i, v_lui i = Z_to_bv 64 (i mod two64).
 Proof. intros. unfold v_lui. symmetry. apply zv_mod. Qed.
 
 Definition sx32 (x : Z) : Z := if x <? 2147483648 then x else x + 18446744069414584320.
-
-
-
-Lemma sx32_small : forall x, 0 <= x < 2147483648 -> sx32 x = x.
-Proof. intros x Hx. unfold sx32. destruct (Z.ltb_spec x 2147483648); lia. Qed.
 
 Lemma swrap32_sx32 : forall z, Z_to_bv 64 (bv_swrap 32 z) = Z_to_bv 64 (sx32 (z mod two32)).
 Proof.
@@ -260,44 +234,6 @@ Proof. intros. unfold c_eq, bv_eqb. rewrite !u64_of_Z. reflexivity. Qed.
 
 Lemma zc_ltu_mod : forall a b, c_ltu (Z_to_bv 64 a) (Z_to_bv 64 b) = (a mod two64 <? b mod two64).
 Proof. intros. unfold c_ltu, bv_ltu. rewrite !u64_of_Z. reflexivity. Qed.
-
-
-
-
-
-Lemma land_split : forall a m, Z.land a m + Z.land m (Z.lnot a) = m.
-Proof.
-  intros a m. rewrite Z.add_nocarry_lxor; bits_ext.
-Qed.
-
-Lemma land_range : forall a m, 0 <= m -> 0 <= Z.land a m <= m.
-Proof.
-  intros a m Hm. split; [apply Z.land_nonneg; lia|].
-  pose proof (land_split a m). 
-  assert (0 <= Z.land m (Z.lnot a)) by (apply Z.land_nonneg; lia). lia.
-Qed.
-
-
-
-
-
-
-
-Lemma lor_range : forall a b n, 0 <= n -> 0 <= a < 2 ^ n -> 0 <= b < 2 ^ n -> 0 <= Z.lor a b < 2 ^ n.
-Proof.
-  intros a b n Hn Ha Hb. split; [apply Z.lor_nonneg; lia|].
-  apply (Z_bounded_by_bits n); [lia | apply Z.lor_nonneg; lia |].
-  intros k Hk. rewrite Z.lor_spec.
-  rewrite (Z_testbit_high n a k) by lia. rewrite (Z_testbit_high n b k) by lia. reflexivity.
-Qed.
-
-
-
-
-Section RT.
-  Context {fx : FPState}.
-End RT.
-
 
 Ltac rwR :=
   repeat match goal with

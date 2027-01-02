@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the constant shadow cell of a literal's granule is found by its place in the list,
+   which vm_compute gives, not by a search; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image A' (asan, #102 pin 1be0f53d96cb): the walk of tx_line (merged fuzz_preset.c :432-439; entry A'
    0x85654, slot 4125 of lib/A/Listing_prog.v, A_entry_tx_line of lib/A/PAImg_prog.v;
    27 instructions to the `ret` at 0x856bc) against the draft's text ttx_line_specX (lib/A/PRH_FnTx.v
@@ -48,7 +51,7 @@
    tx_line_A_holds, ATxLine and ttx_line_specX over origin/main,
    working branches, path-scoped to omx-clap-core/fuzz_preset: 0 files
    for the first two; ttx_line_specX only on recipes, at lib/A/PRH_FnTx.v:407 (the old text, with the retired DW
-   argument), PRH_NamesCheck.v:410, and the image-B' files lib/B/Prog/BTxLine.v and lib/B/Prog/BTxValue.v:2237.
+   argument), PRH_NamesCheck.v:410, and the image-B' files lib/B/Prog/BTxLine.v and lib/B/Prog/BTxValue.v:2238.
    Record: reuse-search-tx_line-A.txt (sha256 6005e8fcc56d; internal record). No by-address search is cited:
    preset's released builds carry no symbol table. An unreleased old-pin walk of tx_line at image A exists,
    S10TxLine.v (sha256 e418238d3ae3; internal record): it walks the old A pin d83eb25d against the pre-#102 text, not
@@ -395,6 +398,11 @@ right. exists v. split; [|exact Hv].
 intros ly. cbn [as_const AD2l.TfibB]. unfold AF0m.Tfib_const.
 apply in_or_app. right. apply in_or_app. right. exact Hc.
 Qed.
+(* the cell for the granule of address a, by its place in the list *)
+Local Ltac tl_in_const := lazymatch goal with |- In (z1 (ANum (shadow_addr ?a)) _) ?l =>
+  let n := eval vm_compute in ((fix at_ (q : list acell) (k : nat) := match q with [] => k | y :: r =>
+    if match c_at y with ANum x => x =? shadow_addr a | _ => false end then k else at_ r (S k) end) l 0%nat) in
+  apply (nth_error_In l n); vm_compute; reflexivity end.
 (* WITNESS of tl_lit_img: .str.19 ("\n", 0x211e0, cell shadow 2) and .str.29 ("  ", 0x21360, cell shadow 3); the
    kept_img bounds are the instance's pa_lo / pa_hi, the shadow cells computed (vm_compute), not written *)
 Lemma tl_lit_img_TfibB : kept_img (PA := PA) AD2l.TfibB STR19 1 /\ kept_img (PA := PA) AD2l.TfibB STR29 2.
@@ -407,11 +415,11 @@ split; (split; [lia|]); (split; [lia|]); intros a Ha.
 - assert (Ea : a = 0x211e0) by lia. subst a.
   apply (tl_lit_byte_TfibB _ 2); [lia | vm_compute; reflexivity | vm_compute; reflexivity | unfold AF0m.TFIB_ERRNO; lia | |
     right; split; reflexivity].
-  vm_compute. repeat (first [left; reflexivity | right]).
+  tl_in_const.
 - assert (Ea : a = 0x21360 \/ a = 0x21361) by lia. destruct Ea as [-> | ->];
     (apply (tl_lit_byte_TfibB _ 3); [lia | vm_compute; reflexivity | vm_compute; reflexivity | unfold AF0m.TFIB_ERRNO; lia | |
       right; split; reflexivity]);
-    vm_compute; repeat (first [left; reflexivity | right]).
+    tl_in_const.
 Qed.
 (* WITNESS of zs_aligned: TfibB's zero-shadow ranges are granule-aligned *)
 Lemma tl_zs_aligned_TfibB : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow AD2l.TfibB).
@@ -1216,7 +1224,6 @@ End d.
 
 (* ---- the audit read-outs (the reporting rule): the top lemma's assumptions and statement, and the elaborated bodies
    of every definition this re-fit changed, with every implicit argument shown (the Print implicit check) ---- *)
-Print Assumptions tx_line_A_holds.
 Set Printing Implicit.
 Check tx_line_A_holds.
 Print tl_tx.

@@ -1,21 +1,25 @@
-(* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. *)
+(* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/I7U/i7u_code_4.v, SHA-256
+   b31861d5e541a20b9a9e24d2420aa76d4606922aed5318bd93970548d119bd00; stated over the image's own segments in place of
+   one run's; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
 
 From Stdlib Require Import NArith ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require Import ZStep.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.World.Tgt_zlib_uncompress2_fuzzer_ubsan.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK.ZStepAnd3More.
+Import ZStepAnd3More.ZStep.
 Import ListNotations.
 Open Scope bv_scope.
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U Require Import i7u_code_0.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7U.i7u_code_0.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
-Ltac vm_refl :=
-  lazymatch goal with
-  | |- ?G => apply (@bool_decide_eq_true_1 G _); vm_cast_no_check (@eq_refl bool true)
-  end.
-
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.AsanMemset_code.
+(* The numbers in the names are not addresses: in the next 984 statements RF_<n> the address is n + 96. *)
 Lemma RF_101424 : fetch_word R_segs (w64 101520) = Some 15058355. Proof. vm_refl. Qed.
 Lemma RE_101424 : is_ecall 15058355 = false. Proof. reflexivity. Qed.
 Lemma RD_101424 : decode_any 15058355 = Some (Op ALU_XOR 11 11 14, 4%Z). Proof. vm_refl. Qed.
@@ -2968,6 +2972,7 @@ Lemma RD_105352 : decode_any 1837532819 = Some (OpImm ALU_ADD 13 13 1752, 4%Z). 
 Lemma RF_105356 : fetch_word R_segs (w64 105452) = Some 4024430703. Proof. vm_refl. Qed.
 Lemma RE_105356 : is_ecall 4024430703 = false. Proof. reflexivity. Qed.
 Lemma RD_105356 : decode_any 4024430703 = Some (Jal 0 2096892, 4%Z). Proof. vm_refl. Qed.
+(* The numbers in the names are not addresses: in the next 16 statements RF_<n> the address is n + 84. *)
 Lemma RF_136220 : fetch_word R_segs (w64 136304) = Some 3536531. Proof. vm_refl. Qed.
 Lemma RE_136220 : is_ecall 3536531 = false. Proof. reflexivity. Qed.
 Lemma RD_136220 : decode_any 3536531 = Some (OpImm ALU_AND 13 11 3, 4%Z). Proof. vm_refl. Qed.

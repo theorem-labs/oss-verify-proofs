@@ -2,7 +2,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lemmas sbF_PB_eqm and sbF_BB_eqm, which no proof uses, are taken out; the
+   faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -15,6 +16,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Imp
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Trees TreesTab SendModel BitsModel BitsModel2 FillWinModel TrSmallModel CompressModel.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift X_atexit Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_trkit ZA_trrod ZA_tremit Z_trcbA1 Z_trcbA4 Z_trstA1 Z_trstA2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -51,10 +53,6 @@ Lemma wrap16_eqm16 : forall V V', V' mod 2^16 = V mod 2^16 -> wrap16 V' = wrap16
 Proof. intros V V' H. rewrite !wrap16_mod. exact H. Qed.
 Lemma nbv_eqm : forall BB k V V', V' mod 2^16 = V mod 2^16 -> nbv BB k V' = nbv BB k V.
 Proof. intros BB k V V' H. unfold nbv. rewrite (wrap16_eqm16 V V' H). reflexivity. Qed.
-Lemma sbF_PB_eqm : forall PB PD BB BV V V' l, V' mod 2^16 = V mod 2^16 -> sbF_PB PB PD BB BV V' l = sbF_PB PB PD BB BV V l.
-Proof. intros. unfold sbF_PB. rewrite (nbv_eqm BB BV V V' H). reflexivity. Qed.
-Lemma sbF_BB_eqm : forall BB BV V V' l, V' mod 2^16 = V mod 2^16 -> sbF_BB BB BV V' l = sbF_BB BB BV V l.
-Proof. intros. unfold sbF_BB. rewrite (nbv_eqm BB BV V V' H), (wrap16_eqm16 V V' H). reflexivity. Qed.
 
 Definition astT_post (L : dlay) (s : deflate_state) (T mcp1 n1 nextlen curlen : Z) (PB : arr) (PD BB BV : Z)
     (sp gp tp : word) (F : bvmap 5 word) (fc : bv 32) (m0 : mem) : machine_state -> Prop :=

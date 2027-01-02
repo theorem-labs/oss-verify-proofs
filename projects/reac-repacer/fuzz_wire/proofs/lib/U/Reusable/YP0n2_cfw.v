@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments robustness facts of the syscall nodes). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 in place of a removed file with the same code; Reusable.R.Cfg and 13 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -15,7 +17,7 @@ From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import DispatchCompute.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK16 YK0n YK11 YK0i YK0h YK14 YK0v YK02 YK15
   YM00.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK0p.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.Z Require Import Placement.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.R Require Import Place Cfg.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.

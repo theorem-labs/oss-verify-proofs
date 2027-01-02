@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1179 of its 1254 lines of code are new or changed and 439 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins, asan-ubsan d663f82d): segment X3_B of the walk of check_reject_clean_starved
    (row CRB-X3, a Theorem Labs lane's subagent CrsX3H3). Closing lemma crs_seg_X3_B : the B' kit's crs_from_X3_B (B' +1072 =
    0x82510, fuzz_pick's return site, .. the exits to F and R), from the instance fact HI_head (cf_head =
@@ -643,7 +644,7 @@ Qed.
 (* the symbolic state at a point of X3 with no memory access: the TE environment, no region *)
 Definition ss_x3 (off : Z) : sstate := mkSS (CRS_PC0_B + off) cur_atoms [] None (mkFacts [] [] []).
 
-(* S10Env.v's te_close (:372-382) and Crt102Tail.v's ct_keep (:350-351), restated *)
+(* S10Env.v's te_close (:372-382) and Crt102Tail.v's ct_keep (:315-316), restated *)
 Local Ltac x3_te_close :=
   lazymatch goal with |- ew (TE ?r0 ?rc ?mo) ?n = _ =>
     let nn := eval vm_compute in n in

@@ -4,7 +4,12 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFiy.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; off_facts bounds the mapped user size by kFreeArrayOffset instead of 2 ^ 31. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; four lemmas name their hypotheses in Proof using and clear, so that
+   their arguments stay the same. *)
 (* Relocated from proofs/libreac/fuzz_grant/lib/A/AFiy.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -22,6 +27,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1w AE3d AFhy AFis.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -253,10 +259,14 @@ Proof. clean.
 pose proof casek_sizes as (_ & _ & _ & _ & FP & _).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G & _). rewrite <- Hcl_class in G. exact G.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma cls_geom :
 0 < class_size cl /\ class_size cl mod 32 = 0 /\ class_size cl <= kMaxSize /\ 2 <= max_cached cl <= 16 /\
 RZ + n <= class_size cl /\ RZ + R8v <= class_size cl.
-Proof. clean.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcl_class Hkz Nrange SB T l mem0 off sp0 v. clear - DPOST Hcl_class Hkz Nrange SB T l mem0 off sp0 v.
+clean.
 pose proof casek_sizes as (_ & RS & R8 & NP & FP & NS & RQ).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G1 & G2 & G3 & G4 & G5). rewrite <- Hcl_class in *.
 pose proof (class_ok cl ltac:(zlia)) as (K1 & K2 & K3 & K4 & K5 & K6).
@@ -269,7 +279,10 @@ Lemma off_facts :
 rg_alloc_user (reg S cl) <= rg_mapped_user (reg S cl) <= kFreeArrayOffset /\
 ~ In off ((fa_elems (class_size cl) (rg_free (reg S cl)) ++ l) ++ (chunk_offs S cl ++ batch_offs S cl)) /\
 1 <= cnt <= 16 /\ cnt = Z.of_nat (length l) + 1 /\ pc_max (cache S cl) = max_cached cl.
-Proof. clean.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcache Hcl_class Hcnt_def Hinited Hkz Hoff_def Hv2 Nrange SB T WF sp0 H0 rd0. clear - DPOST Hcache
+Hcl_class Hcnt_def Hinited Hkz Hoff_def Hv2 Nrange SB T WF sp0 H0 rd0.
+clean.
 pose proof cls_wf as CL. pose proof cls_geom as (K1 & K2 & K3 & K4 & K5 & K6). pose proof cl_range as CR.
 pose proof (wr_elems _ _ _ _ _ _ CL) as EL. pose proof (wr_nodup _ _ _ _ _ _ CL) as ND. pose proof (wr_alloc _ _ _ _ _ _ CL) as AL.
 pose proof (wr_alloc_al _ _ _ _ _ _ CL) as AA. pose proof (wr_cache _ _ _ _ _ _ CL) as WC. rewrite Hinited in WC. destruct WC as [WM WL].
@@ -295,7 +308,10 @@ Lemma Kv_base : Kv = region_base ly cl + off.
 Proof. clean. unfold Kv, SB, region_base. pose proof cl_range. rewrite region_off_eq by zlia. zlia. Qed.
 Lemma Kv_geom : kHighMemBeg <= Kv /\ Kv + class_size cl <= ASAN_CEIL /\ Kv mod 16 = 0 /\
 ly_prim ly <= Kv /\ Kv + class_size cl <= ly_prim ly + kPrimResvSize.
-Proof. clean.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcache Hcl_class Hcnt_def Hcsz_def Hinited Hkz Hoff_def Hv2 LY Nrange WF sp0 T SB H0 rd0. clear -
+DPOST Hcache Hcl_class Hcnt_def Hcsz_def Hinited Hkz Hoff_def Hv2 LY Nrange WF sp0 T SB H0 rd0.
+clean.
 pose proof off_facts as (O1 & O2 & O3 & O4 & O5 & _). unfold kFreeArrayOffset in O5. pose proof (region_in_prim ly cl LY ltac:(pose proof cl_range; zlia)) as (R1 & R2 & R3 & R4 & R5).
 rewrite Kv_base. repeat split; zlia.
 Qed.
@@ -409,7 +425,10 @@ Qed.
 Lemma in_thread_junk : forall r, In r thread_junk -> In r (ajunk B ly S).
 Proof. clean2. intros r Hr. unfold ajunk. right. right. do 5 (apply in_or_app; right). apply in_or_app. left. exact Hr. Qed.
 Lemma junk_word : forall a, T + t_cache_stats <= a -> a + 8 <= T + t_unwinding -> exists w, val_mem tfibsegs (mrestrict (w_H W) mem0) a 8 w.
-Proof. clean2.
+(* callers pass each of these section hypotheses, and without the list the faster lia would drop some *)
+Proof using DPOST Hcache Hcl_class Hcnt_def Hinited Hkz Hoff_def Hsp Hv2 IMG LY Nrange SB WF sp0 T H0 rd0. clear - DPOST
+Hcache Hcl_class Hcnt_def Hinited Hkz Hoff_def Hsp Hv2 IMG LY Nrange SB WF sp0 T H0 rd0.
+clean2.
 intros a H1 H2. pose proof high_facts as (F1 & F2 & _).
 assert (BY : forall k, (k < 8)%nat -> exists b, mbyte tfibsegs (mrestrict (w_H W) mem0) (a + Z.of_nat k) = Some b).
 { intros k Hk. set (i := Z.of_nat k). assert (Hi : 0 <= i < 8) by zlia. clearbody i. destruct (Z_lt_le_dec (a + i) (T + t_stats)).

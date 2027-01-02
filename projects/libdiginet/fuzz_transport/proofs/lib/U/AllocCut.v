@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocCut.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the kernel-installed vDSO segments left out of the reserved read-only segments); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 2 other modules in place of removed files with the same code; Reusable.YK0i and 29 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: one nia is a lemma on the product and lia. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -242,7 +243,7 @@ rewrite Z.mul_mod, Hs8, Z.mul_0_l, Z.mod_0_l by lia. reflexivity. }
 split; [exact Hrg|]. split; [exact Hkind|]. split; [exact Hlive|].
 split; [match goal with |- ?x mod 16 = 0 =>
 replace x with (o + 16 + stride_of am * idx + 16 * fr_off fr) by lia; exact M16 end|].
-split; [nia|]. split; [lia|].
+split; [pose proof (Z.mul_nonneg_nonneg (stride_of am) idx ltac:(lia) ltac:(lia)); lia|]. split; [lia|].
 match goal with |- 8 * ((?x + _ + 7) / 8) <= _ =>
 replace x with (o + 16 + stride_of am * idx + 16 * fr_off fr) by lia end.
 assert (VE : o + 16 + stride_of am * idx + 16 * fr_off fr + fr_n fr <= o + 16 + stride_of am * (idx + 1) - 4) by nia.

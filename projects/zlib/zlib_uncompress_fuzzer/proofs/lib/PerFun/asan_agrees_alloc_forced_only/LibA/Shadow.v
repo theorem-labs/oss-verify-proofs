@@ -1,0 +1,477 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 57 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/LibA/Shadow.v, SHA-256
+   c73bea4d70834afd2e4310103e610b42bd71111fe578285511bb59ae065e585a; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/LibA/Shadow.v, SHA-256
+   e8ac8019673a99212cba1c0e76f48f0ee2a95a7c6c70282f6c524803e17d6944; with the module paths of this target. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec MemAnd3More Cells MachineStepsAndNumberGoals RegsEquivAnd2More Arr.
+Import MachineSteps_MStateAndPropExec.PropExec MachineSteps_MStateAndPropExec.MState MemAnd3More.Mem Cells
+  MachineStepsAndNumberGoals.Step
+    RegsEquivAnd2More.Frame
+  Arr MemAnd3More.Bytes.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.LibA Require StepFAndExecF.
+Import StepFAndExecF.ExecF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Spec Require Export
+  AsanEmbed.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope bv_scope.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Definition KLOW  : Z := 0x7fff8000.
+Definition KHIGH : Z := 0x10007fff8000.
+Definition KEND  : Z := 0x800000000000.
+
+Lemma shad_div : forall a, shad a = ASHOFF + a / 8.
+Proof. intros a. unfold shad. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
+
+Definition blockf (p n : Z) (s : Z) : Z :=
+  let g := s - shad p in if 8 * g + 8 <=? n then 0 else n - 8 * g.
+
+Definition nshad (n : Z) : Z := Z.shiftr (n + 7) 3.
+
+Lemma nshad_div : forall n, nshad n = (n + 7) / 8.
+Proof. intros. unfold nshad. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
+
+Lemma shad_mono : forall a b, a <= b -> shad a <= shad b.
+Proof. intros a b H. rewrite !shad_div. apply Z.add_le_mono_l. apply Z.div_le_mono; lia. Qed.
+
+Definition app_blk (lo hi : Z) : Prop :=
+  lo <= hi /\ ((0 <= lo /\ hi + 8 <= KLOW) \/ (KHIGH <= lo /\ hi + 8 <= KEND)).
+
+Lemma app_blk_sub : forall lo hi lo' hi', app_blk lo hi -> lo <= lo' -> lo' <= hi' -> hi' <= hi -> app_blk lo' hi'.
+Proof. intros lo hi lo' hi' [H1 H2] A B C. split; [lia|]. unfold KLOW, KHIGH, KEND in *. lia. Qed.
+
+
+Definition sval (b : byte) : Z := bv_signed b.
+
+Definition gran_ok (need : Z) (b : byte) : Prop := sval b = 0 \/ need <= sval b <= 7.
+
+Lemma gran_ok_mono : forall n n' b, gran_ok n b -> n' <= n -> gran_ok n' b.
+Proof. intros n n' b [H|H] Hle; [left; exact H| right; lia]. Qed.
+
+Lemma gran_ok_full : forall n b, gran_ok n b -> 8 <= n -> b = Z_to_bv 8 0.
+Proof.
+  intros n b [H|H] Hn; [|lia]. unfold sval in H. apply bv_eq_signed. rewrite H. reflexivity.
+Qed.
+
+Lemma sval_zero : sval (Z_to_bv 8 0) = 0. Proof. reflexivity. Qed.
+Lemma sval_lit : forall k, 0 <= k <= 127 -> sval (Z_to_bv 8 k) = k.
+Proof.
+  intros k Hk. unfold sval. rewrite Z_to_bv_signed. unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus.
+  change (2 ^ Z.of_N 8) with 256. change (Z.of_N 8 - 1) with 7. change (2^7) with 128. rewrite Z.mod_small by lia. lia.
+Qed.
+
+Lemma sval_range : forall b : byte, -128 <= sval b <= 127.
+Proof.
+  intros b. unfold sval, bv_signed, bv_swrap, bv_wrap, bv_half_modulus, bv_modulus.
+  change (2 ^ Z.of_N 8) with 256. change (Z.of_N 8 - 1) with 7. change (2^7) with 128.
+  pose proof (Z.mod_pos_bound (bv_unsigned b + 128) 256 ltac:(lia)). lia.
+Qed.
+
+
+
+Lemma land7_mod : forall x, Z.land x 7 = x mod 8.
+Proof. intros x. change 7 with (Z.ones 3). rewrite Z.land_ones by lia. reflexivity. Qed.
+
+Lemma signed_lit_small64 : forall z, -2^63 <= z < 2^63 -> bv_signed (Z_to_bv 64 z) = z.
+Proof.
+  intros z Hz. rewrite Z_to_bv_signed. unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus.
+  change (2 ^ Z.of_N 64) with (2^64). change (2 ^ (Z.of_N 64 - 1)) with (2^63).
+  Z.div_mod_to_equations. lia.
+Qed.
+
+Lemma sxb_sval : forall b : byte, sxb b = Z_to_bv 64 (sval b).
+Proof. reflexivity. Qed.
+
+Section WithSegs.
+Variable segs : list Segment.
+
+
+Definition shadow_bytes (m : word -> option byte) (s1 s2 : Z) (f : Z -> Z) : Prop :=
+  0 <= s1 /\ s2 <= 2^64 /\ forall s, s1 <= s < s2 -> m (wa s) = Some (Z_to_bv 8 (f s)).
+
+Lemma shadow_bytes_sub : forall m s1 s2 f s1' s2',
+  shadow_bytes m s1 s2 f -> s1 <= s1' -> s2' <= s2 -> shadow_bytes m s1' s2' f.
+Proof using . ltac2:(PinC.pin_clear []). intros m s1 s2 f s1' s2' (A & B & H) H1 H2. split; [lia|]. split; [lia|].
+  intros s Hs. apply H. lia. Qed.
+
+Lemma shadow_bytes_app : forall m s1 s2 s3 f,
+  shadow_bytes m s1 s2 f -> shadow_bytes m s2 s3 f -> shadow_bytes m s1 s3 f.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m s1 s2 s3 f (A & B & H) (A' & B' & H'). split; [lia|]. split; [lia|].
+  intros s Hs. destruct (Z.ltb_spec0 s s2); [apply H | apply H']; lia.
+Qed.
+
+Lemma shadow_bytes_ext : forall m s1 s2 f g,
+  shadow_bytes m s1 s2 f -> (forall s, s1 <= s < s2 -> Z_to_bv 8 (f s) = Z_to_bv 8 (g s)) -> shadow_bytes m s1 s2 g.
+Proof using . ltac2:(PinC.pin_clear []). intros m s1 s2 f g (A & B & H) E. split; [lia|]. split; [lia|]. intros s Hs.
+  rewrite H, E by lia. reflexivity. Qed.
+
+Lemma shadow_bytes_agree : forall m m' s1 s2 f,
+  shadow_bytes m s1 s2 f -> (forall s, s1 <= s < s2 -> m' (wa s) = m (wa s)) -> shadow_bytes m' s1 s2 f.
+Proof using . ltac2:(PinC.pin_clear []). intros m m' s1 s2 f (A & B & H) E. split; [lia|]. split; [lia|]. intros s Hs.
+  rewrite E by lia. apply H. lia. Qed.
+
+Lemma shadow_bytes_munch : forall W m m' s1 s2 f,
+  shadow_bytes m s1 s2 f -> munch W m m' -> disjoint_from W s1 (s2 - s1) -> shadow_bytes m' s1 s2 f.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros W m m' s1 s2 f SB MU D. pose proof SB as (A & B & _). eapply shadow_bytes_agree; [exact SB|].
+  intros s Hs. apply MU. eapply disjoint_outside; [exact D|]. rewrite wa_unsigned by lia. lia.
+Qed.
+
+
+Definition no_image (s1 s2 : Z) : Prop := forall z, s1 <= z < s2 -> find_segment segs z 1 = None.
+
+Lemma mrd_no_image : forall m s1 s2 s, no_image s1 s2 -> s1 <= s < s2 -> 0 <= s1 -> s2 <= 2^64 ->
+  mrd segs m (wa s) = m (wa s).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s1 s2 s NI Hs A B. unfold mrd. destruct (m (wa s)); [reflexivity|].
+  unfold seg_rom, memory_read. rewrite wa_unsigned by lia. change (Z.of_N 1) with 1. rewrite (NI s) by lia. reflexivity.
+Qed.
+
+Lemma wview_no_image : forall m s1 s2 s, no_image s1 s2 -> s1 <= s < s2 -> 0 <= s1 -> s2 <= 2^64 ->
+  wview segs m (wa s) = m (wa s).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s1 s2 s NI Hs A B. unfold wview. destruct (m (wa s)); [reflexivity|].
+  rewrite wa_unsigned by lia. rewrite (NI s) by lia. reflexivity.
+Qed.
+
+Lemma shadow_bytes_of_bytes_at : forall m s bs (f : Z -> Z),
+  bytes_at segs m s bs -> no_image s (s + Z.of_nat (length bs)) ->
+  (forall i, (i < length bs)%nat -> nth_error bs i = Some (Z_to_bv 8 (f (s + Z.of_nat i)))) ->
+  shadow_bytes m s (s + Z.of_nat (length bs)) f.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s bs f (A & B & H) NI Hf. split; [lia|]. split; [lia|]. intros s' Hs'.
+  specialize (H (Z.to_nat (s' - s)) ltac:(lia)). rewrite Hf in H by lia.
+  replace (s + Z.of_nat (Z.to_nat (s' - s))) with s' in H by lia.
+  rewrite (mrd_no_image m s (s + Z.of_nat (length bs))) in H by (auto; lia). exact H.
+Qed.
+
+Lemma shadow_bytes_of_rw_cells_repeat : forall m s k v,
+  rw_cells segs m s [CB (Z.to_nat k) (repeat (Z_to_bv 8 v) (Z.to_nat k))] -> 0 <= k -> no_image s (s + k) ->
+  shadow_bytes m s (s + k) (fun _ => v).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s k v [[_ Hb] _] Hk NI. cbn [cells_bytes cbytes app] in Hb. rewrite app_nil_r in Hb.
+  pose proof (shadow_bytes_of_bytes_at m s _ (fun _ => v) Hb) as SB. rewrite repeat_length in SB.
+  replace (s + Z.of_nat (Z.to_nat k)) with (s + k) in SB by lia.
+  apply SB; [exact NI|]. intros i Hi. rewrite nth_error_repeat by lia. reflexivity.
+Qed.
+
+Lemma shadow_bytes_of_rw_cells_C1 : forall m s v,
+  rw_cells segs m s [C1 (Z_to_bv 8 v)] -> no_image s (s + 1) -> shadow_bytes m s (s + 1) (fun _ => v).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s v [[_ Hb] _] NI. cbn [cells_bytes cbytes app] in Hb.
+  pose proof (shadow_bytes_of_bytes_at m s [Z_to_bv 8 v] (fun _ => v) Hb) as SB. cbn [length Z.of_nat Pos.of_succ_nat] in SB.
+  apply SB; [exact NI|]. intros [|i] Hi; cbn in Hi |- *; [reflexivity| lia].
+Qed.
+
+Definition shadow_list (s : Z) (n : nat) (f : Z -> Z) : list byte :=
+  map (fun i => Z_to_bv 8 (f (s + Z.of_nat i))) (seq 0 n).
+
+Lemma shadow_list_length : forall s n f, length (shadow_list s n f) = n.
+Proof using . ltac2:(PinC.pin_clear []). intros. unfold shadow_list. rewrite length_map, length_seq. reflexivity. Qed.
+
+Lemma shadow_list_nth : forall s n f i, (i < n)%nat ->
+  nth_error (shadow_list s n f) i = Some (Z_to_bv 8 (f (s + Z.of_nat i))).
+Proof using . ltac2:(PinC.pin_clear []).
+  intros s n f i Hi. unfold shadow_list. rewrite nth_error_map, nth_error_seq. destruct (PeanoNat.Nat.ltb_spec0 i n); [reflexivity| lia].
+Qed.
+
+Lemma bytes_at_of_shadow_bytes : forall m s1 s2 f,
+  shadow_bytes m s1 s2 f -> s1 <= s2 -> bytes_at segs m s1 (shadow_list s1 (Z.to_nat (s2 - s1)) f).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s1 s2 f (A & B & H) Hle. split; [lia|]. split. { rewrite shadow_list_length. lia. }
+  intros i Hi. rewrite shadow_list_length in Hi. rewrite shadow_list_nth by lia.
+  unfold mrd. rewrite H by lia. reflexivity.
+Qed.
+
+Lemma wr_at_of_shadow_bytes : forall m s1 s2 f,
+  shadow_bytes m s1 s2 f -> wr_at segs m s1 (s2 - s1).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s1 s2 f (A & B & H). split; [lia|]. split; [lia|]. intros i Hi.
+  unfold wview. rewrite H by lia. discriminate.
+Qed.
+
+Lemma rw_cells_C1_of_byte : forall m s b, 0 <= s -> s + 1 <= 2^64 -> m (wa s) = Some b -> rw_cells segs m s [C1 b].
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s b A B H. split; [split|].
+  - cbn. split; exact I.
+  - cbn [cells_bytes cbytes app]. split; [lia|]. split; [cbn; lia|].
+    intros [|i] Hi; cbn in Hi; [|lia]. cbn [nth_error]. rewrite Z.add_0_r. unfold mrd. rewrite H. reflexivity.
+  - cbn [cells_size csize Nat.add]. split; [lia|]. split; [lia|]. intros i Hi. replace (s + i) with s by lia.
+    unfold wview. rewrite H. discriminate.
+Qed.
+
+
+Lemma wr_at_some : forall m s n i, wr_at segs m s n -> no_image s (s + n) -> 0 <= i < n ->
+  exists b, m (wa (s + i)) = Some b.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s n i (A & B & H) NI Hi. specialize (H i Hi).
+  rewrite (wview_no_image m s (s + n)) in H by (auto; lia).
+  destruct (m (wa (s + i))) as [b|]; [exists b; reflexivity| congruence].
+Qed.
+
+Lemma rw_cells_of_wr_at : forall m s n, wr_at segs m s n -> no_image s (s + n) -> 0 <= n ->
+  exists bs, length bs = Z.to_nat n /\ rw_cells segs m s [CB (Z.to_nat n) bs].
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s n W NI Hn. pose proof W as (A & B & _).
+  assert (G : forall k : nat, (Z.of_nat k <= n) -> exists bs, length bs = k /\
+            forall i, (i < k)%nat -> mrd segs m (wa (s + Z.of_nat i)) = nth_error bs i).
+  { induction k as [|k IH]; intros Hk.
+    - exists []. split; [reflexivity|]. intros i Hi; lia.
+    - destruct (IH ltac:(lia)) as (bs & Hlen & Hbs).
+      destruct (wr_at_some m s n (Z.of_nat k) W NI ltac:(lia)) as [b Hb].
+      exists (bs ++ [b]). split. { rewrite length_app; cbn; lia. }
+      intros i Hi. destruct (Nat.eqb_spec i k).
+      + subst i. rewrite nth_error_app2 by lia. rewrite Hlen, Nat.sub_diag. cbn.
+        rewrite (mrd_no_image m s (s + n)) by (auto; lia). exact Hb.
+      + rewrite nth_error_app1 by lia. apply Hbs. lia. }
+  destruct (G (Z.to_nat n) ltac:(lia)) as (bs & Hlen & Hbs). exists bs. split; [exact Hlen|].
+  split; [split|].
+  - cbn. rewrite Hlen. split; [reflexivity| exact I].
+  - cbn [cells_bytes cbytes app]. rewrite app_nil_r. split; [lia|]. split; [rewrite Hlen; lia|].
+    intros i Hi. apply Hbs. lia.
+  - cbn [cells_size csize Nat.add]. rewrite Nat.add_0_r. replace (Z.of_nat (Z.to_nat n)) with n by lia. exact W.
+Qed.
+
+Lemma Z_to_le_bytes_to_Z : forall bs : list byte, Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
+Proof using . ltac2:(PinC.pin_clear []).
+  induction bs as [|b bs IH]; [reflexivity|]. cbn [length Z_to_le_bytes bytes_le_to_Z].
+  pose proof (bv_unsigned_in_range 8 b) as Hb. unfold bv_modulus in Hb. change (2 ^ Z.of_N 8) with 256 in Hb.
+  pose proof (bytes_le_to_Z_nonneg bs) as HR.
+  rewrite lor_shiftl8_add by lia.
+  f_equal.
+  - apply bv_eq. rewrite Z_to_bv_unsigned. change (bv_wrap 8 ?z) with (z mod 2^8). change (2^8) with 256.
+    Z.div_mod_to_equations. nia.
+  - rewrite Z.shiftr_div_pow2 by lia. change (2^8) with 256.
+    replace ((bv_unsigned b + 256 * bytes_le_to_Z bs) / 256) with (bytes_le_to_Z bs) by (Z.div_mod_to_equations; nia).
+    apply IH.
+Qed.
+
+Lemma le8_of_bytes : forall bs : list byte, length bs = 8%nat -> le8 (le_bytes_to_word bs) = bs.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros bs HL. unfold le8, word_to_le_bytes, le_bytes_to_word.
+  pose proof (bytes_le_to_Z_bound bs) as HR. pose proof (bytes_le_to_Z_nonneg bs) as H0. rewrite HL in HR.
+  change (2 ^ (8 * Z.of_nat 8)) with (2^64) in HR.
+  rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; lia). rewrite <- HL. apply Z_to_le_bytes_to_Z.
+Qed.
+
+Lemma rw_cells_C8_of_wr_at : forall m s, wr_at segs m s 8 -> no_image s (s + 8) ->
+  exists w : word, rw_cells segs m s [C8 w].
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s W NI. destruct (rw_cells_of_wr_at m s 8 W NI ltac:(lia)) as (bs & Hlen & R).
+  exists (le_bytes_to_word bs).
+  destruct R as [[_ Hb] Hw]. split; [split|].
+  - cbn. split; [reflexivity| exact I].
+  - cbn [cells_bytes cbytes app]. rewrite app_nil_r. cbn [cells_bytes cbytes app] in Hb. rewrite app_nil_r in Hb.
+    rewrite le8_of_bytes by exact Hlen. exact Hb.
+  - exact Hw.
+Qed.
+
+
+Definition unpoisoned (m : word -> option byte) (lo hi : Z) : Prop :=
+  0 <= lo /\ hi <= 2^64 /\
+  forall G, lo < hi -> lo <= 8 * G + 7 -> 8 * G < hi ->
+    exists b, m (wa (ASHOFF + G)) = Some b /\ gran_ok (Z.min (8 * G + 8) hi - 8 * G) b.
+
+Lemma unpoisoned_sub : forall m lo hi lo' hi',
+  unpoisoned m lo hi -> lo <= lo' -> hi' <= hi -> unpoisoned m lo' hi'.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m lo hi lo' hi' (A & B & H) H1 H2. split; [lia|]. split; [lia|].
+  intros G HG0 HG1 HG2. destruct (H G ltac:(lia) ltac:(lia) ltac:(lia)) as (b & Hb & Hok).
+  exists b. split; [exact Hb|]. eapply gran_ok_mono; [exact Hok|]. lia.
+Qed.
+
+Lemma unpoisoned_nil : forall m lo, 0 <= lo <= 2^64 -> unpoisoned m lo lo.
+Proof using . ltac2:(PinC.pin_clear []). intros m lo A. split; [lia|]. split; [lia|]. intros G H0 H1 H2. lia. Qed.
+
+Lemma unpoisoned_agree : forall m m' lo hi,
+  unpoisoned m lo hi -> (forall s, shad lo <= s <= shad (hi - 1) -> m' (wa s) = m (wa s)) -> unpoisoned m' lo hi.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m m' lo hi (A & B & H) E. split; [lia|]. split; [lia|]. intros G H0 H1 H2.
+  destruct (H G H0 H1 H2) as (b & Hb & Hok). exists b. split; [|exact Hok].
+  rewrite E; [exact Hb|]. rewrite !shad_div. unfold ASHOFF. Z.div_mod_to_equations. lia.
+Qed.
+
+Lemma unpoisoned_munch : forall W m m' lo hi,
+  unpoisoned m lo hi -> munch W m m' -> disjoint_from W (shad lo) (shad (hi - 1) + 1 - shad lo) -> unpoisoned m' lo hi.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros W m m' lo hi U MU D. pose proof U as (A & B & _). eapply unpoisoned_agree; [exact U|].
+  intros s Hs. apply MU. eapply disjoint_outside; [exact D|].
+  rewrite !shad_div in *. unfold ASHOFF in *.
+  rewrite wa_unsigned by (Z.div_mod_to_equations; lia). lia.
+Qed.
+
+Lemma unpoisoned_byte : forall m lo hi a,
+  unpoisoned m lo hi -> lo <= a < hi ->
+  exists b, m (wa (shad a)) = Some b /\ gran_ok (Z.min (8 * (a / 8) + 8) hi - 8 * (a / 8)) b.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m lo hi a (A & B & H) Ha. rewrite shad_div.
+  apply (H (a / 8)); Z.div_mod_to_equations; lia.
+Qed.
+
+Lemma unpoisoned_check : forall m lo hi a N,
+  unpoisoned m lo hi -> lo <= a -> a + N <= hi -> 1 <= N -> a mod 8 + N <= 8 ->
+  exists b, rw_cells segs m (shad a) [C1 b] /\ (sval b = 0 \/ (0 < sval b <= 7 /\ a mod 8 + N - 1 < sval b)).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m lo hi a N U H1 H2 H3 H4. pose proof U as (A & B & _).
+  destruct (unpoisoned_byte m lo hi a U ltac:(lia)) as (b & Hb & Hok).
+  exists b. split.
+  - apply rw_cells_C1_of_byte; [| |exact Hb]; rewrite shad_div; unfold ASHOFF; Z.div_mod_to_equations; lia.
+  - destruct Hok as [Z0|Hk]; [left; exact Z0| right]. Z.div_mod_to_equations. lia.
+Qed.
+
+Lemma unpoisoned_full : forall m lo hi G,
+  unpoisoned m lo hi -> lo <= 8 * G + 7 -> 8 * G + 8 <= hi -> m (wa (ASHOFF + G)) = Some (Z_to_bv 8 0).
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m lo hi G (A & B & H) H1 H2. destruct (H G ltac:(lia) ltac:(lia) ltac:(lia)) as (b & Hb & Hok).
+  rewrite Hb. f_equal. eapply gran_ok_full; [exact Hok|]. lia.
+Qed.
+
+
+Lemma unpoisoned_core_zero : forall m lo hi lo' hi',
+  unpoisoned m lo hi -> lo <= lo' -> hi' <= hi -> lo' mod 8 = 0 -> hi' mod 8 = 0 -> lo' <= hi' ->
+  shadow_bytes m (shad lo') (shad hi') (fun _ => 0).
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m lo hi lo' hi' U H1 H2 A1 A2 LE. pose proof U as (A & B & _).
+  rewrite !shad_div. split. { unfold ASHOFF; Z.div_mod_to_equations; lia. } split. { unfold ASHOFF; Z.div_mod_to_equations; lia. }
+  intros s Hs. replace s with (ASHOFF + (s - ASHOFF)) at 1 by lia.
+  apply (unpoisoned_full m lo hi (s - ASHOFF) U); Z.div_mod_to_equations; lia.
+Qed.
+
+
+Definition shadow_block (m : word -> option byte) (p n : Z) : Prop :=
+  p mod 8 = 0 /\ 0 <= p /\ 0 <= n /\ p + n <= 2^64 /\ shadow_bytes m (shad p) (shad p + nshad n) (blockf p n).
+
+Lemma shadow_block_unpoisoned : forall m p n, shadow_block m p n -> unpoisoned m p (p + n).
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m p n (AL & P0 & N0 & PN & (A & B & H)). split; [lia|]. split; [lia|].
+  intros G H0 H1 H2. rewrite nshad_div, shad_div in *.
+  assert (R : ASHOFF + p / 8 <= ASHOFF + G < ASHOFF + p / 8 + (n + 7) / 8) by (Z.div_mod_to_equations; lia).
+  exists (Z_to_bv 8 (blockf p n (ASHOFF + G))). split. { apply H. exact R. }
+  unfold blockf. rewrite shad_div. cbn zeta.
+  replace (ASHOFF + G - (ASHOFF + p / 8)) with (G - p / 8) by lia.
+  destruct (Z.leb_spec0 (8 * (G - p / 8) + 8) n).
+  - left. apply sval_zero.
+  - right. rewrite sval_lit by (Z.div_mod_to_equations; lia). Z.div_mod_to_equations; lia.
+Qed.
+
+
+Lemma ov_read_of_bytes_at : forall m a bs,
+  bytes_at segs m a bs -> ov_read_bytes segs m (wa a) (length bs) = Some bs.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m a bs H. pose proof (bytes_at_ov_read segs m a bs 0 (length bs) H ltac:(lia)) as R.
+  rewrite Z.add_0_r in R. cbn [skipn] in R. rewrite firstn_all in R. exact R.
+Qed.
+
+Lemma ov_read1_of_byte : forall m s b, 0 <= s -> s + 1 <= 2^64 -> m (wa s) = Some b ->
+  ov_read_bytes segs m (wa s) 1 = Some [b].
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s b A B H. apply (ov_read_of_bytes_at m s [b]). split; [lia|]. split; [cbn; lia|].
+  intros [|i] Hi; cbn in Hi; [|lia]. cbn [nth_error]. rewrite Z.add_0_r. unfold mrd. rewrite H. reflexivity.
+Qed.
+
+Lemma ov_read1_of_shadow_bytes : forall m s1 s2 f s,
+  shadow_bytes m s1 s2 f -> s1 <= s < s2 -> ov_read_bytes segs m (wa s) 1 = Some [Z_to_bv 8 (f s)].
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m s1 s2 f s (A & B & H) Hs. apply ov_read1_of_byte; [lia|lia|].
+  apply H. lia. Qed.
+
+Lemma ov_read8_of_shadow_bytes : forall m s1 s2 f s,
+  shadow_bytes m s1 s2 f -> s1 <= s -> s + 8 <= s2 -> ov_read_bytes segs m (wa s) 8 = Some (shadow_list s 8 f).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s1 s2 f s SB H1 H2.
+  pose proof (bytes_at_of_shadow_bytes m s (s + 8) f (shadow_bytes_sub m s1 s2 f s (s + 8) SB H1 H2) ltac:(lia)) as BA.
+  replace (s + 8 - s) with 8 in BA by lia.
+  rewrite <- (shadow_list_length s 8 f) at 1. apply ov_read_of_bytes_at. exact BA.
+Qed.
+
+Lemma ov_read8_zero : forall m s1 s2 f s,
+  shadow_bytes m s1 s2 f -> s1 <= s -> s + 8 <= s2 -> (forall s', s <= s' < s + 8 -> Z_to_bv 8 (f s') = Z_to_bv 8 0) ->
+  ov_read_bytes segs m (wa s) 8 = Some (le8 (Z_to_bv 64 0)).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s1 s2 f s SB H1 H2 E.
+  pose proof (shadow_bytes_ext m s (s + 8) f (fun _ => 0) (shadow_bytes_sub m s1 s2 f s (s + 8) SB H1 H2) E) as SB0.
+  rewrite (ov_read8_of_shadow_bytes m s (s + 8) (fun _ => 0) s SB0) by lia.
+  reflexivity.
+Qed.
+
+Lemma ov_read8_of_wr_at : forall m s, wr_at segs m s 8 -> no_image s (s + 8) ->
+  exists w : word, ov_read_bytes segs m (wa s) 8 = Some (le8 w).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m s W NI. destruct (rw_cells_C8_of_wr_at m s W NI) as [w R]. exists w.
+  pose proof (rw_cells_read segs m s [C8 w] 0 (C8 w) R eq_refl) as RD. rewrite Z.add_0_r in RD. exact RD.
+Qed.
+
+Lemma unpoisoned_full_rd : forall m lo hi c,
+  unpoisoned m lo hi -> shad lo <= c -> 8 * (c - ASHOFF) + 8 <= hi ->
+  ov_read_bytes segs m (wa c) 1 = Some [Z_to_bv 8 0].
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m lo hi c U H1 H2. pose proof U as (A & B & _). rewrite shad_div in H1.
+  apply ov_read1_of_byte; [unfold ASHOFF in *; Z.div_mod_to_equations; lia | unfold ASHOFF in *; Z.div_mod_to_equations; lia |].
+  replace c with (ASHOFF + (c - ASHOFF)) at 1 by lia.
+  apply (unpoisoned_full m lo hi (c - ASHOFF) U); Z.div_mod_to_equations; lia.
+Qed.
+
+Lemma unpoisoned_check_rd : forall m lo hi a N,
+  unpoisoned m lo hi -> lo <= a -> a + N <= hi -> 1 <= N -> a mod 8 + N <= 8 ->
+  exists b, ov_read_bytes segs m (wa (shad a)) 1 = Some [b] /\ (sval b = 0 \/ (0 < sval b <= 7 /\ a mod 8 + N - 1 < sval b)).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m lo hi a N U H1 H2 H3 H4. destruct (unpoisoned_check m lo hi a N U H1 H2 H3 H4) as (b & R & Hb).
+  exists b. split; [|exact Hb].
+  pose proof (rw_cells_read segs m (shad a) [C1 b] 0 (C1 b) R eq_refl) as RD. rewrite Z.add_0_r in RD. exact RD.
+Qed.
+
+Lemma wr_at_sub : forall m a n a' n', wr_at segs m a n -> a <= a' -> a' + n' <= a + n -> wr_at segs m a' n'.
+Proof using segs. ltac2:(PinC.pin_clear [@segs]). intros m a n a' n' (A & B & H) H1 H2. split; [lia|]. split; [lia|].
+  intros i Hi. replace (a' + i) with (a + (a' + i - a)) by lia. apply H. lia. Qed.
+
+Lemma shadow_probe8 : forall m RLO RHI x,
+  wr_at segs m (shad RLO) (shad RHI - shad RLO) -> no_image (shad RLO) (shad RHI) ->
+  RLO mod 64 = 0 -> RHI mod 64 = 0 -> 0 <= RLO -> RLO <= x < RHI -> RHI <= 2^64 ->
+  exists w : word, ov_read_bytes segs m (wa (ASHOFF + Z.shiftr x 3 - (ASHOFF + Z.shiftr x 3) mod 8)) 8 = Some (le8 w).
+Proof using segs. ltac2:(PinC.pin_clear [@segs]).
+  intros m RLO RHI x W NI A1 A2 A0 Hx HR.
+  rewrite !Z.shiftr_div_pow2 by lia. change (2^3) with 8. rewrite !shad_div in W, NI. unfold ASHOFF in *.
+  set (P := 2147450880 + x / 8 - (2147450880 + x / 8) mod 8).
+  assert (HP : 2147450880 + RLO / 8 <= P /\ P + 8 <= 2147450880 + RHI / 8) by (subst P; Z.div_mod_to_equations; lia).
+  apply ov_read8_of_wr_at.
+  - eapply wr_at_sub; [exact W| lia | lia].
+  - intros z Hz. apply NI. lia.
+Qed.
+
+Lemma unpoisoned_of_zero : forall m s1 s2 f lo hi,
+  shadow_bytes m s1 s2 f -> (forall s, s1 <= s < s2 -> Z_to_bv 8 (f s) = Z_to_bv 8 0) ->
+  s1 <= shad lo -> shad (hi - 1) + 1 <= s2 -> 0 <= lo -> hi <= 2^64 ->
+  unpoisoned m lo hi.
+Proof using . ltac2:(PinC.pin_clear []).
+  intros m s1 s2 f lo hi (A & B & H) Z0 H1 H2 L0 Hh. split; [lia|]. split; [lia|].
+  intros G G0 G1 G2. rewrite !shad_div in *. unfold ASHOFF in *.
+  assert (R : s1 <= 2147450880 + G < s2) by (Z.div_mod_to_equations; lia).
+  exists (Z_to_bv 8 0). split. { rewrite <- (Z0 (2147450880 + G)) by lia. apply H. lia. }
+  left. apply sval_zero.
+Qed.
+
+End WithSegs.

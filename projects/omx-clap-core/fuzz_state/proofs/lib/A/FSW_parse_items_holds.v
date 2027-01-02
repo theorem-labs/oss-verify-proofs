@@ -1,7 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* fs program part, READER lane (a Theorem Labs lane): parse_items (A 0x84a04) against parse_items_spec k
-   (lib/A/FSH_Fn_reader.v:389-427), k = 0..1.
+   (lib/A/FSH_Fn_reader.v:396-434), k = 0..1.
    ms = []      : FSW_pitems_dev.pitems_spec_nil (the empty object, a Theorem Labs lane).
    ms = m :: rm : FSW_parse_items_entry.pi_entry (the prologue, `{`, the white space, to grow #1), then pi_loop: by
                   induction over the members still to read, one member is pi_step_G (grow, the white space, to the key's

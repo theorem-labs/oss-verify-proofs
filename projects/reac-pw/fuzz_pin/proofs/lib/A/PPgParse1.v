@@ -63,6 +63,8 @@ Hypothesis TL : TfibLib B.                Hypothesis LAWS : AR_laws tfibsegs B.
 Hypothesis FFL : frame_flag_lawP tfibsegs B.
 Variables RLO RHI cat : Z.  Variables TP DP : nat -> Z.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pp_seg1 : PP_seg1 B MT RLO RHI cat TP DP.
 Proof.
 unfold PP_seg1. intros RC2 RC4.

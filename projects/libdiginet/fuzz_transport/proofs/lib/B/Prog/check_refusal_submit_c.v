@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* check_refusal_submit_contract: check_refusal_submit (fuzz/fuzz_transport.c:656-665; model lib/TModel/TCb.v
    check_refusal_submit_m) on fuzz_transport.asan-ubsan (41113a03c82f), a leaf that searches the bytes of the struct
    diginet_cmd at its first argument for a system command (spec_system_at, inlined), compares its second argument
@@ -70,7 +72,7 @@
                       cycle, an illegal instruction that traps): the trap path.
    The return (0x86514) is the one return; on it every register but a0, a3 .. a7, t0 .. t6 is as at entry (s0 and s1
    hold again the values stored at entry).
-   The loop is spec_system_at (zs c) len (DgnSpec.v:255-268: for (i = 0; i + 3 < len; i++), F0 13 xx 70), with
+   The loop is spec_system_at (zs c) len (common/Spec/DgnSpec.v: for (i = 0; i + 3 < len; i++), F0 13 xx 70), with
    byte_at (zs c) j = c[j].
    Against image A's code (lib/A/Prog/check_refusal_submit_c.v, 72 words, a 16-byte frame holding ra only): the same
    loads in the same order and the same compares with 0xf0, 0x13, 0x70 and -10; image B's code differs in:

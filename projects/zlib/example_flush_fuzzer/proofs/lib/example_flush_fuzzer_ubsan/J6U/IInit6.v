@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma disj1, which no proof uses, is taken out, and so are 2 sections in
+   which nothing else is left; comments are brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FMapPositive.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -68,15 +70,11 @@ Ltac pg := match goal with |- ?G => idtac "SIDE-FAIL" G; fail end.
 Ltac lenlia := cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]; lia.
 Ltac hcell_other base_tac :=
   apply cell_write_other; [ | first [lia|pg] | first [lenlia|pg] | first [lia|pg] | first [lenlia|pg] | first [lenlia | pg] ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac zcell ZP :=
   lazymatch type of ZP with zblock ?M ?P ?N =>
   lazymatch goal with |- cell _ _ ?a ?w ?v =>
     apply (cell_av M a a w 0 v); [apply (cell_zero_of_zblock M P N); [exact ZP | lia | lenlia | lia | lia] | reflexivity | cbn; reflexivity]
   end end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac split_addr A :=
   lazymatch A with
   | ?B + ?k => constr:((B, k))
@@ -240,12 +238,10 @@ Proof using.
   split; [unfold IIF; hagree|].
   intros x Hx; repeat apply wbytes_grows; exact Hx.
 Time Qed.
-Lemma disj1 : forall lo n p m a w, sep lo n p m -> lo <= a -> a + Z.of_nat w <= lo + n -> disj_franges [(p, m)] a (Z.of_nat w).
-Proof. intros lo n p m a w H H1 H2 x Hx [Hin|Hin]; [unfold sep in H; simpl in Hin; lia | exact Hin]. Qed.
 Lemma reg_get_getr : forall (R : bvmap 5 word) r, bv_eqb r 0%bv = false -> reg_get R r = getr R r.
 Proof. intros R r E. unfold getr. rewrite E. reflexivity. Qed.
-(* 1.4 (a worker, from a worker's FlLibStmtU fl_ii): s1 holds the state size 7176 at pc6_ii, and 1.4's
-   inflateInit_ calls memset(p, 0, s1) and then inflateReset before it returns *)
+(* 1.4: s1 holds the state size 7176 at pc6_ii, and 1.4's inflateInit_ calls memset(p, 0, s1) and then inflateReset before it
+   returns *)
 Lemma ii_run : forall (R : bvmap 5 word) (M : word -> option byte) (t p strm ra v16 v24 v32 : Z),
   getr R 2 = zw (t - 32) -> getr R 10 = zw p -> getr R 18 = zw strm -> getr R 9 = zw 7176 ->
   strm mod 8 = 0 -> p mod 16 = 0 ->

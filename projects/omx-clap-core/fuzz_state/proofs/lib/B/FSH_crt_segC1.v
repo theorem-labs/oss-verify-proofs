@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC.v, with its module names changed; 1538 of its 1613 lines of code are new or changed and 509 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC2.v, with its module paths and module names changed; 1534 of its 1691 lines of code are new or changed and 1456 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* check_round_trip 0x81b9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan-ubsan (image
    tfibsegs = lib/B/YB1v.v, the pinned fuzz_state.asan-ubsan sha256
    5ac5ce0954f87e2d050c481b7b0599cfd55ef554eadc008e51491f44c053d204): the B twin of lane C1 of the ASan walk of
@@ -343,7 +344,7 @@ End c1cap.
 (* ================= budgets and block lists ================= *)
 Section c1b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
-(* the decoded length: PORTED from lib/Prog/check_no_overread.v:125-139 (six_len, dec_len), over the same
+(* the decoded length: PORTED from lib/Prog/check_no_overread.v:127-141 (six_len, dec_len), over the same
    lib/Prog/WriterSpec.v b64_dec, names qualified *)
 Lemma crtC1_six_len : forall six, (length (WriterSpec.six_bytes six) * 4 <= length six * 3)%nat.
 Proof.

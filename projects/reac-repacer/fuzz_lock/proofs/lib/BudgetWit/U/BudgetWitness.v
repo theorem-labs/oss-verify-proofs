@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from the argc <> 2 branch of U/Reusable/YL0j.v's src0_realizes_specX, over BudgetWit.Rzb.rzb; adds the budget-premise witness for the UBSan build and the lemma that applies the released proof of ubsan_halts there. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the usage witness over the launch's ProcInput facts: valid_launch, entry_launch_ok_va and the channel reader, taken from valid_entry and valid_input; the run read against its segment list with the vDSO pair). *)
 (* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -47,8 +48,9 @@ Open Scope Z_scope.
     path, not yet on an input that reaches [LLVMFuzzerTestOneInput].
 
     The proof is [BudgetWit.BudgetWitness]'s at the UBSan build's walk:
-    [BudgetWit.U.StartB], [BudgetWit.U.UsageB] and the files they import are the
-    plain build's BudgetWit walk files made from [U/Reusable] instead of [Reusable];
+    [BudgetWit.U.StartB], [BudgetWit.U.UsageB] and the [BudgetWit.U] files they import
+    are made from the UBSan build's walk files as the plain build's BudgetWit files are
+    made from the plain build's;
     [BudgetWit.Rzb] is shared, since [rzb] and its soundness are stated for every
     segment list. *)
 

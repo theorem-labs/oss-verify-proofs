@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyRelroGeoB.v (file sha256 fceaf8ad8dfd) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 0 list indices re-picked, and 7 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (Geo, a subagent of a prior worker, for a Theorem Labs lane's cf layer round 3 at plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: measurement; per-unit image facts about the layout of reply's image B,
    fuzz_reply.asan-ubsan, pin sha256 10ffb5f9202a, unstripped twin 3389287e1d61; no function walk).
@@ -18,17 +20,17 @@
       pointer is at least 65536 above cf_relro_hi (a Theorem Labs lane's ruling, 14:00Z: the stack premise is REQUIRED; without it
       the stack window [sp - 65536, sp) can reach the range). From in_wrange_drv (B/YD1y.v:58) and DRVW_lo
       (B/YD1y.v:41, the driver's image windows start at 0xa24f8, above cf_relro_hi = 0xa4000).
-   2. relro_seg_preset_B: round 3's relro_seg_t (Reusable/YG0ncf.v:646-647) at tfibsegs: one segment holds the range.
-   3. errno_relro_preset_B: round 3's errno_relro_t (Reusable/YG0ncf.v:648) at TfibSyms: errno (TFIB_ERRNO) is above.
-   4. pf_ial_apart_preset_B: the layer's pf_ial_apart_t (Reusable/YG0ncf.v:189 on this base)
+   2. relro_seg_preset_B: round 3's relro_seg_t (Reusable/YG0ncf.v:647-648) at tfibsegs: one segment holds the range.
+   3. errno_relro_preset_B: round 3's errno_relro_t (Reusable/YG0ncf.v:649) at TfibSyms: errno (TFIB_ERRNO) is above.
+   4. pf_ial_apart_preset_B: the layer's pf_ial_apart_t (Reusable/YG0ncf.v:185 on this base)
       at TfibSyms: Printf's two cells lie outside the internal allocator's arena and its flag.
-   5. dzone_static_text_B: the FIRST disjunct of YFgi.DZONE (B/YFgi.v:484-485) is [dzone_static_lo, dzone_static_hi),
+   5. dzone_static_text_B: the FIRST disjunct of YFgi.DZONE (B/YFgi.v:488-489) is [dzone_static_lo, dzone_static_hi),
       by reflexivity. DZONE writes the two bounds as inline numerals; the names here are other files' names for the
       same addresses: dzone_static_lo := TFIB_STORE (B/YF0m.v:17, __sanitizer::stackStore), dzone_static_hi :=
       YD20.RS_LO (B/YD20.v:45, the start of the driver's global read_stage). Both read from the unstripped twin's
       .symtab for this file: stackStore 0x17d5c8 (size 0x10010); read_stage 0x5cdd50 (size 0x10000), right after
       __ubsan::ubsan_flags, which ends at 0x5cdd50.
-   6. pf_cells_apart_preset_B: the layer's pf_cells_apart_t (Reusable/YG0ncf.v:203 on this base) at TfibSyms: Printf's
+   6. pf_cells_apart_preset_B: the layer's pf_cells_apart_t (Reusable/YG0ncf.v:201 on this base) at TfibSyms: Printf's
       two cells lie below the stack store, off the out-of-memory byte and outside the error-message-buffer object.
    7. pf_dzone_static_preset_B: the static half of PF_APART (a Theorem Labs lane 15:53Z): Printf's two cells lie outside DZONE's
       first disjunct, from 6 at the image's TfibB (B/YD2l.v:15, TfibB_syms :73). The ly-dependent NB / SB half is not
@@ -68,7 +70,7 @@ Qed.
 (* 4. pf_ial_apart_t at TfibSyms. *)
 (* pf_ial_apart_preset_B: preset states this fact as CfIalApartPreset.pf_ial_apart_B. *)
 
-(* 5. DZONE's first disjunct by name (B/YFgi.v:484-485). *)
+(* 5. DZONE's first disjunct by name (B/YFgi.v:488-489). *)
 Definition dzone_static_lo : Z := TFIB_STORE.
 Definition dzone_static_hi : Z := YD20.RS_LO.
 Lemma dzone_static_text_B : forall ly a, YFgi.DZONE ly a =

@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMcdF.v (CacheDealloc walk (H3 DMcd* + FG*N, a prior worker DMcdGWb / DMcdGW); file sha256 697301028505) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 4 image addresses moved by code-verified function pairs (10 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 2 pcs named in comments; 7 hand maps (the internal file resolve-drain.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdF.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (8 numerals; per-numeral report). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: tauto gets no hypothesis where it needs none; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1 slice H3, a Theorem Labs lane's real-merge drain walk; interface DMwalkIF.v):
    the CacheDealloc walk's SEED over the opaque cut relation.  From the head's premises (DMwalkIF.cd_pre_cx,
    DMwalkIF.cd_model) and the read fields (DMcdR.cd_reads) this file builds the released walk's hypothesis record
@@ -564,7 +567,7 @@ destruct EF as [EF|EF].
 - right. intros [X0|[[X1|[X2|X3]]|[X4 _]]]; [exact (C0 X0) | exact (C1 X1) | exact (C2 X2) | exact (C3 X3) | exact (EF X4)].
 Qed.
 
-(* cdealloc_g_t's post at this cut (DMwalkIF.v:464-472), as a predicate. *)
+(* cdealloc_g_t's post at this cut (DMwalkIF.v:466-474), as a predicate. *)
 Definition cd_postR (r : unit * astate) (W' : world tfibsegs) (c' : config) : Prop :=
 exists regs' mem' md',
   c' = cfg_at tfibsegs (raZ regs) regs' mem' md' /\
@@ -1138,7 +1141,8 @@ pose (WG1b := fun a => ((sp0 - 240 - RSTACK <=? a) && (a <? sp0)) || ((RGv + 24 
   ((YFk5.FAv ly c + rg_mapped_fa (reg X c) <=? a) && (a <? YFk5.FAv ly c + rg_mapped_fa (reg X c) + kUserMapSize)) ||
   ((YFk5.SHBv + (YFk5.FAv ly c + rg_mapped_fa (reg X c)) / 8 <=? a) && (a <? YFk5.SHBv + (YFk5.FAv ly c + rg_mapped_fa (reg X c)) / 8 + 32768))).
 assert (WG1b_spec : forall a, WG1b a = true <-> WG1 a).
-{ intros a. unfold WG1b, WG1, YFkn.RANGE, YFkn.SHR. rewrite !Bool.orb_true_iff, !Bool.andb_true_iff, !Z.leb_le, !Z.ltb_lt. tauto. }
+{ intros a. unfold WG1b, WG1, YFkn.RANGE, YFkn.SHR. rewrite !Bool.orb_true_iff, !Bool.andb_true_iff, !Z.leb_le,
+!Z.ltb_lt. clear; tauto. }
 (* the frame of EnsureFreeArraySpace, as plain ranges *)
 pose proof Hfr as Hfr'. unfold FGcN.XG, YFk5.WINR0, YFk5.W_FSH in Hfr'. rewrite SP9, ?ERG, ?EPr in Hfr'.
 (* off W1's window, off the released walk's window and off WING1, the leaf's memory is the entry's *)
@@ -1436,7 +1440,7 @@ destruct (Z.eq_dec kcnt MAXv) as [E|NE].
 Qed.
 End g.
 (* ================================================================================================================ *)
-(* H3's head: cdealloc_g_t (DMwalkIF.v:471-482) from the read fields, both arms (no growth: YFgy.segK1 / YFgz.segK2;
+(* H3's head: cdealloc_g_t (DMwalkIF.v:474-485) from the read fields, both arms (no growth: YFgy.segK1 / YFgz.segK2;
    growth: W1, EnsureFreeArraySpace, W2). *)
 Theorem cdealloc_g_of_reads : forall (B : asyms) ARXr AOX DRq RMAXD, TfibSyms B -> rmaxd_ok RMAXD ->
   cd_reads B ARXr AOX DRq RMAXD -> cdealloc_g_t B ARXr AOX RMAXD.

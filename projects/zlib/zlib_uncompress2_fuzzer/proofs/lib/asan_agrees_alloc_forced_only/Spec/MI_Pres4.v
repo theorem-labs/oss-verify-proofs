@@ -1,15 +1,38 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 58 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 2 Local redefinitions of tactics from Stdlib's Zify, so its
+   proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/MI_Pres4.v, SHA-256
+   ae2218217e9ccd076e74fdd0933837febd96d4850a4c7608d49f01e7b051805a; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Pres1 MI_Pres2 MI_Pres3.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree MallocAnd3More
+  MallocCtrl KInv MI_Tree MI_Inv MI_KitAnd2More MallocngInvariant_ListsAndTreesAndMExt MallocngInvariant_MGeom
+  MI_WFree2And2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require MI_Inv_general.
+Import STree MallocAnd3More.Malloc MallocCtrl KInv MI_Tree MI_Inv_general.MI_Inv
+  MI_Inv MI_KitAnd2More.MI_Kit MallocAnd3More.MI_Arith MallocngInvariant_ListsAndTreesAndMExt.MI_List
+  MallocngInvariant_MGeom.MI_Geom MallocngInvariant_ListsAndTreesAndMExt.MI_Ext MI_WFree2And2More.MI_Ext2
+    MI_KitAnd2More.MI_Shadow
+  MallocngInvariant_MGeom.MI_Pres1 MallocngInvariant_MGeom.MI_Pres2 MI_WFree2And2More.MI_Pres3.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Definition xfresh (X : extras) (f : option aptr) : extras := mkX (x_idle X) (x_zomb X) (x_pend X) (x_orph X) f.
 
 
@@ -28,21 +51,34 @@ Lemma de_fields x :
   m_mem (MR st' x) = m_mem (MR st x) /\ m_avail (MR st' x) = m_avail (MR st x) /\ m_freed (MR st' x) = m_freed (MR st x)
   /\ m_last_idx (MR st' x) = m_last_idx (MR st x) /\ m_freeable (MR st' x) = m_freeable (MR st x)
   /\ m_sizeclass (MR st' x) = m_sizeclass (MR st x) /\ m_maplen (MR st' x) = m_maplen (MR st x).
-Proof. apply data_of_eq. apply DE. Qed.
-Lemma de_mem x : m_mem (MR st' x) = m_mem (MR st x). Proof. apply de_fields. Qed.
-Lemma de_avail x : m_avail (MR st' x) = m_avail (MR st x). Proof. apply de_fields. Qed.
-Lemma de_freed x : m_freed (MR st' x) = m_freed (MR st x). Proof. apply de_fields. Qed.
-Lemma de_last x : m_last_idx (MR st' x) = m_last_idx (MR st x). Proof. apply de_fields. Qed.
-Lemma de_freeable x : m_freeable (MR st' x) = m_freeable (MR st x). Proof. apply de_fields. Qed.
-Lemma de_sc x : m_sizeclass (MR st' x) = m_sizeclass (MR st x). Proof. apply de_fields. Qed.
-Lemma de_maplen x : m_maplen (MR st' x) = m_maplen (MR st x). Proof. apply de_fields. Qed.
-Lemma de_stride x : get_stride (MR st' x) = get_stride (MR st x). Proof. apply get_stride_data. apply DE. Qed.
-Lemma de_gbase x : gbase (MR st' x) = gbase (MR st x). Proof. unfold gbase. rewrite de_mem. reflexivity. Qed.
-Lemma de_sstart x i : sstart (MR st' x) i = sstart (MR st x) i. Proof. unfold sstart. rewrite de_gbase, de_stride. reflexivity. Qed.
+Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st'; @DE]). apply data_of_eq. apply DE. Qed.
+Lemma de_mem x : m_mem (MR st' x) = m_mem (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st'; @DE]).
+  apply de_fields. Qed.
+Lemma de_avail x : m_avail (MR st' x) = m_avail (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st';
+  @DE]). apply de_fields. Qed.
+Lemma de_freed x : m_freed (MR st' x) = m_freed (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st';
+  @DE]). apply de_fields. Qed.
+Lemma de_last x : m_last_idx (MR st' x) = m_last_idx (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st';
+  @DE]). apply de_fields. Qed.
+Lemma de_freeable x : m_freeable (MR st' x) = m_freeable (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st;
+  @st'; @DE]). apply de_fields. Qed.
+Lemma de_sc x : m_sizeclass (MR st' x) = m_sizeclass (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st';
+  @DE]). apply de_fields. Qed.
+Lemma de_maplen x : m_maplen (MR st' x) = m_maplen (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st';
+  @DE]). apply de_fields. Qed.
+Lemma de_stride x : get_stride (MR st' x) = get_stride (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st;
+  @st'; @DE]). apply get_stride_data. apply DE. Qed.
+Lemma de_gbase x : gbase (MR st' x) = gbase (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st'; @DE]).
+  unfold gbase. rewrite de_mem. reflexivity. Qed.
+Lemma de_sstart x i : sstart (MR st' x) i = sstart (MR st x) i. Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st';
+  @DE]). unfold sstart. rewrite de_gbase, de_stride. reflexivity. Qed.
 Lemma de_slot_start' x i : slot_start' (MR st' x) i = slot_start' (MR st x) i.
-Proof. unfold slot_start'. rewrite de_mem, de_stride. reflexivity. Qed.
-Lemma de_cnt x : cnt_of (MR st' x) = cnt_of (MR st x). Proof. unfold cnt_of. rewrite de_last. reflexivity. Qed.
-Lemma de_gend x : gend (MR st' x) = gend (MR st x). Proof. unfold gend. rewrite de_sstart, de_cnt. reflexivity. Qed.
+Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st'; @DE]). unfold slot_start'. rewrite de_mem, de_stride.
+  reflexivity. Qed.
+Lemma de_cnt x : cnt_of (MR st' x) = cnt_of (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st'; @DE]).
+  unfold cnt_of. rewrite de_last. reflexivity. Qed.
+Lemma de_gend x : gend (MR st' x) = gend (MR st x). Proof using st st' DE. ltac2:(PinC.pin_clear [@st; @st'; @DE]).
+  unfold gend. rewrite de_sstart, de_cnt. reflexivity. Qed.
 End DEXT.
 
 Record ctx_but_heads (c c' : mctx) : Prop := mkCBH {
@@ -63,12 +99,8 @@ Record ctx_but_heads (c c' : mctx) : Prop := mkCBH {
   cb_brk : c_brk c' = c_brk c
 }.
 Lemma cbh_refl c : ctx_but_heads c c. Proof. constructor; reflexivity. Qed.
-Lemma cbh_trans a b c : ctx_but_heads a b -> ctx_but_heads b c -> ctx_but_heads a c.
-Proof. intros [] []; constructor; congruence. Qed.
 Lemma cbh_set_head st h v : ctx_but_heads (s_ctx st) (s_ctx (set_head h v st)).
 Proof. destruct h; constructor; reflexivity. Qed.
-Lemma cbh_upd_meta st m f : ctx_but_heads (s_ctx st) (s_ctx (upd_meta m f st)).
-Proof. constructor; reflexivity. Qed.
 
 Lemma inv_L_lists st LS : inv_L st LS -> lists_ok st LS.
 Proof. intros [L1 L2 L3 L4 L5 L6 L7 L9]. constructor; auto. Qed.
@@ -108,24 +140,35 @@ Let dlast := de_last st st' DE. Let dfreeable := de_freeable st st' DE. Let dsc 
 Let dmaplen := de_maplen st st' DE. Let dstride := de_stride st st' DE. Let dgbase := de_gbase st st' DE.
 Let dsstart := de_sstart st st' DE. Let dslot := de_slot_start' st st' DE. Let dcnt := de_cnt st st' DE. Let dgend := de_gend st st' DE.
 
-Lemma rl_hosts b m : hosts st' b m <-> hosts st b m. Proof. apply hosts_ext. exact HG. Qed.
-Lemma rl_live m : live_group st' m <-> live_group st m. Proof. apply live_group_ext. exact HG. Qed.
+Lemma rl_hosts b m : hosts st' b m <-> hosts st b m. Proof using st st' HG. ltac2:(PinC.pin_clear [@st; @st'; @HG]).
+  apply hosts_ext. exact HG. Qed.
+Lemma rl_live m : live_group st' m <-> live_group st m. Proof using st st' HG. ltac2:(PinC.pin_clear [@st; @st'; @HG]).
+  apply live_group_ext. exact HG. Qed.
 Lemma rl_frontier rid r : frontier st' rid r = frontier st rid r.
-Proof. unfold frontier. rewrite (cb_amas _ _ HC). reflexivity. Qed.
+Proof using st st' HC. ltac2:(PinC.pin_clear [@st; @st'; @HC]). unfold frontier. rewrite (cb_amas _ _ HC). reflexivity.
+  Qed.
 Lemma rl_usage sc : usage st' sc = usage st sc.
-Proof. unfold usage, ctx. rewrite (cb_usage _ _ HC). reflexivity. Qed.
+Proof using st st' HC. ltac2:(PinC.pin_clear [@st; @st'; @HC]). unfold usage, ctx. rewrite (cb_usage _ _ HC).
+  reflexivity. Qed.
 Lemma rl_gcnt sc : gcnt st' sc = gcnt st sc.
-Proof.
+Proof using st st' DE HG. ltac2:(PinC.pin_clear [@st; @st'; @DE; @HG; @h; @m; @dsc; @dcnt]).
   apply gcnt_ext_groups; [exact HG|]. intros b h m Hb Hm. rewrite dsc, dcnt. auto.
 Qed.
 
 Theorem INVL_relink : INVL X' st' L BL LS'.
-Proof.
+Proof using X X' st st' L BL LS LS' INV DE KEYS HR HSh HN HA HG HS HT HX HV HAT HC XE LO' H_free H_active H_keys
+  H_actkeys H_idle H_zomb H_groups. ltac2:(PinC.pin_clear [@X; @X'; @st; @st'; @L; @BL; @LS; @LS'; @INV; @DE; @KEYS;
+  @HR; @HSh; @HN; @HA; @HG; @HS; @HT; @HX; @HV; @HAT; @HC; @XE; @LO'; @H_free; @H_active; @H_keys; @H_actkeys; @H_idle;
+  @H_zomb; @H_groups; @a; @m; @sc; @dmem; @h; @dlast; @dsc; @davail; @dfreed; @dfreeable; @dmaplen; @dstride; @dcnt;
+  @dgend; @dgbase; @dsstart; @dslot]).
   destruct XE as (XP & XO & XZ).
   destruct INV as (IR & IA & IM & IL & IG & IS & ISH).
   pose proof HC as [cs1 cs2 cs3 cs4 cs5 cs6 cs7 cs8 cs9 cs10 cs11 cs12 cs13 cs14 cs15].
   split; [| split; [| split; [| split; [| split; [| split]]]]].
-  - destruct IR; constructor; rewrite ?HR, ?HN, ?HV, ?HAT, ?HG, ?XO, ?cs6, ?cs7, ?cs10, ?cs15; try assumption.
+  - destruct IR as
+      [ir_ids ir_shape ir_disj ir_resv ir_groups ir_metas ir_metalen ir_brkfront ir_shift ir_brkreg ir_brk1 ir_brk
+       ir_cursor ir_orph];
+    constructor; rewrite ?HR, ?HN, ?HV, ?HAT, ?HG, ?XO, ?cs6, ?cs7, ?cs10, ?cs15; try assumption.
     + eapply Permutation_trans; [exact ir_metas|]. erewrite map_ext; [apply Permutation_refl|]. intros [rid r]; cbn. rewrite rl_frontier. reflexivity.
     + intros rid r H1 H2. rewrite rl_frontier. exact (ir_metalen rid r H1 H2).
     + intros rid r H1 H2. rewrite rl_frontier. exact (ir_brkfront rid r H1 H2).
@@ -183,50 +226,67 @@ Section OLD.
 Variables (X : extras) (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr).
 Hypothesis INV : INVL X st L BL LS.
 
-Lemma old_lists : lists_ok st LS. Proof. apply inv_L_lists. exact (proj1 (proj2 (proj2 (proj2 INV)))). Qed.
+Lemma old_lists : lists_ok st LS. Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV]).
+  apply inv_L_lists. exact (proj1 (proj2 (proj2 (proj2 INV)))). Qed.
 Lemma old_free m : In m (LS LFree) -> data_of (MR st m) = data_of meta0.
-Proof. intros H. apply data0_shape. exact (il_free _ _ (proj1 (proj2 (proj2 (proj2 INV)))) m H). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m]). intros H. apply data0_shape.
+  exact (il_free _ _ (proj1 (proj2 (proj2 (proj2 INV)))) m H). Qed.
 Lemma old_active sc m : In m (LS (LActive sc)) -> 0 <= sc < 48 /\ live_group st m /\ m_sizeclass (MR st m) = sc.
-Proof. exact (il_active _ _ (proj1 (proj2 (proj2 (proj2 INV)))) sc m). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @sc; @m]). exact (il_active _ _ (proj1
+  (proj2 (proj2 (proj2 INV)))) sc m). Qed.
 Lemma old_keys sc : LS (LActive sc) <> [] -> 0 <= sc < 48.
-Proof. intros H. exact (il_keys _ _ (proj1 (proj2 (proj2 (proj2 INV)))) (LActive sc) H). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @sc]). intros H. exact (il_keys _ _
+  (proj1 (proj2 (proj2 (proj2 INV)))) (LActive sc) H). Qed.
 Lemma old_actkeys sc g : c_active (s_ctx st) !! sc = Some g -> 0 <= sc < 48.
-Proof. exact (ia_active_keys _ (proj1 (proj2 INV)) sc g). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @sc; @g]). exact (ia_active_keys _
+  (proj1 (proj2 INV)) sc g). Qed.
 Lemma old_idle m : In m (x_idle X) -> s_metas st !! m = Some meta0 /\ ~ in_list LS m.
-Proof. exact (im_idle _ _ _ (proj1 (proj2 (proj2 INV))) m). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m]). exact (im_idle _ _ _ (proj1
+  (proj2 (proj2 INV))) m). Qed.
 Lemma old_zomb z : In z (x_zomb X) -> m_next (MR st z) = None /\ m_prev (MR st z) = None /\ ~ in_list LS z /\
   exists b, m_mem (MR st z) = Some b /\ s_groups st !! b = None.
-Proof. intros H. destruct (im_zomb _ _ _ (proj1 (proj2 (proj2 INV))) z H) as (A & B & C & D). auto. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV]). intros H. destruct (im_zomb _ _ _
+  (proj1 (proj2 (proj2 INV))) z H) as (A & B & C & D). auto. Qed.
 Lemma old_group m b ai : s_groups st !! b = Some (mkGhdr (Some m) ai) -> group_ok X st LS m b ai.
-Proof. intros H. exact (ig_ok _ _ _ (proj1 (proj2 (proj2 (proj2 (proj2 INV))))) m b ai H). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m]). intros H. exact (ig_ok _ _ _
+  (proj1 (proj2 (proj2 (proj2 (proj2 INV))))) m b ai H). Qed.
 Lemma old_63 m b ai : s_groups st !! b = Some (mkGhdr (Some m) ai) -> m_sizeclass (MR st m) = 63 -> ~ in_list LS m.
-Proof. intros H E. destruct (g_sc _ _ _ _ _ _ (old_group m b ai H)) as [[[_ Hlt] _]|(_ & _ & _ & NI)]; [lia| exact NI]. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m]). intros H E. destruct (g_sc _ _ _
+  _ _ _ (old_group m b ai H)) as [[[_ Hlt] _]|(_ & _ & _ & NI)]; [lia| exact NI]. Qed.
 Lemma listed_next m h : In m (LS h) -> m_next (MR st m) <> None.
-Proof. intros H. apply (lists_in_next_some st LS old_lists h m H). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @h; @m]). intros H. apply
+  (lists_in_next_some st LS old_lists h m H). Qed.
 Lemma listed_present m h : In m (LS h) -> s_metas st !! m <> None.
-Proof. intros H. destruct (m_next (MR st m)) as [x|] eqn:E; [exact (present_of_next st m x E)|]. exfalso. exact (listed_next m h H E). Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m; @h]). intros H. destruct (m_next
+  (MR st m)) as [x|] eqn:E; [exact (present_of_next st m x E)|]. exfalso. exact (listed_next m h H E). Qed.
 Lemma head_listed h a : get_head st h = Some a -> In a (LS h).
-Proof. intros H. rewrite (il_head _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h) in H. destruct (LS h); cbn in H; [discriminate|]. inversion H. left. reflexivity. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @h]). intros H. rewrite (il_head _ _
+  (proj1 (proj2 (proj2 (proj2 INV)))) h) in H. destruct (LS h); cbn in H; [discriminate|]. inversion H. left.
+  reflexivity. Qed.
 Lemma prev_listed h a x : In a (LS h) -> m_prev (MR st a) = Some x -> In x (LS h).
-Proof. intros Ha Hp. destruct (lists_prev_in st LS old_lists h a Ha) as (y & Hy & E & _). rewrite Hp in E. inversion E. subst. exact Hy. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @h; @a]). intros Ha Hp. destruct
+  (lists_prev_in st LS old_lists h a Ha) as (y & Hy & E & _). rewrite Hp in E. inversion E. subst. exact Hy. Qed.
 Lemma next_listed h a x : In a (LS h) -> m_next (MR st a) = Some x -> In x (LS h).
-Proof. intros Ha Hn. destruct (lists_next_in st LS old_lists h a Ha) as (y & Hy & E & _). rewrite Hn in E. inversion E. subst. exact Hy. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @Hn; @h; @a]). intros Ha Hn. destruct
+  (lists_next_in st LS old_lists h a Ha) as (y & Hy & E & _). rewrite Hn in E. inversion E. subst. exact Hy. Qed.
 Lemma idle_unlisted m h : In m (x_idle X) -> ~ In m (LS h).
-Proof. intros Hi H. apply (proj2 (old_idle m Hi)). exists h. exact H. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m; @h]). intros Hi H. apply (proj2
+  (old_idle m Hi)). exists h. exact H. Qed.
 Lemma zomb_unlisted z h : In z (x_zomb X) -> ~ In z (LS h).
-Proof. intros Hz H. apply (proj1 (proj2 (proj2 (old_zomb z Hz)))). exists h. exact H. Qed.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @h]). intros Hz H. apply (proj1 (proj2
+  (proj2 (old_zomb z Hz)))). exists h. exact H. Qed.
 Lemma idle_not_live m : In m (x_idle X) -> ~ live_group st m.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m]).
   intros Hi [b Hb]. pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ Hb) as M.
   destruct (old_idle m Hi) as [E _]. unfold MR, get_meta_rec in M. rewrite E in M. cbn in M. discriminate.
 Qed.
 Lemma zomb_not_live z : In z (x_zomb X) -> ~ live_group st z.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV]).
   intros Hz [b Hb]. pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ Hb) as M.
   destruct (old_zomb z Hz) as (_ & _ & _ & b' & M' & G'). rewrite M in M'. inversion M'. subst. destruct Hb as [ai Hb]. rewrite Hb in G'. discriminate.
 Qed.
 Lemma free_not_live m : In m (LS LFree) -> ~ live_group st m.
-Proof.
+Proof using X st L BL LS INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @INV; @m]).
   intros Hf [b Hb]. pose proof (hosts_mem _ _ _ (proj1 (proj2 (proj2 INV))) _ _ Hb) as M.
   pose proof (data0_mem _ (old_free m Hf)) as D. rewrite D in M. discriminate.
 Qed.
@@ -345,34 +405,33 @@ Let st' := queue_st h g st.
 Let LS' := fupd LS h (LS h ++ [g]).
 
 Lemma q_in m h' : In m (LS' h') <-> In m (LS h') \/ (h' = h /\ m = g).
-Proof.
+Proof using LS g h. ltac2:(PinC.pin_clear [@LS; @g; @h; @LS']).
   unfold LS'. rewrite fupd_in, in_app_iff. cbn. destruct (decide (h' = h)) as [->|NE]; intuition congruence.
 Qed.
 Lemma q_in_list m : in_list LS' m <-> in_list LS m \/ m = g.
-Proof.
+Proof using LS g h. ltac2:(PinC.pin_clear [@LS; @g; @h]).
   unfold in_list. split.
   - intros [h' H]. apply q_in in H. destruct H as [H|[_ ->]]; [left; exists h'; exact H| right; reflexivity].
   - intros [[h' H]| ->]; [exists h'; apply q_in; left; exact H| exists h; apply q_in; right; auto].
 Qed.
-Lemma g_unlisted_old h' : ~ In g (LS h').
-Proof. exact (lists_notin st LS (old_lists _ _ _ _ _ INV) g NL h'). Qed.
 Lemma g_not_idle : ~ In g (x_idle X).
-Proof.
+Proof using X st L BL LS g h INV HQ. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @g; @h; @INV; @HQ; @sc]).
   destruct h as [sc|]; [| exact (proj1 (proj2 HQ))]. destruct HQ as (_ & Hl & _). intros Hi. exact (idle_not_live _ _ _ _ _ INV g Hi Hl).
 Qed.
 Lemma g_not_zomb : ~ In g (x_zomb X).
-Proof.
+Proof using X st L BL LS g h INV HQ. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @g; @h; @INV; @HQ; @sc]).
   destruct h as [sc|]; [| exact (proj2 (proj2 HQ))]. destruct HQ as (_ & Hl & _). intros Hz. exact (zomb_not_live _ _ _ _ _ INV g Hz Hl).
 Qed.
 Lemma untouched x : (forall h', ~ In x (LS h')) -> x <> g -> s_metas st' !! x = s_metas st !! x.
-Proof.
+Proof using X st L BL LS g h INV. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @g; @h; @INV; @a]).
   intros NI NE. apply queue_metas_other; [exact NE|]. intros a Ha. split.
   - intros ->. exact (NI h (head_listed _ _ _ _ _ INV h a Ha)).
   - intros Hp. exact (NI h (prev_listed _ _ _ _ _ INV h a x (head_listed _ _ _ _ _ INV h a Ha) Hp)).
 Qed.
 
 Theorem INVL_queue : INVL X st' L BL LS'.
-Proof.
+Proof using X st L BL LS g h INV NL PRES HQ. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @g; @h; @INV; @NL; @PRES;
+  @HQ; @st'; @LS'; @a; @m; @sc]).
   destruct (queue_frame h g st) as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & F10 & FC).
   refine (INVL_relink X X st st' L BL LS LS' INV (queue_data h g st) _ F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 FC _ _ _ _ _ _ _ _ _).
   - intros x. split; [| apply queue_keys_mono]. intros K. apply queue_keys in K.
@@ -423,35 +482,40 @@ Hypothesis HX : (exists sc, h = LActive sc /\ x_fresh X = None /\ X' = xfresh X 
 Let st' := dequeue h m st.
 Let LS' := fupd LS h (l1 ++ l2).
 
-Lemma m_listed : In m (LS h). Proof. rewrite HL. apply in_app_iff. right. left. reflexivity. Qed.
+Lemma m_listed : In m (LS h). Proof using LS m h l1 l2 HL. ltac2:(PinC.pin_clear [@LS; @m; @h; @l1; @l2; @HL]). rewrite
+  HL. apply in_app_iff. right. left. reflexivity. Qed.
 Lemma d_in x h' : In x (LS' h') -> In x (LS h').
-Proof.
+Proof using X X' LS m h l1 l2 HL HX. ltac2:(PinC.pin_clear [@X; @X'; @LS; @m; @h; @l1; @l2; @HL; @HX; @LS']).
   unfold LS'. rewrite fupd_in. intros [[-> H]|[_ H]]; [| exact H]. rewrite HL. apply in_app_iff in H. apply in_app_iff. cbn. tauto.
 Qed.
 Lemma d_in_rev x h' : In x (LS h') -> x <> m -> In x (LS' h').
-Proof.
+Proof using X X' LS m h l1 l2 HL HX. ltac2:(PinC.pin_clear [@X; @X'; @LS; @m; @h; @l1; @l2; @HL; @HX; @LS']).
   intros H NE. unfold LS'. apply fupd_in. destruct (decide (h' = h)) as [->|NE'].
   - left. split; [reflexivity|]. rewrite HL in H. apply in_app_iff in H. apply in_app_iff. cbn in H. destruct H as [H|[H|H]]; [tauto| congruence| tauto].
   - right. auto.
 Qed.
 Lemma d_in_list x : in_list LS' x -> in_list LS x.
-Proof. intros [h' H]. exists h'. apply (d_in x h' H). Qed.
+Proof using X X' LS m h l1 l2 HL HX. ltac2:(PinC.pin_clear [@X; @X'; @LS; @m; @h; @l1; @l2; @HL; @HX]). intros [h' H].
+  exists h'. apply (d_in x h' H). Qed.
 Lemma m_out : ~ in_list LS' m.
-Proof.
+Proof using X X' st L BL LS m h l1 l2 INV HL HX. ltac2:(PinC.pin_clear [@X; @X'; @st; @L; @BL; @LS; @m; @h; @l1; @l2;
+  @INV; @HL; @HX; @LS']).
   intros [h' H]. unfold LS' in H. apply fupd_in in H. destruct H as [[-> H]|[NE H]].
   - pose proof (il_nodup _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h) as ND. rewrite HL in ND.
     destruct (NoDup_In_split l1 l2 m ND) as [N1 N2]. apply in_app_iff in H. tauto.
   - apply NE. exact (il_disj _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h' h m H m_listed).
 Qed.
 Lemma untouched_d x : (forall h', ~ In x (LS h')) -> s_metas st' !! x = s_metas st !! x.
-Proof.
+Proof using X st L BL LS m h l1 l2 INV HL. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @m; @h; @l1; @l2; @INV; @HL;
+  @Hn]).
   intros NI. apply dequeue_metas_other.
   - intros ->. exact (NI h m_listed).
   - intros Hp. exact (NI h (prev_listed _ _ _ _ _ INV h m x m_listed Hp)).
   - intros Hn. exact (NI h (next_listed _ _ _ _ _ INV h m x m_listed Hn)).
 Qed.
 Lemma nonhead_old x : In x (LS' h) -> Some x <> head_of (LS' h) -> Some x <> head_of (LS h).
-Proof.
+Proof using X st L BL LS m h l1 l2 INV HL. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @m; @h; @l1; @l2; @INV; @HL;
+  @LS'; @a]).
   intros Hx Hh. unfold LS' in Hx, Hh. rewrite fupd_eq in Hx, Hh. rewrite HL. destruct l1 as [|a l1']; cbn in *.
   - intros E. inversion E. subst x.
     pose proof (il_nodup _ _ (proj1 (proj2 (proj2 (proj2 INV)))) h) as ND. rewrite HL in ND. cbn in ND.
@@ -459,13 +523,14 @@ Proof.
   - exact Hh.
 Qed.
 Lemma MR'_m : MR st' m = data_of (MR st m).
-Proof.
+Proof using st m h. ltac2:(PinC.pin_clear [@st; @m; @h; @st']).
   pose proof (dequeue_data h m st m) as D. fold st' in D. rewrite <- D.
   unfold st', dequeue, MR. rewrite get_meta_rec_upd_same. reflexivity.
 Qed.
 
 Theorem INVL_dequeue : INVL X' st' L BL LS'.
-Proof.
+Proof using X X' st L BL LS m h l1 l2 INV HL HX. ltac2:(PinC.pin_clear [@X; @X'; @st; @L; @BL; @LS; @m; @h; @l1; @l2;
+  @INV; @HL; @HX; @st'; @LS'; @Hn; @sc]).
   destruct (dequeue_frame h m st) as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & F9 & F10 & FC).
   refine (INVL_relink X X' st st' L BL LS LS' INV (dequeue_data h m st) _ F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 FC _ _ _ _ _ _ _ _ _).
   - intros x. split; [| apply dequeue_keys_mono]. intros K. apply dequeue_keys in K.
@@ -527,16 +592,18 @@ Let st' := set_head h (Some a') st.
 Let LS' := fupd LS h (rest ++ [a]).
 
 Lemma r_in x h' : In x (LS' h') <-> In x (LS h').
-Proof.
+Proof using LS sc a rest HL. ltac2:(PinC.pin_clear [@LS; @sc; @a; @rest; @HL; @LS'; @h]).
   unfold LS'. rewrite fupd_in. destruct (decide (h' = h)) as [->|NE].
   - unfold h. rewrite HL, in_app_iff. cbn. tauto.
   - tauto.
 Qed.
 Lemma r_in_list x : in_list LS' x <-> in_list LS x.
-Proof. unfold in_list. split; intros [h' H]; exists h'; apply r_in; exact H. Qed.
+Proof using LS sc a rest HL. ltac2:(PinC.pin_clear [@LS; @sc; @a; @rest; @HL]). unfold in_list. split; intros [h' H];
+  exists h'; apply r_in; exact H. Qed.
 
 Theorem INVL_rotate : INVL X st' L BL LS'.
-Proof.
+Proof using X st L BL LS sc a a' rest INV HL Hn OB. ltac2:(PinC.pin_clear [@X; @st; @L; @BL; @LS; @sc; @a; @a'; @rest;
+  @INV; @HL; @Hn; @OB; @st'; @LS'; @h; @m]).
   refine (INVL_relink X X st st' L BL LS LS' INV (fun x => eq_refl) (fun x => iff_refl _)
             eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl (cbh_set_head st h (Some a')) _
             _ _ _ _ _ _ _ _).

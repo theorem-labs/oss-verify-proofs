@@ -9,6 +9,8 @@
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memchr.v for libdiginet/fuzz_transport; 14 image values moved to fuzz_transport's binaries by symbol and offset (provenance/evidence/kit-relocation/values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module names: Ox.F80_003 and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Require OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Ox.F80_003.   (* [comment removed for export] *)
@@ -40,9 +42,9 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.footprint_afte
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_mem_after_store.
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_addr_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require StepFast.
@@ -57,7 +59,7 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.destruct_ands 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require WeqGuard TacDiet2.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac ].
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Common.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Stor0fe.
@@ -65,13 +67,13 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.mem_after_sto
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 
@@ -179,9 +181,9 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.footprint_afte
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_mem_after_store.
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_addr_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require StepFast.
@@ -196,7 +198,7 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.destruct_ands 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require WeqGuard TacDiet2.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac ].
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Common.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.TacDiet2.diet_word_eq_tac ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Stor0fe.
@@ -205,12 +207,12 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.mem_after_sto
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -397,7 +399,7 @@ Section Proofs.
     - left. destruct (find_byte_Some _ _ _ FB) as (Hl & (b & Hn & Hb) & Hmin).
       rewrite firstn_length in Hl.
       rewrite nth_error_firstn in Hn. replace (Nat.ltb j (Z.to_nat n)) with true in Hn by (symmetry; apply Nat.ltb_lt; lia).
-      exists j, b. OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.AndN.rsplit; try assumption; try lia.
+      exists j, b. OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
       intros j' b' Hj' Hn'. eapply Hmin; [exact Hj'|]. rewrite nth_error_firstn.
       replace (Nat.ltb j' (Z.to_nat n)) with true by (symmetry; apply Nat.ltb_lt; lia). exact Hn'.
     - right. split; [|exact H]. intros j b Hj Hn. eapply (find_byte_None _ _ FB j). rewrite nth_error_firstn.

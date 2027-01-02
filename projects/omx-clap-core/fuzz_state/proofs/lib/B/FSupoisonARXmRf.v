@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/AGif1m.v (sha256 a8ba029fc832) into lib/B (libreac/fuzz_decode image B, fuzz_decode.asan-ubsan), with its module paths changed and its image numerals moved to fuzz_decode.asan-ubsan (pin sha256 5d05689fd5b1) by symbol + offset (alreloc; KEEP, regenerated and resolved values per proofs/libreac/fuzz_decode/provenance/alloc-reloc/B/resolve.txt); later the model labels became the model's tags (202260 -> 3, 449860 -> 12). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/AGif1m.v, with its module paths, module names and addresses changed; 112 of its 186 lines of code are new or changed and 367 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fuzz_state image B: the ARU refill lift [fs_refill_U], the premise H_refill_U of lib/B/FSReallocAG.v (:272-273) at
    rtree := refill_tree (the value lib/B/AGif1m.iface_cgif_m fixes, :503-505), at the B relocation's image instances
    AGif2cgif.AImg_cgif / AGif0cgif.AGImg_cgif (a Theorem Labs lane, 2026-10-29).
@@ -66,7 +68,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 (* lib/B modules named by their full paths: lib/A has modules of the same short names. *)

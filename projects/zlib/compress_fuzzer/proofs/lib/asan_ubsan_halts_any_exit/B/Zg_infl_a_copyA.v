@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_infl_a_copy.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 398 of its 437 lines of code are new or changed and 231 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -11,12 +13,13 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Req
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2 Z_updwin_pure.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_a_copy Zg_infl_defs Zg_infl_pure Zg_infl_a_copy.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Zg_infl_defs Zg_infl_pure Zg_infl_a_copy.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZProg ZIface ZChecksum AdlerModel DeflateLz InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateSafeH RefInflateA_COPY.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface RT_frame D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_zriA Z_infl_defsA Z_infl_c_kitA Z_infl_a_checkA Z_infl_a_copydefA Z_infl_a_copyA Zg_infl_defsA Zg_infl_a_storedA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -33,8 +36,7 @@ Local Notation wz := (Z_to_bv 64).
 Import Z_infl_c_pure.
 Local Ltac ul := unfold SEGTOP_A, STACK_WIN, USTACK_TOP, RT_STACK in *; lia.
 
-(* B inflate port: a copy of the Z/RefInflateA_COPY lemma, local here so the shared Z model
-   stays as it is *)
+(* The lemma of Z/RefInflateA_COPY, proved here again. *)
 Lemma cpy_n_range : forall s r, 0 <= is_length s -> 0 <= ir_have r -> 0 <= ir_left r ->
   0 <= cpy_n s r /\ cpy_n s r <= is_length s /\ cpy_n s r <= ir_have r /\ cpy_n s r <= ir_left r.
 Proof.
@@ -156,7 +158,7 @@ Proof.
   { apply (IST_agree haII bsegs m m' (ix_L X) s ST).
     eapply (iag_blocks_of_pw haII); [exact (ist_lay _ _ _ _ _ ST)| apply AGC|]. 2:{ intros x Hx. exact Hx. }
     intros x [Hx|[NE Hx]].
-    - clear - Hx INs XOS RP0 RN0 RPN. split; [right; right; left; exists (il_As (ix_L X)), 7176; split; [exact INs| lia]| lia].   (* [B14] the 1.4 state size *)
+    - clear - Hx INs XOS RP0 RN0 RPN. split; [right; right; left; exists (il_As (ix_L X)), 7176; split; [exact INs| lia]| lia].   (* the 1.4 state size *)
     - pose proof (Pwin NE) as HW. pose proof (xo_win _ XO HW) as (_ & _ & _ & INw & _). pose proof (xo_ow _ XO HW) as OW. unfold apart in OW.
       clear - Hx INw OW RP0 RN0 RPN. split; [right; right; left; exists (il_Aw (ix_L X)), 32768; split; [exact INw| lia]| lia]. }
   assert (ZSH' : zsh bsegs m' (il_S (ix_L X)) 14).
@@ -200,7 +202,7 @@ Proof.
     - eapply (aclient_mono _ _ _ _ _ _ x HC); [intros e He; first [exact He| rewrite LV; exact He| rewrite <- LV; exact He]| intros e He; right; exact He| clear - XSt; lia].
     - unfold ix_W in HO. cbn [outside] in HO. pose proof (proj1 (proj2 (proj2 HO))) as HO3. clear - HO3 RP0 RN0 RPN. intros C. apply HO3. lia. }
   split; [| exact ART'].
-  split; [exists j0, j8, j16, j232, j544, j552; exact FRM'|].   (* [B14] the 1.4 copy frame's junk lists, as FRM' states them *)
+  split; [exists j0, j8, j16, j232, j544, j552; exact FRM'|].   (* the 1.4 copy frame's junk lists, as FRM' states them *)
   split; [exact SAV'|]. split; [exact FAK'|]. split; [exact STK'|]. split; [split; [exact ZS'| exact ST']|].
   split; [exact ZSH'|]. split; [exact IN'|]. split; [exact OUT'|]. split; [exact MI'|]. split; [exact CPA'| exact (wmono_trans bsegs _ m m' WM0 WM')].
 Qed.
@@ -429,7 +431,7 @@ Proof.
     eapply (cps_realizes bsegs _ _ T cf1).
     { apply (MCPY Σ PMc (wz PC_COPY_RET) (wz (ix_spb X)) (ix_gp X) (ix_tp X) (wz (ir_bits r)) x6 x7 (ix_sp X) (wz (ix_spb X))
                (wz (il_NO (ix_L X) + ir_put r)) (wz (il_NI (ix_L X) + ir_next r)) (wz n) x13 x14 (wz (il_As (ix_L X) + 8)) x16 (wz (ir_have r))
-               (* [B14] s2 .. s11 in the order of CPCALLG_st (the 1.4 B homes at the memcpy call) *)
+               (* s2 .. s11 in the order of CPCALLG_st (the 1.4 B homes at the memcpy call) *)
                (wz (il_S (ix_L X))) (wz n) (wz (Z.shiftr (il_As (ix_L X) + 108) 3 + SHB)) (wz SHB) (wz (ir_have r)) (wz (ir_hold r)) (wz (shad (ix_Fr X)))
                (wz (il_NI (ix_L X) + ir_next r)) (wz n) (wz (ix_Fr X)) x28 x29 x30 x31 F1 fc1 m1
                (il_NO (ix_L X) + ir_put r) (il_NI (ix_L X) + ir_next r) src (ix_lo X) FDO MST eq_refl eq_refl); rewrite ?LBS.

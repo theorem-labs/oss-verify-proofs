@@ -24,6 +24,9 @@
      shadow of the recycled chunk's user granules, which no live block meets. *)
 (* Modified by Theorem Labs, 2026-10: the image-B port (fuzz_state.asan-ubsan) of lib/A/FSupoisonAllocFcd.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), every statement is over B's tfibsegs (lib/B/YB1v.v), the kit is lib/B/FSupoisonAllocR / Rf / Rt. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; in two
+   places the cells of the image are tried first, with the one fact that they need; slow calls of lia get only the facts
+   that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -60,6 +63,8 @@ Module FAR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.FSupoisonAllocR.
 Module FK := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.FSupoisonAllocFK.
 Section t. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* 1. Shared steps: the return configuration, and U's two invariants across a call.                                 *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
@@ -129,7 +134,8 @@ pose proof FH as FH'. destruct FH' as [_ _ _ _ _ _ _ _ _ _ _ _ _ Hfull _].
 destruct Ha as [Hs|[Ht|[Hr|[[Hf Hd]|Hi]]]].
 - exact (FAR.stack_offU B ly S UP W mem md a H Hs).
 - destruct LB as (ZT & _). exact (FK.offU_zone3 B ly S UP W mem md H _ _ a ZT Ht).
-- apply (FAR.offU_high B ly S UP W mem md a H). decompose [and] DR. ceil; unfold kHighMemBeg, ASAN_CEIL in *; lia.
+- apply (FAR.offU_high B ly S UP W mem md a H). decompose [and] DR.
+ceil; unfold kHighMemBeg, ASAN_CEIL in *; (clear - Hr KF H19 H21 H24 CR0; lia).
 - apply (FAR.offU_high B ly S UP W mem md a H). destruct (Hfull Hf) as (F1 & F2 & F3 & _). decompose [and] DR. decompose [and] KF.
   unfold YFgk.DSTv, YFgk.FAv in Hd. ceil; unfold kHighMemBeg, ASAN_CEIL, kSpaceSize, kFreeArrayOffset, kFreeArrayMax in *; lia.
 - apply (FAR.offU_low B ly S UP W mem md a H). unfold TFIB_IMG_LO, TFIB_IMG_END, SHADOW_OFF in *; lia.
@@ -167,7 +173,7 @@ assert (RO : FAR.regions_offU UP (YFgk.E0 ly regs c off cnt old mf j80 j88 jst) 
   repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end;
   cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Ha;
   rewrite ?YFgk.E2, ?YFgk.EqPC, ?YFgk.EqT in Ha; unfold w64 in Ha; rewrite ?(FSP.wz _ RPC), ?(FSP.wz _ RT) in Ha;
-  first [apply ST; nums; lia | apply TH; nums; lia | apply IM; nums; lia]. }
+  first [apply IM; clear - Ha; nums; lia | apply ST; nums; lia | apply TH; nums; lia | apply IM; nums; lia]. }
 constructor; try assumption.
 - intros a Ha. apply (FAR.apresent_of_unpoison _ UP); [apply ST; nums; lia | exact (Hpres a Ha)].
 - intros a Ha. apply (FAR.apresent_of_unpoison _ UP); [apply TH; nums; lia | exact (Hslot a Ha)].
@@ -250,8 +256,9 @@ destruct Ha as [Hs|[Ht|[Hcc|[Hr|[Hx|[Hsh|Hi]]]]]].
 - exact (FAR.stack_offU B ly X UP W mem md a H Hs).
 - destruct LB as (ZT & _). exact (FK.offU_zone3 B ly X UP W mem md H _ _ a ZT Ht).
 - destruct LB as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & ZC & _). exact (FK.offU_zone3 B ly X UP W mem md H _ _ a ZC Hcc).
-- apply (FAR.offU_high B ly X UP W mem md a H). decompose [and] DR. nums; lia.
-- apply (FAR.offU_high B ly X UP W mem md a H). decompose [and] DR. decompose [and] KF. nums; lia.
+- apply (FAR.offU_high B ly X UP W mem md a H). decompose [and] DR. nums; (clear - Hr KF H1 H32 H34 H37 CR0; lia).
+- apply (FAR.offU_high B ly X UP W mem md a H). decompose [and] DR. decompose [and] KF.
+nums; (clear - Hx H1 H10 H13 H32 H37 H41 H40 H55 CR0; lia).
 - (* The shadow of the recycled chunk's user granules: the chunk is quarantined, and chunks are disjoint, so no live
      block meets those granules. *)
   decompose [and] DR. decompose [and] KF.
@@ -271,8 +278,9 @@ destruct Ha as [Hs|[Ht|[Hcc|[Hr|[Hx|[Hsh|Hi]]]]]].
     apply Z.mod_divide in SM as [qs Hqs]; [|lia].
     unfold YFgs.SPv in Hsh. rewrite Hqu in Hsh.
     replace (qu * 16 / 8) with (qu * 2) in Hsh by (replace (qu * 16) with (qu * 2 * 8) by lia; rewrite Z.div_mul by lia; reflexivity).
-    destruct Hrz as (R1 & _ & R3). lia. }
-  rewrite <- Ea. apply (FAR.offU_shadow_nonlive B ly X UP W mem md _ H); [nums; lia|].
+    destruct Hrz as (R1 & _ & R3). clear - Hsh R3 H25 EU Hqu EN NB; lia. }
+  rewrite <- Ea. apply (FAR.offU_shadow_nonlive B ly X UP W mem md _ H);
+  [nums; (clear - H1 H10 H13 H32 H37 H41 H40 H55 Hin CR0; lia)|].
   intros p n Hb' Hpn. apply In_ablocks in Hb' as (y & Hy & Hsy & Hu & Hn). subst p n.
   pose proof (FSP.ARU_ARm tfibsegs B ly X UP W mem md H) as M.
   pose proof (chunk_facts B ly X _ y M Hy) as (_ & _ & _ & G4 & _). rewrite G4 in Hpn.
@@ -282,7 +290,7 @@ destruct Ha as [Hs|[Ht|[Hcc|[Hr|[Hx|[Hsh|Hi]]]]]].
     rewrite E in Hy. apply in_app_iff in Hy as [Y0|[<-|Y0]]; [apply N1 | rewrite Hst in Hsy; discriminate | apply N2];
     rewrite <- Eq; apply in_map; exact Y0. }
   pose proof (chunks_disjoint B ly X _ y k M Hy Hk Hne) as DJ. unfold zdisjoint in DJ. cbn [fst snd] in DJ.
-  rewrite Eb, Ee in DJ. lia.
+  rewrite Eb, Ee in DJ. clear - Hin UE DJ; lia.
 - apply (FAR.offU_low B ly X UP W mem md a H). nums; lia.
 Qed.
 
@@ -337,7 +345,8 @@ assert (RO : FAR.regions_offU UP (YFgs.E0 ly regs c base rz nn hb1 cbp muc j1 j2
   cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_nat Pos.succ] in Ha;
   rewrite ?YFgs.E2, ?YFgs.EqCBP, ?YFgs.EqM, ?YFgs.EqRG, ?YFgs.EqC, ?YFgs.EqT in Ha; unfold w64 in Ha;
   rewrite ?(FSP.wz _ RCB), ?(FSP.wz _ RM), ?(FSP.wz _ RRG), ?(FSP.wz _ RC), ?(FSP.wz _ RT) in Ha;
-  first [apply ST; nums; lia | apply TH; nums; lia | apply CC; nums; lia | apply RG; nums; lia | apply CK; unfold YFgs.Mv in *; nums; lia
+  first [apply IM; clear - Ha; nums; lia | apply ST; nums; lia | apply TH; nums; lia | apply CC; nums; lia | apply RG;
+  nums; lia | apply CK; unfold YFgs.Mv in *; nums; (clear - DR Ha; lia)
         | apply IM; nums; lia]. }
 constructor; try assumption.
 - intros a Ha. apply (FAR.apresent_of_unpoison _ UP); [apply ST; nums; lia | exact (Hpres a Ha)].

@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readDefs.v, with its module names changed; 1004 of its 1049 lines of code are new or changed and 319 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/copy_attr.v, with its module names changed; 373 of its 423 lines of code are new or changed and 999 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/kernel_setup.v, with its addresses and numbers changed; 1356 of its 1423 lines of code are new or changed and 356 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: kernel's g_nl phase, kin_err (+0x3b4) -> kin_setup (+0x494) / kin_exit (+0x2140)
    (link-a/plan/kernel-plan.md (internal record, sha256 440bf3b40ab7) section 4).
 
@@ -806,6 +808,8 @@ Ltac gn_awr AJW cx SPW :=
     | ]);
   apply awr_ok_x_nil.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem kn_gnl : forall POST,
   kfrom SK B POST (kin_setup B) -> kfrom SK B POST (kin_exit B) -> kfrom SK B POST (kin_err B).
 Proof.

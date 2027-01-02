@@ -1,24 +1,94 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* C34 for uncompress2 (1.4): unc C34 text with lineage 9 -> 7 and unc2's
-   frames (Plain/U2Seg c13): UU = usp - 240; the harness frame 32 (ra at UU+232), uncompress2's 48 (s1 / s0 / ra at
-   UU+184 / 192 / 200), uncompress2_z's 160 at UU (saves at UU+112 .. 160); uncompress2_z's s0 / s1 = usp-24 / usp-16. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/Fuzz_bridge.v, SHA-256
+   792d0d00a636b6ccc384d6866bf2b1131f25f120c2f8c004701c4ce7def4487d; names of files that are joined now; tactic settings
+   that came from other files, now local; addresses by their names in Symbols.v; lemmas name the section variables that
+   they use; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: loads and names of other files brought up to date. *)
+(* uncompress2 between the harness and uncompress2_z (1.4), with the frames of U2Seg.v: UU = usp - 240; the harness
+   frame 32 (ra at UU+232), uncompress2's 48 (s1 / s0 / ra at UU+184 / 192 / 200), uncompress2_z's 160 at UU (saves at
+   UU+112 .. 160); uncompress2_z's s0 / s1 = usp-24 / usp-16. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Exec MonadX CTree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import DrvAgree.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require Import RegsFull BridgeKit.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg StdioFiles.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMalloc_iface Harness_iface RDriver_facts U2Kit U2Seg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad CMonad CMonadX Stdio Harness Prog ProgC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require HarnessC Client.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Symbols.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  RegsEquivAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac
+  RegsEquivAnd2More.Image.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require MachineStepsAndNumberGoals. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.MachineStepsAndNumberGoals.ZBridge.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require SysStepAndMonadX
+  ITree Nodes Decode Arr MemAnd3More CTree.
+Import SysStepAndMonadX.SysStep ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode Arr MemAnd3More.FP
+  MemAnd3More.Exec SysStepAndMonadX.MonadX CTree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  SFW1_lemmasAnd2More.
+Import SFW1_lemmasAnd2More.DrvAgree.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.CkP Require RegsFullAndBridgeKit.
+Import RegsFullAndBridgeKit.RegsFull RegsFullAndBridgeKit.BridgeKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PImg
+  F_syscallsAndStdioFiles.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.PImg
+  F_syscallsAndStdioFiles.StdioFiles.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require
+  Malloc_ifaceAnd2More.
+Import Malloc_ifaceAnd2More.MallocBlocks Malloc_ifaceAnd2More.Malloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require driver_c_generalAnd3More.
+Import driver_c_generalAnd3More.RMalloc_iface_general.RMalloc_iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require
+  RMallocKit_A3And2More.
+Import RMallocKit_A3And2More.U2Kit_facts3.U2Kit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocRepAnd2More
+  RF_ntf_EAnd4More Harness_iface U2Kit U2Seg.
+Import RMallocRepAnd2More.RMallocRep RMallocRepAnd2More.RMallocTree RF_ntf_EAnd4More.RMalloc_iface
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.Harness_iface
+  RMallocKit_A3And2More.RDriver_facts
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.U2Kit
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.U2Seg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require
+  RMallocKit_A2And2More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim
+  MallocAnd3More StdioAnd5More RSimAnd8More Harness Prog CRSimAnd7More.
+Import Prelim MallocAnd3More.Malloc StdioAnd5More.Monad RSimAnd8More.CMonad RSimAnd8More.CMonadX StdioAnd5More.Stdio
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Harness
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.Prog CRSimAnd7More.ProgC.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require
+  ClientAndClientDecide.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.S7LibStmt OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit Tac
+  MachineStepsAndNumberGoals MachineSteps_FastStepsAndStepDiet.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require SFModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require
+  MallocFacts_BpresAnd13More.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require LB_WSlot_general S7MemcpyBase_general
+  SFModel_generalAndF_memset_general.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require
+  RMalloc_ifaceP_facts3.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::=
+  MallocFacts_BpresAnd13More.F_malloc_fast.mem_after_store_of_f_malloc_fast.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_idioms ::=
+  SFModel_generalAndF_memset_general.SFModel_general.SFModel.zs_idioms_sf.
+Local Ltac MachineStepsAndNumberGoals.ZBridge.zs_wrap e ::= MachineStepsAndNumberGoals.ZBridge.zs_wrap_land e.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -27,18 +97,7 @@ Open Scope mspec_scope.
 
 Module OZ := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.ZlibStmtBase.
 
-Lemma outside_Forall : forall (P : Z * Z -> Prop) (W : list (Z * Z)) x,
-  Forall P W -> (forall iv, P iv -> ~ (fst iv <= x < snd iv)) -> outside W x.
-Proof.
-  intros P W x HF HP. induction HF as [|[a b] W Hiv _ IH]; cbn; [exact I|]. split; [exact (HP _ Hiv)| exact IH].
-Qed.
-
-Lemma nodup_app_disj : forall {A} (l1 l2 : list A) x, List.NoDup (l1 ++ l2) -> In x l1 -> In x l2 -> False.
-Proof.
-  induction l1 as [|a l1 IH]; cbn; intros l2 x ND H1 H2; [exact H1|]. inversion ND as [|? ? NI ND']; subst.
-  destruct H1 as [->|H1]; [apply NI; apply in_or_app; right; exact H2| exact (IH l2 x ND' H1 H2)].
-Qed.
-
+Import LB_WSlot_general.Fuzz_bridge.
 (* 1.4: uncompress2_z does not save s5, so the S7 end-register list is S_ENTRY5 = s5 :: S_ENTRY (S7LibStmt). *)
 Lemma sregs_entry_eq : forall (R : bvmap 5 word) (x21 x22 x23 x24 x25 x26 x27 : word),
   OZ.sregs R OL.S_ENTRY5 = [bv_unsigned x21; bv_unsigned x22; bv_unsigned x23; bv_unsigned x24; bv_unsigned x25; bv_unsigned x26; bv_unsigned x27] ->
@@ -113,8 +172,8 @@ Proof.
   repeat split; congruence.
 Qed.
 
-(* 1.4: uncompress2's tail (0x14f04 ..) reads and writes the harness's frames, so U2Seg's ret segment takes them as
-   rw_cells. These lemmas carve them from the stack and give the saved cells the values md_uf reads there. *)
+(* 1.4: uncompress2's tail reads and writes the harness's frames, so U2Seg's ret segment takes them as rw_cells. These
+   lemmas carve them from the stack and give the saved cells the values md_uf reads there. *)
 Section FBLeRoundtrip.
 Local Open Scope Z_scope.
 Lemma fb_testbit_small_high : forall a k, 0 <= a < 2 ^ 8 -> 8 <= k -> Z.testbit a k = false.
@@ -262,9 +321,9 @@ Notation POST := (fuzz_one_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s1
 Notation pbytes := (map (Z_to_bv 8) payload).
 Notation SE := [bv_unsigned s5; bv_unsigned s6; bv_unsigned s7; bv_unsigned s8; bv_unsigned s9; bv_unsigned s10; bv_unsigned s11].
 
-Lemma n_nonneg : 0 <= n. Proof. unfold zlength. lia. Qed.
+Local Abbreviation n_nonneg := (LB_WSlot_general.Fuzz_bridge.n_nonneg (rc:=rc) ra sp D payload).
 Lemma usp_facts : 0x7fff7f800000 <= usp < 2^64 /\ 0x7fff7f800000 <= ATOP /\ ATOP + 16384 <= usp /\ (usp - 240) mod 16 = 0.
-Proof.
+Proof using CEIL LO SP16 SP47 ra. ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @LO; @SP16; @SP47; @ra]).
   pose proof (bv_unsigned_in_range 64 sp) as R. unfold bv_modulus in R. change (2 ^ Z.of_N 64) with (2^64) in R.
   pose proof atop_range as AR. unfold HARNESS_STACK in LO.
   split; [lia|]. split; [lia|]. split; [lia|].
@@ -284,30 +343,35 @@ Record MID (LBx : list block) (s : PState) (m : mem) : Prop := {
   md_wr   : Forall (fun b => wr_at psegs m (blk_addr b) (blk_size b)) LBx }.
 
 Lemma MID_blk : forall LBx s m b, MID LBx s m -> In b (LBx ++ LB) -> rblock_range (blk_addr b) (blk_size b).
-Proof. intros LBx s m b H Hb. exact (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ b (md_heap _ _ _ H) Hb). Qed.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
+  intros LBx s m b H Hb. exact (RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ b (md_heap _ _ _ H)
+    Hb). Qed.
 
 Lemma MID_disj : forall LBx s m b1 b2, MID LBx s m -> In b1 LBx -> In b2 LB ->
   blk_addr b1 + blk_size b1 <= blk_addr b2 \/ blk_addr b2 + blk_size b2 <= blk_addr b1.
-Proof.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros LBx s m b1 b2 H H1 H2.
-  pose proof (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND.
-  apply (RMalloc_ifaceP.RHEAP_blocks_disjoint_proof _ _ _ b1 b2 (md_heap _ _ _ H)); [apply in_or_app; left; exact H1| apply in_or_app; right; exact H2|].
+  pose proof (RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND.
+  apply (RMalloc_ifaceP_facts3.RMalloc_ifaceP.RHEAP_blocks_disjoint_proof _ _ _ b1 b2 (md_heap _ _ _ H)); [apply
+    in_or_app; left; exact H1| apply in_or_app; right; exact H2|].
   rewrite map_app in ND. intros E. apply (nodup_app_disj _ _ (blk_id b1) ND); [apply in_map; exact H1| rewrite E; apply in_map; exact H2].
 Qed.
 
 Lemma MID_disj2 : forall s m b1 b2 LBr, MID (b1 :: b2 :: LBr) s m ->
   blk_addr b1 + blk_size b1 <= blk_addr b2 \/ blk_addr b2 + blk_size b2 <= blk_addr b1.
-Proof.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros s m b1 b2 LBr H.
-  pose proof (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND. cbn [app map] in ND.
-  apply (RMalloc_ifaceP.RHEAP_blocks_disjoint_proof _ _ _ b1 b2 (md_heap _ _ _ H)); [left; reflexivity| right; left; reflexivity|].
+  pose proof (RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND. cbn [app
+    map] in ND.
+  apply (RMalloc_ifaceP_facts3.RMalloc_ifaceP.RHEAP_blocks_disjoint_proof _ _ _ b1 b2 (md_heap _ _ _ H)); [left;
+    reflexivity| right; left; reflexivity|].
   inversion ND as [|? ? NI _]; subst. intros E. apply NI. left. symmetry. exact E.
 Qed.
 
 Lemma pay_same_on : forall (P : Z -> Prop) m m',
   same_on P m m' -> (forall b a, In b LB -> blk_addr b <= a < blk_addr b + blk_size b -> P a) ->
   bytes_at psegs m D pbytes -> bytes_at psegs m' D pbytes.
-Proof.
+Proof using D0 PB ra rc sp. ltac2:(ZArithSel.PinC.pin_clear [@D0; @PB; @ra; @rc; @sp]).
   intros P m m' SO HP BY. eapply bytes_at_magree; [exact SO| exact BY|].
   intros a Ha. rewrite length_map in Ha. destruct PB as [[E _]|(b & Hb & B1 & B2)].
   - exfalso. unfold zlength in E. lia.
@@ -322,7 +386,7 @@ Lemma MID_heap : forall LBx LBx' LBp s s' m m' SPc,
   RHEAP s' (LBx' ++ LB) m' -> mem_inv psegs m' -> stk psegs m' lo SPc ->
   (exists errv : word, rw_cells psegs m' (errno_addr tp) [C4 errv]) -> rauxv_ok m' AB -> ps_so s' = ps_so s ->
   MID LBx' s' m'.
-Proof.
+Proof using CEIL D0 LO PB SP16 SP47. ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @LO; @PB; @SP16; @SP47]).
   intros LBx LBx' LBp s s' m m' SPc H HP SUBL SUB HS HH' MI' ST' ER' AX' SO'.
   pose proof usp_facts as (U1 & U2 & U3 & U4).
   pose proof (same_on_rheap_pres _ _ _ _ HP) as SO.
@@ -353,12 +417,14 @@ Definition fp_ok (LBx : list block) (iv : Z * Z) : Prop :=
 (* 1.4: the munch form (uncompress2's tail writes the fuzzer's sourceLen / destLen cells by a munch, not a frame_mod). *)
 Lemma MID_mu : forall LBx s m m' (ivs : list (Z * Z)),
   MID LBx s m -> munch ivs m m' -> wmono psegs m m' -> Forall (fp_ok LBx) ivs -> MID LBx s m'.
-Proof.
+Proof using CEIL D0 LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros LBx s m m' ivs H MU WM FW.
   pose proof usp_facts as (U1 & U2 & U3 & U4).
   pose proof (same_on_munch _ _ _ MU WM) as SO.
   assert (BLK : forall b, In b (LBx ++ LB) -> rblock_range (blk_addr b) (blk_size b)) by (intros b Hb; exact (MID_blk _ _ _ b H Hb)).
-  assert (OUT : forall x, (usp <= x \/ (UU + 112 <= x < UU + 160 \/ UU + 184 <= x < UU + 208) \/ (UU + 232 <= x) \/ (0x10000 <= x < 0x94000 /\ ~ hbuf_addr x)
+  assert (OUT : forall x, (usp <= x \/ (UU + 112 <= x < UU + 160 \/ UU + 184 <= x < UU + 208) \/ (UU + 232 <= x) \/
+    (0x10000 <= x < Symbols.Plain.Seg.top /\ ~ hbuf_addr x)
                            \/ (exists b, In b LB /\ blk_addr b <= x < blk_addr b + blk_size b)) -> outside ivs x).
   { intros x Hx. apply (outside_Forall _ _ x FW). intros [a b] [K|[K|[(blk & Hb & K1 & K2)|K]]]; cbn [fst snd] in *; intros IN.
     - destruct Hx as [Hx|[Hx|[Hx|[[Hx _]|(b2 & Hb2 & Hx)]]]]; try lia.
@@ -372,7 +438,7 @@ Proof.
       destruct Hx as [Hx|[Hx|[Hx|[[Hx NB]|(b2 & Hb2 & Hx)]]]]; try lia.
       pose proof (BLK b2 ltac:(apply in_or_app; right; exact Hb2)) as (_ & _ & _ & _ & B5). lia. }
   constructor.
-  - eapply RMalloc_ifaceP.RHEAP_frame_proof; [exact (md_heap _ _ _ H)| exact MU| exact WM|].
+  - eapply RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_frame_proof; [exact (md_heap _ _ _ H)| exact MU| exact WM|].
     eapply Forall_impl; [| exact FW]. intros [a b] [K|[K|[(blk & Hb & K1 & K2)|K]]]; cbn [fst snd] in *.
     + left. cbn [fst]. lia.
     + left. cbn [fst]. lia.
@@ -404,24 +470,31 @@ Qed.
 
 Lemma MID_fm : forall LBx s m m' rs,
   MID LBx s m -> OF.frame_mod m m' rs -> Forall (fp_ok LBx) (fm_ivs rs) -> MID LBx s m'.
-Proof.
+Proof using CEIL D0 LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros LBx s m m' rs H FM FW.
   destruct (munch_of_frame_mod _ _ _ FM) as [MU WM].
   exact (MID_mu LBx s m m' (fm_ivs rs) H MU WM FW).
 Qed.
 
 Lemma lib_layout_of_MID : forall LBx s m (pp : bptr) (p : Z),
-  MID LBx s m -> In (pp, p, OL.S7_INFL_N) LBx -> OL.lib_layout_S7 ATOP m UU p D n.
-Proof.
+  MID LBx s m -> In (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) LBx -> OL.lib_layout_S7 ATOP m UU p D n.
+Proof using CEIL D0 DT LO PB PL SP16 SP47.
+  ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @DT; @LO; @PB; @PL; @SP16; @SP47]).
   intros LBx s m pp p H Hin.
   pose proof usp_facts as (U1 & U2 & U3 & U4). pose proof n_nonneg as N0.
-  pose proof (MID_blk _ _ _ (pp, p, OL.S7_INFL_N) H ltac:(apply in_or_app; left; exact Hin)) as (P1 & P2 & P3 & P4 & P5).
+  pose proof (MID_blk _ _ _ (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) H ltac:(apply in_or_app; left; exact Hin))
+    as (P1 & P2 & P3 & P4 & P5).
   cbn [blk_addr blk_size fst snd] in P1, P2, P3, P4, P5.
-  assert (PAYLOC : (n = 0 /\ D = 0x32e90) \/ ((D + n <= 0x10000 \/ 0x94000 <= D) /\ (D + n <= p \/ p + OL.S7_INFL_N <= D))).
+  assert (PAYLOC : (n = 0 /\ D = Symbols.Plain.Sec.s_bss_p10060) \/ ((D + n <= 0x10000 \/ Symbols.Plain.Seg.top <= D) /\
+    (D + n <= p \/ p + S7MemcpyBase_general.S7LibStmt.S7_INFL_N <= D))).
   { destruct PB as [E|(b & Hb & B1 & B2)]; [left; exact E| right].
     pose proof (MID_blk _ _ _ b H ltac:(apply in_or_app; right; exact Hb)) as (_ & _ & _ & _ & Q5).
-    pose proof (MID_disj _ _ _ (pp, p, OL.S7_INFL_N) b H Hin Hb) as DJ. cbn [blk_addr blk_size fst snd] in DJ. lia. }
-  unfold OL.lib_layout_S7, OL.S7_FRA, OL.S7_IMG_TOP, OL.S7_INFL_N, OL.S7_BUF, OL.S7_BUF_N, OL.S7_RO_LO, OL.S7_RO_HI in *.
+    pose proof (MID_disj _ _ _ (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) b H Hin Hb) as DJ. cbn [blk_addr
+      blk_size fst snd] in DJ. lia. }
+  unfold OL.lib_layout_S7, S7MemcpyBase_general.S7LibStmt.S7_FRA, OL.S7_IMG_TOP,
+    S7MemcpyBase_general.S7LibStmt.S7_INFL_N, OL.S7_BUF, S7MemcpyBase_general.S7LibStmt.S7_BUF_N, OL.S7_RO_LO,
+    OL.S7_RO_HI in *.
   unfold HARNESS_STACK in LO.
   repeat split; try lia; try assumption.
   - intros i Hi. pose proof (payload_rdn m D pbytes (md_pay _ _ _ H) i) as X. rewrite length_map in X. apply X. unfold zlength in Hi. lia.
@@ -438,7 +511,7 @@ Lemma ret_cells : forall LBx s m, MID LBx s m ->
   exists w0 sl dl b0 bsl bdl : word,
     rw_cells psegs m (usp - 80) [C8 w0; C8 sl; C8 dl; C8 s1; C8 s0; C8 (Z_to_bv 64 S7_UNC_RA)] /\
     rw_cells psegs m (usp - 32) [C8 b0; C8 bsl; C8 bdl; C8 ra].
-Proof.
+Proof using CEIL LO SP16 SP47. ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @LO; @SP16; @SP47]).
   intros LBx s m H. pose proof usp_facts as (U1 & U2 & U3 & U4). unfold HARNESS_STACK in LO.
   destruct (md_uf _ _ _ H) as [F_hra F_wra F_us0 F_us1 _ _ _ _ _ _].
   pose proof (md_stk _ _ _ H) as ST.
@@ -465,14 +538,15 @@ Proof.
   eexists _, _, _, _, _, _. split; [exact C0i | exact C1e].
 Qed.
 
-(* 1.4: from uncompress2's return point (0x14f04, sp = usp-80, s0 / s1 = usp-24 / usp-16 = &sourceLen / &destLen)
-   back to the harness. *)
+(* 1.4: from uncompress2's return point (sp = usp-80, s0 / s1 = usp-24 / usp-16 = &sourceLen / &destLen) back to the
+   harness. *)
 Lemma L_ret : forall s m (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word),
   MID [] s m ->
   implM psegs (mret 0) s POST
     (MS (mkR x1 (Z_to_bv 64 (usp - 80)) gp tp x5 x6 x7 (Z_to_bv 64 (usp - 24)) (Z_to_bv 64 (usp - 16)) x10 x11 x12 x13 x14 x15 x16 x17 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 x28 x29 x30 x31)
-        F (Z_to_bv 64 0x14f64) fc None m (seg_rom psegs)).
-Proof.
+        F (Z_to_bv 64 Symbols.Plain.s_uncompress2_p34) fc None m (seg_rom psegs)).
+Proof using CEIL D0 FRM LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @FRM; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros s m x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 H.
   pose proof usp_facts as (U1 & U2 & U3 & U4). unfold HARNESS_STACK in LO. apply implM_ret.
   destruct (ret_cells [] s m H) as (w0 & sl & dl & b0 & bsl & bdl & FR0 & FR).
@@ -495,7 +569,8 @@ Lemma L_zc : forall s m (x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 
     (MS (mkR x1 (Z_to_bv 64 (UU - 16)) gp tp x5 x6 x7 (Z_to_bv 64 UU) x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 s5
              s6 s7 s8 s9 s10 s11 x28 x29 x30 x31)
         F (Z_to_bv 64 OL.S7_ZC) fc None m (seg_rom psegs)).
-Proof.
+Proof using C7 CEIL D0 FRM LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@C7; @CEIL; @D0; @FRM; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros s m x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x28 x29 x30 x31 H RA2.
   pose proof usp_facts as (U1 & U2 & U3 & U4). unfold HARNESS_STACK in LO.
   destruct (md_uf _ _ _ H) as [F_hra F_wra F_us0 F_us1 F_ura F_s0 F_s1 F_s2 F_s3 F_s4].
@@ -510,7 +585,7 @@ Proof.
     constructor; [| constructor]. left. cbn [fst snd]. lia. }
   eapply implM_evt with (P := fun ms' => exists y1 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word,
       ms' = MS (mkR y1 (Z_to_bv 64 (usp - 80)) gp tp y5 y6 y7 (Z_to_bv 64 (usp - 24)) (Z_to_bv 64 (usp - 16)) y10 y11 y12 y13 y14 y15 y16 y17 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 y28 y29 y30 y31)
-               F (Z_to_bv 64 0x14f64) fc None m' (seg_rom psegs)).
+               F (Z_to_bv 64 Symbols.Plain.s_uncompress2_p34) fc None m' (seg_rom psegs)).
   - eapply (evt_of_msteps_mkR psegs _ R0 F _ _ fc m m' (seg_rom psegs) R'); [apply rfull_mkR| exact RUN|].
     intros y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31 ER'.
     subst R'.
@@ -525,24 +600,28 @@ Proof.
 Qed.
 
 Lemma MID_stk_below : forall LBx s m SPc, MID LBx s m -> lo <= SPc <= usp -> stk psegs m lo SPc.
-Proof. intros LBx s m SPc H HS. exact (proj1 (stk_split psegs m lo SPc usp (md_stk _ _ _ H) HS)). Qed.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
+  intros LBx s m SPc H HS. exact (proj1 (stk_split psegs m lo SPc usp (md_stk _ _ _ H) HS)). Qed.
 
 Lemma L_ze2 : forall s m (pp : bptr) (p : Z) (y1 y5 y6 y7 y9 y12 y13 y15 y16 y17 y18 y19 y20 y28 y29 y30 y31 : word),
-  MID [(pp, p, OL.S7_INFL_N)] s m ->
+  MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s m ->
   OP.rdn psegs m (Z_to_bv 64 (UU - 8)) 8 = Some (Z_to_le_bytes 8 OL.S7_RA2) ->
-  implM psegs (HarnessC.fuzz_without raw_free [pp]) s POST
-    (MS (mkR y1 (Z_to_bv 64 (UU - 16)) gp tp y5 y6 y7 (Z_to_bv 64 UU) y9 (Z_to_bv 64 0) (Z_to_bv 64 p) y12 y13 (Z_to_bv 64 0x17228) y15 y16 y17
+  implM psegs (CRSimAnd7More.HarnessC.fuzz_without raw_free [pp]) s POST
+    (MS (mkR y1 (Z_to_bv 64 (UU - 16)) gp tp y5 y6 y7 (Z_to_bv 64 UU) y9 (Z_to_bv 64 0) (Z_to_bv 64 p) y12 y13 (Z_to_bv
+      64 Symbols.Plain.s_zcfree) y15 y16 y17
              y18 y19 y20 s5 s6 s7 s8 s9 s10 s11 y28 y29 y30 y31)
-        F (Z_to_bv 64 0x171fc) fc None m (seg_rom psegs)).
-Proof.
+        F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p80) fc None m (seg_rom psegs)).
+Proof using C7 CEIL D0 FREE FRM LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@C7; @CEIL; @D0; @FREE; @FRM; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros s m pp p y1 y5 y6 y7 y9 y12 y13 y15 y16 y17 y18 y19 y20 y28 y29 y30 y31 H RA2.
   pose proof usp_facts as (U1 & U2 & U3 & U4). unfold HARNESS_STACK in LO.
   destruct (md_err _ _ _ H) as [errv ER].
-  unfold HarnessC.fuzz_without. cbn [free_all]. apply implM_bind_assoc.
+  unfold CRSimAnd7More.HarnessC.fuzz_without. cbn [free_all]. apply implM_bind_assoc.
   eapply implM_evt with (P := fun ms' => ms' = _); [eapply u2_seg_ze2_evt; reflexivity| intros ms' ->].
   eapply implM_bind.
   { unfold rfree_stmt in FREE.
-    eapply FREE with (lo := lo) (B := AB) (LB := [(pp, p, OL.S7_INFL_N)] ++ LB) (p := pp) (A := p) (n := OL.S7_INFL_N) (errv := errv);
+    eapply FREE with (lo := lo) (B := AB) (LB := [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] ++ LB) (p := pp) (A
+      := p) (n := S7MemcpyBase_general.S7LibStmt.S7_INFL_N) (errv := errv);
       rewrite ?(unsigned_lit (usp - 240 - 16)) by lia.
     - exact (md_heap _ _ _ H).
     - left; reflexivity.
@@ -558,10 +637,11 @@ Proof.
   cbv beta. intros [] s' ms' PO.
   destruct PO as (w0 & w1 & w2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & w3 & w4 & w5 & w6 & m' & -> & MI' & ST' & ERR' & AUX' & HPR & FAE & SOE & HEAP').
   rewrite ?(unsigned_lit (usp - 240 - 16)) in ST' by lia. rewrite ?(unsigned_lit (usp - 240 - 16)) in HPR by lia.
-  pose proof (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND.
-  cbn [app] in HPR, HEAP', ND. rewrite (lb_remove_head (pp, p, OL.S7_INFL_N) LB ND) in HPR, HEAP'.
+  pose proof (RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND.
+  cbn [app] in HPR, HEAP', ND. rewrite (lb_remove_head (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) LB ND) in HPR,
+    HEAP'.
   assert (H' : MID [] s' m').
-  { apply (MID_heap [(pp, p, OL.S7_INFL_N)] [] LB s s' m m' (UU - 16) H); cbn [app];
+  { apply (MID_heap [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] [] LB s s' m m' (UU - 16) H); cbn [app];
       [exact HPR| intros b Hb; exact Hb| intros b []| lia| exact HEAP'| exact MI'| exact ST'| exists errv; exact ERR'| exact AUX'| exact SOE]. }
   assert (RA2' : OP.rdn psegs m' (Z_to_bv 64 (UU - 8)) 8 = Some (Z_to_le_bytes 8 OL.S7_RA2)).
   { rewrite <- RA2. apply (rdn_same_on _ m m' _ _ (same_on_rheap_pres _ _ _ _ HPR)); [intros x Hx; left; cbn in Hx; lia| lia| cbn; lia]. }
@@ -572,30 +652,34 @@ Qed.
 
 Lemma end_cells_heap : forall LBc SPc m m' p, rheap_pres LBc SPc m m' -> SPc <= UU - 16 ->
   OL.end_cells_S7 m UU p -> OL.end_cells_S7 m' UU p.
-Proof.
+Proof using CEIL LO SP16 SP47 ra. ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @LO; @SP16; @SP47; @ra]).
   intros LBc SPc m m' p HPR HS (E1 & E2 & E3 & E4). pose proof usp_facts as (U1 & U2 & U3 & U4). unfold OL.end_cells_S7.
   repeat split;
     (rewrite (rdn_same_on _ m m' _ _ (same_on_rheap_pres _ _ _ _ HPR)); [assumption| intros x Hx; left; cbn in Hx; lia| lia| cbn; lia]).
 Qed.
 
 Lemma L_ze1 : forall s m (pw pp : bptr) (w p : Z) (y1 y5 y6 y7 y9 y12 y13 y15 y16 y17 y18 y19 y20 y28 y29 y30 y31 : word),
-  MID [(pw, w, OL.S7_WIN_N); (pp, p, OL.S7_INFL_N)] s m ->
+  MID [(pw, w, OL.S7_WIN_N); (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s m ->
   OL.end_cells_S7 m UU p ->
-  implM psegs (HarnessC.fuzz_without raw_free [pw; pp]) s POST
-    (MS (mkR y1 (Z_to_bv 64 (UU - 16)) gp tp y5 y6 y7 (Z_to_bv 64 UU) y9 (Z_to_bv 64 0) (Z_to_bv 64 w) y12 y13 (Z_to_bv 64 0x17228) y15 y16 y17
+  implM psegs (CRSimAnd7More.HarnessC.fuzz_without raw_free [pw; pp]) s POST
+    (MS (mkR y1 (Z_to_bv 64 (UU - 16)) gp tp y5 y6 y7 (Z_to_bv 64 UU) y9 (Z_to_bv 64 0) (Z_to_bv 64 w) y12 y13 (Z_to_bv
+      64 Symbols.Plain.s_zcfree) y15 y16 y17
              y18 y19 y20 s5 s6 s7 s8 s9 s10 s11 y28 y29 y30 y31)
-        F (Z_to_bv 64 0x171e4) fc None m (seg_rom psegs)).
-Proof.
+        F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p68) fc None m (seg_rom psegs)).
+Proof using C7 CEIL D0 FREE FRM LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@C7; @CEIL; @D0; @FREE; @FRM; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros s m pw pp w p y1 y5 y6 y7 y9 y12 y13 y15 y16 y17 y18 y19 y20 y28 y29 y30 y31 H EC.
   pose proof usp_facts as (U1 & U2 & U3 & U4). unfold HARNESS_STACK in LO.
   destruct (md_err _ _ _ H) as [errv ER].
-  pose proof (MID_blk _ _ _ (pp, p, OL.S7_INFL_N) H ltac:(right; left; reflexivity)) as (P1 & P2 & P3 & P4 & P5).
+  pose proof (MID_blk _ _ _ (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) H ltac:(right; left; reflexivity)) as (P1
+    & P2 & P3 & P4 & P5).
   cbn [blk_addr blk_size fst snd] in P1, P2, P3, P4, P5.
-  unfold HarnessC.fuzz_without. cbn [free_all]. apply implM_bind_assoc.
+  unfold CRSimAnd7More.HarnessC.fuzz_without. cbn [free_all]. apply implM_bind_assoc.
   eapply implM_evt with (P := fun ms' => ms' = _); [eapply u2_seg_ze1_evt; reflexivity| intros ms' ->].
   eapply implM_bind.
   { unfold rfree_stmt in FREE.
-    eapply FREE with (lo := lo) (B := AB) (LB := [(pw, w, OL.S7_WIN_N); (pp, p, OL.S7_INFL_N)] ++ LB) (p := pw) (A := w) (n := OL.S7_WIN_N) (errv := errv);
+    eapply FREE with (lo := lo) (B := AB) (LB := [(pw, w, OL.S7_WIN_N); (pp, p,
+      S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] ++ LB) (p := pw) (A := w) (n := OL.S7_WIN_N) (errv := errv);
       rewrite ?(unsigned_lit (usp - 240 - 16)) by lia.
     - exact (md_heap _ _ _ H).
     - left; reflexivity.
@@ -611,10 +695,13 @@ Proof.
   cbv beta. intros [] s' ms' PO.
   destruct PO as (w0 & w1 & w2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & w3 & w4 & w5 & w6 & m' & -> & MI' & ST' & ERR' & AUX' & HPR & FAE & SOE & HEAP').
   rewrite ?(unsigned_lit (usp - 240 - 16)) in ST' by lia. rewrite ?(unsigned_lit (usp - 240 - 16)) in HPR by lia.
-  pose proof (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND.
-  cbn [app] in HPR, HEAP', ND. rewrite (lb_remove_head (pw, w, OL.S7_WIN_N) ((pp, p, OL.S7_INFL_N) :: LB) ND) in HPR, HEAP'.
-  assert (H' : MID [(pp, p, OL.S7_INFL_N)] s' m').
-  { apply (MID_heap [(pw, w, OL.S7_WIN_N); (pp, p, OL.S7_INFL_N)] [(pp, p, OL.S7_INFL_N)] ((pp, p, OL.S7_INFL_N) :: LB) s s' m m' (UU - 16) H); cbn [app];
+  pose proof (RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ (md_heap _ _ _ H)) as ND.
+  cbn [app] in HPR, HEAP', ND. rewrite (lb_remove_head (pw, w, OL.S7_WIN_N) ((pp, p,
+    S7MemcpyBase_general.S7LibStmt.S7_INFL_N) :: LB) ND) in HPR, HEAP'.
+  assert (H' : MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s' m').
+  { apply (MID_heap [(pw, w, OL.S7_WIN_N); (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] [(pp, p,
+    S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] ((pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) :: LB) s s' m m' (UU -
+    16) H); cbn [app];
       [exact HPR| intros b Hb; right; exact Hb| intros b Hb; left; split; [right; exact Hb| destruct Hb as [<-|[]]; left; reflexivity]
       | lia| exact HEAP'| exact MI'| exact ST'| exists errv; exact ERR'| exact AUX'| exact SOE]. }
   pose proof (end_cells_heap _ _ m m' p HPR ltac:(lia) EC) as EC'.
@@ -624,18 +711,21 @@ Proof.
 Qed.
 
 Lemma ZW_heap : forall LBp SPc m m' (pp : bptr) (p : Z) (sW : list Z),
-  rheap_pres LBp SPc m m' -> SPc <= UU - 272 -> In (pp, p, OL.S7_INFL_N) LBp -> (forall b, In b LB -> In b LBp) ->
+  rheap_pres LBp SPc m m' -> SPc <= UU - 272 -> In (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) LBp -> (forall b,
+    In b LB -> In b LBp) ->
   ZW UU p D n ATOP SE sW m -> ZW UU p D n ATOP SE sW m'.
-Proof.
+Proof using CEIL D0 LO PB SP16 SP47 ra. ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @LO; @PB; @SP16; @SP47; @ra]).
   intros LBp SPc m m' pp p sW HPR HS Hp SUBL HZ.
   pose proof usp_facts as (U1 & U2 & U3 & U4).
   apply (OL.zw_local_S7 CT UU p D n ATOP SE sW m m'); [| exact HZ].
   intros a IN. pose proof (bv_unsigned_in_range 64 a) as RA. unfold bv_modulus in RA. change (2 ^ Z.of_N 64) with (2^64) in RA.
   assert (CA : rclient_addr LBp SPc (bv_unsigned a)).
-  { unfold OL.in_fpw_S7, OL.S7_ZWD, OL.S7_INFL_N, OL.S7_BUF, OL.S7_BUF_N in IN. cbv zeta in IN.
+  { unfold OL.in_fpw_S7, OL.S7_ZWD, S7MemcpyBase_general.S7LibStmt.S7_INFL_N, OL.S7_BUF,
+    S7MemcpyBase_general.S7LibStmt.S7_BUF_N in IN. cbv zeta in IN.
     destruct IN as [IN|[IN|[IN|IN]]].
     - left. lia.
-    - right; right. exists (pp, p, OL.S7_INFL_N). split; [exact Hp|]. cbn [blk_addr blk_size fst snd]. unfold OL.S7_INFL_N. lia.
+    - right; right. exists (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N). split; [exact Hp|]. cbn [blk_addr blk_size
+      fst snd]. unfold S7MemcpyBase_general.S7LibStmt.S7_INFL_N. lia.
     - right; left. split; [lia|]. unfold ralloc_static, RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP. lia.
     - right; right. destruct PB as [[E _]|(b & Hb & B1 & B2)]; [exfalso; lia|].
       exists b. split; [apply SUBL; exact Hb| lia]. }
@@ -644,24 +734,29 @@ Qed.
 
 Lemma L_zw : forall s m (pp : bptr) (p : Z)
     (y1 y5 y6 y7 y8 y9 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31 : word),
-  MID [(pp, p, OL.S7_INFL_N)] s m ->
+  MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s m ->
   ZW UU p D n ATOP SE [bv_unsigned y8; bv_unsigned y9; bv_unsigned y18; bv_unsigned y19; bv_unsigned y20; bv_unsigned y21;
                        bv_unsigned y22; bv_unsigned y23; bv_unsigned y24; bv_unsigned y25; bv_unsigned y26; bv_unsigned y27] m ->
-  implM psegs (HarnessC.fuzz_with raw_malloc raw_free Client.CLIENT_OPT [pp]) s POST
-    (MS (mkR y1 (Z_to_bv 64 (UU - 272)) gp tp y5 y6 y7 y8 y9 (Z_to_bv 64 0) (Z_to_bv 64 32768) (Z_to_bv 64 1) (Z_to_bv 64 0x17218) y14 y15 y16 y17
+  implM psegs (CRSimAnd7More.HarnessC.fuzz_with raw_malloc raw_free ClientAndClientDecide.Client.CLIENT_OPT [pp]) s POST
+    (MS (mkR y1 (Z_to_bv 64 (UU - 272)) gp tp y5 y6 y7 y8 y9 (Z_to_bv 64 0) (Z_to_bv 64 32768) (Z_to_bv 64 1) (Z_to_bv
+      64 Symbols.Plain.s_zcalloc) y14 y15 y16 y17
              y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31)
-        F (Z_to_bv 64 0x1706c) fc None m (seg_rom psegs)).
-Proof.
+        F (Z_to_bv 64 Symbols.Plain.s_updatewindow_p4c) fc None m (seg_rom psegs)).
+Proof using CEIL D0 DT FREE FRM LO MALLOC PB PL SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @DT; @FREE; @FRM; @LO; @MALLOC; @PB; @PL; @SP16; @SP47; @SPAB; @TP]).
   intros s m pp p y1 y5 y6 y7 y8 y9 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31 H HZ.
   pose proof usp_facts as (U1 & U2 & U3 & U4). pose proof n_nonneg as N0. unfold HARNESS_STACK in LO.
   destruct (md_err _ _ _ H) as [errv ER].
-  pose proof (MID_blk _ _ _ (pp, p, OL.S7_INFL_N) H ltac:(left; reflexivity)) as (P1 & P2 & P3 & P4 & P5).
+  pose proof (MID_blk _ _ _ (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) H ltac:(left; reflexivity)) as (P1 & P2 &
+    P3 & P4 & P5).
   cbn [blk_addr blk_size fst snd] in P1, P2, P3, P4, P5.
-  unfold HarnessC.fuzz_with, Client.CLIENT_OPT, Client.WINDOW_SIZE. cbn [alloc_all]. apply implM_bind_assoc.
+  unfold CRSimAnd7More.HarnessC.fuzz_with, ClientAndClientDecide.Client.CLIENT_OPT,
+    ClientAndClientDecide.Client.WINDOW_SIZE. cbn [alloc_all]. apply implM_bind_assoc.
   eapply implM_evt with (P := fun ms' => ms' = _); [eapply u2_seg_zw_evt; reflexivity| intros ms' ->].
   eapply implM_bind.
   { unfold rmalloc_stmt in MALLOC.
-    eapply MALLOC with (lo := lo) (B := AB) (LB := [(pp, p, OL.S7_INFL_N)] ++ LB) (n := 32768) (errv := errv);
+    eapply MALLOC with (lo := lo) (B := AB) (LB := [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] ++ LB) (n :=
+      32768) (errv := errv);
       rewrite ?(unsigned_lit (usp - 240 - 272)) by lia.
     - exact (md_heap _ _ _ H).
     - exact (md_aux _ _ _ H).
@@ -685,14 +780,17 @@ Proof.
     destruct RES as (A & junk & -> & BR & HEAP' & BLK & _).
     destruct BR as (A1 & A2 & A3 & A4 & A5).
     pose proof (rw_cells_wr_at _ _ _ _ 32768 BLK ltac:(cbn [cells_size csize]; lia)) as WRA.
-    assert (H' : MID [(pw, A, OL.S7_WIN_N); (pp, p, OL.S7_INFL_N)] s' m').
-    { apply (MID_heap [(pp, p, OL.S7_INFL_N)] [(pw, A, OL.S7_WIN_N); (pp, p, OL.S7_INFL_N)] ((pp, p, OL.S7_INFL_N) :: LB) s s' m m' (UU - 272) H); cbn [app];
+    assert (H' : MID [(pw, A, OL.S7_WIN_N); (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s' m').
+    { apply (MID_heap [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] [(pw, A, OL.S7_WIN_N); (pp, p,
+      S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] ((pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) :: LB) s s' m m' (UU
+      - 272) H); cbn [app];
         [exact HPR| intros b Hb; right; exact Hb
         | intros b [<-|[<-|[]]]; [right; exact WRA| left; split; left; reflexivity]
         | lia| exact HEAP'| exact MI'| exact ST'| exists errv'; exact ERR'| exact AUX'| exact SOE]. }
     pose proof (MID_disj2 _ _ _ _ _ H') as DJ. cbn [blk_addr blk_size fst snd] in DJ.
     pose proof (lib_layout_of_MID _ _ _ pp p H' ltac:(right; left; reflexivity)) as LAY.
-    set (R0 := mkR (Z_to_bv 64 0x17070) (Z_to_bv 64 (UU - 272)) gp tp w0 w1 w2 y8 y9 (Z_to_bv 64 A) b1 b2 b3 b4 b5 b6 b7
+    set (R0 := mkR (Z_to_bv 64 Symbols.Plain.s_updatewindow_p50) (Z_to_bv 64 (UU - 272)) gp tp w0 w1 w2 y8 y9 (Z_to_bv
+      64 A) b1 b2 b3 b4 b5 b6 b7
                    y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 w3 w4 w5 w6).
     pose proof (OL.run_zb_S7 CT R0 m' UU (Z_to_bv 64 p) (Z_to_bv 64 D) (Z_to_bv 64 A) n ATOP SE
                   [bv_unsigned y8; bv_unsigned y9; bv_unsigned y18; bv_unsigned y19; bv_unsigned y20; bv_unsigned y21;
@@ -701,15 +799,16 @@ Proof.
     destruct ZB as (R' & m'' & RUN & FM & ER' & EC).
     1: reflexivity. 1: reflexivity. 1: reflexivity. 1: exact HZ'. 1: exact LAY.
     1: exact A2. 1: exact A1. 1: unfold OL.S7_WIN_N; lia.
-    1: { unfold OL.S7_BUF, OL.S7_BUF_N, OL.S7_WIN_N. lia. }
-    1: { unfold OL.S7_INFL_N, OL.S7_WIN_N in *. lia. }
+    1: { unfold OL.S7_BUF, S7MemcpyBase_general.S7LibStmt.S7_BUF_N, OL.S7_WIN_N. lia. }
+    1: { unfold S7MemcpyBase_general.S7LibStmt.S7_INFL_N, OL.S7_WIN_N in *. lia. }
     1: { unfold OL.S7_WIN_N. destruct PB as [[E0 E1]|(b & Hb & B1 & B2)]; [unfold PEMPTY in E1; lia|].
          pose proof (MID_disj _ _ _ (pw, A, OL.S7_WIN_N) b H' ltac:(left; reflexivity) Hb) as DJ2. cbn [blk_addr blk_size fst snd] in DJ2.
          unfold OL.S7_WIN_N in DJ2. lia. }
     1: { unfold OL.S7_WIN_N, OL.S7_IMG_TOP. lia. }
     1: { pose proof (wr_at_store_ok psegs m' A 32768 0 (Z.to_nat 32768) WRA ltac:(lia) ltac:(lia)) as X. rewrite Z.add_0_r in X. exact X. }
-    assert (H'' : MID [(pw, A, OL.S7_WIN_N); (pp, p, OL.S7_INFL_N)] s' m'').
-    { apply (MID_fm _ s' m' m'' _ H' FM). unfold OL.WA_S7, fm_ivs, OL.S7_FRA, OL.S7_INFL_N, OL.S7_BUF, OL.S7_BUF_N, OL.S7_WIN_N.
+    assert (H'' : MID [(pw, A, OL.S7_WIN_N); (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s' m'').
+    { apply (MID_fm _ s' m' m'' _ H' FM). unfold OL.WA_S7, fm_ivs, S7MemcpyBase_general.S7LibStmt.S7_FRA,
+      S7MemcpyBase_general.S7LibStmt.S7_INFL_N, OL.S7_BUF, S7MemcpyBase_general.S7LibStmt.S7_BUF_N, OL.S7_WIN_N.
       cbn [map fst snd app]. rewrite !unsigned_lit by lia.
       apply Forall_cons; [left; cbn [fst snd]; lia|].
       apply Forall_cons; [right; left; cbn [fst snd]; lia|].
@@ -720,9 +819,10 @@ Proof.
       apply Forall_nil. }
     apply implM_retb.
     eapply implM_evt with (P := fun ms' => exists z1 z5 z6 z7 z9 z12 z13 z15 z16 z17 z18 z19 z20 z28 z29 z30 z31 : word,
-        ms' = MS (mkR z1 (Z_to_bv 64 (UU - 16)) gp tp z5 z6 z7 (Z_to_bv 64 UU) z9 (Z_to_bv 64 0) (Z_to_bv 64 A) z12 z13 (Z_to_bv 64 0x17228) z15 z16 z17
+        ms' = MS (mkR z1 (Z_to_bv 64 (UU - 16)) gp tp z5 z6 z7 (Z_to_bv 64 UU) z9 (Z_to_bv 64 0) (Z_to_bv 64 A) z12 z13
+          (Z_to_bv 64 Symbols.Plain.s_zcfree) z15 z16 z17
                       z18 z19 z20 s5 s6 s7 s8 s9 s10 s11 z28 z29 z30 z31)
-                 F (Z_to_bv 64 0x171e4) fc None m'' (seg_rom psegs)).
+                 F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p68) fc None m'' (seg_rom psegs)).
     + eapply (evt_of_msteps_mkR psegs _ R0 F _ _ fc m' m'' (seg_rom psegs) R'); [apply rfull_mkR| exact RUN|].
       intros z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17 z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31 EQ.
       subst R'.
@@ -735,13 +835,16 @@ Proof.
       apply (L_ze1 s' m'' pw pp A p _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ H'' EC).
   -
     destruct RES as (-> & HEAP').
-    assert (H' : MID [(pp, p, OL.S7_INFL_N)] s' m').
-    { apply (MID_heap [(pp, p, OL.S7_INFL_N)] [(pp, p, OL.S7_INFL_N)] ((pp, p, OL.S7_INFL_N) :: LB) s s' m m' (UU - 272) H); cbn [app];
+    assert (H' : MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s' m').
+    { apply (MID_heap [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] [(pp, p,
+      S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] ((pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) :: LB) s s' m m' (UU
+      - 272) H); cbn [app];
         [exact HPR| intros b Hb; right; exact Hb
         | intros b [<-|[]]; left; split; left; reflexivity
         | lia| exact HEAP'| exact MI'| exact ST'| exists errv'; exact ERR'| exact AUX'| exact SOE]. }
     pose proof (lib_layout_of_MID _ _ _ pp p H' ltac:(left; reflexivity)) as LAY.
-    set (R0 := mkR (Z_to_bv 64 0x17070) (Z_to_bv 64 (UU - 272)) gp tp w0 w1 w2 y8 y9 (Z_to_bv 64 0) b1 b2 b3 b4 b5 b6 b7
+    set (R0 := mkR (Z_to_bv 64 Symbols.Plain.s_updatewindow_p50) (Z_to_bv 64 (UU - 272)) gp tp w0 w1 w2 y8 y9 (Z_to_bv
+      64 0) b1 b2 b3 b4 b5 b6 b7
                    y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 w3 w4 w5 w6).
     pose proof (OL.run_zb0_S7 CT R0 m' UU (Z_to_bv 64 p) (Z_to_bv 64 D) n ATOP SE
                   [bv_unsigned y8; bv_unsigned y9; bv_unsigned y18; bv_unsigned y19; bv_unsigned y20; bv_unsigned y21;
@@ -749,8 +852,9 @@ Proof.
     cbv zeta in ZB. rewrite (unsigned_lit p), (unsigned_lit D) in ZB by lia.
     destruct ZB as (R' & m'' & RUN & FM & ER' & EC).
     1: reflexivity. 1: reflexivity. 1: reflexivity. 1: exact HZ'. 1: exact LAY.
-    assert (H'' : MID [(pp, p, OL.S7_INFL_N)] s' m'').
-    { apply (MID_fm _ s' m' m'' _ H' FM). unfold OL.WA_S7, fm_ivs, OL.S7_FRA, OL.S7_INFL_N, OL.S7_BUF, OL.S7_BUF_N.
+    assert (H'' : MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s' m'').
+    { apply (MID_fm _ s' m' m'' _ H' FM). unfold OL.WA_S7, fm_ivs, S7MemcpyBase_general.S7LibStmt.S7_FRA,
+      S7MemcpyBase_general.S7LibStmt.S7_INFL_N, OL.S7_BUF, S7MemcpyBase_general.S7LibStmt.S7_BUF_N.
       cbn [map fst snd app]. rewrite !unsigned_lit by lia.
       apply Forall_cons; [left; cbn [fst snd]; lia|].
       apply Forall_cons; [right; left; cbn [fst snd]; lia|].
@@ -760,9 +864,10 @@ Proof.
       apply Forall_nil. }
     apply implM_retb.
     eapply implM_evt with (P := fun ms' => exists z1 z5 z6 z7 z9 z12 z13 z15 z16 z17 z18 z19 z20 z28 z29 z30 z31 : word,
-        ms' = MS (mkR z1 (Z_to_bv 64 (UU - 16)) gp tp z5 z6 z7 (Z_to_bv 64 UU) z9 (Z_to_bv 64 0) (Z_to_bv 64 p) z12 z13 (Z_to_bv 64 0x17228) z15 z16 z17
+        ms' = MS (mkR z1 (Z_to_bv 64 (UU - 16)) gp tp z5 z6 z7 (Z_to_bv 64 UU) z9 (Z_to_bv 64 0) (Z_to_bv 64 p) z12 z13
+          (Z_to_bv 64 Symbols.Plain.s_zcfree) z15 z16 z17
                       z18 z19 z20 s5 s6 s7 s8 s9 s10 s11 z28 z29 z30 z31)
-                 F (Z_to_bv 64 0x171fc) fc None m'' (seg_rom psegs)).
+                 F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p80) fc None m'' (seg_rom psegs)).
     + eapply (evt_of_msteps_mkR psegs _ R0 F _ _ fc m' m'' (seg_rom psegs) R'); [apply rfull_mkR| exact RUN|].
       intros z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17 z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31 EQ.
       subst R'.
@@ -777,7 +882,7 @@ Qed.
 
 Lemma za_cells_heap : forall LBc SPc m m', rheap_pres LBc SPc m m' -> SPc <= UU - 32 ->
   u2_za_cells usp m D -> u2_za_cells usp m' D.
-Proof.
+Proof using CEIL LO SP16 SP47 ra. ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @LO; @SP16; @SP47; @ra]).
   intros LBc SPc m m' HPR HS [Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9]. pose proof usp_facts as (U1 & U2 & U3 & U4).
   constructor;
     (rewrite (rdn_same_on _ m m' _ _ (same_on_rheap_pres _ _ _ _ HPR)); [assumption| intros x Hx; left; cbn in Hx; lia| lia| cbn; lia]).
@@ -785,31 +890,40 @@ Qed.
 
 Lemma L_za : forall s m (pp : bptr) (p : Z)
     (y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word),
-  MID [(pp, p, OL.S7_INFL_N)] s m ->
+  MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s m ->
   u2_za_cells usp m D ->
-  implMC psegs (cchoice (clift (HarnessC.fuzz_with raw_malloc raw_free Client.CLIENT_OPT [pp])) (clift (HarnessC.fuzz_without raw_free [pp]))) s POST
-    (MS (mkR (Z_to_bv 64 0x1516c) (Z_to_bv 64 (usp - 272)) gp tp y5 y6 y7 (Z_to_bv 64 (usp - 64)) (Z_to_bv 64 (usp - 240))
+  implMC psegs (cchoice (clift (CRSimAnd7More.HarnessC.fuzz_with raw_malloc raw_free
+    ClientAndClientDecide.Client.CLIENT_OPT [pp])) (clift (CRSimAnd7More.HarnessC.fuzz_without raw_free [pp]))) s POST
+    (MS (mkR (Z_to_bv 64 Symbols.Plain.s_inflateInit__p60) (Z_to_bv 64 (usp - 272)) gp tp y5 y6 y7 (Z_to_bv 64 (usp -
+      64)) (Z_to_bv 64 (usp - 240))
              (Z_to_bv 64 p) y11 y12 y13 y14 y15 y16 y17
-             (Z_to_bv 64 0x32eb0) (Z_to_bv 64 n) (Z_to_bv 64 0x40000) s5 s6 s7 s8 s9 s10 s11 y28 y29 y30 y31)
-        F (Z_to_bv 64 0x1516c) fc None m (seg_rom psegs)).
-Proof.
+             (Z_to_bv 64 Symbols.Plain.s__ZL6buffer) (Z_to_bv 64 n) (Z_to_bv 64 0x40000) s5 s6 s7 s8 s9 s10 s11 y28 y29
+               y30 y31)
+        F (Z_to_bv 64 Symbols.Plain.s_inflateInit__p60) fc None m (seg_rom psegs)).
+Proof using C7 CEIL D0 DT FREE FRM LO MALLOC PB PL SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@C7; @CEIL; @D0; @DT; @FREE; @FRM; @LO; @MALLOC; @PB; @PL; @SP16; @SP47; @SPAB;
+    @TP]).
   intros s m pp p y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 H ZC.
   pose proof usp_facts as (U1 & U2 & U3 & U4). pose proof n_nonneg as N0. unfold HARNESS_STACK in LO.
-  pose proof (MID_blk _ _ _ (pp, p, OL.S7_INFL_N) H ltac:(left; reflexivity)) as (P1 & P2 & P3 & P4 & P5).
+  pose proof (MID_blk _ _ _ (pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N) H ltac:(left; reflexivity)) as (P1 & P2 &
+    P3 & P4 & P5).
   cbn [blk_addr blk_size fst snd] in P1, P2, P3, P4, P5.
   pose proof (lib_layout_of_MID _ _ _ pp p H ltac:(left; reflexivity)) as LAY.
   destruct ZC as [Z_s2 Z_s1 Z_s0 Z_ra Z_in Z_av Z_za Z_zf Z_op].
   replace (usp - 272) with (UU - 32) by lia.
-  set (R0 := mkR (Z_to_bv 64 0x1516c) (Z_to_bv 64 (UU - 32)) gp tp y5 y6 y7 (Z_to_bv 64 (usp - 64)) (Z_to_bv 64 UU)
+  set (R0 := mkR (Z_to_bv 64 Symbols.Plain.s_inflateInit__p60) (Z_to_bv 64 (UU - 32)) gp tp y5 y6 y7 (Z_to_bv 64 (usp -
+    64)) (Z_to_bv 64 UU)
                  (Z_to_bv 64 p) y11 y12 y13 y14 y15 y16 y17
-                 (Z_to_bv 64 0x32eb0) (Z_to_bv 64 n) (Z_to_bv 64 0x40000) s5 s6 s7 s8 s9 s10 s11 y28 y29 y30 y31).
+                 (Z_to_bv 64 Symbols.Plain.s__ZL6buffer) (Z_to_bv 64 n) (Z_to_bv 64 0x40000) s5 s6 s7 s8 s9 s10 s11 y28
+                   y29 y30 y31).
   pose proof (OL.run_za_S7 CT R0 m UU (Z_to_bv 64 p) (Z_to_bv 64 D) n ATOP) as ZA.
   cbv zeta in ZA. rewrite (unsigned_lit p), (unsigned_lit D) in ZA by lia.
   destruct ZA as (R' & m' & pc' & RUN & FM & EXIT).
   1: reflexivity. 1: reflexivity. 1: reflexivity. 1: reflexivity. 1: reflexivity. 1: exact LAY.
   1: exact Z_s2. 1: exact Z_s1. 1: exact Z_s0. 1: exact Z_ra. 1: exact Z_in. 1: exact Z_av. 1: exact Z_za. 1: exact Z_zf. 1: exact Z_op.
-  assert (H' : MID [(pp, p, OL.S7_INFL_N)] s m').
-  { apply (MID_fm _ s m m' _ H FM). unfold OL.WA_S7, fm_ivs, OL.S7_FRA, OL.S7_INFL_N, OL.S7_BUF, OL.S7_BUF_N.
+  assert (H' : MID [(pp, p, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s m').
+  { apply (MID_fm _ s m m' _ H FM). unfold OL.WA_S7, fm_ivs, S7MemcpyBase_general.S7LibStmt.S7_FRA,
+    S7MemcpyBase_general.S7LibStmt.S7_INFL_N, OL.S7_BUF, S7MemcpyBase_general.S7LibStmt.S7_BUF_N.
     cbn [map fst snd app]. rewrite !unsigned_lit by lia.
     apply Forall_cons; [left; cbn [fst snd]; lia|].
     apply Forall_cons; [right; left; cbn [fst snd]; lia|].
@@ -821,9 +935,10 @@ Proof.
   -
     apply implMC_choice_r. apply implMC_lift.
     eapply implM_evt with (P := fun ms' => exists z1 z5 z6 z7 z9 z12 z13 z15 z16 z17 z18 z19 z20 z28 z29 z30 z31 : word,
-        ms' = MS (mkR z1 (Z_to_bv 64 (UU - 16)) gp tp z5 z6 z7 (Z_to_bv 64 UU) z9 (Z_to_bv 64 0) (Z_to_bv 64 p) z12 z13 (Z_to_bv 64 0x17228) z15 z16 z17
+        ms' = MS (mkR z1 (Z_to_bv 64 (UU - 16)) gp tp z5 z6 z7 (Z_to_bv 64 UU) z9 (Z_to_bv 64 0) (Z_to_bv 64 p) z12 z13
+          (Z_to_bv 64 Symbols.Plain.s_zcfree) z15 z16 z17
                       z18 z19 z20 s5 s6 s7 s8 s9 s10 s11 z28 z29 z30 z31)
-                 F (Z_to_bv 64 0x171fc) fc None m' (seg_rom psegs)).
+                 F (Z_to_bv 64 Symbols.Plain.s_inflateEnd_p80) fc None m' (seg_rom psegs)).
     + eapply (evt_of_msteps_mkR psegs _ R0 F _ _ fc m m' (seg_rom psegs) R'); [apply rfull_mkR| exact RUN|].
       intros z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17 z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31 EQ.
       subst R'.
@@ -839,9 +954,10 @@ Proof.
     eapply implM_evt with (P := fun ms' => exists z1 z5 z6 z7 z8 z9 z14 z15 z16 z17 z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31 : word,
         ZW UU p D n ATOP SE [bv_unsigned z8; bv_unsigned z9; bv_unsigned z18; bv_unsigned z19; bv_unsigned z20; bv_unsigned z21;
                              bv_unsigned z22; bv_unsigned z23; bv_unsigned z24; bv_unsigned z25; bv_unsigned z26; bv_unsigned z27] m'
-        /\ ms' = MS (mkR z1 (Z_to_bv 64 (UU - 272)) gp tp z5 z6 z7 z8 z9 (Z_to_bv 64 0) (Z_to_bv 64 32768) (Z_to_bv 64 1) (Z_to_bv 64 0x17218) z14 z15 z16 z17
+        /\ ms' = MS (mkR z1 (Z_to_bv 64 (UU - 272)) gp tp z5 z6 z7 z8 z9 (Z_to_bv 64 0) (Z_to_bv 64 32768) (Z_to_bv 64
+          1) (Z_to_bv 64 Symbols.Plain.s_zcalloc) z14 z15 z16 z17
                       z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31)
-                 F (Z_to_bv 64 0x1706c) fc None m' (seg_rom psegs)).
+                 F (Z_to_bv 64 Symbols.Plain.s_updatewindow_p4c) fc None m' (seg_rom psegs)).
     + eapply (evt_of_msteps_mkR psegs _ R0 F _ _ fc m m' (seg_rom psegs) R'); [apply rfull_mkR| exact RUN|].
       intros z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17 z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31 EQ.
       subst R'.
@@ -861,16 +977,17 @@ Lemma MID_entry : forall (M1 : mem) (errv : word),
   munch [(usp - 272, usp)] m0 M1 -> wmono psegs m0 M1 -> mem_inv psegs M1 ->
   u2_frames usp M1 ra s0 s1 s2 s3 s4 s5 ->
   MID [] st0 M1.
-Proof.
+Proof using CEIL D0 LO PB SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@CEIL; @D0; @LO; @PB; @SP16; @SP47; @SPAB; @TP]).
   intros M1 errv HEAP BY AUX ST ER MI MU WM MI1 UF.
   pose proof usp_facts as (U1 & U2 & U3 & U4). unfold HARNESS_STACK in LO.
   pose proof (same_on_munch _ _ _ MU WM) as SO.
   assert (OUT : forall x, usp <= x \/ x < usp - 272 -> outside [(usp - 272, usp)] x).
   { intros x Hx. cbn [outside fst snd]. split; [lia| exact I]. }
   assert (BLK : forall b, In b LB -> rblock_range (blk_addr b) (blk_size b)).
-  { intros b Hb. exact (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ b HEAP Hb). }
+  { intros b Hb. exact (RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ b HEAP Hb). }
   constructor.
-  - cbn [app]. eapply RMalloc_ifaceP.RHEAP_frame_proof; [exact HEAP| exact MU| exact WM|].
+  - cbn [app]. eapply RMallocKit_A2And2More.RMalloc_ifaceP.RHEAP_frame_proof; [exact HEAP| exact MU| exact WM|].
     apply Forall_cons; [left; cbn [fst]; lia| apply Forall_nil].
   - exact MI1.
   - eapply stk_wmono; [exact ST| lia| exact WM].
@@ -892,13 +1009,16 @@ Qed.
 Theorem fuzz_one_call : forall (t0 t1 t2 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (errv : word),
   RHEAP st0 LB m0 -> bytes_at psegs m0 D pbytes -> harness_cells m0 ->
   rauxv_ok m0 AB -> stk psegs m0 lo usp -> rw_cells psegs m0 (errno_addr tp) [C4 errv] -> mem_inv psegs m0 ->
-  implMC psegs (ProgC.fuzz_oneC payload) st0 POST
+  implMC psegs (CRSimAnd7More.ProgC.fuzz_oneC payload) st0 POST
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz D) (wz n) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         F (wz PFUZZ_ENTRY) fc None m0 (seg_rom psegs)).
-Proof.
+Proof using C7 CEIL D0 DT FREE FRM LO MALLOC PB PL SP16 SP47 SPAB TP.
+  ltac2:(ZArithSel.PinC.pin_clear [@C7; @CEIL; @D0; @DT; @FREE; @FRM; @LO; @MALLOC; @PB; @PL; @SP16; @SP47; @SPAB;
+    @TP]).
   intros t0 t1 t2 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 errv HEAP BY GOT AUX ST ER MI.
   pose proof usp_facts as (U1 & U2 & U3 & U4). pose proof n_nonneg as N0. unfold HARNESS_STACK in LO.
-  unfold ProgC.fuzz_oneC, HarnessC.fuzz_one, Client.CLIENT_PRE, Client.STATE_SIZE. cbn [alloc_all].
+  unfold CRSimAnd7More.ProgC.fuzz_oneC, CRSimAnd7More.HarnessC.fuzz_one, ClientAndClientDecide.Client.CLIENT_PRE,
+    ClientAndClientDecide.Client.STATE_SIZE. cbn [alloc_all].
   apply implMC_lift_bind_assoc.
   set (PO := POST). rewrite <- (Z_to_bv_bv_unsigned sp). subst PO.
   apply implMC_from_evt.
@@ -931,8 +1051,8 @@ Proof.
   -
     destruct RES as (A & junk & -> & BR & HEAP' & BLK & _).
     pose proof (rw_cells_wr_at _ _ _ _ 7176 BLK ltac:(cbn [cells_size csize]; lia)) as WRA.
-    assert (H' : MID [(pp, A, OL.S7_INFL_N)] s' m').
-    { apply (MID_heap [] [(pp, A, OL.S7_INFL_N)] LB st0 s' M1 m' (usp - 272) H1); cbn [app];
+    assert (H' : MID [(pp, A, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] s' m').
+    { apply (MID_heap [] [(pp, A, S7MemcpyBase_general.S7LibStmt.S7_INFL_N)] LB st0 s' M1 m' (usp - 272) H1); cbn [app];
         [exact HPR| intros b Hb; exact Hb| intros b [<-|[]]; right; exact WRA
         | lia| exact HEAP'| exact MI'| exact ST'| exists errv'; exact ERR'| exact AUX'| exact SOE]. }
     apply implMC_liftretb.
@@ -946,7 +1066,7 @@ Proof.
         | lia| exact HEAP'| exact MI'| exact ST'| exists errv'; exact ERR'| exact AUX'| exact SOE]. }
     apply implMC_liftretb.
     change ((length (@nil bptr) <? length [7176%Z])%nat) with true. cbv iota.
-    apply implMC_lift. unfold HarnessC.fuzz_without. cbn [free_all]. apply implM_retb.
+    apply implMC_lift. unfold CRSimAnd7More.HarnessC.fuzz_without. cbn [free_all]. apply implM_retb.
     eapply implM_evt with (P := fun ms' => exists y10 y13 : word,
         ms' = MS (mkR (Z_to_bv 64 OL.S7_HARN_RA) (Z_to_bv 64 (usp - 80)) gp tp w0 w1 w2 (Z_to_bv 64 (usp - 24)) (Z_to_bv 64 (usp - 16)) y10 b1 b2 y13 b4 b5 b6 b7
                       s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 w3 w4 w5 w6)
@@ -961,7 +1081,7 @@ End CALL.
 
 Theorem fuzz_one_bridge :
   (forall fx : OP.FPState, @OL.zlib_u2_contract_S7 fx) -> rmalloc_stmt -> rfree_stmt -> fuzz_one_stmt.
-Proof.
+Proof using . ltac2:(ZArithSel.PinC.pin_clear []).
   intros C7 MALLOC FREE. unfold fuzz_one_stmt.
   intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m s LB D payload AB lo errv
          HEAP BY FP RC D16 D0 DT PL GOT SE0 AUX SPAB STK CEIL LO ERR MI FRM TP SP16 -> -> RAE SP47 PB.

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_entry.v, with its module paths, addresses and numbers changed; 1150 of its 1185 lines of code are new or changed and 49 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Prog/T/receive.v, with its module paths, module names, addresses and numbers changed; 1321 of its 1481 lines of code are new or changed and 1025 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The ubsan-image walk of receive (fuzz/fuzz_transport.c:995-1025 of the harness fix, c47f6290) at 0x14d1c,
    368 bytes, against U/Prog/T/receive_c.v's receive_contract. An SR walk in five parts (the donor's flow,
    libdiginet/fuzz_decode lib/Prog/LLVMFuzzerTestOneInput.v):
@@ -18,25 +19,19 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
-  YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YL0g.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI06.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 SlotAgree AgreeLift.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac
+  Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec DgnLib.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import
-  TWorld TWorldLemmas TImg TWorldMem TSess0 TCb TSess TOps TRxFacts TIoRecv.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TWorldLemmas TImg TWorldMem TSess0 TCb
+  TSess TOps TRxFacts TIoRecv.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import memset_c memcpy_c.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract TSessC
-  receive_c TSRGlue spec_read_frame_c diginet_session_poll_c m_rx_c diginet_session_rx_c settle_c.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract TSessC receive_c
+  TSRGlue spec_read_frame_c diginet_session_poll_c m_rx_c diginet_session_rx_c settle_c.
 Import ListNotations.
 Open Scope Z_scope.
 

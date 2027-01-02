@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* check_socket (fuzz_link.c:487-496) on image A (fuzz_link.asan 0x86734, 80 bytes; listing
    (internal path) (internal record, sha256 4590cb3f5380)): every socket opened was
    closed, and no other descriptor was used. The plain contract is lib/Prog/check_socket_c.v; this file states the same
@@ -13,7 +15,7 @@
      +0x3c..+0x44  restore ra, pop, ret
      +0x48  jal before_abort (0x5b318); +0x4c jal abort (0x90ac4).
    0x40000 + 0x214 = 262676 = NK_OPEN, + 0x218 = NK_OPENED, + 0x21c = NK_CLOSED, + 0x220 = NK_MISUSE
-   (link_spec.v:713-716). Every load is at a constant offset into a global, so the instrumentation leaves it
+   (link_spec.v:715-718). Every load is at a constant offset into a global, so the instrumentation leaves it
    unchecked: no shadow premise.
 
    Which instruction needs which premise:

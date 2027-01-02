@@ -10,11 +10,11 @@
    whoever started it (in a run: LLVMFuzzerTestOneInput's, with G = link's globals); the Post is the SAME journal
    with its event index raised by the function's EV, and a kept clause relative to the call. Three reasons:
    - link's functions store into image globals (g_nl, g_names, g_say, ...). The donor's `ajournal`
-     (Reusable/YCbq.v:359-381) keeps every image byte outside the allocator's statics and errno, so no contract over
+     (Reusable/YCbq.v:362-384) keeps every image byte outside the allocator's statics and errno, so no contract over
      it can say "fuzz_close writes g_nl.open". `ajournal_gx G` keeps them outside G only (W_journalG.v).
    - they store through pointers into their CALLERS' side-stack frames (copy_attr into nl_talk's caller's buffer,
      fuzz_recv into nl_talk's class-9 frame, attr_text / nl_error into kernel's class-8 frame). The journal lets a
-     callee write a frame its owner took (`awr_byte`'s `in_frames ly own`, YCbq.v:469-473); a journal that starts at
+     callee write a frame its owner took (`awr_byte`'s `in_frames ly own`, YCbq.v:472-476); a journal that starts at
      the callee's own entry cannot hand those bytes on (W_journalG.v `ajournal_gx_sub` asks every callee
      footprint byte to be a heap-block byte).
    - text_of stores into slots of LLVMFuzzerTestOneInput's REAL frame (link-a/design/ACEJ-WILD.md
@@ -33,7 +33,7 @@
      return config `mkst regs2 (getr regs 1) mem2 (seg_rom segs)`, and `wmono` / `mem_inv` / `stk` become the
      journal (its AR, its window presence).
    - `munch ((sp - K, sp) :: Wr)` becomes `akept ... (spZ regs - K) (spZ regs) (inFP Wr)`, which is acall_kept
-     (YCbq.v:834-845) with the write set excepted in the stack and image clauses too.
+     (YCbq.v:839-850) with the write set excepted in the stack and image clauses too.
    - added: the journal and the four register facts of every pcap own-function contract, `gx_ok G`,
      `arodata_okP`, the event room `st_nev S + k + EV <= EV_MAX` (against the journal), the side-stack room
      `aside_room Sc SIDE`, and the
@@ -177,7 +177,7 @@ Definition ajw (G : list (Z * Z)) (XO : Z) (OUT : list (Z * Z)) (STK sp0 : Z) (F
   (awr_byte STK sp0 FP (ablocks B ly S) (ablocks B lyc Sc) lyc own a /\ ~ (sp0 <= a < sp0 + XO)) \/
   inG G a \/ (inFP OUT a /\ sp0 <= a < sp0 + XO).
 
-(* What a call keeps, relative to the call: acall_kept (YCbq.v:822-833) with the call's write set E excepted in
+(* What a call keeps, relative to the call: acall_kept (YCbq.v:839-850) with the call's write set E excepted in
    the stack clause (out cells in the caller's real frame) and in the image clause (program globals). *)
 Definition akept (lyc : alayout) (Sc : astate) (W : world segs) (memc : word -> option byte)
     (W2 : world segs) (mem2 : word -> option byte) (slo shi : Z) (E : Z -> Prop) : Prop :=
@@ -205,7 +205,7 @@ Definition ashadow_kept (lyc : alayout) (Sc : astate) (ly2 : alayout) (S2 : asta
 (* Room on the side stack: for each (class, depth) of SIDE, depth more frames of that class fit. A function that
    calls frame_alloc_<c> lists (c, d) with d the most frames of class c that are live at once in its call tree
    (its own and its callees'). With this premise the side stack always hands out a frame
-   (YCbq.v:815-817 stack_malloc_progressP, YG0d.v astack_malloc_realizes), so the real-stack fallback arm
+   (YCbq.v:820-822 stack_malloc_progressP, YG0d.v astack_malloc_realizes), so the real-stack fallback arm
    after `beqz` on the frame address is not taken. *)
 Definition aside_room (S : astate) (SIDE : list (Z * Z)) : Prop :=
   Forall (fun cd => count_cid (fst cd) (frames S) + snd cd <= fs_frames (fst cd)) SIDE.
@@ -369,7 +369,7 @@ Proof.
 Qed.
 
 (* What a journal says of the stack row at its current layout lyc: the row is above the allocator's ceiling, below
-   2 ^ 47, and holds the journal's whole window [sp0 - STK, sp0 + XO) (astk_ok, YCbq.v:330-332, kept by layout_le). *)
+   2 ^ 47, and holds the journal's whole window [sp0 - STK, sp0 + XO) (astk_ok, YCbq.v:345-347, kept by layout_le). *)
 Lemma ajournal_gx_row : forall G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k,
   ajournal_gx segs B G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k ->
   alloc_ceiling <= ly_stk_lo lyc /\ ly_stk_hi lyc <= 2 ^ 47 /\
@@ -541,7 +541,7 @@ Qed.
    apostF at fx' back to its own entry fx with `srr_apostF_lift` (fxr is transitive, `fxr_trans`). A callee
    stated at a fixed fx is applied in that form through `aleaf_fx_of_rd` / `aleaf_fx_of_rdb` (and the alloc
    twins): fx' := fx.
-   Models: boxreg (libreac/fuzz_boxreg) Prog/BoxBase.v:71-105 apost_baseF / fxr /
+   Models: boxreg (libreac/fuzz_boxreg) Prog/BoxBase.v:72-106 apost_baseF / fxr /
    apost_baseF_continue, Prog/BoxLxDefs.v:349-360 lx_fxr_trans / lx_fxr_frm0, Rt/FMsnprintfSx.v:87-105
    srr_fx_continue; plugin-hostd/fuzz_command Prog/PaFx.v fxrel_of_frm0 and srr_apost_baseF_lift. boxreg's
    apost_baseF and apost_baseF_continue do not fit link as they are: their journal is the donor's ajournal, and

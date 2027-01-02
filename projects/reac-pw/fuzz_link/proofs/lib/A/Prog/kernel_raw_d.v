@@ -6,6 +6,8 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 609 of its 643 lines of code are new or changed and 1890 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/kernel_exit.v, with its module paths and module names changed; 486 of its 525 lines of code are new or changed and 604 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A: the walk of kernel (fuzz_link.asan 0x83d30), the raw path's chunk read
    kr_c2 +0x1f4c -> kr_c3 +0x2074 / kr_c7 +0x20f8 (kernel_raw_c.v states the code), by the bytes left:
      rc_l0 (left = 0), rc_l1 (left = 1): one run to +0x20f8, no chunk (the cursor at p + left, 0 bytes left);
@@ -80,6 +82,8 @@ Lemma rd_chain : forall (W3 : world SEGS) (m0 m1 m2 : word -> option byte) (Z : 
 Proof. intros W3 m0 m1 m2 Z H1 H2 x Hx Hn. rewrite (H2 x Hx Hn). exact (H1 x Hx Hn). Qed.
 
 (* ---- left = 0 ---- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem rc_l0 : forall POST Rc cx fpos k2 ly3 S3 W3 ms3 md3 c ci j adv,
   kfrom SK B POST (kr_c3 B Rc) -> kfrom SK B POST (kr_c7 B Rc) ->
   kbase SK B cx ->

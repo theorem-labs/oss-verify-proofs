@@ -2,11 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Lib/MustExitTree.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module names changed; 27 of its 67 lines of code are new or changed and 24 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: comments are brought up to date. *)
 (** * Lib.MustExitTreeFO — [Lib.MustExitTree] over the filtered step relation
 
-    [MustExitTree.tree_at_must_exit_in] turns a node tree's facts into [MustExit.must_exit_in_at] through
-    the unfiltered [ITree.node_sound].  Here the same induction, step for step, over
-    [ITreeFO.node_sound_cfg cfg], ending in [MustExit.must_exit_in_at_cfg cfg]. *)
+    An induction over the node tree with [ITreeFO.node_sound_cfg cfg], the node relation of the filtered run: it turns
+    the tree's facts into [MustExit.must_exit_in_at_cfg cfg]. *)
 
 From Stdlib Require Import List ZArith Lia.
 From stdpp Require Import bitvector.

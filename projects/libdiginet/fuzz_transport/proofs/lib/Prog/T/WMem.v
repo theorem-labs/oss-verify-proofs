@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: named hypotheses take the place of assumption, which compared whole memories. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require String PrimString.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -265,7 +268,7 @@ Qed.
      0x1000 sb    a1, -8(sp)      the byte at sp - 8 := the low byte of a1
      0x1004 auipc a5, 0x41        a5 = 0x42004
      0x1008 ld    a0, 0x574(a5)   a0 = the 8 bytes at 0x42578 = W_BASE_PLAIN + OFF_g_now
-   The store writes le1 a1. The kit's store aftermath (mem_after_store, Lib/Tac.v:99) turns it into the cell
+   The store writes le1 a1. The kit's store aftermath (mem_after_store, Lib/Tac.v:101) turns it into the cell
    C1 (Z_to_bv 8 (bv_unsigned a1)) (cell_of_bytes, Lib/Step.v), carries the world across the store and names the
    new memory, so the world load after it reads g_now. *)
 Module DemoSbImg.
@@ -294,5 +297,5 @@ Proof.
   step.                                   (* auipc a5, 0x41 *)
   step.                                   (* ld a0, 0x574(a5): a0 = Z_to_bv 64 (u_at B 65000 8) *)
   change (u_at B 65000 8) with (g_now B).
-  apply evt_done. hnf. do 2 eexists. split; [reflexivity|]. split; eassumption.
+  apply evt_done. hnf. do 2 eexists. split; [reflexivity|]. split; [exact WM | exact MI].
 Qed.

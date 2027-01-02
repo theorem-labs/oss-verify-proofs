@@ -30,12 +30,12 @@
      (H3k) H_ifk       AGif1k.iface_cgif_k                 AGif1k.v:163-164
      (H3m) H_ifm       AGif1m.iface_cgif_m                 AGif1m.v:497-499
      (H3s) H_ifs       AGif5.ifaceS_cgif                   AGif5.v:1147-1149
-     (H3d) H_dif       DGif1.diface_cgif (DGif1.v:2287-2289), its drain-side premises discharged as DGtopcgifC.v:32-42
+     (H3d) H_dif       DGif1.diface_cgif (DGif1.v:2288-2290), its drain-side premises discharged as DGtopcgifC.v:32-42
        H3* at U := [UA B] = tr_admit (as_universe B), the instance parameters as the variables dpostA, mtagA, stagA,
        rtree, dpostD, dbody, L24, QB, DRq (as the A file).
      (H4r) H_refill_U  if_refill at ARX_ARU: the ARU twin of AGif1m.refill_cgif (AGif1m.v:158), from a Theorem Labs lane's B twin
                        FSupoisonAllocRt.tfib_refill_okU (lib/B)
-     (H4d) H_difR_U    DIfaceR at ARX_ARU: the ARU twin of DIfaceRcgif.diface_r_cgif (DIfaceRcgif.v:39-43), from
+     (H4d) H_difR_U    DIfaceR at ARX_ARU: the ARU twin of DIfaceRcgif.diface_r_cgif (DIfaceRcgif.v:40-44), from
                        a Theorem Labs lane's lib/B FSupoisonAlloc* twins
      TS (TfibSyms B, YF0m) and HDH (as_dhash B = tfib_dhash): carried; tfib_depot_spec B (YFl0) is
      YFem.tfib_depot_ok B TS HDH (S0).
@@ -48,7 +48,7 @@
      HSZ zones_free (ims_dzone, CZS ly TFIB_INST) [fs_zones_free_CZS] (FSupoisonARXmS.zones_free_CZS at B's image end)
      HZ3 zone3_app                                [fs_zone3_app] at ims_zone3 := YF0x.zone3
      HWF wframe_up ims_wframe                     FSupoisonARXmS.wframe_up_AGif0n
-     HIZ izone_low, HIAL ial_local                the B DImg_cgif's IZONE / IAL_POST literals (lib/B/YFgi.v:484 / :560)
+     HIZ izone_low, HIAL ial_local                the B DImg_cgif's IZONE / IAL_POST literals (lib/B/YFgi.v:488 / :564)
    inst_low (fun i => i = TFIB_INST) is lib/B/FSupoisonARX.fs_inst_low; nmax <= MALLOC_MAX is Z.le_refl.
 
    No Axiom, no Admitted. *)
@@ -84,7 +84,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module PR := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.FSupoisonRealloc.
@@ -234,7 +234,7 @@ Hypothesis H_ifm : forall B : asyms, TfibSyms B -> YFl0.tfib_depot_spec B ->
 Hypothesis H_ifs : forall (B : asyms) (cf : Z), TfibSyms B -> YFl0.tfib_depot_spec B ->
   AIfaceS B (UA B) YG00.malloc (ARX_AR im_segs B TFIB_INST) (aowned B) FS_rpreA MALLOC_MAX LIVE_MAX qtight
     (dpostA B) mtagA stagA.
-(* DGif1.diface_cgif (c5 DGif1.v:2287-2289) at L24, its drain-side premises discharged as DGtopcgifC.v:32-42; over the
+(* DGif1.diface_cgif (c5 DGif1.v:2288-2290) at L24, its drain-side premises discharged as DGtopcgifC.v:32-42; over the
    F2 form of DMiface.di_rview_t (the rg_alloc_user (reg X kBatchClass) <= 2 ^ 31 conjunct dropped).  Its
    fs proof also takes fs's local DGif1 dgo_bgeom edit (a working note, not in this delivery, 1.1). *)
 Hypothesis H_dif : forall B : asyms, TfibSyms B -> YFl0.tfib_depot_spec B ->
@@ -271,7 +271,7 @@ Qed.
 (* if_refill at ARU (the ARU twin of AGif1m.refill_cgif, c5 AGif1m.v:158): FSupoisonAllocRt.tfib_refill_okU *)
 Hypothesis H_refill_U : forall Up,
   FSupoisonARXmA.if_refill_t B (ARX_ARU im_segs B TFIB_INST Up) (aowned B) FS_rpreA qtight rtree.
-(* DIfaceR at ARU (the ARU twin of DIfaceRcgif.diface_r_cgif, c5 DIfaceRcgif.v:39-43) *)
+(* DIfaceR at ARU (the ARU twin of DIfaceRcgif.diface_r_cgif, c5 DIfaceRcgif.v:40-44) *)
 Hypothesis H_difR_U : forall Up,
   DIfaceR B (UA B) (ARX_ARU im_segs B TFIB_INST Up) (ARX_ARU im_segs B TFIB_INST Up) (aowned B) FS_rpreD qtight
     (fpreU im_segs B Up) (dpostD B) dbody L24 QB (DRq B).

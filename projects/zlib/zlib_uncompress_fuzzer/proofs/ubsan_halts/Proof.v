@@ -1,19 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
-(** [Statements.ubsan_halts], from a theorem of this proof library: the halting walk of [ubsan_halts_any_exit] with its exit set
-    narrowed to [Exits.ok_or_refused] (every end of the specification that walk realizes exits with status 0 or 2).  The library states that theorem over its own name for the memory image; the
-    alias text in its World folder makes it the repository's image of the ubsan build, which
-    [world_ubsan_is_images] below checks by computation. *)
-From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
-From OSSVerify.zlib.zlib_uncompress_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Tgt_zlib_uncompress_fuzzer_ubsan.
-Require OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts.Thm_halts_ubsan_fo_okr.
-
-Lemma world_ubsan_is_images :
-  mkImage Tgt_zlib_uncompress_fuzzer_ubsan.M.loaded_segments Tgt_zlib_uncompress_fuzzer_ubsan.M.init_pc Tgt_zlib_uncompress_fuzzer_ubsan.M.phdrs = Images.ubsan.
-Proof. reflexivity. Qed.
+(** [Statements.ubsan_halts], from [lib/PerFun/ck/InstPU]: the UBSan program's walks, handed to the theorem that both
+    builds share. *)
+From OSSVerify.zlib.zlib_uncompress_fuzzer Require Statements.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.ck Require InstPU.
 
 Theorem ubsan_halts_holds : Statements.ubsan_halts.
-Proof.
-  unfold Statements.ubsan_halts. rewrite <- world_ubsan_is_images.
-  exact (OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_halts.Thm_halts_ubsan_fo_okr.halts_ubsan_okr_forced_only).
-Qed.
+Proof. exact OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.ck.InstPU.ubsan_halts_holds. Qed.

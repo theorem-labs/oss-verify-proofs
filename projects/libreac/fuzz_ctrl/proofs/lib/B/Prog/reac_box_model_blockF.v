@@ -82,7 +82,7 @@ Local Ltac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.mem_after_store_opt 
    hypotheses of this proof name (to be replaced by a Require of its owner's file when it lands):
    - asan_stack_malloc_contract_F (with fs_shadow_area): LOCAL COPY, OWNER PENDING (fake-stack owners a Theorem Labs lane /
      a Theorem Labs lane publish only the cgif-world astack_malloc_realizes); text (from a working branch) of
-     lib/B/Prog/reac_ctrl_parseF.v (at head lib/B/Prog/reac_ctrl_parseF.v:54) (a Theorem Labs lane's narrow form, itself a local copy there), instantiated at class 0
+     lib/B/Prog/reac_ctrl_parseF.v (as theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147 holds it) (a Theorem Labs lane's narrow form, itself a local copy there), instantiated at class 0
      below.  A result that rests on it is conditional (F6). *)
 Definition fs_shadow_area (c : nat) : Z := fs_M c * fs_B c / 8.
 Definition asan_stack_malloc_contract_F (c : nat) (entry K : Z) : Prop :=
@@ -909,3 +909,4 @@ Section MainF.
     split; [exact AC|]. split; [exact SW|]. split; [exact AW|]. split; [exact FP | exact TL].
   Qed.
 End MainF.
+(* Modified by Theorem Labs, 2026-12: a comment names the public commit that holds the text of reac_ctrl_parseF.v it cites. *)

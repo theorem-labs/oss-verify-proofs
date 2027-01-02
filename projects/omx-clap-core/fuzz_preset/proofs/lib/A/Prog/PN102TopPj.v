@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/PN102TopPj.v, with its module paths changed; 28 of its 78 lines of code are new or changed and 1 line of the source is left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two commands that only wrote text are taken out; other line numbers in 1 comment.
+   *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, pin sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44): the top of the walk of parse_noting (row N10-PNA,
    lib/A/Prog/PN102Top.v tparse_noting_specX_A_TfibB) with its callee text HPJ (the batch kit's tpj_parse_specX at every CW)
@@ -27,11 +30,11 @@
    (pn_top_TB_witness) inside tparse_noting_specX_A_TfibB.
    THE SECOND COROLLARY tparse_noting_specX_A_TfibB_pjv: the first with TPV := fun CW fy CTX =>
    vrd_parse_value_holds CTX0 CW AREAL_cf AMALLOC AF fy 0 CTX.
-   FORM CHECK, argument for argument (VrdTop.v:1262-1264, Section top at :1047-1060): vrd_parse_value_holds concludes
+   FORM CHECK, argument for argument (VrdTop.v:1263-1265, Section top at :1048-1061): vrd_parse_value_holds concludes
    `@tparse_value_specX fx rc CfImgA.CfImg_A CfParams_preset prh_img_A (@prh_room_live_a8 CfParams_preset)
    A_prog_listing (@PI_prog_A rc) AD2l.TfibB vt_ARA SK d CTX CTX0 CW` for every CTX0 CW fx d CTX, with its Section's
    rc and SK; TPV here is that constant at the same fx (fy), rc, ci, cp, PI, RL, L, PA, B, SK, CTX, CTX0, CW and d := 0.
-   ARx: VrdTop.vt_ARA (:867-868) is `fun ly S Hp W mem md => YG0ncf.ARcf SEGS AD2l.TfibB ly S Hp W mem md /\
+   ARx: VrdTop.vt_ARA (:869-870) is `fun ly S Hp W mem md => YG0ncf.ARcf SEGS AD2l.TfibB ly S Hp W mem md /\
    YG0ncf.xs_placed_cf ly S` at cp := CfParams_preset, which is ARcA below by delta: the same constant YG0ncf.ARcf of
    THIS tree, combine6's (YG0ncf.v 6748bee76f02, whose abudget_ok_cf carries cls1_band_vis_cf; the cut's is
    9c48a1a860d6). Every statement in this file and in PN102Top.v is over combine6's ARcf: the walk is re-built here.
@@ -128,5 +131,3 @@ Check @VrdTop.vrd_parse_value_holds.
 Print VrdTop.vt_ARA.
 Check @PN102Top.tparse_noting_specX_A_TfibB.
 Unset Printing Implicit. Set Printing Notations.
-Print Assumptions tparse_noting_specX_A_TfibB_pj.
-Print Assumptions tparse_noting_specX_A_TfibB_pjv.

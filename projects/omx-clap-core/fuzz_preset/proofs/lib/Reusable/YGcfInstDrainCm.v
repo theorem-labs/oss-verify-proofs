@@ -5,7 +5,7 @@
    step transport of the drain's cut relation across SizeClassAllocator64LocalCache::Deallocate's no-growth arm.
    rule 24: no function proved (kind: relation-level facts about the walk's own frame).
 
-   The cf twin of YFez.cd_fin_ARm (YFez.v:770) over ARmcfR.  The memory premise is the walk's own frame, as lane B1
+   The cf twin of YFez.cd_fin_ARm (YFez.v:771) over ARmcfR.  The memory premise is the walk's own frame, as lane B1
    words F12: [cdwin], the twin of YFgk.WIN (YFgk.v:237-240) - the stack window below the entry sp, the cache's count
    word and new slot, the cache's stats word, and (only when the cache is full) the three region-info words and the
    free-array entries the drain writes; [MEQ] mem' = mem off it, [PRES] every byte of it is present after the call,
@@ -18,6 +18,11 @@
    first) is carried unchanged (cd_abudget: the step changes no byte count), so it stays the OPEN premise it is at
    the step's start.
    Image-free (ImgBase.AImg only) and event-free (no event-count term, no event regime, no event-keyed budget). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; slow calls of lia and nia get only the facts that they need; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses; 1
+   line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -41,6 +46,8 @@ Ltac ceil := let H := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _))
 Section U. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {IM : AImg}.
 Local Open Scope am_scope.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pairwise_nth_f : forall {A} (R : A -> A -> Prop) l i j x y, pairwise R l -> (i < j)%nat ->
 nth_error l i = Some x -> nth_error l j = Some y -> R x y.
 Proof.
@@ -144,7 +151,7 @@ Hypothesis PRES : forall a, cdwin a -> apresent (w_H W) mem' a.
    (YFez.v:93 CONST'), because a const cell may sit anywhere the image puts it, including the thread object the call
    writes; the WALK discharges it from the unit's const table. *)
 Hypothesis CONST' : Forall (cell_holds B ly rd') (as_const B ly).
-(* The words the call writes, with their values (the twin of YFgk.at_RETK, YFgk.v:401-405): the cache's count, the new
+(* The words the call writes, with their values (the twin of YFgk.at_RETK, YFgk.v:406-410): the cache's count, the new
    slot (the object's offset in its region, in 16-byte units), and, when the cache is full, the region's first word,
    its free-array length and the drained half's entries copied from the cache's top slots into the free array. *)
 Hypothesis NEW_cnt : val_mem im_segs (mrestrict (w_H W) mem') cmPC 4 (cmCNTP + 1).
@@ -165,7 +172,7 @@ Ltac sx i j := let D := fresh "DJ" in pose proof (cmSX i j _ _ ltac:(lia) eq_ref
 Lemma cm_class : 32 <= class_size c <= kMaxSize /\ 2 <= max_cached c <= 16 /\ max_cached c mod 2 = 0.
 Proof.
 pose proof (class_ok c ltac:(lia)) as (K1 & K2 & K3 & K4 & K5 & K6).
-assert (CS : 32 <= class_size c) by (apply Z.mod_divide in K2 as [q Hq]; [|lia]; nia).
+assert (CS : 32 <= class_size c) by (apply Z.mod_divide in K2 as [q Hq]; [|(clear; lia)]; (clear - K1 Hq; nia)).
 repeat split; lia.
 Qed.
 
@@ -341,11 +348,12 @@ intros k a Hk Ha. destruct (RL.extent_zone_cf B ly X Hp _ k cmM Hk) as [[P1 P2]|
     apply ok_prim; [lia|]. intros [Hf [Hw|Hw]].
     * unfold cmWRG, cmRG in Hw. pose proof cm_T as (_ & _ & _ & _ & S1 & S2 & _).
       pose proof (region_off_eq c2 ltac:(lia)) as RO2. unfold region_base in Gbase. rewrite RO2 in Gbase.
-      unfold kRegionInfoOff, kSpaceSize, kFreeArrayOffset in *. nia.
+      unfold kRegionInfoOff, kSpaceSize, kFreeArrayOffset in *. clear - Hc Ha Gc Gext Gbase Gxs Gal Hw RO2; nia.
     * destruct (cm_DST Hf) as [D1 D2]. pose proof (region_off_eq c2 ltac:(lia)) as RO2.
       pose proof (region_off_eq c ltac:(lia)) as RO. unfold region_base in Gbase. rewrite RO2 in Gbase.
       rewrite RO in D1, D2. unfold kFreeArrayOffset, kFreeArrayMax in *.
-      destruct (Z.lt_trichotomy c2 c) as [L|[E|L]]; [nia | rewrite E in *; lia | nia].
+      destruct (Z.lt_trichotomy c2 c) as [L|[E|L]]; [(clear - Ha Gext Gbase Gxs Gal Hw D1 RO2 L; nia) | rewrite E in *;
+      (clear - Ha Gext Gbase Gxs Gal Hw D1 RO; lia) | (clear - Ha Gbase Gx Hw D2 RO2 L; nia)].
   + destruct GG as (-> & _ & Gbase & Gext & Gin & _). exact (ok_sec _ a Gin ltac:(unfold kPage in *; cbn [fst snd]; lia)).
 - exact (ok_sec (m, len) a Hin ltac:(cbn [fst snd]; unfold kPage in *; lia)).
 Qed.
@@ -371,7 +379,8 @@ apply ok_prim; [unfold xb in *; rewrite RO24 in *; unfold kFreeArrayOffset, kBat
 - unfold cmWRG, cmRG in Hw. unfold xb in *. rewrite RO24 in *. unfold kRegionInfoOff, kSpaceSize, kFreeArrayOffset, kBatchClass in *. lia.
 - destruct (cm_DST Hf) as [D1 D2]. rewrite RO in D1, D2. unfold xb in *. rewrite RO24 in *.
   unfold kFreeArrayOffset, kFreeArrayMax, kBatchClass in *.
-  destruct (Z.lt_trichotomy 24 c) as [L|[E|L]]; [nia | lia | nia].
+  destruct (Z.lt_trichotomy 24 c) as [L|[E|L]]; [(clear - Ha AL MB XB Hw D1 L; nia) | (clear - Ha AL MB XB Hw D1 E; lia)
+  | (clear - Ha Z1 Hw D2 L; nia)].
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
@@ -749,7 +758,8 @@ destruct (Z_lt_le_dec i cmold) as [Lo|Hi2].
   cbn [cell_holds c_at c_val c_w z4 c4 aeval aoff] in SL.
   assert (VM : val_mem im_segs (mrestrict (w_H W) mem) (cmPC + 16 + 4 * (cmcnt - cmN) + 4 * jj) 4 (v / 16)).
   { apply cm_aview_val. intros kk Hkk. rewrite <- (SL kk Hkk). f_equal.
-    unfold ii, cmPC, cmcnt, cmN, cmMAX. rewrite Hpm. unfold cmfull, cmcnt, cmMAX in Hf. apply Z.eqb_eq in Hf. lia. }
+    unfold ii, cmPC, cmcnt, cmN, cmMAX. rewrite Hpm. unfold cmfull, cmcnt, cmMAX in Hf. apply Z.eqb_eq in Hf.
+    clear - Hf Hi2; lia. }
   pose proof (NEW_fa Hf jj (v / 16) ltac:(unfold jj; lia) VM) as VM'.
   replace (fa_base ly c + 4 * i + Z.of_nat k) with (cmDST + 4 * jj + Z.of_nat k) by (unfold cmDST, cmFA, jj; lia).
   exact (cm_val_aview _ 4 _ k VM' Hk).
@@ -762,12 +772,16 @@ Local Notation S' := (cdS X c off).
 Lemma cm_drained_le : (length (kdrained c X) <= Z.to_nat cmN)%nat.
 Proof. pose proof cmN_eq as [N1 N2]. unfold kdrained. rewrite length_skipn, Hpm. unfold cmN, cmMAX in *. lia. Qed.
 
+(* the lia of YM05.v again: with the faster lia the lemma below would lose section hypotheses *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma cm_room_cd : cd_room X c.
 Proof.
 unfold cd_room. intros HF. unfold cdfull in HF. rewrite Hpm in HF. pose proof (Hroom HF) as HR.
 pose proof cm_drained_le. pose proof cmN_eq as [N1 N2]. unfold cmN, cmMAX in *. lia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cm_region_eq : forall c', 0 <= c' -> c' <> c -> region_cells_cf S' c' = region_cells_cf X c'.
 Proof. intros c' H1 H2. unfold region_cells_cf, region_cells. rewrite (cd_reg_other X c off Hc cmHlen cmHlenr c' H1 H2). reflexivity. Qed.
 Lemma cm_cache_eq : forall c', 0 <= c' -> c' <> c -> cache_cells S' c' = cache_cells X c'.

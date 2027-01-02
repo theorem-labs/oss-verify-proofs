@@ -20443,8 +20443,8 @@ zlib/zlib_uncompress3_fuzzer/asan_ubsan_bound_good	classifier-bound	plain,asan-u
 zlib/zlib_uncompress3_fuzzer/asan_ubsan_bound_diff	classifier-bound	plain,asan-ubsan	-	-	proved	-	1	477ba25f20cbd25969df60ffe6c508b8e90bda6dffa05a4b31ee7163d73d6722	projects/zlib/zlib_uncompress3_fuzzer/proofs/asan_ubsan_bound_diff
 zlib/zlib_uncompress_fuzzer/plain_halts	halts	plain	budget	0,2	proved	-	2	bcd7ecf29421daa87bf004035dbe07b9c7b9a89f11bb1be9e361ca5bacebb2a2	projects/zlib/zlib_uncompress_fuzzer/proofs/plain_halts
 zlib/zlib_uncompress_fuzzer/ubsan_halts	halts	ubsan	budget	0,2	proved	-	2	4a86a8f770bb4ea05d3ede14be0b97a4a6edcddd9b48a990dab5e8feeb4f7d15	projects/zlib/zlib_uncompress_fuzzer/proofs/ubsan_halts
-zlib/zlib_uncompress_fuzzer/asan_halts	halts	asan	budget	0,2	open	-	2	96a71278f0fd4573c3da47ec772c82baf5c217f765d0ff1f41fbed511fb85bf3	-
-zlib/zlib_uncompress_fuzzer/asan_ubsan_halts	halts	asan-ubsan	budget	0,2	open	-	2	9c4d01bbc638531bc49a09fd3aa56d19fc0f81ec2d1ee58a8d89169f59937256	-
+zlib/zlib_uncompress_fuzzer/asan_halts	halts	asan	budget	0,2	proved	-	2	96a71278f0fd4573c3da47ec772c82baf5c217f765d0ff1f41fbed511fb85bf3	projects/zlib/zlib_uncompress_fuzzer/proofs/asan_halts
+zlib/zlib_uncompress_fuzzer/asan_ubsan_halts	halts	asan-ubsan	budget	0,2	proved	-	2	9c4d01bbc638531bc49a09fd3aa56d19fc0f81ec2d1ee58a8d89169f59937256	projects/zlib/zlib_uncompress_fuzzer/proofs/asan_ubsan_halts
 zlib/zlib_uncompress_fuzzer/plain_halts_any_exit	halts	plain	budget	any	proved	-	1	198d2db870b62c4517c77bcc9d0d3c1aec7318a8156a040816aba7b6c9258c89	projects/zlib/zlib_uncompress_fuzzer/proofs/plain_halts_any_exit
 zlib/zlib_uncompress_fuzzer/ubsan_halts_any_exit	halts	ubsan	budget	any	proved	-	1	681365b8e0f199575f1aff3d56d27119cbb3ab65264e7c3f42066409a2d35d14	projects/zlib/zlib_uncompress_fuzzer/proofs/ubsan_halts_any_exit
 zlib/zlib_uncompress_fuzzer/asan_halts_any_exit	halts	asan	budget	any	proved	-	1	8e77128a32629c8e83a229bfee11aa24631b93e07252ced25c3fce2814af7e66	projects/zlib/zlib_uncompress_fuzzer/proofs/asan_halts_any_exit

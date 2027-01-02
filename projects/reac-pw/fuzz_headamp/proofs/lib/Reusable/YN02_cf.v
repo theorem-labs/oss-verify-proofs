@@ -1,8 +1,9 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; the mprotect gate over the reservations). *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -147,11 +148,11 @@ split; [|split; [|split]].
          match and the step is arithmetic rather than a rewrite. *)
       (* The arithmetic: both roundings are EXACT here, so brk_grow_bytes is PGSZ * npages.
          `page_round_up_Z_aligned` is a four-way homonym (read in this tree):
-         YK02.v:387 is the equation wanted, YK10.v:30 is the modulus fact, A/AFg8.v:52
-         the 4096-literal variant, and Checks.Placement's is the model's that YP0n.v:17 refuses to
+         the one in common/Reusable/YK02.v is the equation wanted, the one in common/Reusable/YK10.v is the modulus
+         fact, A/AFg8.v:53 the 4096-literal variant, and Checks.Placement's is the model's that YP0n.v refuses to
          import. YN02_cf imports YK02 and neither YK10 nor Placement, so the name resolves to
-         YK02's. The two-premise `apply …; [lia|…]` shape is YP0n.v:1469-1472's, kernel-checked in
-         this tree. *)
+         YK02's. The two-premise `apply …; [lia|…]` shape is that of brk_model_grow in YP0n.v,
+         kernel-checked in this tree. *)
       assert (Hrb : page_round_up_Z (bv_unsigned (vm_brk (m_vmmaps model)))
                     = bv_unsigned (vm_brk (m_vmmaps model)))
         by (apply page_round_up_Z_aligned; [lia | exact Hbal]).

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/varnish/esi_parse_fuzzer/lib/Yd/DA_Tac.v, with its module paths and module names changed; 635 of its 698 lines of code are new or changed and 187 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/TModel/TWorldMem.v, with its module paths and module names changed; 703 of its 783 lines of code are new or changed and 618 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Prog/T/diginet_session_init.v; 2402 of its 2499 lines of code are new or changed and 686 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has the functions that read and write the list of bytes unfolded
+   last in a comparison of terms. *)
 (* The ENTRY of LLVMFuzzerTestOneInput in the plain image: 0x13664 to the loop head 0x138ac
    (fuzz/fuzz_transport.c:1121-1165). Every callee it reaches (diginet_session_config_default, memcpy, memset,
    diginet_session_init) is evt-shaped, so the whole stretch is ONE evt segment: no SR seam.
@@ -1595,6 +1597,8 @@ Proof.
              | (unfold set_Cfg_keepalive_ms, A_Cfg_keepalive_ms; ent_j_dms LBz) ].
 Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 (* 0x1376c-0x13774: a0 = 0, ack_timeout_ms = 1 *)
 Lemma ent_cfg_j0 : forall Sp lo flags c Bk B25 Bf m0 m gp tp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
     j30 j50 F fc Q rz q0 q1 q2 p0 p1 p2 p3 p4 p5 p6 p7 x19 x21 x22 y7 x24 x26 x27 e3 e4 e5 e6,

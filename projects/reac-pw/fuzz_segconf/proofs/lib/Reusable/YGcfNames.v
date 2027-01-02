@@ -3,6 +3,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the event-free SECOND allocator instance (suffix cf), shared side.
    ONE instance for two units, fuzz_preset and fuzz_reply: everything a unit fixes is a PARAMETER here
    (CfImg for the image, CfParams for the sizes and the class set), never baked into the shared text.
@@ -175,7 +176,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 (*              past EV_MAX, to the constant FA_SLACK;                      *)
 (*      ADDED   wfc_compl0 (Compl0), which funds the free array in place of *)
 (*              the event budget, and wfc_sec_live, which replaces          *)
-(*              sec_arr_small (YG07.v:272-276).                             *)
+(*              sec_arr_small (YG07.v:301-305).                             *)
 Variable cls_ok_cf : forall (c : Z) (r : region) (p : pclass) (inited : bool) (ko bo : list Z), Prop.
 Variable wf_class_cf : forall (s : astate) (c : Z), Prop.
 Variable WfP_cf : forall (U : list (list Z)) (pp cc bb : Z) (s : astate), Prop.
@@ -258,7 +259,7 @@ Variable qmeter_cf : astate -> Prop.
 
 (* ---------------------------------------------------------------------- *)
 (* 4. The call forms over ARcf: YG0dcf.v. 21 of the 23 declarations of      *)
-(*    YG0d.v are restated; chain_pre (:218) and call_trace (:224) name      *)
+(*    YG0d.v are restated; chain_pre (:219) and call_trace (:224) name      *)
 (*    neither AR nor Wf and are reused as they stand. acall_pre_cf is       *)
 (*    YG0d.v:226-234 with `aregime S` (:228) DROPPED and qmeter (:234)      *)
 (*    replaced by qmeter_cf, which has no EV_A * st_nev term. Every         *)
@@ -352,7 +353,7 @@ Definition LIB_ROOM (CF_LIB : Z) (S : astate) : Prop := abudget_cf_of_state S + 
 (* The closed-walk layer (a Theorem Labs lane / K0). Rule used: cgif's EXACT argument order and
    result type, with Hp inserted right after S and Hp' right after S'.
    afn_pre is YCbq.v:335-342 (AR + ret_ok + astk_ok :332 + the present stack window +
-   achain :217 + qtight); ajournal is YCbq.v:349-352. astk_ok and achain name neither
+   achain :276 + qtight); ajournal is YCbq.v:349-352. astk_ok and achain name neither
    AR nor Wf, so both are REUSED unchanged.
    ajournal_cf KEEPS k, because cgif's has it (YCbq.v:352, used at :356 as
    `st_nev S' <= st_nev S + k`): that is a RELATIVE per-segment event count, not a cap

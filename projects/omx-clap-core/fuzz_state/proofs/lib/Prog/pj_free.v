@@ -1597,7 +1597,7 @@ Qed.
 Lemma n_present_of_mrd : forall m x b, ~ in_img B x -> 0 <= x < 2 ^ 64 -> mrd rsegs m (wa x) = Some b -> present m x.
 Proof.
   intros m x b Hn Hx H. unfold mrd in H. destruct (m (wa x)) as [b'|] eqn:E; [exists b'; exact E|].
-  exfalso. apply Hn. cbv beta iota delta [lib.Lib.PropExec.seg_rom memory_read] in H.
+  exfalso. apply Hn. cbv beta iota delta [OSSVerify.Common.Lib.PropExec.seg_rom memory_read] in H.
   match type of H with context [find_segment rsegs ?a ?nn] =>
     assert (Ea : a = x) by (first [apply wa_unsigned | apply unsigned_lit]; lia);
     assert (En : nn = 1) by reflexivity;

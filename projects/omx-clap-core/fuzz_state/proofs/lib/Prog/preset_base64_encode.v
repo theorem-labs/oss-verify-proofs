@@ -16,6 +16,8 @@ Import ListNotations.
 Open Scope Z_scope.
 Local Abbreviation alloc_ceiling := YM05.alloc_ceiling (only parsing).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma fs_some : forall segs a n s, find_segment segs a n = Some s ->
   In s segs /\ Z.of_N (seg_base s) <= a /\ a + n <= Z.of_N (seg_base s) + Z.of_N (seg_size s).
 Proof.

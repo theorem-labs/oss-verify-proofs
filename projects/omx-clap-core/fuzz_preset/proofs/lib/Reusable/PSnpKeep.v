@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: fuzz_preset, a Theorem Labs lane's keep kit for the snprintf chain (the memnorm keep
    `YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem'` that the engine's YGcallSnp.asnprintf_realizes_xrom
-   ends in; a Theorem Labs lane 17:03Z ruling (b), parent a Theorem Labs lane 17:1xZ). memnorm (YAkMemnorm.v:41) is a property of the
+   ends in; a Theorem Labs lane 17:03Z ruling (b), parent a Theorem Labs lane 17:1xZ). memnorm (YAkMemnorm.v:43) is a property of the
    ADDRESSES of defined bytes only (not read-only, in a segment or below TASK_SIZE), so a memory that defines a subset of
    another's bytes keeps it, and a byte that a run defines anew keeps it when its address is present at entry or
    writable_at the restricted entry memory.  The four lemmas take the keep from a RAW (sub-)frame:

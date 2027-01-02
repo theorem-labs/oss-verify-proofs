@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1482 of its 1555 lines of code are new or changed and 441 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none; a member of a short list is found by steps along the list, not by intuition or
+   tauto. *)
 (* THE FREE / REALLOC MOVE (S3 phase C, a Theorem Labs lane; plan rows C-2 .. C-16, rule F12): every tx_put call crosses the
    grow's free, so the loop body runs at ONE relation, WR := wle' SEGS RZ_cf. The live state liveb is the glue's
    ts_liveR at WR (its journal from the entry lifted once by the caller, BTxString.v's cut B), every segment is SRW
@@ -89,6 +93,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image B: tx_string's entry and the seams of its loop body (DERIVED; see the header) ---- *)
 Definition TS_PC_B : Z := 4 * Z.of_nat (B_prog_slot AS_tx_string).
 Definition TS_LH_OFF_B : Z := 348.   (* 0x85a1c: the loop head *)
@@ -628,7 +634,8 @@ destruct (ts_F1_entry_B (mkFacts [(xr 26, mkAF SHADOW_OFF (SHADOW_OFF + 2 ^ 44) 
   { pose proof F64 as HD. apply Z.mod_divide in HD; [|lia]. destruct HD as [q Hq].
     unfold shadow_addr, SHADOW_OFF. replace F with (q * 8 * 8) by lia. rewrite Z.div_mul by lia.
     rewrite Zplus_mod, Z.mod_mul by lia. reflexivity. }
-  repeat split; try lia; try (unfold shadow_addr, SHADOW_OFF in *; lia); try exact HF8; try apply Z.mod_1_r. }
+  repeat split; try lia; try (unfold shadow_addr, SHADOW_OFF in *; (clear - Fb1 C1 Fb2; lia)); try exact HF8; try apply
+  Z.mod_1_r. }
 pose proof (SHOK0 (SLit 0)) as SHOK.
 assert (HEI : img_env VAL A_LIM (TEb regs rg [])) by apply te_env.
 assert (X26 : bv_unsigned (ew (TEb regs rg []) (xr 26)) = shadow_addr F).
@@ -679,7 +686,8 @@ assert (Z24 : getr (ms_regs ms) 24 = getr rg 24) by (apply KR; cbv; tauto).
 assert (HLR1 : lregsb (ms_regs ms) F (Z.of_nat i)).
 { unfold ts_lregs, ts_bregs.
   rewrite (KR 2%bv), (KR 3%bv), (KR 4%bv), (KR 8%bv), (KR 9%bv), (KR 18%bv), (KR 19%bv), (KR 20%bv), (KR 21%bv),
-    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by (cbv; tauto).
+    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLR. }
 clear HF HG HFr.
 (* ---- F2: the check of s + i + 1, the advance and the next byte ---- *)
@@ -757,7 +765,7 @@ YSRrG.psrr_branch_tokR RUN BR HS2 SHOK2 TS_SPAN_B.
   + rewrite Ebs in HL3 |- *. exact HL3.
   + exact HSP3.
   + unfold ts_bregs. rewrite (KR3 2%bv), (KR3 3%bv), (KR3 4%bv), (KR3 8%bv), (KR3 9%bv), (KR3 20%bv), (KR3 24%bv)
-      by (cbv; tauto). repeat split; assumption.
+      by (cbv; (clear; tauto)). repeat split; assumption.
   + rewrite (KR3 26%bv) by (cbv; tauto). exact B26.
 - (* nb <> 0: the next byte, to the loop head *)
   rewrite branch_eq_U, !ts_U0, U_SLit in Hc. rewrite !ew_ewset_other in Hc by lia.
@@ -799,7 +807,8 @@ YSRrG.psrr_branch_tokR RUN BR HS2 SHOK2 TS_SPAN_B.
   split; [exact HL3|]. split; [exact HSP3|]. split.
   + unfold ts_lregs, ts_bregs. rewrite <- !(ts_zsucc_B s i).
     rewrite (KR3 2%bv), (KR3 3%bv), (KR3 4%bv), (KR3 8%bv), (KR3 9%bv), (KR3 18%bv), (KR3 20%bv), (KR3 22%bv),
-      (KR3 23%bv), (KR3 24%bv), (KR3 25%bv), (KR3 26%bv), (KR3 27%bv) by (cbv; tauto).
+      (KR3 23%bv), (KR3 24%bv), (KR3 25%bv), (KR3 26%bv), (KR3 27%bv) by
+      (cbn; repeat (first [left; reflexivity | right])).
     pose proof HLR1 as ((B2 & B3 & B4 & B8 & B9 & B20 & B24) & B18 & B19 & B21 & B22 & B23 & B25 & B26 & B27).
     rewrite Q19, Q21. cbn [sv_denot]. rewrite !(te_cur regs (ms_regs ms) _ 19%bv 19) by reflexivity.
     rewrite B19. unfold w64. rewrite !unsigned_lit_small by lia.
@@ -883,7 +892,8 @@ assert (KRa : forall r : bv 5, In r [2; 3; 4; 8; 9; 10; 11; 12; 13; 18; 19; 20; 
 assert (HLRa : lregsb (ms_regs ms) F (Z.of_nat i)).
 { unfold ts_lregs, ts_bregs.
   rewrite (KRa 2%bv), (KRa 3%bv), (KRa 4%bv), (KRa 8%bv), (KRa 9%bv), (KRa 18%bv), (KRa 19%bv), (KRa 20%bv),
-    (KRa 21%bv), (KRa 22%bv), (KRa 23%bv), (KRa 24%bv), (KRa 25%bv), (KRa 26%bv), (KRa 27%bv) by (cbv; tauto).
+    (KRa 21%bv), (KRa 22%bv), (KRa 23%bv), (KRa 24%bv), (KRa 25%bv), (KRa 26%bv), (KRa 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLR. }
 clear HF HG HFr.
 pmkst HSa.
@@ -905,7 +915,7 @@ destruct (ts_HXL_entry_B (TS_PC_B + TS_H2_OFF_B)
     = WriterSpec.hexd (cb / 16)).
   { rewrite (te_more_lt regs (ms_regs ms) [w64 (WriterSpec.hexd (cb / 16))] 0) by lia. cbn [nth].
     apply unsigned_lit_small. lia. }
-  rewrite X10, X64. change (2 ^ 0) with 1. repeat split; try lia; try apply Z.mod_1_r. }
+  rewrite X10, X64. change (2 ^ 0) with 1. repeat split; try (clear - Hcb Hhx0 Hhx1 Hq Rhi; lia); try apply Z.mod_1_r. }
 pose proof (SHb (SLit 0)) as SHOKb.
 assert (HEIb : img_env VAL A_LIM (TEb regs (ms_regs ms) [w64 (WriterSpec.hexd (cb / 16))])) by apply te_env.
 pose proof HSb as HSkb.
@@ -931,7 +941,8 @@ assert (KRb : forall r : bv 5, In r [2; 3; 4; 8; 9; 11; 12; 13; 18; 19; 20; 21; 
 assert (HLRb : lregsb (ms_regs ms0) F (Z.of_nat i)).
 { unfold ts_lregs, ts_bregs.
   rewrite (KRb 2%bv), (KRb 3%bv), (KRb 4%bv), (KRb 8%bv), (KRb 9%bv), (KRb 18%bv), (KRb 19%bv), (KRb 20%bv),
-    (KRb 21%bv), (KRb 22%bv), (KRb 23%bv), (KRb 24%bv), (KRb 25%bv), (KRb 26%bv), (KRb 27%bv) by (cbv; tauto).
+    (KRb 21%bv), (KRb 22%bv), (KRb 23%bv), (KRb 24%bv), (KRb 25%bv), (KRb 26%bv), (KRb 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLRa. }
 prreg HSb (14%bv : bv 5) Q14.
 assert (R14 : getr (ms_regs ms0) 14 = w64 (WriterSpec.hexd (cb / 16))).
@@ -949,7 +960,7 @@ assert (X14c : bv_unsigned (ew (TEb regs (ms_regs ms0) [w64 (TS_HEX_B + cb mod 1
   apply unsigned_lit_small. lia. }
 assert (X25c : bv_unsigned (ew (TEb regs (ms_regs ms0) [w64 (TS_HEX_B + cb mod 16)]) (xr 25)) = TS_HEX_B).
 { unfold xr. rewrite (te_cur regs (ms_regs ms0) _ 25%bv 25) by reflexivity.
-  rewrite (KRb 25%bv), (KRa 25%bv) by (cbv; tauto). rewrite R25. apply unsigned_lit_small. lia. }
+  rewrite (KRb 25%bv), (KRa 25%bv) by (cbv; (clear; tauto)). rewrite R25. apply unsigned_lit_small. lia. }
 assert (X22c : bv_unsigned (ew (TEb regs (ms_regs ms0) [w64 (TS_HEX_B + cb mod 16)]) (xr 22)) = F + 32).
 { unfold xr. rewrite (te_cur regs (ms_regs ms0) _ 22%bv 22) by reflexivity.
   rewrite (KRb 22%bv), (KRa 22%bv) by (cbv; tauto). rewrite R22. apply unsigned_lit_small. lia. }
@@ -963,12 +974,13 @@ destruct (ts_ESC_entry_B (TS_PC_B + TS_H3_OFF_B) cur_atoms [w64 (TS_HEX_B + cb m
      [(SAlu ALU_ADD (SOff (xr 25) 0) (SAlu ALU_AND (SOff (xr 13) 0) (SLit 15)), SOff 64 0)])
   Wc (ms_mem ms0) (ms_regs ms0) F
   (te_regs_ok regs (ms_regs ms0) [w64 (TS_HEX_B + cb mod 16)])
-  ltac:(rewrite (KRb 22%bv) by (cbv; tauto); rewrite (KRa 22%bv) by (cbv; tauto); exact R22)
-  ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) Fprb ltac:(vm_compute; reflexivity)) as [HSc SHc].
+  ltac:(rewrite (KRb 22%bv) by (cbv; (clear; tauto)); rewrite (KRa 22%bv) by (cbv; (clear; tauto)); exact R22)
+  ltac:((clear - Fb1; lia)) ltac:((clear - Fb2; lia)) ltac:((clear; lia)) ltac:((clear; lia)) Fprb
+  ltac:(vm_compute; reflexivity)) as [HSc SHc].
 { split.
   - cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite X13c, X14c, X25c, X22c, X64c. change (2 ^ 0) with 1. change (2 ^ 5) with 32.
-    repeat split; try lia; try apply Z.mod_1_r.
+    repeat split; try (clear - Hcb Rhi Hhx0 Hhx1 Fb1 Fb2 C1 F32; lia); try apply Z.mod_1_r.
   - split; [exact I|]. cbn [f_alias alias_ok]. split; [|exact I].
     rewrite (ts_nib_lo_B _ (xr 13) (xr 25) cb TS_HEX_B X13c X25c ltac:(lia) ltac:(lia) ltac:(lia)).
     cbn [sv_denot]. rewrite X64c, Z.add_0_r. reflexivity. }
@@ -1008,7 +1020,8 @@ assert (HSPc : spillb Wc (ms_mem ms1) F).
 assert (HG4c : garr8 SEGS (mrestrict (w_H Wc) (ms_mem ms1)) (F + 32) [92; cls; 48; 48])
   by (eapply ts_garr_av; [intros j Hj; apply Kc; cbn [length] in Hj; lia | exact HG4b]).
 assert (HSH6c : aview SEGS (w_H Wc) (ms_mem ms1) (shadow_addr F + 4) = Some 6).
-{ rewrite <- HSH6b. apply Kc; unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *; lia. }
+{ rewrite <- HSH6b. apply Kc; unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *;
+(clear - Fb1 Fb2 C1 F32; lia). }
 (* esc[4], read back from the region the run leaves *)
 pose proof (ts_region_nth (L := B_prog_listing) (PA := PA) _ _ _ 0 _ HSc eq_refl) as HR0c.
 cbn [ms_mem restrict] in HR0c.
@@ -1029,7 +1042,8 @@ assert (KRc : forall r : bv 5, In r [2; 3; 4; 8; 9; 11; 12; 18; 19; 20; 21; 22; 
 assert (HLRc : lregsb (ms_regs ms1) F (Z.of_nat i)).
 { unfold ts_lregs, ts_bregs.
   rewrite (KRc 2%bv), (KRc 3%bv), (KRc 4%bv), (KRc 8%bv), (KRc 9%bv), (KRc 18%bv), (KRc 19%bv), (KRc 20%bv),
-    (KRc 21%bv), (KRc 22%bv), (KRc 23%bv), (KRc 24%bv), (KRc 25%bv), (KRc 26%bv), (KRc 27%bv) by (cbv; tauto).
+    (KRc 21%bv), (KRc 22%bv), (KRc 23%bv), (KRc 24%bv), (KRc 25%bv), (KRc 26%bv), (KRc 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLRb. }
 prreg HSc (10%bv : bv 5) Q10c.
 try rewrite !ew_ewset_other in Q10c by lia.
@@ -1044,7 +1058,7 @@ pose proof HSDc as (_ & _ & _ & _ & HROcc & _).
 pose proof (ajxR_ar HJc) as HARcc.
 destruct (ts_hex_addr_B lyc Sc Hpc Wc (ms_mem ms1) _ HARcc) as (Hras1 & _).
 assert (R24c : getr (ms_regs ms1) 24 = w64 SHADOW_OFF)
-  by (rewrite (KRc 24%bv), (KRb 24%bv), (KRa 24%bv) by (cbv; tauto); exact R24).
+  by (rewrite (KRc 24%bv), (KRb 24%bv), (KRa 24%bv) by (cbn; repeat (first [left; reflexivity | right])); exact R24).
 destruct (ts_CK_entry_B (TS_PC_B + TS_H4_OFF_B)
   (mkFacts [(xr 10, mkAF 4096 (2 ^ 47 - 8) 0); (xr 24, mkAF SHADOW_OFF SHADOW_OFF 0)] [] [])
   Wc (ms_mem ms1) (ms_regs ms1)) as [HSd SHd].
@@ -1055,7 +1069,7 @@ destruct (ts_CK_entry_B (TS_PC_B + TS_H4_OFF_B)
   assert (X24 : bv_unsigned (ew (TEb regs (ms_regs ms1) []) (xr 24)) = SHADOW_OFF).
   { unfold xr. rewrite (te_cur regs (ms_regs ms1) _ 24%bv 24) by reflexivity. rewrite R24c.
     apply unsigned_lit_small. unfold SHADOW_OFF; lia. }
-  rewrite X10, X24. change (2 ^ 0) with 1. repeat split; try lia; try apply Z.mod_1_r. }
+  rewrite X10, X24. change (2 ^ 0) with 1. repeat split; try (clear - Hhx0 Hhx1; lia); try apply Z.mod_1_r. }
 pose proof (SHd (SOff (xr 24) 0)) as SHOKd.
 assert (HEId : img_env VAL A_LIM (TEb regs (ms_regs ms1) [])) by apply te_env.
 pose proof HSd as HSkd.
@@ -1087,7 +1101,8 @@ assert (KRd : forall r : bv 5, In r [2; 3; 4; 8; 9; 10; 11; 12; 18; 19; 20; 21; 
 assert (HLRd : lregsb (ms_regs ms2) F (Z.of_nat i)).
 { unfold ts_lregs, ts_bregs.
   rewrite (KRd 2%bv), (KRd 3%bv), (KRd 4%bv), (KRd 8%bv), (KRd 9%bv), (KRd 18%bv), (KRd 19%bv), (KRd 20%bv),
-    (KRd 21%bv), (KRd 22%bv), (KRd 23%bv), (KRd 24%bv), (KRd 25%bv), (KRd 26%bv), (KRd 27%bv) by (cbv; tauto).
+    (KRd 21%bv), (KRd 22%bv), (KRd 23%bv), (KRd 24%bv), (KRd 25%bv), (KRd 26%bv), (KRd 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLRc. }
 clear HF HG HFr.
 pmkst HSd.
@@ -1109,7 +1124,7 @@ destruct (ts_HXL_entry_B (TS_PC_B + TS_H5_OFF_B)
     = WriterSpec.hexd (cb mod 16)).
   { rewrite (te_more_lt regs (ms_regs ms2) [w64 (WriterSpec.hexd (cb mod 16))] 0) by lia. cbn [nth].
     apply unsigned_lit_small. lia. }
-  rewrite X10, X64. change (2 ^ 0) with 1. repeat split; try lia; try apply Z.mod_1_r. }
+  rewrite X10, X64. change (2 ^ 0) with 1. repeat split; try (clear - Hhx0 Hhx1 Rlo; lia); try apply Z.mod_1_r. }
 pose proof (SHe (SLit 0)) as SHOKe.
 assert (HEIe : img_env VAL A_LIM (TEb regs (ms_regs ms2) [w64 (WriterSpec.hexd (cb mod 16))])) by apply te_env.
 pose proof HSe as HSke.
@@ -1135,7 +1150,8 @@ assert (KRe : forall r : bv 5, In r [2; 3; 4; 8; 9; 11; 12; 18; 19; 20; 21; 22; 
 assert (HLRe : lregsb (ms_regs ms3) F (Z.of_nat i)).
 { unfold ts_lregs, ts_bregs.
   rewrite (KRe 2%bv), (KRe 3%bv), (KRe 4%bv), (KRe 8%bv), (KRe 9%bv), (KRe 18%bv), (KRe 19%bv), (KRe 20%bv),
-    (KRe 21%bv), (KRe 22%bv), (KRe 23%bv), (KRe 24%bv), (KRe 25%bv), (KRe 26%bv), (KRe 27%bv) by (cbv; tauto).
+    (KRe 21%bv), (KRe 22%bv), (KRe 23%bv), (KRe 24%bv), (KRe 25%bv), (KRe 26%bv), (KRe 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLRd. }
 prreg HSe (10%bv : bv 5) Q10e.
 assert (R10e : getr (ms_regs ms3) 10 = w64 (WriterSpec.hexd (cb mod 16))).
@@ -1143,8 +1159,8 @@ assert (R10e : getr (ms_regs ms3) 10 = w64 (WriterSpec.hexd (cb mod 16))).
 clear HF HG HFr.
 pmkst HSe.
 apply (HK (ms_mem ms3) _ _ (ms_regs ms3) HLe HSPe HLRe); try assumption.
-- rewrite (KRe 11%bv), (KRd 11%bv), (KRc 11%bv), (KRb 11%bv), (KRa 11%bv) by (cbv; tauto). exact R11.
-- rewrite (KRe 12%bv), (KRd 12%bv), (KRc 12%bv), (KRb 12%bv), (KRa 12%bv) by (cbv; tauto). exact R12.
+- rewrite (KRe 11%bv), (KRd 11%bv), (KRc 11%bv), (KRb 11%bv), (KRa 11%bv) by (cbv; (clear; tauto)). exact R11.
+- rewrite (KRe 12%bv), (KRd 12%bv), (KRc 12%bv), (KRb 12%bv), (KRa 12%bv) by (cbv; (clear; tauto)). exact R12.
 Qed.
 
 (* ---- the byte's own call `tx_put(t, s + i, 1)` returning to F1 (B 0x85ad4; from the printable arm or E). The call
@@ -1280,7 +1296,8 @@ apply (ts_byte_call_B i Wc (TEb regs rg []) _ ms _ lyc Sc Hpc _ pos F b cap f ow
   ltac:(vm_compute; reflexivity) HE2 HL1 HSP1).
 - unfold ts_lregs, ts_bregs.
   rewrite (KR 2%bv), (KR 3%bv), (KR 4%bv), (KR 8%bv), (KR 9%bv), (KR 18%bv), (KR 19%bv), (KR 20%bv), (KR 21%bv),
-    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by (cbv; tauto).
+    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])).
   exact HLR.
 - rewrite Q10, (te_cur regs rg _ 20%bv 20) by reflexivity. exact R20.
 - rewrite Q11, (te_cur regs rg _ 19%bv 19) by reflexivity. exact R19.
@@ -1473,13 +1490,15 @@ all: specialize (HL1 ltac:(intros a HW; rewrite (Hwr a HW); right; exists pos; s
 all: specialize (HL1 ltac:(intros a HW; rewrite (Hwr a HW); lia)).
 all: specialize (HL1 KN).
 all: assert (HSP1 : spillb Wc (ms_mem ms) F) by (apply (ts_spill_keep Wc memc); [|exact HSP]; intros a Ha;
-  apply (ts_keep Wc _ _ memc (ms_mem ms) (fun x => x = F + 37) HFr Hwr a); lia).
+  apply (ts_keep Wc _ _ memc (ms_mem ms) (fun x => x = F + 37) HFr Hwr a);
+  (clear - C1 Hceil Hslo Hshi H47 HSTK Hsp1a Ha Fb2; lia)).
 all: assert (H6' : aview SEGS (w_H Wc) (ms_mem ms) (shadow_addr F + 4) = Some 6) by (rewrite <- H6;
   apply (ts_keep Wc _ _ memc (ms_mem ms) (fun x => x = F + 37) HFr Hwr);
-  unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *; lia).
+  unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *; (clear - C1 Fb1 Fb2 F32; lia)).
 all: assert (HLR1 : lregsb (ms_regs ms) F (Z.of_nat i)) by (unfold ts_lregs, ts_bregs;
   rewrite (KR 2%bv), (KR 3%bv), (KR 4%bv), (KR 8%bv), (KR 9%bv), (KR 18%bv), (KR 19%bv), (KR 20%bv), (KR 21%bv),
-    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by (cbv; tauto); exact HLR).
+    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])); exact HLR).
 all: assert (X10 : getr (ms_regs ms) 10 = w64 t)
   by (rewrite Q10, (te_cur regs rg _ 20%bv 20) by reflexivity; exact R20).
 all: lazymatch type of HS with st_ok _ ?E' _ _ =>
@@ -1508,11 +1527,13 @@ all: lazymatch type of HS with st_ok _ ?E' _ _ =>
      [ rewrite Q11, (te_cur regs rg _ 19%bv 19) by reflexivity; exact R19
      | rewrite Q12; reflexivity
      | rewrite Q1; reflexivity
-     | rewrite ts_pieces_snoc, (s10s_spcs_p cb ltac:(lia) ltac:(lia) ltac:(lia)); unfold TxModel.plen;
+     | rewrite ts_pieces_snoc, (s10s_spcs_p cb ltac:((clear - C; lia)) ltac:((clear - C; lia)) ltac:((clear - C; lia)));
+     unfold TxModel.plen;
        rewrite map_app; reflexivity
-     | rewrite ts_pieces_snoc, (s10s_spcs_p cb ltac:(lia) ltac:(lia) ltac:(lia)), concat_app; reflexivity
+     | rewrite ts_pieces_snoc, (s10s_spcs_p cb ltac:((clear - C; lia)) ltac:((clear - C; lia)) ltac:((clear - C; lia))),
+     concat_app; reflexivity
      | rewrite <- (ts_ks_split pre (cb :: post) Ebs), ts_rest_cons,
-         (s10s_spcs_p cb ltac:(lia) ltac:(lia) ltac:(lia)); reflexivity
+         (s10s_spcs_p cb ltac:((clear - C; lia)) ltac:((clear - C; lia)) ltac:((clear - C; lia))); reflexivity
      | exact (TxModel.zsum_plen (ts_pieces pre)) ].
 1: apply (ts_esc_call_B i Wc _ _ ms _ lyc Sc Hpc _ pos F b cap f own ap pre cb post [92; ts_letter_B cb] HX IH Ebs
      Hlen
@@ -1580,7 +1601,7 @@ assert (HG : forall lo hi cs, lo <= cb <= hi -> conds_ok (TEb regs rg []) cs ->
 { intros lo hi cs Hlh Hcs. split; [|split; [exact Hcs | exact I]].
   cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
   rewrite X11, X22, X25, X26. change (2 ^ 5) with 32. change (2 ^ 3) with 8. change (2 ^ 0) with 1.
-  repeat split; try lia; try apply Z.mod_1_r. }
+  repeat split; try (clear - Hlh Fb1 C1 Fb2 F32 Hsh HF8; lia); try apply Z.mod_1_r. }
 destruct (Z.eq_dec cb 9) as [E9|N9];
   [|destruct (Z.eq_dec cb 10) as [E10|N10]; [|destruct (Z.eq_dec cb 13) as [E13|N13]]].
 4: destruct (ts_D1_entry_B _ Wc memc rg F R22 R26 Fb1 ltac:(lia) Fb3 Ffr Fsh
@@ -1621,11 +1642,12 @@ all: assert (W13 : getr (ms_regs ms) 13 = w64 cb)
   by (rewrite Q13, (ts_alu_w64 ALU_AND _ _ cb 255 X43 ltac:(apply unsigned_lit_small; lia)), ts_zalu_and255 by lia;
       reflexivity).
 all: assert (W10 : getr (ms_regs ms) 10 = w64 (TS_HEX_B + cb / 16))
-  by (rewrite Q10, (ts_alu_w64 ALU_AND _ _ cb 255 X43 ltac:(apply unsigned_lit_small; lia)), ts_zalu_and255 by lia;
-      rewrite (ts_alu_w64 ALU_SRL (w64 cb) (Z_to_bv 64 4) cb 4 ltac:(apply unsigned_lit_small; lia)
-        ltac:(apply unsigned_lit_small; lia)), ts_zalu_srl4 by lia;
+  by (rewrite Q10, (ts_alu_w64 ALU_AND _ _ cb 255 X43 ltac:(apply unsigned_lit_small; (clear; lia))), ts_zalu_and255 by
+  (clear - Hcb; lia);
+      rewrite (ts_alu_w64 ALU_SRL (w64 cb) (Z_to_bv 64 4) cb 4 ltac:(apply unsigned_lit_small; (clear - Hcb; lia))
+        ltac:(apply unsigned_lit_small; (clear; lia))), ts_zalu_srl4 by (clear - Hcb; lia);
       rewrite (ts_alu_w64 ALU_ADD (ew (TEb regs rg []) 57) (w64 (cb / 16)) TS_HEX_B (cb / 16) X57
-        ltac:(apply unsigned_lit_small; lia)), ts_zalu_add by lia;
+        ltac:(apply unsigned_lit_small; (clear - Hq16; lia))), ts_zalu_add by (clear - Hhx0 Hq16 Hhx1; lia);
       reflexivity).
 all: assert (W12 : getr (ms_regs ms) 12 = w64 (ts_letter_B cb))
   by (rewrite Q12; unfold ts_letter_B, w64;
@@ -1638,30 +1660,30 @@ all: assert (KR : forall r : bv 5, In r [2; 3; 4; 8; 9; 11; 18; 19; 20; 21; 22; 
 all: assert (Hesc : garr8 SEGS (mrestrict (w_H Wc) (ms_mem ms)) (F + 32) [92; ts_letter_B cb; 48; 48])
   by (pose proof (ts_region_nth _ _ _ 0 _ HS eq_refl) as HR0; cbn [ms_mem restrict] in HR0;
       intros jj Hjj; cbn [length] in Hjj;
-      destruct jj as [|[|[|[|jj]]]]; [| | | | lia]; cbn [nth Z.of_nat];
+      destruct jj as [|[|[|[|jj]]]]; [| | | | (clear - Hjj; lia)]; cbn [nth Z.of_nat];
       [ pose proof (ts_field _ _ (xr 22) (F + 32) _ _ _ _ _ 0 1%N (SOff 50 0) HR0 X22
-          ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; lia)) as V;
+          ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; (clear; lia))) as V;
         rewrite ts_U0, (te_cur regs rg _ 18%bv 18) in V by reflexivity; rewrite R18 in V
       | lazymatch type of HR0 with YP09.region_ok _ _ _ (YP09.mkRegion _ _ _ _ _ ?cs) =>
           let Lv := eval vm_compute in (ts_lit_at_B cs 1) in
           pose proof (ts_field _ _ (xr 22) (F + 32) _ _ _ _ _ 1 1%N (SLit Lv) HR0 X22
-            ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; lia)) as V;
+            ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; (clear; lia))) as V;
           replace (ts_letter_B cb) with Lv by (unfold ts_letter_B;
             repeat match goal with |- context [?x =? ?y] => destruct (Z.eqb_spec x y) end;
             first [reflexivity | exfalso; lia])
         end;
         rewrite U_SLit in V
       | pose proof (ts_field _ _ (xr 22) (F + 32) _ _ _ _ _ 2 1%N (SOff 59 0) HR0 X22
-          ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; lia)) as V;
+          ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; (clear; lia))) as V;
         rewrite ts_U0, (te_cur regs rg _ 27%bv 27) in V by reflexivity; rewrite R27 in V
       | pose proof (ts_field _ _ (xr 22) (F + 32) _ _ _ _ _ 3 1%N (SOff 59 0) HR0 X22
-          ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; lia)) as V;
+          ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(cbn; (clear; lia))) as V;
         rewrite ts_U0, (te_cur regs rg _ 27%bv 27) in V by reflexivity; rewrite R27 in V ];
-      (unfold w64 in V; rewrite ?unsigned_lit_small in V by lia;
+      (unfold w64 in V; rewrite ?unsigned_lit_small in V by (clear; lia);
        change (N.to_nat 1) with 1%nat in V;
-       split; [ rewrite ?YP0m.zcanon_small in V by lia;
-                rewrite Z.mod_small in V by (cbn; lia); exact V
-              | cbn; lia ])).
+       split; [ rewrite ?YP0m.zcanon_small in V by (clear; lia);
+                rewrite Z.mod_small in V by (cbn; (clear; lia)); exact V
+              | cbn; (clear; lia) ])).
 all: assert (H6 : aview SEGS (w_H Wc) (ms_mem ms) (shadow_addr F + 4) = Some 6)
   by (pose proof (ts_region_nth _ _ _ 1 _ HS eq_refl) as HR1; cbn [ms_mem restrict] in HR1;
       pose proof (ts_field _ _ (xr 26) (shadow_addr F) _ _ _ _ _ 4 1%N (SLit 6) HR1 X26
@@ -1682,18 +1704,22 @@ all: specialize (HL1 ltac:(intros a HW; right; exists pos; split; [exact Hin|]; 
   [left; unfold in_zr, frame_rng; cbn [fst snd]; change (fs_frame_bytes 0) with 64; rewrite <- EF; lia
   | right; unfold in_zr; cbn [fst snd]; change (fs_frame_bytes 0 / 8) with 8; rewrite <- EF; lia])).
 all: specialize (HL1 ltac:(intros a HW; destruct (Hwr a HW) as [Hc1|Hc1];
-  unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *; lia)).
+  unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *;
+  (clear - Hceil Hslo HSTK Fb2 Hc1 C1 Fb3 Hsh; lia))).
 all: specialize (HL1 KN).
 all: assert (HSP1 : spillb Wc (ms_mem ms) F) by (apply (ts_spill_keep Wc memc); [|exact HSP]; intros a Ha;
   apply (ts_keep Wc _ _ memc (ms_mem ms) (fun x => F + 32 <= x < F + 36 \/ x = shadow_addr F + 4) HFr Hwr a);
-  unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *; lia).
+  unfold in_app, kLowShadowBeg, kHighMemBeg, shadow_addr, SHADOW_OFF in *;
+  (clear - C1 Hceil Hslo Hshi H47 HSTK Hsp1a Ha Fb2; lia)).
 all: clear HF HG HFr.
 all: change (BASE + 17320) with (BASE + (TS_PC_B + TS_H1_OFF_B)).
 all: assert (HLR1 : lregsb (ms_regs ms) F (Z.of_nat i)) by (unfold ts_lregs, ts_bregs;
   rewrite (KR 2%bv), (KR 3%bv), (KR 4%bv), (KR 8%bv), (KR 9%bv), (KR 18%bv), (KR 19%bv), (KR 20%bv), (KR 21%bv),
-    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by (cbv; tauto); exact HLR).
+    (KR 22%bv), (KR 23%bv), (KR 24%bv), (KR 25%bv), (KR 26%bv), (KR 27%bv) by
+    (cbn; repeat (first [left; reflexivity | right])); exact HLR).
 all: apply (ts_mid_B i cb (ts_letter_B cb) lyc Sc Hpc Wc (ms_mem ms) _ _ pos F b cap f own _ _ ap (ms_regs ms)
-       ltac:(lia) (ts_letter_rng_B cb) HL1 HSP1 HLR1 ltac:(rewrite (KR 11%bv) by (cbv; tauto); exact R11)
+       ltac:((clear - Hcb; lia)) (ts_letter_rng_B cb) HL1 HSP1 HLR1
+       ltac:(rewrite (KR 11%bv) by (cbv; (clear; tauto)); exact R11)
        W12 W13 W10 Hesc H6).
 all: intros memc' mdc' kj' rg' HL2 HSP2 HLR2 S11 S12 S10 Hesc5 H6'.
 all: exact (ts_at_D_B i Wc lyc Sc Hpc memc' mdc' kj' pos F b cap f own ap rg' pre cb post HX IH Ebs Hlen HL2 HSP2

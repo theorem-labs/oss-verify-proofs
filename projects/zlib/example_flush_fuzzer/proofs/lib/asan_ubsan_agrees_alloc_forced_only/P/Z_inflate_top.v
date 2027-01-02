@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma zi_step_eq, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -195,19 +196,6 @@ Section TOP.
     mkIX (il_setw L A) 0 lo (arr_of_list (zc_input zc)) rest0 true mb sp ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc.
 
   Notation s_blk w' junk := (updw_core (iset_window (iset_window_blk (w_s (lv_w w')) (@Some ZProg.blk 6%N)) (iarr_u8_of (gwb junk) 0 32768)) (ic_outbuf (w_c w')) (ir_put (w_r w')) (lv_o w')) (only parsing).
-
-  Lemma zi_step_eq : forall s_a0 x0 comprc0 gw ok ans s' zr ask,
-    IREL s_a0 x0 -> ATY s_a0 -> ZC (zi_zcall comprc0 x0 1 1) -> ans = wans_g gw ok ->
-    inflate_p ans s_a0 (zi_zcall comprc0 x0 1 1) 0 = (s', zr, ask) ->
-    exists s_c', zi_inflate comprc0 x0 1 1 ok
-                 = (mkIZ s_c' (zr_strm zr), ZIface.zlength (zc_input (zi_zcall comprc0 x0 1 1)) - zr_consumed zr, 1 - ZIface.zlength (zr_output zr), zr_output zr, zr_rc zr)
-                 /\ IREL s' (mkIZ s_c' (zr_strm zr)) /\ ATY s'.
-  Proof.
-    intros s_a0 x0 comprc0 gw ok ans s' zr ask HI HA HZ -> E.
-    destruct (zi_step s_a0 x0 comprc0 gw ok HI HA HZ) as (s_c' & EZI & HIREL' & HATY' & _). cbv zeta in EZI, HIREL', HATY'.
-    change Z_NO_FLUSH with 0 in EZI, HIREL', HATY'. rewrite E in EZI, HIREL', HATY'. cbn [fst snd] in EZI, HIREL', HATY'.
-    exists s_c'. split; [exact EZI|]. split; [exact HIREL'| exact HATY'].
-  Qed.
 
   Lemma s_blk_facts : forall s wb junk src e copy, WFACTS s -> 0 <= copy <= 1 ->
     (forall j, e - copy <= j < e -> 0 <= arr_get src j < 256) ->

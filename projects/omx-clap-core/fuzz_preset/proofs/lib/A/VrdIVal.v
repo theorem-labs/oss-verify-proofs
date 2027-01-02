@@ -60,7 +60,7 @@
    parse_value's record text (PRH_FnParse.v blob 6ece0e8567fe, a working branch) takes
    `YAjMemnorm.memnorm segs mem` at entry (:181); vrd_ient_ok and vrd_islot_a (VrdIElem.v blob 5c5bb8aae5c5,
    a working branch) give memnorm of no memory, and fpre / ajournal_x / ARx do not imply it.
-   Counterexample to tvrd_ival_a (VrdIElem.v:446) from parse_value's text (then the Section hypothesis H_parse_value):
+   Counterexample to tvrd_ival_a (VrdIElem.v:856) from parse_value's text (then the Section hypothesis H_parse_value):
    take E, P, nm with vrd_ient_ok and vrd_islot_a and add one overlay byte at an address at or above TASK_SIZE outside
    every segment, in ie_mem E and every later memory. MemNorm.task_mem fails, so memnorm fails; no named fact changes
    (they read named addresses only); parse_value's text says nothing about the row-231 call. (The frames-count premise
@@ -127,6 +127,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the listing slots this step passes ---- *)
 Definition A_IMSET_RET : nat := 6156%nat.  (* row 224, the return site of `jal __asan_memset` (row 223) *)
 Definition A_ISEP_SLOT : nat := 6170%nat.  (* row 238, after the count store: the white-space scan begins *)
@@ -4225,7 +4227,8 @@ Proof.
         exact (PMN _ HPM).
       + unfold raZ. rewrite Q1. pose proof (@pa_B_ok _ _ PI_prog_A) as HBok.
         rewrite unsigned_lit_small by lia. rewrite Hsp1.
-        exact (HIRET 6164%nat ltac:(cbn; tauto)).
+        replace (BASE + 24656) with (A_IPC 6164) by (unfold A_IPC; vm_compute; reflexivity).
+        exact (HIRET 6164%nat ltac:(apply (nth_error_In _ 2); reflexivity)).
       + exact HCLOS.
       + exact HCENc.
       + (* the cursor set at the call (the kit's cut, PRH_FnParse.v:279), vrd_reader_call_pre's *)
@@ -4599,7 +4602,8 @@ Proof.
   - exact Hlen.
   - split; [exact F1|].
     split.
-    { unfold vrd_iregs in *. unfold vk_move; cbn [ip_regs]. rewrite !HR by (cbn; tauto). exact HRG. }
+    { unfold vrd_iregs in *. unfold vk_move; cbn [ip_regs]. rewrite !HR by
+    (cbn; repeat (first [left; reflexivity | right])). exact HRG. }
     split; [exact F2|]. split; [exact F3|]. split; [exact F4|].
     split.
     { destruct HMD as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8).
@@ -6441,7 +6445,8 @@ Proof.
   unfold vrd_icomma_a. vd_proj.
   split; [exact KFR|].
   split.
-  { unfold vrd_iregs in HRG |- *. rewrite !HR by (unfold vd_live; cbn; tauto). exact HRG. }
+  { unfold vrd_iregs in HRG |- *. rewrite !HR by (unfold vd_live; cbn; repeat (first [left; reflexivity | right])).
+  exact HRG. }
   split; [exact KND|].
   split.
   { unfold vrd_icur. cbv zeta. vd_proj.
@@ -7140,6 +7145,3 @@ Theorem vrd_ival_okG : tvrd_ival_aG B ARx SK CTXv CTX0v CWv.
 Proof. intros Pm' L C M. exact (vrd_ival_holds_P Pm' L C M). Qed.
 
 End V.
-
-Print Assumptions vrd_ival_okG.
-Print Assumptions vrd_ival_holds_Pd.

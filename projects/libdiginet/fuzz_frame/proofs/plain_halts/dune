@@ -2,4 +2,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.libdiginet.fuzz_frame.plain_halts)
  (package rocq-oss-verify-libdiginet-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.libdiginet.fuzz_frame OSSVerify.Proofs.libdiginet.fuzz_frame.lib))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.libdiginet.fuzz_frame OSSVerify.Proofs.libdiginet.fuzz_frame.lib))

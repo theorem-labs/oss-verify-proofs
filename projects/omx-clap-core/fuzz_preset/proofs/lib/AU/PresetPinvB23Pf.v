@@ -32,6 +32,7 @@
      PresetDrvSecsA.drv_secs_cf S cap, goes to 2 cap across the grow's malloc(2 cap) and the free of the old buffer
      (lane CountDrvA's drv_secs_grow, lib/A/PresetDrvSecsA.v).
    Rule 24: no function is proved here (composition / driver layer of a port). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments; 1 comment reworded. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -96,7 +97,7 @@ Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
-(* [YP08.E0] register TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] register TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
@@ -119,7 +120,7 @@ assert (Hz : In (ly_img ly) (sec_extents ly S ++ static_extents ly ++ ly_extra l
 pose proof (Hdis _ Hz) as D. unfold zdisjoint in D. lia.
 Qed.
 
-(* YD23.v:186-248, over ARcf. *)
+(* YD23.v:187-249, over ARcf. *)
 Lemma mc_reseat_cf : forall E2 (W' : world tfibsegs) regs3 mem3 regs4 mem4 (nb ncp mblk : Z) ly S md,
 st_ok tfibsegs E2 S_MC (mkst regs3 (w64 A_icpt_memcpy) (mrestrict (w_H W') mem3) (seg_rom tfibsegs)) ->
 bv_unsigned (ew E2 0) = usp -> usp <= bv_unsigned (ew E2 6) ->
@@ -215,7 +216,7 @@ Proof. exact (eagree_6 sp brk mbase inp xw xd a0 p rnd Hargv Hsp Hva Hve Hvl Hla
 Let HCT : YM05.ceil_of_top (usp - stack_max_size). Proof. exact (top_ok_ceil _ _ HTOP). Qed.
 Lemma Hin0 : In (buf, cap) (ablocks B ly S). Proof. unfold ablocks. rewrite Hbl, <- Hpb. left. reflexivity. Qed.
 
-(* YD23.v:269-304 *)
+(* YD23.v:270-305 *)
 Theorem gr_refused_cf : cap = 2 ^ 26 -> srealizes tfibsegs (mkCfg ms md) (diag msg_refused (in_fs inp)).
 Proof.
 intros Hcap. pose proof Hsp as (Ulo & Uhi & U16). pose proof (u64_range sp) as Usp. pose proof E3_0 as E0'.
@@ -253,7 +254,7 @@ rewrite E0'. intros a Ha. destruct (Z.lt_ge_cases a (usp - 128)).
 - rewrite wvb_fs', Hfs0. reflexivity.
 Qed.
 
-(* YD23.v:305-311, with the gp and tp registers by their generated names TFIB_GP and TFIB_TP (YF0m.v). YD23.v:312-687
+(* YD23.v:306-312, with the gp and tp registers by their generated names TFIB_GP and TFIB_TP (YF0m.v). YD23.v:313-688
    follows. *)
 Lemma S_MG_regs2_cf : sr_get (ss_regs S_MG) 2%bv = SOff 0 (-128) /\ sr_get (ss_regs S_MG) 3%bv = SLit TFIB_GP /\ sr_get (ss_regs S_MG) 4%bv = SLit TFIB_TP
 /\ sr_get (ss_regs S_MG) 8%bv = SLit 2 /\ sr_get (ss_regs S_MG) 10%bv = sv_dbl

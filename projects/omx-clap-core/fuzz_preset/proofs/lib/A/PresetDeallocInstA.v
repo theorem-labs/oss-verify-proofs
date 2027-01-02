@@ -14,6 +14,7 @@
    the Enqueue arms (YGcfInstEnqMisspreset.enq_arms_cf_preset at the unit's Refill contract).
    The free contract itself (YG0dcfR.afree_realizes_cf_rh) also needs the wrap-free walk, which is another
    row at preset (A/WrapFreeATop.v); this file ends at the Deallocate contract. *)
+(* Modified by Theorem Labs, 2026-12: one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -112,4 +113,3 @@ refine (adealloc_realizes_raw_cf_em_m_rh_cf TfibB IOK_A (YGcfInstDrainR.ARXr_cf 
 Qed.
 
 End r.
-Print Assumptions adealloc_realizes_raw_cf_em_m_rh_preset_A.

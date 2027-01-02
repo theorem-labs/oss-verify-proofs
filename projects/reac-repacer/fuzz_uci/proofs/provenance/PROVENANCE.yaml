@@ -166,11 +166,11 @@ proofs:
   sources:
   - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
     of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
-    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), libreac/fuzz_ctrl
-    (projects/libreac/fuzz_ctrl/proofs/), libreac/fuzz_disco (projects/libreac/fuzz_disco/proofs/),
-    libreac/fuzz_identity (projects/libreac/fuzz_identity/proofs/), libreac/fuzz_scene
-    (projects/libreac/fuzz_scene/proofs/), omx-clap-core/fuzz_manifest
-    (projects/omx-clap-core/fuzz_manifest/proofs/), omx-clap-core/fuzz_preset
+    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), libdiginet/fuzz_codec
+    (projects/libdiginet/fuzz_codec/proofs/), libreac/fuzz_ctrl (projects/libreac/fuzz_ctrl/proofs/),
+    libreac/fuzz_disco (projects/libreac/fuzz_disco/proofs/), libreac/fuzz_identity
+    (projects/libreac/fuzz_identity/proofs/), libreac/fuzz_scene (projects/libreac/fuzz_scene/proofs/),
+    omx-clap-core/fuzz_manifest (projects/omx-clap-core/fuzz_manifest/proofs/), omx-clap-core/fuzz_preset
     (projects/omx-clap-core/fuzz_preset/proofs/), omx-clap-core/fuzz_state
     (projects/omx-clap-core/fuzz_state/proofs/), openssl/ct (projects/openssl/ct/proofs/),
     plugin-hostd/fuzz_reply (projects/plugin-hostd/fuzz_reply/proofs/), reac-pw/fuzz_qdisc

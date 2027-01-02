@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, kit: THE FREE ORDER of pj_free (src/preset_file.c:334-350), pure and image-free, and
    its one fact against the model.
    proves no function (kind: pure definitions and lemmas).
@@ -37,7 +38,7 @@ Local Open Scope Z_scope.
 Section ord.
 Variable segs : list Segment.
 
-(* pf_itemsR (PRH_Reader.v:158) with the order list: slot i frees its value's subtree (F1), then its key (Dk) *)
+(* pf_itemsR (PRH_Reader.v:163) with the order list: slot i frees its value's subtree (F1), then its key (Dk) *)
 Fixpoint pf_oitemsR (m : word -> option byte) (lblk : Z -> Z -> Prop)
     (P : Z -> list (Z * Z) -> list (Z * Z) -> Prop) (ks : bool) (a ka : Z) (n : nat) (D F : list (Z * Z))
     {struct n} : Prop :=
@@ -47,7 +48,7 @@ Fixpoint pf_oitemsR (m : word -> option byte) (lblk : Z -> Z -> Prop)
       P a D1 F1 /\ pf_oitemsR m lblk P ks (a + 56) (ka + 8) n' D2 F2
   end.
 
-(* pj_fshapeR (PRH_Reader.v:166) with the order list: the slots' list, then kids, keys, str *)
+(* pj_fshapeR (PRH_Reader.v:171) with the order list: the slots' list, then kids, keys, str *)
 Definition pj_oshapeR (m : word -> option byte) (lblk : Z -> Z -> Prop)
     (Pi : bool -> Z -> Z -> Z -> list (Z * Z) -> list (Z * Z) -> Prop) (p : Z) (D F : list (Z * Z)) : Prop :=
   NoDup D /\ pj_apartR D p /\
@@ -59,7 +60,7 @@ Definition pj_oshapeR (m : word -> option byte) (lblk : Z -> Z -> Prop)
     Permutation D (Ds ++ Dk ++ Dy ++ Di) /\
     Pi ks kids keys n Di Fi /\ F = Fi ++ Dk ++ Dy ++ Ds.
 
-(* pj_fdR (PRH_Reader.v:178) with F, the blocks of D in pj_free's order *)
+(* pj_fdR (PRH_Reader.v:183) with F, the blocks of D in pj_free's order *)
 Fixpoint pj_foR (m : word -> option byte) (lblk : Z -> Z -> Prop) (d : nat) (p : Z) (D F : list (Z * Z))
     {struct d} : Prop :=
   match d with

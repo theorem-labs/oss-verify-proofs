@@ -9,6 +9,8 @@
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgX01.v for image B (fuzz_rate.asan-ubsan) as lib/AU/RtPgX01B.v: the prefix rtx_ to rtxb_, image B's pcs, its free trampoline and shadow-fill entry, its real-frame cells (F from R+0x10 / R+0x60, pp R+0x168, pod R+0x178) and real frame (0x220 bytes), the frame for locals of class 4 (1024 bytes, 128 shadow bytes, the flag pointer word at F+0x3f8, the frame's shadow base in s3), one scope store (hz) in place of three, stated by lib/AU/RtPgSegB.v S_X01. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/AU/RtPgX01B.v for reac-pw/fuzz_role's image B (fuzz_role.asan-ubsan) as lib/AU/RPgX01.v: module paths changed to reac_pw.fuzz_role and the prefix rtxb_ to rx_; role's segment C4 -> the return: two frees from the registers s2 (pod) and s6 (pp), as lib/A/RPgX01.v has them, in place of three (two of them from real-frame cells); one scope store (the role cell's granule 84); F read from the real-frame cell R+0x20 into s7 and the retirement word stored through s10 = F; the real frame is 0x200 bytes; the four events of role's run; image B's pcs, free trampoline 0x524bc and shadow-fill entry 0x54134; stated by lib/AU/RPgHarn.v S_X01 with lib/AU/RPgImgA.v role_himg_B. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_role image B (fuzz_role.asan-ubsan, pinned sha256
    b255d4935da5af137a3967dbe33380ea43be8e78bfe05d1e356e0a2be8a69ff0; every address measured on the unstripped twin
    dc791783f32962615e18a5f5cffae758ba56eb5dc87f70913c3579b101b4406a, same loaded bytes): SEGMENT S_X01 of the walk
@@ -359,7 +361,7 @@ let j := eval vm_compute in (n - 32)%nat in
 assert (H : getr (ms_regs ms) r = nth j ex (Z_to_bv 64 0))
   by (apply (rx_reg_ext segs (Ereg rg ex) ss ms Hh rg ex r j HS eq_refl); vm_compute; reflexivity) end end.
 (* the flag-store run (YCbq.v aj_flag_store), applied with its sixteen journal arguments STK .. pos Q. The kit's
-   aj_run_flag (YCbq.v:3076) passes fifteen underscores there, one short; that elaborates only where the shifted
+   aj_run_flag (YCbq.v:3080) passes fifteen underscores there, one short; that elaborates only where the shifted
    argument happens to unify, so this file carries the full count. *)
 Ltac rx_run_flag HS HJ HL Hsegs ML Hwx HASF FFL :=
 lazymatch type of HS with st_ok ?segs ?E ?ss (restrict (w_H ?W) ?ms) =>

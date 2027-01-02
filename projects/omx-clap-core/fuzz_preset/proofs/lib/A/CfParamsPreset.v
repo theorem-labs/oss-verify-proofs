@@ -1,15 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's CfParams for the shared event-free allocator instance (YGcfNames.v).
    PER-UNIT file, not in the shared set. A Definition, NOT an exported Instance, for the same reason as
    CfImg_A (lib/A/CfImgA.v): a consumer names it, so inference can never pick another unit's parameters.
    Values and where each comes from:
    - cf_malloc_max = 2 ^ 28 + 2 ^ 27 = 402,653,184, an ADMISSION bound (the call premise 0 <= n < cf_malloc_max,
-     YG0dcf.v:162; no model arm refuses above it). Preset's largest request is tx_put's realloc, at most 112 * n - 106,
+     YG0dcf.v:164; no model arm refuses above it). Preset's largest request is tx_put's realloc, at most 112 * n - 106,
      352,321,430 at a 3 MiB input (released PackFit.v pf_NMAX; SlotSizes.v), above cgif's MALLOC_MAX = 2 ^ 28.
      It is at or below 505,274,410, the largest size a Theorem Labs lane's widened Allocate walk runs at the model's room 2 ^ 30
-     (VM_HEAD, YG0n.v:542; a Theorem Labs lane 14:47Z, a Theorem Labs lane 15:06Z). It was 2 ^ 29 - 2 ^ 20 before 2026-10-29 15:1xZ.
+     (VM_HEAD, YG0n.v:563; a Theorem Labs lane 14:47Z, a Theorem Labs lane 15:06Z). It was 2 ^ 29 - 2 ^ 20 before 2026-10-29 15:1xZ.
      WHY A SMALLER VALUE IS SAFE: each calling walk must PROVE its site's 0 <= n < cf_malloc_max; a too-small value
      can only make a walk fail to build, never make a statement false, and no top-level statement mentions it.
      Census of every allocation site (a Theorem Labs lane, the internal working note, not in this delivery):

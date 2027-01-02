@@ -38,6 +38,8 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 1860 of its 1907 lines of code are new or changed and 406 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): segment S09 of the walk of
    the test harness's entry function LLVMFuzzerTestOneInput (0x84d34), file group _s18: from the cut K854a0
    (0x854a0) to the cut K8559c (0x8559c), the statement lt_seg_S09_stmt of LLVMFuzzerTestOneInput_defs.v:
@@ -263,6 +265,8 @@ intros cx c m o v Hin. unfold LT_L in Hin.
 repeat (destruct Hin as [Hin|Hin]; [injection Hin as <- _; lia|]). destruct Hin.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s9M_agree : forall cx ly S W regs mem md k acc o o' c m ly2 S2 W2 regs2 mem2 md2,
   lt_base B MT cx -> s9M cx ly S W regs mem md k acc o c m ->
   s9J cx ly2 S2 W2 mem2 md2 k ->

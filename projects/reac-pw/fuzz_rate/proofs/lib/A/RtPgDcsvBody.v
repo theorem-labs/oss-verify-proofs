@@ -371,6 +371,8 @@ Hypothesis LAWS : AR_laws rsegs B.
 Hypothesis IMG : rate_A_img_facts rsegs B.
 (* dc_core holds again after a pass that keeps the state, the world and the registers the tail reads, writes only
    tmp, cell and the stack below R, and leaves in tmp the prefix of i' passes *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma dc_carry : forall (c : dcx) (i i' : nat) pos (fq fq' : YK11.FPState) S1 W1 regs1 mem1 md1 regs2 mem2 md2,
   @dc_pre fx rc SK B c -> @dc_core fx rc SK B c i pos fq S1 W1 regs1 mem1 md1 ->
   (i' <= 3)%nat -> rt_fxk [10] fx fq' ->
@@ -1222,6 +1224,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 Hypothesis RT : dc_rt B MT.
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem dc_body : dc_body_stmt B.
 Proof using RT.
   unfold dc_body_stmt.

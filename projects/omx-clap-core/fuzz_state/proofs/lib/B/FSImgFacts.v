@@ -1,4 +1,9 @@
-(* fuzz_state obligation A20 for build B (fs.asan-ubsan): fs_img_facts (lib/B/FSH_Rt.v:76, the lib/A/FSH_Gen.v:583
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
+(* fuzz_state obligation A20 for build B (fs.asan-ubsan): fs_img_facts (lib/B/FSH_Rt.v:76, the lib/A/FSH_Gen.v:588
    fs_img_facts_at at B's numerals) for the start-up record TfibBU (lib/B/YD2l.v:16). rule 24: no function proved (an
    image-fact lemma about the start-up record; no program function is walked).
    Every value is computed from the generated image (images/AsanUbsan.v, through seg_rom) and from the constant cells AR
@@ -12,14 +17,14 @@
    - lib/B's image files and constants: YF0m (Tfib_* cells and ranges, TFIB_ERRNO), YB13.tfib_rom0 over
      AsanUbsan_seg_bytes_000, YD1o, YD1k, YE36, YE3h; FS_RLO / FS_RHI / FS_GOT_canary / FS_canary (lib/B/FSH_Base.v),
      FS_RO_STRS / FS_SN_FMTS (lib/B/FSH_Rt.v), FS_PSTAT_FP (lib/B/FSPstat.v);
-   - the owned-ROM threshold is 0x9f000, B's own bound (lib/B/YE3h.v:1350 tfib_rom_low: in_rom a -> 0 <= a < 0x9f000),
+   - the owned-ROM threshold is 0x9f000, B's own bound (lib/B/YE3h.v:1355 tfib_rom_low: in_rom a -> 0 <= a < 0x9f000),
      not fm's 0x99000: every owned static range below it lies in load segment 0 and each of its bytes is pinned to the
      image byte by a Tfib_const_abs cell (fsi_roO_chk);
    - fs states rom_view as one predicate over every in_rom byte (Reusable/YG0d.v:390); fsi_rom_view joins fm's two
      halves: a non-owned byte by arodata_okP (errno is above every in_rom byte), an owned byte by fsi_rom_viewO;
    - the pstat conjunct of fs_img_facts_at (fm's FmB third bullet): fsi_pstat_chk over FS_PSTAT_FP;
-   - fs's cstr_ok (FSH_Gen.v:300) bounds p + len + 1 by alloc_ceiling and len by 2 ^ 32; the home is str_homeA_at with
-     U = [] (FSH_Gen.v:349), whose read-only arm is fm's str_homeA right arm.
+   - fs's cstr_ok (FSH_Gen.v:305) bounds p + len + 1 by alloc_ceiling and len by 2 ^ 32; the home is str_homeA_at with
+     U = [] (FSH_Gen.v:354), whose read-only arm is fm's str_homeA right arm.
    The soundness lemmas are stated over a cell list and a range list, so no proof term destructs a computation over
    the constant lists themselves (as in fm). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

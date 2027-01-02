@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/past_nul.v, with its module names changed; 711 of its 786 lines of code are new or changed and 556 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_as_written.v; 288 of its 319 lines of code are new or changed and 755 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/SlotStepG.v, with its addresses changed; 266 of its 333 lines of code are new or changed and 252 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -159,22 +161,22 @@ Proof.
   intros q k _ Hq. exact (ub_keep B API L A mem md A' HM UK q k Hq).
 Qed.
 
-Lemma ro_munch : forall W m m', ro_agree (ms_segs B) m -> lib.Lib.Frame.munch W m m' ->
-  (forall a, 0 <= a < 2 ^ 64 -> ~ lib.Lib.Frame.outside W a -> lib.Lib.Mem.ro_addr (ms_segs B) (Z_to_bv 64 a) = false) ->
+Lemma ro_munch : forall W m m', ro_agree (ms_segs B) m -> OSSVerify.Common.Lib.Frame.munch W m m' ->
+  (forall a, 0 <= a < 2 ^ 64 -> ~ OSSVerify.Common.Lib.Frame.outside W a -> OSSVerify.Common.Lib.Mem.ro_addr (ms_segs B) (Z_to_bv 64 a) = false) ->
   ro_agree (ms_segs B) m'.
 Proof.
   intros W m m' H HM HW a Ha. destruct (kb_outside_dec W (bv_unsigned a)) as [Ho|Ho].
-  - pose proof (H a Ha) as E. unfold lib.Lib.Mem.mrd in *. rewrite (HM a Ho). exact E.
+  - pose proof (H a Ha) as E. unfold OSSVerify.Common.Lib.Mem.mrd in *. rewrite (HM a Ho). exact E.
   - exfalso. pose proof (bv_unsigned_in_range 64 a) as Hr. change (bv_modulus 64) with (2 ^ 64) in Hr.
-    pose proof (HW (bv_unsigned a) Hr Ho) as E. rewrite lib.Lib.Step.Z_to_bv_lit_self in E. congruence.
+    pose proof (HW (bv_unsigned a) Hr Ho) as E. rewrite OSSVerify.Common.Lib.Step.Z_to_bv_lit_self in E. congruence.
 Qed.
 
 (* A segment that writes only the stack below the frame. *)
 Lemma pd_A : slot_env B API ->
   forall regs0 L0 A0 mem0 md0 pl cnt0 b L A regs mem md lenw Lam peak cnt bnd bd pt text regs' mem' W,
   pd B API regs0 L0 A0 mem0 md0 pl cnt0 b L A regs mem md lenw Lam peak cnt bnd bd pt text ->
-  lib.Lib.Frame.munch W mem mem' -> lib.Lib.Frame.wmono rsegs mem mem' ->
-  (forall x, ~ (spZ regs0 - SLOT_STACK <= x < spZ regs0 - 48) -> lib.Lib.Frame.outside W x) ->
+  OSSVerify.Common.Lib.Frame.munch W mem mem' -> OSSVerify.Common.Lib.Frame.wmono rsegs mem mem' ->
+  (forall x, ~ (spZ regs0 - SLOT_STACK <= x < spZ regs0 - 48) -> OSSVerify.Common.Lib.Frame.outside W x) ->
   getr regs' 2 = Z_to_bv 64 (spZ regs0 - 48) ->
   (forall k, k = 3 \/ k = 4 \/ 20 <= k <= 27 -> getr regs' (Z_to_bv 5 k) = getr regs0 (Z_to_bv 5 k)) ->
   ro_agree (ms_segs B) mem' ->
@@ -187,7 +189,7 @@ Proof.
   pose proof SP as (_ & Hlo & Hhi & _). pose proof alloc_ceiling_val. pose proof alloc_ceiling_lt.
   pose proof (slot_img_low B API ENV) as [ILi _]. pose proof ENV as (SEG & _).
   unfold SLOT_STACK in *.
-  assert (LOW : forall x, 0 <= x < alloc_ceiling -> lib.Lib.Frame.outside W x) by (intros x Hx; apply HW; lia).
+  assert (LOW : forall x, 0 <= x < alloc_ceiling -> OSSVerify.Common.Lib.Frame.outside W x) by (intros x Hx; apply HW; lia).
   assert (KP : keeps B L A mem mem' 0).
   { intros a k i Hin _ Hi. destruct (HsKindB.block_low B API L A mem md a k i HM Hin Hi).
     apply (HsKindB.mbyte_munch _ W mem mem'); [exact MU | lia | apply LOW; lia]. }
@@ -232,10 +234,10 @@ Proof.
   { rewrite <- Ept. unfold blocks. apply in_map_iff. exists (pt, slot_nn pl + 1). split; [reflexivity | exact Hpt]. }
   destruct (slack_of B API BS L A mem md text (slot_nn pl + 1) HM HinT ltac:(lia)) as (slack & BS1 & Hsl).
   pose proof (Z.mod_pos_bound (- (text + (slot_nn pl + 1))) 8 ltac:(lia)) as Hsr.
-  assert (BYS : lib.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
+  assert (BYS : OSSVerify.Common.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
   { replace (slot_db pl ++ Z_to_bv 8 0 :: slack) with ((slot_db pl ++ [Z_to_bv 8 0]) ++ slack)
       by (rewrite <- app_assoc; reflexivity).
-    apply lib.Lib.Mem.bytes_at_app. split; [exact BYT|].
+    apply OSSVerify.Common.Lib.Mem.bytes_at_app. split; [exact BYT|].
     replace (text + Z.of_nat (length (slot_db pl ++ [Z_to_bv 8 0]))) with (text + (slot_nn pl + 1))
       by (rewrite length_app, Nat2Z.inj_add, Hdl; cbn [length Z.of_nat]; lia).
     exact BS1. }
@@ -277,8 +279,8 @@ Proof.
   assert (Hsp' : bv_unsigned (getr regs' 2) = spZ regs0 - 48)
     by exact (eq_trans (f_equal bv_unsigned (RP 2 ltac:(unfold callee_saved; lia))) Hsp).
   destruct FR' as ((_ & BY0) & _).
-  cbn [slot_cells lib.Lib.Cells.cells_bytes lib.Lib.Cells.cbytes] in BY0.
-  apply lib.Lib.Mem.bytes_at_app in BY0 as (BYL & _).
+  cbn [slot_cells OSSVerify.Common.Lib.Cells.cells_bytes OSSVerify.Common.Lib.Cells.cbytes] in BY0.
+  apply OSSVerify.Common.Lib.Mem.bytes_at_app in BY0 as (BYL & _).
   destruct (Z.eq_dec bd 0) as [Hb0|Hb0].
   - (* null result: sE0, check_3 inside *)
     assert (Ln : lenw = Z_to_bv 64 (2 ^ 64 - 1) /\ Lam = []).
@@ -308,7 +310,7 @@ Proof.
       split.
       { apply (pd_A ENV regs0 L0 A0 mem0 md0 pl cnt0 b L' A' regs' mem' md' _ [] peak cnt bnd bd pt text regs2 m3
           [(bv_unsigned (getr regs' 2) - 16, bv_unsigned (getr regs' 2))] PD' MU WM).
-        - intros x Hx. rewrite Hsp'. cbn [lib.Lib.Frame.outside]. split; [unfold SLOT_STACK in Hx; lia | exact I].
+        - intros x Hx. rewrite Hsp'. cbn [OSSVerify.Common.Lib.Frame.outside]. split; [unfold SLOT_STACK in Hx; lia | exact I].
         - rewrite HG. exact R2'.
         - intros k Hk. rewrite (KK k Hk). exact (RS' k Hk).
         - apply (ro_munch _ mem' m3 RA2 MU). intros a Ha Ho. rewrite SEG. apply sa_ro_hi.

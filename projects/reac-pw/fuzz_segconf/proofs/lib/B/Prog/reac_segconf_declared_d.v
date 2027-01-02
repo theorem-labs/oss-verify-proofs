@@ -113,7 +113,7 @@ Variable B : asyms.
 Variables STK RLO RHI GOTW GUARD : Z.
 (* the final result and table of the model *)
 Definition dc_res (c : dcx) : Z * list (list Z * Z) := r_declared (x_rc c) (x_tb c) (x_max c).
-(* reac_segconf_declared_contract's premises (reac_segconf_declared_c.v:146-153) over the context *)
+(* reac_segconf_declared_contract's premises (reac_segconf_declared_c.v:148-155) over the context *)
 Record dc_pre (c : dcx) : Prop := mkDCPre {
   cp_afn : afn_pre SEGS B STK (x_ly c) (x_S c) (x_W c) (x_regs c) (x_mem c) (x_md c) (x_ch c);
   cp_rod : arodata_okP SEGS RLO RHI B (rdW (x_W c) (x_mem c));
@@ -129,7 +129,7 @@ Record dc_pre (c : dcx) : Prop := mkDCPre {
     (x_rc c) (x_tb c) GOTW GUARD;
   cp_room : sa_room (x_S c);
   cp_nev : st_nev (x_S c) + EV_reac_segconf_declared <= EV_MAX }.
-(* the footprint and the post, as the contract states them (reac_segconf_declared_c.v:154-162) *)
+(* the footprint and the post, as the contract states them (reac_segconf_declared_c.v:156-164) *)
 Definition dc_FP (c : dcx) : list (Z * Z) := declared_W (x_tab c) (x_n c) (x_tb c) (snd (dc_res c)).
 Definition dc_Q (c : dcx) : alayout -> astate -> world SEGS -> bvmap 5 word -> (word -> option byte) -> Model -> Prop :=
 fun ly' S' W' regs' mem' md' =>

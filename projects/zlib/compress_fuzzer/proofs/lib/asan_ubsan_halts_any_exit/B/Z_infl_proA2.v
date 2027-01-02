@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/B/R_qdrain.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 45 of its 59 lines of code are new or changed and 416 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -13,6 +15,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit Z_infl_defsA Z_infl_proA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -39,7 +42,7 @@ Lemma ipro_wB : forall (usp spb Fr S flush : Z) (jh js j560 : list byte)
                (wz S) (wz flush) s5 (wz SHB) s10 s8 (wz (shad Fr)) s7 (wz (-2)) (wz Fr) t3 t4 t5 t6)
              F (wz IPRO_B) fc None m' (seg_rom bsegs)
       /\ munch [(Fr, Fr + 24); (shad Fr, shad Fr + 8); (spb + 560, spb + 568)] m m' /\ wmono bsegs m m' /\ mem_inv bsegs m'
-      /\ rw_cells bsegs m' Fr [C8 (wz 1102416563); C8 (wz 0x16f81); C8 (wz ZA_INFLATE)] (* the 1.4 B frame descriptor (the keystone's ifake), not the dry relocation's 0x14ff4 *) /\ rw_cells bsegs m' (shad Fr) ifake_sh
+      /\ rw_cells bsegs m' Fr [C8 (wz 1102416563); C8 (wz 0x16f81); C8 (wz ZA_INFLATE)] (* the frame descriptor, as in ifake of Z_infl_defsA *) /\ rw_cells bsegs m' (shad Fr) ifake_sh
       /\ rw_cells bsegs m' (spb + 560) [C8 (wz Fr)])
     (MS (mkR (wz IPRO_RA1) (wz spb) gp tp t0 t1 t2 (wz usp) (wz spb) (wz Fr) a1 a2 a3 a4 a5 a6 a7
              (wz S) (wz flush) s5 (wz SHB) s10 s8 s4 s7 s6 s11 t3 t4 t5 t6) F (ret_pc (wz IPRO_RA1)) fc None m (seg_rom bsegs)).

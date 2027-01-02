@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module paths and module names changed; 474 of its 523 lines of code are new or changed and 879 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move):
    the composition re-fit to the text on this base (lib/A/PRH_FnCheck.v tcheck_round_trip_specX): its conclusion is at
    the step relation YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf, and it takes the new entry premise `(length rp_os <= 4)%nat`
@@ -91,7 +92,7 @@
        first object conjunct (PRH_Reader.v:247) via crtb_n48_keep and Crt102Glue.crt_copy_cap_of_ncap48. Both goals are deleted there.
      CLOSED at T3's re-fit (pins102 rc=0 wall=480, log
        the internal file zf-fuzz-preset.build-20261030T074850Z.log): crt_B_open_t3_O1. crt102b_seg_T3 : STMT_X -> STMT_W ->
-       STMT_U (Crt102B_T3.v:239) is Qed, with no Abort / admit / Axiom in the five files; its waits closed by the callee
+       STMT_U (Crt102B_T3.v:253) is Qed, with no Abort / admit / Axiom in the five files; its waits closed by the callee
        texts' own clauses (tpj_string_specX `cnt <> fail -> a <> 0`, PRH_FnPj.v:1275; tpj_set_specX's window clause,
        :1046; tpj_set's result free order, :1104 / :1156).
      NOT THE SAME OBLIGATION, BUT A CHAIN: crt_B_open_copy_fo (CRT_B_GOAL_COPY_FO: copy's free order after rtt1, for
@@ -100,7 +101,7 @@
        ordered entry premise reads; T3's W field crt_at_W_B_copy_fo (after pj_set, for crt_tree_J, RHS
        PresetReqAt.fo crt_tree_J) is produced from tpj_set's post and so CONSUMES the U field (T3U crt3U_fo0_keep,
        framed U -> S). THE BRIDGE between the two spellings is in the composition at T2's re-fit, provable from what the
-       cut carries, with no text change: Crt102B_RRT.crtb_fo_of_frees (:781-790) rewrites the pj_frees
+       cut carries, with no text change: Crt102B_RRT.crtb_fo_of_frees (:782-791) rewrites the pj_frees
        form to fo t by PresetFreeFo.pj_frees_wdoc_t ReaderRes.jr_strtod t false (Spec/PresetFreeFo.v
        75c11ade43e4) under pj_wf ReaderRes.jr_strtod t, which it takes from Crt102Model.cm_in_wf x t HIN (:1842), and
        crt_at_U_B_copy_fo is built from that at :1439. The A' twin is Crt102Arms.arms_fo_of_frees.

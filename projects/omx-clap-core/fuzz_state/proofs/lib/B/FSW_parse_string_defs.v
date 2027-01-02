@@ -5,7 +5,7 @@
    rule 24: proves no function (kind: walk definitions; the walk's rule-24 line is in lib/B/FSW_parse_string.v).
 
    TEMPLATES. The definitions and lemma names are image A's walk, a working branch
-   lib/A/FSW_parse_string.v :89-115 (addresses, frame, Section W), :117-162 (pstr_frame_at, pstr_call_facts,
+   lib/A/FSW_parse_string.v :89-115 (addresses, frame, Section W), :119-164 (pstr_frame_at, pstr_call_facts,
    pstr_ret_facts), :163-264 (the shadow lemmas), :372-445 (memory and register readers), :705-720 (pstr_shx),
    :1146-1147 (ps2_req) and :1259-1267 (ps2_img_hi). The B values are read off the B listing (a Theorem Labs lane's
    parse_string.B.s, 386 four-byte instructions 0x85534 .. 0x85b3c) and checked against the bespoke B proof,

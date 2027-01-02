@@ -21,20 +21,6 @@ Definition DREL_zdc3_stmt : Prop :=
   DREL (fst r_a) x' /\ zr_strm (snd r_a) = dz_z x'
   /\ consumed = zr_consumed (snd r_a) /\ bs = zr_output (snd r_a) /\ rc = zr_rc (snd r_a).
 
-(* the 0 / 4 half is compress's *)
-Lemma DREL_zdc3_of : (forall s_a inp x aout, DREL s_a x -> dcall_wf (mkZCall inp aout (dz_z x)) ->
-    let r_a := deflate_m s_a (mkZCall inp aout (dz_z x)) Z_FULL_FLUSH in
-    let '(x', consumed, bs, rc) := zdc_deflate inp x aout Z_FULL_FLUSH in
-    DREL (fst r_a) x' /\ zr_strm (snd r_a) = dz_z x'
-    /\ consumed = zr_consumed (snd r_a) /\ bs = zr_output (snd r_a) /\ rc = zr_rc (snd r_a)) ->
-  DREL_zdc3_stmt.
-Proof.
-  intros H3. unfold DREL_zdc3_stmt. intros s_a inp x aout flush DR Hz [F|[F|F]].
-  - exact (DREL_zdc s_a inp x aout flush DR Hz (or_introl F)).
-  - exact (DREL_zdc s_a inp x aout flush DR Hz (or_intror F)).
-  - subst flush. exact (H3 s_a inp x aout DR Hz).
-Qed.
-
 Section PURE_D3.
   Hypothesis DRZ3 : DREL_zdc3_stmt.
   Variables (sa : deflate_state) (inp : list Z) (x : dstream) (ao flush : Z).

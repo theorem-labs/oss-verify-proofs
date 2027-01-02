@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma LFIX_LFIXa, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith.
 From Stdlib Require Import NArith.
 From Stdlib Require Import List.
@@ -160,8 +161,6 @@ Section L1.
   Definition LFIXa (R : bvmap 5 word) : Prop :=
     getr R 2 = zw (cv_sp v - INF_FRAME) /\ getr R 8 = zw (cv_S v) /\ getr R 18 = zw (cv_ZP v)
     /\ getr R 1 = zw 16209 /\ getr R 3 = getr (cv_R0 v) 3 /\ getr R 4 = getr (cv_R0 v) 4.
-  Lemma LFIX_LFIXa : forall R, LFIX v R -> LFIXa R.
-  Proof. intros R HF. unfold LFIX in HF. destruct HF as (G2 & G27 & G13 & G8 & G11 & G1 & G3 & G4). unfold LFIXa. repeat split; assumption. Qed.
   Ltac open_fixa HF :=
     let X := fresh in pose proof HF as X; unfold LFIXa, INF_FRAME in X;
     destruct X as (G2 & G27 & G8 & G1 & G3 & G4).
@@ -1767,4 +1766,3 @@ End Arm.
 End FXG.
 End InflA_Lenlens4.
 Export InflA_Lenlens4.
-

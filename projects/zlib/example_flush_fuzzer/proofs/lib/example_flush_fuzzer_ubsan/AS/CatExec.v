@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0h.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-12, 16-16, 32-110, 151-158, 179-182, 339-342, 408-411, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas rdn_wbytes_out, skipn_nth and total_arg_bytes_cons, which no proof
+   uses, are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -79,18 +81,6 @@ Proof.
   intros x Hx. apply wbytes_below; [exact Hnw|lia].
 Qed.
 
-Lemma rdn_wbytes_out : forall segs bs m (addr a : word) n,
-  (bv_unsigned a + Z.of_nat n <= bv_unsigned addr
-   \/ bv_unsigned addr + Z.of_nat (length bs) <= bv_unsigned a)%Z ->
-  (bv_unsigned a + Z.of_nat n <= 2^64)%Z ->
-  (bv_unsigned addr + Z.of_nat (length bs) <= 2^64)%Z ->
-  rdn segs (wbytes m addr bs) a n = rdn segs m a n.
-Proof.
-  intros segs bs m addr a n [Hb|Hd] Hnw Hnw'.
-  - apply rdn_wbytes_below; [exact Hb | exact Hnw'].
-  - apply rdn_wbytes_disjoint; [exact Hd | exact Hnw].
-Qed.
-
 Lemma length_Z_to_le_bytes : forall n z, length (Z_to_le_bytes n z) = n.
 Proof.
   induction n as [|n IH]; intro z; [reflexivity|].
@@ -106,43 +96,6 @@ Proof.
   induction bs as [|b rest IH]; intros m addr; [reflexivity|].
   cbn [write_to_mem wbytes]. apply IH.
 Qed.
-
-
-
-
-
-
-Lemma skipn_nth : forall {A : Type} (l : list A) k d, (k < length l)%nat ->
-  skipn k l = nth k l d :: skipn (S k) l.
-Proof.
-  induction l as [|x xs IH]; intros k d Hk; [cbn in Hk; lia|].
-  destruct k as [|k']; [reflexivity|].
-  cbn [skipn nth]. apply IH. cbn in Hk; lia.
-Qed.
-
-
-
-
-Lemma total_arg_bytes_cons : forall s l,
-  total_arg_bytes_nat (s :: l) = (length s + 1 + total_arg_bytes_nat l)%nat.
-Proof. reflexivity. Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 Definition byte_at (s : list byte) (k : nat) : byte :=
   nth k (s ++ [Z_to_bv 8 0]) (Z_to_bv 8 0).

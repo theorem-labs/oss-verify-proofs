@@ -1,27 +1,31 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/IK/ZTac.v, SHA-256
+   691e2f4a17cd0214272ad1c839050fcdc0d88f10585abf88f632bc621678cddb; names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require Export ZStep ZMem ZPrune.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require StoreOkAnd2More.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_Files. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_Files.ShapeAlg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.IK Require ZStepAnd3More ZPrune.
+Export ZStepAnd3More.ZStep ZStepAnd3More.ZMem ZPrune.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
-
-
-Lemma mod_neg_u64 : forall e, 0 < e <= 18446744073709551616 -> (- e) mod 18446744073709551616 = 18446744073709551616 - e.
-Proof.
-  intros e He. rewrite <- (Z.mod_add _ 1) by lia.
-  replace (- e + 1 * 18446744073709551616) with (18446744073709551616 - e) by lia.
-  apply Z.mod_small. lia.
-Qed.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 Lemma swrap64_small : forall z, - 9223372036854775808 <= z < 9223372036854775808 -> bv_swrap 64 z = z.
 Proof.
@@ -43,16 +47,10 @@ Lemma zsub_fold : forall x a, x - a = x + (- a). Proof. intros; lia. Qed.
 
 End FXG.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
-Ltac zlia0 :=
-  repeat match goal with
-         | H : context [Z.modulo _ _] |- _ => clear H
-         | H : context [Z.div _ _] |- _ => clear H
-         end;
-  lia.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 
@@ -69,13 +67,7 @@ with is_pos_head p :=
   | xO _ => idtac
   | xI _ => idtac
   end.
-Ltac is_closed_pos p :=
-  lazymatch p with
-  | xH => idtac
-  | xO ?q => is_closed_pos q
-  | xI ?q => is_closed_pos q
-  end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac is_zlit_b t :=
@@ -83,7 +75,7 @@ Ltac is_zlit_b t :=
   | _ => let _ := match t with _ => is_zlit t end in constr:(true)
   | _ => constr:(false)
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zbase_off t :=
@@ -100,13 +92,13 @@ Ltac zbase_off t :=
       end
   | _ => lazymatch is_zlit_b t with true => constr:((0, t)) | false => constr:((t, 0)) end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zsame_base A a :=
   lazymatch zbase_off A with (?b, _) =>
   lazymatch zbase_off a with (?b', _) => constr_eq b b' end end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zle_false p q :=
@@ -132,11 +124,11 @@ Ltac zff G :=
 Ltac zfastfail := tryif (lazymatch goal with |- ?G => zff G end) then fail else idtac.
 Ltac zlia_lib := zfastfail; zlia_core.
 Ltac zlia := zlia_lib.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac lia ::= zlia_core.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 End FXG.
@@ -185,7 +177,7 @@ Ltac zfold_step :=
   | |- context [0 + ?x] => rewrite (zadd_0_l' x)
   end.
 Ltac zfold := repeat zfold_step.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 End FXG.
@@ -202,7 +194,7 @@ Ltac znorm_consts :=
   repeat match goal with
   | |- context [@bv_unsigned ?n ?i] => lazymatch i with @BV _ _ _ => zc_u n i end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac znorm_tree :=
@@ -213,7 +205,7 @@ Ltac znorm_tree :=
       tryif is_var Rb then idtac else cbv beta iota delta [zget tget]
   | |- _ => try (cbv beta iota delta [zget tget])
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zrefold_getl :=
@@ -230,7 +222,7 @@ Ltac zbase :=
   | H : zget_l ?Rb ?l ?k = _ |- context [zget_l ?Rb ?l ?k] => rewrite H
   | H : zget ?Rb ?k = _ |- context [zget ?Rb ?k] => rewrite H
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac list_is_explicit l :=
@@ -250,11 +242,11 @@ Ltac zdedup :=
       end
   | |- _ => idtac
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac znorm_pre := cbv beta delta [zrd_l wb].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zbig_list L :=
@@ -267,7 +259,7 @@ Ltac zgoal_list :=
   | |- context [zrd_l _ ?L _] => L
   | |- context [zget_l _ ?L _] => L
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zwith_list_hidden tac :=
@@ -277,7 +269,7 @@ Ltac zwith_list_hidden tac :=
     let k := fresh "zL" in
     set (k := L) in |- *; tac; subst k
   | tac ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zwith_tail_hidden tac :=
@@ -304,20 +296,19 @@ Ltac znorm :=
   znorm_tree2; zbase;
   zwith_tail_hidden zfold;
   zdedup.
-Ltac znorm_full := znorm_pre; znorm_consts; znorm_tree; zbase; zfold; zdedup.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zpc_lit :=
   lazymatch goal with
   | |- realizes _ (zcfg _ ?pc _ _ _) _ => first [ is_zlit pc | fail 1 "pc is not a literal:" pc ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 End FXG.
 Ltac zrdn_norm := znorm.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zlen_fold_closed :=
@@ -335,7 +326,7 @@ Ltac zlen_norm :=
       zlen_fold_closed
   | |- _ => idtac
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 End FXG.
@@ -346,7 +337,7 @@ Ltac zfact_exact :=
   | |- mem_u16 ?segs ?M ?A _ => match goal with H : mem_u16 segs M A _ |- _ => exact H end
   | |- mem_u8 ?segs ?M ?A _ => match goal with H : mem_u8 segs M A _ |- _ => exact H end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zread_solve :=
@@ -390,7 +381,7 @@ Ltac zread_solve :=
       end
     | fail 1 "zread_solve: no memory fact covers" A n ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 End FXG.
@@ -410,7 +401,7 @@ Ltac zstore_ok_solve :=
       end
     | fail 1 "zstore_ok_solve: no mem_wr fact covers" A k ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zdisj_general := unfold zdisj; zlen_norm; zlia.
@@ -440,34 +431,16 @@ Ltac zdisj_tac :=
       end
   | |- _ => zdisj_general
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
-Ltac zlookup lc k :=
-  let v := eval cbn in (alookup lc k) in
-  lazymatch v with
-  | Some ?x => x
-  | alookup ?l' k => lazymatch goal with H : alookup l' k = Some ?x |- _ => x end
-  end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
-Ltac zpre :=
-  cbn [alookup Pos.eqb];
-  first [ assumption | reflexivity | lia | idtac ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
-Ltac zmem_wr_solve :=
-  first
-  [ match goal with
-    | H : mem_wr ?segs ?M ?a _ |- mem_wr ?segs ?M ?A _ => zsame_base A a; apply (mem_wr_sub _ _ _ _ _ _ H); zlia
-    end
-  | match goal with
-    | H : mem_wr ?segs ?M ?a _ |- mem_wr ?segs ?M ?A _ =>
-        tryif zsame_base A a then fail else idtac; apply (mem_wr_sub _ _ _ _ _ _ H); zlia
-    end ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zmem_transport M a bs :=
@@ -505,7 +478,7 @@ Ltac zmem_post :=
       set (Mn := wbytes M (w64 a) bs) in *;
       clearbody Mn; try clear M
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 Create Rewrite HintDb zmodel.
@@ -513,14 +486,14 @@ End FXG.
 #[export] Hint Rewrite m_fds_with_fds m_halted_with_fds m_fs_with_fds m_vmmaps_with_fds m_tid_with_fds m_stdin_with_fds : zmodel.
 Ltac zmd := autorewrite with model zmodel.
 Ltac zhalted := first [ assumption | reflexivity | zmd; first [assumption | reflexivity] ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zap4 L F E D := eapply L; [exact F | exact E | exact D | zhalted | ..].
 Ltac zap_st L F E D := eapply L; [exact F | exact E | exact D | zhalted | znorm; reflexivity | znorm; zstore_ok_solve |].
 Ltac zcbv_iota := cbv iota.
 Ltac zexact H := exact H.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zstep_with F E D :=
@@ -588,7 +561,7 @@ Tactic Notation "zstep" tactic0(fd) :=
   let pc := zpc in fd pc zstep_with.
 Tactic Notation "zsteps" tactic0(fd) :=
   repeat (let pc := zpc in fd pc zstep_with).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Tactic Notation "zsteps_to" tactic0(fd) constr(stop) :=
@@ -597,7 +570,7 @@ Tactic Notation "zsteps_to" tactic0(fd) constr(stop) :=
           | stop => fail
           | _ => fd pc zstep_with
           end).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 Lemma zu_branch_b : forall (b : bool) segs pc Rb l M MD T w c rs1 rs2 (imm : bv 13),
@@ -633,7 +606,7 @@ Ltac zbr_with bv F E D :=
   end.
 Tactic Notation "zbr" tactic0(fd) constr(bv) :=
   let pc := zpc in fd pc ltac:(fun F E D => zbr_with bv F E D).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zcase_with F E D :=
@@ -652,7 +625,7 @@ Ltac zcase_with F E D :=
   end.
 Tactic Notation "zcase" tactic0(fd) :=
   let pc := zpc in fd pc zcase_with.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 
 End FXG.
@@ -660,7 +633,7 @@ Ltac zecall_with F E D :=
   eapply zu_ecall; [exact F | exact E | zhalted |]; znorm.
 Tactic Notation "zecall" tactic0(fd) :=
   let pc := zpc in fd pc zecall_with.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
 
 End FXG.
 Ltac zret_with F E D :=

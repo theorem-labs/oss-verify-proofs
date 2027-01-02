@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AF0x.v, with its module paths and module names changed; 571 of its 675 lines of code are new or changed and 468 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/B/FMW_rd_pre_k.v; 1663 of its 1843 lines of code are new or changed and 495 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 2 comments. *)
 (* lv2_locate_manifest_readings on fm.asan-ubsan (image B, pin ca61e5c9eabc0050): plain_local's loop at 0x8227c
    (lv2_locate.c:48-51, 139-145), the segment statement rd_seg_PL of lib/B/FMW_rd_cuts.v: rd_PL_holds (FMW_rd_top.v's
    SEG_PL). A re-walk of A's lib/A/FMW_rd_pl.v (a working branch) on B's code: B counts q up in s8
@@ -24,7 +26,7 @@
         s8 = d + 1 -> RD_L (sc_next), the guard 0x8200c refuted as at N.
    Memory across a step: pl_win / pl_same (only the callees' stacks and *readings change), pl_com_kept /
    pl_mid_kept / pl_core_kept; across has_prefixed: pl_mid_hp (its journal, fm_img_facts for the strings). The pure
-   model steps are copies of lib/Prog/readings_scan.v:177-310 (that file imports lib/Lib). *)
+   model steps are copies of lib/Prog/readings_scan.v:189-322 (that file imports lib/Lib). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -48,9 +50,11 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-(* ======== pure list and model helpers (lib/Prog/readings_scan.v:177-310, copied: that file imports lib/Lib, whose
+(* ======== pure list and model helpers (lib/Prog/readings_scan.v:189-322, copied: that file imports lib/Lib, whose
    getr / mkst / seg_rom shadow the core's) ======== *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pl_firstn_S : forall (l : list Z) k, (k < length l)%nat -> firstn (S k) l = firstn k l ++ [nth k l 0].
 Proof.
   induction l as [|x l IH]; intros [|k] Hk; cbn in *; try lia; [reflexivity|].

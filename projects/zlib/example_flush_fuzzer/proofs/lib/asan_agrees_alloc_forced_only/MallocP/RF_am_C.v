@@ -1,8 +1,8 @@
-(* reloc-r3 ca64c099af491fb1f2cb9d5d19dbd23f *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: a proof step computes in two equations only, not in all hypotheses; comments
+   that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -237,7 +237,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     assert (TP : conc st tl + 4096 <= conc st p \/ conc st p + 4096 <= conc st tl).
     { destruct (N.eq_dec (fst tl) (fst p)) as [E|NE].
       - rewrite E, Hr in Hrt. assert (rt = r) by congruence. subst rt.
-        assert (NEo : snd tl <> snd p) by (intros E2; assert (tl = p) by (destruct tl, p; cbn in *; congruence); subst tl; rewrite ANone in Har; discriminate).
+        assert (NEo : snd tl <> snd p) by (intros E2; assert (tl = p) by (clear - E E2; destruct tl, p; cbn in *; congruence); subst tl; rewrite ANone in Har; discriminate).
         unfold pgal in SAL. clear - Ct Cp NEo SAL StL E. Z.div_mod_to_equations. lia.
       - destruct (DJ _ _ _ _ Hrt Hr NE); lia. }
     clear RBAt StL RFt DT1 DT23 DT2 St0 St1 LRt RBt RBCt DJ WA WG.

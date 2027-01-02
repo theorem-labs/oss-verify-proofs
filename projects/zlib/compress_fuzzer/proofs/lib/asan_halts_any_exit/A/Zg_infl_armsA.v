@@ -1,7 +1,9 @@
-(* Ported from the 1.3.1 proof onto the 1.4 inflate keystone: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+(* Part of the walks through zlib 1.4's inflate and inflate_table in the build with ASan. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma arm_cpsJg_le, which no proof uses, is taken out; comments are brought
+   up to date. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -16,14 +18,6 @@ Open Scope Z_scope.
 
 Section ARMS.
 Variable RT : rt_sig.
-
-Lemma arm_cpsJg_le : forall flush M PC arm c c', arm_cpsJg RT flush M PC arm c -> c <= c' -> 0 <= c ->
-  arm_cpsJg RT flush M PC arm c'.
-Proof.
-  intros flush M PC arm c c' H LE C0 X w Σ PMc x11 x12 ms FDO MST EF HL XO HS HW HT HP HM HC T cf Hcf Hk.
-  apply (H X w Σ PMc x11 x12 ms FDO MST EF HL XO HS HW HT HP HM ltac:(lia) T cf Hcf).
-  intros cf' (Σ' & ZS & HA'). apply Hk. exists Σ'. split; [exact (za_same_le RT _ _ _ _ ZS LE)| exact HA'].
-Qed.
 
 Record arms_okG (flush : Z) : Prop := mkArmsG {
   aA_HEAD : arm_cpsg RT flush HEAD PC_HEAD (arm_HEAD ivar_ref) 0;

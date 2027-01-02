@@ -1,11 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/zspec/zmodel/ItCovIface.v, SHA-256
+   bd250541c42c436426bdc5b85d782f802237f3628c7e3f8367d3f777bcb07a73; only the library's path; names of files that are
+   joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import Prog ZIface InflateState Inftrees ModelRel InftreesCoverage.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItableModel.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ItCovBits ItCovPre ItCovMath ItCovStep ItCovLoop ItCovMain.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Prog ZIface
+  InflateState Inftrees ItCovMathAnd3More InflateFastAnd2More.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Prog ZIface
+  InflateState OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel.Inftrees
+  ItCovMathAnd3More.ModelRel InflateFastAnd2More.InftreesCoverage.
+Import ItCovMathAnd3More.ItableModel.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require ItCovBits
+  ItCovStep ItCovLoop ItCovMain.
+Import ItCovBits ItCovMathAnd3More.ItCovPre ItCovMathAnd3More.ItCovMath ItCovStep ItCovLoop ItCovMain.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -237,61 +249,6 @@ Section Iface.
   Qed.
 End Iface.
 
-
-Lemma it_step_lens : forall x st,
-  match it_step x st with ItCont st' | ItBreak st' | ItFail st' =>
-    arr_len (t_tbl st') = arr_len (t_tbl st) /\ t_work st' = t_work st end.
-Proof.
-  intros x st. destruct st as [huff sym len next curr drop low used mn0 count tbl work].
-  cbv beta iota zeta delta [it_step t_huff t_sym t_len t_next t_curr t_drop t_low t_used t_min t_count t_tbl t_work].
-  destruct (if arr_get work sym + 1 <? it_match (x_ty x) then (0, arr_get work sym)
-            else if it_match (x_ty x) <=? arr_get work sym
-            then (wrap8 (it_extra (x_ty x) work (arr_get work sym - it_match (x_ty x))), it_base (x_ty x) work (arr_get work sym - it_match (x_ty x)))
-            else (96, 0)) as [here_op here_val].
-  destruct (_ && (len =? x_max x)); cbn [t_tbl t_work]; [split; [apply it_fill_len | reflexivity]|].
-  destruct (_ && negb _); [| cbn [t_tbl t_work]; split; [apply it_fill_len | reflexivity]].
-  destruct (it_not_enough _ _); cbn [t_tbl t_work]; [split; [apply it_fill_len | reflexivity]|].
-  rewrite arr_len_set. split; [apply it_fill_len | reflexivity].
-Qed.
-
-Lemma it_loop_n_lens : forall (n : nat) x st,
-  match it_loop_n x (Z.of_nat n) st with inl st' | inr st' =>
-    arr_len (t_tbl st') = arr_len (t_tbl st) /\ t_work st' = t_work st end.
-Proof.
-  induction n as [|n IH]; intros x st.
-  - unfold it_loop_n. rewrite iterZ_le0 by lia. split; reflexivity.
-  - rewrite it_loop_n_step by lia. replace (Z.of_nat (S n) - 1) with (Z.of_nat n) by lia.
-    pose proof (it_step_lens x st) as SL.
-    destruct (it_step x st) as [st1|st1|st1]; [| exact SL | exact SL].
-    destruct SL as [L1 W1]. pose proof (IH x st1) as IHn.
-    destruct (it_loop_n x (Z.of_nat n) st1) as [st2|st2]; destruct IHn as [L2 W2]; split; congruence.
-Qed.
-
-Theorem inflate_table_lengths : forall ty lens lens_ofs codes tbl table bits work,
-  let r := inflate_table ty lens lens_ofs codes tbl table bits work in
-  arr_len (snd (fst (fst (fst r)))) = arr_len tbl /\ arr_len (snd r) = arr_len work.
-Proof.
-  intros ty lens lens_ofs codes tbl table bits work. cbv zeta. rewrite inflate_table_phases. cbv zeta.
-  pose proof (itm_sort_k_len lens lens_ofs codes (itm_offs (itm_count lens lens_ofs codes)) work) as [_ WL].
-  assert (WE : arr_len (itm_work lens lens_ofs codes (itm_offs (itm_count lens lens_ofs codes)) work) = arr_len work).
-  { rewrite itm_work_eq. exact WL. }
-  destruct (itm_max _ =? 0); [cbn [fst snd]; rewrite !arr_len_set; split; reflexivity|].
-  destruct (itm_reject _ _ _); [cbn [fst snd]; split; reflexivity|].
-  destruct (it_not_enough _ _); [cbn [fst snd]; split; [reflexivity | exact WE]|].
-  rewrite it_loop_is_n.
-  destruct (Z_lt_le_dec codes 0) as [Hc|Hc].
-  - unfold it_loop_n. rewrite iterZ_le0 by lia. cbn [fst snd t_huff t_tbl t_next t_len t_drop t_used t_work itm_st0].
-    destruct (negb _); cbn [fst snd]; [rewrite arr_len_set|]; split; try reflexivity; exact WE.
-  - replace (codes + 1) with (Z.of_nat (Z.to_nat (codes + 1))) by lia.
-    pose proof (it_loop_n_lens (Z.to_nat (codes + 1)) (itm_ctx ty lens lens_ofs table (itm_root bits (itm_max (itm_count lens lens_ofs codes))
-                  (itm_min (itm_count lens lens_ofs codes) (itm_max (itm_count lens lens_ofs codes)))) (itm_max (itm_count lens lens_ofs codes)))
-                  (itm_st0 (itm_min (itm_count lens lens_ofs codes) (itm_max (itm_count lens lens_ofs codes))) table
-                     (itm_root bits (itm_max (itm_count lens lens_ofs codes)) (itm_min (itm_count lens lens_ofs codes) (itm_max (itm_count lens lens_ofs codes))))
-                     (itm_count lens lens_ofs codes) tbl (itm_work lens lens_ofs codes (itm_offs (itm_count lens lens_ofs codes)) work))) as LL.
-    destruct (it_loop_n _ _ _) as [st|st]; unfold itm_st0 in LL; cbn [t_tbl t_work] in LL; destruct LL as [L1 W1]; cbn [fst snd].
-    + destruct (negb _); [rewrite arr_len_set|]; rewrite L1, W1; split; try reflexivity; exact WE.
-    + rewrite L1, W1. split; [reflexivity | exact WE].
-Qed.
 
 Theorem inflate_table_fail_shape : forall ty lens lens_ofs codes tbl table bits work,
   let r := inflate_table ty lens lens_ofs codes tbl table bits work in

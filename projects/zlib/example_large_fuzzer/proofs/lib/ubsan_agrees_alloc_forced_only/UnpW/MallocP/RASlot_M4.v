@@ -1,7 +1,3 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -21,13 +17,12 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require Import CeilWin.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-(* [comment removed for export] *)
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
 Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
 Local Ltac mem_after_store ::= mem_after_store_fast.
 Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
-(* [comment removed for export] *)
 Module DJ.
   Import Ltac2.
   Ltac2 prune_reld () : unit :=
@@ -39,7 +34,6 @@ End DJ.
 Local Ltac dj_prune := ltac2:(DJ.prune_reld1 ()).
 Local Ltac dj_one := first [ Zify.zify; xlia zchecker | sf_unhide; dj_prune; Zify.zify; xlia zchecker | tlia ].
 Local Ltac tslia ::= first [ exact I | repeat lazymatch goal with |- _ /\ _ => split end; first [ exact I | dj_one ] ].
-(* [comment removed for export] *)
 Local Ltac std_lia__ := lia.
 Local Ltac lia := first [std_lia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_lia__].
 Local Ltac std_nia__ := nia.
@@ -108,12 +102,10 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
   { pose proof (round_up_pg_props (req + 20) ltac:(lia)). pose proof (round_up_pg_props (size * c + 16) ltac:(pose proof (Z.mul_nonneg_nonneg size c ltac:(lia) ltac:(lia)); lia)).
     assert (size * c <= 2^18 * 32) by (apply Z.mul_le_mono_nonneg; lia). destruct NDC as [[Ec En]|[LE En]]; rewrite En; lia. }
   cbv beta iota.
-  (* [comment removed for export] *)
   riprefixT.
   eapply evt_cut. { eapply (rmm_seq_walk sc SC); [exact MR3| exact FC4| exact FC5| exact FC6| exact MI3]. }
   cbv beta. intros ms' (u0 & u1' & wa3 & wa6 & wa7 & m4 & -> & -> & MU4 & WM4 & MI4 & MR4).
   fold nos stS in MR4 |- *.
-  (* [comment removed for export] *)
   destruct (stS_shape sc st2) as (fS & ES & HS). fold stS in ES.
   assert (US : forall i, usage stS i = usage st2 i) by (intros i; unfold usage; rewrite ES; unfold ctx, upd_ctx; cbn; rewrite (proj1 (proj2 (HS _))); reflexivity).
   eapply evt_cut.
@@ -121,7 +113,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     eapply (rmmc_walk sc size req nos SC SZ RQ) with (st := stS) (m := m4); [exact MR4| exact C1R| apply URall| intros i; rewrite US; apply URall]. }
   cbv beta. unfold rmmc_post. intros ms' (v0 & va0 & va1 & va2 & va3 & va4 & va5 & va6 & va7 & ->).
   fold u1. fold cR. rewrite ?EF. cbn [fst snd].
-  (* [comment removed for export] *)
   assert (FR4 : rw_cells psegs m4 (bv_unsigned sp + -144) (rFRM ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 junk)).
   { eapply rw_cells_transport; [exact FR3| exact MU4| exact WM4|]. unfold rseqW, RCTX. cbn. lia. }
   assert (ST4 : stk psegs m4 lo (bv_unsigned sp + -144)).
@@ -134,7 +125,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
   assert (AUX4 : rauxv_ok m4 (bv_unsigned sp)).
   { eapply rauxv_ok_frame; [exact AUX3| exact MU4| exact WM4|]. unfold rseqW, RAUXV_CELL, RCTX, RLIBC. constructor; [cbn; lia| constructor]. }
   pose proof (rmeta_slot_bounds st2 m3 mm MR3 MSL) as (Gpos & GC & GI & _).
-  (* [comment removed for export] *)
   eapply evt_cut. { eapply rmm_call_walk. }
   cbv beta. intros ms' ->.
   apply evt_done.
@@ -146,7 +136,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     | reflexivity | reflexivity | reflexivity | reflexivity | lia | rewrite SP'; lia | exact CLO
     | rewrite SP', EA; lia | rewrite TP; unfold RATP; rewrite unsigned_lit by lia; lia ]. }
   intros ans ms' PO.
-  (* [comment removed for export] *)
   assert (REGS : s_regions stS = s_regions st2) by (rewrite ES; reflexivity).
   assert (SHS : s_shadow stS = s_shadow st2) by (rewrite ES; reflexivity).
   assert (GRS : s_groups stS = s_groups st2) by (rewrite ES; reflexivity).
@@ -162,12 +151,10 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
   assert (CONCS : forall q, conc stS q = conc st2 q) by (intros q; unfold conc, get_region; rewrite REGS; reflexivity).
   assert (MSLS : meta_slot stS mm) by (eapply meta_slot_same_areas; [exact ARS| exact MSL]).
   assert (TKS : ticks_ok stS) by (eapply ticks_ok_same; [exact SHS| exact TKS'| exact TK3]).
-  (* [comment removed for export] *)
   assert (REG1 : s_regions st1 = s_regions st) by apply (tr_regions _ _ _ TR).
   pose proof MR as (WF & _). pose proof WF as (RS0 & WR0 & DJ0 & _).
   destruct ans as [e|xa].
-  - (* [comment removed for export] *)
-    cbn [rmmap_anon_post] in PO.
+  - cbn [rmmap_anon_post] in PO.
     destruct PO as (v0' & v1 & v2 & v3 & v4' & v5 & v6 & v7 & v8 & v9 & v10 & v11 & v12 & v13 & m6 & -> & MU6 & WM6 & MI6 & ST6 & ERR6 & He).
     cbn [mmap_val]. unfold mm_after. fold stS. destruct (mmap_answer_ok_err (live_ranges stS) nd e He) as [-> ->]. cbn [negb].
     rewrite as_free_meta_eq. cbn [as_kq].
@@ -178,7 +165,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (MR6 : rmrep stS m6).
     { eapply (rwrapper_munch_keeps stS m4 m6 (bv_unsigned sp - 144) lo MR4); [| exact WM6| unfold OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
       eapply munch_weaken; [| exact MU6]. intros y; cbn; lia. }
-    (* [comment removed for export] *)
     pose proof (lf_freelist _ (isf_lf _ _ F2)) as FFL. change (fact_freelist (strip st2)) with (fact_freelist st2) in FFL.
     assert (FL : forall h, c_free_meta_head (ctx stS) = Some h ->
               meta_slot stS h /\ h <> mm /\ exists p, m_prev (get_meta_rec stS h) = Some p /\ meta_slot stS p /\ p <> mm).
@@ -203,7 +189,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     { eapply rw_cells_transport; [exact ERR6| exact MU7| exact WM7|]. rewrite EA. apply (rlowW_disjoint_img (bv_unsigned sp)); [exact LW| lia| cbn; lia| unfold RCTX; cbn; lia| lia]. }
     eapply evt_cut. { eapply (ras_ret0 sp gp tp); [exact MR7| exact MI7| exact FR7| exact ST7| exact CLO| lia]. }
     cbv beta. intros ms' (a1y & a2y & -> & ST8). apply evt_done.
-    (* [comment removed for export] *)
     set (stF := as_fm_st stS mm) in *.
     destruct (fm_proj stS mm) as (PF1 & PF2 & PF3 & PF4 & PF5 & PF6 & PF7 & PF8 & PF9 & PF10 & PF11 & PF12 & _). fold stF in PF1, PF2, PF3, PF4, PF5, PF6, PF7, PF8, PF9, PF10, PF11, PF12.
     assert (FS : Forall (rmetaW (bv_unsigned sp) stS) (rfailW stS mm (bv_unsigned sp))).
@@ -260,8 +245,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
       - intros _ H; exfalso; lia. }
     split; [rewrite PF12, CTRS; exact FC1|].
     left. reflexivity.
-  - (* [comment removed for export] *)
-    cbn [rmmap_anon_post] in PO.
+  - cbn [rmmap_anon_post] in PO.
     destruct PO as (v0' & v1 & v2 & v3 & v4' & v5 & v6 & v7 & v8 & v9 & v10 & v11 & v12 & v13 & m6 & -> & MU6 & WM6 & MI6 & ST6 & ERR6 & AOK).
     cbn [mmap_val]. unfold mm_after. fold stS.
     destruct (mmap_answer_ok (live_ranges stS) nd xa) eqn:VOK. 2:{ cbn [negb]. apply rimplT_undef. }
@@ -274,7 +258,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     { eapply rw_cells_transport; [exact FR4| exact MU6| exact WM6|]. cbn. lia. }
     assert (MR6 : rmrep stS m6).
     { eapply (rmrep_transport_high stS m4 m6); [exact MR4| exact MU6| exact WM6| intros lo' hi' [E|[]]; inversion E; unfold OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia]. }
-    (* [comment removed for export] *)
     unfold new_region.
     set (rid := s_next_rid stS). set (r0 := {| r_kind := RKGroup; r_base := xa; r_len := nd |}).
     set (stN := set_next_rid (N.succ rid) (set_regions (<[rid:=r0]> (s_regions stS)) stS)).
@@ -308,7 +291,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (STz : stk psegs mz lo (bv_unsigned sp + -144)) by exact ST6.
     assert (ERRz : rw_cells psegs mz (errno_addr tp) [C4 errv']).
     { eapply rw_cells_transport; [exact ERR6| exact MUz| exact WMz|]. rewrite EA. cbn. lia. }
-    (* [comment removed for export] *)
     assert (MSLN : meta_slot stN mm) by (eapply meta_slot_same_areas; [| exact MSLS]; rewrite EstN; reflexivity).
     assert (RECN : get_meta_rec stN mm = meta0) by (rewrite EstN; change (get_meta_rec (fst (new_region RKGroup xa nd stS)) mm) with (get_meta_rec stS mm); rewrite RECS; exact G0).
     assert (CTRN : c_mmap_counter (ctx stN) = c_mmap_counter (ctx st2)) by (rewrite EstN; change (ctx (fst (new_region RKGroup xa nd stS))) with (ctx stS); exact CTRS).
@@ -324,7 +306,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
         [exact MRz| exact MIz]. }
     cbv beta. intros ms' (xa3 & xa4 & m8 & -> & MU8 & WM8 & MI8 & MR8 & CTR8).
     set (stT := mm_st4 stN nd mm) in *.
-    (* [comment removed for export] *)
     assert (ND12 : Z.shiftr nd 12 = nd / 4096) by (rewrite Z.shiftr_div_pow2 by lia; reflexivity).
     assert (ML : 0 <= Z.shiftr nd 12 < 2^52) by (rewrite ND12; Z.div_mod_to_equations; lia).
     assert (RECT : get_meta_rec stT mm = {| m_prev := None; m_next := None; m_mem := None; m_avail := 0; m_freed := 0; m_last_idx := 0; m_freeable := 0; m_sizeclass := 0; m_maplen := Z.shiftr nd 12 |}).
@@ -353,7 +334,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     cbv beta. intros ms' (s0x & a1x & a2x & a3x & a4x & m9 & -> & MU9 & WM9 & MI9 & MR9 & TK9).
     assert (GT : conc stT mm = conc st2 mm) by (change (conc stT mm) with (conc stN mm); exact GCN).
     assert (PT : conc stT (rid, 0) = xa) by (rewrite (conc_region stT rid 0 r0 HrT); cbn [r_base r0]; lia).
-    (* [comment removed for export] *)
     assert (FR9 : rw_cells psegs m9 (bv_unsigned sp + -144) (rFRM ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 junk)).
     { eapply rw_cells_transport; [| exact MU9| exact WM9| unfold rtailW; rewrite GT, PT; unfold RCTX; cbn; unfold OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia].
       eapply rw_cells_transport; [exact FRz| exact MU8| exact WM8|]. rewrite GCN. unfold RCTX. cbn. unfold OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL in GC; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *. lia. }
@@ -364,7 +344,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     cbv beta. intros ms' (a1y & a2y & -> & ST10). apply evt_done.
     rewrite (ag_tail_kq_eq sc k bail stT mm (rid, 0) c (mm_ai c size)); [| rewrite RECT; reflexivity| rewrite RECT; reflexivity| exact ACTT].
     apply HK.
-    (* [comment removed for export] *)
     set (ai := mm_ai c size) in *. set (ml := Z.shiftr nd 12) in *.
     set (stF := st_model stT sc c ai mm (rid, 0)).
     assert (C32 : 1 <= c <= 32) by lia.
@@ -384,7 +363,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     assert (MRF : rmrep stF m9) by (exact (rmrep_st_model stT sc c ai ml mm (rid, 0) SC C32 RECT ltac:(cbn; lia) m9 MR9)).
     assert (TKF : ticks_ok stF) by (eapply ticks_ok_same; [| | exact TK9]; reflexivity).
     assert (MSF : meta_slot stF mm) by (apply (proj1 (sm_meta_slot stT sc c ai mm rid mm)); exact MST).
-    (* [comment removed for export] *)
     assert (REGT : s_regions stT = <[rid:=r0]> (s_regions stS)) by reflexivity.
     assert (SHT' : s_shadow stT = s_shadow st2) by (transitivity (s_shadow stS); [reflexivity| exact SHS]).
     assert (GRT : s_groups stT = s_groups st2) by (transitivity (s_groups stS); [reflexivity| exact GRS]).
@@ -408,7 +386,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
       - split; [unfold OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.Malloc.MCEIL; try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; lia|]. eapply (ranges_free_sub _ xa nd); [exact XRF| lia| lia| lia]. }
     assert (HFP2 : forall a, rmalloc_fp st0 st2 lo (bv_unsigned sp) a -> rmalloc_fp st0 stF lo (bv_unsigned sp) a).
     { intros a Ha. eapply rmalloc_fp_mono; [| exact Ha]. intros q rq Hq. exists rq. split; [apply (proj1 (HOLD q rq Hq))|]. repeat split; auto. lia. }
-    (* [comment removed for export] *)
     assert (OLDW : forall q rq off, (s_regions st2) !! q = Some rq -> r_kind rq = RKGroup -> 0 <= off < round_up_pg (r_len rq) ->
               m9 (wa (r_base rq + off)) = m3 (wa (r_base rq + off))).
     { intros q rq off Hq Hk Ho.
@@ -419,7 +396,6 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
       pose proof (In_live_ranges stS q rq HqS) as HIq. unfold region_live_range in HIq. rewrite Hk in HIq.
       pose proof (ranges_free_In _ _ _ _ _ XRF HIq) as DJq.
       pose proof (lr_lo_group rq Hk) as LRq.
-      (* [comment removed for export] *)
       transitivity (m8 (wa (r_base rq + off))). { apply MU9. rewrite wa_unsigned by (clear - Ho R0 RC; lia). unfold rtailW. rewrite GT, PT. cbn. unfold RCTX. clear - Ho R0 RC RI2 GRq DJq SC SND S16; lia. }
       transitivity (mz (wa (r_base rq + off))). { apply MU8. rewrite wa_unsigned by (clear - Ho R0 RC; lia). rewrite GCN. cbn. unfold RCTX. clear - Ho R0 RI2 GRq; lia. }
       transitivity (m6 (wa (r_base rq + off))). { apply ZO; [clear - Ho R0 RC; lia | clear - Ho R0 DJq; lia]. }

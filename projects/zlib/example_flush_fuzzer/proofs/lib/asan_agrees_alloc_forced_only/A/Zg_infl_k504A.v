@@ -58,12 +58,6 @@ Definition iframe504 (X : ictx) (r : iregs) (m : mem) : Prop :=
 Definition IMEM504 := IMEMg iframe504.
 Definition IMEM504_intro := IMEMg_intro iframe504.
 
-Lemma IMEMJ_of_IMEM504 : forall X w m, IMEM504 X w m -> IMEMJ X w m.
-Proof.
-  intros X w m (HF & HR). split; [| exact HR]. destruct HF as (v504 & j0 & j112 & j512 & j520 & HF).
-  exists (wz (Z.shiftr (il_As (ix_L X) + 108) 3)), v504, j0, j112, j512, j520. exact HF.
-Qed.
-
 Ltac ma_close_imem504 RT AF m c :=
   lazymatch goal with |- IMEM504 ?X _ ?m1 =>
   lazymatch goal with HS : IΣ RT X ?Σ, XO : ix_ok X, HA : ART RT _ m, MU : munch _ m m1, WM : wmono asegs m m1 |- _ =>
@@ -110,9 +104,6 @@ Definition core_stmtK504 (M PC : Z) (arm : iw -> ares unit) : Prop := forall X w
   ILOOPk504 RT X w Σ PC q ms -> hhomeKJ X (w_r w) q -> h26 q = wz (il_NI (ix_L X) + ir_next (w_r w)) ->
   ix_ok X -> IΣ RT X Σ -> WINV w -> ATY (w_s w) -> PATG X w -> is_mode (w_s w) = M ->
   evt asegs (fun ms' => IPOSTJ RT X Σ (arm w) ms' /\ PATG X (wof (arm w))) ms.
-
-Lemma len__coreK504_eq : len__coreK504 RT = core_stmtK504 LEN_ PC_LEN_ (arm_LEN_ ivar_ref).
-Proof. reflexivity. Qed.
 
 Definition core_stmtK504h (M PC : Z) (arm : iw -> ares unit) : Prop := forall X w Σ q ms,
   ILOOPk504 RT X w Σ PC q ms -> hhome X (w_r w) q -> h26 q = wz (il_NI (ix_L X) + ir_next (w_r w)) ->

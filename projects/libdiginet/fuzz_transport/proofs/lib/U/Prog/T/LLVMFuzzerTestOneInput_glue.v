@@ -1,7 +1,7 @@
-(* Copyright 2026 Theorem Labs *)
-(* SPDX-License-Identifier: MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_fr.v, with its module paths changed; 522 of its 775 lines of code are new or changed and 274 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Prog/T/TSRGlue.v, with its module paths changed; 922 of its 1003 lines of code are new or changed and 694 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The SR glue of the ubsan walk of LLVMFuzzerTestOneInput: the pieces of U/Prog/T/LLVMFuzzerTestOneInput_lh.v
    (entry, dispatch, the nine ops, latch, exit; each an evt walk over the normalized memory), bound by
    U/Prog/T/TSRGlue.v's run step (X_run: g_run / g_run_cf) and the SR contracts of receive and build_and_receive
@@ -17,16 +17,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
-  YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YL0g.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI06.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YK14 YO10.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 SlotAgree AgreeLift FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocRoom.

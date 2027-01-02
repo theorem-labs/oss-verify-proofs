@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v (tfib_srealizesX_rc, tfib_srealizesX_top, TFIB_T_of_partsXF) and the XL0 of its A/ACfi.v for plugin-hostd/fuzz_command, in the form of libreac/fuzz_grant's lib/A/AGrantT.v and lib/A/GrantTop.v: TFIB_T of lib/A/CmdTFIB.v from one hypothesis on the program, the contract tfib_lib_contract_x_all of lib/A/ACfn.v (fuzz_command's call index and GI_cmdA) at every run ceiling and call index, instead of cgif's three library-function contracts; the allocator laws, the allocator and interceptor contracts and the driver's sites are discharged as AD2o.v discharges them, on fuzz_command's ASan image; the start-up certificate classes of lib/A/CmdStartCert.v and the module destructor's contract (class DtorExit of lib/A/AE37.v) are Section hypotheses (with the certificate checks' classes of AD1g.v, AD2i.v, AD1d.v, AD1f.v, AD2k.v and the a_vis alignment check class TfibAvis8 of CmdWorldH8.v); the driver's free, printf and exit sites are discharged at every float state; the plain build's sink instances are removed as GrantTop.v removes them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/CmdTFIBLib.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; Cmd*/cmd_* -> Seg*/seg_* (cmd_shape -> seg_shape, CmdTFIB -> SegTFIB, CmdB -> SegB, CmdBSyms -> SegBSyms, CmdB_syms -> SegB_syms, CMD_RLO / CMD_RHI -> SEG_RLO / SEG_RHI, GI_cmdA -> GI_segA); the driver's three fprintf literals at fuzz_segconf.asan's addresses (cli: cannot open 0x1d8ca, cli: read error on 0x1d8df, usage: 0x158fa; the core's AD1l.v / AD1q.v use the same); seg_ag_sil_shape_eq ties the core AD1q's local shape to seg_shape (the core Requires no close file). The start-up classes of fuzz_command's CmdStartCert.v (StartData, StartThm, TfibHoles*, EntryCheckAll, FinvCheckAll, TfibAvis8) are kept as in the donor until the core's de-classed AD1q lands; that AD1q takes the generated start-up (SegA2Start) in their place, and the Context line below is then replaced by its arguments (INSTANTIATE.md C2). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up hand-off states computed per CONFIG_RSEQ flag; the launch's ProcInput); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -30,10 +33,10 @@ Open Scope Z_scope.
 (* The guard: the plain build's sink hints (lib/Reusable/YI5b.v src0_sink_head and lib/Reusable/YI5c.v src0_sink,
    both global instances) are out of the way, so no sink argument of this file can be filled with the plain build's
    head: a bare `sink_head` is the ASan image's own head (lib/A/AE2k.v), as `sk_probe_is_asan` shows. The paths are
-   written in full: lib/U/Reusable has modules of the same short names (YI16, YI5b, YI5c), loaded in this closure. *)
+   written in full: lib/U/Reusable has modules of the same short names (YI5b, YI5c), loaded in this closure. *)
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5b.src0_sink_head : typeclass_instances.
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5c.src0_sink : typeclass_instances.
-Definition sk_probe : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sink_head := _.
+Definition sk_probe : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Lemma sk_probe_is_asan : sk_probe = AE2k.tfib_sink_head.
 Proof. reflexivity. Qed.
 (* the core AD1q's local shape (the core Requires no close file) is the close's seg_shape, the shape the plain side

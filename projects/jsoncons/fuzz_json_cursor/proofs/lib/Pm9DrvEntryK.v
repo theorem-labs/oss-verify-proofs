@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the SIGPIPE disposition left free, the reserved-interval ledger, the nine-byte string read-ahead, the rseq-dependent auxv): changed AH, CHKD, CHKLIB and 40 more; added DRV_WINDOW, Hapc, Hbrk and 45 more; removed AUXV_EXP, AUX_OFFS, KE_AUX and 10 more; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the proof of [lib_chk_parts], [discriminate] names its hypothesis [C2]; every statement is unchanged. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Instr.
@@ -1087,7 +1088,7 @@ Section Entry.
     assert (OE : forall o e, opt_eqb o e = true -> o = Some e).
     { intros o e Ho. destruct o as [v|]; [|discriminate]. apply expr_eqb_eq in Ho. subst. reflexivity. }
     split; [apply OE; exact C1|]. split.
-    { destruct (kfind_word (kn cs) (ELit 0) 0x691ce8 4) as [v|]; [|discriminate]. exists v. split; [reflexivity | exact C2]. }
+    { destruct (kfind_word (kn cs) (ELit 0) 0x691ce8 4) as [v|]; [|discriminate C2]. exists v. split; [reflexivity | exact C2]. }
     split; [apply OE; exact C3|]. split; [apply OE; exact C4|]. split; [exact C5 | exact C7].
   Qed.
 

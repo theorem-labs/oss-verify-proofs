@@ -403,6 +403,8 @@ Proof.
 Qed.
 
 (* THE ENTRY PHASE: from the call to the first join +0xec *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem at_p0 : forall cx, at_base SK B rlo rhi cx ->
   SRr SEGS (c_W cx) (mkCfg (mkst (c_regs cx) (Z_to_bv 64 (BASE + AF_attr_text)) (c_memc cx) (seg_rom SEGS))
     (c_mdc cx)) (at_post SK B cx).
@@ -799,6 +801,7 @@ Qed.
 End c.
 
 (* THE TOP LEMMA, at the relro window PCAP_RLO / PCAP_RHI and generic in the sink head SK *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem attr_text_aproof : attr_text_acontract SK pa_segs PCAP_RLO PCAP_RHI B.
 Proof.
 unfold attr_text_acontract, aleaf_rd.

@@ -17,12 +17,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import parse_st
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require ReaderKB PvItems PvLit PvStrA strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module Cells := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Cells.
-Module Step := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Step.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Cells := OSSVerify.Common.Lib.Cells.
+Module Step := OSSVerify.Common.Lib.Step.
 
 Lemma zz_dec : forall x y : Z * Z, {x = y} + {x <> y}.
 Proof. decide equality; apply Z.eq_dec. Qed.
@@ -317,10 +317,10 @@ Proof.
     pose proof (vb_lblock B _ _ _ _ _ _ _ _ _ LED2 Hin). lia. }
   assert (NE : forall x, (v <= x < v + 56 \/ spZ regs - 48 <= x < spZ regs) -> ~ parse_string_writes q a n x).
   { intros x Hx (Hn0 & [Hw|[Hw|(Ha & Hw)]]).
-    - destruct Hx as [Hx|Hx]; lia.
+    - destruct Hx as [Hx|Hx]; (clear - D1' Hx Hw Hq; lia).
     - destruct Hx as [Hx|Hx].
       + destruct (Hvn (x - v) ltac:(lia)) as (_ & Hs & _). apply Hs. replace (v + (x - v)) with x by lia. exact Hw.
-      + unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw. lia.
+      + unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw. clear - Hlo K1 Cb Hx Hw; lia.
     - destruct (FRESH x Ha Hw) as (F1 & _ & F3). destruct Hx as [Hx|Hx]; [|lia].
       destruct VL as [Hsv|(ra & rk & Hb & H1 & H2)]; [lia | exact (F3 ra rk Hb ltac:(lia))]. }
   assert (NSC : forall x, spZ regs - 48 <= x -> ~ scratch_k B PARSE_STRING_K regs' x).
@@ -437,7 +437,7 @@ Proof.
     - apply (bytes_keep mem2 mm (v + 24) _ Z32). intros i Hi. rewrite repeat_length in Hi. cbn in Hi. apply KM; lia. }
   assert (PJ3 : pj_in_ok rsegs mm q text len P2 (Z.of_nat d) tb).
   { apply (pj_in_ok_transport rsegs W3 mem2 mm q text len P2 (Z.of_nat d) tb PJ2 MU3 WM3);
-      unfold W3; cbn [Frame.disjoint_from]; split; [lia | exact I | lia | exact I]. }
+      unfold W3; cbn [Frame.disjoint_from]; split; [(clear - D1'; lia) | exact I | (clear - D1'; lia) | exact I]. }
   assert (HH3 : forall a0 k x, In (a0, k) Lam' -> a0 - 16 <= x < a0 -> ~ (v <= x < v + 56)).
   { intros a0 k x Hin Hx. destruct (LAMS _ Hin) as [Hin0|(Eq & Ha)]; [exact (Hheads a0 k x Hin0 Hx)|].
     injection Eq as -> ->. destruct (vb_lblock B _ _ _ _ _ _ _ _ _ LED2 Hin) as (Hk & _).
@@ -462,7 +462,7 @@ Proof.
       unfold blocks. apply in_map_iff. exists (pp, n0). split; [reflexivity | exact Hpp].
     - intros x Hx _ (Hn0 & [Hw|[Hw|(Ha & Hw)]]).
       + lia.
-      + unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw. lia.
+      + unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Hw. clear - Hlo Cb Hx Hw; lia.
       + destruct (FRESH x Ha Hw) as (F1 & _). lia. }
   pose proof MB as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HWSB).
   assert (PA3 : pv_mid B API (PARSE_VALUE_K d) (spZ regs) L' A' mem2 md2 (fun x => v <= x < v + 56) L' A' mm md2 /\
@@ -470,7 +470,7 @@ Proof.
   { apply (pv_A B API (PARSE_VALUE_K d) (spZ regs) L' A' mem2 md2 Lam' peak' cnt' fail' mm W3 _ v SEG HM2 HWF2 HB2 LED2 RC2);
       [lia | lia | | exact HWSB | exact MU3 | exact WM3' | | exact HVN3 | exact HH3 |].
     - intros k Hk. rewrite GG, GD. split; apply (img_iff B SEG); unfold strtod_c.STRTOD_GOT_GUARD, strtod_c.STRTOD_GUARD; lia.
-    - intros x Hx Ho. right. unfold W3 in Ho. cbn [Frame.outside] in Ho. split; lia.
+    - intros x Hx Ho. right. unfold W3 in Ho. cbn [Frame.outside] in Ho. split; (clear - Ho; lia).
     - intros i Hi Ho. apply (PvLit.pres_of_wr B mm (v + i) SEG); [lia | exact (proj2 (proj2 (Hvn i Hi))) |].
       exact (proj1 (proj2 (proj2 VSm) (v + i) ltac:(lia))). }
   destruct PA3 as (MIDC & LED3 & RC3).
@@ -555,7 +555,7 @@ Proof.
       split; [rewrite Ep, hpeak_alloc, En; f_equal; lia|]. split; [rewrite hpeak_alloc; lia|].
       split; [unfold rf_run; cbn [fold_left rf_ev]; replace (Z.of_nat (S Q) + 16) with (n + 16) by lia;
               rewrite <- Eb; exact RF2|].
-      assert (Hrn : res <> 0) by lia.
+      assert (Hrn : res <> 0) by (clear - Er Ha; lia).
       rewrite (EP1 Hrn) in PJ3. rewrite Er in G10r, HDR. rewrite (proj2 (Z.eqb_neq a 0) Ha) in G10r.
       split; [exact G10r|].
       split; [rewrite SEG; replace (text + len - Z.of_nat (length r)) with (P + n + 1) by lia; exact PJ3|].

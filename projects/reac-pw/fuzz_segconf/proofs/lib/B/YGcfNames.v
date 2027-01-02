@@ -12,6 +12,7 @@
    preset-only one, so it is admissible in shared text. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Reusable/YGcfNames.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -180,7 +181,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 (*              past EV_MAX, to the constant FA_SLACK;                      *)
 (*      ADDED   wfc_compl0 (Compl0), which funds the free array in place of *)
 (*              the event budget, and wfc_sec_live, which replaces          *)
-(*              sec_arr_small (YG07.v:272-276).                             *)
+(*              sec_arr_small (YG07.v:301-305).                             *)
 Variable cls_ok_cf : forall (c : Z) (r : region) (p : pclass) (inited : bool) (ko bo : list Z), Prop.
 Variable wf_class_cf : forall (s : astate) (c : Z), Prop.
 Variable WfP_cf : forall (U : list (list Z)) (pp cc bb : Z) (s : astate), Prop.
@@ -263,7 +264,7 @@ Variable qmeter_cf : astate -> Prop.
 
 (* ---------------------------------------------------------------------- *)
 (* 4. The call forms over ARcf: YG0dcf.v. 21 of the 23 declarations of      *)
-(*    YG0d.v are restated; chain_pre (:218) and call_trace (:224) name      *)
+(*    YG0d.v are restated; chain_pre (:224) and call_trace (:224) name      *)
 (*    neither AR nor Wf and are reused as they stand. acall_pre_cf is       *)
 (*    YG0d.v:226-234 with `aregime S` (:228) DROPPED and qmeter (:234)      *)
 (*    replaced by qmeter_cf, which has no EV_A * st_nev term. Every         *)

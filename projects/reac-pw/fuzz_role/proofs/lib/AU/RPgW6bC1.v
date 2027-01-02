@@ -11,6 +11,8 @@
    0x5116c, the strlen wrapper 0x41b60); the cursor reaches the tail through the spill cell [R+0x58] and the kind
    byte through [R+0x118]; what is left stays in s4 and e62.body in s10 (both callee-saved, kept by the two calls);
    at J a3 is the cursor, t1 what is left, s6 = pp + 0x4000 and a5 = pp. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_role image B (fuzz_role.asan-ubsan, pinned sha256
    b255d4935da5af137a3967dbe33380ea43be8e78bfe05d1e356e0a2be8a69ff0; every address measured on the unstripped twin
    dc791783f32962615e18a5f5cffae758ba56eb5dc87f70913c3579b101b4406a, same loaded bytes): the block lemma w6bb_c1 of
@@ -112,6 +114,8 @@ Let LAWS : AR_laws rsegs B := AR_laws_ok rsegs B.
 Hypothesis AMEMCPY : aintrin_realizes rsegs B OCpy W6BB_MEMCPY.
 Hypothesis ASTRLEN : astrlen_realizes rsegs B W6BB_STRLEN.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem w6bb_c1 : w6bb_c1_stmt B MT.
 Proof using MTL AMEMCPY ASTRLEN.
 unfold w6bb_c1_stmt, w6bb_case_stmt.

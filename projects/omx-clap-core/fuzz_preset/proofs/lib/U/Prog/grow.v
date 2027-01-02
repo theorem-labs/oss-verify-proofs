@@ -1,21 +1,35 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the symbolic step is the faster one of StepFast.v; slow calls of
+   congruence and tauto get only the facts that they need. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YL01 YO0x YO0u.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YL01 YO0x YO0u.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes fuzz_realloc_c grow_c.
 Import YM05.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
 Local Ltac cur_mem := lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => mm end.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma grow_rd8 : forall m a x, bytes_at rsegs m a (le8 x) -> ov_read_bytes rsegs m (wa a) 8 = Some (le8 x).
 Proof.
   intros m a x H.
@@ -461,9 +475,9 @@ Proof.
   destruct (find_segment (ms_segs B) a 1) as [seg|] eqn:E; [exfalso; pose proof (proj2 HIL a seg E); lia | reflexivity].
 Qed.
 
-Lemma g_ro_munch : forall W m m', U.MemNorm.ro_agree (ms_segs B) m -> Frame.munch W m m' ->
+Lemma g_ro_munch : forall W m m', MemNorm.ro_agree (ms_segs B) m -> Frame.munch W m m' ->
   (forall a, 0 <= a < 2 ^ 64 -> ~ Frame.outside W a -> ro_addr (ms_segs B) (Z_to_bv 64 a) = false) ->
-  U.MemNorm.ro_agree (ms_segs B) m'.
+  MemNorm.ro_agree (ms_segs B) m'.
 Proof.
   intros W m m' H HM HW a Ha. destruct (kb_outside_dec W (bv_unsigned a)) as [Ho|Ho].
   - pose proof (H a Ha) as E. unfold mrd in *. rewrite (HM a Ho). exact E.
@@ -828,12 +842,12 @@ Proof.
     assert (No2 : ~ owned B L2 A2 a) by (intros Ho; pose proof (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ C1 Ho); lia).
     destruct (C8 a (or_introl Ha) No1 No2 (Hscr a Hs) ltac:(intros HE; pose proof (proj1 (HE1 a HE)); lia))
       as [E2a E2w].
-    split; [congruence | tauto]. }
+    split; [clear - E1a E2a; congruence | clear - E1w E2w; tauto]. }
   split.
   { intros a Ha Hn Hs He. destruct (H13 a Ha Hn Hs He) as [E1a E1w].
     destruct (C8 a (or_intror Ha) (Hn _ _ _ _ H1) (Hn _ _ _ _ C1) (Hscr a Hs)
       ltac:(intros HE; exact (He (proj2 (HE1 a HE) Ha)))) as [E2a E2w].
-    split; [congruence | tauto]. }
+    split; [clear - E1a E2a; congruence | clear - E1w E2w; tauto]. }
   split.
   { intros p n i Hin Hin2 Hi' He.
     assert (Hng : ~ gone (ptr_addr L p) n) by (intros Hgo; exact (He (Hge p n i Hin Hi' Hgo))).
@@ -858,7 +872,7 @@ Variable API : AllocAPI B.
 Variable F : ResForm.
 
 Local Notation getr := YK11.getr.
-Theorem grow_holds : U.Reusable.YL01.AllocExtra B (aa_MR API) -> fuzz_realloc_contract B API F -> grow_contract B API F.
+Theorem grow_holds : Reusable.YL01.AllocExtra B (aa_MR API) -> fuzz_realloc_contract B API F -> grow_contract B API F.
 Proof.
   intros AX FR. unfold grow_contract.
   intros L A regs mem md Lam peak cnt fail b v ty num str kids keys n cap
@@ -905,7 +919,7 @@ Proof.
     - intros a k Hin. pose proof (ledger_block_range B API L A mem md Lam peak cnt fail a k HMR HL Hin).
       pose proof HL as (_ & _ & _ & _ & _ & HF0). rewrite Forall_forall in HF0. destruct (HF0 _ Hin) as (Hk0 & _).
       cbn [snd] in Hk0. lia. }
-  assert (HROA : forall m2, munch [(spZ regs - 48, spZ regs)] mem m2 -> U.MemNorm.ro_agree (ms_segs B) m2).
+  assert (HROA : forall m2, munch [(spZ regs - 48, spZ regs)] mem m2 -> MemNorm.ro_agree (ms_segs B) m2).
   { intros m2 Hm. apply (g_ro_munch B _ mem m2 Hro0 Hm). intros a Ha Ho. pose proof (g_nout1 _ _ _ Ho).
     apply (g_ro_low B HIL). lia. }
   assert (HMA : forall m2, munch [(spZ regs - 48, spZ regs)] mem m2 -> forall x, 0 <= x < 2 ^ 64 ->
@@ -940,7 +954,7 @@ Proof.
     split; [eapply rp_regs; [exact HR1 | cs_cases ltac:(rewrite Hg1; reflexivity)]|].
     split.
     { split; [exact (HROA m' MU)|]. pose proof HR1 as (HM1' & _).
-      destruct (U.Reusable.YL01.ax_statics AX L A m' md HM1') as (Hg & (g & _ & Hgw) & _). split; [exact Hg | exists g; exact Hgw]. }
+      destruct (Reusable.YL01.ax_statics AX L A m' md HM1') as (Hg & (g & _ & Hgw) & _). split; [exact Hg | exists g; exact Hgw]. }
     split; [rewrite Hg1; reflexivity|].
     split; [exact (HLA m' MU)|].
     split; [exact Hres|].
@@ -1112,7 +1126,7 @@ Proof.
               transitivity (getr regs2 (Z_to_bv 5 k)); [reflexivity|];
               rewrite (Hp12 k ltac:(unfold callee_saved; lia)), Hg1; reflexivity end ]). }
       split.
-      { split; [exact Hro2|]. destruct (U.Reusable.YL01.ax_statics AX L2 A2 mem2 md2 HMR2) as (Hg & (g & _ & Hgw) & _).
+      { split; [exact Hro2|]. destruct (Reusable.YL01.ax_statics AX L2 A2 mem2 md2 HMR2) as (Hg & (g & _ & Hgw) & _).
         split; [exact Hg | exists g; exact Hgw]. }
       split; [rewrite Hg3; reflexivity|].
       split; [exact HLn|].
@@ -1163,7 +1177,7 @@ Proof.
           + right. split; [reflexivity|]. destruct Hx as [Hx|Hx]; [left; lia | right; left; lia].
           + apply (vloc_own B API L2 A2 _ mem2 md2 (spZ regs) v r rk x HV2 HMR2); [lia | lia |].
             exact (proj1 (Hvsx x ltac:(lia))). }
-      assert (Hro3 : U.MemNorm.ro_agree (ms_segs B) m3).
+      assert (Hro3 : MemNorm.ro_agree (ms_segs B) m3).
       { apply (g_ro_munch B _ mem2 m3 Hro2 MU3). intros a Ha Ho. pose proof (g_nout2 _ _ _ _ _ Ho).
         apply (g_ro_notimg B HSEG); [lia|]. exact (proj2 (proj2 (proj2 (Hvsx a ltac:(lia))))). }
       assert (HL3 : ledger B L2 A2 m3 ((res, 56 * cap2 cap) :: l1 ++ l2)
@@ -1200,7 +1214,7 @@ Proof.
               rewrite (Hp12 k ltac:(unfold callee_saved; lia)), Hg1; reflexivity end ]). }
       split.
       { split; [exact Hro3|]. pose proof HR3 as (HM3' & _).
-        destruct (U.Reusable.YL01.ax_statics AX L2 A2 m3 md2 HM3') as (Hg & (g & _ & Hgw) & _).
+        destruct (Reusable.YL01.ax_statics AX L2 A2 m3 md2 HM3') as (Hg & (g & _ & Hgw) & _).
         split; [exact Hg | exists g; exact Hgw]. }
       split; [rewrite Hg3; reflexivity|].
       split; [exact HL3|].
@@ -1297,7 +1311,7 @@ Proof.
           + apply (vloc_own B API L2 A2 _ mem2 md2 (spZ regs) v r rk x HV2 HMR2); [lia | lia |].
             exact (proj1 (Hvsx x ltac:(lia))). }
       pose proof HR3 as (HMR3 & _).
-      assert (Hro3 : U.MemNorm.ro_agree (ms_segs B) m3).
+      assert (Hro3 : MemNorm.ro_agree (ms_segs B) m3).
       { apply (g_ro_munch B _ mem2 m3 Hro2 MU3). intros a Ha Ho. pose proof (g_nout1 _ _ _ Ho).
         apply (g_ro_notimg B HSEG); [lia|]. exact (proj2 (proj2 (proj2 (Hvsx a ltac:(lia))))). }
       assert (HL3 : ledger B L2 A2 m3 ((res, 56 * cap2 cap) :: l1 ++ l2)
@@ -1518,7 +1532,7 @@ Proof.
                 transitivity (getr regs2 (Z_to_bv 5 k)); [reflexivity|];
                 rewrite (Hp12 k ltac:(unfold callee_saved; lia)), Hg1; reflexivity end ]). }
         split.
-        { split; [exact Hro4|]. destruct (U.Reusable.YL01.ax_statics AX L4 A4 mem4 md4 HMR4) as (Hg & (g & _ & Hgw) & _).
+        { split; [exact Hro4|]. destruct (Reusable.YL01.ax_statics AX L4 A4 mem4 md4 HMR4) as (Hg & (g & _ & Hgw) & _).
           split; [exact Hg | exists g; exact Hgw]. }
         split; [rewrite Hg5; reflexivity|].
         split; [exact HLn4|].
@@ -1608,7 +1622,7 @@ Proof.
             + right. split; [reflexivity|]. destruct Hx as [Hx|Hx]; [left; lia | right; left; lia].
             + apply (vloc_own B API L4 A4 _ mem4 md4 (spZ regs) v r rk x HV4 HMR4); [lia | lia |].
               exact (proj1 (Hvsx x ltac:(lia))). }
-        assert (Hro5 : U.MemNorm.ro_agree (ms_segs B) m5).
+        assert (Hro5 : MemNorm.ro_agree (ms_segs B) m5).
         { apply (g_ro_munch B _ mem4 m5 Hro4 MU5). intros a Ha Ho. pose proof (g_nout2 _ _ _ _ _ Ho).
           apply (g_ro_notimg B HSEG); [lia|]. exact (proj2 (proj2 (proj2 (Hvsx a ltac:(lia))))). }
         assert (HL5 : ledger B L4 A4 m5 ((res2, 8 * cap2 cap) :: l1' ++ l2')
@@ -1642,7 +1656,7 @@ Proof.
                 rewrite (Hp12 k ltac:(unfold callee_saved; lia)), Hg1; reflexivity end ]). }
         split.
         { split; [exact Hro5|]. pose proof HR5 as (HM5' & _).
-          destruct (U.Reusable.YL01.ax_statics AX L4 A4 m5 md4 HM5') as (Hg & (g & _ & Hgw) & _).
+          destruct (Reusable.YL01.ax_statics AX L4 A4 m5 md4 HM5') as (Hg & (g & _ & Hgw) & _).
           split; [exact Hg | exists g; exact Hgw]. }
         split; [rewrite Hg5; reflexivity|].
         split; [exact HL5|].

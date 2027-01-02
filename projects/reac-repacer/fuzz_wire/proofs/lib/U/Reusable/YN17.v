@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations; the allocator ledger's new fields). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 14 other modules in place of removed files with the same code; Reusable.YK02 and 31 other modules in place of removed files that only loaded them. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: both sides are unfolded before the last reflexivity. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -58,7 +59,7 @@ rewrite Hhd.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
 rewrite mlookup_mupdate_same.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
-reflexivity.
+unfold inst_st, upd_meta, am_inst, am_inst0, aidx_of; cbv zeta. reflexivity.
 Qed.
 Lemma mupdate_mupdate : forall l p x y, mupdate (mupdate l p x) p y = mupdate l p y.
 Proof.

@@ -61,6 +61,9 @@
    The image literals are the base's lib/A twins (AD1w.v, AD1x.v, AD1v.v), relocated by a Theorem Labs lane.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -96,9 +99,9 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
    interface's.
    Two laws of NP are used by this file. They are the INTERFACE's definitions, cited, never restated and never
    proved here (a Theorem Labs lane gives them bodies in lib/A/CfRoomLivePreset.v at room_live_cf):
-   - PCA.iface_room_np_tail NP (PresetCfnA.v:461): NP S -> ROOM_cf_k S 2, which hands a single call its a8
+   - PCA.iface_room_np_tail NP (PresetCfnA.v:462): NP S -> ROOM_cf_k S 2, which hands a single call its a8
      premise ROOM_cf S (acall_pre_cf_intro, ml_free_cf);
-   - PCA.iface_room_np_step NP (PresetCfnA.v:456-460): the malloc arm and the free arm, each under Wf_cf U S,
+   - PCA.iface_room_np_step NP (PresetCfnA.v:457-461): the malloc arm and the free arm, each under Wf_cf U S,
      qtight S and length (blocks S) <= 3; the free sites here use the free arm (proj2).
    a Theorem Labs lane's P8 (preset_room, room_at, PCA.iface_room_at_entry) is NOT in this file: it enters at the
    loop entry only, which is CwRunqm's. *)
@@ -142,7 +145,7 @@ forall (W : world tfibsegs) (mem : word -> option byte), arodata_ok B (aview tfi
 arodata_ok_cf tfibsegs B mem.
 
 (* ---------------------------------------------------------------------- *)
-(* 1b. The driver's tail state after the input is read. Donor: AD1w.v:42-51 (tail_at), with FINV -> PINV at the
+(* 1b. The driver's tail state after the input is read. Donor: AD1w.v:43-52 (tail_at), with FINV -> PINV at the
        start-up ledger (cnt = ran = 0: no harness call has run yet; lib/A/PresetCfnA.v PINV), ONE room conjunct
        NP S in place of the deleted headroom number (item (5) of the head: no ROOM_cf_k, no P8 conjunct), and
        no event bound: the donor's `st_nev S <= 64` is dropped, and its drv_minv (AD1v.v:161-164) keeps one
@@ -408,7 +411,7 @@ forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B :
 PCA.iface_room_np_tail NP -> PCA.iface_room_np_step NP -> drv_hull_link -> drv_aro_link B ->
 YG0dcfR.afree_realizes_cf_rh tfibsegs B -> free_null_site_nomn_cf B NP.
 
-(* AD27.v:672 tfib_exit_leaf, over ARcf: the exit site EXS (exit_site_cf) is a premise, as in the donor. *)
+(* AD27.v:774 tfib_exit_leaf, over ARcf: the exit site EXS (exit_site_cf) is a premise, as in the donor. *)
 Definition exit_leaf_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (xst : nat -> (word -> bool) -> (word -> option byte) -> Prop) (est : (word -> bool) -> (word -> option byte) -> Prop),

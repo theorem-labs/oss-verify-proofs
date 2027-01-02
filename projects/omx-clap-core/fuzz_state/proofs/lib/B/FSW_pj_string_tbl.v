@@ -3,10 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: the table pattern of proofs/omx-clap-core/fuzz_state/lib/A/AB1k.v (RELOC's port of
    proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v), as in lane CRT's FSW_crt_tbl.v and lib/A/FSW_pj_string_tbl.v, for
    image B's pj_string text range. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fs program part, READER lane (a Theorem Labs lane), image B (fs.asan-ubsan, sha256 5ac5ce0954f8...): the decode table of
    pj_string's own text, for the walk's symbolic runs (lib/B/FSW_K.v fsw_run_AJU / fsw_run_to_AJU take
    `table_ok tfibsegs tbl`). The range is lib/B/YB1w.v's names: tfib_A_pj_string = 0x83e58 .. tfib_E_pj_string =
-   0x83f1c, 196 bytes. build_table steps pc + 4 (Reusable/YP02.v:19-22), so the count is in 32-bit words: 49.
+   0x83f1c, 196 bytes. build_table steps pc + 4 (common/Reusable/YP02.v), so the count is in 32-bit words: 49.
    MEASURED on the listing (internal path): pj_string has 49
    instructions from 0x83e58 to 0x83f18, every one 4 bytes (objdump word widths), so it has no compressed instruction
    and every instruction it executes is a table entry. The word at 0x83f00 is UBSan's trap `unimp` (0xc0001073); the

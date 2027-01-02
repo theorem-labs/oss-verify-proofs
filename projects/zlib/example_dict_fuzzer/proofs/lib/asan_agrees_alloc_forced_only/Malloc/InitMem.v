@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-11: its module paths are now those of lib/asan_agrees_alloc_forced_only/. *)
+(* Modified by Theorem Labs, 2027-01: the lemma wr_at_sub, which no proof uses, is taken out, and so is what is left
+   of the section Layout. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -74,15 +76,5 @@ Lemma rw_cells_recast : forall m A cs cs',
   rw_cells segs m A cs'.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). intros m A cs cs' [[Hwf Hb] Hw] Hwf' Eb Es. split; [split; [exact Hwf'| rewrite Eb; exact Hb] | rewrite Es; exact Hw]. Qed.
 
-Section Layout.
-  Variables (ph : PhdrInfo) (sp : word) (argv envp : list (list byte)).
-  Hypothesis SPLO : (stack_max_size <= bv_unsigned sp)%Z.
-
-  Lemma wr_at_sub : forall m a n a' n', wr_at segs m a n -> (a <= a')%Z -> (a' + n' <= a + n)%Z -> wr_at segs m a' n'.
-  Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
-    intros m a n a' n' (Ha & Hn & H) H1 H2. split; [lia|]. split; [lia|].
-    intros i Hi. replace (a' + i)%Z with (a + (a' - a + i))%Z by lia. apply H. lia.
-  Qed.
-End Layout.
 End WithSegs.
 End WithCeiling0.

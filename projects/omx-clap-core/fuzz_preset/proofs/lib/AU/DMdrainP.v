@@ -4,10 +4,12 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainP.v (Quarantine::Drain walk set; file sha256 269f2fcdb241) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainP.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (lane B1, WalkB1): the other direction of DMdrainK's bridge - from the word values a
    walk leaves (val_mem) to the cells an interface field reads (cell_holds over the view).  DoRecycle's call
-   premise asks for the temp list's cells, YFeuC.plist_cells (ImgBaseDG.v:98, = qc_cells at the list's root), and
-   the drain has them as the words DMdeq.ATDR (DMdeq.v:194-208) and the batch objects leave; DMiface.di_requar_r
+   premise asks for the temp list's cells, YFeuC.plist_cells (ImgBaseDG.v:105, = qc_cells at the list's root), and
+   the drain has them as the words DMdeq.ATDR (DMdeq.v:200-214) and the batch objects leave; DMiface.di_requar_r
    (DMiface.v:204-211) asks for the same shape.
    rule 24: no function proved (kind: cell-shape lemmas; the lane's reuse search is the internal file LOOKUP-B1-drain.txt,
    `proof-index MergeBatches Recycle QuarantineCallback_Recycle Drain` 2026-10-29T23:07:48Z exit 0, rule-24

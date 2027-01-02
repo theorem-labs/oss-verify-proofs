@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma IMEM_after_call, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -150,78 +151,6 @@ Proof.
     - unfold ix_W in HO. cbn [outside] in HO. exact (proj1 (proj2 HO)). }
   split; [| exact ART'].
   split; [exists r0, j0, j112, j512, j520; split; [exact EQS| exact FRM']|].
-  split; [exact SAV'|]. split; [exact FAK'|]. split; [exact STK'|]. split; [split; [exact ZS'| exact ST']|].
-  split; [exact ZSH'|]. split; [exact IN'|]. split; [exact OUT'|]. split; [exact MI'|]. split; [exact CPA'| exact (wmono_trans asegs _ m m' WM0 WM')].
-Qed.
-
-Lemma IMEM_after_call : forall X Σ Σ' s s' c r (m m' : mem),
-  ix_ok X -> IΣ RT X Σ -> ART RT Σ m -> IMEM X (mkW s c r) m ->
-  rt_after RT Σ' (ix_spb X) (ix_lo X) m m' ->
-  rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) (ix_spb X) (itab_W (ix_L X) (ix_lo X) (ix_spb X)) m m' ->
-  IST haII asegs m' (ix_L X) s' -> 0 <= ir_put r <= Z.of_nat (length (ix_rest0 X)) ->
-  IMEM X (mkW s' c r) m' /\ ART RT Σ' m'.
-Proof.
-  intros X Σ Σ' s s' c r m m' XO HS HA HM (ART' & MI' & WM' & STK') PRES ST' PR.
-  pose proof HM as ((j0 & j112 & j512 & j520 & FRM) & [SAV1 (jg & SAV2)] & (HDR & (hb & HB) & SHF) & STK & [ZS ST] & ZSH & IN & OUT & MI & CPA & WM0).
-  cbn [w_s w_c w_r] in *.
-  pose proof (xo_stack _ XO) as XSt. pose proof (xo_fr _ XO) as (F0 & F32 & FLO & FSEG & FAs & FS & _). pose proof (xo_lay _ XO) as (S0 & S8 & SLO & STOP & SAs & SSH & _).
-  pose proof (shad_range (ix_Fr X) ltac:(clear - F0 FLO XSt; ul)) as SRF. pose proof (shad_range (il_S (ix_L X)) ltac:(clear - S0 SLO XSt; ul)) as SRS. unfold SHB, K_HIGH_SHADOW_hi in SRF, SRS.
-  pose proof (xo_state _ XO) as (As0 & As16 & AsLO & INs). pose proof (xo_no _ XO) as XNo. pose proof (xo_ni _ XO) as XNi.
-  pose proof (xo_is _ XO) as XIS. pose proof (xo_os _ XO) as XOS. unfold apart in XIS, XOS.
-  destruct (xo_sf _ XO) as (INf & G1 & G2). pose proof HS as (LV & FRS & SP0).
-  unfold apart, sh_apart in FAs, FS, SAs, SSH.
-  destruct (xo_nich _ XO) as (pi & ki & INpi & PI1 & PI2 & _). destruct (xo_noch _ XO) as (q & l & INq & Q1 & Q2 & _).
-  pose proof (shad_mono (ix_sf X) (il_S (ix_L X)) G1) as SM1.
-  pose proof (shad_mono (il_S (ix_L X) + 8 * 14) (ix_sf X + fs_size (ix_sk X)) ltac:(clear - G2; lia)) as SM2. rewrite (shad_add8 (il_S (ix_L X)) 14 S8) in SM2.
-  pose proof (fs_size_nonneg (ix_sk X)) as FSN.
-  pose proof (ix_fr_apart RT AF X Σ m XO HS HA) as (FSS & FSA & FSL & FL).
-  assert (AGC : forall P : Z -> Prop,
-    (forall x, P x -> aclient (rt_live RT Σ) (rt_frames RT Σ) (ix_spb X) x /\ ~ (ix_lo X <= x < ix_spb X) /\ ~ (il_As (ix_L X) <= x < il_As (ix_L X) + ZI_SIZE)) -> agree_on P m m').
-  { intros P HP. apply (agree_of_pres_fp _ _ _ _ _ _ _ PRES). intros x Hx. destruct (HP x Hx) as (A1 & A2 & A3). split; [exact A1|]. unfold itab_W. cbn [outside]. split; [exact A2| split; [exact A3| exact I]]. }
-  rewrite LV, FRS in AGC. unfold ix_frames in AGC.
-  assert (FRM' : rw_cells asegs m' (ix_spb X) (iframe_cells X r (wz (ir_ret r)) j0 j112 j512 j520)).
-  { apply (D_kit.rw_cells_agree asegs m m' _ _ FRM); [| exact WM']. apply AGC.
-    intros x Hx. unfold iframe_cells, islots in Hx. cbn [cells_size csize Nat.add] in Hx. clear - Hx XSt AsLO. split; [left; ul| lia]. }
-  assert (SAV' : isaved X m').
-  { split; [| exists jg]; [apply (D_kit.rw_cells_agree asegs m m' _ _ SAV1); [| exact WM']| apply (D_kit.rw_cells_agree asegs m m' _ _ SAV2); [| exact WM']]; apply AGC; intros x Hx.
-    - unfold isaved_cells, isaved_regs in Hx. cbn [cells_size csize Nat.add] in Hx. clear - Hx XSt AsLO. split; [left; ul| lia].
-    - cbn [cells_size csize Nat.add] in Hx. rewrite Nat.add_0_r, Z2Nat.id in Hx by (clear - XSt; lia). clear - Hx XSt AsLO. split; [left; ul| lia]. }
-  assert (FAK' : ifake X m').
-  { split; [| split; [exists hb|]];
-    [apply (D_kit.rw_cells_agree asegs m m' _ _ HDR); [| exact WM']| apply (D_kit.rw_cells_agree asegs m m' _ _ HB); [| exact WM']| apply (D_kit.rw_cells_agree asegs m m' _ _ SHF); [| exact WM']];
-    apply AGC; intros x Hx; cbn [cells_size csize Nat.add] in Hx.
-    - clear - Hx FAs FLO. split; [right; right; right; left; exists (ix_Fr X), 0%nat; split; [left; reflexivity| change (fs_size 0) with 64; lia]| lia].
-    - clear - Hx FAs FLO. split; [right; right; right; left; exists (ix_Fr X), 0%nat; split; [left; reflexivity| change (fs_size 0) with 64; lia]| lia].
-    - unfold ifake_sh in Hx. cbn [cells_size csize Nat.add] in Hx.
-      assert (E64 : shad (ix_Fr X + fs_size 0) = shad (ix_Fr X) + 8).
-      { change (fs_size 0) with 64. rewrite (shad_add (ix_Fr X) 64) by (clear - F32; Z.div_mod_to_equations; lia). reflexivity. }
-      clear - Hx FSA SRF E64 XSt. split; [right; right; right; right; exists (ix_Fr X), 0%nat; split; [left; reflexivity| rewrite E64; lia]| split; [ul| lia]]. }
-  assert (ZS' : izs haII asegs m' (ix_L X) c).
-  { apply (izs_agree haII asegs m m' (ix_L X) c ZS). intros a Ha.
-    apply (AGC (fun x => il_S (ix_L X) <= x < il_S (ix_L X) + 112)); [| unfold wa; rewrite unsigned_lit by (clear - Ha S0 SLO XSt; ul); exact Ha].
-    intros x Hx. clear - Hx G1 G2 FSN INf SLO SAs. split; [right; right; right; left; exists (ix_sf X), (ix_sk X); split; [right; exact INf| lia]| lia]. }
-  assert (ZSH' : zsh asegs m' (il_S (ix_L X)) 14).
-  { apply (zsh_agree asegs m m' _ _ ZSH). intros a Ha. change (Z.of_nat 14) with 14 in Ha.
-    assert (Ea : bv_unsigned (wa a) = a) by (unfold wa; clear - Ha SRS; rewrite unsigned_lit by lia; reflexivity).
-    apply (AGC (fun x => shad (il_S (ix_L X)) <= x < shad (il_S (ix_L X)) + 14)); [| rewrite Ea; exact Ha]. intros x Hx. clear - Hx SM1 SM2 G1 G2 FSN INf SSH SRS XSt.
-    split; [right; right; right; right; exists (ix_sf X), (ix_sk X); split; [right; exact INf| lia]| split; [ul| lia]]. }
-  assert (IN' : iin m' X).
-  { unfold iin in *. apply (bytes_at_agree asegs m m' _ _ IN). rewrite av8_length, Z2Nat.id by (clear - XNi; lia). intros a Ha.
-    assert (Ea : bv_unsigned (wa a) = a) by (unfold wa; clear - Ha XNi XSt; rewrite unsigned_lit by ul; reflexivity).
-    apply (AGC (fun x => il_NI (ix_L X) <= x < il_NI (ix_L X) + arr_len (ix_input X))); [| rewrite Ea; exact Ha]. intros x Hx. clear - Hx INpi PI1 PI2 XNi XIS.
-    split; [right; right; left; exists pi, ki; split; [exact INpi| lia]| lia]. }
-  assert (OUT' : iout m' (ix_L X) (ix_rest0 X) c (ir_put r)).
-  { unfold iout in *. apply (u8arr_agree asegs m m' _ _ OUT). rewrite Z_infl_defs.iout_bytes_length by exact PR. intros a Ha.
-    assert (Ea : bv_unsigned (wa a) = a) by (unfold wa; clear - Ha XNo XSt; rewrite unsigned_lit by ul; reflexivity).
-    apply (AGC (fun x => il_NO (ix_L X) <= x < il_NO (ix_L X) + Z.of_nat (length (ix_rest0 X)))); [| rewrite Ea; exact Ha]. intros x Hx. clear - Hx INq Q1 Q2 XNo XOS.
-    split; [right; right; left; exists q, l; split; [exact INq| lia]| lia]. }
-  assert (CPA' : agree_on (CP X) (ix_m0 X) m').
-  { apply (agree_trans _ _ m m'); [exact CPA|]. apply AGC. intros x HCP. pose proof HCP as [HC HO]. split; [| split].
-    - eapply (aclient_mono _ _ _ _ _ _ x HC); [intros e He; first [exact He| rewrite LV; exact He| rewrite <- LV; exact He]| intros e He; right; exact He| clear - XSt; lia].
-    - pose proof (CP_low RT AF X Σ m x XO HS HA HCP) as K. clear - K XSt. lia.
-    - unfold ix_W in HO. cbn [outside] in HO. exact (proj1 (proj2 HO)). }
-  split; [| exact ART'].
-  split; [exists j0, j112, j512, j520; exact FRM'|].
   split; [exact SAV'|]. split; [exact FAK'|]. split; [exact STK'|]. split; [split; [exact ZS'| exact ST']|].
   split; [exact ZSH'|]. split; [exact IN'|]. split; [exact OUT'|]. split; [exact MI'|]. split; [exact CPA'| exact (wmono_trans asegs _ m m' WM0 WM')].
 Qed.

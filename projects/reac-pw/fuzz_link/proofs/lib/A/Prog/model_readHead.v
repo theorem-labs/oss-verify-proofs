@@ -7,6 +7,8 @@
    a Theorem Labs lane's lib/A/Prog/GrantEntryHead.v (a working branch) restated over PAImg pcap_listing. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/A/Prog/PcapHarnessPE.v, with its module paths and module names changed; 303 of its 358 lines of code are new or changed and 1252 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* model_read on image A: the head of its walk, from the entry (lib/A/Prog/model_read_c.v
    `model_read_acontract`) to the branch on kind at +0x120 (model_readDefs.v MR_AT120):
      +0x000 .. +0x07c  tok    -> the call of frame_alloc_1 at +0x080 (a0 = 0x60), LinkWalkSide.v aj_gx_stack_malloc_at
@@ -60,6 +62,8 @@ Hypothesis HSM1 : pc_stack_malloc (as_code B) 1 = pa_sigma LS___asan_stack_mallo
 
 Let errno_low := pal_env B TL.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mr_head : forall rlo rhi G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k regs,
   MR_ENTRY SK B rlo rhi G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k regs ->
   (forall E ms md1 S1 pos, MR_AT120 SK B G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k regs E ms md1 S1 pos ->

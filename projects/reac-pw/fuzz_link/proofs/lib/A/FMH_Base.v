@@ -1,3 +1,4 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* fm program part, statement base: fm.asan addresses, the per-function stack/event/live constants, the user-poison
    wrappers over the donor's afn_pre / apost_base, C-string premises, fm's static allocation counters (fuzz/alloc.c).
    Definitions only. Design: a Theorem Labs lane's design/HARNESS.md. *)
@@ -13,6 +14,9 @@
    fm's seven snprintf formats (disco's thirteen call-site formats are stated by SnFF's FF_disco over
    disco_fmt_lo / disco_fmt_hi, P2; s4printf/callsites.md), the STK_ / EV_ / LIVE_ / CNT bounds, afn_preU /
    apost_baseU, wdest_ok, fm_glob / fm_stat / fm_rblock, stk_sh0, str_homeA. No ManifestModel / YC20 Require. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -36,8 +40,8 @@ Variable segs : list Segment.
 Variable B : asyms.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 
-(* ecall_pre (YG0d.v:277) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355), and the stack above
-   alloc_ceiling (astk_ok, YCbq.v:333), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
+(* ecall_pre (YG0d.v:285) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355), and the stack above
+   alloc_ceiling (astk_ok, YCbq.v:345), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
 Definition ecall_pre_k (STK : Z) (ly : alayout) (S : astate) (W : world segs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) : Prop :=
   ecall_pre segs B ly S W regs mem md /\ alloc_ceiling <= ly_stk_lo ly /\ ly_stk_lo ly + STK <= spZ regs /\

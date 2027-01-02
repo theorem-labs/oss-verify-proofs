@@ -6,8 +6,8 @@
    The B twin of lib/A/FSRealloc_S2a_ar.v (a working branch), which is the template: the
    same statements and scripts over image B's modules (lib/B/YB1v, YF0m, YF0x for A's AB1v, AF0m, AF0x) and B's two
    REAL(memcpy) cells.  A's file restates in-tree lemmas of lib/A/AFg1.v / AFfu.v / AFf0.v; their B twins are
-   lib/B/YFg1.v:61-65 (kk, kk_facts), :86-87 (cell_lit), :114-115 (hdr_In) and lib/B/YFfu.v:112-116, :143-144,
-   :170-171, which Require lib/B/YFex.v; the restatement keeps this file off that chain, as A's keeps off AFex.v.
+   lib/B/YFg1.v:65-69 (kk, kk_facts), :90-91 (cell_lit), :118-119 (hdr_In) and lib/B/YFfu.v:120-124, :151-152,
+   :172-173, which Require lib/B/YFex.v; the restatement keeps this file off that chain, as A's keeps off AFex.v.
    The released donor of this step is cgif_rgb_fuzzer's lib/YF78.v:220-249 (`hdr_facts`, over YF1w's hw_val /
    hb1_facts / p_zone / cell_lit).
 
@@ -62,7 +62,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 (* A range none of whose points lies in [e] is disjoint from [e] (lib/B/YFf0.v's zdisjoint_of_pointwise, restated
    here because YFf0.v Requires lib/B/YFex.v; A's template restates AFf0.v:93-97 for the same reason). *)
@@ -132,7 +132,7 @@ Qed.
 (* The GOT slot and the REAL(memcpy) cell: 0x32a44 `auipc a0, 0x6d` (0006d517) + 0x32a48 `ld a0, 0x1f4(a0)`
    (1f453503) read the .got slot 0x9fc38, which holds 0xa1a88; 0x32a4c `ld a3, 0(a0)` (00053683) reads the .data cell
    0xa1a88, which holds 0x98f3c (musl memcpy, 0x98f3c `andi a3, a1, 3` (0035f693)).  Rows YF0m.v:183 and :99 of B's
-   start-up certificate (new4 :181 and :97), read by YF0x.v:205 tfib_const_lookup as YFg1.v:86-87 (cell_lit) reads
+   start-up certificate (new4 :181 and :97), read by YF0x.v:205 tfib_const_lookup as YFg1.v:90-91 (cell_lit) reads
    them. *)
 Lemma s2a_cells : forall ly S (W : world tfibsegs) mem md,
   AR tfibsegs B ly S W mem md ->

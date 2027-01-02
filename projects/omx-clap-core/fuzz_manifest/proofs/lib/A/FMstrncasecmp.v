@@ -26,12 +26,12 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
-Module BzMS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzMS := OSSVerify.Common.A.Bz.Lib.MState.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.ImageA.
 Module SCM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_scasem.
 Module SCS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_scase.
@@ -42,8 +42,8 @@ Module ICN := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_consts.
 Module M2S := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.R_m2s.
 Module TRP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.R_isPoisoned.
-Module LR := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
-Module LRB := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.RegisterBridge.
+Module LR := OSSVerify.Common.Lib.Regs6ss.
+Module LRB := OSSVerify.Common.Lib.RegisterBridge.
 Module FB := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMbz_bridge.
 Module FS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMbz_str.
 Module FP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMspec_str.

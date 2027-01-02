@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: tauto runs without the hypotheses. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -251,7 +252,7 @@ End TOP.
 End FXG.
 Ltac kb_chain :=
   repeat match goal with
-    | K : lkeeps _ ?a ?b |- getr ?b ?r = _ => rewrite (K r) by (cbv; tauto)
+    | K : lkeeps _ ?a ?b |- getr ?b ?r = _ => rewrite (K r) by (clear; cbv; tauto)
     end.
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
 
@@ -378,7 +379,7 @@ Section RUNZ.
                     ltac:(rewrite G4 by (intros E; discriminate E); kb_chain; exact T13) Hge)
           as (r5 & M5 & V5 & K5).
         assert (W2' : getr r5 2 = Z_to_bv 64 (usp - 128)).
-        { rewrite (K5 (2%bv : reg)) by (cbv; tauto). rewrite G4 by (intros E; discriminate E). exact U2. }
+        { rewrite (K5 (2%bv : reg)) by (clear; cbv; tauto). rewrite G4 by (intros E; discriminate E). exact U2. }
         destruct (uepi_any regs r5 M' ltac:(right; reflexivity) R1 W2')
           as (r6 & M6 & W10 & W2 & W1 & W8' & W9 & W18 & W19 & W20 & W21 & W22 & W23 & W24 & W25 & W26 & W27 & K6).
         exists r6, M'. split; [|split; [|split]].
@@ -390,7 +391,7 @@ Section RUNZ.
           repeat (destruct Hin as [<- | Hin]);
             first [ rewrite W2; symmetry; exact R2
                   | assumption
-                  | rewrite (K6 _), (K5 _) by (cbv; tauto); rewrite G4 by (intros E; discriminate E);
+                  | rewrite (K6 _), (K5 _) by (clear; cbv; tauto); rewrite G4 by (intros E; discriminate E);
                     kb_chain; first [ reflexivity | assumption ]
                   | destruct Hin ].
         * exact Hfm'.

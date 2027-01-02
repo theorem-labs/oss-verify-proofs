@@ -5,7 +5,7 @@
    Templates: a Theorem Labs lane's lib/A/FMTfibParts.v (a working branch; the decomposition and the row
    names) and fuzz_pcap's lib/A/PcapClose.v (a working branch; the composition for parts whose
    proofs are not done yet). The decomposition is fm's:
-     TFIB_T  <-  lib/A/FSTfibParts.v:123 TFIB_T_of_lib at LI := LI_fs: the start-up, HS_ok_open, the driver main, the
+     TFIB_T  <-  lib/A/FSTfibParts.v:142 TFIB_T_of_lib at LI := LI_fs: the start-up, HS_ok_open, the driver main, the
                  allocator, the driver's memcpy, the read checks and the stdio sites are PROVED lemmas of the relocated
                  core there; its three premises are the program part LIBX (the harness contract in the driver's INDEXED
                  form, call ci needs LI ci and gives LI (ci + 1)) and the two library-invariant facts LIK / LI0.
@@ -33,11 +33,11 @@
        A1  H_tfib_startup_T1     inside FSTfibParts.TFIB_T_of_lib (A/AD1q.v tfib_srealizesX over the start-up)
        A2  HB                    := TfibB_syms (A/AD2l.v:73)
        A3  H_strlen              lemma fs_strlen <- FSrtcells.fs_strlen_realizesU_s (A/FSrtcells.v:85, strfold)
-       A4  H_strcmp              lemma fs_strcmp <- StrcmpU.fs_strcmp_realizesU (A/Rt/StrcmpU.v:582)
+       A4  H_strcmp              lemma fs_strcmp <- StrcmpU.fs_strcmp_realizesU (A/Rt/StrcmpU.v:585)
        A5  H_memchr              lemma fs_memchr <- FSrtcells.fs_memchr_realizesU_s (A/FSrtcells.v:92, strfold)
        A7  H_bcmp                FSrtA_fields.rtA_bcmp (A/FSrtA_fields.v:49)
-       A8  H_memcpy              lemma fs_memcpy <- FSupoisonAsanC.tfib_asan_memcpy_realizesU (A/FSupoisonAsanC.v:5904)
-       A9  H_memset              lemma fs_memset <- FSxMset.tfib_asan_memset_realizesU (A/FSxMset.v:2231)
+       A8  H_memcpy              lemma fs_memcpy <- FSupoisonAsanC.tfib_asan_memcpy_realizesU (A/FSupoisonAsanC.v:5907)
+       A9  H_memset              lemma fs_memset <- FSxMset.tfib_asan_memset_realizesU (A/FSxMset.v:2232)
        A10 H_set_shadow_f5       lemma fs_set_shadow_f5 <- FSxSS.set_shadow_f5_contractU_x (A/FSxSS.v:57)
        A11 H_malloc              lemma fs_malloc <- FSupoisonAllocM.tfib_amalloc_realizesU (A/FSupoisonAllocM.v:34)
        A12 H_free                lemma fs_free <- FSupoisonAllocF.afree_realizes_allU (A/FSupoisonAllocF.v:88)
@@ -49,7 +49,7 @@
        A18 H_pc_stack_malloc_3   lemma pc_stack_malloc_3_B, the same
        A19 AICPY                 inside FSTfibParts.TFIB_T_of_lib (A/AD2m.v tfib_AICPY)
        A20 H_fs_img_facts        FSImgFacts.fs_img_facts_TfibB (A/FSImgFacts.v:339, a working branch)
-       A21 H_check_no_overread   FSW_check_no_overread_top.check_no_overread_ok (A/FSW_check_no_overread_top.v:1499)
+       A21 H_check_no_overread   FSW_check_no_overread_top.check_no_overread_ok (A/FSW_check_no_overread_top.v:1500)
        A22 H_fuzz_alloc_live     FSW_alloc_counters.fuzz_alloc_live_ok (A/FSW_alloc_counters.v:199)
        A23 H_fuzz_alloc_peak_reset  FSW_alloc_counters.fuzz_alloc_peak_reset_ok (:620)
        A24 H_decode_ff           FSW_dec_fin.decode_ff_holds (A/FSW_dec_fin.v:43)
@@ -87,8 +87,6 @@
 
    Sink head: every spec hypothesis takes AE2k.tfib_sink_head by position (`@`); S0's A/FSH_Harness.v:32 removes it from
    instance search, and nothing here leaves SK to inference.
-   Audit: About and Print Assumptions of the two tops and Print Statements.asan_halts are in lib/A/FSClose_assumptions.v
-   (owner ruling 13:25Z), not here: Print Assumptions walks the whole proof cone and is the slow part of the build.
    The row table (statement location, owner lane, state, proof sha) is fuzz_state's obligations table, kept by its
    owner a Theorem Labs lane. *)
 From Stdlib Require Import ZArith NArith List Lia Bool String Permutation.
@@ -129,7 +127,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-(* the library shape of TFIB_T (lib/A/FSTfib.v:26) and of FSTfibParts.TFIB_T_of_lib (A/FSTfibParts.v:75) *)
+(* the library shape of TFIB_T (lib/A/FSTfib.v:26) and of FSTfibParts.TFIB_T_of_lib (A/FSTfibParts.v:142) *)
 Local Abbreviation LSA := (ag_shape checksum_shape).
 
 (* ===================================================================================================== *)
@@ -162,7 +160,7 @@ constructor; try reflexivity.
 - cbn [as_gp TfibB]. unfold TFIB_GP. lia.
 Qed.
 
-(* rows A17 / A18 (FsRt's two class pcs, A/FSH_Rt.v:124, :126), and the other three pcs FsRt / FsEntryRt pin: S0's
+(* rows A17 / A18 (FsRt's two class pcs, A/FSH_Rt.v:126, :128), and the other three pcs FsRt / FsEntryRt pin: S0's
    Tfib_code (A/AF0l.v:9-16) through ts_code of TfibB_syms *)
 Lemma pc_stack_malloc_0_B : pc_stack_malloc (as_code TfibB) 0 = PC_stack_malloc_0.
 Proof. rewrite (ts_code _ TfibB_syms). reflexivity. Qed.
@@ -177,7 +175,7 @@ Proof. rewrite (ts_code _ TfibB_syms). reflexivity. Qed.
 Lemma pc_asan_memcpy_B : pc_asan_memcpy (as_code TfibB) = PC_memcpy.
 Proof. rewrite (ts_code _ TfibB_syms). reflexivity. Qed.
 
-(* FSTfibParts' restatement of TFIB_T (A/FSTfibParts.v:60) is COMP-A's (A/FSTfib.v:20): A/AB1h.v's TSEGS / TPH are
+(* FSTfibParts' restatement of TFIB_T (A/FSTfibParts.v:63) is COMP-A's (A/FSTfib.v:20): A/AB1h.v's TSEGS / TPH are
    Asan.M.loaded_segments / Asan.M.phdrs *)
 Lemma FSTFIB_T_eq : FSTfibParts.FSTFIB_T = TFIB_T.
 Proof. reflexivity. Qed.
@@ -207,14 +205,14 @@ Proof. intros rc fx. exact (FSrtcells.fs_strlen_realizesU_s TfibB LAWS TfibB_sym
 (* A5: A/FSrtcells.v:92 fs_memchr_realizesU_s *)
 Lemma fs_memchr : forall (rc : YM05.RunCeil) (fx : YK11.FPState), amemchr_realizesU tfibsegs B PC_memchr.
 Proof. intros rc fx. exact (FSrtcells.fs_memchr_realizesU_s TfibB LAWS TfibB_syms fs_tfib_lib). Qed.
-(* A8: A/FSupoisonAsanC.v:5904 tfib_asan_memcpy_realizesU *)
+(* A8: A/FSupoisonAsanC.v:6171 tfib_asan_memcpy_realizesU *)
 Lemma fs_memcpy : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   FSupoisonU.aintrin_realizesU tfibsegs B OCpy PC_memcpy.
 Proof. intros rc fx. exact (FSupoisonAsanC.tfib_asan_memcpy_realizesU TfibB LAWS TfibB_syms). Qed.
-(* A4: A/Rt/StrcmpU.v:582 fs_strcmp_realizesU (a Theorem Labs lane, in S0) *)
+(* A4: A/Rt/StrcmpU.v:585 fs_strcmp_realizesU (a Theorem Labs lane, in S0) *)
 Lemma fs_strcmp : forall (rc : YM05.RunCeil) (fx : YK11.FPState), astrcmp_realizesU tfibsegs B PC_strcmp.
 Proof. intros rc fx. exact (StrcmpU.fs_strcmp_realizesU TfibB LAWS TfibB_syms). Qed.
-(* A9: A/FSxMset.v:2231 tfib_asan_memset_realizesU *)
+(* A9: A/FSxMset.v:2263 tfib_asan_memset_realizesU *)
 Lemma fs_memset : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   FSupoisonU.aintrin_realizesU tfibsegs B OSet PC_memset.
 Proof. intros rc fx. exact (FSxMset.tfib_asan_memset_realizesU TfibB LAWS TfibB_syms). Qed.
@@ -320,7 +318,7 @@ Proof.
     (IMG rc) SHS TfibB_syms ENV (fs_malloc rc fx)).
 Qed.
 (* encode (Section premise ENC of check_reject_clean_starved_proof and check_round_trip_holds):
-   A/FSW_preset_base64_encode.v:4551 encode_proof *)
+   A/FSW_preset_base64_encode.v:4598 encode_proof *)
 Lemma fs_encode : forall (rc : YM05.RunCeil) (fx : YK11.FPState), @encode_spec fx rc AE2k.tfib_sink_head B tfibsegs.
 Proof.
   intros rc fx.
@@ -504,7 +502,7 @@ Proof.
              en_free := fs_fuzz_free rc fx |}.
 Qed.
 
-(* rows A1, A19, A33, A34, A35: TFIB_T from the LI driver (A/FSTfibParts.v:123 TFIB_T_of_lib) at LI := LI_fs, with
+(* rows A1, A19, A33, A34, A35: TFIB_T from the LI driver (A/FSTfibParts.v:142 TFIB_T_of_lib) at LI := LI_fs, with
    LIBX := fs_lib_xI_all (A/FSTfibBridge.v:125) over fs_lib_x, LIK := LIK_fs (:103), LI0 := LI0_fs (:114) *)
 Theorem fs_TFIB_T : TFIB_T.
 Proof.
@@ -513,7 +511,7 @@ Proof.
     (fun rc => @fs_lib_xI_all rc LSA B ameter_triv XL0 XL0 (fs_lib_x rc)) LIK_fs LI0_fs).
 Qed.
 
-(* the two asan statements of record, through COMP-A's theorems (lib/A/FSTop.v:59, :75) *)
+(* the two asan statements of record, through COMP-A's theorems (lib/A/FSTop.v:60, :76) *)
 Theorem fs_asan_agrees_closed : Statements.asan_agrees.
 Proof. exact (FSTop.fs_asan_agrees_of_tfib fs_TFIB_T). Qed.
 Theorem fs_asan_halts_closed : Statements.asan_halts.

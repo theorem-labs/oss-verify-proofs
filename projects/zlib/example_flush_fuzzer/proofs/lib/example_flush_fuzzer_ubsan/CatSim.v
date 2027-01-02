@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0i.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 66-71, 237-252, 264-290, 296-307, 414-419, 872-892, 895-897, 899-899, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas is_prefix_app_mono and msteps_to_wexit, which no proof uses, are
+   taken out; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Fs.ReadWrite.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv ExitSim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -31,22 +33,6 @@ Definition buf_modeled (b : list byte) : Prop :=
 
 Definition bufs_modeled (bufs : list (list byte)) : Prop :=
   Forall buf_modeled bufs.
-
-
-
-
-
-
-
-
-
-
-Lemma is_prefix_app_mono {A} : forall (l a b : list A),
-  is_prefix a b -> is_prefix (l ++ a) (l ++ b).
-Proof.
-  induction l as [|x l IH]; intros a b H; cbn; [exact H | split; [reflexivity | apply IH; exact H]].
-Qed.
-
 
 Fixpoint wevents_ch (ch : word) (bufs : list (list byte)) : list event :=
   match bufs with
@@ -103,19 +89,6 @@ Proof.
   intros ms ms' ms'' H; induction H; [auto|].
   intro H2. eapply mst_step; eauto.
 Qed.
-
-Lemma msteps_to_wexit : forall ms ms' bufs code,
-  msteps ms ms' -> to_wexit ms' bufs code -> to_wexit ms bufs code.
-Proof.
-  intros ms ms' bufs code H; induction H; [auto|].
-  intro Hw. eapply tw_step; eauto.
-Qed.
-
-
-
-
-
-
 
 Fixpoint wevents (bufs : list (list byte)) : list event :=
   match bufs with
@@ -178,5 +151,3 @@ Hypothesis Hfd32 : fd32 fd = fd.
 
 
 End WithSegsCh.
-
-

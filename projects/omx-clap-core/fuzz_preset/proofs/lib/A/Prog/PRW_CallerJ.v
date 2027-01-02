@@ -35,12 +35,14 @@
    implicit, read off the journal); ajournal_xw_fix1 is its instance at wle, statement unchanged. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqG.v; 382 of its 481 lines of code are new or changed and 2015 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* fuzz_preset, program walks: the DISCHARGE KIT of the caller-window post (PRH_Base.v fwin / fpostW / fpostWF,
    walkkit :274-294), ONE copy for every lane (slice S4, sole writer). Statements and their proofs; no walk.
    What a walk of a function in the caller-window form needs that fpostW itself does not give:
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state, from afn_pre_x and fwin.
    - CALL of a callee in caller-window form: aj_call_xW (aj_call_x of a Theorem Labs lane's YCbqGcall.v with the callee's
-     post in fpostW form). It closes the gap G8 (PRH_FnReader.v:48-50): ajournal_x_sub (YCbqG.v:500-505) asks the
+     post in fpostW form). It closes the gap G8 (PRH_FnReader.v:48-50): ajournal_x_sub (YCbqG.v:1549-1554) asks the
      callee's FP inside the caller's FP-and-live-blocks or its new blocks, and fpostW's FP holds STACK cells.
      ajournal_x_sub_W widens that side condition by the caller's own window, and PROVES the widening sound (the
      side condition is used only on block bytes, frame bytes and the sink address 0, all below alloc_ceiling, while
@@ -54,7 +56,7 @@
    reflexivity), so a walk closes the text with `exact` after unfolding.
    Donor of cj_kept: cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and lib/YC8n.v:272-287 tlzw_kept_of_journal
    (a working branch), generalised to ajournal_x's keep clauses; of ajournal_x_sub_W and aj_call_xW:
-   YCbqG.v:500-584 ajournal_x_sub / afn_pre_x_at and a Theorem Labs lane YCbqGcall.v aj_call_x.
+   YCbqG.v:501-585 ajournal_x_sub / afn_pre_x_at and a Theorem Labs lane YCbqGcall.v aj_call_x.
    No address literal; numerals are LENGTH (16, 4096, 2 ^ 64). No image constant.
    The journal ajournal_x is read through a Theorem Labs lane's projections ajx_* and built through its constructor ajx_intro
    (YCbqG.v, Section ajx), never as a tuple, so a conjunct added to the record (P'' set: the wild budget
@@ -109,7 +111,7 @@ Definition fpostWF_x (STK d : Z) (FP : list (Z * Z)) (regs : bvmap 5 word) ly S 
     aregs_preserved regs regs' /\ Q ly' S' Hp' W' regs' mem' md'.
 
 (* ---- what a walk leaves relative to a state (lyc Sc W memc mdc) of its own, at a later state (ly2 S2 W2 mem2 md2):
-   ajournal_x's keep clauses (YCbqG.v:116-139), with the walker's own window [sp - STKf, sp) and its written cells OR
+   ajournal_x's keep clauses (YCbqG.v:118-141), with the walker's own window [sp - STKf, sp) and its written cells OR
    (the stack cells fpostW's FP names, or all of FP) exempted; FPc: the heap bytes (and sink) written in blocks live
    at the first state. Blocks allocated in between are free to write (they are not blocks of the first state). ---- *)
 Definition cj_kept (STKf sp : Z) (OR FPc : list (Z * Z))
@@ -562,7 +564,7 @@ split; [| split; [exact HJ1 | split; [exact HX | split; [exact HP | exact HK]]]]
 change own with ([] ++ own). eapply ajournal_x_sub_W; [exact HJ | exact HJ1 | zlia | zlia | exact HF].
 Qed.
 (* the window AND float twin (check_as_written calling ex_value): the callee's text gives fpostWF_x; the continuation
-   runs at the callee's float state fx' (frm back to 0, fs0-fs11 kept), as a Theorem Labs lane's aj_call_xF (YCbqGcall.v:107);
+   runs at the callee's float state fx' (frm back to 0, fs0-fs11 kept), as a Theorem Labs lane's aj_call_xF (YCbqGcall.v:257);
    a walk moves its st_ok there with YCbqGcall's st_ok_restrict_xfx. *)
 Lemma aj_call_xWF : forall W (regsc : bvmap 5 word) memc (pc : Z) STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k
   STK1 e1 FP1 (o : Z) raw ch1

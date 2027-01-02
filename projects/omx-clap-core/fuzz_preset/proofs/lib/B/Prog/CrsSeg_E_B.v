@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 884 of its 944 lines of code are new or changed and 391 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 9 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (the #102 pins, asan-ubsan): SEGMENT E of the walk of check_reject_clean_starved against the kit's
    text tcheck_reject_clean_starved_specX, row E_B (a Theorem Labs lane's internal file BRIEF-crcs-Bprime-seg.md; family lead a Theorem Labs lane).
    rule 24: proves function check_reject_clean_starved on image B' (reuse search: `proof-index check_reject_clean_starved 0x82160`, the internal file
@@ -122,35 +123,35 @@ Section s10e. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp :
 #[local] Notation PA := (PI_prog_B).
 #[local] Notation SEGS := (@pa_segs _ B_prog_listing PA).
 #[local] Notation VAL := (@pa_val _ B_prog_listing PA).
-(* S10Env.v:106 te_img *)
+(* S10Env.v:109 te_img *)
 Lemma ce_te_img : forall regs0 regsc more n, (A_TEXT <= n < A_LIM)%nat -> ew (TE regs0 regsc more) n = Z_to_bv 64 (VAL n).
 Proof. intros regs0 regsc more n Hn. unfold TE. apply Eimg_img. exact Hn. Qed.
-(* S10Env.v:184 ts_region_nth_c *)
+(* S10Env.v:187 ts_region_nth_c *)
 Lemma ce_region_nth_c : forall E ss ms i r, st_ok SEGS E ss ms -> nth_error (ss_mem ss) i = Some r ->
   YP09.region_ok SEGS E (ms_mem ms) r.
 Proof.
 intros E ss ms i r HS Hi. destruct (st_ok_mem_ok SEGS E _ ms HS) as (_ & Hrs & _).
 exact (proj1 (Forall_forall _ _) Hrs r (nth_error_In _ _ Hi)).
 Qed.
-(* S10Env.v:219 ts_vm_present *)
+(* S10Env.v:222 ts_vm_present *)
 Lemma ce_vm_present : forall (H : word -> bool) m a n v, val_mem SEGS (mrestrict H m) a n v ->
   forall j, (j < n)%nat -> aview SEGS H m (a + Z.of_nat j) <> None.
 Proof. intros H m a n v HV j Hj. unfold aview. rewrite (HV j Hj). discriminate. Qed.
-(* S10Env.v:223 ts_rdword_keep *)
+(* S10Env.v:226 ts_rdword_keep *)
 Lemma ce_rdword_keep : forall (rd rd' : reader) a, (forall j, 0 <= j < 8 -> rd' (a + j) = rd (a + j)) ->
   rdword rd' a = rdword rd a.
 Proof.
 intros rd rd' a H. pose proof (H 0 ltac:(lia)) as H0. rewrite Z.add_0_r in H0. unfold rdword.
 rewrite H0, (H 1), (H 2), (H 3), (H 4), (H 5), (H 6), (H 7) by lia. reflexivity.
 Qed.
-(* S10Env.v:249 ts_vm_av *)
+(* S10Env.v:252 ts_vm_av *)
 Lemma ce_vm_av : forall (H H' : word -> bool) m m' a n v,
   (forall j, (j < n)%nat -> aview SEGS H' m' (a + Z.of_nat j) = aview SEGS H m (a + Z.of_nat j)) ->
   val_mem SEGS (mrestrict H m) a n v -> val_mem SEGS (mrestrict H' m') a n v.
 Proof.
 intros H H' m m' a n v Hag HV j Hj. rewrite (mbyte_of_aview SEGS H H' m m' _ (Hag j Hj)). exact (HV j Hj).
 Qed.
-(* S10Env.v:281 ts_alias_shadow *)
+(* S10Env.v:284 ts_alias_shadow *)
 Lemma ce_alias_shadow : forall E nF nB nS F, bv_unsigned (ew E nF) = F -> bv_unsigned (ew E nB) = SHADOW_OFF ->
   bv_unsigned (ew E nS) = shadow_addr F -> 0 <= F < 2 ^ 47 ->
   sv_denot E (SAlu ALU_ADD (SAlu ALU_SRL (SOff nF 0) (SLit 3)) (SOff nB 0)) = sv_denot E (SOff nS 0).
@@ -162,7 +163,7 @@ assert (0 <= F / 8 < 2 ^ 44) by lia. rewrite !Z.add_0_r. rewrite !Z.mod_small; l
 Qed.
 End s10e.
 
-(* S10Env.v:372 te_close *)
+(* S10Env.v:375 te_close *)
 Local Ltac ce_te_close :=
   lazymatch goal with |- ew (TE ?r0 ?rc ?mo) ?n = _ =>
     let nn := eval vm_compute in n in
@@ -180,7 +181,7 @@ Local Ltac ce_keep HS := lazymatch goal with |- getr _ ?rr = _ =>
 (* S10TxString.v:120 cs_tac *)
 Local Ltac ce_cs := unfold acallee_saved;
   lazymatch goal with |- context [bv_unsigned ?x] => let v := eval vm_compute in (bv_unsigned x) in change (bv_unsigned x) with v end; lia.
-(* S10Env.v:388 ts_ap *)
+(* S10Env.v:391 ts_ap *)
 Lemma ce_ap : forall rg rg' (r : bv 5), aregs_preserved rg rg' -> acallee_saved (bv_unsigned r) -> getr rg' r = getr rg r.
 Proof. intros rg rg' r HP Hr. pose proof (HP _ Hr) as Hq. rewrite Z_to_bv_bv_unsigned in Hq. exact Hq. Qed.
 
@@ -469,7 +470,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 #[local] Notation LEDGER := (prh_ledger (PI := prh_img_B) (PA := PA) B).
 #[local] Notation STK := (STK_check_reject_clean_starved (PI := prh_img_B)).
 
-(* S10Env.v:291 ts_le_byte1, :296 ts_aview_of_vm1, :255 ts_garr_av *)
+(* S10Env.v:294 ts_le_byte1, :296 ts_aview_of_vm1, :255 ts_garr_av *)
 Lemma ce_le_byte1 : forall v, 0 <= v < 256 -> le_byte v 1 0 = v.
 Proof.
 intros v Hv. unfold le_byte. cbn [Z.of_nat]. rewrite Z.mul_0_r, Z.shiftr_0_r.

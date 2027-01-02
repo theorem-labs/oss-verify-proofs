@@ -42,15 +42,16 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import TWorld
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import check_state_data_cg check_state_data_seg_run.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TCb TImg.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TWm := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWLm := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TCm := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TIm := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
-Module DSp := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSp := OSSVerify.Common.Spec.DgnSpec.
 
 (* ---- the model's Some, read as the facts the walk needs (lib/TModel/TCb.v check_state_data_m) ---- *)
 
@@ -340,6 +341,8 @@ Proof.
     apply HP; unfold acallee_saved; lia.
 Qed.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem transport_check_state_data_cg_holds {fx : YKK.FPState} {rc : YM05.RunCeil}
     (B : asyms) (MT : ameter_ops) : @transport_check_state_data_cg_holds_stmt fx rc B MT.
 Proof.

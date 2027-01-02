@@ -1,51 +1,56 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/ubsan_agrees_alloc_forced_only/UnpW/S7MemcpyBase.v, SHA-256
+   409d840bb5057fe3fb083347de83e64563b5efd79528bb64caa48589cb350f96; stated over the image's own segments in place of
+   one run's; names of files that are joined now; one tactic of the walk has a name of its own; without texts that
+   nothing in this library uses. *)
+(* Modified by Theorem Labs, 2026-12: one lemma that nothing uses left out; loads and names of other files brought up to
+   date. *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
-From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+
+From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import SrcO_zlib_zlib_uncompress2_fuzzer_repro.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import PropExec CatExec.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require Import CatSim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import SeqExec StepTac Hoare StoreOk WalkTac MmapSim RefMemcpyLib.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit Require Import LiaFast.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.SrcO_zlib_zlib_uncompress2_fuzzer_repro.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.CatExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanTraceLemmas_Writes. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS.AsanTraceLemmas_Writes.CatSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_SeqExec. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_SeqExec.SeqExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndTraceLemmas_StepTac. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndTraceLemmas_StepTac.StepTac.
+Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.StoreOkAnd2More.
+Import StoreOkAnd2More.Hoare.
+Import StoreOkAnd2More.StoreOk.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasicsAndChecksumLemmas. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasicsAndChecksumLemmas.WalkTac.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require TraceLemmas_MmapAndAllocSim. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_MmapAndAllocSim.MmapSim.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only Require WalkBasics. Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.WalkBasics.RefMemcpyLib.
+Require Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LiaFast.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require S7MemcpyBase_general.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Existing Instance PropExec.fx0.
+#[local] Existing Instance Common.PropExec.fx0.
 Import ListNotations.
 Open Scope bv_scope.
 
 Abbreviation RSEGS := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments.
 
-(* [comment removed for export] *)
-Record mcH {RCa1 : RunCtx}  (mem0 : word -> option byte) (dst src : word) (n : Z) (bs : list byte) : Prop := MCH {
+Section FXG. Context {fx :
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
+Record mcH  (mem0 : word -> option byte) (dst src : word) (n : Z) (bs : list byte) : Prop := MCH {
   Hn : (0 <= n < 2 ^ 64)%Z;
   Hlen : length bs = Z.to_nat n;
-  Hsrc : rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem0 src (length bs) = Some bs;
-  Hdst : store_ok (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem0 dst (length bs) = true;
+  Hsrc : rdn RSEGS mem0 src (length bs) = Some bs;
+  Hdst : store_ok RSEGS mem0 dst (length bs) = true;
   Hdisj : (bv_unsigned dst + n <= bv_unsigned src \/ bv_unsigned src + n <= bv_unsigned dst)%Z;
   Hnws : (bv_unsigned src + n < 2 ^ 64)%Z;
   Hnwd : (bv_unsigned dst + n < 2 ^ 64)%Z }.
-Arguments MCH {RCa1}.
+End FXG.
+
 
 Section MC.
-Context {RCa1 : RunCtx}.
+Context {fx : OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common.PropExec.FPState}.
   Variable mem0 : word -> option byte.
   Variables dst src : word.
   Variable n : Z.
@@ -60,17 +65,12 @@ Context {RCa1 : RunCtx}.
   Let Hnws := Hnws _ _ _ _ _ HOK.
   Let Hnwd := Hnwd _ _ _ _ _ HOK.
 
-  (* [comment removed for export] *)
-  Definition memk (k : Z) : word -> option byte := wbytes mem0 dst (firstn (Z.to_nat k) bs).
-  (* [comment removed for export] *)
+  Local Abbreviation memk := (S7MemcpyBase_general.S7MemcpyBase.memk mem0 dst bs).
   Definition sb_ (j : Z) (m : nat) : list byte := sub bs (Z.to_nat j) m.
-  (* [comment removed for export] *)
-  Definition b_ (j : Z) : byte := nth (Z.to_nat j) bs (Z_to_bv 8 0).
+  Local Abbreviation b_ := (S7MemcpyBase_general.S7MemcpyBase.b_ bs).
 
   Lemma lenZ : Z.of_nat (length bs) = n.
   Proof. rewrite Hlen. lia. Qed.
-
-  (* [comment removed for export] *)
 
   Lemma memk_n : memk n = wbytes mem0 dst bs.
   Proof. unfold memk. rewrite <- Hlen, firstn_all. reflexivity. Qed.
@@ -78,10 +78,9 @@ Context {RCa1 : RunCtx}.
   Lemma sb_len : forall j m, (0 <= j)%Z -> (j + Z.of_nat m <= n)%Z -> length (sb_ j m) = m.
   Proof. intros j m Hj Hm. unfold sb_. apply sub_length. rewrite Hlen. lia. Qed.
 
-  (* [comment removed for export] *)
   Lemma rd_src : forall k j m,
       (0 <= k <= n)%Z -> (0 <= j)%Z -> (j + Z.of_nat m <= n)%Z ->
-      rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (memk k) (at_ src j) m = Some (sb_ j m).
+      rdn RSEGS (memk k) (at_ src j) m = Some (sb_ j m).
   Proof.
     intros k j m Hk Hj Hm. unfold memk, sb_.
     pose proof (u64_range src). pose proof (u64_range dst).
@@ -89,7 +88,7 @@ Context {RCa1 : RunCtx}.
     { cbn. unfold sub. cbn. reflexivity. }
     rewrite rdn_wbytes_out.
     - replace (at_ src j) with (at_ src (Z.of_nat (Z.to_nat j))) by (f_equal; lia).
-      apply (rdn_sub (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem0 (length bs)); [exact Hsrc | rewrite Hlen; lia].
+      apply (rdn_sub RSEGS mem0 (length bs)); [exact Hsrc | rewrite Hlen; lia].
     - rewrite length_firstn, Hlen, at_u; lia.
     - rewrite at_u; lia.
     - rewrite length_firstn, Hlen. lia.
@@ -97,22 +96,20 @@ Context {RCa1 : RunCtx}.
 
   Lemma rd_src1 : forall k j,
       (0 <= k <= n)%Z -> (0 <= j)%Z -> (j + 1 <= n)%Z ->
-      rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (memk k) (at_ src j) 1 = Some [b_ j].
+      rdn RSEGS (memk k) (at_ src j) 1 = Some [b_ j].
   Proof.
     intros k j Hk Hj H1. rewrite (rd_src k j 1) by lia. unfold sb_, b_.
     rewrite sub_nth; [reflexivity | rewrite Hlen; lia].
   Qed.
 
-  (* [comment removed for export] *)
   Lemma wr_dst : forall k j m,
       (0 <= j)%Z -> (j + Z.of_nat m <= n)%Z ->
-      store_ok (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (memk k) (at_ dst j) m = true.
+      store_ok RSEGS (memk k) (at_ dst j) m = true.
   Proof.
     intros k j m Hj Hm. unfold memk.
-    apply (store_ok_at (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem0 dst (length bs)); try assumption; rewrite ?lenZ; lia.
+    apply (store_ok_at RSEGS mem0 dst (length bs)); try assumption; rewrite ?lenZ; lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma memk_extend : forall k l m,
       (0 <= k)%Z -> (k + Z.of_nat m <= n)%Z -> l = sb_ k m ->
       wbytes (memk k) (at_ dst k) l = memk (k + Z.of_nat m).
@@ -132,7 +129,6 @@ Context {RCa1 : RunCtx}.
     unfold sb_, b_. rewrite sub_nth by (rewrite Hlen; lia). reflexivity.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma sb4_split : forall j (q : nat), (0 <= j)%Z -> (q <= 4)%nat ->
       sb_ j 4 = sb_ j q ++ sb_ (j + Z.of_nat q) (4 - q).
   Proof.
@@ -149,7 +145,6 @@ Context {RCa1 : RunCtx}.
   Lemma firstn_sb : forall j (q m : nat), (q <= m)%nat -> firstn q (sb_ j m) = sb_ j q.
   Proof. intros j q m Hq. unfold sb_, sub. rewrite firstn_firstn. f_equal. lia. Qed.
 
-  (* [comment removed for export] *)
   Lemma merge_sb : forall j (q : nat) (v : word),
       (0 <= j)%Z -> (j + 8 <= n)%Z -> (1 <= q <= 3)%nat ->
       v = v_or (v_slli (LWv (sb_ (j + 4) 4)) (32 - 8 * Z.of_nat q)) (v_srliw (LWv (sb_ j 4)) (8 * Z.of_nat q)) ->
@@ -162,19 +157,12 @@ Context {RCa1 : RunCtx}.
     f_equal. f_equal; lia.
   Qed.
 
-  (* [comment removed for export] *)
-
-  (* [comment removed for export] *)
-  (* [comment removed for export] *)
-  (* [comment removed for export] *)
-
-  (* [comment removed for export] *)
   Lemma mc_lbu : forall regs pc rom w rd rs (imm : bv 12) k j0 j,
-    fetch_word (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) pc = Some w -> is_ecall w = false ->
+    fetch_word RSEGS pc = Some w -> is_ecall w = false ->
     decode_any w = Some (Load SZ1 false rd rs imm, 4%Z) ->
     getr regs rs = at_ src j0 -> (j0 + bv_signed imm = j)%Z ->
     (0 <= k <= n)%Z -> (0 <= j)%Z -> (j + 1 <= n)%Z ->
-    RiscvSemantics.step (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (mkst regs pc (memk k) rom) =
+    RiscvSemantics.step RSEGS (mkst regs pc (memk k) rom) =
     MachineOk (mkst (if bv_eqb rd 0 then regs else regupd regs rd (LBv (b_ j))) (v_addi pc 4) (memk k) rom).
   Proof.
     intros regs pc rom w rd rs imm k j0 j Hf He Hd Hrs Hj Hk Hj0 Hj1.
@@ -182,13 +170,12 @@ Context {RCa1 : RunCtx}.
     rewrite Hrs, at_addi, Hj. apply rd_src1; lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma mc_lw : forall regs pc rom w rd rs (imm : bv 12) k j0 j,
-    fetch_word (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) pc = Some w -> is_ecall w = false ->
+    fetch_word RSEGS pc = Some w -> is_ecall w = false ->
     decode_any w = Some (Load SZ4 true rd rs imm, 4%Z) ->
     getr regs rs = at_ src j0 -> (j0 + bv_signed imm = j)%Z ->
     (0 <= k <= n)%Z -> (0 <= j)%Z -> (j + 4 <= n)%Z ->
-    RiscvSemantics.step (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (mkst regs pc (memk k) rom) =
+    RiscvSemantics.step RSEGS (mkst regs pc (memk k) rom) =
     MachineOk (mkst (if bv_eqb rd 0 then regs else regupd regs rd (LWv (sb_ j 4))) (v_addi pc 4) (memk k) rom).
   Proof.
     intros regs pc rom w rd rs imm k j0 j Hf He Hd Hrs Hj Hk Hj0 Hj4.
@@ -197,31 +184,31 @@ Context {RCa1 : RunCtx}.
     - symmetry. apply u_lez4. apply sb_len; lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma mc_sb : forall regs pc rom w rs1 rs2 (imm : bv 12) k k0 (v : word),
-    fetch_word (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) pc = Some w -> is_ecall w = false ->
+    fetch_word RSEGS pc = Some w -> is_ecall w = false ->
     decode_any w = Some (Store SZ1 rs1 rs2 imm, 4%Z) ->
     getr regs rs1 = at_ dst k0 -> (k0 + bv_signed imm = k)%Z ->
     getr regs rs2 = v -> Z_to_bv 8 (bv_unsigned v) = b_ k ->
     (0 <= k)%Z -> (k + 1 <= n)%Z ->
-    RiscvSemantics.step (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (mkst regs pc (memk k) rom) =
+    RiscvSemantics.step RSEGS (mkst regs pc (memk k) rom) =
     MachineOk (mkst regs (v_addi pc 4) (memk (k + 1)) rom).
   Proof.
     intros regs pc rom w rs1 rs2 imm k k0 v Hf He Hd Hrs1 Hk Hrs2 Hb Hk0 Hk1.
     rewrite <- (memk_extend1 k (b_ k)) by (lia || reflexivity).
-    eapply MmapSim.step_sb_at; [exact Hf | exact He | exact Hd | | exact Hrs2 | exact Hb |].
+    eapply
+      OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.TraceLemmas_MmapAndAllocSim.MmapSim.step_sb_at;
+      [exact Hf | exact He | exact Hd | | exact Hrs2 | exact Hb |].
     - rewrite Hrs1, at_addi, Hk. reflexivity.
     - apply wr_dst; lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma mc_sw : forall regs pc rom w rs1 rs2 (imm : bv 12) k k0 (v : word),
-    fetch_word (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) pc = Some w -> is_ecall w = false ->
+    fetch_word RSEGS pc = Some w -> is_ecall w = false ->
     decode_any w = Some (Store SZ4 rs1 rs2 imm, 4%Z) ->
     getr regs rs1 = at_ dst k0 -> (k0 + bv_signed imm = k)%Z ->
     getr regs rs2 = v -> word_to_le_bytes 4 v = sb_ k 4 ->
     (0 <= k)%Z -> (k + 4 <= n)%Z ->
-    RiscvSemantics.step (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (mkst regs pc (memk k) rom) =
+    RiscvSemantics.step RSEGS (mkst regs pc (memk k) rom) =
     MachineOk (mkst regs (v_addi pc 4) (memk (k + 4)) rom).
   Proof.
     intros regs pc rom w rs1 rs2 imm k k0 v Hf He Hd Hrs1 Hk Hrs2 Hb Hk0 Hk4.
@@ -233,14 +220,10 @@ Context {RCa1 : RunCtx}.
     - apply wr_dst; lia.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma sw_val_plain : forall k, (0 <= k)%Z -> (k + 4 <= n)%Z ->
     word_to_le_bytes 4 (LWv (sb_ k 4)) = sb_ k 4.
   Proof. intros k Hk H4. apply sw_bytes_LWv. apply sb_len; lia. Qed.
 
-  (* [comment removed for export] *)
-  Lemma sb_val_plain : forall k, Z_to_bv 8 (bv_unsigned (LBv (b_ k))) = b_ k.
-  Proof. intros k. apply sb_byte_LBv. Qed.
 
   Lemma sb_val_srli : forall j (q : nat), (0 <= j)%Z -> (j + 4 <= n)%Z -> (q <= 3)%nat ->
     Z_to_bv 8 (bv_unsigned (v_srli (LWv (sb_ j 4)) (8 * Z.of_nat q))) = b_ (j + Z.of_nat q).
@@ -260,7 +243,6 @@ Context {RCa1 : RunCtx}.
     unfold v_srli. rewrite Z.mul_0_r, Z.shiftr_0_r. symmetry. apply Z_to_bv_bv_unsigned.
   Qed.
 
-  (* [comment removed for export] *)
   Lemma merge_s16 : forall (v : word) j1 j2 k,
       v = v_or (v_slli (LWv (sb_ j2 4)) 16) (v_srliw (LWv (sb_ j1 4)) 16) ->
       (j2 = j1 + 4)%Z -> (k = j1 + 2)%Z -> (0 <= j1)%Z -> (j1 + 8 <= n)%Z ->
@@ -308,50 +290,6 @@ Context {RCa1 : RunCtx}.
 
 End MC.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
-Ltac rwH :=
-  repeat match goal with
-         | H : getr ?rg ?i = _ |- context [getr ?rg ?i] => rewrite !H
-         end.
-
-(* [comment removed for export] *)
-Ltac unorm :=
-  repeat match goal with
-         | |- context [bv_unsigned (Z_to_bv 64 ?z)] =>
-             lazymatch z with context [Z_to_bv 64 _] => fail | _ => rewrite (u_Z2bv z) by lia end
-         end.
-
-(* [comment removed for export] *)
-Ltac mnorm := gres; imm_norm; rewrite ?v_addi_0; rwH; rewrite ?at_addi; vals_lit.
-
-(* [comment removed for export] *)
-Ltac cond_lia :=
-  rwH; unfold c_ltu, c_eq, bv_ltu, bv_eqb; imm_norm; unorm;
-  first [ apply Z.ltb_lt | apply Z.ltb_ge | apply Z.eqb_eq | apply Z.eqb_neq ]; lia.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-Lemma u_andi : forall (x : word) imm, (0 <= imm < 2 ^ 64)%Z ->
-  bv_unsigned (v_andi x imm) = Z.land (bv_unsigned x) imm.
-Proof.
-  intros x imm Hi. unfold v_andi. rewrite Z_to_bv_unsigned.
-  replace (bv_wrap 64 imm) with imm by (symmetry; apply bv_wrap_small; change (bv_modulus 64) with (2^64)%Z; lia).
-  apply bv_wrap_small. change (bv_modulus 64) with (2^64)%Z. apply Z_land_range; [apply u64_range|lia].
-Qed.
-
-Lemma land_3 : forall a, (0 <= a)%Z -> Z.land a 3 = (a mod 4)%Z.
-Proof. intros a Ha. change 3%Z with (Z.ones 2). rewrite Z.land_ones by lia. reflexivity. Qed.
-
-Lemma land_1 : forall a, (0 <= a)%Z -> Z.land a 1 = (a mod 2)%Z.
-Proof. intros a Ha. change 1%Z with (Z.ones 1). rewrite Z.land_ones by lia. reflexivity. Qed.
-
-(* [comment removed for export] *)
 Lemma bits_lt32 : forall m, (0 <= m < 32)%Z ->
   (Z.land m 16 = 0 \/ Z.land m 16 = 16)%Z /\ (Z.land m 8 = 0 \/ Z.land m 8 = 8)%Z /\
   (Z.land m 4 = 0 \/ Z.land m 4 = 4)%Z /\ (Z.land m 2 = 0 \/ Z.land m 2 = 2)%Z /\
@@ -365,4 +303,3 @@ Proof.
   do 32 (destruct k as [|k]; [vm_compute; intuition lia|]). lia.
 Qed.
 
-(* [comment removed for export] *)

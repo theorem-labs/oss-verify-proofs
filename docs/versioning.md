@@ -79,7 +79,8 @@ the model: release.yaml (`semantics.commit`), or the `project.yaml` or the
 `harness.yaml` that names its own. The checker image of the model is built
 from it, and [index/harnesses.tsv](../index/harnesses.tsv) gives the commit
 of each fuzz target. The fingerprint does not hash the LPS commit or the Rocq
-version; `./oft revisions` compares them (below).
+version. `./oft revisions` compares the LPS commit (below). When the checker
+differs, it prints a note, and no revision changes for that.
 
 A maintainer increases a statement's **revision** by one whenever its meaning
 changes: after a rebuild of its binaries, a change to the code of
@@ -103,13 +104,10 @@ wrote: a statement whose code in PREVIOUS's `Statements.v`, `Images.v`,
 scripted split) is not what the same tools render from the same facts was
 re-rendered, and its meaning changed. A statement is model-changed when the
 name, version, repository or commit of the model of its fuzz target (the
-fuzz target's own, its project's own, or release.yaml's), the Rocq package
-or version, or the repository, tag or commit of Theorem's fork of Rocq that
-its checker image is built from (`images.checker_build.rocq` of the own
-`images` block in force, the fuzz target's or its project's, when that block
-holds a record, else of `release.yaml`'s, and absent for the stock checker)
-differs between the two trees: its meaning may have changed though its
-fingerprint did not.
+fuzz target's own, its project's own, or release.yaml's) differs between the
+two trees: its meaning may have changed though its fingerprint did not.
+The checker image and the Rocq version are facts of a check, not of a
+statement's meaning, so existing citations keep their revision numbers.
 A statement withheld in either tree has no fingerprint, so no revision is
 expected of it. A release leaves out what is held back from it, so a statement
 can be absent from the previous release and present again in this one. Its
@@ -137,7 +135,8 @@ has it gives its revision. If no release has it, remove its `revision:` line.
 A publication checks each part whose content key differs from the previous
 public commit. The key of each proof's check holds the checker, `theories/`,
 the allowed axioms and the checker image, so a release that changes one of them
-checks every proof. The weekly workflow (`weekly.yml`, every Monday at 03:17
+checks every proof, but for the fuzz targets that it leaves out and that stay as
+the public repository has them. The weekly workflow (`weekly.yml`, every Monday at 03:17
 UTC) checks every proof again, including the proofs that no publication
 changed. A proof whose statement kept its meaning carries forward; when the
 fingerprint's version changed,

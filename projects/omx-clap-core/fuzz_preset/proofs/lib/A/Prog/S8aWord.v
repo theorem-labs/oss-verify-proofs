@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumE.v, with its module paths and module names changed; 815 of its 890 lines of code are new or changed and 1840 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (#102 asan, 1be0f53d / unstripped twin bff8519b): PIECE 4 of the walk of
    ex_value (A 0x832a4), ev_word: 0x83494-0x834a0 ('f'), 0x83554-0x83564 ('n'), 0x83748-0x83764 ('t'), 17
    instructions, from P_KIND (S8aIface.v ev_at_kind) at EV_WORD_F / EV_WORD_N / EV_WORD_T, through `jal ex_word` with
@@ -188,7 +190,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Lemma ZSB_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly ->
   aview SEGS (w_H W) mem (SHADOW_OFF + a / 8) = Some 0.
 Proof. exact (alx_zshadow_byte SEGS B ARx LAWS). Qed.
-(* STAND-IN, Lam-block home and the text / scratch blocks: exactly AR_shadow_law_cf's text (YG0dcf.v:290) over ARx (=
+(* STAND-IN, Lam-block home and the text / scratch blocks: exactly AR_shadow_law_cf's text (YG0dcf.v:292) over ARx (=
    S8aNumber.v's HSHD, lane E's CUTFIX_shadow_hd): the shadow of a live block past its hidden head and the hull of the
    whole block. DISCHARGE at the preset instance: AR_shadow_law_ok_cf (YG0sshcf.v:160, core). The
    engine's alx_shadow (field 11) / alx_hshadow (field 14) do not give it for a generic hl. *)

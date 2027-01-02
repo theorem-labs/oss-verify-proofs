@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (** The inlined pod_nearest(f, 0, 255) of the plain LLVMFuzzerTestOneInput (0x14548 -> 0x145e8 / 0x1464c, cell_value
     at fuzz_headamp.c:105, pod.h:152-171): proof of [near_stmt] (Prog/HeadCheck/Cut.v) from the contracts of its
     soft-float callees (__extendsftf2, __floatditf, __subtf3 with __addtf3, __getf2, __lttf2 = __cmptf2).
@@ -306,7 +309,7 @@ Lemma exec_fcvt_l_s : forall sz rd rs1 rm c md, rmode_of_field (bv_unsigned rm) 
                   (with_pc (c_pc c + sz) c))).
 Proof. intros until md; intros H. fcvt_tac H. Qed.
 
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Step.exec_pre i ::=
+Local Ltac OSSVerify.Common.Lib.Step.exec_pre i ::=
   lazymatch goal with
   | |- context [exec ?sz _ ?c] =>
     lazymatch i with

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas tfb_safe_of_need and tfb_room_of_need, which no proof uses, are taken
+   out. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import RefSendTree3 RefSendTree4 RefFlushBlk9 RefFlushBlk11.
@@ -313,16 +315,3 @@ Section TFB.
     exact (GOAL _ BE ltac:(rewrite SLv in VE; unfold OverlayFlush.nS in *; lia) ALE CE E7).
   Qed.
 End TFB.
-
-
-Theorem tfb_safe_of_need :
-  (forall syms s buf len last, FBS syms s buf len last -> dyn_need syms s last) ->
-  forall syms s buf len last, FBS syms s buf len last -> 0 <= cs_data_type (ds_strm s) <= 2 -> fb_safe s buf len last.
-Proof. intros ND syms s buf len last FB _. exact (tfb_safe_need syms s buf len last FB (ND _ _ _ _ _ FB)). Qed.
-
-Theorem tfb_room_of_need :
-  (forall syms s buf len last, FBS syms s buf len last -> dyn_need syms s last) ->
-  forall syms s buf len last, FBS syms s buf len last -> 0 <= cs_data_type (ds_strm s) <= 2 ->
-    let s' := tr_flush_block s buf len last in
-    vsize s' + 80 <= 8 * arr_len (ds_pending_buf s) /\ 0 <= ds_bi_valid s' <= 16 /\ 0 <= ds_bi_buf s' < 2 ^ 16 /\ 0 <= ds_pending s'.
-Proof. intros ND syms s buf len last FB _. exact (tfb_room_need syms s buf len last FB (ND _ _ _ _ _ FB)). Qed.

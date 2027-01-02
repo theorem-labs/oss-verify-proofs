@@ -1,13 +1,17 @@
-(* reloc-zl14c *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_infl_a_stored.v,
+   SHA-256 34ab974195508db1d2abbbe927b23e38f292630f7eabe3d14c7c0b27f5742d16, with the same code but for load lines; the
+   faster step tactics of Lib/WalkStore.v are loaded; comments that say nothing about the proof are taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_ikit Z_infl_pure Z_infl_pure2 Z_infl_pure3 Z_updwin_pure Zh_kit Zg_infl_t_iface Z_ukit Z_infl_defs Zg_infl_defs.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import RefInflateSafeH ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateA_HDR RefInflateA_STORED RefInflateA_COPY DeflateLz RefInflateSafeH.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib Require Import ubsan_agrees_alloc_forced_only.Lib.WalkStore.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,14 +24,12 @@ Local Ltac close_mem j0 jf FRM STK ZS GA GT Gl Gw Gc Gwin ARRS LAY IN OUT MU WM 
   | eexists _, _, _, _, _; unfold izs_call_cells, izs_priv_cells, Z_ZCALLOC, Z_ZCFREE; cbn [app]; inorm; close_cells ZS
   | constructor; inorm; [unfold isA, isA_cells; inorm; close_cells GA| exact GT| exact Gl| exact Gw| exact Gc| exact Gwin| exact ARRS| exact LAY]
   | exact IN | unfold iout; exact OUT | eassumption | exact MU | exact WM ].
-(* [comment removed for export] *)
 Lemma land24 : forall b, 0 <= b < 32 -> Z.land b 24 = b - Z.land b 7.
 Proof.
   intros b Hb. destruct b as [|p|p]; [reflexivity| |lia].
   do 5 (destruct p as [p|p|]; try lia; try reflexivity).
 Qed.
 
-(* [comment removed for export] *)
 Lemma lxor_swap_eq : forall a b m, Z.lxor b a = m <-> a = Z.lxor b m.
 Proof.
   intros a b m. split; intros H.
@@ -44,8 +46,8 @@ Proof.
 Qed.
 
 
-Definition PC_STORED_NB : Z := 0x1f5ec.   (* [comment removed for export] *)
-Definition PC_STORED_J : Z := 0x1f904.    (* [comment removed for export] *)
+Definition PC_STORED_NB : Z := 0x1f5ec.
+Definition PC_STORED_J : Z := 0x1f904.
 
 Definition SNQ (X : ictx) (r : iregs) (q : iscrh) : Prop :=
   h9 q = wz (il_NO (ix_L X) + ir_put r) /\ h10 q = wz (-2) /\ h11 q = wz (ix_flush X) /\ h13 q = wz (il_S (ix_L X))
@@ -54,16 +56,14 @@ Definition STQ (X : ictx) (r r1 : iregs) (q : iscrh) : Prop :=
   h9 q = wz (il_NO (ix_L X) + ir_put r) /\ h10 q = wz (-2) /\ h11 q = wz (ix_flush X) /\ h13 q = wz (il_S (ix_L X))
   /\ h14 q = wz (il_NI (ix_L X) + ir_next r1) /\ h12 q = wz (ir_have r1) /\ h18 q = wz (ir_bits r1) /\ h22 q = wz (ir_hold r1).
 
-Definition PC_STORED_L : Z := 0x1f600.   (* [comment removed for export] *)
+Definition PC_STORED_L : Z := 0x1f600.
 
-(* [comment removed for export] *)
 Definition STL (X : ictx) (r0 r : iregs) (q : iscrh) : Prop :=
   h12 q = wz (ir_have r) /\ h16 q = wz (il_NI (ix_L X) + ir_next r) /\ h6 q = wz (il_NI (ix_L X) + ir_next r)
   /\ h18 q = wz (ir_bits r) /\ h5 q = wz (ir_bits r) /\ h22 q = wz (ir_hold r)
   /\ h24 q = wz (ir_have r0) /\ h25 q = wz (il_NI (ix_L X) + ir_next r0) /\ h15 q = wz (ir_bits r0)
   /\ h9 q = wz (il_NO (ix_L X) + ir_put r0) /\ h10 q = wz (-2) /\ h11 q = wz (ix_flush X) /\ h13 q = wz (il_S (ix_L X)).
 
-(* [comment removed for export] *)
 Lemma stored_loop : forall f X s c r0 r q ms,
   ILOOPh X (mkW s c r) PC_STORED_L q ms -> STL X r0 r q ->
   ix_ok X -> REGS c r -> pulled r0 r -> 0 <= ir_have r0 < 2^31 -> 0 <= ir_bits r0 ->
@@ -82,32 +82,27 @@ Proof.
   assert (HAV : ir_have r < 2^31) by lia.
   unfold PC_STORED_L. ix_open XO.
   zs. br_cases K.
-  - (* [comment removed for export] *)
-    assert (NXT : 0 <= ir_next r < arr_len (ix_input X)) by (rewrite <- Pin; lia).
+  - assert (NXT : 0 <= ir_next r < arr_len (ix_input X)) by (rewrite <- Pin; lia).
     destruct (pull_step c r r HREGS (proj1 RB) (pulled_refl r Rh (conj RB RH)) ltac:(lia) ltac:(lia)) as (HREGS1 & HPL1 & E1 & E2 & E5 & E6 & E3 & E4 & E7 & E8 & E9 & RH1).
     pose proof (pulled_trans r0 r (RefInflateArmLib.pullr c r) HB0 HPL0 HPL1) as HPL01.
     pose proof (u8ro_read usegs _ _ _ (ir_next r) _ (wa (il_NI (ix_L X) + ir_next r)) IN (av8_nth _ _ _ NXT) ltac:(lia) eq_refl) as RD.
     do 2 zs. gT. do 2 zs. zs. clear RD. do 9 zs. rewrite <- Pin. rewrite !pull_shift by lia.
     zs. br_cases K3.
-    + (* [comment removed for export] *)
-      rewrite (NB_pull f 32 s c r) by lia.
+    + rewrite (NB_pull f 32 s c r) by lia.
       eapply IH; [ eapply ILOOPh_intro; try reflexivity
                  | unfold STL; hred; rewrite ?E1, ?E2, ?E5, ?E6; repeat split; ireg
                  | exact XO | exact HREGS1 | exact HPL01 | exact HAV0 | exact HB0 | exact Pin | exact Pin1 | rewrite E6; lia | rewrite E6; rewrite Nat2Z.inj_succ in Hf; lia ].
       eapply IMEM_regs; [exact HMEM| symmetry; assumption..].
-    + (* [comment removed for export] *)
-      rewrite (NB_pull f 32 s c r) by lia. rewrite (NB_done f 32 s c (RefInflateArmLib.pullr c r)) by (rewrite E6; lia).
+    + rewrite (NB_pull f 32 s c r) by lia. rewrite (NB_done f 32 s c (RefInflateArmLib.pullr c r)) by (rewrite E6; lia).
       zs. apply evt_done. left. eexists (RefInflateArmLib.pullr c r), _. split; [reflexivity|]. split.
       * eapply ILOOPh_intro; try reflexivity. eapply IMEM_regs; [exact HMEM| symmetry; assumption..].
       * unfold STQ. hred. rewrite ?E1, ?E2, ?E5, ?E6. repeat split; ireg.
-  - (* [comment removed for export] *)
-    rewrite (NB_dry f 32 s c r) by lia.
+  - rewrite (NB_dry f 32 s c r) by lia.
     do 9 zs. rewrite land_ones32, shl3 by lia.
     apply evt_done. right. exists r. split; [reflexivity|].
     eapply ILEAVE_intro; ired; [ireg .. |]. eapply IMEML_of_IMEM; [exact HMEM| reflexivity..].
 Qed.
 
-(* [comment removed for export] *)
 Lemma stored_nb32 : forall X s c r q ms,
   ILOOPh X (mkW s c r) PC_STORED_NB q ms -> SNQ X r q ->
   ix_ok X -> REGS c r -> PATG X (mkW s c r) -> ir_bits r <= 31 ->
@@ -129,7 +124,6 @@ Qed.
 Section Stored.
 Hypothesis COPY__CORE : copy__core_stmt.
 
-(* [comment removed for export] *)
 Lemma stored_tail : forall flush X s c r q ms,
   ILOOPh X (mkW s c r) PC_STORED_J q ms -> STQ X r r q ->
   ix_flush X = flush -> 0 <= flush <= 4 -> ix_ok X -> WINV (mkW s c r) -> PATG X (mkW s c r) -> is_mode s = STORED ->
@@ -146,8 +140,7 @@ Proof.
   assert (HISR : ISR s) by (split; assumption).
   unfold st_tail.
   destruct (Z.eqb_spec (Z.land (ir_hold r) 65535) (Z.lxor (Z.shiftr (ir_hold r) 16) 65535)) as [EQ|NEQ]; cbn [negb].
-  - (* [comment removed for export] *)
-    replace (flush =? Z_TREES) with false by (symmetry; apply Z.eqb_neq; unfold Z_TREES; lia).
+  - replace (flush =? Z_TREES) with false by (symmetry; apply Z.eqb_neq; unfold Z_TREES; lia).
     set (w2 := mkW (iset_mode (iset_length s (Z.land (wrap32 (ir_hold r)) 65535)) COPY_) c (irset_bits (irset_hold r 0) 0)).
     assert (RL16 : 0 <= Z.land (wrap32 (ir_hold r)) 65535 < 2 ^ 32).
     { rewrite land16_wrap32 by lia. pose proof (Z.mod_pos_bound (ir_hold r) (2 ^ 16) ltac:(lia)) as Q. change (2 ^ 16) with 65536 in Q. lia. }
@@ -185,8 +178,7 @@ Proof.
     + eassumption.
     + exact MU.
     + exact WM.
-  - (* [comment removed for export] *)
-    clear RH HCORE HMF HWF HWB Rin Pfl PL PHD HREGS HW.
+  - clear RH HCORE HMF HWF HWB Rin Pfl PL PHD HREGS HW.
     iarm_openh HL. ix_open XO.
     pose proof (av8_zlength (ix_input X) (arr_len (ix_input X)) ltac:(lia)) as LIN.
     pose proof (iout_bytes_length (ix_rest0 X) c (ir_put r) ltac:(lia)) as LOB. apply (f_equal Z.of_nat) in LOB.
@@ -217,20 +209,17 @@ Proof.
   { unfold REGS, HB. rewrite B1, B2, B3, B4. split; [exact Rn|]. split; [exact Rh|]. split; [exact Rnh|]. split; [exact Rp|]. split; [exact Rl|]. split; [exact Rpl|].
     split; [split; [rewrite B8; lia| exact B11]|]. split; [exact Rin|]. split; [exact Rli| exact Rlo]. }
   assert (HPb : PATG X (mkW s c (bb_r r))) by (eapply PATG_regs; [exact HP| assumption..]).
-  (* [comment removed for export] *)
   eapply (evt_cut usegs (NBGq X s c (NEEDBITS 32 (mkW s c (bb_r r))) PC_STORED_J (STQ X (bb_r r)))).
   { destruct HL as (x5 & x6 & x7 & x14 & x15 & x16 & x17 & x19 & x20 & x21 & x23 & x28 & x29 & x30 & x31 & m & -> & HMEM). cbn [w_s w_c w_r] in *.
     assert (HMEMb : IMEM X (mkW s c (bb_r r)) m) by (eapply IMEM_regs; [exact HMEM| assumption..]).
     ix_open XO.
     unfold PC_STORED. do 4 zs. rewrite (land63_small (Z.land (ir_bits r) 7)) by lia. br_cases K.
-    - (* [comment removed for export] *)
-      zs. rewrite land_m8_u64 by lia. do 2 zs.
+    - zs. rewrite land_m8_u64 by lia. do 2 zs.
       apply evt_done. left. eexists (bb_r r), _. split; [|split].
       + apply nb_enough. rewrite B8. lia.
       + eapply ILOOPh_intro; [..| exact HMEMb]; ired; ireg.
       + unfold STQ. hred. rewrite ?B1, ?B2, ?B3, ?B4, ?B8, ?B9. repeat split; ireg.
-    - (* [comment removed for export] *)
-      zs. rewrite land24 by lia.
+    - zs. rewrite land24 by lia.
       eapply (stored_nb32 X s c (bb_r r));
         [eapply ILOOPh_intro; [..| exact HMEMb]; ired; ireg | unfold SNQ; hred; rewrite ?B1, ?B2, ?B3, ?B4, ?B8, ?B9; repeat split; ireg | exact XO | exact HREGSb | exact HPb | rewrite B8; lia]. }
   intros ms1 [(r1 & q1 & EN & HJ & HQ)|(r1 & EN & HLV)].

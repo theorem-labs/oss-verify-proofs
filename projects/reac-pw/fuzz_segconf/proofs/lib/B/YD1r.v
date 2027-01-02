@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AD1r.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AD1r.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the auxv layout over the CONFIG_RSEQ flag; the launch's ProcInput). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -1223,7 +1224,7 @@ Theorem tfib_loop_L {fx : YK11.FPState} (B : asyms) (HB : SegBSyms B) (ARL : AR_
 (FREE : forall (fy : YK11.FPState), free_site_tfa (fx := fy) B) (FREEN : forall (fy : YK11.FPState), free_null_site_tfa (fx := fy) B)
 (EXITL : forall (fy : YK11.FPState), exit_leaf_tfa (fx := fy) B xst) (XFR : xst_frame_tfa xst) : loop_L_x B xst.
 Proof.
-(* [loop_L_x] here has no [fx]/[P] binders (YD1w.v:269): [fx] is this theorem's own implicit
+(* [loop_L_x] here has no [fx]/[P] binders (YD1w.v:270): [fx] is this theorem's own implicit
    binder, and [tfib_loop_L_at] takes the site hypotheses itself; [eapply] fills the Section
    arguments it discharged with from the binders above, as A/AD1r.v's [tfib_loop_L]. *)
 intros sp brk mbase inp xw xd E W ms md ly S a0 p data pb pq cap q j r fs rnd Hsp Hargv Hva Hve Hvl Hlau Hvi Hvfs.

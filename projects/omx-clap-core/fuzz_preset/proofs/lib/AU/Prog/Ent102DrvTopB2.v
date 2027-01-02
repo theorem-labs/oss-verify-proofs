@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: one command that only wrote text is taken out; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102 pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b): THE SECOND
    COMPOSED TOP of the B' driver. The first composed top Ent102DrvTopB.TFIB_T_closed_B_walked (lib/AU/Prog/Ent102DrvTopB.v,
@@ -14,13 +17,13 @@
                                       (lib/AU/FCm01xm.v:25, :33) and FCm3xm.stack_malloc3_contract_xm (lib/AU/FCm3xm.v:22),
                                       one per class of cf_fs_classes CfParams_preset = [0; 1; 3], fs_iface by
                                       FCifaceCf.fs_iface_ARcf (as lib/AU/FCxmCfxB.v:45-48 does);
-     H_txt_parse_noting_B             a Theorem Labs lane's PN102BTop.tparse_noting_specX_TfibB (lib/B/Prog/PN102BTop.v:133,
+     H_txt_parse_noting_B             a Theorem Labs lane's PN102BTop.tparse_noting_specX_TfibB (lib/B/Prog/PN102BTop.v:141,
                                       lib/B/Prog/PN102B*.v and PvB_Frees.v taken BY PATH from
                                       a working branch) at CTX0 := iface_ctx0, its callee
                                       premises cited: HLIVE FuzzAllocAccInstB102.fuzz_alloc_live_holds_B_inst
                                       (lib/B/Prog/FuzzAllocAccInstB102.v:47), HRO the driver's
                                       PresetD2pBPf.txt_fuzz_alloc_ran_out_B_holds, HCRC
-                                      CrcBInstLive.check_reject_clean_holds_B_inst_live (lib/B/Prog/CrcBInstLive.v:45) at
+                                      CrcBInstLive.check_reject_clean_holds_B_inst_live (lib/B/Prog/CrcBInstLive.v:49) at
                                       the driver's PresetD2pBPf.crc_bcmp_B_holds and crc_img_shadow_vis_B_holds; its
                                       fourth, HPJ (the kit's tpj_parse_specX, no proof yet), is the NAMED Section hypothesis
                                       H_txt_pj_parse_B below, that text at the
@@ -192,7 +195,6 @@ exact (Ent102DrvTopB.TFIB_T_closed_B_walked
 Qed.
 
 (* inside the Section: the remaining hypotheses by name, and the allowed axioms *)
-Print Assumptions TFIB_T_closed_B_walked2.
 End walked2.
 
 (* the elaborated statement (implicit arguments shown, notations off): its Section names are now its binders *)

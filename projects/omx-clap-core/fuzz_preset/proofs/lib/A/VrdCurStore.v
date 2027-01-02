@@ -17,8 +17,8 @@
    the window lies in rd_fp q v.
    TWO SECTION HYPOTHESES, both image / instance facts: PST_IMG (alloc.c's statics are image bytes; discharged at
    prh_img_A by S1ImgA.v pst_in_img_A) and HW (the text of the kit's prh_head_wide, `8 <= cf_head`; discharged by
-   a Theorem Labs lane's preset_head_wide, lib/A/CfParamsPreset.v:95; the S5b record texts this file sits on do not yet carry
-   the kit's name).
+   a Theorem Labs lane's preset_head_wide, lib/A/CfParamsPreset.v:204; the S5b record texts this file sits on do not yet
+   carry the kit's name).
    SET: a working branch on a working branch (vrd_chain_keep_w). A-only: B sites not measured.
    Numerals: 144 (LENGTH, parse_items' frame, as VrdIElem.v states it), 56 / 24 / 8 (LENGTH: node, cursor, word),
    2 ^ 46 / 2 ^ 48 / 2 ^ 64 (LENGTH: bounds). No ADDRESS literal. *)

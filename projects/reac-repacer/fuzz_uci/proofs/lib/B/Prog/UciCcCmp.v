@@ -8,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcCmp.v, with its module paths, module names, addresses and numbers changed; 104 of its 1032 lines of code are new or changed and 94 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* The image-B twin of this unit's lib/A/Prog/UciCcCmp.v, for fuzz_uci.asan-ubsan: the B core and the lib/B/Prog listing modules, image B's offsets (the piece runs +0x124 .. +0x248, and every cut after the UBSan alignment guard at +0x124 / +0x128 is eight bytes later than image A's), the atom of the caller's record given the alignment the guard needs, and the two fields whose branches image B lays out differently. *)
 (* UciCcCmp: Lemma cc_cmp : cc_cmp_stmt of lib/B/Prog/UciCcCut.v, the five field comparisons of
    check_clamp, the offsets +0x124 .. +0x248 of the audited listing lib/B/Prog/UciPList.v.
@@ -59,6 +61,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciCg UciCcKit UciCcLeafb.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import check_clamp_cg UciCcCut.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -411,6 +414,8 @@ Lemma cmp_u_of_ew : forall (E : env) n v, ew E n = w64 v -> 0 <= v < 2 ^ 64 ->
   bv_unsigned (ew E n) = v.
 Proof. intros E n v H Hv. rewrite H. unfold w64. apply unsigned_lit_small. lia. Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma cmp_facts_of : forall (E : env) p mm pin F amin (G : facts),
   cmp_ews E p mm pin F -> 2 ^ 46 <= pin -> pin + 20 <= 2 ^ 47 ->
   4096 <= F -> F + 128 <= alloc_ceiling -> 0 <= mm <= INT_MAX ->

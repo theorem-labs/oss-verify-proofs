@@ -27,13 +27,3 @@ Definition deflate_in_stmtg3 : Prop :=
   evt psegs (deflate_in_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc L (fst (deflate_core d flush)) (snd (deflate_core d flush)) inp rest0 lo m)
       (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
           F (wz Z_DEFLATE_PC) fc None m (seg_rom psegs)).
-
-(* the widening is conservative: g3 gives g2 *)
-Lemma in_g2_of_g3 : deflate_in_stmtg3 -> deflate_in_stmtg2.
-Proof.
-  intros H. unfold deflate_in_stmtg2. intros until m. intros DR DI DO MI RC STK LOSP SP16 BEL IO HFL PATH ROOM A0 A1.
-  apply (H L d flush inp rest0 lo ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m
-           DR DI DO MI RC STK LOSP SP16 BEL IO); [| | exact ROOM| exact A0| exact A1].
-  - destruct HFL as [E|[E|E]]; [left| right; left| right; right; left]; exact E.
-  - exact (path3_of_path2 inp flush _ d PATH).
-Qed.

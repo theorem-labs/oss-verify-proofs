@@ -51,7 +51,7 @@ Local Abbreviation U_EMPTY := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusab
 Lemma plain_slot_ag : forall CP : cut_preds,
   (forall (fx : FPState) (rc : RunCeil),
      OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.LLVMFuzzerTestOneInput_c.seg_lemmas
-       src0_msyms (@zlib_API) RA_LIB EMPTY CP) ->
+       (SH := src0_sink_head) src0_msyms (@zlib_API) RA_LIB EMPTY CP) ->
   forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
   @lib_contract_g fx rc AGS src0_msyms (@zlib_API rc) src0_sink_head src0_sink frame_G frame_RELRO
     (GI_SLOT (ms_segs src0_msyms)) j ENTRY RA_LIB EMPTY SLOT_STACK.

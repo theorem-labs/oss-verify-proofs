@@ -20,7 +20,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import FSH_Gen.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* plain_byte / plain_bytes / jv_plain are S0's (lib/A/FSH_Gen.v:144-), one text for every lane *)
+(* plain_byte / plain_bytes / jv_plain are S0's (lib/A/FSH_Gen.v:148-), one text for every lane *)
 
 Lemma plain_not_special : forall c, plain_byte c -> WriterSpec.special c = false.
 Proof.
@@ -66,7 +66,7 @@ Proof.
 Qed.
 
 (* ---- the buffer's size class after a grow: RELEASED lemmas, reused, not copied: fs's plain proof of put
-   (lib/Prog/put_blocks.v:249-281, dbl_pow / newcap_pow, a working branch) states them over WriterSpec's
+   (lib/Prog/put_blocks.v:255-287, dbl_pow / newcap_pow, a working branch) states them over WriterSpec's
    newcap, and fs's WriterRet.v:163 states newcap_pos. ---- *)
 
 (* ---- every allocation size the writer passes is at least 1 (owner-ruled, a Theorem Labs lane 21:53Z: ALLOC's

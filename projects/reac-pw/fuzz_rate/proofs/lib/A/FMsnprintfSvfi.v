@@ -11,6 +11,8 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSvfi.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 2 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMsnprintfSvfi.table); YImgTop zify_pre_hook added after the last Require. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMsnprintfSvfi.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv); the zify hook that unfolds YImgTop.IMG_TOP / IMG_LO dropped (rate's YImgTop states both as notations, which lia reads as they are). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* fm's __interceptor_vfprintf (fm.asan 0x457ec, frame 0x30, entered from musl vsnprintf through __wrap_vfprintf)
    over the GXA-route form sh_avfprintf_icpt_realizesUx (FMsnprintfSx.v), generic in the format family and in the
    stack windows: TryAsanInitFromRtl and the common_flags ()->check_printf test run through, printf_common (ctx,
@@ -196,6 +198,8 @@ Variable B : asyms.
 Hypothesis LAWS : AR_laws tfibsegs B.
 Hypothesis TB : TfibSyms B.
 (* Kp: printf_common's window, Kv: musl vfprintf's window, both below the frame 0x30; K: the interceptor's window *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem svfi_ok : forall FF gc gv img_lo img_hi cr Kp Kv K, ff_stable64 FF -> ff_mono FF ->
   ESTACK <= Kv -> 0x30 + Kv <= K -> 0x30 + Kp <= K ->
   sh_apcommon_realizesUz tfibsegs B FF Kp cr A_PCOM ->

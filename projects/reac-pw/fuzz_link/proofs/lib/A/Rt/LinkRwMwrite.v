@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE23.v, with its module paths changed, names TfibSyms -> BoxregSyms and its addresses moved to libreac/fuzz_boxreg's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/AE23.v, with its module paths changed; 1735 of its 1799 lines of code are new or changed and 1611 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_link, image A (the asan build, pin 059dae63e07c): musl mwrite 0x96cc0 (69 instructions, frame 48) on
    link's memory FILE, against LinkRwDefs.v.
    link_amwrite_gen   : amwrite_mf_realizes (window 96 + ESTACK, up to 1024 pending bytes).
@@ -1059,6 +1061,8 @@ Proof.
 Qed.
 
 (* ---- the post at the three returns after the copy (the arm n1 = k) ---- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma kD_post : forall (regs' : bvmap 5 word) (m m' : word -> option byte) md'' n2 flF wendF wposF wbaseF lenF,
   amf_n1 link_amf k pos = k -> n2 = Z.min (Z.of_nat (length ds)) (4096 - (pos + k)) ->
   (n2 < Z.of_nat (length ds) -> flF = Z.lor fl AF_ERR /\ wendF = 0 /\ wposF = 0 /\ wbaseF = 0) ->
@@ -1955,6 +1959,7 @@ Proof.
 Qed.
 
 (* the flush f->write(f, 0, 0): theorem 1 at x = 0, no data *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem link_amwrite_flush : amwrite_mf_flush_realizes tfibsegs B link_amf LA_MWRITE.
 Proof.
   intros ly S W regs mem md f k fl om wend wpos wbase pos len pb HPRE Hstk Hpres H10 H11 H12 Hblk Hamk Hdyn Hpend Hpbk Hbuf.

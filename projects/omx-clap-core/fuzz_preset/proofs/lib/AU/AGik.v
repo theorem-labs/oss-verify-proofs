@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGik.v (file sha256 a025b7713c4f) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two register numbers are told apart by computation before lia is
+   tried. *)
 (* The hit-g arm of the frame-generic Allocate contract (AllocG.alloc_leaf), over the interface AGif0n.AIface.
 
    Generalized from the released malloc_hitg (YFik): the run starts at Allocate's entry with an abstract caller
@@ -51,8 +54,10 @@ Variable dpost : Z -> alayout -> astate -> world tfibsegs -> list Z -> Z -> (wor
 Variables (mtag stag : Z).
 Hypothesis IF : AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
-Local Ltac bvne := first [cbn; lia | vm_compute; congruence | intros X; vm_compute in X; discriminate X].
+Local Ltac bvne := first [intros X; vm_compute in X; discriminate X | cbn; lia | vm_compute; congruence].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The registers of the walk's virtual register file: the actual entry registers with a0 = n, a1 = this, a2 = the
    trace buffer (AGhy: atom 10 = n, aINST = 11, aBP = 12). *)
 Definition vregs (regs : bvmap 5 word) (n inst bp : Z) : bvmap 5 word :=

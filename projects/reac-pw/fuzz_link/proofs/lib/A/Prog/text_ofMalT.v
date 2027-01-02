@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_up.v, with its module paths and module names changed; 264 of its 309 lines of code are new or changed and 2644 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/fuzz_recv_cp.v, with its module names changed; 419 of its 455 lines of code are new or changed and 273 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* text_of on image A: the end of the copy arm, from THE NUL CUT (+0x24c, after malloc and checked_memcpy) to the
    Post (lib/A/Prog/text_ofDefs.v to_post):
      +0x24c .. +0x25c  a0 := block + k, the 1-byte check of the NUL's address (its shadow entry from the block)
@@ -163,6 +165,8 @@ Hypothesis LV : LinkVals.
 Hypothesis MTL : ameter_laws MT.
 Hypothesis TB : AF0m.PcapSyms B.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma to_tail : forall cx c0 c1 inp adv n k res ly2 S2 W2 ms md,
   to_pre SK B MT CTX cx -> to_gi_24c cx c0 c1 inp adv n k res ly2 S2 W2 ms md ->
   SRr SEGS W2 (mkCfg ms md) (to_post SK B MT cx).

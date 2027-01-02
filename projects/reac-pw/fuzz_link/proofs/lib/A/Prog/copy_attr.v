@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/Reusable/YCbq.v, with its module paths and module names changed; 1154 of its 1305 lines of code are new or changed and 3194 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/LinkWalkSide.v, with its module names changed; 327 of its 364 lines of code are new or changed and 1268 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/reac_link_alias_readDefs.v, with its module names changed; 1004 of its 1049 lines of code are new or changed and 319 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* copy_attr (reac_link_alias.c:25-35) on image A (fuzz_link.asan 0x89438, 204 bytes, 51 instructions; listing
    (internal path) (internal record, sha256 cabe69abda9c)): the walk of lib/A/Prog/copy_attr_c.v
    `copy_attr_acontract` on link's program tables, through the walk kit lib/A/Prog/LinkWalk.v and LinkWalkLeaf.v.
@@ -398,6 +400,8 @@ Ltac ca_awr Usx :=
     first [lia | rewrite Usx in Hx; left; split; [left; lia | lia]] |]);
   apply awr_ok_x_nil.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem copy_attr_aproof : forall rlo rhi, copy_attr_acontract SK pa_segs rlo rhi B.
 Proof.
 intros rlo rhi. unfold copy_attr_acontract, aleaf_rd.

@@ -1,8 +1,8 @@
-(* reloc-zl14c 076467efb1ba2a08d7929db28ab7fe7b *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (both) *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; the faster step tactics of
+   Lib/WalkMem.v are loaded; comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -20,6 +20,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forc
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_env Z_trees_iface Z_defl_iface Z_defl_kitA Z_bkit Zg_defl_ifaceA Zg_stoA_kit Zg_stoA_pro.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_drep ZG_dkit.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Zg_stoA_head.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_ubsan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -49,20 +50,6 @@ Proof.
   destruct (Z.ltb_spec 0 bs); [apply Z.ltb_lt; lia| apply Z.ltb_ge; lia].
 Qed.
 
-Lemma or_f4_len : forall flush len, 0 <= flush <= 5 -> 0 <= len < 2^63 ->
-  Z.lor (Z.b2z ((flush + -4) mod 18446744073709551616 <? 1)) (Z.b2z (0 <? len)) = (if (len =? 0) && negb (flush =? Z_FINISH) then 0 else 1).
-Proof.
-  intros flush len Hf Hl. unfold Z_FINISH.
-  assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
-  destruct (Z.eqb_spec len 0) as [->|NE].
-  - destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-  - replace (0 <? len) with true by (symmetry; apply Z.ltb_lt; lia). cbn [andb].
-    destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity.
-Qed.
-
-Lemma swrap32_cases : forall v, 0 <= v < 2^32 -> (v < 2^31 /\ bv_swrap 32 v mod 18446744073709551616 = v) \/ (2^31 <= v /\ bv_swrap 32 v mod 18446744073709551616 = v + 2^64 - 2^32). Proof. intros v Hv. unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul Z.div]. change (4294967296 `div` 2) with 2147483648. change (2^31) with 2147483648 in *. change (2^32) with 4294967296 in *. change (2^64) with 18446744073709551616. destruct (Z_lt_le_dec v 2147483648); [left|right]; split; try lia; Z.div_mod_to_equations; lia. Qed.
-Lemma lor_lxor_zero : forall a b c d, 0 <= a -> 0 <= b -> 0 <= c -> 0 <= d -> Z.b2z (Z.lor (Z.lxor a b) (Z.lxor c d) <? 1) = (if (a =? b) && (c =? d) then 1 else 0). Proof. intros a b c d Ha Hb Hc Hd. assert (N1 : 0 <= Z.lxor a b) by (apply Z.lxor_nonneg; lia). assert (N2 : 0 <= Z.lxor c d) by (apply Z.lxor_nonneg; lia). assert (N3 : 0 <= Z.lor (Z.lxor a b) (Z.lxor c d)) by (apply Z.lor_nonneg; lia). destruct (Z.eq_dec (Z.lor (Z.lxor a b) (Z.lxor c d)) 0) as [Z0|NZ]. - pose proof Z0 as Z0'. apply Z.lor_eq_0_iff in Z0 as [Z1 Z2]. apply Z.lxor_eq in Z1. apply Z.lxor_eq in Z2. subst. rewrite Z0', !Z.eqb_refl. reflexivity. - replace (Z.lor (Z.lxor a b) (Z.lxor c d) <? 1) with false by (symmetry; apply Z.ltb_ge; lia). destruct (Z.eqb_spec a b); [| reflexivity]. destruct (Z.eqb_spec c d); [| reflexivity]. subst. exfalso. apply NZ. rewrite !Z.lxor_nilpotent. reflexivity. Qed.
-Lemma lastv_mach : forall flush a v, 0 <= flush <= 5 -> 0 <= a <= 65535 -> 0 <= v < 2^32 -> Z.b2z (Z.lor (Z.lxor flush 4) (Z.lxor a (bv_swrap 32 v mod 18446744073709551616)) <? 1) = (if (flush =? 4) && (a =? v) then 1 else 0). Proof. intros flush a v Hf Ha Hv. destruct (swrap32_cases v Hv) as [[C E]|[C E]]; rewrite E. - apply lor_lxor_zero; lia. - rewrite lor_lxor_zero by lia. destruct (Z.eqb_spec a (v + 2^64 - 2^32)); destruct (Z.eqb_spec a v); try reflexivity; exfalso; lia. Qed.
 Lemma lastA14 : forall flush b, 0 <= flush <= 5 ->
   Z.land (Z.b2z ((flush + -4) mod 18446744073709551616 <? 1)) (Z.b2z b) = (if (flush =? 4) && b then 1 else 0).
 Proof.

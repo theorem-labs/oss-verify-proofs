@@ -37,9 +37,9 @@ Each proof has a build record:
   target whose proofs folder a proof file of the record's fuzz target names
   (requirement 7 of [adding-a-proof.md](adding-a-proof.md) says when a file
   names one), and a `proofs.sources` that is not a list of strings. In
-  theorem-labs/oss-verify-proofs the `whole_tree_lint` job lints every pull
-  request that is not a draft, a contributor's included, so there a missing
-  name fails that job until the maintainer adds it;
+  theorem-labs/oss-verify-proofs no job finds a missing name on a
+  contributor's pull request, so the maintainer who writes the record runs
+  `./oft lint` over the whole tree before the merge;
 - the build system, the compiler, the builder image digest and the static
   AddressSanitizer commit;
 - the file name, size and SHA-256 of each of the four builds;

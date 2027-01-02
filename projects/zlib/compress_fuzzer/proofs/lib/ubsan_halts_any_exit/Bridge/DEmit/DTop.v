@@ -159,5 +159,3 @@ Proof.
   split; [rewrite Htot, TO, Z.add_0_l; apply wrap64_id; rewrite Hcb in Hol; lia|].
   exact Hbytes.
 Qed.
-
-Print Assumptions br_compress_call.

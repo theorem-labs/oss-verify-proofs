@@ -5,6 +5,8 @@
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC05.v:110-141, 221-225, 227-235, 264-270 [Apache-2.0 OR MIT], for
    libreac/fuzz_identity's ASan build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths, module names and numbers changed; 684 of its 739 lines of code are new or changed and 1025 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* fuzz_preset lib/A, the #102 re-walk of tx_put on image A' (ASan build): segment S0 (row TPA-S0).
    rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    WHAT IT PROVES: tp_seg_S0_holds : forall P, srr_inv_laws segs P -> tp_seg_S0 B SK CTX0 P, the statement of
@@ -83,6 +85,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure facts ---- *)
 Lemma s0_shadow_lo : forall x, 0 <= x <= 2 ^ 47 -> 0 <= shadow_of_addr SHADOW_OFF x < 2 ^ 45.
 Proof.
@@ -848,5 +852,3 @@ psrr_branch_tok RUN BR HS SHOK S0_Bspan.
 Qed.
 
 End s0.
-
-Print Assumptions tp_seg_S0_holds.

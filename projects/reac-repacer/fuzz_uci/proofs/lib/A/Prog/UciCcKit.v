@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
    paths there. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: one comment stands at another place. *)
 (* UciCcKit: four pieces the walk of check_clamp uses.
    1. ucc_sm_path / ucc_sf_frames: the frame list and the untouched fields of the allocator state after
       `stack_malloc` and `stack_free_state`, by computation on lib/Reusable/YG00.v's own definitions.
@@ -35,6 +38,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import UciPSyms UciPList UciPAddr UciPPa UciPImg UciPPaLib.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A Require Import AB1v.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -45,6 +49,8 @@ Module YI16 := OSSVerify.Common.Reusable.YI16.
 (* 1. The allocator state after a stack malloc and a stack free        *)
 (* ------------------------------------------------------------------ *)
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* `stack_malloc cid s` asks the kernel nothing (lib/Reusable/YG00.v: it is get / put / ret only), so an apath with
    no answers computes its result. A PFake result means fs_probe found a free position, and the state it leaves is
    the entry state with the frame list extended. *)

@@ -295,12 +295,16 @@ Proof.
     rewrite (unsigned_wz_pos (18446744073709551615 - (dl_Ab L + ds_lit_bufsize s))) by lia.
     rewrite (unsigned_wz_pos ((sx + 2) mod 4294967296)) by lia. apply Z.ltb_ge. lia. }
   rewrite KK5.
-  zs2. zs2. zs2. zs2. zs2. zs2.
+  zs2. zs2. zs2. zs2. zs2.
+  (* Turn the two loaded bytes into plain values before the shift and the or. Left as
+     bv_unsigned (Z_to_bv 8 _), each one sends the step normaliser's range check to
+     congruence over this whole context. *)
+  rewrite (bvu8s b0 Rb0), (bvu8s b1 Rb1).
+  zs2.
   clear GA GD Gpend RD0 RD1 RD2 LPB LNP.
   assert (Rdist : 0 <= dist < 65536) by (unfold dist; lia).
   zstep.
-  rewrite (bvu8s b0 Rb0), (bvu8s b1 Rb1).
-  rewrite (Z.mod_small (Z.shiftl b1 8) 18446744073709551616) by lia.
+  rewrite ?(Z.mod_small (Z.shiftl b1 8) 18446744073709551616) by lia.
   rewrite lor_shl8_add by lia. fold dist.
   zstep.
   rewrite (bv_eqb_wz dist 0) by lia. destruct (Z.eqb dist 0) eqn:KD. cbv beta iota.

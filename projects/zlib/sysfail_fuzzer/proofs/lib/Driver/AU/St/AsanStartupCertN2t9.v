@@ -6,7 +6,7 @@ From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.St Require Import AsanPl
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.St Require StartupHSMach StartupHSTab2_4 StartupHSRunCut AsanStartupCertNCm AsanStartupCertN2k.
 From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.St Require StartupHSMmap AsanStartupCertN2mm.
 Import APC.
-From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.St Require AsanStartupCertN2t1 AsanStartupCertN2t2 AsanStartupCertN2t3 AsanStartupCertN2t4 AsanStartupCertN2t5 AsanStartupCertN2t6 AsanStartupCertN2t7 AsanStartupCertN2t8.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.St Require AsanStartupCertN2t8.
 Import ListNotations. Import AX2. Import AP. Import AHS.
 Open Scope Z_scope.
 

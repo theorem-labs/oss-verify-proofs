@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* The interface between the SECONDARY path of the frame-generic Allocate walk (n >= 64513, the
    LargeMmapAllocator) and an allocator model.  It is the secondary twin of AGif0n.AIface: the hit-g arm reads the
    machine through AIface's fields, the secondary arm reads it through AIfaceS's.
@@ -180,7 +183,7 @@ Record skern (grow : bool) (W Wz : world im_segs) (md0 mdz : Model) (ly : alayou
 }.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* AllocG.alloc_leaf without its model-path clause: the walk's arms prove this, and the top (AGioMB.alloc_sec_w_em, lib/AU/AGioMB.v:193, and AGioM.alloc_sec_w_em, lib/A/AGioM.v:197, for the memnorm-kept leaf) adds the path
+(* AllocG.alloc_leaf without its model-path clause: the walk's arms prove this, and the top (AGioMB.alloc_sec_w_em, lib/AU/AGioMB.v:196, and AGioM.alloc_sec_w_em, lib/A/AGioM.v:200, for the memnorm-kept leaf) adds the path
    over the WHOLE tree [mt n tr S] with AGif0n.amreal_apath_gflag.  The clauses and their order are alloc_leaf's. *)
 Definition alloc_leaf0 (B : asyms)
 (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
@@ -322,11 +325,11 @@ Record AIfaceS : Prop := {
 }.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The interface at a larger size bound [NMAXW] (the IFS of AGioMB.alloc_sec_w_em, lib/AU/AGioMB.v:67, and of AGioM.alloc_sec_w_em, lib/A/AGioM.v:71).  AIfaceS states three of its fields at cgif's
+(* The interface at a larger size bound [NMAXW] (the IFS of AGioMB.alloc_sec_w_em, lib/AU/AGioMB.v:70, and of AGioM.alloc_sec_w_em, lib/A/AGioM.v:74).  AIfaceS states three of its fields at cgif's
    own constants: grants apart only up to MALLOC_MAX (ifs_apart), a grant exists only up to the obstacle bound
    ImgBaseAGS.NOB = 2 ^ 29 (ifs_grant), and the vm_limit room is the model's VM_HEAD = 2 ^ 30 (ifs_room).  An
    allocator whose sizes go up to NMAXW adds the same three at its own [NOBW] (its grant-existence bound) and
-   [ROOMW] (its room), which the walk relates to NMAXW by the premises HNOB / HROOM of AGioMB.alloc_sec_w_em (lib/AU/AGioMB.v:65-66) and AGioM.alloc_sec_w_em (lib/A/AGioM.v:69-70); lib/AU/AGio.v is removed in this series, as history. *)
+   [ROOMW] (its room), which the walk relates to NMAXW by the premises HNOB / HROOM of AGioMB.alloc_sec_w_em (lib/AU/AGioMB.v:68-69) and AGioM.alloc_sec_w_em (lib/A/AGioM.v:72-73); lib/AU/AGio.v is removed in this series, as history. *)
 Variables (NMAXW NOBW ROOMW : Z).
 Definition ifs_apart_w : Prop :=
   forall inst ly S W mem md mat sz (a : word), ARX inst ly S W mem md ->

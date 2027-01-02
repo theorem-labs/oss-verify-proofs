@@ -1,6 +1,3 @@
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Specs.
@@ -10,10 +7,6 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Lemma MIS_le_LS st BL c : MIS st BL c <= LS st BL c.
 Proof.
@@ -56,11 +49,6 @@ Proof. intros H. unfold bigb. replace (MMAP_THRESHOLD <=? n) with true by (symme
 Lemma mmap_len_rup l : mmap_len l = round_up_pg l.
 Proof. unfold mmap_len. symmetry. apply round_up_pg_eq. Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-
-(* [comment removed for export] *)
 Lemma small_class X st L BL LS n : INVL X st L BL LS -> 0 <= n < MMAP_THRESHOLD ->
   let sc0 := size_to_class n in
   let sc := match active st sc0 with
@@ -105,10 +93,6 @@ Proof.
     rewrite (S61 62 ltac:(lia)) in E2. apply Z.ltb_ge in E2. lia.
   - destruct (size_class i <? n' + 1) eqn:E2; lia.
 Qed.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Section C63Q.
 Variables (st3 : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr) (P : Z -> Z).
@@ -258,7 +242,7 @@ Proof.
   assert (BF : BLF st3 st6 BL).
   { intros k Hk. destruct (is_blocks _ _ _ IS k Hk) as (x & i & Hs & _). apply q63_slotcls_old. rewrite Hs. discriminate. }
   split; [| split; [| split; [| exact BF]]].
-  - (* [comment removed for export] *) destruct SG3 as [S1 S2 S3 S4 S5 S6 S7]. constructor.
+  - destruct SG3 as [S1 S2 S3 S4 S5 S6 S7]. constructor.
     + intros k [<-|Hk].
       * exists g, 0. unfold k0. cbn [bslot bsize fst snd]. rewrite q63_slots, lookup_insert_eq, q63_MRg. unfold mr'. cbn [m_sizeclass m_maplen].
         split; [reflexivity|]. split; [intros; exfalso; lia|]. intros _. split; [exact Hbig|]. unfold ml in *. rewrite RU, En. reflexivity.
@@ -282,25 +266,20 @@ Proof.
       rewrite MRx in Z0. destruct (g_nest _ _ _ _ _ _ (ig_ok _ _ _ IG _ _ _ Hb0) Z0) as (g1 & i1 & Hs & _).
       rewrite (q63_slots_old _ _ Hs) in Hs'. assert (g1 = g0 /\ i1 = i) as [-> ->] by (split; congruence).
       destruct (is_valid _ _ _ IS _ _ _ Hs) as ([bg Hbg] & _). destruct (q63_old g0 (ex_intro _ bg Hbg)) as [_ MRg0]. rewrite MRg0. exact (S7 _ _ _ _ _ Hb0 Z0 Hs).
-  - (* [comment removed for export] *)
-    assert (RG' : s_regions st6 = s_regions st3) by reflexivity.
+  - assert (RG' : s_regions st6 = s_regions st3) by reflexivity.
     assert (CX' : s_ctx st6 = s_ctx st3) by reflexivity.
     assert (AP' : apages st6 = apages st3) by (apply apages_ext; [exact RG'| rewrite CX'; reflexivity]).
     destruct Q3 as [Q1 Q2 Q3' Q4 Q5 Q6]. constructor; rewrite ?RG', ?q63_ncarved, ?AP', ?CX'; auto.
     intros x mr Hx Z0. rewrite q63_metas in Hx. destruct (aptr_eq_dec x g) as [->|NE].
     + rewrite lookup_insert_eq in Hx. inversion Hx. subst mr. cbn in Z0. discriminate.
     + rewrite lookup_insert_ne in Hx by congruence. destruct (Q1 x mr Hx Z0) as [N0|I0]; [left; exact N0|]. cbn in I0. destruct I0 as [I0|[]]. congruence.
-  - (* [comment removed for export] *) destruct A3 as [A1 A2 A3' A4 A5]. constructor; auto.
+  - destruct A3 as [A1 A2 A3' A4 A5]. constructor; auto.
     + intros c Hc. unfold LR. rewrite zcount_cons. fold (LR BL c). unfold isbig, k0. cbn [bsize snd]. replace (MMAP_THRESHOLD <=? n) with true by (symmetry; apply Z.leb_le; exact Hbig). cbn. exact (A1 c Hc).
     + intros c Hc. rewrite (q63_gcnt c ltac:(lia)). exact (A2 c Hc).
     + unfold n63. rewrite zcount_cons. fold (n63 BL). unfold isbig, k0. cbn [bsize snd]. replace (MMAP_THRESHOLD <=? n) with true by (symmetry; apply Z.leb_le; exact Hbig). lia.
     + rewrite q63_ncarved. exact A4.
 Qed.
 End C63Q.
-
-(* [comment removed for export] *)
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Section COREQ.
 Variables (st : mstate) (L : mled) (BL : list blk) (LS : lhead -> list aptr) (P : Z -> Z) (n B : Z).
@@ -312,7 +291,6 @@ Hypothesis Hn : 0 <= n.
 Hypothesis HR : ROOM BL P n.
 Hypothesis HB : PHI P + R63 BL + bigb n <= B + 3 * PGSZ.
 
-(* [comment removed for export] *)
 Lemma small_leaf st1 L1 LS1 g bg idx sc X1 :
   INVL X1 st1 L1 BL LS1 -> x_idle X1 = [] -> hosts st1 bg g -> 0 <= idx <= m_last_idx (MR st1 g) ->
   m_sizeclass (MR st1 g) = sc -> 0 <= sc < 48 ->
@@ -362,7 +340,6 @@ Proof.
   destruct (active st sc) as [gp|] eqn:HA; [| exact SLOT].
   destruct (Z.eqb_spec (m_avail (get_meta_rec st gp)) 0) as [AZ|ANZ].
   { rewrite AZ. change (lowbit 0) with 0. cbn [negb Z.eqb]. exact SLOT. }
-  (* [comment removed for export] *)
   destruct (hd_facts x0 st L BL LS sc gp INV HA) as (_ & Esc & bm & ai & Hbm).
   pose proof (ig_ok _ _ _ (proj1 (proj2 (proj2 (proj2 (proj2 INV))))) _ _ _ Hbm) as GO.
   pose proof (proj1 (g_masks _ _ _ _ _ _ GO)) as A0. fold (MR st gp) in ANZ |- *.
@@ -384,7 +361,6 @@ Proof.
   - exact (BLF_ffr _ st st1 L BL LS INV1 F01).
 Qed.
 
-(* [comment removed for export] *)
 Lemma malloc_big_fq : MMAP_THRESHOLD <= n -> size_overflows n = false ->
   fqtree B L
     (SVis (EMmap 0 (n + IB + UNIT) PROT_RW (MAP_PRIVATE + MAP_ANON)) (fun r =>
@@ -412,18 +388,16 @@ Proof.
   pose proof (round_up_pg_spec needed) as [[RU1 RU2] _].
   pose proof INV as (IR & IA & IM & IL & IG & IS & ISH).
   pose proof (SINV_QPOST P [] BL st x0 eq_refl SI HAQ) as QP. destruct QP as (SGst & Qst & Ast).
-  apply fqtree_vis_map.   (* [comment removed for export] *)
+  apply fqtree_vis_map.
   - cbn. left. split; [exact (brk_quiet_of _ _ _ IR)|]. split; [reflexivity|]. split; [reflexivity|]. split; [right; reflexivity|].
     unfold LEN_MAX. clear -HN. lia.
-  - (* [comment removed for export] *)
-    intros a Ha. cbn [answer_ok] in Ha. change (Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0) with true in Ha. cbn [negb] in Ha.
+  - intros a Ha. cbn [answer_ok] in Ha. change (Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0) with true in Ha. cbn [negb] in Ha.
     change (event_post L (EMmap 0 needed PROT_RW (MAP_PRIVATE + MAP_ANON)) a)
       with (if Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0 then if is_err a then L else if PROT_RW =? PROT_NONE then KInv.set_metas ((a, needed, 0) :: ld_metas L) L else KInv.set_groups ((a, needed) :: ld_groups L) L else set_brkph BPLive (set_brkreg (Some (0, 2 * PGSZ)) L)).
     change (Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0) with true. change (PROT_RW =? PROT_NONE) with false. cbn iota.
     pose proof (state_bytes_B x0 st L BL LS P (B - round_up_pg needed) INV eq_refl eq_refl SI HAQ ltac:(lia)) as SB.
     destruct (is_err a); [lia|]. rewrite gm_add_group, BB_set_groups, mmap_len_rup. lia.
-  - (* [comment removed for export] *)
-    right. pose proof (state_bytes_B x0 st L BL LS P (B - round_up_pg needed) INV eq_refl eq_refl SI HAQ ltac:(lia)) as SB.
+  - right. pose proof (state_bytes_B x0 st L BL LS P (B - round_up_pg needed) INV eq_refl eq_refl SI HAQ ltac:(lia)) as SB.
     rewrite mmap_len_rup. lia.
   - intros a Ha. cbn [answer_ok] in Ha. change (Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0) with true in Ha. cbn iota in Ha.
     change (event_post L (EMmap 0 needed PROT_RW (MAP_PRIVATE + MAP_ANON)) a)
@@ -446,7 +420,6 @@ Proof.
       { destruct (step_seq_fields st1) as (A' & B' & _). apply (TF0_ctrl st1); [exact A'| exact B'|]. apply (TF0_ctrl st); [rewrite Est1; reflexivity| rewrite Est1; reflexivity| exact TF]. }
       pose proof (INVL_step_seq _ _ _ _ _ INV1) as INV2.
       destruct (step_seq_fields st1) as (SS1 & SS2 & SS3 & SS4 & SS5 & _).
-      (* [comment removed for export] *)
       pose proof (QPOST_new_group_region P [] BL st x0 L LS a needed INV (conj SGst (conj Qst Ast))) as QP1. rewrite <- Est1 in QP1.
       pose proof (QPOST_qsame P [] BL st1 (step_seq st1) _ L1 LS INV1 (qsame_step_seq st1) QP1) as (SG2 & Q2 & A2).
       set (st2 := step_seq st1) in *.
@@ -455,13 +428,10 @@ Proof.
         rewrite <- Erid. rewrite (msum_regions_insert_fresh gbF st rid _ FR). unfold gbF at 1. cbn. lia. }
       eapply (alloc_meta_fq (mstate * option (aptr * Z)) BL P B (CORE_POSTQ n BL P) _ _ (xorph x0 (Some rid)) st2 L1 LS INV2 SG2 A2);
         [ | | | | exact INV2| apply amf_refl| apply lf_refl| | reflexivity].
-      * (* [comment removed for export] *)
-        intros HFH. pose proof (ncarved_le_groups (xorph x0 (Some rid)) st2 L1 BL LS INV2 0 (QM_X (X_as []) (xorph x0 (Some rid)) st2 0 eq_refl Q2) HFH eq_refl) as NC.
+      * intros HFH. pose proof (ncarved_le_groups (xorph x0 (Some rid)) st2 L1 BL LS INV2 0 (QM_X (X_as []) (xorph x0 (Some rid)) st2 0 eq_refl Q2) HFH eq_refl) as NC.
         pose proof (ngroups_le (xorph x0 (Some rid)) st2 L1 BL LS P INV2 SG2 A2) as NG0. cbn [x_idle xorph x0] in NC. unfold zlen in NC. cbn [length] in NC. change (Z.of_nat 0) with 0 in NC. unfold NCAP. lia.
-      * (* [comment removed for export] *)
-        rewrite GB2. pose proof (group_bytes_B x0 st L BL LS P (B - round_up_pg needed) INV eq_refl eq_refl SI HAQ ltac:(lia)). lia.
-      * (* [comment removed for export] *)
-        intros st3 L3 LS3 INV3 AF LF SI3 A3' GC3 GEO3. cbn beta iota.
+      * rewrite GB2. pose proof (group_bytes_B x0 st L BL LS P (B - round_up_pg needed) INV eq_refl eq_refl SI HAQ ltac:(lia)). lia.
+      * intros st3 L3 LS3 INV3 AF LF SI3 A3' GC3 GEO3. cbn beta iota.
         assert (Hr3 : s_regions st3 !! rid = Some (mkRegion RKGroup a needed)) by (apply (amf_regions _ _ AF); [rewrite SS4; exact Hr1| reflexivity]).
         pose proof (proj1 INV3) as IR3.
         assert (GPOS : forall g, In g (ld_groups L3) -> 0 <= snd g).
@@ -475,8 +445,7 @@ Proof.
         -- intros ru Hru. cbn [answer_ok] in Hru. rewrite Hru. apply fqtree_ret. unfold CORE_POSTQ. cbn [fst snd].
            destruct (SINV_drop_orph _ st3 L3 BL LS3 P rid _ INV3 Hr3 eq_refl SI3 A3') as [S'' A'']. split; [exact (SINV_X (xorph x0 (Some rid)) x0 _ _ eq_refl S'')| exact A''].
         -- intros ru Hru. cbn [answer_ok] in Hru. rewrite Hru. exact I.
-      * (* [comment removed for export] *)
-        intros st3 L3 LS3 g INV3 NIg AF LF SI3 A3' NC3 GC3 GEO3. cbn beta iota zeta.
+      * intros st3 L3 LS3 g INV3 NIg AF LF SI3 A3' NC3 GC3 GEO3. cbn beta iota zeta.
         change (lh_hdr full_lay) with (fun s b => hdr_havoc b s). cbn beta.
         assert (Hr3 : s_regions st3 !! rid = Some (mkRegion RKGroup a needed)) by (apply (amf_regions _ _ AF); [rewrite SS4; exact Hr1| reflexivity]).
         assert (NS3 : s_shadow st3 !! rid = None) by (rewrite (amf_shadow _ _ AF), SS1; exact NS1).
@@ -504,8 +473,7 @@ Proof.
            ++ apply (SG_frame st6 st7 _ eq_refl eq_refl ltac:(intros; reflexivity) SV6 SG6).
            ++ destruct Q6 as [Q1' Q2' Q3' Q4' Q5' Q6']. constructor; auto.
         -- apply (AQ_frame st6 st7 _ P eq_refl ltac:(intros; reflexivity)); [| exact A6]. exact (aq_carved _ _ _ A6).
-      * (* [comment removed for export] *)
-        split; [exact (QM_X (X_as []) (xorph x0 (Some rid)) st2 0 eq_refl Q2)|]. split; [reflexivity|]. split; [reflexivity|]. intros; reflexivity.
+      * split; [exact (QM_X (X_as []) (xorph x0 (Some rid)) st2 0 eq_refl Q2)|]. split; [reflexivity|]. split; [reflexivity|]. intros; reflexivity.
   - intros a Ha. cbn [answer_ok] in Ha. change (Z.land (MAP_PRIVATE + MAP_ANON) MAP_FIXED =? 0) with true in Ha. cbn iota in Ha.
     rewrite (mmap_answer_ok_eq _ _ _ IR) in Ha. rewrite Ha. exact I.
 Qed.
@@ -523,5 +491,3 @@ End COREQ.
 
 Theorem malloc_core_fq_proof : malloc_core_fq_stmt.
 Proof. intros st L BL LS P n B INV TF SI HAQ Hn HR HB. exact (malloc_core_fq st L BL LS P n B INV TF SI HAQ Hn HR HB). Qed.
-
-Check (malloc_core_fq_proof : malloc_core_fq_stmt).

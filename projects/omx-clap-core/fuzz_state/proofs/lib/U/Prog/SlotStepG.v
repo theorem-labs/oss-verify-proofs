@@ -5,18 +5,32 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, addresses and numbers changed; 976 of its 1075 lines of code are new or changed and 647 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_reject_clean_starved.v, with its module names and numbers changed; 714 of its 791 lines of code are new or changed and 998 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_as_written.v; 290 of its 318 lines of code are new or changed and 763 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 12 other modules in place of removed files with the same code; AllocSlots and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YO10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 FrameAPI AllocSlots AllocRoom.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec HState.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv SlotDefs SlotStep SlotStepA SlotStepB SlotStepC SlotStepD SlotStepE HStateRoom preset_base64_decode_c check_as_written_c check_reject_clean_starved_c fuzz_free_c SlotRunB.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YO10.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0 FrameAPI.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec HState SlotDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStep
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepA
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepB
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepC
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepD
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotStepE
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.HStateRoom
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.preset_base64_decode_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_as_written_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.check_reject_clean_starved_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.fuzz_free_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.SlotRunB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Cells Step Exec.
 Import ListNotations.
@@ -97,10 +111,10 @@ Proof.
   { rewrite <- Ept. unfold blocks. apply in_map_iff. exists (pt, slot_nn pl + 1). split; [reflexivity | exact Hpt]. }
   destruct (slack_of B API BS L A mem md text (slot_nn pl + 1) HM HinT ltac:(lia)) as (slack & BS1 & Hsl).
   pose proof (Z.mod_pos_bound (- (text + (slot_nn pl + 1))) 8 ltac:(lia)) as Hsr.
-  assert (BYS : lib.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
+  assert (BYS : OSSVerify.Common.Lib.Mem.bytes_at (ms_segs B) mem text (slot_db pl ++ Z_to_bv 8 0 :: slack)).
   { replace (slot_db pl ++ Z_to_bv 8 0 :: slack) with ((slot_db pl ++ [Z_to_bv 8 0]) ++ slack)
       by (rewrite <- app_assoc; reflexivity).
-    apply lib.Lib.Mem.bytes_at_app. split; [exact BYT|].
+    apply OSSVerify.Common.Lib.Mem.bytes_at_app. split; [exact BYT|].
     replace (text + Z.of_nat (length (slot_db pl ++ [Z_to_bv 8 0]))) with (text + (slot_nn pl + 1))
       by (rewrite length_app, Nat2Z.inj_add, Hdl; cbn [length Z.of_nat]; lia).
     exact BS1. }
@@ -298,7 +312,7 @@ Proof.
       exact LG2 | lia | exact RES' | exact RA'].
     - intros a Ha. right. exact (Hblk a Ha).
     - intros q k Hq0 Hq. apply (UB q k Hq). intros ->.
-      pose proof (fst_unique _ pt k (slot_nn pl + 1) (lib.Reusable.YO10.user_block_ptrs_NoDup A HWF) Hq Hpt) as ->.
+      pose proof (fst_unique _ pt k (slot_nn pl + 1) (OSSVerify.Common.Reusable.YO10.user_block_ptrs_NoDup A HWF) Hq Hpt) as ->.
       destruct (U0 pt _ Hq0) as [_ Ep]. apply (FA0 pt _ Hq0 ltac:(pose proof (slot_nn_range pl); lia)).
       rewrite <- Ep. exact Ept. }
   pose proof MID' as (_ & REL' & R2' & RS' & FR' & _).

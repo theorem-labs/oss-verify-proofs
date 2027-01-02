@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module names changed; 310 of its 359 lines of code are new or changed and 477 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the walk through the listing drops 27 facts that it does not need; slow calls of
+   lia get only the facts that they need. *)
 (* fuzz_preset lib/A, slice S4: parse_string's DECODE stretch (part C of WalkS4's split, 08:2xZ), the theorem
    ps_seg_dec of S4_PsBase.v. The loop at PS_DEC (offset 328) is walked by the symbolic engine from the cut ps_at_dec
    (dec_entry) through one turn: the success tail (offset 1352: ps_seg_retok), the free cut (offset 1276:
@@ -177,32 +179,40 @@ Proof.
   assert (HMc : forall x : word, bv_unsigned x <> w -> mrestrict (w_H W) mem x = mrestrict (w_H W) mem x) by reflexivity.
   pose proof (mem_grows_refl (mrestrict (w_H W) mem)) as HGc.
   (* the shadow obligations: a text byte (the entry's src_rd range) or in->end (the machine stack) *)
+  (* the walk needs none of these facts, and each lia reads the whole context *)
+  clear Hsp16 Hq8 Hal16 He16 Hq1 Hq2 Hstk0 Hceil Hbot Htop2 Htop Hetop He0 HIN HCST HROD HSC HREL HWIN Hstk Hly HSRC HPX
+    Hshi Esp H47 Hslo.
   let ob_tac := idtac;
     lazymatch goal with
     | HMc : forall x : word, bv_unsigned x <> w -> mrestrict (w_H W) ?mc x = mrestrict (w_H W) mem x
       |- range_addressable (rd_of _ (mrestrict (w_H W) ?mc)) (U ?E' dBx) (U ?E' (SOff 20 ?i)) ?m =>
       apply (ob_range_w (w_H W) mem mc E' dBx (SOff 20 i) (pi_text D) (Z.of_nat (length (pi_tb D))) (r + i) m w HMc HNS);
-      [ lia | lia | exact HTRA
+      [ (clear - Ht0; lia) | (clear - Htc Hlen C1; lia) | exact HTRA
       | unfold dBx; rewrite U_SOff; cbn [ew ewset Nat.eqb]; rewrite E24, Z.add_0_r; unfold w64;
-        rewrite unsigned_lit_small by (unfold SHADOW_OFF; lia); apply zcanon_id; unfold SHADOW_OFF, M64; lia
-      | rewrite U_SOff; cbn [ew ewset Nat.eqb]; rewrite E20; unfold w64; rewrite unsigned_lit_small by lia;
-        apply zcanon_id; unfold M64; lia
-      | lia | lia ]
+        rewrite unsigned_lit_small by (unfold SHADOW_OFF; (clear; lia)); apply zcanon_id; unfold SHADOW_OFF, M64;
+        (clear; lia)
+      | rewrite U_SOff; cbn [ew ewset Nat.eqb]; rewrite E20; unfold w64; rewrite unsigned_lit_small by
+      (clear - Ht0 Htc Hlen HRR C1 Htp Hr; lia);
+        apply zcanon_id; unfold M64; (clear - Ht0 Htc Hlen HRR C1 Htp Hr; lia)
+      | (clear - HRR; lia) | lia ]
     | HJc : ajournal_x _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?mc ?mdc _
       |- range_addressable (rd_of _ (mrestrict (w_H W) ?mc)) (U ?E' dBx) (U ?E' (SOff 9 0)) ?m =>
       apply (ob_stack (w_H W) mc E' dBx (SOff 9 0) (pi_q D + 8) m);
-      [ intros a Ha; apply (alx_zshadow_byte segs B ARx LAWS ly S Hp W mc mdc); [exact (ajx_ar HJc) | lia]
+      [ intros a Ha; apply (alx_zshadow_byte segs B ARx LAWS ly S Hp W mc mdc);
+      [exact (ajx_ar HJc) | (clear - Hqstk Ha; lia)]
       | unfold dBx; rewrite U_SOff; cbn [ew ewset Nat.eqb]; rewrite E24, Z.add_0_r; unfold w64;
-        rewrite unsigned_lit_small by (unfold SHADOW_OFF; lia); apply zcanon_id; unfold SHADOW_OFF, M64; lia
-      | rewrite U_SOff; cbn [ew ewset Nat.eqb]; rewrite E9; unfold w64; rewrite unsigned_lit_small by lia;
-        rewrite Z.add_0_r; apply zcanon_id; unfold M64; lia ]
+        rewrite unsigned_lit_small by (unfold SHADOW_OFF; (clear; lia)); apply zcanon_id; unfold SHADOW_OFF, M64;
+        (clear; lia)
+      | rewrite U_SOff; cbn [ew ewset Nat.eqb]; rewrite E9; unfold w64; rewrite unsigned_lit_small by
+      (clear - Hsp Hspq Hq47 C1; lia);
+        rewrite Z.add_0_r; apply zcanon_id; unfold M64; (clear - Hsp Hspq Hq47 C1; lia) ]
     end in
   (* the write premise: the run writes only the out byte, in the block made since the entry *)
   let wr_tac := idtac;
     lazymatch goal with |- awr_ok ?E' ?rs _ _ _ _ _ _ _ =>
       apply (awr_w E' rs _ _ _ _ _ _ _ w);
       [ vm_compute; reflexivity
-      | cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; apply unsigned_lit_small; lia
+      | cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; apply unsigned_lit_small; (clear - Hout Hw Hoc C1 Hh8; lia)
       | exact (dec_tmp_w B ARx SK P LAWS HW CTX CW D ly S Hp W regs mem md out w r Q HPRE HDEC) ]
     end in
   (* after a run: fold its frame and growth into the invariant *)
@@ -215,22 +225,24 @@ Proof.
       let HM2 := fresh "HMc" in
       assert (HM2 : forall x : word, bv_unsigned x <> w -> mrestrict (w_H W) m2 x = mrestrict (w_H W) mem x)
         by (intros x Hx; rewrite (frame_w E' rs _ _ w ltac:(vm_compute; reflexivity)
-              ltac:(cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; apply unsigned_lit_small; lia) HFr x Hx); exact (HMc x Hx));
+              ltac:(cbn [ew ewset Nat.eqb]; rewrite E19; unfold w64; apply unsigned_lit_small;
+              (clear - Hout Hw Hoc C1 Hh8; lia)) HFr x Hx); exact (HMc x Hx));
       let HG2 := fresh "HGc" in pose proof (mem_grows_trans _ _ _ HGc HG) as HG2;
       clear HFr HG HMc HGc;
       try match goal with HF : frame_of _ _ _ _ |- _ => clear HF end
     end in
   (* a branch's fact in Z over the bytes b0 b1, r and text + len *)
   let uval := idtac; rewrite ?U_SOff, ?U_SLit; cbn [ew ewset Nat.eqb]; rewrite ?E20, ?E11, ?EB0, ?EB1, ?E19, ?E9; unfold w64;
-    rewrite ?unsigned_lit_small by lia; rewrite ?zcanon_id by (unfold M64; lia); lia in
+    rewrite ?unsigned_lit_small by (clear - Hb1r; lia); rewrite ?zcanon_id by (unfold M64; (clear - Hb1r; lia)); lia in
   let cn := idtac;
     lazymatch goal with Hc : branch_taken _ _ _ = _ |- _ =>
       try (rewrite bt_lt_U in Hc by uval); try (rewrite bt_ge_U in Hc by uval);
       rewrite ?branch_eq_U, ?branch_ne_U, ?branch_ltu_U, ?branch_geu_U in Hc;
       rewrite ?U_SOff, ?U_SLit in Hc; cbn [ew ewset Nat.eqb] in Hc;
       rewrite ?E20, ?E11, ?EB0, ?EB1, ?E19, ?E9 in Hc; unfold w64 in Hc;
-      rewrite ?unsigned_lit_small in Hc by lia;
-      rewrite ?(zcanon_id (_ + _)) in Hc by (unfold M64; lia); rewrite ?zcanon_id in Hc by (unfold M64; lia);
+      rewrite ?unsigned_lit_small in Hc by (clear - Hb0r Ht0 Htc Hlen HRR C1 Hb1r Htp Hr; lia);
+      rewrite ?(zcanon_id (_ + _)) in Hc by (unfold M64; (clear - Hb0r Ht0 Htc Hlen HRR C1 Hb1r Htp Hr; lia)); rewrite
+      ?zcanon_id in Hc by (unfold M64; (clear; lia));
       rewrite ?Z.add_0_r in Hc; bnorm Hc;
       let Hn := fresh "Hcond" in rename Hc into Hn
     end in
@@ -251,7 +263,8 @@ Proof.
       | cbn [sv_denot]; cbn [ew ewset Nat.eqb];
         rewrite ?E2, ?E3, ?E4, ?E8, ?E9, ?E11, ?E18, ?E19, ?E20, ?E23, ?E24; unfold w64;
         rewrite ?unsigned_lit_small by lia; f_equal; lia
-      | apply (sv_shx E' 9 (pi_q D + 8)); [cbn [ew ewset Nat.eqb]; exact E9 | lia | cbn [ew ewset Nat.eqb]; exact E24] ]
+      | apply (sv_shx E' 9 (pi_q D + 8)); [cbn [ew ewset Nat.eqb]; exact E9 | (clear - Hsp Hspq Hq47 C1; lia) | cbn
+      [ew ewset Nat.eqb]; exact E24] ]
     end in
   (* LEAF 1352: the closing quote, the success tail *)
   let leaf_retok := idtac;
@@ -264,7 +277,7 @@ Proof.
       apply (leaf_cfg W E' ss ms mdc _ 1352 HS ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity));
       apply ps_finP_of_postP; apply (HRETOK D ly S Hp W (ms_regs ms) (ms_mem ms) mdc out w r Q HPRE);
       apply (retok_close B ARx SK P LAWS HW PST_ok CTX CW D ly S Hp W regs mem md out w r Q (ms_regs ms) (ms_mem ms) mdc kc HPRE HDEC);
-      [ rewrite <- Hb0; lia | exact HJc | exact HPMc | sbm | exact HMc | exact HGc
+      [ rewrite <- Hb0; (clear - Hcond; lia) | exact HJc | exact HPMc | sbm | exact HMc | exact HGc
       | split; [regeq | split; regeq] | split; regeq | regeq | regeq | regeq | regeq | regeq | regeq ]
     end in
   (* the \u leaves: refuted by the split *)
@@ -276,9 +289,11 @@ Proof.
     | solve [apply (lw_none_ctl _ _ _ HRR); rewrite <- ?Hb0, <- ?Hb1; lia]
     | solve [apply (lw_none_plain_end _ _ _ HRR); rewrite <- ?Hb0, <- ?Hb1; lia]
     | solve [apply (lw_none_bs_end _ _ _ HRR); rewrite <- ?Hb0, <- ?Hb1; lia]
-    | solve [apply (lw_none_bad _ _ _ HRR); rewrite <- ?Hb0, <- ?Hb1; [lia | lia | lia | apply lw_escape_none; lia]]
+    | solve [apply (lw_none_bad _ _ _ HRR); rewrite <- ?Hb0, <- ?Hb1;
+    [(clear - Hcond1; lia) | (clear - Hlen Hcond2; lia) | lia | apply lw_escape_none; lia]]
     | solve [eapply (lw_none_esc_end _ _ _ HRR); rewrite <- ?Hb0, <- ?Hb1;
-             [lia | lia | lia | match goal with H : b1 = ?v |- _ => rewrite H; reflexivity end | lia]] ] in
+             [(clear - Hcond1; lia) | (clear - Hlen Hcond2; lia) | (clear - Hcond5 Hcond6; lia) | match goal with H : b1
+             = ?v |- _ => rewrite H; reflexivity end | lia]] ] in
   (* LEAF 1276: the free cut *)
   let leaf_free := idtac;
     lazymatch goal with
@@ -312,27 +327,32 @@ Proof.
                          let o := eval vm_compute in (PjGrammar.escape v) in lazymatch o with Some ?c => c end end
                 end in
       apply (leaf_cfg W E' ss ms mdc _ 328 HS ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity));
-      apply ps_finP_hand; apply (AFT ly S Hp W (ms_regs ms) (ms_mem ms) mdc out (w + 1) (r + kk) Q); [|lia];
+      apply ps_finP_hand; apply (AFT ly S Hp W (ms_regs ms) (ms_mem ms) mdc out (w + 1) (r + kk) Q); [|(clear; lia)];
       pose proof (region_of_st E' ss (restrict (w_H W) ms) i19 rg HS ltac:(vm_compute; reflexivity)) as Hrg;
       apply (dec_close1 B ARx SK P LAWS HW PST_ok CTX CW D ly S Hp W regs mem md out w r Q (ms_regs ms) (ms_mem ms) mdc kc (r + kk) cv HPRE HDEC);
       [ lazymatch kk with
-        | 1 => rewrite Hb0; exact (proj1 (lw_step_plain _ _ _ HRR ltac:(rewrite <- Hb0; lia) ltac:(rewrite <- Hb0; lia) ltac:(rewrite <- Hb0; lia)))
-        | 2 => exact (proj1 (lw_step_esc _ _ _ HRR cv ltac:(rewrite <- Hb0; lia) ltac:(lia) ltac:(rewrite <- Hb1; lia)
+        | 1 => rewrite Hb0; exact (proj1 (lw_step_plain _ _ _ HRR ltac:(rewrite <- Hb0; (clear - Hcond; lia))
+        ltac:(rewrite <- Hb0; (clear - Hcond0; lia)) ltac:(rewrite <- Hb0; (clear - Hcond1; lia))))
+        | 2 => exact (proj1 (lw_step_esc _ _ _ HRR cv ltac:(rewrite <- Hb0; (clear - Hcond1; lia)) ltac:(lia)
+        ltac:(rewrite <- Hb1; (clear - Hcond5 Hcond6; lia))
                  ltac:(rewrite <- Hb1; match goal with H : b1 = ?v |- _ => rewrite H; reflexivity end)))
         end
       | lazymatch kk with
-        | 1 => exact (proj2 (lw_step_plain _ _ _ HRR ltac:(rewrite <- Hb0; lia) ltac:(rewrite <- Hb0; lia) ltac:(rewrite <- Hb0; lia)))
-        | 2 => exact (proj2 (lw_step_esc _ _ _ HRR cv ltac:(rewrite <- Hb0; lia) ltac:(lia) ltac:(rewrite <- Hb1; lia)
+        | 1 => exact (proj2 (lw_step_plain _ _ _ HRR ltac:(rewrite <- Hb0; (clear - Hcond; lia))
+        ltac:(rewrite <- Hb0; (clear - Hcond0; lia)) ltac:(rewrite <- Hb0; (clear - Hcond1; lia))))
+        | 2 => exact (proj2 (lw_step_esc _ _ _ HRR cv ltac:(rewrite <- Hb0; (clear - Hcond1; lia)) ltac:(lia)
+        ltac:(rewrite <- Hb1; (clear - Hcond5 Hcond6; lia))
                  ltac:(rewrite <- Hb1; match goal with H : b1 = ?v |- _ => rewrite H; reflexivity end)))
         end
-      | lia | lia | exact HJc | exact HPMc | sbm | exact HMc | exact HGc
+      | (clear; lia) | (clear - Hb0r; lia) | exact HJc | exact HPMc | sbm | exact HMc | exact HGc
       | destruct Hrg as (_ & _ & _ & Hch); cbn [YP09.r_chunks base_val YP09.r_base] in Hch;
         apply Forall_inv in Hch; cbn [ew ewset Nat.eqb] in Hch; rewrite E19 in Hch; unfold w64 in Hch;
-        rewrite unsigned_lit_small in Hch by lia;
+        rewrite unsigned_lit_small in Hch by (clear - Hout Hw Hoc C1 Hh8; lia);
         apply (val_mem_chunk1 E' _ w ev cv Hch);
-        [ rewrite ?U_SOff, ?U_SLit; cbn [ew ewset Nat.eqb]; rewrite ?EB0, ?EB1; rewrite ?unsigned_lit_small by lia;
-          rewrite ?zcanon_id by (unfold M64; lia); lia
-        | lia ]
+        [ rewrite ?U_SOff, ?U_SLit; cbn [ew ewset Nat.eqb]; rewrite ?EB0, ?EB1; rewrite ?unsigned_lit_small by
+        (clear - Hb0r; lia);
+          rewrite ?zcanon_id by (unfold M64; (clear - Hb0r; lia)); (clear; lia)
+        | (clear - Hb0r; lia) ]
       | split; [regeq | split; regeq] | split; regeq | unfold dc_regs; repeat (split; [regeq|]); regeq
       | regeq | regeq | regeq | regeq | regeq | regeq | regeq ]
     end in
@@ -379,10 +399,10 @@ Proof.
             | apply (rok_t E' _ r 1 b1);
               [ cbn [ew ewset Nat.eqb]; rewrite E20; reflexivity
               | cbn [ew ewset Nat.eqb Nat.add]; exact EB1
-              | lia | lia | lia
+              | (clear - Ht0 Htp Hr; lia) | (clear - Htc C1 Hcond2; lia) | (clear - Hb1r; lia)
               | cbn [ms_mem restrict]; cbn [Z.of_nat]; rewrite Hb1;
                 apply (txt_cur W mem (ms_mem ms) w (pi_text D) (pi_tb D) (r + 1) HMc HG8);
-                [lia | destruct (Hap (r + 1)); lia | lia] ]
+                [(clear - Hlen HRR Hcond2; lia) | destruct (Hap (r + 1)); lia | (clear - Ht0 Htp Hr Htc C1; lia)] ]
             | apply all_disjoint_of_extents; change (ss_mem ss') with rs;
               cbn [map zall_disjoint]; unfold YA0q.extent_of_region, zdisj;
               cbn [fst snd rg_t YP09.r_base YP09.r_lo YP09.r_hi base_val ew ewset Nat.eqb Z.of_nat];

@@ -1,14 +1,18 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 5 other modules in place of removed files with the same code; Reusable.YO0d and 5 other modules in place of removed files that only loaded them; 1 comment reworded. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0g YO0s YO0d YO0j.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0g YO0s YO0d YO0j.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM0b.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import AllocPack AllocPackRoom SlotAgree
-  AllocPackGSF AllocPackFit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import AllocPack AllocPackRoom SlotAgree AllocPackGSF
+  AllocPackFit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import AgreeLim.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackFit PackOwn.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PackFit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackOwn.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* U twin of Prog/PackFitCf.v (c-frame-gi), with the ubsan build's modules: fuzz_preset's caps fit the agreement's sanitizer budget: the cut-free pack room LIVE2c of CS_of (beta2_x x) plus
+(* U twin of Prog/PackFitCf.v (c-frame-gi), with the ubsan build's PackOwn:
+   fuzz_preset's caps fit the agreement's sanitizer budget: the cut-free pack room LIVE2c of CS_of (beta2_x x) plus
    NONHEAP_CF stays under LIM_AG, for every payload of at most pf_MAX bytes and every call with at most pf_BMAX live
    bytes. *)
 

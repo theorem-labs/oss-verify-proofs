@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_dinitG.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -16,6 +18,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -96,7 +99,7 @@ Section DINITG.
     zs. zs. zs. if_false. zs. zs. zs. if_false. zs. zs. zs. zs. if_false.
     zs. zs. zs. zs. zs. zs. zs. zs. zs. zs.
     clear GOT VER.
-    (* 1.4: one more frame store (s8) shifts the stepper's memory names; name the current memory m0 as in 1.3.1 *)
+    (* the current memory gets the name m0, whatever name the steps gave it *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename mm into m0 end.
 
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
@@ -366,7 +369,7 @@ Section DINITG.
       tr_blk HPR5 GA4 GA5 (ps, As, 5968) INs5. tr_blk HPR5 GD4 GD5 (ps, As, 5968) INs5. tr_up HPR5 ZS4 ZS5. tr_up HPR5 FR4 FR5.
       clear GA4 GD4 ZS4 FR4.
       pose proof (munch_refl [(S, S + 112); (As, As + 212); (As + 5881, As + 5968)] mP5) as MU5. pose proof (wmono_refl psegs mP5) as WM5.
-      (* 1.4: gzhead is no longer stored (sd zero,56(s1) is gone); the memset left it 0 *)
+      (* zlib 1.4 does not store gzhead here; the memset left it 0 *)
       assert (EGZ : jw jkz 56 = wz 0) by (apply jw_zero; [lia| intros k Hk; apply HZz; lia]).
       rewrite EGZ in GA5.
 

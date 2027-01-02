@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFh0.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AFh0.v (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AFh0.v was made and quote its ASan-build values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the tactics tV, tR and reg_zev give each case only the facts that it needs, and tV
+   and tR try the frequent case first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -155,15 +158,23 @@ Ltac tV EGL ETFI := first
 [ reflexivity
 | cbn [sv_denot]; rewrite ?YFgl.EqB, ?YFgl.EqNX, ?YFgl.EqBS, ?YFgl.EqQB, ?YFgl.EqNR, ?YFgl.EqNP,
 ?YFgl.EqLP, ?YFgl.EqTBY, ?YFgl.EqTFI, ?YFgl.EqGL; unfold w64; rewrite ?Zbv_add_unsigned;
-first [ reflexivity | f_equal; rewrite ?EGL, ?ETFI; zlia
-| first [ rewrite (YFgl.Er _ _ _ _ _ _ _ _ _ _ _ 1 1%bv eq_refl) | rewrite (YFgl.Er _ _ _ _ _ _ _ _ _ _ _ 2 2%bv eq_refl)
+first [ reflexivity | first [ rewrite (YFgl.Er _ _ _ _ _ _ _ _ _ _ _ 1 1%bv eq_refl) | rewrite
+(YFgl.Er _ _ _ _ _ _ _ _ _ _ _ 2 2%bv eq_refl)
 | rewrite (YFgl.Er _ _ _ _ _ _ _ _ _ _ _ 12 12%bv eq_refl) | rewrite (YFgl.Er _ _ _ _ _ _ _ _ _ _ _ 13 13%bv eq_refl) ];
-rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ] ]
-| apply denot_by_zev; [ reflexivity | rewrite ?EGL, ?ETFI; numconst; zlia
+rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ]
+| f_equal; rewrite ?EGL, ?ETFI; match goal with DR : kHighMemBeg <= _ /\ _ + kBatchBytes <= ASAN_CEIL /\ _, HB : 0 <= _
+/\ _ <= _ /\ _ <= 2 ^ 31 /\ _ |- _ => clear - DR HB end; zlia
+]
+| apply denot_by_zev; [ reflexivity | rewrite ?EGL, ?ETFI; match goal with DR : kHighMemBeg <= _ /\ _ + kBatchBytes <=
+ASAN_CEIL /\ _, HB : 0 <= _ /\ _ <= _ /\ _ <= 2 ^ 31 /\ _ |- _ => clear - DR HB end; numconst; zlia
 | cbn [zev zalu_raw zmd_raw]; unfold zalu_raw, zmd_raw; rewrite ?Z.add_0_r;
 repeat match goal with R : rho_of _ ?k = _ |- context [rho_of _ ?k] => rewrite R end;
-rewrite ?EGL, ?ETFI; land_lits; numconst; zcanon_simp; repeat (rewrite zcanon_negadd; [ | zlia | unfold M64; zlia ]); zcanon_simp; zlia ] ].
-Ltac tR EGL ETFI := first [ zlia | rewrite ?EGL, ?ETFI; numconst; zlia | apply u64_range
+rewrite ?EGL, ?ETFI; match goal with DR : kHighMemBeg <= _ /\ _ + kBatchBytes <= ASAN_CEIL /\ _, HB : 0 <= _ /\ _ <= _
+/\ _ <= 2 ^ 31 /\ _ |- _ => clear - DR HB end; land_lits; numconst; zcanon_simp; repeat
+(rewrite zcanon_negadd; [ | zlia | unfold M64; zlia ]); zcanon_simp; zlia ] ].
+Ltac tR EGL ETFI := first [ clear; lia | apply u64_range | rewrite ?EGL, ?ETFI; match goal with DR : kHighMemBeg <= _ /\
+_ + kBatchBytes <= ASAN_CEIL /\ _, HB : 0 <= _ /\ _ <= _ /\ _ <= 2 ^ 31 /\ _ |- _ => clear - DR HB end; numconst; zlia |
+zlia | rewrite ?EGL, ?ETFI; numconst; zlia | apply u64_range
 ].
 Ltac reg_lit HS r := let Q := fresh "Q" in rreg HS r Q; rewrite Q; reflexivity.
 Ltac reg_entry HS r k := let Q := fresh "Q" in rreg HS r Q; rewrite Q; first [ apply Er; reflexivity | cbn [sv_denot]; rewrite (Er k r eq_refl), Z.add_0_r; apply Z_to_bv_bv_unsigned ].
@@ -175,7 +186,9 @@ rewrite Q; clear Q;
 apply denot_by_zev; [ reflexivity | rewrite ?EGL, ?ETFI; numconst; zlia
 | cbn [zev zalu_raw zmd_raw]; unfold zalu_raw, zmd_raw; rewrite ?Z.add_0_r;
 repeat match goal with R : rho_of _ ?k = _ |- context [rho_of _ ?k] => rewrite R end;
-rewrite ?EGL, ?ETFI; land_lits; numconst; zcanon_simp; repeat (rewrite zcanon_negadd; [ | zlia | unfold M64; zlia ]); zcanon_simp; zlia ].
+rewrite ?EGL, ?ETFI; match goal with DR : kHighMemBeg <= _ /\ _ + kBatchBytes <= ASAN_CEIL /\ _, HB : 0 <= _ /\ _ <= _
+/\ _ <= 2 ^ 31 /\ _ |- _ => clear - DR HB end; land_lits; numconst; zcanon_simp; repeat
+(rewrite zcanon_negadd; [ | zlia | unfold M64; zlia ]); zcanon_simp; zlia ].
 Ltac reg_val HS r EGL ETFI := first [ let Q := fresh "Q" in rreg HS r Q; rewrite Q; tV EGL ETFI | reg_zev HS r EGL ETFI ].
 Ltac sregs HS Htp :=
 intros r Hr; cbn [YFgl.SREGS In] in Hr;
@@ -318,6 +331,8 @@ unfold YFgl.postL; destruct (Z.ltb_spec kQuarantineMin (qb - bs)); [|exfalso; zl
 unfold YP06.add_cond in HS; cbn [ss_pc ss_regs ss_mem ss_resv ss_facts f_atoms f_conds f_alias] in HS;
 srr_run_to_sh tfibtbl_rtG_ok HS 0x33650; meq_acc SKW;
 fin_CONT HS EGL ETFI Htp iS iW iG iB tPRES tLP ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segL : SRr tfibsegs W cfg0 postL.
 Proof.
 open_FH. pose proof Hwx_tfa as Hwx. pose proof SEED as HS. destruct Hsp as [Hlo Hhi]. pose proof LYB as LB. pose proof derived_ranges as DR.

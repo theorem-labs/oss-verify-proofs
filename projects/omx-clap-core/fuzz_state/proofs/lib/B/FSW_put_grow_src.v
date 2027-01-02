@@ -4,22 +4,25 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S7a_put.v, with its module paths and module names changed; 1917 of its 1994 lines of code are new or changed and 2709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_put_grow_tail.v, with its module paths, module names and numbers changed; 2 of its 286 lines of code are new or changed and 1710 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 23 line numbers in comments corrected. *)
 (* fs WRITER walk, image B (fs.asan-ubsan): put's GROW arm, second half, the piece pgt_src_after: the source range
    [s, s + n) when fuzz_realloc returns to put (resume pc 542080 = 0x84580), over lib/B/FSW_put_grow_tail.v's Section
    data (copied below, same order).
    B FACTS this piece uses (it runs no code; it reasons on blocks and memory only):
-   - B's image is [0x10000, 0x5fd000) (lib/B/FSW_put.v:183 fsw_pf_in_img); every FS_RO_STRS literal, its NUL included,
-     lies in it (:193 fsw_pf_ro_strs_img); the read-only image lies below the shadow (:202 fsw_pf_roP_low).
+   - B's image is [0x10000, 0x5fd000) (lib/B/FSW_put.v:197 fsw_pf_in_img); every FS_RO_STRS literal, its NUL included,
+     lies in it (:208 fsw_pf_ro_strs_img); the read-only image lies below the shadow (:217 fsw_pf_roP_low).
    - put's frame on B is 112 bytes (the call's sp is spZ regs - 112, HMF). The proof needs only 112 <= STK_put, which it
      computes; no STK value is pinned.
    - Of fs_img_facts' cstr_ok (lib/A/FSH_Gen.v) it reads the byte list, range_addressable and shadow_hull_vis over
      length l + 1 only, never the alloc_ceiling bound (`+ 8`, `+ 1`): built green on both.
-   TAKEN FROM: lib/A/FSW_put_grow_tail.v:1607-1826 (pgt_src_after) at a working branch,
-   statement and proof text unchanged but the STK bound (A: 4208 <= STK_put). B kit: lib/B/FSW_put.v:183, :194, :203,
-   :230 fsw_pf_ush_out, :239 fsw_pf_ra_raw, :248 fsw_pf_hull_raw, :258 fsw_pf_blk_disj, :273 fsw_pf_heads_out,
-   :285 fsw_pf_img_out, :302 fsw_pf_unp; lib/B/FSW_rd.v:567 fsw_roP_img, :602 arodata_kept; lib/B/FSW_K.v:90 fsw_ARU,
-   :123 fsw_sp, :549 mbyte_below, :575 arodata_below; lib/B/FSW_put_grow_tail.v:214 pgt_pstat_img, :218 pgt_pstat_not_ro,
-   :232 pgt_same_start.
+   TAKEN FROM: lib/A/FSW_put_grow_tail.v:1622-1841 (pgt_src_after) at a working branch,
+   statement and proof text unchanged but the STK bound (A: 4208 <= STK_put). B kit: lib/B/FSW_put.v:185, :196, :205,
+   :245 fsw_pf_ush_out, :254 fsw_pf_ra_raw, :263 fsw_pf_hull_raw, :273 fsw_pf_blk_disj, :288 fsw_pf_heads_out,
+   :300 fsw_pf_img_out, :317 fsw_pf_unp; lib/B/FSW_rd.v:579 fsw_roP_img, :615 arodata_kept; lib/B/FSW_K.v:101 fsw_ARU,
+   :135 fsw_sp, :561 mbyte_below, :587 arodata_below; lib/B/FSW_put_grow_tail.v:218 pgt_pstat_img,
+   :223 pgt_pstat_not_ro, :237 pgt_same_start.
    rule 24: proves no function (kind: segment lemma). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.

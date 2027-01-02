@@ -2,8 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/R_qcbrec_S.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 238 of its 262 lines of code are new or changed and 504 lines of the source are left out. *)
-(* deflateInit2_'s walks re-done on compress B's 1.4 code (= gzio's 1.4
-   asanubsan image): the 1.4 registers in di_post1 / di_w2 / di_w3, NEW di_w2a (to the zmemzero call), the 1.4 D cells. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
+(* The walks through deflateInit2_ in this build's zlib 1.4 code, each up to a call: di_w1 from deflateInit_ to the
+   allocation of the state, di_w2a from there to zmemzero, di_w2 to the allocation of the window, di_w3 to the one
+   after it. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -19,6 +22,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Requi
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit Z_dimgA ZA_env Z_trees_iface Z_adler32 ZG_dinit_kit Z_dresetA Z_bkit.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_ubsan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
@@ -198,7 +202,7 @@ Hypothesis SEPs : apart S 112 As 5968.
 Hypothesis SEPzs : sh_apart S As 5968.
 
 (** from the state's zalloc return to deflateInit2_'s zmemzero call, memset(s, 0, 5968) at
-    0x85a8c (B's code is gzio's 1.4 asanubsan image: the whole block, a2 := s3 = 5968).  No memory is read or written.
+    0x85a8c (the whole block, a2 := s3 = 5968).  No memory is read or written.
     [di_w2] goes on from the memset's return 0x85a90; the consumer steps the memset between them. *)
 Lemma di_w2a : forall (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x18 x25 x28 x29 x30 x31 : word) F fc (me : mem),
   evt bsegs (fun ms => ms = MS (diR (wz DI_RA1M) tp x5 x6 x7 (wz As) (wz 0) (wz 5968) x13 x14 x15 x16 x17 (wz As) (wz 5968)

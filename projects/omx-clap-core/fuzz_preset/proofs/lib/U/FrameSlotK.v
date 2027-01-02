@@ -2,10 +2,11 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.omx_clap_core.fuzz_preset Require Statements.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33 DriverSlots.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator Contract FrameAPI FrameSlotG SlotKept SlotTopK.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YM05 YO0d YO09 YP09 YI06 YI14 YI16 YL0g
+  YL0i YN03 YN2b DriverSlots.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0k YL0s YN33.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import ZTraceSpec Contract SlotKept.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import ZComplete ZAllocator FrameAPI FrameSlotG SlotTopK.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

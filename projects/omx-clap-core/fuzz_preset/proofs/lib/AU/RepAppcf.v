@@ -3,9 +3,12 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/RepAppcf.v (file sha256 84ac1337edea) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 11 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 2 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepAppcf.v (cf refill round 3; file sha256 3cc245387f4a) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 10 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code except at the by-hand acceptances named below (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 8 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair; 1 pair(s) carry a BY-HAND acceptance (the internal file accept.tsv, re-measured each run): _ZN11__sanitizer17GetNamedMappingFdEPKcmPi+0x90 (lui-in-section: CONSTANT)), and 6 pcs named in comments; 4 hand maps (the internal file resolve-run.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, slice F4 of a Theorem Labs lane's class-full report walk):
    __asan::AppendToErrorMessageBuffer (0x55df8) of cgif_file_fuzzer's asan-ubsan image (pin 1c29845fe605)
-   realizes the model step errb_append_cf (YG00cf.v:134).  The statement proved here is
+   realizes the model step errb_append_cf (YG00cf.v:135).  The statement proved here is
    RepIFcf.append_spec_cf, which this file never edits.
    rule 24: proves function __asan::AppendToErrorMessageBuffer (reuse search: ossv proof index v5 built
    2026-10-30T01:54:20Z and 02:28:20Z over main / working branches
@@ -48,7 +51,7 @@ Variable B : asyms.
 (* --------------------------------------------------------------------------------------------------------- *)
 (* The kernel cannot refuse the error-message buffer's mmap: a placement exists, and the backing budget has
    room for it.  The grant half is RepGrantcf.errb_grant_exists_cf (SecGrantW.ifs_grant_w_cf at the cf
-   relation); the room half is AGif4.ifs_room_w (AGif4.v:343) at ROOMW := nZ.  The Realloc walk exposes the
+   relation); the room half is AGif4.ifs_room_w (AGif4.v:349) at ROOMW := nZ.  The Realloc walk exposes the
    new map through w_H alone (YG0b.commit_expose), so one nZ of room is all it spends.  RepAppTcf assembles
    this from the two halves; the machine's refused branch is therefore vacuous. *)
 Hypothesis errb_map_fits_cf :
@@ -187,7 +190,7 @@ Qed.
 (* --------------------------------------------------------------------------------------------------------- *)
 (* Every size the append maps is within cf_nob, so errb_map_fits_cf applies at each of the (at most two)
    maps: the first map asks ERRB_INIT = 65536, and a growing map asks the new size, which the call's room
-   premise bounds.  round_up w kPage <= w + kPage is YG06bcf.v:331's RU. *)
+   premise bounds.  round_up w kPage <= w + kPage is YG06bcf.v:332's RU. *)
 Lemma rep_round_le : forall w, 0 < w -> round_up w kPage <= w + kPage.
 Proof.
 intros w Hw. pose proof (round_up_ge w kPage ltac:(unfold kPage; lia)) as [[_ R2] _]. lia.
@@ -211,7 +214,7 @@ Qed.
 (* The model step, reduced to the shape the walk meets it in.  errb_map_cf (YG00cf.v:123-128) is a single
    refusable ask whose granted answer is a pure state step, and errb_append_cf (YG00cf.v:134-144) is one of
    three trees according to the two booleans the machine itself branches on.  Written without naming the
-   event counter: errb_frame (YG06bcf.v:68) says only st_secs and the counter moved. *)
+   event counter: errb_frame (YG06bcf.v:69) says only st_secs and the counter moved. *)
 Lemma rep_map_ask : forall (want : Z) (S : astate),
   exists (snap S1 : astate) (k : Z -> itree astate (unit * astate)),
   errb_map_cf want S = IAsk (KMmapSec (round_up want kPage)) snap k /\

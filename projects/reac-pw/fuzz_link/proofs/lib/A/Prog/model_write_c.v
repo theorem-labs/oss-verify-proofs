@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* model_write (fuzz_link.c:403-421) on image A (fuzz_link.asan 0x88100, 664 bytes; listing
    (internal path) (internal record, sha256 2152d78b142c)): what the harness says a write
    of an interface alias owes. a0 = m (the model block), a1 = name, a2 = alias. The plain contract is
@@ -138,7 +141,7 @@
      (akb); `ajw` on M by in_tmp_block; st_nev S + k + 0 <= EV_MAX.
    - the errno separation: M is above kLowMemEnd and errno is an image byte below it, so it holds by its left
      disjunct. The closed lemma `model_write_apre_sat` (lib/A/Prog/help_witness.v) takes that as its one hypothesis
-     `HERR : 0 <= as_errno B /\ as_errno B + 4 <= kLowMemEnd` (api_env's first conjunct, Reusable/YCbq.v:807;
+     `HERR : 0 <= as_errno B /\ as_errno B + 4 <= kLowMemEnd` (api_env's first conjunct, Reusable/YCbq.v:808;
      `tl_errno` of A/ACeg.v:49 discharges it, as_errno B = 0x631b6c).
    The Post at this witness: talk walks the ACK (NLMSG_ERROR, ml = 36, code 0): a0 = 0; the model owes
    [req_write 2 "reac-pw:served"] (len 32 + align4(18) = 52) and next = 1.

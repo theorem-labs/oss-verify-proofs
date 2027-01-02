@@ -3,7 +3,7 @@
    expected's entry, the strings), and every segment builds its own symbolic state from it (FMW_plain.v's entry-lemma
    pattern: L_entry, N_entry). The segments are stated here as Props; each segment file proves one of them from the
    Props of the segments it jumps to; FMW_ex_top.v composes them (the main loop by induction on |t| - i, as fm's plain
-   proof does, lib/Prog/expected_ml.v:983).
+   proof does, lib/Prog/expected_ml.v:989).
    Frame (B, read from B's code, (internal path)): addi sp,sp,-240; ra@232, s0@224, s1@216,
    s2@208, s3@200, s4@192, s5@184, s6@176, s7@168, s8@160, s9@152, s10@144, s11@136 (offsets from F = entry sp - 240).
    Slots after the setup 0x81358..0x813bc: see ex_slots below (F+0x28 ~uri, F+0x30 declared, F+0x38 uri, F+0x48 n,

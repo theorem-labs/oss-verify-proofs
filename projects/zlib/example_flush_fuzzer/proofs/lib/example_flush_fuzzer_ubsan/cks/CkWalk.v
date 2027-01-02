@@ -1,10 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.cks Require Import
-  CkTables CkModel CkXt CkMultmodp CkMathCrc CkMathAdler.
+  CkTables CkModel CkXt CkMathCrc CkMathAdler.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -119,4 +120,3 @@ Proof.
   destruct (Z.eqb_spec (Zlen bs) 1); [lia|]. destruct (Z.ltb_spec (Zlen bs) 16); [lia|].
   destruct (skipn (Z.to_nat (NMAX * (Zlen bs / NMAX))) bs); rewrite ?mod_BASE_sub; apply adler_comb_machine.
 Qed.
-

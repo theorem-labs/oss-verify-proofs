@@ -2,6 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* Modified by Theorem Labs, 2027-01: the lemma ro_C1_of_bytes, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -943,11 +944,6 @@ Proof.
     + destruct (G_fr0 f k Hin) as (_ & _ & _ & _ & _ & _ & A). clear - H A. lia.
   - destruct (G_live0 U dlen G_U) as (_ & _ & _ & A & _). clear - H A. lia.
   - clear - H B4. lia.
-Qed.
-
-Lemma ro_C1_of_bytes : forall (m : mem) a b, bytes_at asegs m a [b] -> ro_cells asegs m a [C1 b].
-Proof.
-  intros m a b H. split; [cbn; split; [| exact I]| cbn [cells_bytes cbytes]; rewrite app_nil_r; exact H]. pose proof (proj1 H). lia.
 Qed.
 
 Lemma strm_cells_of_junk2 : forall (m : mem) S ni ai (j jz jr : list byte),

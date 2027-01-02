@@ -112,7 +112,8 @@ proofs:
   - LICENSES/anthropic-proofs-LICENSE-MIT
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
-  modified: 'each file carries the licence lines of its source, including its source''s lines saying how it was changed; the
+  modified: 'each file, except the ones whose only sentence loads a file of the shared proof library `common/`,
+    carries the licence lines of its source, including its source''s lines saying how it was changed; the
     files that took their licence lines in this repository carry a line for each source saying how they were made from it. The
     licence lines of 820 of its files were written in this repository in 2026-11, by the licence change of the release series:
     an SPDX tag, and Anthropic''s copyright line above the tag where the file carries Anthropic''s text. In 2026-11, 405 more

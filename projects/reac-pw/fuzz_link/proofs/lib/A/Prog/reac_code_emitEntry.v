@@ -52,6 +52,8 @@
    lib/A/Prog/PcapHarnessTail.v:37). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 695 of its 778 lines of code are new or changed and 1468 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_code_emit (fuzz_link.asan 0x89be4, listing offset AF_reac_code_emit = 0x7a18) on image A: the ENTRY phase of
    its walk, from the contract's entry to the cut EM_f1_ra (+0x120, wrapper_fprintf returned) of
    lib/A/Prog/reac_code_emitDefs.v.
@@ -322,6 +324,8 @@ Qed.
 Lemma em_sbm_fds : forall m m', same_but_materialized m m' -> m_fds m' = m_fds m /\ m_fs m' = m_fs m.
 Proof. intros m m' H. rewrite H. apply wvb_fds_fs. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem em_entry : (forall fx' : YK11.FPState, em_from SK B fx' (em_f1_inv B)) -> em_start SK B fx.
 Proof.
 intros NEXT cx Hfrm HBASE.

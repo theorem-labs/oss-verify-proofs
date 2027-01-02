@@ -44,7 +44,4 @@
 # It is one-shot: the pull request after the pinned one empties it again.
 schema: oss-fuzz-theorems/migration-pin/1
 digest: ''
-tree: '75060783b8deee3c09d547abd573304502fa9d785343ee45e6580cd27d5638ec'
-check: deferred
-check_of_record: 'the record 4c09b9226bdc4a330b5797dd2a17bc9c259779aa13443b2396aec94024e67de5 of the checks of release 2027.1.0, made by platform-release run 53273058275'
-pull_request: 'release 2027.1.0, branch release/v2027.1.0-53273058275'
+tree: ''

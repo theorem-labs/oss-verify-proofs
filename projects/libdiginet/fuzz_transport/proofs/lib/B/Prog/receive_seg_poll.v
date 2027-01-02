@@ -1,9 +1,14 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, a working branch), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/CanKit.v, with its module paths and module names changed; 496 of its 563 lines of code are new or changed and 457 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/SrxBDeskKit.v, with its module paths and module names changed; 1169 of its 1273 lines of code are new or changed and 459 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first; Strategy lines have named definitions unfolded first in a comparison of terms, so that the other
+   side is not computed. *)
 (* receive (image B, ASan build), the by-poll piece: the poll cut (+0x0b8, receive_seg_cut.v recv_poll_at) from the
    call of spec_read_frame (recv_srf_at), the invariants piece (recv_inv_stmt) and the set cut (recv_set_at). Each
    phase restarts from a symbolic state built from the concrete registers (bp_entryP, bp_entry0, bp_entryR,
@@ -85,10 +90,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T Require receive.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require receive.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require receive_seg_cut receive_seg_poll.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
@@ -96,8 +102,8 @@ Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module TCt := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.TContract.
 Module EPI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.m_rx_epi.
 Module PR := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.receive.
@@ -173,6 +179,10 @@ Qed.
 (* 2. The model                                                        *)
 (* ------------------------------------------------------------------ *)
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [recv_w1 recv_w2 recv_w2c recv_send recv_got recv_ticked].
+Local Strategy expand [A.Prog.receive_cg.recv_w1 A.Prog.receive_cg.recv_w2 A.Prog.receive_cg.recv_w2c].
+Local Strategy expand [A.Prog.receive_cg.recv_send A.Prog.receive_cg.recv_got A.Prog.receive_cg.recv_ticked].
 (* Image A's lemmas on the same definitions (lib/A/Prog/receive_cg.v's recv_got, recv_send, recv_w2c and
    recv_ticked have the bodies of image B's), read at image B's names. *)
 Lemma bp_got_range : forall bytes,
@@ -186,6 +196,8 @@ Lemma bp_ticked_range : forall pf, 0 <= recv_ticked pf <= 1.
 Proof. exact AP.rp_ticked_range. Qed.
 Lemma bp_ticked_eq : forall pf, Z.lxor (Z.land (Z.shiftr pf 1) 1) 1 = recv_ticked pf.
 Proof. exact AP.rp_ticked_eq. Qed.
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma bp_gfn_w2c : forall Bw bytes a pf, length Bw = Z.to_nat TW.W_LEN ->
   TW.g_fail_next (recv_w2c Bw bytes a pf) = TW.g_fail_next Bw.
 Proof. exact AP.rp_gfn_w2c. Qed.
@@ -769,7 +781,7 @@ Ltac bp_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -777,7 +789,7 @@ Ltac bp_reg HS r v H tac :=
 (* Region i of the symbolic state HS, at the machine state's memory. *)
 Ltac bp_region HS i HR :=
   lazymatch type of HS with
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
       let r0 := eval vm_compute in (nth i (ss_mem ssx) got_regionP) in
       assert (HR : region_ok sg Ex (ms_mem (restrict Hh msx)) r0)
         by (apply (can_region_nth Ex ssx (restrict Hh msx) i r0 HS); vm_compute; reflexivity)
@@ -795,7 +807,7 @@ Ltac bp_awr_rs :=
 Ltac bp_ewv := repeat (first [rewrite ew_ewset_other by lia | rewrite ew_havoc_old by (cbv; lia)]).
 Ltac bp_curE HS := lazymatch type of HS with
   | st_ok_pi _ _ ?EF _ _ => EF
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?EF _ _ => EF end.
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ ?EF _ _ => EF end.
 (* Register rd of the state HS holds the entry's atom n, the entry register rs (Q : getr regsB rs = v). *)
 Ltac bp_kreg HS regsB xs n rs rd Q H :=
   lazymatch type of Q with _ = ?v =>

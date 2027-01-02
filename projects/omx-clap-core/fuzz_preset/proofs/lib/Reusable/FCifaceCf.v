@@ -1,21 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the frame-area interface (FCiface.v) at the second allocator instance, image-free.
    fs_iface_ARcf: ARcf segs B (YG0ncf.v) satisfies fs_iface, given AR_laws_cf segs B (YG0dcf.v). ARcf takes its
    arguments in ARx's order (ly S Hp W mem md after segs B), so ARx := ARcf segs B with no wrapper.
-   Each field is a projection, as in cgif's fs_iface_AR (FCiface.v:174):
+   Each field is a projection, as in cgif's fs_iface_AR (FCiface.v:175):
    - fi_hints, fi_layout, fi_tsd, fi_const, fi_flags: ARmcf's amc_wf (Wf_cf's wfc_fakestack), amc_layout, amc_tsd,
-     amc_const, amc_flags (YG0ncf.v:89-116);
-   - fi_fs_cells: amc_cells, fs_cells S being the sixth block of acells_cf (YG0ncf.v:50-53);
+     amc_const, amc_flags (YG0ncf.v:90-117);
+   - fi_fs_cells: amc_cells, fs_cells S being the sixth block of acells_cf (YG0ncf.v:63-66);
    - fi_area_F, fi_area_Fsh: amc_areas, the two frame-area items of aareas (YG0n.v:137-139);
-   - fi_img: ALedger_cf's alc_img (YG0ncf.v:228);
+   - fi_img: ALedger_cf's alc_img (YG0ncf.v:550);
    - fi_own_F_low: YG0qcf.own_F_low_cf;
    - fi_own_free_frame, fi_own_free_frame_shadow: YF0v.v:37 and :64 have no cf twin, so their two proofs are
      ported below to ARmcf (own_free_frame_cf, own_free_frame_shadow_cf, local), with cgif's ARm lemmas replaced
      by their YG0scf / YG0qcf twins of the same statement (chunk_facts_cf, user_in_extent_cf, chunk_vs_F_cf,
      frame_facts_cf);
-   - fi_malloc_law: YG0tcf.astack_malloc_law_ok_cf (its statement astack_malloc_law_cf, YG0dcf.v:244, is
+   - fi_malloc_law: YG0tcf.astack_malloc_law_ok_cf (its statement astack_malloc_law_cf, YG0dcf.v:588, is
      FCiface's astack_malloc_law_x at ARx := ARcf segs B, by conversion);
    - fi_stack, fi_frame, fi_frames: AR_laws_cf's alc_stack, alc_frame, alc_frames.
    No address and no image numeral appears in this file. *)

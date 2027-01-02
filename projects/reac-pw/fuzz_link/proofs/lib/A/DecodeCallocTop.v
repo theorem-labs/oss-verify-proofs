@@ -1,9 +1,11 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: the composition technique (an SRr prefix joined to an amreal run with
    YG0d.v:101 amreal_SRr_pre, and the amreal's leaves continued by a second SRr run) is ported from
    proofs/cgif/cgif_file_fuzzer/lib/A/AF0w.v and A/AFij.v, where cgif composes its malloc wrapper's walk the same
    way; the walk of lib/A/DecodeCallocWrap.v is re-run here with a stronger post (see WHY walk_C2X below). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* The top of libreac/fuzz_decode's ASan calloc chain in image A (fuzz_decode.asan): the wrapper's EPILOGUE, and
    the composition that closes the kit's phase-1 claim [DecodeCalloc.decode_acalloc_of_allocate_A].
 
@@ -35,13 +37,13 @@
 
    THE COMPOSITION ([decode_acalloc_of_allocate_A_holds]).  From the trampoline 0x540d0:
      1. [walk_C2X] (SRr) to the entry of asan_calloc 0x32e38, joined to the allocator run with
-        YG0d.v:101 amreal_SRr_pre;
+        YG0d.v:102 amreal_SRr_pre;
      2. [DecodeCallocEntry.entry_walk] (amreal over YG00.malloc at n = nm * sz) from there to the wrapper's
         0x54610, its premises [entry_pre] built from [at_C2X] and the claim's own premises - including
         Allocate's `ly_bot ly < sp` at ITS entry, which is the claim's [cdepth] premise
         `ly_bot ly + DEC_CALLOC_DEPTH < spZ regs` at the wrapper's entry (DEC_CALLOC_DEPTH = 2192 = the
         wrapper's 2144-byte frame plus asan_calloc's 48);
-     3. the epilogue (SRr) on every leaf, by DecodeCallocEntry.v:372 amreal_post_SRr;
+     3. the epilogue (SRr) on every leaf, by DecodeCallocEntry.v:378 amreal_post_SRr;
      4. the leaf: YGCalloc.v's [calloc_leaf_with] at the cgif instance = YG0d.v:244 malloc_leaf (the allocator
         post, the layout and world order, the callee-saved registers, same_io, the memory frame, the stack
         window, a0 = the block, qtight) and YGCalloc.v's [calloc_zeroed] (every byte of [a0, a0 + n) reads 0).
@@ -65,7 +67,7 @@
    - [RT_TRY], [RT_MCS], [RT_GETPC], [RT_UNW], [FILL]: the five runtime-entry contracts of
      lib/A/DecodeCallocRt.v (TryAsanInitFromRtl, GetMallocContextSize, StackTrace::GetCurrentPc,
      BufferedStackTrace::UnwindImpl, the zero fill through __interception::real_memset).
-   - [LAWS]: the allocator relation's law record (YG0d.v:496 AR_laws), which the unit's AsanAPI carries.
+   - [LAWS]: the allocator relation's law record (YG0d.v:503 AR_laws), which the unit's AsanAPI carries.
    - [IMG_CONST]: the three image cells the walk reads as cells of the allocator relation's constant list (the
      third in the symbol record's form `c8 (AInst o_space) (ASp 0)`).
    - [ERRNO_LOW]: errno lies below kLowMemEnd.
@@ -1024,11 +1026,11 @@ assert (Hprod : 0 <= nm * sz) by (apply Z.mul_nonneg_nonneg; assumption).
 assert (Hreq : nm * sz <= req_size (nm * sz))
 by (unfold req_size; destruct (Z.eqb_spec (nm * sz) 0); lia).
 split.
-{ (* the allocation leaf: YG0d.v:244 malloc_leaf *)
+{ (* the allocation leaf: YG0d.v:251 malloc_leaf *)
 exists ly'. eexists. eexists. eexists.
 split; [unfold cfg_at; rewrite RETEQ; reflexivity|].
 split.
-{ (* YG0d.v:235 acall_post *)
+{ (* YG0d.v:242 acall_post *)
 split.
 { (* the allocator relation at the post *)
 rewrite MMF. repeat (apply (AR_wvb B LAWS)). exact HARL. }

@@ -1,8 +1,8 @@
-(* reloc-zl14c b22e331e577f47aae3867c8a280dcf03 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: the lengths of the filled tables are proved by arr_len_set and arr_len_fill;
+   comments that say nothing about the proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -133,7 +133,13 @@ Proof using AF MSET.
     - apply (aclient_mono (rt_live RT Σ) (rt_frames RT Σ) (bv_unsigned sp)); [exact Ha| auto| auto| lia].
     - lia. }
   constructor; [exact GA1| exact GB1| exact GC1| exists h0, h1, h2, h3, h4; exact GD| exact Glt1| exact Gdt1| exact Gbt1| exact Gblc1| exact Gheap1| exact Gdep1
-               | exact Gwin1| exact Gprev1| exact Ghead1| exact Gpend1| close_lens_with LENS ltac:(unfold init_block, set_Freq, set_tree_fc, tree_fc)| exact LAY].
+               | exact Gwin1| exact Gprev1| exact Ghead1| exact Gpend1
+               | destruct LENS; constructor; unfold init_block, set_Freq, set_tree_fc, tree_fc; dsred;
+                   repeat lazymatch goal with
+                     | |- arr_len (arr_set _ _ _) = _ => rewrite arr_len_set
+                     | |- arr_len (arr_fill _ _ _ _) = _ => rewrite arr_len_fill
+                     end; assumption
+               | exact LAY].
 Qed.
 
 Lemma denvA_munch : forall (Σ : rts RT) (m m' : mem) L sp lo W,

@@ -102,6 +102,4 @@ Qed.
 End Holds.
 
 About LLVMFuzzerTestOneInput_holds.
-Print Assumptions LLVMFuzzerTestOneInput_holds.
 About plain_halts_of_callees.
-Print Assumptions plain_halts_of_callees.

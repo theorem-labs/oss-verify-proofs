@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: copied unchanged from plugin-hostd/fuzz_reply lib/CJ/RL/GXA; only the module path prefix is rewritten to this harness. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/CJ/RL/GXA/G_printf_snfsink.v (donor image sha256 c0661b96b5bd), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -19,10 +21,10 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require G_printf_core_c
 Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA Require Import CopyCall G_sn_write G_fwritex_w G_fwritex_room G_vfprintf_snf.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc Require RProgAt.
-Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc.RProgAt.RTac.
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require Import NElim.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib Require StoreCache.
-Import OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.StoreCache.LiaClosure.
+Import OSSVerify.Common.CJ.Lib.StoreCache.LiaClosure.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

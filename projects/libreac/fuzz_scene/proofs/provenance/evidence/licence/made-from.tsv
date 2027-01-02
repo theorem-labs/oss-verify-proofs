@@ -140,6 +140,7 @@ lib/Prog/reac_ctrl_scene_set_mac_c.v	0	0	32	0.000	-	written here
 lib/Prog/reac_scene_struct.v	0	0	87	0.000	-	written here	
 lib/ReallocCert.v	0	0	12	0.000	-	written here	
 lib/RelimCut.v	26	25	140	0.156	lib/Reusable/YQ05.v	made from (run of 11)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YQ05.v; 126 of its 146 lines of code are new or changed and 461 lines of the source are left out. *)
+lib/Reusable/ConstCell.v	0	0	13	0.000	-	written here	
 lib/Reusable/DriverPack.v	139	124	211	0.400	lib/Reusable/YO04.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO04.v; 194 of its 217 lines of code are new or changed and 155 lines of the source are left out. *)
 lib/Reusable/DriverSlots.v	22	17	114	0.093	lib/Reusable/YO05.v	written here	
 lib/Reusable/GIWalk.v	27	15	83	0.120	lib/Reusable/YL01.v	written here	

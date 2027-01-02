@@ -12,11 +12,11 @@
 
    - wseg_writable_gen: over any segments without overlaps, a byte of a writable segment whose bytes show it is
      writable at any memory.
-   - wseg_writable_tfib: the instance at tfibsegs (the checker `wseg_chk`, run once per writable segment).
+   - wseg_writable_tfib: the instance at tfibsegs (the checker `wseg_chk` holds for both writable segments).
    - wseg_writable_tfib_rng: the same, as the address range of the two writable segments.
 
-   The check of the big segment (5967872 bytes) runs in about 140 s of vm_compute (measured: 22 s
-   per MiB; link_ajkit.v's per-byte `wseg_ok` costs 48 s per MiB, so it is not used for the whole segment).
+   The check of the big segment (5967872 bytes) follows from AB13.v's scan of the whole image (tfib_hex3), so this
+   file does not scan the segment again.
 
    Proves no function (kind: segment lemma). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -24,6 +24,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YP09.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.A Require Import AB1v.
+From OSSVerify.reac_pw.fuzz_link.images Require Asan.
+From OSSVerify.Common.Reusable Require YK07.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.A Require AB13.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -112,7 +115,15 @@ Lemma tfib_chk2 : wseg_chk (tfib_bytes 2) 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma tfib_chk3 : wseg_chk (tfib_bytes 3) 0 5967872 = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof.
+  assert (C : forall cs p i, (forall o, i <= o < i + Z.pos p -> wseg_okb cs o = true) -> wseg_chk cs i p = true).
+  { intros cs p. induction p as [q IH | q IH |]; intros i H; cbn [wseg_chk];
+      repeat (apply andb_true_intro; split); first [apply H; lia | apply IH; intros o Ho; apply H; lia]. }
+  apply C. intros o Ho. pose proof (YK07.segment_byte_at_some1 _ _ (Z.to_N o) AB13.tfib_hex3
+    ltac:(rewrite AB13.tfib_len3; apply N.le_refl) ltac:(lia)) as H.
+  unfold wseg_okb. change (tfib_bytes 3) with [Asan.Asan_seg_bytes_003].
+  destruct (segment_byte_at _ (Z.to_N o)); [reflexivity | destruct (H eq_refl)].
+Qed.
 
 Lemma wseg_writable_tfib : forall (m : word -> option byte) a,
   (exists s, In s tfibsegs /\ seg_writable s = true /\

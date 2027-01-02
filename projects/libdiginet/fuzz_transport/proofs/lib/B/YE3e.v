@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YE3e.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: pg-core's porter adaptation carried (pg-core: the line diff of grant's own A/AE3e.v, numerals masked, placed by provenance/core-reloc/B/pgcarry/pgcarry_b.py): wl_done uses realizes_emit_nil, as this release's realizes has no realizes_nonempty. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the writev node's robustness to a larger read-only backing); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Relocated from proofs/libreac/fuzz_decode/lib/YE3e.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan-ubsan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -17,6 +19,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -545,6 +548,8 @@ msteps tfibsegs (mkst regs (Z_to_bv 64 0x98c84) mem rom) (mkst regs' (Z_to_bv 64
 /\ (forall a, ~ inW SP a -> mem' a = mem a)
 /\ store_ok tfibsegs mem' (Z_to_bv 64 (SP + 8)) 32 = true
 /\ iov_mem mem' SP c' b0' l0' b1' l1'.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma body_A : c = 2 -> n <= l0 -> body_post 2 (b0 + n) (l0 - n) b1 l1.
 Proof.
 intros Hc2 Hnl. open_pre. rewrite Hc2 in R18, R19, Hrem, Hiov. cbn in Hrem. destruct Hiov as [H01 [Hm1 Hl1]]. destruct (H01 eq_refl) as [Hm0 Hl0].
@@ -859,6 +864,8 @@ Definition wl_inv (ri : reg) (regs : bvmap 5 word) (mem : word -> option byte)
 Ltac access_ok_tac :=
 unfold access_okb, TASK_SIZE; rewrite ?u_Z2bv by lia;
 apply andb_true_intro; split; apply Z.leb_le; lia.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma wl_node : forall ri pc regs mem c b0 l0 b1 l1 bs0 bs1 (TT : nat -> TSet),
 wl_inv ri regs mem c b0 l0 b1 l1 bs0 bs1 ->
 (forall n, (1 <= n)%nat -> (n <= length (bs0 ++ bs1))%nat ->

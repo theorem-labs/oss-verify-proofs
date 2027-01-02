@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YP0n.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YP0n_cfw.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's segment list with the vDSO pair and the ROM robustness (sys_rob)). *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has named definitions unfolded first in a comparison of terms, so
+   that the other side is not computed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -20,6 +22,8 @@ Context {fx : FPState}.
 Variable B : malloc_syms.
 Let segs := ms_segs B.
 (* Successful/too-long pathname reads and their copy-in ledger survive backing extension. *)
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [read_cstr].
 Lemma openat_rob_pend : forall regs pc mem rom model,
 bv_unsigned (getr regs 17) = 56%Z ->
 read_cstr (ms_read_byte (pend_at regs pc mem rom)) (getr regs 11) <> CstrFault ->

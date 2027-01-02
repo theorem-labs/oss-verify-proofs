@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_msg_next_walk_lib: the caller-journal walk of diginet_msg_next (fuzz_decode.asan-ubsan 0x82328) from its
    footprint run (lib/B/Prog/diginet_msg_next_segs.v mn_entry_F), at the premise list of the frozen statement
    lib/B/Prog/diginet_msg_next_cg.v decode_diginet_msg_next_cg.
@@ -33,8 +36,8 @@ Open Scope Z_scope.
 Module MNS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_msg_next_segs.
 Module FF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.TransportFevt.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
-Module LM := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
-Module LCe := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module LCe := OSSVerify.Common.Lib.Cells.
 Module LSt := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.
 Module LFr := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Frame.
 Module BI0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Img0.

@@ -6,6 +6,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/Reusable/YG0n.v (donor image sha256 c2c7559b29bd), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations; the kernel's own maps among the run's segments; the mprotect gate over the reservations; the run's segment list with the vDSO pair); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -281,7 +284,8 @@ intros rd S D. unfold am_alloc_depot_d. lazymatch eval cbv in depot_has_trace wi
   [intros (_ & _ & _ & A0); exact (A0 HK) | intros _; discriminate]
 end.
 Qed.
-(* Intro lemmas for the first Put (the premises am_depot_mono_kd_intro / am_alloc_depot_kd_intro of lib/A/AD3j.v:1057-1061, over this Section's B and ly). *)
+(* Intro lemmas for the first Put (the premises am_depot_mono_kd_intro / am_alloc_depot_kd_intro of
+   lib/A/AD3j.v:1069-1073, over this Section's B and ly). *)
 Lemma am_depot_mono_d_intro : forall rd S, ly_NB ly <> 0 -> ly_SB ly <> 0 -> st_depot S <> [] -> am_depot_mono_d rd S.
 Proof.
 intros rd S _ _ E. unfold am_depot_mono_d. lazymatch eval cbv in depot_has_trace with

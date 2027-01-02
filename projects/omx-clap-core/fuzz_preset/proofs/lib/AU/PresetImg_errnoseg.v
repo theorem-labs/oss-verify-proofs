@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyImg_errnoseg.v (file sha256 5eebe6efeb37) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 8 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, row img-errnoseg-B of a Theorem Labs lane's internal working note, not in this delivery, for a Theorem Labs lane's cf layer at
    plugin-hostd/fuzz_reply).
    rule 24: no function proved (kind: measurement; image rows, closed computations at reply's image B,
@@ -11,9 +13,9 @@
    So the Lemma below states the layer Definition's body VERBATIM at reply's instance (the image class ImgBase.AImg at
    image B's AImg_cgif, B/AGif2cgif.v:24), and a consumer closes the layer's row with `exact` once the layer is on
    reply.  No Definition of the layer is copied here.
-   - errno_seg_t, the cf layer's YGcfInstErrno.v:84-85 (lane F1; the same text at :86-87,
+   - errno_seg_t, the cf layer's YGcfInstErrno.v:86-87 (lane F1; the same text at :88-89,
      the line the internal working note, not in this delivery, row 35 cites), in Section b (Variable B : asyms; Hypothesis TS :
-     im_syms B, :75-76):
+     im_syms B, :77-78):
        Definition errno_seg_t : Prop :=
        forall a, as_errno B <= a < as_errno B + 4 -> seg_rom im_segs (Z_to_bv 64 a) <> None.
      cgif's discharge: YGcfInstErrnocgif.v:38-42 errno_seg_cgif, through YB13.tfib_rw_rom.
@@ -37,7 +39,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require Import AGif2cgif.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YB13.
 Open Scope Z_scope.
 
-(* errno_seg_t at image B (YGcfInstErrno.v:84-85): errno's 4 bytes [0x5d994c, 0x5d9950) (TFIB_ERRNO, B/YF0m.v:21) are
+(* errno_seg_t at image B (YGcfInstErrno.v:86-87): errno's 4 bytes [0x5d994c, 0x5d9950) (TFIB_ERRNO, B/YF0m.v:21) are
    segment bytes of AImg_reply's im_segs = tfibsegs, by B/YB13.tfib_rw_rom over [0xa2000, 0x601000). *)
 Lemma errno_seg_B : forall B, @im_syms AImg_cgif B ->
   forall a, as_errno B <= a < as_errno B + 4 -> seg_rom (@im_segs AImg_cgif) (Z_to_bv 64 a) <> None.

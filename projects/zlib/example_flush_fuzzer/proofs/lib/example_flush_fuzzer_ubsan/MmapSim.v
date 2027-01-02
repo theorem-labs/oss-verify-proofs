@@ -1,13 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK0v.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-10, 14-17, 19-19, 33-62, 86-116, 120-129, 133-136, 176-180, 195-202, 550-612, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: 6 lemmas that no proof uses are taken out; files that nothing here uses are no
+   longer loaded. *)
 
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Mm.Mmap.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv ExitSim PropExec CatSim CatExec SeqExec StreamSim AllocSim.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim PropExec CatSim CatExec SeqExec StreamSim AllocSim.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Unset Lia Cache.
 Unset Nia Cache.
@@ -90,29 +92,6 @@ Definition grant_ok (hint : word) (m : Model) (a : word) (n : Z) : bool :=
   && (bv_unsigned a + n <=? alloc_top (m_vmmaps m))%Z
   && region_free (vm_reserved (m_vmmaps m) ++ vm_maps (m_vmmaps m)) a (Z_to_bv 64 n)
   && (vm_backing_used m + n <=? vm_limit (m_vmmaps m))%Z.
-
-Lemma munmap_model_halted : forall addr n m, m_halted (munmap_model addr n m) = m_halted m.
-Proof. reflexivity. Qed.
-Lemma munmap_model_no_lazy : forall addr n m,
-  m_vm_lazy m = [] -> m_vm_lazy (munmap_model addr n m) = [].
-Proof.
-  intros addr n m Hlazy. unfold munmap_model, with_mmap_destroyed,
-    vm_forget_range, with_vm_backing, with_vmmaps.
-  cbn [m_vm_lazy]. rewrite Hlazy. reflexivity.
-Qed.
-Lemma mmap_model_halted : forall a n m, m_halted (mmap_model a n m) = m_halted m.
-Proof. reflexivity. Qed.
-Lemma mmap_model_lazy : forall a n m,
-  m_vm_lazy (mmap_model a n m) = m_vm_lazy m.
-Proof. reflexivity. Qed.
-
-
-
-
-
-
-
-
 
 Definition mmap_args_ok (ms : machine_state) : Prop :=
   ms_gpr ms 1 <> Z_to_bv 64 0 /\ ms_gpr ms 2 = Z_to_bv 64 3
@@ -208,41 +187,6 @@ Scheme twm_min := Minimality for twm Sort Prop
   with twm_pend_min := Minimality for twm_pend Sort Prop
   with twm_tail_min := Minimality for twm_tail Sort Prop.
 Combined Scheme twm_mutind from twm_min, twm_pend_min, twm_tail_min.
-
-Lemma msteps_twm : forall ms ms' model bufs code,
-  msteps segs ms ms' -> twm ms' model bufs code -> twm ms model bufs code.
-Proof.
-  intros ms ms' model bufs code H; induction H; [auto|].
-  intro Hw. eapply twm_step; eauto.
-Qed.
-
-Lemma msteps_twm_tail : forall ms ms' model rest bufs code,
-  msteps segs ms ms' -> twm_tail ms' model rest bufs code ->
-  twm_tail ms model rest bufs code.
-Proof.
-  intros ms ms' model rest bufs code H; induction H; [auto|].
-  intro Hw. eapply twmt_step; eauto.
-Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 End WithSegs.
 End WithFP1.

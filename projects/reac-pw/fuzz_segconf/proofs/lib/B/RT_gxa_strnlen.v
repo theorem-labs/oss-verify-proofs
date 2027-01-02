@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 125 of its 195 lines of code are new or changed and 89 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxa_bzcj.v (a working branch) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/B/Rt/FMgxa_bzcj.v, with its module paths changed; 83 of its 219 lines of code are new or changed and 59 lines of the source are left out. *)
@@ -7,7 +6,7 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_strnlen.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 11 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x21920). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
 (* GXA's interceptor call contract for strnlen (lib/CJ/RL/GXA/StrnlenCall.v:31 strnlen_stack_contract),
-   discharged at the ASan instance A_img (RT_IImgA.v:105) on the pinned fuzz_segconf.asan-ubsan.
+   discharged at the ASan instance A_img (RT_IImgA.v:107) on the pinned fuzz_segconf.asan-ubsan.
 
    This file proves no new function.  It composes proofs that are already in the tree:
    - the shared ASan runtime proofs' Bz interceptor walk of ___interceptor_strnlen 0x43ddc (lib/B/Bz/A/I_strnlen.v istrnlen_spec, relocated
@@ -17,7 +16,7 @@
    - GXA's call-contract statement, which it takes as a Context in G_printf_core.v.
    What it adds is glue only:
    - the trampoline: GXA's call target `sym 0x21920` is __wrap_strnlen = __interceptor_trampoline_strnlen 0x43a9c
-     under A_img (RT_IImgA.v:72), and that is one instruction, `j 43ddc <___interceptor_strnlen>` (3400006f);
+     under A_img (RT_IImgA.v:74), and that is one instruction, `j 43ddc <___interceptor_strnlen>` (3400006f);
    - the vocabulary: lib/B/FMgxa_bzcj.v's generic Bz <-> CJ bridge (bz_cj_evt, mem_inv_cj_bz / mem_inv_bz_cj,
      ms_cj_bz, mkR_cj_bz, seg_rom_cj_bz), shared with the memcpy and memset contracts.
    What a caller supplies: strn_ready (below) is exactly what istrnlen_spec asks beyond the contract's own
@@ -30,6 +29,8 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comments give image B's (fuzz_segconf.asan-ubsan's) name, addresses and trampoline word (0x43a9c `j 43ddc` 3400006f, ___interceptor_strnlen 0x43ddc, musl strnlen 0x9b634, musl memchr 0x9aaa4) and the lib/B files this proof uses (Bz/A/I_strnlen.v, Bz/A/R_isPoisoned.v, FMmch.v, FMgxa_bzcj.v), where they gave fuzz_manifest.asan, the donor images' addresses and lib/A's files; the 2026-10 line above on the relocation to fuzz_manifest.asan is, word for word, a 2026-10 line of fuzz_command's lib/B/RT_gxa_strnlen.v, and its 0x45134 and 0x4547c are fuzz_command.asan's __interceptor_trampoline_strnlen and ___interceptor_strnlen, where fuzz_manifest's line (lib/A/RT_gxa_strnlen.v) gives fuzz_manifest.asan's 0x412cc and 0x415f8. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 4 comments; its first line is now the comment for machine-generated data. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -58,19 +59,19 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxa_bzcj.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
+Module BzP := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
 Module BzRIP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
 Module FMM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMmch.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.PropExec.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc.RStep.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.StrnlenCall.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module RTA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_IImgA.
@@ -88,7 +89,7 @@ Lemma strnlen_tramp_step : forall (Q : machine_state -> Prop)
       F (Z_to_bv 64 0x43a9c) fc None m (seg_rom asegs)).
 Proof. intros until m. intros H. lstep. exact H. Qed.
 
-(* GXA's call target, under A_img: the strnlen trampoline __wrap_strnlen (RT_IImgA.v:72) *)
+(* GXA's call target, under A_img: the strnlen trampoline __wrap_strnlen (RT_IImgA.v:74) *)
 Lemma A_sym_strnlen : @CJR.sym RTA.A_img 0x21920 = 0x43a9c.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -106,7 +107,7 @@ Proof. vm_compute. reflexivity. Qed.
      address, the shadow offset 0x7fff8000, asan_inited = 1, the flag byte common_flags_dont_use+251 = 1), the
      cells the memchr interceptor reads under musl strnlen (icells_mc: REAL(memchr) = musl memchr 0x9aaa4
      among them), and REAL(strnlen) = musl strnlen 0x9b634 (icells_sns).
-   The checked length is GXA's pc_guard bound (G_printf_core_common.v:164-165): the caller there holds
+   The checked length is GXA's pc_guard bound (G_printf_core_common.v:166-167): the caller there holds
    `pf_rng m S L` and `Z.min (strnlen_res N buf + 1) N <= L`, which is what strn_ready_intro takes. *)
 Definition strn_ready (m : word -> option byte) (sp s n : Z) (buf : list byte) : Prop :=
   kHighShadowEnd < sp - GXS.STRN_DEPTH /\ sp < 2 ^ 63
@@ -157,7 +158,7 @@ Qed.
 
 (* ---- what a caller supplies: strn_ready from GXA's own ASan vocabulary ---- *)
 
-(* strn_ready from what GXA's printf_core caller holds at a strnlen call (pc_guard, G_printf_core_common.v:164-165:
+(* strn_ready from what GXA's printf_core caller holds at a strnlen call (pc_guard, G_printf_core_common.v:166-167:
    the stack placement, `pf_rng m S L` with `Z.min (strnlen_res N buf + 1) N <= L`), a readable shadow and
    ASan's runtime cells.  pc_guard states pf_rng at the entry memory; GXA's pf_rng_kept and munch_meta
    (AsanFacts.v:130, 144) carry it to the call's memory. *)

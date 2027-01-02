@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fs program part, READER lane (a Theorem Labs lane): the step pi_step_Vc of parse_items' member loop, from
    the call-site invariant pi_IV at parse_value (0x84d98, level k + 1, on q and the kid kids + 56 n) to pi_IG at grow
    #2 (0x84e60) for the next member, the `,` arm. Route: FSW_parse_items_calls.pic_call_pv_84d98 (u := x, ws := the
@@ -55,6 +57,8 @@ Variable B : asyms.
 Variables (k : nat) (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world tfibsegs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) (q ot v text len p tcap : Z) (tb : list byte)
   (ms : list (list Z * PjTree.jv)) (pr : bool) (rest : list Z) (live peak cnt fail : Z).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := spZ regs.
 Let dd : Z := Z.of_nat k.
 Let xr : list word := map (YK11.getr regs) pi_saved.

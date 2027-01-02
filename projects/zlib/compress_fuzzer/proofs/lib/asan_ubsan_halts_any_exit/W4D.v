@@ -33,7 +33,7 @@ Definition w4d_ctxpack (c : IfCtx) (rootL rootD : Z) (ll dl : list nat)
   /\ f_end c <= 4294967295.
 
 (* ==========================================================================
-   2.  LAYER 1: the fold (body verbatim from W4Fold.w4_loop).
+   2.  LAYER 1: the fold, with the proof of W4Fold.w4_loop.
    ========================================================================== *)
 
 Lemma w4d_loop :
@@ -179,8 +179,8 @@ Proof.
 Qed.
 
 (* ==========================================================================
-   3.  LAYER 2: the [if_model] classification (body verbatim from
-       W4Fold.w4_if_model).
+   3.  LAYER 2: the [if_model] classification, with the proof of
+       W4Fold.w4_if_model.
    ========================================================================== *)
 
 Theorem w4d_if_model :
@@ -378,6 +378,3 @@ Proof.
     + intros Hex. rewrite w2_finish_exit in Hex. discriminate.
     + intros m' Hex. exact I.
 Qed.
-
-Print Assumptions w4d_loop.
-Print Assumptions w4d_if_model.

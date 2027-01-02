@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Satisfiability witnesses of the function-specific Pre of the fifteen image-A helper contracts
    (lib/A/Prog/{check_refused,check_verdict,check_write,check_mark,text_buf,check_socket,index_of,check_bounds,
    check_read,check_requests,check_marks,model_read,model_write}_c.v here; talk_c.v and text_of_c.v in PART B at
@@ -95,7 +99,7 @@
    model_read's model block and two buffers, model_write's model block, text_of's cursor. No memory
    places the abstract `as_errno B`, so each of the three lemmas takes ONE hypothesis of the instance,
      HERR : 0 <= as_errno B /\ as_errno B + 4 <= kLowMemEnd,
-   the first conjunct of `api_env` (Reusable/YCbq.v:807). Every such object of these witnesses is above
+   the first conjunct of `api_env` (Reusable/YCbq.v:823). Every such object of these witnesses is above
    kLowMemEnd = 0x7fff8000 (HW_MB, HW_WK, HW_WA; HB_TX_P, HB_TX_O), so each `apart` holds by its left disjunct. The
    instance discharges HERR by `tl_errno` of `TfibLib` (A/ACeg.v:49, A/ACeh.v:49; `proj1 (tl_env B TL)`): errno is
    the image word as_errno B = TFIB_ERRNO = 0x631b6c = TFIB_TP - 164 (A/AF0m.v:16, 21, `ts_errno`), in low memory.

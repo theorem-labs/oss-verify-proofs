@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma choice, which no proof uses, is taken out, and so is what is left of
+   the section AsanSide; comments are brought up to date. *)
 From Stdlib Require Import ZArith List Lia.
 From Stdlib Require Import Classical IndefiniteDescription.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -16,10 +18,9 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
-(* the informative excluded middle and functional
-   choice, proved from Stdlib.Logic.Classical_Prop.classic and
+(* the informative excluded middle, proved from Stdlib.Logic.Classical_Prop.classic and
    Stdlib.Logic.IndefiniteDescription.constructive_indefinite_description only (the repository's allowlist), in place of
-   ClassicalDescription / ClassicalChoice. Local: no importer sees these names. The same block, byte for byte, in every text. *)
+   ClassicalDescription. Local: no importer sees this name. *)
 Local Lemma excluded_middle_informative : forall P : Prop, {P} + {~ P}.
 Proof.
   intro P.
@@ -28,13 +29,6 @@ Proof.
   destruct (constructive_indefinite_description _ E) as [[|] H].
   - left; exact H.
   - right; exact H.
-Qed.
-Local Lemma choice : forall {A B : Type} (R : A -> B -> Prop),
-  (forall x : A, exists y : B, R x y) -> exists f : A -> B, forall x : A, R x (f x).
-Proof.
-  intros A B R H.
-  exists (fun x => proj1_sig (constructive_indefinite_description _ (H x))).
-  intro x. exact (proj2_sig (constructive_indefinite_description _ (H x))).
 Qed.
 Open Scope Z_scope.
 
@@ -124,7 +118,7 @@ Section Plain.
     Lemma trees_equivC : trees_equiv psegs p_init_pc p_phdrs usegs u_init_pc u_phdrs tP tU.
     Proof. intros enS enT inp HS HT Hi. unfold tP, tU. apply (equiv_PU_D FM FK); assumption. Qed.
 
-    (* forced-only port: the trees now give the equivalence over the filtered run. *)
+    (* the trees give the equivalence over the filtered run. *)
     Theorem zc_base_ubsan_plain :
       strong_universal_error_free_T_scfg alloc_forced_cfg
         (mkImage psegs p_init_pc p_phdrs) (mkImage usegs u_init_pc u_phdrs).
@@ -142,12 +136,5 @@ Section Plain.
     Qed.
   End Ubsan.
 
-  Section AsanSide.
-    Variables (segsX : list Segment) (pcX : N) (phX : PhdrInfo).
-    Hypothesis asan_side : asan_sideC_stmt segsX pcX phX.
-
-
-
-  End AsanSide.
 End Plain.
 End Top.

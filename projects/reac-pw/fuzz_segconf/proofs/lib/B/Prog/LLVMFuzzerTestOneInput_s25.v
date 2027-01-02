@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/chain_words_s6.v, with its module paths, module names and numbers changed; 293 of its 399 lines of code are new or changed and 656 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the symbolic state is written as one record before the last steps read it. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the walk of
    the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0): segment S21, from the cut K85ec8 (0x85ec8) to
    the cut RET (0x85fc8), and the return from RET to the function's post. The statements are lt_seg_S21_stmt and
@@ -170,6 +172,8 @@ unfold LIVE_LTOI. lia.
 Qed.
 
 (* ---- segment S21: K85ec8 (0x85ec8) .. RET (0x85fc8) ---- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem lt_seg_S21 : lt_seg_S21_stmt B MT.
 Proof.
 unfold lt_seg_S21_stmt, LT_K85ec8_stmt.
@@ -401,6 +405,8 @@ pose proof (st_ok_pi_add_region Ec _ _ s25_flag HS eq_refl
     cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite E17uc, E8u2, E45u2;
     repeat match goal with |- _ /\ _ => split end; try exact I; destruct HFLF; lia)) as HS2.
 clear HS HFLF. rename HS2 into HS.
+(* write the state as one record: each added region holds the state before it five times *)
+cbv beta iota delta [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS.
 (* 0x85ee8 .. 0x85fc4: the release (the store of 0 through FR[504] frees the frame: own [(3, fpos)] -> []),
    j 0x85f88, a0 = 0, sp = s0 - 352, the 13 restores, sp += 352; the run stops at the ret (0x85fc8) *)
 paj_run_flag_sh RUNF HS HJ2.

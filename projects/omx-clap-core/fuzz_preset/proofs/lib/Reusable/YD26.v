@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD26.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -63,11 +64,11 @@ Hypothesis Hargv : in_argv inp = [a0; p].
    [entry_stack_fits] is DROPPED rather than kept: [entry_launch_ok_va] implies it
    ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722).  MEASURED for this file: the old
    [Hfit] was consumed at exactly one site, the [rd0_dir_tfa] call in [tfib_dir_arm_at],
-   and only to feed that Prop's old [entry_stack_fits] premise, which YD1v.v:279-294 drops.
-   Firing control for that zero: the same query fires twice in YD2i.v (:264, :754), genuine
+   and only to feed that Prop's old [entry_stack_fits] premise, which YD1v.v:280-295 drops.
+   Firing control for that zero: the same query fires twice in YD2i.v (:265, :755), genuine
    direct consumptions, in a section that is not this one.
    [Hva] is now [valid_argv (in_argv inp)] rather than [valid_argv [a0; p]], matching both
-   YP08's own section hypothesis (YP08.v:486) and YD1v's Props, so [eassumption] discharges
+   YP08's own section hypothesis (common/Reusable/YP08.v) and YD1v's Props, so [eassumption] discharges
    the YP08 section lemmas below; [Hargv] converts whenever the [[a0; p]] spelling is wanted. *)
 Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
@@ -77,7 +78,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
 #[local] Notation envp := (in_envp inp).
 #[local] Notation efn := (in_execfn inp).
-(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (YP08.v:209-210): entry-draw top,
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
    the run's own [kb_rseq] flag, and the execfn. *)
 #[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).

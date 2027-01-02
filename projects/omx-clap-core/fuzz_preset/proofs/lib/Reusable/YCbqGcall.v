@@ -17,6 +17,8 @@
    wle_trans); its statement is unchanged. The disjunctive rules aj_call_x_or / aj_call_xF_or are removed: no code
    outside this file used them. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -135,7 +137,7 @@ achain lyc (aview segs (w_H W) (ms_mem ms)) (sp0 + o) (s0Z (ms_regs ms)) ch1 ->
 (afn_pre_x segs B ARx STK1 lyc Sc Hpc W (ms_regs ms) (ms_mem ms) mdc ch1 ->
  SRr segs W (mkCfg (mkst (ms_regs ms) (Z_to_bv 64 (ss_pc ss)) (ms_mem ms) (seg_rom segs)) mdc)
    (apost_base_x segs B PST ARx STK1 FP1 (ms_regs ms) lyc Sc Hpc W (ms_mem ms) mdc Q)) ->
-(* the callee's footprint, BY THE NAME YCbqG.v's ajournal_x_sub takes (a Theorem Labs lane fp_sub_x :688-691:
+(* the callee's footprint, BY THE NAME YCbqG.v's ajournal_x_sub takes (a Theorem Labs lane fp_sub_x :1409-1412:
    the caller's footprint, a temporary block, a slot of a frame the caller took since its entry, or a byte of the
    caller's own stack window; the window case carries no alloc_ceiling bound, the caller's astk_ok gives it) *)
 fp_sub_x B STK sp0 FP FP1 ly S own lyc Sc ->

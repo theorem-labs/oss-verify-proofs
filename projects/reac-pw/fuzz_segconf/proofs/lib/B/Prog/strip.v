@@ -68,6 +68,8 @@
    lib/B/Prog/SegInstB.v (= 16, the frame; the error path is dead). The record hypothesis TL : PALib B (the shadow
    GOT word and cell by role) is the one Section hypothesis, as in ieq.v. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one hypothesis is cleared, so that its lemma does not get one more argument. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -646,6 +648,8 @@ rewrite restrict_mkst_fx. unfold st_ss_epi. apply pa_entry_st_ok_full.
 - split; [|split; exact I]. cbn [f_atoms atoms_ok]. split; [|exact I]. unfold afact_ok, st_spF. cbn [af_lo af_hi af_al2].
   rewrite Usp. change (2 ^ 4) with 16. split; [lia|]. split; [|lia]. rewrite Zminus_mod, Hal16. reflexivity.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma st_epi : forall regs1 mem1 md1 vs ve, st_cut regs1 mem1 md1 vs ve ->
   vs = s0 + Z.of_nat (strip_lead (seg_spec.zs l)) -> ve = e0 - Z.of_nat (strip_trail (seg_spec.zs l)) ->
   SRr SEGS W (mkCfg (mkst regs1 (Z_to_bv 64 (BASE + ST_EPI)) mem1 (seg_rom SEGS)) md1) st_Q.
@@ -1142,6 +1146,7 @@ Lemma st_fw_seed : forall (i : nat) c regs1 mem1, (i < length l)%nat -> 0 <= c <
     (restrict (w_H W) (mkst regs1 (Z_to_bv 64 (BASE + ST_FW)) mem1 (seg_rom SEGS)))
   /\ sh_ok SEGS st_Bx st_SH_fw (Eimg (Ereg regs1 (map w64 [SB; sc; ec; s0 + Z.of_nat i; c; e0]))) (mrestrict (w_H W) mem1).
 Proof.
+clear HS0. (* so that the lemma does not get one more argument *)
 intros i c regs1 mem1 Hil Hc R2 R5 R6 R10 R11 R12 R13 R14 R15 R16 R17 VC VE PC VS RAC RAE RAS.
 st_base.
 assert (Hn : 0 < e0 - s0) by lia. destruct (st_bytes Hn) as (Hs4 & Hec & Hsb).
@@ -1554,6 +1559,7 @@ Qed.
 End w.
 
 (* ---------- the contract ---------- *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem strip_walkB : strip_contract SEGS B (BASE + AF_strip) SegInstB.STK_strip.
 Proof.
 unfold strip_contract.

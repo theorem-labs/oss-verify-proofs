@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK18.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK18.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_role. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap's ENOMEM answer filtered under ACFG; the sys_rob conjunct of node_ok; munmap in the allocation-budget system calls; the string reads' access check); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the statement of [chain_mst_srealizes_mmap] names [mmap_model] of this target's
+   own YK0v.v by its full path, because the shared YK0v.v is loaded too now. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -398,8 +400,8 @@ Lemma chain_mst_srealizes_mmap : forall segs ms ms' model a n T,
 m_halted model = None ->
 m_vm_lazy model = [] ->
 msteps segs ms ms' ->
-srealizes segs (mkCfg ms' (YK0v.mmap_model a n model)) T ->
-srealizes segs (mkCfg ms (YK0v.mmap_model a n model)) T.
+srealizes segs (mkCfg ms' (OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.YK0v.mmap_model a n model)) T ->
+srealizes segs (mkCfg ms (OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.YK0v.mmap_model a n model)) T.
 Proof.
 intros segs ms ms' model a n T Hh Hlazy Hms Hr.
 chain_mst_sp; [exact Hms | exact Hr].

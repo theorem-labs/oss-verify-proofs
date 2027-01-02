@@ -23,9 +23,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import check_
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
-Module DSp := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSp := OSSVerify.Common.Spec.DgnSpec.
 
 Local Notation segs := tfibsegs.
 

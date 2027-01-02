@@ -48,6 +48,8 @@
    Owners' statements are IMPORTED at the shas named below (a Theorem Labs lane's one-writer table): this file restates none.
    Section 1 is this lane's leaf types <donor predicate>_cf; section 2 the results tfib_<x>_cf_B, closed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 11 comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -100,7 +102,7 @@ Variable NR : ProcInput -> Prop.
 (* ---------------------------------------------------------------------- *)
 (* 1. This lane's leaf types: <donor predicate>_cf.                        *)
 
-(* YD1w.v:169 run_Q_tfa. *)
+(* YD1w.v:211 run_Q_tfa. *)
 Definition run_Q_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (ws : list word)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (a0 p data : list byte) (pb : sptr) (cap : Z) (rnd : EntryDraw),
@@ -116,7 +118,7 @@ YGcallStackUp.astack_up_x tfibsegs ly W (bv_unsigned sp) (ms_mem ms) ->
 bv_unsigned (ew E3 K_PP) = sptr_addr B ly pb + 2 + config_len data ->
 srealizes tfibsegs (mkCfg ms md) (run_shape (LS := LS) (payload data) (calls data) (in_fs inp)).
 
-(* YD1w.v:63 post_P_tfa. *)
+(* YD1w.v:101 post_P_tfa. *)
 Definition post_P_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (ws : list word)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (a0 p data : list byte) (pb : sptr) (cap : Z) (rnd : EntryDraw),
@@ -130,7 +132,7 @@ tail_at_pinv_B B iface_room_np S_P (edset (havoc (ELV sp rnd a0 p inp xw xd) K_M
 YGcallStackUp.astack_up_x tfibsegs ly W (bv_unsigned sp) (ms_mem ms) ->
 srealizes tfibsegs (mkCfg ms md) (run_shape (LS := LS) (payload data) (calls data) (in_fs inp)).
 
-(* YD1v.v:336 hdr_tfa. *)
+(* YD1v.v:376 hdr_tfa. *)
 Definition hdr_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (ws : list word)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (a0 p data : list byte) (pb : sptr) (cap : Z) (rnd : EntryDraw),
@@ -156,7 +158,7 @@ YGcallStackUp.astack_up_x tfibsegs ly W (bv_unsigned sp) (ms_mem ms) ->
 m_fs md = in_fs inp -> m_fds md = APSG.fds_std -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (POSTX (LS := LS) data (in_fs inp)).
 
-(* YD1v.v:240 rd0_file_tfa. *)
+(* YD1v.v:268 rd0_file_tfa. *)
 Definition rd0_file_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (ws : list word)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (a0 p data : list byte) (pb : sptr) (rnd : EntryDraw),
@@ -182,7 +184,7 @@ YGcallStackUp.astack_up_x tfibsegs ly W (bv_unsigned sp) (ms_mem ms) ->
 m_fs md = in_fs inp -> m_fds md = APSG.fds3 (FdFile p (Z_to_bv 64 0)) -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (RPX (LS := LS) data (in_fs inp) READ_FUEL CAP0).
 
-(* YD1v.v:253 rd0_dir_tfa. *)
+(* YD1v.v:287 rd0_dir_tfa. *)
 Definition rd0_dir_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (ws : list word)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (S : astate) (a0 p : list byte) (pb : sptr) (rnd : EntryDraw),
@@ -197,7 +199,7 @@ blocks S = [(pb, 65536)] -> qtight S -> sptr_addr B ly pb = bv_unsigned (ew (hav
 m_fs md = in_fs inp -> m_fds md = APSG.fds3 FdDir -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (diag (msg_read_error p) (in_fs inp)).
 
-(* YD1v.v:127 file_arm_tfa. *)
+(* YD1v.v:145 file_arm_tfa. *)
 Definition file_arm_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (a0 p data : list byte) (rnd : EntryDraw),
@@ -216,7 +218,7 @@ YGcallStackUp.astack_up_x tfibsegs ly W (bv_unsigned sp) (ms_mem ms) ->
 m_fs md = in_fs inp -> m_fds md = APSG.fds3 (FdFile p (Z_to_bv 64 0)) -> m_channel_reader md = true ->
 srealizes tfibsegs (mkCfg ms md) (CLOSEDX_loaded (LS := LS) data (in_fs inp)).
 
-(* YD1v.v:138 dir_arm_tfa. *)
+(* YD1v.v:161 dir_arm_tfa. *)
 Definition dir_arm_tfa_cf : Prop :=
 forall (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte)
 (W : world tfibsegs) (ms : machine_state) (md : Model) (ly : alayout) (a0 p : list byte) (rnd : EntryDraw),
@@ -240,14 +242,14 @@ End s.
       _cf types; AR_laws / model_laws are a8's theorems, not premises (change (1) of the header). After the Section a
       leaf type takes B, then iface_room_np, then NR, each only if its text names it. *)
 
-(* YD2c.v:157 tfib_post_P. *)
+(* YD2c.v:177 tfib_post_P. *)
 Definition tfib_post_P_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg) (cp : CfParams)
 (B : asyms) (iface_room_np : astate -> Prop) (NR : ProcInput -> Prop),
 TfibSyms B ->
 run_Q_tfa_cf (LS := LS) B iface_room_np NR -> post_P_tfa_cf (LS := LS) B iface_room_np NR.
 
-(* YD2g.v:233 tfib_hdr. *)
+(* YD2g.v:263 tfib_hdr. *)
 Definition tfib_hdr_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg) (cp : CfParams)
 (B : asyms) (iface_room_np : astate -> Prop) (NR : ProcInput -> Prop),
@@ -256,7 +258,7 @@ short_leaf_tfa_cf B iface_room_np -> overrun_leaf_tfa_cf B iface_room_np ->
 post_P_tfa_cf (LS := LS) B iface_room_np NR ->
 hdr_tfa_cf (LS := LS) B iface_room_np NR.
 
-(* YD22.v:46 tfib_rd0_dir. *)
+(* YD22.v:50 tfib_rd0_dir. *)
 Definition tfib_rd0_dir_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg) (cp : CfParams)
 (B : asyms) (iface_room_np : astate -> Prop),
@@ -277,7 +279,7 @@ malloc_site_tfa_cf B iface_room_np -> read_check_tfa_cf B -> memcpy_site_tfa_cf 
 free_site_cf B iface_room_np -> refused_leaf_tfa_cf B -> hdr_tfa_cf (LS := LS) B iface_room_np NR ->
 rd0_file_tfa_cf (LS := LS) B iface_room_np NR.
 
-(* YD26.v:316 tfib_file_arm: its malloc is the first allocator call of the run; the interface's two room laws carry
+(* YD26.v:352 tfib_file_arm: its malloc is the first allocator call of the run; the interface's two room laws carry
    the non-primary room from the initial state across it. a8's malloc_cf_keeps_pristine_except is a theorem
    (YGcfPristine.v), so it is not a premise. *)
 Definition tfib_file_arm_cf_B : Prop :=
@@ -287,7 +289,7 @@ TfibSyms B -> PCB.iface_room_np_init iface_room_np -> PCB.iface_room_np_step (cp
 malloc_site_tfa_cf B iface_room_np -> rd0_file_tfa_cf (LS := LS) B iface_room_np NR ->
 file_arm_tfa_cf (LS := LS) B NR.
 
-(* YD26.v:322 tfib_dir_arm. *)
+(* YD26.v:358 tfib_dir_arm. *)
 Definition tfib_dir_arm_cf_B : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (LS : lib_shape) (ci : CfImg) (cp : CfParams)
 (B : asyms) (iface_room_np : astate -> Prop),
@@ -295,4 +297,4 @@ TfibSyms B -> PCB.iface_room_np_init iface_room_np -> PCB.iface_room_np_step (cp
 malloc_site_tfa_cf B iface_room_np -> rd0_dir_tfa_cf B iface_room_np ->
 dir_arm_tfa_cf B.
 
-(* tfib_run_Q_cf_B (YD2d.v:385) is in lib/AU/PresetD2runQB.v. *)
+(* tfib_run_Q_cf_B (YD2d.v:387) is in lib/AU/PresetD2runQB.v. *)

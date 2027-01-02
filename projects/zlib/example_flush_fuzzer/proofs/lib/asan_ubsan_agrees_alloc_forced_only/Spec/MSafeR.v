@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma mspecR_munr, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -108,9 +109,6 @@ Proof. intros Hm HP. eapply mspecR_conseq; eauto. Qed.
 Lemma mspecR_post {A} (m : M St A) (P : assn) (Q Q' : A -> assn) :
   mspecR P m Q -> (forall a s mo, Q a s mo -> Q' a s mo) -> mspecR P m Q'.
 Proof. intros Hm HQ. eapply mspecR_conseq; eauto. Qed.
-
-Lemma mspecR_munr {A} (Q : A -> assn) : mspecR (fun _ _ => False) munr Q.
-Proof. intros s mo []. Qed.
 
 Lemma mspecR_get (P : assn) : mspecR P mget (fun s' s mo => s' = s /\ P s mo).
 Proof. intros s mo HP. cbn. auto. Qed.

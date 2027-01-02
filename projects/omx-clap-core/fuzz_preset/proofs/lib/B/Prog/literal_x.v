@@ -26,6 +26,10 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- Zpos _ <= 0 => fail
+  | |- _ => YM05.lf_lia_fast end.
 Definition LBx : sv := SOff 34 0.
 Definition LSH : list shent := [mkSHE 10 0 16; mkSHE 13 0 8].
 Definition lit_facts : list (nat * afact) :=
@@ -110,7 +114,7 @@ intros o Ho. apply (apresent_writable SEGS). apply Hpres. lia.
 + rewrite (VB (A_OBJ 0) (VAL (A_OBJ 0)) E241) by lia. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
 constructor; [|constructor].
 apply (chunk_ok_val SEGS E _ (VAL (A_OBJ 0)) 0 8 (SOff (A_OBJ 12) 0) (VAL (A_OBJ 12)));
-[cbn [sv_denot]; rewrite E253, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | cbn; lia | cbn; lia |].
+[cbn [sv_denot]; rewrite E253, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | cbn; (clear; lia) | cbn; (clear; lia) |].
 rewrite Z.add_0_r. exact (val_mem_of_rdword SEGS (w_H W) memc _ _ Kgot).
 + rewrite (VB (A_OBJ 12) (VAL (A_OBJ 12)) E253) by lia. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
 constructor; [|constructor].
@@ -135,7 +139,8 @@ repeat split; lia.
 + cbn [f_atoms atoms_ok lit_facts]. unfold afact_ok. cbn [af_lo af_hi af_al2].
 rewrite Usp, E10, E13, E34, !unsigned_lit_small by (unfold SHADOW_OFF; lia).
 change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
-unfold SHADOW_OFF. repeat match goal with |- _ /\ _ => split end; try lia.
+unfold SHADOW_OFF. repeat match goal with |- _ /\ _ => split end; try
+(clear - Hspl Hceil Hslo CR Hsph Hshi H47 Hsp16 Hq4k Hqapp Hq8 Hv4k Hv8 Hvapp; lia).
 + exact I.
 Qed.
 Let RUN := paj_run_x (SK := SK) (PL := PLl) (PI := PIl) B PST ARx LAWS.
@@ -149,7 +154,8 @@ intros a' (r & Hin & Ha'); lazymatch type of Hin with In _ ?l => let l' := eval 
 repeat (destruct Hin as [<- | Hin]; [cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi] in Ha';
 try rewrite Usp in Ha'; try (rewrite Fq in Ha'; rewrite unsigned_lit_small in Ha' by exact Hq64);
 try (rewrite Fv in Ha'; rewrite unsigned_lit_small in Ha' by exact Hv64);
-first [ exfalso; lia | left; left; lia | left; exact (proj1 (Hqwr a' ltac:(lia))) | exact (proj1 (Hvwr a' ltac:(lia))) ] |]);
+first [ exfalso; clear - Ha'; lia | left; left; clear - Ha' Hspl Hsph; lia
+| left; exact (proj1 (Hqwr a' ltac:(clear - Ha'; lia))) | exact (proj1 (Hvwr a' ltac:(clear - Ha'; lia))) ] |]);
 destruct Hin.
 Ltac lit_awr regs sp0 q v Usp E10 E13 Hqwr Hvwr :=
 lazymatch goal with |- awr_ok ?E ?rs ?stk ?s0 ?fp ?b0 ?bc ?ly ?own => let rs' := eval vm_compute in rs in change (awr_ok E rs' stk s0 fp b0 bc ly own) end;
@@ -209,7 +215,8 @@ unfold off_img_at in Hqimg. rewrite HPLq, HPHq in Hqimg. clear HPLq HPHq.
 unfold YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in Hqimg. unfold LIT_STK, ESTACK in *.
 assert (Ho16 : id ((spZ regs - 80 - sp0) mod 16 = 0)) by (unfold id; clear - Hsp16 Hal16; Z.div_mod_to_equations; lia).
 assert (Hq64 : 0 <= q < 2 ^ 64) by lia. assert (Hv64 : 0 <= v < 2 ^ 64) by lia.
-assert (Hv47 : v + 8 <= 2 ^ 47 /\ (v + 8 <= SHADOW_OFF \/ SHADOW_OFF + 2 ^ 44 <= v)) by (unfold SHADOW_OFF; lia).
+assert (Hv47 : v + 8 <= 2 ^ 47 /\ (v + 8 <= SHADOW_OFF \/ SHADOW_OFF + 2 ^ 44 <= v)) by
+(unfold SHADOW_OFF; (clear - Hv8 Hva'; lia)).
 clear Hsp16 Hal16 Hq8 Hv8 CR.
 assert (E1 : ew E 1 = getr regs 1) by (subst E; rewrite Eimg_low by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 1 1%bv eq_refl)).
 assert (E2 : ew E 2 = getr regs 2) by (subst E; rewrite Eimg_low by (unfold A_TEXT; lia); exact (ew_Ereg_nat regs _ 2 2%bv eq_refl)).
@@ -242,11 +249,13 @@ eapply awr_ok_cons_gen with (k := 10%nat) (b := q); [reflexivity | rewrite E10; 
 cbn [YP09.r_wlo YP09.r_whi qreg]. intros a Ha. apply (Hqwr a). lia. }
 assert (Hamw' : w + Z.of_nat (length cw) + 1 <= 2 ^ 47) by (unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hamw; lia).
 assert (Hamt' : text + len <= 2 ^ 47) by (unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hamt; lia).
-assert (Hlo46 : SHADOW_OFF + 2 ^ 44 + 8 <= spZ regs - 8272) by (unfold SHADOW_OFF; lia).
+assert (Hlo46 : SHADOW_OFF + 2 ^ 44 + 8 <= spZ regs - 8272) by (unfold SHADOW_OFF; (clear - Hspl Hceil Hslo C1; lia)).
 pose proof (st_ok_mem_ok SEGS E _ _ HS) as HM1. cbn [ms_mem restrict ss_mem setpc] in HM1.
 assert (Q1 : val_mem SEGS (mrestrict (w_H W) (ms_mem ms)) q 8 p).
 { pose proof (lit_region_val SEGS E _ _ 10 0 16 0 8 (YP09.r_chunks qreg) 0 8%N (SOff 32 0) p HM1) as V.
-rewrite E10, unsigned_lit_small, Z.add_0_r in V by lia. apply V; [repeat (first [left; reflexivity | right]) | left; reflexivity | cbn [sv_denot]; rewrite E32, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | cbn; lia | cbn; lia]. }
+rewrite E10, unsigned_lit_small, Z.add_0_r in V by lia. apply V;
+[repeat (first [left; reflexivity | right]) | left; reflexivity | cbn [sv_denot]; rewrite E32, Z.add_0_r,
+Z_to_bv_bv_unsigned; reflexivity | cbn; (clear - Htx0 Hptx Hamt'; lia) | cbn; (clear; lia)]. }
 assert (KF1 : forall a, 0 <= a < 2 ^ 64 -> ~ ((spZ regs - 80 <= a < spZ regs) \/ (q <= a < q + 8)) ->
 aview SEGS (w_H W) (ms_mem ms) a = aview SEGS (w_H W) memc a).
 { apply (lit_aview_frame SEGS (w_H W) E (ss_mem ss_lit) memc (ms_mem ms) _ HFr).
@@ -267,7 +276,7 @@ eapply SRr_bind.
 { eapply (YGcallMxmn.aj_strlen_at_xro (SK := SK) SEGS B PST ARx RLO RHI LAWS Hsegs (SIGMA AS___wrap_strlen) ASTRLEN W (ms_regs ms) (ms_mem ms) STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc _ k w (Z.of_nat (length cw)) (spZ regs - 80 - sp0) (Z_to_bv 64 (BASE + 80)) HJ).
 - rewrite Ra0, E11. reflexivity.
 - exact Hw0. - lia. - exact Hcw32. - lia.
-- unfold spZ at 1. rewrite Rsp, Usp, unsigned_lit_small by lia. lia.
+- unfold spZ at 1. rewrite Rsp, Usp, unsigned_lit_small by (clear - Hspl Hceil Hslo C1 SPR; lia). lia.
 - exact Ho16. - lia. - unfold ESTACK. lia.
 - rewrite Rgp, E3. exact Hgp.
 - rewrite Rtp, E4. exact Htp.
@@ -275,8 +284,9 @@ eapply SRr_bind.
 - apply ret_ok_codeptr_v; [lia | reflexivity].
 - exact (lit_first_byte SEGS W (ms_mem ms) w cw slack Gw1 Hnz).
 - intros a Ha. split; [apply (lit_garr8_vis SEGS (w_H W) (ms_mem ms) w _ a Gw1); rewrite length_app; cbn [length]; lia|].
-unfold spZ at 1 2. rewrite Rsp, Usp, unsigned_lit_small by lia. unfold ESTACK. lia.
-- intros a Ha. unfold ESTACK. lia.
+unfold spZ at 1 2. rewrite Rsp, Usp, unsigned_lit_small by (clear - Hspl Hceil Hslo C1 SPR; lia). unfold ESTACK.
+clear - Hwsp Ha; lia.
+- intros a Ha. unfold ESTACK. clear - Hwsp Ha; lia.
 - exact Hamw8.
 - apply (lit_ra_keep SEGS (w_H W) memc (ms_mem ms) (spZ regs - 8272) (spZ regs) w _ K1); [lia | lia | lia | exact Hraw].
 - apply (lit_hull_keep SEGS (w_H W) memc (ms_mem ms) (spZ regs - 8272) (spZ regs) w _ K1); [lia | lia | lia | lia | exact Hhuw].
@@ -299,11 +309,14 @@ assert (Hvp1 : forall x, v <= x < v + 4 -> apresent (w_H W) (ms_mem ms) x).
 { intros x Hx. eapply apresent_grows; [exact HG | exact (proj2 (Hvwr x Hx))]. }
 match type of HS2 with ?P -> _ => assert (HQK : P) end.
 { cbn [ms_mem restrict]. repeat apply Forall_cons; try apply Forall_nil; apply lit_region_kept; cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi].
-- rewrite Usp. intros a Ha. apply Hfr2; [lia | unfold ESTACK; lia].
+- rewrite Usp. intros a Ha. apply Hfr2; [(clear - Hspl Hsph Hceil Hslo Hshi H47 C1 Ha; lia) | unfold ESTACK;
+(clear - Ha; lia)].
 - rewrite Usp. intros a Ha. apply Hpres2s. lia.
-- rewrite (E241 : bv_unsigned (ew E 241) = VAL (A_OBJ 0)). intros a Ha. apply Hfr2; [lia | unfold ESTACK; lia].
+- rewrite (E241 : bv_unsigned (ew E 241) = VAL (A_OBJ 0)). intros a Ha.
+apply Hfr2; [(clear - HgotR Ha; lia) | unfold ESTACK; (clear - Hspl Hceil Hslo C1 HgotR Ha; lia)].
 - intros a Ha. lia.
-- rewrite (E253 : bv_unsigned (ew E 253) = VAL (A_OBJ 12)). intros a Ha. apply Hfr2; [lia | unfold ESTACK; lia].
+- rewrite (E253 : bv_unsigned (ew E 253) = VAL (A_OBJ 12)). intros a Ha.
+apply Hfr2; [(clear - HcellR Ha; lia) | unfold ESTACK; (clear - Hspl Hceil Hslo C1 HcellR Ha; lia)].
 - intros a Ha. lia.
 - rewrite E10, unsigned_lit_small by lia. intros a Ha. apply Hfr2; [lia | unfold ESTACK; lia].
 - rewrite E10, unsigned_lit_small by lia. intros a Ha. apply Hpres2. apply Hqp1. lia. }
@@ -342,7 +355,8 @@ paj_run_tok_x RUN HS HJ2 SHOKa BAND_SPAN.
 { lit_awr regs sp0 q v Uspa Fa10 Fa13 Hqwr Hvwr. }
 match goal with |- SRr _ _ {| cfg_ms := ?m |} _ => rename m into msF end.
 rename HFr into HFr3.
-pose proof (lit_q_chunk Ea _ _ q p HS ltac:(lit_inq) Fa10 ltac:(lia) F32 ltac:(lia)) as QF. cbn [ms_mem restrict] in QF.
+pose proof (lit_q_chunk Ea _ _ q p HS ltac:(lit_inq) Fa10 ltac:((clear - Hq4k Hqa'; lia)) F32
+ltac:((clear - Htx0 Hptx Hamt'; lia))) as QF. cbn [ms_mem restrict] in QF.
 assert (KF : forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 8272 <= a < spZ regs) -> aview SEGS (w_H W) (ms_mem msF) a = aview SEGS (w_H W) memc a).
 { intros a Ha Hb. destruct (Z.le_gt_cases q a); [destruct (Z.lt_ge_cases a (q + 8))|].
 - exact (lit_aview_of_val SEGS (w_H W) memc (ms_mem msF) q 8 p Hqp QF a ltac:(lia)).
@@ -385,7 +399,9 @@ clear HF HG.
 pose proof (st_ok_mem_ok SEGS Ea _ _ HS) as HMc. cbn [ms_mem restrict ss_mem setpc] in HMc.
 assert (Qc : val_mem SEGS (mrestrict (w_H W) (ms_mem msc)) q 8 p).
 { pose proof (lit_region_val SEGS Ea _ _ 10 0 16 0 8 (YP09.r_chunks qreg) 0 8%N (SOff 32 0) p HMc) as V.
-rewrite Fa10, unsigned_lit_small, Z.add_0_r in V by lia. apply V; [lit_inq | left; reflexivity | cbn [sv_denot]; rewrite F32, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | cbn; lia | cbn; lia]. }
+rewrite Fa10, unsigned_lit_small, Z.add_0_r in V by lia. apply V;
+[lit_inq | left; reflexivity | cbn [sv_denot]; rewrite F32, Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity | cbn;
+(clear - Htx0 Hptx Hamt'; lia) | cbn; (clear; lia)]. }
 clear HMc.
 assert (K3 : forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 8272 <= a < spZ regs) -> aview SEGS (w_H W) (ms_mem msc) a = aview SEGS (w_H W) memc a).
 { intros a Ha Hb. destruct (Z.le_gt_cases q a); [destruct (Z.lt_ge_cases a (q + 8))|].
@@ -408,23 +424,29 @@ eapply SRr_bind.
 - rewrite Rb0, F32. reflexivity.
 - rewrite Rb1, OLDa, E11 by lia. reflexivity.
 - rewrite Rb2, F44'. reflexivity.
-- lia. - lia. - lia. - lia. - lia.
-- unfold spZ at 1. rewrite Rbsp, Uspa, unsigned_lit_small by lia. lia.
+- lia. - clear - Htx0 Hptx; lia. - clear - Hamt' Hge; lia. - lia. - lia.
+- unfold spZ at 1. rewrite Rbsp, Uspa, unsigned_lit_small by (clear - Hspl Hceil Hslo C1 SPR; lia). lia.
 - exact Ho16. - lia. - unfold ESTACK. lia.
 - rewrite Rbgp, OLDa, E3 by lia. exact Hgp.
 - rewrite Rbtp, OLDa, E4 by lia. exact Htp.
 - exact Rbra.
 - apply ret_ok_codeptr_v; [lia | reflexivity].
-- intros a Ha. split; [apply (lit_garr8_vis SEGS (w_H W) (ms_mem msc) text txt a Gt3); lia|].
-unfold spZ at 1 2. rewrite Rbsp, Uspa, unsigned_lit_small by lia. unfold ESTACK. lia.
+- intros a Ha. split; [apply (lit_garr8_vis SEGS (w_H W) (ms_mem msc) text txt a Gt3);
+(clear - Hptx Hlen Hge Ha; lia)|].
+unfold spZ at 1 2. rewrite Rbsp, Uspa, unsigned_lit_small by (clear - Hspl Hceil Hslo C1 SPR; lia). unfold ESTACK.
+clear - Hptx Htxsp Hge Ha; lia.
 - intros a Ha. split; [apply (lit_garr8_vis SEGS (w_H W) (ms_mem msc) w _ a Gw3); rewrite length_app; cbn [length]; lia|].
-unfold spZ at 1 2. rewrite Rbsp, Uspa, unsigned_lit_small by lia. unfold ESTACK. lia.
-- intros a Ha. unfold ESTACK. lia.
-- intros a Ha. unfold ESTACK. lia.
-- unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia.
+unfold spZ at 1 2. rewrite Rbsp, Uspa, unsigned_lit_small by (clear - Hspl Hceil Hslo C1 SPR; lia). unfold ESTACK.
+clear - Hwsp Ha; lia.
+- intros a Ha. unfold ESTACK. clear - Hptx Htxsp Hge Ha; lia.
+- intros a Ha. unfold ESTACK. clear - Hwsp Ha; lia.
+- unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. clear - Hptx Hamt Hge; lia.
 - unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia.
 - apply (range_addressable_sub _ _ text len); [apply (lit_ra_keep SEGS (w_H W) memc (ms_mem msc) (spZ regs - 8272) (spZ regs) text len K3); [lia | lia | lia | exact Hrat] | lia | lia].
-- intros Hn0. apply (lit_hull_sub _ text len); [apply (lit_hull_keep SEGS (w_H W) memc (ms_mem msc) (spZ regs - 8272) (spZ regs) text len K3); [lia | lia | lia | lia | apply Hhut; lia] | lia | lia | lia | lia].
+- intros Hn0. apply (lit_hull_sub _ text len); [apply (lit_hull_keep SEGS (w_H W) memc (ms_mem msc) (spZ regs - 8272)
+(spZ regs) text len K3); [(clear - Hlo46; lia) | (clear - Htx0; lia) | (clear - Hptx Hge Hn0; lia) |
+(clear - Hamt'; lia) | apply Hhut; (clear - Hptx Hge Hn0; lia)] | (clear - Hptx; lia) | (clear - Hge; lia) | (clear -
+Hn0; lia) | (clear - Htx0 Hptx; lia)].
 - apply (range_addressable_sub _ _ w (Z.of_nat (length cw) + 1)); [apply (lit_ra_keep SEGS (w_H W) memc (ms_mem msc) (spZ regs - 8272) (spZ regs) w _ K3); [lia | lia | lia | exact Hraw] | lia | lia].
 - intros Hn0. apply (lit_hull_sub _ w (Z.of_nat (length cw) + 1)); [apply (lit_hull_keep SEGS (w_H W) memc (ms_mem msc) (spZ regs - 8272) (spZ regs) w _ K3); [lia | lia | lia | lia | exact Hhuw] | lia | lia | lia | lia]. }
 cbv beta. intros W4 c4 Hwle4 (-> & regs4 & mem4 & md4 & vv & -> & HJ4 & HP4 & Ra04 & Hcmp & Hfr4 & Hpres4).
@@ -435,11 +457,14 @@ pose proof HJ4 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hpres4s &
 jafter_call_keep_pi HS 60%nat regs4 (mrestrict (w_H W) mem4) HP4 [0; 1; 2; 3]%nat HS4.
 match type of HS4 with ?P -> _ => assert (HQK : P) end.
 { cbn [ms_mem restrict]. repeat apply Forall_cons; try apply Forall_nil; apply lit_region_kept; cbn [base_val YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi].
-- rewrite Uspa. intros a Ha. apply Hfr4; [lia | unfold ESTACK; lia].
+- rewrite Uspa. intros a Ha. apply Hfr4; [(clear - Hspl Hsph Hceil Hslo Hshi H47 C1 Ha; lia) | unfold ESTACK;
+(clear - Ha; lia)].
 - rewrite Uspa. intros a Ha. apply Hpres4s. lia.
-- rewrite (HEIa (A_OBJ 0) ltac:(unfold A_OBJ, A_TEXT, A_LIM; lia) : bv_unsigned (ew Ea 241) = VAL (A_OBJ 0)). intros a Ha. apply Hfr4; [lia | unfold ESTACK; lia].
+- rewrite (HEIa (A_OBJ 0) ltac:(unfold A_OBJ, A_TEXT, A_LIM; lia) : bv_unsigned (ew Ea 241) = VAL (A_OBJ 0)).
+intros a Ha. apply Hfr4; [(clear - HgotR Ha; lia) | unfold ESTACK; (clear - Hspl Hceil Hslo C1 HgotR Ha; lia)].
 - intros a Ha. lia.
-- rewrite (HEIa (A_OBJ 12) ltac:(unfold A_OBJ, A_TEXT, A_LIM; lia) : bv_unsigned (ew Ea 253) = VAL (A_OBJ 12)). intros a Ha. apply Hfr4; [lia | unfold ESTACK; lia].
+- rewrite (HEIa (A_OBJ 12) ltac:(unfold A_OBJ, A_TEXT, A_LIM; lia) : bv_unsigned (ew Ea 253) = VAL (A_OBJ 12)).
+intros a Ha. apply Hfr4; [(clear - HcellR Ha; lia) | unfold ESTACK; (clear - Hspl Hceil Hslo C1 HcellR Ha; lia)].
 - intros a Ha. lia.
 - rewrite Fa10, unsigned_lit_small by lia. intros a Ha. apply Hfr4; [lia | unfold ESTACK; lia].
 - rewrite Fa10, unsigned_lit_small by lia. intros a Ha. apply Hpres4. apply Hqpc. lia. }
@@ -474,7 +499,8 @@ paj_run_tok_x RUN HS HJ4 SHOKb BAND_SPAN.
 { lit_awr regs sp0 q v Uspb Fb10 Fb13 Hqwr Hvwr. }
 match goal with |- SRr _ _ {| cfg_ms := ?m |} _ => rename m into msF end.
 rename HFr into HFr5.
-pose proof (lit_q_chunk Eb _ _ q p HS ltac:(lit_inq) Fb10 ltac:(lia) Fb32 ltac:(lia)) as QF. cbn [ms_mem restrict] in QF.
+pose proof (lit_q_chunk Eb _ _ q p HS ltac:(lit_inq) Fb10 ltac:((clear - Hq4k Hqa'; lia)) Fb32
+ltac:((clear - Htx0 Hptx Hamt'; lia))) as QF. cbn [ms_mem restrict] in QF.
 assert (KF : forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 8272 <= a < spZ regs) -> aview SEGS (w_H W) (ms_mem msF) a = aview SEGS (w_H W) memc a).
 { intros a Ha Hb. destruct (Z.le_gt_cases q a); [destruct (Z.lt_ge_cases a (q + 8))|].
 - exact (lit_aview_of_val SEGS (w_H W) memc (ms_mem msF) q 8 p Hqp QF a ltac:(lia)).
@@ -526,16 +552,20 @@ paj_run_tok_x RUNF HS HJ4 SHOKb BAND_SPAN.
 { lit_awr_fr Uspb Fb10 Hq64 Fb13 Hv64 Hspl Hsph Hqwr Hvwr. }
 clear Hc HF HG. rename HFr into HFh1.
 psrr_branch_tok RUN BR HS SHOKb BAND_SPAN.
-* exfalso. rewrite branch_ltu_U, U_SAlu, (U_atom Eb 32 p Fb32), (U_atom Eb 44 _ Fb44) in Hc by lia. cbn [zalu_raw] in Hc.
-apply Z.ltb_lt in Hc. unfold zcanon, M64 in Hc. rewrite Z.mod_small in Hc by lia. lia.
+* exfalso. rewrite branch_ltu_U, U_SAlu, (U_atom Eb 32 p Fb32), (U_atom Eb 44 _ Fb44) in Hc by
+(clear - Htx0 Hptx Hamt' Hcw32; lia). cbn [zalu_raw] in Hc.
+apply Z.ltb_lt in Hc. unfold zcanon, M64 in Hc. rewrite Z.mod_small in Hc by (clear - Hamt' Hge Hc; lia). lia.
 * paj_run_tok_x RUNF HS HJ4 SHOKb BAND_SPAN.
 { lit_awr_fr Uspb Fb10 Hq64 Fb13 Hv64 Hspl Hsph Hqwr Hvwr. }
 clear Hc HF HG. rename HFr into HFh2.
 psrr_branch_tok RUN BR HS SHOKb BAND_SPAN.
-{ exfalso. rewrite branch_eq_U, !U_SAlu, !U_SLit, (U_atom Eb 32 p Fb32), (U_atom Eb 44 _ Fb44) in Hc by lia. cbn [zalu_raw] in Hc.
+{ exfalso. rewrite branch_eq_U, !U_SAlu, !U_SLit, (U_atom Eb 32 p Fb32), (U_atom Eb 44 _ Fb44) in Hc by
+(clear - Htx0 Hptx Hamt' Hcw32; lia). cbn [zalu_raw] in Hc.
 change (zcanon 0) with 0 in Hc. change (zcanon 1) with 1 in Hc.
-replace (0 <? p) with true in Hc by (symmetry; apply Z.ltb_lt; lia).
-replace (zcanon (p + Z.of_nat (length cw)) <? 1) with false in Hc by (symmetry; apply Z.ltb_ge; rewrite zcanon_id by (unfold M64; lia); lia).
+replace (0 <? p) with true in Hc by (symmetry; apply Z.ltb_lt; (clear - Htx0 Hptx; lia)).
+replace (zcanon (p + Z.of_nat (length cw)) <? 1) with false in Hc by
+(symmetry; apply Z.ltb_ge; rewrite zcanon_id by (unfold M64; (clear - Htx0 Hptx Hamt' Hge; lia));
+(clear - Htx0 Hptx; lia)).
 vm_compute in Hc. discriminate. }
 paj_run_tok_x RUNF HS HJ4 SHOKb BAND_SPAN.
 { lit_awr_fr Uspb Fb10 Hq64 Fb13 Hv64 Hspl Hsph Hqwr Hvwr. }
@@ -546,9 +576,11 @@ pose proof (st_ok_mem_ok SEGS Eb _ _ HS) as HMh. cbn [ms_mem restrict ss_mem set
 assert (QH : val_mem SEGS (mrestrict (w_H W) (ms_mem msH)) q 8 (p + Z.of_nat (length cw))).
 { pose proof (lit_region_val SEGS Eb _ _ 10 0 16 0 8 [YP09.mkChunk 0 (CVal 8 (SAlu ALU_ADD (SOff 32 0) (SOff 44 0))); YP09.mkChunk 8 (CVal 8 (SOff 33 0))]
 0 8%N (SAlu ALU_ADD (SOff 32 0) (SOff 44 0)) (p + Z.of_nat (length cw)) HMh) as V.
-rewrite Fb10, unsigned_lit_small, Z.add_0_r in V by lia. apply V; [lit_inq | lit_inq | | cbn; lia | cbn; lia].
-rewrite denot_lit_U, U_SAlu, (U_atom Eb 32 p Fb32), (U_atom Eb 44 _ Fb44) by lia. cbn [zalu_raw].
-rewrite zcanon_id by (unfold M64; lia). reflexivity. }
+rewrite Fb10, unsigned_lit_small, Z.add_0_r in V by lia. apply V;
+[lit_inq | lit_inq | | cbn; (clear - Htx0 Hptx Hamt' Hge; lia) | cbn; (clear; lia)].
+rewrite denot_lit_U, U_SAlu, (U_atom Eb 32 p Fb32), (U_atom Eb 44 _ Fb44) by (clear - Htx0 Hptx Hamt' Hcw32; lia).
+cbn [zalu_raw].
+rewrite zcanon_id by (unfold M64; (clear - Htx0 Hptx Hamt' Hge; lia)). reflexivity. }
 assert (QV : val_mem SEGS (mrestrict (w_H W) (ms_mem msH)) v 4 ty).
 { pose proof (lit_region_val SEGS Eb _ _ 13 0 4 0 4 [YP09.mkChunk 0 (CVal 4 (SOff 12 0))] 0 4%N (SOff 12 0) ty HMh) as V.
 rewrite Fb13, unsigned_lit_small, Z.add_0_r in V by lia. apply V; [lit_inq | lit_inq | | cbn; lia | cbn; lia].

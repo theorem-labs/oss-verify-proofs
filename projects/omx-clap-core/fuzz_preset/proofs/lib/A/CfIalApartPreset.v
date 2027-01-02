@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-30: fuzz_preset's two IAL rows of the cf instance (field round 3, YG0ncf.v), at both images.
    PER-UNIT file, not in the shared set.
    - errb_ial_apart_t: the errbuf object [cf_errbuf_obj, + 56) is apart from the internal allocator's arena
@@ -49,7 +50,7 @@ Qed.
 
 (* The start-up builder's image rows (YGcfNilInit.ARcf_nil_init): the exhausted byte's offset, the errbuf object's
    ownership, and Printf's two cells' ownership apart from the allocator instance. Owned rows of Tfib_owned_static
-   (AF0m.v:1784): row 0 [0xa3d20, +0x2878) holds the toolname cell 0xa3ed8; row 3 [0xaa710, +0x522e00) holds the
+   (AF0m.v:1786): row 0 [0xa3d20, +0x2878) holds the toolname cell 0xa3ed8; row 3 [0xaa710, +0x522e00) holds the
    errbuf object [0xaa728, +56) and the pfcb cell 0x13cbd0. The instance is [0xa7858, +3632) (AF0m.v:14). *)
 Lemma exh_off_A : YGcfImgRows.EXH_OFF_t (ci := CfImgA.CfImg_A).
 Proof. reflexivity. Qed.

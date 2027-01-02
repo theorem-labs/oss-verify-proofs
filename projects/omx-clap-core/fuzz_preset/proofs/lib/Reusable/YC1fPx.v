@@ -25,6 +25,7 @@
    paj_run_to_tok_xR / paj_run_tok_x_invR / paj_run_to_tok_x_invR are therefore the plain tactics: they apply RUN to
    those binders by position and introduce the post's binders, which are the same. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -150,7 +151,7 @@ end.
    binders and the post are the plain runner's, so the tactic is the plain one. *)
 Ltac paj_run_tok_xR RUN HS HJ SHOK Bspan := paj_run_tok_x RUN HS HJ SHOK Bspan.
 Ltac paj_run_to_tok_xR RUNTO HS HJ SHOK Bspan stop := paj_run_to_tok_x RUNTO HS HJ SHOK Bspan stop.
-(* YC1fP.v:451 paj_after_run_tok, introducing the post's P premise (after HJ) as HPM. *)
+(* YC1fP.v:452 paj_after_run_tok, introducing the post's P premise (after HJ) as HPM. *)
 Ltac paj_after_run_tok_inv HS HJ SHOK HPM :=
 let ws := fresh "ws" in let ms' := fresh "ms" in let mat' := fresh "mat" in
 let Hlen := fresh "Hlen" in let HF := fresh "HF" in let HFr := fresh "HFr" in let HG := fresh "HG" in let HEI := fresh "HEI" in

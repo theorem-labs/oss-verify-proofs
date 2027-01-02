@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v; 408 of its 454 lines of code are new or changed and 407 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3), segment S_MF_KEYA: the quotes, KB_Q 0x86668 to
    KB_U 0x866ec (mf_keya_d.v kb_quote : KB_U_stmt n -> KB_Q_stmt n), in the form of plugin-hostd/fuzz_command's
    lib/A/Prog walks. The neutral listing of m_file in image B lines 338-364:
@@ -239,6 +241,8 @@ Hypothesis VOBJS : seg_val_objs.
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
 Let RUNTO := paj_run_to B LAWS.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma kb_quote : forall n, KB_U_stmt B n -> KB_Q_stmt B n.
 Proof.
 intros n KU. unfold KB_Q_stmt.

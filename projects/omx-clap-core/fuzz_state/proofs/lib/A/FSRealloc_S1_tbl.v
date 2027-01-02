@@ -12,7 +12,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB1v AB1q.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Definition tfibtbl_rr_build : ctable := build_table tfibsegs 0x53474 118%nat (build_table tfibsegs 0x3287c 131%nat tfibtbl_rtA).
 Definition tfibtbl_rr : ctable := Eval vm_compute in tfibtbl_rr_build.

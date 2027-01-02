@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK1i.v at theorem-labs/oss-verify-proofs@c5665593c2d8, lines 6-9, 11-12, 16-16, 82-114, 125-126, 338-345, 371-389, 520-520, 615-616, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas msteps_to_wall_tail and msteps_to_wallexit, which no proof uses, are
+   taken out; files that nothing here uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From LinuxProcessSemantics.LinuxProcessSem.Checks.Sys Require Import Prelude.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import SimInv ExitSim CatSim PropExec SeqExec CatExec.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExitSim CatSim PropExec SeqExec CatExec.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -59,14 +61,6 @@ Scheme to_wall_min := Minimality for to_wall Sort Prop
   with to_wall_tail_min := Minimality for to_wall_tail Sort Prop.
 Combined Scheme to_wall_mutind from to_wall_min, to_wall_tail_min.
 
-Lemma msteps_to_wall_tail : forall ms ms' rest k,
-  msteps segs ms ms' -> to_wall_tail ms' rest k -> to_wall_tail ms rest k.
-Proof.
-  intros ms ms' rest k H; induction H; [auto|].
-  intro Hw. eapply twt_step; eauto.
-Qed.
-
-
 Hypothesis Hfd32 : fd32 fd = fd.
 
 
@@ -105,28 +99,6 @@ Proof.
   - destruct Hw as [Hnb Hw]. split; [exact Hnb|].
     eapply twt_step; eauto.
 Qed.
-
-Lemma msteps_to_wallexit : forall ms ms' bufs code,
-  msteps segs ms ms' -> to_wallexit bufs code ms' -> to_wallexit bufs code ms.
-Proof.
-  intros ms ms' bufs code Hms Hw. destruct bufs as [|buf rest].
-  - exact (msteps_to_wexit segs ms ms' [] code Hms Hw).
-  - destruct Hw as [Hnb Hw]. split; [exact Hnb|].
-    eapply msteps_to_wall_tail; eauto.
-Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 End WithSegsCh.
 

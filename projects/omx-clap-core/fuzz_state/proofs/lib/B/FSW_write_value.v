@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_K.v; 1536 of its 1692 lines of code are new or changed and 1217 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_write_value.v, with its module paths and module names changed; 32 of its 88 lines of code are new or changed and 1636 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* write_value (fs.asan-ubsan 0x84010, preset_file.c:525-575): the CLOSING theorem of the image-B ASan walk of fs's recursive
    value writer, against lib/B/FSH_Fn_writer.v's write_value_spec_at (statement set a working branch:
    no CTX binder and no `In (raZ regs :: spine ch) CTX` premise; the buffer-head-in-U premise).
@@ -112,7 +113,7 @@ Qed.
 End W.
 
 (* ================= write_value, every level: image A's top theorem, form and name ================= *)
-(* image A's lib/A/ZZwv_arm.v:194 write_value_spec_holds (S0), binder list and premises word for word, over
+(* image A's lib/A/ZZwv_arm.v:200 write_value_spec_holds (S0), binder list and premises word for word, over
    image B's modules, so that ENTRY composes both images the same way. Image B's write_value_holds already has the
    container arms discharged (ZZwvB_cont.wv_arr / wv_obj); what remains are the callees' specs and the image / runtime
    facts, each owned elsewhere. *)

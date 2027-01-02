@@ -6,10 +6,10 @@
    donor's call-site form (`SRr segs W (cfg_at segs pc regs mem md) POST`).
 
    Three facts make it one short file:
-   - the two trees name the same image: `asegs = tfibsegs` by reflexivity (PSnpBzStr.v:27);
-   - the two step relations are the same relation: Bz `mstep` (lib/A/Bz/Lib/Exec.v:16) is
+   - the two trees name the same image: `asegs = tfibsegs` by reflexivity (PSnpBzStr.v:28);
+   - the two step relations are the same relation: Bz `mstep` (lib/A/PSnpBz/Lib/Exec.v) is
      `ms_svc_pending ms = None /\ RiscvSemantics.step segs ms = MachineOk ms'`, which is what each
-     step of the donor's `msteps` (lib/Reusable/YK0i.v:284-290) asks;
+     step of the donor's `msteps` (common/Reusable/YK0i.v) asks;
    - the donor already lifts its own `msteps` into `SRr` (`SRr_msteps`, lib/Reusable/YA0n.v:149),
      and the donor's own walks of library code use it that way (cgif_file A/AE6x.v:190).
 
@@ -18,6 +18,7 @@
 (* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpBzBridge.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): module paths lib/A/PSnpBz -> lib/AU/PSnpBz (alreloc's image-B relocation), the image-A core A<x> -> image B's Y<x> (lib/Reusable), lib/A/Img0 -> lib/B/Img0, the PSnp glue lib/A -> lib/AU. Sentences above that name image A describe the A twin. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

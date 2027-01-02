@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* OUR contract of the strncmp interceptor (lib/A/Rt/RtString.v astrncmp_realizes) from the same committed walk as
    fuzz_manifest's statement of record (lib/A/Rt/RtLStrncmp.v astrncmp_holds): a SIBLING lift, not a corollary. Neither
    statement implies the other: fuzz_manifest's cstr_ok (RtBzHBase.v:44-50) asks of each string what ours does not give
@@ -46,12 +49,12 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module PStrFun := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec.StrFun.
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
-Module BzX := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
+Module BzX := OSSVerify.Common.A.Bz.Lib.Exec.
 
 (* ---- byte lists ---- *)
 

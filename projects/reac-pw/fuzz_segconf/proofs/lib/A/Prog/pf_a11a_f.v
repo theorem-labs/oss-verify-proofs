@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): the IMAGE-FREE lemmas of segment A11a of
    reac_segconf_parse_file's walk (S_A11a of lib/A/Prog/pf_pieces.v: the model key, MODEL 0x8826c -> MISS 0x885a8
    or LOWOUT 0x88774). No machine state, no executor, no listing. Segment A11a's proof, by the G3 walk owner, 2026-10-30.
@@ -503,7 +506,7 @@ Qed.
     cur->model_set, 0x88590 snprintf into cur->model_file): every byte of the block [c, c + SEG_C_SIZE) outside
     the three windows is the entry reader's, and the three windows hold the two C strings and the flag. The
     agreement is asked only inside the block, which is all rconf_enc reads and all a caller of snprintf can give:
-    each snprintf keeps nothing in its own scratch window below sp (lib/A/Rt/RtPFCmd.v:349-350). *)
+    each snprintf keeps nothing in its own scratch window below sp (lib/A/Rt/RtPFCmd.v:350-351). *)
 Definition a11f_wrote (rd0 rd : reader) (c : Z) (gi : nat) (m file : list Z) : Prop :=
   (forall a, c <= a < c + seg_spec.SEG_C_SIZE ->
      ~ (seg_spec.rseg_addr c gi + seg_spec.RS_MODEL <= a

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumC.v, with its module paths and module names changed; 417 of its 458 lines of code are new or changed and 887 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move):
    the text now concludes `SRr' segs YGcfRehidePost.RZ_cf .. (fpostFbm ..)` (fpostFbm is at wle') and takes the entry
    premise `(length rp_os <= 4)%nat` (HOS4, after ck_frm0). So the three stretch statements CRT_A_AT_J / _U / _X
@@ -86,7 +87,7 @@
    THE STATEMENT. crt102_top is the text at image A': L := A_prog_listing, PA := PI_prog_A, PI := prh_img_A,
    ci := CfImg_A, cp := CfParams_preset, RL / fx / rc / SK the Section's, B ARx free (crt102_top_TfibA: B := TfibB,
    ARx free), at the instance the text's own comment names for its two string arguments (the image strings .str.10 /
-   .str.30): a_mod_at := CRT_MOD_AT_A, a_stamp := CRT_STAMP_A (Crt102Img.v :613-614, pa_val of the listing). The binary
+   .str.30): a_mod_at := CRT_MOD_AT_A, a_stamp := CRT_STAMP_A (Crt102Img.v :614-615, pa_val of the listing). The binary
    reads the two literals at those fixed addresses, so the text is true at them only (this walk's ruling,
    2026-10-29). crt102_top_of and the seams stay generic in a_mod_at / a_stamp: they pass them through.
 

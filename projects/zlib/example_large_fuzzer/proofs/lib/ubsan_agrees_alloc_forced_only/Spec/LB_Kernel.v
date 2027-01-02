@@ -1,5 +1,3 @@
-(* [comment removed for export] *)
-
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
@@ -127,7 +125,7 @@ Proof.
   -
     destruct SH as [SH _].
     rewrite Ersp in SH. assert (Er : r = Z_to_bv 64 req) by (inversion SH; reflexivity). subst r.
-    (* a worker TRIAL sem727: brk_model_next_grown now takes the two breaks page-aligned. *)
+    (* [brk_model_next_grown] takes the two breaks page-aligned. *)
     assert (Hal2 : pbrk mod 4096 = 0 /\ req mod 4096 = 0).
     { destruct Hpre as [(cur & Hph & Er)|(b & l & Hph & Hreg & Er)]; rewrite Hph in P.
       - destruct P as (Ecur & Ebrk' & Epbrk & Hreg).
@@ -237,7 +235,7 @@ Proof.
   assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
   { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
   assert (Hrf : region_free (vm_reserved h) aw nw = true).
-  { (* a worker TRIAL sem727 (finding 1): a reserved entry ends below start_brk or starts at or above
+  { (* a reserved entry ends below start_brk or starts at or above
        VLO, and start_brk + 4 pages <= VLO (KLV). *)
     apply region_free_intro. intros e9 sz9 He.
     pose proof (proj1 (kl_v _ _ _ HK)) as V1.
@@ -272,8 +270,8 @@ Lemma nstep_munmap_exact a len l0 mo rsp mo' evs :
   let h := m_vmmaps mo in let aw := Z_to_bv 64 a in let nw := Z_to_bv 64 (mmap_len l0) in
   0 < a -> a mod PGSZ = 0 -> 0 < l0 -> a + mmap_len l0 <= alloc_ceiling -> 0 < len < 2^64 -> mmap_len len = mmap_len l0 ->
   In (aw, nw) (vm_maps h) ->
-  (* a worker TRIAL sem727: + the disjoint ledger (APPENDED), as nstep_dec_munmap: removes
-     the range with maps_subtract, equal to map_remove for a whole entry of a disjoint list. *)
+  (* The step removes the range with [maps_subtract], which equals [map_remove] for a whole entry of a disjoint
+     list. *)
   dpw (vm_maps h) -> (forall e, In e (vm_maps h) -> (0 < bv_unsigned (snd e))%Z /\ (dhi e <= 2^64)%Z) ->
   nstep (NMunmap a len) mo rsp mo' evs ->
   vm_maps (m_vmmaps mo') = map_remove (vm_maps h) aw
@@ -289,7 +287,7 @@ Proof.
   assert (Hhas : map_has (vm_maps h) aw nw = true).
   { unfold map_has. apply existsb_exists. exists (aw, nw). split; [exact Hin|]. cbn [fst snd]. rewrite !bv_eqb_refl. reflexivity. }
   rewrite Hhas in Hst. destruct ws; [|discriminate]. destruct zs; [|discriminate]. destruct cs; [|discriminate]. destruct ci; [|discriminate].
-  (* a worker TRIAL sem727: the injected ENOMEM refusal is spurious (a success exists), so not a step. *)
+  (* The injected ENOMEM refusal is spurious (a success exists), so not a step. *)
   destruct (errno_ret_in munmap_errnos r) eqn:Herr.
   { destruct us; [|discriminate]. injection Hst as Emo. subst mo'. exfalso. apply Hns.
     assert (Hsys : bv_unsigned (in_sysno (pure_input 215 [Z_to_bv 64 a; Z_to_bv 64 len])) = 215%Z) by reflexivity.

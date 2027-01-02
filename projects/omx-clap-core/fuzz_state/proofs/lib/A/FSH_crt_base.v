@@ -17,7 +17,7 @@
    Port-from: cgif a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
    fl_from) and lib/A/ACid.v:57-118 (fl_baseX, fl_EX, fl_postX, fl_fromX0): the shape only; the content is crt's
    (FSH_Fn_crt.v) and the env layout is a Theorem Labs lane's crcs_extra (a working branch,
-   lib/A/FSH_check_reject_clean_starved.v:210-218). A new file: no licence lines (internal).
+   lib/A/FSH_check_reject_clean_starved.v:211-219). A new file: no licence lines (internal).
    rule 24: proves no function (kind: segment-walk interface of check_round_trip, build A), PORTED from
    a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip_*.v - the
    bespoke ASan proof of THIS function on the SAME fs.asan bytes (0x81a9c), Qed, Require closure 334 files with 0
@@ -796,7 +796,7 @@ Definition crt_INV_81fb8 : crt_inv :=
      awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
        (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a) /\
   (* what the loop body's two ASan shadow checks and its NUL test read (a Theorem Labs lane 05:0xZ): the text and output bytes
-     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2732), are disjoint, the
+     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2724), are disjoint, the
      text has no inner NUL (the released invariant's premise, check_round_trip_loops.v:806-809), and neither buffer
      overlaps a user-poisoned head, so the machine's shadow reads as `unpoison U3` does *)
   (exists pt kt, In (pt, kt) (ablocks B ly3 S3) /\ pt <= c_t cx /\ c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= pt + kt) /\

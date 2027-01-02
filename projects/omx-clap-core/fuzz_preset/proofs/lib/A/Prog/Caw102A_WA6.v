@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 218 of its 254 lines of code are new or changed and 490 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): segment WA6 (lane CawA102,
    a Theorem Labs lane), the epilogue and the return, from the cut CAW_PC_END (+300) to the text's float-form post.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
@@ -56,10 +58,10 @@
    forced by the batch text tcheck_as_written_specX (PRH_FnCheck.v c40cf3fdcd2a :832-902):
    - the run-word list DW is gone (the text's binder and prh_univ_closure's argument): the Section variable DW is
      removed, so the statement is caw_seg_WA6 (fx := fx) B SK CTX0 P. This is the only statement change.
-   - caw_pre now has 27 conjuncts (Caw102A_Base.v:230-257: the room counts sec_cnt / ccnt24 follow room_live_cf, :862-863,
+   - caw_pre now has 27 conjuncts (Caw102A_Base.v:232-259: the room counts sec_cnt / ccnt24 follow room_live_cf, :863-864,
      then the hull budget and HPOS) and is read BY NAME: the positional destruct of caw_pre is replaced by the base's
      projection caw_pre_fpre (the one part this segment reads, fpre's afn_pre_x).
-   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :879-888): this segment does not read the arms (the
+   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :880-889): this segment does not read the arms (the
      post body Qb is the statement's premise at a0 = r; the top builds it from the cut's arm, caw_dead included), so its
      destruct of the cut, whose top-level conjuncts are unchanged, skips the arm as before.
    Unchanged: this segment reads only the carry's float state, journal, kept / saved registers and sp, fpre's

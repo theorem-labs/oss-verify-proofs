@@ -19,6 +19,8 @@
    PST := [], RP := RP_AR (Section cAR); pb_relay_finish_fr / _fr_tfib are unchanged. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_relay_finish.v, with its module paths and module names changed; 2648 of its 2780 lines of code are new or changed and 4211 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* Step-2 re-fit for the free / realloc re-hiding move (row AL4 + its HULL row, the table, the internal file OWNERS.tsv),
    written against lib/A/PRH_FnAlloc.v blob 5f50b300eb2c and the keep twins (YGcallRkKeep, YGcfInstReallocKKeep). The text is the
    primed tfuzz_realloc_specX (SRr' segs RZ_cf, post fpostmR at
@@ -128,6 +130,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the head read (B' 0x85fd4-0x86030): eight lbu of the head bytes recombined by slli / or are the head word
    (.wip:54-170, unchanged) ---- *)
 Definition hdr_b (x : nat) (s : Z) : sv := SExt false 8 (SAlu ALU_SRL (SOff x 0) (SLit s)).
@@ -743,7 +747,7 @@ Lemma rb_pst_obj : forall o a, In o (O_g_most :: rb_wobjs) -> VAL o <= a < VAL o
 Proof.
 intros o a Ho Ha. unfold rb_wobjs in Ho. cbn [In] in Ho.
 destruct Ho as [<- | [<- | [<- | [<- | [<- | [<- | []]]]]]]; revert Ha; rb_lits; intros Ha; unfold prh_pst; rb_lits;
-  repeat first [ apply Exists_cons_hd; unfold in_zr; cbn [fst snd]; lia | apply Exists_cons_tl ].
+  repeat first [ apply Exists_cons_hd; unfold in_zr; cbn [fst snd]; (clear - Ha; lia) | apply Exists_cons_tl ].
 Qed.
 Lemma rb_obj_pst : forall a, rb_obj_byte a -> Exists (in_zr a) PST.
 Proof.
@@ -1240,7 +1244,8 @@ split.
       pose proof HEI as HEI'. unfold img_env in HEI'.
       rewrite !HEI' by assumption.
       change (2 ^ 4) with 16. rewrite !Z.pow_0_r, !Z.mod_1_r.
-      repeat match goal with |- _ /\ _ => split end; try lia; try reflexivity; try exact I.
+      repeat match goal with |- _ /\ _ => split end; try (clear - Rsp Hal16 Hb4096 Hk C1 Hbceil Hp16 Hn; lia); try
+      reflexivity; try exact I.
     * exact I.
     * cbn [rb_facts f_alias]. exact (B_alias_hints_ok E HEI).
 - unfold sh_ok, rb_SH0. apply Forall_nil.

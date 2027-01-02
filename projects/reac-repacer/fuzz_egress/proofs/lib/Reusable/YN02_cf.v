@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run_segments lift (RomStableK, sys_rob in node_ok); the hint-taking mmap refusability and linux_place_is placement; the brk arithmetic of the revision's kernel; the mprotect vDSO gate through both layers; the revised munmap refusal and allocation mark; the place_declined_b premise of the mmap decline threaded to its callers). *)
@@ -122,7 +122,7 @@ split.
          match and the step is arithmetic rather than a rewrite. Both roundings are EXACT here,
          so brk_grow_bytes is PGSZ * npages. `page_round_up_Z_aligned` is a four-way homonym;
          YN02_cf imports YK02 and neither YK10 nor Checks.Placement, so it resolves to
-         common/Reusable/YK02.v:391-392's equation. The two-premise `apply ...; [lia|...]` shape is YP0n.v:1469-1472's.
+         common/Reusable/YK02.v's equation. The two-premise `apply ...; [lia|...]` shape is YP0n.v:1469-1472's.
          KERNEL-VERIFIED in reac-pw/fuzz_qdisc by a build-cluster round (exit 0). *)
       assert (Hrb : page_round_up_Z (bv_unsigned (vm_brk (m_vmmaps model)))
                     = bv_unsigned (vm_brk (m_vmmaps model)))

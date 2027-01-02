@@ -1,0 +1,6 @@
+repo: https://github.com/ada-url/ada#e67544784e8df244a7d999f7423bc8680b9ccdca
+primary_contact: yagiz@nizipli.com
+homepage: https://ada-url.github.io/ada
+language: c++
+sanitizers: [address, undefined]
+fuzz_targets: [ada_c, can_parse, idna, max_length, parse, serializers, simple_absolute, unicode, url_search_params]

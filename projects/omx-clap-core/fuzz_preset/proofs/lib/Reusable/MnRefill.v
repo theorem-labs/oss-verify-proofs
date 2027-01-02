@@ -2,6 +2,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10-29 (p102 row N9-MNARM; task MEMNORM): statements (the contract definitions and two closed lemmas).
    rule 24: no function proved (kind: statements - the memnorm-keeping twin of the Allocate miss arms' REFILL
    callee, SizeClassAllocator64LocalCache::Refill at ag_refill).
@@ -13,7 +14,7 @@
    windows do (CLrefillR's three routes: the uninit step YFkv / YFhn.refill_leaf_init, the inited B2 leaves YFkt /
    YFkz over YFko.WINR, the B3 leaves CLrefillB3.LEAF_std over YFkn's MEQ and YFkm.XC_owned).
 
-   WHAT, as ErrnoG.v:397-496 states the errno add-on of the same field (and in its order):
+   WHAT, as ErrnoG.v:398-497 states the errno add-on of the same field (and in its order):
    - [rleaf_em]: ErrnoG.rleaf_e with `memnorm mem -> memnorm mem'` right after errno, inside the same existential;
    - [amm_refill_t]: AIfaceM.if_refill over rleaf_em (ErrnoG.ame_refill_t's premises, byte for byte);
    - [amm_refill_e]: amm_refill_t gives ErrnoG.ame_refill_t (drop the keep; Qed);

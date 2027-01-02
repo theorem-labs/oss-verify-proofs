@@ -8,6 +8,7 @@
    cell and offset below is decode's own. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_decode/lib/A/DecodeCallocWrap.v (donor image sha256 5973b76807d8), with its module paths changed, names decodesegs0 -> tfibsegs and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The middle of the calloc walk of image A: from the wrapper's first call (lib/A/DecodeCallocSeed.v's at_C1,
    pc 0x5239c) to the call of __asan::asan_calloc at 0x524a4, whose target 0x31bd4 the reached state sits at.
 
@@ -405,7 +406,7 @@ intros E m m' rs Heq. apply Forall_forall. intros r _. split.
 Qed.
 End d.
 
-(* [jafter_call2] of lib/Reusable/YI04.v:1649 for this walk's three-region state: the state after a call keeps
+(* [jafter_call2] of lib/Reusable/YI04.v:1653 for this walk's three-region state: the state after a call keeps
    the two image cells and the part of the wrapper's frame above [stklo], which is what the callee did not
    write.  The [Forall region_kept] premise is left as a goal, as jafter_call2 leaves it. *)
 Ltac dcall3 HS k regs2 mem2 HP stklo HS2 :=

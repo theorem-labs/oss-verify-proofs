@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: freed_cf appends only a quarantined chunk (ck_n <= kQuarantineMax); FREEG gains the recycle disjunct (recycle_chunk_cq); free_cf_gen / free_cf_room_inv / free_cf_fifo cover it. freed_cf and FREEG statements changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's event-free allocator instance (suffix cf), the ROOM FACTS that
    a Theorem Labs lane's lib/Spec/PresetRoom.v (P8 part C) asks of the instance's state.
    PresetRoom.v is not on this branch, so its definitions are copied VERBATIM into the module PresetRoom below
@@ -49,7 +50,7 @@ Definition room_of_cf (s : astate) : PresetRoom.room_state :=
 
 (* The room invariant: cgif's qtight (YG01.v:231-232), thread part <= Q_CACHE, global part <= Q_MAX, and
    every chunk marked quarantined accounted in the queue. Wf_cf does not imply it; acall_pre_cf carries it
-   (qmeter_cf, YG0ncf.v:156). *)
+   (qmeter_cf, YG0ncf.v:445). *)
 Definition room_inv_cf (s : astate) : Prop := qtight s.
 
 Lemma room_inv_cf_init : room_inv_cf init_state.
@@ -74,7 +75,7 @@ Lemma quar_fifo_cf_init : quar_fifo_cf [] init_state.
 Proof. exists []. reflexivity. Qed.
 
 (* ================================================================ the two links to PresetRoom.fifo_ok *)
-(* LINK 1. q_items (YG01.v:210) walks the thread's batches then the global ones; q_fifo walks them oldest
+(* LINK 1. q_items (YG01.v:318) walks the thread's batches then the global ones; q_fifo walks them oldest
    first, the global ones then the thread's. Both are a flat_map of the same two lists, so the accounted
    sizes of one are a permutation of the other's. No premise: it is an identity of the two definitions. *)
 Lemma q_fifo_perm_items_cf : forall s, Permutation.Permutation (map ck_n (q_fifo s)) (map ck_n (q_items s)).
@@ -382,7 +383,7 @@ Proof.
     rewrite H, sptr_eqb_refl in E. discriminate.
 Qed.
 
-(* qc_push (YG00.v:430-437): the pushed chunk lands last, the byte count stays the batches' sum, and at most
+(* qc_push (YG00.v:439-446): the pushed chunk lands last, the byte count stays the batches' sum, and at most
    one batch is added *)
 Lemma qc_push_items : forall q k nb, (nb = None -> need_new_batch q = false) ->
   flat_map b_items (qc_list (qc_push q k nb)) = flat_map b_items (qc_list q) ++ [k].

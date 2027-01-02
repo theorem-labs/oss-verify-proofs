@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(** * OKR.HaltsOkr — example_dict_fuzzer halts with status 0 or 2 (twin of [HaltsFO] with an exit set)
+(** * HaltsOkr — example_dict_fuzzer halts with status 0 or 2 ([HaltsFO] with an exit set)
 
     [HaltsFO] proves the forced-only halting core of a build with any exit status.  Here the same walk is
     taken under the node predicate [ExitsIn.nsafe_in okr_code]: the program tree is safe for it because it is
@@ -10,13 +10,16 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv Image.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState
+  Frame Exec ITree Nodes RegsEquiv Image.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import MustExitTree.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Lib Require Import ITreeFO RegsEquivFO MustExitTreeFO.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit Require Import TopLevel Obligations.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import Prog ModelInv ProgDet.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require ProgDetIface ProgNoEnomem.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.ITreeFO
+  asan_agrees_alloc_forced_only.Lib.RegsEquivFO plain_halts_any_exit.Lib.MustExitTreeFO.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only Require Import TopLevel Obligations.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prog ModelInv
+  ProgDet.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require ProgDetIface ProgNoEnomem.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require Import FOCore.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit Require Import HaltsFO.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts Require Import ExitsIn ProgExits.

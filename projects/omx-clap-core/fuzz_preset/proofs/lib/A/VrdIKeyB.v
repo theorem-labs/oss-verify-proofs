@@ -79,6 +79,8 @@ Open Scope Z_scope.
 
 (* ---- THE MODEL SIDE, pure: what vk_kont does at the colon test. No Section variable is used here. ---- *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the colon is not white space, so PjGrammar.skip stops at it *)
 Lemma vkb_skip_colon : forall r, PjGrammar.skip (58 :: r) = 58 :: r.
 Proof. intros r. reflexivity. Qed.
@@ -1878,5 +1880,3 @@ Proof.
 Qed.
 
 End KB.
-
-Print Assumptions vrd_ikey_okG.

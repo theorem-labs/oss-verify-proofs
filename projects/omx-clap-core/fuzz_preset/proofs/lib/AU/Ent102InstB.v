@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102 pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b): THE VACUITY
    GUARD of the walk of LLVMFuzzerTestOneInput, the twin of lib/A/Ent102InstA.v for the record of image facts ec_img
@@ -143,15 +145,15 @@ Qed.
 
 (* ---------------------------------------------------------------------- *)
 (* 1. The image values of the instance that have no generated name on this branch. *)
-(* the empty payload: symbol oft_aligned_copy.empty of twin c90d4fa5; = lib/AU/PresetCfnB.v:196 A_EMPTY (blob
+(* the empty payload: symbol oft_aligned_copy.empty of twin c90d4fa5; = lib/AU/PresetCfnB.v:197 A_EMPTY (blob
    773e6d0f6c59, MEASURED) *)
 Definition ia_empty : Z := 0x5ddd60.
 (* check_round_trip's two literals: lib/A/Prog/Crt102Img.v CRT_MOD_AT_B / CRT_STAMP_B (a working branch,
    blob 10b5850baf33, :1024-1025) = VAL (A_OBJ 2) + the listing's PAddHi payloads 0x110c0 / 0x11380 *)
 Definition ia_mod_at : Z := B_prog_val (A_OBJ 2) + 0x110c0.
 Definition ia_stamp : Z := B_prog_val (A_OBJ 2) + 0x11380.
-(* the musl stdio half of PINV and its bytes: the text of lib/AU/PresetCfnB.v:298-299 (pinv_stdio) and :306-307
-   (stdio_img), blob 773e6d0f6c59, with its section-1 constants (:204-207: A_THREADED 0x5fe9c1, A_NEED_LOCKS 0x5fe9c3,
+(* the musl stdio half of PINV and its bytes: the text of lib/AU/PresetCfnB.v:299-300 (pinv_stdio) and :307-308
+   (stdio_img), blob 773e6d0f6c59, with its section-1 constants (:205-208: A_THREADED 0x5fe9c1, A_NEED_LOCKS 0x5fe9c3,
    A_OFL_LOCK 0x5fee20, A_OFL_HEAD 0x5fee28, MEASURED on twin c90d4fa5) written in. *)
 Definition ia_sio (rd : reader) : Prop :=
   rd 0x5fe9c1 = Some 0 /\ rd 0x5fe9c3 = Some 0 /\ rd32 rd 0x5fee20 0 /\ rd64 rd 0x5fee28 0.
@@ -168,7 +170,7 @@ destruct Ha as [H|[H|[H|H]]].
 - apply Exists_cons_tl. apply Exists_cons_tl. apply Exists_cons_tl. apply Exists_cons_hd. unfold in_zr. cbn [fst snd]. lia.
 Qed.
 (* the half of kept_img (PRH_Base.v blob 3004a98fe2d9 :1020-1023) that reads the image and not B, at PI_prog_B's
-   pa_lo / pa_hi (= IMG_LO_B / IMG_TOP_B, PAImg_prog.v:407) *)
+   pa_lo / pa_hi (= IMG_LO_B / IMG_TOP_B, PAImg_prog.v:410) *)
 Definition ia_lit_ro (p n : Z) : Prop :=
   IMG_LO_B + 64 <= p /\ p + n + 64 <= IMG_TOP_B /\
   (forall a, p <= a < p + n -> in_roP rsegs B_prog_relro_lo B_prog_relro_hi a).

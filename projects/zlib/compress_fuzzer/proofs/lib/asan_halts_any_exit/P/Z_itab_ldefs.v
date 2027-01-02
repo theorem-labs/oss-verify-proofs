@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: module paths and numbers changed for zlib/compress_fuzzer. *)
-(* reloc_lits: moved to the unpatched link *)
+(* Modified by Theorem Labs, 2027-01: 4 lemmas that no proof uses are taken out; comments are brought up to date. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -40,18 +40,6 @@ Definition ITLg (X : itx) (root max : Z) (pc : Z) (q : lscr) (a0v : word) (cnt w
     /\ ITM X (it_flags X j1 j2) cnt ofs wk tb m.
 Definition ITL (X : itx) (root max : Z) (pc : Z) (q : lscr) (cnt wk tb : arr) : machine_state -> Prop :=
   ITLg X root max pc q (wz (tx_match X)) cnt wk tb.
-
-Lemma ITL_intro : forall X root max pc cnt wk tb j1 j2 ofs
-    x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m,
-  x2 = wz (bv_unsigned (tx_sp X) + -192) -> x3 = tx_gp X -> x4 = tx_tp X -> x5 = wz max ->
-  x11 = wz (tx_lensA X) -> x10 = wz (tx_match X) -> x13 = wz (il_As (tx_L X) + 160) -> x14 = wz (tx_bitsA X) ->
-  x15 = wz (il_As (tx_L X) + 808) -> x17 = wz root -> x18 = wz 1 -> x19 = wz (-1) -> x20 = wz (2 ^ root - 1) ->
-  x21 = wz (bv_unsigned (tx_sp X) + -136) -> x28 = wz (tx_extraA X) -> x7 = wz (tx_baseA X) -> F = tx_F X -> fc = tx_fc X ->
-  ITM X (it_flags X j1 j2) cnt ofs wk tb m ->
-  ITL X root max pc (mkLS x1 x6 x12 x8 x9 x29 x16 x22 x23 x24 x25 x26 x27 x30 x31) cnt wk tb
-      (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
-          F (wz pc) fc None m (seg_rom psegs)).
-Proof. intros. subst. unfold ITL, ITLg. do 4 eexists. split; [reflexivity| eassumption]. Qed.
 
 Lemma it_saved_bound : forall X m, rw_cells psegs m (bv_unsigned (tx_sp X) + -104) (it_saved X) ->
   104 <= bv_unsigned (tx_sp X) /\ bv_unsigned (tx_sp X) <= 2 ^ 64.
@@ -143,24 +131,11 @@ Proof.
   rewrite Z.mod_add by lia. rewrite Z.mod_small by lia. lia.
 Qed.
 
-Lemma addw_small : forall a c, - 2147483648 <= a + c < 2147483648 -> bv_swrap 32 (a + c) = a + c.
-Proof. intros. apply bv_swrap32_id. change (2^31) with 2147483648. lia. Qed.
-
-
-
-
 Lemma addw_neg : forall a c, 0 < c <= 2 ^ 62 -> - 2 ^ 31 <= a - c < 2 ^ 31 ->
   bv_swrap 32 (a + Z.land (- c) 18446744073709551615) = a - c.
 Proof.
   intros a c Hc Ha. rewrite land_ones64_neg by lia. apply (swrap32_sub a c); lia.
 Qed.
-
-Lemma add_neg_wz : forall a c, 0 < c <= 2 ^ 62 -> wz (a + Z.land (- c) 18446744073709551615) = wz (a - c).
-Proof.
-  intros a c Hc. rewrite land_ones64_neg by lia. apply Z_to_bv_eqm.
-  replace (a + (- c + 2 ^ 64)) with ((a - c) + 1 * 2 ^ 64) by lia. rewrite Z.mod_add by lia. reflexivity.
-Qed.
-
 
 Lemma u32arr_store_ok_part : forall m A ws (i k : Z) (j : nat) a,
   u32arr psegs m A ws -> 0 <= i < Z.of_nat (length ws) -> 0 <= k -> k + Z.of_nat j <= 4 -> a = wa (A + 4 * i + k) ->
@@ -215,14 +190,6 @@ Proof. intros. subst. unfold ITLg. do 4 eexists. split; [reflexivity| eassumptio
 Ltac itlg_close :=
   eapply ITLg_intro'; [cbn [l1 l6 l7 l8 l9 l10 l16 l22 l23 l24 l25 l26 l27 l30 l31]; treg ..| itm_close].
 
-
-
-Lemma le2_sx16_add : forall v d, 0 <= v < 65536 -> le2 (wz (bv_unsigned (sx16 (wz v)) + d)) = le2 (wz (wrap16 (v + d))).
-Proof.
-  intros v d Hv. apply le2_wz_mod. unfold sx16. rewrite !Z_to_bv_unsigned. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.
-  unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul].
-  change (65536 / 2) with 32768. change (2^16) with 65536. change (2^64) with 18446744073709551616. Z.div_mod_to_equations. lia.
-Qed.
 Lemma le2_swrap16_add : forall v d, 0 <= v < 65536 -> le2 (wz (bv_swrap 16 v + d)) = le2 (wz (wrap16 (v + d))).
 Proof.
   intros v d Hv. apply le2_wz_mod. rewrite Z_to_bv_unsigned. unfold wrap16. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia.
@@ -299,4 +266,3 @@ Proof.
   - rewrite Z.eqb_refl, Z.land_m1_l. lia.
   - replace (low =? 4294967295) with false by (symmetry; apply Z.eqb_neq; lia). rewrite land_ones64 by lia. tauto.
 Qed.
-

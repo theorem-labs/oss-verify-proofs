@@ -2,10 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the hand-off tables computed for each CONFIG_RSEQ value over the launch input ProcInput, in place of the recorded literals). *)
+(* Modified by Theorem Labs, 2026-12: the comment below names gc_one, which computes the tables. *)
 (* LPS 75d69e00: THE HAND-OFF TABLE IS COMPUTED, ONE PER CONFIG_RSEQ
    VALUE.  [kb_rseq] is free under [Run.valid_input] ([Run.recorded_kernel], Run.v:4575-4581), so the
    start-up runs from [asan_a_init 0] or [asan_a_init 1].  The recorded [HS_asan_0 .. HS_asan_3000]
-   literals, collected over one older initial state, are replaced by the tables [StartupCoGen.gc_go]
+   literals, collected over one older initial state, are replaced by the tables [StartupCoGen.gc_one]
    computes from each start state ([StartupGenAsan0], [StartupGenAsan1]); [AsanStartupCert] re-checks
    them, so nothing here is trusted.  [b] is the run's flag. *)
 From Stdlib Require Import ZArith List Bool.

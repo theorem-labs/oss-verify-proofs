@@ -2,15 +2,13 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_codec Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import
-  YK11 YM05 YO0d YO0f YO09 YP09 YH02 YI5b YI5c YL0g YL0s YM02 YO05 YO06.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import AllocSlots Contract FrameAPI ZAllocator AgreeFrame AgreeShape ZTraceSpec.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require AllocRoom.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09 YH02 YI5b YI5c
+  YL0g YL0s YM02 YO05 YO06.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import AllocSlots Contract FrameAPI ZAllocator AgreeFrame
+  AgreeShape ZTraceSpec.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require AllocRoom SlotAgree Contract.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Prog Require CodecSlot LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require SlotAgree.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require AgreeZlib.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Contract.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require FrameAPI ZAllocator.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require AgreeZlib FrameAPI ZAllocator.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Prog Require CodecSlotCF LLVMFuzzerTestOneInput_c.
 Import ListNotations.
 Open Scope Z_scope.

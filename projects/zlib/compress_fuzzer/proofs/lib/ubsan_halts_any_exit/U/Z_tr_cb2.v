@@ -19,6 +19,12 @@ Import ListNotations.
 Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 
+(* lia case-splits on every disjunctive arithmetic fact in the context (x <> y, A \/ B, A -> B):
+   k such facts cost up to 2^k linear problems per lia call, and the steps below call lia hundreds
+   of times. Branch facts are cleared once their branch is decided, implications are specialised,
+   and the Z disequalities are dropped before the long store sequences. *)
+Local Ltac drop_neq := repeat match goal with H : ~ (@eq Z _ _) |- _ => clear H end.
+
 Definition cb_S2_post (L : dlay) (s : deflate_state) (LT DT sx : Z) (PB : arr) (PD BB BV BV0 : Z) (dist lc code : Z)
     (ra sp gp tp s11 : word) (F : bvmap 5 word) (fc : bv 32) (m : mem) : machine_state -> Prop :=
   fun ms' => exists s6 s7 s8 s9 s10 w m',
@@ -56,7 +62,7 @@ Proof.
     rewrite ?(zx16_small l), ?(unsigned_wz_pos l) by lia.
     zstep. br_cases K6; [exfalso; rewrite (zx16_small V) in K6 by lia; rewrite (unsigned_wz_pos V) in K6 by lia;
       rewrite (a5_nz V BV) in K6 by lia; rewrite (unsigned_wz_pos 1) in K6 by lia; rewrite (unsigned_wz_pos 0) in K6 by lia; lia |].
-    ubn K6. zs2. zs2. zs2. sb_or w LO BB ltac:(rewrite lo16_sx16; exact HBB).
+    ubn K6. clear K6. zs2. zs2. zs2. sb_or w LO BB ltac:(rewrite lo16_sx16; exact HBB).
     zs2. zs2.
     apply evt_done. unfold cb_S2_post, sbF_PB, sbF_PD, sbF_BB, sbF_BV.
     rewrite (zx16_small l) in K5 by lia. rewrite (unsigned_wz_pos l) in K5 by lia.
@@ -70,13 +76,16 @@ Proof.
     rewrite (signed_wz BV) in K5 by lia. rewrite (signed_wz (16 - l)) in K5 by lia.
     zstep. br_cases K7; [exfalso; rewrite (zx16_small V) in K7 by lia; rewrite (unsigned_wz_pos V) in K7 by lia;
       rewrite (a5_nz V BV) in K7 by lia; rewrite (unsigned_wz_pos 1) in K7 by lia; rewrite (unsigned_wz_pos 0) in K7 by lia; lia |].
-    ubn K7. zs2. zs2. zs2. zs2. zs2. sb_or w LO BB ltac:(rewrite lo16_sx16; exact HBB).
+    ubn K7. clear K7. specialize (ROOM ltac:(lia)).
+    zs2. zs2. zs2. zs2. zs2. sb_or w LO BB ltac:(rewrite lo16_sx16; exact HBB).
     zs2. zs2. zs2. zs2. zstep. br_cases K8; [exfalso; lia |]. ubn K8. zs2. zs2. zs2.
     zg (dl_Ab L) (dl_Ab L + PD) K9. zb K10.
     rewrite ?(zx16_small V), ?(unsigned_wz_pos V) in LO by lia.
+    drop_neq.
     sbf_b0 L Gpend PB PD (nbv BB BV V) LO.
     zs2. zs2. rd_c2 GD 55%nat 1. zs. zs2. zs2. zs2.
     zb K11. zs2. zs2. zs2. zg (dl_Ab L) (dl_Ab L + (PD + 1)) K12. zb K13.
+    drop_neq.
     pb_store Gpend (arr_set PB PD (wrap8 (Z.land (nbv BB BV V) 255))) 65536 (dl_Ab L) (PD + 1) (wrap8 (Z.shiftr (wrap16 (nbv BB BV V)) 8)) ltac:(apply hi8_lo16; exact LO).
     zs2. zs2. zs2. zs2. eqself. zs2. zb K15. zs2. assert (0 <= 16 - BV < 32) by lia. assert (0 <= V < 2^16) by lia. rewrite srlw_val16; [ | rewrite (zx16_small V), (unsigned_wz_pos V) by lia; lia | lia ].
     zs2. zs2. zs2. zs2.
@@ -157,7 +166,7 @@ Proof.
     zstep. br_cases K5.
     +
       assert (HV : Z.land (lc - arr_get base_length_a code) 65535 = lc - arr_get base_length_a code) by (pose proof (Z.land_ones (lc - arr_get base_length_a code) 16 ltac:(lia)) as LO16; replace (2^16-1) with 65535 in LO16 by lia; rewrite Z.mod_small in LO16 by lia; exact LO16).
-      zstep. br_cases K6; [exfalso; rewrite HV in K6; rewrite (a5_nz (lc - arr_get base_length_a code) BV) in K6 by lia; rewrite (unsigned_wz_pos 1) in K6 by lia; rewrite (unsigned_wz_pos 0) in K6 by lia; lia |]. ubn K6.
+      zstep. br_cases K6; [exfalso; rewrite HV in K6; rewrite (a5_nz (lc - arr_get base_length_a code) BV) in K6 by lia; rewrite (unsigned_wz_pos 1) in K6 by lia; rewrite (unsigned_wz_pos 0) in K6 by lia; lia |]. ubn K6. clear K6.
       zs2. zs2. zs2. zs2. zs2. sb_or w1 LO BB ltac:(exact HBB). zb K7.
       zs2.
       assert (HXt : (8 <=? code) && (code <=? 27) = true).
@@ -174,14 +183,23 @@ Proof.
       split; [try (rewrite ?(zx16_small (lc - arr_get base_length_a code)), ?(unsigned_wz_pos (lc - arr_get base_length_a code)) by lia); close_EM GA GD Gpend|]. rewrite ?(zx16_small (lc - arr_get base_length_a code)), ?(unsigned_wz_pos (lc - arr_get base_length_a code)) in LO by lia. rewrite <- EV in LO. exact LO.
     +
       assert (HV : Z.land (lc - arr_get base_length_a code) 65535 = lc - arr_get base_length_a code) by (pose proof (Z.land_ones (lc - arr_get base_length_a code) 16 ltac:(lia)) as LO16; replace (2^16-1) with 65535 in LO16 by lia; rewrite Z.mod_small in LO16 by lia; exact LO16).
-      zstep. br_cases K6; [exfalso; rewrite HV in K6; rewrite (a5_nz (lc - arr_get base_length_a code) BV) in K6 by lia; rewrite (unsigned_wz_pos 1) in K6 by lia; rewrite (unsigned_wz_pos 0) in K6 by lia; lia |]. ubn K6.
+      zstep. br_cases K6; [exfalso; rewrite HV in K6; rewrite (a5_nz (lc - arr_get base_length_a code) BV) in K6 by lia; rewrite (unsigned_wz_pos 1) in K6 by lia; rewrite (unsigned_wz_pos 0) in K6 by lia; lia |]. ubn K6. clear K6.
+      assert (ROOM' : PD + 2 <= 65536).
+      { apply ROOM; [| lia].
+        destruct (Z.lt_ge_cases code 28) as [Hc|Hc].
+        - rewrite (unsigned_wz_neg (code + -28)) in K1 by lia. rewrite (unsigned_wz_neg (-20)) in K1 by lia.
+          apply Bool.andb_true_iff. split; apply Z.leb_le; lia.
+        - rewrite (unsigned_wz_pos (code + -28)) in K1 by lia. rewrite (unsigned_wz_neg (-20)) in K1 by lia. exfalso. lia. }
+      clear ROOM.
       zs2. zs2. zs2. zs2. sb_or w1 LO BB ltac:(exact HBB).
       zs2. zs2. zs2. zs2. zstep. br_cases K7; [exfalso; lia |]. ubn K7. zs2. zs2. zs2.
       zg (dl_Ab L) (dl_Ab L + PD) K8. zb K9.
       rewrite <- EV in LO.
+      drop_neq.
       sbf_b0 L Gpend PB PD (nbv BB BV V) LO.
       zs2. zs2. rd_c2 GD 55%nat 1. zs. zs2. zs2. zs2.
       zb K10. zs2. zs2. zs2. zg (dl_Ab L) (dl_Ab L + (PD + 1)) K11. zb K12.
+      drop_neq.
       pb_store Gpend (arr_set PB PD (wrap8 (Z.land (nbv BB BV V) 255))) 65536 (dl_Ab L) (PD + 1) (wrap8 (Z.shiftr (wrap16 (nbv BB BV V)) 8)) ltac:(apply hi8_lo16; exact LO).
       zs2. zs2.
       zs2. zs2. eqself. zs2. zb K13. zs2.

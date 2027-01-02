@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma empty_cells_init, which no proof uses, is taken out; the faster lia of
+   WalkLia.v is loaded. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
@@ -15,6 +17,7 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.S
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.Spec Require Import Malloc Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PlainU0 Require Import RunDraw.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import WalkLia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -234,9 +237,6 @@ Section InitFacts.
 
   Lemma dso_cell_init : rw_cells psegs m 0x2d410 [C8 (Z_to_bv 64 0x2d410)].
   Proof. pimg_chunk0 NONE m 0x2d410 [C8 (Z_to_bv 64 0x2d410)] H. exact H. Qed.
-
-  Lemma empty_cells_init : rw_cells psegs m PEMPTY [CB 16 (repeat (Z_to_bv 8 0) 16)].
-  Proof. unfold PEMPTY. pimg_chunk0 NONE m 0x3d680 [CB 16 (repeat (Z_to_bv 8 0) 16)] H. exact H. Qed.
 
   Lemma stderr_file0_init : stderr_file0 m.
   Proof.

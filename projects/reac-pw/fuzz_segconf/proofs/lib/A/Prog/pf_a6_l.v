@@ -38,8 +38,9 @@
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 90 of its 127 lines of code are new or changed and 416 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): the LONG walk of segment A6 of reac_segconf_parse_file's walk,
-   `pf_a6_long : forall n, H_REF3 B n -> H_LONG B n` (lib/A/Prog/pf_pieces.v:415-445; S_A6 :736-739).
+   `pf_a6_long : forall n, H_REF3 B n -> H_LONG B n` (lib/A/Prog/pf_pieces.v:415-445; S_A6 :740-742).
    Segment A6's proof (its LONG walk), 2026-10-30. pf_a6_r.v proves H_REF3 (the refuse call at 0x87e74) and
    pf_a6.v composes pf_a6_holds : S_A6 B from both.
 

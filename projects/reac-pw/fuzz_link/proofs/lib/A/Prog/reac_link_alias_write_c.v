@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac_link_alias_write (reac_link_alias.c:121-149) on image A (fuzz_link.asan 0x88f54, 1252 bytes; listing
    (internal path) (internal record, sha256 0b8d5e317aa8)): the library sets one
    netdev's interface alias over rtnetlink; an empty alias removes it. a0 = name, a1 = alias. The plain contract is
@@ -40,7 +43,7 @@
    - the journal, gp/tp, ret_ok, the window (apre): the frame stores +0x04..+0x2c in [sp - 96, sp); +0x4d0 ret.
    - K = 96 + 16 + NL_TALK_AK = 8560: the frame, the realignment slack of +0x34, nl_talk's 8448 (nl_talk_c.v), the
      deepest callee window. The others: fuzz_if_nametoindex 8272, wrapper_strlen ESTACK (link's
-     lib/A/Rt/RtString.v:74-84 astrlen_realizes, `PRE (ESTACK)`), checked_memset, checked_memcpy, frame_alloc_3,
+     lib/A/Rt/RtString.v:75-85 astrlen_realizes, `PRE (ESTACK)`), checked_memset, checked_memcpy, frame_alloc_3,
      meta_fill_f5 ESTACK. The plain K (16928) does not carry over.
    - SIDE = [(3, 1); (9, 1)]: the own class-3 frame, then nl_talk's class-9 frame while it is live. EV = 0.
    - `astr_arg m name nm`; for `nm = Some s`: `achk m name (|s| + 1)`, `|s| + 1 < 2 ^ 32` and the TAIL (every byte

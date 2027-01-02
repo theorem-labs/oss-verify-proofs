@@ -1,0 +1,27 @@
+# The seconds of each test of this package's targets, which gen.py's split reads: <id><TAB><seconds>, the id as pytest names it from the target's working folder.
+dev/licence/test_made_from.py::BuildRecordCounts::test_a_count_of_files_with_anthropic_s_lines_that_is_not_the_tree_s_fails	0.21
+dev/licence/test_made_from.py::CheckC2::test_c2_compared_rows_only_exits_3	0.40
+dev/licence/test_made_from.py::CheckC2::test_c2_difference_in_both_kinds_of_rows_exits_1	0.39
+dev/licence/test_made_from.py::CheckC2::test_c2_made_from_path_decided_written_here_exits_1	0.40
+dev/licence/test_made_from.py::CheckC2::test_c2_missing_input_exits_4	0.58
+dev/licence/test_made_from.py::CheckC2::test_c2_new_file_decided_made_from_exits_1	0.50
+dev/licence/test_made_from.py::CheckC2::test_c2_refused_unit_file_exits_4	0.43
+dev/licence/test_made_from.py::CheckC2::test_c2_run_that_fails_exits_2	0.53
+dev/licence/test_made_from.py::Differs::test_applied_file_no_longer_applied	0.43
+dev/licence/test_made_from.py::LeftBare::test_left_bare_declaration_taken_away	0.56
+dev/licence/test_made_from.py::LeftBare::test_left_bare_file_matches_and_keeps_no_licence_lines	0.87
+dev/licence/test_made_from.py::Measure::test_block_share_run_and_borderline_at_their_thresholds	0.72
+dev/licence/test_made_from.py::Measure::test_short_lines_and_a_reordered_block_name_the_closer_source	0.14
+dev/licence/test_made_from.py::NamedOrigin::test_case_1_derive_y_names_its_origin_over_a_better_copy	0.21
+dev/licence/test_made_from.py::NamedOrigin::test_case_7_an_origin_with_the_mit_tag_names_none	0.14
+dev/licence/test_made_from.py::Record::test_record_refusal_back	0.52
+dev/licence/test_made_from.py::Record::test_record_refusal_unwritten	0.27
+dev/licence/test_made_from.py::RemovedWords::test_a_line_with_a_refused_word_that_a_file_would_take_is_refused_and_named	1.40
+dev/licence/test_made_from.py::RemovedWords::test_a_made_from_line_with_a_refused_word_is_refused	0.32
+dev/licence/test_made_from.py::UnitFile::test_unit_file_changed_fixed_block_line	0.49
+dev/licence/test_made_from.py::UnitFile::test_unit_file_def	0.41
+dev/licence/test_made_from.py::Writes::test_apply_copies_a_multi_line_source_comment_whole	0.01
+dev/licence/test_made_from.py::Writes::test_code_check_on_an_mit_tag_write	0.02
+dev/licence/test_made_from.py::overhead	12.90
+dev/licence/test_random_units.py::RandomUnits::test_random_units	11.46
+dev/licence/test_random_units.py::overhead	6.56

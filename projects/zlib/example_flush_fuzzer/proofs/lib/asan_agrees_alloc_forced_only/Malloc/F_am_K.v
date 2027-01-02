@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma le8_zero, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -23,8 +24,6 @@ Local Ltac std_nia__ := nia.
 Local Ltac nia := first [std_nia__ | try (pose proof ceil_window_holds as CEIL_RANGE__); unfold ceil_window in *; std_nia__].
 Section WithCeiling0. Context {CE__ : Ceiling}.
 Lemma zeros_length n : length (zeros n) = n. Proof. unfold zeros. apply repeat_length. Qed.
-
-Lemma le8_zero : le8 (wz 0) = zeros 8. Proof. reflexivity. Qed.
 
 Lemma meta_cells_meta0 st : meta_cells st meta0 = [C8 (wz 0); C8 (wz 0); C8 (wz 0); C4 (wz 0); C4 (wz 0); C8 (wz 0)].
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). reflexivity. Qed.

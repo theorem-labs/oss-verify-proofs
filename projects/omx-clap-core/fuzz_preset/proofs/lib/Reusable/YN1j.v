@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1j.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -88,6 +92,8 @@ chain_step; [ reflexivity | eapply step_branch_tk_gen; [ exact F | reflexivity |
 Local Ltac stepbfz F0 D := let F := litF F0 in
 chain_step; [ reflexivity | eapply step_branch_ft_gen; [ exact F | reflexivity | exact D | brz ] | step_simpl ].
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition span_cond (span size : Z) : bool := Z.lxor span (span + size - 1) <? 4096.
 Fixpoint span_stops (fuel : nat) (span size : Z) : bool :=
 match fuel with
@@ -228,7 +234,8 @@ UNIT + class_size sc * (aidx + 2) + class_size sc * (299 + 2) < 2 ^ 31.
 Proof.
 intros Hsc Ha.
 pose proof (proj1 (forallb_forall _ _) span_table_ok sc ltac:(apply In_zseq; lia)) as H. cbn beta in H.
-pose proof (proj1 (forallb_forall _ _) H aidx ltac:(apply In_zseq; lia)) as H2. unfold span_entry_ok in H2.
+pose proof (proj1 (forallb_forall _ _) H aidx ltac:(apply In_zseq; lia)) as H2.
+revert H2; unfold span_entry_ok; intros H2.
 apply andb_prop in H2 as [H2 H3]. apply Z.ltb_lt in H3. split; [exact H2 | exact H3].
 Qed.
 Lemma span_stops_mono f span size : span_stops f span size = true -> span_stops (S f) span size = true.

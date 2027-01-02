@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* omx-clap-core/fuzz_preset, image A' (asan): the CLOSED TOPS of the asan image, from the A' driver's one composition
    of its discharges (lib/A/Prog/Ent102DrvTopA3.v TFIB_T_room_all_A_walked3, the room form at
    PAYLOAD_ROOM := fun _ => True) and from walked3 (Ent102DrvTopA3.TFIB_T_closed_A_walked3), which that file derives
@@ -36,6 +37,3 @@ Qed.
 
 Theorem preset_asan_halts_closed : OSSVerify.omx_clap_core.fuzz_preset.Statements.asan_halts.
 Proof. exact (AsanTop.preset_asan_halts_of_tfib TFIB_T_halts_A_closed). Qed.
-
-Print Assumptions preset_asan_agrees_closed.
-Print Assumptions preset_asan_halts_closed.

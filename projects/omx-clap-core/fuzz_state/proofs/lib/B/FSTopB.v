@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/YZ03.v (agreement) and lib/Halts_tfib.v (halting), in the form of a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/AsanTop.v (a working branch), for fuzz_state's ASan+UBSan image: the plain side is fuzz_state's released realization at 2^34 (lib/FSPlain.v), module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: two commands that only wrote text are taken out. *)
 (* fuzz_state's two asan_ubsan statements from the ASan+UBSan side TFIB_T_B (lib/B/FSTfibB.v):
    - asan_ubsan_agrees: shape_strong_equiv_efs_relim (Reusable/YM09.v) over the plain build's proved realization of
      SPECX at 2^34 (lib/FSPlain.v fs_plain_rz), the statement's plain budget premise, TFIB_T_B and t_eq_refl;
@@ -64,5 +65,3 @@ End b.
 
 Check fs_asan_ubsan_agrees_of_tfib.
 Check fs_asan_ubsan_halts_of_tfib.
-Print Assumptions fs_asan_ubsan_agrees_of_tfib.
-Print Assumptions fs_asan_ubsan_halts_of_tfib.

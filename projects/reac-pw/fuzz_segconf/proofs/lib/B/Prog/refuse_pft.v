@@ -9,6 +9,7 @@
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the head comment now describes this image-B copy, which Requires the lib/B/Rt carriers, has no VERBATIM block and whose asnprintf_sh constants are this image's, where it described the image-A file it was copied from (carriers pending, VERBATIM copies, fuzz_command's constants, FFR assumed); FFR's comments now say lib/B/Prog/refuse_ffr.v rb_ffr proves it, where they said refuse's walk assumes it; and the comments on r_aj_snprintf_atSF and r_aj_vsnprintf_atSF now name the carriers' rows this file Requires, RtPFCmd.cmd_asnprintf_realizes and RtPFSeg.seg_avsnprintf_icpt_realizes, where they named copied rows (the latter as sh_avsnprintf_icpt_realizes). *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* reac-pw/fuzz_segconf, image B: the snprintf / vsnprintf texts refuse's walk takes (the image-A wrapper-layer owner's
     interface rows 4 and 5, provenance/segi/INTERFACE-A-interceptors.md), their step
    lemmas through a program walk's journal, and FFR, the family fact refuse's walk uses of segconf's printf
@@ -321,7 +322,7 @@ Forall (zdisjoint (ap, 8 * Z.of_nat (length ws))) (snp_out K (spZ regsT) d (sn_l
 FF (aview segs (w_H W) memT) (snp_out K (spZ regsT) d (sn_len (n - 1) T)) f ws T ->
 Z.of_nat (length T) < 2 ^ 31 - 1 ->
 RtDefs.rt_rom_view segs B W memT ->
-(* the four premises row 5's text (RtPFSeg.v:220-227) adds: the arguments at or above the call's sp, the destination
+(* the four premises row 5's text (RtPFSeg.v:221-228) adds: the arguments at or above the call's sp, the destination
    below the window or above the arguments, the arguments below 2 ^ 47, the destination's slack word *)
 sp0 + o <= ap -> (d + n <= sp0 + o - K \/ ap + 8 * Z.of_nat (length ws) <= d) -> ap + 8 * Z.of_nat (length ws) <= 2 ^ 47 ->
 amem_range d (n + 8) ->

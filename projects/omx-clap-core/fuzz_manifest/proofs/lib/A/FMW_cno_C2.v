@@ -34,6 +34,8 @@ Hypothesis AFREE4 : afree04_rule tfibsegs B ameter_triv.       (* YC5d.v:76 *)
 Hypothesis AMEMCPY : aintrin_realizes tfibsegs B OCpy PC_memcpy.  (* YG0d.v:318 *)
 Hypothesis AMEMSET : aintrin_realizes tfibsegs B OSet PC_memset.
 Hypothesis NAMES : names_spec tfibsegs B CTX_lv2_locate_manifest_names.   (* FMH_Fn.v:234 *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let LAWS : AR_laws tfibsegs B := AR_laws_ok tfibsegs B.
 Let ML : model_laws (as_universe B) := model_laws_ok (as_universe B) (ts_universe B HB).
 #[local] Notation rdW W mem := (mrestrict (w_H W) mem).

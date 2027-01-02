@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma rank_range, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface InflateState InflateInv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -164,9 +165,6 @@ Definition rank (m : Z) : Z :=
   else if m =? CHECK then 12 else if m =? LENGTH then 11 else if m =? DONE then 10
   else if m =? MEM then 2 else if m =? SYNC then 1 else 0 .
 
-Lemma rank_range : forall m, 0 <= rank m <= 30.
-Proof. intros m. unfold rank. repeat (destruct (_ =? _); [lia|]). lia. Qed.
-
 Definition meas (cx : ictx) (st : ist) : Z := 32 * Wm cx st + rank (t_mode st).
 
 Definition reach (m : Z) : Prop := m = HEAD \/ (DICTID <= m /\ m <= MEM).
@@ -237,7 +235,3 @@ Definition sinv (cx : ictx) (st : ist) (lf cf : Z -> Z) : Prop :=
 
 Definition ainv (cx : ictx) (st : ist) (lf cf : Z -> Z) : Prop :=
   RNG cx st lf cf /\ WIN cx st /\ MODE cx st lf cf.
-
-
-
-

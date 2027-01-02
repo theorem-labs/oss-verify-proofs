@@ -2,6 +2,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two register numbers are told apart by computation before lia is
+   tried; other line numbers in 2 comments. *)
 (* The hit-g arm of AGik.v with errno kept: [ARM_HITG_e] is AGik.ARM_HITG with ErrnoG.alloc_leaf_e (AllocG.alloc_leaf
    plus errno's 4 bytes unchanged on the grant branch) in place of AllocG.alloc_leaf.
 
@@ -40,6 +43,8 @@ Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Open Scope am_scope.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* errno is kept by a memory that equals [mem] outside at_RETw's raw frame zones (AGif0n.v:90-92, the clause in the
    form at_RETw states it): ImgBaseAG.WIN, ag_dzone, the new block [Kv + RZ kz, + n) and its shadow. *)
 Lemma errno_kept_at_RETw :
@@ -79,8 +84,8 @@ Variable dpost : Z -> alayout -> astate -> world tfibsegs -> list Z -> Z -> (wor
 Variables (mtag stag : Z).
 Hypothesis IF : AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
-(* copy of AGik.v:54 *)
-Local Ltac bvne := first [cbn; lia | vm_compute; congruence | intros X; vm_compute in X; discriminate X].
+(* copy of AGik.v:57 *)
+Local Ltac bvne := first [intros X; vm_compute in X; discriminate X | cbn; lia | vm_compute; congruence].
 (* can_fill of the caller's call site: 1 (malloc, realloc) or 0 (calloc). *)
 Variable cf : Z.
 Hypothesis Hcf01 : cf = 0 \/ cf = 1.
@@ -94,7 +99,7 @@ alloc_pre tfibsegs B U ARX rpre nmax lmax 8 1 cf inst so bp ly S W regs mem md n
 amreal tfibsegs (mt n tr S) W (cfg_at tfibsegs 0x326a4 regs mem md)
 (ErrnoG.alloc_leaf_e tfibsegs B mt ARX AOX lpost TFIB_OOM inst ly S W regs mem md n tr).
 Proof.
-(* copy of AGik.v:91-276, + errno *)
+(* copy of AGik.v:96-281, + errno *)
 intros inst so bp ly S W regs mem md n tr l off PRE Nrange0 Hinited Hcache.
 destruct IF as [Finst Fview Fshape Fdepot Fdaok Fpost Fowned Funinit].
 destruct PRE as (HARX & HRP & Hra & Hra4096 & Hal & Hlo & Hbot & Hhi & Hpres0 & Hgp & Htp & Hr10 & Hr11 & Hr12 & Hr13 & Hr14 & Hr15 &

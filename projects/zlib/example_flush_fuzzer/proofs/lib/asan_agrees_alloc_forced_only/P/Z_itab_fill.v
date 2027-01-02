@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments that say nothing
+   about the proof are taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,6 +10,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_ikit Zh_kit Z_infl_iface Z_itab_kit Z_itab_defs Z_itab_pure Z_itab_ldefs.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -42,7 +45,6 @@ Proof.
   set (idx := next + (hs + Z.of_nat j * incr)).
   pose proof (TYT idx) as Rc. set (A := il_As (tx_L X) + 1384) in *.
   pose proof (av32_zlength tb 1444 ltac:(lia)) as L32.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part m A (av32 tb 1444) idx 0 1 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le1 ?w)) _) =>
@@ -52,7 +54,6 @@ Proof.
   clear Gc L32. store_done. rename Gc' into Gc.
   pose proof (av32_zlength (arr_set tb idx (put_b0 (arr_get tb idx) opv)) 1444 ltac:(lia)) as L32.
   pose proof (put_b0_range (arr_get tb idx) opv Rc) as Rc1.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part _ A _ idx 1 1 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le1 ?w)) _) =>
@@ -62,7 +63,6 @@ Proof.
   clear Gc L32. store_done. rename Gc' into Gc.
   pose proof (av32_zlength (arr_set tb idx (put_b1 (put_b0 (arr_get tb idx) opv) bits)) 1444 ltac:(lia)) as L32.
   pose proof (put_b1_range _ bits Rc1) as Rc2.
-  (* [comment removed for export] *)
   pose proof (u32arr_store_ok_part _ A _ idx 2 2 _ Gc ltac:(rewrite av32_length; lia) ltac:(lia) ltac:(cbn; lia) eq_refl) as SOK.
   zstep.
   lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le2 ?w)) _) =>
@@ -73,11 +73,11 @@ Proof.
   rewrite put3_pack in Gc. clear Rc Rc1 Rc2.
   pose proof (av32_zlength (arr_set tb idx (code_pack opv bits val)) 1444 ltac:(lia)) as L32.
   zs. zs. rewrite fill_iter_S. fold idx. br_cases K.
-  - (* [comment removed for export] *)
+  -
     eapply IH; [itl_close| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity| reflexivity
                | split; assumption| lia| exact Hincr| lia| lia| lia| lia| lia| | | lia| lia].
     + subst idx. rewrite arr_len_set. exact LT.
     + intros i. subst idx. rewrite arr_get_set. destruct (_ && _); [apply code_pack_ty| apply TYT].
-  - (* [comment removed for export] *)
+  -
     assert (j = 0%nat) by nia. subst j. cbn [fill_iter]. apply evt_done. unfold PC_IT_INCR0. itl_close.
 Qed.

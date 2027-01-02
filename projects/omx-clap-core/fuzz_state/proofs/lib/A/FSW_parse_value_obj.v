@@ -25,6 +25,8 @@
    pv_seg0 / pv_sm / pv_epi / pv_strcall, lib/A/FSW_parse_value_calls.v pvc_objcall), copied and re-measured for B. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/Prog/FSW_parse_value_holds.v, with its module paths, module names and addresses changed; 579 of its 702 lines of code are new or changed and 2034 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* parse_value's OBJECT ARM as one segment (fs.asan, pf.c:283-298): from pv_front's object-arm hand-over at 0x831a0
    (the dispatch byte 123) to parse_value's return, into fpostU with parse_value_spec k's post for u = JObj ms.
    The chain: FSW_parse_value_calls.pvc_obj0 (0x831a0 -> A_parse_items), the parse_items call (pvc_objcall', below),
@@ -70,7 +72,7 @@ Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved.
    YI14 is required (not imported) so that the second probe names a loaded class. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI14.
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 (* ================= memory-change helpers ================= *)
@@ -110,28 +112,28 @@ pose proof (PjIn.pj_in_ok_bounds tfibsegs _ _ _ _ _ _ _ HIN) as (B0 & B1 & B2 & 
 destruct HIN as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12).
 refine (conj _ (conj _ (conj _ (conj _ (conj H5 (conj H6 (conj H7 (conj H8 (conj H9 (conj _ (conj H11 H12))))))))))).
 - destruct H1 as (A0 & A1 & A2). split; [exact A0|]. split; [exact A1|]. intros i Hi.
-  rewrite <- (A2 i Hi). rewrite OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.length_le8 in Hi.
-  unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd,
-    OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa.
+  rewrite <- (A2 i Hi). rewrite OSSVerify.Common.Lib.Mem.length_le8 in Hi.
+  unfold OSSVerify.Common.Lib.Mem.mrd,
+    OSSVerify.Common.Lib.Mem.wa.
   rewrite E by lia. reflexivity.
 - destruct H2 as (A0 & A1 & A2). split; [exact A0|]. split; [exact A1|]. intros i Hi.
-  rewrite <- (A2 i Hi). rewrite OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.length_le8 in Hi.
-  unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd,
-    OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa.
+  rewrite <- (A2 i Hi). rewrite OSSVerify.Common.Lib.Mem.length_le8 in Hi.
+  unfold OSSVerify.Common.Lib.Mem.mrd,
+    OSSVerify.Common.Lib.Mem.wa.
   rewrite E by lia. reflexivity.
 - destruct H3 as (A0 & A1 & A2). split; [exact A0|]. split; [exact A1|]. intros i Hi.
-  rewrite <- (A2 i Hi). rewrite OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.length_le4 in Hi.
-  unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd,
-    OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa.
+  rewrite <- (A2 i Hi). rewrite OSSVerify.Common.Lib.Mem.length_le4 in Hi.
+  unfold OSSVerify.Common.Lib.Mem.mrd,
+    OSSVerify.Common.Lib.Mem.wa.
   rewrite E by lia. reflexivity.
 - destruct H4 as (A0 & A1 & A2). split; [exact A0|]. split; [exact A1|]. intros i Hi.
   pose proof (A2 i Hi) as Hw.
-  unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa, wview in *.
+  unfold OSSVerify.Common.Lib.Mem.wa, wview in *.
   rewrite E by lia. exact Hw.
 - destruct H10 as (A0 & A1 & A2). split; [exact A0|]. split; [exact A1|]. intros i Hi.
   rewrite <- (A2 i Hi).
-  unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd,
-    OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa.
+  unfold OSSVerify.Common.Lib.Mem.mrd,
+    OSSVerify.Common.Lib.Mem.wa.
   rewrite E by lia. reflexivity.
 Qed.
 

@@ -18,7 +18,7 @@
    - cgif's byte bounds [qloose X] (thread bytes <= 2^29, false on the shared instance) become a parameter
      [QB : astate -> Prop] on the entry state (cgif: qloose; preset / reply: their cf bounds). The proof reads the
      byte bound it uses through ARX (DMiface.qview).
-   The post is acall_post (YG0d.v:234-242) with ARX for AR and AOX for aowned B, field for field.
+   The post is acall_post (YG0d.v:248-256) with ARX for AR and AOX for aowned B, field for field.
    The model is a Theorem Labs lane's YG00cf.v (the shared tree; read-only mirror in this lib).
    Non-vacuity of the merge arm: witnessed for the model by a Theorem Labs lane's dm_merge_witness_cf (a Theorem Labs lane branch, YGcfDmWit.v: Wf_cf state with 16384 < |all_batches| <= L24MAX_cf, the recycle test and merge_split_cf's merge test true); the machine part rests on ARcf being realisable at such a model state, not proved.
    The file is image-free: the binary's segments and Drain's entry pc are the fields of ImgBase.AImg and
@@ -27,6 +27,7 @@
    (released name tfib_drain_spec_cf; DGif0cgif keeps the old name as an abbreviation). *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/Reusable/DMspec.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -105,7 +106,7 @@ spZ regs mod 16 = 0 /\ ly_stk_lo ly + YFeuC.DSTACK <= spZ regs /\ spZ regs <= ly
 getr regs 3 = w64 (as_gp B) /\ getr regs 4 = w64 (as_tp B) /\
 getr regs 10 = w64 (inst + o_quar) /\ getr regs 11 = w64 (ly_T ly + t_qc) /\ getr regs 12 = w64 (ly_T ly + t_cache).
 
-(* acall_post (YG0d.v:234-242) with ARX inst for AR and AOX for aowned B: the frame on the view only, as the released
+(* acall_post (YG0d.v:248-256) with ARX inst for AR and AOX for aowned B: the frame on the view only, as the released
    post states it.  The same frame on the raw memory is DIfaceR.acall_raw_x (the DIfaceR contracts add it). *)
 Definition acall_post_x (inst stk : Z) (ly : alayout) (S : astate) (W : world im_segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (E : Z -> Prop)

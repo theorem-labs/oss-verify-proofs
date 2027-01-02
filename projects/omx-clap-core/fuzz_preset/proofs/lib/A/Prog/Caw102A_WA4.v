@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v, with its module names changed; 482 of its 526 lines of code are new or changed and 767 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsFree.v, with its module paths and module names changed; 466 of its 520 lines of code are new or changed and 472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build), lane CawA102R: segment WA4.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    INT102-READY on the kit's cut (prepared on the batch kit's tip).
@@ -65,11 +67,11 @@
    tcheck_as_written_specX (lib/A/PRH_FnCheck.v c40cf3fdcd2a :832-902):
    - the run-word list DW is gone (the text's binder and prh_univ_closure's argument): the Section variable DW is
      removed, so the statement is caw_seg_WA4 (fx := fx) B SK CTX0 P. This is the only statement change.
-   - caw_pre now has 27 conjuncts (Caw102A_Base.v:230-257: the room counts sec_cnt / ccnt24 follow room_live_cf, :862-863,
+   - caw_pre now has 27 conjuncts (Caw102A_Base.v:232-259: the room counts sec_cnt / ccnt24 follow room_live_cf, :863-864,
      then the hull budget and HPOS), so a positional pattern over it mis-binds: caw_pre is read BY NAME, through the
      base's projections caw_pre_fpre / _rc / _doc / _size / _data0 / _data62 / _ran / _live / _max / _frames (the parts
      this segment reads: fpre, cw_ran D = 0 at +272, and the arithmetic facts its lia steps may use).
-   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :879-888): this segment builds no caw_at_END (both
+   - caw_at_END's r = 1 arm gains caw_dead D (the text's OUTCOME, :880-889): this segment builds no caw_at_END (both
      exits to +300 are REFUTED; KEND stays the statement's continuation argument), so nothing moves with it. caw_at_OOM,
      caw_at_CHK and caw_carry are unchanged; caw_cnt D passes from the cut's carry to caw_at_CHK's as it stands.
    Unchanged: the byte the +256 load reads is PRH_Base.prh_ledger_own of the cut's ledger (own 0: the +264 exit is

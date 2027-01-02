@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the top level over the launch input ProcInput and the CONFIG_RSEQ flag). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/TopA.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 75 of its 116 lines of code are new or changed and 109 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2027-01: the lemma base_asan_of_cert, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -100,15 +101,6 @@ Section Cert.
              (fun argv fs => canonT (argv_Z argv) fs) (fun argv fs => canonT_nil (argv_Z argv) fs) topA_holes en inp Hve (valid_input_either_of_valid_input _ Hvi)).
   Qed.
 
-  Theorem base_asan_of_cert : TargetSafeR.NoCkFail ->
-    impl_P_stmt ->
-    prog_no_enomem_stmt Image.psegs Stage.pstage Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs SanitizerBudgets.lim_source ->
-    strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
-      (mkImage Src_zlib_compress_fuzzer_repro.M.loaded_segments Src_zlib_compress_fuzzer_repro.M.init_pc Src_zlib_compress_fuzzer_repro.M.phdrs)
-      (mkImage Tgt_compress_fuzzer_both.M.loaded_segments Tgt_compress_fuzzer_both.M.init_pc Tgt_compress_fuzzer_both.M.phdrs).
-  Proof using IT0_ok startup_cert Hshape HS_ok RC IOC FUZZ CKX.
-    intros NoCk HP Hne. exact (error_free_of_S3s_budgets _ _ _ NoCk HP Hne s3s_A_of).
-  Qed.
   Theorem s3r_A_lim : forall lim, AsanInit.LIMIT <= lim ->
     S3r_stmt Tgt_compress_fuzzer_both.M.loaded_segments Tgt_compress_fuzzer_both.M.init_pc Tgt_compress_fuzzer_both.M.phdrs lim.
   Proof using IT0_ok startup_cert Hshape HS_ok RC IOC FUZZ CKX.

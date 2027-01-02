@@ -25,13 +25,14 @@
    headamp_check_contract, reac_headamp_prop_parse_contract and check_plain_contract (ubsan_halts_of_contracts). *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require FrameProof.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import SlotFR SlotInv LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require HeadSlot headamp_early.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require headamp_dup_pod headamp_dup_first headamp_plain
-  headamp_build memcpy memset strlen pod_write_ent memcpy_c memset_c reac_headamp_prop_parse_c check_plain_c.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require HeadSlot headamp_early headamp_dup_pod headamp_dup_first
+  headamp_plain headamp_build memcpy memset strlen pod_write_ent memcpy_c memset_c reac_headamp_prop_parse_c
+  check_plain_c.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog.Seg Require E01 M01 M02 M03 M04 X01.
 From OSSVerify.reac_pw.fuzz_headamp Require Statements.
 

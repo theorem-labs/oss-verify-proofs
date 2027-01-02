@@ -9,7 +9,7 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require
   SwStep SwDrain SwInit SwSlow G3Event G5Chain ZReproG6A ZReproG6I
   ZReproG6J ZReproG6K ZReproG6L ZReproG6N ZReproG6O ZReproG6P ZREmitBody
   ZREmitBytes ZRTreeState ZREvSnap ZRSnapGlue ZRThread ZRGzFace Gap7Strict
-  ZREmitShell ZREmitFace ZReproG6Q ZREmitClose ZRRawShell Gap7Bridge
+  ZREmitShell ZREmitFace ZReproG6Q ZRRawShell Gap7Bridge
   EnoughFitsB14.
 Import SymbolIdDeclIface.
 Import ListNotations.
@@ -21,7 +21,6 @@ Local Open Scope Z_scope.
 
 Module RtL5ZS.
 
-(* ---- extracted from ZREmitShell.v ---- *)
 Local Ltac dsimp :=
   cbn [d_cfg d_status d_lastflush d_wrap d_ts d_ls d_strm
        setD_cfg setD_status setD_lastflush setD_wrap setD_ts setD_ls
@@ -699,7 +698,6 @@ Proof.
   reflexivity.
 Qed.
 
-(* ---- extracted from ZREmitFace.v ---- *)
 Definition ZR_ShellPack (x : list Z) (g : DeflGeom) (sd : DSt)
            (bs : BlockState) (s' : DSt) (evs : list FlushEv) : Prop :=
   defl_init2 5 8 15 8 0 = Some g
@@ -971,70 +969,6 @@ Definition ZR_BodyValidZlib : Prop :=
       /\ Forall (fun b => 0 <= b < 256) body
       /\ IsValidStreamFor body x.
 
-Theorem bodyvalid_modulo :
-  ZR_BoundSeam -> ZR_ThreadSeam ->
-  ZR_BodyValidZlib.
-Proof.
-  intros HBS HTS x HIx.
-  destruct HIx as (Hx & Hcap).
-  destruct (emitter_shell_pack x Hx) as (g & sd & bs & s' & evs & P).
-  destruct (HBS x g sd bs s' evs Hx Hcap P) as (Hfd & Havo4).
-  destruct (HTS x g sd bs s' evs Hx P) as (HSpan & HDyn).
-  destruct P as (Eg & Hlvl & Hstrat & Hwb & Hgeom & Eslow & Hcfgsd & Hwrapsd
-                 & Houtsd & Havosd & Hinsd & Hdnsd & Hbwsd & Hbvsd & Hbufsd
-                 & HI & HO & HC & Hcons & Hw' & Hc' & Hout & Hcond
-                 & Htile2 & HTIsd & HTIs' & HTIevs & Hmd).
-  destruct (Hcond Hfd Havo4) as (body & Eout' & Elenb & Ezr).
-  destruct Hout as [HL | HR].
-  2:{ destruct HR as (Ebs & _ & _). rewrite Hfd in Ebs. discriminate Ebs. }
-  destruct HL as (evs0 & evf & Ee & H0s & Hl1 & HT & Ein' & Edone & HK
-                  & Hti & _).
-  set (ad := zs_adler (d_strm s')).
-  exists ([120; 94] ++ body
-          ++ [u8 (Z.shiftr (Z.shiftr ad 16) 8);
-              u8 (Z.land (Z.shiftr ad 16) 255);
-              u8 (Z.shiftr (Z.land ad 65535) 8);
-              u8 (Z.land (Z.land ad 65535) 255)]),
-         120, 94, body, ad.
-  split; [exact Ezr|].
-  split.
-  { unfold ZlibFramed.
-    rewrite <- (trailer_bytes_be32 ad).
-    reflexivity. }
-  split.
-  { (* the body bytes are in range, from the chain *)
-    assert (Hout' : Forall (fun b => 0 <= b < 256) (zs_out (d_strm s'))).
-    { destruct (evchain_out_bytes _ _ _ _ _ _ _ HC
-                  ltac:(unfold BwBytes; rewrite Hbwsd; constructor)
-                  ltac:(rewrite Houtsd; apply Forall_forall;
-                        intros v Hv; cbn in Hv;
-                        destruct Hv as [<-|[<-|[]]]; lia))
-        as (HoutS & _).
-      exact HoutS. }
-    rewrite Eout' in Hout'.
-    apply Forall_app in Hout'. destruct Hout' as (_ & Hbody).
-    exact Hbody. }
-  rewrite Ee in HO, HC, HSpan, HDyn.
-  exact (proj1 (proj2 (body_decodes g 1 x sd s' evs0 evf body [120; 94]
-           ltac:(rewrite Hlvl; lia) Hx HO HC
-           Houtsd Hbwsd Hbvsd Hbufsd
-           ltac:(rewrite Havosd;
-                 pose proof (zr_bound_lo (zlen x) (zlen_nonneg x)); lia)
-           H0s Hl1 ltac:(rewrite <- Ee; exact HT) Edone Eout'
-           ltac:(lia)
-           HSpan HDyn))).
-Qed.
-
-Theorem bodyvalid_modulo3 :
-  ZR_BoundSeam -> ZR_SpanSeam -> ZR_StaleSeam ->
-  ZR_BodyValidZlib.
-Proof.
-  intros HB HS HR.
-  apply bodyvalid_modulo; [exact HB|].
-  apply threadseam_from_residuals; [exact HS | exact HR].
-Qed.
-
-
 (* ==========================================================================
    7.  GAP7 strict decode: the body slice passes the MACHINE-accept
    guards at every dynamic header, modulo two statements taken as premises
@@ -1116,7 +1050,6 @@ Proof.
   apply threadseam_from_residuals; [exact HS | exact HR].
 Qed.
 
-(* ---- extracted from ZReproG6Q.v ---- *)
 Theorem zr_boundseam_holds : ZR_BoundSeam.
 Proof.
   intros x g sd bs s' evs Hx Hcap P.
@@ -1204,7 +1137,6 @@ Proof.
   - destruct HR as (_ & E2 & _). exfalso. lia.
 Qed.
 
-(* ---- extracted from ZReproG6Q.v ---- *)
 Theorem zr_spanseam_holds : ZR_SpanSeam.
 Proof.
   intros x g sd bs s' evs Hx P.
@@ -1226,7 +1158,6 @@ Proof.
   - exact HnnD.
 Qed.
 
-(* ---- extracted from ZREmitClose.v ---- *)
 Theorem zr_staleseam_holds : ZR_StaleSeam.
 Proof.
   intros x g sd bs s' evs Hx P.
@@ -1240,14 +1171,12 @@ Proof.
   apply Hblf. unfold BL_CODES. exact Hi.
 Qed.
 
-(* ---- extracted from ZREmitClose.v ---- *)
 Theorem ZRepro_Emitter_default_zlib_holds : (ZR_EmitterPublishes 5 15 ZR_FramedZlib).
 Proof.
   exact (emitter_face_modulo3 zr_boundseam_holds zr_spanseam_holds
            zr_staleseam_holds).
 Qed.
 
-(* ---- extracted from ZREmitClose.v ---- *)
 Theorem ZR_BodyStrictZlib_of :
   build_accepts_of_kraft_STMT -> EnoughFits_STMT -> ZR_BodyStrictZlib.
 Proof.
@@ -1256,7 +1185,6 @@ Proof.
            zr_staleseam_holds).
 Qed.
 
-(* ---- extracted from ZREmitDecode.v ---- *)
 Theorem zlib_body_strict :
   build_accepts_of_kraft_STMT -> EnoughFits_STMT ->
   forall x, ZR_Input x ->
@@ -1272,7 +1200,6 @@ Proof.
   exact (ZR_BodyStrictZlib_of HBK EFR).
 Qed.
 
-(* ---- extracted from ZREmitDecode.v ---- *)
 Theorem zlib_body_strict_holds : forall x,
   ZR_Input x ->
   exists enc b0 b1 body ad,
@@ -1289,7 +1216,7 @@ Qed.
 
 End RtL5ZS.
 
-(** The two names the generated pump and round-trip files consume. *)
+(** The two names that the pump and the round-trip file of this level use. *)
 Theorem ZRepro_Emitter_l5z_holds : ZR_EmitterPublishes 5 15 ZR_FramedZlib.
 Proof. exact RtL5ZS.ZRepro_Emitter_default_zlib_holds. Qed.
 

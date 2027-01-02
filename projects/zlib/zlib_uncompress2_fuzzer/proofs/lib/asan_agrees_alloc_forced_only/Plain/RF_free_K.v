@@ -1,28 +1,61 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 13 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: the Require and Import lines name the merged files that hold the modules it loads;
+   lines that got too long are broken. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/RF_free_K.v, SHA-256
+   3c58de6073e67c2e2ed6e79f372d59361d8da3f871d7f448cf4c28a9811dbdf9; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk Arr ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac RegsEquivAnd2More
+  MachineStepsAndNumberGoals SysStepAndMonadX WalkAndLiaTier0U Arr ITree Nodes Decode.
+Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac RegsEquivAnd2More.Image
+  MachineStepsAndNumberGoals.ZBridge
+  SysStepAndMonadX.SysStep WalkAndLiaTier0U.Walk Arr ITree
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Nodes
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Decode.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import F_malloc_free MallocBlocks MallocFacts_B MallocKit_B MallocModel_B MallocKit_B3 MallocFacts_Bpres.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Export F_free_K.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B3.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require F_malloc_free
+  Malloc_ifaceAnd2More MallocFacts_BpresAnd13More MallocKit_B MallocKit_B3And4More.
+Import F_malloc_free Malloc_ifaceAnd2More.MallocBlocks MallocFacts_BpresAnd13More.MallocFacts_B MallocKit_B
+  MallocKit_B3And4More.MallocModel_B MallocKit_B3And4More.MallocKit_B3 MallocFacts_BpresAnd13More.MallocFacts_Bpres.
+Export MallocFacts_BpresAnd13More.F_free_K.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require P12tM_generalAnd8More.
+Import P12tM_generalAnd8More.RMallocRep_general.RMallocRep.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require RMallocRepAnd2More
+  RF_am_KAnd2More.
+Import RMallocRepAnd2More.RMallocRep RMallocRepAnd2More.RMallocTree RMallocRepAnd2More.RMallocKit_B
+  RF_am_KAnd2More.RMallocKit_B3.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree MallocAnd3More
+  MallocCtrl StdioAnd5More.
+Import STree MallocAnd3More.Malloc MallocCtrl StdioAnd5More.Monad.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import RunDraw.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
 Section CANSEC1. Context {rc : runConstT}.
 Lemma rfree_fp_hdr_st st pf lo (sp sp' : Z) a : ticks_ok st ->
   (forall k, 1 <= k <= 3 -> exists w, cell_read (get_shadow st (fst pf)) (snd pf - k) = Known w) ->
   sp' <= sp -> rfree_fp (hdr_st st pf) lo sp' a -> rfree_fp st lo sp a.
-Proof.
+Proof using . ltac2:(PinC.pin_clear [@rid; @st]).
   intros TK HK HS H. destruct H as [H|[H|H]].
   - left. destruct H as [H|[H|H]]; [left; lia| right; left; exact H| right; right; exact H].
   - right; left. exact H.
@@ -36,40 +69,42 @@ Variables (st : mstate) (rid : N).
 Let st' := drop_region rid st.
 Hypothesis PTR : ptrs_in (fun x => x <> rid) st.
 
-Lemma rdrop_regions : s_regions st' = delete rid (s_regions st). Proof. reflexivity. Qed.
-Lemma rdrop_shadow : s_shadow st' = delete rid (s_shadow st). Proof. reflexivity. Qed.
 Lemma rconc_drop q : fst q <> rid -> conc st' q = conc st q.
-Proof. intros NE. unfold conc, get_region. cbn [st' drop_region s_regions set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @st']). intros NE. unfold conc, get_region. cbn [st' drop_region
+  s_regions set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
 Lemma rpw_drop p : optr_in (fun x => x <> rid) p -> pw st' p = pw st p.
-Proof. destruct p as [q|]; cbn; intros H; [| reflexivity]. unfold pw. cbn [oconc]. rewrite rconc_drop by exact H. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]). destruct p as [q|]; cbn; intros H; [| reflexivity]. unfold pw.
+  cbn [oconc]. rewrite rconc_drop by exact H. reflexivity. Qed.
 Lemma rget_shadow_drop rid' : rid' <> rid -> get_shadow st' rid' = get_shadow st rid'.
-Proof. intros NE. rewrite !get_shadow_unfold. cbn [st' drop_region s_shadow set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
-Lemma rrec_drop q : get_meta_rec st' q = get_meta_rec st q. Proof. reflexivity. Qed.
+Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid; @st']). intros NE. rewrite !get_shadow_unfold. cbn [st'
+  drop_region s_shadow set_shadow set_regions]. rewrite lookup_delete_ne by congruence. reflexivity. Qed.
+Lemma rrec_drop q : get_meta_rec st' q = get_meta_rec st q. Proof using st rid. ltac2:(PinC.pin_clear [@st; @rid]).
+  reflexivity. Qed.
 
 Lemma rmeta_cells_drop q : meta_cells st' (get_meta_rec st q) = meta_cells st (get_meta_rec st q).
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR]).
   destruct PTR as (_ & _ & _ & _ & _ & _ & _ & PM & _). destruct (PM q) as (P1 & P2 & P3).
   unfold meta_cells. rewrite !rpw_drop by assumption. reflexivity.
 Qed.
 
 Lemma rctx_head_cells_drop : rctx_head_cells st' = rctx_head_cells st.
-Proof.
+Proof using rc st rid PTR. ltac2:(PinC.pin_clear [@rc; @st; @rid; @PTR; @st']).
   destruct PTR as (P1 & P2 & P3 & P4 & P5 & _). unfold rctx_head_cells, rsecw. change (ctx st') with (ctx st).
   rewrite !rpw_drop by assumption. reflexivity.
 Qed.
 Lemma ractives_drop : actives st' = actives st.
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR; @st']).
   destruct PTR as (_ & _ & _ & _ & _ & PA & _). unfold actives. apply map_ext. intros i.
   change (active st' (Z.of_nat i)) with (active st (Z.of_nat i)). apply rpw_drop. apply PA.
 Qed.
 Lemma rctx_tail_cells_drop : ctx_tail_cells st' = ctx_tail_cells st.
-Proof.
+Proof using st rid PTR. ltac2:(PinC.pin_clear [@st; @rid; @PTR; @st']).
   destruct PTR as (_ & _ & _ & _ & _ & _ & PB & _). unfold ctx_tail_cells, brk_word. change (ctx st') with (ctx st).
   destruct (c_brk (ctx st)) as [| |brid boff]; try reflexivity. rewrite (rconc_drop (brid, boff)) by exact PB. reflexivity.
 Qed.
 
 Lemma rmrep_drop_region m : rmrep st m -> rmrep st' m.
-Proof.
+Proof using rc st rid PTR. ltac2:(PinC.pin_clear [@rc; @st; @rid; @PTR; @st']).
   intros MR. pose proof MR as (WF & CX & GL & AR & GR & SH). pose proof WF as (Hres & WR & DJ & WA & WG).
   destruct PTR as (P1 & P2 & P3 & P4 & P5 & PA & PB & PM & PAR & PG).
   split; [|split; [|split; [|split; [|split]]]].
@@ -100,7 +135,7 @@ Lemma rptrs_in_norid st2 LB c rid r m :
   (forall b gh, (s_groups st2) !! b = Some gh -> fst b <> rid) ->
   ci_mptrs st2 ->
   ptrs_in (fun x => x <> rid) st2.
-Proof.
+Proof using rc. ltac2:(PinC.pin_clear [@rc; @rid]).
   intros K ZI MR Hr Kr NOG (M1 & M2 & M3 & M4 & M5).
   pose proof MR as (WF & _). pose proof WF as (Hres & WR & DJ & WA & WG).
   assert (MSr : forall q, meta_slot st2 q -> fst q <> rid).

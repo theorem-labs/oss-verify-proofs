@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: two fields that no write touches are read by the new lemmas req_set4 and
+   req_set2. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -64,6 +66,11 @@ Qed.
 
 Lemma len_sliceA : forall (src : arr) o n, length (map (Z_to_bv 8) (arr_slice src o n)) = Z.to_nat n.
 Proof. intros. rewrite length_map. unfold arr_slice. apply arr_slice_nat_length. Qed.
+
+Local Lemma req_set4 : forall s w v n h, let x := iset_whave (iset_wnext (iset_wsize (iset_window s w) v) n) h in is_reqwrap x = is_reqwrap s /\ is_reqbits x = is_reqbits s.
+Proof. intros. split; reflexivity. Qed.
+Local Lemma req_set2 : forall s n h, let x := iset_whave (iset_wnext s n) h in is_reqwrap x = is_reqwrap s /\ is_reqbits x = is_reqbits s.
+Proof. intros. split; reflexivity. Qed.
 
 Section UPDWG2.
 Variable RT : rt_sig.
@@ -294,7 +301,7 @@ Proof using All.
   { intros a Ha H1 H2 H3. rewrite (MU6 a) by (cbn [outside]; split; [lia| exact I]). apply (PRES5 a Ha). lia. }
   rewrite (Zg_updwin_pure.updw_full s1 src put copy Hws1) by lia.
   split.
-  - unfold isA_cells, uw_set. ired. unfold isA_cells in GA6. ired_in GA6. rewrite ?Hws1 in GA6. exact GA6.
+  - unfold isA_cells, uw_set. ired. unfold isA_cells in GA6. ired_in GA6. rewrite ?Hws1 in GA6. rewrite (proj1 (req_set4 _ _ _ _ _)), (proj2 (req_set4 _ _ _ _ _)). rewrite (proj1 (req_set2 _ _ _)), (proj2 (req_set2 _ _ _)) in GA6. exact GA6.
   - unfold uw_set. ired. apply (u8arr_agree bsegs m5 m6 _ _ GW5). rewrite av8_length.
     apply (agree_iv_of_munch _ m5 m6 _ _ MU6); [lia| lia|]. cbn [disjoint_from]. split; [lia| exact I].
 Qed.

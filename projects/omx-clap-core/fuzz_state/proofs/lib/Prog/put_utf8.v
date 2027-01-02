@@ -6,7 +6,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import put_utf8_
 Import ListNotations.
 Open Scope Z_scope.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.mem_after_store_opt ::= idtac.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::= idtac.
 
 Lemma lor_add : forall x c k, 0 <= k -> 0 <= x < 2^k -> Z.land c (2^k - 1) = 0 -> Z.lor x c = x + c.
 Proof.

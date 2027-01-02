@@ -39,7 +39,7 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 (* ---- the read-only premise of the strcmp row in its xrom form (SCMP, S8aP7a.v): ev_pre's fpre carries the kit's
-   PRH_Base.arodata_okP (PRH_Base.v:156, kit); the engine of record's YGcallMxmn.astrcmp_realizes_xrom
+   PRH_Base.arodata_okP (PRH_Base.v:220, kit); the engine of record's YGcallMxmn.astrcmp_realizes_xrom
    (engine, blob b47cf7942c3d) asks the leaf PresetRodata.arodata_okP (lib/Spec/PresetRodata.v, blob
    4eb7e95e7e93), the one home the strcmp supplier cites too. The two are one body: by conversion. ---- *)
 Lemma aro_prh_to_mxmn : forall segs rlo rhi B (rd : reader),
@@ -315,7 +315,7 @@ Definition ev7_seg4_stmt (n' : nat) : Prop :=
 
 (* ======== the Section hypotheses' texts ======== *)
 
-(* THE SHARED WHITESPACE LOOP, in the shape these pieces consume: WalkS8a's ev_ws_loop_spec (S8aIface.v:375-390 at
+(* THE SHARED WHITESPACE LOOP, in the shape these pieces consume: WalkS8a's ev_ws_loop_spec (S8aIface.v:404-419 at
    ws-rawframe, which now carries the raw-frame conjunct below), stated outside the iface's Section so that
    it names B ARx SK explicitly. It is NOT a hypothesis: each user file proves it as `WS` by
    `exact (S8aWs.ev_ws_loop B ARx SK LAWS)` (WalkS8a's Qed loop lemma; its only Section hypothesis is LAWS). Pieces 7
@@ -340,7 +340,7 @@ Definition ev_ws_loop_spec_FIX : Prop :=
 
 
 (* a HARNESS block's user range past its hidden head (its base in Hp) has the block shadow and a visible hull. It is
-   exactly AR_laws_x's field alx_hshadow (ARx_hshadow_law hl, YCbqG.v:164 at journal 83da015952be) at hl := cf_head,
+   exactly AR_laws_x's field alx_hshadow (ARx_hshadow_law hl, YCbqG.v:165 at journal 83da015952be) at hl := cf_head,
    so it is DERIVED from the laws (ev_hshadow_of_laws, TREE section), not assumed. AR_laws_x's alx_shadow excludes these
    blocks (PRH_FnEx.v EX-HBLK-SHADOW); the tree's nodes, kids and keys arrays and key strings live in them. *)
 Definition ev_hshadow_law : Prop :=
@@ -1090,7 +1090,7 @@ destruct (in_dec Z.eq_dec b Hp) as [Hb | Hb].
   eapply block_shadow_range; [exact Hbs | lia | lia].
 Qed.
 
-(* a visible shadow hull over a sub-range (S8aNumE.v:410-418 eve_hull_sub, re-proved) *)
+(* a visible shadow hull over a sub-range (S8aNumE.v:440-448 eve_hull_sub, re-proved) *)
 Lemma ev_hull_sub : forall (rd : reader) p mm d n, shadow_hull_vis rd p mm -> p <= d -> d + n <= p + mm -> 0 < n ->
   shadow_hull_vis rd d n.
 Proof.
@@ -1204,7 +1204,7 @@ Qed.
 (* ---- the callee's fpre at a mid-body call: its arodata_okP half ----
    PRH texts (tex_string_specX, tex_value_specX) take fpre = afn_pre_x /\ arodata_okP (PRH_Base.v:296-298), and the
    caller-window call rule (PRW_CallerJ.v aj_call_xW / aj_call_xWF) supplies only afn_pre_x. The read-only image
-   bytes are untouched by a run whose FP does not open the sink: ajournal_x's image clause (YCbqG.v:156-158) keeps
+   bytes are untouched by a run whose FP does not open the sink: ajournal_x's image clause (YCbqG.v:158-160) keeps
    every image byte outside the owned statics, errno and PST, and a read-only byte is in the image (its segment, or
    pa_relro_img). The one image fact this needs, that no static of PST is read-only, is a premise here; the walk
    discharges it at image A. Used by the ex_string call (SEG 2) and the recursive ex_value call (SEG 4). *)

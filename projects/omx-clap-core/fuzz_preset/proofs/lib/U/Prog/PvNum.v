@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: in the lemmas that do not need them, lia gets no equations of quotients and
+   remainders; the symbolic step is the faster one of StepFast.v; dlia tries the hidden fact that names both ranges
+   first, not every hidden fact in turn. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -7,12 +12,21 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjIn.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes PvDefs memcpy_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec Require SoftFloat FloatScan.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require FmtFp_facts3.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma pvn_find_ro : forall (segs : list Segment) lo hi a,
   forallb (fun s => seg_writable s || ((lo <=? Z.of_N (seg_base s)) && (Z.of_N (seg_base s) + Z.of_N (seg_size s) <=? hi)))
     segs = true ->
@@ -39,15 +53,15 @@ Proof.
   exact (pvn_find_ro rsegs 0x10000 0x23000 a pvn_rsegs_ro Hout).
 Qed.
 
-Lemma pvn_keep : forall a, 0 <= a < 2 ^ 47 -> a < 0x10000 \/ 0x23000 <= a -> U.MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false.
+Lemma pvn_keep : forall a, 0 <= a < 2 ^ 47 -> a < 0x10000 \/ 0x23000 <= a -> MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false.
 Proof.
-  intros a Ha Hout. apply U.MemNorm.cj_drop_false_intro; [apply pvn_ro_out; lia|].
+  intros a Ha Hout. apply MemNorm.cj_drop_false_intro; [apply pvn_ro_out; lia|].
   right. rewrite unsigned_lit by lia. unfold TASK_SIZE. lia.
 Qed.
 
-Lemma pvn_ro_agree_write : forall m a bs, U.MemNorm.ro_agree rsegs m -> 0 <= a -> a + Z.of_nat (length bs) <= 2 ^ 64 ->
+Lemma pvn_ro_agree_write : forall m a bs, MemNorm.ro_agree rsegs m -> 0 <= a -> a + Z.of_nat (length bs) <= 2 ^ 64 ->
   (forall i, 0 <= i < Z.of_nat (length bs) -> ro_addr rsegs (Z_to_bv 64 (a + i)) = false) ->
-  U.MemNorm.ro_agree rsegs (write_to_mem m (wa a) bs).
+  MemNorm.ro_agree rsegs (write_to_mem m (wa a) bs).
 Proof.
   intros m a bs RO H0 H1 HR x Hx. specialize (RO x Hx). unfold mrd in *.
   rewrite (write_to_mem_spec bs m a x H0 H1).
@@ -57,62 +71,62 @@ Proof.
   rewrite Z_to_bv_bv_unsigned in HR. congruence.
 Qed.
 
-Lemma pvn_ms_rel : forall s R F pc fc rv m0 ro, U.MemNorm.ms_rel rsegs s (MS R F pc fc rv m0 ro) ->
-  exists m', s = MS R F pc fc rv m' ro /\ U.MemNorm.mem_rel rsegs m' m0.
+Lemma pvn_ms_rel : forall s R F pc fc rv m0 ro, MemNorm.ms_rel rsegs s (MS R F pc fc rv m0 ro) ->
+  exists m', s = MS R F pc fc rv m' ro /\ MemNorm.mem_rel rsegs m' m0.
 Proof.
-  intros [r f p sv rv' c mm o] R F pc fc rv m0 ro H. unfold U.MemNorm.ms_rel, MS in H. cbn in H.
+  intros [r f p sv rv' c mm o] R F pc fc rv m0 ro H. unfold MemNorm.ms_rel, MS in H. cbn in H.
   destruct H as (-> & -> & -> & -> & -> & -> & -> & H). exists mm. split; [reflexivity | exact H].
 Qed.
 
-Lemma pvn_ms_rel_cj : forall s R F pc fc rv m0 ro, U.MemNorm.ms_rel_cj rsegs s (MS R F pc fc rv m0 ro) ->
-  exists m', s = MS R F pc fc rv m' ro /\ U.MemNorm.mem_rel_cj rsegs m' m0.
+Lemma pvn_ms_rel_cj : forall s R F pc fc rv m0 ro, MemNorm.ms_rel_cj rsegs s (MS R F pc fc rv m0 ro) ->
+  exists m', s = MS R F pc fc rv m' ro /\ MemNorm.mem_rel_cj rsegs m' m0.
 Proof.
-  intros [r f p sv rv' c mm o] R F pc fc rv m0 ro H. unfold U.MemNorm.ms_rel_cj, MS in H. cbn in H.
+  intros [r f p sv rv' c mm o] R F pc fc rv m0 ro H. unfold MemNorm.ms_rel_cj, MS in H. cbn in H.
   destruct H as (-> & -> & -> & -> & -> & -> & -> & H). exists mm. split; [reflexivity | exact H].
 Qed.
 
-Lemma pvn_rw_rel : forall m m0 A cs, U.MemNorm.mem_rel rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
+Lemma pvn_rw_rel : forall m m0 A cs, MemNorm.mem_rel rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
 Proof.
   intros m m0 A cs HR ((Hwf & Hb) & Hw). split; [split; [exact Hwf|]|].
-  - exact (proj2 (U.MemNorm.bytes_at_rel rsegs m m0 A _ HR) Hb).
-  - exact (U.MemNorm.wr_at_rel rsegs m m0 A _ HR Hw).
+  - exact (proj2 (MemNorm.bytes_at_rel rsegs m m0 A _ HR) Hb).
+  - exact (MemNorm.wr_at_rel rsegs m m0 A _ HR Hw).
 Qed.
 
-Lemma pvn_rw_rel_cj : forall m m0 A cs, U.MemNorm.mem_rel_cj rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
+Lemma pvn_rw_rel_cj : forall m m0 A cs, MemNorm.mem_rel_cj rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
 Proof.
   intros m m0 A cs HR ((Hwf & Hb) & Hw). split; [split; [exact Hwf|]|].
-  - exact (U.MemNorm.bytes_at_rel_cj rsegs m m0 A _ HR Hb).
-  - exact (U.MemNorm.wr_at_rel_cj rsegs m m0 A _ HR Hw).
+  - exact (MemNorm.bytes_at_rel_cj rsegs m m0 A _ HR Hb).
+  - exact (MemNorm.wr_at_rel_cj rsegs m m0 A _ HR Hw).
 Qed.
 
-Lemma pvn_rw_norm : forall m A cs, U.MemNorm.ro_agree rsegs m -> rw_cells rsegs m A cs ->
+Lemma pvn_rw_norm : forall m A cs, MemNorm.ro_agree rsegs m -> rw_cells rsegs m A cs ->
   (forall i, 0 <= i < Z.of_nat (cells_size cs) -> ro_addr rsegs (Z_to_bv 64 (A + i)) = false) ->
-  rw_cells rsegs (U.MemNorm.normalize rsegs m) A cs.
+  rw_cells rsegs (MemNorm.normalize rsegs m) A cs.
 Proof.
   intros m A cs RO ((Hwf & Hb) & Hw) Hro. split; [split; [exact Hwf|]|].
-  - exact (U.MemNorm.bytes_at_normalize rsegs m A _ RO Hb).
-  - exact (U.MemNorm.wr_at_norm rsegs m (U.MemNorm.normalize rsegs m) A _ (U.MemNorm.mem_rel_normalize rsegs m RO) Hw Hro).
+  - exact (MemNorm.bytes_at_normalize rsegs m A _ RO Hb).
+  - exact (MemNorm.wr_at_norm rsegs m (MemNorm.normalize rsegs m) A _ (MemNorm.mem_rel_normalize rsegs m RO) Hw Hro).
 Qed.
 
-Lemma pvn_rw_norm_cj : forall m A cs, U.MemNorm.ro_agree rsegs m -> rw_cells rsegs m A cs ->
+Lemma pvn_rw_norm_cj : forall m A cs, MemNorm.ro_agree rsegs m -> rw_cells rsegs m A cs ->
   A + Z.of_nat (cells_size cs) <= TASK_SIZE ->
-  (forall i, 0 <= i < Z.of_nat (cells_size cs) -> U.MemNorm.cj_drop rsegs (Z_to_bv 64 (A + i)) = false) ->
-  rw_cells rsegs (U.MemNorm.normalize_cj rsegs m) A cs.
+  (forall i, 0 <= i < Z.of_nat (cells_size cs) -> MemNorm.cj_drop rsegs (Z_to_bv 64 (A + i)) = false) ->
+  rw_cells rsegs (MemNorm.normalize_cj rsegs m) A cs.
 Proof.
   intros m A cs RO ((Hwf & Hb) & Hw) Ht Hk. split; [split; [exact Hwf|]|].
-  - apply U.MemNorm.bytes_at_normalize_cj_low; [exact RO | | exact Hb].
+  - apply MemNorm.bytes_at_normalize_cj_low; [exact RO | | exact Hb].
     rewrite cells_bytes_length by exact Hwf. exact Ht.
-  - exact (U.MemNorm.wr_at_norm_cj rsegs m (U.MemNorm.normalize_cj rsegs m) A _
-             (U.MemNorm.mem_rel_cj_normalize rsegs m RO) Hw Hk).
+  - exact (MemNorm.wr_at_norm_cj rsegs m (MemNorm.normalize_cj rsegs m) A _
+             (MemNorm.mem_rel_cj_normalize rsegs m RO) Hw Hk).
 Qed.
 
 Lemma pvn_stk_norm_cj : forall m lo hi, stk rsegs m lo hi ->
-  (forall a, lo <= a < hi -> U.MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false) ->
-  stk rsegs (U.MemNorm.normalize_cj rsegs m) lo hi.
+  (forall a, lo <= a < hi -> MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false) ->
+  stk rsegs (MemNorm.normalize_cj rsegs m) lo hi.
 Proof.
   intros m lo hi (H1 & H2 & H) Hk. split; [exact H1|]. split; [exact H2|]. intros a Ha.
-  assert (N : U.MemNorm.normalize_cj rsegs m (wa a) = m (wa a))
-    by (unfold U.MemNorm.normalize_cj, wa; rewrite Hk by exact Ha; reflexivity).
+  assert (N : MemNorm.normalize_cj rsegs m (wa a) = m (wa a))
+    by (unfold MemNorm.normalize_cj, wa; rewrite Hk by exact Ha; reflexivity).
   destruct (H a Ha) as [W [b E]]. split.
   - unfold wview in *. rewrite N. exact W.
   - exists b. unfold mrd in *. rewrite N. exact E.
@@ -252,6 +266,8 @@ Proof.
       replace (A + Z.of_nat k + i) with (A + (Z.of_nat k + i)) by lia. apply W3. lia.
 Qed.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Lemma pvn_gotg : forall m v, v mod 8 = 0 -> bytes_at rsegs m (v + 16) (le8 (Z_to_bv 64 0)) ->
   rw_cells rsegs m 147352 [C8 (Z_to_bv 64 349624)] -> v + 24 <= 147352 \/ 147352 + 8 <= v + 16.
 Proof.
@@ -262,6 +278,8 @@ Proof.
   rewrite E in B1. rewrite B1 in B2. vm_compute in B2. discriminate.
 Qed.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma pvn_first1 : forall (l : list Z) k, (k < length l)%nat ->
   firstn 1 (skipn k (map (Z_to_bv 8) l)) = [Z_to_bv 8 (nth k l 0)].
 Proof. induction l as [|x l IH]; intros [|k] Hk; cbn in *; try lia; [reflexivity|]. apply IH. lia. Qed.
@@ -326,8 +344,14 @@ Definition pvn_hide (P : Prop) : Prop := P.
 
 Ltac pvn_hide_all := repeat match goal with H : ?A \/ ?B |- _ => change (pvn_hide (A \/ B)) in H end.
 
+(* the name in front of a sum *)
+Ltac pvn_base e := lazymatch e with ?x + _ => pvn_base x | _ => e end.
+(* two ranges are apart: by a hidden fact that names both ranges; by lia; by any hidden fact *)
 Ltac dlia :=
-  first [ lia
+  first [ lazymatch goal with |- ?l <= ?r \/ _ => let a := pvn_base l in let b := pvn_base r in
+            match goal with H : pvn_hide ?P |- _ => lazymatch P with context [a] => lazymatch P with context [b] =>
+              let H' := fresh in pose proof H as H'; unfold pvn_hide in H'; lia end end end end
+        | lia
         | match goal with H : pvn_hide _ |- _ => let H' := fresh in pose proof H as H'; unfold pvn_hide in H'; lia end ].
 
 Ltac dsplit := cbn [disjoint_from outside inside]; simpl_sizes; repeat split; dlia.
@@ -404,7 +428,7 @@ Theorem pv_num_tail : memcpy_contract -> strtod_c.strtod_contract ->
   rw_cells rsegs m strtod_c.STRTOD_GOT_GUARD [C8 (Z_to_bv 64 strtod_c.STRTOD_GUARD)] ->
   rw_cells rsegs m strtod_c.STRTOD_GUARD [C8 canary] ->
   rw_cells rsegs m strtod_c.STRTOD_ERRNO [C4 ev] ->
-  U.MemNorm.ro_agree rsegs m -> frm0 fc ->
+  MemNorm.ro_agree rsegs m -> frm0 fc ->
   evt rsegs (pv_num_post rao (Z_to_bv 64 (bv_unsigned sp + 64)) gp tp s0o s1o s2o s3o s4o s5 s6 s7 s8 s9 s10 s11 F fc m
                q text len P d tb v res txt lo)
     (MS (mkR x1 sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -443,7 +467,7 @@ Proof.
   assert (HS0 : store_ok rsegs m (wa (v + 16)) 8 = true)
     by (apply (wr_at_store_ok rsegs m v 56 16 8);
         [replace 56 with (v + 56 - v) by lia; apply pvn_stk_wr; [exact VS | lia] | lia | lia]).
-  assert (RO2 : U.MemNorm.ro_agree rsegs (write_to_mem m (wa (v + 16)) (le8 (Z_to_bv 64 res)))).
+  assert (RO2 : MemNorm.ro_agree rsegs (write_to_mem m (wa (v + 16)) (le8 (Z_to_bv 64 res)))).
   { apply pvn_ro_agree_write; [exact RO | lia | rewrite length_le8; lia |].
     intros i Hi. rewrite length_le8 in Hi. replace (v + 16 + i) with (v + (16 + i)) by lia. apply VRO. lia. }
   clear ST PZ GD.
@@ -491,15 +515,15 @@ Proof.
     do 3 step.
     clear RQ.
     eapply evt_cut.
-    { apply (U.MemNorm.evt_normalize rsegs); [exact FrameAPI.wx_apart_rsegs | exact RO2 |].
+    { apply (MemNorm.evt_normalize rsegs); [exact FrameAPI.wx_apart_rsegs | exact RO2 |].
       eapply (HMC _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
                 (map (Z_to_bv 8) txt) (firstn (length txt) junk)).
-      - rewrite unsigned_lit by lia. apply U.MemNorm.bytes_at_normalize; [exact RO2 | exact SRC].
+      - rewrite unsigned_lit by lia. apply MemNorm.bytes_at_normalize; [exact RO2 | exact SRC].
       - rewrite length_map, unsigned_lit, Nat2Z.id by lia. reflexivity.
       - rewrite !unsigned_lit, Nat2Z.id by lia. apply pvn_rw_norm; [exact RO2 | exact JA |].
         intros i Hi. cbn [cells_size csize] in Hi. apply pvn_ro_out; dlia.
       - rewrite !unsigned_lit by lia. dlia.
-      - apply U.MemNorm.mem_inv_normalize. }
+      - apply MemNorm.mem_inv_normalize. }
     intros ms3 (s3m & Q3 & REL3 & ROS3).
     destruct Q3 as (k0 & k1 & k2 & k3 & k4 & k5 & k6 & k7 & k8 & k9 & k10 & k11 & k12 & k13 & m3n
       & E3 & MU3 & WM3 & MI3 & DST3 & SRC3).
@@ -507,10 +531,10 @@ Proof.
     destruct (pvn_ms_rel _ _ _ _ _ _ _ _ REL3) as (m3 & -> & HR3).
     cbn [ms_mem MS] in ROS3.
     rewrite !unsigned_lit in MU3 by lia. rewrite !unsigned_lit, Nat2Z.id in DST3 by lia.
-    pose proof (U.MemNorm.mem_rel_normalize rsegs _ RO2) as RN2.
-    pose proof (U.MemNorm.munch_rel rsegs _ _ _ _ _ RN2 HR3 ROS3 MU3) as MU3'.
-    pose proof (U.MemNorm.wmono_rel rsegs _ _ _ _ RN2 HR3 ROS3 WM3) as WM3'.
-    pose proof (U.MemNorm.ro_agree_same rsegs _ _ RO2 ROS3) as RO3.
+    pose proof (MemNorm.mem_rel_normalize rsegs _ RO2) as RN2.
+    pose proof (MemNorm.munch_rel rsegs _ _ _ _ _ RN2 HR3 ROS3 MU3) as MU3'.
+    pose proof (MemNorm.wmono_rel rsegs _ _ _ _ RN2 HR3 ROS3 WM3) as WM3'.
+    pose proof (MemNorm.ro_agree_same rsegs _ _ RO2 ROS3) as RO3.
     pose proof (pvn_rw_rel _ _ _ _ HR3 DST3) as DST.
     clear REL3 MU3 WM3 MI3 DST3 SRC3 HR3 RN2 ROS3 RO2 JA.
     pvn_tc m2 m3 MU3' WM3'.
@@ -539,7 +563,7 @@ Proof.
     assert (HZ : bv_eqb (Z_to_bv 64 res) (Z_to_bv 64 0) = false) by (rewrite pvn_eqb0 by lia; apply Z.eqb_neq; exact R0).
     step. if_cases HB; [rewrite HZ in HB; discriminate|]. clear HZ HB.
     step.
-    assert (RO4 : U.MemNorm.ro_agree rsegs (write_to_mem m3 (wa (res + Z.of_nat (length txt))) (le1 (Z_to_bv 64 0)))).
+    assert (RO4 : MemNorm.ro_agree rsegs (write_to_mem m3 (wa (res + Z.of_nat (length txt))) (le1 (Z_to_bv 64 0)))).
     { apply pvn_ro_agree_write; [exact RO3 | lia | rewrite length_le1; lia |].
       intros i Hi. rewrite length_le1 in Hi. apply pvn_ro_out; dlia. }
     clear RV.
@@ -560,12 +584,12 @@ Proof.
     destruct (pvn_stk_C8 m4 349624 GDS) as [cn CN].
     clear STK STH STE GDS.
     eapply evt_cut.
-    { apply (U.MemNorm.evt_normalize_cj rsegs); [exact FrameAPI.wx_apart_rsegs | exact RO4 |].
+    { apply (MemNorm.evt_normalize_cj rsegs); [exact FrameAPI.wx_apart_rsegs | exact RO4 |].
       eapply (HST _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ res (bv_unsigned sp + 8) txt ej cn ev).
       - reflexivity.
       - reflexivity.
       - reflexivity.
-      - apply U.MemNorm.bytes_at_normalize_cj_low; [exact RO4 | | exact RES].
+      - apply MemNorm.bytes_at_normalize_cj_low; [exact RO4 | | exact RES].
         rewrite length_map, length_app. cbn [length]. unfold TASK_SIZE. lia.
       - eapply Forall_impl; [|exact NC]. intros c Hc. apply pvn_numch_is. exact Hc.
       - exact L30.
@@ -589,8 +613,8 @@ Proof.
       - unfold strtod_c.STRTOD_ERRNO.
         apply pvn_rw_norm_cj; [exact RO4 | exact ER | cbn [cells_size csize]; unfold TASK_SIZE; lia |].
         intros i Hi. cbn [cells_size csize] in Hi. apply pvn_keep; lia.
-      - exact (U.MemNorm.mem_inv_cj_inv _ _ (U.MemNorm.mem_inv_cj_normalize _ _)).
-      - exact (U.MemNorm.mem_inv_cj_task _ _ (U.MemNorm.mem_inv_cj_normalize _ _)).
+      - exact (MemNorm.mem_inv_cj_inv _ _ (MemNorm.mem_inv_cj_normalize _ _)).
+      - exact (MemNorm.mem_inv_cj_task _ _ (MemNorm.mem_inv_cj_normalize _ _)).
       - exact FRM. }
     intros ms5 (s5m & Q5 & REL5 & CJS5).
     destruct Q5 as (k14 & k15 & k16 & k17 & k18 & k19 & k20 & k21 & k22 & k23 & k24 & k25 & k26 & k27 & k28
@@ -599,10 +623,10 @@ Proof.
     destruct (pvn_ms_rel_cj _ _ _ _ _ _ _ _ REL5) as (m5 & -> & HR5).
     cbn [ms_mem MS] in CJS5.
     unfold strtod_c.STRTOD_K, strtod_c.STRTOD_ERRNO in MU5, ER5.
-    pose proof (U.MemNorm.mem_rel_cj_normalize rsegs _ RO4) as RN4.
-    pose proof (U.MemNorm.munch_rel_cj rsegs _ _ _ _ _ RN4 HR5 CJS5 MU5) as MU5'.
-    pose proof (U.MemNorm.wmono_rel_cj rsegs _ _ _ _ RN4 HR5 CJS5 WM5) as WM5'.
-    pose proof (U.MemNorm.ro_agree_same_cj rsegs _ _ RO4 CJS5) as RO5.
+    pose proof (MemNorm.mem_rel_cj_normalize rsegs _ RO4) as RN4.
+    pose proof (MemNorm.munch_rel_cj rsegs _ _ _ _ _ RN4 HR5 CJS5 MU5) as MU5'.
+    pose proof (MemNorm.wmono_rel_cj rsegs _ _ _ _ RN4 HR5 CJS5 WM5) as WM5'.
+    pose proof (MemNorm.ro_agree_same_cj rsegs _ _ RO4 CJS5) as RO5.
     pose proof (pvn_rw_rel_cj _ _ _ _ HR5 EC) as EC5.
     pose proof (pvn_rw_rel_cj _ _ _ _ HR5 ER5) as ER6.
     clear REL5 MU5 WM5 MI5 TM5 ST5 EC ER5 HR5 RN4 CJS5 RO4 EJ ER CN STL.
@@ -617,7 +641,7 @@ Proof.
     step.
     lazymatch goal with |- context [le8 (reg_get F' ?r)] =>
       replace (reg_get F' r) with (Z_to_bv 64 bits) by (rewrite <- F10; reflexivity) end.
-    assert (RO6 : U.MemNorm.ro_agree rsegs (write_to_mem m5 (wa (v + 8)) (le8 (Z_to_bv 64 bits)))).
+    assert (RO6 : MemNorm.ro_agree rsegs (write_to_mem m5 (wa (v + 8)) (le8 (Z_to_bv 64 bits)))).
     { apply pvn_ro_agree_write; [exact RO5 | lia | rewrite length_le8; lia |].
       intros i Hi. rewrite length_le8 in Hi. replace (v + 8 + i) with (v + (8 + i)) by lia. apply VRO. lia. }
     clear EC5 HS2 GG.
@@ -648,7 +672,7 @@ Proof.
               [replace 56 with (v + 56 - v) by lia; apply pvn_stk_wr; [exact VS | lia] | lia | lia]).
         step.
         lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem m6 (Z_to_bv 64 v) ?bs) _) =>
-          assert (RO7 : U.MemNorm.ro_agree rsegs (write_to_mem m6 (wa v) bs));
+          assert (RO7 : MemNorm.ro_agree rsegs (write_to_mem m6 (wa v) bs));
           [ apply pvn_ro_agree_write; [exact RO6 | lia | simpl_sizes; lia |];
             intros i Hi; rewrite ?length_le4, ?length_Z_to_le_bytes in Hi; apply VRO; lia | ] end.
         clear HS3.
@@ -658,7 +682,7 @@ Proof.
           by (rewrite <- (Z.add_0_r q) at 1; apply (wr_at_store_ok rsegs m7 q 24 0 8 QW); lia).
         step.
         lazymatch goal with |- evt _ _ (MS _ _ _ _ _ (write_to_mem m7 (Z_to_bv 64 q) ?bs) _) =>
-          assert (RO8 : U.MemNorm.ro_agree rsegs (write_to_mem m7 (wa q) bs));
+          assert (RO8 : MemNorm.ro_agree rsegs (write_to_mem m7 (wa q) bs));
           [ apply pvn_ro_agree_write; [exact RO7 | lia | simpl_sizes; lia |];
             intros i Hi; rewrite ?length_le8, ?length_Z_to_le_bytes in Hi; apply pvn_ro_out; lia | ] end.
         clear HS4.

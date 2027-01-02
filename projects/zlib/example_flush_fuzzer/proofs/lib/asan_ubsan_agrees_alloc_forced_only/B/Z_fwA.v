@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma G_LO2, which no proof uses, is taken out, and so is what is left of
+   the section THM. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -121,7 +123,6 @@ Let FRb := let s := dl_As L in
   [C8 (wz 32506); C8 (wz (Z.shiftr (s + 104) 3 + SHB)); C8 (wz (s + 104)); C8 (wz (s + 172)); C8 (wz 32768);
    C8 (wz (Z.shiftr (s + 80) 3 + SHB)); C8 (wz (s + 80)); C8 (wz (Z.shiftr s 3 + SHB)); C8 (wz (Z.shiftr (s + 96) 3 + SHB)); C8 (wz (s + 96)); C8 (wz s);
    C8 (wz (Z.shiftr (s + 180) 3 + SHB)); C8 (wz (Z.shiftr (s + 172) 3 + SHB))] ++ fwA_saved s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra.
-Lemma G_LO2 : lo + 1024 <= sp_. Proof. clear C72. unfold ZA_FW_STACK, RT_STACK in DEPTH. lia. Qed.
 
 Definition GINV (X : deflate_state) (m : mem) (zp1 zp2 zp3 : list byte) (zresv : word) : Prop :=
   (forall m', munch (fw_W L lo sp_) m m' -> wmono bsegs m m' -> ART RT Σ m')
@@ -282,13 +283,3 @@ Proof.
 Qed.
 
 End FWG.
-
-Section THM.
-Variable RT : rt_sig.
-Hypothesis AF : art_facts RT.
-Hypothesis MCPY : memcpy_icontract RT e_asan_memcpy.
-Hypothesis MSET : memset_icontract RT e_asan_memset.
-
-Local Ltac walk_cps W c Hc Σ MST := to_cps RT AF W c Hc Σ MST.
-
-End THM.

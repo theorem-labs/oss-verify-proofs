@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas land_ones_range, land_255 and land_m8, which no proof uses, are taken
+   out, and so are 26 sections in which nothing else is left. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -15,9 +17,6 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zlia_with_sep L :=
   match goal with
   | S : ctx_sep ?rh ?cx |- _ =>
@@ -51,9 +50,6 @@ Ltac zlia_sep_targeted :=
   | S : ctx_sep _ (ICX ?u ?p ?q _ ?ob _ ?w _ _ _ _ _) |- ?G => zlia_sep_pairs G p q ob u w
   | S : ctx_sep _ ?cx |- ?G => zlia_sep_pairs G (c_p cx) (c_q cx) (c_ob cx) (c_u cx) (c_w cx)
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zlia_two G p q ob u w :=
   match G with
   | context [w] =>
@@ -77,9 +73,6 @@ Ltac zlia_sep_guess :=
   | S : ctx_sep _ (ICX ?u ?p ?q _ ?ob _ ?w _ _ _ _ _) |- ?G => zlia_two G p q ob u w
   | S : ctx_sep _ ?cx |- ?G => zlia_two G (c_p cx) (c_q cx) (c_ob cx) (c_u cx) (c_w cx)
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zlia_zsep1 :=
   match goal with
   | H : ZSEP ?P |- _ => let D := fresh "D" in pose proof (H : P) as D; decompose [or] D; clear D; lia
@@ -100,26 +93,17 @@ Ltac zlia ::=
   | solve [ zlia_with_sep sep_w_p ]   | solve [ zlia_with_sep sep_w_q ]
   | solve [ zlia_with_sep sep_w_ob ]
   | solve [ zlia_zsep ] ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zlia_chk :=
   lazymatch goal with
   | |- ?G => tryif (let X := fresh in assert (X : ~ G) by lia) then fail else zlia
   end.
 Ltac zlia_nodisj := lia.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zhead a :=
   lazymatch a with
   | ?x + _ => zhead x
   | ?x - _ => zhead x
   | ?x => x
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zstore_ok_lit A k a len H segs M :=
   let k' := eval cbv in (Z.of_nat k) in
   lazymatch is_zlit_b len with
@@ -156,9 +140,6 @@ Ltac zstore_ok_solve ::=
       end
     | fail 1 "zstore_ok_solve: no mem_wr fact covers" A k ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zcond_tac ::=
   cbv beta iota delta [zcond];
   repeat match goal with H : ?x mod 18446744073709551616 = _ |- context [?x mod 18446744073709551616] => rewrite H end;
@@ -173,9 +154,6 @@ Ltac zcond_tac ::=
   | apply Bool.negb_true_iff; first [apply Z.eqb_neq; zlia | apply Z.ltb_ge; zlia]
   | apply Bool.negb_false_iff; first [apply Z.eqb_eq; zlia | apply Z.ltb_lt; zlia]
   | zlia ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zstrip_base A b :=
   lazymatch A with
   | b => constr:(0)
@@ -210,9 +188,6 @@ Ltac zarr_addr_tac k :=
       let x := zdivk e k' in
       unify i x; lia
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zload_arr_with LEM k F E D :=
   match goal with
   | Ha : mem_arr k ?segs ?M ?base ?n ?f |- _ =>
@@ -221,9 +196,6 @@ Ltac zload_arr_with LEM k F E D :=
       | znorm; zarr_addr_tac k
       | znorm; zlia_chk | ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zarr_range_tac :=
   first [ match goal with
           | Hr : forall j, _ -> _ <= ?f j < _ |- _ <= ?f _ < _ => apply Hr; zlia
@@ -241,9 +213,6 @@ Ltac zload_arr_with' LEM k F E D :=
       | znorm; zarr_addr_tac k
       | znorm; zlia_chk | znorm; zarr_range_tac | ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zarr4_addr_tac :=
   lazymatch goal with
   | |- ?A = ?b + 4 * ?i + ?off =>
@@ -292,25 +261,16 @@ Tactic Notation "tsteps_to" tactic0(fd) constr(stop) :=
           | |- realizes _ (zcfg _ ?pc _ _ _) _ =>
               lazymatch pc with stop => fail | _ => fd pc tstep_with end
           end).
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zmem_transport_arr M a bs :=
   repeat match goal with
   | H : mem_arr ?k ?segs M ?base ?n ?f |- _ =>
       first [ apply (mem_arr_frame segs k M base n f a bs) in H; [|unfold zdisj; zlen_norm; zlia_chk]
             | idtac "ITac: mem_arr fact dropped at store" a; clear H ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zmem_post_arr :=
   lazymatch goal with
   | |- realizes ?segs (zcfg _ ?pc ?R (wbytes ?M (w64 ?a) ?bs) ?MD) ?T => zmem_transport_arr M a bs
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac tstore_arr fd Ha i :=
   lazymatch type of Ha with
   | mem_arr ?k ?segs ?M ?base ?n ?f =>
@@ -338,9 +298,6 @@ Ltac tstore_arr fd Ha i :=
           zmem_post
       end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zrebase :=
   lazymatch goal with
   | |- realizes ?segs (zcfg ?segs' ?pc (zupd ?Rb ?l) ?M ?MD) ?T =>
@@ -360,9 +317,6 @@ Lemma zsetreg_lemma : forall segs pc Rb k (e v : Z) rest M MD T, v = e ->
 Proof. intros. subst. assumption. Qed.
 End FXG.
 Ltac zsetreg v tac := eapply (zsetreg_lemma _ _ _ _ _ v); [tac|].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zgenreg x :=
   lazymatch goal with
   | |- realizes _ (zcfg _ _ (zupd _ ((_, ?e) :: _)) _ _) _ =>
@@ -376,8 +330,6 @@ Ltac zgenreg_bool x :=
       assert (Hx : 0 <= x' <= 1) by (subst x'; destruct b; cbn [Z.b2z]; lia);
       clearbody x'
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac zgenreg_range x lo hi tac :=
   lazymatch goal with
   | |- realizes _ (zcfg _ _ (zupd _ ((_, ?e) :: _)) _ _) _ =>
@@ -386,9 +338,6 @@ Ltac zgenreg_range x lo hi tac :=
       assert (Hx : lo <= x' < hi) by (subst x'; tac);
       clearbody x'
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zlen_fast :=
   repeat match goal with
   | |- context [Z.of_nat (@length ?A (Z_to_le_bytes ?k ?v))] =>
@@ -396,9 +345,6 @@ Ltac zlen_fast :=
       change (Z.of_nat (@length A (Z_to_le_bytes k v))) with n
   end.
 Ltac zdisj_tac ::= unfold zdisj; zlen_fast; first [ zlia | zlen_norm; zlia ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zbool :=
   lazymatch goal with
   | |- realizes _ (zcfg _ _ (zupd _ ((_, Z.b2z ?b) :: _)) _ _) _ =>
@@ -411,8 +357,6 @@ Ltac zbool :=
             replace b' with false; [reflexivity | symmetry; first [apply Z.ltb_ge; zlia | apply Z.eqb_neq; zlia]] end)
       | fail 1 "zbool: cannot decide" b ]
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac zlit :=
   lazymatch goal with
   | |- realizes _ (zcfg _ _ (zupd _ ((_, ?e) :: _)) _ _) _ =>
@@ -453,25 +397,6 @@ Lemma srli_small : forall x k, 0 <= x < 18446744073709551616 -> 0 <= k ->
   Z.shiftr (x mod 18446744073709551616) k = x / 2 ^ k.
 Proof. intros. rewrite Z.mod_small by lia. apply Z.shiftr_div_pow2. lia. Qed.
 
-
-Lemma land_ones_range : forall a k, 0 <= k -> 0 <= Z.land a (2 ^ k - 1) < 2 ^ k.
-Proof.
-  intros a k Hk. replace (2 ^ k - 1) with (Z.ones k) by (unfold Z.ones; rewrite Z.shiftl_1_l; lia).
-  rewrite Z.land_ones by exact Hk. apply Z.mod_pos_bound. apply Z.pow_pos_nonneg; lia.
-Qed.
-Lemma land_255 : forall a, 0 <= Z.land a 255 < 256.
-Proof. intros a. change 255 with (2 ^ 8 - 1). change 256 with (2 ^ 8). apply land_ones_range. lia. Qed.
-Lemma land_m8 : forall a, Z.land a (-8) = a - a mod 8.
-Proof.
-  intros a. change (-8) with (Z.lnot (Z.ones 3)). rewrite <- Z.ldiff_land.
-  rewrite Z.ldiff_ones_r by lia. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
-  change (2 ^ 3) with 8. pose proof (Z.div_mod a 8 ltac:(lia)). lia.
-Qed.
-
-
-
-
-
 End FXG.
 Ltac zsmall :=
   lazymatch goal with
@@ -497,11 +422,6 @@ Ltac zext32 := lazymatch goal with
   | |- realizes _ (zcfg _ _ (zupd _ ((_, Z.shiftr (Z.shiftl ?x 32 mod 18446744073709551616) 32) :: _)) _ _) _ =>
       zsetreg x ltac:(symmetry; apply zext32_shift; zlia)
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-
-
-End FXG.
 Ltac zimp E :=
   cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 kA6 kA7
        kS2 kS3 kS4 kS5 kS6 kS7 kS8 kS9 kS10 kS11 kT3 kT4 kT5 kT6] in E;
@@ -522,9 +442,6 @@ Ltac zimps :=
   | E : zget ?R ?k = zget_l ?Rb ?l ?k' |- _ => zimp E; lazymatch type of E with zget R k = zget_l Rb l k' => fail | _ => idtac end
   | E : zget ?R ?k = zget (zupd ?Rb ?l) ?k' |- _ => zimp E; lazymatch type of E with zget R k = zget (zupd Rb l) k' => fail | _ => idtac end
   end.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zkept :=
   repeat match goal with
   | |- ?x = ?x => reflexivity
@@ -532,14 +449,8 @@ Ltac zkept :=
   | H : zget_l ?X ?l ?k = _ |- zget_l ?X ?l ?k = _ => rewrite H
   end;
   first [ reflexivity | assumption | lia ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac klia := cbv [WIN_SIZE STATE_SIZE FRA N_LENS N_WORK N_CODES ZS_OFF ZS_SIZE ROM_LO_ALL] in *; lia.
 Ltac slia := unfold ZSEP in *; cbv [WIN_SIZE STATE_SIZE FRA N_LENS N_WORK N_CODES ZS_OFF ZS_SIZE ROM_LO_ALL] in *; lia_std.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zkeys := cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 kA6 kA7
                    kS2 kS3 kS4 kS5 kS6 kS7 kS8 kS9 kS10 kS11 kT3 kT4 kT5 kT6
                    o_strm o_mode o_last o_wrap o_havedict o_flags o_dmax o_check o_total o_head o_wbits
@@ -550,9 +461,6 @@ Ltac zkeys := cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 k
                    zs_next_in zs_avail_in zs_total_in zs_next_out zs_avail_out zs_total_out zs_msg zs_state
                    zs_zalloc zs_zfree zs_opaque zs_data_type zs_adler zs_reserved
                    FRA ROM_LO_ALL ZS_OFF ZS_SIZE] in *.
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-
-End FXG.
 Ltac zreg := cbv [zget_l kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 kA6 kA7
                   kS2 kS3 kS4 kS5 kS6 kS7 kS8 kS9 kS10 kS11 kT3 kT4 kT5 kT6];
              cbn [alookup Pos.eqb]; rewrite ?zget_zupd; cbv [zget_l]; cbn [alookup Pos.eqb];
@@ -617,8 +525,6 @@ Ltac zmod0 :=
   | apply mod0_sub; [lia_std | zmod0 | zmod0]
   | apply mod0_16_8; zmod0 | apply mod0_16_4; zmod0 | apply mod0_16_2; zmod0
   | apply mod0_8_4; zmod0 | apply mod0_4_2; zmod0 ].
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.PropExec.FPState}.
-End FXG.
 Ltac zalign :=
   lazymatch goal with
   | |- realizes _ (zcfg _ _ (zupd _ ((_, Z.land ?e ?m) :: _)) _ _) _ =>

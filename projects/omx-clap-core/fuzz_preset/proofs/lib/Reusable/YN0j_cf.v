@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -86,7 +87,7 @@ Definition R_auxp : region := mkRegion None (LIBC + 8) (LIBC + 16) 0 0 [mkChunk 
     THE TERMINATOR IS NOT OPTIONAL AND THE COMPILER SAYS SO.  A 26-pair region ending at 416 was
     tried and [run_i2] below failed with
       sym_run_toN .. PC_A2 ss_i2 = (.., RS_stopped (SR_load (Some 44%nat) 416))
-    -- mallocng's secret read walks to AT_NULL (YO0d.v:74) rather than stopping at AT_RANDOM, so
+    -- mallocng's secret read walks to AT_NULL (YO0d.v:75) rather than stopping at AT_RANDOM, so
     it loads pair 26's type word.  With AT_NULL present the file compiles.
     AT_NULL's PAIR INDEX IS rs-DEPENDENT (26 when la_rseq is false, 28 when true) and this state
     is a closed term that [Eval vm_compute] must reduce, so it can encode exactly ONE layout.

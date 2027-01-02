@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module names changed; 1704 of its 1775 lines of code are new or changed and 443 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* B' TWIN (asan-ubsan d663f82d7f488d30, unstripped twin c90d4fa54d43160b) of lib/A/Prog/Rtt102TA.v, by a name map:
    round_trip_text's body on image B is image A's instruction sequence with only pc-relative immediates changed
    (capstone over both twins' symtab bodies; every call site at the same offset), so the twin is the A' file with
@@ -217,7 +219,7 @@ Hypothesis HW : prh_head_wide.
    granule-aligned *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
 (* the image's shadow is mapped at every ARx state. DISCHARGED at ARx := ARxs by the cf instance owner's
-   tfib_img_shadow_vis_cf (lib/A/AImgShadowVisCf.v:33 on the preset allocator branch at
+   tfib_img_shadow_vis_cf (lib/A/AImgShadowVisCf.v:35 on the preset allocator branch at
    YGcfAmx2.v:47's img_shadow_vis_cf) + the projection of ARcf, at ci := CfImg_B, the bounds IMG_LO_B / IMG_TOP_B =
    cf_img_lo / cf_img_top = 0x10000 / 0x600000 by reflexivity. It stays a NAMED hypothesis here because this
    file's ARx is the generic Variable, not ARxs, so there is no ARcf to project (WalkRtt102's ruling,

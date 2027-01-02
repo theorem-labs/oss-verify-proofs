@@ -6,6 +6,10 @@
    libreac/fuzz_identity's ASan build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths, module names and numbers changed; 4940 of its 5001 lines of code are new or changed and 1019 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -47,6 +51,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ===================================================================================================================
    PART D: addresses, the frame, the entry bundle, the cut predicates and the post
    =================================================================================================================== *)
@@ -832,13 +838,13 @@ split; [|split].
     lazymatch goal with |- val_mem _ _ (?b + 24 + 8 * Z.of_nat ?jj) _ _ =>
       let off := eval vm_compute in (24 + 8 * Z.of_nat jj) in
       let n := eval vm_compute in (34 + jj)%nat in
-      replace (b + 24 + 8 * Z.of_nat jj) with (b + off) by (cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; lia);
+      replace (b + 24 + 8 * Z.of_nat jj) with (b + off) by (cbn [Z.of_nat Pos.of_succ_nat Pos.succ]; (clear; lia));
       apply (fsw_field Ex _ 2 b decL_cs 0 DEC_F 0 DEC_F off 8 (SOff n 0) _ HR E2);
-      [ cbv [decL_cs decL_nq_sv In]; tauto
-      | rewrite fsw_SOff0, (HEx n ltac:(lia)); unfold decL_E;
+      [ cbv [decL_cs decL_nq_sv In]; (clear; tauto)
+      | rewrite fsw_SOff0, (HEx n ltac:((clear; lia))); unfold decL_E;
         replace n with (32 + (n - 32))%nat by reflexivity; rewrite ew_Ereg_extra; cbn;
         rewrite Z_to_bv_bv_unsigned; reflexivity
-      | apply u64_range | cbn; lia ]
+      | apply u64_range | cbn; (clear; lia) ]
     end|]).
   destruct j; cbn [nth_error] in Hj; discriminate Hj.
 - unfold dec_lenp_slot.
@@ -1436,7 +1442,7 @@ split.
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address, DEC_F in *.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
     destruct G1 as [G1|G1]; destruct G2 as [G2|G2];
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia].
+    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; (clear - G1 G2; lia)].
   + fold E. unfold decL_hgf, decL_sgf. cbn [atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     pose proof HE as (_ & _ & _ & _ & _ & _ & _ & _ & Htb & _).
     pose proof (WriterSpecFacts.six_bytes_length six) as Hnb.
@@ -1472,7 +1478,8 @@ split.
     rewrite (decL_w64u pad) by lia.
     try rewrite (wz c) by lia. rewrite !Z.pow_0_r, !Z.mod_1_r.
     unfold DEC_M1, DEC_WSMASK, G_B64, DEC_CEIL, HEAD in *.
-    repeat match goal with |- _ /\ _ => split end; try exact I; try lia.
+    repeat match goal with |- _ /\ _ => split end; try exact I; try
+    (clear - Rc Hq C1 Q2 Hn0 Q16 T1 Hi T2 Hnb Hnb2 Hacc Hpad Htb; lia).
 - unfold sh_ok, decL_hSH. constructor; [|constructor].
   apply (shent_ok_of_range tfibsegs (w_H Wc) memc E decL_Bx 18%nat (d_text d) (Z.of_nat (length (d_tb d)) + 1)
            (d_text d + Z.of_nat i) 0 1 HRA).
@@ -1870,7 +1877,7 @@ assert (MAIN : SRr tfibsegs W' (mkCfg (YK11.mkst regs' (Z_to_bv 64 DEC_RA_MALLOC
       | |- sv_denot _ ?e = _ => let e' := eval vm_compute in e in change e with e'
       end;
       first
-      [ apply fsw_sp_back; rewrite E2; unfold DEC_F; lia
+      [ apply fsw_sp_back; rewrite E2; unfold DEC_F; (clear - Esp; lia)
       | rewrite fsw_SOff0;
         first
         [ lazymatch goal with |- ew _ ?n = getr _ ?q => rewrite (ew_Ereg_nat regs' _ n q eq_refl) end;
@@ -3037,12 +3044,14 @@ fsw_aj_runU fsw_wr_tbl_ok HS HJ4 HARU4.
       | |- sv_denot _ ?e = _ => let e' := eval vm_compute in e in change e with e'
       end;
       first
-      [ apply fsw_sp_back; rewrite HE2a, Esp4; lia
+      [ apply fsw_sp_back; rewrite HE2a, Esp4; (clear - Rsp HDECF Hdsp; lia)
       | rewrite fsw_SOff0, (ew_Ereg_nat regs4 _ 3 3%bv eq_refl),
-          (fsw_pres regs3 regs4 3%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 3%bv) with 3; lia)), R3;
+          (fsw_pres regs3 regs4 3%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 3%bv) with 3; (clear; lia))),
+          R3;
         reflexivity
       | rewrite fsw_SOff0, (ew_Ereg_nat regs4 _ 4 4%bv eq_refl),
-          (fsw_pres regs3 regs4 4%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 4%bv) with 4; lia)), R4;
+          (fsw_pres regs3 regs4 4%bv HP4 ltac:(unfold acallee_saved; change (bv_unsigned 4%bv) with 4; (clear; lia))),
+          R4;
         reflexivity
       | rewrite fsw_SOff0;
         lazymatch goal with
@@ -4103,7 +4112,7 @@ assert (RK : forall r, In r decLO_kregs -> getr regs2 r = getr regsc r).
   rewrite (fsw_pres _ _ _ HP2) by decLO_cs;
   lazymatch goal with |- getr _ ?r = _ =>
     let n := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
-    apply (GK r n); [decLO_inl | lia | reflexivity] end. }
+    apply (GK r n); [decLO_inl | (clear; lia) | reflexivity] end. }
 exact (decLO_tail d q i six pad acc Wc lyc Sc Uc regsc memc mdc k regs2 mem2 md2 v HE HH HFREE HIH Hilt Hws H61 HJ2
   HARU2 HM2 HFr2 HLs2 HNs2 RK H10 Hv).
 Qed.
@@ -4316,7 +4325,7 @@ apply (decL_mk_head B d q i six pad acc Wc lyc Sc Uc regsc memc mdc k i six pad 
   HJ2 HARU2);
   [ apply (decLB_keep B d q i six pad acc Wc lyc Sc Uc regsc memc mdc k memc (ms_mem ms)
              (d_sp d - DEC_F) (d_sp d) HE HH0 (decLB_memf B d q i six pad acc Wc lyc Sc Uc regsc memc mdc k HH0));
-    [ unfold DEC_F; lia | lia
+    [ unfold DEC_F; (clear - SP1; lia) | (clear; lia)
     | intros a Ha Hna; apply (aview_at tfibsegs); exact (MEQ a Ha Hna) ]
   | exact HFr' | exact HLs' | exact HNs'
   | unfold spZ; rewrite (RG 2%bv ltac:(cbv [decLN_kept In]; tauto)); exact Hsp
@@ -4610,7 +4619,8 @@ rewrite (decL_w64u (6 * Z.of_nat (length six) mod 8)) by lia.
 rewrite (decL_w64u 61) by lia. rewrite (decL_w64u pad) by lia.
 rewrite !Z.pow_0_r, !Z.mod_1_r.
 unfold DEC_M1, DEC_WSMASK, G_B64, DEC_CEIL, HEAD in *.
-repeat match goal with |- _ /\ _ => split end; try exact I; try lia.
+repeat match goal with |- _ /\ _ => split end; try exact I; try
+(clear - Hq C1 Q2 Hn0 Q16 T1 T2 Hnb Hnb2 Hacc Hpad2; lia).
 Qed.
 
 Lemma decLN_ush_frame : forall ly S U (W : world tfibsegs) mem md cid pos lo x,
@@ -4758,7 +4768,7 @@ assert (HS : st_ok tfibsegs E (decLN_addf decL_lss_ff 10 (mkAF 2 2 0))
     unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address, DEC_F in *.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
     pose proof LNI2 as LN. destruct LN as [LN|LN];
-    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; lia].
+    repeat match goal with |- _ /\ _ => split end; try exact I; first [right; lia | left; (clear - LN; lia)].
   - unfold decL_lgf_ff. cbn [atoms_ok]. split; [|exact HGF].
     unfold afact_ok. cbn [af_lo af_hi af_al2]. fold E. rewrite E33u.
     change (2 ^ 3) with 8. split; [lia | split; [exact LP3 | lia]]. }
@@ -4907,7 +4917,7 @@ fsw_aj_run_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan.
         pose proof (Z.div_mod (d_lenp d) 8 ltac:(lia)) as Hdl.
         pose proof (Z.div_mod alloc_ceiling 4096 ltac:(lia)) as Hda.
         pose proof (proj2 YM05.alloc_ceiling_value) as Hacv.
-        apply aview_at. apply SBx; [lia|]. intros Hl. lia.
+        apply aview_at. apply SBx; [(clear - Ha Kt0 Ktc Hacv; lia)|]. intros Hl. lia.
       - intros a Ha. apply aview_at. apply SBx; [unfold SHADOW_OFF, kHighMemBeg in *; lia|].
         intros Hl. destruct (LNI a Hl) as (_ & Hbd). unfold SHADOW_OFF, kHighMemBeg in *. lia. }
     rewrite Z.mod_small by lia.

@@ -1,4 +1,2 @@
-claims: toy/exit0/plain_halts
-theorem: plain_halts_holds
 refused_at: axioms
 because: Stdlib.Compat.AdmitAxiom.proof_admitted

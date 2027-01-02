@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the auxv facts are stated at the revision's auxv layout (pair k's key and value at bytes 16k and 16k + 8 from the auxv pointer, one fact per word), and also give, for one of the two CONFIG_RSEQ values, the key of every pair up to and including AT_NULL and the span the unwinder's auxv walk reads, as readable. *)
+(* Modified by Theorem Labs, 2026-12: a comment names AsanStartupStates.v and BothStartupStates.v, which now hold the hand-off states. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -67,7 +68,7 @@ Definition el_auxv_at (m : mem) (av x16 x11 rnd : Z) : Prop :=
    AT_GID, AT_EGID, AT_EXECFN, then the two AT_RSEQ pairs when the kernel has rseq, then
    AT_NULL (pair 26 + 2 b).  [el_auxv_span b] is the readable span from pair 0 to
    AT_NULL's key (16 * (26 + 2 b) + 8 bytes).  The keys are the ones every hand-off
-   state AS/AsanStartupCert.v and AS/BothStartupCert.v compute holds at the auxv base,
+   state in AS/AsanStartupStates.v and AS/BothStartupStates.v holds at the auxv base,
    at both flags, with a [KUnk] over the whole vector (BA/HandoffAux.v [hs_auxv_ok]
    checks them on each). *)
 Definition el_auxv_keys (b : bool) : list (Z * Z) :=

@@ -94,5 +94,3 @@ Proof.
   split; [intros fx; exact (pj_write.pj_write_sb (fx := fx) B (API rc) (PJW fx))|].
   intros fx. exact (proj1 (RD fx)).
 Qed.
-
-Print Assumptions crt_callees_plain.

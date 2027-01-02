@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj3.v (a working branch, file sha256 64827f915eef) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 7 image addresses moved by code-verified function pairs (8 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: to the end of one section lia is YM05.v's lf_lia_fast, without Hso, so that the
+   lemmas keep their arguments. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -259,6 +261,8 @@ assert (Hx : ly_stk_lo ly <= BPv + 8 * Z.of_nat i + Z.of_nat k < ly_stk_hi ly) b
 destruct (F9 _ Hx) as [N1 N2]; pose proof (HCdisj _ Hx) as HC;
 clear - Hi Hk LEN DR' HKR N1 N2 HC T7' T4' Hlo_ Hhi_ Hbp1_ Hbp2_ F1 F2 F3 F4 F5 F6 F7 F8;
 unfold WIN1, WINT, PBW in *; numconst; rewrite unsigned_lit_small by zlia; zlia ].
+(* to the end of this section: YM05.v's lf_lia_fast, but without Hso, so that the lemmas keep their arguments *)
+Local Ltac Lia.lia ::= try clear Hso; YM05.lf_lia_fast.
 Lemma segA : SRr tfibsegs W cfg0 (at_ST KS_B).
 Proof.
 pose proof Hwx_tfa as Hwx. pose proof SEED as HS.

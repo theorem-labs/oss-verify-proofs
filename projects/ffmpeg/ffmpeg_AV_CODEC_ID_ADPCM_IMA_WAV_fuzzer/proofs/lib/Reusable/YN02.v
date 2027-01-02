@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Trevor Hansen, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YN02.v for ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise on node_mmap_rw, knode_mmap_rw, node_mmap_none and knode_mmap_none; munmap's allocation mark; mprotect's vDSO premise; the mmap witnesses' size premises; sys_rob at each node (RomBase), for the lift to the run's segment list). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments taken out. *)
 From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -436,7 +437,7 @@ bv_unsigned (getr regs 10) + page_round_up_Z (bv_unsigned (getr regs 11)) < two_
 getr regs 12 = Z_to_bv 64 3 ->
 map_contains (vm_noaccess (m_vmmaps model)) (getr regs 10) (page_round_up (getr regs 11)) = true ->
 map_contains (vm_maps (m_vmmaps model)) (getr regs 10) (page_round_up (getr regs 11)) = true ->
-(* 08b1429: node_mprotect_rw04 (YP0n.v:1935-1951) gained a trailing vdso premise -- the
+(* 08b1429: node_mprotect_rw04 (YP0n.v) gained a trailing vdso premise -- the
    revision puts the vdso test above the map_contains tests and answers CheckUnmodeled for
    every eff when the range meets the pair (75d69e00 Checks/Sys/Mm/Mprotect.v:35-37), so the
    old statement is untrue at #38 rather than merely unthreaded.  Donor reac-pw/fuzz_pin

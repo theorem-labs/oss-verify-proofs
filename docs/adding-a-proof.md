@@ -20,9 +20,11 @@ below; [proving.md](proving.md) says how to write one.
    A proof does not change LPS.
 3. **Check.** In the checker image of that model, with the packages tools/oft/requirements.txt
    pins on PYTHONPATH, `./oft check <project>/<harness> --parts statements,proofs` passes:
-   every proof compiles on Rocq 9.2.0 and assumes only the axioms in
+   every proof compiles on the Rocq of that image and assumes only the axioms in
    [toolchain/allowed-axioms.txt](../toolchain/allowed-axioms.txt)
-   ([checking.md](checking.md)).
+   ([checking.md](checking.md)). `./oft lint` passes too (step 3 of
+   [Steps](#steps)). For now `oft lint` refuses one of these axioms,
+   `propositional_extensionality` ([checking.md](checking.md#axioms) says why).
    The check of a harness's counterexamples counts only in the runner image
    that `release.yaml` pins (`images.runner`).
 4. **Programs.** No patch fixes or reveals a bug that is not yet disclosed
@@ -66,128 +68,60 @@ below; [proving.md](proving.md) says how to write one.
    their folder in `PROVENANCE_INTERNAL` of
    [tools/oft/release_tree.py](../tools/oft/release_tree.py), with its reason,
    so the release does not publish them.
-7. **Licences.** Each file has the licence lines of its case:
+7. **Licences.** One question decides a file's licence lines: was it copied
+   from a file that has some?
+
+   - **A file copied or moved from another file, whole or in part, keeps that
+     file's licence lines.** The pull request's author knows which files these
+     are.
+   - **Every other file is ours,** and so is a file that nobody can say was
+     copied. Nobody searches the repository for similar text, and neither an
+     author nor a reviewer has to show that a file was not copied.
+   - **Nobody changes a file only to correct its licence lines.** When another
+     change touches a file with Anthropic's lines and nobody can say that it
+     was copied from Anthropic's proofs, that change may give it our lines
+     (a fuzz target with a licence record has a rule of its own, below).
+
+   The lines of each case:
 
    | Case | Which file | Its licence lines, in this order |
    |---|---|---|
-   | 1 | A file that restates the instruction words of a program, or holds data computed from one, also when you wrote them. A comment that holds a list or table of values read from the program image makes the file hold data computed from the program, and a comment that cites one such value does not. | Line 1: the one-line comment of its kind, as in the file it came from or in another file here of that kind. It begins `(* This file states or restates instruction words of the task's compiled program` or `(* Machine-generated data computed from the task's compiled program image`. Under it: the `Modified by` lines of the file it came from. It has no Anthropic lines and no licence tag: the program's code in it keeps the program's licences. |
-   | 2 | A file made from a file with Anthropic's two lines, a whole copy or a part. A file made from part of a file of case 1 that holds none of its instruction words or data is of case 2 too. | In the first 10 lines, unchanged: `(* Copyright 2026 Anthropic PBC *)`, then `(* SPDX-License-Identifier: Apache-2.0 OR MIT *)` ([licensing.md](licensing.md)). Under them, also unchanged, the lines that the source has under them: its `Copyright 2026 Theorem Labs` line, if it has one, then its `Modified by` lines. From a file of case 1: Anthropic's two lines, then that file's `Modified by` lines. A change that touches a file with Anthropic's two lines checks whether the file holds an item of the kind that the first of the two rules below the table names. A file that holds none loses Anthropic's lines, and takes the lines that the rule gives it. |
-   | 3 | A file that comes from another project's proofs and keeps that project's licence. A row of `tools/oft/third-party-proofs.yaml` pins it by its path and the SHA-256 of its bytes. Its project's licence file is `LICENSES/<owner>-<name>-LICENSE` for the upstream repository `<owner>/<name>`. | In the first 10 lines: `(* SPDX-License-Identifier: LGPL-2.1-or-later *)`. Below it: the upstream author's notice, unchanged. |
-   | 4 | Any other file, outside a project of the next row. It was written here, under the MIT licence. | One of three forms: no licence lines, the line `(* SPDX-License-Identifier: MIT *)` alone in the first 10 lines, or a `Copyright 2026 Theorem Labs` line above that tag. It has the Theorem Labs line when it holds code copied from a file with that line. |
-   | `release: private` | A file of none of cases 1, 2 and 3 in a project whose `project.yaml` says `release: private` and whose folder holds a `NOTICE`. | The two lines below, in the first 10 lines, the copyright line above the tag, with the name of its project in place of `<project>`. The file is under `projects/<project>/NOTICE`. |
-
-   The two lines of the last row are:
+   | 1 | A file that you know to restate a program's instruction words, or to hold data computed from a program, and that was not copied, whole or in part, from a file with Anthropic's two lines (case 2). | Line 1 is the one-line comment of its kind, as in another file here of that kind. It begins `(* This file states or restates instruction words of the task's compiled program` or `(* Machine-generated data computed from the task's compiled program image`. Under it stay the `Modified by` lines of the file it was copied from. It has no Anthropic lines and no licence tag, because the program's code in it keeps the program's licences. |
+   | 2 | A file copied, whole or in part, from a file with Anthropic's two lines. | In the first 10 lines, unchanged: `(* Copyright 2026 Anthropic PBC *)`, then `(* SPDX-License-Identifier: Apache-2.0 OR MIT *)` ([licensing.md](licensing.md)), then the lines that the source has under them. |
+   | 3 | A file that comes from another project's proofs and keeps that project's licence. A maintainer adds its row to `tools/oft/third-party-proofs.yaml`, which pins it by its path and the SHA-256 of its bytes, and its licence file `LICENSES/<owner>-<name>-LICENSE`. | In the first 10 lines: `(* SPDX-License-Identifier: LGPL-2.1-or-later *)`. Below it: the upstream author's notice, unchanged. |
+   | 4 | Any other file, outside a project of the next row. It is under the MIT licence. | No licence lines, or the line `(* SPDX-License-Identifier: MIT *)` in the first 10 lines, with or without a `(* Copyright 2026 Theorem Labs *)` line above it. |
+   | `release: private` | A file of none of cases 1, 2 and 3 in a project whose `project.yaml` says `release: private` and whose folder holds a `NOTICE`. | The two lines below, in the first 10 lines, with the name of its project in place of `<project>`. |
 
        (* Copyright Theorem Labs. All rights reserved: see projects/<project>/NOTICE. *)
        (* SPDX-License-Identifier: LicenseRef-Proprietary *)
 
-   The lines under the copyright line and the tag, or under the one-line
-   comment, follow them in order, with no line limit. In a project of the
-   last row, its two lines take the place of case 4 in the rules below, and
-   they are one set of lines.
+   A file has the lines of one case. So code that you copy from a file with
+   Anthropic's lines goes in a file with those lines, and not in a file of
+   case 1 or 4. A file of the shared proof library `common/` is of case 2, 3
+   or 4. In a project of the last row, its two lines take the place of case
+   4's: a file of ours that you copy into such a project, or out of it, gets
+   our lines of its new place.
 
-   A file of the shared proof library `common/` is of no project: it is of
-   case 2, 3 or 4, no project's `NOTICE` covers it, and one with Anthropic's
-   lines ships with the texts `LICENSES/anthropic-proofs-*`, which `oft lint`
-   requires in the tree.
+   A file of case 1, 2 or 3 that you copied and changed gets one new line
+   under its licence lines and its other `Modified by` lines:
+   `(* Modified by <name>, <year>-<month>: <what changed>. *)`. It names the
+   source file, and says in a few words what changed. It need not list every
+   change. The name is `Theorem Labs` for a change that Theorem Labs made, and
+   your own name for a change from outside. The line holds no licence tag and
+   no copyright of Anthropic. The pull request says in one sentence which
+   files were copied from where.
 
-   In case 2, a file is made from a part of an Anthropic-lined file when it
-   holds a whole delivered top-level item (a Definition, Fixpoint, Inductive,
-   Record, Instance, Lemma, Theorem or Corollary statement, a proof, or a
-   tactic definition by `Ltac`, `Ltac2` or `Tactic Notation`) or one adapted
-   from it (renamed or retyped); lines that only state hypotheses or goals
-   over the kit's names, with no whole item, do not make it so. A whole
-   delivered item counts whatever its size, its name included. The one
-   exception is an item whose name and text are both of a form that any author
-   writes the same, such as a lone constant with a one-letter name
-   (`Definition X : nat := 3.`): it does not make a file made from a part.
-   Short renamed or adapted items alone do not make a file made from a part:
-   such a file is made from a part when an adapted item reaches 40 tokens, or
-   when the file's history shows that it was made from the delivered file.
+   A few fuzz targets have a licence record, the folder
+   `proofs/provenance/evidence/licence/` with a `made-from.tsv`. There, a tool
+   compares the texts, and the record says which lines a file has. A change of
+   their proof files writes the record again with that folder's own copy of
+   the tool, run from the top of the checkout:
+   `python3 <folder>/made_from.py --record <folder>/made-from.tsv`, with
+   `--history <folder>/history-named.tsv` before the record where the folder
+   holds that file. A file that loses Anthropic's lines there keeps no licence
+   line and no `Modified by` line, and gets a row in the folder's
+   `left-bare.tsv` that names the lines it lost.
 
-   Two rules hold for these lines:
-
-   - An Anthropic claim that cannot be shown is deleted. A change that
-     touches a file with Anthropic's two lines checks whether the file holds
-     a delivered item, by the paragraph above on when a file is made from a
-     part. If it holds none, the change deletes Anthropic's lines, and the
-     file takes case 4's lines. The change deletes only Anthropic's two
-     lines and a `NOTICE` line directly under them
-     (`(* The proofs in this file are Anthropic's; ... (see NOTICE). *)`),
-     puts case 4's lines in their place (`Copyright 2026 Theorem Labs` over
-     `SPDX-License-Identifier: MIT`, or in a project of the last row its two
-     lines), keeps every `Modified by` line under them byte for byte and in
-     order, and adds no `Modified by` line of its own. In a unit with a
-     licence record (its `proofs/provenance/evidence/licence/` holds
-     `made-from.tsv`), the file instead keeps no licence lines, its
-     `Modified by` lines included; the unit's `left-bare.tsv` declares it
-     with a reason that names the lines it removed, and the change writes the
-     unit's `made-from.tsv` again with the unit's `made_from.py --record`,
-     after it takes out by hand a row that the record keeps for the file as
-     applied, as the strip check and the made-from check (the lines of "What
-     the checks do with licence lines and provenance lines", below) ask.
-   - No correction project. Nobody changes files only to correct their
-     licence lines. A file changes its lines only when another change
-     touches it. The same holds for the one-line comment of case 1.
-
-   Files made from other files, and code that you write:
-
-   - Copied code (code from a file, as the last rule defines it) keeps the
-     licence lines of the file it came from, unchanged, except where the
-     rules below, the paragraph that says when a file is made from a part, or
-     case 2 for a part of a file of case 1 give it other lines.
-   - Code copied from files with different sets of licence lines goes in
-     separate files, one file for each set. A set of lines is the copyright
-     line and the licence tag, or the kind of the one-line comment. The
-     lines under them make no other set. The three forms of case 4 are one
-     set. A file made from two files with one-line comments of one kind has
-     the comment of one of them. Instruction words or data, also when you
-     wrote them, do not share a file with code from a file with Anthropic's
-     lines, or with instruction words or data of the other kind. Code that
-     you write goes in the file that you add it to, except as the last rule
-     says.
-   - A new file made from more than one file of case 1 or case 2 with the
-     same set of lines has those lines one time. Then it has every line under
-     them in each source, each line one time. Then it has one new
-     `Modified by` line for its own change, which names each source and a
-     commit of theorem-labs/oss-verify-proofs that holds it.
-   - A file that is of case 4 before the change and takes code copied from a
-     file with Anthropic's lines keeps its own lines. The copied code goes in
-     a new file of case 2, whose one new `Modified by` line names the source
-     and a commit of theorem-labs/oss-verify-proofs that holds it.
-   - A file with Anthropic's two lines that was there before the change, and
-     takes code from another such file, is not made from that file. It copies
-     none of the other file's licence lines. Unless it holds no delivered item
-     (the first rule of "Two rules hold for these lines", above), it keeps its
-     own licence lines, and its one new `Modified by` line names the other
-     file, a commit of theorem-labs/oss-verify-proofs that holds it, and the
-     lines taken.
-   - Code from a file is text copied from it: a definition, a statement or a
-     proof, whole or with other names or arguments. Code that you write is
-     not code from a file, also when it calls lemmas of that file or has a
-     `Require` of it. A copied proof that names no lemma or definition that
-     the source file defines is not code from it. A lemma whose proof is code
-     from a file goes, with its statement, where that code goes.
-
-   A changed file of case 1, 2 or 3 has one new `Modified by` line of its own,
-   true of this file: who changed it, when, and what changed in it, from its
-   diff against the file it came from. The line has this form:
-   `(* Modified by <name>, <year>-<month>: <what changed in this file>. *)`.
-   A file made from part of a file, or from more than one file, is a changed
-   file, and a change of addresses, numbers or module names is a change. A
-   whole copy of one file that you did not change gets no new line, and a
-   file that you write whole gets none. The new line goes under the licence
-   lines that are there, after the last `Modified by` line, and the lines
-   that are there stay as they are. A `Modified by` line holds no licence tag
-   and no copyright of Anthropic. A change that Theorem Labs made is in the
-   name `Theorem Labs`, never in the name of one of its people. A change that
-   an outside contributor makes is in that contributor's own name. A commit
-   that a new `Modified by` line names is a commit of
-   theorem-labs/oss-verify-proofs. Cases 1, 2 and 4 and the rules are yours
-   to apply, and case 3 is a maintainer's: a maintainer writes its row of
-   `tools/oft/third-party-proofs.yaml` and adds its project's licence file
-   to `LICENSES/`. The pull request says which files came from which files
-   of the repository, and the maintainer records that in the build record.
    When you add to a proof file a line that names another fuzz target's
    proofs folder, the build record's `proofs.sources` names that fuzz
    target, `<project>/<harness>`. A file names it so when its first 10 lines
@@ -218,9 +152,9 @@ below; [proving.md](proving.md) says how to write one.
      proofs folder a proof file of the record's fuzz target names (the
      paragraph before this list says when a file names one), and a
      `proofs.sources` that is not a list of strings. In
-     theorem-labs/oss-verify-proofs the `whole_tree_lint` job lints every
-     pull request that is not a draft, a contributor's included, so there a
-     missing name fails that job until the maintainer adds it. Its rules are
+     theorem-labs/oss-verify-proofs no job finds a missing name on a
+     contributor's pull request, so the maintainer who writes the record runs
+     `./oft lint` over the whole tree before the merge. Its rules are
      `check_sources` in [tools/oft/lint.py](../tools/oft/lint.py) and its row
      of the rule table of
      [tools/oft/README.md](../tools/oft/README.md#the-rules-oft-lint).
@@ -243,14 +177,19 @@ below; [proving.md](proving.md) says how to write one.
      tree with no `tools/publish/`, are `check_provenance_paths` in
      [tools/oft/lint.py](../tools/oft/lint.py) and its row of the rule table
      of [tools/oft/README.md](../tools/oft/README.md#the-rules-oft-lint).
-   - The strip check, a step of the lint job of
-     [.github/workflows/pr.yml](../.github/workflows/pr.yml), fails a change
-     that takes Anthropic's copyright line off a proof file of a fuzz target
-     with a licence record
-     (`proofs/provenance/evidence/licence/made-from.tsv`).
+   - The strip check, a step of the lint job of `.github/workflows/pr.yml`,
+     fails a change that takes Anthropic's copyright line off a proof file of
+     a fuzz target with a licence record
+     (`proofs/provenance/evidence/licence/made-from.tsv`). That workflow runs
+     only in Theorem Labs' internal repository.
    - The made-from check, the `made_from` job of `.github/workflows/pr.yml`,
      holds a fuzz target's licence record to its proof files (the module
      docstring of [dev/licence/made_from.py](../dev/licence/made_from.py)).
+     In Theorem Labs' internal repository the job runs in the merge queue and
+     not on the pull request, so run its check before the pull request enters
+     the queue: `python3 L/made_from.py --check` from the top of the checkout,
+     with `L` the folder
+     `projects/<p>/<h>/proofs/provenance/evidence/licence`.
      Exit 7, a count of the fuzz target's Rocq files that its build record
      states and the tree does not hold, fails every fuzz target too, a
      proofs-only one included: a pull request that adds or removes a `.v`
@@ -318,15 +257,15 @@ below; [proving.md](proving.md) says how to write one.
    theorem-labs/oss-verify-proofs (for example `upstream`) in place of
    `origin` in the two commands that name `origin/main`. Give `--pr-kind`
    the kind that CI gives your pull request (`KIND` in
-   `.github/workflows/pr.yml`): `contributor`, as in the command, for a pull
+   `.github/workflows/public-ci.yml`): `contributor`, as in the command, for a pull
    request from outside, `maintainer` for one from an owner, a member or a
    collaborator of the repository or from a branch of it, and `release` for
-   such a pull request whose branch name starts with `release/`, in capitals
-   or not.
+   one from a branch of it whose name starts with `release/`, in capitals or
+   not.
 
    The whole-unit `oft check` that counts for a pull request is the one that
-   the check jobs of `.github/workflows/pr.yml` run, or a check of record that
-   `pr.yml` takes in their place ([checking.md](checking.md#what-ci-runs)).
+   CI's check jobs run, or a check of record that CI takes in their place
+   ([checking.md](checking.md#what-ci-runs)).
    You need not run the last two commands of the block: they run the same
    check on your own machine. A harness's counterexamples are checked in the
    runner image with `--parts counterexamples`
@@ -334,4 +273,10 @@ below; [proving.md](proving.md) says how to write one.
 
 4. Open a pull request. CI runs these checks and more
    ([checking.md](checking.md#what-ci-runs)). A maintainer reviews the proof
-   and merges it.
+   and merges it. In Theorem Labs' internal repository, where the check of a
+   unit takes longer than the job `build` of `ci.yml`, that job ends at its
+   time limit while the unit's actions go on at the build service. With no
+   failure, the check says `neutral`, not passed, and gives the numbers of
+   compiles and checks asked for, passed and left. Once the run has ended,
+   click "Re-run all jobs" to go on: what has passed comes from the cache,
+   and a new request joins an action that the service already runs.

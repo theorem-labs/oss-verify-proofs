@@ -8,7 +8,7 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import printf_facts_c 
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import disco_box_name_model reac_box_name_c.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import disco_table_c disco_table disco_json_text.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import reac_disco_table_json_c.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import tj_lemmas.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib.Prog Require Import tj_lemmas tj_walk.
 Import ListNotations.
 Open Scope Z_scope.
 

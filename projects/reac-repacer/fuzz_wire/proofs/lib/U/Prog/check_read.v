@@ -279,6 +279,8 @@ Definition ww_check (n : nat) : bool :=
 Lemma ww_check_ok : ww_check 1601 = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [ww_check].
 Lemma ww_facts : forall len, 0 <= len <= 1600 ->
   w_width_model len = rp_frame_channels_model len /\
   (w_width_model len = -1 \/

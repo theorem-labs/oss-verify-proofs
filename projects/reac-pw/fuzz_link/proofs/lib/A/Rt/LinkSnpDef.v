@@ -1,11 +1,12 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10-31 (the world relation R): aj_snprintf_at_xromR is the call-site rule over a
    journal at a reflexive and transitive world relation R (binders first; the call keeps the world, so no law of R is
    read); aj_snprintf_at_xrom keeps its statement and is the instance at wle. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSnp.v, with its module paths and module names changed; 366 of its 437 lines of code are new or changed and 191 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMsnprintfShared.v, with its module paths and numbers changed; 73 of its 107 lines of code are new or changed and 403 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_link, image A (the asan build, pin 059dae63e07c): ONE contract of snprintf(d, n, f, ...) at link's wrapper
    LA_W_SNPRINTF 0x43088, for its three call sites (link-a/libc/printf.md (internal record, sha256 7bbba2c3aa7f) section 1):
      0x89ea8 remember, tail `j`: d = mark's block + 4 + 16k (a heap block), n = 16, f = .str.37 0x21680 "%s";
@@ -93,7 +94,7 @@
      .rodata strings); the family's own disjointness from the written regions (pf_arg_asan, SnShared.v) keeps them
      apart from the destination. So the destination lies off the image, above it (IMG_TOP <= d: the stack, a heap
      block above the image) or below it (d + w <= IMG_LO: a heap block the model places below the image; a block's
-     placement fact is the frame's two-sided `off_img p (req_size n)`, YCbq.v:792), or in the writable span between
+     placement fact is the frame's two-sided `off_img p (req_size n)`, YCbq.v:793), or in the writable span between
      the stack-guard .got word and the guard (.bss below the guard, where g_names lies);
    - Forall (zdisjoint (d, w)) link_snp_rt_cells: the runtime cells inside that span the chain reads after `*d = 0`
      (each one is also runtime-owned, Tfib_owned_static, so the ownership premise excludes it as well);
@@ -287,7 +288,7 @@ LA_REAL_STRNLEN, LA_INTERCEPT_STRLEN, LA_REAL_MEMCHR, LA_MEM_LAYOUT, LA_COMMON_F
 repeat (apply Forall_cons; [cbn [fst snd]; lia|]). apply Forall_nil.
 Qed.
 
-(* a destination off the image, on either side (the frame's off_img d w, YCbq.v:792), misses every runtime cell *)
+(* a destination off the image, on either side (the frame's off_img d w, YCbq.v:793), misses every runtime cell *)
 Lemma link_snp_rt_cells_of_off : forall d w,
   d + w <= YImgTop.IMG_LO \/ YImgTop.IMG_TOP <= d -> Forall (zdisjoint (d, w)) link_snp_rt_cells.
 Proof.

@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGiw.v (a working branch, file sha256 0b5b8464b6a9) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: the decimal TFIB_TP literal 6132240 (cgif's 0x5d9210), which the relocation tool left unmoved, is fs's 6139696 (0x5daf30), as in fs's AFiz.v / AFjw.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The seed of the g-path MISS arm of the frame-generic Allocate walk: the walk's environment E0 satisfies
    AGi4.MS_1 at Allocate's entry, where the registers [regsU] are REGS_G over the virtual regs0 (as AGj0.SEED_ok) and
    the memory is read through the miss view [mview] (no allocator model).  Ported from the released YFiw (SEEDM_ok
@@ -184,6 +186,8 @@ pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|zl
 unfold AGis.Kv. rewrite Hq, Hw. apply Z.mod_divide; [zlia|]. exists (q * 2048 + cl * 2 ^ 27 + w). zlia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The regions of MS_1: AGhy's frame regions, then tl MREG0 (TAIL0G's first 37 regions, the unwinding region, the
    zero count region, the rest bare).                                                                               *)

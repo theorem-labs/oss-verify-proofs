@@ -4,6 +4,11 @@
 (* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjc.v, with its module paths changed, names TfibSyms -> UciSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; off_facts bounds the mapped user size by kFreeArrayOffset instead of 2 ^ 31. *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/A/AFjc.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> UciSyms and its addresses moved to reac-repacer/fuzz_uci's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; five sentences of the form `pose proof .. as _` keep the arguments of
+   lemmas as they were. *)
+(* Modified by Theorem Labs, 2026-12: 5 lemmas get a `Proof using` list and `clear -` with the same list, in place of 5
+   steps `pose proof .. as _`. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -21,6 +26,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A Require Import AB1w AE3d AFhy AFi1 AFj6.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
@@ -250,10 +256,15 @@ Proof. clean.
 pose proof case0_sizes as (_ & _ & _ & _ & FP & _).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G & _). rewrite <- Hcl_class in G. exact G.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma cls_geom :
 0 < class_size cl /\ class_size cl mod 32 = 0 /\ class_size cl <= kMaxSize /\ 2 <= max_cached cl <= 16 /\
 RZ + NPv <= class_size cl /\ RZ + R8v <= class_size cl.
-Proof. clean.
+(* the list keeps the arguments that the lemma had *)
+Proof using n v ly regs0 mem0 cl sp0 T SB DPOST Nrange l off Hcl_class. clear - n v ly regs0 mem0 cl sp0 T SB DPOST
+Nrange l off Hcl_class.
+clean.
 pose proof case0_sizes as (_ & RS & R8 & NP & FP & NS & RQ).
 pose proof (primary_geometry n ltac:(zlia) FP) as (G1 & G2 & G3 & G4 & G5). rewrite <- Hcl_class in *.
 pose proof (class_ok cl ltac:(zlia)) as (K1 & K2 & K3 & K4 & K5 & K6).
@@ -266,7 +277,11 @@ Lemma off_facts :
 rg_alloc_user (reg S cl) <= rg_mapped_user (reg S cl) <= kFreeArrayOffset /\
 ~ In off ((fa_elems (class_size cl) (rg_free (reg S cl)) ++ l) ++ (chunk_offs S cl ++ batch_offs S cl)) /\
 1 <= cnt <= 16 /\ cnt = Z.of_nat (length l) + 1 /\ pc_max (cache S cl) = max_cached cl.
-Proof. clean.
+(* the list keeps the arguments that the lemma had *)
+Proof using rc n v W ly regs0 mem0 cl cnt sp0 T SB Hv2 DPOST Nrange H0 B S l off HARm Hinited Hcache Hcl_class
+Hcnt_def Hoff_def rd0 WF. clear - rc n v W ly regs0 mem0 cl cnt sp0 T SB Hv2 DPOST Nrange H0 B S l off HARm Hinited
+Hcache Hcl_class Hcnt_def Hoff_def rd0 WF.
+clean.
 pose proof cls_wf as CL. pose proof cls_geom as (K1 & K2 & K3 & K4 & K5 & K6). pose proof cl_range as CR.
 pose proof (wr_elems _ _ _ _ _ _ CL) as EL. pose proof (wr_nodup _ _ _ _ _ _ CL) as ND. pose proof (wr_alloc _ _ _ _ _ _ CL) as AL.
 pose proof (wr_alloc_al _ _ _ _ _ _ CL) as AA. pose proof (wr_cache _ _ _ _ _ _ CL) as WC. rewrite Hinited in WC. destruct WC as [WM WL].
@@ -292,13 +307,20 @@ Lemma Kv_base : Kv = region_base ly cl + off.
 Proof. clean. unfold Kv, SB, region_base. pose proof cl_range. rewrite region_off_eq by zlia. zlia. Qed.
 Lemma Kv_geom : kHighMemBeg <= Kv /\ Kv + class_size cl <= ASAN_CEIL /\ Kv mod 16 = 0 /\
 ly_prim ly <= Kv /\ Kv + class_size cl <= ly_prim ly + kPrimResvSize.
-Proof. clean.
+(* the list keeps the arguments that the lemma had *)
+Proof using rc n v W ly regs0 mem0 cl cnt csz sp0 T SB Hv2 LY DPOST Nrange H0 B S l off HARm Hinited Hcache Hcl_class
+Hcnt_def Hoff_def Hcsz_def rd0 WF. clear - rc n v W ly regs0 mem0 cl cnt csz sp0 T SB Hv2 LY DPOST Nrange H0 B S l off
+HARm Hinited Hcache Hcl_class Hcnt_def Hoff_def Hcsz_def rd0 WF.
+clean.
 pose proof off_facts as (O1 & O2 & O3 & O4 & O5 & _). unfold kFreeArrayOffset in O5. pose proof (region_in_prim ly cl LY ltac:(pose proof cl_range; zlia)) as (R1 & R2 & R3 & R4 & R5).
 rewrite Kv_base. repeat split; zlia.
 Qed.
 Lemma Hcl' : 1 <= cl <= 31. Proof. clean. pose proof cl_range. zlia. Qed.
 Lemma cl_k0 : 1 <= cl <= 2.
-Proof. clean.
+(* the list keeps the arguments that the lemma had *)
+Proof using n v ly regs0 mem0 cl sp0 T SB DPOST Nrange Hcl_def l off. clear - n v ly regs0 mem0 cl sp0 T SB DPOST
+Nrange Hcl_def l off.
+clean.
 rewrite Hcl_def. unfold class_id. replace (R8v + RZ <=? 512) with true by (symmetry; apply Z.leb_le; zlia).
 pose proof (Z.div_le_lower_bound (R8v + RZ + 31) 32 1 ltac:(zlia) ltac:(zlia)). pose proof (Z.div_lt_upper_bound (R8v + RZ + 31) 32 3 ltac:(zlia) ltac:(zlia)). zlia.
 Qed.
@@ -414,7 +436,11 @@ Qed.
 Lemma in_thread_junk : forall r, In r thread_junk -> In r (ajunk B ly S).
 Proof. clean2. intros r Hr. unfold ajunk. right. right. do 5 (apply in_or_app; right). apply in_or_app. left. exact Hr. Qed.
 Lemma junk_word : forall a, T + t_cache_stats <= a -> a + 8 <= T + t_unwinding -> exists w, val_mem tfibsegs (mrestrict (w_H W) mem0) a 8 w.
-Proof. clean2.
+(* the list keeps the arguments that the lemma had *)
+Proof using rc n v W ly regs0 mem0 cl cnt sp0 T SB Hv2 LY IMG Hsp DPOST Nrange H0 B S l off HARm Hinited Hcache
+Hcl_class Hcnt_def Hoff_def rd0 WF. clear - rc n v W ly regs0 mem0 cl cnt sp0 T SB Hv2 LY IMG Hsp DPOST Nrange H0 B S
+l off HARm Hinited Hcache Hcl_class Hcnt_def Hoff_def rd0 WF.
+clean2.
 intros a H1 H2. pose proof high_facts as (F1 & F2 & _).
 assert (BY : forall k, (k < 8)%nat -> exists b, mbyte tfibsegs (mrestrict (w_H W) mem0) (a + Z.of_nat k) = Some b).
 { intros k Hk. set (i := Z.of_nat k). assert (Hi : 0 <= i < 8) by zlia. clearbody i. destruct (Z_lt_le_dec (a + i) (T + t_stats)).

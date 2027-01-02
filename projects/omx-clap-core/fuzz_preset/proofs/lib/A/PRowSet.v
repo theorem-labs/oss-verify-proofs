@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* Theorem Labs, 2026-10-29 (a Theorem Labs lane, lane RowsSet): fuzz_preset's two memset rows at image A (fuzz_preset.asan,
    tfibsegs = AB1v.v), in the target text of a Theorem Labs lane's YGcallMxmn.v (s1b): the generic ARx with the
    ghost list Hp, and the memnorm keep as the last post conjunct.
@@ -32,7 +33,7 @@
      MEQ1 (mem1 = mem off the scratch window [sp0 - MS_SCR, sp0)). So the end memory differs from mem only on the dest
      range and the window; the window is present (ecall_pre_x, ESTACK >= MS_SCR) and the dest bytes are writable_at
      (dest_ok); RowsCpy's PRowKit.prk_memnorm_keep closes it. No phase threading is needed.
-   Templates read, not imported: fuzz_state's ARU walks (FSxMset.v:2204, FSupoisonIntrinS.v:2178).
+   Templates read, not imported: fuzz_state's ARU walks (A/FSxMset.v; FSupoisonIntrinS.v of a working branch).
    ADDRESS literals here are the two entries (0x52880, 0x523dc, = Tfib_code's pc_asan_memset / pc_wrap_memset,
    AF0l.v:13-14); every other numeral is in the donors' proof text.
    #102 A' (a Theorem Labs lane rows102): this file is a commit's lib/A/PRowSet.v (blob 4da6a4e379cd),

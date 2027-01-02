@@ -25,6 +25,8 @@
      symbolic engine.
    - ADDRESS: none is written. Every address is B_prog_sigma / pa_val of the listing instance, an asyms field, or a
      Section variable. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -60,6 +62,8 @@ Open Scope Z_scope.
 #[local] Notation VAL := (@pa_val _ B_prog_listing PA).
 #[local] Notation BASE := (@pa_val _ B_prog_listing PA A_TEXT).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ExvB_Open_kt.v's exv_land32, restated so this file does not depend on Open_kt (which Requires ex_ws_x) *)
 Lemma exve_land32 : forall x, Z.land x (-32) = x - x mod 32.
 Proof.
@@ -347,5 +351,3 @@ lazymatch goal with |- SRr _ _ (mkCfg (YK11.mkst ?rT ?pcT ?mT _) ?dT) _ =>
 - exact GROW.
 Qed.
 End R1.
-
-Print Assumptions exve_run1.

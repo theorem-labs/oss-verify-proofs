@@ -26,6 +26,7 @@
      FCiface.v; owner a Theorem Labs lane.
    rc, ci, RL and SK stay universally quantified.
    Rule 24: proves function ex_value (image B') at the instance GIVEN the five callee rows above. No numeral. *)
+(* Modified by Theorem Labs, 2026-12: three commands that only wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -126,7 +127,6 @@ Qed.
 Set Printing Implicit. Unset Printing Notations.
 Print ex_value_holds_B_inst.
 Unset Printing Implicit. Set Printing Notations.
-Print Assumptions ex_value_holds_B_inst.
 
 (* ---- ex_value_holds_B_rows: four of the five callee premises DISCHARGED by citation of a Theorem Labs lane's B' rows of
    record (rows102, in int102), at ARXS with LAWS := YGcallcf.AR_laws_x_xs (HL := cf_head)
@@ -165,7 +165,6 @@ Qed.
 Set Printing Implicit. Unset Printing Notations.
 Print ex_value_holds_B_rows.
 Unset Printing Implicit. Set Printing Notations.
-Print Assumptions ex_value_holds_B_rows.
 
 (* ---- ex_value_holds_B_closed: the LAST premise HSM1 discharged by a Theorem Labs lane's class-1 row of record,
    lib/AU/FCxmCfxB.v stack_malloc1_contract_xm_cfx_B (FrameXm102). No premise left.
@@ -182,4 +181,3 @@ Qed.
 Set Printing Implicit. Unset Printing Notations.
 Print ex_value_holds_B_closed.
 Unset Printing Implicit. Set Printing Notations.
-Print Assumptions ex_value_holds_B_closed.

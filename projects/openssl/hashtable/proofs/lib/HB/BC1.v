@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: [c1_shift] added: the map that renumbers this plan, which BC1HS.v and its two runs share. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.openssl.hashtable.lib Require Import AxSymExec3 AsanPlanCore CxPlan.
@@ -158,3 +159,6 @@ Definition c1_plan_ (_ : unit) : plan :=
 Abbreviation c1_plan := (c1_plan_ tt).
 Definition c1_ranges : list (Z * nat) := [(0x194fd0, 1024%nat); (0x196fd0, 2048%nat); (0x19afd0, 2048%nat); (0x1a0fd0, 3072%nat); (0x1a5fd0, 2048%nat); (0x1aefd0, 1024%nat); (0x1b1fd0, 9216%nat); (0x1bbfd0, 5120%nat); (0x1c3fd0, 7168%nat); (0x1cbfd0, 8192%nat); (0x1d4fd0, 9216%nat); (0x1e7fd0, 1024%nat); (0x1e9fd0, 1024%nat); (0x1ecfd0, 2278%nat); (0x554b84, 4093%nat); (0x559b78, 1024%nat); (0x560b78, 2048%nat); (0x563b78, 2048%nat)].
 Definition c1_est : nat := 514.
+(* The variables of [c1_plan] sit 5 higher from the old 13 on, and 2 more from the old 335 on, in a run
+   at the current LPS revision (BC1HS.v says how the map is read). *)
+Definition c1_shift : list (nat * nat) := [(13%nat, 5%nat); (335%nat, 2%nat)].

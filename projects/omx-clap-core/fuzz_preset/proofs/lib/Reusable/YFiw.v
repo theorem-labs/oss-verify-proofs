@@ -2,6 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFiw.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; one lemma names the hypotheses of its section that it takes, so that its arguments stay the same; in
+   one long conjunction every goal gets only the facts that it needs; each goal of two long conjunctions on ranges, and
+   two bounds, get only the few facts that they need; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses; in
+   one long conjunction each goal tries a few sets of facts in turn, no list with one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgTop.
@@ -261,7 +268,7 @@ eapply cell_stateM; [|reflexivity]. unfold acells. do 8 (apply in_or_app; right)
 Qed.
 Lemma count0 : pc_chunks (cache S cl) = [] -> val_mem tfibsegs m0 Pv 4 0.
 Proof. cleanM.
-intros Hc. replace Pv with (aeval B ly (AT (t_cache + 80 * cl))) by (cbn; unfold Pv, T; zlia).
+intros Hc. replace Pv with (aeval B ly (AT (t_cache + 80 * cl))) by (cbn; unfold Pv, T; (clear; zlia)).
 eapply cell_stateM; [|reflexivity]. unfold acells. apply in_or_app. right. apply in_or_app. left. apply in_flat_map. exists cl.
 split; [apply In_zseq; zlia|]. unfold cache_cells. rewrite Hc. destruct (st_cache_inited S); left; reflexivity.
 Qed.
@@ -283,6 +290,8 @@ Local Ltac lit_regionM :=
 reg_introM; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_litM; [apply cell_litM; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
 Local Ltac bare_regionM := reg_introM; rewrite ?EaT, ?EaP, ?EaPV, ?EaK, ?EaU, ?EaSK, ?EaSSLOT; unfold w64; rewrite ?unsigned_lit_small by zlia; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia | apply Forall_nil].
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REGM_ok : pc_chunks (cache S cl) = [] -> Forall (region_ok tfibsegs E0 m0) MREG0.
 Proof. cleanM.
 intros Hc0. pose proof (count0 Hc0) as CV0. clear Hc0.
@@ -353,7 +362,8 @@ apply Forall_cons; [bare_regionM|].
 apply Forall_cons; [bare_regionM|apply Forall_nil].
 Qed.
 Lemma PAIRSM_ok : pairwise_disjoint E0 MREG0.
-Proof. cleanM.
+Proof using DPOST Hcl Hcnt Hkz Hsp Hv Hv2 IMG LY Nrange W mem0.
+cleanM.
 apply (pairwise_disjoint_ext3 E0 REG0 MREG0 (eq_sym MREG0_skel)).
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9). pose proof derived_ranges as DR. pose proof Kv_range as HKR.
 pose proof (lo_top ly LY) as (T1 & T2 & T3 & T4 & T5 & T6 & T7). destruct Hsp as (S1 & S2 & S3 & S4).
@@ -361,14 +371,28 @@ ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_C
 apply pairwise_disjoint_of_extents. unfold REG0, lit1, lit4, lit8, lits8, atom8, extent_of_region, CTZ_TABLE, B_GOT_0X40, B_GOT_OFF_40_VAL, B_PAGESIZECACHED_CELL, B_RODATA_0XD8, B_ASAN_INITED_CELL, B_MALLOC_CONTEXT_SIZE_CELL, B_GOT_0X50, B_GOT_OFF_50_VAL, B_COMMON_FLAGS_DONT_USE_OFF_20_CELL, B_TSD_KEY_INITED_CELL, B_TSD_KEY_CELL, B_CAN_POISON_MEMORY_CELL, B_GOT_0X58, B_GOT_OFF_58_VAL, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_30_CELL, B_ASAN_FLAGS_DONT_USE_DIRECTLY_OFF_48_CELL, B_GOT_0X60, B_GOT_OFF_60_VAL, B_ASAN_SHADOW_MEMORY_DYNAMIC_ADDRESS_CELL, B_GOT_0X68, B_GOT_OFF_68_VAL, B_GOT_0X70, B_GOT_OFF_70_VAL, B_GOT_0X78, B_GOT_OFF_78_VAL, B_KHIGHMEMEND_CELL, B_KMIDMEMBEG_CELL, B_KMIDMEMEND_CELL, B_GOT_0X80, B_GOT_OFF_80_VAL, B_REAL_MEMSET_CELL, B_MEMSET_PC, B_MFHOOKS_OFF_8_CELL, B_INSTANCE_OFF_318_CELL, B_INSTANCE_OFF_328_CELL, B_INSTANCE_OFF_20_CELL, B_GOT_0XA0, B_GOT_0XA8, B_GOT_OFF_A8_VAL, B_SEALED_REPORT_IN_PROGRESS_CELL, B_RODATA_0X48.
 cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val length Z.of_nat Pos.of_succ_nat Pos.succ].
 unfold aSB, aSHB, aC, aT, aTOP, aSK, aP, aPV, aK, aU, aSSLOT.
-rewrite E2, EaT, EaC, EaP, EaPV, EaK, EaU, EaSK, EaSSLOT. unfold w64. rewrite !unsigned_lit_small by zlia.
+rewrite E2, EaT, EaC, EaP, EaPV, EaK, EaU, EaSK, EaSSLOT. unfold w64.
+rewrite !unsigned_lit_small by (clear - hf7 hf1 DR; zlia).
 pose proof stack_ivs as (SI1 & SI2 & SI3). pose proof HCX as [CP CT]. unfold zdisjoint in CP, CT. cbn [fst snd] in CP, CT.
 pose proof blocks_facts as (_ & _ & _ & _ & _ & _ & _ & _ & PT). unfold zdisjoint in PT. cbn [fst snd] in PT.
 pose proof RZ_num as RZN. clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR HKR SI1 SI2 SI3 CP CT PT Hcl Hcnt RZN.
 unfold TFIB_TP, TFIB_TSD, t_unwinding, ASTACK, B_BUILTIN_TLS_OFF_C8_CELL, B_PTHREAD_TSD_MAIN_CELL in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold PVv, SSLOTv, Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize in *.
-repeat split; first [clear; zlia | zlia].
+destruct DR as (D1 & D2 & _ & D4 & D5 & _ & _ & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & _ & D22 &
+_).
+assert (Ub : Kv + 32 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR hf4 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+(* each goal tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - D10 D9 hf1; YM05.lf_lia_nodiv |
+  clear - D1 D4 D5 S1 T7 Ub hf7; YM05.lf_lia_nodiv | clear - CT D10 D11 D12 D4 D5 D9 hf1; YM05.lf_lia_nodiv |
+  clear - D10 D11 D12 D9 PT Pb SI1 Ub; YM05.lf_lia_nodiv | clear - CP D13 Pb SI2 Ub; YM05.lf_lia_nodiv |
+  clear - D14 SI3; YM05.lf_lia_nodiv ].
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma Kv32M : Kv mod 32 = 0.
 Proof. cleanM.
 pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|zlia]. apply Z.mod_divide in Hv2 as [w Hw]; [|zlia].
@@ -409,7 +433,9 @@ all: clear - DR Nlo; first [zlia | replace (2 ^ 3) with 8 by reflexivity; zlia].
 split. { apply (AF 39%nat cl); [reflexivity| | | |].
 all: clear - Hcl; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 40%nat Pv); [exact EaP| | | |].
-all: clear - DR hf1 hf2 TAL; unfold Pv, t_cache in *; first [zlia | replace (2 ^ 4) with 16 by reflexivity; apply Z.mod_divide in TAL as [q Hq]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q * 256 + 13 + 5 * cl); zlia]. }
+all: clear - DR hf1 hf2 TAL; unfold Pv, t_cache in *; first [(clear - hf1 DR TAL; zlia) | replace (2 ^ 4) with 16 by
+reflexivity; apply Z.mod_divide in TAL as [q Hq]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q * 256 + 13 + 5 * cl);
+zlia]. }
 split. { apply (AF 41%nat cnt); [reflexivity| | | |].
 all: clear - Hcnt; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 42%nat v); [reflexivity| | | |].
@@ -417,7 +443,9 @@ all: clear - Hv; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mo
 split. { apply (AF 43%nat (csz mod 2 ^ 64)); [apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity| | | |].
 all: clear - csz; first [zlia | pose proof (Z.mod_pos_bound csz (2 ^ 64) ltac:(zlia)); zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 44%nat PVv); [exact EaPV| | | |].
-all: clear - DR hf1 hf2 TAL Hcnt; unfold PVv, Pv, t_cache in *; first [zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in TAL as [q Hq]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q * 1024 + 56 + 20 * cl + (cnt - 1)); zlia]. }
+all: clear - DR hf1 hf2 TAL Hcnt; unfold PVv, Pv, t_cache in *; first
+[(clear - hf1 DR TAL; zlia) | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in TAL as [q Hq]; [|zlia]; apply
+Z.mod_divide; [zlia|]; exists (q * 1024 + 56 + 20 * cl + (cnt - 1)); zlia]. }
 split. { apply (AF 45%nat Kv); [exact EaK| | | |].
 all: clear - V1 V2 K32; first [zlia | replace (2 ^ 5) with 32 by reflexivity; exact K32]. }
 split. { apply (AF 46%nat jb); [reflexivity| | | |].
@@ -425,7 +453,9 @@ all: clear - Hjb; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.m
 split. { apply (AF 47%nat SHBv); [reflexivity| | | |].
 all: clear; unfold SHBv; first [zlia | reflexivity]. }
 split. { apply (AF 48%nat SKv); [exact EaSK| | | |].
-all: clear - DR K32; unfold SKv, SHBv in *; first [zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (536862720 + q); rewrite Hq; replace (q * 32) with (q * 4 * 8) by zlia; rewrite Z.div_mul by zlia; zlia]. }
+all: clear - DR K32; unfold SKv, SHBv in *; first [(clear - DR K32; zlia) | replace (2 ^ 2) with 4 by reflexivity; apply
+Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (536862720 + q); rewrite Hq; replace
+(q * 32) with (q * 4 * 8) by zlia; rewrite Z.div_mul by zlia; zlia]. }
 split. { apply (AF 49%nat (j1 mod 2 ^ 64)); [apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity| | | |].
 all: clear - j1; first [zlia | pose proof (Z.mod_pos_bound j1 (2 ^ 64) ltac:(zlia)); zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 50%nat (j2 mod 2 ^ 64)); [apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity| | | |].
@@ -433,11 +463,13 @@ all: clear - j2; first [zlia | pose proof (Z.mod_pos_bound j2 (2 ^ 64) ltac:(zli
 split. { apply (AF 51%nat (j3 mod 2 ^ 64)); [apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity| | | |].
 all: clear - j3; first [zlia | pose proof (Z.mod_pos_bound j3 (2 ^ 64) ltac:(zlia)); zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 52%nat SSLOTv); [exact EaSSLOT| | | |].
-all: clear - DR hf1 hf2 TAL; unfold SSLOTv, t_stats in *; first [zlia | replace (2 ^ 3) with 8 by reflexivity; apply Z.mod_divide in TAL as [q Hq]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q * 512 + 364 + cl); zlia]. }
+all: clear - DR hf1 hf2 TAL; unfold SSLOTv, t_stats in *; first
+[(clear - hf1 DR TAL; zlia) | replace (2 ^ 3) with 8 by reflexivity; apply Z.mod_divide in TAL as [q Hq]; [|zlia]; apply
+Z.mod_divide; [zlia|]; exists (q * 512 + 364 + cl); zlia]. }
 split. { apply (AF 53%nat (j4 mod 2 ^ 64)); [apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity| | | |].
 all: clear - j4; first [zlia | pose proof (Z.mod_pos_bound j4 (2 ^ 64) ltac:(zlia)); zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 54%nat PBv); [exact EaPB| | | |].
-all: clear - DR; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
+all: clear - DR; first [(clear - DR; zlia) | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split. { apply (AF 55%nat N8D); [reflexivity| | | |].
 all: clear - DR Nlo; first [zlia | replace (2 ^ 3) with 8 by reflexivity; zlia]. }
 split. { apply (AF 56%nat (N8D / 8)); [reflexivity| | | |].
@@ -447,16 +479,21 @@ all: clear - Hkz; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.m
 split. { apply (AF 58%nat RZ); [exact EaRZ| | | |].
 all: pose proof RZ_facts as (_ & RM & _); clear - RZr RM; first [zlia | replace (2 ^ 5) with 32 by reflexivity; exact RM]. }
 split. { apply (AF 59%nat (Uv - 16)); [reflexivity| | | |].
-all: pose proof RZ_facts as (_ & RM & _); clear - V1 V2 K32 DR RZr RM; unfold Uv in *; first [zlia | replace (2 ^ 4) with 16 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|zlia];
+all: pose proof RZ_facts as (_ & RM & _); clear - V1 V2 K32 DR RZr RM; unfold Uv in *; first
+[(clear - V1 V2 RZr DR RM; zlia) | replace (2 ^ 4) with 16 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|zlia];
 apply Z.mod_divide in RM as [r Hr]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (2 * q + 2 * r - 1); zlia]. }
 split. { apply (AF 60%nat Uv); [exact EaU| | | |].
-all: pose proof RZ_facts as (_ & RM & _); clear - V1 V2 K32 DR RZr RM; unfold Uv in *; first [zlia | replace (2 ^ 5) with 32 by reflexivity;
+all: pose proof RZ_facts as (_ & RM & _); clear - V1 V2 K32 DR RZr RM; unfold Uv in *; first
+[(clear - V1 V2 RZr DR K32 RM; zlia) | replace (2 ^ 5) with 32 by reflexivity;
 apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide in RM as [r Hr]; [|zlia]; apply Z.mod_divide; [zlia|]; exists (q + r); zlia]. }
 split. { apply (AF 61%nat SUv); [exact EaSU| | | |].
-all: pose proof RZ_facts as (_ & RM & _); clear - DR K32 RM; first [zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|zlia]; apply Z.mod_divide in RM as [r Hr]; [|zlia];
-apply Z.mod_divide; [zlia|]; unfold SUv, SKv, SHBv in *; exists (536862720 + q + r); rewrite Hq in DR; replace (q * 32) with (q * 4 * 8) in DR by zlia; rewrite Z.div_mul in DR by zlia; zlia]. }
+all: pose proof RZ_facts as (_ & RM & _); clear - DR K32 RM; first
+[zlia | replace (2 ^ 2) with 4 by reflexivity; apply Z.mod_divide in K32 as [q Hq]; [|(clear; zlia)]; apply Z.mod_divide
+in RM as [r Hr]; [|(clear; zlia)];
+apply Z.mod_divide; [(clear; zlia)|]; unfold SUv, SKv, SHBv in *; exists (536862720 + q + r); rewrite Hq in DR; replace
+(q * 32) with (q * 4 * 8) in DR by (clear; zlia); rewrite Z.div_mul in DR by (clear; zlia); (clear - DR Hr; zlia)]. }
 split. { apply (AF 62%nat FILv); [exact EaFIL| | | |].
-all: clear - DR; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
+all: clear - DR; first [(clear - DR; zlia) | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }
 split; [|exact I]. { apply (AF 63%nat NDv); [exact EaND| | | |].
 all: clear - ND2 ND5; first [zlia | replace (2 ^ 3) with 8 by reflexivity; exact ND2]. }
 Qed.

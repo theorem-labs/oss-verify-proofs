@@ -32,7 +32,7 @@ Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BzX := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
+Module BzX := OSSVerify.Common.A.Bz.Lib.Exec.
 
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 

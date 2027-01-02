@@ -4,20 +4,15 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0j.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ auxv layout). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YN2e and 12 other modules in place of removed files with the same code; Reusable.YK02 and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0f YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YK02
-  YP0n YM06.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0a YO0c YN2e YN2j_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf
-  YP01.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0f YO0d YK11 YK0h YK0i YK14 YK1b YK15 YK0n
+  YK0v YK02 YP0n YM06 YO0a YO0c YN2e YN2j_cf YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01 YM05 YM06_cf YO0d_cf.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02 YV00.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM06_cf YO0d_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

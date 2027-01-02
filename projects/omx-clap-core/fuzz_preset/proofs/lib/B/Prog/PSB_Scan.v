@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 1110 of its 1140 lines of code are new or changed and 322 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PSB_Tail.v, with its module names changed; 1182 of its 1298 lines of code are new or changed and 1024 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the number of a register is given before vm_compute runs, so that no
+   open variable makes it compute the context. *)
 (* fuzz_preset lib/B, parse_string on image B (asan-ubsan): the stretch PSB_SCAN (offset 148) .. PSB_DEC (offset 324),
    against the cut layer lib/A/Prog/PS_Gen.v + lib/B/Prog/PSB_Base.v on the kit's cut (earlier the OLD-PIN
    ACCEPTANCE base on a working branch).
@@ -112,6 +115,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- THE MODEL SIDE: PjGrammar.scan over rest_atR (the released plain proof's statements, lib/Prog/
    parse_string_loops.v psl_rest_cons / psl_rest_end / psl_scan_q / psl_seqz; proved here over this engine) ---- *)
 Lemma psc_rest_cons : forall tb text x c, text <= x -> nth_error tb (Z.to_nat (x - text)) = Some c ->
@@ -429,7 +434,9 @@ split; [exact H1|]. split; [exact H2|]. split; [exact H3|].
 split; [|exact REST].
 eapply aos_step_same_io; [exact H4|]. apply same_io_materialized, same_but_materialized_wvb_any.
 Qed.
-Ltac psc_kr HS := eapply (psc_reg_kept _ _ _ _ _ _ _ _ _ HS); [vm_compute; reflexivity | reflexivity | lia].
+(* the number of the register is given: with an open variable in the goal, vm_compute computes the whole context too *)
+Ltac psc_kr HS := lazymatch goal with |- _ = getr _ ?r => let n := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
+  apply (psc_reg_kept _ _ _ _ _ _ _ _ n HS) end; [vm_compute; reflexivity | reflexivity | clear; lia].
 (* a read-only run leaves the memory: the frame relation of the run with its one read-only region *)
 Ltac psc_mem_id := eapply psc_frame_id; [eassumption | intros r Hin; cbn in Hin; destruct Hin as [<-|[]]; cbn; lia].
 (* the machine state at a cut offset, read as the cut's configuration *)
@@ -886,7 +893,8 @@ rewrite (psa_ew_reg regs e n rr Hn H32). unfold zcanon, M64.
 rewrite Z.mod_small by (pose proof (bv_unsigned_in_range 64 (getr regs rr)) as Hb; unfold bv_modulus in Hb; lia).
 apply Z_to_bv_bv_unsigned.
 Qed.
-Ltac psa_kr HS := eapply (psa_reg_kept _ _ _ _ _ _ _ _ HS); [vm_compute; reflexivity | reflexivity | lia].
+Ltac psa_kr HS := lazymatch goal with |- _ = getr _ ?r => let n := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
+  apply (psa_reg_kept _ _ _ _ _ _ _ n HS) end; [vm_compute; reflexivity | reflexivity | clear; lia].
 (* a register the post-call run sets to a constant (the decode constants of offsets 252 .. 312) *)
 Ltac psa_lit HS := lazymatch goal with |- getr _ ?r = _ =>
   rewrite (st_ok_pi_restrict_reg _ _ _ _ r HS);

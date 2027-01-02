@@ -1,16 +1,51 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Spec/AsanOK.v, SHA-256
+   152ec34cf17688d81b89db522258b2805bd224b6a6d5dbce4efe09507162020e; loads name the new library's files; tactic settings
+   that came from other files are Local lines; names of files that are joined now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: one lemma that nothing uses left out; loads and names of other files brought up to
+   date. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore ModelX MmXfer NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad STree Stdio AsanCtrl AsanCtrlProps SizeHist Gap AsanEmbed AsanProgDeps
-  AsanInv AsanBudget AsanTotalCore AsanNodeSem AsanTotal AsanFree StepB RSim RSimProg EquivPA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import PropExec.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes
+  Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require
+  AsanMachineSteps_MmapAnswers.
+Import AsanMachineSteps_MmapAnswers.ModelX.
+Import AsanMachineSteps_MmapAnswers.MmXfer.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require AsanCtrl_data.
+Import AsanCtrl_data.AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Prelim StdioAnd5More
+  STree AsanCtrl AsanCtrlProps RSimProgAnd5More RSimAnd8More AsanEmbed AsanProgDepsAnd2More AsanInvAnd3More AsanTotal
+  AsanFree EquivPAAnd2More.
+Import Prelim StdioAnd5More.Monad STree StdioAnd5More.Stdio
+  OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl AsanCtrlProps
+  RSimProgAnd5More.SizeHist RSimAnd8More.Gap AsanEmbed AsanProgDepsAnd2More.AsanProgDeps AsanInvAnd3More.AsanInv
+  AsanInvAnd3More.AsanBudget AsanInvAnd3More.AsanTotalCore AsanInvAnd3More.AsanNodeSem AsanTotal AsanFree
+  RSimAnd8More.StepB RSimAnd8More.RSim RSimProgAnd5More.RSimProg EquivPAAnd2More.EquivPA.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import AsanVol.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= LiaTuning.lia_tuned.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -108,13 +143,14 @@ Lemma FR_with_vmmaps_strip : forall mo mo' h, strip mo' = with_vmmaps h (strip m
   m_fds mo' = m_fds mo -> m_fs mo' = m_fs mo -> m_halted mo' = m_halted mo -> FR mo mo'.
 Proof.
   intros mo mo' h Hs Hsp Hf Hfs Hh. unfold FR. split; [| split; [exact Hf| split; [exact Hfs| exact Hh]]].
-  (* (rme's NodesA c2 form): minv reads neither m_kernel nor vm_mmap_base, which linux-process-semantics' vm_only now pins *)
+  (* minv reads neither m_kernel nor vm_mmap_base, which linux-process-semantics' vm_only now pins *)
   intros Hmi. rewrite Hs. apply minv_with_vmmapsA; [exact Hsp| exact Hmi].
 Qed.
 
 Lemma apost_FR : forall atop e mo z mo', apost atop e mo z mo' -> FR mo mo'.
 Proof.
-  intros atop e mo z mo' H. destruct e as [t|b|addr len prot flags|addr len|a l p|w]; cbn [AsanNodeSem.apost] in H; try contradiction.
+  intros atop e mo z mo' H. destruct e as [t|b|addr len prot flags|addr len|a l p|w]; cbn
+    [AsanInvAnd3More.AsanNodeSem.apost] in H; try contradiction.
   - destruct (addr =? 0).
     + destruct H as (_ & _ & _ & _ & ->). unfold grant_model. eapply FR_with_vmmaps_strip; try reflexivity.
     + destruct H as (_ & ->). unfold fixed_model. eapply (FR_with_vmmaps_strip _ _ (mmap_fixed_rw_next (m_vmmaps mo) (Z_to_bv 64 addr) (Z_to_bv 64 (mmap_len len)))).
@@ -361,7 +397,6 @@ Qed.
 
 
 Lemma mat_with_fds : forall x m, m_vm_materialized (with_fds x m) = m_vm_materialized m. Proof. reflexivity. Qed.
-Lemma halted_with_fds : forall x m, m_halted (with_fds x m) = m_halted m. Proof. reflexivity. Qed.
 Lemma mat_with_tid : forall x m, m_vm_materialized (with_tid x m) = m_vm_materialized m. Proof. reflexivity. Qed.
 Lemma halted_with_tid : forall x m, m_halted (with_tid x m) = m_halted m. Proof. reflexivity. Qed.
 
@@ -407,8 +442,9 @@ Proof. intros n mo r e Hnf H; destruct n; cbn [nf_node] in Hnf; try (exfalso; ex
 Lemma nstepA_io : forall n mo r mo' e, io_node n -> nstep n mo r mo' e -> nstepA n mo r mo' e.
 Proof. intros n mo r mo' e Hio H; destruct n; cbn [io_node] in Hio; try contradiction; exact H. Qed.
 
-Lemma asan_room : CDONE Q_BATCH_BYTES + Driver.MAX_INPUT + Q_BATCH_BYTES + CRUNX Q_BATCH_BYTES <= Q_MAX.
-Proof. rewrite CRUNX_eq. unfold CDONE, CK, Q_BATCH_BYTES, Driver.MAX_INPUT, Q_MAX. change (2 ^ (Z.of_nat 10 + 1)) with 2048. lia. Qed.
+Lemma asan_room : CDONE Q_BATCH_BYTES + StdioAnd5More.Driver.MAX_INPUT + Q_BATCH_BYTES + CRUNX Q_BATCH_BYTES <= Q_MAX.
+Proof. rewrite CRUNX_eq. unfold CDONE, CK, Q_BATCH_BYTES, StdioAnd5More.Driver.MAX_INPUT, Q_MAX. change (2 ^ (Z.of_nat
+  10 + 1)) with 2048. lia. Qed.
 Lemma asan_qov0 : 0 <= Q_BATCH_BYTES. Proof. unfold Q_BATCH_BYTES. lia. Qed.
 Lemma acost_so : forall v s, acost (aps_m (aset_so v s)) = acost (aps_m s). Proof. intros v [m so rv atp]. reflexivity. Qed.
 

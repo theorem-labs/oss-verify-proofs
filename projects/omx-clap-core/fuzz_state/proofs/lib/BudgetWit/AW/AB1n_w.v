@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB1n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB1n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the input-owned, top-anchored launch stack; the start-up certificate per CONFIG_RSEQ flag with states computed in the build). *)
+(* Modified by Theorem Labs, 2026-12: one unused import removed. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import AB12.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB1h_w AB1k_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import YB1j_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB1p_w AB1l_w.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB05_w AB01r_w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB01r_w.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.BudgetWit.AW Require Import AB1m_w.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.

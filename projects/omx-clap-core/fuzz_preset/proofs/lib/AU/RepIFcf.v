@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/RepIFcf.v (file sha256 6ed977bcb965) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its row names to preset's (Reply* -> Preset*, *reply -> *preset); its 16 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal, jump-table offsets and list indices by the same stage map), 0 list indices re-picked, and 14 addresses named in comments; facts preset already states are cited, not restated; comment references to people and refs dropped; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepIFcf.v (cf refill round 3; file sha256 b8fc87cc008a) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 16 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code except at the by-hand acceptances named below (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 11 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair; 2 pair(s) carry a BY-HAND acceptance (the internal file accept.tsv, re-measured each run): _ZN11__sanitizer20SizeClassAllocator64IN6__asan4AP64INS_21LocalAddressSpaceViewEEEE17PopulateFreeArrayEPNS_14AllocatorStatsEmPNS5_10RegionInfoEm+0xb0 (lui-in-section: CONSTANT (size; enters a store base only as a scaled count into a runtime array): kUserMapSize = 0x40000), _ZN11__sanitizer9VSNPrintfEPciPKcPv+0x1c0 (data-differs: ACCEPTED by hand: jump table (33 entries, each the same VSNPrintf+off on both images))), and 21 pcs named in comments; 5 hand maps (the internal file resolve-run.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, a Theorem Labs lane's class-full report walk): the INTERFACE of the report walk at
    cgif_file_fuzzer's asan-ubsan image (pin 1c29845fe605), so its slices can be written in parallel against a fixed
    text.  This file states; it proves nothing about the machine.
@@ -21,7 +24,7 @@
    - F4+F5 [append_spec_cf]: __asan::AppendToErrorMessageBuffer (0x55df8): the Mutex lock / unlock on the object's
      state word, InternalMmapVector<char> resize (InternalMmapVectorNoCtor<char,true>::Realloc 0x5981c ->
      MmapOrDie 0x66a74 -> GetNamedMappingFd / internal_mmap / IncreaseTotalMmap; UnmapOrDie of the old buffer),
-     internal_strlen / internal_memset / internal_memcpy.  It realizes the model's errb_append_cf (YG00cf.v:134):
+     internal_strlen / internal_memset / internal_memcpy.  It realizes the model's errb_append_cf (YG00cf.v:135):
      the KMmapSec ask of each (re)map is the machine's mmap node, and the grant is forced there (a Theorem Labs lane's
      errb_map_fits_cf, a named hypothesis of the slice until a Theorem Labs lane proves it), so the machine's refused
      branch is vacuous.
@@ -107,7 +110,7 @@ Definition render1 : list Z := str_z "AddressSanitizer" ++ str_z ": Out of memor
 Definition render2 (c sz : Z) : list Z :=
   str_z "The process has exhausted " ++ dec_z REGION_MB ++ str_z " MB for size class " ++ dec_z c ++
   str_z " (" ++ dec_z sz ++ str_z " bytes)." ++ [10].
-(* The lines have the model's lengths (YGcfNames.v:134-135), checked over the arm's 31 classes. *)
+(* The lines have the model's lengths (YGcfNames.v:135-136), checked over the arm's 31 classes. *)
 Lemma len_render1 : Z.of_nat (length render1) = exh_len1.
 Proof. vm_compute. reflexivity. Qed.
 Lemma len_render2_all :
@@ -130,9 +133,9 @@ Definition fmt_case (m : word -> option byte) (fmt va : Z) (out : list Z) : Prop
      val_mem tfibsegs m va 8 REGION_MB /\ val_mem tfibsegs m (va + 8) 8 c /\ val_mem tfibsegs m (va + 16) 8 sz /\
      out = render2 c sz).
 
-(* The read-only image bytes VSNPrintf reads.  A data load reads mem before seg_rom (YK11.v:193-201), so they are
-   facts of the state, like rep_img_facts below (RepF3Vsn 02:4xZ): the two formats with their NULs, the tool name, and
-   the switch's jump-table words for 's' and 'u' (0x67b24: lw t3, 0(t3); table 0x20c68, index char - 0x58). *)
+(* The read-only image bytes VSNPrintf reads.  A data load reads mem before seg_rom (common/Reusable/YK11.v), so they
+   are facts of the state, like rep_img_facts below (RepF3Vsn 02:4xZ): the two formats with their NULs, the tool name,
+   and the switch's jump-table words for 's' and 'u' (0x67b24: lw t3, 0(t3); table 0x20c68, index char - 0x58). *)
 Definition ro_bytes (m : word -> option byte) (a : Z) (s : list Z) : Prop :=
   forall i, (i < length s)%nat -> val_mem tfibsegs m (a + Z.of_nat i) 1 (nth i s 0).
 Definition FMT1_BYTES : list Z := str_z "%s: Out of memory. " ++ [0].
@@ -183,7 +186,7 @@ Record rep_img_facts (W : world tfibsegs) (mem : word -> option byte) : Prop := 
 
 (* A HELD region lock (a Theorem Labs lane's decision (B), 2026-10-30 03:42Z; RepF1Top's gap: the class-full arm calls Printf with
    class c's RegionInfo mutex word at 2^60, the __sanitizer::Mutex writer bit (YFk8cf.v:34 R3_P .. R3_M4), and ARcf pins
-   that word to 0 (YG0ncf.v:44, region_cells' first cell z8 (ASp (kRegionInfoOff + 128 * c)) 0, YG0n.v:33-36)).  The
+   that word to 0 (YG0ncf.v:45, region_cells' first cell z8 (ASp (kRegionInfoOff + 128 * c)) 0, YG0n.v:33-36)).  The
    relation is stated over the memory with the held word reset to 0; the word itself is 2^60.  The layer is unchanged.
    [lk = None] is the unlocked call.  exh_cell_cf and errb_cells_cf read other cells (RegionInfo + 68 and the errbuf
    object, YG0ncf.v), so they stay over the machine memory. *)
@@ -229,14 +232,14 @@ Proof. intros. unfold ARcf_locked, lk_ok. cbn [held_mem]. split; [tauto | intros
 (* The event slack one append needs (RepF4Append's 6th finding): the FIRST append adds the capacity entry with one
    tick (errb_map_cf, YG00cf.v:123-128) AND the size entry with none (errb_set_size, :91-96, find_sz = None), so the
    entry count gains one more than the event count; every later append updates the size entry in place.  This is
-   errb_append_cf_ok's premise (YG06bcf.v:322-324) in the model's slack vocabulary. *)
+   errb_append_cf_ok's premise (YG06bcf.v:323-325) in the model's slack vocabulary. *)
 Definition errb_slack (S : astate) : Z := match find_sz (st_secs S) 0 with None => 1 | Some _ => 0 end.
 
 (* qloose S (YG01.v:340) is the quarantine bound the layer's room of record needs (room_rec_cf_of_live,
-   YGcfRoomCf.v:322; RepF4Append's 9th finding); the refill state carries it (YGcfInstRefill.v:486) and the errbuf
+   YGcfRoomCf.v:322; RepF4Append's 9th finding); the refill state carries it (YGcfInstRefill.v:488) and the errbuf
    steps keep it (they touch only st_secs). *)
 (* The state premises an errbuf call needs, re-established by its post: the relation and its two named conjuncts.
-   The room of the call is a separate premise (errb_room_for, YG06bcf.v:323's errb_append_cf_ok premise): one
+   The room of the call is a separate premise (errb_room_for, YG06bcf.v:324's errb_append_cf_ok premise): one
    report's ERRB_ROOM (YG00cf.v:108) gives it for both of the arm's appends, 33 + at most 67 bytes.
    cf_hull_ok S (CfParams' hull admission, YGcfNames.v) is the room of record's other premise
    (YGcfRoomCf.room_rec_cf_of_live; a Theorem Labs lane 2026-10-30 11:31Z). *)

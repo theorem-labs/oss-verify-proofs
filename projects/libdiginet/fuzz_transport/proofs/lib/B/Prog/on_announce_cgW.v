@@ -20,7 +20,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require
   on_announce_seg_head on_announce_seg_lp on_announce_seg_ign on_announce_seg_pf on_announce_seg_fm
   on_announce_seg_dn on_announce_seg_e0 on_announce_seg_sl1 on_announce_seg_wk on_announce_seg_e1
   on_announce_seg_fn on_announce_seg_sl2 on_announce_seg_tail.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module SH := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.on_announce_seg_head.
 Module SLP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.on_announce_seg_lp.
 Module SIG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.on_announce_seg_ign.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: ex_word (fuzz_preset.c :322-332) of fuzz_preset's asan image A' (the #102 pin 1be0f53d,
    unstripped twin bff8519b), A_prog_sigma AS_ex_word = 0x8452c, 87 slots of A_prog_listing (slot 3027 of
    PAImg_prog's A_entry_ex_word; read for the instruction stream only).
@@ -31,12 +32,16 @@
    v's shadow byte is read through a one-byte region at an atom equal to (v >> 3) + 0x7fff8000 (an alias fact of the
    symbolic state), as in the donor.
    Numerals: 80 (LENGTH: frame, `addi sp,sp,-80`); 8272 (DERIVED: STK_ex_word at prh_img_A, checked by vm_compute);
-   0x7fff8000 (DERIVED: SHADOW_OFF); 0x7fff7f800000 / 0x7fffff800000 (DERIVED: CEIL_MIN / CEIL_MAX, YM05.v:11-12, the
+   0x7fff8000 (DERIVED: SHADOW_OFF); 0x7fff7f800000 / 0x7fffff800000 (DERIVED: CEIL_MIN / CEIL_MAX, YM05.v:14-15, the
    bounds of alloc_ceiling by alloc_ceiling_value); 3, 7, 8, 32, 36, 40 (LENGTH / WORD: shift, mask, struct ex
    offsets); 2 ^ 32, 2 ^ 44, 2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64 (LENGTH: widths and address-space bounds); atom numbers
    32-41, 42, 46, 58, 62 (DERIVED: the engine's numbering; a0 is CLOB's 5th entry). Two ADDRESS literals, each checked by
    vm_compute against the listing: 0xa2010 = VAL (A_OBJ 0) (the GOT word) and 0xaaeb8 = VAL (A_OBJ 12) (the
    shadow-offset cell); the pcs in comments are A' pcs. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; other line numbers
+   in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -71,6 +76,8 @@ Open Scope Z_scope.
 #[local] Abbreviation SIGMA := (@pa_sigma _ A_prog_listing PI_prog_A).
 #[local] Abbreviation BASE := (@pa_val _ A_prog_listing PI_prog_A A_TEXT).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the symbolic states (listing form: pcs are offsets from the listing base) ---- *)
 Definition EW_PC : Z := A_prog_sigma AS_ex_word - A_prog_base.
 Definition EW_BX : sv := SOff 32 0.
@@ -86,7 +93,7 @@ Definition EW_DW : YP09.region :=
     [YP09.mkChunk 32 (CVal 1 (SOff 38 0)); YP09.mkChunk 33 (CVal 1 (SOff 39 0));
      YP09.mkChunk 34 (CVal 1 (SOff 40 0)); YP09.mkChunk 35 (CVal 1 (SOff 41 0))].
 Definition ew_regions : smem := [stack_region 80; got_regionP; bcell_regionP 32; EW_QR].
-Definition EW_CEIL : Z := 0x7fffff800000.  (* CEIL_MAX (YM05.v:12): alloc_ceiling's upper bound *)
+Definition EW_CEIL : Z := 0x7fffff800000.  (* CEIL_MAX (YM05.v:15): alloc_ceiling's upper bound *)
 Definition ew_facts : facts :=
   mkFacts [(2%nat, mkAF (2 ^ 46) (2 ^ 47) 4); (10%nat, mkAF (2 ^ 46) (2 ^ 47 - 40) 3);
            (11%nat, mkAF 4096 EW_CEIL 0); (12%nat, mkAF 0 2 0); (13%nat, mkAF 0 (2 ^ 47 - 8) 3);
@@ -877,7 +884,7 @@ assert (SHOK2 : sh_ok SEGS EW_BX ew_SH Es (mrestrict (w_H W) mem2)).
 rename HJ2 into HJ. rename HS2 into HS. rename SHOK2 into SHOK.
 (* ---- run 2: q + 8's and q's shadow (covered), in->p, in->end, the room test (A 0x8457c - 0x845b4) ---- *)
 paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-{ ew_awr ltac:(fun h => rewrite ?OLDs in h by lia; rewrite ?Usp, ?U10 in h). }
+{ ew_awr ltac:(fun h => rewrite ?OLDs in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
 ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDs in h by lia; rewrite ?Usp in h) K2.
 clear HF HG HFr.
 assert (Es33 : ew Es 33 = Z_to_bv 64 (x0 + i0)) by (rewrite OLDs by lia; exact E33).
@@ -887,7 +894,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
   rewrite branch_ltu_U, (ew_U_sub Es 33 34 (x0 + i0) (x0 + len) Es33 Es34), (U_atom Es 46 wlen Esa0) in Hc by lia.
   apply Z.ltb_lt in Hc.
   paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-  { ew_awr ltac:(fun h => rewrite ?OLDs in h by lia; rewrite ?Usp, ?U10 in h). }
+  { ew_awr ltac:(fun h => rewrite ?OLDs in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
   ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDs in h by lia; rewrite ?Usp in h) K3.
   clear HF HG HFr.
   prreg HS (10%bv : bv 5) R10. prreg HS (1%bv : bv 5) Rra.
@@ -905,12 +912,12 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
   + intros a Ha Hn _ _. rewrite K3, K2 by lia. exact (KA2 a Ha Hn).
   + right. split; [intros (Hh & _); lia|].
     split; [rewrite R10; unfold w64; apply bv_eq; rewrite !Z_to_bv_unsigned; reflexivity|].
-    split; intros z Hz; (rewrite K3, K2, KA2 by lia; reflexivity).
+    split; intros z Hz; (rewrite K3, K2, KA2 by (clear - Hspq Hsp46 Hq40 Hz; lia); reflexivity).
 - (* room: the bcmp call (A 0x845c4), a0 = in->p, a1 = word, a2 = wlen *)
   rewrite branch_ltu_U, (ew_U_sub Es 33 34 (x0 + i0) (x0 + len) Es33 Es34), (U_atom Es 46 wlen Esa0) in Hc by lia.
   apply Z.ltb_ge in Hc. rename Hc into Hroom.
   paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-  { ew_awr ltac:(fun h => rewrite ?OLDs in h by lia; rewrite ?Usp, ?U10 in h). }
+  { ew_awr ltac:(fun h => rewrite ?OLDs in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
   ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDs in h by lia; rewrite ?Usp in h) K3.
   clear HF HG HFr.
   pmkst HS.
@@ -1001,16 +1008,18 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
   rename HJ3 into HJ. rename HSX into HS. rename SHOK3 into SHOK.
   (* ---- run 3: bcmp's answer (A 0x845c8) ---- *)
   paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-  { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+  { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
   ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K5.
   clear HF HG HFr.
   psrr_branch_tok RUN BR HS SHOK EW_SPAN.
   + (* the bytes differ: return -1 *)
-    rewrite branch_ne_U, U_SOff, U_SLit, Eba0, Z.add_0_r in Hc. rewrite !zcanon_id in Hc by (unfold M64; first [lia | pose proof (bv_unsigned_in_range 64 vres) as R; unfold bv_modulus in R; cbn in R; lia]).
+    rewrite branch_ne_U, U_SOff, U_SLit, Eba0, Z.add_0_r in Hc.
+    rewrite !zcanon_id in Hc by (unfold M64; first [lia | pose proof (bv_unsigned_in_range 64 vres) as R; unfold
+    bv_modulus in R; cbn in R; (clear - R; lia)]).
     assert (Hnh : firstn (length wl) (skipn (Z.to_nat i0) x) <> wl).
     { intros Heq. apply HIT in Heq. rewrite Heq in Hc. vm_compute in Hc. discriminate. }
     paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-    { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+    { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
     ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K6.
     clear HF HG HFr.
     prreg HS (10%bv : bv 5) R10. prreg HS (1%bv : bv 5) Rra.
@@ -1028,15 +1037,17 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
     * intros a Ha Hn _ _. rewrite K6, K5 by lia. exact (KA4 a Ha Hn).
     * right. split; [intros (_ & Hh); exact (Hnh Hh)|].
       split; [rewrite R10; unfold w64; apply bv_eq; rewrite !Z_to_bv_unsigned; reflexivity|].
-      split; intros z Hz; (rewrite K6, K5, KA4 by lia; reflexivity).
+      split; intros z Hz; (rewrite K6, K5, KA4 by (clear - Hspq Hsp46 Hq40 Hz; lia); reflexivity).
   + (* the bytes are the word: hit *)
-    rewrite branch_ne_U, U_SOff, U_SLit, Eba0, Z.add_0_r in Hc. rewrite !zcanon_id in Hc by (unfold M64; first [lia | pose proof (bv_unsigned_in_range 64 vres) as R; unfold bv_modulus in R; cbn in R; lia]).
+    rewrite branch_ne_U, U_SOff, U_SLit, Eba0, Z.add_0_r in Hc.
+    rewrite !zcanon_id in Hc by (unfold M64; first [lia | pose proof (bv_unsigned_in_range 64 vres) as R; unfold
+    bv_modulus in R; cbn in R; (clear - R; lia)]).
     assert (Hhit : firstn (length wl) (skipn (Z.to_nat i0) x) = wl).
     { apply HIT. apply negb_false_iff, Z.eqb_eq in Hc. apply bv_eq. unfold w64. rewrite unsigned_lit_small by lia. exact Hc. }
     clear Hc HIT.
     assert (Eb13 : ew Eb 13 = Z_to_bv 64 v) by (rewrite OLDb by lia; exact E13).
     paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-    { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+    { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
     ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K6.
     clear HF HG HFr.
     psrr_branch_tok RUN BR HS SHOK EW_SPAN.
@@ -1057,7 +1068,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
       assert (Eb33 : ew Eb 33 = Z_to_bv 64 (x0 + i0)) by (rewrite OLDb by lia; exact E33).
       (* ---- the tail (A 0x84604): q's shadow (covered), in->p + wlen, the store, return 0 ---- *)
       paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-      { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+      { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
       ew_kept_of HFr (fun a => (spZ regs - 80 <= a < spZ regs) \/ (q <= a < q + 8) \/ (q + 32 <= a < q + 36))
         ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h) K7.
       clear HF HG HFr.
@@ -1132,7 +1143,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
         cbn [sv_denot]. rewrite Eb37, Z.add_0_r, unsigned_lit_small by (unfold SHADOW_OFF; lia). reflexivity. }
       specialize (HSa HF_); clear HF_ HS; rename HSa into HS. ew_norm HS.
       paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-      { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+      { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
       ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K9.
       clear HF HG HFr.
       lazymatch type of HS with st_ok_pi _ _ _ _ (restrict _ ?mx) =>
@@ -1162,7 +1173,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
          rewrite branch_ne_U, (U_atom Eb 36 sb Eb36), U_lit in Hc by lia. apply negb_true_iff, Z.eqb_neq in Hc.
          rename Hc into Hsb0.
          paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-         { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+         { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
          ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K9.
          clear HF HG HFr.
          lazymatch type of HS with st_ok_pi _ _ _ _ (restrict _ ?mx) =>
@@ -1174,7 +1185,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
          ++ (* 3 < s: back to A 0x845e0 *)
             clear Hc.
             paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-            { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+            { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
             ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K9.
             clear HF HG HFr.
             lazymatch type of HS with st_ok_pi _ _ _ _ (restrict _ ?mx) =>
@@ -1195,7 +1206,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
               rewrite branch_eq_U, (U_atom Eb 12 ty Eb12), (ew_type_eqb Eb 35 t ty Eb35 Ht Hty) in Hc by lia.
               apply Z.eqb_eq in Hc. rename Hc into Htt.
               paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-              { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+              { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
               ew_kept_of HFr (fun a => (spZ regs - 80 <= a < spZ regs) \/ (q <= a < q + 8) \/ (q + 32 <= a < q + 36))
                 ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h) K10.
               clear HF HG HFr.
@@ -1219,7 +1230,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
               rewrite branch_eq_U, (U_atom Eb 12 ty Eb12), (ew_type_eqb Eb 35 t ty Eb35 Ht Hty) in Hc by lia.
               apply Z.eqb_neq in Hc. rename Hc into Htt.
               paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-              { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+              { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
               ew_kept_of HFr (fun a => (spZ regs - 80 <= a < spZ regs) \/ (q <= a < q + 8) \/ (q + 32 <= a < q + 36))
                 ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h) K10.
               clear HF HG HFr.
@@ -1251,7 +1262,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
       -- (* s = 0 *)
          clear Hc.
          paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-         { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+         { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
          ew_kept_of HFr (fun a => spZ regs - 80 <= a < spZ regs) ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp in h) K9.
          clear HF HG HFr.
          lazymatch type of HS with st_ok_pi _ _ _ _ (restrict _ ?mx) =>
@@ -1272,7 +1283,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
            rewrite branch_eq_U, (U_atom Eb 12 ty Eb12), (ew_type_eqb Eb 35 t ty Eb35 Ht Hty) in Hc by lia.
            apply Z.eqb_eq in Hc. rename Hc into Htt.
            paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-           { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+           { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
            ew_kept_of HFr (fun a => (spZ regs - 80 <= a < spZ regs) \/ (q <= a < q + 8) \/ (q + 32 <= a < q + 36))
              ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h) K10.
            clear HF HG HFr.
@@ -1296,7 +1307,7 @@ psrr_branch_tok RUN BR HS SHOK EW_SPAN.
            rewrite branch_eq_U, (U_atom Eb 12 ty Eb12), (ew_type_eqb Eb 35 t ty Eb35 Ht Hty) in Hc by lia.
            apply Z.eqb_neq in Hc. rename Hc into Htt.
            paj_run_tok_x_inv RUN HS HJ SHOK HPM EW_SPAN.
-           { ew_awr ltac:(fun h => rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h). }
+           { ew_awr ltac:(fun h => rewrite ?OLDb in h by (clear; lia); rewrite ?Usp, ?U10 in h). }
            ew_kept_of HFr (fun a => (spZ regs - 80 <= a < spZ regs) \/ (q <= a < q + 8) \/ (q + 32 <= a < q + 36))
              ltac:(fun h => cbn [ew ewset Nat.eqb] in h; rewrite ?OLDb in h by lia; rewrite ?Usp, ?U10 in h) K10.
            clear HF HG HFr.
@@ -1370,7 +1381,7 @@ Qed.
 End w.
 End e.
 
-(* ---- the every-fx form S8aWord.v:269 / S8aStr.v:1254's WORDX takes: the two call texts depend on the float state,
+(* ---- the every-fx form S8aWord.v:271 / S8aStr.v:1275's WORDX takes: the two call texts depend on the float state,
    so they are taken at every fx; the allocator laws and the image binding do not mention it ---- *)
 Section a. Context {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {RL : PrhRoomLive}.
 Variable B : asyms.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 2093 of its 2111 lines of code are new or changed and 230 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: where a comment below names the run, the statement scripts or a line of reac_ctrl_parseF.v, it means projects/libreac/fuzz_ctrl/proofs/lib/B/Prog/reac_ctrl_parseF.v of theorem-labs/oss-verify-proofs commit 1993f7b908b36a9ac1fcb4577d6ea3fa7fd1e147; this delivery's reac_ctrl_parseF.v keeps only what other files use of it. *)
 (* reac_ctrl_parse (0x83e04, 2692 bytes) of fuzz_ctrl's ASan+UBSan build (image B, libreac v1.9.0): ctrl's PROVED
    footprint run lib/B/Prog/reac_ctrl_parseF.v (reac_ctrl_parse_x_F_holds), cut at its one allocator event, the
    class-1 request __asan_stack_malloc_1 (jal 0x83e74), and RE-BASED at the memory after that call, for the cgif-form

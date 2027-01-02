@@ -8,6 +8,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_decode/lib/A/DecodeCallocEntry.v (donor image sha256 5973b76807d8), with its module paths changed, names decodesegs0 -> tfibsegs and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/DecodeCallocEntry.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib/DecodeCallocKit.v to its image-B copy lib/B/DecodeCallocKit.v) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* The walk of __asan::asan_calloc (image A, 0x31bd4 .. 0x31cb4, 56 instructions) over the Allocate contract of
    lib/Reusable/YGAlloc.v and the fill contract of lib/A/DecodeCallocRt.v.
 
@@ -18,7 +19,7 @@
    relation, layout_le, wle, the callee-saved registers, same_io, the memory frame, the stack window, a0 = the block,
    qtight, the granted path), the block not NULL, and every byte of [a0, a0 + n) reading 0.  It does not know how
    the caller got there: the wrapper's walk (lib/A/DecodeCallocWrap.v) meets it at 0x524a4 `jal 0x31bd4` with
-   ra = 0x524a8 ([entry_leaf_at_wrapper]).  [entry_walk_SRr] is the same run in SRr form through YG0d.v:185
+   ra = 0x524a8 ([entry_leaf_at_wrapper]).  [entry_walk_SRr] is the same run in SRr form through YG0d.v:191
    amreal_SRr04, the granted path in its leaf.
 
    What the instructions do, and where the proof takes each (addresses and words read with capstone and pyelftools
@@ -60,7 +61,7 @@
    - [ALLOC]: Allocate's contract at decode's values (lib/A/DecodeCalloc.v decode_aalloc_A: alloc_pc 0x3124c, the
      instance 0x9d758, the out-of-memory byte 0x123020, al = 8, atp = 1, cf = 0).
    - [FILL]: the fill contract (lib/A/DecodeCallocRt.v decode_zero_fill_spec_A: musl memset at 0x92474).
-   - [LAWS]: the allocator relation's law record (YG0d.v:496 AR_laws), which the unit's AsanAPI carries (YG0d.v:532
+   - [LAWS]: the allocator relation's law record (YG0d.v:509 AR_laws), which the unit's AsanAPI carries (YG0d.v:532
      aa_laws) and every call rule of the walk layer takes as its Section hypothesis (YCbq.v:207, :815).  Used for:
      the relation survives the stack stores below sp and the model's materialization step (al_frame, al_stack), and
      the block's bytes are present and not the allocator's (al_blocks, for the fill's dest_ok).
@@ -1103,7 +1104,7 @@ apply (amreal_post_SRr _ _ _ _ _ _ HA).
 intros r W2 c2 HL. exact (post_alloc regs1 mem1 mat r W2 c2 HR HM HL).
 Qed.
 
-(* The same run in SRr form, with the granted path of the malloc tree in the leaf (YG0d.v:185 amreal_SRr04): the form
+(* The same run in SRr form, with the granted path of the malloc tree in the leaf (YG0d.v:191 amreal_SRr04): the form
    the call rule consumes, and the form lib/Reusable/YGCallocModel.v's lemmas take. *)
 Lemma entry_walk_SRr_i :
 SRr tfibsegs W (cfg_at tfibsegs DEC_A_asan_calloc regs mem md)

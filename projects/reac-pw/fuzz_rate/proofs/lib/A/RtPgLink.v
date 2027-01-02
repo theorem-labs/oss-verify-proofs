@@ -13,6 +13,7 @@
    tfib_sink_head) and constants (ACfn); the frame-flag law reads the image cover of lib/A/AF0x.v; the stack frames of
    classes 1 and 3, the strlen / strcmp / snprintf wrappers and __asan_set_shadow_f5 are the frame's and the runtime
    lanes' walks; the allocation traces and the code entries are checked on TfibB by computation. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_rate image A (fuzz_rate.asan, pinned sha256
    22bc8613d780c9a99353dc86368f9401311ef5c8358882651217836298529b6a; addresses from the unstripped twin
    0d508f2c65c249840b6c8fe3c1960824f2548b175c23583632f06bb7956458c3): THE ENTRY FUNCTION'S PROGRAM CONTRACT,
@@ -246,5 +247,3 @@ all: first
   | (split; apply Z.ltb_lt; vm_compute; reflexivity) ].
 Qed.
 End l.
-
-Print Assumptions rate_lib_x_all.

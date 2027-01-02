@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segA.v, with its module paths, module names and numbers changed; 843 of its 1067 lines of code are new or changed and 2532 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: renamed a hypothesis to HF_arm, with its use. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip (fs.asan-ubsan 0x81b9c, 693 insns), build B: the B twin of the ONE interface the segment files of
    its walk share (lib/B/FSH_crt_site.v, lib/B/FSH_crt_segD.v, and the B twins of the other lanes). The same Definition /
    Lemma NAMES and statement SHAPES as the A file, over image B: every pc, return address, boundary pc, frame offset,
@@ -903,7 +904,7 @@ Definition crt_INV_81fb8 : crt_inv :=
      awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
        (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a) /\
   (* what the loop body's two ASan shadow checks and its NUL test read (a Theorem Labs lane 05:0xZ): the text and output bytes
-     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2732), are disjoint, the
+     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2724), are disjoint, the
      text has no inner NUL (the released invariant's premise, check_round_trip_loops.v:806-809), and neither buffer
      overlaps a user-poisoned head, so the machine's shadow reads as `unpoison U3` does *)
   (exists pt kt, In (pt, kt) (ablocks B ly3 S3) /\ pt <= c_t cx /\ c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= pt + kt) /\

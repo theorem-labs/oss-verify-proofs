@@ -13,8 +13,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import
   SlotAgree Agree AgreeTop AgreeZlib AgreeShape AllocCf SlotTopG FrameProof.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import Ledger StatementPlain StatementPlainCg
   ManifestEndCf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require AgreeZlib AllocCf SlotTopG FrameProof
-  FrameAPI SlotAgree ZAllocator.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require AgreeZlib AllocCf SlotTopG FrameProof FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require SlotAgree.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require ZAllocator.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YH02 YI5b YI5c YL0s.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Ledger StatementUbsan StatementUbsanCg
   ManifestEndCf.
@@ -51,7 +52,7 @@ Proof using.
 Qed.
 
 Lemma fm_ubsan_slot : forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
-  @U.SlotAgree.lib_contract_cg fx rc (ag_shape checksum_shape) U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
+  @SlotAgree.lib_contract_cg fx rc (ag_shape checksum_shape) U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
     U.Reusable.YI5b.src0_sink_head U.Reusable.YI5c.src0_sink U.Prog.StatementUbsan.manifest_G U.FrameAPI.frame_RELRO
     (U.Prog.Ledger.omx_GI U.Reusable.YH02.src0_msyms) j U.FrameAPI.ENTRY U.Reusable.YL0s.RA_LIB U.Reusable.YL0s.EMPTY
     U.FrameAPI.SLOT_STACK.

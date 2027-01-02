@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_s41.v, with its module paths, module names and numbers changed; 2758 of its 2894 lines of code are new or changed and 886 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the walk of
    segments S11 (0x85868 .. 0x85980: the probe loop, the "nosuch0" pair, checks 24 and 25, the UBSan trap branches
    0x858c0 / 0x858c8, calloc(cap + 1, 18)) and S12 (0x85984 .. 0x85990: calloc(cap + 1, 20)) of the test harness's
@@ -179,6 +181,8 @@ Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
    its NUL and the slack word after it mapped (sa_str), addressable with 8 bytes past its NUL in application memory,
    apart from the destination and below the window. The step returns at some fx1 with fxrel fx fx1, keeps the
    journal at the same count, writes sn_bytes (n - 1) T at d and its window, and keeps every other byte. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s20b_aj_snprintf_atSF : forall img_lo img_hi cr pc gotw guard,
   @RtPFSeg.seg_asnprintf_realizes fx rc segs B img_lo img_hi cr pc gotw guard ->
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k d n f fmt qs w s T (o : Z) raw,
@@ -1215,6 +1219,7 @@ Ltac s20a_zsZ HS U HZ :=
     as HZ;
   clear CSH end end.
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s20_L0 : S20A_H B MT 0 -> S20A_N B MT -> LT_K85868_stmt B MT.
 Proof.
 intros HH HN. unfold LT_K85868_stmt.

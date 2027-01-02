@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from A/AE37.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -37,6 +39,8 @@ Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Notation tbl2 := tbl_x213 (only parsing).
 Notation tbl2_ok := tbl_x213_ok (only parsing).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition x2_rodata : list (Z * Z * list (Z * N * Z)) :=
 [ (0x103c0, 8, [(0, 8%N, 0xafffff00000fffff)]);
 (0x9f6d0, 72, [(0, 8%N, 0x1379e0); (8, 8%N, 0xa15a8); (16, 8%N, 0x139a68); (24, 8%N, 0xa5738); (32, 8%N, 0xa7f38);

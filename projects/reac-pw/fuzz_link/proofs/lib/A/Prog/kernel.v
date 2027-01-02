@@ -82,5 +82,3 @@ Proof.
   - kn_close kn_exit.
 Qed.
 End a.
-
-Print Assumptions kernel_aproof.

@@ -1,0 +1,59 @@
+# Buck2 builds and checks this tree on the build service. Run it through buck2/bin/buck2, which
+# installs the pinned release. This file holds the tree's own values alone: the build service's
+# address, its instance and the values of its pools (the section ossv_platforms, which
+# buck2/platforms/BUCK reads) come from a configuration of the checkout's own.
+
+[cells]
+  root = .
+  prelude = prelude
+  toolchains = buck2/toolchains
+  none = none
+
+[cell_aliases]
+  config = prelude
+  ovr_config = prelude
+  fbcode = none
+  fbsource = none
+  fbcode_macros = none
+  buck = none
+
+# The prelude built into the pinned Buck2 release (buck2/bin/buck2).
+[external_cells]
+  prelude = bundled
+
+[parser]
+  target_platform_detector_spec = target:root//...->prelude//platforms:default target:toolchains//...->prelude//platforms:default target:prelude//...->prelude//platforms:default
+
+[build]
+  execution_platforms = root//buck2/platforms:remote
+
+# A package's build file is BUCK alone. Buck2 reads a package's BUCK.v2 before its BUCK by default,
+# and still does with `name = BUCK`; `name_v2` replaces that list.
+[buildfile]
+  name = BUCK
+  name_v2 = BUCK
+
+# digest_algorithms: the pins' digest, so that a pinned archive's digest in the build service's
+# CAS is its pinned SHA-256 and its size.
+#
+# file_watcher: Buck2 learns of changed files from inotify (notify, its default watcher), one
+# watch for each directory under the project root, buck-out's through its link included.
+# [project] ignore does not stop a watch: the pinned release watches the whole root and drops
+# only the events of ignored paths. CI writes watchman over this value, with buck-out in
+# watchman's ignore_dirs: notify's watches of buck-out reached 564k in one build, against a
+# limit that a node's runners share. fs_hash_crawler, which needs no watch,
+# reads and hashes every file of the project on each command, minutes a command on a tree of
+# this size.
+#
+# log_action_graph: each command's event log records the action graph, each action with the
+# actions whose outputs it takes, those that a dynamic output makes included, which `buck2 log
+# graph` prints and the build's record reads. It is the key that Buck2's setting
+# event_log.action_graph falls back to (docs/users/build_observability/action_graph.md of the
+# pinned release).
+[buck2]
+  digest_algorithms = SHA256
+  file_watcher = notify
+  log_action_graph = true
+
+[project]
+  ignore = .git, .jj, .codegraph, buck-out, _build

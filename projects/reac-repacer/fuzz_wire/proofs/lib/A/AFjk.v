@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjk.v at theorem-labs/oss-verify-proofs@6b32741d849a, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFjk.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the hypothesis Hmap_apart, the variable DPOST, the setting of Zify's Euclidean-division option, and the proof steps of fuzz_knock's depot model (the NB / SB extents as KnBlockExt.nb_ext / sb_ext, DPOST over the layout, world and model after the Put and the NB / SB apartness hypothesis Hmap_apart), taken from proofs/libreac/fuzz_knock/lib/A/AFjk.v. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -564,6 +566,8 @@ assert (D2 : ENDv / 8 <= mb / 8 + MSv / 8).
 assert (D3 : 9216 <= MSv / 8) by (apply Z.div_le_lower_bound; zlia).
 repeat split; repeat (apply Forall_cons || apply Forall_nil); cbn [fst snd]; zlia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segG1 : forall (R : (word -> option byte) -> Prop), rstable R ->
 forall c, at_S Wy md1 WIN (PSR Wy SH0 R) S_P0 Wy c -> SRr tfibsegs Wy c (at_S Wy md1 WIN (PSR Wy SH2 R) S_X).
 Proof using fx rc W ly regs0 mem0 n ch idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 mb LY IMG Hsp Nrange Hidx Hres Hmap Hmap_apart DPOST S Hidx_def Hres_def Wy md1 sp0 T SB Qb H0.

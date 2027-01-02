@@ -1,3 +1,4 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* m_file (fuzz_segconf.c:259-293, static void; it inlines m_header c:159-194, m_key c:197-257, blank c:113-116,
    strip c:119-125 and fold c:141-148; fuzz_segconf.asan 0x85ebc, 4,496 bytes, 1,124 instructions; frame 288 bytes
    realigned down to 32 (`andi sp,sp,-32` at 0x85efc, frame pointer s0 = the entry sp), a class-1 side-stack frame
@@ -109,7 +110,7 @@
      `__asan_memcpy` / `__asan_memset`: aintrin_realizes OCpy / OSet (lib/Reusable/YG0d.v:326) at the listing's
        SS___asan_memcpy / SS___asan_memset;
      row 4 RtPFSeg.seg_asnprintf_realizes (img_lo img_hi cr pc gotw guard;,
-       RtPFSeg.v:228) at SS___interceptor_trampoline_snprintf, GOTW, GUARD;
+       RtPFSeg.v:229) at SS___interceptor_trampoline_snprintf, GOTW, GUARD;
      row 6 RtSeg.astrchr_realizes (pc) (accepted at RtSeg.v:72; its strchr
        site 0x860d8 takes its premises from m_file_pre's text facts, with amem_range t (|s| + 8) added for it
        after the interceptor lane's review, O3), row 16 RtString.astrlen_realizes, row 19 abcmp_realizes, row 20
@@ -128,6 +129,8 @@
    RHI / WORDS / ROLES / CAT / GOTW / GUARD / lit the image-A values above, whose bytes are the pin's .rodata /
    .data.rel.ro bytes and whose shadow ASan's global registration leaves usable; st_nev S <= EV_MAX by AR. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/m_file_c.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

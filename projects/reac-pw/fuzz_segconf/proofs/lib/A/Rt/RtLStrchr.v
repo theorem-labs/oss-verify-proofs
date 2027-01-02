@@ -15,6 +15,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 440 lines of code are new or changed and 600 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMstrstr.v, with its module paths and module names changed; 266 of its 409 lines of code are new or changed and 297 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Rt/RtLStrstr.v, with its module paths, module names and numbers changed; 135 of its 196 lines of code are new or changed and 348 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* Row 6 of the interceptor interface (provenance/evidence/interceptors/INTERFACE-A-interceptors.md): strchr at
    SegRtPC.PC_strchr = 0x43a28, the one-instruction trampoline in front of __interceptor_strchr 0x45ae4, stated as
    RtSeg.astrchr_realizes.
@@ -51,7 +53,7 @@ Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 Module BCH := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_strchrw.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.R_isPoisoned.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMss_strchr_wrap.

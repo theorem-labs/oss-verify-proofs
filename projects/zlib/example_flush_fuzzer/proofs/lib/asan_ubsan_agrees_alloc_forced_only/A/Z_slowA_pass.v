@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma fine_passiveA, which no proof uses, is taken out. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -49,17 +50,6 @@ Proof using SPH LAY BEL IO.
     replace (dl_NO L + Z.of_nat (length rest0) - dl_NO L) with (Z.of_nat (length rest0)) by lia. exact D2.
 Qed.
 
-Lemma fine_passiveA : forall (m m' : mem) (c : cstrm) (zp1 zp2 zp3 : list byte) (zresv : word),
-  munch [(lo, sp); (dl_As L, dl_As L + 212)] m m' ->
-  rw_cells asegs m (dl_S L) (zs_call_cells haI L c zp1 zp2 zp3 zresv) -> dout asegs m L rest0 c ->
-  Box (length (cs_out_rev c) <= length rest0)%nat ->
-  rw_cells asegs m' (dl_S L) (zs_call_cells haI L c zp1 zp2 zp3 zresv) /\ dout asegs m' L rest0 c.
-Proof using SPH LAY BEL IO.
-  intros m m' c zp1 zp2 zp3 zresv MU ZS OUT ROOM.
-  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
-  pose proof (la_Ss _ _ LAY) as Q1. pose proof (io_os _ _ _ _ _ IO) as Q2. pose proof (io_no _ _ _ _ _ IO) as Q3. unfold apart in Q1, Q2.
-  apply (fine_passiveD [(lo, sp); (dl_As L, dl_As L + 212)] m m'); [exact MU| | | exact ZS| exact OUT| exact ROOM]; cbn [disjoint_from]; lia.
-Qed.
 End PASS.
 
 Ltac fine_pass L inp rest0 lo sp SPH LAY BEL IO MUf BZS BOUT ROOM ZS2 OUT2 :=

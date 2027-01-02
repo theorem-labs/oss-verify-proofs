@@ -1,10 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPost.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 6 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
 (* Theorem Labs, 2026-11: the two lines above describe the file relocated for plugin-hostd/fuzz_command.asan, fuzz_command's lib/A/FMgxaSeamPost.v, and its image-B copy for fuzz_command.asan-ubsan, fuzz_command's lib/B/FMgxaSeamPost.v; this file is reac-pw/fuzz_segconf's copy of the latter, with, among its changes, its module paths changed, kImgEnd where that file has the number 0x606000 and its Require lines regrouped to take this library's lib/B copies of YA0n, YG0d, YG0f and YG0n where that file takes lib/Reusable's; and this change names this image and gives its image end where the comments named fm.asan and gave another, cites lib/B/YG0d.v where it cited lib/Reusable/YG0d.v, names RT_IImgA.v's KV 0x35000 row where it gave a line number, names RtPFupoison's ush_facts where it named a module FMupoison that this unit does not have, and its line references point at what they name, where they named other lines. *)
 (* Step 3 of the evt -> SRr seam at musl vfprintf: GXA's post read as the harness's post, every
    piece of it except the final assembly (FMgxaSeam.v does that).
 
-   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:207 vfprintf_snf_post)
+   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:209 vfprintf_snf_post)
      munch Wn m m'       every byte outside the window list Wn is the old one
                          (Wn = [(lo, sp); (Fp, Fp + 232); (CK, CK + 16); (D, D + dn)], each (lo, hi))
      wmono img_segs m m' every byte the old store could write is still writable
@@ -40,10 +43,10 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* the CJ tree's modules, named by their full paths (lib/Lib has modules of the same short names) *)
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
-Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
-Module CJFP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.FP.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
 
 (* ---- fuzz_segconf.asan-ubsan's segments ---- *)
 Lemma tfib_wr_rd : forall seg, In seg tfibsegs -> seg_writable seg = true -> seg_readable seg = true.

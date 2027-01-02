@@ -178,7 +178,7 @@ Variable SK : YI16.sink_head.
    trace of every frame chain the unwinder can read from s0 = t, through any reader that agrees with the entry view
    on [t - 16, ly_top ly) outside the record's 28 bytes, and that region present (so such a chain exists).
    IN THE STATE-FREE FORM `inU (as_universe B) ..` (YG01.v:146; why: the note below), NOT arealloc_realizes_cf's
-   premise `admits (as_universe B) .. S` (YGcfRealloc.v:98). The old `In _ (as_universe B)` meant, through the
+   premise `admits (as_universe B) .. S` (YGcfRealloc.v:100). The old `In _ (as_universe B)` meant, through the
    coercion u_fix, the FIXED list, which holds at this site only the 2-word trace (ACej.v:253) and the slack
    continuations of prh_univ_closure's clause 5 over the callers' contexts (ACej.v:254-268), while the run's trace
    goes on with the fake-frame chain's words: so all four tx texts were VACUOUS on both images. This gap PREDATES the
@@ -196,7 +196,7 @@ Variable SK : YI16.sink_head.
    fact in tx_state_fold, `forall tr, admits (as_universe B) tr S -> admits (as_universe B) tr S'`, which no callee
    post gives. WHY `inU` AND NOT A GUARD OR A POST CONJUNCT: admission now comes from the callee's OWN GUARDED ROOM
    premise (a growing put has k = 1 and a fresh slot, so YCbqGwild.wild_room_admits gives admits at its realloc; a
-   fitting put makes no realloc and needs none; applied at TxPut102A_Grow.v:1453 and TxPut102B_GROW.v:1040); inU is
+   fitting put makes no realloc and needs none; applied at TxPut102A_Grow.v:1459 and TxPut102B_GROW.v:1040); inU is
    STATE-FREE, so the existing memory-only trace keep carries it across calls; and unlike the old
    `In _ (as_universe B)` it is NOT VACUOUS, because it includes the wild prefix. Adding prhtx_trace ly' S' W' mem' t
    to every tx post would instead need tx_put's walk to show that a GROW STORES tr, which no realloc post exposes. *)
@@ -282,7 +282,7 @@ Definition prhtx_grow (ly : alayout) (S : astate) (ly' : alayout) (S' : astate) 
      (cap0 = 0 /\ ablocks B ly S = bl1 ++ bl2 \/ 0 < cap0 /\ ablocks B ly S = bl1 ++ (b0, cap0) :: bl2) /\
      Permutation (ablocks B ly' S') ((b1, cap1) :: bl1 ++ bl2)).
 
-(* the footprint of a run of tx_put calls on the record at t with buffer (b0, cap0) (tx_put_c.v:37-38 tx_writes): the
+(* the footprint of a run of tx_put calls on the record at t with buffer (b0, cap0) (tx_put_c.v:41-42 tx_writes): the
    record's 28 accessed bytes and the old buffer's block. g_own_ran_out, which a refused grow sets, is a PST cell
    (prh_pst), not FP: the posts state its value (the ledger's own field). *)
 Definition prhtx_fp (t b0 cap0 : Z) : list (Z * Z) :=
@@ -305,7 +305,7 @@ Definition prhtx_post (Lam : list (Z * Z)) (regs : bvmap 5 word) (dw : Z) (ly : 
    leaf is the PRIMED one, whose post re-hides a dead set, so the old world-bound witness (malloc_cf_null_post at a
    fixed W: wle W Wc and an unexcepted view frame) needs that set empty; this form does not read the set at all. It
    is WEAKER than the old one (malloc_cf_null_post gives each conjunct), and the allocator-model owner's realloc_cf_refused_state
-   gives it from the primed row (lib/Reusable/YGcfRealloc.v:136). *)
+   gives it from the primed row (lib/Reusable/YGcfRealloc.v:138). *)
 Definition prhtx_refused_at (S1 : astate) : Prop :=
   exists S0 rq, blocks S1 = blocks S0 /\ st_chunks S1 = st_chunks S0 /\
     from_primary rq = true /\ YG00cf.exh_mem_cf S1 (chunk_class rq) = true.

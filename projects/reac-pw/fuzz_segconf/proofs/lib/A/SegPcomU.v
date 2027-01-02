@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bignum/lib/BnP/BnKit2.v, with its module paths and module names changed; 1014 of its 1028 lines of code are new or changed and 33 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/tx_put.v; 64 of its 422 lines of code are new or changed and 670 lines of the source are left out. *)
@@ -9,6 +8,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 211 of its 235 lines of code are new or changed and 512 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMrt_lift.v, with its module paths and module names changed; 345 of its 399 lines of code are new or changed and 181 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/RT_pf_shU.v, with its module paths and module names changed; 62 of its 213 lines of code are new or changed and 248 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* ASan's printf_common (RT_pf_Tbl.v PF_PRINTF_COMMON) in the shared contracts' form sh_apcommon_realizesUz (RtPFSx.v)
    for segconf's format family: RT_pf_shU.v pcom_shzK over seg_piece.
    - every seg_piece has its pcx arm (seg_pcx_arms): the released pieces by the released arms (RT_pf_sh.v lit / ps / pps,
@@ -61,16 +62,16 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.ImageA.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Step.
-Module BzSh := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.Shadow.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BzR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.R_m2s.
 Module BzK := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_consts.
 Module BzQ := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_qck.
 Module BzB := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_pcbits.
-Module BzG := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Common.A.Bz.A.I_pcxgram.
 Module BzX := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.I_pcxlist.
 Module BzV := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.K.I_vprintfw.
 Module CL := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Rt.RtBzClean.

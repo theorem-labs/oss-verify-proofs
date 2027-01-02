@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* talk (fuzz_link.c:333-384) on image A (fuzz_link.asan 0x8763c, 1924 bytes; listing
    (internal path) (internal record, sha256 5526460cb5be)): the harness model of one request and
    its reply. a0 = m (the model block), a1 = r, a2 = len, a3 = kind, a4 = kind_n, a5 = alias, a6 = alias_n. The plain
@@ -140,7 +144,7 @@
 
    What does NOT carry over from the plain text:
    - `frame_apart_gnl regs 144` (link-a/form/FORM.md (internal record, sha256 13aeff774164) section 1a): on image A the
-     window is on the real stack above alloc_ceiling (the journal's `astk_ok`, YCbq.v:330-332) and g_nl is an image byte.
+     window is on the real stack above alloc_ceiling (the journal's `astk_ok`, YCbq.v:345-347) and g_nl is an image byte.
    - the two `munch` clauses, replaced as above.
    - `wz` is written `w64` (the same Z_to_bv 64): every return value is the 64-bit sign extension of the int32 the
      C returns (`negw` +0x80 / +0xb0, `addi` -5, the `lb`-built code, `addiw` 0xf4240, `mv` zero).

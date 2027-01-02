@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD27.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD27.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
@@ -217,9 +218,9 @@ destruct rs as [|r rs]; [congruence|]. cbn [hd] in Hhd. subst r.
 pose proof (Forall_inv Hok) as (_ & _ & Wr & _). cbn [r_base r_wlo r_whi base_val] in Wr. rewrite E0 in Wr.
 apply apresent_of_writable; [lia|]. replace a with (usp + (a - usp)) by lia. apply Wr. lia.
 Qed.
-(* [YP08.E0] is now TOP-anchored and launch-indexed (YP08.v:209-210): it takes the entry
+(* [YP08.E0] is now TOP-anchored and launch-indexed (common/Reusable/YP08.v): it takes the entry
    draw's top, the run's own [kb_rseq] flag and the execfn, and [YP08]'s [ew*] lemmas are
-   discharged over YP08's section header (YP08.v:477-493), which speaks of [in_argv inp]
+   discharged over YP08's section header (its Section [t]), which speaks of [in_argv inp]
    rather than a free [argv].  So this lemma is indexed by the whole [ProcInput] and the
    entry draw, exactly as YN3e's Section f is (YN3e.v:184-194). *)
 Lemma us_run : forall (sp brk mbase : word) (inp : ProcInput) (rnd : EntryDraw) xw xd
@@ -270,7 +271,7 @@ set (argv := in_argv inp) in *. set (envp := in_envp inp) in *. set (efn := in_e
 set (EL := YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) argv envp efn xw xd) in *.
 set (usp := bv_unsigned sp) in *. set (ztop := bv_unsigned (ed_top rnd)) in *.
 (* [z_strs] counts down from [ztop], so the old "[z_strs] unfolds to [usp + head]" step is
-   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (YP08.v:665-671). *)
+   gone; the [usp <= z_strs] half now comes from [YP08.str_bounds] (common/Reusable/YP08.v). *)
 assert (SB : usp <= z_strs ztop argv envp efn
 /\ z_strs ztop argv envp efn + Z.of_nat (total_arg_bytes_nat argv) + Z.of_nat (total_arg_bytes_nat envp)
 + Z.of_nat (length efn) + 1 + 8 = ztop)

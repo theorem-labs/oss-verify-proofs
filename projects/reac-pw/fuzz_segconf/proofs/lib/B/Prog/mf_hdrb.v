@@ -40,6 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/m_file_s_hdrb.v, with its module paths and module names changed; 24 of its 72 lines of code are new or changed and 910 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, twin 80e82127e8ca; 0x86140), the segment S_MF_HDRB
    of its walk (HFIND 0x865c0 -> TAIL 0x86820; the image-B m_file segment table section 5, the image-B m_file cut map
    section 4): `S_MF_HDRB_ok : S_MF_HDRB B` of lib/B/Prog/m_file_m.v, chained from the pieces of mf_hdrb_5.v ..
@@ -140,4 +141,3 @@ End h.
 End g.
 
 About S_MF_HDRB_ok.
-Print Assumptions S_MF_HDRB_ok.

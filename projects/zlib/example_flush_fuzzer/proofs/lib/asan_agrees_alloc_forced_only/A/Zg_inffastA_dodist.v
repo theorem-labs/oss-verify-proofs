@@ -1,8 +1,8 @@
-(* reloc-zl14c d149211bd7288d3923c9f722045c20a3 *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
+(* Modified by Theorem Labs, 2027-01: nia gets only the two facts that it needs; comments that say nothing about the
+   proof are taken out. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -297,8 +297,9 @@ Proof.
     pose proof (code_bits_range (code_at s (is_distcode s) i2)) as RB2. pose proof (code_op_range (code_at s (is_distcode s) i2)) as ROP2.
     pose proof (Z_infl_c_tabA.cp_addr_bnd (ix_L X) (is_distcode s) i2 CPD ltac:(lia) ltac:(lia)) as CPB2. cbn [haII ii_lenfix ii_distfix] in CPB2.
     assert (RH2 : 0 <= Z.shiftr (f_hold f) (code_bits (code_at s (is_distcode s) i)) < 2^64).
-    { rewrite Z.shiftr_div_pow2 by lia. pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)).
-      split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; [lia|]. nia. }
+    { rewrite Z.shiftr_div_pow2 by lia.
+      pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)) as PWc.
+      split; [apply Z.div_pos; lia|]. apply Z.div_lt_upper_bound; [lia|]. clear - RH64 PWc. nia. }
     pose proof (AM _ MU WM) as HA3.
     zs. cg0_x11 HA3 INs CPD 2 i. zs. if_false.
     pose proof (Z_infl_c_tabA.code_rd_valA m (ix_L X) s (is_distcode s) i (wa (cp_addr haII (ix_L X) (is_distcode s) + 4 * i + 2)) MI Gc' CPD Hi eq_refl) as RD.

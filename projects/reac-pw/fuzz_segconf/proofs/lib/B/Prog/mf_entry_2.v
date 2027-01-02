@@ -39,6 +39,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v; 512 of its 559 lines of code are new or changed and 406 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* m_file on fuzz_segconf.asan-ubsan (image B, pin c3796c0b38f3, twin 80e82127e8ca; 0x86140): the second half of the
    segment S_MF_ENTRY, from the cut MFE_RET_SNP 0x862ac (the snprintf return, lib/B/Prog/mf_entry_d.v) to HEAD
    0x86378 (the text is not empty) or EXIT 0x86da0 (it is), = MFE_MID_F. A walk lane and a sub-lane of the image-B m_file-family owner's
@@ -202,6 +204,8 @@ Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
 Let RUNTO := paj_run_to B LAWS.
 
 (* S_MF_ENTRY's second half at one FP state *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mfe_mid_at : MFE_MID_stmt B.
 Proof.
 unfold MFE_MID_stmt. intros v lyc Sc Wc regs1 memc mdc pos CX FRM MID.
@@ -661,6 +665,7 @@ Variable B : asyms.
 Hypothesis VOBJS : seg_val_objs.
 Hypothesis HEAD : forall n, MF_HEAD_F B n.
 Hypothesis EXIT : MF_EXIT_F B.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mfe_mid_F : MFE_MID_F (rc := rc) (SK := SK) (PI := PI) B.
 Proof. intros fx0. exact (mfe_mid_at (fx := fx0) B VOBJS HEAD EXIT). Qed.
 About mfe_mid_F. Print Assumptions mfe_mid_F.

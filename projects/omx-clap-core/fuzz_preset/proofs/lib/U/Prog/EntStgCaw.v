@@ -1,16 +1,31 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 9 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01 YL0g YI14 YI16.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01 YL0g YI14 YI16.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes EntC1_Defs EntC1_Glue LLVMFuzzerTestOneInput_c check_as_written_c check_no_overread_c EntSegA EntryDefs EntrySR EntBase EntGlue EntStg EntSP_Base EntSP_Seg EntStgD.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct EntC1_Defs.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntC1_Glue
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.LLVMFuzzerTestOneInput_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_as_written_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_no_overread_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntSegA
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntryDefs
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntrySR
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntBase
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntGlue
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntStg
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntSP_Base
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntSP_Seg
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntStgD.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require read_members_c check_reject_clean_c fuzz_alloc_live_c fuzz_alloc_ran_out_c strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.

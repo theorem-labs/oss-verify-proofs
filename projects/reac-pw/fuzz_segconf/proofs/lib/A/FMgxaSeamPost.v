@@ -1,9 +1,12 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPost.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 6 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Theorem Labs, 2026-11: the line above describes the file relocated for plugin-hostd/fuzz_command.asan, fuzz_command's lib/A/FMgxaSeamPost.v; this file is reac-pw/fuzz_segconf's copy of it, with, among its changes, its module paths changed, its image end moved to fuzz_segconf.asan's and a Require list set on one line; and this change names this image and gives its image end where the comments named fm.asan and gave another, names RT_IImgA.v's KV 0x35000 row where it gave a line number, names ush_facts as RtPFupoison's where it named a module FMupoison, which this unit does not have, and its line references into G_vfprintf_snf.v, YG0d.v and YK04.v point at what they name, where they named other lines. *)
 (* Step 3 of the evt -> SRr seam at musl vfprintf: GXA's post read as the harness's post, every
    piece of it except the final assembly (FMgxaSeam.v does that).
 
-   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:207 vfprintf_snf_post)
+   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:209 vfprintf_snf_post)
      munch Wn m m'       every byte outside the window list Wn is the old one
                          (Wn = [(lo, sp); (Fp, Fp + 232); (CK, CK + 16); (D, D + dn)], each (lo, hi))
      wmono img_segs m m' every byte the old store could write is still writable
@@ -33,10 +36,10 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* the CJ tree's modules, named by their full paths (lib/Lib has modules of the same short names) *)
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
-Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
-Module CJFP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.FP.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
 
 (* ---- fuzz_segconf.asan's segments ---- *)
 Lemma tfib_wr_rd : forall seg, In seg tfibsegs -> seg_writable seg = true -> seg_readable seg = true.

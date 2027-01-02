@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput: main_entry and the stack facts read inp and the mmap base, with the rseq-sized auxv, the string offset below ed_top and the narrower stack window; the channel reader and the vDSO reservation inclusion at the root cs_ok; the TASK_SIZE premise in U_S1; RomBase.sys_rob at the read and openat nodes, RomSys.sys_rob_openat from the path read, a premise of open_det_fail; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef)). *)
+(* Modified by Theorem Labs, 2026-12: [open_xfer] and [M1d_sound] name the hypotheses and environments that they use, in place of a search over them; no statement changed. *)
 From OSSVerify.Proofs.glaze.binary_reflection.lib Require BvWfKernel.
 From OSSVerify.Proofs.glaze.binary_reflection.lib Require WdZS.
 (* [comment removed for export] *)
@@ -1931,7 +1932,7 @@ Lemma open_xfer : forall FS U ent E fx R M model,
   cs_okI W0 TOP FS fds_std M0 U E hOPEN fx R M model ->
   cs_okI W0 TOP FS ((Z_to_bv 64 3, ent) :: fds_std) M0 U E tAO fx (regupd R (Z_to_bv 5 10) (Z_to_bv 64 3)) M (with_fds ((Z_to_bv 64 3, ent) :: fds_std) model).
 Proof.
-  clear Hp0 HpL Hpn Hplain. intros FS U ent E fx R M model HC. destruct HC as [CR CL CK CH CZ CF CD CA CU CX CP CT CM CFL].
+  clear Hp0 HpL Hpn Hplain. intros FS U ent E fx R M model HC. destruct HC as [CR CL CK CH CZ CF CD CA CU CX CP CT CM CFL CRD CVD].
   destruct tAO_parts as (Pkn & Pvis & Pgh & Pbrk & Pylo & Pmaps & Plog & Ppc).
   constructor.
   - rewrite tAO_regs. change (Z_to_bv 5 10) with (Z_to_bv 5 (Z.of_nat 10)). apply regs_ok_set_n; [exact CR | lia | reflexivity].
@@ -1949,8 +1950,8 @@ Proof.
   - cbn [m_vm_materialized with_fds]. exact CM.
   - rewrite Pmaps, Pbrk, Pylo. exact CFL.
   - (* co_rdr: [with_fds] copies [m_proc] verbatim, so the reader is the same by conversion. *)
-    assumption.
-  - assumption.
+    exact CRD.
+  - exact CVD.
 Qed.
 
 Lemma open_step : forall E fx R M model B,
@@ -2708,6 +2709,11 @@ Proof.
   rewrite H0, H5, H6, HB. exact X.
 Qed.
 
+(* [STR1 = SP0 + D1] reads variables 0 and 5 only. Stated for any two environments, so that its proof
+   and its use never compute the list behind a [tenv]. *)
+Lemma uE_STR1_ev : forall E E', ev E' 0%nat = ev E 0%nat -> ev E' 5%nat = ev E 5%nat -> uE E' STR1 = uE E STR1.
+Proof. intros E E' H0 H5. unfold uE. cbn [edenot STR1 SP0 D1]. rewrite H0, H5. reflexivity. Qed.
+
 Lemma blob_mem : forall E M M',
   (forall i, 0 <= i < elenZ E L1 -> M' (Z_to_bv 64 (estart E (SA STR1 0) + i)) = M (Z_to_bv 64 (estart E (SA STR1 0) + i))) ->
   BLOB E M -> BLOB E M'.
@@ -2791,7 +2797,7 @@ Proof.
     (* the path's NUL below [TASK_SIZE]: [STR1 = SP0 + D1] names variables 0 and 5,
        which [TH29 hN1 tR0d' []] keeps ([thN1d]) *)
     assert (ST : uE (tenv E0 (TH29 hN1 tR0d' [])) STR1 = uE E0 STR1).
-    { unfold uE. cbn [edenot STR1 SP0 D1]. rewrite (tenv_ev _ _ _ _ TT0), (tenv_ev _ _ _ _ TT5). reflexivity. }
+    { exact (uE_STR1_ev E0 (tenv E0 (TH29 hN1 tR0d' [])) (tenv_ev E0 _ 0%nat SP0 TT0) (tenv_ev E0 _ 5%nat D1 TT5)). }
     rewrite ST. exact U4.
   - intros E' fx' R' M' mdl' Hag HC'. destruct thN1d as (T4 & T0 & T5 & T6).
     destruct (tR0e_parts) as (_ & _ & _ & _ & _ & _ & Ppc & _). rewrite <- Ppc.

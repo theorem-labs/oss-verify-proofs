@@ -2,20 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed HS_1; added TM_f, TM_t; taken in part from projects/jsoncons/fuzz_json_cursor/proofs/lib/Pm8HSK_1.v, lines 5-8, 13-20. *)
+(* Modified by Theorem Labs, 2026-12: the tables TM_f and TM_t moved to lib/Pm4TabK_0.v and lib/Pm4TabK_1.v. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.jsoncons.fuzz_json_encoder.images Require Import Asan.
 From OSSVerify.Proofs.jsoncons.fuzz_json_encoder.lib Require Import AxSymExec3K AsanPlanCoreK AsanPlanK Pm4DefsK Pm4PlanK Pm4HSK_201 Pm4HSK_202.
+From OSSVerify.Proofs.jsoncons.fuzz_json_encoder.lib Require Export Pm4TabK_0 Pm4TabK_1.
 Import ListNotations. Import AX2K. Import APCK. Import APK.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
-(* REGENERATED at 75d69e00, per CONFIG_RSEQ flag (_f: rz 0, _t: rz 1).  Computed by
-   Rocq from Pm4PlanK's plans and solver, not pasted: the stored body is the normal
-   form [Eval vm_compute] produced.  OLD: one literal per state, read off the
-   pre-revision run. *)
-(* the main table, both holes, solved together *)
-Definition TM_f : list (nat * acs) := Eval vm_compute in solve 8 0 (HS_202 false) planK_202 [].
-Definition TM_t : list (nat * acs) := Eval vm_compute in solve 8 1 (HS_202 true) planK_202 [].
+(* Per CONFIG_RSEQ flag (_f: rz 0, _t: rz 1), the state that Pm4TabK_0.v and Pm4TabK_1.v compute from Pm4PlanK's plans. *)
 Definition HS_1 (b : bool) : acs := if b then tget TM_t 1 else tget TM_f 1.

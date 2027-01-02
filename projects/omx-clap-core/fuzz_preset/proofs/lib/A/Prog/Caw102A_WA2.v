@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Open_sh.v, with its module paths and module names changed; 1178 of its 1215 lines of code are new or changed and 43 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of check_as_written on image A' (ASan build): SEGMENT WA2 (lane CawA102R,
    a Theorem Labs lane, INT102-READY on the kit's cut, prover CawA102R.KWA2; first proved by CawA102.CawA102WA2,
    then by CawA102R.CawRWA2 on the caw_pst base, by CawA102R.CawDWA2 on the decff base e7a40f4137aa and
@@ -34,7 +38,7 @@
    caw_pre_frm0. caw_carry still carries caw_cnt D (the top supplies it by caw_pre_cnt; the named argument CAW_CNT is
    gone), and RL_free_step's class-24 count reads it as before.
    (3) THE OUTCOME (:879-888) does not reach this segment: caw_dead rides on caw_at_null and caw_at_END's r = 1 arm only;
-   caw_at_OOM, caw_prog, caw_ledger and the journal are unchanged; caw_at_X / caw_at_R end with hull_budget (Caw102A_Base.v:580, :608).
+   caw_at_OOM, caw_prog, caw_ledger and the journal are unchanged; caw_at_X / caw_at_R end with hull_budget (Caw102A_Base.v:582, :610).
    CARRIED FROM THE f97c BASE: the cuts carry THE PROGRESS FACT caw_prog D E S (for any run position i at the entry
    state whose next events are E, a position i + length E of the cut's state): caw_ev1 D = [HMal (size + 1)] at
    caw_at_X / caw_at_R, caw_evs D = [HMal (size + 1); HFr (size + 1)] at caw_at_OOM. ex_value keeps it (its post's
@@ -84,7 +88,7 @@
    PRH_FnCheck.v c40cf3fdcd2a, PRH_Base.v (prh_univ_closure / prh_univ_closure_lit :1225-1257, prh_glob /
    prh_ledger with most own, prh_ledger_heads, prh_pst, prh_run_at :372, fpre :1004), PRH_Img.v (the #102 integration line's),
    lib/A/Prog/S1Ledger.v (prh_ledger_kept_aview, prh_ledger_hblock); lib/Reusable/YCbqG.v
-   (ajx_* projections, ajournal_xw_fix1R :637), YG01.v 845507e218b0 (admits_fix), YGcallMxmnKeep.v
+   (ajx_* projections, ajournal_xw_fix1R :640), YG01.v 845507e218b0 (admits_fix), YGcallMxmnKeep.v
    (aj_free_x_ct_m_rh_keep :439), YCbqGcallW.v, YGcallx.v, YGcallcf.v, YG0dcf.v, YGcfRoomLive.v (ccnt24, rl_b24_ok, RL_free_step),
    YC1fPx.v, YSRrMemnorm.v, lib/Spec/PresetRoomPosKeep.v (room_pos_keep_free), PresetLiveBounds.v,
    lib/A/CfRoomLivePreset.v (preset_rl_b24_ok), CfParamsPreset.v, lib/A/Prog/PRW_StepKit.v (the #102 integration line's); the rest of the
@@ -171,6 +175,8 @@ Variable P : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS P.
 Hypothesis PCALL : srr_inv_call SEGS P.
 Hypothesis PMN : srr_inv_mn SEGS P.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let LAWS_cf : AR_laws_cf SEGS B := AR_laws_ok_cf SEGS B.
 Let LAWS : AR_laws_x SEGS B (ARcfx B) cf_head := AR_laws_x_xs SEGS B LAWS_cf.
 (* the world relation past a free (the re-hide's zone) *)
@@ -1389,5 +1395,3 @@ apply (wa2_post96 Q D fy' ly4 S4 Hp4 W4 regs4 mem4 md4 (k + k1) scr r p' dl').
 - exact HPM4.
 Qed.
 End s.
-
-Print Assumptions caw_wa2_holds.

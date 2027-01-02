@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_s01.v, with its module paths and module names changed; 709 of its 809 lines of code are new or changed and 276 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the kit of the walk
    of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0), segment S04 (K85110 f -> K85210 f,
    0x85110 .. 0x8520c), LLVMFuzzerTestOneInput_s14.v.
@@ -12,7 +14,7 @@
    - The turn's bytes at the cursor (the pure part): the cursor seg_cur pl f is a suffix of the input, its bytes are
      the payload's at x_cur, file f is read at it, and its four shapes (0, 1, 2, 3 or more bytes) give lb, the u16
      length, the bytes fuzz_take takes and the text's length; memchr's first zero is the text's length. The form
-     and the names are the image-B owner's UBSan walk of the same code (lib/U/Prog/Seg/L01.v:39-271, the l01 lemmas),
+     and the names are the image-B owner's UBSan walk of the same code (lib/U/Prog/Seg/L01.v, the l01 lemmas),
      restated over image B's readers.
    - The walk's own points: the image facts carried to a later reader (image A's S00 walk's s10_lt_img_kept, the
      facts from IMGF's fields; the stack guard's .got word re-read from AR at the new state by

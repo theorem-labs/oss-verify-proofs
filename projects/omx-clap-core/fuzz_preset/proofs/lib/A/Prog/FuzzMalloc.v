@@ -663,8 +663,8 @@ Ltac fm_lits_in H :=
 Ltac fm_wr_st H :=
   lazymatch type of H with context [bv_unsigned (ew ?Ex ?k)] =>
   lazymatch goal with HEIx : img_env _ _ Ex |- _ =>
-    rewrite (HEIx k ltac:(unfold A_TEXT, A_LIM; lia)) in H end end;
-  fm_lits_in H;
+    rewrite (HEIx k ltac:(clear; unfold A_TEXT, A_LIM; lia)) in H end end;
+  fm_lits_in H; clear - H;
   let p := eval vm_compute in PST in change PST with p;
   ex_zr.
 (* the mixed runner's write premise, region by region: the frame, the statics (PST), the new block (blk) *)
@@ -674,8 +674,11 @@ Ltac fm_wr AGx Usp HSTK blk :=
   lazymatch type of fmIn with In _ ?rs => let rs' := eval vm_compute in rs in change rs with rs' in fmIn end;
   repeat (destruct fmIn as [fmIn | fmIn];
           [subst fmR; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in fmHa;
-           first [ exfalso; lia
-                 | left; unfold awr_byte; left; try rewrite (proj1 AGx 2%nat ltac:(lia)) in fmHa; rewrite Usp in fmHa; rewrite HSTK; lia
+           (* the case by the region's base first: the stack (atom 2), a static *)
+           first [ lazymatch type of fmHa with context [ew _ 2] => fail | _ => right; fm_wr_st fmHa end
+                 | lazymatch type of fmHa with context [ew _ 2] => fail | _ => exfalso; lia end
+                 | left; unfold awr_byte; left; try rewrite (proj1 AGx 2%nat ltac:(clear; lia)) in fmHa; rewrite Usp in
+                 fmHa; rewrite HSTK; lia
                  | right; fm_wr_st fmHa
                  | blk fmHa ] |]);
   destruct fmIn.
@@ -694,14 +697,14 @@ Ltac fm_newenv E0 HS AGp AGn :=
    (an image atom, through the entry env's img_env), or the new block (blk). stc closes a static's case from the
    static's numeric window (Hr); a and Ha are the address and its property. ---- *)
 Ltac fm_nw_reg a Ha Hr stc blk :=
-  first [ lia
+  first [ lazymatch type of Hr with context [ew _ _] => fail | _ => lia end
         | cbn [ew extK Nat.eqb Nat.ltb Nat.leb Nat.add Nat.sub A_OBJ] in Hr;
-          rewrite ?ew_ewset_other in Hr by lia; rewrite ?ew_havoc_old in Hr by (cbv; lia);
-          rewrite ?ew_havoc_above in Hr by (cbn; lia);
+          rewrite ?ew_ewset_other in Hr by (clear; lia); rewrite ?ew_havoc_old in Hr by (clear; cbv; lia);
+          rewrite ?ew_havoc_above in Hr by (clear; cbn; lia);
           first [ match goal with Usp : bv_unsigned (ew _ 2) = spZ _ |- _ => rewrite Usp in Hr; lia end
                 | lazymatch type of Hr with context [bv_unsigned (ew ?Ex ?k)] =>
                     lazymatch goal with HEIx : img_env _ _ Ex |- _ =>
-                      rewrite (HEIx k ltac:(unfold A_TEXT, A_LIM; lia)) in Hr end end;
+                      rewrite (HEIx k ltac:(clear; unfold A_TEXT, A_LIM; lia)) in Hr end end;
                   fm_lits_in Hr; stc Hr
                 | blk a Ha Hr ] ].
 Ltac fm_nw_all a Ha stc blk :=
@@ -737,7 +740,8 @@ Ltac fm_nwt_errno blk a Ha :=
   pose proof asan_consts as (_ & _ & _ & _ & C);
   assert (Hnp : ~ Exists (in_zr a) PST) by (let Hx := fresh in intros Hx; exact (proj2 (pal_pst_ok _ Hx) Ha));
   unfold fm_errno in Ha;
-  fm_nw_all a Ha ltac:(fun Hr => exfalso; apply Hnp; let p := eval vm_compute in PST in change PST with p; ex_zr) blk.
+  fm_nw_all a Ha ltac:(fun Hr => exfalso; apply Hnp; clear - Hr; let p := eval vm_compute in PST in change PST with p;
+  ex_zr) blk.
 (* the cells (KA) and errno (KE) over the last run *)
 Ltac fm_ka KA blk := fm_keep KA fm_cell ltac:(fun a Ha => fm_rng_cell a Ha) ltac:(fun a Ha => fm_nwt_cell blk a Ha).
 Ltac fm_ke KE blk := fm_keep KE fm_errno ltac:(fun a Ha => fm_rng_errno a Ha) ltac:(fun a Ha => fm_nwt_errno blk a Ha).
@@ -749,8 +753,8 @@ Ltac fm_nw AGx Usp Hnp :=
   lazymatch type of Hin with In _ ?rs => let rs' := eval vm_compute in rs in change rs with rs' in Hin end;
   repeat (destruct Hin as [Hin | Hin];
           [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-           first [ lia
-                 | try rewrite (proj1 AGx 2%nat ltac:(lia)) in Hr; rewrite Usp in Hr; lia
+           first [ lazymatch type of Hr with context [ew _ _] => fail | _ => lia end
+                 | try rewrite (proj1 AGx 2%nat ltac:(clear; lia)) in Hr; rewrite Usp in Hr; lia
                  | apply Hnp; fm_wr_st Hr ] |]);
   destruct Hin.
 (* the empty shadow-entry list at a state *)
@@ -1297,7 +1301,8 @@ all: split; [destruct (fm_bytes_present W2 _ (b + 16) (Z.to_nat n) ltac:(intros 
 (* S1Ledger.prh_ledger_own's premises: the statics' final values (glob, with g_most / g_own_ran_out kept), live' = lsum + n,
    peak' = max, the old heads kept, the old blocks kept, n's range, the block, its alignment, its head n, its freshness *)
 all: apply (S1Ledger.prh_ledger_own B ly S Hp W mem ly2 S2 (b :: Hp) W2 _ Lam peak cnt fail ran _ _ _ _ b n most own HL).
-all: try (eapply (fm_glob_of_ss _ _ W2 _ _ _ _ _ _ _ _ _ _ _ _ _ HS);
+all: try (lazymatch goal with |- prh_glob _ _ _ _ _ _ _ _ _ => idtac end;
+  eapply (fm_glob_of_ss _ _ W2 _ _ _ _ _ _ _ _ _ _ _ _ _ HS);
   [assumption | fm_cvt | fm_cvt | fm_cvt | fm_cvt | fm_cvt | | | | | | lia | exact Rr
   | exact (proj2 (fm_keeps_post W W2 mem _ KA) most HMOST) | exact (proj1 (fm_keeps_post W W2 mem _ KA) own HOWN)]).
 all: try (rewrite fm_U_add, (fm_U0 E _ 10 n AG8 ltac:(lia) E10 ltac:(lia)), (fm_U0 E _ 35 _ AG8 ltac:(lia) E35 ltac:(lia)),

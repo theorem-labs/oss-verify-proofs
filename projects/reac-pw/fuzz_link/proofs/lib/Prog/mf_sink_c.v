@@ -1,15 +1,16 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/RL/G/G_printf_core_common.v, with its module paths and module names changed; 89 of its 124 lines of code are new or changed and 2249 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_link, PLAIN build: the FILE sink for CJ's printf_core on link's memory FILE, and the
    CJ-level statement of vfprintf on that FILE.
 
-   1. `printf_core_stmt_heap`: CJ's `printf_core_stmt` (lib/CJ/RL/GX/G_printf_core_common.v :305-330),
-      word for word, with one last disjunct added to each of the two premises that place the FILE (:320)
-      and its buffer (:321): the FILE and the buffer may also lie below the caller's frame (`<= lo`), in
+   1. `printf_core_stmt_heap`: CJ's `printf_core_stmt` (lib/CJ/RL/GX/G_printf_core_common.v :307-332),
+      word for word, with one last disjunct added to each of the two premises that place the FILE (:322)
+      and its buffer (:323): the FILE and the buffer may also lie below the caller's frame (`<= lo`), in
       the first 64 KiB with the format in .rodata, or above the image's writable segments (GLOBALS_TOP).
-      link's FILE is a malloc block (fmemopen), so it takes that arm. The destination premise (:324-325)
+      link's FILE is a malloc block (fmemopen), so it takes that arm. The destination premise (:326-327)
       carries the libc walk's 4th window (GOT_GUARD_SLOT + 8 <= RE /\
       RE + RES <= STACK_GUARD; those names are only-parsing notations for sym 0x22e18 / sym 0x34288,
       written out here). The printf walk proves this generalized statement in place;

@@ -1,17 +1,19 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the launch's ProcInput, mmap base and entry draw; binary addresses; the launch's string area with the exec file name). *)
 (* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 4 other modules in place of removed files with the same code; Reusable.YK0h and 19 other modules in place of removed files that only loaded them; other line numbers in 3 comments. *)
 (* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other cited places in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader; 1 comment reworded, 1 line number in comments taken out. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06
-  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK0p YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YM05 YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
   YH03 YH02 YN3e YL07 YL01 YL08 YL0d YL0k YL0p.
 From OSSVerify.reac_repacer.fuzz_wire.images Require Import Ubsan.
 Import ListNotations.
@@ -26,8 +28,8 @@ Hypothesis Hsp : valid_sp sp.
 Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
 Hypothesis Htid : 0 < bv_unsigned tid < 4194304.
-(* [entry_stack_fits] no longer determines the stack image: REPLACED by the three premises
-   YN3e's Section f takes (YN3e.v:379-383). *)
+(* [entry_stack_fits] no longer determines the stack image: REPLACED by [Hvl] and
+   [Hlau], as YN3e's Section f takes them, and [Hvi]. *)
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
 Hypothesis Hvi : valid_input inp.
@@ -39,7 +41,7 @@ Hypothesis HCO : cannot_open_hyp.
    434-437, because [State.read_cstr_aux] now tests [access_okb a 1] at every byte
    (75d69e00:FileSim.v:378-397).  Every call below is to the argv[1] string, so the bound is
    proved once here.  The strings are TOP-anchored now, so it comes from [YP08.z_argv_fits]
-   against [SP_HI] (0x800000000000 = 2^47, common/Reusable/YP08.v:310), not from the old sp-relative form. *)
+   against [SP_HI] (0x800000000000 = 2^47, common/Reusable/YP08.v), not from the old sp-relative form. *)
 Lemma argv1_bound :
 0 <= z_argv (bv_unsigned (ed_top rnd)) [a0; path] envp efn 1
 /\ z_argv (bv_unsigned (ed_top rnd)) [a0; path] envp efn 1 + Z.of_nat (length path) + 1 <= 2 ^ 47 - 9.
@@ -262,7 +264,7 @@ assert (Hlenf : length (firstn 4096 path) = 4096%nat) by (rewrite length_firstn;
 apply (read_cstr_toolong_of_rdn src0segs mem _ (firstn 4096 path) Hlenf).
 + intros Hin. apply Hnul1. rewrite <- (firstn_skipn 4096 path). apply in_app_iff. left. exact Hin.
 + (* [read_cstr_toolong_of_rdn]'s own TASK_SIZE premise, the [<= 4096] form
-     (YK0p.v:339-343); [argv1_cstr_bound] is the [+ length path] form and
+     (YK0p.v); [argv1_cstr_bound] is the [+ length path] form and
      [4096 <= length path] here, so it is the weaker of the two. *)
 pose proof argv1_cstr_bound as HB. lia.
 + pose proof (rdn_firstn src0segs mem (length (path ++ [NUL])) _ (path ++ [NUL]) 4096 Hrd ltac:(rewrite length_app; cbn; lia)) as Hf.

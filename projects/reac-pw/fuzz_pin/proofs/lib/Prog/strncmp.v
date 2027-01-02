@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/R_memchr.v, with its module paths and addresses changed; 100 of its 159 lines of code are new or changed and 418 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -14,8 +16,8 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Step.mem_after_store ::= OS
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require StepFast.
 #[local] Ltac2 Set OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.StepFast.sfx_on := Ltac2.Init.true.   (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
@@ -28,11 +30,11 @@ Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.ZBridge.word_eq_tac ::= fir
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Stor0fe.
 Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Stor0fe.sb_mem_after_store.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import strncmp_c.
 Open Scope bv_scope.

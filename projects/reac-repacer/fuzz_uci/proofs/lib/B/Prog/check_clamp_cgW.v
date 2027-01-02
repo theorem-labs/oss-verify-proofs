@@ -7,6 +7,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/check_clamp_cgW.v, with its module paths, module names and numbers changed; 13 of its 1148 lines of code are new or changed and 4 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: one comment stands at another place. *)
 (* The image-B twin of this unit's lib/A/Prog/check_clamp_cgW.v, proving lib/B/Prog/check_clamp_cg.v at fuzz_uci.asan-ubsan: the B core's names and listing modules, image B's offsets, and the one more guard of image B, the UBSan alignment trap at +0x124 / +0x128 refuted by the statement's premise pin mod 4 = 0. *)
 (* check_clamp_cgW: Theorem uci_check_clamp_cg_holds : uci_check_clamp_cg_holds_stmt.
    The walk has five pieces, at the offsets of the audited listing lib/B/Prog/UciPList.v:
@@ -56,6 +59,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_hot_clamp_cg L
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_hot_clamp_c AsanKA.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_hot_clamp_c.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -70,6 +74,8 @@ Module AKA := OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog.AsanKA.
   OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The shadow band the token engine is told about (the donor's YC4b.v Bspan at this unit's shadow base). *)
 Definition CBspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 (* The empty span, for the runs that read no shadow byte (the donor's seg_early E_B0). *)

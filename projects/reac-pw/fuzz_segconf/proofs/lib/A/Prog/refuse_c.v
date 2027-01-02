@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* refuse (reac_segconf.c:30-48, static, variadic; fuzz_segconf.asan 0x88da4, 772 bytes, 193 instructions; frame
    160 bytes, side-stack frame class 0): the contract of the ASan build's code, in plugin-hostd/fuzz_command's
    lib/A/Prog form (afn_pre at the entry, SRr of apost_baseF at the return: it reaches the printf wrappers).
@@ -73,8 +76,8 @@
    The WALK takes these runtime entries as Section hypotheses (the interceptor lane's interface
    provenance/evidence/interceptors/INTERFACE-A-interceptors.md):
      RtPFSeg.seg_asnprintf_realizes (row 4, over the extended piece grammar: %zu, %u, %.24s beside %s %d;,
-     RtPFSeg.v:229), at the snprintf trampoline (image A 0x43a64);
-     RtPFSeg.seg_avsnprintf_realizes (row 5, the caller's va_list; RtPFSeg.v:233, the released route's Ua form at
+     RtPFSeg.v:230), at the snprintf trampoline (image A 0x43a64);
+     RtPFSeg.seg_avsnprintf_realizes (row 5, the caller's va_list; RtPFSeg.v:234, the released route's Ua form at
      U = [], not RtPFShared.v:227's text, which no released proof provides), at the vsnprintf trampoline
      (0x43a5c); and, from the image-A owner's frame (the interface's "Not in this layer: classes 0 / 1 / 3, the
      kit laws"): astack_malloc_realizes 0 (kit YG0d.v:293; `__asan_stack_malloc_0` 0x3e57c),

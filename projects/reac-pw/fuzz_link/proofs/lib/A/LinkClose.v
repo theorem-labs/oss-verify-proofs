@@ -6,6 +6,8 @@
    lib/YD2o.v, YD2p.v and YD1q.v) is lib/B/PcapCloseB.v. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the reader fact threaded through the read loop; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
 (* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on this unit's closers now says this file is its one ASan closer and that plain_halts closes in lib/Prog/Slot/LTop.v, where it said this file is its one closer; the comment on rows 1-2 names the hand-off states lib/A/AB01r.v HS_tfib_r, where it named lib/A/AB01.v HS_tfib. *)
+(* Modified by Theorem Labs, 2026-12: the two Print Assumptions sentences are taken out, and a comment on them has other
+   words; other line numbers in 1 comment. *)
 (* The closing side of fuzz_link's two ASan statements, asan_halts and asan_agrees (proves no function; kind:
    statement close). The shape is the file named above, row for row, at fuzz_link's ASan image, B := lib/A/AD2l.v
    PcapB and SK := lib/A/AMemFile.v link_asink_head.
@@ -68,7 +70,7 @@ Local Notation ph := OSSVerify.reac_pw.fuzz_link.images.Asan.M.phdrs.
    lib/A/AB12.v TFIB, by name: lib/A/AB1n.v states HS_ok at them and drv_mainA below names them. *)
 (* Row 3 (727298f3: the launch's kernel record, exec file name and SIGPIPE disposition, and its premises).
    H_STARTUP: PROVED, lib/A/AB1n.v tfib_startup_T1 (TSEGS / TPH are Asan.M.loaded_segments / phdrs,
-   lib/A/AB1h.v:18-19; HS_ok is AB1n.v:52). *)
+   lib/A/AB1h.v:20-21; HS_ok is AB1n.v:52). *)
 Lemma H_STARTUP :
 forall (sp : word) (rdraw : EntryDraw) (brk0 mbase : word) (argv envp : list (list byte)) (fs : Fs.Fs) (stdin : InputStream)
 (uid gid hw : word) (groups : list word) (net : NetQueue) (nofile sigmask : word) (urnd : InputStream) (tmp : Fs.Fs)
@@ -227,11 +229,9 @@ Theorem link_asan_halts_of_parts : Statements.asan_halts.
 Proof. exact (LinkAsanTop.asan_halts_of_asan_side ASAN_T_of_parts). Qed.
 End asan.
 (* After the Section: About lists the arguments of each statement. The discharge is complete, so nothing is open -
-   LIBX_T is a Definition and H_PROG_LIBCONTRACT_of and H_DRIVER are Lemmas; Print Assumptions lists the axioms. *)
+   LIBX_T is a Definition and H_PROG_LIBCONTRACT_of and H_DRIVER are Lemmas. *)
 About DRV_MAINA.
 About link_srealizesX_rc.
 About ASAN_T_of_parts.
 About link_asan_agrees_of_parts.
-Print Assumptions link_asan_agrees_of_parts.
 About link_asan_halts_of_parts.
-Print Assumptions link_asan_halts_of_parts.

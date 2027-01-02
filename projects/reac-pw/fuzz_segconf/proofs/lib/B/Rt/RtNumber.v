@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Rt/RtNumber.v for fuzz_command.asan-ubsan: module paths and the runtime's addresses in that image. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/B/Rt/RtNumber.v (donor image sha256 bbe55d24d096), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: the comment on flagb gives the stack-guard cells that the guard loads read as this image's, 0xa3e98 -> 0x5ff838 (the GOT slot and __stack_chk_guard, A_SSP_GOT and A_SSP_GUARD of lib/B/Rt/RtAPI.v), where it gave fuzz_command.asan-ubsan's 0xa6bf8 -> 0x604158; the comment on the entries says that this image has no atoi entry (RtAPI.v's PC_atoi is 0), gives its strtol trampoline 0x43b44, body 0x4b6b8, StrtolFixAndCheck 0x554a4 and REAL(strtol) slot 0xa5080 (value 0x9a9e8), names this unit's plain proof, which it called fuzz_command's, and calls the atoi entry, its atoi_val and lib/Prog/atoi_c.v fuzz_command's, where it gave fuzz_command.asan-ubsan's atoi and strtol addresses as this image's and gave lib/Prog/atoi_c.v unqualified; the comment on flagb gives this image's flag byte 0xa9fb8 + 29, musl strtol 0x9a9e8, its stack-protector loads 0x9aa14 and 0x9aa18 and flags object 0x13e2e8, says that the atoi entry that reads the replace_str flag byte is fuzz_command's and reads that byte of its own image, says that the strtol entry runs musl's strtol, and names the guard loads 0x9e510 and 0x9e568 as fuzz_command's, where it gave fuzz_command.asan-ubsan's values and the atoi entry as this image's and said that both entries run it; the atoi contract's errno premise is named as the premise of fuzz_command's atoi walk, its lib/A/Bz/A/I_atoiw.v, where it was given as lib/A/Bz/A/I_atoiw.v, which this unit does not have; the comment on the runtime's flags gives this image's GetEnv 0x68d60, ParseStringFromEnv 0x67b10, .got word 0xa3250 and __asan_default_options 0x84914 and names the .got word 0xa5f90 and its loads, __wrap_getenv 0x8e434 and the string 0x1df81 as fuzz_command.asan-ubsan's, where it gave fuzz_command.asan-ubsan's values as this image's; the comments on astrtol_realizes say that fuzz_command's caller passes a live, aligned end pointer and that this image's one strtol call, in reac_declared_vlan_split, passes NULL, where they gave fuzz_command's caller as the one caller; and its line references point at the lines they name, and the one into fuzz_command's lib/Prog/atoi_c.v at atoi_val's lines, where it named lines that hold the end of atoi_acc and the start of atoi_val. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -100,13 +101,13 @@ WR (3 * ESTACK) ly S W regs mem e 8 ->
 amem_range e 16 ->
 (e + 8 <= x \/ x + astr_len str + 1 <= e) ->
 (e + 8 <= as_errno B \/ as_errno B + 4 <= e) ->
-(* the walk covers the aligned end pointer only (lib/A/Bz/A/I_strtolw.v:91, I_strtolfix.v:424, :482-483); the code
+(* the walk covers the aligned end pointer only (lib/A/Bz/A/I_strtolw.v:93, I_strtolfix.v:424, :482-483); the code
    itself does a plain sd, which LPS permits misaligned; fuzz_command's one caller's is aligned, this image's one call passes NULL *)
 e mod 8 = 0 ->
 (* the end pointer cell lies outside the image's span: the walk writes it through the cleaned store (no read-only
-   byte), apart from the stack-protector guard and from the runtime's static cells (lib/A/Bz/A/I_strtolw.v:103, :105) *)
+   byte), apart from the stack-protector guard and from the runtime's static cells (lib/A/Bz/A/I_strtolw.v:105, :107) *)
 (forall a, e <= a < e + 8 -> ~ in_zr a (ly_img ly)) ->
-(* the string does not hold the errno cell (lib/A/Bz/A/I_strtolw.v:112) *)
+(* the string does not hold the errno cell (lib/A/Bz/A/I_strtolw.v:114) *)
 (as_errno B + 4 <= x \/ x + astr_len str + 1 <= as_errno B) ->
 rd32 (aview segs (w_H W) mem) (as_errno B) ev ->
 rt_rom_view segs B W mem ->

@@ -1,23 +1,44 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); addresses written as names of Symbols.Plain; pop_arg_spec moved to Link/W_Plain_P11c.v
+   (module W_Plain_P11c.F_pop_arg), proved there from the walk of pop_arg; the Require of the text that is now
+   Link/W_Plain_P11c.v's module W_Plain_0b.F_extenddftf2, which only that lemma used, went with it. *)
+(* Modified by Theorem Labs, 2026-12: 3 Local redefinitions of tactics from Stdlib's Zify and
+   PreOmega, so its proofs run the same tactic bodies as before. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/F_pop_arg.v, SHA-256
+   43859ef9627dd38a24a75f302985073eb8c380ac83f0dec0d9d21b9284299f36; only the target's name and the library's path;
+   names of files that are joined now. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Arr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SoftFloat.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import SFW1_lemmas.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_memset F_extenddftf2.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require FmtFpAnd2More.
+Import FmtFpAnd2More.SoftFloat.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  SFW1_lemmasAnd2More.
+Import SFW1_lemmasAnd2More.SFW1_lemmas.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import F_memset.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require Import PImg.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.zshared Require AsanMemset_code_generalAndC8_2_general2.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= zify_lit_hook.
+Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
 
 
-Definition pop_arg_entry := 0x1c7a4%Z.
-Definition T_PTR := 9%Z. Definition T_INT := 10%Z. Definition T_UINT := 11%Z. Definition T_DBL := 25%Z.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require Import ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+Import AsanMemset_code_generalAndC8_2_general2.C8_2_general2.F_pop_arg.
 
 Definition va_area (m : word -> option byte) (VA : Z) (slots : list word) : Prop :=
   bytes_at psegs m VA (u64s slots).
@@ -43,111 +64,8 @@ Definition pop_arg_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : wor
     /\ va_area m' VA slots
     /\ (forall k : reg, bv_unsigned k <> 10%Z -> reg_get Ft k = reg_get F k).
 
-Lemma firstn4_le8 : forall w : word, firstn 4 (le8 w) = le4 w.
-Proof. intros w. reflexivity. Qed.
-
-Lemma va_read8 : forall m VA slots (i : Z) w a,
-  bytes_at psegs m VA (u64s slots) -> nth_error slots (Z.to_nat i) = Some w -> (0 <= i)%Z -> a = wa (VA + 8 * i) ->
-  ov_read_bytes psegs m a 8 = Some (le8 w).
-Proof.
-  intros m VA slots i w a Hb Hn Hi ->.
-  destruct (u64s_split _ _ _ Hn) as (pre & post & E & Hlen & Eu & Hlu).
-  replace (8 * i)%Z with (Z.of_nat (8 * Z.to_nat i))%Z by lia.
-  rewrite (bytes_at_ov_read psegs m VA (u64s slots) (8 * Z.to_nat i) 8 Hb).
-  2:{ rewrite Eu, !length_app, length_le8, Hlu. lia. }
-  rewrite Eu, skipn_app, skipn_all2, Hlu, Nat.sub_diag by lia. rewrite skipn_O, app_nil_l.
-  rewrite firstn_app, firstn_all2 by (rewrite length_le8; lia).
-  rewrite length_le8, Nat.sub_diag, firstn_O, app_nil_r. reflexivity.
-Qed.
-
-Lemma va_read4 : forall m VA slots (i : Z) w a,
-  bytes_at psegs m VA (u64s slots) -> nth_error slots (Z.to_nat i) = Some w -> (0 <= i)%Z -> a = wa (VA + 8 * i) ->
-  ov_read_bytes psegs m a 4 = Some (le4 w).
-Proof.
-  intros m VA slots i w a Hb Hn Hi ->.
-  destruct (u64s_split _ _ _ Hn) as (pre & post & E & Hlen & Eu & Hlu).
-  replace (8 * i)%Z with (Z.of_nat (8 * Z.to_nat i))%Z by lia.
-  rewrite (bytes_at_ov_read psegs m VA (u64s slots) (8 * Z.to_nat i) 4 Hb).
-  2:{ rewrite Eu, !length_app, length_le8, Hlu. lia. }
-  rewrite Eu, skipn_app, skipn_all2, Hlu, Nat.sub_diag by lia. rewrite skipn_O, app_nil_l.
-  rewrite firstn_app. rewrite length_le8. change (4 - 8)%nat with 0%nat. rewrite firstn_O, app_nil_r.
-  rewrite firstn4_le8. reflexivity.
-Qed.
-
 Lemma va_area_bound : forall m VA slots, va_area m VA slots -> (0 <= VA /\ VA + 8 * Z.of_nat (length slots) <= 2^64)%Z.
 Proof. intros m VA slots H. pose proof (bytes_at_bound _ _ _ _ H) as B. rewrite u64s_length in B. lia. Qed.
 
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
-Ltac if_lit :=
-  lazymatch goal with
-  | |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) =>
-      let v := eval vm_compute in c in change c with v; cbv iota
-  end.
-
-Lemma pop_arg_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
-    (F : bvmap 5 word) fc (m : word -> option byte)
-    (VA : Z) (slots : list word) (i ty : Z) (slot x y : word),
-  rw_cells psegs m (bv_unsigned a2) [C8 (Z_to_bv 64 (VA + 8 * i))] ->
-  va_area m VA slots -> nth_error slots (Z.to_nat i) = Some slot -> (0 <= i)%Z ->
-  rw_cells psegs m (bv_unsigned a0) [C8 x; C8 y] ->
-  stk psegs m (bv_unsigned sp - 16) (bv_unsigned sp) ->
-  mem_inv psegs m ->
-  a1 = Z_to_bv 64 ty -> (ty = T_PTR \/ ty = T_INT \/ ty = T_UINT \/ ty = T_DBL) ->
-  (16 <= bv_unsigned sp)%Z ->
-  (bv_unsigned sp <= bv_unsigned a2)%Z -> (bv_unsigned sp <= bv_unsigned a0)%Z ->
-  (bv_unsigned a2 + 8 <= bv_unsigned a0 \/ bv_unsigned a0 + 16 <= bv_unsigned a2)%Z ->
-  (VA + 8 * Z.of_nat (length slots) <= bv_unsigned sp - 16 \/ bv_unsigned sp <= VA)%Z ->
-  (VA + 8 * Z.of_nat (length slots) <= bv_unsigned a2 \/ bv_unsigned a2 + 8 <= VA)%Z ->
-  (VA + 8 * Z.of_nat (length slots) <= bv_unsigned a0 \/ bv_unsigned a0 + 16 <= VA)%Z ->
-  evt psegs (pop_arg_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc
-               (bv_unsigned a0) (bv_unsigned a2) VA slots i ty slot y m)
-    (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
-        F (Z_to_bv 64 0x1c7a4) fc None m (seg_rom psegs)).
-Proof.
-  intros until y. intros APC VAA NTH Hi ARGC ST MI -> TY SPLO A2 A0 SEP1 SEP2 SEP3 SEP4.
-  pose_word_ranges.
-  pose proof (va_area_bound _ _ _ VAA) as VB. unfold va_area in VAA.
-  assert (IL : (Z.to_nat i < length slots)%nat) by (apply nth_error_Some; rewrite NTH; discriminate).
-  set (AP := bv_unsigned a2) in *. replace a2 with (Z_to_bv 64 AP) by (unfold AP; rewrite Z_to_bv_bv_unsigned; reflexivity).
-  set (ARG := bv_unsigned a0) in *. replace a0 with (Z_to_bv 64 ARG) by (unfold ARG; rewrite Z_to_bv_bv_unsigned; reflexivity).
-  pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp); (AP, AP + 8); (ARG, ARG + 16)]%Z m) as MU.
-  pose proof (wmono_refl psegs m) as WM.
-  destruct TY as [-> | [-> | [-> | ->]]]; unfold T_PTR, T_INT, T_UINT, T_DBL.
-  -
-    zstep. zstep. zstep. if_lit. do 7 zstep.
-    zstep. zstep. zstep.
-    lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) => pose proof (va_read8 mc VA slots i slot _ VAA NTH Hi eq_refl) as RD end.
-    zstep. clear RD. zstep. zstep.
-    replace (VA + 8 * i + 8)%Z with (VA + 8 * (i + 1))%Z in APC by lia.
-    finish. { intros k Hk. reflexivity. }
-  -
-    zstep. zstep. zstep. if_lit. do 7 zstep.
-    zstep. zstep. zstep.
-    lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) => pose proof (va_read4 mc VA slots i slot _ VAA NTH Hi eq_refl) as RD end.
-    zstep. clear RD. zstep. zstep.
-    replace (VA + 8 * i + 8)%Z with (VA + 8 * (i + 1))%Z in APC by lia.
-    finish. { intros k Hk. reflexivity. }
-  -
-    zstep. zstep. zstep. if_lit. do 7 zstep.
-    zstep. zstep. zstep.
-    lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) => pose proof (va_read4 mc VA slots i slot _ VAA NTH Hi eq_refl) as RD end.
-    zstep. clear RD. zstep. zstep.
-    replace (VA + 8 * i + 8)%Z with (VA + 8 * (i + 1))%Z in APC by lia.
-    finish. { intros k Hk. reflexivity. }
-  -
-    zstep. zstep. zstep. if_lit. do 7 zstep.
-    carve_frame 16%nat ST.
-    zstep. zstep. zstep.
-    zstep. zstep. zstep.
-    lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) => pose proof (va_read8 mc VA slots i slot _ VAA NTH Hi eq_refl) as RD end.
-    zstep. clear RD. zstep.
-    zstep. call extenddftf2_spec. 1:{ exact MI. }
-    cbv delta [psegs] in *. fold psegs in *.
-    rewrite freg_get_same by reflexivity.
-    zstep. zstep. zstep. zstep. zstep. zstep.
-    replace (VA + 8 * i + 8)%Z with (VA + 8 * (i + 1))%Z in APC by lia.
-    release_frame FR ST (bv_unsigned sp).
-    finish.
-    { intros k Hk. apply freg_get_other. unfold bv_eqb. apply Z.eqb_neq. change (bv_unsigned 10) with 10%Z. lia. }
-Qed.

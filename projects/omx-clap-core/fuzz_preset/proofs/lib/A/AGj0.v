@@ -4,6 +4,11 @@
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj0.v (a working branch, file sha256 efe45a3fe9d3) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 1 image addresses moved by code-verified function pairs (1 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 1 numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; each goal of two long conjunctions on ranges, and two bounds, get only the few facts that they need;
+   slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* The generic seed of the frame-generic Allocate walk: the walk's environment E0 = Ereg regs0 XW (regs0 the virtual
    register file of AGhy) satisfies AGhz.SS_1 = AGhy.SSG at Allocate's entry, where the machine registers [regsU]
    are REGS_G over regs0 (a0 = this = atom aINST, a1 = n = atom 10, a2 = 8, a4 = 1, the rest as regs0).  Over the
@@ -180,12 +185,21 @@ repeat split; first [ solve [clear SI1 SI2 SI3; lia] | zlia ].
 clear - T SB hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR HKR CP CT PT Hcl Hcnt RZN IO1 IO2.
 unfold TFIB_TP, TFIB_TSD, t_unwinding in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold T, SB in *. unfold AGis.PVv, AGis.SSLOTv, AGis.Pv in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize in *.
+destruct DR as (D1 & D2 & _ & D4 & D5 & _ & _ & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & _ & D22 &
+_).
+assert (Ub : Kv + 16 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR hf4 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hf1, hf7.
+(* each goal needs few facts: none, the ranges of the instance and of the chunk, the thread block, the cache block, or
+   that two blocks lie apart *)
 repeat split; first
-[ solve [clear CP CT PT; lia]
-| solve [clear CP CT PT; unfold zone3cases in hf1, hf7; unfold TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in hf1, hf7; lia]
-| zlia ].
+[ clear; lia | clear - IO1 IO2 D1 D4 D5 Ub; lia | clear - hf1 IO1 IO2 D4 D5 D9 D10 D11 D12 D13 D14; lia | clear - hf7
+IO1 IO2 D4 D5; lia
+| clear - Pb Ub CP CT PT D9 D10 D11 D12 D13 D14; lia | zlia ].
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The facts of FGG: the frame atoms, then the released facts (AFhy.FG without its sp fact).                       *)
 Lemma FACTS_ok : facts_ok E0 FGG.
@@ -308,6 +322,8 @@ lazymatch goal with
 | |- _ = sv_denot _ (SLit _) => reg_other; exact Htp
 | |- _ = sv_denot _ (SOff _ 0) => reg_other; reg_atom
 end.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma REGS_ok : regs_ok E0 REGS_G regsU.
 Proof.
 apply regs_ok_by_cases. intros r Hr. cbv [all_regs In] in Hr.

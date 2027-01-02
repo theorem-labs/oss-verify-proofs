@@ -11,8 +11,8 @@ Files directly under provenance/evidence/ (in no slice): `code-tags-and-tactic.m
 
 | path | sha256 |
 |---|---|
-| `code-tags-and-tactic.md` | `174e287007c8fb3f51295adc464379a747f2b2aa5c92f2dc0a0feaeecf1a886c` |
-| `code-values.md` | `c0d76a3febc8ebbef6a9129b99f8907fc3a9de4e104042f4279e486c457f1dba` |
+| `code-tags-and-tactic.md` | `f1fd4aee4246ce980c68f3ad3c08fb32534cdc0cd48d52b5d6750eed7be8c9cc` |
+| `code-values.md` | `49a73f9e3c0a064190e5c9fa50937eb132e2c59b0556b1463360ad2ab4d0d995` |
 | `generated-recipes.md` | `bbbbbf4e4559dd7d304645c41e28e1ad5dd11004f874dcf99a089a5540781bb2` |
 | `untime-removed.tsv` | `2c9b0a797587e05e773746f8fd33f3839057021f9d93bae116832cb381eef9b0` |
 | `yh03-cells.md` | `5770892e706e70595a4c8881d23c42c5111278f85bb4546ad86e42279d81ee37` |

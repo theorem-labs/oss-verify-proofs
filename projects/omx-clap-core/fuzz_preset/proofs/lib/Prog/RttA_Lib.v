@@ -15,7 +15,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import RttGlue 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
+Module LM := OSSVerify.Common.Lib.Mem.
 
 Lemma ra_uns : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia). reflexivity. Qed.
@@ -106,12 +106,12 @@ Lemma ra_ro_munch : forall m m' lo hi, MemNorm.ro_agree (ms_segs B) m -> Frame.m
 Proof.
   intros m m' lo hi Hro HM Hlo a Ha.
   assert (Hlt : bv_unsigned a < alloc_ceiling).
-  { unfold MemNorm.ro_agree, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr in Ha.
+  { unfold MemNorm.ro_agree, OSSVerify.Common.Lib.Mem.ro_addr in Ha.
     destruct (find_segment (ms_segs B) (bv_unsigned a) 1) as [seg|] eqn:Ef; [|discriminate].
     destruct (rtt_img_low B API HSEG FA) as [_ HI]. exact (proj2 (HI _ _ Ef)). }
-  assert (E : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m' a =
-              OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m a).
-  { unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
+  assert (E : OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m' a =
+              OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m a).
+  { unfold OSSVerify.Common.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
     apply outside_one. lia. }
   rewrite E. exact (Hro a Ha).
 Qed.

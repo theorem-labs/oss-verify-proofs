@@ -55,4 +55,3 @@ Proof.
 Qed.
 
 About headamp_plain_slot_ag_closed.
-Print Assumptions headamp_plain_slot_ag_closed.

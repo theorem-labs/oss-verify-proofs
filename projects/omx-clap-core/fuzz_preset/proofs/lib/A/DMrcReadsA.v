@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcReads.v (file sha256 78734be5a5a4) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; #102 pin 1be0f53d96cb); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 2 pcs named in comments; no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10-30 (head H4 of the interface DMwalkIF.v): the READ FIELDS of
    __asan::QuarantineCallback::Recycle (0x34810) over the opaque cut relation [ARXr] and recycle invariant [DRq].
    rule 24: no function proved here (kind: field statements; head H4's walk is DMrcPrim.v / DMrcSec.v).
@@ -66,7 +67,7 @@ forall X k ks zs, DRq X (k :: ks) zs -> apost (recycle_chunk k X) (fun r => DRq 
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* PRIMARY chunk: the CUT-READ field.  What YFh7.segRC reads at 0x34810, as the released walk's own premise record
-   (AFgs.free_hyps, AFgs.v:140-160): at cgif this is YFfr.FH_ok (YFfr.v:471). *)
+   (AFgs.free_hyps, AFgs.v:145-165): at cgif this is YFfr.FH_ok (YFfr.v:471). *)
 Definition rc_prim_fh_t : Prop :=
 forall inst ly X k ks zs cbp W regs mem md off,
 rcc_pre_x B ARXr inst ly X k cbp W regs mem md -> DRq X (k :: ks) zs -> ck_beg k = PPrim off ->

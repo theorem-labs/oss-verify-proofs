@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: the decimal TFIB_TP literal 6132240 (cgif's 0x5d9210), which the relocation tool left unmoved, is fs's 6139696 (0x5daf30), as in fs's AFiz.v / AFjw.v. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGiw.v (donor image sha256 64b53ff86172), with its module paths changed, names TfibSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The seed of the g-path MISS arm of the frame-generic Allocate walk: the walk's environment E0 satisfies
    AGi4.MS_1 at Allocate's entry, where the registers [regsU] are REGS_G over the virtual regs0 (as AGj0.SEED_ok) and
    the memory is read through the miss view [mview] (no allocator model).  Ported from the released YFiw (SEEDM_ok
@@ -188,6 +190,8 @@ Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The regions of MS_1: AGhy's frame regions, then tl MREG0 (TAIL0G's first 37 regions, the unwinding region, the
    zero count region, the rest bare).                                                                               *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REGM_ok : Forall (region_ok tfibsegs E0 m0) (R_soG :: R_scrG :: R_slotG :: tl MREG0).
 Proof.
 pose proof HMV as [HLY HIMG HTSD HCONST HINST HCNT0 HUNW].

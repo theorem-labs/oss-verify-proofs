@@ -1,4 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of this unit's lib/A/Prog/DgnBcLoop.v: module paths lib/B (the image-B core's YB1v / YE2k / YCbq / YC5d, lib/B/Prog/PaJournal.v, the listing files lib/B/Prog/FrameBSyms.v .. FrameBCJ.v, lib/B/Prog/DgnFrameCg.v, diginet_body_check_cg.v, diginet_msg_next_cg.v, DgnBcCut.v and the halves DgnBcLoopCut.v, DgnBcLoopCall.v, DgnBcLoopTest.v), the image's low bound frameb_segs_low (lib/B/Prog/FrameBImg.v), and image B's cut offsets in the comments (the scan at +0x1f8, the release at +0x2d0). No proof step changes otherwise. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* DgnBcLoop (image B): Lemma bc_loop : bc_rel_stmt -> bc_scan_stmt -> bc_loop_stmt (lib/B/Prog/DgnBcCut.v), the
    msg_next loop of diginet_body_check (fuzz_decode.asan-ubsan 0x82970, the loop head +0x16c = 0x82adc).
    Strong induction on length bb - cp, the bytes the cursor has not passed. One turn is the call (bl_call_stmt of
@@ -44,9 +49,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnBcC
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require DgnBcLoopCall DgnBcLoopTest.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module BMN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_msg_next_cg.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module LC := OSSVerify.Common.Lib.Cells.
 Module PMsg := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_msg_next_c.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink

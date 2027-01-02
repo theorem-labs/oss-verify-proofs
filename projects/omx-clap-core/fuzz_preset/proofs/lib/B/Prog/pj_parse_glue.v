@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Theorem Labs, 2026-10: the GLUE facts of pj_parse's image-B walk (fuzz_preset asan-ubsan, B 0x862ec): the pure
    Props pjp_g_* / pjp_glue of lib/B/Prog/pj_parse_defs.v, and the allocator-trace universe fact the parse_value call
    needs, from pj_parse's closure.
@@ -9,7 +10,7 @@
    - pjp_g_fd_mono / pjp_g_node_fd: transcribed from preset's plain lib/Prog/PjStruct.v:412-572 (pf_items_mono,
      pj_fshape_mono, pj_fd_succ, pj_fd_mono, pj_items_pf, pj_mems_pf, pj_node_fd) over PRH_Reader's restated
      predicates; no plain lemma is cited.
-   - pjp_g_rest: the rest of an accepted value is a suffix of the text, transcribed from plain lib/Prog/ReaderKB.v:27-145
+   - pjp_g_rest: the rest of an accepted value is a suffix of the text, transcribed from plain lib/Prog/ReaderKB.v:29-147
      (its rk_suf lemmas) at ANY strtod model (the plain one is stated at jr_strtod only).
    - pjp_g_depth / run / fail_in / norefuse / calls: PjGrammar's jr_value_depth, jr_run_eq, G7_1, G7_1_calls, G7_2,
      vspec_jr_value, ok_upto_dec.

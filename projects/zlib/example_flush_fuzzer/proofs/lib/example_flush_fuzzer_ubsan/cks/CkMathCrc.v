@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma land_255, which no proof uses, is taken out; files that nothing here
+   uses are no longer loaded. *)
 
 From Stdlib Require Import ZArith List Lia Bool Btauto.
-From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.cks Require Import CkTables CkModel CkXt CkMultmodp.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.cks Require Import CkTables CkModel CkXt.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -24,30 +26,6 @@ Proof.
   destruct l as [|x l]; cbn; [now rewrite firstn_nil | now rewrite IH].
 Qed.
 
-
-
-
-
-
-
-
-
-Lemma land_255 : forall x, Z.land x 255 = x mod 256.
-Proof. intros x. change 255 with (Z.ones 8). rewrite Z.land_ones by lia. reflexivity. Qed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 Lemma xtnl_locked : { f : nat -> Z -> Z | f = xtn }. Proof. exists xtn. reflexivity. Qed.
 Definition xtnl : nat -> Z -> Z := proj1_sig xtnl_locked.
 
@@ -61,42 +39,3 @@ Definition comb5 (x0 x1 x2 x3 x4 : Z) : Z :=
 
 
 Definition binv (l0 l1 l2 l3 l4 q : Z) : Prop := comb5 l0 l1 l2 l3 l4 = xtnl 160 q.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

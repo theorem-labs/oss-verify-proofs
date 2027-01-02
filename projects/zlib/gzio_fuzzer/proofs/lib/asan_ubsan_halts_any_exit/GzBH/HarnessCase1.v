@@ -215,7 +215,7 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
   pose proof STK as (LO0 & _ & _).
   pose proof (af_sp0_win RT AF Σ0 m00 A0) as W0.
   pose proof (vla_R_facts vS ltac:(lia)) as (RB1 & RB2).
-  assert (CE : rt_ceil RT Σ = sp1 - 96) by (apply (hw_ceil RT Σ0 Σ sp1 vsh VSH LVS ltac:(lia)); Z.div_mod_to_equations; lia).
+  assert (CE : rt_ceil RT Σ = sp1 - 96) by (apply (hw_ceil RT Σ0 Σ sp1 vsh VSH LVS ltac:(first [clear - B2 B3 B4 C0 CE1 CR CR1 CR2 CR3 F3 HS HSZ LO0 LOW LV LV2 RB1 RB2 S1 S2 S3 S4 S5 SP0 SP1 SP2 SP3 W0; lia | lia])); Z.div_mod_to_equations; lia).
   (* errno lies in the image's statics: apart from the fake frame and the live chunks (HarnessKitEB's hw_afterEAr) *)
   pose proof errno_below as EB0. pose proof errno_above as EA0.
   pose proof (af_frames_range RT AF Σ m f 2%nat AR ltac:(rewrite FRS; left; reflexivity)) as (_ & _ & FRGr & _).
@@ -223,8 +223,8 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
   remember (sp1 - 160 - vla_R vS) as V eqn:EV.
   remember (sp1 - 128 - vla_R vS) as A eqn:EA.
   unfold STACK_WIN, FUZZ_STACK_GZ, USTACK_TOP in *.
-  assert (EVu : bv_unsigned (wz V) = V) by (apply unsigned_lit; lia).
-  assert (EUS : bv_unsigned (wz (sp1 - 96)) = sp1 - 96) by (apply unsigned_lit; lia).
+  assert (EVu : bv_unsigned (wz V) = V) by (apply unsigned_lit; first [clear - CE1 EA EV HS HSZ LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]).
+  assert (EUS : bv_unsigned (wz (sp1 - 96)) = sp1 - 96) by (apply unsigned_lit; first [clear - CE EA EV HS HSZ LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]).
   assert (EUU : bv_unsigned (wz usp) = usp) by (apply unsigned_lit; lia).
   rewrite EVu in RAF4, RAF5, RP5.
   destruct RAF4 as (AR4 & MI4 & ST4).
@@ -241,7 +241,7 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
   assert (FS1 : shad (f + 256) = shad f + 32) by (unfold shad; Z.div_mod_to_equations; lia).
   pose proof errno_below as EB. unfold SEGTOP_A in EB.
   (* errno lies below the VLA's sp *)
-  assert (EVe : D_defs.ERRNO_A + 4 <= V) by (unfold D_defs.ERRNO_A, D_defs.TP_A in *; lia).
+  assert (EVe : D_defs.ERRNO_A + 4 <= V) by (unfold D_defs.ERRNO_A, D_defs.TP_A in *; first [clear - CE1 EA EV EVu HS HSZ LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]).
   (* the callee's frame at the harness's sp *)
   assert (FRM4h : frame (cl_push c (f, 2%nat)) s s' m3 m4 (wz (sp1 - 96)) ERRNO_IV).
   { apply (L_mono _ s s' m3 m4 (wz (sp1 - 96)) (wz V) _ _ FRM4); [rewrite EUS, EVu; lia | intros x H; exact H]. }
@@ -251,7 +251,7 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
   { apply (hcells_afterEA m3 m4 usp sp1 f file true rsav HC3); [| | | exact HE4 | lia | lia].
     - intros x Hx. apply (L_above _ s s' m3 m4 (wz V) _ x FRM4); [rewrite EVu; lia | apply errno_out; right; lia].
     - intros x Hx. apply (P8 _ s s' m3 m4 (wz V) _ f 2%nat x FRM4 INFc ltac:(lia));
-        [left; rewrite fs_size_2; lia | apply errno_out; first [lia | unfold SEGTOP_A in *; lia]].
+        [left; rewrite fs_size_2; lia | apply errno_out; first [first [clear - EA EA0 EB EB0 EUS EUU EV EVe EVu FRGr HS HSZ Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | unfold SEGTOP_A in *; lia]].
     - intros x Hx. apply (P8 _ s s' m3 m4 (wz V) _ f 2%nat x FRM4 INFc ltac:(lia));
         [right; rewrite fs_size_2; lia
         | apply errno_out; right; unfold shad, SHB in Hx; unfold D_defs.ERRNO_A, D_defs.TP_A in *;
@@ -274,35 +274,35 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
                | apply (rw_cells_agree_nw bsegs m4 m5 _ _ H10) ].
     all: intros x Hx; apply AG5; unfold hw_hd, hw_sh in Hx; cbn [cells_size csize Nat.add] in Hx;
       rewrite ?size_map_C8_3, ?H4, ?Nat.add_0_r, ?Z2Nat.id in Hx by lia.
-    all: first [ left; unfold USTACK_TOP; lia
-               | right; right; right; left; exists f, 2%nat; split; [exact INF2 | rewrite fs_size_2; lia]
-               | right; right; right; right; exists f, 2%nat; split; [exact INF2 | rewrite fs_size_2, FS1; lia]
-               | right; left; apply client_static_intro; unfold D_defs.ERRNO_A, D_defs.TP_A in *; lia ]. }
+    all: first [ left; unfold USTACK_TOP; clear - Hx EV RB1 HS S1 S5; lia
+               | right; right; right; left; exists f, 2%nat; split; [exact INF2 | rewrite fs_size_2; clear - Hx; lia]
+               | right; right; right; right; exists f, 2%nat; split; [exact INF2 | rewrite fs_size_2, FS1; clear - Hx; lia]
+               | right; left; apply client_static_intro; unfold D_defs.ERRNO_A, D_defs.TP_A in *; lia | left; unfold USTACK_TOP; lia | right; right; right; left; exists f, 2%nat; split; [exact INF2 | rewrite fs_size_2; lia] | right; right; right; right; exists f, 2%nat; split; [exact INF2 | rewrite fs_size_2, FS1; lia] ]. }
   (* the VLA's stack, back from the callee (its buffer an array again) and the unpoison *)
   assert (ST55 : stk bsegs m5 V (sp1 - 96)).
   { destruct VLA3 as (jv & VL).
     pose proof (rw_cells_split_CB bsegs m3 V [] (Z.to_nat (vla_R vS + 64)) jv []
-                  [32%nat; Z.to_nat sz; Z.to_nat (vla_R vS + 32 - sz)] VL ltac:(cbn [sum_nat]; lia)) as VS.
+                  [32%nat; Z.to_nat sz; Z.to_nat (vla_R vS + 32 - sz)] VL ltac:(cbn [sum_nat]; first [clear - EA EV HS HSZ LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia])) as VS.
     cbn [app mk_CB_cells] in VS.
     lazymatch type of VS with rw_cells _ _ _ (?c0 :: ?c1 :: ?c2 :: []) =>
       pose proof (proj1 (rw_cells_app m3 _ [c0] [c1; c2]) VS) as [Va Vbc];
       pose proof (proj1 (rw_cells_app m3 _ [c1] [c2]) Vbc) as [_ Vc] end.
     cbn [cells_size csize Nat.add] in Vc.
     assert (AG35 : forall x : word, V <= bv_unsigned x < A \/ A + sz <= bv_unsigned x < sp1 - 96 -> m5 x = m3 x).
-    { intros x Hx. rewrite AG5 by (left; unfold USTACK_TOP; lia).
-      apply (L_above _ s s' m3 m4 (wz V) _ x FRM4); [rewrite EVu; lia | apply errno_out; right; lia]. }
+    { intros x Hx. rewrite AG5 by (left; unfold USTACK_TOP; first [clear - CE1 EA EUS EUU EV EVe EVu HS HSZ Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]).
+      apply (L_above _ s s' m3 m4 (wz V) _ x FRM4); [rewrite EVu; first [clear - CE1 EA EUS EUU EV EVe EVu HS HSZ Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | apply errno_out; right; first [clear - EA EA0 EB EB0 EUS EUU EV EVe EVu HS HSZ Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]]. }
     pose proof (rw_cells_agree_nw bsegs m3 m5 V _ Va ltac:(intros x Hx; apply AG35; cbn [cells_size csize Nat.add] in Hx;
                                                          lia)) as Va5.
     pose proof (rw_cells_agree_nw bsegs m3 m5 _ _ Vc ltac:(intros x Hx; apply AG35; cbn [cells_size csize Nat.add] in Hx;
-                                                         lia)) as Vc5.
+                                                         first [clear - CE CE1 EA EUS EUU EV EVe EVu HS HSZ Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia])) as Vc5.
     destruct ARR4 as (bs & LB & UB).
     pose proof (rw_cells_of_u8arr bsegs m4 A bs UB) as RB4.
     pose proof (rw_cells_agree_nw bsegs m4 m5 A _ RB4 ltac:(intros x Hx; apply AG5; left;
-                  cbn [cells_size csize Nat.add] in Hx; unfold USTACK_TOP; lia)) as RB5.
+                  cbn [cells_size csize Nat.add] in Hx; unfold USTACK_TOP; first [clear - CE1 EA EUS EUU EV EVe EVu HS HSZ Hx LB LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia])) as RB5.
     pose proof (stk_of_rw_cells bsegs m5 _ _ Va5) as K1. pose proof (stk_of_rw_cells bsegs m5 _ _ RB5) as K2.
     pose proof (stk_of_rw_cells bsegs m5 _ _ Vc5) as K3. cbn [cells_size csize Nat.add] in K1, K2, K3.
     apply (stk_merge bsegs m5 _ A _); [eapply stk_eq3; [exact K1 | lia] | | lia].
-    apply (stk_merge bsegs m5 _ (A + sz) _); [eapply stk_eq3; [exact K2 | lia] | apply (stk_eq3b m5 _ _ _ _ K3); lia | lia]. }
+    apply (stk_merge bsegs m5 _ (A + sz) _); [eapply stk_eq3; [exact K2 | lia] | apply (stk_eq3b m5 _ _ _ _ K3); first [clear - CE CE1 EA EUS EV EVe EVu HS HSZ LB LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | lia]. }
   (* env: law_A_keep across the unpoison, at the pushed client and the VLA's sp; then the pop to sp1 - 96 *)
   assert (KEEP5 : forall a : word,
              aclient (rt_live RT Σ2) (rt_frames RT Σ2) (bv_unsigned (wz V)) (bv_unsigned a) ->
@@ -327,10 +327,10 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
     by (apply (L_mono c s s m m3 (wz usp) (wz usp) [] ERRNO_IV FR3); [lia | intros x _; exact I]).
   assert (FRG : frame c s s' m3 m4 (wz usp) ERRNO_IV).
   { apply (L_mono c s s' m3 m4 (wz usp) (wz V) ERRNO_IV ERRNO_IV (P5 c (f, 2%nat) s s' m3 m4 (wz V) ERRNO_IV FRM4));
-      [rewrite EUU, EVu; lia | intros x H; exact H]. }
+      [rewrite EUU, EVu; first [clear - C0 CE1 EA EUU EV EVe EVu HS HSZ LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | intros x H; exact H]. }
   assert (FRU : frame c s' s' m4 m5 (wz usp) ERRNO_IV).
   { apply (L_mono c s' s' m4 m5 (wz usp) (wz V) [] ERRNO_IV (P5 c (f, 2%nat) s' s' m4 m5 (wz V) [] FRU5));
-      [rewrite EUU, EVu; lia | intros x _; exact I]. }
+      [rewrite EUU, EVu; first [clear - C0 CE1 EA EUU EV EVe EVu HS HSZ LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | intros x _; exact I]. }
   pose proof (L_trans c s0st s s' m00 m m5 (wz usp) ERRNO_IV FR
                 (L_trans c s s s' m m3 m5 (wz usp) ERRNO_IV FR3e (L_trans c s s' s' m3 m4 m5 (wz usp) ERRNO_IV FRG FRU)))
     as FR'.
@@ -362,8 +362,8 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
     pose proof (af_live_range RT AF Σ m p n AR INL) as (_ & _ & LR).
     rewrite AG5 by (right; right; left; exists p, n; split; [exact INL2 | lia]).
     rewrite (L_ckeep _ s s' m3 m4 (wz (sp1 - 96)) _ (dp + zlen pin) (zlen rest) x FRM4h CLs) by
-      (first [lia | apply errno_out; first [lia | unfold SEGTOP_A in *; lia]]).
-    apply AG; [right; right; left; exists p, n; split; [exact INL | lia] | lia | lia]. }
+      (first [clear - DLEN DLO DPOS EA EUS EUU EV EVu HS HSZ Hx LO0 LOW Q1 Q2 RB1 RB2 S1 S2 S3 S4 S5 W0 ZA ZP ZPR ZR; lia | apply errno_out; first [first [clear - EA EA0 EB EB0 EUS EUU EV EVe EVu HS HSZ Hx LO0 LOW LR Q1 Q2 RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | unfold SEGTOP_A in *; lia] | lia]).
+    apply AG; [right; right; left; exists p, n; split; [exact INL | first [clear - EA EUS EUU EV EVu HS HSZ Hx LO0 LOW LR Q1 Q2 RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]] | first [clear - CE DLO EA EUS EUU EV EVu HS HSZ Hx LO0 LOW LP RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia] | first [clear - CE DLO EA EUS EUU EV EVu HS HSZ Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]]. }
   pose proof (L_cfr _ s s' m3 m4 (wz (sp1 - 96)) _ (dp + zlen pin) (zlen rest) FRM4h CLs) as CL'.
   assert (DA' : bytes_at bsegs m5 (dp + zlen pin) (gz_bytes rest)
                 /\ (0 < zlen rest -> acc bsegs m5 (dp + zlen pin) (zlen rest))).
@@ -396,7 +396,7 @@ Proof using AF LAWS CLAWS PUSH LAWK ZRDK ZRIK L_csub LV24.
   - lia.
   - unfold FUZZ_STACK_GZ. lia.
   - unfold USTACK_TOP. lia.
-  - exact (stk_merge bsegs m5 _ V _ ST5 ST55 ltac:(lia)).
+  - exact (stk_merge bsegs m5 _ V _ ST5 ST55 ltac:(first [clear - AP CE CE1 DLO EA EUS EV EVe EVu HS HSZ LO0 LOW LP RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia])).
   - rewrite FRS3, FRS2, FRS1, FRS. reflexivity.
   - rewrite SP3, SP2, SP1, SP0. reflexivity.
   - rewrite length_app. cbn [length]. lia.
@@ -422,7 +422,7 @@ Lemma c1_main : forall (k : nat) (fs : list gz_fn) (c : Cl) (s0st : St) (m00 : m
              a5 a6 a7 s5v s6v s9v s11v t3 t4 t5 t6 F fc m) ms0 ->
   implMA bsegs node nstep obsF (run_op_p gops hops gfuel r (GPuts (vla_peek S rest))) s
     (at_joinA k (fs ++ [FGzputs]) c s0st m00 Σ0 lo usp gp tp rsav sp1 f vsh (dp + zlen pre) rest) cf.
-Proof.
+Proof using AF APOIS AUNPOIS CLAWS CRED CR_PUTS_A GBIND GRET GZPUTS HPOT0 HPOT_BACK Hnobs LAWK LAWS LV24 L_csub L_wr_env MCPY MSET PC_PUTS PUSH STKB STKV VLA_CLOSE_A VLA_OPEN_Z ZRDK ZRIK.
   intros until cf. intros HK HS HPRE HW FRM ROOM FDO MST HA WALK.
   pose proof (hw_call_preA addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks env frame client cl_live cl_frames
                 cl_push RT fk_of cr_of lv_of hpot stack_of CRED LV24 STKB HPOT0 (1 - k) fs c s0st m00 Σ0 lo usp tp rsav
@@ -465,8 +465,8 @@ Proof.
                 S m1 jp HW ltac:(lia) MU1 WM1 MI1 ST1 FR1) as (A32 & SPA & CEIL1 & CEIL2 & AR1 & COK1).
   set (V := sp1 - 160 - vla_R S) in *. assert (EV : V = sp1 - 160 - vla_R S) by reflexivity.
   set (A := sp1 - 128 - vla_R S) in *. assert (EA : A = sp1 - 128 - vla_R S) by reflexivity.
-  assert (EVu : bv_unsigned (wz V) = V) by (apply unsigned_lit; lia).
-  assert (EUS : bv_unsigned (wz (sp1 - 96)) = sp1 - 96) by (apply unsigned_lit; lia).
+  assert (EVu : bv_unsigned (wz V) = V) by (apply unsigned_lit; first [clear - EA EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SPA W0; lia | lia]).
+  assert (EUS : bv_unsigned (wz (sp1 - 96)) = sp1 - 96) by (apply unsigned_lit; first [clear - AL EA EV EVu HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]).
   (* the poison, by its contract *)
   eapply (implMA_rt RT nstep Hnobs _ _ _ _ PMc (cfg_model cf) c1 HA1').
   2: { destruct (asta_unpin RT Σ PMc (cfg_model cf) _ c1 HA1') as [_ Ho]. exact Ho. }
@@ -499,11 +499,11 @@ Proof.
       split; [lia | exact I]. }
     assert (HF2 : hframe m2 sp1 f (wz file) w8 j0 j16 j1).
     { unfold hframe. apply (rw_cells_agree_nw bsegs m m2 sp1 _ HF). intros x Hx. apply AG12.
-      cbn [cells_size csize Nat.add] in Hx. lia. }
+      cbn [cells_size csize Nat.add] in Hx. first [clear - AL EA EUS EV EVu HS Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SKB SPA W0; lia | lia]. }
     assert (HV2 : rw_cells bsegs m2 (sp1 + 128) [C8 (wz vb)]).
-    { apply (rw_cells_agree_nw bsegs m m2 _ _ HV). intros x Hx. apply AG12. cbn [cells_size csize Nat.add] in Hx. lia. }
+    { apply (rw_cells_agree_nw bsegs m m2 _ _ HV). intros x Hx. apply AG12. cbn [cells_size csize Nat.add] in Hx. first [clear - AL EA EUS EV EVu HS Hx LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SKB SPA W0; lia | lia]. }
     eapply evt_mono; [eapply (c1_store_memset sp1 usp f V A vb S (wz file) w8 j0 j16 j1); [exact HF2 | exact HV2 | exact MI2
-      | lia | lia | lia] |].
+      | first [clear - EA EV EVu HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SPA W0; lia | lia] | first [clear - AL EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia] | first [clear - AL EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]] |].
     intros ms' (m3 & -> & MU3 & WM3 & MI3 & CELL3 & _). exists m2, m3.
     split; [exact RAF2 |]. split; [exact RP2 |].
     split; [exists t0', t1', t2', a3', a4', a5', a6', a7', t3', t4', t5', t6', F'; reflexivity |].
@@ -517,7 +517,7 @@ Proof.
   (* the cell [A, A + S): addressable after the poison *)
   assert (ACC3 : forall mm, ART RT Σ1 mm -> acc bsegs mm A S).
   { intros mm ARmm. apply (apois_acc RT AF Σ1 mm A S (rt_ceil RT Σ) (rt_vsh RT Σ) ARmm VSp);
-      [rewrite CE1; lia | lia | lia | lia | exact CEIL1]. }
+      [rewrite CE1; first [clear - A32 AL CE1 CEIL1 CEIL2 EA EUS EV EVu Elen HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL1 W0; lia | lia] | lia | lia | first [clear - A32 CEIL1 CEIL2 EA EUS EV EVu HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SPA W0; lia | lia] | exact CEIL1]. }
   pose proof EN as (ENV & TP & OWN & ICL & IFR & LENO).
   pose proof PUSH as (P1 & _ & _ & _ & _ & _ & _ & _ & _).
   (* the copy's source: the input left, in a live chunk, kept since the case's start *)
@@ -531,24 +531,24 @@ Proof.
   { assert (DCPY : bytes_at bsegs m dq (gz_bytes cpy)).
     { unfold cpy, gz_bytes. rewrite <- firstn_map. apply (bytes_at_firstnA m dq _ (Z.to_nat len) DATA). }
     apply (bytes_at_agree bsegs m m3 dq _ DCPY). intros x Hx. rewrite LGB in Hx.
-    apply AG; [right; right; left; exists p, n; split; [apply ICL; rewrite P1; exact IN | lia] | lia | lia]. }
+    apply AG; [right; right; left; exists p, n; split; [apply ICL; rewrite P1; exact IN | first [clear - AL EA EUS EV EVu Edq HS Hx LO0 LOW Q1 Q2 RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL2 W0 ZA ZP; lia | lia]] | first [clear - AL CE1 DLO EA EUS EV EVu Edq HS Hx LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL2 W0 ZA; lia | lia] | first [clear - AL CE1 DLO EA EUS EV EVu Edq HS Hx LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL2 W0 ZA; lia | lia]]. }
   assert (HF3 : hframe m3 sp1 f (wz file) w8 j0 j16 j1).
   { unfold hframe. apply (rw_cells_agree_nw bsegs m m3 sp1 _ HF). intros x Hx. cbn [cells_size csize Nat.add] in Hx.
-    apply AG; [left; unfold USTACK_TOP; lia | lia | lia]. }
+    apply AG; [left; unfold USTACK_TOP; first [clear - AL CE1 CEIL1 CEIL2 EA EUS EV EVu Elen HS Hx LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL1 W0; lia | lia] | lia | lia]. }
   pose proof VLA3 as (jv & VL3).
   (* the fill: memset, memcpy, the NUL, to gzputs' entry (GzBH/HarnessCase1F) *)
   eapply (c1_fill RT AF nstep Hnobs MSET MCPY _ s _ Σ1 PMc (cfg_model cf) c3 sp1 usp f lo S dq (zlen rest) len
             (Z.of_nat k) p n cpy (wz file) w8 j0 j16 j1 jv m3 gp tp t0' t1' t2' a3' a4' a5' a6' a7' s11v t3' t4' t5' t6' F' fc
-            FDO MST HS S2 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(rewrite SPp, SP0; unfold STACK_WIN; lia) RB
-            eq_refl ltac:(lia) VL1 ltac:(lia) ltac:(lia) ltac:(lia) INL ltac:(lia) ltac:(lia) DCPY3 AR3 MI3 STK3 VL3 HF3
+            FDO MST HS S2 ltac:(first [clear - DLO EA EUS EV EVu HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]) ltac:(first [clear - AL CE1 DLO EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]) ltac:(first [clear - AL CE1 EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]) ltac:(rewrite SPp, SP0; unfold STACK_WIN; lia) RB
+            eq_refl ltac:(first [clear - DLEN DLO EA EUS EV EVu Edq Elen HPRE HS LO0 LOW Q2 RB1 RB2 S1 S2 S3 S4 S5 VL2 W0 ZA ZP ZPR ZR; lia | lia]) VL1 ltac:(first [clear - BF BL EA EUS EV EVu Elen HS LCP LENO LGB LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 VL1 VL2 W0; lia | lia]) ltac:(first [clear - DPOS EA EUS EV EVu Edq HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0 ZP; lia | lia]) ltac:(first [clear - DLO EA EUS EV EVu Edq Elen HS LCP LGB LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SKB VL1 VL2 W0 ZA; lia | lia]) INL ltac:(first [clear - EA EUS EV EVu Edq HS LO0 LOW Q1 Q2 RB1 RB2 S1 S2 S3 S4 S5 W0 ZP; lia | lia]) ltac:(first [clear - EA EUS EV EVu Edq Elen HS LCP LGB LO0 LOW Q1 Q2 RB1 RB2 S1 S2 S3 S4 S5 VL1 VL2 W0 ZA; lia | lia]) DCPY3 AR3 MI3 STK3 VL3 HF3
             ACC3 HA3').
   intros m3c c7 x2 w0 w1 w2 e3 e4 e5 e6 e7 w3 w4 w5 w6 F6 FL WMf MIc ARc STc SVc BYC WRc HA7.
   assert (STP : stk bsegs m1 (sp1 - 4192) (sp1 - 96)).
-  { pose proof (stk_of_rw_cells bsegs m1 _ _ FR1) as SF. cbn [cells_size csize Nat.add] in SF.
+  { pose proof (stk_of_rw_cells bsegs m1 _ _ FR1) as SF. first [change (cells_size _) with 4096%nat in SF | cbn [cells_size csize Nat.add] in SF].
     replace (sp1 - 4192 + Z.of_nat 4096) with (sp1 - 96) in SF by lia. exact SF. }
   rewrite LVp, FRSp in FL.
   pose proof (vla_world_preF (1 - k) fs c s0st m00 Σ0 lo usp tp rsav sp1 f vsh s m Σ r file dp (pre ++ rest) S
-                (sp1 - 4192) m1 m2 m3 m3c Σ1 ltac:(lia) HW MU1 WM1 STP ltac:(lia) ltac:(lia) VSp LVp FRSp SPp RAF2 RP2
+                (sp1 - 4192) m1 m2 m3 m3c Σ1 ltac:(lia) HW MU1 WM1 STP ltac:(first [clear - AL CE1 DLO EA EUS EV EVu HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]) ltac:(lia) VSp LVp FRSp SPp RAF2 RP2
                 MU3 WM3 MI3 CELL3 FL WMf MIc ARc STc SVc)
     as (EN3c & FR3c & GZF3c & HC3c & VLA3c & _ & _ & _ & AGc & _).
   (* gzputs' string: the cell up to its first NUL *)
@@ -582,8 +582,8 @@ Proof.
   { exists (skipn (Z.to_nat (32 + zlen str + 1)) jvc).
     rewrite <- (firstn_skipn (Z.to_nat (32 + zlen str + 1)) jvc) in VBc. apply bytes_at_app in VBc as [_ VBc2].
     rewrite length_firstn, LJ' in VBc2. rewrite length_skipn, LJ'.
-    match type of VBc2 with bytes_at _ _ ?a _ => replace a with (A + zlen str + 1) in VBc2 by lia end.
-    split; [exact VBc2 |]. pose proof (Z.mod_pos_bound (- (A + zlen str + 1)) 8 ltac:(lia)). lia. }
+    match type of VBc2 with bytes_at _ _ ?a _ => replace a with (A + zlen str + 1) in VBc2 by first [clear - A32 AL CE1 CEIL1 CEIL2 DLEN DLO EA EUS EV Edq Elen HPRE HS LCELL LJ' LO0 LOW LSTR Q2 RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL1 VL2 W0 ZA ZP ZPR ZR; lia | lia] end.
+    split; [exact VBc2 |]. pose proof (Z.mod_pos_bound (- (A + zlen str + 1)) 8 ltac:(lia)). first [clear - A32 CE1 CEIL1 CEIL2 DLEN DLO EA EV Edq Elen H HPRE HS LCELL LJ' LO0 LOW LSTR Q2 RB RB1 RB2 S1 S2 S3 S4 S5 SPA VL1 VL2 W0 ZA ZP ZPR ZR; lia | lia]. }
   assert (ROOMs : gz_room r (zlen str)).
   { destruct ROOM as (RM & _). eapply gz_room_monoA; [| exact RM].
     assert (E61 : 2 ^ 61 = 2305843009213693952) by reflexivity. rewrite E61. lia. }
@@ -597,19 +597,19 @@ Proof.
   { exact EN3c. }
   { split; [split; [exact GZF3c | reflexivity] |]. split; [exact CSTR |]. split; [reflexivity |].
     split; [rewrite EVu; lia |]. split; [intros g _ _; exact (L_wr_env _ _ _ _ _ _ _ _ (proj1 EN)) |].
-    split; [exact SLACK |]. split; [lia |]. split; [lia |].
+    split; [exact SLACK |]. split; [first [clear - EA RB S1 S4 LO0; lia | lia] |]. split; [first [clear - EA RB S1 S5 LSTR HS; lia | lia] |].
     destruct HC3c as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & (ve3 & ERR3)). exact (ex_intro _ ve3 ERR3). }
   { apply Forall_cons; [| apply Forall_nil]. intros Hn. split.
     - apply (acc_sub bsegs m3c A S A (zlen str + 1) (ACC3 m3c ARc)); lia.
-    - right; right; left. rewrite SPp, SP0. unfold STACK_WIN, USTACK_TOP. lia. }
-  { rewrite EVu. pose proof (STKV FGzputs). unfold FUZZ_STACK_GZ in *. lia. }
+    - right; right; left. rewrite SPp, SP0. unfold STACK_WIN, USTACK_TOP. first [clear - LOW EA RB S1 S4 S5 LSTR HS; lia | lia]. }
+  { rewrite EVu. pose proof (STKV FGzputs). unfold FUZZ_STACK_GZ in *. first [clear - EV RB S1 S4 H; lia | lia]. }
   { rewrite EVu, EV, RB. clear - S2. Z.div_mod_to_equations. lia. }
   { exact FRM. }
   { exact (pin_fdfs_only PMc (cfg_model cf) FDO). }
   { exact (pin_mat_stable PMc (cfg_model cf) MST). }
   { exact ARc. }
   { unfold call_ok. rewrite EVu, SPp, SP0. unfold RT_STACK, USTACK_TOP, STACK_WIN.
-    split; [exact STc |]. split; [exact LOW |]. split; [lia |]. split; [lia |].
+    split; [exact STc |]. split; [exact LOW |]. split; [first [clear - EV RB S1 S4; lia | lia] |]. split; [first [clear - EV RB S1 S5; lia | lia] |].
     rewrite EV, RB. clear - S2. Z.div_mod_to_equations. lia. }
   { rewrite EVu, CE1. lia. }
   { rewrite FRSp. exact BF. }
@@ -644,20 +644,20 @@ Proof.
   (* the unpoison: the base back from the cell, then __asan_allocas_unpoison(V, sp1 - 96) at the VLA's sp *)
   pose proof RAF4 as (AR4 & MI4 & ST4). rewrite EVu in ST4.
   assert (AB4 : forall x : word, sp1 - 96 <= bv_unsigned x -> m4 x = m3c x).
-  { intros x Hx. apply (L_above _ s s' m3c m4 (wz V) _ x FRAME4); [rewrite EVu; lia | apply errno_out; first [lia | unfold SEGTOP_A, D_defs.ERRNO_A, D_defs.TP_A in *; lia]]. }
+  { intros x Hx. apply (L_above _ s s' m3c m4 (wz V) _ x FRAME4); [rewrite EVu; lia | apply errno_out; first [first [clear - AL EA EBe EUS EV EVu HS Hx LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA W0; lia | lia] | unfold SEGTOP_A, D_defs.ERRNO_A, D_defs.TP_A in *; lia]]. }
   assert (CELL3c : rw_cells bsegs m3c (sp1 + 128) [C8 (wz V)]).
   { apply (rw_cells_agree_nw bsegs m3 m3c _ _ CELL3). intros x Hx. cbn [cells_size csize Nat.add] in Hx.
-    apply FL; [left; unfold USTACK_TOP; lia | lia]. }
+    apply FL; [left; unfold USTACK_TOP; first [clear - AL CE1 CEIL1 CEIL2 EA EUS EV EVu Elen HS Hx LCELL LJ' LO0 LOW LSTR RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL1 W0; lia | lia] | first [clear - AL CE1 CEIL1 CEIL2 EA EUS EV EVu Elen HS Hx LCELL LJ' LO0 LOW LSTR RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA VL1 W0; lia | lia]]. }
   assert (CELL4 : rw_cells bsegs m4 (sp1 + 128) [C8 (wz V)]).
   { apply (rw_cells_agree_nw bsegs m3c m4 _ _ CELL3c). intros x Hx. apply AB4. cbn [cells_size csize Nat.add] in Hx.
     lia. }
   eapply (implMA_evt RT AF nstep Hnobs _ _ _ Σ2 (fun _ => True) (cfg_model cf')); [exact mat_stable_true
     | exact (asta_pin RT Σ2 _ _ cf' HA4') | |].
-  { intros ms <-. rewrite (ret_pc_even C1_RA4) by (unfold C1_RA4; lia). eapply c1_ret_puts; [exact CELL4 | lia | lia]. }
+  { intros ms <-. rewrite (ret_pc_even C1_RA4) by (unfold C1_RA4; first [clear - EA EUS EV EVu HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]). eapply c1_ret_puts; [exact CELL4 | first [clear - AL CE1 EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia] | first [clear - AL CE1 EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]]. }
   intros c5 HA5.
   assert (COK4 : call_ok RT Σ2 m4 (wz V) lo).
   { unfold call_ok. rewrite EVu, SP2, SPp, SP0. unfold RT_STACK, USTACK_TOP, STACK_WIN.
-    split; [exact ST4 |]. split; [exact LOW |]. split; [lia |]. split; [lia |].
+    split; [exact ST4 |]. split; [exact LOW |]. split; [first [clear - EV RB S1 S4; lia | lia] |]. split; [first [clear - EV RB S1 S5; lia | lia] |].
     rewrite EV, RB. clear - S2. Z.div_mod_to_equations. lia. }
   assert (CE2 : rt_ceil RT Σ2 = V) by (rewrite (rt_ceil_vsh RT Σ1 Σ2 VS2), CE1; reflexivity).
   eapply (implMA_rt RT nstep Hnobs _ _ _ _ (fun _ => True) (cfg_model cf') c5 HA5).
@@ -668,7 +668,7 @@ Proof.
              (wz (Z.of_nat k)) a0'' (wz A) (wz JT_P) (wz dq) (wz (sp1 - 96)) (wz S) s11v
              t3'' t4'' t5'' t6'' F'' fc'' m4 V (sp1 - 96) lo (pin_mat_stable _ _ mat_stable_true) eq_refl eq_refl
              ltac:(rewrite EV, RB; clear - S2; Z.div_mod_to_equations; lia)
-             ltac:(clear - S2; Z.div_mod_to_equations; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(rewrite CE2; lia) AR4 MI4 COK4). }
+             ltac:(clear - S2; Z.div_mod_to_equations; lia) ltac:(first [clear - CE2 DLO EA EV EVu HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB SPA W0; lia | lia]) ltac:(lia) ltac:(first [clear - AL CE1 EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]) ltac:(rewrite CE2; lia) AR4 MI4 COK4). }
   { intros c0 E. exact E. }
   intros c6 (Σ3 & VSu & LV3 & FRS3 & SP3 & CR3 & AL3 & HA6).
   eexists Σ3, _. split; [exact HA6 |].
@@ -690,10 +690,10 @@ Proof.
     [exact mat_stable_true | exact HA6 | |].
   { intros ms (v & m5 & RET & RAF5 & RP5).
     destruct RET as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F5 & ->).
-    rewrite (ret_pc_even C1_RA5) by (unfold C1_RA5; lia).
+    rewrite (ret_pc_even C1_RA5) by (unfold C1_RA5; first [clear - EA EUS EV EVu HS LO0 LOW RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia]).
     rewrite A04, gzw_wz.
     (* on the both image the stretch after the unpoison reads no frame cell (asan reloaded the handle) *)
-    eapply evt_mono; [eapply c1_ret_unpoison; [lia | lia | exact RNG4] |].
+    eapply evt_mono; [eapply c1_ret_unpoison; [first [clear - AL CE1 EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia] | first [clear - AL CE1 EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia] | exact RNG4] |].
     intros ms' E. exists u0, u1, u2, v, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F5, m5.
     split; [exact RAF5 |]. split; [exact RP5 | symmetry; exact E]. }
   intros c8 Hc8.
@@ -703,12 +703,12 @@ Proof.
   (* the world at the join: the call's footprint errno (zlib 1.4), its cell back in the post: c1_world_postE *)
   assert (ARR4 : GzReadContracts.rd_arr bsegs m4 A 0).
   { exists (@nil byte). split; [reflexivity |].
-    split; (split; [lia | split; [cbn [length]; lia | intros i Hi; cbn [length] in Hi; lia]]). }
+    split; (split; [first [clear - A32 CEIL1 CEIL2 EA EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SPA W0; lia | lia] | split; [cbn [length]; first [clear - A32 CEIL1 CEIL2 EA EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SPA W0; lia | lia] | intros i Hi; cbn [length] in Hi; lia]]). }
   pose proof (c1_world_postE (1 - k) fs c s0st m00 Σ0 lo usp tp rsav sp1 f vsh s m Σ r file dp pre rest S 0 (sp1 - 4192)
-                m3c Σ1 s' m4 Σ2 r' m5 Σ3 FGzputs ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ZPR HW VSp LVp FRSp SPp CRp FR3c
+                m3c Σ1 s' m4 Σ2 r' m5 Σ3 FGzputs ltac:(lia) ltac:(lia) ltac:(lia) ltac:(first [clear - AL CE1 DLO EA EUS EV HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 SKB W0; lia | lia]) ZPR HW VSp LVp FRSp SPp CRp FR3c
                 HC3c VLA3c CE1 AGc EN4 FRAME4 ERR4' RAF4 FRS2 CR2' SP2 VS2 LV2 GZF4 MOK4 API4 SZ4 ARR4 VSu LV3 FRS3 SP3 CR3
                 RAF5 RP5) as HW'.
-  replace (Datatypes.S (1 - k)) with (2 - k)%nat in HW' by lia.
+  replace (Datatypes.S (1 - k)) with (2 - k)%nat in HW' by first [clear - EA EV HK HS LO0 LOW RB RB1 RB2 S1 S2 S3 S4 S5 W0; lia | lia].
   cbn [fst snd].
   revert Hc8'. destruct (rr <? 0); intros Hc8'.
   - eapply join_stopA; [exact HW' | exact FRM4 | exact HR4 | exact (asta_true RT Σ3 _ _ _ Hc8')].

@@ -2,10 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YO0v.v; 226 of its 364 lines of code are new or changed and 832 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO11 YO15 YO12 YO0z YO14 YO0u YO0q YO0v YO0y YO03 YO0m YO0p.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import AllocSI AllocGS AllocMalloc AllocCount AllocPack AllocPackMallocN AllocPackMallocW AllocPackMallocC.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 Local Open Scope mm_scope.
@@ -27,6 +30,8 @@ Proof.
   rewrite keys_upd_In by (rewrite keys_upd_In; exact H). rewrite keys_upd_In by exact H. reflexivity.
 Qed.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem pack_mutual caps L (HC : CAPS caps L) fuel :
   (forall X s sc req (Q : Z * astate -> Prop),
     Inv X None U0 s -> WI True False False X None K0 s -> PKS X s -> PKC X caps s -> UPB s L ->

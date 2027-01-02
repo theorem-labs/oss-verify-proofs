@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1234 of its 1307 lines of code are new or changed and 441 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* CR-Z_B (a Theorem Labs lane's row Z on image B', the #102 pins, asan-ubsan): check_reject_clean_starved's segment Z,
    B' 0x824c0 (+992) .. 0x824fc / 0x823c0 / ABORT, stated against the B' kit CrsKitBp.v. The walk (offsets from the
    entry, each 4 * a slot of the B' listing, slots 893 .. 907; measured: crs_slots_B, and nth_error B_prog_listing
@@ -109,6 +111,8 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 #[local] Notation LEDGER := (prh_ledger (PI := prh_img_B) (PA := PA) B).
 #[local] Notation STK := (STK_check_reject_clean_starved (PI := prh_img_B)).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition DZB_SPAN : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
 
 Lemma dzb_regs_ok_set : forall regs0 regsc (r : bv 5) e,
@@ -1473,4 +1477,3 @@ About crs_seg_Z_B.
 Print crs_cnt24_Z_B.
 Set Printing Notations.
 Unset Printing Implicit.
-Print Assumptions crs_seg_Z_B.

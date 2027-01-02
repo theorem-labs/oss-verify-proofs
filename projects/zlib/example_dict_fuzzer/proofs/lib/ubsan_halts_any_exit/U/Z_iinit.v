@@ -4,28 +4,41 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from part of projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_iinit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, names and numbers changed for zlib/example_dict_fuzzer. *)
 (* Modified by Theorem Labs, 2026-12. Use the shared stream postcondition. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2027-01: files of asan_agrees_alloc_forced_only are loaded in place of their namesakes in
+   plain_halts_any_exit and ubsan_halts_any_exit; the lemma le8_00, which no proof uses, is taken out; some files that
+   nothing here uses are no longer loaded; the faster step tactics of asan_agrees_alloc_forced_only/Lib/WalkMem.v are
+   loaded; comments are brought up to date. *)
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Stream Require Private Buffers.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.Contracts.Framework Require Spatial.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.Tac
+  asan_agrees_alloc_forced_only.Lib.Image asan_agrees_alloc_forced_only.Lib.ZBridge
+  asan_agrees_alloc_forced_only.Lib.Arr.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Stdio Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.Stdio
+  asan_agrees_alloc_forced_only.Spec.Prog.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZTarget.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Target.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.Target.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApi ZHarness.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Spec Require Import ZInst.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZInst.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks
+  Malloc_iface.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMalloc_iface.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Monad.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Z_kit Startup_glue.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Drv_kit F_fwrite Zlib_iface Zh_kit Z_img.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zp_dinit_kit Z_irep Z_ikit Z_iinit_kit Z_ireset2 Z_ukit F_memset.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Spec.Monad.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.P.Rnd
+  asan_agrees_alloc_forced_only.P.Z_kit asan_agrees_alloc_forced_only.P.Startup_glue.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Layout Drv_kit F_fwrite Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Zp_dinit_kit Z_irep Z_ikit Z_ireset2 Z_ukit F_memset.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import RefInflateSafeTY RefInflateInit1 RefInflateInit_run ZApiInst ZTaintI.
-From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.plain_halts_any_exit.Z Require Import RefInflateRel RefInflateUpdw_run.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefInflateSafeTY
+  RefInflateInit1 RefInflateInit_run ZApiInst ZTaintI.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefInflateRel
+  RefInflateUpdw_run.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib Require Import asan_agrees_alloc_forced_only.Lib.WalkMem.
 
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -33,7 +46,7 @@ Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 #[local] Transparent the_zapi.
-(* as small's U/Z_dinit_kit (1.4): dict's U/Z_dinit_kit lacks it *)
+(* the number that zero bytes give is zero *)
 Lemma ole_zero : forall g n b, (forall k, b <= k < b + Z.of_nat n -> g k = 0) -> ole g b n = 0.
 Proof.
   intros g n. induction n as [|n IH]; intros b H; cbn [ole]; [reflexivity|].
@@ -42,9 +55,8 @@ Qed.
 
 Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
 
-Definition PC_II_RET : Z := 0x1f3e4.      (* [comment removed for export] *)
+Definition PC_II_RET : Z := 0x1f3e4.
 
-(* [comment removed for export] *)
 Definition ii_at_malloc (S lo : Z) (ni ai ti no ao to : Z) (p1 p2 : list byte) (jstate : word) (jrest : list byte)
     (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32) (m : mem) : machine_state -> Prop :=
   fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m' x8v,
@@ -62,7 +74,7 @@ Lemma iinit_to_malloc : forall (S lo : Z) (ni ai ti no ao to : Z) (p1 p2 : list 
   rw_cells usegs m S (zs_pub ni ai ti no ao to p1 p2 ++ [C8 jmsg; C8 jstate; C8 (wz 0); C8 (wz 0); C8 (wz 0); CB 24 jrest]) ->
   bv_unsigned sp <= S -> S + 112 < 2^63 ->
   mem_inv usegs m ->
-  S mod 8 = 0 ->      (* [comment removed for export] *)
+  S mod 8 = 0 ->
   evt usegs (ii_at_malloc S lo ni ai ti no ao to p1 p2 jstate jrest ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m)
     (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz S) (wz A_ZVERSION) (wz ZS_SIZEOF) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         F (wz Z_INFLATEINIT_) fc None m (seg_rom usegs)).
@@ -71,9 +83,9 @@ Proof.
   pose proof (munch_refl [(lo, bv_unsigned sp); (S, S + 112)] m) as MU. pose proof (wmono_refl usegs m) as WM.
   unfold zs_pub in ZS. cbn [app] in ZS.
   unfold Z_INFLATEINIT_, A_ZVERSION, ZS_SIZEOF. carve_frame 32%nat STK.
-  do 5 zs.                                                             (* [comment removed for export] *)
+  do 5 zs.
   do 2 zs. br_false. do 2 zs. br_false. do 3 zs. br_false. zs. br_false.
-  zs. al8 S. gF.                                                       (* [comment removed for export] *)
+  zs. al8 S. gF.
   do 3 zs. br_true.
   (* 1.4 UBSan: zcalloc / zcfree are taken pc-relative (auipc; add), no GOT read *)
   do 6 zs. br_false. do 4 zs.
@@ -85,7 +97,6 @@ Proof.
   split; [exact MU|]. split; [exact WM| eassumption].
 Qed.
 
-(* [comment removed for export] *)
 Lemma iinit_null : forall (lo : Z) (ra sp gp tp t0 t1 t2 s0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 s1 x8v x9v x18 : word)
     (F : bvmap 5 word) (fc : bv 32) (m : mem),
   rw_cells usegs m (bv_unsigned sp + -32) [C8 s2; C8 s1; C8 s0; C8 ra] ->
@@ -140,7 +151,7 @@ Lemma iinit_block14 : forall (S A lo : Z) (ni ai ti no ao to : Z) (p1 p2 : list 
   rw_cells usegs m A [CB (Z.to_nat 7176) junk] ->
   bv_unsigned sp <= S -> S + 112 < 2^63 -> 0 < A -> A + 7176 <= lo ->
   mem_inv usegs m ->
-  S mod 8 = 0 -> A mod 16 = 0 ->      (* [comment removed for export] *)
+  S mod 8 = 0 -> A mod 16 = 0 ->
   evt usegs (ii_block_post14 S A lo ni ai no ao p1 p2 jrest ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m)
     (MS (mkR (wz PC_II_RET) (wz (bv_unsigned sp + -32)) gp tp t0 t1 t2 x8v (wz 7176) (wz A) a1 a2 a3 a4 a5 a6 a7 (wz S) s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         F (wz PC_II_RET) fc None m (seg_rom usegs)).
@@ -225,19 +236,14 @@ Proof.
   split; [exact ZS'|]. split; [exact GA'|]. split; [exact GT'|]. split; [exact ZL|]. split; [exact ZW| exact ZC].
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 
 Lemma le8_mode_last : le8 (wz 16180) = le4 (wz 16180) ++ le4 (wz 0).
 Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
 Lemma le8_hd_flags : le8 (wz (-4294967296)) = le4 (wz 0) ++ le4 (wz (-1)).
 Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
-Lemma le8_00 : le8 (wz 0) = le4 (wz 0) ++ le4 (wz 0).
-Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
 Lemma le8_sane_back : le8 (wz 18446744069414584321) = le4 (wz 1) ++ le4 (wz (-1)).
 Proof. rewrite le8_Z, !le4_Z. cbn [Z_to_le_bytes app]. repeat (apply f_equal2; [apply bv_eq; vm_compute; reflexivity|]). reflexivity. Qed.
 
-(* [comment removed for export] *)
 Ltac ired14 := cbn [w_s w_c w_r is_mode is_last is_wrap is_havedict is_flags is_dmax is_check is_total is_head is_wbits is_wsize is_whave is_wnext is_window is_window_blk is_hold is_bits is_length is_offset is_extra is_lencode is_distcode is_lenbits is_distbits is_ncode is_nlen is_ndist is_have is_next is_lens is_work is_codes is_sane is_back is_was is_self_blk is_reqwrap is_reqbits ic_input ic_next_in ic_avail_in ic_outbuf ic_next_out ic_avail_out ic_total_in ic_total_out ic_adler ic_data_type ic_msg ir_next ir_have ir_put ir_left ir_hold ir_bits ir_in ir_out ir_ret iset_mode iset_last iset_wrap iset_havedict iset_flags iset_dmax iset_check iset_total iset_head iset_wbits iset_wsize iset_whave iset_wnext iset_window iset_window_blk iset_hold iset_bits iset_length iset_offset iset_extra iset_lencode iset_distcode iset_lenbits iset_distbits iset_ncode iset_nlen iset_ndist iset_have iset_next iset_lens iset_work iset_codes iset_sane iset_back iset_was iset_self_blk iset_reqwrap iset_reqbits icset_input icset_next_in icset_avail_in icset_outbuf icset_next_out icset_avail_out icset_total_in icset_total_out icset_adler icset_data_type icset_msg irset_next irset_have irset_put irset_left irset_hold irset_bits irset_in irset_out irset_ret wset_s wset_c wset_r].
 Ltac iinit_red :=
   unfold iinit_of, ireset_s, s_pre, is_of_oracle, lay_ref;
@@ -327,15 +333,12 @@ Proof.
   - unfold ilay_ok. iinit_red. split; [exact BOK|]. intros NE. exfalso. apply NE. reflexivity.
 Qed.
 
-(* [comment removed for export] *)
 Lemma zi_init_z : zs_msg (iz_z zi_init) = MSG_NULL /\ zs_adler (iz_z zi_init) = 1 /\ zs_total_in (iz_z zi_init) = 0 /\ zs_total_out (iz_z zi_init) = 0.
 Proof.
   unfold zi_init, iz0, iinit0. cbn [iz_z]. rewrite iinit_run_of. cbn [zr_strm zret0]. unfold ireset_z, z_pre.
   change (is_wrap (s_pre HarnessSmall.g0 5%N MAX_WBITS)) with 5. cbn. repeat split; reflexivity.
 Qed.
 
-(* [comment removed for export] *)
-(* [comment removed for export] *)
 Section INIT.
   Hypothesis MALLOC : rmalloc_stmt.
   Hypothesis HFRAME : RHEAP_frame_stmt.
@@ -370,12 +373,10 @@ Section INIT.
     rewrite E32 in STK2, HPR.
     replace (ret_pc (wz PC_II_RET)) with (wz PC_II_RET) by (symmetry; apply ret_pc_even; [unfold PC_II_RET; lia| reflexivity]).
     assert (HPRc : rheap_pres LB (bv_unsigned (wz (bv_unsigned sp + -32))) m1 m2) by (rewrite E32; exact HPR).
-    (* [comment removed for export] *)
     assert (AGC : forall A0 n, bv_unsigned sp + -32 <= A0 -> 0 <= n -> A0 + n <= 2^64 -> Z_dview.agree_on A0 (A0 + n) m1 m2).
     { intros A0 n H1 H2 H3 a Ha. apply HPR; [lia|]. left. lia. }
     apply (Z_dview.rw_cells_agree m1 m2) in FR; [|apply AGC; cbn [cells_size csize Nat.add]; lia].
     apply (Z_dview.rw_cells_agree m1 m2) in ZS1; [|apply AGC; unfold zs_pub; cbn [app cells_size csize Nat.add]; lia].
-    (* [comment removed for export] *)
     assert (BLB : forall b, In b LB -> blk_addr b + blk_size b <= lo /\ 0 < blk_addr b).
     { intros b Hb. pose proof (HBR _ _ _ b HP Hb) as (Q1 & Q2 & Q3 & Q4 & Q5). lia. }
     assert (PRES1 : lx_pres LB (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m m1).
@@ -385,7 +386,7 @@ Section INIT.
     assert (PRES2 : lx_pres LB (bv_unsigned sp) [(S, S + ZS_SIZEOF)] m1 m2).
     { apply lx_pres_of_heap_pres. eapply rheap_pres_weaken; [exact HPR| lia| auto]. }
     destruct r as [p|].
-    - (* [comment removed for export] *)
+    -
       destruct HR as (A & junk & -> & RBR & HP2 & WJ & _).
       destruct RBR as (RB1 & RB2 & RB3 & RB4 & RB5).
       assert (BOK : blk_ok A 7176) by (unfold blk_ok; repeat split; try assumption; lia).
@@ -444,9 +445,8 @@ Section INIT.
         unfold PATIq. iinit_red. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
         split; [right; split; [reflexivity| left; reflexivity]|]. split; [unfold HEAD, FLAGS, HCRC; lia|]. split; [left; reflexivity|]. split; [left; reflexivity|].
         split; [intros i Hi; unfold arr_make in Hi; rewrite arr_len_init in Hi; lia|].
-        (* [comment removed for export] *)
         unfold bk_ok, bkmax. iinit_red. cbn. lia.
-    - (* [comment removed for export] *)
+    -
       destruct HR as (-> & HP2).
       assert (ENV2 : lx_env m2 st' [] LB (wz (bv_unsigned sp + -32)) tp B lo errv2 canary).
       { apply (lx_env_heap m1 m2 s st' [] [] LB (wz (bv_unsigned sp + -32)) tp B lo errv errv2 canary ENV1 HPRc HP2 MI2); [rewrite E32; exact STK2| exact ERR2| exact AUX2]. }

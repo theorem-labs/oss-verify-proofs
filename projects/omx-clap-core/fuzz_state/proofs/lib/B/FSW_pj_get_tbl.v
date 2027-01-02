@@ -3,10 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: the table pattern of proofs/omx-clap-core/fuzz_state/lib/A/AB1k.v (RELOC's port of
    proofs/cgif/cgif_file_fuzzer/lib/A/AB1k.v), as in lane CRT's FSW_crt_tbl.v and the reader lane's lib/A/FSW_pj_get_tbl.v,
    for pj_get's text range in image B. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* fs program part, READER lane (a Theorem Labs lane), IMAGE B (fs.asan-ubsan): the decode table of pj_get's own text, for the
    walk's symbolic runs (lib/B/FSW_K.v fsw_run_AJU / fsw_run_to_AJU / the tok runs take `table_ok tfibsegs tbl`). The
    range is lib/B/YB1w.v's names: tfib_A_pj_get = 0x83894 .. tfib_E_pj_get = 0x83a54, 448 bytes. build_table steps
-   pc + 4 (Reusable/YP02.v:19-22), so the count is in 32-bit words: 112. MEASURED on the pinned fs.asan-ubsan
+   pc + 4 (common/Reusable/YP02.v), so the count is in 32-bit words: 112. MEASURED on the pinned fs.asan-ubsan
    (internal path): pj_get has 112 instructions, every one 4 bytes (objdump
    word widths), so it has no compressed instruction and every instruction it executes is a table entry. Its calls leave
    the range (strcmp 0x83980, the __asan_report_* arms); the walk runs each segment up to its call, and the call step

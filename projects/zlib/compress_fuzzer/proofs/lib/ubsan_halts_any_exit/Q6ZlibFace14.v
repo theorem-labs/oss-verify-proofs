@@ -6,7 +6,6 @@ From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec.PngMode
   InflateFast Inflate Deflate Codec.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import
   DeclIface ZRepro ZReproL0F.
-From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import Q6ZlibFace.
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import ZRepro14 ZRepro14T ZReproL0F14.
 
 Import SymbolIdDeclIface.
@@ -44,4 +43,3 @@ Proof.
   rewrite HB in HD. injection HD as <-.
   exact Hy.
 Qed.
-

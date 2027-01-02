@@ -8,6 +8,10 @@
    cell and offset below is decode's own. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/DecodeCallocWrap.v, with its module paths and module names changed; 3365 of its 3449 lines of code are new or changed and 788 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/LLVMFuzzerTestOneInput_seg_cfg.v, with its module names and numbers changed; 1685 of its 1849 lines of code are new or changed and 3285 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_op4t: the segment OP4T of the image-B walk of fuzz_transport.asan-ubsan's
    LLVMFuzzerTestOneInput, `Lemma lc_op4t_ok : lc_op4t_stmt B MT XL RLO RHI` (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v),
    from the cut SUBT (+0xfa4, op 4 in the tagged mode) to the head of the spec_system_at loop SYSL 0 (+0x10b0) or, when
@@ -75,7 +79,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
@@ -84,7 +88,7 @@ Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
 Module LOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LoopOk.
 Module LP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LinksProof.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -201,7 +205,7 @@ Ltac ot_rv HS r H :=
   | st_ok_pi ?segsx ?vl ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = sv_denot Ex e) by exact (st_ok_pi_restrict_reg Hh Ex ssx msx r HS)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = sv_denot Ex e) by exact (st_ok_restrict_reg segsx Hh Ex ssx msx r HS)
   end.
@@ -210,7 +214,7 @@ Ltac ot_rv HS r H :=
 Ltac ot_norm HS :=
   lazymatch type of HS with
   | st_ok_pi _ _ _ ?s _ => let s' := eval vm_compute in s in change s with s' in HS
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ _ ?s _ =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ _ ?s _ =>
       let s' := eval vm_compute in s in change s with s' in HS
   end.
 
@@ -919,7 +923,7 @@ Ltac ot_low HS E0 HEX :=
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ =>
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)

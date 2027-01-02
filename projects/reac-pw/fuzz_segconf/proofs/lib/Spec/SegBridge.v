@@ -5,9 +5,9 @@
     lib/U/Prog/*_c.v) state their answers in SegModel's terms; the libc leaf contracts state theirs in their donors'
     terms. A walk that calls a leaf cites the lemma below to turn the one into the other.
 
-    Two builds, two copies: lib/Spec/SegBridge.v requires the plain build's donors (lib/Spec/StrFun.v, StrFun2.v,
-    StrStr.v, CType.v, lib/Prog/*_c.v); lib/U/Spec/SegBridge.v is the same text with the UBSan build's donors
-    (lib/U/Spec/*, lib/U/Prog/*_c.v): the two files differ only in their Require lines. SegModel.v, Prog/pin_spec.v
+    Two builds, two copies: lib/Spec/SegBridge.v requires the plain build's donors (lib/Prog/*_c.v);
+    lib/U/Spec/SegBridge.v is the same text with the UBSan build's donors (lib/U/Prog/*_c.v): the two files differ
+    only in their Require lines. lib/Spec's SegModel.v, StrFun.v, StrFun2.v, StrStr.v and CType.v, Prog/pin_spec.v
     and Prog/seg_spec.v are shared. A donor's bytes are read as the spine's values through seg_spec.zs
     (= map bv_unsigned).
 

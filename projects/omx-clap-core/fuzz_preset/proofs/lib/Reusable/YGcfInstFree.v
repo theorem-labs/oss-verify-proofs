@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch): the generic cf layer's Deallocate interface instances at the
    layer's walk relation YGcfInstBase.ARX_cf: DGif0.DIface, DIfaceR.DIfaceR, ErrnoG.DIfaceE / DIfaceRE and
    MnRecycle.DIfaceREm.  The cf twin of c5's DGif1.v (diface_cgif) and of DGif0cgif.v's role (the image's DImg is the
@@ -337,7 +339,7 @@ End i.
 
 (* ================================================================================================================ *)
 (* 3. The raw, errno and memnorm interfaces at the cf instance: each is the record of the callee lanes' contracts   *)
-(*    (DIfaceR.v:167-176, ErrnoG.v:363-376, MnRecycle.v:107-112), formed at this instance.                         *)
+(*    (DIfaceR.v:167-176, ErrnoG.v:364-377, MnRecycle.v:109-114), formed at this instance.                         *)
 Definition diface_r_cf := Build_DIfaceR B U ARX ARXr AOX rpre lpost fpre dpost dbody L24 QB DRq MP.
 Definition diface_e_cf := ErrnoG.Build_DIfaceE B U ARX ARXr AOX rpre lpost fpre dpost dbody L24 QB DRq MP.
 Definition diface_re_cf := ErrnoG.Build_DIfaceRE B U ARX ARXr AOX rpre lpost fpre dpost dbody L24 QB DRq MP.

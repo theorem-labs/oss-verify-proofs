@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* omx-clap-core/fuzz_preset, image B' (asan-ubsan, harness fix #102, pin sha256
    d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994, unstripped twin c90d4fa54d43160b):
    SEGMENT L6f of LLVMFuzzerTestOneInput (entry 0x816cc), the FREE lane, listing +0x1bc .. +0x1c4 (0x81888 .. 0x81890),
@@ -105,6 +107,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Local Open Scope bv_scope.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------- *)
 (* THE POSITION STEP over pj_free's one bulk event (image-free): the run's event at i is HBulk Lb, F carries Lb's
    requests IN ORDER, and the kit's post moves the position over prhPj_free_evs F. F = []: no event, Lb = [], and the

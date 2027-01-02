@@ -1,9 +1,13 @@
+(* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 4 other modules in place of removed files with the same code; Reusable.YK0s and 20 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require PropExec MState Mem Exec Frame Tac Bytes Step ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YO0f YO10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YO0f YO10.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -11,7 +15,7 @@ Module FreeRun.
 Import PropExec MState Mem Exec Frame Tac Bytes Step ZBridge Img0.
 Local Open Scope Z_scope.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Step.mem_after_store_opt ::= idtac.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::= idtac.
 
 Lemma wfin : forall m o bs, 0 <= o -> o + Z.of_nat (length bs) <= 2 ^ 64 ->
   bytes_at rsegs (write_to_mem m (wa o) bs) o bs /\
@@ -64,16 +68,16 @@ Qed.
 End FreeRun.
 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YK14 YK1a YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YK14 YK1a YL01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require FrameAPI.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger LedgerFacts fuzz_free_c.
 Local Open Scope Z_scope.
 

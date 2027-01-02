@@ -1,16 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: lia's search for the signs of quotients is switched off; the lemma flush2_zr_rc,
+   which no proof uses, is taken out; files that nothing here uses are no longer loaded. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan Require Import ExFlushIface.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   DeflateInvKeep RefDeflateRel RefDeflatePost RefDeflateHdr4 RefDeflateHdr5 DeflateInv DeflInvTally DeflInvFbo DeflInvCore DeflInvMain
   BoundArith BoundTfb BoundInv BoundSlow BoundCore BoundCall
-  HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallBound HarnessFlush HarnessFlushFacts.
+  HarnessKit HarnessFacts HarnessSmallStages HarnessSmallFacts HarnessSmallBound HarnessFlushFacts.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec Require Import FlushStages FlushM BoundFlush.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Theorem flush1_post : forall d, 4 <= zlength d <= 2 ^ 20 -> Forall (fun b => 0 <= b < 256) d ->
@@ -106,10 +109,6 @@ Qed.
 
 Theorem flush2_entry_holds : flush2_entry_stmt.
 Proof. intros d Hn Hb. destruct (flush2_entry d Hn Hb) as (A & B & C & _). split; [exact A | split; [exact B | exact C]]. Qed.
-
-Corollary flush2_zr_rc : forall d, 4 <= zlength d <= 2 ^ 20 -> Forall (fun b => 0 <= b < 256) d ->
-  zr_rc (fl_r2 d) = Z_OK \/ zr_rc (fl_r2 d) = Z_STREAM_END.
-Proof. exact (flush2_zr_rc_of flush2_entry_holds). Qed.
 
 Theorem flush2_dcore : forall d, 4 <= zlength d <= 2 ^ 20 -> Forall (fun b => 0 <= b < 256) d ->
   dcore 32768 32768 65536 (zlength (zc_input (fl_zc2 d))) (zc_avail_out (fl_zc2 d)) (zs_total_out (zc_strm (fl_zc2 d))) (fl_ds2 d)

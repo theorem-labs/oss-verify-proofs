@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/A/AB1m.v at theorem-labs/oss-verify-proofs@6b32741d849a; the donor's startup_shape, which ab1m.py checked token for token against the donor checker's certificate run on fuzz_headamp.asan's own plan and hand-off states ((0, 0, Some startup_shape)); module paths changed *)
 (* Modified by Theorem Labs, 2026-11: made from A/AB1m.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the start-up nodes' CONFIG_RSEQ argument); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: [startup_cert] follows from A/AB1m.v's [run_cert] by
+   common/BudgetWit/AW/PlanTw_w.v, without a run of its own. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 (* Read from: fuzz_headamp.asan (reac-pw/fuzz_headamp asan) sha256 f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; unstripped twin sha256 b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -23,6 +26,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.BudgetWit.AW Require Import AB1h_
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.BudgetWit.AW Require Import YB1j_w.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.BudgetWit.AW Require Import AB1p_w AB1l_w AB05_w.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.BudgetWit.AW Require Import AB01r_w.
+From OSSVerify.Common.BudgetWit.AW Require PlanTw_w.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A Require AB1m.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Import ListNotations.
@@ -31,24 +36,26 @@ Open Scope Z_scope.
 Definition BFUEL : nat := 400000%nat.
 Definition KC0 : nat := 0%nat.
 Definition FUEL : nat := 3000%nat.
-Definition IT0 : itab := mk_itab_ranges TSEGS startup_plan_tfib_ranges.
+Definition IT0 : itab := AB1m.IT0.
 Lemma IT0_ok : itab_sound TSEGS IT0.
 Proof. apply mk_itab_ranges_sound. Qed.
 Definition hole_le_tfib (h1 h2 : nat) : bool := true.
 Definition startup_shape : shape :=
 (SCase (EVar 6) 10 (SAlt2 (SAlt2 (SHole 8) (SHole 9)) (SAlt2 (SHole 0) (SHole 1))) (SCase (EVar 6) 1802 (SAlt2 (SAlt2 (SHole 24) (SHole 25)) (SAlt2 (SHole 16) (SHole 17))) (SAlt2 (SHole 36) (SHole 32)))).
 (* THE CERTIFICATE OVER A FREE CONFIG_RSEQ FLAG.  The flag is [kb_rseq] of the run's own
-   kernel record, which [Run.valid_input] leaves free, so the plan term
-   [init_acs_of_g (rseq_z rs) TFIB] is open; [destruct] on the free boolean gives two closed
-   checks, one per flag.  The hand-off states, the band join state and the plan's variable
-   renumbering are [AB01r]'s, computed from the run in the build (the recorded [AB01_w.HS_tfib]
-   and [AB03_w.JS_tfib_band] were written against the released launch).  As
-   cgif/cgif_file_fuzzer's A/AB1m_w.v in this working copy. *)
+   kernel record, which [Run.valid_input] leaves free.  The run stands in A/AB1m.v ([run_cert]), at
+   this library's limit and for both flags.  Here nothing is run: the two computations, one per
+   flag, only show that this library's plan is A/'s plan written in this library's plan type
+   ([PlanTw_w.T]), and [PlanTw_w.check_twin] then turns [run_cert] into this certificate. *)
 Lemma startup_cert : forall rs : bool,
 check TSEGS IT0 TFIB NX0G YA02_w.LIMIT (rseq_z rs) (XNG TSEGS tfib_XN1) XE0 XB0 (HS_tfib_r (rseq_z rs)) hole_le_tfib KC0 BFUEL FUEL None
 (init_acs_of_g (rseq_z rs) TFIB) (startup_plan_tfib_r (rseq_z rs))
 = COk startup_shape.
-Proof. intros rs. destruct rs; vm_cast_no_check (@eq_refl cres (COk startup_shape)). Qed.
+Proof.
+intros rs. assert (E : startup_plan_tfib_r (rseq_z rs) = PlanTw_w.T (AB01r.startup_plan_tfib_r (rseq_z rs))) by
+(destruct rs; vm_compute; reflexivity).
+rewrite E. exact (PlanTw_w.check_twin _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (AB1m.run_cert rs)).
+Qed.
 #[local] Instance tfibcert_fx : YK11.FPState := YK11.fx0.
 Section a.
 Variable sp : word. Variable rdraw : EntryDraw. Variable brk0 mbase : word. Variable argv envp : list (list byte).

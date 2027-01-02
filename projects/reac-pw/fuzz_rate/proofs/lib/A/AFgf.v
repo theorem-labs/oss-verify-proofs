@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgf.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFgf.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in four places vm_compute brings the symbolic state to normal form between the
+   steps that change it. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -374,8 +376,10 @@ assert (EQ5 : EQS mem4 mem5).
 clear EQM.
 apply (st_ok_forget_reg En5 _ _ 5%bv 108) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 7%bv 109) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_forget_reg _ _ _ 17%bv 110) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 28%bv 111) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_facts_leb tfibsegs _ _ _ AFfw.F_R) in HS; [| vm_compute; reflexivity].
 cbn [ms_regs restrict] in HS.
 lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with AFfw.SS_R in HS end.
@@ -486,8 +490,10 @@ assert (EQ5 : EQS mem4 mem5).
 clear EQM.
 apply (st_ok_forget_reg En5 _ _ 5%bv 108) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 7%bv 109) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_forget_reg _ _ _ 17%bv 110) in HS; [| intros X; discriminate | vm_compute; reflexivity].
 apply (st_ok_forget_reg _ _ _ 28%bv 111) in HS; [| intros X; discriminate | vm_compute; reflexivity].
+lazymatch type of HS with st_ok _ _ ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS end.
 apply (st_ok_facts_leb tfibsegs _ _ _ AFfw.F_R) in HS; [| vm_compute; reflexivity].
 cbn [ms_regs restrict] in HS.
 lazymatch type of HS with st_ok _ ?E ?ss _ => set (En6 := E) in HS; change ss with AFfw.SS_R in HS end.

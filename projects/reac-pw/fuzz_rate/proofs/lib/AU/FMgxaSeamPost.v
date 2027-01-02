@@ -1,9 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPost.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 5 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamPost.table); names: record RT_IImgA -> . *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamPost.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* Step 3 of the evt -> SRr seam at musl vfprintf: GXA's post read as the harness's post, every
    piece of it except the final assembly (GxSeam does that).
 
-   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:203 vfprintf_snf_post)
+   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:209 vfprintf_snf_post)
      munch Wn m m'       every byte outside the window list Wn is the old one
                          (Wn = [(lo, sp); (Fp, Fp + 232); (CK, CK + 16); (D, D + dn)], each (lo, hi))
      wmono img_segs m m' every byte the old store could write is still writable
@@ -11,13 +12,16 @@
    `munrestrict (w_H W) mem m'` (lib/Reusable/YK04.v:20).  This file reads those two facts as
    the harness's frame (win_view_out), its presence post (win_present), the destination bytes
    (view_of_bytes_at) and ARU (aru_of_window, by FMupoison.ARU_frame, the U form of the harness's
-   frame law AR_frame_law, lib/Reusable/YG0d.v:440).  The machine-state shapes the assembly needs
+   frame law AR_frame_law, lib/Reusable/YG0d.v:450).  The machine-state shapes the assembly needs
    are frm0_mkFP and cfg_of_ms.
 
    Two facts about fm.asan's four segments (tfibsegs) are checked by vm_compute: a writable segment
    is readable (so a writable byte is a byte the harness can read), and every segment lies in
    [0x10000, 0x5f7000) (0x5f7000 = sym 0x35000 = GXA's GLOBALS_TOP on A_img, RT_IImgA.v:73). *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeamPost.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeamPost.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeamPost.v keeps its donor's comment text) is kept as lib/A/FMgxaSeamPost.v writes it. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -35,10 +39,10 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* the CJ tree's modules, named by their full paths (lib/Lib has modules of the same short names) *)
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Frame.
-Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.MState.
-Module CJFP := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.FP.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
 
 (* ---- fm.asan's segments ---- *)
 Lemma tfib_wr_rd : forall seg, In seg tfibsegs -> seg_writable seg = true -> seg_readable seg = true.

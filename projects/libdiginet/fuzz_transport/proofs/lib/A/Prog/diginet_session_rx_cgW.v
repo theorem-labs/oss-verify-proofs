@@ -13,7 +13,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YI16 YI5b Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import diginet_session_rx_cg SrxCut.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require SrxHead SrxParse SrxMac SrxDesk SrxLearn SrxSw
   SrxAnn SrxAck SrxData SrxLost SrxTick SrxRel SrxInv.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

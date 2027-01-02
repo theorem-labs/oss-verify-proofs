@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YA0e.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YA0e.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_qdisc. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader conjunct of fdchan; the vvar/vDSO pair in the reserved ledger; the CONFIG_RSEQ-symbolic auxiliary vector; the cs_ok bounds on the vvar/vDSO pair (every map free of the ledger; the pair above KHI)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -230,7 +231,7 @@ in_ivs (bv_unsigned a) (vm_noaccess (m_vmmaps model)) = false
 /\ page_in_ranges (page_base a) (m_vm_lazy model) = true) (a_maps cs);
 (* 75d69e00, THE BUDGET LINE -- the one no field-level screen finds, because the other
    half lives in the constructing file.  [a_totsz] is [img_hi A - img_lo A]
-   (YK09.v:2753 [init_acs_of_with]): a TIGHT expression over the IMAGE, not a huge
+   ([init_acs_of_with] of YK09.v): a TIGHT expression over the IMAGE, not a huge
    constant, and this unit has no [resx_bytes]/[n_resx] absorber (0 occurrences at
    every sha).  So once [co_res] carries the vvar/vDSO pair, a sum over [vm_reserved]
    grows by up to 20 pages (State.v:3847 [vdso_len_bounds], actual 24,576) against an

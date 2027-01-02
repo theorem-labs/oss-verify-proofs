@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas file_trace_exit and exit_code_77, which no proof uses, are taken out.
+   *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -432,20 +434,6 @@ Proof.
   unfold cfg_len, payload_of, cfg_calls in *. unfold cfg_len. destruct (Z.ltb_spec (zlength content) (6 + Z.land (znth content 0 + znth content 1 * 256) 32767)); [lia|].
   rewrite HN. reflexivity.
 Qed.
-
-Lemma file_trace_exit : forall content msg, zlength content < 67108864 ->
-  ~ zlength content < HDR_MIN -> ~ zlength content < HDR_MIN + Z.land (le16 content) 0x7fff ->
-  harness_exit (skipn (Z.to_nat (6 + Z.land (le16 content) 0x7fff)) content) = Some msg ->
-  file_trace content = mkCT 2 msg AEF_EXIT.
-Proof.
-  intros content msg Hb H1 H2 HS. unfold file_trace, HDR_MIN, le16 in *.
-  destruct (Z.leb_spec 67108864 (zlength content)); [lia|]. destruct (Z.ltb_spec (zlength content) 6); [lia|].
-  unfold cfg_len, payload_of, cfg_calls in *. unfold cfg_len. destruct (Z.ltb_spec (zlength content) (6 + Z.land (znth content 0 + znth content 1 * 256) 32767)); [lia|].
-  rewrite HS. reflexivity.
-Qed.
-
-Lemma exit_code_77 : exit_code AEF_EXIT = Z_to_bv 64 AEF_EXIT.
-Proof. apply bv_eq. vm_compute. reflexivity. Qed.
 
 Lemma main_model_E : forall argv, Forall (fun a => zlength a < 2^32) argv ->
   (forall msg, ctrace_of argv fs true = mkCT 2 msg AEF_EXIT -> compat sel true -> X (tr0 ++ evw 2 msg ++ [ExitEv (Z_to_bv 64 AEF_EXIT) fs])) ->

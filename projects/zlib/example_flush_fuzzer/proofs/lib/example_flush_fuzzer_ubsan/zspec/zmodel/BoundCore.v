@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2027-01: the lemma HF5, which no proof uses, is taken out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.example_flush_fuzzer_ubsan.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   DeflateInvHash DeflateInvKeep OverlayFBS OverlayRace OverlayFlush DeflRoom SendModel
@@ -116,8 +117,6 @@ Section CORE.
   Local Notation Aof := (Aof IN0).
 
   Lemma HF16 : 0 <= flush < 16.
-  Proof. destruct HFL as [-> | ->]; unfold Z_NO_FLUSH, Z_FINISH; lia. Qed.
-  Lemma HF5 : flush <= 5.
   Proof. destruct HFL as [-> | ->]; unfold Z_NO_FLUSH, Z_FINISH; lia. Qed.
 
   Definition CFGX (s : deflate_state) : Prop :=

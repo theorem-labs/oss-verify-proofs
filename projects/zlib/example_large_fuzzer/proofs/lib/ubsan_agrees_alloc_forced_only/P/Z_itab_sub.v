@@ -1,3 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2027-01: the licence lines above are added from the deleted file
+   projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Z_itab_sub.v,
+   SHA-256 c7c3a4349f815673decff3603775a6de7691fcc88811a428fa90b75e5b4b96e8, with the same code but for load lines and
+   folder names. *)
 (* [comment removed for export] *)
 
 

@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image B (asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43; relocated from pin f8f98a95bc52 by alreloc c4338d099cfb8025): the facts
    an interceptor walk over ARcf reads at its entry, shared by the malloc walk (WrapMallocBCall.v) and the free walk.
-   From acall_pre_cf (YG0dcf.v:221-250) and TfibSyms B alone: the entry registers, stack bounds and frame chain; the
+   From acall_pre_cf (YG0dcf.v:223-252) and TfibSyms B alone: the entry registers, stack bounds and frame chain; the
    layout zones (YFgn.v:125-200 LYB / LYD / stack_ivs, cgif's ARm site file, restated over layout_ok and img_cover);
    at an environment E0 whose atoms 2, 32, 33 are sp, T and C (the seed environments of YFgn.v:41-43 / WrapMallocBSeed.v):
    the seed's writable windows (YFgn.v:201-265) and the zones of YFgn.SKEL_TAIL's regions (YFgn.v:337-386, without
@@ -41,7 +43,7 @@ Hypothesis PRE : acall_pre_cf tfibsegs B ly S Hp W regs0 mem0 md0 ch.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let T : Z := ly_T ly.
 Let SB : Z := ly_space ly.
-(* The entry facts, from acall_pre_cf (YG0dcf.v:221-250) and TfibSyms. *)
+(* The entry facts, from acall_pre_cf (YG0dcf.v:223-252) and TfibSyms. *)
 Lemma LY : layout_ok ly. Proof. exact (amc_layout _ _ _ _ _ (proj1 (proj1 PRE))). Qed.
 Lemma IMG : img_cover ly. Proof. destruct PRE as ((_ & LED & _) & _). exact (img_cover_of_ledger_cf ly S md0 LED). Qed.
 Lemma Hra : YK0s.ret_ok (getr regs0 1). Proof. destruct PRE as (_ & H & _). exact H. Qed.

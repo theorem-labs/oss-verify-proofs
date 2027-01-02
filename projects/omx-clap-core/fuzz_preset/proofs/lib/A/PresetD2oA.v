@@ -77,6 +77,7 @@
        F_<f> (their pj_parse / pj_get / pj_get_str are not callees of LLVMFuzzerTestOneInput on #102), the run's data
        words DW and npj, and their bound (the kit's batch: clause 4a / 4b). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)). *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -140,7 +141,7 @@ TFIB_T.
       arm at once (an input whose argv is not [a0; p], or whose p is not in the file system, needs no room: the
       premise is then vacuous); TFIB_T_room_A is its argv = [a0; p], file-present arm. Both are proved in
       PresetD2oAPf.v from the same parts, through the driver walk stated over a premise NR (CwD1pA's
-      tfib_drv_main_A) and a Theorem Labs lane's tfib_srealizesX_NR_A_holds (lib/A/PresetD1qNRA.v:82); TFIB_T_of_partsXF_A
+      tfib_drv_main_A) and a Theorem Labs lane's tfib_srealizesX_NR_A_holds (lib/A/PresetD1qNRA.v:86); TFIB_T_of_partsXF_A
       is the instance at the no-refusal NR and does not change. *)
 (* init_config reads the FP state at the start-up one, as PresetTFIB.v's TFIB_T does *)
 #[local] Existing Instance YK11.fx0.

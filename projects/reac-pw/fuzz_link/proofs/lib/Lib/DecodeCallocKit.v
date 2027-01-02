@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments; its first line is now the comment for
+   machine-generated data. *)
 (* libreac/fuzz_decode: the image-independent half of lib/A/DecodeCalloc.v, lib/A/DecodeCallocRt.v and
    lib/A/DecodeCallocTbl.v, moved verbatim (owner ruling a Theorem Labs lane 01:47Z).  The three source headers follow; the image
    tables they describe stay in lib/A/DecodeCalloc{,Rt,Tbl}.v (image A) and lib/B/DecodeCalloc{,Rt,Tbl}.v (image B).
@@ -35,7 +38,7 @@
    lib/A/AB1v.v's [tfibsegs] / [decodesegsB0], and the Allocate contract the walk consumes is
    M1 (lib/Reusable/YGAlloc.v, the by-path copy of AllocG.v) at this image's Allocate pc, allocator instance and
    out-of-memory byte, with the call site's a2 = 8, a4 = 1 and a5 = 0.  The call
-   rule is instantiated at this unit's own walk layer: YCbq.v:349 ajournal and YCbq.v:823 acall_kept, with the
+   rule is instantiated at this unit's own walk layer: YCbq.v:350 ajournal and YCbq.v:824 acall_kept, with the
    meter YC5d.v:17-20 ameter_ops left as the parameter [MT] that cgif's own rule carries (cgif instantiates it at
    ameter_triv, YCbp.v:17).
 
@@ -391,7 +394,7 @@ End s.
 (* ============================================================================================================
    The facts the image settles.  [img_cell segs a n v]: the image's own bytes at [a, a + n) are v, little-endian
    ([mbyte] of the empty memory is [seg_rom], the loaded segment's byte).  Each is decided by [vm_compute] against the
-   image module, through YCbq.v:2452 val_mem_of_rdword.  The four cells are the static ones the contracts and the
+   image module, through YCbq.v:2453 val_mem_of_rdword.  The four cells are the static ones the contracts and the
    walk read through: the GOT slot UnwindFast loads PageSizeCached's address from (premise [got_ps] of
    [unwind_specP]), the GOT slot and the variable asan_calloc loads the fill's target from (the pc of
    [zero_fill_specP]), and the GOT slot the interceptor loads common_flags_dont_use's address from (the byte at

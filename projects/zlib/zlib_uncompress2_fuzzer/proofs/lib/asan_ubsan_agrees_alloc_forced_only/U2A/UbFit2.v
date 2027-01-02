@@ -1,6 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/U2A/UbFit2.v, SHA-256
+   3193f70ad1bbe97893d34dd745b425e1c9b10cc46a1a07337e7a84aee8eda6d8; loads name the new library's files; tactic settings
+   that came from other files are Local lines. *)
+(* Modified by Theorem Labs, 2026-12: one lemma that nothing uses left out. *)
 From Stdlib Require Import ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -25,21 +30,12 @@ Proof.
   rewrite <- Z.lxor_assoc, Z.lxor_nilpotent, Z.lxor_0_l in E. lia.
 Qed.
 
-Lemma land1_even : forall x, x mod 2 = 0 -> Z.land x 1 = 0.
-Proof. intros x H. change 1 with (Z.ones 1). rewrite Z.land_ones by lia. exact H. Qed.
-
 Lemma zext32_shift31 : forall x, 0 <= x < 4294967296 ->
   Z.shiftr (Z.shiftl x 32 mod 18446744073709551616) 31 = 2 * x.
 Proof.
   intros x Hx. rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by lia.
   rewrite Z.mod_small by (change (2 ^ 32) with 4294967296; lia).
   change (2 ^ 32) with (2 * 2 ^ 31). rewrite Z.mul_assoc, Z.div_mul by lia. lia.
-Qed.
-
-Lemma srliw30_small : forall x, 0 <= x < 1073741824 -> bv_swrap 32 (Z.shiftr (bv_wrap 32 x) 30) = 0.
-Proof.
-  intros x Hx. replace (bv_wrap 32 x) with x by (unfold bv_wrap, bv_modulus; change (2 ^ Z.of_N 32) with 4294967296; rewrite Z.mod_small by lia; reflexivity).
-  rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 30) with 1073741824. rewrite Z.div_small by lia. reflexivity.
 Qed.
 
 Lemma fub_land7 : forall x, Z.land x 7 = x mod 8.

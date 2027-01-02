@@ -7,6 +7,7 @@
    is a Lemma; the slot is the core's G form (lib/A/ACfn.v at G := lib/A/TransportG.v G_HARNESS, lib/A/AD1q.v with
    G_HULL); module paths and names changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's [entry_launch_ok_va] fact; the run ceiling at the allocation limit, RunCeilOf's third argument). *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions commands are gone; they only printed lists. *)
 (* The closing side of fuzz_transport's two ASan statements of image A (rule 24: no function proved; this file is
    assembly).
 
@@ -920,11 +921,7 @@ Theorem transport_asan_halts_of_parts : TSt.asan_halts.
 Proof. exact (AsanTop.transport_asan_halts_of_tfib transport_TFIB). Qed.
 End close.
 
-(* After the Section, each conclusion is a function of the hypotheses it uses; Print Assumptions lists what it rests
-   on, which must be only the axioms toolchain/allowed-axioms.txt allows. *)
+(* After the Section, each conclusion is a function of the hypotheses it uses. *)
 About transport_TFIB.
-Print Assumptions transport_TFIB.
 About transport_asan_agrees_of_parts.
-Print Assumptions transport_asan_agrees_of_parts.
 About transport_asan_halts_of_parts.
-Print Assumptions transport_asan_halts_of_parts.

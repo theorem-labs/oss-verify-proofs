@@ -1,15 +1,79 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_ubsan_agrees_alloc_forced_only/BothW/ATsafeAlloc.v, SHA-256
+   8334bdcc89e13ccdf8c68ceb0d4843bf32c79248121aa9d57ed8b53e5186ba3b; loads name the new library's files; tactic settings
+   that came from other files are Local lines; a Proof using line keeps the premises of some lemmas as they were; names
+   the joined files without a walk for the modules that stand there now; names of files that are joined now; comments
+   added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: lemmas, definitions and tactics that nothing uses left out; loads and names of
+   other files brought up to date; comments reworded. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import PropExec MState ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require Import AcctCore ExecF ITreeA ModelX MmXfer NodesA.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import BackingAlgebra.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree AsanCtrl AsanCtrlProps AsanEmbed AsanInv AsanTotalCore AsanNodeSem AsanTotal.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import AProto ATsafeCore ATsafeEv.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import LiaTuning.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_MStateAndPropExec.
+Import MachineSteps_MStateAndPropExec.PropExec.
+Import MachineSteps_MStateAndPropExec.MState.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes
+  Decode.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require AcctCore
+  StepFAndExecF ITreeA.
+Import AcctCore StepFAndExecF.ExecF ITreeA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require
+  AsanMachineSteps_MmapAnswers.
+Import AsanMachineSteps_MmapAnswers.ModelX.
+Import AsanMachineSteps_MmapAnswers.MmXfer.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require NodesAAndSysStepF.
+Import NodesAAndSysStepF.NodesA.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require
+  BackingAlgebraAnd2More.
+Import BackingAlgebraAnd2More.BackingAlgebra.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require STree AsanCtrl
+  AsanCtrlProps AsanEmbed AsanInvAnd3More AsanTotal.
+Import STree OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Spec.AsanCtrl
+  AsanCtrlProps AsanEmbed AsanInvAnd3More.AsanInv AsanInvAnd3More.AsanTotalCore AsanInvAnd3More.AsanNodeSem AsanTotal.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require
+  AProtoAnd2More.
+Import AProtoAnd2More.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ck Require C8_Iface.
+Import C8_Iface.AProto.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.BothW Require Import
+  ATsafeCore.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AsanW Require Import ATsafeEv.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this file had from the files that it loads *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require LiaTuning ZifyLit.
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib Require ZArithSel.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac
+  MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.transport_chunks segs m a bs ::= Tac.transport_chunks_of_tac segs m a bs.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require
+  MachineSteps_FastStepsAndStepDiet MachineStepsAndNumberGoals.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require ZifyLit.
+Local Ltac ZifyLit.zify_pre_extra ::= STRW_memsetAndRunDraw.RunDraw.atop_facts.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -24,9 +88,6 @@ Definition MOK (mo : Model) : Prop :=
   /\ seps (vm_maps (m_vmmaps mo))
   /\ Forall (entry_ok ATOP) (vm_maps (m_vmmaps mo))
   /\ alloc_top (m_vmmaps mo) = ATOP.
-
-Lemma MOK_nonlazy : forall mo, MOK mo -> nonlazy_bytes mo = vm_backing_used mo.
-Proof. intros mo (M1 & _). symmetry. apply vm_backing_used_canon. exact M1. Qed.
 
 Lemma map_contains_true : forall l (a n : word),
   map_contains l a n = true -> exists e, In e l /\ B e <= bv_unsigned a /\ bv_unsigned a + bv_unsigned n <= B e + S e.
@@ -411,17 +472,6 @@ Proof.
   - unfold mmap_fixed_rw_span_next. cbn [vm_noaccess]. rewrite ?Ua, ?Un. reflexivity.
 Qed.
 
-Lemma fp_ok_mono2 : forall lz lz' (A A' : alw),
-  (forall p, page_in_ranges p lz' = true -> page_in_ranges p lz = true \/ A' p) ->
-  alw_le A A' ->
-  fp_le (fp_ok lz A) (fp_ok lz' A').
-Proof.
-  intros lz lz' A A' SUB LE b j H k Hk Hb.
-  destruct (H k Hk Hb) as [NL | AL].
-  - destruct (page_in_ranges (page_base_of (b + Z.of_nat k)) lz') eqn:E; [|left; exact E]. destruct (SUB _ E) as [E'|HA]; [congruence| right; exact HA].
-  - right. apply LE, AL.
-Qed.
-
 Lemma page_in_ranges_app : forall p l1 l2, page_in_ranges p (l1 ++ l2) = page_in_ranges p l1 || page_in_ranges p l2.
 Proof. intros. unfold page_in_ranges. apply existsb_app. Qed.
 
@@ -481,23 +531,26 @@ Proof.
 Qed.
 
 Lemma mmap_len_lit : forall len, 0 < len < 2^63 -> len mod 4096 = 0 -> page_round_up_Z (bv_unsigned (Z_to_bv 64 len)) = len.
-Proof. intros len H1 H2. rewrite mmap_len_eq by lia. apply mmap_len_id; lia. Qed.
+Proof using rc NMAX. intros len H1 H2. rewrite mmap_len_eq by lia. apply mmap_len_id; lia. Qed.
 
 Lemma shad_div8 : forall a, shad a = 2147450880 + a / 8.
-Proof. intros. unfold shad, ASHOFF. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
+Proof using rc NMAX. intros. unfold shad, ASHOFF. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
 Lemma shlen_div8 : forall l, shlen l = l / 8.
-Proof. intros. unfold shlen. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
+Proof using rc NMAX. intros. unfold shlen. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
 Lemma shad_bounds : forall a, 0 <= a <= 2^47 -> 2147450880 <= shad a <= 2147450880 + 2^44.
-Proof.
+Proof using rc NMAX.
   intros a Ha. rewrite shad_div8. pose proof (Z.div_pos a 8 ltac:(lia) ltac:(lia)).
   pose proof (Z.div_le_mono a (2^47) 8 ltac:(lia) ltac:(lia)). change (2^47/8) with (2^44) in H0. lia.
 Qed.
 Lemma shlen_bounds : forall l, 0 <= l -> 0 <= shlen l <= l.
-Proof. intros l Hl. rewrite shlen_div8. pose proof (Z.div_pos l 8 ltac:(lia) ltac:(lia)). pose proof (Z.div_le_upper_bound l 8 l ltac:(lia) ltac:(lia)). lia. Qed.
+Proof using rc NMAX.
+  intros l Hl. rewrite shlen_div8. pose proof (Z.div_pos l 8 ltac:(lia) ltac:(lia)). pose proof (Z.div_le_upper_bound l
+    8 l ltac:(lia) ltac:(lia)). lia. Qed.
 Lemma shad_le_mono : forall a b, a <= b -> shad a <= shad b.
-Proof. intros. unfold shad. rewrite !Z.shiftr_div_pow2 by lia. apply Z.add_le_mono_l. apply Z.div_le_mono; lia. Qed.
+Proof using rc NMAX.
+  intros. unfold shad. rewrite !Z.shiftr_div_pow2 by lia. apply Z.add_le_mono_l. apply Z.div_le_mono; lia. Qed.
 Lemma shad_plus : forall a n, a mod 8 = 0 -> shad (a + n) = shad a + Z.shiftr n 3.
-Proof.
+Proof using rc NMAX.
   intros a n Ha. unfold shad. rewrite !Z.shiftr_div_pow2 by lia. change (2^3) with 8.
   pose proof (Z.div_mod a 8 ltac:(lia)). rewrite Ha, Z.add_0_r in H.
   rewrite H at 1. rewrite Z.mul_comm, Z.div_add_l by lia. lia.
@@ -587,14 +640,14 @@ Proof.
 Qed.
 
 Lemma page_base_of_self : forall p : word, bv_unsigned p mod 4096 = 0 -> page_base_of (bv_unsigned p) = p.
-Proof.
+Proof using rc NMAX.
   intros p Hp. unfold page_base_of, page_size.
   replace (bv_unsigned p / 4096 * 4096) with (bv_unsigned p) by (pose proof (Z.div_mod (bv_unsigned p) 4096 ltac:(lia)); lia).
   apply Z_to_bv_bv_unsigned.
 Qed.
 
 Lemma page_base_of_page : forall y, page_base_of (bv_unsigned (page_base_of y)) = page_base_of y.
-Proof. intros. apply page_base_of_self. apply page_base_of_aligned. Qed.
+Proof using rc NMAX. intros. apply page_base_of_self. apply page_base_of_aligned. Qed.
 
 Lemma fp_ok_mono3 : forall lz lz' (A A' : alw),
   (forall y, page_in_ranges (page_base_of y) lz' = true -> page_in_ranges (page_base_of y) lz = true \/ A' (page_base_of y)) ->
@@ -671,7 +724,7 @@ Proof.
 Qed.
 
 Lemma shad8 : forall a len, a mod 4096 = 0 -> shad (a + len) = shad a + shlen len.
-Proof.
+Proof using rc NMAX.
   intros a len Ha. unfold shlen. apply shad_plus. replace a with (a / 4096 * 512 * 8); [apply Z_mod_mult|].
   pose proof (Z.div_mod a 4096 ltac:(lia)). lia.
 Qed.
@@ -769,7 +822,9 @@ Proof.
 Qed.
 
 Lemma gcost_nonneg : forall ga, Forall (fun l => 0 <= l) ga -> 0 <= gcost ga.
-Proof. induction ga as [|l ga IH]; intros H; cbn; [lia|]. apply Forall_cons_iff in H as [H1 H2]. pose proof (pcost_nonneg l H1). specialize (IH H2). lia. Qed.
+Proof using rc NMAX.
+  induction ga as [|l ga IH]; intros H; cbn; [lia|]. apply Forall_cons_iff in H as [H1 H2]. pose proof (pcost_nonneg l
+    H1). specialize (IH H2). lia. Qed.
 
 Definition KPOST {R} (RP : list (Z * Z) -> R -> Prop) (Post : R -> Model -> Prop) (G : list (Z * Z)) (KCAP : Z) : postT (exc R) :=
   EQ (fun r RNG' A' mo' => exists G' b' k', RP G' r /\ Post r mo' /\ KI b' G' A' k' mo' /\ k' <= KCAP /\ incl G G' /\ RNG' = fp_ok (m_vm_lazy mo') A').
@@ -792,7 +847,8 @@ Proof.
     + eapply KI_acct_ok; [exact HK| lia].
     + cbn in HT, HE. exists G, b, k. split; [exact HE|]. split; [exact HT|]. split; [exact HK|]. split; [lia|]. split; [apply incl_refl| reflexivity].
   - cbn [atotal] in HT. destruct HT as [Hok HT]. pose proof (gcost_nonneg ga Hga) as GC0.
-    assert (HAT : atop_ok ATOP) by (unfold atop_ok, AsanInv.ACEIL, AsanInv.ATOP_MAX; atop_facts; lia).
+    assert (HAT : atop_ok ATOP) by (unfold atop_ok, AsanInvAnd3More.AsanInv.ACEIL, AsanInvAnd3More.AsanInv.ATOP_MAX;
+      atop_facts; lia).
     pose proof (asan_node_sound ATOP HAT e mo Hok) as (n & d & En & Hans & _ & _).
     pose proof HK as (M & Hb & HN & HAB & HGA & HBU & Hk0).
     destruct e as [t0|b0|a len prot flags|a len|a l p|w]; cbn [aok] in Hok; try contradiction.
@@ -861,7 +917,7 @@ Proof.
            ++ exact HKC.
     +
       (* aok's AMunmap arm carries AMI's seps and entry_ok (linux-process-semantics' maps_subtract munmap,
-         Spec/AsanNodeSem); nothing here reads them (the source proofs' own second hunk) *)
+         Spec/AsanInvAnd3More.AsanNodeSem); nothing here reads them *)
       destruct Hok as (Hlen & Ha & Haal & Hce & Hmh & _ & _). cbn [aev_node] in En. injection En as <- <-.
       cbn [evq] in HE.
       rewrite aembed_vis. cbn [aev_tree]. apply TS_event.

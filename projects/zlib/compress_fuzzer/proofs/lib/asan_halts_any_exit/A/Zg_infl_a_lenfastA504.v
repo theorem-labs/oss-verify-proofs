@@ -1,11 +1,12 @@
-(* Ported from the 1.3.1 proof onto the 1.4 inflate keystone: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+(* Part of the walks through zlib 1.4's inflate and inflate_table in the build with ASan. *)
                                                   
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
-(* reloc_lits: moved to the unpatched link (asan) *)
 
 (* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast caller proof. *)
+(* Modified by Theorem Labs, 2027-01: the faster step tactics of Lib/WalkMem.v are loaded; comments are brought up to
+   date. *)
 From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -24,6 +25,7 @@ Require Import OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A.Z
 Require Import OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A.Zg_infl_t_kitA.
 Require Import OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A.Zg_infl_iface504A.
 Require Import OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A.Zg_infl_k504A.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib Require Import asan_halts_any_exit.Lib.WalkMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.
