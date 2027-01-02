@@ -2,7 +2,8 @@
 # read together, where the base's tools do not know the new facts' shape and so read no proof at all.  For that
 # change alone, the change's own tools lint it, plan every part of it and check it (.github/workflows/pr.yml).  A
 # change may not name itself for that: this file does, and it is read from the base, so setting it is its own
-# pull request.
+# pull request.  On theorem-labs/oss-verify-proofs the base that holds a pin is the commit directly below a
+# release, and the pin counts for that release alone (workflow_steps/release_base.py).
 #
 # `digest` is the SHA-256 of `git ls-tree -r <commit> -- tools theories`, with the line of this file left out (its
 # own content is what the digest would otherwise have to predict), followed by `git check-attr` over those paths for
@@ -13,7 +14,7 @@
 # the lint, the plan and the check that follow.  An empty digest pins nothing, and then no change takes its own
 # tools.
 #
-# Three more keys, written only by the pull request that sets the pin and empty or absent otherwise, defer one
+# Three more keys, written only where the pin is set and empty or absent otherwise, defer one
 # tree's proof check to a check outside pr.yml, when a check of every part of that tree does not fit in a merge
 # queue group's 325 minutes (a release line's join; a change that re-keys every part of the corpus): `check:
 # deferred`; `tree`, the SHA-256 of `git ls-tree -r <commit>` with the line of this file left out, so the whole
@@ -22,18 +23,17 @@
 # corpus check table, dev/stream/data/corpus-checks.tsv (theorem-labs/oss-verify-proofs, whose release cut removes
 # dev/stream/ and which has no merge queue), a deferred pin with a check_of_record line defers on that line: pr.yml
 # plans every part and runs no check job, and release-check.yml plans nothing for the push of that tree. A change to
-# the pin alone does not require a code owner's approval. Where the tree lists the table (the internal repository),
-# that line is for people: a check of record written as prose is not a check of record (the
-# stream lead, 2026-11-07, on how internal verdicts are read), so the deferral holds only where that check's own rows
-# are in the table at the base: a `pass` row for each part pr.yml plans to check, at the key the
+# the pin alone does not require a code owner's approval: it counts only in a release, whose branch the publisher
+# App alone moves and whose commits meet the rule of workflow_steps/release_base.py. Where the tree lists the
+# table (the internal repository), that line is for people: a check of record written as prose is not a check of record
+# (the stream lead, 2026-11-07, on how internal verdicts are read), so the deferral holds only where that check's own
+# rows are in the table at the base: a `pass` row for each part pr.yml plans to check, at the key the
 # part has in that tree, among the rows after those the table held at the merge of internal pull request #2636, the
 # change that added the corpus_rows job, which recomputed each of them before it merged (pr.yml's elsewhere step).
 # So the rows land first, in this pull request or before it.  A pinned tree whose plan has a part with no such row
 # (no row, a row from before that job, another key, a counterexamples or findings part) is checked as any other tree
 # is.  Where the rows hold, pr.yml plans every part, runs lint, the tests and the controls, and no check job, and
-# required passes with "checks not run here" and names those rows' runs.  release-check.yml plans nothing for the
-# push of that tree when pr.yml's merge queue runs passed each of its commits, which held the tree to those rows or
-# checked it; else it plans that push as any other.  The tree alone
+# required passes with "checks not run here" and names those rows' runs.  The tree alone
 # says which change that is, whichever tools judge it (`digest`, above, or the base's): what a deferral turns off is
 # the check jobs, not the rules that judge the tree.  Any other tree is judged and checked as usual, and with the
 # pinned tools it fails pr.yml's plan; but a merge queue group at another tree, whose tools/ and theories/ are the
@@ -44,4 +44,7 @@
 # It is one-shot: the pull request after the pinned one empties it again.
 schema: oss-fuzz-theorems/migration-pin/1
 digest: ''
-tree: ''
+tree: '5759a5e59a520d66a05e6ea80e4b1c582003e1671f0a7b4c4498335e58390c1a'
+check: deferred
+check_of_record: 'the record 4c09b9226bdc4a330b5797dd2a17bc9c259779aa13443b2396aec94024e67de5 of the checks of release 2027.1.0, made by platform-release run 53273058275'
+pull_request: 'release 2027.1.0, branch release/v2027.1.0-53273058275'
