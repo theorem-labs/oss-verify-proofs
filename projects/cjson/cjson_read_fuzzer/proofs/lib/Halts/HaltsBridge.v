@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: made from projects/fast_float/from_chars/proofs/lib/Common/RealizesHalts.v at commit c395a1e0dfa (its whole content bar the abort section: refusal_decided_classic, decided_from_classic, the two cfg-monotonicity lemmas, exits_in, kill_free and their closure lemmas, realizes_cfg_must_exit_in and the three corollaries), with [realizes_cfg segs cfg] replaced throughout by skcms/iccprofile_info's Info.ShapeAlg.realizes, whose node relation is pinned to Info.ShapeAlg.CFG, and with the image premise taken as Info.ProofInfoPlan.realizes_spec_stmt rather than from_chars's image_realizes_cfg_e. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/fast_float/from_chars/proofs/lib/Common/RealizesHalts.v at commit theorem-labs/oss-verify-proofs@c5665593c2d8 (its whole content bar the abort section: refusal_decided_classic, decided_from_classic, the two cfg-monotonicity lemmas, exits_in, kill_free and their closure lemmas, realizes_cfg_must_exit_in and the three corollaries), with [realizes_cfg segs cfg] replaced throughout by skcms/iccprofile_info's Info.ShapeAlg.realizes, whose node relation is pinned to Info.ShapeAlg.CFG, and with the image premise taken as Info.ProofInfoPlan.realizes_spec_stmt rather than from_chars's image_realizes_cfg_e. *)
+(* Modified by Theorem Labs, 2026-11: for LPS 727298f3, the walk induction names the read-only-backing premise (sys_rob), the bridge lifts the walk to the run's segments (RomStable.run_init) for an image with no vDSO, the launch facts are read from valid_entry, and the cited source commit is named by its public id; of that whole content, HaltsBridge.v does not hold must_exit_in_scfg_mono_classic, realizes_cfg_must_exit_in_le, spec_exits_in, no_kill_kill_free, must_exit_in_scfg_of_realizes, halts_allowed_of_realizes, halts_allowed_forced_only_of_realizes and halts_allowed_scfg_of_realizes: its must_exit_of_realizes_spec applies must_exit_in_at_cfg_mono_classic and realizes_must_exit_in directly, its exits_in_spec and kill_free_spec state exits_in and kill_free for this target's spec, and its halts_of_realizes_spec is the one halting theorem, at forced_only_cfg with budgets; every comment of the public RealizesHalts.v after its licence lines reads [comment removed for export], so the comments of HaltsBridge.v are its own. *)
 (* Modified by gabelogan195, 2026-11: made from projects/skcms/iccprofile_info/proofs/lib/Halts/HaltsBridge.v at commit f92feaf8b7 (lines 4-140: the doc comment, the import block, the classical refusal lemmas, exits_in, kill_free and their closure lemmas, the walk realizes_must_exit_in, exits_in_spec and kill_free_spec), with skcms's Info.ShapeAlg.realizes and Info.ShapeAlg.CFG replaced by cjson/cjson_read_fuzzer's ShapeAlg.realizes and its node relation's Lib.Cfg.ACFG, the imports naming this harness's ShapeAlg, ShapeSpec, Lib.Cfg and Halts.SpecHalts, the doc comment's first sentence restated for an initial configuration, and without the PropExec.fp0 instance; skcms's must_exit_of_realizes_spec and halts_of_realizes_spec are replaced by must_exit_of_realizes_init, which takes the realization of the initial configuration that this harness's Glue.Top04 proves. *)
+(* Modified by Theorem Labs, 2027-01: ported to LPS c0dd863a in the way that projects/skcms/iccprofile_info/proofs/lib/Halts/HaltsBridge.v was: the walk induction names the read-only-backing premise (sys_rob), and must_exit_of_realizes_init takes the premise that the image has no vDSO and lifts the realization to the run's segments with this tree's RomStable.run_init. *)
 (** From a [realizes] fact about an initial configuration to the
     [must_exit_in_scfg] fact a halting statement asks for.
 
@@ -19,6 +21,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib Require Import ShapeAlg ShapeSpec.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.Lib Require Import Cfg.
+From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib Require RomStable.
 From OSSVerify.Proofs.cjson.cjson_read_fuzzer.lib.Halts Require Import SpecHalts.
 
 Import ListNotations.
@@ -101,7 +104,7 @@ Theorem realizes_must_exit_in : forall c T,
   must_exit_in_at_cfg ACFG segs S c.
 Proof.
   intros c T H;
-    induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c T T' H IH Heq];
+    induction H as [c I evs nx T i0 Hnode Hrob Hcont IH | c Hh | c T T' H IH Heq];
     intros Hnone HE HK.
   - destruct Hnode as [Hcomp Hsound].
     apply must_exit_in_at_cfg_running.
@@ -145,16 +148,23 @@ Qed.
     The realization is judged under [ACFG], where only the memory family is
     never refused without cause; the halting statements judge runs under
     [forced_only_cfg], which refuses less, so every step the latter admits
-    the former admits too, and the walk carries over. *)
+    the former admits too, and the walk carries over.
+
+    The run reads the image against [run_segments segs inp sp mbase] and starts
+    over that list, so [RomStable.run_init] first lifts the realization to it.
+    Its premise, that the image has no vDSO, is proved in [HaltsTops] at each
+    image. *)
 Theorem must_exit_of_realizes_init : forall segs pc ph lim sp brk mbase rnd inp,
+  vdso_image segs = None ->
   realizes segs (init_config segs pc ph sp brk mbase rnd lim inp) (spec (in_argv inp) (in_fs inp)) ->
   must_exit_in_scfg forced_only_cfg HALT_CODES (mkImage segs pc ph) lim (mkEntry sp brk mbase rnd) inp.
 Proof.
-  intros segs pc ph lim sp brk mbase rnd inp HR.
+  intros segs pc ph lim sp brk mbase rnd inp Hvi HR.
   cbn [must_exit_in_scfg].
-  apply (must_exit_in_at_cfg_mono_classic forced_only_cfg ACFG segs HALT_CODES _
+  apply (must_exit_in_at_cfg_mono_classic forced_only_cfg ACFG (run_segments segs inp sp mbase) HALT_CODES _
            (forced_only_cfg_least ACFG)).
-  apply (realizes_must_exit_in segs HALT_CODES _ (spec (in_argv inp) (in_fs inp)) HR).
+  apply (realizes_must_exit_in (run_segments segs inp sp mbase) HALT_CODES _ (spec (in_argv inp) (in_fs inp))
+           (RomStable.run_init segs inp sp mbase pc ph brk rnd lim _ Hvi HR)).
   - cbn [init_config cfg_model]. reflexivity.
   - exact (exits_in_spec (in_argv inp) (in_fs inp)).
   - exact (kill_free_spec (in_argv inp) (in_fs inp)).

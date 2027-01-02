@@ -199,11 +199,15 @@ proofs:
   modified: each changed file carries one line under its licence header saying so
   sources:
   - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
-    of the fuzz target simdjson/fuzz_dump (projects/simdjson/fuzz_dump/proofs/)'
+    of each of these fuzz targets: fast_float/from_chars (projects/fast_float/from_chars/proofs/), simdjson/fuzz_dump
+    (projects/simdjson/fuzz_dump/proofs/) and skcms/iccprofile_info (projects/skcms/iccprofile_info/proofs/)'
   - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
     double-conversion/string_to_double_fuzzer (projects/double-conversion/string_to_double_fuzzer/proofs/),
     leptonica/pix1_fuzzer (projects/leptonica/pix1_fuzzer/proofs/) and openssl/hashtable
     (projects/openssl/hashtable/proofs/)'
+  written_here:
+  - plain_halts
+  - ubsan_halts
 flags:
   note: as written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends
     -O3 -DNDEBUG), see the pin and recipes.sh
