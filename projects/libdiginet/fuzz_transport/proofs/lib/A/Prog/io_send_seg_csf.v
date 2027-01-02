@@ -5,13 +5,17 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_sites.v, with its module paths and module names changed; 818 of its 926 lines of code are new or changed and 345 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 1878 of its 1989 lines of code are new or changed and 815 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/io_send_seg_tail.v, with its module names changed; 388 of its 483 lines of code are new or changed and 1894 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* io_send_seg_csf: the call of check_sent_frame in the image-A walk of io_send (fuzz_transport.asan e89be137db17,
    entry 0x82d60 = TImgA.v ti_io_send timg_A; the statement is lib/A/Prog/io_send_cg.v
    transport_io_send_cg_holds_stmt), from the join 0x83074 = transport_text + IOS_AT 0x314 to the cut
    0x83088 = transport_text + IOS_CSF (lib/A/Prog/io_send_seg_cut.v), as one segment lemma in continuation form:
    ios_csf_seg.
 
-   The code (io_send_cg.v header lines 99-102; listing slots 2004-2008 of lib/A/Prog/DgnTransportList.v):
+   The code (io_send_cg.v header lines 104-107; listing slots 2004-2008 of lib/A/Prog/DgnTransportList.v):
      0x83074           the 4-byte store of a0 at sp + 8 (f.code; a0 = 0 on the path the model allows);
      0x83078 - 0x83080 a2 = sp + 8, a0 = s1 (p), a1 = s0 (len);
      0x83084           `jal` check_sent_frame (transport_sigma TS_check_sent_frame), return address 0x83088.
@@ -88,12 +92,12 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 
 (* ------------------------------------------------------------------ *)
 (* The symbolic state at the join                                      *)
@@ -113,7 +117,7 @@ Ltac ics_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)

@@ -27,7 +27,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import digine
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb TImg TSess0 TSess.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head

@@ -1,4 +1,4 @@
-(* G4.ExTok.TokT0: tk_seg_T0 (FMW_ex_tok_base.v:181) for fm.asan's expected: EX_T 0x8152c .. TK_LH 0x81574
+(* G4.ExTok.TokT0: tk_seg_T0 (FMW_ex_tok_base.v:189) for fm.asan's expected: EX_T 0x8152c .. TK_LH 0x81574
    (expected.dis lines 256-273, fuzz_manifest.c:100-103): ll = strlen (local), len = strlen (text), the loop's first
    test len >= ll + nl + 1, the setup (s11 = len, s10 = 0, s8 = ll + 1 + nl, F+0x10 = text + nl,
    F+0 = s1 = text + 1 + nl + ll, s3 = ll). The test failing leaves through 0x814c8 .. 0x814e0 to EX_L at close + 1

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0u.v (origin/ossv/recipes c8557374ad2) for libreac/fuzz_boxreg, with its module paths changed (interim core, as the 37 files of 887ee3aae8b). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0u.v (theorem-labs/oss-verify-proofs@8f5f46768858) for libreac/fuzz_boxreg, with its module paths changed (interim core, as the 37 files of a commit). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From Stdlib Require Import Sorting.Permutation.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02 YG06 YG07.

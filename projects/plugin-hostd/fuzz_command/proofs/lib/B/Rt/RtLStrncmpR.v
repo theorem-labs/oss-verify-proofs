@@ -28,24 +28,24 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtBzHBase RtBzHStr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtBzLift RtBzPre RtBzClean RtBzAdapt RtBzAdaptP RtLStrncmp.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require StrFun.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_tramp.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_isPoisoned.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 Module PStrFun := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec.StrFun.
-Module SCS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.R_isPoisoned.
-Module BzX := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.Lib.Exec.
+Module BzX := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.Lib.Exec.
 
 (* ---- byte lists ---- *)
 

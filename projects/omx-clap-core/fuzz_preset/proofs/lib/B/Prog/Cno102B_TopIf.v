@@ -5,7 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YP0n.v, with its module paths and module names changed; 967 of its 1043 lines of code are new or changed and 1914 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_Base.v; 58 of its 93 lines of code are new or changed and 1008 lines of the source are left out. *)
 (* fuzz_preset, image B' (asan-ubsan, harness fix #102: pin sha256 d663f82d7f488d30, twin c90d4fa54d43160b): the
-   INTERFACE of check_no_overread's top (row R7-7 of a Theorem Labs lane's internal file PART7-ROWS.md; a Theorem Labs lane,
+   INTERFACE of check_no_overread's top (row R7-7 of a Theorem Labs lane's internal working note, not in this delivery; a Theorem Labs lane,
    family lead a Theorem Labs lane): the composition step cnbt_seq and the segment interfaces the top takes as Section hypotheses
    or cites, in the contract's cuts. Moved here unchanged from lib/B/Prog/Cno102B_Top.v (blob 767ddd7a9e06, same Section
    context, names and implicit arguments) so that a segment file can state its lemma in the top's interface and the top

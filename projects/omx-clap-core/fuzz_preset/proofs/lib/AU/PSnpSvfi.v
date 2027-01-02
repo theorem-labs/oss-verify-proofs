@@ -17,13 +17,13 @@
    kit's vocabulary (FMsnprintfSk.v): the frame is sw_frame over the window [sp - K, sp) of the entry sp. Glue's runs
    are redone over a stack region of SVR = 64 bytes (the frame 0x30 and TryAsanInitFromRtl's 16 bytes below it) in
    place of Glue's VFI_K, so that K is free; the image cells and the shape checks are Glue's. New file. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's FMsnprintfSvfi.v (origin/cold/port-fm-rtprintf-param 7e395de08f5)
-   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), c-omx-hpreset 10:51Z) and re-pinned
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's FMsnprintfSvfi.v
+   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), a Theorem Labs lane 10:51Z) and re-pinned
    at preset image A (fuzz_preset.asan, unstripped f0d2e8d4, pin d83eb25d). Restatement: ARU tfibsegs B .. U .. ->
    ARx .. Hp ..; the shared contracts -> their _x forms (PSnpSx: sh_apcommon_realizes_xz, sh_avfprintf_icpt_realizes_xx);
    the laws are Section hypotheses named after their AR_laws_x fields (alx_frame, alx_stack, alx_const_cells), not
    the record; stk_kHighMemBeg (ARU_ARm ..) -> stk_bounds_x, a Section hypothesis of the engine lemma's exact statement
-   (YCbqG.stk_bounds_x, 7792959a2abb); g_ecall_preU -> PSnpGt's g_ecall_pre_x; the rodata site (fm :220-223: vfi_ro_region_low over
+   (YCbqG.stk_bounds_x); g_ecall_preU -> PSnpGt's g_ecall_pre_x; the rodata site (fm :220-223: vfi_ro_region_low over
    unpoison U mem, the ARU_mem_low rewrite, AE2y.rodata_ok over ARU_ARm) -> one PSnpRodata.rodata_ok_lx at
    vfi_rodata (ARx reads the real memory, so no transport). Re-pin: TFIB_IMG_END 6254592 = 0x5f7000 (fm) -> 6291456
    = 0x600000 (preset A's AF0x.v); the walk's addresses (A_VFPI, A_PCOM, A_VFP, A_SNW, RA_ constants) are PSnpI's, vfi_rodata
@@ -39,14 +39,20 @@
      ___interceptor_vfprintf                          +0x0    0x460d4 -> 0x46158
      __interception::real_vfprintf (object)           +0x0    0xa3848 -> 0xa40e8
    TFIB_IMG_END is 0x600000 at A' and 0x601000 at B' (YF0x.v). *)
-(* Modified by Theorem Labs, 2026-10: port-fm 00daeaf3796's destination slack (origin/cold/port-fm-rtprintf-param, the
-   final text 3e35620c52e) passed through: vf_contractX / vf_applyX carry GXA (5) 'amem_range s0 (sn_len n0 T + 8)' (Hd8),
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
+   final text) passed through: vf_contractX / vf_applyX carry GXA (5) 'amem_range s0 (sn_len n0 T + 8)' (Hd8),
    handed unchanged to musl vfprintf's contract. The '+ 8' is an address-range fact. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b); c-libc-stdio KEEP-SPLIT G2):
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b); a Theorem Labs lane KEEP-SPLIT G2):
    each PSnpSk.sw_step takes the step's keep `memnorm segs mem -> memnorm segs mem'`: after printf_common its post's
    last conjunct (carried through kcall's Q), after musl vfprintf vf_post's last conjunct (through srr_fx_continue's
    REST); vf_post's keep is sw_frame's sixth conjunct. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor origin/cold/c-libc-stdio-presetsnp-vfp ac1750cac8be: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSvfi.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSvfi.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia is not tried on
+   goals of three forms that it never proves here. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -72,6 +78,10 @@ Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- aregs_preserved _ _ => fail | |- ecall_pre_x _ _ _ _ _ _ _ _ _ _ => fail | |- ret_ok _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ---- the walk's symbolic states: atom 2 = the entry sp; the stack region is the 0x30-byte frame and the 16 bytes
    TryAsanInitFromRtl writes below it (MEASURED: Glue's v1_r0 holds chunks at -64 .. -8); the read-only image cells
    are Glue's vfi_rodata ---- *)
@@ -200,7 +210,7 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option byte) -> Model -> Prop.
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
-(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, c-omx-alloc 7792959a2abb YCbqG.v:308,
+(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, a Theorem Labs lane YCbqG.v:311,
    which needs the whole AR_laws_x record): an instance passes `YCbqG.stk_bounds_x segs B ARx LAWS`; never proved here *)
 Hypothesis stk_bounds_x : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
   kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
@@ -230,7 +240,7 @@ Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option 
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_const_cells : ARx_const_cells_law tfibsegs B ARx.
-(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, c-omx-alloc 7792959a2abb YCbqG.v:308,
+(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, a Theorem Labs lane YCbqG.v:311,
    which needs the whole AR_laws_x record): an instance passes `YCbqG.stk_bounds_x segs B ARx LAWS`; never proved here *)
 Hypothesis stk_bounds_x : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
   kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
@@ -275,7 +285,8 @@ assert (HS0 : st_ok tfibsegs (Ereg regs []) u0 (restrict (w_H W) (mkst regs (Z_t
     + exact (rodata_ok_lx B ARx alx_const_cells TB vfi_rodata ly S Hp W mem md (Ereg regs []) (vfi_rodata_chk ly) HA).
   - apply pairwise_disjoint_of_extents. unfold svr_mem, svr_stk, vfi_rodata, icpt_rodata, ro_region, extent_of_region.
     cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite EE2.
-    cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+    cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
+    repeat split; (clear - HES HK K1 HSVR KHB HLO; lia).
   - split; [|split; exact I]. unfold vfi_facts. cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite EE2. change (2 ^ 4) with 16. split; [|exact I]. split; [lia|]. split; [exact H16 | lia]. }
 pose proof (sw_init tfibsegs ARx ly S Hp W mem md (spZ regs - K) (spZ regs) (fun _ => False) HA Hpz) as F0.
@@ -314,21 +325,23 @@ eapply SRr_bind.
     (fun a => spZ regs - 48 - Kp <= a < spZ regs - SVR)
     (fun regs2 mem2 md2 => ARx ly S Hp W mem2 md2 /\
        (YAkMemnorm.memnorm tfibsegs (ms_mem ms1) -> YAkMemnorm.memnorm tfibsegs mem2))
-    HS1' u1_resv EE2 u1_mem u1_b u1_lo u1_hi ltac:(rewrite u1_wlo; lia) ltac:(rewrite u1_whi; lia) u1_ra u1_sp
+    HS1' u1_resv EE2 u1_mem u1_b u1_lo u1_hi ltac:(rewrite u1_wlo; (clear; lia)) ltac:(rewrite u1_whi; (clear; lia))
+    u1_ra u1_sp
     u1_at u1_wf u1_nc u1_ma u1_ci);
     first [ lia
           | solve [intros a Hx Ha; cbv beta in Hx; lia]
           | solve [intros r a Hr Ha; destruct (ro_far_sound (Ereg regs []) _ r a u1_far Hr) as [X _]; specialize (X Ha);
-                   cbv beta; lia]
+                   cbv beta; (clear - HKP HES HK K1 KHB HLO X; lia)]
           | solve [intros r a Hr Ha; exfalso; destruct (ro_far_sound (Ereg regs []) _ r a u1_far Hr) as [_ X]; exact (X Ha)]
-          | solve [intros a Ha; apply F1p; lia]
+          | solve [intros a Ha; apply F1p; (clear - HES HK HSVR Ha; lia)]
           | idtac ].
   rewrite u1_pc. eapply SRr_mono.
   { apply (APCOMMON ly S Hp W (ms_regs ms1) (ms_mem ms1) md1 f ap ws T);
-      first [ assumption | lia | solve [intros a Ha; apply F1p; lia] | idtac ].
+      first [ assumption | lia | solve [intros a Ha; apply F1p; (clear - HKP Sp1 Ha; lia)] | idtac ].
     apply (g_ecall_pre_x B ARx ly S Hp W (ms_regs ms1) (ms_mem ms1) md1 F1a);
-      first [ assumption | lia | solve [intros a Ha; apply F1p; lia] | solve [rewrite Sp1; exact H16']
-            | solve [rewrite R1; apply ret_ok_lit; [unfold RA_PCOM_VFPI; lia | reflexivity]] ]. }
+      first [ assumption | lia | solve [intros a Ha; apply F1p; (clear - HKv HKK Sp1 Ha; lia)] | solve
+      [rewrite Sp1; exact H16']
+            | solve [rewrite R1; apply ret_ok_lit; [unfold RA_PCOM_VFPI; (clear; lia) | reflexivity]] ]. }
   cbv beta. intros W' c' _ (-> & regs2 & mem2 & md2 & -> & HA2 & HP2' & Hsb2 & Hfr2 & Hpm2 & Hkp2).
   split; [reflexivity|]. exists regs2, mem2, md2. rewrite RA1.
   split; [reflexivity|]. split; [exact HP2'|]. split; [exact Hsb2|].
@@ -411,19 +424,20 @@ assert (FR4 : forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs + -48 - 16 <= a < spZ reg
   ~ ((spZ regs - 48 - Kv <= a < spZ regs - SVR) \/ svfi_xw s0 (sn_len n0 T) fp cp a) ->
   aview tfibsegs (w_H W) mem4 a = aview tfibsegs (w_H W) (ms_mem ms3) a).
 { intros a Ha Hn Hx. unfold svfi_xw in Hx. apply Hfr4; [exact Ha | intros X; apply Hx; right; left; exact X |].
-  intros HE. apply Exists_zr3 in HE. unfold in_zr in HE. cbn [fst snd] in HE. rewrite Sp3 in HE. lia. }
+  intros HE. apply Exists_zr3 in HE. unfold in_zr in HE. cbn [fst snd] in HE. rewrite Sp3 in HE.
+  clear - HSVR Hn Hx HE; lia. }
 set (E4 := havoc E2 48 (map (getr regs4) CLOB)).
 (* the state after the call, at fx' *)
 assert (HS4 : st_ok (fx:=fx') tfibsegs E4 (kafter 48 u3_c RA_VFP (-48) 0 0)
   (restrict (w_H W) (mkst (fx:=fx') regs4 (Z_to_bv 64 RA_VFP) mem4 (seg_rom tfibsegs)))).
 { apply (kcall_fx fx fx' W E2 u3_c ms3 (spZ regs) SVR u2_r0 [] 48 RA_VFP (-48) 0 0 16
     (fun a => (spZ regs - 48 - Kv <= a < spZ regs - SVR) \/ svfi_xw s0 (sn_len n0 T) fp cp a) regs4 mem4
-    HS3c u3c_resv E22 u3c_mem u2_b u2_lo u2_hi ltac:(rewrite u2_wlo; lia) ltac:(rewrite u2_whi; lia)
+    HS3c u3c_resv E22 u3c_mem u2_b u2_lo u2_hi ltac:(rewrite u2_wlo; (clear; lia)) ltac:(rewrite u2_whi; (clear; lia))
     u3c_at u3c_wf u3c_nc u3c_ma u3c_ci);
     first [ lia
           | solve [intros a Hx Ha; exfalso; cbv beta in Hx; unfold svfi_xw in Hx; lia]
           | solve [intros r a Hr; destruct Hr]
-          | solve [intros a Ha; apply F3p; lia]
+          | solve [intros a Ha; apply F3p; (clear - HES HK HSVR Ha; lia)]
           | exact HP4 | exact FR4 | exact Hpm4 ]. }
 assert (E4r : forall i (r : bv 5), Z.of_nat i = bv_unsigned r -> (i < 32)%nat -> ew E4 i = getr regs r).
 { intros i r Hi Hl. subst E4. rewrite ew_havoc_old by lia. exact (E2r i r Hi Hl). }

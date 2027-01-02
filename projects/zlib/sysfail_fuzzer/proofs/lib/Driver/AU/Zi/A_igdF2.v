@@ -1,0 +1,825 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Callee6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require CalleeF6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require CalleeR6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require A_u16.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require Import ShadowKitA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require Import A_flag.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Startup_kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_uwbodyFS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_updwinFS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_iendFS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_iinitFS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_rkKitAS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_irStmtS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_leafStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_igdStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_igdF A_igdStmt2.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_hclearA.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+
+
+Local Ltac arith_only :=
+  repeat match goal with
+         | H : ?T |- _ =>
+             lazymatch T with
+             | @eq Z _ _ => fail
+             | @eq nat _ _ => fail
+             | @eq N _ _ => fail
+             | @eq positive _ _ => fail
+             | @eq bool _ _ => fail
+             | Z.le _ _ => fail
+             | Z.lt _ _ => fail
+             | Z.ge _ _ => fail
+             | Z.gt _ _ => fail
+             | le _ _ => fail
+             | lt _ _ => fail
+             | _ /\ _ => fail
+             | _ \/ _ => fail
+             | ~ _ => fail
+             | _ => clear H
+             end
+         end.
+
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+Local Notation asan_win := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.asan_win.
+Local Notation win_shad_rng := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.CalleeF6a.win_shad_rng.
+Local Notation rt_cellsA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.RtCellsA.rt_cellsA.
+Local Ltac showg := match goal with |- ?G => idtac "GOAL:" G end.
+
+Local Ltac disj := cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.disjoint_from OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Cells.cells_size OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Cells.csize Nat.add length]; rewrite ?repeat_length; repeat split; try exact I; lia.
+Local Ltac disj0 := cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.disjoint_from OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Cells.cells_size OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Cells.csize Nat.add length]; rewrite ?repeat_length; repeat split; try exact I.
+
+ 
+Local Ltac retr1 H MU WM :=
+  unfold id in H;
+  lazymatch type of MU with munch ?W ?m0 ?m1 =>
+  lazymatch type of H with
+  | rw_cells ?segs m0 ?A ?cs =>
+      let H2 := fresh "H" in
+      pose proof (rw_cells_transport segs W m0 m1 A cs H MU WM
+                    ltac:(cbn [disjoint_from cells_size csize Nat.add length]; repeat split; try exact I; lia)) as H2;
+      clear H; rename H2 into H
+  end end.
+
+Section Walk.
+Context {rc : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.RunConst.runConstT}.
+
+Lemma agdA2_ok : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.A_igdStmt2.agdA2.
+Proof.
+  unfold agdA2.
+  intros MCR RNG F fc sp lo pv S D L Q m zah zfh mode whave wnext W dl wbs jd
+    x1 x3 x4 x5 x6 x7 x8 x9 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31
+    GEO FP ST MI RT SZ0 LIVE WG WGW WR WL WLB D0 L0 WGRP DPRE LPRE K.
+  hide WGRP. hide DPRE. hide LPRE.    
+  destruct LIVE as (ZS & SC & SZP & SZS & ZA & ZF & MR).
+  destruct GEO as (LO & SP16 & SPH & SPL & PV0 & PV8 & PVM & PVA & PI & S0 & S8 & SM & SST & SI & SPV & LI).
+  destruct FP as (RIMG & RSTK & RPV & RPVS & RS & RSS).
+  pose proof RT as RT0. destruct RT0 as ((GOT & SHV) & _).
+  unfold ShadowA.A_SHGOT, ShadowA.A_SHVAR in GOT, SHV.
+  change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs with psegsAUS in GOT, SHV.
+  unfold A_IGD in *.
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in *. unfold HIGHMEM_LO in SPL.
+   
+  destruct (shStkF 80 sp ltac:(lia) ltac:(lia) SP16 ltac:(lia) SPH) as (NSTK & ESTK & SKB1 & SKB2).
+  assert (N512 : nshz (sp - 80 - 4096) 4096 = 512%nat) by lia.
+  unfold stk_shz0, shz0 in SZ0. rewrite N512 in SZ0.
+  pose proof (sh_apart_stkF 80 pv 112 sp ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) SP16 ltac:(lia)
+                ltac:(clear - PVA LO; lia)) as SHPK.
+  pose proof (sh_apart_stkF 80 S 7176 sp ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) SP16 ltac:(lia)
+                ltac:(clear - SST LO; lia)) as SHSK.
+  rewrite (nshz_al pv 112) in SHPK by (arith_only; Z.div_mod_to_equations; lia).
+  rewrite (nshz_al S 7176) in SHSK by (arith_only; Z.div_mod_to_equations; lia).
+  change (Z.of_nat (Z.to_nat (112 / 8))) with 14 in SHPK. change (Z.of_nat (Z.to_nat (7176 / 8))) with 897 in SHSK.
+  set (SSTK := shadow_of (sp - 80 - 4096)) in *.
+  assert (ESSTK : id (SSTK = shadow_of (sp - 80 - 4096))) by reflexivity. clearbody SSTK.
+  rewrite ESTK in K.
+  unfold amem_rng, HIGHMEM_LO, SHB in PVM, SM.
+  assert (LO0 : 0 <= lo) by (destruct ST as [? _]; assumption).
+  assert (SPR : 0 <= sp <= 2 ^ 47) by lia.
+  assert (PVR : 0 < pv /\ pv + 112 <= 2 ^ 47) by (clear - PV0 PVM; lia).
+  assert (SR : 0 < S /\ S + 7176 <= 2 ^ 47) by (clear - S0 SM; lia).
+  unfold shz0 in SZP, SZS. rewrite (nshz_al pv 112) in SZP by (arith_only; Z.div_mod_to_equations; lia).
+  rewrite (nshz_al S 7176) in SZS by (arith_only; Z.div_mod_to_equations; lia).
+  change (Z.to_nat (112 / 8)) with 14%nat in SZP. change (Z.to_nat (7176 / 8)) with 897%nat in SZS.
+  unfold shadow_of in SZP, SZS, RPVS, RSS, SHPK, SHSK |- *. unfold SHB in SZP, SZS, RPVS, RSS, SHPK, SHSK, SHV |- *.
+  change (7176 / 8) with 897 in RSS.
+  assert (SVPB : 2147450880 <= Z.shiftr pv 3 + 2147450880 /\ Z.shiftr pv 3 + 2147450880 + 14 <= 17594333495296)
+    by (rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; arith_only; Z.div_mod_to_equations; lia).
+  assert (SVSB : 2147450880 <= Z.shiftr S 3 + 2147450880 /\ Z.shiftr S 3 + 2147450880 + 897 <= 17594333495296)
+    by (rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; arith_only; Z.div_mod_to_equations; lia).
+  assert (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14) by (rewrite repeat_length; reflexivity).
+  assert (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897) by (rewrite repeat_length; reflexivity).
+  assert (HN512 : Z.of_nat (length (repeat (Z_to_bv 8 0) 512)) = 512) by (rewrite repeat_length; reflexivity).
+  set (SVP := Z.shiftr pv 3 + 2147450880) in *.
+  assert (ESVP : id (SVP = Z.shiftr pv 3 + 2147450880)) by reflexivity. clearbody SVP.
+  set (SVS := Z.shiftr S 3 + 2147450880) in *.
+  assert (ESVS : id (SVS = Z.shiftr S 3 + 2147450880)) by reflexivity. clearbody SVS.
+  pose proof (munch_refl [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (D, D + whave); (L, L + 4)] m) as MU.
+  pose proof (munch_refl [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (D, D + whave)] m) as MUL.
+  pose proof (munch_refl [(sp - 80 - 4096, sp)] m) as MU0.
+  pose proof (munch_refl [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (L, L + 4)] m) as MUX.
+  pose proof (wmono_refl psegsAUS m) as WM.
+  hide SHPK. hide SHSK.
+   
+  pose proof (land7_mod8 pv ltac:(lia) PV8) as PV7. pose proof (land7_mod8 S ltac:(lia) S8) as S7.
+  
+
+  
+
+  hide PVM. hide SM. hide SPV.
+  zstep. carve_frame 80%nat ST.
+   
+  zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep.
+  hide PVA. hide SST.
+  zstep. zstep. zstep. brF_f K0. clear K0.
+  zstep. zstep. brF_f KTa. clear KTa.
+   
+  zstep. zstep. zstep. zstep. zstep. zstep. sh_atx ESVP SVP pv (pv + 64) 8. sh_rd SZP 8.
+  zstep. zstep. if_false. zstep. zstep. brF_f K1. clear K1.
+  zstep. zstep. zstep. sh_atx ESVP SVP pv (pv + 72) 9. sh_rd SZP 9.
+  zstep. zstep. if_false. zstep. zstep. brF_f K2. clear K2.
+  zstep. zstep. zstep. sh_atx ESVP SVP pv (pv + 56) 7. sh_rd SZP 7.
+  zstep. zstep. if_false. zstep. zstep. brF_f K3. clear K3.
+   
+  zstep. zstep. brF_f KTb. clear KTb.
+  zstep. zstep. replace (Z.shiftr S 3 + 2147450880) with (SVS + 0) by (unfold id in ESVS; rewrite ESVS; lia).
+  sh_rd SZS 0. zstep. zstep. if_false. zstep. zstep. brF_f K4. clear K4.
+  zstep. zstep. zstep. sh_atx ESVS SVS S (S + 8) 1. sh_rd SZS 1. zstep.
+  replace (sxb (Z_to_bv 8 0)) with (Z_to_bv 64 0) by (vm_compute; reflexivity).
+  zstep. if_false.
+  zstep. zstep. zstep. zstep. zstep. zstep.
+  rewrite (mode_chk mode) by lia. brF_f K5. clear K5.
+   
+  zstep. zstep. if_false. zstep.
+  zstep. brF_f KTc. clear KTc. zstep. zstep. brF_f KTd. clear KTd.
+   
+  zstep. zstep. zstep. sh_atx ESVS SVS S (S + 76) 9. sh_rd SZS 9. zstep. rewrite ?(sxb_small 0) by lia.
+  zstep. if_false. zstep.
+  lazymatch goal with |- evtF _ _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => destruct c eqn:KD; zify_cond KD end.
+   
+  2: (zstep; zstep; rewrite ?(sx32_small whave) by lia;
+      lazymatch goal with |- evtF _ _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => destruct c eqn:KW; zify_cond KW end).
+   
+  3: {
+  rewrite ?(sx32_small whave) in KW by lia. clear MUX.
+  assert (DN : D <> 0) by (clear - KD D0; arith_only; Z.div_mod_to_equations; lia).
+  assert (WP : 0 < whave) by (clear - KW WR; arith_only; Z.div_mod_to_equations; lia).
+  clear KD KW.
+  destruct (DPRE DN WP) as (DC & (DA0 & DAM & DAI & DAS & DAPV & DASS) & DW & DSHZ & DAW & DRN & DWS).
+  unfold amem_rng, HIGHMEM_LO, SHB in DAM. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in DAS.
+  unfold AGD_RT_HI2 in DAI.
+   
+  destruct (WGRP WP) as (WC & WAP & WSZ & WAW & WRN & WWS).
+  unfold agd_apart2, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in WAP.
+  destruct WAP as (WA0 & WAM & WAI & WAS & WAPV & WASS). unfold amem_rng, HIGHMEM_LO, SHB in WAM. unfold AGD_RT_HI2 in WAI.
+  hide WAPV. hide WASS. hide WAS. hide WC.
+  hide DAPV. hide DASS. hide DW.
+  
+
+  
+
+  zstep. zstep. zstep. sh_atx ESVS SVS S (S + 88) 11. sh_rd SZS 11. zstep. zstep. if_false.
+  zstep. zstep. zstep. sh_atx ESVS SVS S (S + 80) 10. sh_rd SZS 10. zstep. rewrite ?(sxb_small 0) by lia.
+  zstep. zstep. if_false.
+  zstep. rewrite (zx32_lit wnext) by lia. rewrite ?(unsigned_lit wnext) by lia.
+   
+  zstep. zstep. unfold bv_ltu. rewrite ?unsigned_lit by lia. brF_f KTw1. clear KTw1.
+   
+  zstep. zstep. zstep. zstep.
+  rewrite (proj2 (Z.ltb_lt 0 W)) by lia. rewrite (proj2 (Z.ltb_ge (wnext + W) 1)) by lia.
+  change (Z.lxor (Z.b2z true) (Z.b2z false)) with 1.
+  brF_f KTw2. clear KTw2.
+  zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep.
+  replace (wnext + W) with (W + wnext) by lia.
+  rewrite ?(sx32_small whave) by lia.
+  rewrite (swrap32_small (whave - wnext)) by lia.
+  rewrite (Z.mod_small (whave - wnext) 18446744073709551616) by lia.
+  rewrite (Z.mod_small (whave - wnext) 4294967296) by lia.
+   
+  lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) => rename mc into mc1 end.
+  assert (DC1 : rw_cells psegsAUS mc1 D [CB (Z.to_nat whave) jd])
+    by (eapply rw_cells_transport; [exact DC| exact MU0| exact WM| disj0; clear - DAS WR SPL; lia]).
+  assert (LJD : length jd = Z.to_nat whave) by (destruct DC1 as ((WF & _) & _); cbn in WF; tauto).
+  rewrite <- LJD in DC1.
+  destruct (cb_split2 mc1 D jd (Z.to_nat (whave - wnext)) ltac:(lia) DC1) as [DA DB].
+  rewrite LJD in DB. replace (Z.to_nat whave - Z.to_nat (whave - wnext))%nat with (Z.to_nat wnext) in DB by lia.
+  rewrite Z2Nat.id in DB by lia. clear DC1.
+  unhide WC. unhide WAS.
+  assert (WC1 : rw_cells psegsAUS mc1 W [CB (length wbs) wbs])
+    by (eapply rw_cells_transport; [exact WC| exact MU0| exact WM| disj0; clear - WAS WAM SPL; lia]).
+  destruct (A_uwbodyFS.cb_split3 mc1 W wbs (Z.to_nat wnext) (Z.to_nat (whave - wnext)) WC1 ltac:(lia)) as (WA & WMID & WCC).
+  rewrite Z2Nat.id in WMID by lia. clear WCC WC1.
+  assert (SRC1 : bytes_at psegsAUS mc1 (W + wnext) (firstn (Z.to_nat (whave - wnext)) (skipn (Z.to_nat wnext) wbs)))
+    by (destruct WMID as ((_ & B) & _); cbn [cells_bytes cbytes] in B; rewrite app_nil_r in B; exact B).
+  clear WMID.
+  pose proof (proj2 (stk_split psegsAUS mc1 lo (sp + -80 - 4096) (sp + -80) ST ltac:(lia))) as STW.
+  assert (MAPW : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.mapped mc1 (sp + -80 - 4096) 4096)
+    by (eapply A_uwbodyFS.stk_mappedA; [exact STW| lia| lia| lia]).
+  clear STW.
+  assert (E64 : sp + -80 - 4096 = sp - 80 - 4096) by lia.
+  rewrite ?E64 in N512. rewrite ?E64 in ESSTK.
+  assert (SZ0c : stk_shz0 psegsAUS mc1 (sp + -80) 4096)
+    by (unfold stk_shz0, shz0; replace (sp + -80 - 4096) with (sp - 80 - 4096) by lia; rewrite N512;
+        unfold id in ESSTK; rewrite <- ESSTK; exact SZ0).
+  idtac.
+  pose proof (sh_apart_stkF 80 W (Z.of_nat (length wbs)) sp ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) SP16 ltac:(lia)
+                ltac:(lia)) as SHWK.
+  pose proof (sh_apart_stkF 80 D whave sp ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) SP16 ltac:(lia) ltac:(lia)) as SHDK.
+  pose proof ESSTK as ES'. unfold id in ES'. rewrite <- ES' in SHWK, SHDK.
+  pose proof (shadow_band W (Z.of_nat (length wbs)) ltac:(lia) ltac:(lia) ltac:(lia)) as SBW.
+  pose proof (shadow_band D whave ltac:(lia) ltac:(lia) ltac:(lia)) as SBD.
+   
+  assert (WSZ1 : shz0 psegsAUS mc1 W (Z.of_nat (length wbs)))
+    by (unfold shz0, u8ro in *; eapply bytes_at_transport; [exact WSZ| exact MU0| disj0; clear - SBW SPL; lia]).
+  assert (DSHZ1 : shz psegsAUS mc1 D whave) by (eapply shz_transport; [lia| lia| exact DSHZ| exact MU0| disj0; clear - SBD SPL; lia]).
+  assert (SHZ1 : 0 < whave - wnext -> shz psegsAUS mc1 (W + wnext) (whave - wnext) /\ shz psegsAUS mc1 D (whave - wnext)
+                 /\ asan_win mc1 (W + wnext) (whave - wnext) /\ asan_win mc1 D (whave - wnext)).
+  { intros C0. split; [|split; [|split]].
+    - eapply (A_uwbodyFS.shz_sub mc1 W (Z.of_nat (length wbs))); [apply shz0_shz; [lia| lia| exact WSZ1]| lia| lia| lia| lia].
+    - eapply (A_uwbodyFS.shz_sub mc1 D whave); [exact DSHZ1| lia| lia| lia| lia].
+    - eapply A_uwbodyFS.asan_win_sub; [exact (A_uwbodyFS.asan_win_wmono m mc1 _ _ WAW WM)| lia| lia| lia].
+    - eapply A_uwbodyFS.asan_win_sub; [exact (A_uwbodyFS.asan_win_wmono m mc1 _ _ DAW WM)| lia| lia| lia]. }
+  assert (RWS1 : 0 < whave - wnext -> win_shad_rng RNG (W + wnext) (whave - wnext) /\ win_shad_rng RNG D (whave - wnext)).
+  { intros C0. split.
+    - eapply A_uwbodyFS.win_shad_rng_sub; [exact WWS| lia| lia| lia| lia].
+    - eapply A_uwbodyFS.win_shad_rng_sub; [exact DWS| lia| lia| lia| lia]. }
+  assert (RDD1 : rng RNG D (whave - wnext)) by (eapply rng_sub; [exact DRN| lia| lia]).
+  assert (RSR1 : rng RNG (W + wnext) (whave - wnext)) by (eapply rng_sub; [exact WRN| lia| lia]).
+  assert (RSTKW : rng RNG (sp + -80 - 4096) 4096) by (eapply rng_sub; [exact RSTK| lia| lia]).
+  assert (RTc : rt_cellsA mc1)
+    by (apply (rt_cellsA_eq_on m mc1 RT); intros xx Hxx; apply MU0; cbn [outside]; repeat split; try exact I; clear - Hxx LI LO; lia).
+  unhide DW.
+  eapply (A_uwbodyFS.amcR MCR RNG Q mc1 F fc) with (spc := sp + -80) (D := D) (Sr := W + wnext) (n := whave - wnext)
+    (src := firstn (Z.to_nat (whave - wnext)) (skipn (Z.to_nat wnext) wbs))
+    (junk := firstn (Z.to_nat (whave - wnext)) jd);
+    [ reflexivity | clear - SPR SPL; lia | clear - D0; lia | clear - DAM WR; lia | clear - WA0 WR; lia
+    | clear - WAM WR WL; lia | clear - WR; lia | exact SRC1
+    | rewrite length_firstn, length_skipn; clear - WR WL; lia | exact DA | clear - DW WR WL; lia
+    | exact SHZ1 | exact RTc
+    | exact MI | unfold HIGHMEM_LO, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK; clear - SPL; lia
+    | clear - SPH; lia | exact SZ0c
+    | exact MAPW
+    | unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK; clear - DAS WR; lia
+    | unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK; clear - WAS WR WL; lia
+    | exact RIMG | exact RSTKW | exact RSR1 | exact RDD1 | exact RWS1 | ].
+  intros t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' m1 DA1 MU1 WM1 SZ1 MI1.
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in MU1, SZ1.
+  rewrite ?E64 in MU1. rewrite N512 in MU1. rewrite <- ES' in MU1. change (Z.of_nat 512) with 512 in MU1.
+  rewrite ret_pc_even by lia.
+   
+  lazymatch type of FR with rw_cells _ _ ?a ?cs =>
+    assert (FR1 : rw_cells psegsAUS m1 a cs) by (eapply rw_cells_transport; [exact FR| exact MU1| exact WM1| disj0; clear - DAS WR SKB1 SKB2 SPL; lia]) end.
+  assert (WG1 : rw_cells psegsAUS m1 (S + 76) [C4 (Z_to_bv 64 whave); C4 (Z_to_bv 64 wnext)])
+    by (eapply rw_cells_transport; [exact WG| exact MU1| exact WM1| unhide SST; unhide SM; unhide DASS; disj0; clear - DASS WR SST LO SM SKB1 SKB2 SPL; lia]).
+  assert (WGW1 : rw_cells psegsAUS m1 (S + 88) [C8 (Z_to_bv 64 W)])
+    by (eapply rw_cells_transport; [exact WGW| exact MU1| exact WM1| unhide SST; unhide SM; unhide DASS; disj0; clear - DASS WR SST LO SM SKB1 SKB2 SPL; lia]).
+  assert (ZS1 : rw_cells psegsAUS m1 (pv + 56) [C8 (Z_to_bv 64 S); C8 (Z_to_bv 64 zah); C8 (Z_to_bv 64 zfh)])
+    by (eapply rw_cells_transport; [exact ZS| exact MU1| exact WM1| unhide PVA; unhide PVM; unhide DAPV; disj0; clear - DAPV WR PVA LO PVM SKB1 SKB2 SPL; lia]).
+  assert (SC1 : rw_cells psegsAUS m1 S [C8 (Z_to_bv 64 pv); C4 (Z_to_bv 64 mode)])
+    by (eapply rw_cells_transport; [exact SC| exact MU1| exact WM1| unhide SST; unhide SM; unhide DASS; disj0; clear - DASS WR SST LO SM SKB1 SKB2 SPL; lia]).
+  assert (SZP1 : u8ro psegsAUS m1 SVP (repeat (Z_to_bv 8 0) 14))
+    by (unfold u8ro in *; eapply bytes_at_transport; [exact SZP| exact MU1| unhide SHPK; unhide PVM; disj0; clear - SVPB DAM WR SPL SHPK SKB1 SKB2; lia]).
+  assert (SZS1 : u8ro psegsAUS m1 SVS (repeat (Z_to_bv 8 0) 897))
+    by (unfold u8ro in *; eapply bytes_at_transport; [exact SZS| exact MU1| unhide SHSK; unhide PVM; disj0; clear - SVSB DAM WR SPL SHSK SKB1 SKB2; lia]).
+  assert (WA1 : rw_cells psegsAUS m1 W [CB (Z.to_nat wnext) (firstn (Z.to_nat wnext) wbs)])
+    by (eapply rw_cells_transport; [exact WA| exact MU1| exact WM1| disj0; clear - DW WAS WAM WR WL SKB1 SKB2 SPL; lia]).
+  assert (DB1 : rw_cells psegsAUS m1 (D + (whave - wnext)) [CB (Z.to_nat wnext) (skipn (Z.to_nat (whave - wnext)) jd)])
+    by (eapply rw_cells_transport; [exact DB| exact MU1| exact WM1| disj0; clear - DAS DAM WR SKB1 SKB2 SPL; lia]).
+  assert (WSZ2 : shz0 psegsAUS m1 W (Z.of_nat (length wbs)))
+    by (unfold shz0, u8ro in *; eapply bytes_at_transport; [exact WSZ1| exact MU1| disj0; clear - SBW SHWK DAM WR SPL; lia]).
+  assert (DSHZ2 : shz psegsAUS m1 D whave) by (eapply shz_transport; [lia| lia| exact DSHZ1| exact MU1| disj0; clear - SBD SHDK DAM WR SPL; lia]).
+  assert (ST1 : stk psegsAUS m1 lo (sp + -80)) by (eapply A_uwbodyFS.stk_wmonoA; [exact ST| lia| exact WM1]).
+  assert (RT1 : rt_cellsA m1)
+    by (apply (A_hclearA.rt_cellsA_munch _ mc1 m1 RTc MU1 WM1); intros xx Hxx; cbn [outside]; repeat split; try exact I;
+        clear - Hxx LI LO DAI SKB1 WR; lia).
+  pose proof (wmono_trans psegsAUS _ _ _ WM WM1) as WM1'.
+  assert (MU' : munch [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (D, D + whave); (L, L + 4)] m m1).
+  { eapply munch_trans; [exact MU| eapply munch_weaken; [| exact MU1]].
+    unfold sub_fp. intros xx Hxx. cbn [outside] in *. destruct Hxx as (H1 & H2 & H3 & H4 & _).
+    repeat split; try exact I; clear - H1 H2 H3 WR; lia. }
+  assert (MUL' : munch [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (D, D + whave)] m m1).
+  { eapply munch_trans; [exact MUL| eapply munch_weaken; [| exact MU1]].
+    unfold sub_fp. intros xx Hxx. cbn [outside] in *. destruct Hxx as (H1 & H2 & H3 & _).
+    repeat split; try exact I; clear - H1 H2 H3 WR; lia. }
+  clear FR WG WGW ZS SC SZP SZS WA DB WSZ1 DSHZ1 ST RTc MU MUL MU0 WM WM1 MU1 DA MAPW SZ0c SRC1.
+  rename FR1 into FR, WG1 into WG, WGW1 into WGW,ZS1 into ZS, SC1 into SC, SZP1 into SZP, SZS1 into SZS, ST1 into ST, RT1 into RTm,
+    MU' into MU, MUL' into MUL, WM1' into WM.
+  
+
+  
+
+  sh_rd SZS 9. zstep. rewrite ?(sxb_small 0) by lia. zstep. if_false.
+  zstep. rewrite (zx32_lit whave) by lia. zstep. zstep.
+  rewrite (lxor_ones64 D) by lia. unfold bv_ltu. rewrite ?unsigned_lit by lia. brF_f KTe. clear KTe.
+  zstep. sh_rd SZS 10. zstep. rewrite ?(sxb_small 0) by lia. zstep. if_false.
+  zstep. rewrite (zx32_lit wnext) by lia. zstep. zstep.
+  unfold bv_ltu. rewrite ?unsigned_lit by lia. brF_f KTf. clear KTf.
+  sh_rd SZS 11. zstep. zstep. if_false.
+  zstep. zstep. zstep.
+  rewrite ?(unsigned_lit whave) by lia. rewrite ?(unsigned_lit wnext) by lia.
+  replace (D + whave - wnext) with (D + (whave - wnext)) by lia.
+   
+  lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) => rename mc into mc2 end.
+  assert (SRC2 : bytes_at psegsAUS mc2 W (firstn (Z.to_nat wnext) wbs))
+    by (destruct WA1 as ((_ & B) & _); cbn [cells_bytes cbytes] in B; rewrite app_nil_r in B; exact B).
+  pose proof (proj2 (stk_split psegsAUS mc2 lo (sp + -80 - 4096) (sp + -80) ST ltac:(lia))) as STW.
+  assert (MAPW : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.mapped mc2 (sp + -80 - 4096) 4096)
+    by (eapply A_uwbodyFS.stk_mappedA; [exact STW| lia| lia| lia]).
+  clear STW.
+  assert (SHZ2 : 0 < wnext -> shz psegsAUS mc2 W wnext /\ shz psegsAUS mc2 (D + (whave - wnext)) wnext
+                 /\ asan_win mc2 W wnext /\ asan_win mc2 (D + (whave - wnext)) wnext).
+  { intros C0. split; [|split; [|split]].
+    - eapply (A_uwbodyFS.shz_sub mc2 W (Z.of_nat (length wbs))); [apply shz0_shz; [lia| lia| exact WSZ2]| lia| lia| lia| lia].
+    - eapply (A_uwbodyFS.shz_sub mc2 D whave); [exact DSHZ2| lia| lia| lia| lia].
+    - eapply A_uwbodyFS.asan_win_sub; [exact (A_uwbodyFS.asan_win_wmono m mc2 _ _ WAW WM)| lia| lia| lia].
+    - eapply A_uwbodyFS.asan_win_sub; [exact (A_uwbodyFS.asan_win_wmono m mc2 _ _ DAW WM)| lia| lia| lia]. }
+  assert (RWS2 : 0 < wnext -> win_shad_rng RNG W wnext /\ win_shad_rng RNG (D + (whave - wnext)) wnext).
+  { intros C0. split.
+    - eapply A_uwbodyFS.win_shad_rng_sub; [exact WWS| lia| lia| lia| lia].
+    - eapply A_uwbodyFS.win_shad_rng_sub; [exact DWS| lia| lia| lia| lia]. }
+  assert (RDD2 : rng RNG (D + (whave - wnext)) wnext) by (eapply rng_sub; [exact DRN| lia| lia]).
+  assert (RSR2 : rng RNG W wnext) by (eapply rng_sub; [exact WRN| lia| lia]).
+  eapply (A_uwbodyFS.amcR MCR RNG Q mc2 F fc) with (spc := sp + -80) (D := D + (whave - wnext)) (Sr := W) (n := wnext)
+    (src := firstn (Z.to_nat wnext) wbs) (junk := skipn (Z.to_nat (whave - wnext)) jd);
+    [ reflexivity | clear - SPR SPL; lia | clear - D0 WR; lia | clear - DAM WR; lia | clear - WA0; lia
+    | clear - WAM WR WL; lia | clear - WR; lia | exact SRC2
+    | rewrite length_firstn; clear - WR WL; lia | exact DB1 | clear - DW WR WL; lia
+    | exact SHZ2 | exact RTm
+    | exact MI1 | unfold HIGHMEM_LO, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK; clear - SPL; lia
+    | clear - SPH; lia | exact SZ1
+    | exact MAPW
+    | unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK; clear - DAS WR; lia
+    | unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK; clear - WAS WR WL; lia
+    | exact RIMG | exact RSTKW | exact RSR2 | exact RDD2 | exact RWS2 | ].
+  intros t0'' t1'' t2'' a1'' a2'' a3'' a4'' a5'' a6'' a7'' t3'' t4'' t5'' t6'' m2 DB2 MU2 WM2 SZ2 MI2.
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in MU2, SZ2.
+  rewrite ?E64 in MU2. rewrite N512 in MU2. rewrite <- ES' in MU2. change (Z.of_nat 512) with 512 in MU2.
+  rewrite ret_pc_even by lia.
+   
+  lazymatch type of FR with rw_cells _ _ ?a ?cs =>
+    assert (FR2 : rw_cells psegsAUS m2 a cs)
+      by (eapply rw_cells_transport; [exact FR| exact MU2| exact WM2| disj0; clear - DAS WR SKB1 SKB2 SPL; lia]) end.
+  assert (WG2 : rw_cells psegsAUS m2 (S + 76) [C4 (Z_to_bv 64 whave); C4 (Z_to_bv 64 wnext)])
+    by (eapply rw_cells_transport; [exact WG| exact MU2| exact WM2|
+          unhide SST; unhide SM; unhide DASS; disj0; clear - DASS WR SST LO SM SKB1 SKB2 SPL; lia]).
+  assert (WGW2 : rw_cells psegsAUS m2 (S + 88) [C8 (Z_to_bv 64 W)])
+    by (eapply rw_cells_transport; [exact WGW| exact MU2| exact WM2|
+          unhide SST; unhide SM; unhide DASS; disj0; clear - DASS WR SST LO SM SKB1 SKB2 SPL; lia]).
+  assert (ZS2 : rw_cells psegsAUS m2 (pv + 56) [C8 (Z_to_bv 64 S); C8 (Z_to_bv 64 zah); C8 (Z_to_bv 64 zfh)])
+    by (eapply rw_cells_transport; [exact ZS| exact MU2| exact WM2|
+          unhide PVA; unhide PVM; unhide DAPV; disj0; clear - DAPV WR PVA LO PVM SKB1 SKB2 SPL; lia]).
+  assert (SC2 : rw_cells psegsAUS m2 S [C8 (Z_to_bv 64 pv); C4 (Z_to_bv 64 mode)])
+    by (eapply rw_cells_transport; [exact SC| exact MU2| exact WM2|
+          unhide SST; unhide SM; unhide DASS; disj0; clear - DASS WR SST LO SM SKB1 SKB2 SPL; lia]).
+  assert (SZP2 : u8ro psegsAUS m2 SVP (repeat (Z_to_bv 8 0) 14))
+    by (unfold u8ro in *; eapply bytes_at_transport; [exact SZP| exact MU2|
+          unhide SHPK; unhide PVM; disj0; clear - SVPB DAM WR SPL SHPK SKB1 SKB2; lia]).
+  assert (SZS2 : u8ro psegsAUS m2 SVS (repeat (Z_to_bv 8 0) 897))
+    by (unfold u8ro in *; eapply bytes_at_transport; [exact SZS| exact MU2|
+          unhide SHSK; unhide PVM; disj0; clear - SVSB DAM WR SPL SHSK SKB1 SKB2; lia]).
+  assert (DA2 : rw_cells psegsAUS m2 D [CB (Z.to_nat (whave - wnext)) (firstn (Z.to_nat (whave - wnext)) (skipn (Z.to_nat wnext) wbs))])
+    by (eapply rw_cells_transport; [exact DA1| exact MU2| exact WM2| disj0; clear - DAS DAM WR SKB1 SKB2 SPL; lia]).
+  assert (ST2 : stk psegsAUS m2 lo (sp + -80)) by (eapply A_uwbodyFS.stk_wmonoA; [exact ST| lia| exact WM2]).
+  assert (SZ0' : u8ro psegsAUS m2 SSTK (repeat (Z_to_bv 8 0) 512))
+    by (unfold stk_shz0, shz0 in SZ2; rewrite ?E64 in SZ2; rewrite N512 in SZ2; rewrite <- ES' in SZ2; exact SZ2).
+  pose proof (wmono_trans psegsAUS _ _ _ WM WM2) as WM2'.
+  assert (MU' : munch [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (D, D + whave); (L, L + 4)] m m2).
+  { eapply munch_trans; [exact MU| eapply munch_weaken; [| exact MU2]].
+    unfold sub_fp. intros xx Hxx. cbn [outside] in *. destruct Hxx as (H1 & H2 & H3 & H4 & _).
+    repeat split; try exact I; clear - H1 H2 H3 WR; lia. }
+  assert (MUL' : munch [(sp - 80 - 4096, sp); (SSTK, SSTK + 512); (D, D + whave)] m m2).
+  { eapply munch_trans; [exact MUL| eapply munch_weaken; [| exact MU2]].
+    unfold sub_fp. intros xx Hxx. cbn [outside] in *. destruct Hxx as (H1 & H2 & H3 & _).
+    repeat split; try exact I; clear - H1 H2 H3 WR; lia. }
+   
+  assert (DD : rw_cells psegsAUS m2 D [CB (Z.to_nat whave) (agd_dict whave wnext wbs)]).
+  { unfold agd_dict.
+    set (s1 := firstn (Z.to_nat (whave - wnext)) (skipn (Z.to_nat wnext) wbs)) in *.
+    set (s2 := firstn (Z.to_nat wnext) wbs) in *.
+    assert (L1 : length s1 = Z.to_nat (whave - wnext)) by (subst s1; rewrite length_firstn, length_skipn; lia).
+    assert (L2 : length s2 = Z.to_nat wnext) by (subst s2; rewrite length_firstn; lia).
+    replace (Z.to_nat whave) with (length (s1 ++ s2)) by (rewrite length_app; lia).
+    apply cb_merge2.
+    - rewrite L1. exact DA2.
+    - rewrite L1, L2. rewrite Z2Nat.id by lia. exact DB2. }
+  clear FR WG WGW ZS SC SZP SZS DA1 DB1 DA2 DB2 ST WSZ2 DSHZ2 RTm MU MUL WM WM2 MU2 MAPW SZ1 SZ2 SRC2 WA1 SHZ2 RWS2 MI MI1 SZ0.
+  rename FR2 into FR, WG2 into WG, WGW2 into WGW,ZS2 into ZS, SC2 into SC, SZP2 into SZP, SZS2 into SZS, ST2 into ST,
+    MU' into MU, MUL' into MUL, WM2' into WM, MI2 into MI, SZ0' into SZ0.
+   
+  zstep.
+  assert (DSB : D + whave <= 2147450880 \/ 17594333495296 <= D \/ whave = 0) by (clear - DAM; lia).
+   
+  hide DAS. hide DW. hide WAS. hide SHWK. hide SHDK. hide DSB.
+  all: (zstep; lazymatch goal with |- evtF _ _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => destruct c eqn:KL; zify_cond KL end).
+  all: try clear MU0.
+  
+
+  2: assert (LN : L <> 0) by (clear - KL L0; arith_only; Z.div_mod_to_equations; lia).
+  2: destruct (LPRE LN) as (LC & LSH & LM4 & (LA0 & LAM & LAI & LAS & LAPV & LASS) & LW & LD & LRN & LRS).
+  2: destruct (shz4_first m L ltac:(clear - LA0; lia) LSH) as (lk & LSHk & LKOK).
+  2: clear LSH.
+  2: rename LSHk into LSH.
+  2: unfold AGD_RT_HI2 in LAI.
+  2: unfold amem_rng, HIGHMEM_LO, SHB in LAM.
+  2: unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in LAS.
+  2: pose proof (shadow_band L 4 ltac:(clear - LA0; lia) ltac:(lia) ltac:(clear - LAM; lia)) as SBL.
+  2: assert (NL1 : 1 <= Z.of_nat (nshz L 4)) by (unfold nshz; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; assert (L / 8 <= (L + 4 - 1) / 8) by (apply Z.div_le_mono; lia); clear - LA0 H; lia).
+  2: pose proof (sh_apart_stkF 80 L 4 sp ltac:(lia) ltac:(lia) ltac:(clear - LA0; lia) ltac:(lia) SP16 ltac:(clear - SPL; lia) ltac:(clear - LAS; lia)) as SHLK.
+  2: replace (shadow_of (sp - 80 - 4096)) with SSTK in SHLK by (pose proof ESSTK as ES2; unfold id in ES2; rewrite ES2; f_equal; clear - SPR; lia).
+  2: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mf _) => assert (LC1 : rw_cells psegsAUS mf L [C4 (Z_to_bv 64 dl)]) by (eapply rw_cells_transport; [exact LC| exact MUL| exact WM| disj0; clear - LAS LD LAM SKB1 SKB2 SPL WR; lia]); assert (LSH1 : u8ro psegsAUS mf (shadow_of L) [Z_to_bv 8 lk]) by (unfold u8ro in *; eapply bytes_at_transport; [exact LSH| exact MUL| unfold id in DSB; disj0; clear - SBL SHLK DSB SPL SKB1 SKB2 NL1; lia]) end.
+  2: clear LC LSH SHLK.
+  2: hide LAS.
+  2: hide LAPV.
+  2: hide LASS.
+  2: hide LW.
+  2: hide LD.
+  2: hide LAM.
+  2: assert (L3 : Z.land L 3 = 0) by (change 3 with (Z.ones 2); rewrite Z.land_ones by lia; exact LM4).
+  2: zstep.
+  2: zstep.
+  2: rewrite ?(Z.mod_small L 18446744073709551616) by (unfold id in LAM; clear - LA0 LAM; lia).
+  2: brF_f KTl.
+  2: clear KTl.
+  2: sh_rd SZS 9.
+  2: zstep.
+  2: rewrite ?(sxb_small 0) by lia.
+  2: zstep.
+  2: if_false.
+  2: zstep.
+  2: zstep.
+  2: rewrite ?(Z.mod_small L 18446744073709551616) by (unfold id in LAM; clear - LA0 LAM; lia).
+  2: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (RDL : ov_read_bytes psegsAUS mm (wa (Z.shiftr L 3 + 2147450880)) 1 = Some [Z_to_bv 8 lk]) by (unfold u8ro, shadow_of, SHB in LSH1; pose proof (bytes_at_read psegsAUS mm _ _ 0 1 LSH1 ltac:(lia) ltac:(cbn; lia)) as R; rewrite Z.add_0_r in R; exact R) end.
+  2: unfold shadow_of, SHB in LRS.
+  2: zstep.
+  2: rewrite ?(sxb_small lk) by lia.
+  2: zstep.
+  2: rewrite ?(sx32_lit' whave) by lia.
+  2: zstep.
+  2: destruct LKOK as [LK0|(LK1 & LK2)].
+  2: subst lk.
+  2: if_false.
+  3: brF_t K9.
+  3: clear K9.
+  3: zstep.
+  3: zstep.
+  3: zstep.
+  3: rewrite ?land7_mod.
+  3: pose proof (Z.mod_pos_bound L 8 ltac:(lia)) as LM8.
+  3: brF_t_by K9 ltac:(rewrite !signed_small64 in K9 by lia; lia).
+  3: clear K9.
+  2: zstep.
+  3: zstep.
+  2: clear MUL.
+  3: clear MUL.
+  2: unhide LAS.
+  3: unhide LAS.
+  2: unhide LAPV.
+  3: unhide LAPV.
+  2: unhide LASS.
+  3: unhide LASS.
+  2: unhide LD.
+  3: unhide LD.
+   
+  2: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) =>
+       pose proof (munch_refl [(L, L + 4)] mc) as MUL4; pose proof (wmono_refl psegsAUS mc) as WML4 end.
+  2: hide FR. 2: hide WG. 2: hide WGW. 2: hide ZS. 2: hide SC. 2: try hide DA2. 2: try hide DD. 2: try hide SRC2.
+  3: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) =>
+       pose proof (munch_refl [(L, L + 4)] mc) as MUL4; pose proof (wmono_refl psegsAUS mc) as WML4 end.
+  3: hide FR. 3: hide WG. 3: hide WGW. 3: hide ZS. 3: hide SC. 3: try hide DA2. 3: try hide DD. 3: try hide SRC2.
+  2: unhide LAM.
+  3: unhide LAM.
+  2: hide LAS. 2: hide LAPV. 2: hide LASS. 2: hide LD. 2: try hide WAM. 2: try hide DAM.
+  3: hide LAS. 3: hide LAPV. 3: hide LASS. 3: hide LD. 3: try hide WAM. 3: try hide DAM.
+  2: zstep.
+  3: zstep.
+  2: unhide LAS. 2: unhide LAPV. 2: unhide LASS. 2: unhide LD. 2: try unhide WAM. 2: try unhide DAM.
+  3: unhide LAS. 3: unhide LAPV. 3: unhide LASS. 3: unhide LD. 3: try unhide WAM. 3: try unhide DAM.
+  2: retr1 FR MUL4 WML4. 2: retr1 WG MUL4 WML4. 2: retr1 WGW MUL4 WML4. 2: retr1 ZS MUL4 WML4. 2: retr1 SC MUL4 WML4. 2: try retr1 DA2 MUL4 WML4. 2: try retr1 DD MUL4 WML4.
+  2: clear MUL4 WML4.
+  3: retr1 FR MUL4 WML4. 3: retr1 WG MUL4 WML4. 3: retr1 WGW MUL4 WML4. 3: retr1 ZS MUL4 WML4. 3: retr1 SC MUL4 WML4. 3: try retr1 DA2 MUL4 WML4. 3: try retr1 DD MUL4 WML4.
+  3: clear MUL4 WML4.
+  2: hide LAS.
+  3: hide LAS.
+  2: hide LAPV.
+  3: hide LAPV.
+  2: hide LASS.
+  3: hide LASS.
+  2: hide LD.
+  3: hide LD.
+  2: hide LAM.
+  3: hide LAM.
+  2: zstep.
+  3: zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: zstep.
+  3: zstep.
+  2: release_frame FR ST sp.
+  3: release_frame FR ST sp.
+  2: zstep.
+  3: zstep.
+  2: apply evtF_done.
+  3: apply evtF_done.
+  1: zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: zstep.
+  1: release_frame FR ST sp.
+  1: zstep.
+  1: apply evtF_done.
+   
+  all: lazymatch goal with |- _ (MS _ _ _ _ _ ?mf _) => eapply K end.
+  all: try (lazymatch goal with |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.munch _ _ _ => exact MU | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.wmono _ _ _ => exact WM | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv _ _ => exact MI end).
+  all: try (lazymatch goal with |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.stk _ _ _ _ => exact ST | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells _ _ (_ + 76) _ => exact WG | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells _ _ (_ + 88) _ => exact WGW end).
+  all: try (lazymatch goal with |- rt_cellsA ?mf => first [ apply (A_hclearA.rt_cellsA_munch _ m mf RT MUX WM); intros xx Hxx; cbn [outside]; repeat split; try exact I; first [ clear - Hxx LI LO SKB1 LAI; lia | clear - Hxx LI LO SKB1 KL L0; arith_only; Z.div_mod_to_equations; lia ] | apply (A_hclearA.rt_cellsA_munch _ m mf RT MU WM); intros xx Hxx; cbn [outside]; repeat split; try exact I; first [ clear - Hxx LI LO SKB1 DAI WR LAI; lia | clear - Hxx LI LO SKB1 DAI WR KL L0; arith_only; Z.div_mod_to_equations; lia ] ] end).
+  all: try (lazymatch goal with |- stk_shz0 _ _ _ _ => eapply (stk_shz0_u8ro _ _ SSTK); [ clear - SP16; arith_only; Z.div_mod_to_equations; lia | clear - SPL; lia | pose proof ESSTK as ES2; unfold id in ES2; rewrite ES2; f_equal; clear - SPR; lia | exact SZ0 ] end).
+  all: try (lazymatch goal with |- alfA_live _ _ _ _ _ _ => refine (conj ZS (conj SC (conj _ (conj _ (conj ZA (conj ZF MR)))))); [ unfold shz0; rewrite (nshz_al pv 112 PV8 ltac:(clear - PV0; lia) eq_refl eq_refl); change (Z.to_nat (112 / 8)) with 14%nat; unfold shadow_of, SHB; unfold id in ESVP; rewrite <- ESVP; exact SZP | unfold shz0; rewrite (nshz_al S 7176 S8 ltac:(clear - S0; lia) eq_refl eq_refl); change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVS; rewrite <- ESVS; exact SZS ] end).
+  all: try (lazymatch goal with |- _ <> 0 -> 0 < _ -> _ => first [ intros _ _; exact DD | intros HD _; exfalso; apply HD; clear - KD D0; arith_only; Z.div_mod_to_equations; lia | intros _ HW; exfalso; rewrite ?(sx32_small whave) in KW by lia; clear - KW HW WR; arith_only; Z.div_mod_to_equations; lia ] end).
+  all: try (lazymatch goal with |- _ <> 0 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells _ _ _ _ => first [ intros _; exact LC1 | intros HL; exfalso; apply HL; clear - KL L0; arith_only; Z.div_mod_to_equations; lia ] end).
+  }
+   
+  all: first
+    [ assert (DSB : D + whave <= 2147450880 \/ 17594333495296 <= D \/ whave = 0)
+        by (clear - KD D0 WR WL WLB; arith_only; Z.div_mod_to_equations; lia)
+    | assert (DSB : D + whave <= 2147450880 \/ 17594333495296 <= D \/ whave = 0)
+        by (rewrite ?(sx32_small whave) in KW by lia; clear - KW WR; arith_only; Z.div_mod_to_equations; lia) ].
+  all: hide DSB.
+  all: (zstep; lazymatch goal with |- evtF _ _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => destruct c eqn:KL; zify_cond KL end).
+  all: try clear MU0.
+  
+
+  4: assert (LN : L <> 0) by (clear - KL L0; arith_only; Z.div_mod_to_equations; lia).
+  4: destruct (LPRE LN) as (LC & LSH & LM4 & (LA0 & LAM & LAI & LAS & LAPV & LASS) & LW & LD & LRN & LRS).
+  4: destruct (shz4_first m L ltac:(clear - LA0; lia) LSH) as (lk & LSHk & LKOK).
+  4: clear LSH.
+  4: rename LSHk into LSH.
+  4: unfold AGD_RT_HI2 in LAI.
+  4: unfold amem_rng, HIGHMEM_LO, SHB in LAM.
+  4: unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in LAS.
+  4: pose proof (shadow_band L 4 ltac:(clear - LA0; lia) ltac:(lia) ltac:(clear - LAM; lia)) as SBL.
+  4: assert (NL1 : 1 <= Z.of_nat (nshz L 4)) by (unfold nshz; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; assert (L / 8 <= (L + 4 - 1) / 8) by (apply Z.div_le_mono; lia); clear - LA0 H; lia).
+  4: pose proof (sh_apart_stkF 80 L 4 sp ltac:(lia) ltac:(lia) ltac:(clear - LA0; lia) ltac:(lia) SP16 ltac:(clear - SPL; lia) ltac:(clear - LAS; lia)) as SHLK.
+  4: replace (shadow_of (sp - 80 - 4096)) with SSTK in SHLK by (pose proof ESSTK as ES2; unfold id in ES2; rewrite ES2; f_equal; clear - SPR; lia).
+  4: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mf _) => assert (LC1 : rw_cells psegsAUS mf L [C4 (Z_to_bv 64 dl)]) by (eapply rw_cells_transport; [exact LC| exact MUL| exact WM| disj0; clear - LAS LD LAM SKB1 SKB2 SPL WR; lia]); assert (LSH1 : u8ro psegsAUS mf (shadow_of L) [Z_to_bv 8 lk]) by (unfold u8ro in *; eapply bytes_at_transport; [exact LSH| exact MUL| unfold id in DSB; disj0; clear - SBL SHLK DSB SPL SKB1 SKB2 NL1; lia]) end.
+  4: clear LC LSH SHLK.
+  4: hide LAS.
+  4: hide LAPV.
+  4: hide LASS.
+  4: hide LW.
+  4: hide LD.
+  4: hide LAM.
+  4: assert (L3 : Z.land L 3 = 0) by (change 3 with (Z.ones 2); rewrite Z.land_ones by lia; exact LM4).
+  4: zstep.
+  4: zstep.
+  4: rewrite ?(Z.mod_small L 18446744073709551616) by (unfold id in LAM; clear - LA0 LAM; lia).
+  4: brF_f KTl.
+  4: clear KTl.
+  4: sh_rd SZS 9.
+  4: zstep.
+  4: rewrite ?(sxb_small 0) by lia.
+  4: zstep.
+  4: if_false.
+  4: zstep.
+  4: zstep.
+  4: rewrite ?(Z.mod_small L 18446744073709551616) by (unfold id in LAM; clear - LA0 LAM; lia).
+  4: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (RDL : ov_read_bytes psegsAUS mm (wa (Z.shiftr L 3 + 2147450880)) 1 = Some [Z_to_bv 8 lk]) by (unfold u8ro, shadow_of, SHB in LSH1; pose proof (bytes_at_read psegsAUS mm _ _ 0 1 LSH1 ltac:(lia) ltac:(cbn; lia)) as R; rewrite Z.add_0_r in R; exact R) end.
+  4: unfold shadow_of, SHB in LRS.
+  4: zstep.
+  4: rewrite ?(sxb_small lk) by lia.
+  4: zstep.
+  4: rewrite ?(sx32_lit' whave) by lia.
+  4: zstep.
+  4: destruct LKOK as [LK0|(LK1 & LK2)].
+  4: subst lk.
+  4: if_false.
+  5: brF_t K9.
+  5: clear K9.
+  5: zstep.
+  5: zstep.
+  5: zstep.
+  5: rewrite ?land7_mod.
+  5: pose proof (Z.mod_pos_bound L 8 ltac:(lia)) as LM8.
+  5: brF_t_by K9 ltac:(rewrite !signed_small64 in K9 by lia; lia).
+  5: clear K9.
+  4: zstep.
+  5: zstep.
+  4: clear MUL.
+  5: clear MUL.
+  4: unhide LAS.
+  5: unhide LAS.
+  4: unhide LAPV.
+  5: unhide LAPV.
+  4: unhide LASS.
+  5: unhide LASS.
+  4: unhide LD.
+  5: unhide LD.
+   
+  4: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) =>
+       pose proof (munch_refl [(L, L + 4)] mc) as MUL4; pose proof (wmono_refl psegsAUS mc) as WML4 end.
+  4: hide FR. 4: hide WG. 4: hide WGW. 4: hide ZS. 4: hide SC. 4: try hide DA2. 4: try hide DD. 4: try hide SRC2.
+  5: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) =>
+       pose proof (munch_refl [(L, L + 4)] mc) as MUL4; pose proof (wmono_refl psegsAUS mc) as WML4 end.
+  5: hide FR. 5: hide WG. 5: hide WGW. 5: hide ZS. 5: hide SC. 5: try hide DA2. 5: try hide DD. 5: try hide SRC2.
+  4: unhide LAM.
+  5: unhide LAM.
+  4: hide LAS. 4: hide LAPV. 4: hide LASS. 4: hide LD. 4: try hide WAM. 4: try hide DAM.
+  5: hide LAS. 5: hide LAPV. 5: hide LASS. 5: hide LD. 5: try hide WAM. 5: try hide DAM.
+  4: zstep.
+  5: zstep.
+  4: unhide LAS. 4: unhide LAPV. 4: unhide LASS. 4: unhide LD. 4: try unhide WAM. 4: try unhide DAM.
+  5: unhide LAS. 5: unhide LAPV. 5: unhide LASS. 5: unhide LD. 5: try unhide WAM. 5: try unhide DAM.
+  4: retr1 FR MUL4 WML4. 4: retr1 WG MUL4 WML4. 4: retr1 WGW MUL4 WML4. 4: retr1 ZS MUL4 WML4. 4: retr1 SC MUL4 WML4. 4: try retr1 DA2 MUL4 WML4. 4: try retr1 DD MUL4 WML4.
+  4: clear MUL4 WML4.
+  5: retr1 FR MUL4 WML4. 5: retr1 WG MUL4 WML4. 5: retr1 WGW MUL4 WML4. 5: retr1 ZS MUL4 WML4. 5: retr1 SC MUL4 WML4. 5: try retr1 DA2 MUL4 WML4. 5: try retr1 DD MUL4 WML4.
+  5: clear MUL4 WML4.
+  4: hide LAS.
+  5: hide LAS.
+  4: hide LAPV.
+  5: hide LAPV.
+  4: hide LASS.
+  5: hide LASS.
+  4: hide LD.
+  5: hide LD.
+  4: hide LAM.
+  5: hide LAM.
+  4: zstep.
+  5: zstep.
+  4: do 2 zstep.
+  5: do 2 zstep.
+  4: do 2 zstep.
+  5: do 2 zstep.
+  4: do 2 zstep.
+  5: do 2 zstep.
+  4: do 2 zstep.
+  5: do 2 zstep.
+  4: do 2 zstep.
+  5: do 2 zstep.
+  4: zstep.
+  5: zstep.
+  4: release_frame FR ST sp.
+  5: release_frame FR ST sp.
+  4: zstep.
+  5: zstep.
+  4: apply evtF_done.
+  5: apply evtF_done.
+  2: assert (LN : L <> 0) by (clear - KL L0; arith_only; Z.div_mod_to_equations; lia).
+  2: destruct (LPRE LN) as (LC & LSH & LM4 & (LA0 & LAM & LAI & LAS & LAPV & LASS) & LW & LD & LRN & LRS).
+  2: destruct (shz4_first m L ltac:(clear - LA0; lia) LSH) as (lk & LSHk & LKOK).
+  2: clear LSH.
+  2: rename LSHk into LSH.
+  2: unfold AGD_RT_HI2 in LAI.
+  2: unfold amem_rng, HIGHMEM_LO, SHB in LAM.
+  2: unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Callee6a.AM_STK in LAS.
+  2: pose proof (shadow_band L 4 ltac:(clear - LA0; lia) ltac:(lia) ltac:(clear - LAM; lia)) as SBL.
+  2: assert (NL1 : 1 <= Z.of_nat (nshz L 4)) by (unfold nshz; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; assert (L / 8 <= (L + 4 - 1) / 8) by (apply Z.div_le_mono; lia); clear - LA0 H; lia).
+  2: pose proof (sh_apart_stkF 80 L 4 sp ltac:(lia) ltac:(lia) ltac:(clear - LA0; lia) ltac:(lia) SP16 ltac:(clear - SPL; lia) ltac:(clear - LAS; lia)) as SHLK.
+  2: replace (shadow_of (sp - 80 - 4096)) with SSTK in SHLK by (pose proof ESSTK as ES2; unfold id in ES2; rewrite ES2; f_equal; clear - SPR; lia).
+  2: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mf _) => assert (LC1 : rw_cells psegsAUS mf L [C4 (Z_to_bv 64 dl)]) by (eapply rw_cells_transport; [exact LC| exact MUL| exact WM| disj0; clear - LAS LD LAM SKB1 SKB2 SPL WR; lia]); assert (LSH1 : u8ro psegsAUS mf (shadow_of L) [Z_to_bv 8 lk]) by (unfold u8ro in *; eapply bytes_at_transport; [exact LSH| exact MUL| unfold id in DSB; disj0; clear - SBL SHLK DSB SPL SKB1 SKB2 NL1; lia]) end.
+  2: clear LC LSH SHLK.
+  2: hide LAS.
+  2: hide LAPV.
+  2: hide LASS.
+  2: hide LW.
+  2: hide LD.
+  2: hide LAM.
+  2: assert (L3 : Z.land L 3 = 0) by (change 3 with (Z.ones 2); rewrite Z.land_ones by lia; exact LM4).
+  2: zstep.
+  2: zstep.
+  2: rewrite ?(Z.mod_small L 18446744073709551616) by (unfold id in LAM; clear - LA0 LAM; lia).
+  2: brF_f KTl.
+  2: clear KTl.
+  2: sh_rd SZS 9.
+  2: zstep.
+  2: rewrite ?(sxb_small 0) by lia.
+  2: zstep.
+  2: if_false.
+  2: zstep.
+  2: zstep.
+  2: rewrite ?(Z.mod_small L 18446744073709551616) by (unfold id in LAM; clear - LA0 LAM; lia).
+  2: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (RDL : ov_read_bytes psegsAUS mm (wa (Z.shiftr L 3 + 2147450880)) 1 = Some [Z_to_bv 8 lk]) by (unfold u8ro, shadow_of, SHB in LSH1; pose proof (bytes_at_read psegsAUS mm _ _ 0 1 LSH1 ltac:(lia) ltac:(cbn; lia)) as R; rewrite Z.add_0_r in R; exact R) end.
+  2: unfold shadow_of, SHB in LRS.
+  2: zstep.
+  2: rewrite ?(sxb_small lk) by lia.
+  2: zstep.
+  2: rewrite ?(sx32_lit' whave) by lia.
+  2: zstep.
+  2: destruct LKOK as [LK0|(LK1 & LK2)].
+  2: subst lk.
+  2: if_false.
+  3: brF_t K9.
+  3: clear K9.
+  3: zstep.
+  3: zstep.
+  3: zstep.
+  3: rewrite ?land7_mod.
+  3: pose proof (Z.mod_pos_bound L 8 ltac:(lia)) as LM8.
+  3: brF_t_by K9 ltac:(rewrite !signed_small64 in K9 by lia; lia).
+  3: clear K9.
+  2: zstep.
+  3: zstep.
+  2: clear MUL.
+  3: clear MUL.
+  2: unhide LAS.
+  3: unhide LAS.
+  2: unhide LAPV.
+  3: unhide LAPV.
+  2: unhide LASS.
+  3: unhide LASS.
+  2: unhide LD.
+  3: unhide LD.
+   
+  2: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) =>
+       pose proof (munch_refl [(L, L + 4)] mc) as MUL4; pose proof (wmono_refl psegsAUS mc) as WML4 end.
+  2: hide FR. 2: hide WG. 2: hide WGW. 2: hide ZS. 2: hide SC. 2: try hide DA2. 2: try hide DD. 2: try hide SRC2.
+  3: lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mc _) =>
+       pose proof (munch_refl [(L, L + 4)] mc) as MUL4; pose proof (wmono_refl psegsAUS mc) as WML4 end.
+  3: hide FR. 3: hide WG. 3: hide WGW. 3: hide ZS. 3: hide SC. 3: try hide DA2. 3: try hide DD. 3: try hide SRC2.
+  2: unhide LAM.
+  3: unhide LAM.
+  2: hide LAS. 2: hide LAPV. 2: hide LASS. 2: hide LD. 2: try hide WAM. 2: try hide DAM.
+  3: hide LAS. 3: hide LAPV. 3: hide LASS. 3: hide LD. 3: try hide WAM. 3: try hide DAM.
+  2: zstep.
+  3: zstep.
+  2: unhide LAS. 2: unhide LAPV. 2: unhide LASS. 2: unhide LD. 2: try unhide WAM. 2: try unhide DAM.
+  3: unhide LAS. 3: unhide LAPV. 3: unhide LASS. 3: unhide LD. 3: try unhide WAM. 3: try unhide DAM.
+  2: retr1 FR MUL4 WML4. 2: retr1 WG MUL4 WML4. 2: retr1 WGW MUL4 WML4. 2: retr1 ZS MUL4 WML4. 2: retr1 SC MUL4 WML4. 2: try retr1 DA2 MUL4 WML4. 2: try retr1 DD MUL4 WML4.
+  2: clear MUL4 WML4.
+  3: retr1 FR MUL4 WML4. 3: retr1 WG MUL4 WML4. 3: retr1 WGW MUL4 WML4. 3: retr1 ZS MUL4 WML4. 3: retr1 SC MUL4 WML4. 3: try retr1 DA2 MUL4 WML4. 3: try retr1 DD MUL4 WML4.
+  3: clear MUL4 WML4.
+  2: hide LAS.
+  3: hide LAS.
+  2: hide LAPV.
+  3: hide LAPV.
+  2: hide LASS.
+  3: hide LASS.
+  2: hide LD.
+  3: hide LD.
+  2: hide LAM.
+  3: hide LAM.
+  2: zstep.
+  3: zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: do 2 zstep.
+  3: do 2 zstep.
+  2: zstep.
+  3: zstep.
+  2: release_frame FR ST sp.
+  3: release_frame FR ST sp.
+  2: zstep.
+  3: zstep.
+  2: apply evtF_done.
+  3: apply evtF_done.
+  1: zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: do 2 zstep.
+  1: zstep.
+  1: release_frame FR ST sp.
+  1: zstep.
+  1: apply evtF_done.
+  4: zstep.
+  4: do 2 zstep.
+  4: do 2 zstep.
+  4: do 2 zstep.
+  4: do 2 zstep.
+  4: do 2 zstep.
+  4: zstep.
+  4: release_frame FR ST sp.
+  4: zstep.
+  4: apply evtF_done.
+   
+  all: lazymatch goal with |- _ (MS _ _ _ _ _ ?mf _) => eapply K end.
+  all: try (lazymatch goal with |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.munch _ _ _ => exact MU | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.wmono _ _ _ => exact WM | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv _ _ => exact MI end).
+  all: try (lazymatch goal with |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Frame.stk _ _ _ _ => exact ST | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells _ _ (_ + 76) _ => exact WG | |- OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells _ _ (_ + 88) _ => exact WGW end).
+  all: try (lazymatch goal with |- rt_cellsA ?mf => first [ apply (A_hclearA.rt_cellsA_munch _ m mf RT MUX WM); intros xx Hxx; cbn [outside]; repeat split; try exact I; first [ clear - Hxx LI LO SKB1 LAI; lia | clear - Hxx LI LO SKB1 KL L0; arith_only; Z.div_mod_to_equations; lia ] | apply (A_hclearA.rt_cellsA_munch _ m mf RT MU WM); intros xx Hxx; cbn [outside]; repeat split; try exact I; first [ clear - Hxx LI LO SKB1 DAI WR LAI; lia | clear - Hxx LI LO SKB1 DAI WR KL L0; arith_only; Z.div_mod_to_equations; lia ] ] end).
+  all: try (lazymatch goal with |- stk_shz0 _ _ _ _ => eapply (stk_shz0_u8ro _ _ SSTK); [ clear - SP16; arith_only; Z.div_mod_to_equations; lia | clear - SPL; lia | pose proof ESSTK as ES2; unfold id in ES2; rewrite ES2; f_equal; clear - SPR; lia | exact SZ0 ] end).
+  all: try (lazymatch goal with |- alfA_live _ _ _ _ _ _ => refine (conj ZS (conj SC (conj _ (conj _ (conj ZA (conj ZF MR)))))); [ unfold shz0; rewrite (nshz_al pv 112 PV8 ltac:(clear - PV0; lia) eq_refl eq_refl); change (Z.to_nat (112 / 8)) with 14%nat; unfold shadow_of, SHB; unfold id in ESVP; rewrite <- ESVP; exact SZP | unfold shz0; rewrite (nshz_al S 7176 S8 ltac:(clear - S0; lia) eq_refl eq_refl); change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVS; rewrite <- ESVS; exact SZS ] end).
+  all: try (lazymatch goal with |- _ <> 0 -> 0 < _ -> _ => first [ intros _ _; exact DD | intros HD _; exfalso; apply HD; clear - KD D0; arith_only; Z.div_mod_to_equations; lia | intros _ HW; exfalso; rewrite ?(sx32_small whave) in KW by lia; clear - KW HW WR; arith_only; Z.div_mod_to_equations; lia ] end).
+  all: try (lazymatch goal with |- _ <> 0 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Step.rw_cells _ _ _ _ => first [ intros _; exact LC1 | intros HL; exfalso; apply HL; clear - KL L0; arith_only; Z.div_mod_to_equations; lia ] end).
+Qed.
+End Walk.

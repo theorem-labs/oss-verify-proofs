@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AE3m.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AE3m.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AE3m.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AE3m.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require YImgTopU.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -22,6 +24,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YG00 YG0
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require Import AWalkFw0 YB1v YE34 YF0l YE3e YE3f YE3g YE6g YE2p YE3i YE3h YF0m YE22 YF0x YE20 YE2y YE7f.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -166,6 +169,8 @@ split; [intros a Ha; apply HpmB; apply Hpb; exact Ha|]. split.
 - intros a Hr Hf Hp. apply HpmB. apply Hpm; assumption.
 Qed.
 End VO.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma vo_shadow_xfer : forall B ly S (W : world tfibsegs) sp0 mem0 md0 blo bhi mem md x0 m x n,
 VO B ly S W sp0 mem0 md0 (vo_mut blo bhi) mem md -> bhi <= STDOUT_BUFA + STDOUT_BSZ -> ly_stk_lo ly + VF_STK <= sp0 ->
 range_addressable (aview tfibsegs (w_H W) mem0) SHADOW_OFF x0 m -> shadow_hull_vis (aview tfibsegs (w_H W) mem0) x0 m ->

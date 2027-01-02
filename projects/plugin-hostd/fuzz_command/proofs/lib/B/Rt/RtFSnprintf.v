@@ -25,16 +25,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require
 RtPFH RtFormat RtAPI RtPFCv RtWH8 RtFSprintfFF RtFSprintfRun RtFSprintfW.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMgxaSeamDef FMgxaSeamPf FMgxaSeam RT_pf_sh RT_pf_shU FMsnprintfImg FMsnprintfFm FMsnprintfCr.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.FMgxaSeamDef A.FMgxaSeamPf B.FMgxaSeam B.RT_pf_sh B.RT_pf_shU B.FMsnprintfImg B.FMsnprintfFm B.FMsnprintfCr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMsnprintfMs32 FMsnprintfSvfi FMsnprintfSvsn FMsnprintfSvsni FMsnprintfSeamI FMsnprintfFmI.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMpfArmPdSeam FMpfArmPcSeam FMpfArmPx04Seam FMgxaSeam02x FMpfArmPlluSeam RT_pf_d RT_pf_c RT_pf_x04 RT_pf_02x RT_pf_llu.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.FMpfArmPdSeam A.FMpfArmPcSeam A.FMpfArmPx04Seam A.FMgxaSeam02x A.FMpfArmPlluSeam B.RT_pf_d B.RT_pf_c B.RT_pf_x04 B.RT_pf_02x B.RT_pf_llu.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module SPf := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.FMgxaSeamPf.
+Module SPf := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.FMgxaSeamPf.
 Module RTS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.RT_pf_sh.
 
 (* ---- the four arms of every piece (fuzz_manifest's FMsnprintfR1.v r1_*_arms, each piece its row's lemma) ---- *)

@@ -1,19 +1,22 @@
-(* Copied from origin/cold/port-reply-pf-calls 86b50358d34 proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v; changed: module path fuzz_reply -> fuzz_disco, instance RT_IImgA.A_img -> RecAsanA.N_img_asan, the bridge module RT_gxa_calls -> RT_gxa_bridge, comments dropped; set_ready asked only when 0 <= n, as fm cold/port-fm-rtprintf-param 3899f140f93 (memset_stack_contract and set_ready_intro re-proved for it). *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_gxa_calls_mem.v at 2d2ff01bb6f2 relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_gxa_calls_mem.v at 71994ff034c7, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_gxa_calls_mem.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_gxa_calls_mem.v keeps its donor's comment text) is kept as lib/A/RT_gxa_calls_mem.v writes it. *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Copied from proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v; changed: module path fuzz_reply -> fuzz_disco, instance RT_IImgA.A_img -> RecAsanA.N_img_asan, the bridge module RT_gxa_calls -> RT_gxa_bridge, comments dropped; set_ready asked only when 0 <= n, as fm (memset_stack_contract and set_ready_intro re-proved for it). *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_gxa_calls_mem.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_gxa_calls_mem.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_gxa_calls_mem.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_gxa_calls_mem.v keeps its donor's comment text) is kept as lib/A/RT_gxa_calls_mem.v writes it. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_memcpyw I_memcpyw2 I_amemcpy I_memcpy I_memsetw F_memset I_imemset.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.Lib.Tac AU.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.A.Shadow AU.Bz.A.R_small AU.Bz.A.R_m2s AU.Bz.A.R_thread AU.Bz.A.I_consts AU.Bz.A.I_qck AU.Bz.A.X_atexit AU.Bz.A.D_kit AU.Bz.A.I_memcpyw AU.Bz.A.I_memcpyw2 AU.Bz.A.I_amemcpy AU.Bz.A.I_memcpy AU.Bz.A.I_memsetw AU.Bz.A.F_memset AU.Bz.A.I_imemset.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_isPoisoned.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Mem.
@@ -31,18 +34,18 @@ Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.RT_mem_bz.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
 Module BzRIP := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_isPoisoned.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Frame.
-Module CJCl := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Cells.
-Module CJSt := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Step.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.Reloc.RStep.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJCl := OSSVerify.Common.CJ.Lib.Cells.
+Module CJSt := OSSVerify.Common.CJ.Lib.Step.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.CopyCall.
 Module GXM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.SetCall.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.AsanFacts.

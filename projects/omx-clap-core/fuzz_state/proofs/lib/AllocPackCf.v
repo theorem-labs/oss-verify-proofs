@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 426 of its 462 lines of code are new or changed and 500 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v, with its module paths changed; 93 of its 155 lines of code are new or changed and 400 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -23,6 +26,8 @@ Local Open Scope Z_scope.
 
 Section A. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* The memory a malloc call may hold at its peak, bounded by the pack state's caps (map_bytes <= MAPB + ubytes). *)
 Lemma room_cf_pack_peak : forall A b n md, WF A -> res_ok_pack A b -> GSF A -> room_cf_pack md b n ->
   LIVE_UB A + 3 * PGSZ + area A + Z.max MMAX (page_round (n + IB + UNIT)) <= vm_limit (m_vmmaps md).
@@ -40,7 +45,7 @@ Proof using.
   pose proof (page_round_ge (n + IB + UNIT)) as PR. pose proof (page_round_lt (n + IB + UNIT)) as PR'.
   assert (MX0 : 0 < MMAX) by (unfold MMAX; reflexivity).
   assert (AR : area A <= AREA2 (GALL (pb_cap b))) by (unfold area, AREA2; unfold PGSZ in *; lia).
-  unfold LIVE2c, NONHEAP_CF in Hlim. unfold RQ2, MG_REQ in C3.
+  revert Hlim; unfold LIVE2c, NONHEAP_CF; intros Hlim. revert C3; unfold RQ2, MG_REQ; intros C3.
   unfold LIVE_UB. rewrite Hrt. unfold AREA2, NA2 in *. unfold PGSZ, MMAX, IB, UNIT in *. lia.
 Qed.
 

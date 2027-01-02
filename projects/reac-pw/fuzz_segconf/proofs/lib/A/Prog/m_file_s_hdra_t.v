@@ -2,7 +2,7 @@
    model facts its walk uses. Gallina only; no instruction is executed here. The HDRA segment lane of the G2 walk owner's G2.
 
    What the code computes, in index form over the stripped line sl = slice i j (mf_line rest), s = p + i, e = p + j
-   (the G2 walk owner's guide/MF-CUTS-A.md section 4, S_MF_HDRA; listing m_file.fuzz_segconf.asan.s):
+   (the G2 walk owner's working note, not in this delivery, section 4, S_MF_HDRA; listing m_file.fuzz_segconf.asan.s):
    - memchr(s, ']', e - s) 0x862d4: the index k of the first ']' of sl, or none;
    - close + 1 = e 0x862e4: S k = length sl;
    - the strip of [s + 1, close) 0x862e8-0x8648c: the forward loop (head 0x862fc) stops at the first non-blank q of
@@ -15,11 +15,11 @@
    mh_find
    of the name (hda_hdr_find).
 
-   Restated, statements and proofs, from the plain / image-B owner's plain lib/Prog/mfp_facts.v at dec616e11c2f (blank_gt32 :13,
+   Restated, statements and proofs, from the plain / image-B owner's plain lib/Prog/mfp_facts.v (blank_gt32 :13,
    blank_mask :18, slice_slice :29, slice_nth :37, slice_length :43, mff_line_split :48, mf_line_nth :54,
    mf_line_firstn :59, memchr_some :78, memchr_none :89, memchr_idx :96, memchr_none_idx :106, all_blank :115,
    dropwhile_blank_idx :117, h_strip_idx :130, m_header_find :313, m_header_refuse :330) and lib/Prog/mfu_facts.v
-   at dec616e11c2f (break_nl_spec :17, mf_line_rest :282); that tree's files Require the plain integration, so
+   (break_nl_spec :17, mf_line_rest :282); that tree's files Require the plain integration, so
    they are copied here with an hda_ prefix (the brief's rule: copy a plain lemma, cite its line). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.

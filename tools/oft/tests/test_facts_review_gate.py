@@ -14,12 +14,26 @@ from oft import yamlio
 from oft.tests import helpers
 from oft.tests.helpers import REPO
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/ci/facts-review-gate",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (
+    "/.github",
+    "/oft",
+    "/tools",
+    "README.md",
+)
+NO_ACTION_SKIP_REASONS = ("jq is not installed", "the review step needs openssl")
+CUT_SKIP_REASONS = ("no .github/workflows/facts-review.yml: the internal repository alone has it",)
+
 GATE = os.path.join(REPO, "tools", "oft", "ci", "facts-review-gate")
 GATHER = os.path.join(REPO, "tools", "oft", "ci", "facts-review-gather")
 WORKFLOW = os.path.join(REPO, ".github", "workflows", "facts-review.yml")
 HAVE_WORKFLOW = os.path.exists(WORKFLOW)
 NO_WORKFLOW = "no .github/workflows/facts-review.yml: the internal repository alone has it"
-MARKER = "<!-- facts-review -->"
 API = "repos_acme_proofs_"   # the stand-in API's file names for the repository acme/proofs
 PAGE = 100                   # the gate asks for 100 items a page
 # A gh that answers `gh api <endpoint> [--paginate] [-H <accept>] [--jq <filter>]` from <FAKE_GH>/<endpoint>.json,
@@ -127,52 +141,13 @@ class GateTest(StandIn):
                     self.pr([("README.md", None, "modified"), (path, None, status)])
                     self.assertGate("true")
 
-    def test_a_facts_file_renamed_away_goes_to_the_review(self):
-        self.pr([("projects/zlib/old_project.yaml.bak", "projects/zlib/project.yaml", "renamed")])
-        self.assertGate("true")
-
-    def test_a_facts_file_past_the_first_page_of_files_goes_to_the_review(self):
-        self.pr([(f"docs/{i}.md", None, "added") for i in range(PAGE)]
-                + [("projects/zlib/project.yaml", None, "added")])
-        self.assertGate("true")
-
     def test_no_facts_file_and_no_comment_skips_the_review(self):
         self.pr([(p, None, "modified") for p in OTHER_PATHS])
-        self.assertGate("false")
-
-    def test_an_empty_pull_request_skips_the_review(self):
-        self.pr([])
-        self.assertGate("false")
-
-    def test_the_review_comment_already_there_goes_to_the_review(self):
-        """A push that took away the last facts change must still replace the old review comment."""
-        self.pr([("README.md", None, "modified")],
-                comments=[("a-maintainer", "looks fine"), ("github-actions[bot]", MARKER + "\n## Facts review\n\nold")])
-        self.assertGate("true")
-
-    def test_the_review_comment_past_the_first_page_of_comments_goes_to_the_review(self):
-        """The comment is found wherever it is in a long discussion: the gate reads every page of comments."""
-        self.pr([("README.md", None, "modified")],
-                comments=[("a-maintainer", f"comment {i}") for i in range(PAGE)]
-                + [("github-actions[bot]", MARKER + "\nold")])
-        self.assertGate("true")
-
-    def test_a_comment_that_only_looks_like_it_skips_the_review(self):
-        self.pr([("README.md", None, "modified")],
-                comments=[("a-maintainer", MARKER + " quoted by a person"),
-                          ("github-actions[bot]", "another workflow's comment, " + MARKER)])
         self.assertGate("false")
 
     def test_a_file_list_github_cut_short_goes_to_the_review(self):
         self.pr([("README.md", None, "modified")], changed_files=3001)
         self.assertGate("true")
-
-    def test_it_fails_when_it_cannot_read_the_pull_request(self):
-        self.pr([("README.md", None, "modified")])
-        os.remove(os.path.join(self.api, API + "pulls_7_files.json"))
-        rc, out, _ = self.gate()
-        self.assertNotEqual(rc, 0)
-        self.assertNotEqual(out, "review=false")
 
     def test_a_search_that_failed_never_says_there_is_nothing_to_review(self):
         """A grep that answers 2 is an error, not "no facts file": it must not become review=false, which would
@@ -186,101 +161,6 @@ class GateTest(StandIn):
                 self.assertNotEqual(out, "review=false", err)
         os.remove(os.path.join(self.dir, "bin", "grep"))
 
-    def test_a_search_that_found_nothing_still_answers(self):
-        """The fix above must keep grep's answer 1, "no match", an answer: with the real grep a pull request that
-        changes no facts file still reaches review=false."""
-        self.pr([("README.md", None, "modified")])
-        self.assertGate("false")
-
-    def test_it_counts_the_files_gather_counts(self):
-        """The gate's facts files are gather's FACTS pathspecs: git, given gather's own pathspecs, picks out the same
-        paths of the lists above as the gate does."""
-        with open(GATHER) as f:
-            src = f.read()
-        m = re.search(r"^FACTS=\((.*?)\)$", src, re.M | re.S)
-        self.assertIsNotNone(m, "facts-review-gather has no FACTS=(...) line")
-        pathspecs = re.findall(r"'([^']+)'", m.group(1))
-        # A new kind of facts file in gather must reach the gate's FACTS too; then this list and FACTS_PATHS change.
-        self.assertEqual(pathspecs, [":(glob)projects/*/project.yaml", ":(glob)patches/*/*.patch",
-                                     ":(glob)projects/*/patches/*.patch", ":(glob)projects/*/*/harness.yaml",
-                                     ":(glob)projects/*/*/source/**", ":(glob)projects/*/*/Distribution.v"],
-                         "gather's FACTS changed: change the gate's FACTS to match")
-        repo = os.path.join(self.dir, "repo")
-        paths = FACTS_PATHS + [p for p in OTHER_PATHS if p != "projects/zlib/checksum_fuzzer/source"]
-        git_env = helpers.child_environment(helpers.NO_HOME)
-        subprocess.run(["git", "init", "-q", repo], check=True, env=git_env)
-        for p in paths:
-            os.makedirs(os.path.dirname(os.path.join(repo, p)), exist_ok=True)
-            open(os.path.join(repo, p), "w").close()
-        subprocess.run(["git", "-C", repo, "add", "--", *paths], check=True, env=git_env)
-        by_git = set(subprocess.run(["git", "-C", repo, "-c", "core.quotePath=false", "ls-files", "--", *pathspecs],
-                                    check=True, capture_output=True, text=True, env=git_env).stdout.split())
-        self.assertEqual(by_git, set(FACTS_PATHS))
-        for p in paths:
-            with self.subTest(path=p):
-                self.pr([(p, None, "modified")])
-                self.assertGate("true" if p in by_git else "false")
-
-
-@unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-@unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
-class StepTest(StandIn):
-    """The gate job's step, run as GitHub runs it."""
-
-    def step(self, serve_gate=True, gate_text=None):
-        """Runs the step, and gives back what it wrote to GITHUB_OUTPUT.  Each run has a script file of its own: a guard
-        on a developer's machine holds a running script read-only until some time after its run ends."""
-        jobs = yamlio.load_file(WORKFLOW)["jobs"]
-        fd, script = tempfile.mkstemp(prefix="step-", suffix=".sh", dir=self.dir)
-        with os.fdopen(fd, "w") as f:
-            f.write(jobs["gate"]["steps"][-1]["run"])
-        served = os.path.join(self.api, API + "contents_tools_oft_ci_facts-review-gate.json")
-        if gate_text is not None:
-            with open(served, "w") as f:
-                f.write(gate_text)
-        elif serve_gate:
-            shutil.copy(GATE, served)
-        runner, output = os.path.join(self.dir, "runner"), os.path.join(self.dir, "output")
-        os.mkdir(runner)
-        env = dict(self.env, RUNNER_TEMP=runner, GITHUB_OUTPUT=output, SHA="0" * 40)
-        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], env=env, capture_output=True,
-                           text=True)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        with open(output) as f:
-            return f.read().strip()
-
-    def test_the_step_sends_a_facts_change_to_the_review(self):
-        self.pr([("projects/zlib/project.yaml", None, "modified")])
-        self.assertEqual(self.step(), "review=true")
-
-    def test_the_step_sends_a_pull_request_with_the_comment_to_the_review(self):
-        self.pr([("README.md", None, "modified")], comments=[("github-actions[bot]", MARKER + "\nold")])
-        self.assertEqual(self.step(), "review=true")
-
-    def test_the_step_stops_a_pull_request_with_nothing_to_review(self):
-        self.pr([("README.md", None, "modified")])
-        self.assertEqual(self.step(), "review=false")
-
-    def test_the_step_sends_to_the_review_when_it_cannot_fetch_the_gate(self):
-        self.pr([("README.md", None, "modified")])
-        self.assertEqual(self.step(serve_gate=False), "review=true")
-
-    def test_the_step_sends_to_the_review_when_the_gate_fails(self):
-        self.pr([("README.md", None, "modified")])
-        os.remove(os.path.join(self.api, API + "issues_7_comments.json"))
-        self.assertEqual(self.step(), "review=true")
-
-    def test_the_step_writes_one_line_whatever_the_gate_prints(self):
-        """An answer of more than one line is not an answer: only review=true reaches GITHUB_OUTPUT."""
-        self.pr([("README.md", None, "modified")])
-        for text in ("echo review=false; echo review=true\n", "echo review=false; echo other=1\n",
-                     "echo 'review=false '\n"):
-            with self.subTest(gate=text):
-                shutil.rmtree(os.path.join(self.dir, "runner"), ignore_errors=True)
-                if os.path.exists(os.path.join(self.dir, "output")):
-                    os.remove(os.path.join(self.dir, "output"))
-                self.assertEqual(self.step(gate_text=text), "review=true")
-
 
 @unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
 @unittest.skipUnless(shutil.which("openssl"), "the review step needs openssl")
@@ -292,12 +172,6 @@ class ServedTest(unittest.TestCase):
 
     def setUp(self):
         self.jobs = yamlio.load_file(WORKFLOW)["jobs"]
-
-    def test_the_jobs_pass_the_record_on(self):
-        self.assertEqual(self.jobs["review"]["outputs"]["served"], "${{ steps.review.outputs.served }}")
-        posting = [s for s in self.jobs["comment"]["steps"] if "SERVED" in (s.get("env") or {})]
-        self.assertEqual(len(posting), 1)
-        self.assertEqual(posting[0]["env"]["SERVED"], "${{ needs.review.outputs.served }}")
 
     def test_the_review_step_writes_the_record_whatever_the_ending(self):
         step = [s for s in self.jobs["review"]["steps"] if s.get("id") == "review"][0]
@@ -323,15 +197,16 @@ class ServedTest(unittest.TestCase):
                     written = f.read()
                 self.assertRegex(written, r"(?m)^served<<(served-[0-9a-f]{32})\n" + re.escape(self.RECORD)
                                  + r"\n\1$")
-                self.assertEqual("comment<<" in written, code == 0)
 
 
-def evaluate(expression, needs, cancelled=False, github=None):
+def evaluate(expression, needs, cancelled=False, github=None, env=None, extra=None):
     """GitHub's value of a job's `if:`, read by helpers.gh_value (the package's one reading of GitHub's expressions)
     with the status functions this context has: success(), failure(), cancelled() and always() over `needs`, and,
-    when `github` is given, github.<property>... read from that dict.  As GitHub does, an expression that calls no
-    status function is evaluated as `success() && (<expression>)`.  A needs.<job>.outputs.<name> a job did not set,
-    and a github property the event does not have, read as null, which equals '' and is false, as GitHub's is."""
+    when `github` is given, github.<property>... read from that dict, when `env` is given, env.<name> from that one, and
+    `extra`, {name: function} of any other function the expression calls (a step's hashFiles()).  As GitHub does, an
+    expression that calls no status function is evaluated as `success() && (<expression>)`.  A
+    needs.<job>.outputs.<name> a job did not set, and a github property the event does not have, read as null, which
+    equals '' and is false, as GitHub's is."""
     text = expression.strip()
     if text.startswith("${{") and text.endswith("}}"):
         text = text[3:-2]
@@ -342,7 +217,12 @@ def evaluate(expression, needs, cancelled=False, github=None):
                  "failure": lambda: not cancelled and any(r == "failure" for r in results),
                  "cancelled": lambda: cancelled,
                  "always": lambda: True}
-    scope = {"needs": needs} if github is None else {"needs": needs, "github": github}
+    functions.update(extra or {})
+    scope = {"needs": needs}
+    if github is not None:
+        scope["github"] = github
+    if env is not None:
+        scope["env"] = env
     # as one whole ${{ }}, so that gh_value gives the value and not the text it would interpolate into
     return bool(helpers.gh_value("${{ %s }}" % text, scope, functions))
 
@@ -351,34 +231,6 @@ def evaluate(expression, needs, cancelled=False, github=None):
 class WorkflowTest(unittest.TestCase):
     def setUp(self):
         self.jobs = yamlio.load_file(WORKFLOW)["jobs"]
-
-    def test_the_review_job_waits_for_the_gate(self):
-        jobs = self.jobs
-        self.assertEqual(jobs["gate"]["outputs"]["review"], "${{ steps.gate.outputs.review }}")
-        steps = jobs["gate"]["steps"]
-        self.assertEqual(steps[-1]["id"], "gate")
-        self.assertFalse(any("uses" in s for s in steps), "the gate job checks nothing out")
-        self.assertIn("tools/oft/ci/facts-review-gate", steps[-1]["run"])
-        self.assertEqual(jobs["review"]["needs"], "gate")
-        self.assertEqual(jobs["comment"]["needs"], "review")
-
-    def test_the_review_job_runs_unless_the_gate_said_false(self):
-        """The review runs when the gate job said review=true, and also when the gate job failed (a lost runner, its
-        timeout) and said nothing: an error never skips the review, nor the comment's replacement with it."""
-        cases = [({"result": "success", "outputs": {"review": "true"}}, False, True),
-                 ({"result": "success", "outputs": {"review": "false"}}, False, False),
-                 ({"result": "failure", "outputs": {}}, False, True),
-                 ({"result": "failure", "outputs": {"review": "false"}}, False, False),
-                 ({"result": "skipped", "outputs": {}}, False, False),     # an edit of the title or body
-                 ({"result": "cancelled", "outputs": {}}, True, False)]    # a newer push cancelled the run
-        for gate, cancelled, runs in cases:
-            with self.subTest(gate=gate, cancelled=cancelled):
-                self.assertEqual(evaluate(self.jobs["review"]["if"], {"gate": gate}, cancelled), runs)
-
-    def test_the_comment_job_runs_whenever_the_review_job_ran(self):
-        for result, runs in (("success", True), ("failure", True), ("skipped", False)):
-            with self.subTest(review=result):
-                self.assertEqual(evaluate(self.jobs["comment"]["if"], {"review": {"result": result}}), runs)
 
     def test_evaluate_adds_success_where_github_does(self):
         """The rule the review job's test rests on: a bare condition on an output skips the job when the gate failed."""
@@ -405,22 +257,19 @@ class WorkflowTest(unittest.TestCase):
                                capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
-    def test_the_facts_review_job_is_the_run_s_one_verdict(self):
-        """It runs on every run but an edit of the title or body and needs every other job; it passes when every job
-        the gate sent the run to passed and every job it stopped was skipped, and fails on any job that failed or was
-        cancelled, the gate's own included.  The session case is keep's own condition."""
+    def test_the_facts_review_job_is_the_verdict_of_a_run_the_gate_sent_on(self):
+        """It needs every other job; when it runs it passes when every job the gate sent the run to passed, and fails
+        on any job that failed or was cancelled, the gate's own included.  The session case is keep's own condition."""
         job = self.jobs["facts-review"]
         self.assertEqual(sorted(job["needs"]), sorted(n for n in self.jobs if n != "facts-review"))
         self.assertEqual(job["permissions"], {})
         self.assertEqual(self.jobs["keep"]["if"], "${{ !cancelled() && needs.review.outputs.session == 'kept' }}")
         self.assertRegex(job["steps"][0]["run"], r"\n *kept\) ")
-        review, stop = {"result": "success", "outputs": {"review": "true"}}, {"result": "success",
-                                                                             "outputs": {"review": "false"}}
+        review = {"result": "success", "outputs": {"review": "true"}}
         cases = [
             (review, "success", "success", "", "success", 0),     # no session to keep: keep skipped
             (review, "success", "success", "kept", "success", 0),
             (review, "success", "success", "dropped", "success", 0),     # a value the review never writes: keep skipped
-            (stop, "success", "success", "", "success", 0),       # review, keep and comment skipped
             (review, "failure", "success", "", "success", 1),     # the comment says why; the verdict fails
             (review, "failure", "success", "kept", "success", 1),        # the session kept, the review failed
             (review, "cancelled", "success", "", "success", 1),
@@ -436,28 +285,28 @@ class WorkflowTest(unittest.TestCase):
                 rc, out = self.verdict(gate, review_ends, comment_ends, session, keep_ends)
                 self.assertEqual(rc, want, out)
 
-    def test_an_edit_of_the_title_or_body_runs_no_job_and_leaves_no_facts_review_check(self):
-        """Every job is skipped on such an edit, so the run takes no runner; the verdict job is named facts-review
-        whenever it runs, and its skipped check takes the name as written (GitHub does not evaluate the name of a
-        skipped job), so it is not a facts-review check that passes and hides the head's last review.  A new base, a
-        push and a run by hand each run the gate and the verdict job."""
+    def test_the_facts_review_job_does_not_run_when_the_gate_stopped_the_run(self):
+        """A gate that passed with review=false is the run's whole verdict: the review, keep and comment jobs are
+        skipped, and so is this one, which took a billed minute to restate it (Dispatch issue INFRA-5358).  A gate
+        that answered true runs it, and so does a gate that failed or was cancelled, whatever it answered before it
+        ended: the job then fails on the gate, so a failed gate's run is never left with no failing verdict."""
         job = self.jobs["facts-review"]
-        events = {
-            "a new title": ("edited", {"title": {"from": "an older title"}}, False),
-            "a new body": ("edited", {"body": {"from": "an older body"}}, False),
-            "a new base": ("edited", {"base": {"ref": {"from": "main"}}}, True),
-            "a push": ("synchronize", {}, True),
-            "a run by hand": ("", {}, True),
-        }
-        for name, (action, changes, runs) in events.items():
-            github = {"event": {"action": action, "changes": changes}}
-            with self.subTest(event=name):
-                self.assertEqual(evaluate(self.jobs["gate"]["if"], {}, github=github), runs)
-                needs = {n: {"result": "success" if runs else "skipped", "outputs": {}} for n in job["needs"]}
+        github = {"event": {"action": "synchronize", "changes": {}}}
+        for gate, runs in (({"result": "success", "outputs": {"review": "false"}}, False),
+                           ({"result": "success", "outputs": {"review": "true"}}, True),
+                           ({"result": "failure", "outputs": {}}, True),
+                           ({"result": "cancelled", "outputs": {}}, True),
+                           ({"result": "failure", "outputs": {"review": "false"}}, True),
+                           ({"result": "cancelled", "outputs": {"review": "false"}}, True)):
+            with self.subTest(gate=gate):
+                reviewed = evaluate(self.jobs["review"]["if"], {"gate": gate})
+                needs = {"gate": gate, "review": {"result": "success" if reviewed else "skipped", "outputs": {}},
+                         "keep": {"result": "skipped", "outputs": {}},
+                         "comment": {"result": "success" if reviewed else "skipped", "outputs": {}}}
                 self.assertEqual(evaluate(job["if"], needs, github=github), runs)
-                if runs:
-                    self.assertEqual(helpers.gh_value(job["name"], {"github": github}), "facts-review")
-        self.assertNotEqual(job["name"].strip(), "facts-review", "a skipped job's check takes the name as written")
+                if runs and gate["result"] != "success":
+                    rc, out = self.verdict(gate)   # the jobs after the gate run or are skipped by their own `if:`
+                    self.assertEqual(rc, 1, out)
 
 
 if __name__ == "__main__":

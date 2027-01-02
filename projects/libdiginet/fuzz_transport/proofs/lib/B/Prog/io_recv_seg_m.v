@@ -4,6 +4,10 @@
    runtime vocabulary (Reusable/YG0d.v, from proofs/cgif/cgif_file_fuzzer/lib/YG0d.v) does not name, in its shape. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_sites.v, with its module paths and module names changed; 818 of its 926 lines of code are new or changed and 345 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 537 of its 641 lines of code are new or changed and 822 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* io_recv_seg_m: the model facts and the symbolic entry state of image B's machine walk of io_recv (io_recv_cgW.v,
    the statement lib/B/Prog/io_recv_cg.v; fuzz_transport.asan-ubsan at 0x83368). Image B's twin of
    lib/A/Prog/io_recv_seg_m.v: the same model lemmas (the model is image-free), image B's world table
@@ -54,7 +58,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
@@ -62,7 +66,7 @@ Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TIR := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TIoRecv.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 
 (* ------------------------------------------------------------------ *)
 (* The world bytes m_rx_m and m_tick_m may change                      *)

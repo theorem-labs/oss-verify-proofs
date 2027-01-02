@@ -1,7 +1,7 @@
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the closing file of the ASan+UBSan
    build, the two statements `Statements.asan_ubsan_halts` and `Statements.asan_ubsan_agrees` from named parts only.
-   The image-B twin of image A's lib/A/SegTop.v (commit 6f7a1561a103), in the place and under the name of
-   plugin-hostd/fuzz_command's lib/B/CmdTopB.v (origin/ossv/recipes 501c0d516c69).
+   The image-B twin of image A's lib/A/SegTop.v, in the place and under the name of
+   plugin-hostd/fuzz_command's lib/B/CmdTopB.v.
 
    The chain as fuzz_command's CmdTopB.v proves it, each link proved in its file and composed here:
      SegLibX.seg_lib_x_closed (lib/B/Prog/SegLibX.v, fuzz_command's lib/B/Prog/CmdLibX.v) -- the program contract C3
@@ -21,7 +21,7 @@
    HLTOI -- the contract of LLVMFuzzerTestOneInput (lib/B/Prog/LLVMFuzzerTestOneInput_c.v) at image B's sink head,
      the segments tfibsegs, the allocator record SegB and the trivial meter, at SegInstB's image-B terms, at every run
      ceiling and FP state: lib/B/Prog/SegProgClosed.v's seg_ltoi_all (all 36 walks composed) at the core's record.
-   No Section hypothesis is left: the two statements are closed (Print Assumptions below).
+   No Section hypothesis is left: the two statements are closed.
    The allocator record is image B's core record lib/B/YD2l.v SegB with its symbol record SegB_syms (the image-B twin of
    image A's lib/A/AD2l.v, fuzz_command's lib/B/YD2l.v CmdB / CmdB_syms).
 
@@ -42,13 +42,13 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require LLVMFuzzerTestOneI
 Open Scope Z_scope.
 
 (* The guard: the plain build's sink hints are out of the way (paths in full: lib/U/Reusable has modules of the same
-   short names, YI16, YI5b and YI5c), and image B's head is the instance. *)
+   short names, YI5b and YI5c), and image B's head is the instance. *)
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5b.src0_sink_head : typeclass_instances.
 #[local] Remove Hints OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI5c.src0_sink : typeclass_instances.
 #[local] Existing Instance YE2k.tfib_sink_head.
 
 (* What a bare `sink_head` resolves to in this file: the ASan+UBSan image's own head. *)
-Definition sk_probe : OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable.YI16.sink_head := _.
+Definition sk_probe : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Lemma sk_probe_is_asan_ubsan : sk_probe = YE2k.tfib_sink_head.
 Proof. reflexivity. Qed.
 
@@ -101,9 +101,6 @@ Theorem seg_asan_ubsan_agrees_of_parts : Statements.asan_ubsan_agrees.
 Proof. exact (SegAsanUbsanTop.seg_asan_ubsan_agrees_of_tfib (seg_B_tfib HLTOI)). Qed.
 End asan_ubsan.
 
-Print Assumptions seg_asan_ubsan_halts_of_parts.
-Print Assumptions seg_asan_ubsan_agrees_of_parts.
 About seg_asan_ubsan_halts_of_parts.
 About seg_asan_ubsan_agrees_of_parts.
 About seg_ltoi_SegB.
-Print Assumptions seg_B_tfib.

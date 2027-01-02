@@ -3,19 +3,21 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: the generic part of proofs/cgif/cgif_file_fuzzer/lib/A/ACjr.v (equal, after the mapping, to the generic part of lib/YC4c.v) for libreac/fuzz_disco's program walk, over fuzz_disco's listing; mres_range states fuzz_disco.asan's image range as YImgTop's IMG_LO and IMG_TOP in place of cgif's literals; cgif's PC_INIT, lzw_MR, lzw_tabs and the kept_ctx/kept_ctx_m tactics of cgif's 72-byte LZW context block are left out; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/A/Prog/DiscoACjr.v, with its module paths changed; 136 of its 271 lines of code are new or changed and 109 lines of the source are left out. *)
-(* fuzz_preset, program part: the after-call step kit of the program walks, the ONE copy (WalkS7b of h-rw-pre-5;
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 17 line numbers in comments corrected. *)
+(* fuzz_preset, program part: the after-call step kit of the program walks, the ONE copy (WalkS7b of a Theorem Labs lane;
    every walk lane imports it). A PORT, not a re-authoring: the generic part of cgif's lib/A/AC8j.v
-   (origin/ossv/recipes, proofs/cgif/cgif_file_fuzzer/lib/A/AC8j.v) restated over preset's journal YCbqG.v ajournal_x
+   (a working branch, proofs/cgif/cgif_file_fuzzer/lib/A/AC8j.v) restated over preset's journal YCbqG.v ajournal_x
    (allocator relation ARx a parameter with its laws AR_laws_x, ghost head sets Hp / Hpc, program statics PST) and the
    call-kept form YGcallx.v acall_kept_x. Generic: in segs (any image), B, PST, ARx; no image class, no address, no
    image numeral.
    What is ported (AC8j line -> here):
-     st_ok_region_nth :43, slot_of_region :49, field_of_region :58, awr_ok_cons_gen :71, aview_kept_frame :80,
-     blocks_bytes_after_malloc :87, region_kept_block_ajw :120 -> region_kept_block_ajx (ARx's alx_blocks gives the
-     block's presence), writable_kept :133, region_kept_aview :142, val_mem_zero8 :153; the tactics getB / getLAWS /
-     getTL :163-165 (over AR_laws_x / PALib), reseat :170 (over ajournal_x and YC1fP.v's jafter_call_keep_pi),
-     kept_intrin :247, reshok_bx / reshok :249-256 -> reshok_sv (the shadow base an sv argument: preset's walks state
-     their own Bx), norm_ss :257, eatom :258, rregU :259.
+     st_ok_region_nth :44, slot_of_region :50, field_of_region :59, awr_ok_cons_gen :72, aview_kept_frame :81,
+     blocks_bytes_after_malloc :88, region_kept_block_ajw :121 -> region_kept_block_ajx (ARx's alx_blocks gives the
+     block's presence), writable_kept :134, region_kept_aview :143, val_mem_zero8 :154; the tactics getB / getLAWS /
+     getTL :164-166 (over AR_laws_x / PALib), reseat :171 (over ajournal_x and YC1fP.v's jafter_call_keep_pi),
+     kept_intrin :248, reshok_bx / reshok :250-257 -> reshok_sv (the shadow base an sv argument: preset's walks state
+     their own Bx), norm_ss :258, eatom :259, rregU :260.
    Added, as the port needs them over ajournal_x (cgif has them over ajournal in lib/YCbq.v, here not in the preset
    core): img_env_havoc_hi (cgif's YC1f-family lemma of that name: a havoc at or above the image atoms keeps img_env),
    region_kept_stack_ajx (cgif YCbq.v:2601 region_kept_stack_aj over ajournal_x) and kept_stack (AC8j :219
@@ -336,8 +338,8 @@ eapply (region_kept_stack_ajx _ _ _ _ _);
 Ltac kept_intrin Hfr Hpres2 AG Usp :=
 eapply region_kept_aview; [cbn [ew ewset Nat.eqb]; rewrite ?(AG 2%nat) by lia; exact Usp | intros a Ha; apply Hfr; unfold ESTACK; lia | exact Hpres2].
 
-(* AC8j :249-256 reshok_bx / reshok are NOT ported: their shok_auto lived in Reusable/YC81.v, which the kit removed at
-   2d523216ac5 (the cgif GIF-encoder listing island), and no walk used the port (reshok_sv, removed here). A walk
+(* AC8j :249-256 reshok_bx / reshok are NOT ported: their shok_auto lived in Reusable/YC81.v, which the kit removed
+    (the cgif GIF-encoder listing island), and no walk used the port (reshok_sv, removed here). A walk
    re-seats its shadow tokens with its own sh_ok lemma. *)
 
 (* AC8j :257-273 *)

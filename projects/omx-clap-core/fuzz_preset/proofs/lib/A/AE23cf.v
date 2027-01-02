@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE23.v, with its module paths changed; its ADDRESS literals moved to omx-clap-core/fuzz_preset's ASan build where the internal file reloc-cgif-preset.A.tsv (hex) and the internal file reloc-cgif-preset.A.dec.tsv (decimal) classify and map them; every other literal is still cgif_file_fuzzer.asan's (listed in the commits that moved them). *)
 (* Modified by Theorem Labs, 2026-10: XW2, the exit walk's write set, written by gen_ae37.py (sha256 5fbd2628720f; internal record) from image A (ELF sha256 f0d2e8d40c7e3ed0): ___asan_globals_registered, __asan::mu_for_globals, and the shadow bytes of the 57 registered globals and of their descriptor table with adjacent windows merged (cgif's 4 windows were cgif's 3 globals). A/AE37.v computes the same windows from its x2_globals and its lemma x2_windows checks them against this definition. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Generator: gen_ae37.py (sha256 42abdfb2ebd9; internal record); twin sha256 bff8519bbe3ea0e4d8edf35fa48015b5846960886633a77a5e9f86cb565bd590; pin sha256 1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44; rewrote XW2 of A/AE23.v (sha256 95cf041ede08; internal record). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -37,6 +39,8 @@ Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 Notation tfibtbl_x := tfibmusl_tbl (only parsing).
 Notation tfibtbl_x_ok := tfibmusl_tbl_ok (only parsing).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition A_exit : Z := 0x8f2e4.
 Definition TFIB_TPX : Z := Eval vm_compute in AImgCells.A_BUILTIN_TLS + 0xc8.
 Definition F_STDIN : Z := 0xa6808.

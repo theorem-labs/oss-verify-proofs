@@ -2,26 +2,35 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN16.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the allocator ledger's new fields). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 15 other modules in place of removed files with the same code; Reusable.R.Cfg and 34 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YM06 YK1j YM00.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP06 YP03 YP04 YP0g_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YP01.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
-YN2b YN2e YN0g_cf YN0d_cf YN0c_cf YN25_cf YN0a_cf YN0p_cf
-YN2j_cf YN2h YN2n YN2m_cf YN2d_cf YN2i
-YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN1l_cf YN1m_cf
-YN2w YN1d_cf YN31 YN0z_cf YN13_cf YN14_cf YN15_cf.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v
+  YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN02_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YN2b YN2e.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN0g_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YN25_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN0a_cf YN0p_cf YN2j_cf YN2h YN2n YN2m_cf
+  YN2d_cf YN2i YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN1l_cf YN1m_cf YN2w YN1d_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN0z_cf YN13_cf YN14_cf YN15_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -604,7 +613,7 @@ destruct (Wlow _ Wx) as [Hlo|[Hi|(q & Hq & Hqx & _)]]; [unfold CTX_SIZE in *; li
 -- destruct (key_range3 (hd m ms) (CTX + off + Z.of_nat k) (Kh0 Hne) ltac:(lia)) as (NI & _). apply NI. apply (so_ctx_img _ SO). change (ms_ctx B) with CTX. unfold CTX_SIZE in *. lia.
 -- destruct (key_range3 (last ms m) (CTX + off + Z.of_nat k) (Khp Hne) ltac:(lia)) as (NI & _). apply NI. apply (so_ctx_img _ SO). change (ms_ctx B) with CTX. unfold CTX_SIZE in *. lia.
 * destruct (key_range3 q (CTX + off + Z.of_nat k) Hq Hqx) as (NI & _). apply NI. apply (so_ctx_img _ SO). change (ms_ctx B) with CTX. unfold CTX_SIZE in *. lia. }
-pose proof (YN2i.ledger_same B L1 s3 md1 (mid_ledger _ _ _ _ _ HM) (mid_ledgerx _ _ _ _ _ HM) s' md1 Srg Sbrk eq_refl eq_refl eq_refl) as [LG2 LX2].
+pose proof (YN2i.ledger_same B L1 s3 md1 (mid_ledger _ _ _ _ _ HM) (mid_ledgerx _ _ _ _ _ HM) s' md1 Srg Sbrk eq_refl eq_refl eq_refl eq_refl) as [LG2 LX2].
 split.
 - exact SO.
 - exact MR'.

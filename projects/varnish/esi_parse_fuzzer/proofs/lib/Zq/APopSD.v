@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -30,10 +32,10 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -41,7 +43,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -50,12 +52,12 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require DietDL3.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.sep_idents_hide.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sec_local := Ltac2.Init.true.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.sep_idents := OSSVerify.Common.Lib.DietDL3.DL.sep_idents_hide.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -165,11 +167,11 @@ Context {Clg : Ceiling}.
     { destruct PCo as (P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9 & P10 & P11 & P12 & P13). unfold poison_consts.
       xfer P1 MU1 WM1. xfer P2 MU1 WM1. xfer P3 MU1 WM1. xfer P4 MU1 WM1. xfer P5 MU1 WM1. xfer P6 MU1 WM1. xfer P7 MU1 WM1.
       xfer P8 MU1 WM1. xfer P9 MU1 WM1. xfer P10 MU1 WM1. xfer P11 MU1 WM1. xfer P12 MU1 WM1. xfer P13 MU1 WM1.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; assumption. }
+      OSSVerify.Common.Lib.AndN.and_splits; assumption. }
     assert (TC1 : thread_cells m1 tp tsd ctx thr).
     { destruct TC as (T1 & T2 & T3 & T4 & T5 & Bnds). (first [ pose proof (Bnds) as dR_2; dand8 dR_2 as B1 B2 B3 B4 B5 B6 B7 B8 | pose proof Bnds as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8) ]). unfold thread_cells. rewrite TPL in *.
       xfer T1 MU1 WM1. xfer T2 MU1 WM1. xfer T3 MU1 WM1. xfer T4 MU1 WM1. xfer T5 MU1 WM1.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; clear - CV; lia. }
+      OSSVerify.Common.Lib.AndN.and_splits; try assumption; clear - CV; lia. }
     pose proof TC as TC0. (first [ dand6 TC0 as _ _ _ _ _ Bnds | destruct TC0 as (_ & _ & _ & _ & _ & Bnds) ]). (first [ pose proof (Bnds) as dR_4; dand8 dR_4 as B1 B2 B3 B4 B5 B6 B7 B8 | pose proof Bnds as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8) ]). pose proof (aobj_facts _ _ B8) as CTF.
     eapply evt_cut; [eapply (efas_mapped_ok PS TSS gp tp x x0 x1 _ _ _ _ _ _ _ _ _ s6 _ _ _ _ _ x9 x10 x11 x12 F fc m1 (uG + -64) lo R nm mfa fe tsd ctx thr old scr mm72 mm80)|].
     all: try eassumption. all: try reflexivity.

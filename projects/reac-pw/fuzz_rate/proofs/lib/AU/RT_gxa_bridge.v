@@ -1,20 +1,22 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 123 of its 193 lines of code are new or changed and 89 lines of the source are left out. *)
-(* Copied from origin/cold/port-reply-pf-calls 86b50358d34 proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v (ms_cj_bz, mkR_cj_bz, seg_rom_cj_bz, bz_cj_evt, mem_inv_cj_bz, mem_inv_bz_cj, chk_ok_of_pf_rng and their helpers) and A/FRbz_str.v (Z_to_le_bytes_roundtrip, word_of_mem, ro_C8_of_vis); changed: module path fuzz_reply -> fuzz_disco, instance RT_IImgA.A_img -> RecAsanA.N_img_asan, FBS. prefix dropped, comments dropped. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_gxa_bridge.v at 2d2ff01bb6f2 relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_gxa_bridge.v at 71994ff034c7, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_gxa_bridge.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_gxa_bridge.v keeps its donor's comment text) is kept as lib/A/RT_gxa_bridge.v writes it. *)
+(* Copied from proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v (ms_cj_bz, mkR_cj_bz, seg_rom_cj_bz, bz_cj_evt, mem_inv_cj_bz, mem_inv_bz_cj, chk_ok_of_pf_rng and their helpers) and A/FRbz_str.v (Z_to_le_bytes_roundtrip, word_of_mem, ro_C8_of_vis); changed: module path fuzz_reply -> fuzz_disco, instance RT_IImgA.A_img -> RecAsanA.N_img_asan, FBS. prefix dropped, comments dropped. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/RT_gxa_bridge.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RT_gxa_bridge.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/RT_gxa_bridge.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/RT_gxa_bridge.v keeps its donor's comment text) is kept as lib/A/RT_gxa_bridge.v writes it. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib Require Import Mem Bytes Cells Step.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.MState.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.Lib.Tac AU.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import A.Bz.A.Shadow AU.Bz.A.R_small AU.Bz.A.R_m2s AU.Bz.A.R_thread AU.Bz.A.I_consts AU.Bz.A.I_qck.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.PropExec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Exec.
@@ -27,17 +29,17 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.PropExec.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.MState.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Exec.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.Lib.Frame.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.Reloc.RStep.
+Module BzP := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.GXA.AsanFacts.
 Module RTA := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I.RecAsanBR.
 

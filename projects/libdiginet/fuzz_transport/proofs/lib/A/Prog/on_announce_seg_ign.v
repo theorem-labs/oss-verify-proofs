@@ -6,6 +6,8 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v; 242 of its 325 lines of code are new or changed and 682 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* on_announce_seg_ign: Theorem onann_piece_ign : forall fx rc B MT, @onann_ign_stmt fx rc B MT (lib/A/Prog/OnannCut.v),
    the ignored path of on_announce, offsets +0x21c .. +0x244 of the listing lib/A/Prog/DgnTransportList.v
    (fuzz_transport.asan 0x87c90 .. 0x87cb8), then the release cut +0x78c, which the onann_arel_at it is given closes.
@@ -69,7 +71,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.

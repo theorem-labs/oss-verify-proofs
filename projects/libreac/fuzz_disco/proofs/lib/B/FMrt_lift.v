@@ -7,12 +7,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 203 of its 227 lines of code are new or changed and 512 lines of the source are left out. *)
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_lift.v (a working branch 3e35620c52e); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v, AF0x->YF0x. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_lift.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v, AF0x->YF0x. *)
 (* fm's runtime contracts in the donor's form, the generic half (a Theorem Labs lane).
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:213): the register map is moved with
      lib/Lib/RegisterBridge.v (canonical_contract_transport), and each step of the walk is a step of
-     the donor's `msteps`, which `SRr_msteps` (YA0n.v:149) lifts.
+     the donor's `msteps`, which `SRr_msteps` (YA0n.v:150) lifts.
    - A walk that returns to ra with the callee-saved registers kept and changes nothing but a window
      of K <= STK bytes below sp gives the donor-form post `rt_post_ro` (FMH_Rt.v:33); AR is kept by
      the donor's frame law (al_frame, YG0d.v:439), as cgif_file A/AE2j.v:142 keeps it.  Inside fm's
@@ -33,7 +35,7 @@ Require OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.Exec.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.RegisterBridge.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -43,7 +45,7 @@ Module LE := OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.Exec.
 Module LMS := OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.MState.
 Module R6 := OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.Regs6ss.
 Module RB := OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

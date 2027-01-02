@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the walk of sup_connect on fuzz_command.asan-ubsan (image B, 0x8b45c, 37
-   instructions), the B twin of lib/A/Prog/sup_connect.v (a working branch 8d55d5a2288),
+   instructions), the B twin of lib/A/Prog/sup_connect.v (a working branch),
    re-derived on B's code: the parts, each proved over the hand-over of sup_connect_s0.v, composed here from
    answer's entry back to sup_connect's entry.
      - sup_connect_s1.v `scb_seg_e`: the entry 0x8b45c, the prologue and record(4), to the return point 0x8b490;
@@ -12,6 +12,8 @@
      - sup_connect_s4.v `scb_tail_ok`: the epilogue, `j answer` (0x8b4ec) and answer's contract to the post.
    The interface sup_connect_s0.v states the statement's premises (`scb_pre`) conjunct for conjunct and its post
    (`scb_post`) word for word. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -25,8 +27,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable CmdSyms CmdList CmdPa CmdPaLib CmdBase CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 record_c arg_s_c arg_line_c answer_c sup_connect_c.
@@ -51,7 +53,7 @@ Hypothesis TARG_S : forall fx0 : YK11.FPState, @targ_s_spec fx0 rc SK PI B MT.
 Hypothesis TARG_LINE : forall fx0 : YK11.FPState, @targ_line_spec fx0 rc SK PI B MT.
 Hypothesis TANSWER : forall fx0 : YK11.FPState, @tanswer_spec fx0 rc SK PI B MT.
 Hypothesis VOBJS : cmd_val_objs.
-(* the per-binary facts of RULING-STMT.md section 1, which every walk carries (the B twins under A's names) *)
+(* the per-binary facts of a working note, not in this delivery, section 1, which every walk carries (the B twins under A's names) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis MTL : ameter_laws MT.

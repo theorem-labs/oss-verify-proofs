@@ -1,7 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* lib/A/FSH_Fn_cno.v - LANE CNO program part: ASan contracts for check_no_overread (0x811c8) and past_nul (0x82728)
    of fuzz_state.asan, in the donor per-function U-form (FSH_Fn_FORM.md section 1; a Theorem Labs lane FMH_Fn
-   check_no_overread_spec, a working branch a1902517c68). Functional facts = fuzz_state's RELEASED plain
-   lib/Prog/check_no_overread_c.v (nor_ops :18-22) and lib/Prog/past_nul_c.v (pn_copy :16, restated locally so the
+   check_no_overread_spec, a working branch). Functional facts = fuzz_state's RELEASED plain
+   lib/Prog/check_no_overread_c.v (nor_ops :17-21) and lib/Prog/past_nul_c.v (pn_copy :17, restated locally so the
    slot-named AllocSlots.v dependency of those files is not imported). Statements only (rule 24: no function proved).
    *** FLAGS for a Theorem Labs lane (confirm before I prove):
      (1) ROOM PREMISE is the donor st_nev/EV_MAX + blocks_bytes/LIVE_MAX, NOT res_ok_slots/hs_room (lane rule 3).
@@ -22,7 +26,7 @@ Local Open Scope Z_scope.
 Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
-(* restated from the released plain lib/Prog/past_nul_c.v:16 (pn_copy over list Z; the released file's is over list byte
+(* restated from the released plain lib/Prog/past_nul_c.v:17 (pn_copy over list Z; the released file's is over list byte
    via Z_to_bv 8): the source bytes, then 0, (c mod 256), 65 ('A'), and 15 zero bytes. *)
 Definition pn_copy (db : list Z) (c : Z) : list Z := db ++ [0; c mod 256; 65] ++ repeat 0 15%nat.
 
@@ -33,7 +37,7 @@ Hypothesis IMG : fs_img_facts segs B.
 
 (* check_no_overread 0x811c8 (plain lib/Prog/check_no_overread_c.v:30): reads db at d (no NUL, len <= 3 MiB), decodes it
    3x with 3 paired head malloc/free of (len+18) and the decoder's malloc/free, aborts on overread, returns; blocks
-   unchanged; 6 malloc + 6 free (EV_check_no_overread = 12, FSH_Gen.v:54); class-1 fake frame; peak < LIVE (2^24). *)
+   unchanged; 6 malloc + 6 free (EV_check_no_overread = 12, FSH_Gen.v:58); class-1 fake frame; peak < LIVE (2^24). *)
 Definition check_no_overread_spec : Prop :=
   forall ly S U W regs mem md ch d (db : list Z) live peak cnt fail,
   fpreU segs B STK_check_no_overread ly S U W regs mem md ch ->

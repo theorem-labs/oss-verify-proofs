@@ -1,6 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMrcFhCf.v (commit 67deba317dfb, blob a251a1fd7b72) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 3 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMrcFhCf.v (blob a251a1fd7b72) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 3 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction every goal gets only the facts that it needs; goals on
+   numbers alone call lia without any fact first; in a choice of cases lia is tried last, not first. *)
+(* Modified by Theorem Labs, 2026-12: in one long conjunction each goal tries a few sets of facts in turn, no list with
+   one entry for each goal. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -321,8 +326,10 @@ Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi Y
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac r4 := change (2 ^ (8 * Z.of_N 4)) with (2 ^ 32); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
-repeat (apply Forall_cons; [apply chunk_lit0; [apply cell_lit; vm_compute; reflexivity | cbn; lia | cbn; lia] |]); apply Forall_nil.
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
+repeat (apply Forall_cons; [apply chunk_lit0; [apply cell_lit; vm_compute; reflexivity | cbn; first [clear; lia | lia] |
+cbn; first [clear; lia | lia]] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) AFgs.REG0.
 Proof.
 pose proof HI as (hP1 & hP2 & hT1 & hT2 & hS1 & hS2 & hSP1 & hSP2 & hSAL & _ & _ & _ & hI1 & hI2 & hTAL & hC1 & hC2 & hCAL & _).
@@ -404,7 +411,11 @@ rewrite E2, AFgs.EqCBP, AFgs.EqM, AFgs.EqRG, AFgs.EqC, AFgs.EqT. unfold w64. fol
 clear PRE CONST CELLS RGC VMU VRI VJ SHV. unfold AFgs.RGv, AFgs.RIv, AFgs.Mv in *. numconst. rewrite !unsigned_lit_small by lia.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold zone3, zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hT1, hC1.
-repeat split; first [clear; lia | clear - S1 hS1 C1 dS1 dB1 dM1 gRZ dI1 dG0 dG1 dI3 hC1 hT1 gC; lia | clear hTP hTS hPS hTC hPC hCS; lia | lia].
+(* each goal needs few of the facts: it tries these sets in turn. lf_lia_nodiv is one run of lia, so that a set that is
+   too small fails soon *)
+repeat split; first [ clear; YM05.lf_lia_nodiv | clear - C1 S1 hC1 hS1 hT1; YM05.lf_lia_nodiv |
+  clear - dB1 dG1 dS1 gRZ; YM05.lf_lia_nodiv |
+  clear - C1 C2 S1 dB1 dB2 dG1 dG2 gRZ gSZ hCS hPC hPS hSP1 hSP2 hTC hTP hTS; YM05.lf_lia_nodiv ].
 Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms AFgs.FFR).
 Proof.
@@ -439,7 +450,7 @@ split. { apply (AF 36%nat rcl); [reflexivity| | | |]. all: clear - CR0 gC; first
 split. { apply (AF 37%nat rbase); [reflexivity| | | |]. all: clear - CR0 dS1 dS2 dB1 dB2 gSZ gBal; first [lia | apply (mod0_factor _ 16 1); [lia | change (1 * 16) with 16; exact gBal]]. }
 split. { apply (AF 38%nat HWv); [reflexivity| | | |]. all: clear - CR0 dHW; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
 split. { apply (AF 39%nat rnn); [reflexivity| | | |]. all: clear - CR0 gN1 gRN gRZ gSZ; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }
-split. { apply (AF 40%nat SHADOW_OFF); [reflexivity| | | |]. all: unfold SHADOW_OFF; first [lia | reflexivity]. }
+split. { apply (AF 40%nat SHADOW_OFF); [reflexivity| | | |]. all: unfold SHADOW_OFF; first [reflexivity | lia]. }
 split. { apply (AF 41%nat SPv); [reflexivity| | | |]. all: clear - CR0 dSP1 dSP2 dC8 SP2; first [lia | exact SP2]. }
 split. { apply (AF 42%nat N8v); [reflexivity| | | |]. all: clear - CR0 dN8 dN8b gN1 gRN gRZ gSZ dC8; first [lia | rewrite dN8; apply Z.mod_divide; [lia|]; exists CNT8v; change (2 ^ 3) with 8; lia]. }
 split. { apply (AF 43%nat CNT8v); [reflexivity| | | |]. all: clear - CR0 dN8 dN8b gN1 gRN gRZ gSZ dC8; first [lia | change (2 ^ 0) with 1; apply Z.mod_1_r]. }

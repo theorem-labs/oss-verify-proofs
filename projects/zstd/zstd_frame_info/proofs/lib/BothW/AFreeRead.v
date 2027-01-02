@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -8,8 +9,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import ExecF ITreeA.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg ABase ABytes AQConst ARep ARepQ ARepQP ARepFrame ARepKit ALayout AHeapP
-     AModelFacts AFreeModel AFreeRep AFreeGeo F_afree_tail F_afree_icpt.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.ABase BothW.ABytes BothW.AQConst BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ARepFrame BothW.ARepKit BothW.ALayout BothW.AHeapP
+     AsanW.AModelFacts AsanW.AFreeModel BothW.AFreeRep BothW.AFreeGeo BothW.F_afree_tail BothW.F_afree_icpt.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Open Scope Z_scope.

@@ -24,15 +24,17 @@
    (pass 5b) the stack from len - 16 present, from the statement's astack_pres kept by astack_pres_journal. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 4505 of its 4800 lines of code are new or changed and 4758 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_s15.v, with its module paths and module names changed; 177 of its 228 lines of code are new or changed and 4749 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the walk of the test
    harness's entry function LLVMFuzzerTestOneInput (0x84dc0, 4,992 bytes, 1,248 instructions) composed from its segment
    lemmas into LLVMFuzzerTestOneInput_contract at image B's instance (the entry BASE + AF_LLVMFuzzerTestOneInput, the
    window STK_LLVMFuzzerTestOneInput and SegInstB's pure parameters, exactly as lt_adapter in
    LLVMFuzzerTestOneInput_s02.v states it). This is the theorem the image-B owner's close consumes.
 
-   THE FORM: the image-B twin of the image-A G1 walk owner's lib/A/Prog/LLVMFuzzerTestOneInput.v (image A's composition commit
-   d7cd63ea3138), with the same theorem name and the same hypothesis names wherever image B has the same hypothesis;
-   its form is plugin-hostd/fuzz_command's lib/B/Prog/LLVMFuzzerTestOneInput.v (origin/ossv/recipes 3abc3740de97):
+   THE FORM: the image-B twin of the image-A G1 walk owner's lib/A/Prog/LLVMFuzzerTestOneInput.v (image A's composition),
+   with the same theorem name and the same hypothesis names wherever image B has the same hypothesis;
+   its form is plugin-hostd/fuzz_command's lib/B/Prog/LLVMFuzzerTestOneInput.v:
    each segment lemma at every FP state (lt_close closes each of its premises from this Section), the chain by
    LLVMFuzzerTestOneInput_s02.v's lt_assemble (the two loops by downward induction inside it), and the entry
    statement adapted to the contract by lt_adapter.
@@ -45,7 +47,7 @@
    S03, S16 .. S20, S09 and S06 walks). Two segment premises are not hypotheses here: the S09 walk's
    `LAWS : AR_laws SEGS B` is the kit's theorem YG0q.AR_laws_ok, and the S03 walk's callee contract at the call target
    `pa_sigma SS_reac_segconf_init` follows from HINIT (at the listing entry BASE + AF_reac_segconf_init) by SIGP's
-   equation. The walk's hypothesis note WALK-HYPOTHESES.md lists each hypothesis with the segments that
+   equation. The walk's hypothesis working note, not in this delivery lists each hypothesis with the segments that
    use it, its image-A twin and how the close discharges it. `Proof using All` keeps every one of them in the
    theorem's type, so the close's argument list is the Section's. Every segment is a lemma: no segment statement is
    a hypothesis. *)
@@ -65,8 +67,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05 YI16
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YF0m YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa SegGlob
-  SegPaLib PaLibF SegObj.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegGlob
+  B.Prog.SegPaLib B.Prog.PaLibF B.Prog.SegObj.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require SegRecBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtShadow RtSegCalloc RtSeg RtPFSeg RtString

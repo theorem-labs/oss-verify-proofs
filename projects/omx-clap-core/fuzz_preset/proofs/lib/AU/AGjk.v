@@ -1,8 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjk.v (cold/c-asan-realloc-primary bc98cf32a84, file sha256 e1141fe57c98) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 29 image addresses moved by code-verified function pairs (35 port_addr_check 8a1de5003757 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10-29: c-asan's c5 change to this file, cold/c-asan-realloc-c5 ced28ed2383 (file sha256 e1141fe57c98) -> 84ee52cd012 (file sha256 74518f1a7266), applied by a 3-way merge; no numeral of the changed lines names an image address. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjk.v (file sha256 e1141fe57c98) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 29 image addresses moved by code-verified function pairs (35 port_addr_check 8a1de5003757 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10-29: a Theorem Labs lane's c5 change to this file, (file sha256 e1141fe57c98) -> (file sha256 74518f1a7266), applied by a 3-way merge; no numeral of the changed lines names an image address. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and
+   with only the facts that it needs. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -71,6 +75,8 @@ Variables (W : world tfibsegs) (ly : alayout).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model) (n : Z) (tr : list Z).
 Variables (idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 : Z).
 Variable mb : Z.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs0 2).
 Let SOv : Z := bv_unsigned (getr regs0 13).
 Let BPv : Z := bv_unsigned (getr regs0 12).
@@ -210,7 +216,9 @@ Local Abbreviation off_NB := (@AGjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AGjm.off_shadow ly regs0 tr idx res mb Htrlen Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AGjm.DZONE ly).

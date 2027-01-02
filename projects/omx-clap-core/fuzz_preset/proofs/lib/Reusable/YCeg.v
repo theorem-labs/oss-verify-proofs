@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCeg.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -28,11 +29,11 @@ Lemma SB_SHADOW_OFF : SB = SHADOW_OFF. Proof. reflexivity. Qed.
 (* EMPTY in preset. cgif's windows [0x103b0, 0x103b8) and [0x9ee80, 0x9ee98) were a cgif-only .rodata constant
    and three 8-byte .got slots holding addresses of cgif-only code; the relocation map leaves all four numerals
    UNMAPPED, so they have no counterpart in the fuzz_preset asan-ubsan image, and the first range is OWNED in
-   preset (YF0m.v Tfib_owned_static holds (0x103b0, 8) and (0x103b8, 8)), which made TfibLib false. h-pre-b1
+   preset (YF0m.v Tfib_owned_static holds (0x103b0, 8) and (0x103b8, 8)), which made TfibLib false. A Theorem Labs lane
    measured (lane CwCfiA, 22:53Z) that nothing on preset's path reaches it: the only field that reads
    lib_const_addr is tl_lib_consts, whose only use is arodata_val8 (Reusable/YCem.v), and arodata_val8 has no
    use anywhere in the tree. The empty window keeps the Record's shape, so nothing that names the field breaks.
-   h-pre-b1 DECISION 01:48Z; A twin dafffb8a3cb. *)
+   A Theorem Labs lane DECISION 01:48Z; A twin. *)
 Definition lib_const_addr (a : Z) : Prop := False.
 Record TfibLib (B : asyms) : Prop := {
 tl_code : as_code B = Tfib_code;
@@ -57,7 +58,7 @@ Qed.
    [0xa27f0, 0xa3548) and the NOBITS .relro_padding [0xa3548, 0xa4000). The image is a static ET_EXEC with no .rela.dyn,
    and the segment model gives the whole window bytes (PT_LOAD #2 is [0xa2240, 0xa4000), page-rounded [0xa2000, 0xa4000),
    so the window ends at the segment boundary). Parsing-only notations, so every statement holds the literals and lia
-   sees them with no unfold. Old pin (3b5e1a09): [0xa1d50, 0xa4000). Re-measured for #102 by h-mani-a2, 15:0xZ. *)
+   sees them with no unfold. Old pin (3b5e1a09): [0xa1d50, 0xa4000). Re-measured for #102 by a Theorem Labs lane, 15:0xZ. *)
 Notation TFIB_RELRO_LO := 0xa2240 (only parsing).
 Notation TFIB_RELRO_HI := 0xa4000 (only parsing).
 Lemma TFIB_RELRO_LO_init_array : TFIB_RELRO_LO = YB1w.tfib_init_array_lo. Proof. reflexivity. Qed.

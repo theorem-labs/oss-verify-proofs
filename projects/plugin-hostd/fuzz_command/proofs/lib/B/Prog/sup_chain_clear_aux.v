@@ -3,9 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: the callee-free helpers of the walk of sup_chain_clear on plugin-hostd/fuzz_command's
    ASan+UBSan build (fuzz_command.asan-ubsan), for a Theorem Labs lane's lib/B/Prog/sup_chain_clear_c.v. The arithmetic of the
-   realigned frame and the entry state are lib/A/Prog/answer_code.v's (a working branch 2ba4488ce71:
+   realigned frame and the entry state are lib/A/Prog/answer_code.v's (a working branch:
    land_m32, denot_and32, denot_add0, denot_off0, sp1_facts, ac_entry), moved to lib/B and to sup_chain_clear's
    B prologue; nothing here names a callee's statement. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_chain_clear on B (entry BASE + AF_sup_chain_clear = 0x8c570, 122 instructions, 0x8c570 .. 0x8c754 `ret`):
    `addi sp,sp,-96`, `sd zero,0(sp)`, ra and s0 .. s8 to sp + 88 .. sp + 16, `addi s0,sp,96`, `andi sp,sp,-32`
    (0x8c5a4), s1 = the realigned sp; the shadow base through the GOT word 0xa5f50 (A_OBJ 0) and the cell 0xb0c38
@@ -22,8 +24,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI00 YG0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05 YG05 YG0q.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdSnText.
 Import ListNotations.

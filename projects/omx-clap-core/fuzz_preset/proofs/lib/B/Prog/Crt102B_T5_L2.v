@@ -1,6 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 389 of its 429 lines of code are new or changed and 474 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses; 3
+   line numbers in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move): the L2 stretch at the re-hiding
    contract: the walk in YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf (Crt102B_T5_bd.v's restated
    CT5_* statements, the goal patterns), the journal at R := YA0nH.wle' SEGS RZ_cf. *)
@@ -60,6 +67,8 @@ Local Open Scope bv_scope.
 Local Open Scope Z_scope.
 
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the L2 state: current registers (x11 = at, x12 = (at == doc->n)), the s1 slots L2 reads (8 = doc->n, 0x30 =
    &doc->keys, 0x38 = &back) with its writes in [0x28, 0x50), back.n at F + 72; extras 64 = doc->n, 65 = back.n *)
 Definition ct5_s1R2 : YP09.region := YP09.mkRegion (Some 41%nat) 0 96 40 80
@@ -136,7 +145,7 @@ Hypothesis HLED0 : prh_ledger B ly S Hp W mem Lam peak cnt SIZE_MAXZ ran most 0.
 (* the text's own request bound (PRH_FnCheck.v tcheck_round_trip_specX): every ledger request is within g_most *)
 Hypothesis HRQA : RQA_crt t <= most.
 (* the read-only string "modifiedAt" the at-search compares with: the text's own `kept_img B a_mod_at 11` at the
-   instance's a_mod_at := CRT_MOD_AT_B (Crt102Img.v:1024) *)
+   instance's a_mod_at := CRT_MOD_AT_B (Crt102Img.v:1025) *)
 Hypothesis HKMA : @kept_img _ B_prog_listing PA B (@CRT_MOD_AT_B _ PA) (Z.of_nat (length ck_MOD_AT) + 1).
 (* NAMED HYPOTHESES BOK (asyms_ok B; owner image B's start-up record) and IMGVIS (the image's shadow is
    visible in every ARx state; owner the instance owner, img_shadow_vis_cf), as row T7's Crt102B_T7_tree.v takes them for its
@@ -147,9 +156,9 @@ Hypothesis IMGVIS : forall ly S Hp (W : world SEGS) mem md a,
   aview SEGS (w_H W) mem (shadow_addr a) <> None.
 (* THE CALLEE TEXTS, each at ANY float state.
    NAMED HYPOTHESIS ASTRCMP (owner: the libc strcmp row): the __wrap_strcmp row in its read-only-premise form WITH the memnorm
-   keep (YGcallMxmn.v:898 astrcmp_realizes_xrom). The _xro form (:849) is not enough here: crt_live's last field
+   keep (YGcallMxmn.v:1148 astrcmp_realizes_xrom). The _xro form (:851) is not enough here: crt_live's last field
    (Crt102Glue.v crt_live_memnorm, `memnorm mem -> memnorm memc`) must hold again after the call, and astrcmp_realizes_xro's post
-   (YGcallMxmn.v:866-873) keeps no memnorm.
+   (YGcallMxmn.v:868-875) keeps no memnorm.
    *)
 Hypothesis ASTRCMP : forall fxk : YK11.FPState,
   astrcmp_realizes_xrom (fx := fxk) SEGS B ARx RLO RHI (SIGMA AS___wrap_strcmp).
@@ -259,6 +268,8 @@ Qed.
 #[local] Notation L2STMT Pd := (@CT5_L2_STMT fx rc RL SK B ARx rp_sm rp_x rp_os rp_i rp_H0 ly S Hp W regs mem md doc t D
   Lam peak cnt ran most Pd).
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would add one *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 (* ---- L2 (+0x56c) -> L3 (doc->n > 0, i = 0) or C (doc->n = 0) ---- *)
 Lemma ct5_L2 : forall Pd, L2STMT Pd.
 Proof.

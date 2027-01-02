@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the rewriter: relocate fm 3e35620c52e text with NO numeral substitution for every class a/b/c
+"""Validate the rewriter: relocate the first fm route's text with NO numeral substitution for every class a/b/c
 route file (the route table), both targets, and classify every changed line.  Only header / Require /
 module-path / renamed-name / zify-flag `Local` lines may change, and the YImgTop hook line may be added; any other
 changed line is counted as `other` and listed.  Comments are never changed.

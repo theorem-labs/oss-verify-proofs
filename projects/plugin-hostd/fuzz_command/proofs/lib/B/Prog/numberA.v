@@ -2,8 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: number's walk on the ASan build of plugin-hostd/fuzz_command, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v (a walk) and ACa2.v (a class-1 side-stack frame): tnumber_spec of lib/A/Prog/number_c.v, from number's entry (0x8e430) through __asan_stack_malloc_0 and strtol to strtol's return, then numberB.v's n_segB. *)
-(* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/numberA.v (a working branch a7e5999afe4, with pass 4b's fx-generic runtime entries applied at fx) for fuzz_command.asan-ubsan: tnumber_spec of lib/B/Prog/number_c.v, from number's entry (0x8df2c) through __asan_stack_malloc_0 (0x8df90) and strtol (0x8e02c) to strtol's return, then numberB.v's n_segB. Module paths, B's record (lib/B/YF0m.v CmdBSyms; lib/B/Prog/CmdRecBase.v, CmdRecCells.v, CmdRecImg.v) and B's stack-protector cells (GOT word 0xa6bf8, guard 0x604158). *)
-(* Modified by Theorem Labs, 2026-10-29: re-fitted to the B wave a working branch f490061c104 (pass 5, a Theorem Labs lane's PASS4-REFIT.md section C): the astack_pres premise is gone, and the real-stack arm of the result cell's premise now carries the presence of its 4 bytes, which gives HOP0 there. *)
+(* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/numberA.v (a working branch, with pass 4b's fx-generic runtime entries applied at fx) for fuzz_command.asan-ubsan: tnumber_spec of lib/B/Prog/number_c.v, from number's entry (0x8df2c) through __asan_stack_malloc_0 (0x8df90) and strtol (0x8e02c) to strtol's return, then numberB.v's n_segB. Module paths, B's record (lib/B/YF0m.v CmdBSyms; lib/B/Prog/CmdRecBase.v, CmdRecCells.v, CmdRecImg.v) and B's stack-protector cells (GOT word 0xa6bf8, guard 0x604158). *)
+(* Modified by Theorem Labs, 2026-10-29: re-fitted to the B wave a working branch (pass 5, a Theorem Labs lane's working note, not in this delivery, section C): the astack_pres premise is gone, and the real-stack arm of the result cell's premise now carries the presence of its 4 bytes, which gives HOP0 there. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,11 +15,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP0i YCbn.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YG0v YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YI16 YM05 YC5d.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaLibF PaLibG PaLibH PaSB PaDenot PaCall PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaCall B.Prog.PaCallRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdObj CmdRo CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtNumber.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require __intscan_c number.
@@ -68,7 +70,7 @@ Hypothesis SMP : stack_malloc_progressP B.
 Hypothesis ASF : astack_free_law SEGS B.
 Hypothesis FFL : frame_flag_lawP SEGS B.
 Hypothesis STRTOL : forall fx0 : YK11.FPState, @RtNumber.astrtol_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strtol) 0xa6bf8 0x604158.
-(* the record hypotheses (RULING-STMT.md §1); IMG is the image facts over the walk's abstract SEGS, which the pinned
+(* the record hypotheses (a working note, not in this delivery, §1); IMG is the image facts over the walk's abstract SEGS, which the pinned
    image gives (CmdRecImg.v cmd_img_facts_tfib) *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis TL : PALib B.
@@ -76,7 +78,7 @@ Hypothesis TLF : PALibF B.
 Hypothesis IMG : CmdRecBase.cmd_img_facts SEGS B.
 (* LAWS and ML are base lemmas: the core's AR_laws_ok, and CmdRecRest's cmd_model_laws (the allocator model's laws at
    the record's universe, over a Theorem Labs lane's ts_universe). The two record facts this walk uses are a Theorem Labs lane's base lemmas over
-   `SEGS B LAWS HB` (RULING-STMT.md §2.1): CmdRecCells.cmd_rec_cells (also over IMG), the stack-protector cells and
+   `SEGS B LAWS HB` (a working note, not in this delivery, §2.1): CmdRecCells.cmd_rec_cells (also over IMG), the stack-protector cells and
    the errno cell strtol's musl body reads, and CmdRecImg.cmd_heap_tail_vis, the tail of a heap string's last 8-byte
    word, which the strtol wrapper's loop reads *)
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.

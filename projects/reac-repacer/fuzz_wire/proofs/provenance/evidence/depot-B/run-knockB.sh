@@ -2,7 +2,7 @@
 # run-knockB.sh <unit> <target lib> <workdir> <file list> [extra port_core args]
 # The knock-donor rows of the image-B core (the empty-depot form, the unit owner's one patch set): each file of <file list>
 # (Y<x>.v names, the lib/AU twins of the image-A donor map's knock rows) is relocated from fuzz_knock's RELEASED image-B
-# text, origin/ossv/recipes 88154566652a proofs/libreac/fuzz_knock/lib/AU over lib/Reusable (mkdon.sh ... fuzz_knock AU),
+# text, proofs/libreac/fuzz_knock/lib/AU over lib/Reusable (mkdon.sh ... fuzz_knock AU),
 # onto <unit>.asan-ubsan with port_core 7a74e72920e6 in B mode; shared kernel files are kept from the target lib.
 # Donor image fuzz_knock.asan-ubsan (pin f834165f5002, unstripped twin 6b6e06f3c924); --old-prog 7eed0:7f700 by the rule
 # LLVMFuzzerTestOneInput .. end of the last program function before __wrap_getenv (control: fuzz_grant asan 806b0:857dc).
@@ -10,7 +10,7 @@
 set -uo pipefail
 UNIT=$1 LIB=$2 WORK=$3 FILES=$4; shift 4
 U=$(python3 -c "import sys; u=sys.argv[1].split('_',1)[1]; print(u[0].upper()+u[1:])" "$UNIT")
-S=${S:?set S to a scratch dir holding donB-knock: HUB=<clone> mkdon.sh 88154566652a fuzz_knock AU \$S/donB-knock}
+S=${S:?set S to a scratch dir holding donB-knock: HUB=<clone> mkdon.sh internal fuzz_knock AU \$S/donB-knock}
 REL=${REL:?set REL to the extracted tools/pg-reloc/7a74e72920e6}
 P=${P:?set P to the libreac result directory holding bin/fuzz_knock}
 R=${R:?set R to the reac-repacer result directory holding bin/ and unstripped/ of the unit}

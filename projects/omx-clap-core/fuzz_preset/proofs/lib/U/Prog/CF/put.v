@@ -6,14 +6,19 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/TxGlue.v, with its module paths and module names changed; 647 of its 739 lines of code are new or changed and 330 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/pj_write.v, with its module paths and module names changed; 842 of its 941 lines of code are new or changed and 650 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 2 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require PropExec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import MState Mem Exec Frame Cells Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Step.
@@ -27,6 +32,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRC
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma land_m2_mod : forall u, Z.land u (-2) mod 2 = 0.
 Proof.
   intros u. replace (Z.land u (-2)) with (Z.shiftl (Z.shiftr u 1) 1).
@@ -591,8 +598,8 @@ Proof using SEGS.
   split; [intros a Ha; apply WM; apply HWs; lia|].
   split; [rewrite G4; exact Htp|].
   split; [intros a Ha; apply WM; apply HWe; exact Ha|].
-  intros Hi. destruct (Haux Hi) as (av & ar & W1 & W2 & W3 & W4 & R1 & R2 & R3 & R4 & R5 & R6).
-  exists av, ar.
+  intros Hi. destruct (Haux Hi) as (rs & av & ar & W1 & W2 & W3 & W4 & R1 & R2 & R3 & R4 & R5 & R6). pose proof (auxv_types_len_ge rs). unfold AUXV_RAND_K in *.
+  exists rs, av, ar. unfold AUXV_RAND_K.
   assert (HL0 : forall k, 0 <= k < 8 -> owned B L A (ms_libc B + 8 + k)).
   { intros k Hk. right. unfold static_owned. right. right. left. lia. }
   pose proof (owned_low B API _ _ _ _ _ HM (HL0 0 ltac:(lia))) as RL0.

@@ -1,8 +1,10 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/R_memchr.v (a working branch 3e35620c52e); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 12 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv). *)
-(* Ported by a Theorem Labs lane from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/A/R_memchr.v, unchanged. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/R_memchr.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 12 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv). *)
+(* Ported by a Theorem Labs lane from a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/R_memchr.v, unchanged. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -15,7 +17,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib Require Import Tac Bytes.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib Require TacDiet2.
@@ -30,7 +32,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib Require Import Tac.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Lib Require TacDiet2.

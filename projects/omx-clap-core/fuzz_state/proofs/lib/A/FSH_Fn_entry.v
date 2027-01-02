@@ -2,12 +2,12 @@
    callee specs of the other lanes (ALLOC FSH_Fn_alloc.v, CHECKS FSH_Fn_checks.v, CNO, CRT, WRITER's
    preset_base64_decode). The entry's own contract is FSH_Harness.v fs_lib_contract_x (S0); it is not restated here.
    1. fs_fake_granted (proved): every __asan_stack_malloc_<cid> call of fs (cid 0, 1, 3) is granted, because at most
-      FRL_MAX fake frames are live at any call (the FRL_ constants of FSH_Gen.v) and fs_frames cid >= 2^11 (YG00.v:559,
-      kStackSizeLog 20).
+      FRL_MAX fake frames are live at any call (the FRL_ constants of FSH_Gen.v) and fs_frames cid >= 2^11
+      (common/Reusable/YG00.v, kStackSizeLog 20).
       So astack_malloc_realizesU's grant premise (FSupoisonU.v, after YG0d.v:287) holds at every site, the stack_malloc
-      path that answers PNull (YG00.v:573-574) is not taken, and the real-stack fallback (`andi`, the 4096 probe, the
-      stack-shadow redzones; the FRAME_ comment of FSH_Base.v) is dead code: FSH_Fn_FORM.md section 2 / 7.1's open point needs
-      no stack-shadow design.
+      path that answers PNull (common/Reusable/YG00.v) is not taken, and the real-stack fallback (`andi`, the 4096
+      probe, the stack-shadow redzones; the FRAME_ comment of FSH_Base.v) is dead code: FSH_Fn_FORM.md section 2 / 7.1's
+      open point needs no stack-shadow design.
    2. FsEntryRt: the runtime contracts the entry calls at its own sites (dis 0x80f84 stack_malloc_0, 0x81020 memchr,
       0x81050 malloc, 0x8106c __asan_memcpy, 0x8110c free) in the U form of FSH_Fn_FORM.md section 4, with the donor's
       stack-free law (YG0d.v:300), at the pcs the donor's law bundle names (YG0d.v:533-537); memchr at FSH_Base.v's

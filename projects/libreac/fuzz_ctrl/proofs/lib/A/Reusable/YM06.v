@@ -2,12 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YM06.v, with its module paths changed. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Wellfounded.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK0n YK0i YK15.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK0n B.Reusable.YK0i A.Reusable.YK15.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Section d. Context {fx : YK11.FPState}.

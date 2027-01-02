@@ -1,5 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 7 line numbers in comments corrected. *)
 (* The secondary path's errno add-ons: ErrnoG.v's restatements of AGif4.AIfaceS's fields with errno kept.
 
    Moved here from ErrnoG.v, names and statements unchanged: aes_depot_t, aes_post_grant_v_t, aes_post_grant_t and
@@ -36,10 +39,10 @@ Open Scope Z_scope.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The Allocate callees, secondary path (AGif4.AIfaceS's parameters).                                               *)
-(* Add-ons: ifs_depot (AGif4.v:243-264), whose post frames the raw memory only (AGif4.v:261-262), outside the       *)
+(* Add-ons: ifs_depot (AGif4.v:247-268), whose post frames the raw memory only (AGif4.v:265-266), outside the       *)
 (* depot's stack window and [ims_dzone], which AImgS does not keep apart from errno (one form); ifs_post_grant      *)
-(* (AGif4.v:300-318), whose view and raw frames (AGif4.v:312-318) exclude ascratch on the grant arm (two forms).     *)
-(* No add-on: ifs_post_null (AGif4.v:288-298) is the refusal arm (a0 = PNull), where alloc_leaf_e asks nothing of    *)
+(* (AGif4.v:306-324), whose view and raw frames (AGif4.v:318-324) exclude ascratch on the grant arm (two forms).     *)
+(* No add-on: ifs_post_null (AGif4.v:294-304) is the refusal arm (a0 = PNull), where alloc_leaf_e asks nothing of    *)
 (* errno; the other fields state no memory frame.                                                                   *)
 Section s. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {IM : AImg} {IMS : AImgS}.
 Local Open Scope am_scope.
@@ -81,7 +84,7 @@ SRr im_segs Wy (mkCfg (mkst regs (Z_to_bv 64 ims_depot) mem (seg_rom im_segs)) m
   dpost inst ly S W tr z mem').
 
 (* AIfaceS.ifs_post_grant's premises: errno kept from Allocate's entry ([W], [mem0]) to its return ([Wz], [mem']),
-   on the view (the form of AGif4.v:312-314) and on the raw memory (the form of AGif4.v:316-318) *)
+   on the view (the form of AGif4.v:318-320) and on the raw memory (the form of AGif4.v:322-324) *)
 Definition aes_post_grant_v_t : Prop :=
 forall inst ly S W mem0 md0 n tr regs0 mb grow z Wz mdz regs' mem',
 ARX inst ly S W mem0 md0 -> rpre S n -> 64513 <= n < nmax -> blocks_bytes S + n <= lmax -> U tr S ->

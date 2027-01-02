@@ -1,0 +1,164 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame Cells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel MemFill.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Segs6a RtCellsA Callee6a CalleeF6a CalleeSF6a FrameA FrameFreeOccA FrameOccA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AFake_iface AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA StackA ShadowWrA LayoutA RTlsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShadowKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_zallocA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation FKBo c F := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.mkABlock
+                              (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ABFake c) F
+                              (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize c)).
+
+Definition sfreeA_ws (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout) (F SP : Z) : list (Z * Z) :=
+  [(OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 5 F, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 5 F + 1);
+   (shadow_of F, shadow_of F + 256); (SP - 4096, SP);
+   (shadow_of (SP - 4096), shadow_of (SP - 4096) + Z.of_nat (nshz (SP - 4096) 4096))].
+
+Definition sfreeA_post {rc : runConstT}
+    (AHEAPa : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout -> footprint -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.astate ->
+              list OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock -> (word -> option byte) -> Prop)
+    (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout) (RNG : footprint)
+    (st : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.astate) (LB : list OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock)
+    (F : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (FR : bvmap 5 word) (fc : bv 32)
+    (mem : word -> option byte) (SP : Z) : machine_state -> Prop :=
+  fun ms' => exists (t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (mem' : word -> option byte),
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             FR (ret_pc ra) fc None mem' (seg_rom psegsAS)
+    /\ munch [(OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 5 F,
+               OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 5 F + 1);
+              (shadow_of F, shadow_of F + 256); (SP - 4096, SP);
+              (shadow_of (SP - 4096), shadow_of (SP - 4096) + Z.of_nat (nshz (SP - 4096) 4096))] mem mem'
+    /\ wmono psegsAS mem mem' /\ mem_inv psegsAS mem'
+    /\ stk_shz0 psegsAS mem' SP 4096 /\ AHEAPa L RNG st LB mem'
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Arr.u8ro psegsAS mem' (shadow_of F) (repeat (Z_to_bv 8 245) (Z.to_nat 256)).
+
+Section ArmFreeKitSA.
+  Context {rc : runConstT}.
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AMallocIface.
+  Local Notation AHEAPa := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI).
+  Hypothesis SFREE : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameFreeOccA.stack_free_occ6a AHEAPa 5.
+
+  Lemma sfreeA_spec : forall (RNG : footprint) (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout)
+      (st : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.astate) (LB : list OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock)
+      (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+      (FR : bvmap 5 word) (fc : bv 32) (mem : word -> option byte) (SP F : Z),
+    sp = Z_to_bv 64 SP -> 0 <= SP <= 2 ^ 47 ->
+    AHEAPa L RNG st (LB ++ [FKBo 5 F]) mem -> mem_inv psegsAS mem ->
+    rw_cells psegsAS mem (F + 2040) [C8 (Z_to_bv 64 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 5 F))] ->
+    ATOP + 4096 + 4096 <= SP -> SP <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_top L ->
+    stk_shz0 psegsAS mem SP 4096 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.mapped mem (SP - 4096) 4096 ->
+    a0 = Z_to_bv 64 F ->
+    rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.afake_rng L RNG ->
+    rng RNG (SP - 4096) 4096 ->
+    evtF psegsAS RNG (sfreeA_post AHEAPa L RNG st LB F ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 FR fc mem SP)
+      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          FR (Z_to_bv 64 AddrAS.f___asan_stack_free_5) fc None mem (seg_rom psegsAS)).
+  Proof.
+    intros RNG L st LB ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc mem SP F
+      ESP SPB HP MI FLG A1 A2 SZS MAPS EA0 R1 R2 R3.
+    assert (US : bv_unsigned sp = SP) by (rewrite ESP; apply unsigned_lit; lia).
+    eapply evtF_mono.
+    - change psegsAS with OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AImg.asegs.
+      change (Z_to_bv 64 AddrAS.f___asan_stack_free_5)
+        with (Z_to_bv 64 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameFreeOccA.A_STKFREE 5)).
+      eapply (SFREE L RNG st LB mem ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+                FR fc F);
+        change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS;
+        unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.SM_STK; rewrite ?US; try eassumption; try reflexivity.
+      all: first [ (change (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize 5) with 2048;
+                    replace (F + 2048 - 8) with (F + 2040) by lia; exact FLG)
+                 | lia ].
+    - intros ms' (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & m3 & EMS & AG & GR & SZ & MI3 & HP3 & U3).
+      exists u0, u1, u2, b0, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, m3.
+      change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS in SZ, MI3, U3.
+      rewrite US in AG, SZ. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.SM_STK in AG, SZ.
+      change (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize 5 / 8) with 256 in AG, U3.
+      split; [rewrite EMS; reflexivity|].
+      split.
+      { pose proof (A_zallocA.agree_out_munch _ _ _ AG) as MU3. cbn [A_zallocA.fr_ivs stk_out app] in MU3.
+        replace (SP - 4096 + 4096) with SP in MU3 by lia. exact MU3. }
+      split; [apply wmono_grow; exact GR|].
+      split; [exact MI3|]. split; [exact SZ|]. split; [exact HP3| exact U3].
+  Qed.
+
+  Hypothesis SMALLOC : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameOccA.stack_malloc_occ6a AHEAPa 5.
+
+  Lemma smallocA_spec : forall (RNG : footprint) (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout)
+      (st : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.astate) (LB : list OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock)
+      (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+      (FR : bvmap 5 word) (fc : bv 32) (mem : word -> option byte) (SP n lo : Z),
+    sp = Z_to_bv 64 SP -> 0 <= SP <= 2 ^ 47 ->
+    AHEAPa L RNG st LB mem -> uar_on psegsAS mem -> shbase_ok psegsAS mem -> mem_inv psegsAS mem ->
+    ATOP + 4096 + 4096 <= SP -> SP <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_top L ->
+    stk_shz0 psegsAS mem SP 4096 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.mapped mem (SP - 4096) 4096 ->
+    0 < n <= 2048 -> a0 = Z_to_bv 64 n -> tp = Z_to_bv 64 RATP_A -> lo <= SP - 4096 ->
+    rng RNG lo (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_top L - lo) -> rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.afake_rng L RNG ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameOccA.sm_free L LB 5 ->
+    evtF psegsAS RNG
+      (fun ms' => exists (Fr : Z) (t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word) (mem' : word -> option byte),
+         ms' = MS (mkR ra sp gp tp t0' t1' t2' s0 s1 (Z_to_bv 64 Fr) a1' a2' a3' a4' a5' a6' a7' s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+                       t3' t4' t5' t6')
+                  FR (ret_pc ra) fc None mem' (seg_rom psegsAS)
+         /\ munch [(OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_fake L,
+                    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_fake L + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.FAKESZ);
+                   (shadow_of (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_fake L),
+                    shadow_of (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_fake L)
+                    + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.FAKESZ / 8);
+                   (SP - 4096, SP);
+                   (shadow_of (SP - 4096), shadow_of (SP - 4096) + Z.of_nat (nshz (SP - 4096) 4096))] mem mem'
+         /\ wmono psegsAS mem mem' /\ mem_inv psegsAS mem'
+         /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.fk_keep LB mem mem' /\ stk_shz0 psegsAS mem' SP 4096
+         /\ 0 < Fr /\ Fr mod 64 = 0 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk Fr (Fr + 2048)
+         /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_fake L <= Fr
+         /\ Fr + 2048 <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_fake L + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.FAKESZ
+         /\ AHEAPa L RNG st (FKBo 5 Fr :: LB) mem' /\ shz0 psegsAS mem' Fr 2048 /\ shw psegsAS mem' Fr 2048
+         /\ exists (j0 j1 j2 : word) (junk : list byte),
+              rw_cells psegsAS mem' Fr [C8 j0; C8 j1; C8 j2; CB 2016 junk;
+                                      C8 (Z_to_bv 64 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fflag L 5 Fr))])
+      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          FR (Z_to_bv 64 AddrAS.f___asan_stack_malloc_5) fc None mem (seg_rom psegsAS)).
+  Proof.
+    intros RNG L st LB ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc mem
+      SP n lo ESP SPB HP UAR SHB0 MI A1 A2 SZS MAPS N0 EA0 ETP LO1 R1 R2 R3 SMF.
+    assert (US : bv_unsigned sp = SP) by (rewrite ESP; apply unsigned_lit; lia).
+    eapply evtF_mono.
+    - change psegsAS with OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AImg.asegs.
+      change (Z_to_bv 64 AddrAS.f___asan_stack_malloc_5)
+        with (Z_to_bv 64 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.A_STKMALLOC 5)).
+      eapply (SMALLOC L RNG st LB mem ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+                FR fc n lo);
+        change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS;
+        unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.SM_STK; rewrite ?US; try eassumption; try reflexivity.
+      all: first [ (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.stkm_class; lia)
+                 | (change (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize 5) with 2048; lia)
+                 | lia ].
+    - intros ms' (Fr & u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & m3 & EMS & AG & FKK & GR & SZ & MI3
+                  & F0 & F64 & FAB & FLO & FHI & HP3 & SZF & SWF & (j0 & j1 & j2 & junk & RW)).
+      exists Fr, u0, u1, u2, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, m3.
+      change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS in SZ, MI3, SZF, SWF, RW.
+      rewrite US in AG, SZ. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.SM_STK in AG, SZ.
+      change (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize 5) with 2048 in FAB, FHI, SZF, SWF, RW.
+      change (2048 - 32) with 2016 in RW.
+      split; [rewrite EMS; reflexivity|].
+      split.
+      { pose proof (A_zallocA.agree_out_munch _ _ _ AG) as MU3.
+        unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.FrameA.fake_out in MU3. cbn [A_zallocA.fr_ivs stk_out app] in MU3.
+        replace (SP - 4096 + 4096) with SP in MU3 by lia. exact MU3. }
+      split; [apply wmono_grow; exact GR|].
+      split; [exact MI3|]. split; [exact FKK|]. split; [exact SZ|].
+      split; [exact F0|]. split; [exact F64|]. split; [exact FAB|]. split; [exact FLO|]. split; [exact FHI|].
+      split; [exact HP3|]. split; [exact SZF|]. split; [exact SWF|].
+      exists j0, j1, j2, junk. exact RW.
+  Qed.
+End ArmFreeKitSA.

@@ -3,8 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgh.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFgh.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFgh.v at 9f8c843f0e03 (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AFgh.v at b0cad0df5623 (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AFgh.v was made and quote its ASan-build values. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFgh.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AFgh.v (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AFgh.v was made and quote its ASan-build values. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the tactics tA, tV and tR try the case that mostly succeeds first and give it only
+   the facts that it needs. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -199,7 +203,8 @@ lazymatch r with Some ?rg =>
 let cs := eval cbv in (YP09.r_chunks rg) in
 let j := chunk_index cs off 0%nat in memv HS i j end end.
 Ltac tA := cbn [base_val YP09.r_base]; rewrite ?Z.add_0_l;
-first [ reflexivity | zlia | numconst; zlia
+first [ reflexivity | match goal with B : bv_unsigned (ew _ ?k) = _ |- context [ew _ ?k] => rewrite B end; clear;
+numconst; lia | zlia | numconst; zlia
 | match goal with B : bv_unsigned (ew _ 32) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 2) = _ |- _ => rewrite B end; numconst; zlia
 | match goal with B : bv_unsigned (ew _ 36) = _ |- _ => rewrite B end; numconst; zlia ].
@@ -207,16 +212,23 @@ Ltac tV HG := first
 [ reflexivity
 | cbn [sv_denot]; rewrite ?YFgj.EqT, ?YFgj.EqSB, ?YFgj.EqGSZ, ?YFgj.EqGF, ?YFgj.EqGL, ?YFgj.EqGB,
 ?YFgj.EqTSZ, ?YFgj.EqTF, ?YFgj.EqTL, ?YFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
-first [ reflexivity | f_equal; unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia
-| first [ rewrite (YFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 8 8%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 9 9%bv eq_refl)
+first [ reflexivity | first [ rewrite (YFgj.Er _ _ _ _ 1 1%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 8 8%bv eq_refl) |
+rewrite (YFgj.Er _ _ _ _ 9 9%bv eq_refl)
 | rewrite (YFgj.Er _ _ _ _ 18 18%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 19 19%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 20 20%bv eq_refl)
 | rewrite (YFgj.Er _ _ _ _ 12 12%bv eq_refl) | rewrite (YFgj.Er _ _ _ _ 13 13%bv eq_refl) ];
-rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ] ]
+rewrite ?Z.add_0_r; first [ reflexivity | apply Z_to_bv_bv_unsigned | f_equal; zlia ]
+| f_equal; unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; match goal with DR :
+0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; zlia ]
 | apply denot_by_zev; [ reflexivity | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; numconst; zlia
 | cbn [zev zalu_raw zmd_raw]; unfold zalu_raw, zmd_raw; rewrite ?Z.add_0_r;
 repeat match goal with R : rho_of _ ?k = _ |- context [rho_of _ ?k] => rewrite R end;
-unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ] ].
-Ltac tR HG := first [ zlia | apply u64_range | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
+unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; land_lits; numconst; zcanon_simp; zlia ]
+| cbn [sv_denot]; rewrite ?YFgj.EqT, ?YFgj.EqSB, ?YFgj.EqGSZ, ?YFgj.EqGF, ?YFgj.EqGL, ?YFgj.EqGB,
+?YFgj.EqTSZ, ?YFgj.EqTF, ?YFgj.EqTL, ?YFgj.EqTB; unfold w64; rewrite ?Zbv_add_unsigned;
+f_equal; unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; zlia ].
+Ltac tR HG := first [ clear; lia | apply u64_range | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota;
+cbn [length Z.of_nat]; match goal with DR : 0 <= _ < 2 ^ 40 /\ _ |- _ => clear - DR end; numconst; zlia
+| zlia | unfold YFgj.LFv, YFgj.LSZv, YFgj.LBv; rewrite ?HG; cbv beta iota; cbn [length Z.of_nat]; numconst; zlia ].
 Ltac reg_zev HS r HG :=
 let Q := fresh "Q" in
 pose proof (st_ok_reg_denot (w_H W) E0 _ _ r HS) as Q; cbn [ms_regs restrict] in Q;
@@ -296,6 +308,8 @@ destruct Ha as [Ha|[[Ha|[Ha|Ha]]|[_ Ha]]];
 | exfalso; clear - Ha Hh; numconst; zlia | exfalso; clear - Ha Hh; numconst; zlia
 | eapply (st_ok_window_apresent_off (w_H W) E0 _ _ iT _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV32; clear - Ha; numconst; zlia | off_by ltac:(clear - Ha LB; numconst; zlia) ]
 | eapply (st_ok_window_apresent_off (w_H W) E0 _ _ 0 _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite BV36; clear - Ha; zlia | off_by ltac:(clear - Ha L1 L2 LB; numconst; zlia) ] ].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segDN : qc_list gq <> [] ->
 (kQuarantineMax < LBv -> 2 * (kBatchBytes * LSZv) <= LBv) ->
 SRr tfibsegs W cfg0 postD.

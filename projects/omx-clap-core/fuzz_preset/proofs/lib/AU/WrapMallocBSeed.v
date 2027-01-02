@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image B (asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43; relocated from pin f8f98a95bc52 by alreloc c4338d099cfb8025), the
    SEED of the malloc interceptor walk over ARcf: the symbolic state at __wrap_malloc's first instruction
-   (B 0x53824, YImgCellsB.B_WRAP_MALLOC_PC) from acall_pre_cf (YG0dcf.v:221-250) and TfibSyms B.
+   (B 0x53824, YImgCellsB.B_WRAP_MALLOC_PC) from acall_pre_cf (YG0dcf.v:223-252) and TfibSyms B.
    Ported BY STATEMENT from YFg3.v:110-249 (cgif's free-NULL site, its seed of YFgn.SS0 from acall_pre over ARm):
    - the region list and the facts are YFgn.REG0 / YFgn.FFN (YFgn.v:60-85) unchanged: the stack window, the flag
      cells of the interceptor prefix (B_ASAN_INITED_CELL, B_MALLOC_CONTEXT_SIZE_CELL, the common_flags pointer and

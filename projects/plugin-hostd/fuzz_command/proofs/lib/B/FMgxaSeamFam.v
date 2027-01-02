@@ -6,7 +6,7 @@
    pf_family_ro) states the format and the arguments over the harness's reader
    `aview tfibsegs H mem`: fmt_at for the format, words_at for the va_list words, pf_args_asan per
    argument and pf_args_slack for the word past each string.  The released GXA statement
-   (lib/CJ/RL/GXA/G_vfprintf_snf.v:194 vfprintf_snf_a_stmt) asks instead, over the CJ store
+   (lib/CJ/RL/GXA/G_vfprintf_snf.v:195 vfprintf_snf_a_stmt) asks instead, over the CJ store
    `cjstore H mem` at the image A_img:
      bytes_at img_segs m A (zb fmt), Forall (0 <= c < 256) fmt   the format, its NUL included
      va_area m VA slots                                           (G_pop_arg.v:456)
@@ -41,8 +41,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require Import Prin
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFPf RtPFShared.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFPf A.Rt.RtPFShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.FMgxaSeamBase A.FMgxaSeamPf B.FMgxaSeamDef B.FMgxaSeamShadow B.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

@@ -2,8 +2,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO05
+U.Reusable.YO0p U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO0l U.Reusable.YO0n U.Reusable.YO0k U.Reusable.YO0o U.Reusable.YO09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05 YL0i.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable.R Require Import Cfg.
@@ -59,6 +59,8 @@ Definition pack_form : ResForm := {|
 Section Contracts.
 Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Variable B : malloc_syms.
+(* The allocation mode of the API: a site with no mode in scope resolves it to [AcfgMode]. *)
+Context {AM : AllocMode}.
 Variable API : AllocAPI B.
 Context {SH : sink_head} {SK : sink_syms}.
 Let segs := ms_segs B.
@@ -345,10 +347,10 @@ End Contracts.
 Definition lib_contract_gm {AM : AllocMode} {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}
     (B : malloc_syms) (API : AllocAPI B) {SH : sink_head} {SK : sink_syms}
     (G R : list (Z * Z)) (GI : nat -> (word -> option byte) -> Prop) (j : nat) (pc ra empty stk : Z) : Prop :=
-  @lib_contract_body fx rc LS B API SH SK (fun s c T => @realizes s AM c T) G R GI j pc ra empty stk.
+  @lib_contract_body fx rc LS B AM API SH SK (fun s c T => @realizes s AM c T) G R GI j pc ra empty stk.
 
 Lemma lib_contract_g_gm : forall {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}
     (B : malloc_syms) (API : AllocAPI B) {SH : sink_head} {SK : sink_syms} G R GI j pc ra empty stk,
-  @lib_contract_g fx rc LS B API SH SK G R GI j pc ra empty stk =
+  @lib_contract_g fx rc LS B AcfgMode API SH SK G R GI j pc ra empty stk =
   @lib_contract_gm AcfgMode fx rc LS B API SH SK G R GI j pc ra empty stk.
 Proof. reflexivity. Qed.

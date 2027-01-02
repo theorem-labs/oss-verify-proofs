@@ -10,7 +10,7 @@
    Every written byte outside the caller's window and the caller's block lies in the class-1 frame (1, pos), its shadow
    or its flag byte.  (1, pos) is not a frame of Sc, so AR's frame separation (al_sep at S2) keeps it apart from every
    frame of Sc; the flag byte is in the fake stack's flag area, below every frame; heap blocks are apart from the fake
-   stack (A.ProgWorldBlkApart.ctl_block_apart_fs, proved, a Theorem Labs lane 87fcd8d0b28); shadow bytes of application memory lie in
+   stack (A.ProgWorldBlkApart.ctl_block_apart_fs, proved, a Theorem Labs lane); shadow bytes of application memory lie in
    [kLowMemEnd, kHighMemBeg), apart from application memory and below the allocation ceiling.
    Imports: C_ctrl_lay_block_glue.v lines 26-71 (the glue Requires this file), plus YG0s for frame_facts. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
@@ -40,13 +40,13 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import YC85 CtrlFrame
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK04R YA0nR.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorld ProgWorldVisWin ProgWorldVisFrame
   ProgWorldShadow ProgWorld_Fs ProgWorldAstack ProgWorldCtlRt MemNorm MemNormF MemNormTr AF0m.
-(* heap blocks are apart from the fake stack (proved, a working branch 87fcd8d0b28) *)
+(* heap blocks are apart from the fake stack (proved, a working branch) *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldBlkApart.
 (* the _F closure, QUALIFIED only *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require PropExec ExecF MState Mem Frame Step Cells Regs6ss
   RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c ctrl_lay_block_c ctrl_lay_block
   asan_memset_cF asan_memcpy_cF ctrl_lay_block_F_1 ctrl_lay_block_F_3 ctrl_lay_block_F_7 ctrl_lay_block_F_R1
   ctrl_lay_block_F_R2 ctrl_lay_block_F_R3 ctrl_lay_block_F_R4.
@@ -113,7 +113,7 @@ Proof.
 Qed.
 
 (* The image lies below IMG_HI (the glue's lay_img_below, same proof). *)
-Lemma kept_img_below : forall a, in_img SEGS a -> a < A.Prog.ImgBounds.IMG_HI.
+Lemma kept_img_below : forall a, in_img SEGS a -> a < B.Prog.ImgBounds.IMG_HI.
 Proof.
   intros a (sg & Hin & Hb). pose proof A.MemNormTr.rsegs_below_img as H.
   unfold A.MemNormTr.seg_ends_below in H. rewrite forallb_forall in H. specialize (H sg Hin).
@@ -216,7 +216,7 @@ Proof.
   - (* the image *)
     intros a Hi Ho He.
     pose proof (kept_img_below a Hi) as Hb. pose proof (A.ProgWorld.pws_segs_low a Hi) as Hl.
-    unfold A.Prog.ImgBounds.IMG_HI in Hb. unfold lib.Reusable.YG0f.kLowMemEnd in Hl.
+    unfold B.Prog.ImgBounds.IMG_HI in Hb. unfold lib.Reusable.YG0f.kLowMemEnd in Hl.
     transitivity (aview SEGS (w_H W4) mem4 a).
     { apply (kept_view_munch _ _ _ _ a HM2); [lia | kept_out]. }
     transitivity (aview SEGS (w_H W) mem3 a).

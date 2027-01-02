@@ -26,7 +26,20 @@ Each proof has a build record:
   record credits the package with no proof that it does not have;
 - which proof files of this repository a proof file was made from, where one
   was (`proofs.sources`, one entry per group of files; a file of another fuzz
-  target is named by that fuzz target's proofs folder);
+  target is named by that fuzz target's proofs folder). In every lint whose
+  kind is not `contributor` (in CI, for example: the lint job of a pull
+  request that is not a contributor's, the lint job of a push to `main` that
+  no merge queue group checked, the merge queue, and the whole-tree lint of
+  the `whole_tree_lint` job, which lints with no kind), and not in the lint
+  job of a contributor's pull request, whose build record the maintainer
+  writes before the merge, the `sources` rule of `oft lint` refuses a record
+  with a `proofs:` block whose `proofs.sources` does not name each other fuzz
+  target whose proofs folder a proof file of the record's fuzz target names
+  (requirement 7 of [adding-a-proof.md](adding-a-proof.md) says when a file
+  names one), and a `proofs.sources` that is not a list of strings. In
+  theorem-labs/oss-verify-proofs no job finds a missing name on a
+  contributor's pull request, so the maintainer who writes the record runs
+  `./oft lint` over the whole tree before the merge;
 - the build system, the compiler, the builder image digest and the static
   AddressSanitizer commit;
 - the file name, size and SHA-256 of each of the four builds;
@@ -79,18 +92,37 @@ Two more sets of flags are added:
 Each proof's build record quotes the flags as the recipe writes them, with the
 file and line of each, and the pin of its library.
 
-A project first built by the OSS Verify port after its frame-pointer toolchain
-images were added is built in one of them: the port's toolchain image with the
-environment variable `OFT_FRAME_POINTERS=1`, and no other change. Its builds
-also compile with `-fno-omit-frame-pointer` (C and C++) and
-`-Cforce-frame-pointers=yes` (Rust, the standard library included), so that
-AddressSanitizer's fast unwinder records each allocation's stack as a call
-chain. The C library, compiler-rt and the sysroot libraries that a link takes
-from the image are the same bytes as in the image without frame pointers. Its
-`project.yaml` names that image in `build.builder`, and release.yaml lists it in
-`images.builder`. A project that already has a `build.builder` keeps it when it
-is built again, so its published binaries, statements and proofs do not change.
-The port's `docs/build-contract.md` ("Frame pointers") tells the details.
+The OSS Verify port has three frame-pointer toolchain images: one for C and
+C++, one for Rust and one for Python. Each is the port's toolchain image for
+that language with the environment variable `OFT_FRAME_POINTERS=1`, and no
+other change. A build in one of them also compiles with
+`-fno-omit-frame-pointer` (C and C++) and `-Cforce-frame-pointers=yes` (Rust,
+the standard library included), so that AddressSanitizer's fast unwinder
+records each allocation's stack as a call chain. The C library, compiler-rt
+and the sysroot libraries that a link takes from the image are the same bytes
+as in the image without frame pointers. A project builds in a frame-pointer
+image only after the port's workflow `toolchain-images-publish.yaml` on its
+`main` branch pushed that image to ghcr.io, and the port's
+`infra/toolchains.tsv` made it the newest row for the project's language.
+release.yaml lists the C and C++ and the Rust frame-pointer images in
+`images.builder`.
+
+A build takes its toolchain image in this order, so that a project that has
+binaries keeps the image that built them, and its published binaries,
+statements and proofs do not change:
+
+1. the image that `build.builder` of the project's `project.yaml` on `main`
+   names;
+2. else the image that `build.builder` names in the project's facts that are
+   still in review, in the open facts pull request with the highest number;
+3. else the image that the enrollment's pin list names for the project, for a
+   project whose facts are on a branch with no open pull request;
+4. else none, and the build takes the newest image for the project's language
+   in the port's `infra/toolchains.tsv`.
+
+The port's
+[`docs/build-contract.md`, "Frame pointers"](https://github.com/theorem-labs/oss-verify/blob/main/docs/build-contract.md#frame-pointers)
+gives the details.
 
 ## Which code is instrumented
 
@@ -179,7 +211,7 @@ each patch and the pinned versions, and shows this comparison. The release's
 
 As in OSS-Fuzz's sanitizer builds, every build also links code that no
 sanitizer instruments: ASan checks no load or store made inside it, and UBSan
-inserts no check there. It is of three kinds:
+inserts no check there. It is of four kinds:
 
 - **The toolchain's runtimes**, in every build: the C library (musl) and its
   start-up objects, compiler-rt, the sanitizer runtime itself, the C++ runtime
@@ -190,6 +222,20 @@ inserts no check there. It is of three kinds:
 - **Hand-written assembly and Fortran** in a library: a compiler cannot add
   sanitizer checks to either. Such a member would be listed by name with its
   source file; no build of this release has one.
+- **rustc's allocator shim**, in the AddressSanitizer builds (`asan`,
+  `asan-ubsan`) of a Rust fuzz target only. rustc generates this object, so it
+  is the project's own code and not the toolchain's. Its functions
+  (`__rust_alloc`, `__rust_dealloc`, `__rust_realloc`, `__rust_alloc_zeroed`
+  and the others) only forward to the global allocator (by default, the
+  standard library's) or to the allocation error handler, or are markers. They
+  do not read or write memory. In an ASan build, the port's
+  `tools/check --checks` requires that each object with code of the project
+  refers to `__asan_init` or to `__asan_version_mismatch_check_*`, as the
+  constructor that AddressSanitizer adds to an instrumented object does. It
+  exempts this object, because the object has no load or store to check. It
+  exempts at most one such object in a link. The `uninstrumented` list names
+  it with the kind `rust-allocator-shim`. The port's `docs/build-contract.md`
+  ("The checks of the binaries") tells the details.
 
 The `uninstrumented` list of each build in `harness.yaml`, shown in the
 harness's README, says which of these its link took. A build without the list
@@ -227,7 +273,9 @@ with status 2. A libFuzzer build would `abort()` in both cases; the hooks keep
 SIGABRT the signal of an AddressSanitizer report. A project can
 also turn on `-Cdebug-assertions` in all four builds; its harness page says
 so. The standard library is compiled with each build's flags, so
-AddressSanitizer instruments it like the rest of the Rust code.
+AddressSanitizer instruments it like the rest of the Rust code. The one
+exception is rustc's allocator shim: the ASan builds link it uninstrumented, as
+the section "Code the sanitizers do not instrument" says.
 
 The standard library compiled is not the stock one: it is the toolchain image's
 sealed copy (its `seal-std.sh`), with two edits that remove a dependence on

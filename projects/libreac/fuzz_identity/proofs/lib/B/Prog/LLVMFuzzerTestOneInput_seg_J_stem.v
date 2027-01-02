@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACik.v:90-93, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_pre.v, with its numbers changed; 745 of its 871 lines of code are new or changed and 529 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment J of LLVMFuzzerTestOneInput's build-B walk (fuzz_identity.asan-ubsan), piece `stem`: +0x1440 .. +0x14c8
    (0x81bb4 .. 0x81c3c), from the cut jc1 to the cut jc2 of lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_pre.v.
    The code chooses the string the expected name starts from:
@@ -45,7 +46,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv LLVMFuzzerTestOneInput_seg_J_loops_stmt.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require LLVMFuzzerTestOneInput_seg_J_model.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require put_dec.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import LLVMFuzzerTestOneInput_seg_J_pre.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require disco_box_name_model reac_box_family_of_c.

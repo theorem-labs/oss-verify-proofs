@@ -6,6 +6,11 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module names changed; 717 of its 819 lines of code are new or changed and 663 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* on_announce_seg_dn: the desk notice piece of on_announce's image-A walk, onann_piece_dn : onann_dn_stmt
    (lib/A/Prog/OnannCut.v), code +0x308 .. +0x3f0 (0x87d7c .. 0x87e64), from the cut onann_dn_at to the cuts
    onann_e0_at (+0x3f4, cmd 0xe0) and onann_e1_at (+0x548, cmd 0xe1).
@@ -60,10 +65,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require TransportGNot
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TImg TSess0 TSess TCb TWorldLemmas.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -71,7 +77,7 @@ Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TSS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -125,7 +131,7 @@ Local Ltac sn_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -202,6 +208,8 @@ Lemma dn_slot_move : forall (W2 : world segs) mem2 mem3 sp1 o v,
   onann_slot W2 mem2 sp1 o v -> onann_slot W2 mem3 sp1 o v.
 Proof. intros W2 mem2 mem3 sp1 o v KD H. unfold onann_slot in *. exact (AF0x.rdword_ext _ _ _ _ (fun i _ => KD _) H). Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma onann_piece_dn_holds : @onann_dn_stmt fx rc B MT.
 Proof.
 unfold onann_dn_stmt. intros E0AT E1AT. unfold onann_dn_at.

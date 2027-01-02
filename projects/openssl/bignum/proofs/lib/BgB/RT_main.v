@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
@@ -9,7 +10,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs.
 From OSSVerify.Proofs.openssl.bignum.lib.Lib Require Import MState Mem Frame Cells Step Arr Exec RzCPS. 
 From OSSVerify.Proofs.openssl.bignum.lib.A Require Import Shadow R_sizeclass.
-From OSSVerify.Proofs.openssl.bignum.lib.B Require Import SegRw.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import A.SegRw.
 From OSSVerify.Proofs.openssl.bignum.lib.BgB Require Import Layout RT_iface D_iface D_defs R_cache_defs R_prim_defs R_thread R_m2s R_poison R_setshadow R_leaves R_depot_defs R_fs_defs R_glue_defs R_sec_defs R_tlsgetaddr R_intalloc RT_state RT_rep RT_frame TopA_iodefs GDesc LibSh RT_main_shape RT_main_img.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -10,8 +10,8 @@
    ({PA : PAImg A_prog_listing}); lib/A/PAImg_prog.v is not loaded and nothing computes pa_val / pa_sigma (only the
    listing's own slots are computed).
    THE KIT TEXTS: none read here (lib/A/PRH_FnCheck.v blob 1b4213c5f76f only for the name PJ_ALLOC_BOUND).
-   rule 24: proves function LLVMFuzzerTestOneInput, segment L3 (reuse search: main / ossv/recipes / ossv/candidates /
-   release/* + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, seg_L3_A / seg_L3_stmt / the segment
+   rule 24: proves function LLVMFuzzerTestOneInput, segment L3 (reuse search: main / working branches
+   + the internal lemma index / proof-index LLVMFuzzerTestOneInput exit=0, seg_L3_A / seg_L3_stmt / the segment
    addresses: no proof anywhere, a Theorem Labs lane's internal file rule24-LL3.txt; NEW walk on the #102 pins).
    This file: the step lemmas of that segment only.
    TAKEN BY PATH (image-free; each restated under an l3_ name): l3_pc4 / l3_step_addi / l3_step_call and the tactics

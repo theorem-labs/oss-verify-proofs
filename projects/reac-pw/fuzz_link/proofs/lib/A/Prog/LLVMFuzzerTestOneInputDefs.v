@@ -11,7 +11,7 @@
    (internal record, sha256 e84d6f0c6974), 0x827d4, 5468 bytes, 1367 instructions): the data the phases of its walk
    share. The statement the phases prove together is lib/A/Prog/LinkEntry.v `tfib_lib_contract_xf` at the instance of
    LinkEntryA.v; the top is lib/A/Prog/LLVMFuzzerTestOneInput.v. The form is pcap's A/Prog/PcapEntryDefs.v
-   (origin/ossv/recipes) and nl_talk's lib/A/Prog/nl_talk_defs.v (the phase shape
+   (a working branch) and nl_talk's lib/A/Prog/nl_talk_defs.v (the phase shape
    `*_from POST GI_next -> *_from POST GI_self`), with boxreg's FP-state threading (lib/A/Prog/BoxBase.v `fxr`,
    `apostF_continue`) because the call reaches the snprintf wrapper.
 

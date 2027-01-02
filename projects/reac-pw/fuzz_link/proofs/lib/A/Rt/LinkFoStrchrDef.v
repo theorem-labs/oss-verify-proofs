@@ -14,7 +14,7 @@
      (+0x110 the word at 0x7fffc248 is not 0: the global's partial granule 2 and its redzone; +0x1c8..+0x1f8 the
      last byte's test passes, 1 < 2; the AR const law holds those shadow bytes, AF0m.v Tfib_const_shadow).
    No path reaches the wrapper's report call (+0x208 range_check and after): both checks pass.
-   The donor is pcap's lib/A/AE2j.v tfib_strchr_lit (origin/ossv/recipes; relocated copy staged at
+   The donor is pcap's lib/A/AE2j.v tfib_strchr_lit (a working branch; relocated copy staged at
    (internal path) (internal record, sha256 4c76151d28bb)), whose instances are pcap's "rb" literal and
    strchr("rwa", 'r'); the window, the kept registers and the post are the donor's.
    This file is the statement only. *)

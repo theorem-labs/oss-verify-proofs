@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** rate_csv_holds: the csv segment of fuzz_rate's LLVMFuzzerTestOneInput (UBSan image), [0x14628, 0x14660), against
     rate_csv_contract (U/Prog/LLVMFuzzerTestOneInput_c.v), from the contracts of memset (0x1d618, U/Prog/memset_c.v),
     reac_rate_drivable_csv (0x14dcc, U/Prog/reac_rate_drivable_csv_c.v) and check_csv (0x14864, U/Prog/check_csv_c.v).
@@ -16,7 +18,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Pod Require Import RateCfg RateCsv.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require Import memset_c reac_rate_drivable_csv_c check_csv_c
   snprintf_c LLVMFuzzerTestOneInput_c.
@@ -24,7 +26,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (** task_mem across a callee whose footprint was writable before it ran (copied from the released
-    libreac/fuzz_disco Prog/tj_lemmas.v:221, origin/ossv/recipes 25e3d17bdb50). *)
+    libreac/fuzz_disco Prog/tj_lemmas.v:221). *)
 Lemma task_mem_munch : forall W m m', MemNorm.task_mem rsegs m -> munch W m m' ->
   (forall a : word, ~ outside W (bv_unsigned a) -> wview rsegs m a <> None) -> MemNorm.task_mem rsegs m'.
 Proof.

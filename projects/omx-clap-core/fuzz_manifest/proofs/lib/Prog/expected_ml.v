@@ -4,6 +4,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExe
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import ManifestModel ManifestMem LibcNeeds_c plain_c expected_m expected_s.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Definition cmatch (x y : Z) : bool := (x =? y) || (x =? y - 32).
@@ -520,7 +526,7 @@ Lemma at37d4 : forall k d m j1 j2 (x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x16 x17 x1
   KPC k d -> x27 = Z_to_bv 64 (Z.of_nat k) -> MIx m -> rw_cells rsegs m (bv_unsigned sp + -208) (FRM d j1 j2) ->
   evt rsegs Qx (XS 0x137d4 x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 MASK x16 x17 x19 x20 x21 x23 x25 x26 x27 x28 x29 x30
     x31 m).
-Proof.
+Proof using DT DU TB UB.
   intros k d m j1 j2 x1 x5 x6 x7 x9 x10 x11 x12 x13 x14 x16 x17 x19 x20 x21 x23 x25 x26 x27 x28 x29 x30 x31
     K E27 HM FR.
   zstep. zstep. unfold KPC in K. eapply K; eassumption.

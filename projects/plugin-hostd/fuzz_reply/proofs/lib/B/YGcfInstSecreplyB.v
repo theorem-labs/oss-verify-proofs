@@ -15,9 +15,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG03 YG0f YG0v YG0n YG0d YG0s YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply ImgBaseAGS AGif4reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply A.ImgBaseAGS B.AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YM03.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require AGif0reply AGjm AGis AGhy CLdepot YGcfInstDepot YFib.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.AGif0reply B.AGjm B.AGis B.AGhy A.CLdepot B.YGcfInstDepot B.YFib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_depfp ReplyImg_hdzo ReplyImg_hdzx.
 From Stdlib Require Import List.
 Import ListNotations.
@@ -48,7 +48,7 @@ unfold ImgBaseAGS.AFSTACK. unfold AGhy.AFSTACK in H1. zl.
 Qed.
 
 (* DEP_FP (YGcfInstSec.v:389): ReplyImg_depfp.dep_fp_a_B, which is at ag_dzone = AGis.DZONE; ims_dzone is AGjm.DZONE,
-   the same body (B/AGis.v:231-232, B/AGjm.v:573-574), so the proof is a conversion. *)
+   the same body (B/AGis.v:232-233, B/AGjm.v:574-575), so the proof is a conversion. *)
 Lemma DEP_FP_B : forall B, @im_syms AImg_reply B -> YGcfInstDepot.dep_fp_img B ims_dzone.
 Proof.
 intros B TS ly a LY IMG TSD FP. change (TfibSyms B) in TS. change (AGjm.DZONE ly a).

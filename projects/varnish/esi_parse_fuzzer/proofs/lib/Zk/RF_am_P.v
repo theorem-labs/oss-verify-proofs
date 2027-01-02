@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -25,7 +27,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope Z_scope.
 
@@ -148,11 +150,11 @@ Proof. unfold conc, get_region. rewrite am_init_regions. reflexivity. Qed.
 Lemma AMI_init : AMI st (am_init_st st).
 Proof.
   unfold am_init_st. destruct (c_init_done (ctx st) =? 0);
-  (split; [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity | | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity
-          | intros rid r Hr; exists r; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; lia
+  (split; [ OSSVerify.Common.Lib.AndN.rsplit; reflexivity | | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity
+          | intros rid r Hr; exists r; OSSVerify.Common.Lib.AndN.rsplit; auto; lia
           | intros rid r' H1 H2; cbn in H1; congruence
           | cbn; lia
-          | intros P _ HP; exact HP || ((first [ dand10 HP as H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 | destruct HP as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) ]); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption)
+          | intros P _ HP; exact HP || ((first [ dand10 HP as H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 | destruct HP as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) ]); OSSVerify.Common.Lib.AndN.rsplit; assumption)
           | intros rid Hrid; apply (proj2 (amp_ptrs st AMP)); exact Hrid
           | exact (amp_rpos st AMP) ]).
   - cbn. rewrite (amp_s_secret st AMP). pose proof run_secret_range. lia.   (* [comment removed for export] *)
@@ -410,7 +412,7 @@ Proof.
   - (first [ dand11 CC as C1 C2 C3 C4 C5 C6 C7 C8 C9 C10 C11 | destruct CC as (C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 & C10 & C11) ]).
     (first [ dand11 CE as D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 | destruct CE as (D1 & D2 & D3 & D4 & D5 & D6 & D7 & D8 & D9 & D10 & D11) ]).
     unfold ctx_core_eq. change (ctx (upd_ctx f stX)) with (f (ctx stX)).
-    rewrite D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    rewrite D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   - intros P HPn HP0. (first [ pose proof ((XP P HPn HP0)) as dR_28; dand10 dR_28 as H1 H2 H3 H4 H5 H6 H7 H8 H9 H10 | pose proof (XP P HPn HP0) as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) ]).
     (first [ dand11 CE as D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 | destruct CE as (D1 & D2 & D3 & D4 & D5 & D6 & D7 & D8 & D9 & D10 & D11) ]).
     apply ptrs_in_upd_ctx; rewrite ?D2, ?D3, ?D5, ?D6, ?D7; try assumption; try reflexivity.

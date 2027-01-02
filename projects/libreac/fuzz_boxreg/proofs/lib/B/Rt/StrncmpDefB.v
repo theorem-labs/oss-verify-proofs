@@ -1,7 +1,7 @@
 (* libreac/fuzz_boxreg, build asan-ubsan: the contract of the strncmp wrapper as the program code calls it, in the form
    a Theorem Labs lane's shared runtime contract states it, so that boxreg's instance IS fm's statement and fm's proof relocates
    onto it (a Theorem Labs lane's "one of everything", 2026-10-28 22:28Z; a Theorem Labs lane's 22:38Z row).
-   Source of the form: a working branch 445e498a469, proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Rt.v:124
+   Source of the form: proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Rt.v:124
    `astrncmp_realizes` (proved at lib/A/FMstrncmp.v `astrncmp_holds` for fm's image), over FMH_Base.v's
    STK_RT_STR / ecall_pre_k / cstr / cstr_ok / rom_viewN (:218) / rom_viewO (:227) and FMH_Rt.v's rt_post_ro and
    strn_eq. Those bodies are repeated here with an `abfm_` prefix, verbatim except that `rdW W mem` is written out as

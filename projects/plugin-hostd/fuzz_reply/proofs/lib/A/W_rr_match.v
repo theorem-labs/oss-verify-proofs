@@ -5,12 +5,13 @@
    (lib/A/W_rr_match_cx.v rr_match_of_hops; W_rr_m_drain.v rr_m_drain, W_rr_m_ge.v rr_m_ge, W_rr_m_free.v rr_m_free,
    W_rr_m_cpy.v rr_m_cpy).
 
-   Ported from the retired lane form (commit 2ad36763b22, lib/A/Prog/relay_remove_p_c.v): rrA_stage_c_of_hops and
+   Ported from the retired lane form (lib/A/Prog/relay_remove_p_c.v): rrA_stage_c_of_hops and
    the hop chain DRAIN -> GE -> FREE -> TAIL; the W6 cuts and hops are new (see W_rr_match_cx.v's header).
 
    The Section block is W_relay_remove_cx.v's, verbatim. *)
 (* Modified by Theorem Labs, 2026-10: ROUTE (b), STEP 3 (a Theorem Labs lane, lane RR_x): MATCH over ARx in room form, from the
    four hops over the generic Section (rr_match_stmt B PST ARx MT RP MMAX RG CTX_AFREE). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -116,7 +117,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -150,8 +151,8 @@ apply rr_match_of_hops.
 - eapply W_rr_m_cpy.rr_m_cpy; eassumption.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): MATCH at a world relation R, from the four hops' R statements
-   (W_rr_match_cx.v hop_*_stmt_xR) by rr_match_of_hops_xR.  STAND-IN premises (G8-SPLIT.md sha256 c3dda82fe6c5; internal record): HOP_*_R are the R
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): MATCH at a world relation R, from the four hops' R statements
+   (W_rr_match_cx.v hop_*_stmt_xR) by rr_match_of_hops_xR.  STAND-IN premises (a working note, not in this delivery, sha256 c3dda82fe6c5; internal record): HOP_*_R are the R
    statements the hop files (W_rr_m_drain / _ge / _free / _cpy, other hands) prove as rr_m_*_xR; each premise goes
    when its producer lands (then `eapply W_rr_m_X.rr_m_X_xR; eassumption`, as rr_match above). ---- *)
 Section wR.

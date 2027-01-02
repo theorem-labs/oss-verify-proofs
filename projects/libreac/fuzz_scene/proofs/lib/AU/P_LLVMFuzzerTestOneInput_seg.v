@@ -6,6 +6,7 @@
    The two files hold the SAME predicates and the SAME segment statements; they differ only in the Require block
    (gate 6o) and in the image table at the end, which is re-derived from fuzz_scene.asan-ubsan.  Read the asan
    file's header for the method; what follows records only what this build does differently. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   Image: fuzz_scene.asan-ubsan, sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f, symbols
    from the unstripped twin ef0b41158fe08b45... (same loaded bytes).  LLVMFuzzerTestOneInput = 0x828a4, 2544 bytes,
@@ -65,14 +66,14 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i Y
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d.
 (* gate 6o (a Theorem Labs lane, 2026-10-28 22:5xZ): in lib/AU only the image-differing modules come from lib.AU -- here
    YCbq and YC5d -- and everything the trunk's lib/Reusable holds is Required from lib.Reusable. *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YC5d.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq AU.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01 YCbp.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01 AU.YCbp.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 (* the pure model of scene's step blocks, from the released plain proof; both files import only BvBase, and both
    images build the same blocks. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock SceneTM.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym PaRun PaShadow.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneSyms SceneList SceneAddr ScenePa SceneImg.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import P_LLVMFuzzerTestOneInput_ctx.
 Import ListNotations.
@@ -602,7 +603,7 @@ forall cx, sc_base segs B MT WK cx ->
 sc_from_C6 segs B MT WK IM cx (sc_ret segs B MT WK cx).
 
 (* The top composition: S0 ; S1 ; S2 ; S4[S3] ; S5 ; S6 = the entry contract.  HLIBK is the shape's leaf equation;
-   for scene_shape it is LIBK pl fs K = K (LL 0 fs []), because this harness does no I/O (HAND1-PLAN.md section
+   for scene_shape it is LIBK pl fs K = K (LL 0 fs []), because this harness does no I/O (a working note, not in this delivery, section
    4.2).  No other premise is needed: the composition applies S0 at POST := sc_ret, and turns sc_ret into the
    contract's K through the contract's own third premise, as the donor's A/ACfj.v:180-207 lx_leaf_fail and
    A/ACfj.v:242-257 do. *)
@@ -626,7 +627,7 @@ End d.
 (* =================================================================================================================
    THE ASAN-UBSAN TABLE.  Every number is MEASURED on fuzz_scene.asan-ubsan (a Theorem Labs lane's dis-LLVMF.asan-ubsan.txt,
    636 insns); the register numbers are the RISC-V numbers of the registers the listing uses at that pc.  The
-   evidence per row is SEG-REVIEW-1.md (sha256 69b1349ab2ef; internal record) section 8.
+   evidence per row is a working note, not in this delivery (sha256 69b1349ab2ef; internal record) section 8.
    ================================================================================================================= *)
 Definition RV_s0 : bv 5 := 8%bv.
 Definition RV_s1 : bv 5 := 9%bv.

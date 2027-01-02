@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import Rtauto.   (* [comment removed for export] *)
@@ -28,7 +30,7 @@ Local Ltac ptauto := first [ solve [unfold iff, not in *; rtauto] | tauto ].
 (* [comment removed for export] *)
 Local Ltac hot2_mid := match goal with H : context [Z.modulo _ _] |- _ => idtac | H : context [Z.div _ _] |- _ => idtac end;
   (repeat match goal with H : context [Z.modulo _ _] |- _ => clear H | H : context [Z.div _ _] |- _ => clear H end); Zify.zify; xlia zchecker.
-Local Ltac lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
+Local Ltac lia ::= first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -36,7 +38,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@H; @KR; @NR; @A1; @A5; @ENOUGH; @CR; @B1; @Hk; @A7; @RL; @A10; @A11; @H0; @e; @Hn; @B2; @NLV; @B4; @B5; @E; @R1; @R2; @N1; @Hc'; @FL; @LIM; @TINY])).
-Ltac hot_lia_full := first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
+Ltac hot_lia_full := first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Zify.zify; xlia zchecker | hot2_mid | Zify.zify; xlia zchecker ].
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 Import ListNotations.
@@ -183,7 +185,7 @@ Context {Clg : Ceiling}.
   Proof.
     pose proof (wfX A W c kidx rf_CR rf_KB) as X. cbv zeta in X.
     (first [ dand6 X as _ NFC' NFV NFQ NFB _ | destruct X as (_ & NFC' & NFV & NFQ & NFB & _) ]).
-    pose proof rf_KIN as F. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros H; [apply NFC' | apply NFV | apply NFQ | apply NFB]; split; assumption.
+    pose proof rf_KIN as F. OSSVerify.Common.Lib.AndN.rsplit; intros H; [apply NFC' | apply NFV | apply NFQ | apply NFB]; split; assumption.
   Qed.
   (* [comment removed for export] *)
   (* [comment removed for export] *)
@@ -206,7 +208,7 @@ Context {Clg : Ceiling}.
         (first [ pose proof ((R1 c CR)) as dR_14; dand11 dR_14 as A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 | destruct (R1 c CR) as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11) ]). unfold wf_region. cbn [rg_mapped_user rg_allocated_user rg_mapped_fa rg_free].
         pose proof (ref_rest_length fr k ltac:(lia)) as RL.
         clear - A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 RL KR MK NDr.
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; try lia.
+        OSSVerify.Common.Lib.AndN.rsplit; try assumption; try lia.
         all: try exact NDr.
         all: try (match goal with H : In ?j (ref_rest _ _) |- _ => pose proof (A9 _ (ref_in_rest _ _ _ H)); lia end).
         all: try (intros H0; destruct (A10 H0) as [_ E]; generalize E; clear; intros E; unfold ref_rest; rewrite E; cbn; destruct (length (@nil Z) - Z.to_nat k)%nat; reflexivity).
@@ -234,20 +236,20 @@ Context {Clg : Ceiling}.
           assert (NJf : ~ In j fetched) by (intros H; exact (DISJ _ JR H)).
           assert (JNK : j <> kidx) by (intros ->; exact (NJf KF)).
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JF NJf JNK.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? ?]]); try (destruct H2 as [[? ?]|[? ?]]); try ptauto.
           all: try (apply NJf; apply removelast_incl; assumption). all: try (destruct H2 as [H2|[_ H2]]; [apply NFV; ptauto| congruence]).
         * (* [comment removed for export] *) assert (JF : In j fr) by (apply (ref_in_fetched _ k); apply removelast_incl; exact JC).
           assert (JNK : j <> kidx) by (intros ->; exact (NLast JC)).
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JC JF JNK DISJ.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? ?]]); try (destruct H2 as [[? ?]|[? ?]]); try ptauto.
           all: try (eapply DISJ; [eassumption| apply removelast_incl; eassumption]).
           all: try (destruct H2 as [H2|[_ H2]]; [apply NFV; ptauto| congruence]).
           all: try (apply NFQ; ptauto). all: try (apply NFB; ptauto).
         * (* [comment removed for export] *)
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JC DISJ KF NLast KIN KL FNE.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? H1']]); try ptauto; try (exact (DISJ _ H1' KF)); try (exact (NLast H1')).
           all: try (destruct H2 as [[? ?]|[? H2']]); try ptauto; try (exact (NLast H2')).
           all: try (apply NFQ; ptauto). all: try (apply NFB; ptauto).
@@ -256,7 +258,7 @@ Context {Clg : Ceiling}.
           { intros H. rewrite (ref_split fr k) in H. apply in_app_iff in H as [H|H]; [exact (JR H)|].
             rewrite (removelast_app_last fetched 0 FNE) in H. apply in_app_iff in H as [H|[H|[]]]; [exact (JC H)|]. apply JK. rewrite KL. symmetry. exact H. }
           clear - COV NFC' NFV NFQ NFB NCV NCQ NCB NVQ NVB NQB Cold FRold JR JC JK NJF.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
+          OSSVerify.Common.Lib.AndN.rsplit; try ptauto. all: intros [H1 H2]; try ptauto.
           all: try (destruct H1 as [[? ?]|[? ?]]); try (destruct H2 as [[? ?]|[? ?]]); try ptauto.
       + (* [comment removed for export] *)
         assert (VV : (p_live_ lm c' j \/ c' = c /\ j = kidx) <-> p_live_ lm c' j) by (split; [intros [H|[H _]]; [exact H| congruence]| tauto]).
@@ -292,7 +294,7 @@ Context {Clg : Ceiling}.
       assert (ITv : n < 16 -> is_tiny n = 1) by (intros Hn; unfold is_tiny; destruct (Z.ltb_spec n 16); lia).
       assert (ITn : ~ n < 16 -> is_tiny n = 0) by (intros Hn; unfold is_tiny; destruct (Z.ltb_spec n 16); lia).
       unfold wf_budget_. rewrite as_livebytes_insert, as_nlive_insert, tiny_live_insert by exact FR. cbn [li_n].
-      destruct (Z_lt_dec n 16) as [Hn|Hn]; [rewrite (ITv Hn) in *; specialize (TINY Hn)| rewrite (ITn Hn) in *]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      destruct (Z_lt_dec n 16) as [Hn|Hn]; [rewrite (ITv Hn) in *; specialize (TINY Hn)| rewrite (ITn Hn) in *]; OSSVerify.Common.Lib.AndN.rsplit; lia.
     - exact wI.
     - exact wE.
     - exact wJ.

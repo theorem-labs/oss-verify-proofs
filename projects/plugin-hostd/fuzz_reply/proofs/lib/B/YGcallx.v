@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* CARRIED from this tree's proofs/plugin-hostd/fuzz_reply/lib/Reusable/YGcallx.v, sha256 1dd2a7cdc3eec31be1d3a34115f09ab1f4a35139d5037583f209733bb980f322
-   (that file is carried from commit a0fed4266a1b18b1453af093bfe2ee477dcbe241, proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallx.v).
+   (that file is carried from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallx.v).
    Re-pointed for lib/B (fuzz_reply.asan-ubsan): each Require of a module that lib/B instantiates now names lib/B's
    module (lib/B/YCbq.v, the instance whose off_img cites YImgTop.IMG_TOP_B; lib/B/YCbqG.v, this carry's own lib/B
    copy).
@@ -12,7 +12,7 @@
    The Unset Lia Cache / Unset Nia Cache line is made Local: a new file carries only Local settings.
    Nothing else changes: below this comment the bytes are the source's.
    DO NOT EDIT: change the source file on its branch, carry it again, and re-point it again. *)
-(* CARRIED from commit a0fed4266a1b18b1453af093bfe2ee477dcbe241,
+(* CARRIED from
    proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallx.v, sha256 c531b4318cac5569505a2813069e2cb68d8635cecac08335eca0c755f51e456d.
    DO NOT EDIT in this tree: change it on that branch and carry it again. The only change
    made here is the module prefix OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib. *)
@@ -22,13 +22,14 @@
    laws (alloc_model_laws_x) and the rules; Hypothesis QMQ : QMm S mem -> QM S beside AMX links them. The eight rules
    that BUILD the callee's acall_pre_x take `QMm Sc <call memory>` instead of `QM Sc`. Non-cf instances take
    QMm := fun S _ => QM S and QMQ := fun _ _ H => H. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the allocator CALL FORMS and the malloc / free CALL-SITE RULES, GENERIC over the allocator
    invariant ARx of YCbqG.v (Section Variables segs B PST ARx). No allocator instance, no image class, no address and
    no ledger is named here; YGcallcf.v shows that the cf instance's forms (YG0dcf.v) are these at ARx := ARcf.
 
    1. THE FORMS (Section gx): acall_pre_x, acall_post_x, malloc_leaf_x, amalloc_realizes_x, free_leaf_x,
       afree_realizes_x are YG0dcf.v's acall_pre_cf / acall_post_cf / malloc_leaf_cf / amalloc_realizes_cf /
-      free_leaf_cf / afree_realizes_cf (h-mani-a8) with
+      free_leaf_cf / afree_realizes_cf (a Theorem Labs lane) with
         ARcf segs B                                       -> ARx (Hp right after the state, as there),
         the trailing conjuncts of acall_pre_cf           -> QMm S mem, one predicate on the allocator state and the
                                                              call memory (QM S: its state part, for the model laws),
@@ -52,7 +53,7 @@
       is NOT kept: an instance's model may tick several times in one call; the journal's relative count k then grows
       by st_nev S2 - st_nev Sc, the call's own count).
 
-   3. THE CALL-SITE RULES (Section r): the x twins of cgif's YCbq.v, released at ossv/recipes
+   3. THE CALL-SITE RULES (Section r): the x twins of cgif's YCbq.v, released at a working branch
       proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (this tree's copy, lib/Reusable/YCbq.v, is the same text two lines lower):
       call_effect_journal :856, acall_post_journal :956, acall_kept_of_journal :971, sep_blocks_pos :710,
       aj_free_at :990, aj_malloc_at :1352, aj_malloc :1715, aj_free :2109; the model laws are YG0d.v:525 model_laws.
@@ -299,7 +300,7 @@ amreal segs (ft p (call_trace ly (pc_free_ra0 code) regs ch) S) W
 (* afree_realizes_x keeps its body, for the proofs that unfold it; afree_realizes_x_wle checks that it is afree_realizes_xR at wle *)
 Lemma afree_realizes_x_wle : afree_realizes_x = afree_realizes_xR (@wle segs). Proof. reflexivity. Qed.
 (* route R: a post / leaf / realization at wle is one at any R that contains wle (the realization by amreal_amrealG,
-   Reusable/YG0dH.v:165, and amrealG_mono); a RE-HIDING realization is not of this form (its frame also excludes the dead
+   Reusable/YG0dH.v:166, and amrealG_mono); a RE-HIDING realization is not of this form (its frame also excludes the dead
    set): its crossing goes through call_effect_journal_rh_cf (lib/A|B/AjxCallRh.v) *)
 Lemma acall_post_xR_of_x {R : world segs -> world segs -> Prop} (WLE_R : forall W W', wle W W' -> R W W') :
   forall stk ly S Hp W regs mem md E ly' S' W' regs' mem' md',

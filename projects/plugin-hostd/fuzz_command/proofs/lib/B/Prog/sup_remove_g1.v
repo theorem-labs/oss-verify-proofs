@@ -6,6 +6,8 @@
    __asan_stack_malloc_7 (not 0: `bnez s2` skips the real-stack fallback), the frame's header and shadow, the two
    shadow fills, up to the BODY cut (answer_s1.v AN_BODY_stmt). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/answer_e.v, with its module paths, module names and numbers changed; 564 of its 744 lines of code are new or changed and 415 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_remove's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan,
    BASE + AF_sup_remove = 0x8b258), segment G1: from the entry to record()'s return 0x8b354 (SR_R), where
    sr_g2_stmt (sup_remove_s1.v) takes over.
@@ -23,7 +25,7 @@
    the walk ends in sr_g2_stmt.
 
    The walk tactics and the entry state follow sup_resp's A walk (an earlier version of
-   lib/A/Prog/sup_resp_s1.v and sup_resp.v:128-360); the block lemmas follow the B walk of sup_remove_all
+   lib/A/Prog/sup_resp_s1.v and sup_resp.v:129-361); the block lemmas follow the B walk of sup_remove_all
    (lib/B/Prog/sup_remove_all_s1.v, _s4.v). Record's frame chain is achain_push on afn_pre's chain (s0 = sp0, the
    saved ra and s0 at sp0 - 8 and sp0 - 16), or the empty chain when sp0 is within 16 bytes of the stack top.
 
@@ -40,10 +42,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YG0s YI00.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaLibG PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCallRun PaCall PaCallPg PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibG A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaCallPg B.Prog.PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c arg_s_c answer_c sup_remove_c.
@@ -449,7 +451,7 @@ assert (KEEP2 : forall a, 0 <= a < alloc_ceiling -> rdW W (ms_mem msB) a = rdW W
 clear HFr2.
 pmkst HS. collapse_md.
 prreg HS (1%bv : bv 5) R1. prreg HS (2%bv : bv 5) R2. prreg HS (3%bv : bv 5) R3. prreg HS (4%bv : bv 5) R4.
-(* the call of __asan_stack_malloc_0 (sup_resp's, A sup_resp.v:225-243) *)
+(* the call of __asan_stack_malloc_0 (sup_resp's, A sup_resp.v:226-244) *)
 pose proof (palf_sm B TLF 0 ltac:(cbn; tauto)) as HSM0. change (cs_stack_malloc 0) with CS___asan_stack_malloc_0 in HSM0.
 rewrite HSM0.
 pose proof (count_cid_le_length 0 (frames S)) as Hcnt.

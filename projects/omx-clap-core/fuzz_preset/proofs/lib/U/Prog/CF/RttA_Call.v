@@ -1,20 +1,24 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 6 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes TxCalls.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import TxCalls.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import tx_put_c TxRet.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterValue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import RttDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import RttDefs.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import PjWriteHyp round_trip_text_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import RttGlue RttModel RttBase RttA_Lib.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
@@ -36,7 +40,7 @@ Let FG : forall L A mem md a, aa_MR API L A mem md -> in_globals frame_G a -> ~ 
   rtt_FG B API HSEG FA.
 
 (* #102: tx_put (CF tx_put_c.TX_PUT 0x154b8) called from the round_trip_text frame of 112 bytes (struct text at S-112;
-   CF RttBase, the mirror of plain RttBase 1a5309005128); the walk's write set is rtt_writes 0 (rtt_inv). *)
+   CF RttBase, the mirror of plain RttBase); the walk's write set is rtt_writes 0 (rtt_inv). *)
 Lemma ra_put : (forall fx' : YK11.FPState, @tx_put_contract fx' rc B API F) ->
   forall L0 A0 regs0 mem0 md0 Lam0 peak0 cnt0 b0 doc pretty copy t D
     fx1 L A mem md X Lam peak cnt bnd q want len cap txt regs1 s n src (Pc : config -> Prop),

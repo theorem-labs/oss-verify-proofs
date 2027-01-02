@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import MemNorm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A Require Import Img0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Spec Require Import CType.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import U.Spec.CType.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog Require Import __intscan_c asan_memcpy_bz.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog.strtol_c.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Prog.strtol.

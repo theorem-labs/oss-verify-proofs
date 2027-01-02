@@ -10,7 +10,7 @@ Require Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNormP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_wrap_c wrap_kit.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.BzCallBridge.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_memcmp.

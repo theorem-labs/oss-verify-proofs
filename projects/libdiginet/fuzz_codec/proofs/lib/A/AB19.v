@@ -2,7 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AB19.v (donor image sha256 61768cf4739b), with its module paths changed. *)
-(* Ported to libreac/fuzz_knock from proofs/cgif/cgif_file_fuzzer/lib/A/AB19.v at c8557374ad2: module paths renamed; image values re-derived from fuzz_knock.asan (sha256 61768cf4..), as listed in the commit message. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma step_sb_at of common/Reusable/YK0v.v is named in full, because the
+   target has a YK0v.v of its own. *)
+(* Ported to libreac/fuzz_knock from proofs/cgif/cgif_file_fuzzer/lib/A/AB19.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; image values re-derived from fuzz_knock.asan (sha256 61768cf4..), as listed in the commit message. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -161,7 +164,7 @@ MachineOk (mkst regs (v_addi pc 4) (memk (k + 1)) rom).
 Proof.
 intros regs pc rom w rs1 rs2 imm k k0 v Hf He Hd Hrs1 Hk Hrs2 Hb Hk0 Hk1.
 rewrite <- (memk_extend1 k (b_ k)) by (lia || reflexivity).
-eapply YK0v.step_sb_at; [exact Hf | exact He | exact Hd | | exact Hrs2 | exact Hb |].
+eapply OSSVerify.Common.Reusable.YK0v.step_sb_at; [exact Hf | exact He | exact Hd | | exact Hrs2 | exact Hb |].
 - rewrite Hrs1, at_addi, Hk. reflexivity.
 - apply wr_dst; lia.
 Qed.

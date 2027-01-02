@@ -4,4 +4,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer.lib)
  (package rocq-oss-verify-ffmpeg-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.ffmpeg.ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer))

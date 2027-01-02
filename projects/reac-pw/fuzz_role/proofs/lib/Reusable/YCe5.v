@@ -3,7 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCe5.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: off_img's image bounds cite fuzz_knock's image (YImgTop.IMG_LO, YImgTop.IMG_TOP = 0x5f3000, both knock ASan builds) in place of cgif's 0x10000 and 0x5fb000. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YCe5.v at origin/ossv/recipes 6ebe35ba632 (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_role. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YCe5.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_role. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -418,6 +421,8 @@ pose proof (shadow_addr_bounds (frame_addr lyc cid pos) ltac:(zlia)).
 pose proof (shadow_addr_bounds (frame_addr lyc cid pos + fs_frame_bytes cid) ltac:(zlia)).
 pose proof (shadow_range_end (frame_addr lyc cid pos) (fs_frame_bytes cid) ltac:(zlia)). zlia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ajournal_after_write : forall STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k memc' mdc' (Wr : Z -> Prop) S' own2,
 ajournal STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k ->
 (forall a, 0 <= a < 2 ^ 64 -> ~ Wr a -> aview segs (w_H Wc) memc' a = aview segs (w_H Wc) memc a) ->
@@ -736,6 +741,7 @@ Proof.
 intros X Y f g l x. induction l as [|y l IH]; intros E Hin; [destruct Hin|].
 cbn in E. injection E as E1 E2. destruct Hin as [<-|Hin]; [exact E1 | exact (IH E2 Hin)].
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma call_effect_journal : forall stk lyc Sc W regs memc mdc ly2 S2 W2 mem2 md2 (Eb : Z -> Prop) FP1 nf k1,
 AR segs B ly2 S2 W2 mem2 md2 -> layout_le (length (st_secs Sc)) lyc ly2 -> wle W W2 -> same_io mdc md2 ->
 (forall a, 0 <= a < 2 ^ 64 -> ~ aowned B lyc Sc a -> ~ aowned B ly2 S2 a -> ~ ascratch B stk regs a -> ~ Eb a ->

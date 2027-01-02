@@ -179,6 +179,8 @@ Proof.
     reflexivity.
 Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 (* op 6 of the model (TOps.v:320-325) after op_begin, its three calls by name *)
 Lemma op6_split : forall I B A D c k B1 c2 k1,
   snd (fuzz_u8_m D c) mod 9 = 6 ->

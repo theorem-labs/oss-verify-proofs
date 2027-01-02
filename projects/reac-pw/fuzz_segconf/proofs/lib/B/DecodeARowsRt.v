@@ -1,20 +1,22 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/DecodeARowsRt.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib/DecodeCallocKit.v to its image-B copy lib/B/DecodeCallocKit.v) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* libreac/fuzz_decode image A (fuzz_decode.asan): proofs of three premise rows of the closing composition
    lib/A/DecodeClose.v, the three small runtime entries the calloc interceptor calls before the allocator.  Each
    lemma has the type of the DecodeClose.v hypothesis it names:
 
-     dec_a_rt_try   : H_CALLOC_RT_TRY   (DecodeClose.v:250)  decode_try_init_spec_A  (DecodeCallocRt.v:332)
-     dec_a_rt_mcs   : H_CALLOC_RT_MCS   (DecodeClose.v:251)  decode_mcs_spec_A       (DecodeCallocRt.v:333)
-     dec_a_rt_getpc : H_CALLOC_RT_GETPC (DecodeClose.v:252)  decode_getpc_spec_A     (DecodeCallocRt.v:334)
+     dec_a_rt_try   : H_CALLOC_RT_TRY   (DecodeClose.v:250)  decode_try_init_spec_A  (DecodeCallocRt.v:140)
+     dec_a_rt_mcs   : H_CALLOC_RT_MCS   (DecodeClose.v:251)  decode_mcs_spec_A       (DecodeCallocRt.v:141)
+     dec_a_rt_getpc : H_CALLOC_RT_GETPC (DecodeClose.v:252)  decode_getpc_spec_A     (DecodeCallocRt.v:142)
 
    Each proof runs the function's own words through the symbolic executor (lib/Reusable/YP0l.v sym_step, by the
-   lib/Reusable/YA0o.v walk tactics srr_run_with / SRr_ret_at, as lib/A/AFl4.v:355-411 exit_ok uses them) from a
+   lib/Reusable/YA0o.v walk tactics srr_run_with / SRr_ret_at, as lib/A/AFl4.v:363-419 exit_ok uses them) from a
    seed state built from the contract's premises, up to the function's `ret`.  The words are read out of the image
    ([tbl_rt_A], DecodeCallocTbl.v build_ranges over decodesegs0).  The window and frame lemmas are
    lib/A/DecodeCallocWrap.v's (st_ok_window_apresent_high, lit1) and lib/A/DecodeCallocSeed.v's (decode_wx).
 
    The code, from fuzz_decode.objdump.txt (image A, the pinned
-   fuzz_decode.asan; the symbol table's sizes are DecodeCallocRt.v:35-37):
+   fuzz_decode.asan; the symbol table's sizes are DecodeCallocRt.v:36-38):
 
      __asan::TryAsanInitFromRtl, 0x590ac (160 bytes, 40 instructions; the run takes the first 13):
        590ac: ff010113  addi sp,sp,-16          590b0: 00113423  sd ra,8(sp)        590b4: 00813023  sd s0,0(sp)
@@ -62,7 +64,7 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 (* The three functions' words, read out of image A.  The instruction counts are the symbol table's sizes / 4
-   (DecodeCallocRt.v:35-37: 160, 16 and 8 bytes). *)
+   (DecodeCallocRt.v:36-38: 160, 16 and 8 bytes). *)
 Definition rt_ranges_A : list (Z * nat) :=
 [ (DEC_A_TryAsanInitFromRtl, 40%nat); (DEC_A_GetMallocContextSize, 4%nat); (DEC_A_GetCurrentPc, 2%nat) ].
 Definition tbl_rt_A : ctable := Eval vm_compute in build_ranges tfibsegs rt_ranges_A TEmpty.

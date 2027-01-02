@@ -37,7 +37,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require
   RelayRunT RelayRunF ListTr drain_b_c send_line_b_c gesture_end_b_c gestures_end_b_c relay_remove_b_c RelayCap SlotInv
   SlotReads relay_instance_gone_b_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require HarnessTr.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyB3TrPeakCnl.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyB3LScnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ReplyCnt.

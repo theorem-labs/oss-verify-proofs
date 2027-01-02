@@ -2,25 +2,34 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1d.v, with its module paths changed. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN1d_cf.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN1d_cf.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 15 other modules in place of removed files with the same code; Reusable.YK02 and 32 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06 YK1j YM00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06 YP03 YP04 YP0g_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP01.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
-YN2b YN2e YN0g_cf YN0d_cf YN0c_cf YN25_cf YN0a_cf YN0p_cf
-YN2j_cf YN2h YN2n YN2m_cf YN2d_cf
-YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN2w YN31.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14
+  YO0v YO0q YO0u YO15 YO10 YO12 YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN02_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN2b YN2e.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN0g_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN25_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN0a_cf YN0p_cf YN2j_cf YN2h YN2n YN2m_cf
+  YN2d_cf YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN2w.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

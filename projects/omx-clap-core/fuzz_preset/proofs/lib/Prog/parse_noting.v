@@ -115,8 +115,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import Ledger GIInit pj_parse_c parse_noting_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c check_reject_clean_c.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
+Module Mem := OSSVerify.Common.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
 Module MemNorm := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
 Module strtod_c := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog.strtod_c.
 Local Open Scope Z_scope.

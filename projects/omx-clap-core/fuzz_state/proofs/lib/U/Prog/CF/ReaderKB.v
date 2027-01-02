@@ -6,14 +6,20 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/TxGlue.v, with its module paths and module names changed; 647 of its 739 lines of code are new or changed and 330 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/pj_write.v, with its module paths and module names changed; 525 of its 565 lines of code are new or changed and 709 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (auxv_pre's CONFIG_RSEQ flag witness and its auxv type table). *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 6 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac
+  Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjIn PjStruct.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import ReaderRes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF ReaderResCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS KindBGlueCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import ContractCF FrameCF ReaderResCF.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -165,19 +171,20 @@ Qed.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YK14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YK14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.MemNorm OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF ReaderResCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS KindBGlueCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import ContractCF FrameCF ReaderResCF.
 Local Open Scope Z_scope.
 
-Lemma rk_wx : U.MemNorm.wx_apart rsegs = true.
+Lemma rk_wx : MemNorm.wx_apart rsegs = true.
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma rk_fs_some : forall segs a n s, find_segment segs a n = Some s ->
@@ -348,7 +355,7 @@ Proof.
   pose proof rk_ceil as HC.
   eapply (mr_frame B _ (aa_laws API) L A mem mem1 md md HM).
   - intros a Ha. pose proof (mr_owned_low B _ (aa_laws API) _ _ _ _ a HM Ha).
-    apply (U.MemNorm.mbyte_munch _ W); [exact MU | lia | apply HO; exact Ha].
+    apply (MemNorm.mbyte_munch _ W); [exact MU | lia | apply HO; exact Ha].
   - intros a Ha (b0 & Hb0). pose proof (mr_owned_low B _ (aa_laws API) _ _ _ _ a HM Ha).
     exists b0. rewrite (MU (Z_to_bv 64 a)); [exact Hb0|]. rewrite unsigned_lit by lia. apply HO. exact Ha.
   - intros p n i Hp Hi. destruct (mr_blocks B _ (aa_laws API) L A mem md p n i HM Hp Hi) as ((b0 & Hb0) & H1 & H2 & _).
@@ -389,8 +396,8 @@ Lemma rk_auxv_keep : forall sec lo mem mem', auxv_pre B sec lo mem ->
   (forall a, lo <= a < 2 ^ 63 -> mbyte (ms_segs B) mem' a = mbyte (ms_segs B) mem a) ->
   auxv_pre B sec lo mem'.
 Proof.
-  intros sec lo mem mem' (av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) KL KH.
-  exists av, ar.
+  intros sec lo mem mem' (rs & av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) KL KH. pose proof (auxv_types_len_ge rs). unfold AUXV_RAND_K in *.
+  exists rs, av, ar. try unfold AUXV_RAND_K.
   split; [eapply rk_word_keep; [exact H1|]; intros k Hk; replace (ms_libc B + 8 + k) with (ms_libc B + 8 + k) by lia;
           apply KL; exact Hk|].
   split; [intros k Hk; eapply rk_word_keep; [apply H2; exact Hk|]; intros j Hj; apply KH; lia|].
@@ -421,7 +428,7 @@ Proof.
   pose proof rk_ceil as HC.
   split; [exact HM|]. split; [exact HWF|]. split; [exact HB|]. split; [apply layout_le_refl|].
   split; [tauto|].
-  split; [intros _ i Hi; apply (U.MemNorm.mbyte_munch _ W); [exact MU | lia | apply HL; exact Hi]|].
+  split; [intros _ i Hi; apply (MemNorm.mbyte_munch _ W); [exact MU | lia | apply HL; exact Hi]|].
   split; [lia|].
   split; [intros p n Hp _; exact Hp|].
   split; [reflexivity|].
@@ -429,14 +436,14 @@ Proof.
   split; [exists (m_vmmaps md); apply rk_vm_self|].
   split.
   { intros a Ha Hs He. assert (Ho : outside W a) by (apply HE; [lia | exact Hs | exact He]).
-    split; [apply (U.MemNorm.mbyte_munch _ W); [exact MU | lia | exact Ho] | apply (rk_writable_munch _ W); [exact MU | lia | exact Ho]]. }
+    split; [apply (MemNorm.mbyte_munch _ W); [exact MU | lia | exact Ho] | apply (rk_writable_munch _ W); [exact MU | lia | exact Ho]]. }
   split.
   { intros a Ha _ Hs He. pose proof (rk_img_bound a Ha) as Hr.
     assert (Ho : outside W a) by (apply HE; [lia | exact Hs | exact He]).
-    split; [apply (U.MemNorm.mbyte_munch _ W); [exact MU | lia | exact Ho] | apply (rk_writable_munch _ W); [exact MU | lia | exact Ho]]. }
+    split; [apply (MemNorm.mbyte_munch _ W); [exact MU | lia | exact Ho] | apply (rk_writable_munch _ W); [exact MU | lia | exact Ho]]. }
   split.
   { intros p n i Hp _ Hi He. destruct (HP p n i Hp Hi He) as [Hr Ho].
-    apply (U.MemNorm.mbyte_munch _ W); [exact MU | exact Hr | exact Ho]. }
+    apply (MemNorm.mbyte_munch _ W); [exact MU | exact Hr | exact Ho]. }
   intros a Ha. unfold writable_at. apply WM. exact (HSW a Ha).
 Qed.
 
@@ -517,8 +524,8 @@ Proof.
 Qed.
 
 Lemma rk_rel_shape : forall R pc m0 ro can ms',
-  U.MemNorm.ms_rel rsegs can (MS R (@fp_regs fx) pc (@fp_csr fx) None m0 ro) -> ms_eqv can ms' ->
-  ms' = @mkst fx (ms_regs ms') pc (ms_mem can) ro /\ xregs_eqv R (ms_regs ms') /\ U.MemNorm.mem_rel rsegs (ms_mem can) m0.
+  MemNorm.ms_rel rsegs can (MS R (@fp_regs fx) pc (@fp_csr fx) None m0 ro) -> ms_eqv can ms' ->
+  ms' = @mkst fx (ms_regs ms') pc (ms_mem can) ro /\ xregs_eqv R (ms_regs ms') /\ MemNorm.mem_rel rsegs (ms_mem can) m0.
 Proof.
   intros R pc m0 ro [cr cf cp cs cv cc cm co] [R' F' pc' svc' rv' fc' m' ro'] (E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8)
     (HR & HF & Hpc & Hsvc & Hrv & Hfc & Hm & Hro).
@@ -537,20 +544,20 @@ Proof.
 Qed.
 
 Lemma rk_stk_norm : forall m lo hi, (forall a, lo <= a < hi -> find_segment rsegs a 1 = None) ->
-  stk rsegs m lo hi -> stk rsegs (U.MemNorm.normalize rsegs m) lo hi.
+  stk rsegs m lo hi -> stk rsegs (MemNorm.normalize rsegs m) lo hi.
 Proof.
   intros m lo hi NF (H1 & H2 & H). split; [exact H1|]. split; [exact H2|]. intros a Ha.
-  assert (E : U.MemNorm.normalize rsegs m (wa a) = m (wa a)).
-  { unfold U.MemNorm.normalize. cbv beta. unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.ro_addr.
+  assert (E : MemNorm.normalize rsegs m (wa a) = m (wa a)).
+  { unfold MemNorm.normalize. cbv beta. unfold OSSVerify.Common.Lib.Mem.ro_addr.
     rewrite wa_unsigned by lia. rewrite (NF a Ha). reflexivity. }
   destruct (H a Ha) as [W (b0 & Hb)]. unfold wview in *. unfold mrd in *. rewrite E. split; [exact W | exists b0; exact Hb].
 Qed.
 
-Lemma rk_rw_cells_rel : forall m m0 A cs, U.MemNorm.mem_rel rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
+Lemma rk_rw_cells_rel : forall m m0 A cs, MemNorm.mem_rel rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
 Proof.
   intros m m0 A cs HR [[Hwf Hb] Hw]. split; [split; [exact Hwf|]|].
-  - exact (proj2 (U.MemNorm.bytes_at_rel rsegs m m0 A _ HR) Hb).
-  - exact (U.MemNorm.wr_at_rel rsegs m m0 A _ HR Hw).
+  - exact (proj2 (MemNorm.bytes_at_rel rsegs m m0 A _ HR) Hb).
+  - exact (MemNorm.wr_at_rel rsegs m m0 A _ HR Hw).
 Qed.
 
 Definition rk_cs (regs regs' : bvmap 5 word) : Prop :=
@@ -599,7 +606,7 @@ Proof.
              mbyte (ms_segs B) mem'' x = mbyte (ms_segs B) mem' x /\
              (writable_at (ms_segs B) mem' x <-> writable_at (ms_segs B) mem'' x)).
   { intros x Hx Hn. split.
-    - apply (U.MemNorm.mbyte_munch _ W); [exact MU | exact Hx | exact (OUT x Hx Hn)].
+    - apply (MemNorm.mbyte_munch _ W); [exact MU | exact Hx | exact (OUT x Hx Hn)].
     - apply (rk_writable_munch _ W); [exact MU | exact Hx | exact (OUT x Hx Hn)]. }
   split; [exact M|]. split; [exact H2|]. split; [exact H3|]. split; [exact H4|]. split; [exact H5|].
   split.

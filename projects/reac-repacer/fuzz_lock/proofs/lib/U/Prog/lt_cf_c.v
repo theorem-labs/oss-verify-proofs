@@ -2,10 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v, with its module paths and module names changed; 14 of its 47 lines of code are new or changed and 97 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* The crash-free (SRcf) contracts the agreement of fuzz_lock.ubsan with fuzz_lock.plain needs: the contract of
    LLVMFuzzerTestOneInput and the contracts of the two harness functions it calls, in the form of
-   libreac/fuzz_decode's released lib/U/Prog/check_round_trip_ccf.v and LLVMFuzzerTestOneInput_cfb.v
-   (25e3d17bdb50). check_no_overread_contract_cf is the statement of lib/U/Prog/check_no_overread_ccf.v
+   libreac/fuzz_decode's released lib/U/Prog/check_round_trip_ccf.v and LLVMFuzzerTestOneInput_cfb.v.
+   check_no_overread_contract_cf is the statement of lib/U/Prog/check_no_overread_ccf.v
    (check_no_overread_contract_cf) and check_lookup_contract_cf that of lib/U/Prog/check_lookup_ccf.v
    (check_lookup_contract_cf), with the names prefixed by lt_, taken as given until those files land: each is its
    lane's SR contract with SRcf B in place of SR segs and the allocator's agreement budget (CAP_AG, 2 ^ 29) in
@@ -13,12 +15,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YI06 YI16 YI14 YL01.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i YL00 YL0g.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract Img0 SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YI06 YI16 YI14 YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i YL00 YL0g.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet AgreeRet check_no_overread_c check_lookup_c
   LLVMFuzzerTestOneInput_c.
 Import ListNotations.

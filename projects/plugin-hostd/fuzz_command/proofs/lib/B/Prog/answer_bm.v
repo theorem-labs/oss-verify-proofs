@@ -7,13 +7,15 @@
    the store of g_rec.state (0x8aba8), the UBSan trap test of the shape pointer (0x8abac `beqz s3`, to the `unimp` at
    0x8ad30; refuted: an_pre's shape premise astr_argA gives sh <> 0), and the setup of syntax_instantiate's loop
    (0x8abb0 .. 0x8abc8), up to the cut point HEAD of lib/B/Prog/answer_s1.v (0x8abcc) with j = d = 0 and out = [].
-   The B twin of the mix_call arm and the loop setup of lib/A/Prog/answer_br.v (a working branch d28426fbb96,
+   The B twin of the mix_call arm and the loop setup of lib/A/Prog/answer_br.v (a working branch,
    A 0x8a648 .. 0x8a670); the helper lemmas are A's with a bm_ prefix. Changes from A: the walk starts at 0x8ab98
    with s11 = g_rec in a register (A's walk starts at 0x8a61c and computes s11 by auipc), so the seed's g_rec region
    is based at s11's atom; B's code has the UBSan test 0x8abac and B's loop registers (AN_HEAD_stmt's); the callee
    contract is taken at every FP state and used at the ambient one; the record facts are a Theorem Labs lane's CmdRecFacts lemmas
    over cmd_img_facts_tfib's statement at this walk's segments, the program statics' record fact CmdRecAns.v's
    rca_HPROG, and the seed environment and the realignment's arithmetic CmdSnText.v's snt_E / snt_sp1_facts. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,11 +34,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI08.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot PaNoChain.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot B.Prog.PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 mix_call_c hand_back_c answer_c PaFx CmdRecBase CmdRecCells CmdRecRo CmdRecRest answer_s1.

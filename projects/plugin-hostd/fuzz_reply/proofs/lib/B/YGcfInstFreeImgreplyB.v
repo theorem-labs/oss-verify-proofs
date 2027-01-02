@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (a Theorem Labs lane's AFREE_CF at image B, the image rows of a Theorem Labs lane's ReplyDeallocPartsRh: rdr_FP_IZONE_ROM /
    rdr_FP_DSTAT / rdr_FP_DZONE_FP / rdr_FP_CONST): the four image premises of the generic cf layer's Deallocate post
    (lib/B/YGcfInstFreePost section 0) DISCHARGED at plugin-hostd / fuzz_reply's asan-ubsan image B: the image classes are
    reply B's (lib/B AGif2reply.AImg_reply, DGif0reply.DImg_reply) and the symbol table is any B with reply B's symbol facts
-   (YF0m.TfibSyms B).  The B twin of lib/A/YGcfInstFreeImgreply.v (a working branch 48710ff6f0c), itself relocated
+   (YF0m.TfibSyms B).  The B twin of lib/A/YGcfInstFreeImgreply.v (a working branch), itself relocated
    from cgif_file's YGcfInstFreeImgcgif.v (lane F2a, a working branch): same proofs, B's module twins (YB13, YF0m, YF0x,
    YFfl, YFfy, YD2l) and B's numerals; cgif's DGif1.cloc / const_loc (reply has no DGif1.v) restated here over reply B's
    YFfy.Tfib_const_loc.  rule 24: no function proved (kind: image facts of a fixed binary).
@@ -14,12 +16,12 @@
    commit message):
    - TFIB_INST 0xa2fd8 (asan::instance, 3632 bytes), TFIB_DEPOT 0x188518 (theDepot), TFIB_STORE 0x178508 (stackStore),
      TFIB_IAL_LO 0xa7840 (internal_alloc_placeholder), TFIB_IAL_HI 0x128870 (placeholder + 0x81030), TFIB_IAL_FLAG 0x1360c8
-     (internal_allocator_initialized) (YF0m.v:16-19);
+     (internal_allocator_initialized) (YF0m.v:17-20);
    - the one owned static range that holds the depot, the store and the internal allocator's zone and flag is
-     Tfib_owned_static's 5th row (0xa5e90, 0x5c8c90 - 0xa5e90) (YF0m.v:822); the depot's static data ends at
+     Tfib_owned_static's 5th row (0xa5e90, 0x5c8c90 - 0xa5e90) (YF0m.v:823); the depot's static data ends at
      0x188518 + d_map1 + 8 * 32768 = 0x5c8528 <= 0x5c8c90 (hand decision: derived, not a symbol);
-   - DGgi.DZONE's static part is [0x178508, 0x5c8c90) (DGgi.v:515-516); DGgi.IZONE is [IAL_LO, IAL_HI) + [IAL_FLAG, +4)
-     (DGgi.v:517);
+   - DGgi.DZONE's static part is [0x178508, 0x5c8c90) (DGgi.v:516-517); DGgi.IZONE is [IAL_LO, IAL_HI) + [IAL_FLAG, +4)
+     (DGgi.v:518);
    - the image window [TFIB_IMG_LO, TFIB_IMG_END) = [0x10000, 0x5fc000) (YF0x.v:25,37), so TFIB_IMG_END / 8 = 0xbf800 (hand
      decision: an image-derived count, not an address); YB13.tfib_rom_all covers it.
    One closed lemma per premise; CfImg / CfParams stay generic (no premise reads them). *)
@@ -38,9 +40,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import
 YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG03 YG0f YG0v YG0n YG0d YG0s YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YB13 DGgi AGif0reply CLdepot YFfl YFfy YD2l.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YB13 B.DGgi B.AGif0reply A.CLdepot B.YFfl B.YFfy B.YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstFreePost.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.

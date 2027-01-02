@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field since b29a52d6b76b / 379ec9e4a7d5. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B, ex_value ENTRY segment (C0): the INVARIANT TRANSPORT the segment lemma
    exvB_entry (lib/B/Prog/ExvB_Entry.v, ExvEntry) cites to move EXV_PRE's facts from the entry state to the C1 cut
    (after frame_alloc_1, the frame stores and the ex_ws call). Pure transport: no symbolic run, no engine file.
@@ -14,7 +15,7 @@
      8 <= cf_head) keep their values, the blocks stay live, Hp is unchanged.
    - exve_achain_call: the frame chain at ex_value's call of ex_ws (s0 = the entry sp), YCbq.v's achain_push when the
      entry sp is below ly_top - 16, else achain's empty arm.
-   - exve_val_kept / exve_garr8_kept: ex_ws_x.v's exw_val_kept / exw_garr8_kept (cold/h-rw-pre-7-b-ex_ws) restated
+   - exve_val_kept / exve_garr8_kept: ex_ws_x.v's exw_val_kept / exw_garr8_kept (a working branch) restated
      over two worlds; the proofs are the same (YCbq.v mbyte_of_aview). (ex_ws_x.v's exw_ra_kept is not restated:
      ExvB_Open_kt.v exv_ra_keep is its two-reader form.)
    - exve_src_rd_kept / exve_cur_kept: src_rd and prhex_cur from kept bytes (the shadow facts of src_rd at the new

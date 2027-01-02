@@ -4,6 +4,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AF0x.v, with its module paths and module names changed; 708 of its 766 lines of code are new or changed and 514 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/io_send_seg_entry.v, with its module paths and module names changed; 1303 of its 1414 lines of code are new or changed and 655 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/io_send_seg_e2a.v, with its module paths and module names changed; 1759 of its 1897 lines of code are new or changed and 1276 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
 (* LLVMFuzzerTestOneInput_seg_op4t: the segment OP4T of the image-A walk of fuzz_transport.asan's
    LLVMFuzzerTestOneInput, `Lemma lc_op4t_ok : lc_op4t_stmt B MT XL RLO RHI` (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v),
    from the cut SUBT (+0xb40, op 4 in the tagged mode) to the head of the spec_system_at loop SYSL 0 (+0xdc8) or, when
@@ -58,10 +63,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb TOps.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim Require Agree QueueFacts LoopOk LinksProof.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
@@ -70,7 +76,7 @@ Module AG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.Agree.
 Module QF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.QueueFacts.
 Module LOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LoopOk.
 Module LP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.LinksProof.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -186,7 +192,7 @@ Ltac ot_rv HS r H :=
   | st_ok_pi ?segsx ?vl ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = sv_denot Ex e) by exact (st_ok_pi_restrict_reg Hh Ex ssx msx r HS)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = sv_denot Ex e) by exact (st_ok_restrict_reg segsx Hh Ex ssx msx r HS)
   end.
@@ -195,7 +201,7 @@ Ltac ot_rv HS r H :=
 Ltac ot_norm HS :=
   lazymatch type of HS with
   | st_ok_pi _ _ _ ?s _ => let s' := eval vm_compute in s in change s with s' in HS
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ _ ?s _ =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ _ ?s _ =>
       let s' := eval vm_compute in s in change s with s' in HS
   end.
 
@@ -487,6 +493,8 @@ rewrite !unsigned_lit_small by (unfold TA_g_cmd; lia). rewrite !Z.add_0_r.
 unfold zcanon, M64, TA_g_cmd. rewrite !(Z.mod_small _ (2 ^ 64)) by lia. lia.
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma ot_runA : forall cx op (W : world segs) c,
   lp_prem B MT XL RLO RHI -> lc_base B MT XL RLO RHI cx -> lc_st_subt B MT cx op W c -> SRr segs W c (ot_at_ms cx op).
 Proof.
@@ -896,7 +904,7 @@ Ltac ot_low HS E0 HEX :=
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ =>
       assert (HEX : forall n, (n < 1024)%nat -> ew Ex n = ew E0 n)
         by (let n := fresh "n" in let Hn := fresh "Hn" in intros n Hn;
             repeat rewrite ew_ewset_other by lia; repeat rewrite ew_havoc_old by lia; reflexivity)

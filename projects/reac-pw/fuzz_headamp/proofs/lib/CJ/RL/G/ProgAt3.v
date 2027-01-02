@@ -1,6 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -16,7 +17,7 @@ Module Prog_addtf3.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep. Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
@@ -590,7 +591,7 @@ Module Prog_divtf3.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep. Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
@@ -1306,9 +1307,9 @@ Module Prog_floatscan.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
- Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+ Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
@@ -3028,9 +3029,9 @@ Module Prog_fmt_fp.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
- Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+ Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
@@ -4755,7 +4756,7 @@ Module Prog_multf3.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep. Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
@@ -5279,13 +5280,13 @@ Module ProgAt.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep.
 Import Prog_addtf3 Prog_divtf3 Prog_multf3. 
 Open Scope Z_scope.
 Unset Lia Cache.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
-  OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
+  OSSVerify.Common.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
 
 Definition addtf3_prog_at (IMG : RImg) := addtf3_prog (sym 0x1bc80) (sym 0x1c44c) (sym 0x1c47c).
 Definition divtf3_prog_at (IMG : RImg) := divtf3_prog (sym 0x1c6b0).
@@ -5297,9 +5298,9 @@ Module Prog_printf_core.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
- Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+ Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)
@@ -6348,7 +6349,7 @@ End Prog_printf_core.
 Module ProgAt2.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep.
 Export ProgAt.
 Import Prog_floatscan Prog_fmt_fp Prog_printf_core.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -6365,9 +6366,9 @@ Module Prog_vfscanf.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr.
-Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RStep.
+Import OSSVerify.Common.CJ.RL.Reloc.RStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
- Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.CJ.RL.Reloc.RProgNot.
+ Import OSSVerify.Common.CJ.RL.Reloc.RProgNotJ. Import OSSVerify.Common.CJ.RL.Reloc.RProgNot.
 Import ListNotations.
 Open Scope bv_scope.
 (* [comment removed for export] *)

@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the closing file of mix_call's ASan+UBSan walk (lib/B/Prog/mix_call.v,
-   tmix_call_spec_holds), in the closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F (the A model:
-   lib/A/Prog/SupRemoveAllRefitClosed.v on a working branch e84227c9553): the walk's Section hypotheses are discharged at
+   tmix_call_spec_holds), in the closing pattern of a Theorem Labs lane's working note, not in this delivery, section F (the A model:
+   lib/A/Prog/SupRemoveAllRefitClosed.v on a working branch): the walk's Section hypotheses are discharged at
    the pinned image, the instance PB_cmd of a Theorem Labs lane's lib/B/Prog/CmdImg.v (whose segments are a Theorem Labs lane's tfibsegs) and
    the sink head YE2k.tfib_sink_head, both given by name: VOBJS is CmdRecRest's cmd_val_objs_PB and the image facts
    are CmdRecImg's cmd_img_facts_tfib. What remains is the allocator record HB and the statement's runtime entry
    ASTRLEN (the strlen wrapper's contract at every FP state). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -18,14 +20,14 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdImg CmdRecImg CmdRecRest mix_call_c mix_call.
 
 Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SEGS := (@pa_segs _ cmd_listing CmdImg.PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Theorem tmix_call_closed
   (ASTRLEN : forall fx0 : YK11.FPState,

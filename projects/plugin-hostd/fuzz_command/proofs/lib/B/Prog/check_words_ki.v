@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the last two steps of segment K of LLVMFuzzerTestOneInput's ASan walk (plugin-hostd/fuzz_command): 0x86958 ld s5,112(sp); mv a0,s5; jal check_refusal and the call (lt_seg_K3), and 0x86964 addi a0,sp,120; mv a1,s5; ld a2,104(sp) to the jal to check_round_trip at 0x86970 (lt_seg_K4), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v (cl_FC_okX: a step from one segment statement to the next) and A/ACh2.v:122-290 (a program call through cl_callS and back), with lib/A/Prog/check_refusal.v's call step. Proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_Krefusal.v, with its module paths changed; 382 of its 425 lines of code are new or changed and 230 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* check_words' ASan+UBSan walk: facts every segment of the item loop reads at its current state (lib/B/Prog/
    check_words_d.v's points IH .. IL), proved once. The B twin of lib/A/Prog/check_words_ki.v,
    on B's cw_core (s6 = x22 holds the shadow base), cw_lscr, cw_cscr, the slot sp1 + 168 and the item
@@ -32,13 +33,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot PaSB PaLibF PaLibG PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot A.Prog.PaSB B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtNumber RtFormat RtAPI.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdAddr PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdAddr B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel printf_facts_c.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-joined_c check_words_add_c check_words_chain_c check_words_pin_set_c sup_reply_code_c HarnessPropsA check_words_c.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.joined_c B.Prog.check_words_add_c B.Prog.check_words_chain_c B.Prog.check_words_pin_set_c B.Prog.sup_reply_code_c A.Prog.HarnessPropsA B.Prog.check_words_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_words_d.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

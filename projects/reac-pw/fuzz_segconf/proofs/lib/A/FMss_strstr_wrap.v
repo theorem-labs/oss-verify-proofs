@@ -1,4 +1,4 @@
-(* lib/A/Prog/strstr_wrap.v (RtStr's port, unchanged from cold/c-asan-rt-fmio-n affce6489c8), re-run over the
+(* lib/A/Prog/strstr_wrap.v (RtStr's port, unchanged), re-run over the
    local-shadow statements (FMss_strstr_wrap_c.v, FMss_strstr_c.v and the FMss_* wrappers).  Changed lines: the
    imports and module names; the two range checks (chk_ok_of_loc, the haystack's through shvis_prefix); the inner
    musl strstr's shadow premise (shvis_norm + shvis_kept, where the original used shadow_rw_norm + shadow_rw_kept;
@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf Require Import lib.MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge FMss_shv.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import StrStr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrStr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import strstr_wrap_c wrap_kit.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import FMss_TwAsan FMss_strstr_wrap_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMss_strstr_c.

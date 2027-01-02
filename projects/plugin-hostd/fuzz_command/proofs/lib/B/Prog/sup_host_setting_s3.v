@@ -5,12 +5,14 @@
    record()'s arms to the tail jump into answer, after proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v and ACh2.v (a walk
    segment: run, call out by cl_callS, resume) over fuzz_command's listing. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/descriptors_get_s3.v, with its module paths and module names changed; 445 of its 524 lines of code are new or changed and 934 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* A segment lemma of sup_host_setting's ASan+UBSan walk (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan), on the
    points and statements of sup_host_setting_s0.v:
    - hs_seg_rec: from REC (0x8b64c, back from record(6), a0 = c) `mv s11,a0; mv a1,s6`, the call of arg_line
      (0x8b128, at 0x8b654) through cl_callS_wide (arg_line writes c->nargs and c->args[0], program statics in the
      whole call's footprint), back at AL (0x8b658).
-   The B twin of the ASan walk's hs_seg_al (lib/A/Prog/sup_host_setting_s4.v on e323bbe76d2, a call of arg_i there),
+   The B twin of the ASan walk's hs_seg_al (lib/A/Prog/sup_host_setting_s4.v, a call of arg_i there),
    with B's frame: every call is made at the realigned sp1 = hs_sp1 sp0, with s0 = sp0, so the callee's frame chain
    is the entry's with the prologue's frame record pushed on it (hs3_achain, achain_push). Shared helpers of the walk (the whole call's footprint, the line
    and the tokens at a later state, the frame kept by a callee) are here as hs3_*. *)
@@ -28,11 +30,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YG0q YC5d YM05 YI16.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtFormat RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibF PaLibG PaLibH PaSB PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 rec_calls_free_c rec_canonical_c record_c arg_line_c arg_s_c xmalloc_c mix_call_c sup_host_setting_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -206,7 +208,7 @@ rewrite H0, H1, H2, H3, H4, H5, H6, H7. f_equal. apply le_bytes8. exact Hv.
 Qed.
 
 (* the frame chain a callee's afn_pre asks for, at a call from sp1 with s0 = sp0 (a class-B site, a Theorem Labs lane's
-   PASS4-REFIT.md section B): the entry's chain (afn_pre's), kept above sp0 by the journal, with the frame record
+   working note, not in this delivery, section B): the entry's chain (afn_pre's), kept above sp0 by the journal, with the frame record
    (sp0, ra, s0) the prologue stored at sp0 - 8 and sp0 - 16 pushed on it (achain_push, lib/Reusable/YCbq.v:413);
    at ly_top - 16 <= sp0 the chain is empty *)
 Lemma hs3_achain : forall x fpos lyc Sc Wc memc mdc k (regsc : bvmap 5 word), hs_cx B MT x ->

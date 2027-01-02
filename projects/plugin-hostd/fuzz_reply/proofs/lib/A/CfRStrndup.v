@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: plugin-hostd/fuzz_reply.asan, the cf allocator bridge, part 5: the STRNDUP rule of the `_x`
    journal at top_x's instance, from the cf strndup contract astrndup_realizes_cf (Reusable/YG0dcf.v), taken as a
    hypothesis.  The leaf is the layer's (Reusable/YG0dcf.v astrndup_realizes_cf (pc mid), the measured text):
@@ -13,7 +14,7 @@
       [0x5408c; 0x427b8; 0x838e4] or, when adup's stop rules fire, [0x5408c]; both are fixed traces of the universe
       (u_fix (as_universe TfibB) = Tfib_universe, ACej.v:230-231).  aj_strndup_at_x_ct turns that membership into the
       leaf's admission by YG01.admits_fix (universe_ok from ARcf), as YGcallx's rules do.
-   2. aj_strndup_at_x_ct: the journal-level call-site rule of strndup, the twin of Reusable/YGcallx.v:1062
+   2. aj_strndup_at_x_ct: the journal-level call-site rule of strndup, the twin of Reusable/YGcallx.v:1063
       aj_malloc_at_x_ct at the shared cf shape (ARxs, QMm_cf, xs_cf), written as A/CfRBridgeAjRealloc.v's
       aj_realloc_null_at_x_ct is: the call's pre, amreal_SRr04 + SRr_mono over the model facts of malloc_cf (k + 1)
       (alloc_model_laws_x_cf), acall_post_journal_xw, ajournal_x_nil_pst + ajournal_x_sub, acall_kept_of_journal_x.
@@ -24,7 +25,7 @@
       the rule's source-block premise with hd_skip [] = 0 at ARX), the NULL arm excluded by
       CfRBridgePrim.malloc_cf_granted_not_null, the tick by CfRBridgeNev.malloc_cf_block_nev, the room after the call by
       YGcfRoomLive.room_live_call_keep, errno and the image bytes as ARE_x_room_of_cf; the meter MT generic, its mo_le
-      post from nsec_cf's malloc step and MO_LE_M (CfRBridgeRules.v's KF-COUNT hypotheses).  The call's memory facts
+      post from nsec_cf's malloc step and MO_LE_M (CfRBridgeRules.v's Theorem Labs lane hypotheses).  The call's memory facts
       as CfRBridgeRules.v's rules (QMm): top_x's ARX carries arodata_ok_cf as its LAST conjunct (W1),
       projected at the call into QMm_cf and re-established at the post by CfRBridgeRules.arodata_post_keep (the new
       block is off the image); QMm_cf's hull conjunct from the rule's mo_ok premise (MO_OK_HULL_M); the unit rows
@@ -288,7 +289,7 @@ Variable RM : astate -> nat -> Prop.
 Variable CNT : list (Z * Z) -> Prop.
 Hypothesis HRM : RM = fun S _ => room_live_cf S.
 Hypothesis HCNT : forall l, CNT l -> cb_cf l.
-(* The meter, as CfRBridgeRules.v Section R's (KF-COUNT): MT is generic; the mo_le post follows from the cf model's count of
+(* The meter, as CfRBridgeRules.v Section R's (a Theorem Labs lane): MT is generic; the mo_le post follows from the cf model's count of
    granted secondary entries nsec_cf through MT's arithmetic fact MO_LE_M (strndup's tree is malloc_cf (n + 1)); at
    MT_sec from its defining equations (ASTRNDUP_x_kf). *)
 Variable MT : ameter_ops.
@@ -425,7 +426,7 @@ Qed.
 End RS.
 
 (* ---------------------------------------------------------------------------- *)
-(* 4. KF-COUNT, at top_x's instance of the room record (CfRBridgeRules.v RP_cf, cnt_ok_cb_cf) and the strndup pc of  *)
+(* 4. A Theorem Labs lane, at top_x's instance of the room record (CfRBridgeRules.v RP_cf, cnt_ok_cb_cf) and the strndup pc of  *)
 (*    the listing: the rule at a meter MT given by MT_sec's defining equations, CfRBridgeRules.v Section TOPK's frame  *)
 (*    (its Section hypotheses with their exact texts; the meter facts by its kf_MO_LE_M / kf_MO_OK_HULL_M), as        *)
 (*    AMA_x_kf.  The FIT CHECK: it type-checks only if ASTRNDUP_x_room is the landed rule at RP_cf.                     *)
@@ -439,7 +440,7 @@ Hypothesis errno_low : api_env segs TfibB.
 Local Abbreviation ARX := (fun ly S Hp W mem md => ARcf (ci := CfImg_A) (cp := CfParams_reply) segs TfibB ly S Hp W mem md /\ Hp = [] /\
     @arodata_ok_cf CfImg_A segs TfibB mem).
 (* FIT CHECK of the relation: the rules' ARX is top_x's relation after W1, whose text is quoted
-   here VERBATIM from commit b27e847023f8, lib/A/W_LLVMFuzzerTestOneInput_top_x.v:171-172
+   here VERBATIM from lib/A/W_LLVMFuzzerTestOneInput_top_x.v:172-173
    (Definition ARX's body); it closes by reflexivity only if the two are the same term. *)
 Goal ARX = (
   fun ly S Hp W mem md => ARcf (ci := CfImg_A) (cp := CfParams_reply) segs TfibB ly S Hp W mem md /\ Hp = [] /\

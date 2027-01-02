@@ -1,10 +1,10 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Uniform.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import Uniform.
 Import ListNotations.
 Open Scope bv_scope.
 Section a. Context {fx : YK11.FPState}.
@@ -26,24 +26,19 @@ Qed.
 Lemma cut_free_node : forall c (I : Type) evs nx,
 node_ok segs c I evs nx -> ~ budget_refused_at segs c -> (forall i, cut_free segs (nx i)) -> cut_free segs c.
 Proof using.
-intros c I evs nx [_ Hc] Hb H. apply (cut_free_of_succ c Hb). intros e c' Hs.
+intros c I evs nx [_ [Hc _]] Hb H. apply (cut_free_of_succ c Hb). intros e c' Hs.
 destruct (Hc e (SNext c') Hs) as (i & _ & E). injection E as ->. apply H.
 Qed.
 Lemma alloc_refused_false : forall i m, ~ In (bv_unsigned (in_sysno i)) alloc_mark_sysnos ->
 alloc_budget_refused_b i m = false.
 Proof using.
-intros i m Hn. unfold alloc_budget_refused_b.
-destruct (Z.eqb_spec (bv_unsigned (in_sysno i)) 214) as [E|_]; [exfalso; apply Hn; rewrite E; vm_compute; auto|].
-destruct (Z.eqb_spec (bv_unsigned (in_sysno i)) 216) as [E|_]; [exfalso; apply Hn; rewrite E; vm_compute; auto|].
-destruct (Z.eqb_spec (bv_unsigned (in_sysno i)) 222) as [E|_]; [exfalso; apply Hn; rewrite E; vm_compute; auto|].
-destruct (Z.eqb_spec (bv_unsigned (in_sysno i)) 226) as [E|_]; [exfalso; apply Hn; rewrite E; vm_compute; auto|].
-reflexivity.
+exact alloc_budget_refused_b_outside.
 Qed.
 Lemma nr_node_sys : forall ms model x8 (I : Type) evs nx,
 node_ok segs (mkCfg ms model) I evs nx -> ms_svc_pending ms = Some x8 -> alloc_no_b (bv_unsigned x8) = false ->
 ~ budget_refused_at segs (mkCfg ms model).
 Proof using.
-intros ms model x8 I evs nx [_ Hc] Hsvc Hno (Hh & [(Hn & _) | (y8 & Hy8 & [Hb | (eff & m' & evs' & Hspec & Hh' & Hmat)])]);
+intros ms model x8 I evs nx [_ [Hc _]] Hsvc Hno (Hh & [(Hn & _) | (y8 & Hy8 & [Hb | (eff & m' & evs' & Hspec & Hh' & Hmat)])]);
 cbn [cfg_ms cfg_model] in *.
 - congruence.
 - rewrite Hsvc in Hy8. injection Hy8 as <-.
@@ -71,7 +66,7 @@ Qed.
 Lemma uniform_node : forall c (I : Type) evs nx,
 node_ok segs c I evs nx -> place_uniform segs c -> canon_fit_at segs c -> (forall i, uniform segs (nx i)) -> uniform segs c.
 Proof using.
-intros c I evs nx [_ Hc] Hp Hf H. apply (uniform_intro segs c Hp Hf). intros e c' Hs.
+intros c I evs nx [_ [Hc _]] Hp Hf H. apply (uniform_intro segs c Hp Hf). intros e c' Hs.
 destruct (Hc e (SNext c') Hs) as (i & _ & E). injection E as ->. apply H.
 Qed.
 Lemma place_uniform_sys : forall ms model x8,

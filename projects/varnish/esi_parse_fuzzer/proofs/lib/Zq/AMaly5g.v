@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -46,10 +48,10 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -58,7 +60,7 @@ Local Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 
 Notation wz z := (Z_to_bv 64 z) (only parsing).
@@ -129,7 +131,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     pose proof (Z_div_mod_eq_full (class_size c) 8). pose proof (mod0_down (class_size c) 32 8 ltac:(exists 4; reflexivity) CM32).
     pose proof (Z_div_mod_eq_full n 8). pose proof (Z.mod_pos_bound n 8 ltac:(lia)).
     pose proof (zr_word sp) as SPR; unfold inr64 in SPR. unfold ASTK in CEIL.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption; try lia.
+    OSSVerify.Common.Lib.AndN.and_splits; try assumption; try lia.
   Qed.
 
   #[using="AI md m"] Lemma GEOP : aobj thr 4096 /\ aobj n0 kDepotNodesBlock /\ aobj f0 kStackStoreBlockBytes.
@@ -161,7 +163,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
     pose proof (Z.le_min_l n 4096) as MN1. pose proof (Z.min_glb n 4096 1 ltac:(lia) ltac:(lia)) as MN2. pose proof (div8_ceil n ltac:(lia)) as DC.
     (* [comment removed for export] *)
     (* [comment removed for export] *)
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [ assumption
+    OSSVerify.Common.Lib.AndN.rsplit; first [ assumption
       | lazymatch goal with |- ~ (?p <= ?x < ?p + 1) => match goal with X : x <> p |- _ => clear - X; lia end end
       | lazymatch goal with |- ~ (?lo <= ?x < ?hi) =>
           let b := (let rec lb e := lazymatch e with ?u + _ => lb u | ?u - _ => lb u | _ => e end in lb lo) in
@@ -386,7 +388,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.

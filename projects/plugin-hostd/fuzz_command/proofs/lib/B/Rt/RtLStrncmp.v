@@ -28,9 +28,9 @@ YK11 YK0s YK15 YK18 YP09 YK04 YK0i YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d 
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtBzHBase RtBzHStr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtBzLift RtBzPre RtBzClean.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtBzSpecStrn.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtBzSpecStrn.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmpw.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_tramp.
@@ -40,7 +40,7 @@ Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Bz.A.I_tramp.

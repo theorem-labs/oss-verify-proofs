@@ -7,13 +7,15 @@
    1: `beqz a2` at 0x8aa7c falls through), the class-7 side-stack frame of __asan_stack_malloc_7 (at least 4096:
    `bnez s2` at 0x8aa9c skips the real-stack fallback 0x8aaa0 .. 0x8aac0), the frame's header and shadow, the two
    shadow fills, up to the BODY cut (answer_s1.v AN_BODY_stmt). The B twin of lib/A/Prog/answer_e.v
-   (a working branch d28426fbb96): B's code 0x8aa10 .. 0x8ab6c is A's 0x8a4c0 .. 0x8a61c instruction for
+   (a working branch): B's code 0x8aa10 .. 0x8ab6c is A's 0x8a4c0 .. 0x8a61c instruction for
    instruction (function-relative offsets equal; a Theorem Labs lane's gen/dis/answer.s); the runtime entries' contracts are the
    statement's, at every FP state, used at the ambient one (no call in this segment moves it); the allocator facts
    are a Theorem Labs lane's CmdRecRest.v cmd_model_laws / cmd_stack_malloc_progress and, stated there at tfibsegs only, its
    cmd_frame_flag_law at this walk's segments (a Section hypothesis under that lemma's name), the program statics'
    image facts a Theorem Labs lane's CmdRecImg.v cmd_prog_unowned over the image facts cmd_img_facts_tfib at this walk's segments,
    and the realignment's arithmetic CmdSnText.v's snt_sp1_facts / snt_denot_and_m32. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -31,11 +33,11 @@ YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecRest CmdSnText.
@@ -64,7 +66,7 @@ Variable MT : ameter_ops.
 Hypothesis ASTACK_MALLOC7 : forall fx0 : YK11.FPState, @astack_malloc_sz_realizes fx0 rc SEGS B (SIG CS___asan_stack_malloc_7) 7.
 Hypothesis ASET_SHADOW00 : forall fx0 : YK11.FPState, @aset_shadow_realizes fx0 rc SEGS B (SIG CS___asan_set_shadow_00) 0.
 Hypothesis ASET_SHADOWF8 : forall fx0 : YK11.FPState, @aset_shadow_realizes fx0 rc SEGS B (SIG CS___asan_set_shadow_f8) 0xf8.
-(* the walk hypotheses (a Theorem Labs lane's RULING-STMT.md section 1): the per-binary record CmdBSyms, a Theorem Labs lane's CmdRecRest.v
+(* the walk hypotheses (a Theorem Labs lane's working note, not in this delivery, section 1): the per-binary record CmdBSyms, a Theorem Labs lane's CmdRecRest.v
    cmd_palib (stated there at PI := PB_cmd) at this walk's PI, the side-stack walk facts PALibF, the meter's laws,
    a Theorem Labs lane's CmdRecImg.v cmd_img_facts_tfib at this walk's segments, and a Theorem Labs lane's CmdRecRest.v cmd_frame_flag_law
    (stated there at tfibsegs) at this walk's segments *)

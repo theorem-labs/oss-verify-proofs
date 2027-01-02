@@ -212,6 +212,3 @@ End inst.
 
 About mark_quietly_aproof_again_pcapb.
 About mark_quietly_aproof_open_pcapb.
-Print Assumptions mark_quietly_aproof_again_pcapb.
-Print Assumptions mark_quietly_aproof_open_pcapb.
-Print Assumptions reac_served_mark_aproof_pcapb.

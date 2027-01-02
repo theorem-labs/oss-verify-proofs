@@ -4,13 +4,18 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YP0n.v, with its module paths and module names changed; 967 of its 1043 lines of code are new or changed and 1914 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_Base.v, with its module paths and module names changed; 702 of its 797 lines of code are new or changed and 948 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c): the SHARED STEP KIT of the re-walk of
    check_no_overread (cno) against the text tcheck_no_overread_specX, by a Theorem Labs lane (a sub-lane of another lane, under a Theorem Labs session;
    plan, the internal file PLAN-cno-caw-102.md 5.1, segments CA6-CA8 use it, CA9 (walked by a Theorem Labs lane) cites it at
    its fuzz_alloc_ran_out call 0x81ec4 and its two `same` calls).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    Qed on the f97c kit before this re-fit (by a Theorem Labs lane); re-fit to the cut below.
-   INPUTS AT THE CUT 7cdbb61b5fa0 (by path, the cut's blobs): the contract lib/A/Prog/Cno102A_Base.v ba76a7bc31c9;
+   INPUTS AT THE CUT (by path, the cut's blobs): the contract lib/A/Prog/Cno102A_Base.v ba76a7bc31c9;
    the texts lib/A/PRH_FnAlloc.v 4d8aeba047e5 (tfuzz_alloc_ran_out_specX :175-183: most / own in the ledger, S' = S),
    lib/A/PRH_Base.v ef7c8ca98529 (fpre :988-1010), lib/A/PRH_FnCheck.v c40cf3fdcd2a, lib/A/PRH_Reader.v 4266e709561a
    (pj_nodeR_frame, pj_zeroR_frame), lib/A/PRH_PjOrder.v e5917626b82b (pj_foR_frame); listing lib/A/Listing_prog.v
@@ -25,7 +30,7 @@
      them inside a segment over a world relation R;
    - cn_base_mat: cn_base at the materialised model and a register file that keeps gp / tp;
    - cn_chain: the frame chain at any cno call state (s0 = the entry sp: the record (sp0, entry ra, entry s0) from
-     cn_saved :184 / :176, then the entry's chain, kept above sp0 by the journal; [] when sp0 is within 16 bytes of
+     cn_saved :185 / :177, then the entry's chain, kept above sp0 by the journal; [] when sp0 is within 16 bytes of
      the stack top);
    - cn_call_keep: across a call whose post is fpostm with FP = [] and S' = S, Hp' = Hp, ablocks kept, the ledger
      restated: cn_base / cn_slots / cn_mid and the structs' cn_fo at the post state (frame and stack bytes by the
@@ -34,8 +39,8 @@
      image clause with cn_img's cni_pst_rw);
    - cn_ro_call: the call to fuzz_alloc_ran_out at the callee entry (aj_call_xW, the text HRO for any float state,
      fpre's raZ bound from pa_slot_lt_ceil_b, P across by srr_inv_call at the text's memnorm keep).
-   RE-FIT TO THE KIT CUT 7cdbb61b5fa0 (by a Theorem Labs lane; contract lib/A/Prog/Cno102A_Base.v blob ba76a7bc31c9 at
-   a working branch 4b59cadb07a1): cn_pre has no run-word list DW and is read by its projections
+   RE-FIT TO THE KIT CUT (by a Theorem Labs lane; contract lib/A/Prog/Cno102A_Base.v blob ba76a7bc31c9 at
+   a working branch): cn_pre has no run-word list DW and is read by its projections
    (cn_pre_fpre); cn_base takes the wild budget wk LAST and cn_J is the journal at that budget (exists WS,
    ajournal_xw .. WS /\ wbudget [] wk WS), read by the ajx_* projections. fuzz_alloc_ran_out (PRH_FnAlloc.v
    4d8aeba047e5, tfuzz_alloc_ran_out_specX unchanged from f97c: a plain fpostm, no wild site) adds no wild trace, so
@@ -98,6 +103,8 @@ Open Scope Z_scope.
    frame, struct and shadow offsets needs it on (S4_PsU.v's reset) *)
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure helpers ---- *)
 Lemma ro_land32 : forall x, Z.land x (-32) = x - x mod 32.
 Proof.
@@ -346,6 +353,7 @@ Lemma cn_hs_call : forall (W : world SEGS) fxk regs mem md Q off off' s,
 Proof.
 intros W fxk regs mem md Q off off' s Hpl Ho -> HK.
 pose proof (@pa_B_ok _ _ PA) as (HB0 & HB1 & _). pose proof cn_off_val as HO.
+revert Hpl; unfold A_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA A_prog_listing pa_cert (CN_OFF + off) (PCall s 1%bv) Hpl)
   as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.

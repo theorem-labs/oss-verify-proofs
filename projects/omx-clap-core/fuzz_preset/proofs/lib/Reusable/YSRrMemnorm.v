@@ -5,8 +5,8 @@
    top as `fun m => memnorm segs mem0 -> memnorm segs m` (srr_inv_laws_imp / srr_inv_call_imp / srr_inv_mn_imp).
   *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset, instances of YC80x.v's memory-invariant laws srr_inv_laws (h-hpreset-7 09:59Z;
-   owner h-w6u-pre; engine file of c-omx-alloc-preset-s1b). The runner part that carries an invariant P (srr_inv_laws,
+(* Theorem Labs, 2026-10: fuzz_preset, instances of YC80x.v's memory-invariant laws srr_inv_laws (a Theorem Labs lane 09:59Z;
+   owner a Theorem Labs lane; engine file of a Theorem Labs lane). The runner part that carries an invariant P (srr_inv_laws,
    SRr_msteps_inv, SRr_step_inv and the _inv runner lemmas) is in YC80x.v; the runners paj_run_*_inv and their tactics
    are in YC1fPx.v.
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma / runner invariant twin).
@@ -20,7 +20,7 @@
 
    OVERRIDE-FREE: the file is deliberately override-free; the YAj instance lives in YSRrMemnormJ.v. The YAj memnorm
    file loads lib/Lib/Mem.v and through it lib/Lib/LiaTwx2.v, whose `Ltac lia ::=` changes lia in every later proof
-   (YAkMemnorm.v header). This file requires YAkMemnorm only (h-hpreset-7 11:19Z, h-rw-pre-5's finding). *)
+   (YAkMemnorm.v header). This file requires YAkMemnorm only (a Theorem Labs lane 11:19Z, a Theorem Labs lane's finding). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YC80x.
@@ -36,7 +36,7 @@ intros segs. split.
 Qed.
 
 (* the laws survive an implication from a fixed memory: the keep `P mem0 -> P m` is itself an invariant
-   (h-rw-pre-5's WalkS4, ruled into this file by h-hpreset-7 11:20Z) *)
+   (a Theorem Labs lane's WalkS4, ruled into this file by a Theorem Labs lane 11:20Z) *)
 Lemma srr_inv_laws_imp : forall (segs : list Segment) (P : (word -> option byte) -> Prop) (mem0 : word -> option byte),
   srr_inv_laws segs P -> srr_inv_laws segs (fun m => P mem0 -> P m).
 Proof.
@@ -46,7 +46,7 @@ intros segs P mem0 [L1 L2 L3]. split.
 - intros H full m' Hf Hm H0. exact (L3 H full m' (Hf H0) (Hm H0)).
 Qed.
 
-(* the CALL variant (h-hpreset-7 12:22Z, h-rw-pre-5's WalkS7a): a callee whose m-form post gives only the memnorm keep
+(* the CALL variant (a Theorem Labs lane 12:22Z, a Theorem Labs lane's WalkS7a): a callee whose m-form post gives only the memnorm keep
    `memnorm m -> memnorm m'` carries P across the call when P is closed under that keep. A sibling definition, not a field
    of srr_inv_laws (it is true only at memnorm-derived P, e.g. the keep form below). *)
 Definition srr_inv_call (segs : list Segment) (P : (word -> option byte) -> Prop) : Prop :=
@@ -56,7 +56,7 @@ Lemma srr_inv_call_imp : forall (segs : list Segment) (mem0 : word -> option byt
   srr_inv_call segs (fun m => YAkMemnorm.memnorm segs mem0 -> YAkMemnorm.memnorm segs m).
 Proof. intros segs mem0 m m' Hk HP H0. exact (Hk (HP H0)). Qed.
 
-(* the ENTRY variant (h-hpreset-7 12:23Z, h-rw-pre-5's WalkIval2): P hands memnorm to a callee that demands it at entry.
+(* the ENTRY variant (a Theorem Labs lane 12:23Z, a Theorem Labs lane's WalkIval2): P hands memnorm to a callee that demands it at entry.
    Spelled over YAkMemnorm.memnorm (this file is override-free); YAjMemnorm.memnorm has the same body (mem_inv /\ task_mem),
    so a YAj-form consumer converts with `exact`. *)
 Definition srr_inv_mn (segs : list Segment) (P : (word -> option byte) -> Prop) : Prop :=

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from an earlier version of lib/A/Prog/RecBLemmas.v (the frame relocation for fuzz_command) into fuzz_command's program-walk kit, without the Section hypothesis afree_null04_rule: recb_free_any takes the null free rule as its own premise, used only when the freed pointer is NULL, so every other lemma of Section w takes four hypotheses, not five. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/RecBLemmas.v for fuzz_command.asan-ubsan: module paths; the record's zero-shadow range that holds g_rec (0xad560, 0x5e3680 - 0xad560) and the shadow word of g_rec + 896 (2148222664) in that image. *)
 (* Modified by Theorem Labs, 2026-10: for fuzz_command.asan-ubsan, lemmas that three B walks proved locally (arg_s, socket_send and pins_set): the allocator's new block given as the cons permutation of xmalloc_c.v's post (recb_fresh_disj_perm, recb_not_new_perm, recb_awr_new_block_perm), a footprint byte of any program static (recb_prog_awr) and what a callee with an empty footprint keeps (recb_call_keeps), each with its minimal form _m. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Facts about the recorder's representation on the ASan side (lib/B/Prog/CmdRep.v: rec_repA, arep_at) that the
    program walks of plugin-hostd/fuzz_command reuse.
 
@@ -263,9 +264,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YG0q YC5d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdAddr.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdAddr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdZsh.
 Local Open Scope Z_scope.

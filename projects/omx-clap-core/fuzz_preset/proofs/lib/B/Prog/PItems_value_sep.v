@@ -81,6 +81,7 @@
    6, 5 WORD (pj_value type tags); 3 WORD (the shadow shift); 2 ^ 32 .. 2 ^ 64 DERIVED (address-space and shadow
    bounds); register, atom and region indices DERIVED (the engine's numbering). No ADDRESS: every pc is PI_AT PI_O_*,
    PIAT PV_O_SEP / PVS_O_GROWR or the engine's computed offset; the hexadecimal addresses above are comments only. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From Stdlib Require Import FunctionalExtensionality.
@@ -2097,7 +2098,7 @@ assert (HvFP : ~ inFP FP1 v).
   exact (HvS a k' v Hin Hy ltac:(lia)). }
 assert (HtFP : forall y, text <= y < text + len -> ~ inFP FP1 y).
 { intros y Hy Hq1. destruct (pvs_fp1_cases o v kids keys cap y Hq1) as [Hy1 | [Hy1 | (a & k' & Hin & Hy1)]];
-  [lia | lia | exact (HtS a k' y Hin Hy1 Hy)]. }
+  [(clear - Htv Hy Hy1; lia) | (clear - Htv Hy Hy1; lia) | exact (HtS a k' y Hin Hy1 Hy)]. }
 assert (HFPapp : forall y, inFP FP1 y -> y < SHADOW_OFF \/ kHighMemBeg <= y)
   by exact (pvs_fp1_app lyc Sc Hpc Wc m1 mdc1 Lamc peakc cntc failc ranc most own _ o v kids keys _ cap _ Di HAR1 HLG
     HCONT1 Hvapp).
@@ -2294,9 +2295,10 @@ destruct (Z_lt_dec pc (text + len)) as [Hlt | Hge].
     assert (SHOK : sh_ok SEGS pvs_Bx (pvs_SH true) E (rdW Wc memc)).
     { unfold pvs_SH. cbn [app]. constructor; [|constructor; [|constructor]].
       - apply (shent_ok_of_range SEGS (w_H Wc) memc E pvs_Bx 32 text len pc 0 1 Htra);
-        [unfold pvs_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
-        | rewrite (U_atom E 32 pc E32) by lia; reflexivity | lia | lia
-        | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF; lia].
+        [unfold pvs_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; (clear; lia)); reflexivity
+        | rewrite (U_atom E 32 pc E32) by (clear - Hp1b; lia); reflexivity | (clear - Hple; lia) | (clear - Hlt; lia)
+        | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF;
+        (clear - Hple Htam Hx; lia)].
       - apply (shent_ok_of_range SEGS (w_H Wc) memc E pvs_Bx 9 q 24 q 0 24 HRA);
         [unfold pvs_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
         | rewrite (U_atom E 9 q E9) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia]. }
@@ -2603,9 +2605,10 @@ destruct (Z_lt_dec pc (text + len)) as [Hlt | Hge].
     assert (SHOK : sh_ok SEGS pvs_Bx (pvs_SH true) E (rdW Wc memc)).
     { unfold pvs_SH. cbn [app]. constructor; [|constructor; [|constructor]].
       - apply (shent_ok_of_range SEGS (w_H Wc) memc E pvs_Bx 32 text len pc 0 1 Htra);
-        [unfold pvs_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
-        | rewrite (U_atom E 32 pc E32) by lia; reflexivity | lia | lia
-        | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF; lia].
+        [unfold pvs_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; (clear; lia)); reflexivity
+        | rewrite (U_atom E 32 pc E32) by (clear - Hp1b; lia); reflexivity | (clear - Hple; lia) | (clear - Hlt; lia)
+        | intros x Hx; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; unfold SHADOW_OFF;
+        (clear - Hple Htam Hx; lia)].
       - apply (shent_ok_of_range SEGS (w_H Wc) memc E pvs_Bx 9 q 24 q 0 24 HRA);
         [unfold pvs_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity
         | rewrite (U_atom E 9 q E9) by lia; reflexivity | lia | lia | intros x Hx; unfold SHADOW_OFF; lia]. }
@@ -2648,7 +2651,8 @@ destruct (Z_lt_dec pc (text + len)) as [Hlt | Hge].
             ** (* 0x87f54 `bne closer, c` taken: the byte is not the closer, the call refuses at PI_O_EPI *)
                rewrite branch_ne_U, U_lit, U_SOff in Hc by lia. cbn [ew ewset extK Nat.eqb] in Hc.
                rewrite U34, Z.add_0_r, zcanon_id in Hc by (unfold M64; lia).
-               assert (Hcl : c <> 125) by (destruct (Z.eqb_spec 125 c); [discriminate Hc | lia]). clear Hc.
+               assert (Hcl : c <> 125) by (destruct (Z.eqb_spec 125 c); [discriminate Hc | (clear - n0; lia)]).
+               clear Hc.
                paj_run_to_tok_x_inv RUNTOI HS HJ SHOK HMN BAND_SPAN (PIAT PI_O_EPI).
                { unfold ss_pvs; cbn [ss_mem]; unfold pvs_smem; cbn [app];
                  repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil. }
@@ -2730,7 +2734,7 @@ destruct (Z_lt_dec pc (text + len)) as [Hlt | Hge].
             ** (* 0x87f54 `bne closer, c` taken: the byte is not the closer, the call refuses at PI_O_EPI *)
                rewrite branch_ne_U, U_lit, U_SOff in Hc by lia. cbn [ew ewset extK Nat.eqb] in Hc.
                rewrite U34, Z.add_0_r, zcanon_id in Hc by (unfold M64; lia).
-               assert (Hcl : c <> 93) by (destruct (Z.eqb_spec 93 c); [discriminate Hc | lia]). clear Hc.
+               assert (Hcl : c <> 93) by (destruct (Z.eqb_spec 93 c); [discriminate Hc | (clear - n0; lia)]). clear Hc.
                paj_run_to_tok_x_inv RUNTOI HS HJ SHOK HMN BAND_SPAN (PIAT PI_O_EPI).
                { unfold ss_pvs; cbn [ss_mem]; unfold pvs_smem; cbn [app];
                  repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil. }

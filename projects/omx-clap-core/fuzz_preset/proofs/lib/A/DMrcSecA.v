@@ -1,17 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSec.v (commit 5ad50e61fc6a, file sha256 66092c5b3261) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; #102 pin 1be0f53d96cb); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
-(* Theorem Labs, 2026-10-30 (head H4 of the interface DMwalkIF.v at dc3949af11c): the SECONDARY arm of
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSec.v (file sha256 66092c5b3261) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; #102 pin 1be0f53d96cb); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Theorem Labs, 2026-10-30 (head H4 of the interface DMwalkIF.v): the SECONDARY arm of
    __asan::QuarantineCallback::Recycle (0x34810) over the opaque cut relation [ARXr]: the walk to the munmap
    (DMrcSecMunA.WALK), the munmap ecall and the walk to the return (AFg8.plumbing's machine part), and the post of
    MnRecycle.de_rchunk_m_t from the fields DMrcSecReadsA.rc_sec_cut_t / rc_sec_mapr_t / rc_sec_step_t.
    rule 24: proves function __asan::QuarantineCallback::Recycle (secondary arm), at omx-clap-core/fuzz_preset's asan
    image A' (relocated from the donor's proof at cgif_file_fuzzer's asan-ubsan image); reuse search at fuzz_preset
    (2026-10-31, by name and by word over the released corpus, both with and without the meaning ranking, and an exact
-   theorem-name grep over origin/ossv/recipes; a by-address search cannot see this unit, whose released builds carry no
+   theorem-name grep over a working branch; a by-address search cannot see this unit, whose released builds carry no
    symbol table): no released file is named for the function, and this file USES the released lemma
-   AFg8.recycle_chunk_sec (lib/A/AFg8.v, released on origin/ossv/recipes at the same blob this tree carries) for the
-   secondary step of rchunk_sec_mach_g.  The released arm theorem tfib_rchunk_sec (lib/A/AFg9.v on origin/ossv/recipes, a file
+   AFg8.recycle_chunk_sec (lib/A/AFg8.v, released on a working branch at the same blob this tree carries) for the
+   secondary step of rchunk_sec_mach_g.  The released arm theorem tfib_rchunk_sec (lib/A/AFg9.v on a working branch, a file
    this tree does not carry) proves the same arm over the concrete amreal / rcc_pre form; this file restates it over the
    opaque cut relation ARXr of DMwalkIF head H4, which is what head H4's callers need.
    No recycle invariant enters the machine part (rchunk_sec_mach), so a direct caller of the secondary deallocate can use

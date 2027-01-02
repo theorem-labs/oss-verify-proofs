@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_grant/proofs/lib/A/Prog/KindOfLink1.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/A/Prog/P_kind_of_link1.v, with its module paths and module names changed; 1364 of its 1412 lines of code are new or changed and 127 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_ctrl_build_scene_step (fuzz_scene.asan-ubsan 0x83a70, 229 instructions): the contract of the
    code of the build with the memory checker and the UBSan traps, and its walk.
 
@@ -10,7 +11,7 @@
    LLVMFuzzerTestOneInput, 0x82de0 and 0x82ed0, pass a slot of the frame from the class-8 frame
    allocator), so the contract takes the caller's journal and returns it extended, in the shape of the
    core's intrinsic lemma aj_intrin_at (Reusable/YCbq.v): a write into a frame of the journal's `own`
-   is awr_byte's own-frame case (BLK-FRAME.md (sha256 59cb1284237b; internal record)).
+   is awr_byte's own-frame case (a working note, not in this delivery (sha256 59cb1284237b; internal record)).
 
    What the code does (accepting path): the fill __asan_memset(blk, 0, 34); blk[0] = 0xcd and
    blk[1] = 0xea; then FIRST (step 0), MIDDLE (1..341) or LAST (342) stores the non-zero header bytes
@@ -71,17 +72,17 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s YM05.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import
-PaRun PaShadow PaStep PaJournal SceneSyms SceneList ScenePa ScenePaLib.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import YC81 YC4b YC1g YC1h YCbw YC88.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import
+A.Prog.PaRun A.Prog.PaShadow A.Prog.PaStep AU.Prog.PaJournal AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa AU.Prog.ScenePaLib.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.YC81 AU.Prog.YC4b AU.Prog.YC1g AU.Prog.YC1h A.Prog.YCbw AU.Prog.YC88.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import U_NotTrap.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import P_cksum_stamp.

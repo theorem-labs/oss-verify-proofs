@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import PrimString PrimInt63.
@@ -230,7 +232,7 @@ Proof.
   destruct (mk_stab r) as [t'|]; [|discriminate]. injection H as <-.
   constructor; [|apply IH; reflexivity].
   destruct (z61_spec _ _ Eb) as [B1 B2]. destruct (z61_spec _ _ Ez) as [Z1 Z2].
-  unfold sgi_ok. cbn [sg_seg sg_lo sg_hi sg_r]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [exact B1|].
+  unfold sgi_ok. cbn [sg_seg sg_lo sg_hi sg_r]. OSSVerify.Common.Lib.AndN.rsplit; [exact B1|].
   rewrite Uint63.add_spec, B1, Z1, wB63. apply Z.mod_small. lia.
 Qed.
 Lemma find_sgi_spec : forall segs t a e g, Forall2 sgi_ok segs t -> find_sgi t a e = Some g -> φ a < φ e ->
@@ -241,7 +243,7 @@ Proof.
   rewrite !leb_b in H.
   destruct (Z.leb_spec (φ (sg_lo g0)) (φ a)) as [H1|H1].
   - destruct (Z.leb_spec (φ e) (φ (sg_hi g0))) as [H2|H2].
-    + injection H as <-. split; [|rewrite S1; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption].
+    + injection H as <-. split; [|rewrite S1; OSSVerify.Common.Lib.AndN.rsplit; assumption].
       intros u Hu. cbn [find_segment]. rewrite S1.
       destruct (Z.leb_spec (Z.of_N (seg_base s)) u) as [A|A]; [|lia].
       destruct (Z.leb_spec (u + 1) (Z.of_N (seg_base s) + Z.of_N (seg_size s))) as [B|B]; [reflexivity|lia].

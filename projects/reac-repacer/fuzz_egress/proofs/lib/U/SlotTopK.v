@@ -2,10 +2,12 @@ From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.reac_repacer.fuzz_egress Require Statements.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YH00 YH02 YI5b YI5c YL0g YL0i YL0k YL0s DriverSlots.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import ZTraceSpec ZComplete ZAllocator Img0 AllocSlots SlotTopR.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Export SlotKept.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YL0g
+  YL0i DriverSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0k YL0s.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import ZTraceSpec AllocSlots.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import ZComplete ZAllocator Img0 SlotTopR.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Export SlotKept.
 Import ListNotations.
 Open Scope Z_scope.
 Definition TB_room (LS : lib_shape) : Prop :=

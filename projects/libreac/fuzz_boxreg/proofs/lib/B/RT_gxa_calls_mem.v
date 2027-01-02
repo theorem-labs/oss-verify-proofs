@@ -1,10 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg.asan-ubsan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 2 address numeral(s) rewritten, module paths changed; GXA sym KEYS (the donor key space, `sym RTA.A_img 0x...`) kept unrelocated (this image's tree is lib/B). *)
+(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg.asan-ubsan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 2 address numeral(s) rewritten, module paths changed; GXA sym KEYS (the donor key space, `sym RTA.A_img 0x...`) kept unrelocated (this image's tree is lib/B). *)
 (* GXA's interceptor call contracts for memcpy and memset (lib/CJ/RL/GXA/CopyCall.v:29-41 memcpy_stack_contract,
    SetCall.v:28-37 memset_stack_contract), discharged at the ASan instance A_img (RT_IImgA.v) on the pinned
    fuzz_reply.asan.  The twin of RT_gxa_calls.v (strnlen), in the same shape.
 
    This file proves no new function.  It composes walks that are already in the tree, relocated from
-   a working branch 840c4afa7e2 (proofs/omx-clap-core/fuzz_state/lib) by code pairing
+   a commit (proofs/omx-clap-core/fuzz_state/lib) by code pairing
    (RT_gxa_mem_Tbl.v holds the table, the counts and the stack measurement):
    - memcpy: the Bz walk of ___interceptor_memcpy 0x53464 (lib/A/Bz/A/I_memcpy.v imemcpy_spec, over I_memcpyw.v /
      I_memcpyw2.v), with its two Section hypotheses rip_stmt (R_isPoisoned.v rip_proof) and memcpy_stmt (musl
@@ -36,16 +36,16 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_memcpyw I_memcpyw2 I_amemcpy I_memcpy I_memsetw F_memset I_imemset.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit B.Bz.A.D_kit B.Bz.A.I_memcpyw B.Bz.A.I_memcpyw2 B.Bz.A.I_amemcpy B.Bz.A.I_memcpy B.Bz.A.I_memsetw B.Bz.A.F_memset B.Bz.A.I_imemset.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_isPoisoned.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Mem.
@@ -63,11 +63,11 @@ Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.RT_mem_bz.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Module BzCl := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Module BzCl := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
 Module BzRIP := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.R_isPoisoned.
 Module CJS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.MState.
 Module CJM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib.Mem.

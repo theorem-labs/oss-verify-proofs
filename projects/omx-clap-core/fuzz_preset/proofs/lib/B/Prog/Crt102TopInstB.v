@@ -1,7 +1,7 @@
 (* fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f488d30, unstripped twin c90d4fa54d43160b): check_round_trip's
    contract AT THE D2p INSTANCE. rule 24: proves no function (kind: statement text, the instance corollary of Crt102TopB.crt102_topB_TfibB).
-   THE STATEMENT of crt102_topB_TfibB_inst is the body of txt_check_round_trip_B (lib/AU/PresetD2pBPf.v:130-132), the
-   text of the premise H_txt_check_round_trip_B (:280-281), at the binding lib/AU/Prog/Ent102DrvTopB.v gives the D2p
+   THE STATEMENT of crt102_topB_TfibB_inst is the body of txt_check_round_trip_B (lib/AU/PresetD2pBPf.v:134-136), the
+   text of the premise H_txt_check_round_trip_B (:295-296), at the binding lib/AU/Prog/Ent102DrvTopB.v gives the D2p
    Variables: a_mod_at := Ent102InstB.ia_mod_at, a_stamp := Ent102InstB.ia_stamp. It has no premise, so the D2p
    premise can cite it directly by unfolding txt_check_round_trip_B. This file does not Require PresetD2pBPf.v.
    THE BINDING (ctiB_mod_at / ctiB_stamp, by reflexivity): Ent102InstB.ia_mod_at / ia_stamp are Crt102ImgB.v's
@@ -12,7 +12,7 @@
    T1's four image stand-ins and BOK are discharged inside crt102_topB_TfibB by their witnesses.
    DISCHARGED: all twenty-one of crt102_topB_TfibB's Section hypotheses, each at the instance, CTX0 := iface_ctx0 and
    every float state. The recipes of lib/AU/Prog/Ent102DrvTopB2.v / Ent102DrvTopB3.v (their drv2_ / drv3_ lemmas)
-   are copied as local ctiB_ lemmas, not Required, so that the drivers can cite this corollary for their H_txt_check_round_trip_B (Ent102DrvTopB.v:80, Ent102DrvTopB2.v:171, Ent102DrvTopB3.v:315) without a Require cycle.
+   are copied as local ctiB_ lemmas, not Required, so that the drivers can cite this corollary for their H_txt_check_round_trip_B (Ent102DrvTopB.v:84, Ent102DrvTopB2.v:175, Ent102DrvTopB3.v:317) without a Require cycle.
      LAWS YGcallcf.AR_laws_x_xs; OWNLOW YGcallcf.ARx_owned_low_law_xs; ASM3 FCxmCfxB.stack_malloc3_contract_xm_cfx_B;
      AMS AU/PRowSet.prow_asan_memset_xm_B (pc: ctiB_memset_pc); ASFX YGcallScf.astack_free_x_xs; FFLX
      YGcallScf.frame_flag_x_xs; SFX YGcallScf.stack_free_x_any; FFLP YG0scf.AR_flag_law_ok_cf (its first conjunct);
@@ -74,8 +74,8 @@
             SMB_FR64), and the image facts pal_stack_malloc0 / pal_uar_img / cf_img_ok / img_cf_box / zs_aligned /
             pal_pst_static / ts_lit_img_B / ts_hex_img_B by BTxStrWitB.v's tsw_* witnesses at TfibB.
    CARRIED: nothing. The four allocator rows the walks take are proved on this head and cited by name at every float
-   state (ctiB_amalloc, ctiB_afree, ctiB_areal, ctiB_arealn). D2p's own allocator premises (PresetD2pBPf.v:235-238;
-   its H_amalloc is `forall rc` only, inside a Section under `Existing Instance YK11.fx0`, :168) are not needed here.
+   state (ctiB_amalloc, ctiB_afree, ctiB_areal, ctiB_arealn). D2p's own allocator premises (PresetD2pBPf.v:239-242;
+   its H_amalloc is `forall rc` only, inside a Section under `Existing Instance YK11.fx0`, :170) are not needed here.
    Image-side modules are cited FULLY QUALIFIED; no image-A module. The numerals in the code are the ones the restated
    texts carry: ASM3's frame class 3, ASFX's flag value 0 and address range 0 .. 2 ^ 64, SETSH's shadow value 245, and
    the newline literal's length 1 (Rtt102InstB.v's LITNL); and, in ctiB_litnl's proof only, the terms of kept_img
@@ -690,9 +690,9 @@ split; [|split; [|split]].
   apply in_or_app. right. apply in_or_app. right.
   vm_compute. repeat (first [left; reflexivity | right]).
 Qed.
-(* THE PIN of the literal's address: ctiB_litnl computes on the value RTT_LITNL_B has (lib/B/Prog/Rtt102TB.v:105,
+(* THE PIN of the literal's address: ctiB_litnl computes on the value RTT_LITNL_B has (lib/B/Prog/Rtt102TB.v:108,
    B_prog_val (A_OBJ 2) + 70112). This check states that value, 0x211e0, the image B' (asan-ubsan, pin
-   d663f82d7f48) address of `.str.19 "\n"` in .rodata (B_prog_val (A_OBJ 2) is 0x10000, lib/B/PAImg_prog.v:193), so a
+   d663f82d7f48) address of `.str.19 "\n"` in .rodata (B_prog_val (A_OBJ 2) is 0x10000, lib/B/PAImg_prog.v:194), so a
    definition of RTT_LITNL_B with another value fails here *)
 Lemma ctiB_litnl_pin : @RTB.RTT_LITNL_B rc = 0x211e0.
 Proof. vm_compute. reflexivity. Qed.
@@ -731,4 +731,3 @@ Check @crt102_topB_TfibB_inst.
 About crt102_topB_TfibB_inst.
 Set Printing Notations.
 Unset Printing Implicit.
-Print Assumptions crt102_topB_TfibB_inst.

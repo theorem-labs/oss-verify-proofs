@@ -2,7 +2,7 @@
    pb_reac_ctrl_parse (lib/A/Prog/C_reac_ctrl_parseP.v), at a state the core's AR describes: the premises of the
    stretches' Sections (reac_ctrl_parseF_pre.PreFOn at the entry, reac_ctrl_parseF_rpost.RPostFOn after
    __asan_stack_malloc_1) and of the acall_kept composition.
-   Sections 1-2 are ported from a Theorem Labs lane's lib/B/Prog/C_reac_ctrl_parseW.v @ 258208c7d59, image A addresses
+   Sections 1-2 are ported from a Theorem Labs lane's lib/B/Prog/C_reac_ctrl_parseW.v, image A addresses
    (B name -> A name): rcpW_shk / rcpW_shc / rcpW_ceil / rcpW_img_lt / rcpW_img_end / rcpW_fgeo / rcpW_block_above /
    rcpW_bytes_nth / rcpW_cover / rcpW_frame (W1) / rcpW_apart_block (W2) / rcpW_apart_frame (W3) / rcpW_apart_img (W4)
    / rcpW_in_frame (W5) / rcpW_block (W6) / rcpW_vis_win (W7) / rcpW_vis_block (W8) / rcpW_vis_frame (W9) / rcpW_win
@@ -21,8 +21,8 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorld ProgWorld_Fs Pro
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldVisWin ProgWorldVisFrame ProgWorldVisHeap.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldCtlRtC ProgWorldRtC ACtlRtC ACtlK ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldTlsApart ProgWorldTlsOwned ProgWorldBlkApart.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds rng_asan asan_stack_malloc_c RcAsanFP
-  RcAsanFPLib asan_stack_malloc_c_on sh_word_on reac_ctrl_parse_c reac_ctrl_parseF bcmp_wrap_c memcmp_c CtrlBase CtrlRo.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP
+  A.Prog.RcAsanFPLib A.Prog.asan_stack_malloc_c_on A.Prog.sh_word_on A.Prog.reac_ctrl_parse_c A.Prog.reac_ctrl_parseF A.Prog.bcmp_wrap_c A.Prog.memcmp_c A.Prog.CtrlBase A.Prog.CtrlRo.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK04 YA0n YM05 YI16 YG0f YG0d YCbq YP09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG00 YG01 YG0n YG0v YE01 YG0a YG0s YG0q.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YConstIn.
@@ -55,7 +55,7 @@ Module PWBA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldBlkApart.
 Module ARC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlRtC.
 Module AK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlK.
 Module SRO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module RA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.

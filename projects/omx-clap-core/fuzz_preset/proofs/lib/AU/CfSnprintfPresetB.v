@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: fuzz_preset's arguments of the snprintf row (Reusable/YGcallSnp.v asnprintf_realizes_xrom,
-   c-omx-alloc's restatement of port-fm's shared top) at image B (asan-ubsan), for AsanAPI_cf's aa_snprintf_cf
+   a Theorem Labs lane's restatement of a Theorem Labs lane's shared top) at image B (asan-ubsan), for AsanAPI_cf's aa_snprintf_cf
    (CfApiPresetB.v pa_snprintf_cf_B). The image-B twin of lib/A/CfSnprintfPreset.v (blob 29945739be86): PER-UNIT
    file, not in the shared set. Statements only; nothing is proved here.
    The two definitions of CfSnprintfPreset.v that name CfImg_A get a twin here over CfImg_B's generated fields;
@@ -25,7 +25,7 @@ From Stdlib Require Import List.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* port-fm's FF_fm at preset's pieces and image B's bounds *)
+(* A Theorem Labs lane's FF_fm at preset's pieces and image B's bounds *)
 Definition FF_preset_B : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
     fmt_at rd rs f fmt /\ pf_parse fmt = Some ps /\ Forall CfSnprintfPreset.pf_preset_piece ps /\

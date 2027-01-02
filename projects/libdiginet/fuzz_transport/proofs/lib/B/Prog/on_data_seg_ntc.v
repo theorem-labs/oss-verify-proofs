@@ -6,6 +6,11 @@
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths, module names and numbers changed; 1047 of its 1133 lines of code are new or changed and 679 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
+(* Modified by Theorem Labs, 2026-12: the last setting of lia, after the last section, is removed: nothing below it
+   calls lia. *)
 (* on_data_seg_ntc: the notice piece of on_data's image-B G-form walk, od_ntc : forall fx rc B MT, od_ntc_stmt
    (lib/B/Prog/on_data_seg_cut.v), code +0x2ec .. +0x3dc from AF_on_data (0x88d34 .. 0x88e24 of the listing
    lib/B/Prog/DgnTransportBList.v, fuzz_transport.asan-ubsan), ended at the cut od_nc_at at the `jalr a2` (+0x3e0).
@@ -64,6 +69,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TImg T
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
@@ -458,6 +464,8 @@ Local Abbreviation segs := tfibsegs.
 Local Abbreviation VAL := (@pa_val _ transportb_listing PI_transportb).
 Local Abbreviation BASE := (@pa_val _ transportb_listing PI_transportb A_TEXT).
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The symbolic state at +0x2ec with every register an atom, from the cut's memory. *)
 Lemma odn_entry0 : forall ly S (W : world segs) (regs : bvmap 5 word) mem md F fp n96 n104 st sd rt bp bl,
   trans_ondata_cells B -> @AR rc segs B ly S W mem md ->
@@ -810,7 +818,7 @@ Ltac odn_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -849,6 +857,8 @@ Local Abbreviation segs := tfibsegs.
 Local Abbreviation VAL := (@pa_val _ transportb_listing PI_transportb).
 Local Abbreviation BASE := (@pa_val _ transportb_listing PI_transportb A_TEXT).
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma odn_main : @od_ntc_stmt fx rc B MT.
 Proof.
 unfold od_ntc_stmt. intros NC. unfold od_ntc_at.

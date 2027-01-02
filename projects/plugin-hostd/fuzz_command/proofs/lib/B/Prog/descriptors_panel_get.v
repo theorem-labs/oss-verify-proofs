@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk of descriptors_panel_get (plugin-hostd/fuzz_command.asan-ubsan, 0x8ccfc, 22 instructions), re-made at B's addresses from the ASan walk lib/A/Prog/descriptors_panel_get.v and its segment _s7.v (a working branch 2db68b2223b): the prologue, the call of record (B's function where A inlined it) composed with its contract, and the moves to the call of arg_s; then the segments of descriptors_panel_get_a.v and descriptors_panel_get_r.v. *)
+(* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk of descriptors_panel_get (plugin-hostd/fuzz_command.asan-ubsan, 0x8ccfc, 22 instructions), re-made at B's addresses from the ASan walk lib/A/Prog/descriptors_panel_get.v and its segment _s7.v (a working branch): the prologue, the call of record (B's function where A inlined it) composed with its contract, and the moves to the call of arg_s; then the segments of descriptors_panel_get_a.v and descriptors_panel_get_r.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* descriptors_panel_get (recorder.c:554-560) on B, 0x8ccfc: the prologue stores ra, s0, s1 in a 32-byte frame,
    s0 := uri, record(24) takes the slot (g_rec.calls[n], or record.spill after freeing the spill's arguments),
@@ -30,11 +32,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d YG0q YG0d_tail.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaSB PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall A.Prog.PaSB A.Prog.PaDenot.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 xmalloc_c rec_calls_free_c record_c arg_s_c rec_shape_of_c hand_back_c mix_call_c answer_c descriptors_panel_get_c.

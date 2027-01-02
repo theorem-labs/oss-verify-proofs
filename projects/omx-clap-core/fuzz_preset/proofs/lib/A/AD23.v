@@ -1,7 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD23.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD23.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises); the model's channel reader that fdchan asks for beside the descriptor (cs_ok's co_rdr, proved at the launch)). *)
+(* Modified by Theorem Labs, 2026-12: lia tries without the division equations first; G_havoc and G_ewset name the section variables xw and xd, so that they keep the arguments their callers pass; statements and proof steps unchanged. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -67,6 +72,12 @@ Qed.
 Lemma denot_of_U : forall E v z, U E v = z -> sv_denot E v = Z_to_bv 64 z.
 Proof. intros E v z <-. unfold U. symmetry. apply Z_to_bv_bv_unsigned. Qed.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import AE2k AD1u.
+(* Imported files switch on the division equations of [lia] here: each call then turns each [mod]
+   and [/] of the context into new variables and cases.  Here a call tries without them, and only
+   if that fails with them. *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Local Ltac lia := first [ Zify.zify; xlia zchecker
+                        | Zify.zify; Z.to_euclidean_division_equations; xlia zchecker ].
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Lemma runs_at_of_aview : forall (H H' : word -> bool) (m m' : word -> option byte) usp R,
 (forall a, usp <= a < 2 ^ 64 -> aview tfibsegs H' m' a = aview tfibsegs H m a) -> sp_window_lo <= usp ->
@@ -111,14 +122,29 @@ Hypothesis MSITE : malloc_site_tfa B.
 Hypothesis MCPY : memcpy_site_tfa B.
 Hypothesis FREE : free_site_tfa B.
 Hypothesis REFUSED : refused_leaf_tfa B.
-Variables (sp : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
+Variables (sp brk mbase : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
+(* Shape copied from the in-tree ported donor AD1v.v:121-127 / YL0q.v Section b: binders
+   [sp brk mbase] .. [inp] .. [a0 p] .. [rnd], premises
+   [valid_sp; in_argv =; valid_argv (in_argv inp); valid_envp; valid_launch;
+    entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp; valid_input].
+   [Hargv] is new here: [AD25.eagree_6] needs it to turn YP08's [in_argv inp] back into
+   [[a0; p]].  [entry_stack_fits] is NOT added: [entry_launch_ok_va] implies it
+   ([entry_launch_ok_va_fits], 75d69e00 Run.v:3718-3722), and this section never had it. *)
+Hypothesis Hargv : in_argv inp = [a0; p].
 Hypothesis Hsp : valid_sp sp.
-Hypothesis Hva : valid_argv [a0; p].
+Hypothesis Hva : valid_argv (in_argv inp).
 Hypothesis Hve : valid_envp (in_envp inp).
-#[local] Notation EL := (YP08.E0 sp [a0; p] (in_envp inp) xw xd).
+Hypothesis Hvl : valid_launch inp.
+Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp.
+Hypothesis Hvi : valid_input inp.
+(* [YP08.E0] is TOP-anchored and launch-indexed at 75d69e00 (common/Reusable/YP08.v): entry-draw top,
+   the run's own [kb_rseq] flag, and the execfn. *)
+#[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 #[local] Notation usp := (bv_unsigned sp).
 #[local] Notation envp := (in_envp inp).
-#[local] Notation eagree := (AD25.eagree sp inp xw xd a0 p).
+#[local] Notation efn := (in_execfn inp).
+(* [AD25]'s Section-f exports gained [rnd] immediately after [p]; [eagree] is one of them. *)
+#[local] Notation eagree := (AD25.eagree sp inp xw xd a0 p rnd).
 Let HWXi : wx_segs_nowrap tfibsegs := Hwx_tfa.
 Lemma not_ascratch : forall stk regs a spv,
 spZ regs = spv -> ~ in_img tfibsegs a -> a < alloc_ceiling -> alloc_ceiling <= spv - stk -> ~ ascratch B stk regs a.
@@ -150,10 +176,11 @@ rewrite (zcanon_id (bv_unsigned (ew E A_LEN))), (zcanon_id (bv_unsigned (ew E A_
 rewrite (zcanon_id (bv_unsigned (ew E A_LEN) * 2)), (zcanon_id (bv_unsigned (ew E A_N) * 2)) by (unfold M64; lia).
 rewrite zcanon_id by (unfold M64; lia). lia.
 Qed.
+(* The two proofs below do not use xw and xd; [Proof using] keeps them as arguments, since other files pass them. *)
 Lemma G_havoc : forall E buf cap k ws, (A_N < k)%nat -> gvals E buf cap -> gvals (havoc E k ws) buf cap.
-Proof. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
+Proof using xw xd. intros E buf cap k ws Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_havoc_old by lia. exact G. Qed.
 Lemma G_ewset : forall E buf cap k v, (A_N < k)%nat -> gvals E buf cap -> gvals (ewset E k v) buf cap.
-Proof. intros E buf cap k v Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_ewset_other by lia. exact G. Qed.
+Proof using xw xd. intros E buf cap k v Hk G. unfold gvals, A_N, A_BUF, A_CAP, A_LEN in *. rewrite !ew_ewset_other by lia. exact G. Qed.
 Lemma refused_run : forall E (W : world tfibsegs) ms md buf cap,
 st_ok tfibsegs E S_G (restrict (w_H W) ms) -> gvals E buf cap -> cap = 2 ^ 26 ->
 SRr tfibsegs W (mkCfg ms md) (at_st S_G S_RF E W (ms_mem ms) md).
@@ -183,6 +210,8 @@ apply SRr_ret. split; [reflexivity|].
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => exists msx end. eexists. split; [reflexivity|].
 split; [exact HS|]. split; [exact HF | exact HFr]. }
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mc_reseat : forall E2 (W' : world tfibsegs) regs3 mem3 regs4 mem4 (nb ncp mblk : Z) ly S md,
 st_ok tfibsegs E2 S_MC (mkst regs3 (w64 A_icpt_memcpy) (mrestrict (w_H W') mem3) (seg_rom tfibsegs)) ->
 bv_unsigned (ew E2 0) = usp -> usp <= bv_unsigned (ew E2 6) ->
@@ -258,12 +287,18 @@ Hypothesis HTOP : top_ok usp ly.
 Hypothesis Hbl : blocks S = [(pb, cap)].
 Hypothesis Hpb : sptr_addr B ly pb = buf.
 Hypothesis Hnev : st_nev S + 2 <= EV_MAX.
-Hypothesis HR0 : runs_at usp (mrestrict (w_H W) (ms_mem ms)) (runs_main_tfa true sp [a0; p] envp).
+Hypothesis HR0 : runs_at usp (mrestrict (w_H W) (ms_mem ms)) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn).
 Hypothesis Hfds0 : m_fds md = APSG.fds3 (FdFile pth (Z_to_bv 64 cap)).
+(* Beside [Hfds0]: the channel reader [fdchan] asks for at LPS 727298f3, which the refusal
+   diagnostic and the grown loop's continuation need.  From the hand-off ([cs_ok]'s [co_rdr]). *)
+Hypothesis Hcr0 : m_channel_reader md = true.
 Hypothesis Hfs0 : m_fs md = in_fs inp.
 Hypothesis HFI0 : FINV ly (w_H W) (ms_mem ms).
-Let E3_0 : bv_unsigned (ew E3 0) = usp. Proof. exact (eagree_0 sp inp xw xd a0 p E3 HE3). Qed.
-Let E3_6 : usp <= bv_unsigned (ew E3 6). Proof. exact (eagree_6 sp inp xw xd a0 p Hsp Hva Hve E3 HE3). Qed.
+Let E3_0 : bv_unsigned (ew E3 0) = usp. Proof. exact (eagree_0 sp inp xw xd a0 p rnd E3 HE3). Qed.
+(* [eagree_6] is the one AD25 export that goes through [YP08.z_rand_end], so it alone picks
+   up [brk mbase] and the four launch hypotheses as well as [rnd]. *)
+Let E3_6 : usp <= bv_unsigned (ew E3 6).
+Proof. exact (eagree_6 sp brk mbase inp xw xd a0 p rnd Hargv Hsp Hva Hve Hvl Hlau E3 HE3). Qed.
 Let HCT : YM05.ceil_of_top (usp - stack_max_size). Proof. exact (top_ok_ceil _ _ HTOP). Qed.
 Lemma Hin0 : In (buf, cap) (ablocks B ly S). Proof. unfold ablocks. rewrite Hbl, <- Hpb. left. reflexivity. Qed.
 Theorem gr_refused : cap = 2 ^ 26 -> srealizes tfibsegs (mkCfg ms md) (diag msg_refused (in_fs inp)).
@@ -300,6 +335,7 @@ rewrite E0'. intros a Ha. destruct (Z.lt_ge_cases a (usp - 128)).
 - exact HTOP.
 - unfold EV_MAX in *. lia.
 - rewrite wvb_fds', Hfds0. reflexivity.
+- rewrite wvb_rdr'. exact Hcr0.
 - rewrite wvb_fs', Hfs0. reflexivity.
 Qed.
 Lemma S_MG_regs2 : sr_get (ss_regs S_MG) 2%bv = SOff 0 (-128) /\ sr_get (ss_regs S_MG) 3%bv = SLit 67584 /\ sr_get (ss_regs S_MG) 4%bv = SLit ltac:(let v := eval vm_compute in TFIB_TP in exact v)
@@ -318,10 +354,10 @@ st_ok tfibsegs ER' S_RD (restrict (w_H W') ms') ->
 bv_unsigned (ew ER' A_BUF) = sptr_addr B ly' pb' -> bv_unsigned (ew ER' A_LEN) = cap -> bv_unsigned (ew ER' A_CAP) = 2 * cap ->
 AR tfibsegs B ly' S' W' (ms_mem ms') md' -> AI tfibsegs (w_H W') (w_A W') md' -> top_ok usp ly' ->
 blocks S' = [(pb', 2 * cap)] -> pb' <> PNull -> st_nev S' = st_nev S + 2 -> drv_minv S' (2 * cap) (dlen data) ->
-runs_at usp (mrestrict (w_H W') (ms_mem ms')) (runs_main_tfa true sp [a0; p] envp) ->
+runs_at usp (mrestrict (w_H W') (ms_mem ms')) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn) ->
 blk (w_H W') (ms_mem ms') (sptr_addr B ly' pb') cap data ->
 FINV ly' (w_H W') (ms_mem ms') ->
-m_fds md' = APSG.fds3 (FdFile pth (Z_to_bv 64 cap)) -> m_fs md' = in_fs inp ->
+m_fds md' = APSG.fds3 (FdFile pth (Z_to_bv 64 cap)) -> m_channel_reader md' = true -> m_fs md' = in_fs inp ->
 srealizes tfibsegs (mkCfg ms' md') K) ->
 srealizes tfibsegs (mkCfg ms md) K.
 Proof.
@@ -356,7 +392,7 @@ assert (Hwin : forall a, usp - 65536 <= a < usp -> apresent (w_H W) mem a).
 { intros a Ha. destruct (Z.lt_ge_cases a (usp - 128)).
 - eapply (win_present sp Hsp E3 (w_H W) mem (ss_mem S_MG)); [exact HM | left; reflexivity | exact E3_0 | lia | lia | cbn; lia].
 - eapply (win_present sp Hsp E3 (w_H W) mem (ss_mem S_MG)); [exact HM | right; left; reflexivity | exact E3_0 | lia | lia | cbn; lia]. }
-assert (HR : runs_at usp (mrestrict (w_H W) mem) (runs_main_tfa true sp [a0; p] envp)).
+assert (HR : runs_at usp (mrestrict (w_H W) mem) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn)).
 { eapply (runs_at_frame E3 (ss_facts S_MG) (ss_mem S_G)); [exact (st_ok_facts_ok tfibsegs E3 S_MG _ HS) | exact (proj1 (proj2 wbs_gr)) | exact HFr | rewrite E3_0; lia | exact HR0]. }
 assert (HAR : AR tfibsegs B ly S W mem md').
 { apply (AR_after_run B HB ARL ly S W E3 (ss_mem S_G) (ms_mem ms) mem md mat HAR0 (proj1 (proj2 (proj2 (proj2 win_ok_iter)))));
@@ -436,7 +472,7 @@ exfalso. apply bv_eqb_eq in Eq. apply (f_equal bv_unsigned) in Eq. rewrite !u64_
 apply (st_ok_add_fact tfibsegs E2 _ _ A_NB blkq_fact) in HS2.
 2:{ unfold afact_ok, blkq_fact. cbn [af_lo af_hi af_al2]. rewrite U117. change (2 ^ 4) with 16. repeat split; lia. }
 destruct (same_io_fs_fds _ _ Hio) as [Efs Efds].
-assert (HR' : runs_at usp (mrestrict (w_H W') mem') (runs_main_tfa true sp [a0; p] envp)).
+assert (HR' : runs_at usp (mrestrict (w_H W') mem') (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn)).
 { apply (runs_at_of_aview (w_H W) (w_H W') mem mem' usp); [| exact Ulo | exact HR].
 intros a Ha. apply Hfr'.
 - unfold sp_window_lo in Ulo. lia.
@@ -485,7 +521,7 @@ assert (Hwin3 : forall a, usp - 65536 <= a < usp -> apresent (w_H W') mem3 a).
 assert (HAR3 : AR tfibsegs B ly' S' W' mem3 md3).
 { apply (AR_after_run B HB ARL ly' S' W' E2 _ mem' mem3 md2 mat3 HAR' (proj1 win_ok_gr)); [rewrite E2_0; exact Ulo | rewrite E2_0; exact HCT | exact HF3 |].
 rewrite E2_0. intros a Ha. exact (apresent_some' _ _ _ (Hwin3 a Ha)). }
-assert (HR3 : runs_at usp (mrestrict (w_H W') mem3) (runs_main_tfa true sp [a0; p] envp)).
+assert (HR3 : runs_at usp (mrestrict (w_H W') mem3) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn)).
 { eapply (runs_at_frame E2 (ss_facts S_MC) (ss_mem S_MGp)); [exact (st_ok_facts_ok tfibsegs E2 S_MC _ HS3) | exact (proj1 (proj2 (proj2 (proj2 wbs_gr)))) | exact HFr3 | rewrite E2_0; lia | exact HR']. }
 assert (HBLK3 : blk (w_H W') mem3 buf cap data).
 { apply (blk_of_frame_r _ _ _ _ _ buf cap data usp HFr3 (proj1 win_ok_gr) E2_0 Ulo); [intros a Ha; apply NIMGB; lia | lia | lia | exact HBLK']. }
@@ -533,7 +569,7 @@ assert (G4 : gvals E4 buf cap) by (subst E4; apply G_havoc; [unfold K_MC, A_N; l
 assert (HE4 : eagree E4) by (subst E4; apply eagree_havoc; [exact HE2 | unfold K_MC, K_M1; lia]).
 assert (U117_4 : bv_unsigned (ew E4 A_NB) = nb) by (unfold A_NB; rewrite E4old by (unfold K_MC; lia); exact U117).
 pose proof (same_but_materialized_frame _ _ Hs4) as (_ & _ & _ & _ & _ & _ & _ & _ & Hfds4 & _ & _ & Hfs4 & _).
-assert (HR4 : runs_at usp (mrestrict (w_H W') mem4) (runs_main_tfa true sp [a0; p] envp)).
+assert (HR4 : runs_at usp (mrestrict (w_H W') mem4) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn)).
 { apply (runs_at_of_aview (w_H W') (w_H W') mem3 mem4 usp); [| exact Ulo | exact HR3].
 intros a Ha. apply Hfr4; unfold ESTACK in *; lia. }
 assert (HBLK4 : blk (w_H W') mem4 nb cap data).
@@ -570,7 +606,7 @@ assert (Hwin5 : forall a, usp - 65536 <= a < usp -> apresent (w_H W') mem5 a).
 assert (HAR5 : AR tfibsegs B ly' S' W' mem5 md5).
 { apply (AR_after_run B HB ARL ly' S' W' E4 (ss_mem S_MCp) mem4 mem5 md4 mat5 HAR4 (proj1 (proj2 win_ok_gr))); [rewrite E4_0; exact Ulo | rewrite E4_0; exact HCT | exact HF5 |].
 rewrite E4_0. intros a Ha. exact (apresent_some' _ _ _ (Hwin5 a Ha)). }
-assert (HR5 : runs_at usp (mrestrict (w_H W') mem5) (runs_main_tfa true sp [a0; p] envp)).
+assert (HR5 : runs_at usp (mrestrict (w_H W') mem5) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn)).
 { eapply (runs_at_frame E4 (ss_facts S_FR) (ss_mem S_MCp)); [exact (st_ok_facts_ok tfibsegs E4 S_FR _ HS6) | exact (proj2 (proj2 (proj2 (proj2 wbs_gr)))) | exact HFr5 | rewrite E4_0; lia | exact HR4]. }
 assert (HBLK5 : blk (w_H W') mem5 nb cap data).
 { apply (blk_of_frame_r _ _ _ _ _ nb cap data usp HFr5 (proj1 (proj2 win_ok_gr)) E4_0 Ulo); [intros a Ha; apply NIMGN; lia | lia | lia | exact HBLK4]. }
@@ -606,7 +642,7 @@ assert (Hnb6 : sptr_addr B ly6 p' = nb).
 assert (Hin6 : In (nb, 2 * cap) (ablocks B ly6 S6)) by (unfold ablocks; rewrite Hbl6; cbn; left; rewrite Hnb6; reflexivity).
 pose proof (al_blocks _ _ ARL ly6 S6 W4 mem6 md6 _ _ HAR6 Hin6) as (_ & _ & _ & _ & HpresN6 & _). rewrite Hreq2 in HpresN6.
 destruct (same_io_fs_fds _ _ Hio6) as [Efs6 Efds6].
-assert (HR6 : runs_at usp (mrestrict (w_H W4) mem6) (runs_main_tfa true sp [a0; p] envp)).
+assert (HR6 : runs_at usp (mrestrict (w_H W4) mem6) (runs_main_tfa true sp (ed_top rnd) [a0; p] envp efn)).
 { apply (runs_at_of_aview (w_H W') (w_H W4) mem5 mem6 usp); [| exact Ulo | exact HR5].
 intros a Ha. apply Hfr6.
 - unfold sp_window_lo in Ulo. lia.
@@ -635,7 +671,7 @@ assert (E6_0 : bv_unsigned (ew E6 0) = usp) by (rewrite E6old by (unfold K_FR; l
 assert (G6 : gvals E6 buf cap) by (subst E6; apply G_havoc; [unfold K_FR, A_N; lia | exact G4]).
 assert (HE6 : eagree E6) by (subst E6; apply eagree_havoc; [exact HE4 | unfold K_FR, K_M1; lia]).
 assert (U117_6 : bv_unsigned (ew E6 A_NB) = nb) by (unfold A_NB; rewrite E6old by (unfold K_FR; lia); exact U117_4).
-pose proof (add_rt B HB sp inp xw xd a0 p Hsp E6 S_RD' W4 _ ly6 S6 md6 HE6 HS7 HAR6 (proj2 (proj2 rd0_ext))) as HS8.
+pose proof (add_rt B HB sp inp xw xd a0 p rnd Hsp E6 S_RD' W4 _ ly6 S6 md6 HE6 HS7 HAR6 (proj2 (proj2 rd0_ext))) as HS8.
 rewrite (proj2 (proj2 with_rt_eqs)) in HS8.
 pose proof (reabs_RD EL E6 S_RD'_rt (mkst regs6 (Z_to_bv 64 RA_FR) mem6 (seg_rom tfibsegs)) (w_H W4) (proj1 HE6) (proj2 HE6) HS8
 (proj2 (proj2 (proj2 (proj2 (proj2 mem_RD_rt))))) (proj2 (proj2 reabs_chk_RD))
@@ -650,9 +686,11 @@ assert (X9 : getr regs6 9%bv = w64 nb).
 assert (A46 : ew (E_RD EL regs6) A_BUF = w64 nb) by (unfold A_BUF; change 46%nat with (K_M1 + 4)%nat; rewrite (E_RD_new EL regs6 4) by (cbn; lia); exact X9).
 assert (A58 : ew (E_RD EL regs6) A_LEN = w64 cap) by (unfold A_LEN; change 58%nat with (K_M1 + 16)%nat; rewrite (E_RD_new EL regs6 16) by (cbn; lia); exact X19).
 assert (A59 : ew (E_RD EL regs6) A_CAP = w64 (2 * cap)) by (unfold A_CAP; change 59%nat with (K_M1 + 17)%nat; rewrite (E_RD_new EL regs6 17) by (cbn; lia); exact X21).
-specialize (HSR ltac:(unfold afact_ok, fact_len, fact_cap; cbn [af_lo af_hi af_al2]; rewrite A58, A59; unfold w64; rewrite !u64_lit by lia;
-repeat split; first [lia | rewrite Z.mod_1_r; reflexivity |
-change (2 ^ 16) with 65536; replace (2 * cap) with (cap + cap) by lia; rewrite <- Zplus_mod_idemp_l, Hcapm, Z.add_0_l; exact Hcapm])).
+specialize (HSR ltac:(unfold afact_ok, fact_len, fact_cap; cbn [af_lo af_hi af_al2]; rewrite A58, A59; unfold w64;
+rewrite !u64_lit by (clear - Hc6; lia);
+repeat split; first [(clear - Hc6 Hcap Hcap2 Hcapm; lia) | rewrite Z.mod_1_r; reflexivity |
+change (2 ^ 16) with 65536; replace (2 * cap) with (cap + cap) by lia; rewrite <- Zplus_mod_idemp_l, Hcapm, Z.add_0_l;
+exact Hcapm | lia])).
 rewrite <- restrict_mkst_fx in HSR |- * || idtac.
 apply (CONT W4 (mkst regs6 (Z_to_bv 64 RA_FR) mem6 (seg_rom tfibsegs)) md6 ly6 S6 p'); cbn [ms_regs ms_mem mkst].
 + exact HSR.
@@ -683,6 +721,10 @@ assert (HFI5 : FINV ly' (w_H W') mem5) by exact (finv_run B ly' S' W' mem4 md4 (
 apply (finv_site B HB ARL ASTACK ly' S' W' regs5 mem5 md5 _ ly6 S6 W4 regs6 mem6 md6 usp HAR5 HPOST6); [| exact HTOP' | exact Ulo | exact Uhi | rewrite Hsp5; lia | unfold ASTACK; lia | exact HFI5].
 intros a Ha. left. exists buf, cap. split; [exact Hin1 | rewrite Hpb' in Ha; exact Ha].
 + rewrite Efds6. subst md5. rewrite wvb_fds', Hfds4. subst md3. rewrite wvb_fds', Efds. subst md'. rewrite wvb_fds'. exact Hfds0.
++ transitivity (m_channel_reader md5); [pose proof Hio6 as (_ & _ & _ & Hp6); unfold m_channel_reader; rewrite Hp6; reflexivity |].
+subst md5. rewrite wvb_rdr'. transitivity (m_channel_reader md3); [pose proof (same_but_materialized_frame _ _ Hs4) as (_ & _ & _ & _ & _ & Hp4 & _); unfold m_channel_reader; rewrite Hp4; reflexivity |].
+subst md3. rewrite wvb_rdr'. transitivity (m_channel_reader md'); [pose proof Hio as (_ & _ & _ & Hp2); unfold m_channel_reader; rewrite Hp2; reflexivity |].
+subst md'. rewrite wvb_rdr'. exact Hcr0.
 + rewrite Efs6. subst md5. rewrite wvb_fs', Hfs4. subst md3. rewrite wvb_fs', Efs. subst md'. rewrite wvb_fs'. exact Hfs0.
 Qed.
 End f.

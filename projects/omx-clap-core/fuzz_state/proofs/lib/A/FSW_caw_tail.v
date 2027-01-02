@@ -5,7 +5,7 @@
    This is `WriterSpec.b64_dec`'s `(pad <=? 2) && six_tail_ok six` (lib/Prog/WriterSpec.v:105-114).
    Ported from: donor proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v (token walk form) and a Theorem Labs lane
    proofs/omx-clap-core/fuzz_manifest/lib/A/FMW_check_as_written.v (branch / run tactic shape), a working branch
-   42af91cff3b -> proofs/omx-clap-core/fuzz_state/lib/A/FSW_caw_tail.v. Control flow after fs's RELEASED plain proof
+   -> proofs/omx-clap-core/fuzz_state/lib/A/FSW_caw_tail.v. Control flow after fs's RELEASED plain proof
    lib/Prog/check_as_written.v:200.
    Section hypotheses: none (this segment calls nothing; it only runs instrumented program code). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
@@ -22,8 +22,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YI16 YK06 YM05 YG0q.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import
-AB1v AF0l FSupoison FSupoisonU FSH_YC20 FSH_Gen FSH_Base FSH_Rt FSW_K FSW_caw_defs FSW_caw_model.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import
+A.AB1v A.AF0l A.FSupoison A.FSupoisonU A.FSH_YC20 A.FSH_Gen A.FSH_Base A.FSH_Rt A.FSW_K A.FSW_caw_defs B.FSW_caw_model.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

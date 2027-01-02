@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset, image B (Reusable/YB1v.v AsanUbsan tfibsegs, Reusable/YF0m.v TfibSyms): the image half of c-libc-stdio's runtime-row kit
+(* Theorem Labs, 2026-10: fuzz_preset, image B (Reusable/YB1v.v AsanUbsan tfibsegs, Reusable/YF0m.v TfibSyms): the image half of a Theorem Labs lane's runtime-row kit
    (lib/Reusable/PRowKit.v is the image-free half). rule 24: proves no function (kind: segment lemma).
    - prk_rodata_ok_cc = lib/Reusable/YE2y.v rodata_ok (:81), with its premise ARm B ly S (aview ..) (cgif's AR)
      replaced by the one ARm piece the proof reads, the image's const cells

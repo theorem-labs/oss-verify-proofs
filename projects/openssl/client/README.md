@@ -11,7 +11,7 @@ TLS client handshake over a memory BIO fed the input, then SSL_read until error;
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-The harness makes no check of its own beyond not crashing, so a statement about it says only that the code it calls never crashes, hangs or trips a sanitizer.
+The harness makes no check of its own beyond not crashing. Its halts statements say only that the code it calls never crashes, hangs or trips a sanitizer. Its agreement statements say only that the code never crashes or trips a sanitizer, and allow a run that never ends. Its bound statements say only how often its builds may disagree. Its decidability statements say only that some program decides where its builds agree.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 
@@ -51,4 +51,10 @@ Each build also links code that no sanitizer instruments, as its link recorded i
 ## Check it
     ./oft fetch openssl && ./oft check openssl/client
 
-Checking needs the checker image that release.yaml names ([docs/checking.md](../../../docs/checking.md)).
+Checking needs the checker image that this harness's [harness.yaml](harness.yaml) names, `ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:751c2517310034b86f4c9d8f1d979dc85bfeda6da330199a5a510286b7533615`, and not the one that release.yaml names. This image holds LPS at commit [`3de439eaddb1`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/3de439eaddb18f04bdf05e5bdd184489a074a8e5), the model of this harness's statements and proofs ([docs/checking.md](../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).
+
+The command below checks the statements of this fuzz target in that image. Run the command in the top folder of the repository, after `./oft fetch openssl` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
+
+    docker run --rm --network none --ulimit stack=-1:-1 -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
+      -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:751c2517310034b86f4c9d8f1d979dc85bfeda6da330199a5a510286b7533615 \
+      ./oft check openssl/client --parts statements

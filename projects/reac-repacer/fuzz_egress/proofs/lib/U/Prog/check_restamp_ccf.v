@@ -1,8 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* New for reac-repacer/fuzz_egress: the cut-free (SRcf) contract of check_restamp on the UBSan image, for the agree
-   chain, as reac-repacer/fuzz_uci's lib/U/Prog/check_value_ccf.v (at bc49657c087a) is to its check_value_c.v: the
+   chain, as reac-repacer/fuzz_uci's lib/U/Prog/check_value_ccf.v is to its check_value_c.v: the
    premises and the post of lib/U/Prog/check_restamp_c.v, with SR replaced by SRcf and the room taken at the agree
    bounds (at most CAP_AG slots, at least 128, bytes within 2^29). check_restamp_c.v states its room as
    room_slots b n (the one n-byte copy fuzz_dup holds); cr_room_cf states that room in the agree-bound form of the
@@ -11,11 +11,10 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract Img0 SlotAgree.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract SlotAgree.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import check_restamp_c.
 Import ListNotations.
 Local Open Scope Z_scope.

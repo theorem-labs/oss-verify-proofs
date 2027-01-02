@@ -50,7 +50,7 @@
    word of the shadow base and the shadow cell, both fixed by AR (AR_const_law).
    Hazards: afobj holds only on the fake-stack path (AR fixes the use-after-return flag cell to 1, so the harness takes
    it; see ReacBoxregAdd.v hazard (2)); full is the whole 64-bit register a1 (the code tests beqz a1, the harness passes
-   op & 4 as an int: 0 or 4); the old walk's contract (a working branch 67b70ae1ec3 lib/B/Prog/read_mac_c.v) carries
+   op & 4 as an int: 0 or 4); the old walk's contract (lib/B/Prog/read_mac_c.v) carries
    runtime cells (asan_cells, shadow_rw, MAC_BASE addressable) that leave the statement; no f* or csr instruction occurs
    in the 133 instructions (capstone scan, PROGRAM.md P1), so the fixed {fx} is sound.
    The memory model is the old walk's address-free one (read_mac_c.v mac_base, read_mac_used, read_mac_out), restated

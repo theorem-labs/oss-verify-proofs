@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/echconfiglist_parser/lib/Ref/F_strspn.v, with its module paths, module names, addresses and numbers changed; 344 of its 454 lines of code are new or changed and 231 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Import Tac Arr Bytes Frame.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Spec Require Import StrFun StrFun2.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Spec Require Import StrFun StrFun2.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Prog Require Import memset_c strchrnul_c strcspn_c.
 Import ListNotations.

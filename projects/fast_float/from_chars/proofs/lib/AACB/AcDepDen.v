@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's reservations with the vDSO pair). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -12,9 +14,9 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require FxSubst FxPlan Fx
 Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLin OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxCore OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxSound OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxMem OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxRgs OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxFacts OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxStep OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLoop.FxExplore OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxSubst OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxPlan OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxFrame OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxDrv.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChSep FxChNull.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcPri AcHA AcDenW.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcPri AACB.AcHA AAC.AcDenW.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcDenW OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -45,8 +47,8 @@ Proof. LiaFast.lf_pins LiaFast.u0.
   intros E S M ms model a m0 Hd HA x Hx.
   pose proof (dn_res _ _ _ _ _ _ _ _ _ Hd) as Hres. pose proof (dn_maps _ _ _ _ _ _ _ _ _ Hd) as Hmaps. pose proof (dn_gsh _ _ _ _ _ _ _ _ _ Hd) as Hgsh.
   destruct HA as [_ _ _ _ (k1 & Hg1) (k2 & Hg2)]. destruct (downed_cases _ _ x Hx) as [D|[D|[D|D]]].
-  - left. split; [left; exact D|]. rewrite Hres. destruct dep_res as [R1 _]. exact (in_res_sound _ _ _ x R1 D).
-  - left. split; [right; exact D|]. rewrite Hres. destruct dep_res as [_ R2]. exact (in_res_sound _ _ _ x R2 D).
+  - left. split; [left; exact D|]. rewrite Hres. destruct dep_res as [R1 _]. rewrite covered_app, (in_res_sound _ _ _ x R1 D). reflexivity.
+  - left. split; [right; exact D|]. rewrite Hres. destruct dep_res as [_ R2]. rewrite covered_app, (in_res_sound _ _ _ x R2 D). reflexivity.
   - right. exists (fst (a_dep a), lconst 1048576, k1). split; [exact Hg1|]. unfold dD1 in D. cbn [fst snd]. split; [exact D|].
     split; [exact (grant_covered E _ M model _ Hmaps Hgsh Hg1 (is_mark_csize _ _ _) x D)|]. split; [intros He; injection He; intros; discriminate|]. left; reflexivity.
   - right. exists (snd (a_dep a), lconst 8388608, k2). split; [exact Hg2|]. unfold dB1 in D. cbn [fst snd]. split; [exact D|].
@@ -61,8 +63,8 @@ Proof. LiaFast.lf_pins LiaFast.u0.
   intros E S M ms model a m0 Hd HA x Hx.
   pose proof (dn_res _ _ _ _ _ _ _ _ _ Hd) as Hres. pose proof (dn_maps _ _ _ _ _ _ _ _ _ Hd) as Hmaps. pose proof (dn_gsh _ _ _ _ _ _ _ _ _ Hd) as Hgsh.
   destruct HA as [_ _ _ _ (k1 & Hg1) (k2 & Hg2)]. unfold dcov in Hx. destruct Hx as [D|[D|[D|D]]].
-  - left. split; [left; exact D|]. rewrite Hres. destruct dep_res as [R1 _]. exact (in_res_sound _ _ _ x R1 D).
-  - left. split; [right; exact D|]. rewrite Hres. destruct dep_res as [_ R2]. exact (in_res_sound _ _ _ x R2 D).
+  - left. split; [left; exact D|]. rewrite Hres. destruct dep_res as [R1 _]. rewrite covered_app, (in_res_sound _ _ _ x R1 D). reflexivity.
+  - left. split; [right; exact D|]. rewrite Hres. destruct dep_res as [_ R2]. rewrite covered_app, (in_res_sound _ _ _ x R2 D). reflexivity.
   - right. exists (fst (a_dep a), lconst 1048576, k1). split; [exact Hg1|]. unfold dD1 in D. cbn [fst snd]. split; [exact D|].
     split; [exact (grant_covered E _ M model _ Hmaps Hgsh Hg1 (is_mark_csize _ _ _) x D)|]. split; [intros He; injection He; intros; discriminate|]. left; reflexivity.
   - right. exists (snd (a_dep a), lconst 8388608, k2). split; [exact Hg2|]. unfold dB1 in D. cbn [fst snd]. split; [exact D|].
@@ -166,7 +168,7 @@ Proof. LiaFast.lf_pins LiaFast.u0.
     + (* [comment removed for export] *)
       assert (Hw64 : 0 <= w < two64) by (unfold two64; lia). rewrite u_small64 in Hin by exact Hw64.
       destruct (Hfr w Hin) as [Hn1 _]. rewrite (dn_res _ _ _ _ _ _ _ _ _ Hd) in Hn1.
-      rewrite (in_res_sound _ _ _ w gq_res Hgq) in Hn1. discriminate.
+      rewrite covered_app, (in_res_sound _ _ _ w gq_res Hgq) in Hn1. discriminate.
 Qed.
 
 
@@ -311,7 +313,7 @@ Proof. LiaFast.lf_pins LiaFast.u0.
   - (* [comment removed for export] *)
     destruct (downed_covered E S M ms model a m0 Hd HA x Hdw) as [[Hr _]|(g' & _ & _ & Hc & _)].
     + unfold DT_LO, DT_HI, DF_LO, DF_HI in Hr. lia.
-    + pose proof (Hmres x Hc) as Hn. rewrite (dn_res _ _ _ _ _ _ _ _ _ Hd) in Hn. rewrite (in_res_sound _ _ _ x gq_res Hgq) in Hn. discriminate.
+    + pose proof (Hmres x Hc) as Hn. rewrite (dn_res _ _ _ _ _ _ _ _ _ Hd) in Hn. rewrite covered_app, (in_res_sound _ _ _ x gq_res Hgq) in Hn. discriminate.
 Qed.
 End DepDen.
 (* [comment removed for export] *)

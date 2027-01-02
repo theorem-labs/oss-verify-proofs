@@ -49,8 +49,8 @@ From Stdlib Require Import ZArith List Bool Lia Permutation Wf_nat Wellfounded.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO05
+U.Reusable.YO0p U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO0l U.Reusable.YO0n U.Reusable.YO0k U.Reusable.YO0o U.Reusable.YO09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05 YL0i.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
@@ -199,7 +199,7 @@ Definition frame_allocator_cf {rc : RunCeil} {fx : FPState} (B : malloc_syms) (A
   (forall L A mem md a, aa_MR API L A mem md -> in_globals frame_RELRO a -> ~ owned B L A a).
 
 (* frame_ubsan (U/FrameAPI.v) without its last conjunct, and that conjunct (the slot's obligation). frame_ubsan's
-   ms_debruijn_len B = 132 (7c15abed81: static_owned covers [ms_debruijn B - 108, ms_debruijn B + max 32 len)) is
+   ms_debruijn_len B = 132 (static_owned covers [ms_debruijn B - 108, ms_debruijn B + max 32 len)) is
    placed just before frame_allocator, so the positions of the earlier conjuncts stay as they were. *)
 Definition frame_facts (B : malloc_syms) (API : forall rc : RunCeil, AllocAPI B) (LS : lib_shape)
     (SH : sink_head) (SK : sink_syms) (ra empty : Z) : Prop :=

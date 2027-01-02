@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths changed; 142 of its 194 lines of code are new or changed and 691 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg: module paths changed, no other change. *)
+(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch) to libreac/fuzz_boxreg: module paths changed, no other change. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_mem_bz.v; 31 of its 62 lines of code are new or changed and 163 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg: module paths changed, no other change. *)
+(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch) to libreac/fuzz_boxreg: module paths changed, no other change. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FRsl.v, with its module paths changed; 201 of its 242 lines of code are new or changed and 21 lines of the source are left out. *)
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/wrap_kit.v: ported from cold/c-asan-rt-fmio-n affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/wrap_kit.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/wrap_kit.v at cold/port-fm-int 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/wrap_kit.v: ported from proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/wrap_kit.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/wrap_kit.v modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
@@ -18,7 +22,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memchr.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.asan_memcpy.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_musl.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Spec.StrFun.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcmp_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcmp.
@@ -34,7 +38,7 @@ Module SLc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.strlen_c.
 Module SLp := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.strlen.
 Module MHc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memchr_c.
 Module MHp := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memchr.
-Module BzSF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec.StrFun.
+Module BzSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 Module BzMC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_memchrw.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcmp_c.
 Module MCp := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog.memcmp.
@@ -44,7 +48,7 @@ Module BzSW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw.
 (* Shared steps of the wrapper proofs: the walks of the moved tree run on the normalized memory; these lemmas meet
    their premises from the wrapper statements and carry their posts back. *)
 
-(* The plain routines in the moved tree's words, from c-libc's proved contracts (same image, same memory). *)
+(* The plain routines in the moved tree's words, from a Theorem Labs lane's proved contracts (same image, same memory). *)
 
 Lemma bz_mem_inv_same : forall m m', BzM.mem_inv BzI.asegs m -> munch [] m m' -> BzM.mem_inv BzI.asegs m'.
 Proof. intros m m' H MU a. unfold BzM.mem_ok_at. rewrite (MU a I). exact (H a). Qed.

@@ -2,28 +2,23 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN15.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the vvar/vDSO pair in the initial model and its reservations; Linux's mmap placement for the NULL hint; the model's mmap grant test). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.PlaceGap and 16 other modules in place of removed files with the same code; Reusable.R.Cfg and 31 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02
-YN2b YN2e YN0g YN0d YN0c YN25 YN0a YN0p
-YN2j YN2h YN2n YN2m YN2d YN2i
-YN2k YN0j YN0h YN0i YN1k YN1l YN1m
-YN2w YN1d YN31 YN0z YN13 YN14.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02
+  YM06 YK1j YM00 YP0m YP09 YP02 YP0l YP0k YP01 YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10
+  YO12 YO0d YO0a YO0c YO0b YN01 YN03 YN2b YN2e YN25 YN31 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP0g YH00 YH03 YH02 YN02 YN0g
+  YN0d YN0c YN0a YN0p YN2j YN2h YN2n YN2m YN2d YN2i YN2k YN0j YN0h YN0i YN1k YN1l YN1m YN2w YN1d YN0z YN13 YN14.
 Import ListNotations.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YM01.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import PlaceGap.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YM01.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import PlaceGap.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable.R Require Import Cfg.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -217,17 +212,17 @@ pose proof (live_bytes_nonneg' s3 NN) as Hlb.
 destruct src0_reserved_small as [RS RL]. pose proof src0_reserved_bytes as RB.
 destruct (region_free_exists_cap (vm_reserved (m_vmmaps md1) ++ vm_maps (m_vmmaps md1)) (page_round len) (page_round len)) as (a & Ha1 & Ha2 & Ha3 & Ha4).
 - lia.
-- rewrite length_app. rewrite (lg_reserved _ _ _ _ G). pose proof (lg_count _ _ _ _ G). change (ms_segs B) with src0segs. unfold KRES in Hcap. lia.
-- rewrite ivs_bytes_app, (lg_reserved _ _ _ _ G). change (ms_segs B) with src0segs.
-rewrite (ivs_bytes_live_bytes (vm_maps (m_vmmaps md1))). pose proof (lx_lb _ _ _ LX). unfold SLOT_BYTES. lia.
-- exists a. unfold grant_ok.
-rewrite (proj2 (Z.eqb_eq _ _) Ha1), (proj2 (Z.ltb_lt 0 _)) by lia.
-pose proof (YM05.ceil_le_top _ (lg_ceil _ _ _ _ G)) as Htop.
-assert (Ha3' : bv_unsigned a + page_round len <= alloc_top (m_vmmaps md1)) by lia.
-rewrite (proj2 (Z.leb_le _ _) Ha3'), Ha4.
-rewrite (proj2 (Z.leb_le _ _)).
-2:{ exact Hbud. }
-reflexivity.
+- rewrite length_app, (lg_reserved _ _ _ _ G), length_app.
+pose proof (lg_count _ _ _ _ G). pose proof (vdso_reserved_len (m_kernel md1) (vdso_top (m_vmmaps md1))).
+change (ms_segs B) with src0segs. unfold KRES in Hcap. lia.
+- rewrite ivs_bytes_app, (lg_reserved _ _ _ _ G), ivs_bytes_app. change (ms_segs B) with src0segs.
+pose proof (vdso_reserved_bytes (m_kernel md1) (vdso_top (m_vmmaps md1))).
+rewrite (ivs_bytes_live_bytes (vm_maps (m_vmmaps md1))). pose proof (lx_lb _ _ _ LX). unfold SLOT_BYTES, page_size in *. lia.
+- pose proof (YM05.ceil_le_top _ (lg_ceil _ _ _ _ G)) as Htop.
+assert (Hnal : page_round len mod page_size = 0) by (exact (page_round_mod len)).
+destruct (linux_pick_of_free (m_vmmaps md1) (kb_thp (m_kernel md1)) (Z_to_bv 64 0)
+  (page_round len) a ltac:(lia) Hnal (lg_vdso_lo _ _ _ _ G) Ha1 Ha2 ltac:(lia) Ha4) as [b Hb].
+exists b. apply grant_ok_intro; assumption.
 Qed.
 Lemma to_Kf : forall regs3 mem3 RET, regs_ok E6 (ss_regs ss_MK) regs3 -> mem_ok src0segs E6 mem3 (ss_mem ss_MK) -> facts_ok E6 (ss_facts ss_MK) ->
 RET = Z_to_bv 64 (2 ^ 64 - 12) -> midrep B L1 s3 mem3 md1 -> FRcB mem3 ->
@@ -285,6 +280,8 @@ intros mm a len HM Hlen Hmod GR. pose proof (proj1 alloc_ceiling_val) as AC. pos
 assert (PR : page_round len = len) by (apply page_round_fixed; unfold PGSZ; exact Hmod). rewrite PR in GR.
 unfold grant_ok in GR. apply andb_prop in GR as [GR _]. apply andb_prop in GR as [GR RF].
 apply andb_prop in GR as [GR Htop]. apply andb_prop in GR as [Hal Ha0].
+(* The revised grant guard checks Linux placement before alignment. *)
+apply andb_prop in Hal as [_ Hal].
 apply Z.eqb_eq in Hal. apply Z.ltb_lt in Ha0. apply Z.leb_le in Htop. unfold page_size in Hal.
 assert (Hceil : bv_unsigned a + len <= alloc_ceiling).
 { apply (YM05.grant_below_ceil _ _ (lg_ceil _ _ _ _ (mid_ledger _ _ _ _ _ HM))); [| exact Htop].
@@ -380,6 +377,13 @@ apply (knode_mmap_rw src0segs regs3 (Z_to_bv 64 (src0_A_mmap + 0xc4)) mem3 (seg_
 - rewrite (Hregs 13%bv), G13. reflexivity.
 - rewrite (Hregs 14%bv), G14. apply bv_eq. vm_compute. reflexivity.
 - rewrite (Hregs 15%bv), G15. reflexivity.
+(* 727298f3 (#146): NULL hint, so the decline is false through the first
+   conjunct [negb (hint_address hint =? 0)]; never through [alloc_top]. *)
+- assert (H10 : getr regs3 10 = Z_to_bv 64 0)
+by (rewrite (Hregs 10%bv), G10; vm_compute; reflexivity).
+rewrite H10. unfold place_declined_b, hint_address.
+change (bv_unsigned (Z_to_bv 64 0)) with 0%Z.
+change (page_round_down_Z 0) with 0%Z. reflexivity.
 -
 intros e He. apply LF.
 assert (Ee : errno_ret e = Z_to_bv 64 (2 ^ 64 - 12)) by (destruct He as [<-|[]]; unfold errno_ret; apply bv_eq; reflexivity). rewrite Ee.

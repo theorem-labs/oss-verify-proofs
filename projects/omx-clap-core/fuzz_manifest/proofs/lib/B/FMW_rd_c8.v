@@ -7,7 +7,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/Y/Prog/SbDecSeg1.v, with its module paths, module names and numbers changed; 1841 of its 1900 lines of code are new or changed and 491 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMW_rd_pl.v, with its module paths and module names changed; 919 of its 1019 lines of code are new or changed and 1800 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/B/FMW_rd_lp.v; 783 of its 881 lines of code are new or changed and 921 lines of the source are left out. *)
-(* Image B (fm.asan-ubsan, pin ca61e5c9eabc0050) twin of lib/A/FMW_rd_c8.v (a working branch e2e59892bef),
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 1 comment. *)
+(* Image B (fm.asan-ubsan, pin ca61e5c9eabc0050) twin of lib/A/FMW_rd_c8.v (a working branch),
    re-walked on B's own code: lv2_locate_manifest_readings, the C8 segment, from 0x821c0 (after strchr (ns, '>')) to
    the next cut (lv2_locate.c:131-135, plain_local :44-46; B-readings.lst lines 204-250).
    r = 0 -> 0x82370 (s9 = 0) -> the shared return 0x82374; r <> 0 (r = ns + o): s5 := r, o >= uri_len -> RD_CONT -> L;
@@ -47,7 +50,9 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-(* ---- pure facts (fm's model, ManifestModel; the step lemmas of lib/Prog/readings_scan.v:189-274 restated) ---- *)
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* ---- pure facts (fm's model, ManifestModel; the step lemmas of lib/Prog/readings_scan.v:201-286 restated) ---- *)
 Lemma c8_find_first : forall (l : list Z) c j, FMH_Rt.first_at l c j -> find_idx (fun x => x =? c) l = Some j.
 Proof.
 induction l as [|x l IH]; intros c j (Hj & Hn & Hni); cbn [length] in Hj; [lia|].

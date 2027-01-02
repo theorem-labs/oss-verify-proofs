@@ -6,13 +6,13 @@
    the TOKEN engine (FSW_K fsw_aj_run_to_tokU over Reusable/YCbn.v): a `lb` of a shadow byte becomes a token atom and the
    following `bnez` is resolved by the engine's slow-block pattern, so the PARTIAL-GRANULE slow paths 0x8203c .. 0x82088
    are taken by the engine itself and the __asan_report_* arms are never reached.
-   rule 24: proves no function (kind: segment lemma of check_round_trip's walk, PORTED from 5e9786b4b6c)
-   Port source: a working branch 5e9786b4b6c proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_loop5.v (4597 lines,
-   crt5_seg5), itself PORTED from a working branch d25a984c903 proofs/omx-clap-core/fuzz_state/lib/A/Prog/
+   rule 24: proves no function (kind: segment lemma of check_round_trip's walk, PORTED)
+   Port source: a working branch proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_loop5.v (4597 lines,
+   crt5_seg5), itself PORTED from a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/
    check_round_trip_loops.v (et_pre :349, crt_expected_text :1008, et_iter / et_loop); the function's rule-24 line, with
    the full reuse search and the checker's CONFIRM (a Theorem Labs lane, 04:3xZ), is lines 6-21 of the lane head
    (internal path). Same Definition / Lemma names and statement shapes as the A
-   file, over image B (S0 a9edd281227's lib/B kit, the B interface lib/B/FSH_crt_base.v v33 / FSH_crt_site.v); every pc,
+   file, over image B (S0's lib/B kit, the B interface lib/B/FSH_crt_base.v v33 / FSH_crt_site.v); every pc,
    register and atom RE-MEASURED on B and mapped from A by instruction meaning (crt.A2B.tsv). The pure arithmetic is
    REUSED by Require from lib/Prog/check_round_trip_loops.v, as on A. A new file: no licence lines.
 
@@ -26,7 +26,7 @@
                                                              after A's `addi a0, t4, 4` 0x81f54)
      crt5_seg5                                               crt_ss_ret 0x81f58 crt_cs1e -> crt_ss_ret 0x820a4 crt_cs1e
                                                              (exit), crt_ss_ret 0x81d0c crt_cs1e -> crt_ss_ret 0x81e18
-                                                             crt_cs1L (entry; lib/B/FSH_crt_base.v:153-166)
+                                                             crt_cs1L (entry; lib/B/FSH_crt_base.v:155-168)
 
    What differs from A, carried into the proofs:
    - the walk's atoms are A's + 1 (B's crt_E pins 32 .. 50, atom 50 = En; A: 32 .. 49), and atom 82 holds a4 = ~bd, the
@@ -73,6 +73,8 @@ Open Scope Z_scope.
 
 Module CRTL := check_round_trip_loops.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the pure step of the encoding ================= *)
 Lemma crt5_firstn_add : forall {A} n m (l : list A), firstn (n + m) l = firstn n l ++ firstn m (skipn n l).
 Proof.
@@ -1009,9 +1011,9 @@ pose proof (crt5_rekey E1 ss1 ms1 crt5_regsB [crt5_want 0] (crt5_factsB 0 255)
   (crt5_vs ms1 i q c0 c1 c2 0 0) HS Hck ltac:(crt5_obl)
   ltac:(crt5_fobl A51 A52 A53 A54 A55 A56 A57 A58 A59 A60 A76 A77 A82)
   ltac:(split; [vm_compute; reflexivity|];
-        split; [constructor; [apply (crt5_region_want _ (ms_mem ms1) q 0 HM1 A54 Hq1 Hq2 ltac:(lia))
+        split; [constructor; [apply (crt5_region_want _ (ms_mem ms1) q 0 HM1 A54 Hq1 Hq2 ltac:((clear; lia)))
                              | constructor]
-               | cbn [pairwise_disjoint all_disjoint]; tauto])) as HS3.
+               | cbn [pairwise_disjoint all_disjoint]; (clear; tauto)])) as HS3.
 rewrite Hpc in HS3.
 apply (K _ ms1 _ HS3);
   [ intros n Hn; rewrite ew_havoc_old by lia; apply Hag; lia
@@ -1296,7 +1298,7 @@ Lemma crt5_toC : forall (regs0 : bvmap 5 word) (E E1 : env) (ss1 : sstate) (ms1 
   (forall x : word, ~ (q <= bv_unsigned x < q + 4) -> ms_mem ms1 x = ms_mem ms x) ->
   mem_grows (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) (ms_mem ms1)) ->
   SRr tfibsegs W (mkCfg ms1 mdc1) Q.
-Proof.
+Proof using HBD HDJ HEN HLB HWT.
 intros regs0 E E1 ss1 ms1 ms mdc1 i q c1 c2 v1 Q Hi0 Hil Hm3 Hq K Hb1 Hb2 Hbv HS Hpc Hck HR Hag HEA
   HM1 HO1 HJR Hkeep HG.
 destruct HR as (R20 & R21 & R13 & R19 & R31 & R18 & R15 & R12 & R27 & R30 & R1 & R23 & R14 & R24 & R25).
@@ -1324,9 +1326,9 @@ pose proof (crt5_rekey E1 ss1 ms1 crt5_regsC [crt5_want 1] crt5_factsC0
   (crt5_vs ms1 i q 0 c1 c2 v1 0) HS Hck ltac:(crt5_obl)
   ltac:(crt5_fobl A51 A52 A53 A54 A55 A56 A57 A58 A59 A60 A76 A77 A82)
   ltac:(split; [vm_compute; reflexivity|];
-        split; [constructor; [apply (crt5_region_want _ (ms_mem ms1) q 1 HM1 A54 Hq1 Hq2 ltac:(lia))
+        split; [constructor; [apply (crt5_region_want _ (ms_mem ms1) q 1 HM1 A54 Hq1 Hq2 ltac:((clear; lia)))
                              | constructor]
-               | cbn [pairwise_disjoint all_disjoint]; tauto])) as HS3.
+               | cbn [pairwise_disjoint all_disjoint]; (clear; tauto)])) as HS3.
 rewrite Hpc in HS3.
 apply (K _ ms1 _ HS3);
   [ intros n Hn; rewrite ew_havoc_old by lia; apply Hag; lia
@@ -1379,7 +1381,7 @@ Lemma crt5_toD1 : forall (regs0 : bvmap 5 word) (E E1 : env) (ss1 : sstate) (ms1
   (forall x : word, ~ (q <= bv_unsigned x < q + 4) -> ms_mem ms1 x = ms_mem ms x) ->
   mem_grows (mrestrict (w_H W) (ms_mem ms)) (mrestrict (w_H W) (ms_mem ms1)) ->
   SRr tfibsegs W (mkCfg ms1 mdc1) Q.
-Proof.
+Proof using HBD HDJ HEN HLB HWT.
 intros regs0 E E1 ss1 ms1 ms mdc1 i q c2 v2 tv Q Hi0 Hil Hm3 Hq K Hb2 Hbv Hbt HS Hpc Hck HR Hag HEA
   HM1 HO1 HJR Hkeep HG.
 destruct HR as (R20 & R21 & R13 & R19 & R31 & R18 & R15 & R12 & R11 & R30 & R23 & R14 & R24 & R25).
@@ -1409,9 +1411,9 @@ pose proof (crt5_rekeyQ E1 ss1 ms1 crt5_regsD1 [crt5_want 2] crt5_factsD10
   (crt5_vs ms1 i q 0 0 c2 v2 tv) H54Q HS Hck ltac:(crt5_obl)
   ltac:(crt5_fobl A51 A52 A53 A54 A55 A56 A57 A58 A59 A60 A76 A77 A82)
   ltac:(split; [vm_compute; reflexivity|];
-        split; [constructor; [apply (crt5_region_want _ (ms_mem ms1) q 2 HM1 A54 Hq1 Hq2 ltac:(lia))
+        split; [constructor; [apply (crt5_region_want _ (ms_mem ms1) q 2 HM1 A54 Hq1 Hq2 ltac:((clear; lia)))
                              | constructor]
-               | cbn [pairwise_disjoint all_disjoint]; tauto])) as HS3.
+               | cbn [pairwise_disjoint all_disjoint]; (clear; tauto)])) as HS3.
 rewrite Hpc in HS3.
 apply (K _ ms1 _ HS3);
   [ intros n Hn; rewrite ew_havoc_old by lia; apply Hag; lia
@@ -1614,14 +1616,14 @@ pose proof (crt5_rekey E1 ss1 ms1 crt5_regsH [crt5_body nb; crt5_want 0] crt5_fa
         split;
         [ apply Forall_cons;
           [ apply (crt5_region_body _ (ms_mem ms1) i nb (proj1 HM1) A55 A56 A57 A58
-                     ltac:(lia) ltac:(lia) ltac:(lia))
+                     ltac:((clear - Hi0; lia)) ltac:((clear - Hnb; lia)) ltac:((clear - Hnb3; lia)))
           | apply Forall_cons;
-            [ apply (crt5_region_want _ (ms_mem ms1) q 0 HM1 A54 Hq1 Hq2 ltac:(lia)) | apply Forall_nil ] ]
+            [ apply (crt5_region_want _ (ms_mem ms1) q 0 HM1 A54 Hq1 Hq2 ltac:((clear; lia))) | apply Forall_nil ] ]
         | cbn [pairwise_disjoint all_disjoint];
           split; [split; [|exact I] | split; [exact I | exact I]];
           unfold extent_disjoint, crt5_body, crt5_want;
           cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val];
-          rewrite A55, A54, !unsigned_lit_small by lia;
+          rewrite A55, A54, !unsigned_lit_small by (clear - Hi0 Hil Hc2 HD1 HD2 HW1 HW2 Hq1 Hq2; lia);
           destruct HDJ as [HJ1 | HJ2]; [right | left]; lia ])) as HS3.
 rewrite Hpc in HS3.
 exists (havoc E1 51 (crt5_vs ms1 i q c0 c1 c2 0 0)).
@@ -1802,11 +1804,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
     by (replace (Z.to_nat ((i + 3) / 3 * 4)) with (Z.to_nat (i / 3 * 4) + 4)%nat
           by (Z.div_mod_to_equations; lia); exact HO1).
   destruct (crt5_toHead regs0 E _ _ msN _ (i + 3) (q + 4) (Z.min 3 (l - (i + 3)))
-    ltac:(lia) ltac:(lia) ltac:(Z.div_mod_to_equations; lia)
-    ltac:(subst q; Z.div_mod_to_equations; lia) eq_refl HS1
+    ltac:((clear - Hi0; lia)) ltac:((clear - Hi3; lia)) ltac:(Z.div_mod_to_equations; (clear - Hm3 H H0 H4; lia))
+    ltac:(subst q; Z.div_mod_to_equations; (clear - Hm3 H H4 H5; lia)) eq_refl HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO4 (conj HJ HARU)) as (E' & HHead & Hag').
   exact (K E' msN _ HHead Hag' Hkeep HG).
@@ -1850,11 +1852,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
     by (replace (Z.to_nat ((i + 3) / 3 * 4)) with (Z.to_nat (i / 3 * 4) + 4)%nat
           by (Z.div_mod_to_equations; lia); exact HO1).
   destruct (crt5_toHead regs0 E _ _ msN _ (i + 3) (q + 4) (Z.min 3 (l - (i + 3)))
-    ltac:(lia) ltac:(lia) ltac:(Z.div_mod_to_equations; lia)
-    ltac:(subst q; Z.div_mod_to_equations; lia) eq_refl HS1
+    ltac:((clear - Hi0; lia)) ltac:((clear - Hi3; lia)) ltac:(Z.div_mod_to_equations; (clear - Hm3 H H0 H4; lia))
+    ltac:(subst q; Z.div_mod_to_equations; (clear - Hm3 H H4 H5; lia)) eq_refl HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO4 (conj HJ HARU)) as (E' & HHead & Hag').
   exact (K E' msN _ HHead Hag' Hkeep HG).
@@ -1898,11 +1900,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
     by (replace (Z.to_nat ((i + 3) / 3 * 4)) with (Z.to_nat (i / 3 * 4) + 4)%nat
           by (Z.div_mod_to_equations; lia); exact HO1).
   destruct (crt5_toHead regs0 E _ _ msN _ (i + 3) (q + 4) (Z.min 3 (l - (i + 3)))
-    ltac:(lia) ltac:(lia) ltac:(Z.div_mod_to_equations; lia)
-    ltac:(subst q; Z.div_mod_to_equations; lia) eq_refl HS1
+    ltac:((clear - Hi0; lia)) ltac:((clear - Hi3; lia)) ltac:(Z.div_mod_to_equations; (clear - Hm3 H H0 H4; lia))
+    ltac:(subst q; Z.div_mod_to_equations; (clear - Hm3 H H4 H5; lia)) eq_refl HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO4 (conj HJ HARU)) as (E' & HHead & Hag').
   exact (K E' msN _ HHead Hag' Hkeep HG).
@@ -1950,11 +1952,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
     by (replace (Z.to_nat ((i + 3) / 3 * 4)) with (Z.to_nat (i / 3 * 4) + 4)%nat
           by (Z.div_mod_to_equations; lia); exact HO1).
   destruct (crt5_toHead regs0 E _ _ msN _ (i + 3) (q + 4) (Z.min 3 (l - (i + 3)))
-    ltac:(lia) ltac:(lia) ltac:(Z.div_mod_to_equations; lia)
-    ltac:(subst q; Z.div_mod_to_equations; lia) eq_refl HS1
+    ltac:((clear - Hi0; lia)) ltac:((clear - Hi3; lia)) ltac:(Z.div_mod_to_equations; (clear - Hm3 H H0 H4; lia))
+    ltac:(subst q; Z.div_mod_to_equations; (clear - Hm3 H H4 H5; lia)) eq_refl HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO4 (conj HJ HARU)) as (E' & HHead & Hag').
   exact (K E' msN _ HHead Hag' Hkeep HG).
@@ -1998,11 +2000,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
     by (replace (Z.to_nat ((i + 3) / 3 * 4)) with (Z.to_nat (i / 3 * 4) + 4)%nat
           by (Z.div_mod_to_equations; lia); exact HO1).
   destruct (crt5_toHead regs0 E _ _ msN _ (i + 3) (q + 4) (Z.min 3 (l - (i + 3)))
-    ltac:(lia) ltac:(lia) ltac:(Z.div_mod_to_equations; lia)
-    ltac:(subst q; Z.div_mod_to_equations; lia) eq_refl HS1
+    ltac:((clear - Hi0; lia)) ltac:((clear - Hi3; lia)) ltac:(Z.div_mod_to_equations; (clear - Hm3 H H0 H4; lia))
+    ltac:(subst q; Z.div_mod_to_equations; (clear - Hm3 H H4 H5; lia)) eq_refl HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO4 (conj HJ HARU)) as (E' & HHead & Hag').
   exact (K E' msN _ HHead Hag' Hkeep HG).
@@ -2069,10 +2071,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with true by (symmetry; apply Z.ltb_lt; lia);
              rewrite Hv3, Hc2; reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi3; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO1 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2112,10 +2115,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with true by (symmetry; apply Z.ltb_lt; lia);
              rewrite Hv3, Hc2; reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi3; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO1 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2155,10 +2159,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with true by (symmetry; apply Z.ltb_lt; lia);
              rewrite Hv3, Hc2; reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi3; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO1 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2202,10 +2207,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with true by (symmetry; apply Z.ltb_lt; lia);
              rewrite Hv3, Hc2; reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi3; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO1 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2245,10 +2251,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with true by (symmetry; apply Z.ltb_lt; lia);
              rewrite Hv3, Hc2; reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi3; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO1 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2332,10 +2339,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi2; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO2 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2389,10 +2397,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi2; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO2 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2446,10 +2455,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi2; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO2 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2507,10 +2517,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi2; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO2 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2564,10 +2575,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi2; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H58 H58 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO2 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -2617,20 +2629,20 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4) + 1))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ (q + 1) (q + 4) HO ltac:(lia) ltac:(lia) Hkeep1)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by lia; exact H58);
-    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by lia; exact H59);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by (clear; lia); exact H58);
+    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H59);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R11 : YK11.getr (ms_regs msN) 11%bv = Z_to_bv 64 (c1 mod 16 * 4 + c2 / 64)) by
       (eapply (crt5_regv_U e _ _ 11%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:((clear - Hb1; lia)) ltac:((clear - Hb2; lia)))
+       | Z.div_mod_to_equations; (clear - Hb2 H H0 H5; lia) ]);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c1 mod 16 * 4)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_sh60 e 57 c1 HeC1 ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_sh60 e 57 c1 HeC1 ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - H0; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 1) 1 (b64c v1)).
   { rewrite <- (crt5_chr_off _ 59 v1 65 HeV ltac:(lia)
        ltac:(first [left; split; [reflexivity | lia]
@@ -2671,20 +2683,20 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4) + 1))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ (q + 1) (q + 4) HO ltac:(lia) ltac:(lia) Hkeep1)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by lia; exact H58);
-    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by lia; exact H59);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by (clear; lia); exact H58);
+    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H59);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R11 : YK11.getr (ms_regs msN) 11%bv = Z_to_bv 64 (c1 mod 16 * 4 + c2 / 64)) by
       (eapply (crt5_regv_U e _ _ 11%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:((clear - Hb1; lia)) ltac:((clear - Hb2; lia)))
+       | Z.div_mod_to_equations; (clear - Hb2 H H0 H5; lia) ]);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c1 mod 16 * 4)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_sh60 e 57 c1 HeC1 ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_sh60 e 57 c1 HeC1 ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - H0; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 1) 1 (b64c v1)).
   { rewrite <- (crt5_chr_off _ 59 v1 71 HeV ltac:(lia)
        ltac:(first [left; split; [reflexivity | lia]
@@ -2725,20 +2737,20 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4) + 1))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ (q + 1) (q + 4) HO ltac:(lia) ltac:(lia) Hkeep1)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by lia; exact H58);
-    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by lia; exact H59);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by (clear; lia); exact H58);
+    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H59);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R11 : YK11.getr (ms_regs msN) 11%bv = Z_to_bv 64 (c1 mod 16 * 4 + c2 / 64)) by
       (eapply (crt5_regv_U e _ _ 11%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:((clear - Hb1; lia)) ltac:((clear - Hb2; lia)))
+       | Z.div_mod_to_equations; (clear - Hb2 H H0 H5; lia) ]);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c1 mod 16 * 4)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_sh60 e 57 c1 HeC1 ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_sh60 e 57 c1 HeC1 ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - H0; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 1) 1 (b64c v1)).
   { rewrite <- (crt5_chr_off _ 59 v1 252 HeV ltac:(lia)
        ltac:(first [left; split; [reflexivity | lia]
@@ -2783,20 +2795,20 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4) + 1))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ (q + 1) (q + 4) HO ltac:(lia) ltac:(lia) Hkeep1)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by lia; exact H58);
-    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by lia; exact H59);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by (clear; lia); exact H58);
+    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H59);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R11 : YK11.getr (ms_regs msN) 11%bv = Z_to_bv 64 (c1 mod 16 * 4 + c2 / 64)) by
       (eapply (crt5_regv_U e _ _ 11%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:((clear - Hb1; lia)) ltac:((clear - Hb2; lia)))
+       | Z.div_mod_to_equations; (clear - Hb2 H H0 H5; lia) ]);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c1 mod 16 * 4)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_sh60 e 57 c1 HeC1 ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_sh60 e 57 c1 HeC1 ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - H0; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 1) 1 (b64c v1)).
   { match goal with HSx : st_ok _ ?e _ _ |- _ =>
        assert (Hlit : U e (SLit 43) mod 256 = b64c v1) by
@@ -2837,20 +2849,20 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4) + 1))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ (q + 1) (q + 4) HO ltac:(lia) ltac:(lia) Hkeep1)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by lia; exact H58);
-    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by lia; exact H59);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeC2 : ew e 58 = Z_to_bv 64 c2) by (rewrite !crt5_ew_ewset by (clear; lia); exact H58);
+    assert (HeV : ew e 59 = Z_to_bv 64 v1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H59);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R11 : YK11.getr (ms_regs msN) 11%bv = Z_to_bv 64 (c1 mod 16 * 4 + c2 / 64)) by
       (eapply (crt5_regv_U e _ _ 11%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or2 e 57 58 c1 c2 HeC1 HeC2 ltac:((clear - Hb1; lia)) ltac:((clear - Hb2; lia)))
+       | Z.div_mod_to_equations; (clear - Hb2 H H0 H5; lia) ]);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c1 mod 16 * 4)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_sh60 e 57 c1 HeC1 ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_sh60 e 57 c1 HeC1 ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - H0; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 1) 1 (b64c v1)).
   { match goal with HSx : st_ok _ ?e _ _ |- _ =>
        assert (Hlit : U e (SLit 47) mod 256 = b64c v1) by
@@ -3217,7 +3229,7 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
      refine (crt5_byte_at _ _ _ q 1 _ 2 _ HS1 _ _ HeQ _);
        first [ solve [lia]
              | lazymatch goal with |- nth_error _ _ = _ => solve [vm_compute; reflexivity] end
-             | lazymatch goal with |- In _ _ => solve [cbn [In]; tauto] end ]. }
+             | lazymatch goal with |- In _ _ => solve [cbn [In]; (clear; tauto)] end ]. }
   assert (Hp3 : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 3) 1 61).
   { match goal with HSx : st_ok _ ?e _ _ |- _ =>
        assert (Hl3 : U e (SLit 61) mod 256 = 61) by (rewrite (crt5_U_lit e 61 ltac:(lia)); reflexivity) end.
@@ -3240,10 +3252,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi1; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H57 H57 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO3 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -3309,10 +3322,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi1; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H57 H57 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO3 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -3378,10 +3392,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi1; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H57 H57 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO3 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -3420,7 +3435,7 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
      refine (crt5_byte_at _ _ _ q 1 _ 1 _ HS1 _ _ HeQ _);
        first [ solve [lia]
              | lazymatch goal with |- nth_error _ _ = _ => solve [vm_compute; reflexivity] end
-             | lazymatch goal with |- In _ _ => solve [cbn [In]; tauto] end ]. }
+             | lazymatch goal with |- In _ _ => solve [cbn [In]; (clear; tauto)] end ]. }
   assert (Hp2 : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) (q + 2) 1 61).
   { match goal with HSx : st_ok _ ?e _ _ |- _ =>
        assert (Hl2 : U e (SLit 61) mod 256 = 61) by (rewrite (crt5_U_lit e 61 ltac:(lia)); reflexivity) end.
@@ -3451,10 +3466,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi1; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H57 H57 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO3 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -3520,10 +3536,11 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
        ltac:(replace (q + Z.of_nat 3) with (q + 3) by lia; exact Hp3)
        ltac:(unfold crt5_quad; cbn [nth];
              replace (i + 2 <? l) with false by (symmetry; apply Z.ltb_ge; lia); reflexivity)). }
-  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:(lia) ltac:(lia) Hm3 Hq ltac:(lia) HS1
+  destruct (crt5_toOut regs0 E _ _ msN _ i q ltac:((clear - Hi0; lia)) ltac:((clear - Hil; lia)) Hm3 Hq
+  ltac:((clear - Hi1; lia)) HS1
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(crt5_regs_tac HS1 E51 E52 E53 E54 E76 H77 H57 H57 H58 E82 E70 E71 H78 H79)
-    ltac:(intros n Hn; rewrite !crt5_ew_ewset by lia; reflexivity)
+    ltac:(intros n Hn; rewrite !crt5_ew_ewset by (clear - Hn; lia); reflexivity)
     ltac:(unfold crt5_EA_low; repeat split; assumption)
     HM1 HO3 (conj HJ HARU)) as (E' & HX & Hag').
   exact (K E' msN _ HX Hag' Hkeep HG).
@@ -3572,14 +3589,14 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4)))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ q (q + 4) HO ltac:(lia) ltac:(lia) Hkeep)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by lia; exact H56);
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by (clear; lia); exact H56);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c0 mod 4 * 16 + c1 / 16)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:((clear - Hb0; lia)) ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - Hb1 H H0 H5; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) q 1 (b64c (c0 / 4))).
   { rewrite <- (crt5_chr_sh _ c0 65 HeC0 ltac:(lia)
         ltac:(first [left; split; [reflexivity | lia]
@@ -3615,14 +3632,14 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4)))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ q (q + 4) HO ltac:(lia) ltac:(lia) Hkeep)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by lia; exact H56);
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by (clear; lia); exact H56);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c0 mod 4 * 16 + c1 / 16)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]) end.
+       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:((clear - Hb0; lia)) ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - Hb1 H H0 H5; lia) ]) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) q 1 (b64c (c0 / 4))).
   { rewrite <- (crt5_chr_sh _ c0 71 HeC0 ltac:(lia)
         ltac:(first [left; split; [reflexivity | lia]
@@ -3706,17 +3723,17 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4)))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ q (q + 4) HO ltac:(lia) ltac:(lia) Hkeep)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by lia; exact H56);
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by (clear; lia); exact H56);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c0 mod 4 * 16 + c1 / 16)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:((clear - Hb0; lia)) ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - Hb1 H H0 H5; lia) ]);
     assert (Hlit : U e (SLit 43) mod 256 = b64c (c0 / 4)) by
-      (rewrite (crt5_U_lit e 43 ltac:(lia));
-       replace (c0 / 4) with 62 by (Z.div_mod_to_equations; lia); reflexivity) end.
+      (rewrite (crt5_U_lit e 43 ltac:((clear; lia)));
+       replace (c0 / 4) with 62 by (Z.div_mod_to_equations; (clear - Hcl H H0; lia)); reflexivity) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) q 1 (b64c (c0 / 4))).
   { rewrite <- Hlit.
      refine (crt5_byte0 _ _ _ q _ HS1 _ HeQ _);
@@ -3749,17 +3766,17 @@ destruct Hcls as [Hcl | [Hcl | [Hcl | [Hcl | Hcl]]]].
   assert (HO0 : crt5_out (ms_mem msN) (Z.to_nat (i / 3 * 4)))
     by (apply (crt5_out_keep (ms_mem ms) (ms_mem msN) _ q (q + 4) HO ltac:(lia) ltac:(lia) Hkeep)).
   match goal with HSx : st_ok _ ?e _ _ |- _ =>
-    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by lia; exact H56);
-    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by lia; exact H57);
-    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by lia; exact E54);
+    assert (HeC0 : ew e 56 = Z_to_bv 64 c0) by (rewrite !crt5_ew_ewset by (clear; lia); exact H56);
+    assert (HeC1 : ew e 57 = Z_to_bv 64 c1) by (rewrite !crt5_ew_ewset by (clear; lia); exact H57);
+    assert (HeQ : ew e 54 = Z_to_bv 64 q) by (rewrite !crt5_ew_ewset by (clear; lia); exact E54);
     assert (R30 : YK11.getr (ms_regs msN) 30%bv = Z_to_bv 64 (c0 mod 4 * 16 + c1 / 16)) by
       (eapply (crt5_regv_U e _ _ 30%bv _ _ HS1);
        [ vm_compute; reflexivity
-       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:(lia) ltac:(lia))
-       | Z.div_mod_to_equations; lia ]);
+       | apply (crt5_or1 e 56 57 c0 c1 HeC0 HeC1 ltac:((clear - Hb0; lia)) ltac:((clear - Hb1; lia)))
+       | Z.div_mod_to_equations; (clear - Hb1 H H0 H5; lia) ]);
     assert (Hlit : U e (SLit 47) mod 256 = b64c (c0 / 4)) by
-      (rewrite (crt5_U_lit e 47 ltac:(lia));
-       replace (c0 / 4) with 63 by (Z.div_mod_to_equations; lia); reflexivity) end.
+      (rewrite (crt5_U_lit e 47 ltac:((clear; lia)));
+       replace (c0 / 4) with 63 by (Z.div_mod_to_equations; (clear - Hcl H H0; lia)); reflexivity) end.
   assert (Hby : val_mem tfibsegs (mrestrict (w_H W) (ms_mem msN)) q 1 (b64c (c0 / 4))).
   { rewrite <- Hlit.
      refine (crt5_byte0 _ _ _ q _ HS1 _ HeQ _);
@@ -4446,14 +4463,15 @@ assert (HEAl : crt5_EA_low E (ms_regs ms3)).
   end. }
 destruct (crt5_toHead SK B W3 STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (c_ly cx) (c_S cx)
   (c_W cx) (unpoison (c_U cx) (c_mem cx)) (c_md cx) [(3, c_pos cx)] ly3 S3 U3 k bd want l En (c_bs cx)
-  eq_refl ltac:(tauto) eq_refl ltac:(split; tauto) ltac:(split; tauto) ltac:(tauto)
+  eq_refl ltac:((clear - HMEM; tauto)) eq_refl ltac:(split; (clear - HMEM; tauto)) ltac:(split; (clear - HMEM; tauto))
+  ltac:((clear - HMEM; tauto))
   (ms_regs ms3) E E crt5_ssIn ms3 md3 0 want (Z.min 3 (l - 0))
-  ltac:(lia) ltac:(lia) ltac:(reflexivity) ltac:(rewrite Zdiv_0_l; lia) eq_refl HS
+  ltac:((clear; lia)) ltac:((clear - HMEM; lia)) ltac:(reflexivity) ltac:(rewrite Zdiv_0_l; (clear; lia)) eq_refl HS
   ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
   ltac:(unfold crt5_mregsH; repeat split; assumption)
   ltac:(intros n Hn; reflexivity) HEAl
-  ltac:(unfold crt5_memf; split; [|split; [|split]]; tauto)
-  ltac:(intros j Hj; rewrite Zdiv_0_l in Hj; cbn in Hj; lia)
+  ltac:(unfold crt5_memf; split; [|split; [|split]]; (clear - HMEM; tauto))
+  ltac:(intros j Hj; rewrite Zdiv_0_l in Hj; cbn in Hj; (clear - Hj; lia))
   ltac:(split; [exact HJ | exact HARU])) as (E0 & HHead & Hag0).
 apply (crt5_loop_run SK B W3 STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (c_ly cx) (c_S cx)
   (c_W cx) (unpoison (c_U cx) (c_mem cx)) (c_md cx) [(3, c_pos cx)] ly3 S3 U3 k bd want l En (c_bs cx)
@@ -4820,5 +4838,3 @@ exact (HNEXT cx (Ereg (ms_regs ms'') (crt_extra cx)) k ly3 S3 U3 W3 ms'' mdY
 Qed.
 
 End Seg5.
-
-Print Assumptions crt5_seg5.

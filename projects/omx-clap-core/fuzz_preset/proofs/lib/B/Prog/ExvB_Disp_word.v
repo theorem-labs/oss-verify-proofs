@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Rests on the tex_word_specX (kit 4f18c75d4900, PRH_FnEx ff16e926fb9e) through the Section premise EHW,
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Rests on the tex_word_specX (kit, PRH_FnEx ff16e926fb9e) through the Section premise EHW,
    discharged in ExvB_Disp.v by a Theorem Labs lane's PROVED ExwB.ex_word_holds_B; memnorm is carried as EXB's keep from the entry
    memory (YSRrMemnorm.v's design), not taken as a law. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
@@ -33,6 +34,9 @@
    below alloc_ceiling); 33, 37 (DERIVED: the symbolic engine's
    numbering - 33 the first havoc atom after the call, 37 its a0); register numbers 1-4, 8-13, 18-26 (WORD); 3 * 2 ^ 20
    (LENGTH: EXV_PRE's text bound). No ADDRESS: the literal addresses are exvd_lit's (B_prog_val (A_OBJ 2) + off). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; one command that
+   only wrote text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -68,6 +72,8 @@ Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the arm's symbolic entry state: every register its own atom (sr_atoms), atom 32 = v, the one region the
    spill slot 152(s1) read only ---- *)
 Definition EXW_EV0 : Z := B_prog_sigma AS_ex_value - B_prog_base.
@@ -215,7 +221,7 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world rsegs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
 Hypothesis HYP : EXV_HYP B ARx SK.
-(* ex_word's text: the tex_word_specX (kit 4f18c75d4900, PRH_FnEx ff16e926fb9e); discharged in ExvB_Disp.v by
+(* ex_word's text: the tex_word_specX (kit, PRH_FnEx ff16e926fb9e); discharged in ExvB_Disp.v by
    a Theorem Labs lane's PROVED ExwB.ex_word_holds_B *)
 Hypothesis EHW : forall fx : YK11.FPState,
   tex_word_specX (fx := fx) (PI := prh_img_B) (L := B_prog_listing) (PA := PI_prog_B) B ARx SK.
@@ -430,7 +436,7 @@ assert (HVT : e_v X <> 0 ->
   rewrite SPms.
   pose proof (HDJ (e_v X) ltac:(left; lia)) as (_ & _ & Hs & _).
   pose proof (HDJ (e_v X + 55) ltac:(left; lia)) as (_ & _ & Hs' & _).
-  zl. }
+  clear - S1a S1b Hw1 SP ESTK Hs'; zl. }
 (* ---- the call of ex_word ---- *)
 eapply SRr_bind.
 { eapply (aj_call_xW_sp (SK := SK) rsegs B PST ARx LAWS B_prog_segs_low Wc E0 _ ms1
@@ -439,12 +445,12 @@ eapply SRr_bind.
     [(e_q X, e_q X + 8); (e_q X + 32, e_q X + 36)] (exv_s1 X - (exv_sp X + e_d X))
     (Z_to_bv 64 (BASE + (EXW_EV0 + 0x434))) ch1 _ HS1 eq_refl HJ1).
   - rewrite SPms. lia.
-  - zl.
-  - zl.
+  - clear - Hd16 Hal16 S1m SP; zl.
+  - clear - HPq1 HPq2 S1b; zl.
   - exact Hw0.
-  - zl.
-  - zl.
-  - zl.
+  - clear - S1a Hw1 ESTK; zl.
+  - clear - HPq1 HPq2 S1b; zl.
+  - clear - Hd16 Hal16 S1m SP; zl.
   - zl.
   - rewrite (RK 3%bv ltac:(exw_in)). exact R3.
   - rewrite (RK 4%bv ltac:(exw_in)). exact R4.
@@ -455,7 +461,8 @@ eapply SRr_bind.
   - intros HPRE1 HWIN1.
     pose proof HPRE1 as (_ & _ & _ & _ & _ & (_ & _ & _ & _ & _ & _ & _ & _ & Htt1) & _).
     pose proof HWIN1 as (_ & _ & Hwt1 & _).
-    assert (Hhi1 : spZ (ms_regs ms1) + 64 <= ly_stk_hi lyc) by (rewrite SPms in Hwt1 |- *; zl).
+    assert (Hhi1 : spZ (ms_regs ms1) + 64 <= ly_stk_hi lyc) by
+    (rewrite SPms in Hwt1 |- *; (clear - HPq1 HPq2 S1b Htt1 Hwt1; zl)).
     assert (Hra1 : raZ (ms_regs ms1) < YM05.alloc_ceiling)
       by (unfold raZ; rewrite Rra, unsigned_lit_small by lia; lia).
     exact (EHW fx lyc Sc Hpc Wc (ms_regs ms1) (ms_mem ms1) _ ch1 (e_q X) w ty (e_v X)
@@ -465,8 +472,9 @@ eapply SRr_bind.
       ltac:(rewrite (RK 10%bv ltac:(exw_in)); exact H10)
       ltac:(rewrite (RK 11%bv ltac:(exw_in)); exact H11)
       ltac:(rewrite (RK 12%bv ltac:(exw_in)); exact H12)
-      Ra3 HCSTR Hty HVR (TM1 _ _ _ Cq) (TM1 _ _ _ Cq8) HPq8 ltac:(rewrite SPms; zl) ltac:(rewrite SPms; zl) HWIN1
-      HSRC1 (HTB1 ltac:(zl)) HPlen Hi1r HVT HLED1).
+      Ra3 HCSTR Hty HVR (TM1 _ _ _ Cq) (TM1 _ _ _ Cq8) HPq8 ltac:(rewrite SPms; (clear - HPq1 S1b SP; zl))
+      ltac:(rewrite SPms; (clear - HPq2 SP; zl)) HWIN1
+      HSRC1 (HTB1 ltac:((clear - Hi1 Hi1r; zl))) HPlen Hi1r HVT HLED1).
   - intros a Ha. left. exact (exw_fp1_sub X a Ha). }
 cbv beta. intros W2 c2 Hwle (ly2 & S2 & Hp2 & regs2 & mem2 & md2 & k1 & Hc2 & HJ2 & HJc & HWIN2 & HP2 & HK2).
 subst c2. cbv beta delta [fQmn] in HK2.
@@ -515,8 +523,8 @@ assert (TW : forall a nn v, val_mem rsegs (rdW Wc memc) a nn v -> e_q X + 8 <= a
 { intros a nn v Hv H1 H2. apply (exw_vm_av (w_H Wc) (w_H W2) memc (ms_mem ms) a nn v); [|exact Hv].
   intros i Hi. rewrite (exw_av_pt _ _ _ EM3). rewrite HWIN2.
   - apply exw_av_pt. exact EM.
-  - zl.
-  - intros Hf. destruct (exw_fp1 _ _ Hf); zl. }
+  - clear - HPq1 HPq2 S1b SP H1 H2 Hi; zl.
+  - intros Hf. destruct (exw_fp1 _ _ Hf); (clear - H1 H H2 Hi; zl). }
 assert (TS : forall a nn v, val_mem rsegs (rdW Wc memc) a nn v ->
   prhex_same (PA := PI_prog_B) Wc (ms_mem ms1) W2 mem2 a (Z.of_nat nn) -> val_mem rsegs (rdW W2 (ms_mem ms)) a nn v).
 { intros a nn v Hv Hs. apply (exw_vm_av (w_H Wc) (w_H W2) memc (ms_mem ms) a nn v); [|exact Hv].
@@ -542,7 +550,7 @@ destruct HRES2 as [(Hhit & Ha0 & Hq & Hdf) | (Hmiss & Ha0 & Hsq & Hsd)].
       split; [exact (TW _ _ _ Cq24 ltac:(lia) ltac:(cbn; lia))|].
       exact (TP _ _ _ Hd1).
     * rewrite HV. split; [reflexivity|]. split.
-      { rewrite !length_skipn. zl. }
+      { rewrite !length_skipn. clear - Hi1r EL Hhl; zl. }
       split; [reflexivity|]. split; [intros _; right; split; [exact Hv0|]|intros _; reflexivity].
       intros Et. apply Htne. apply Htag. exact Et.
   + apply (HCX fx X ly2 S2 Hp2 W2 (ms_regs ms) (ms_mem ms) _ (k + k1) pos 0 Hn HPRE HEXB3);
@@ -556,7 +564,7 @@ destruct HRES2 as [(Hhit & Ha0 & Hq & Hdf) | (Hmiss & Ha0 & Hsq & Hsd)].
       split; [exact (TW _ _ _ Cq24 ltac:(lia) ltac:(cbn; lia))|].
       exact (TS _ _ _ Cq32 Hsd).
     * rewrite HV. split; [reflexivity|]. split.
-      { rewrite !length_skipn. zl. }
+      { rewrite !length_skipn. clear - Hi1r EL Hhl; zl. }
       split; [reflexivity|]. split; [intros Hd; left; exact Hd|].
       intros [Hd | (Hv0 & Hne)]; [exact Hd|]. exfalso.
       destruct Hvt as [Hv | Ht]; [exact (Hv0 Hv)|]. apply Hne. apply Htag. exact Ht.
@@ -583,5 +591,3 @@ Lemma exvd_word_holds : forall n, (forall fx : YK11.FPState, CUT_CX (fx := fx) B
   forall fx : YK11.FPState, EXVD_WORD (fx := fx) B ARx SK n.
 Proof. intros n HCX fx. exact (exw_at (fx := fx) n HCX). Qed.
 End s.
-
-Print Assumptions exvd_word_holds.

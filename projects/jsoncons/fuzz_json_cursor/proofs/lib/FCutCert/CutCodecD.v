@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith List Bool.
 From Corelib Require Import PrimInt63 PrimString.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.jsoncons.fuzz_json_cursor.lib Require Import PropExec AxSymExec3 AxSymExec3B AsanPlanCore LibSym SegRun SegPlan SegPlanAuto.
-From OSSVerify.Proofs.jsoncons.fuzz_json_cursor.lib.FCutCert Require Import CutOpsF CutCert CutOps CutHeap CutOpsD CutAutoD.
+From OSSVerify.Proofs.jsoncons.fuzz_json_cursor.lib Require Import CutCert.CutOpsF FCutCert.CutCert FCutCert.CutOps FCutCert.CutHeap FCutCert.CutOpsD FCutCert.CutAutoD.
 Import ListNotations. Import AX2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

@@ -1,26 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the recorded plan is renumbered where it is checked (a map read off a probe of the run at 727298f3) and its splits on AT_RANDOM's position move with the auxv's size, the hand-off state and the result shape are computed in the build, one certificate per CONFIG_RSEQ value. *)
+(* Modified by Theorem Labs, 2026-12: the plan, the hand-off states and the shape are moved to BothStartupRuns.v, BothStartupHS_0.v, BothStartupHS_1.v and BothStartupStates.v; the certificates stay, with their statements. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit AsanNodesWJoin BothStartup StartupPlanBoth StartupHSBoth BothStartupCert.
-(* [comment removed for export] *)
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit AsanNodesWJoin BothStartup StartupPlanBoth.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib.AS Require Export BothStartupStates.
 Unset Lia Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 
-Definition ITB : itab := mk_itab_ranges BSEGS startup_plan_both_ranges_A.
-Lemma ITB_ok : itab_sound BSEGS ITB.
-Proof. apply APS.mk_itab_ranges_sound. Qed.
-(* [comment removed for export] *)
-Definition NXB : nat := 207%nat.
-Lemma NXB_ge : (NX0 <= NXB)%nat. Proof. unfold NX0, NXB. lia. Qed.
-Definition startup_shapeB : shape := SHole 11.
-From Ltac2 Require Import Ltac2 Constr Std Control.
-Ltac2 vm_cert_refl (rhs : constr) :=
-  let g := Control.goal () in
-  let r := constr:(@eq_refl cres $rhs) in
-  Std.exact_no_check (Constr.Unsafe.make (Constr.Unsafe.Cast r Constr.Cast.vm g)).
-Lemma startup_certB :
-  check BSEGS ITB BOTH NXB AsanInit.LIMIT (XNS BSEGS BOTH NXB AsanInit.LIMIT) XE0 XB0 HS_bothB KC0 BFUEL FUEL None HS_bothA_10 startup_plan_both_segA = COk startup_shapeB.
-Proof. Time (vm_cert_refl constr:(COk startup_shapeB)). Time Qed.
+Lemma startup_certB_0 : runB 0 (HS_bothB 0) = COk startup_shapeB_0.
+Proof. vm_cast_no_check (@eq_refl cres (COk startup_shapeB_0)). Qed.
+Lemma startup_certB_1 : runB 1 (HS_bothB 1) = COk startup_shapeB_1.
+Proof. vm_cast_no_check (@eq_refl cres (COk startup_shapeB_1)). Qed.
+Lemma startup_certB : forall r, 0 <= r <= 1 -> runB r (HS_bothB r) = COk (startup_shapeB r).
+Proof. intros r Hr. assert (r = 0 \/ r = 1) as [-> | ->] by lia; [exact startup_certB_0 | exact startup_certB_1]. Qed.

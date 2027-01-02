@@ -35,10 +35,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 for v in GIT PIN_DIR TWIN_DIR CGIF_BIN DONORS PAC KIT5033 STARTUP_SET KIMG CELLGATES SHADOWGATE COVCHECK WORK; do
   [ -n "${!v:-}" ] || { echo "run.sh: set $v (see the header)" >&2; exit 2; }
 done
-BASE=b1afc3e80791ebe54b1034a568112da851f005f0      # the series base
-SERIES=d57e4e79e469316d9e26c20fd6bb5ff3a086dd55    # the series tree g11 reads (BASE + the unit's code fixes)
-CGIF_REF=c8557374ad2e6c079948f0813d37e31638d1c0d1  # cgif_file_fuzzer's released lib, the donor
-CTL_REF=b351f103e888f71ecf6d6eefb16593945e83f7f0   # holds codeptr-controls.sh and its cgif nm texts (tools/startup/)
+BASE=internal                                      # the series base
+SERIES=internal                                    # the series tree g11 reads (BASE + the unit's code fixes)
+CGIF_REF=a6839bb9e433                              # cgif_file_fuzzer's released lib, the donor; theorem-labs/oss-verify-proofs@a6839bb9e433
+CTL_REF=internal                                   # holds codeptr-controls.sh and its cgif nm texts (tools/startup/)
 PIN_B=$PIN_DIR/fuzz_disco.asan-ubsan; PIN_A=$PIN_DIR/fuzz_disco.asan
 TWIN_B=$TWIN_DIR/fuzz_disco.asan-ubsan; TWIN_A=$TWIN_DIR/fuzz_disco.asan
 CGIF_B=$CGIF_BIN/cgif_file_fuzzer.asan-ubsan
@@ -448,8 +448,8 @@ if on g9; then
     CR+=(--pin "$k=$PIN_DIR/fuzz_disco.$b" --twin "$k=$TWIN_DIR/fuzz_disco.$b"
          --cgif-pin "$k=$CGIF_BIN/cgif_file_fuzzer.$b" --cgif-twin "$k=$CGIF_TWIN_DIR/cgif_file_fuzzer.$b")
   done
-  ACC=(--accept 'Reusable/YE34.v:24=DIFFERS:38 -> fixed in b0078622dec (build check pending)'
-       --accept 'Reusable/YE34.v:20=DIFFERS:435 -> fixed in b0078622dec (build check pending)'
+  ACC=(--accept 'Reusable/YE34.v:24=DIFFERS:38 -> fixed in internal (build check pending)'
+       --accept 'Reusable/YE34.v:20=DIFFERS:435 -> fixed in internal (build check pending)'
        --accept "Reusable/YB1t.v:28:0x64c74=MEASURED TRUE:decode table, 30 words inside .text, one word past internal_madvise decodes internal_close's first instruction")
   python3 "$HERE/count_recompute.py" --lib "$LIB" --cgif-lib "$CLIB" --pac "$WORK/g7/pac3-Y.tsv.gz" "${CR[@]}" "${ACC[@]}" \
     --out "$WORK/g9/G9-counts.tsv" > "$WORK/g9/counts.out" 2>&1

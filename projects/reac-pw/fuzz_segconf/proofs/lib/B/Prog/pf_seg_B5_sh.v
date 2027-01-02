@@ -1,15 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip_k.v
-   (origin/ossv/recipes 501c0d516c69, lines 34-234: ajournal_after_write_win and aj_set_shadow_atS, the step of a
+   (lines 34-234: ajournal_after_write_win and aj_set_shadow_atS, the step of a
    call of a shadow-fill entry __asan_set_shadow_XX on the shadow of the caller's own side-stack frame) for
    reac-pw/fuzz_segconf's image A, segment A2 of reac_segconf_parse_file (the image-A A2 segment lane of the image-A G3 walk owner): module paths
    only. The kit has no copy of this step (fuzz_command's PaRt.v is not in segconf's lib), so the segment carries it
    (brief g3-pf-seg.md). aj_stack_free_cls_atS of the same donor file is segment A4's and is not copied here.
    Modified by Theorem Labs, 2026-10 (the B5 segment lane of the image-B G3 walk owner): copied for image B (fuzz_segconf.asan-ubsan,
-   pin c3796c0b38f3) from the image-A G3 walk owner's lib/A/Prog/pf_a2_k.v (commit 385fd095481f), for segment
+   pin c3796c0b38f3) from the image-A G3 walk owner's lib/A/Prog/pf_a2_k.v, for segment
    B5 of reac_segconf_parse_file (the meta_fill_00 / meta_fill_f8 calls on buf's shadow, 0x8824c and 0x88608): module
    paths only (lib.A -> lib.B, the B kit copies of the 44 image-bound kit modules). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,7 +19,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI04.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.

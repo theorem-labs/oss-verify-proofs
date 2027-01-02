@@ -16,8 +16,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v YB13.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YCeg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdAddr CmdPa CmdImg.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdObj CmdBase CmdRo CmdGlob CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdImg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib B.Prog.CmdObj A.Prog.CmdBase B.Prog.CmdRo B.Prog.CmdGlob B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecCells CmdRecRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require PaLibF.
 Import ListNotations.

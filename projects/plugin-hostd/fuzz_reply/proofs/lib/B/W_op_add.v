@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk (image B, fuzz_reply.asan-ubsan) of fuzz_reply's op_add,
    a NEW walk over lib/B/W_listing.v (VERDICT.md (sha256 810ca1df9ca9; internal record): UBSan is trap mode in this pin, so no B body is its A
-   body up to relocation), after lib/A/W_op_add.v (a working branch e412cf890aa), in the form of the cgif walks of
+   body up to relocation), after lib/A/W_op_add.v (a working branch), in the form of the cgif walks of
    proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites) and lib/A/ACbk.v (entry and return). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* op_add () at 0x85194 (image B; 0x84f10 in A; fuzz_reply.c:573-594).  It scans g_s[0..3] for the first source whose
    open flag is 0; if there is none it returns with nothing changed.  Otherwise, for that slot i it calls source_reset
    (the slot is already closed, so the callee's o is None), bumps the global g_nfd, stores the new descriptor
@@ -12,7 +13,7 @@
    Image B against image A (both 0x40-byte frames, the same loop and the same tail up to relocated operands) differs
    only in the g_nfd block after source_reset returns (0x8522c-0x85244, 7 instructions where A has 4 plus a later
    addi): B computes ++g_nfd and 100 + g_nfd with addiw and checks each for int32 overflow, two UBSan trap edges
-   to `unimp` at 0x852d0 (TRAPS-ALL.md (sha256 c90982171c9b; internal record) rows 155-156):
+   to `unimp` at 0x852d0 (a working note, not in this delivery (sha256 c90982171c9b; internal record) rows 155-156):
    - 0x85238 `addiw a3,a1,1; blt a3,a1` (ADDW1);
    - 0x85244 `addiw a0,a1,100; blt a0,a1` (ADDWK).
    The runner decides both, so neither is a branch case and no trap lemma is cited: the seat after source_reset
@@ -20,7 +21,7 @@
    (a3 = n0 + 1, a0 = n0 + 100) and each blt is a same-atom compare against a1 = n0.
    Image B's call graph moves the deepest callee: source_reset (32 + list_free's 48 + list_drop's 64 + ASTACK; B calls
    list_drop where A inlines it) is deeper than relay_add (64 + wake's 64 + ASTACK), so OA_STK is OA_FRAME + SR_STK
-   here (A: OA_FRAME + RA_STK); kit a working branch f5d62e978e3.
+   here (A: OA_FRAME + RA_STK); kit a working branch.
    Plain contract: lib/Prog/op_add_c.v:33-97, without the plain side's runtime-resource terms
    (rt_ok / roomF / runF), which the ASan side states as the allocator's live-state meter MT.
    Section hypotheses: the two internal calls (SR = source_reset, the kit's sr_spec_g with image B's alignment premise
@@ -32,7 +33,7 @@
    lib/B/W_journal_x.v: pb_op_add_x : oa_spec_x, where oa_post_x / oa_spec_x are this file's contract with the ghost
    head set Hp after S (Hp' after S').  pb_op_add (statement unchanged) and pb_op_add_g are corollaries at
    ARx := ARi0 (cgif's AR with Hp = []), PST := [].  The conversion is image A's (lib/A/W_op_add.v, a working branch
-   e684c643cf1 -> 16113e32f61) carried onto image B's walk.  Each allocator site is its caller-context rule at ONE
+   ->) carried onto image B's walk.  Each allocator site is its caller-context rule at ONE
    closed trace fact, one table per allocator entry: op_add hands malloc the empty chain, so malloc's trace is
    [op_add + 0xd4] (HCTX_oa_malloc, table CTX_M); relay_add's realloc has the one-entry trace [relay_add + 144]
    (HCTXRA, table CTX_R). *)
@@ -126,7 +127,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 Variable G : list (Z * Z).
 
-(* The two internal calls are the kit's own contracts (lib/B/W_contract.v of a working branch 67c07b3d6e6):
+(* The two internal calls are the kit's own contracts (lib/B/W_contract.v of a working branch):
    relay_add's ra_spec_g at RG = fr_globals, whose post now carries `apres_kept B W mem W' mem'` (lib/A's op_add
    carried that conjunct in a local oa_ra_spec until W5's post had it), and source_reset's sr_spec_g, whose premise
    `HA mod 8 = 0` is image B's UBSan alignment trap on the argument (0x85aa0-0x85aa4 `andi 7; bnez -> unimp`;
@@ -210,13 +211,13 @@ rom_view SEGS W mem ->
 blocks_bytes S + APARTIAL + ATABLE <= LIVE_MAX ->
 mo_ok MT S oa_cost ->
 SRr SEGS W (cfg_at SEGS pc regs mem md) (oa_post regs ly S W mem md os n0 T es).
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): op_add's allocator calls counted by W_contract_x.MT_rk (source_reset
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): op_add's allocator calls counted by W_contract_x.MT_rk (source_reset
    on no slot, the slot's malloc, relay_add's realloc), and its peak net growth of live P-requests (the table, the
    slot's APARTIAL block) *)
 Definition oa_rk : nat := Z.to_nat (sr_cost MT_rk None + mo_malloc MT_rk APARTIAL + mo_malloc MT_rk ATABLE + mo_free MT_rk).
 Definition oa_peak : (Z -> bool) -> nat := fun P => ((if P ATABLE then 1 else 0) + (if P APARTIAL then 1 else 0))%nat.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): oa_post_x / oa_spec_x (Section x below) at a world relation R, image B's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): oa_post_x / oa_spec_x (Section x below) at a world relation R, image B's
    texts.  Each <name>_xR is <name> with the journal ajournal_gx_x -> ajournal_gx_xR .. R and SRr SEGS -> SRrG SEGS R;
    every other token is the strict text's.  R comes right after ARx (NAMES.md sha256 4a0eb3e6fe06; internal record), so these texts sit in
    their own Section before Section x: oa_spec_xR B MT G PST ARx R RP pc.  At R := wle they are the strict texts
@@ -352,7 +353,7 @@ Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Hypothesis HPST : forall a, in_img SEGS a -> ~ Exists (in_zr a) PST.
 Hypothesis TL : PALib B.
 Hypothesis MLAW : ameter_laws MT.
-(* the room round: the room's budget monotonicity (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) section 0.4, RMM; true at the instance,
+(* the room round: the room's budget monotonicity (a working note, not in this delivery (sha256 767baa12f13c; internal record) section 0.4, RMM; true at the instance,
    whose RM ignores the budget).  op_add's arm with no free slot and its arm with a table (T <> 0) spend less than
    oa_rk *)
 Hypothesis RMM : forall S k k', (k <= k')%nat -> rp_RM RP S k' -> rp_RM RP S k.
@@ -1934,7 +1935,7 @@ psrr_branch_tok RUN BR HS SHOK Bspan.
          intros [HA1 HB1]. apply Hno.
          unfold OA_STK, SR_STK, LF_STK, RA_STK, RA_FRAME, OA_FRAME, ASTACK in *. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): image B's op_add walk at a world relation R, the form of lib/A/W_op_add.v's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): image B's op_add walk at a world relation R, the form of lib/A/W_op_add.v's
    Section wR.  Each <name>_xR below is <name> above with the journal -> ajournal_gx_xR .. R, SRr -> SRrG SEGS R, the
    journal lemmas -> _xR, runs -> paj_run_x_xG / paj_run_to_x_xG with paj_run_tok_xR / paj_run_to_tok_xR, branch ->
    paj_branch_xR, binds -> SRrG_bind SEGS R R_trans, return -> SRr_SRrG (WLE_R), and the three calls -> their R forms:

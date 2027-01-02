@@ -2,10 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/U/Prog/LLVMFuzzerTestOneInput_cg.v, with its module paths changed; 384 of its 407 lines of code are new or changed and 22 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* the crash-free UBSan walk of fuzz_frame's LLVMFuzzerTestOneInput against its SRcf contract, with the callee contracts as Section hypotheses. *)
 (* LLVMFuzzerTestOneInput in fuzz_frame.ubsan, 0x12d48, against LLVMFuzzerTestOneInput_sr_contract_cf
-   (U/Prog/LLVMFuzzerTestOneInput_cfb.v), in the form of libreac/fuzz_decode's lib/U/Prog/LLVMFuzzerTestOneInput_cg.v
-   (bf7779f81ed7). The walk is the one of LLVMFuzzerTestOneInput.v (the same Exec.evt segments, lt_b from there),
+   (U/Prog/LLVMFuzzerTestOneInput_cfb.v), in the form of libreac/fuzz_decode's lib/U/Prog/LLVMFuzzerTestOneInput_cg.v.
+   The walk is the one of LLVMFuzzerTestOneInput.v (the same Exec.evt segments, lt_b from there),
    with SRcf in place of SR: the calls go through the crash-free glue lt_glue_cg.v (malloc_contract_ag,
    free_contract_cf, check_round_trip_contract_cf) and the return at once through LLVMFuzzerTestOneInput_early_cg.v.
    The room of the crash-free allocator: llvm_room_cf gives room_ag for the copy of the input (lf_room_ag) and the
@@ -14,12 +16,11 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec DgnLib.
@@ -27,7 +28,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import memcpy_c m
   check_parse_refusal_c check_parse_fields_c check_round_trip_c check_announce_c CheckStackU
   LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr LLVMFuzzerTestOneInput_early lt_glue
   lt_seg_a lt_seg_b1 lt_seg_b2 lt_seg_c LLVMFuzzerTestOneInput.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import LLVMFuzzerTestOneInput_cfb check_round_trip_ccf
   lt_glue_cg LLVMFuzzerTestOneInput_early_cg.
 Import ListNotations.

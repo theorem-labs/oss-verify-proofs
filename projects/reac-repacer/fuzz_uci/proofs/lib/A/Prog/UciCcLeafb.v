@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_leafb.v (origin/ossv/recipes 88154566652a) for reac-repacer/fuzz_uci's image A: module paths and names changed, the cell rows are this unit's AsanCells rows, and the read-only-image helper is dropped. *)
+(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_leafb.v for reac-repacer/fuzz_uci's image A: module paths and names changed, the cell rows are this unit's AsanCells rows, and the read-only-image helper is dropped. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* UciCcLeafb: the shared leaf-call bridge of the image-A walk of reac-repacer/fuzz_uci, over this unit's segments
    tfibsegs and its record B. A program leaf of this unit is stated in lib/A/Prog/<leaf>_cg.v over the kit
    lib/A/Prog/LeafCgKit.v: its premises are footprint facts about the RAW call memory (Frame.stk, Mem.bytes_at,
@@ -546,7 +549,7 @@ End Blocks.
 (* ------------------------------------------------------------------ *)
 
 Section Journal. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-Context {SK : OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable.YI16.sink_head}.
+Context {SK : OSSVerify.Common.Reusable.YI16.sink_head}.
 Variable B : asyms.
 Hypothesis LAWS : AR_laws segs B.
 (* The leaf kit's call pre and leaf post (LeafCgKit.v:73, :86), at this unit's allocator model, as

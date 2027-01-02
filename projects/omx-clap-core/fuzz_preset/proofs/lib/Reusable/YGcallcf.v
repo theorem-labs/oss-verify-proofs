@@ -18,6 +18,9 @@
    arodata_ok_cf_of_journal and arodata_ok_cf_of_journal_P take YGcfAroBridge.ro_reads_nw_t (a segment inside 2^64
    holds each cf_ro_reads range), as YGcfAroBridge.arodata_ok_cf_of_P does, and their PST premise covers every
    aro_addr_cf address. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: the cf BRIDGE. Each call form of the second allocator instance (YG0dcf.v) IS the generic
    form of YGcallx.v at
      ARx  := fun ly S Hp W mem md => ARcf segs B ly S Hp W mem md,
@@ -29,9 +32,9 @@
    with `xs_placed_cf ly' (snd r)` (YG0dcf.v), so the malloc forms are related at the relation ARcf /\ xs_placed_cf
    (malloc_leaf_cf_xs, an iff), not at plain ARcf.
    The laws: AR_laws_x at ARcf (hl := cf_head) follows from AR_laws_cf alone (AR_laws_x_cf): the one law AR_laws_cf
-   lacks, the extra-area law, is h-mani-a8's YGcfExtra.ARx_extra_law_ok_ARcf (cgif's AR_extra_law_ok, YG0p.v:39, over
-   ARcf); the harness-block shadow law (field 14) is h-mani-a8's YGcfHeadSh.ARx_hshadow_law_cf_ok at cf_head; the
-   tail-granule law (field 15) is h-mani-a8's YGcfTail.amalloc_tail_vis_end_cf; the const cells (field 16) are
+   lacks, the extra-area law, is a Theorem Labs lane's YGcfExtra.ARx_extra_law_ok_ARcf (cgif's AR_extra_law_ok, YG0p.v:39, over
+   ARcf); the harness-block shadow law (field 14) is a Theorem Labs lane's YGcfHeadSh.ARx_hshadow_law_cf_ok at cf_head; the
+   tail-granule law (field 15) is a Theorem Labs lane's YGcfTail.amalloc_tail_vis_end_cf; the const cells (field 16) are
    ARmcf's amc_const (YG0ncf.v); the image law (field 17) is ALedger_cf's alc_img and, for the frames, frame_facts_cf
    with layout_ok's lo_img; the layout law (field 18) is ARmcf's amc_layout; the depot law (field 25) is ARmcf's amc_wf's
    wfc_depot, depot_fits' first conjunct (ARcf_depot_nodup). ARx_owned_low_law is AR_laws_cf's alc_owned_low;
@@ -174,7 +177,7 @@ exact (YGcfHeadSh.ARx_hshadow_law_cf_ok segs B L).
 intros ly S Hp W mem md p n a HAR Hin Ha. exact (YGcfTail.amalloc_tail_vis_end_cf segs B ly S Hp W mem md p n a HAR Hin Ha).
 - (* field 16: the image's const cells, ARmcf's amc_const *)
 intros ly S Hp W mem md (M & _). exact (amc_const _ _ _ _ _ M).
-- (* field 17: ly_img covers every segment (ALedger_cf's alc_img, as FCifaceCf.v:136), and a live fake frame lies
+- (* field 17: ly_img covers every segment (ALedger_cf's alc_img, as FCifaceCf.v:139), and a live fake frame lies
      at or above the image's top: the fake stack is disjoint from ly_img (frame_facts_cf), starts at or above 4096
      and is longer than kImgLo (= fst (ly_img ly), layout_ok's lo_img), so it cannot start below the image's end *)
 intros ly S Hp W mem md HAR. pose proof HAR as (M & LG & _). split.
@@ -187,7 +190,7 @@ exfalso. apply D. exists (Z.max (ly_F ly) (fst (ly_img ly))). unfold in_zr. cbn 
 unfold kImgLo, kFakeStackSize in *. split; [lia | left; lia]. }
 pose proof (Z.mul_nonneg_nonneg cid (2 ^ 20) ltac:(lia) ltac:(lia)) as CN.
 unfold frame_addr, kFakeFramesOff in *. lia.
-- (* field 18: the layout is layout_ok, ARmcf's amc_layout (as FCifaceCf.v:135) *)
+- (* field 18: the layout is layout_ok, ARmcf's amc_layout (as FCifaceCf.v:138) *)
 intros ly S Hp W mem md HAR. exact (amc_layout _ _ _ _ _ (proj1 HAR)).
 - (* field 19: frame_facts_cf's first conjunct *)
 intros ly S Hp W mem md cid pos (M & _) Hin. exact (proj1 (frame_facts_cf B ly S Hp _ cid pos M Hin)).
@@ -454,7 +457,7 @@ exists ly', regs', mem', md'. exact (conj Hc (conj (conj (conj A1 HX) R) (conj H
 exists ly', regs', mem', md'. exact (conj Hc (conj (conj A1 R) (conj Hg (conj Hq (conj He (conj HX (conj HE HR))))))).
 Qed.
 
-(* The free leaf at ARxs, from the cf leaf, xs_placed_cf at the call and free_cf's state frame (h-mani-a8's
+(* The free leaf at ARxs, from the cf leaf, xs_placed_cf at the call and free_cf's state frame (a Theorem Labs lane's
    free_leaf_cf_xs_keep, YGcfXs.v, restated at the leaf's own layout). *)
 Lemma free_leaf_cf_xs : forall ly S Hp W regs mem md ch p n r W' c',
 acall_pre_cf segs B ly S Hp W regs mem md ch -> xs_placed_cf ly S -> free_frame_cf S (snd r) ->

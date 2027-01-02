@@ -2,6 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFj6.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; three lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; slow calls of lia and tauto get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YImgTop.
@@ -264,7 +269,7 @@ pose proof (zone3_intro ly (ly_C ly) 256 IMG ltac:(clear_all; lia) IC (pairwise_
 clear HA HD. split; [exact ZT|]. clear ZT.
 unfold in_high, in_app, zdisjoint, kLowShadowBeg, kHighMemBeg in *. cbn [fst snd] in *. unfold T in *.
 pose proof ASAN_CEIL_range as [CR _].
-split; [clear - IT CR; lia|]. do 4 (split; [clear TS PS ZC; lia|]).
+split; [clear - IT CR; lia|]. do 4 (split; [clear TS PS ZC; (clear - IP HSP; lia)|]).
 split; [exact ZC|]. split; [clear - IC CR; lia|].
 intros a Ha; split; intros Hx; [clear PS | clear TS]; clear ZC; lia.
 Qed.
@@ -301,6 +306,8 @@ first [ apply off_img_high; tac
 | apply off_SB; unfold kStoreBlockSize; tac
 | unfold off_img, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B; unfold TFIB_IMG_LO, YImgTop.IMG_LO_B; unfold TFIB_IMG_END, YImgTop.IMG_TOP_B; tac ].
 Hypothesis Nrange : 0 <= n <= 48.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma K0_facts : RZ = 16 /\ 0 <= n <= 48 /\ 1 <= NPv <= 48 /\ (n = 0 -> NPv = 1) /\ (1 <= n -> NPv = n) /\
 8 <= R8v <= 48 /\ R8v mod 8 = 0 /\ NPv <= R8v /\ n <= R8v /\ 0 <= N8D <= NPv /\ N8D mod 8 = 0 /\ NPv < N8D + 8 /\
 FILv = NPv /\ NDv = R8v + 16 /\ 24 <= NDv <= 64 /\ N8D = NPv / 8 * 8 /\ R8v = (Z.max n 8 + 7) / 8 * 8.
@@ -310,7 +317,7 @@ pose proof (Z.div_mod (Z.max n 8 + 7) 8 ltac:(lia)) as D1. pose proof (Z.mod_pos
 pose proof (Z.div_mod (Z.max n 1) 8 ltac:(lia)) as D2. pose proof (Z.mod_pos_bound (Z.max n 1) 8 ltac:(lia)) as M2.
 assert (A1 : (Z.max n 8 + 7) / 8 * 8 mod 8 = 0) by (apply Z_mod_mult).
 assert (A2 : Z.max n 1 / 8 * 8 mod 8 = 0) by (apply Z_mod_mult).
-repeat split; first [exact A1 | exact A2 | lia].
+repeat split; first [exact A1 | exact A2 | (clear - Nrange; lia)].
 Qed.
 Lemma RZ_num : RZ = 16 /\ RZ / 8 = 2 /\ 0 <= n <= 48 /\ 1 <= NPv <= 48 /\ 8 <= R8v <= 48 /\ NPv <= R8v /\ 0 <= N8D <= NPv /\ NPv < N8D + 8 /\ FILv = NPv.
 Proof. pose proof K0_facts as KF. clear - KF. unfold RZ in *. repeat split; try lia. Qed.
@@ -351,6 +358,8 @@ repeat split; try lia.
 Qed.
 Hypothesis Hcl_def : cl = class_id (R8v + RZ).
 Definition CLk : sv := SAlu ALU_SRL (SOff aR8 47) (SLit 5).
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma CLk_E : forall E : env, (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> zev (rho_of E) CLk = cl.
 Proof.
 intros E HE. pose proof K0_facts as (_ & _ & _ & _ & _ & R6 & _).
@@ -359,16 +368,20 @@ rewrite Hcl_def. unfold class_id, RZ. replace (R8v + 16 <=? 512) with true by (s
 rewrite (zcanon_id (R8v + 47)) by (unfold M64; lia). rewrite (zcanon_id 5) by (unfold M64; lia).
 change (Z.land 5 63) with 5. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 5) with 32.
 replace (R8v + 16 + 31) with (R8v + 47) by lia. apply zcanon_id. unfold M64.
-split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia].
+split; [apply Z.div_pos; (clear - R6; lia) | apply Z.div_lt_upper_bound; (clear - R6; lia)].
 Qed.
 Definition WIN1 (odd : bool) (a : Z) : Prop :=
 (sp0 - ASTACK <= a < sp0 - IFRAME) \/ (sp0 - 64 <= a < sp0) \/ WINT a \/ ((Kv <= a < Kv + 16) \/ (Uv - 16 <= a < Uv)) \/ PBW odd a.
 Lemma WIN1_WIN : forall odd a, WIN1 odd a -> WIN odd a.
 Proof. intros odd a H. unfold WIN1, WIN, IFRAME, ASTACK in *. destruct H as [H|[H|H]]; [left; lia | left; lia | right; exact H]. Qed.
 Lemma WIN_odd : forall a, WIN false a -> WIN true a.
-Proof. intros a H. unfold WIN, PBW in *. destruct H as [H|[H|[H|[H _]]]]; [tauto|tauto|tauto|discriminate]. Qed.
+Proof using DPOST Hcl Hcnt Hjb Hsp Hv Nrange mem0.
+intros a H. unfold WIN, PBW in *. destruct H as [H|[H|[H|[H _]]]];
+[(clear - H; tauto)|(clear - H; tauto)|(clear - H; tauto)|discriminate]. Qed.
 Lemma WIN1_odd : forall a, WIN1 false a -> WIN1 true a.
-Proof. intros a H. unfold WIN1, PBW in *. destruct H as [H|[H|[H|[H|[H _]]]]]; [tauto|tauto|tauto|tauto|discriminate]. Qed.
+Proof using DPOST Hcl Hcnt Hjb Hsp Hv Nrange mem0.
+intros a H. unfold WIN1, PBW in *. destruct H as [H|[H|[H|[H|[H _]]]]];
+[(clear - H; tauto)|(clear - H; tauto)|(clear - H; tauto)|(clear - H; tauto)|discriminate]. Qed.
 Definition WSKEL (odd : bool) : list (option nat * Z * Z) :=
 [(Some 2%nat, - ASTACK, 0); (Some 32%nat, 2768, 2800); (Some 32%nat, t_unwinding, t_unwinding + 1); (Some 32%nat, 2800, 2824);
 (Some 52%nat, 0, 8); (Some 40%nat, 0, 4); (Some 45%nat, 0, 16); (Some 60%nat, -16, 0)] ++ (if odd then [(Some 54%nat, 0, 1)] else []).
@@ -387,6 +400,8 @@ destruct bt as [x|], bu as [y|]; cbn in H1; try discriminate.
 - apply Nat.eqb_eq in H1. subst. lia.
 - lia.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WSKEL_WIN : forall odd (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t (WSKEL odd) ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WIN odd a.
@@ -396,9 +411,10 @@ unfold WSKEL in Hin. apply in_app_iff in Hin as [Hin|Hin].
 - cbn [In] in Hin. unfold WIN, WINT.
 ceil; unfold zone3, kHighMemBeg, ASAN_CEIL, t_cache, t_unwinding, kThreadObjSize, aHAV in *.
 repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => destruct Hin end;
-cbn [fst snd base_val] in Hr; rewrite HE in Hr by lia;
-rewrite ?E2, ?EaT, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by lia;
-unfold sp0 in *; lia.
+cbn [fst snd base_val] in Hr; rewrite HE in Hr by (clear; lia);
+rewrite ?E2, ?EaT, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr
+by (clear - HF CR0 DR; lia);
+unfold sp0 in *; (clear - Hr; lia).
 - destruct odd; [|destruct Hin]. destruct Hin as [<-|[]]. cbn [fst snd base_val] in Hr. rewrite HE in Hr by (clear; cbv; lia).
 rewrite EaPB in Hr. unfold w64 in Hr. unfold kHighMemBeg in DR. rewrite unsigned_lit_small in Hr by lia.
 unfold WIN, PBW. right; right; right. split; [reflexivity | lia].
@@ -412,9 +428,10 @@ unfold WSKEL1 in Hin. apply in_app_iff in Hin as [Hin|Hin].
 - cbn [In] in Hin. unfold WIN1, WINT.
 ceil; unfold zone3, kHighMemBeg, ASAN_CEIL, t_cache, t_unwinding, kThreadObjSize, aHAV, IFRAME in *.
 repeat match type of Hin with _ \/ _ => destruct Hin as [<-|Hin] | False => destruct Hin end;
-cbn [fst snd base_val] in Hr; rewrite HE in Hr by lia;
-rewrite ?E2, ?EaT, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr by lia;
-unfold sp0 in *; lia.
+cbn [fst snd base_val] in Hr; rewrite HE in Hr by (clear; lia);
+rewrite ?E2, ?EaT, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB in Hr; unfold w64 in Hr; rewrite ?unsigned_lit_small in Hr
+by (clear - HF CR0 DR; lia);
+unfold sp0 in *; (clear - Hr; lia).
 - destruct odd; [|destruct Hin]. destruct Hin as [<-|[]]. cbn [fst snd base_val] in Hr. rewrite HE in Hr by (clear; cbv; lia).
 rewrite EaPB in Hr. unfold w64 in Hr. unfold kHighMemBeg in DR. rewrite unsigned_lit_small in Hr by lia.
 unfold WIN1, PBW. right; right; right; right. split; [reflexivity | lia].
@@ -461,6 +478,8 @@ Hypothesis SEED : st_ok tfibsegs E0 SS0K (restrict (w_H W) (mkst regs0 (w64 B_WR
 Lemma all_disjoint_of_forall : forall (E : env) r rs,
 (forall r', In r' rs -> extent_disjoint E r r') -> all_disjoint E r rs.
 Proof. intros E r rs H. induction rs as [|r' rs IH]; cbn; [exact I|]. split; [apply H; left; reflexivity | apply IH; intros x Hx; apply H; right; exact Hx]. Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma kept_of_frame : forall (E : env) (m m1 : word -> option byte) (X : Z -> Prop) r,
 (forall x : word, ~ X (bv_unsigned x) -> m1 x = m x) ->
 (forall a, apresent (w_H W) m a -> apresent (w_H W) m1 a) ->
@@ -493,6 +512,8 @@ pose proof (pairwise_ij _ _ 4 3 _ _ HD eq_refl eq_refl) as NS. pose proof (pairw
 destruct Hsp as (S1 & S2 & S3 & S4). unfold zdisjoint, ASTACK, kNodesBlockSize, kStoreBlockSize in *. cbn [fst snd] in *.
 split; [clear BS; lia | clear NS; lia].
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma DZONE_disj : forall odd a, DZONE a ->
 ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + NPv) /\ ~ (SUv <= a < SUv + N8D / 8) /\ ~ (sp0 - ASTACK <= a < sp0).
 Proof.
@@ -504,9 +525,9 @@ unfold zdisjoint in TNB, TSB, PNB, PSB. cbn [fst snd] in TNB, TSB, PNB, PSB. unf
 pose proof RZ_num as RZN. ceil; unfold zone3, zone3cases, kHighMemBeg, ASAN_CEIL, kHighMemEnd, t_cache, t_unwinding, t_stats, kThreadObjSize, ASTACK, kSpaceSize, kPrimResvSize,
 kNodesBlockSize, kStoreBlockSize, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *. unfold T in *.
 destruct Ha as [Ha|[Ha|Ha]].
-- clear NBhi SBhi TNB TSB PNB PSB NBS SBS HKR HSP. repeat split; lia.
-- clear SBhi TSB PSB SBS F1 F2 F7 F8. repeat split; lia.
-- clear NBhi TNB PNB NBS F1 F2 F7 F8. repeat split; lia.
+- clear NBhi SBhi TNB TSB PNB PSB NBS SBS HKR HSP. repeat split; (clear - Ha DR F1 S1 T7; lia).
+- clear SBhi TSB PSB SBS F1 F2 F7 F8. repeat split; (clear - Ha DR HKR HSP NBhi TNB PNB NBS RZN; lia).
+- clear NBhi TNB PNB NBS F1 F2 F7 F8. repeat split; (clear - Ha DR HKR HSP SBhi TSB PSB SBS RZN; lia).
 Qed.
 Definition RFACTS (lo hi wlo whi : Z) : Prop :=
 (hi <= sp0 - ASTACK \/ sp0 <= lo) /\ 0 <= lo /\ hi <= 2 ^ 64 /\
@@ -528,7 +549,8 @@ intros lo hi wlo whi Hz0 Hz1 Hz2. pose proof derived_ranges as DR. pose proof hi
 pose proof stack_ivs as (DT & _ & _). pose proof blocks_facts as (_ & _ & TNB & TSB & _ & _ & _ & _ & PT).
 pose proof Kv_range as HKR. pose proof (lo_space_in ly LY) as HSP.
 unfold RFACTS, B_STACKSTORE_CELL, B_READ_STAGE_CELL, B_SEG1_PAGE_HI. unfold zdisjoint in TNB, TSB, PT. cbn [fst snd] in TNB, TSB, PT. numconst. unfold T in *.
-clear - Hz0 Hz1 Hz2 DR F1 F2 F3 F4 F5 F6 DT TNB TSB PT HKR HSP. ceil. unfold ASAN_CEIL, zone3cases in *. numconst. lia.
+clear - Hz0 Hz1 Hz2 DR F1 F2 F3 F4 F5 F6 DT TNB TSB PT HKR HSP. ceil. unfold ASAN_CEIL, zone3cases in *. numconst.
+clear - Hz0 Hz1 Hz2 DR F1 DT TNB TSB PT HKR HSP; lia.
 Qed.
 Lemma zone_C : forall lo hi wlo whi,
 ly_C ly <= lo -> hi <= ly_C ly + 256 -> whi <= wlo -> RFACTS lo hi wlo whi.
@@ -537,7 +559,8 @@ intros lo hi wlo whi Hz0 Hz1 Hz2. pose proof derived_ranges as DR. pose proof hi
 pose proof stack_ivs as (_ & _ & DC). pose proof HC_NB as (CNB & CSB). pose proof HCX as (CP & _).
 pose proof Kv_range as HKR. pose proof (lo_space_in ly LY) as HSP.
 unfold RFACTS, B_STACKSTORE_CELL, B_READ_STAGE_CELL, B_SEG1_PAGE_HI. unfold zdisjoint in CNB, CSB, CP. cbn [fst snd] in CNB, CSB, CP. numconst.
-clear - Hz0 Hz1 Hz2 DR F3 F4 F5 F6 F7 F8 DC CNB CSB CP HKR HSP. ceil. unfold ASAN_CEIL, zone3cases in *. numconst. lia.
+clear - Hz0 Hz1 Hz2 DR F3 F4 F5 F6 F7 F8 DC CNB CSB CP HKR HSP. ceil. unfold ASAN_CEIL, zone3cases in *. numconst.
+clear - Hz0 Hz1 Hz2 DR F7 DC CNB CSB CP HKR HSP; lia.
 Qed.
 Lemma zone_K : forall lo hi wlo whi,
 Kv <= lo -> hi <= Kv + RZ -> (whi <= wlo \/ (Kv <= wlo /\ whi <= Kv + RZ)) -> RFACTS lo hi wlo whi.
@@ -546,7 +569,8 @@ intros lo hi wlo whi Hz0 Hz1 Hz2. pose proof derived_ranges as DR. pose proof hi
 pose proof stack_ivs as (_ & DP & _). pose proof blocks_facts as (_ & _ & _ & _ & PNB & PSB & _).
 pose proof Kv_range as HKR. pose proof (lo_space_in ly LY) as HSP.
 unfold RFACTS, B_STACKSTORE_CELL, B_READ_STAGE_CELL, B_SEG1_PAGE_HI. unfold zdisjoint in PNB, PSB. cbn [fst snd] in PNB, PSB. numconst.
-clear - Hz0 Hz1 Hz2 DR F3 F4 F5 F6 DP PNB PSB HKR HSP. ceil. unfold ASAN_CEIL, zone3cases in *. numconst. lia.
+clear - Hz0 Hz1 Hz2 DR F3 F4 F5 F6 DP PNB PSB HKR HSP. ceil. unfold ASAN_CEIL, zone3cases in *. numconst.
+clear - Hz0 Hz1 Hz2 DR DP PNB PSB HKR HSP; lia.
 Qed.
 Lemma zone_SH : forall lo hi wlo whi,
 0x2008fff7000 <= lo -> hi <= kHighMemBeg -> hi <= SUv -> (whi <= wlo \/ (lo <= wlo /\ whi <= hi)) ->
@@ -572,15 +596,19 @@ destruct r as [bs lo hi wlo whi cs]. unfold skel in Hin. cbn [YP09.r_base YP09.r
 let sk := eval vm_compute in SKEL_TAIL in change SKEL_TAIL with sk in Hin. cbn [In] in Hin.
 repeat match type of Hin with _ \/ _ => destruct Hin as [Hin|Hin]; [injection Hin as <- <- <- <- <-|] | False => destruct Hin end.
 all: cbn [base_val].
-all: rewrite ?HE by (clear - HE; cbv; lia); rewrite ?E2, ?EaT, ?EaC, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB, ?EaPV; unfold w64;
-rewrite ?unsigned_lit_small by (clear - DR F1 F2 F3 F4 F5 F6 F7 F8; numconst; unfold T in *; lia).
+all: rewrite ?HE by (clear - HE; cbv; (clear; lia)); rewrite ?E2, ?EaT, ?EaC, ?EaP, ?EaK, ?EaU, ?EaSK, ?EaSSLOT, ?EaPB,
+?EaPV; unfold w64;
+rewrite ?unsigned_lit_small by (clear - DR F1 F2 F3 F4 F5 F6 F7 F8; numconst; unfold T in *;
+(clear - F7 CR0 F1 DR; lia)).
 all: lazymatch goal with |- (?b + ?hi' <= ?s \/ ?s' <= ?b' + ?lo') /\ ?B /\ ?C /\ (?whi' <= ?wlo' \/ ?D) /\ ?R =>
-enough (RF : (b + hi' <= s \/ s' <= b' + lo') /\ B /\ C /\ (b + whi' <= b + wlo' \/ D) /\ R) by (clear - RF; destruct RF as (X1 & X2 & X3 & X4 & X5); refine (conj X1 (conj X2 (conj X3 (conj _ X5)))); clear - X4; unfold TFIB_IMG_LO, TFIB_IMG_END, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; lia) end.
+enough (RF : (b + hi' <= s \/ s' <= b' + lo') /\ B /\ C /\ (b + whi' <= b + wlo' \/ D) /\ R) by
+(clear - RF; destruct RF as (X1 & X2 & X3 & X4 & X5); refine (conj X1 (conj X2 (conj X3 (conj _ X5)))); clear - X4;
+unfold TFIB_IMG_LO, TFIB_IMG_END, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; (clear - X4; lia)) end.
 all: first [ apply zone_lit; clear - DR; numconst; unfold TFIB_TSD, TFIB_TP, B_PTHREAD_TSD_MAIN_CELL, B_BUILTIN_TLS_OFF_C8_CELL; lia
 | apply zone_SH; clear - DR; numconst; lia
 | apply zone_K; clear - DR; numconst; lia
 | apply zone_T; clear - DR F1 F2; numconst; unfold T in *; lia
-| apply zone_C; clear - DR F7 F8; numconst; lia ].
+| apply zone_C; clear - DR F7 F8; numconst; (clear; lia) ].
 Qed.
 Definition at_ST (ss : sstate) (W' : world tfibsegs) (c' : config) : Prop :=
 W' = W /\ exists ms mat (E' : env),
@@ -660,7 +688,7 @@ getr regs' 10 = Z_to_bv 64 d ->
 (forall x : word, d <= bv_unsigned x < d + len -> mem' x = Some (Z_to_bv 8 (bv_unsigned (getr (ms_regs ms) 11) mod 256))) ->
 SRr tfibsegs W (mkCfg (mkst regs' (Z_to_bv 64 retpc) mem' (seg_rom tfibsegs)) (with_vm_backing (m_vm_lazy md) mat' md)) Q) ->
 SRr tfibsegs W (mkCfg ms md) Q.
-Proof.
+Proof using DPOST Hcl Hcnt Hjb Hsp Hv Nrange SB T mem0.
 intros k E ss ms md d len retpc Q HS Hrv Hpc Hat Hnc H10 H12 H1 Hlen Hd Hdl Hrpc Hrpc' Hpres Hext Hext64 Hwin HK.
 pose proof Hwx_tfa as Hwx.
 pose proof (st_ok_restrict_mkst tfibsegs (w_H W) E _ _ HS Hrv) as Hshape. rewrite Hpc in Hshape. rewrite Hshape.
@@ -700,7 +728,7 @@ apply (st_ok_after_stretch tfibsegs k E ss (restrict (w_H W) ms) regs' m1 (ss_me
 | exact (proj1 (st_ok_mem_ok tfibsegs E ss _ HS)) | exact Hnc | exact Hm' | apply submem_refl | reflexivity | reflexivity | | ].
 + intros r Hr. cbn [ms_regs restrict]. apply reg_in_false in Hr. cbn [In] in Hr.
 destruct (base.decide (r = 10%bv)) as [->|N10]; [rewrite H10', H10; reflexivity|].
-apply Hfr; intros ->; apply Hr; tauto.
+apply Hfr; intros ->; apply Hr; (clear; tauto).
 + apply Forall_forall. intros r Hr. cbn [ms_mem restrict]. fold mr. split.
 * intros a Ha. unfold mbyte. rewrite (FR1 (Z_to_bv 64 a)); [reflexivity|].
 rewrite unsigned_lit_small by (exact (Hext64 r a Hr Ha)). destruct (Hext r Hr) as [X|[X|X]]; lia.

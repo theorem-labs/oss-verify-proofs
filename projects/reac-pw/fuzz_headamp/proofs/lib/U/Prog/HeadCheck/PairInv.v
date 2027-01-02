@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** The invariant of expect_of's pair loop (fuzz_headamp.c:119-155) in the UBSan LLVMFuzzerTestOneInput, at its head
     0x14268, and the statement [loop_stmt] that joins the head of expect_of (memset, the tests, the constants,
     0x14198 -> 0x14268) to the loop: from the head with no cell, no key and no refusal, every path reaches the store of
@@ -10,7 +12,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame FP.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Layout Accessors Nearest Headamp.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require Import HeadBytes.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.HeadCheck Require Import PairFacts.

@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, lane CRT: the ASan contract of check_round_trip (fs.asan 0x81a9c, 667 insns; fuzz_state.c:278-314
    with round_trip_document fs.c:229-264 inlined), in the donor's per-function form through S0's wrappers
    (lib/A/FSH_Gen.v afn_preU / apost_baseU, lib/A/FSH_Base.v fpreU and the fs numerals). The meaning of every value
@@ -5,7 +9,7 @@
    lib/Prog/check_round_trip_stages_b.v; that plain proof is also the control-flow template for the walk.
    Statements only: nothing here is proved. Lane table: (internal path) row CRT.
    Ported from (form only; the content is new, from the released contract above): a Theorem Labs lane
-   proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Fn.v check_round_trip_spec (a working branch e48bf3cce32), in the
+   proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Fn.v check_round_trip_spec (a working branch), in the
    U form of FSH_Fn_FORM.md section 1. A new file: no licence lines (internal). rule 24: no function proved.
 
    U form throughout (a Theorem Labs lane, 20:42Z): fuzz_malloc poisons a 16-byte head per block, so every program function
@@ -36,8 +40,8 @@ Variable B : asyms.
    what it needs as Section hypotheses. They are listed with their owners and call sites in this lane's
    (internal), and they go into the lane table's "Named hypotheses" rows when the walk lands.
 
-   No call context. The spec once took a CTX list and the premise `In (raZ regs :: spine ch) CTX`; both are DROPPED
-   (stream owner 05:05Z): their only use was to feed the CTX premises of crt's callees, all of which chain down to an
+   No call context. The spec once took a CTX list and the premise `In (raZ regs :: spine ch) CTX`; both are DROPPED:
+   their only use was to feed the CTX premises of crt's callees, all of which chain down to an
    allocator call, and every one of those callee specs dropped its CTX in the same S0 commit. The allocator calls rely
    on C5's `In (call_trace ..) (as_universe B) \/ st_nev S < EV_MAX` instead. MEASURED for the record: check_round_trip
    has exactly ONE call site in the binary, in LLVMFuzzerTestOneInput at 0x810d8 (return address 0x810dc). *)
@@ -47,7 +51,7 @@ Variable B : asyms.
    The run, in order (MEASURED, every `jal` of 0x81a9c..0x82504): the class-3 frame; encode; malloc want and malloc
    same; decode; five pj_string and six pj_set building the document; pj_write; pj_parse; pj_get and pj_get_str; a
    second decode; two bcmp; then four fuzz_free, two pj_free and two free. 36 allocations and 36 frees, with at most
-   two reallocs inside pj_write's growth: EV_check_round_trip = 2 * 36 + 3 * 2 (FSH_Gen.v:57).
+   two reallocs inside pj_write's growth: EV_check_round_trip = 2 * 36 + 3 * 2 (FSH_Gen.v:61).
    The document is fixed by the harness, so the released crt_doc_ok (check_round_trip_stages_b.v:188-196) gives what
    pj_write and pj_parse need of it: pj_wf, depth <= 2, a 15-entry allocation trace, each entry + 16 <= CRT_SIZE,
    |wdoc| + 1 < 2^22 and dec_size (b64_enc bs) + 16 <= CRT_SIZE. depth <= 2 is why the live fake frames stay inside

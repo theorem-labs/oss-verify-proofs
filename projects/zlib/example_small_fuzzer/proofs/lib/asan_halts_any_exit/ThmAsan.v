@@ -1,0 +1,50 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
+
+From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.World Require Import Tgt_example_small_fuzzer_asan.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.World Require Import Src_zlib_example_small_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import RT_iface RT_state RT_rep RT_malcore_stmt RT_refillstmt RT_sys_stmt RT_sys_fixed
+  RT_sys_grant RT_sys_madvise RT_sys_munmap RT_refill RT_contracts RT_malsec RT_freestmt RT_drain_ldefs RT_drain_istmt RT_drain_fin
+  RT_freeFin RT_dsec RT_io I_iodefs TopA_io Zlib_iface Zh_needs Zh_closed N_calz N_needs TopA_cert TopA_final RT_xfacts Zlib_closedA.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require Import ProofBase TopLevelA.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Rnd Zlib_iface Zlib_closed Impl_closed.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Spec Require ProgNoEnomem.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ThmAsan () := "C99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A<Zlib_closedA?zlib_closedA_ofC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A6RT_rep3RTAc89OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit7ThmAsan3RCAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A9RT_xfacts>rta_art_xfactsC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A:TopA_final9base_asanC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A<Zlib_closedA2RAc89OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit7ThmAsan?zlib_okA_closedc89OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit7ThmAsan5IMPLPC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8RT_iface8rc_factsC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A7TopA_io7rta_drvC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A6N_calz>rta_calloc_secC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A7N_needs9zh_needsAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A9TopA_cert8s3s_A_rcC89OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit9TopLevelAAerror_free_of_S3sC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A9Zh_closed@fuzz_one_of_zlibC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8I_iodefs8OUT_repAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8I_iodefs8ERR_repAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8I_iodefs6IO_FPAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8I_iodefs8OUT_locAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8I_iodefs8ERR_locAC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A8I_iodefs7IO_imgAC79OSSVerify4zlibDexample_small_fuzzer6images4Asan1M?loaded_segmentsC79OSSVerify4zlibDexample_small_fuzzer6images4Asan1M7init_pcC79OSSVerify4zlibDexample_small_fuzzer6images4Asan1M5phdrsC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit4Spec<ProgNoEnomem@prog_no_enomem_PC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A5RT_io6rta_ioC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A<RT_sys_grant=grant_node_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A<RT_sys_fixedCfixed_commit_pab_okC99OSSVerify6Proofs4zlibDexample_small_fuzzer3libCasan_halts_any_exit1A:TopA_final:halts_asan".
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.FO Require FOCore.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Definition IMPLP : impl_P_stmt :=
+  P.Impl_closed.impl_P_of_zlib (fun CE => @P.Zlib_closed.zR CE) P.Zlib_closed.zlib_closed_all.
+
+Definition RCA : rt_contracts RTA :=
+  rta_contracts (refill_ok fixed_commit_ok) (mal_core_sec grant_node_ok fixed_commit_pab_ok)
+                (rta_free (drain_ok fixed_commit_ok ((fun MN AN p HOK => item_sec_ok p MN AN HOK) munmap_ok madvise_ok)) fixed_commit_ok).
+
+Lemma zlib_okA_closed : zlib_okA RTA RA.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;3g0000j30Tg001Tg002fg004730o"). Qed.
+
+Theorem base_asan_budgets :
+  strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
+    (mkImage Src_zlib_example_small_fuzzer_repro.M.loaded_segments Src_zlib_example_small_fuzzer_repro.M.init_pc Src_zlib_example_small_fuzzer_repro.M.phdrs)
+    (mkImage Tgt_example_small_fuzzer_asan.M.loaded_segments Tgt_example_small_fuzzer_asan.M.init_pc Tgt_example_small_fuzzer_asan.M.phdrs).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;3g005Wj30Tg0073g008Jg009g30o"). Qed.
+
+Theorem base_asan :
+  strong_universal_error_free_T_scfg FOCore.alloc_forced_cfg
+    (mkImage Src_zlib_example_small_fuzzer_repro.M.loaded_segments Src_zlib_example_small_fuzzer_repro.M.init_pc Src_zlib_example_small_fuzzer_repro.M.phdrs)
+    (mkImage Tgt_example_small_fuzzer_asan.M.loaded_segments Tgt_example_small_fuzzer_asan.M.init_pc Tgt_example_small_fuzzer_asan.M.phdrs).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;2p;3p;6p;<g00;:j27Tg00<Sj26Tg00=jj20Tg00?Gj31Tg00@`j22Tg00B:j63Tg00C[l<4Tg001TR0g00E=g00FVg00Gog0073g002fR1f1g00IFg00J_g00L8g008Jf0M<4p=5g00MPg00NTg00OPg009gg00PJ1701g00R2R0'6g00SFg00Th'09110'5,21E3o"). Qed.
+
+Theorem halts_asan :
+  halts_allowed_T_scfg FOCore.alloc_forced_cfg AnyExit.codes
+    (mkImage Tgt_example_small_fuzzer_asan.M.loaded_segments Tgt_example_small_fuzzer_asan.M.init_pc Tgt_example_small_fuzzer_asan.M.phdrs).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;2g00VPj20Tg0073g008J'0o"). Qed.

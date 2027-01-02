@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -15,7 +17,7 @@ From LinuxProcessSemantics.Riscv Require Fpu.
 Module SF_Class.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps.
 Import LinuxProcessSemantics.Riscv.Fpu.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -279,7 +281,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec Require FmtFpDig.
 Module SF_ClassMul.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 SF_Class.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 SF_Class.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Open Scope Z_scope.
@@ -764,7 +766,7 @@ End SF_ClassMul.
 Module SF_ClassAdd.
 (* [comment removed for export] *)
 Import Stdlib.ZArith.ZArith Stdlib.Bool.Bool Stdlib.Lists.List Stdlib.micromega.Lia.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 SF_Class SF_ClassMul.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.SoftFloatProps OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.SoftFloatProps2 OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.CJ.Spec.FmtFpDig.SoftFloatProps3 SF_Class SF_ClassMul.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Open Scope Z_scope.

@@ -1,9 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf3.v at 25e3d17bdb50, with its module paths changed, names TfibSyms -> GrantSyms; the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf3.v at theorem-labs/oss-verify-proofs@6b32741d849a, with its module paths changed, names TfibSyms -> GrantSyms; the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan). *)
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; primary-region offset bounds use kFreeArrayOffset instead of 2 ^ 31. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFf3.v at 25e3d17bdb50 (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms; the statement of HIGH (the NB / SB zones as KnBlockExt.nb_ext / sb_ext) and the empty-depot proof steps (KnBlockExt and the two cases of st_depot) taken from proofs/libreac/fuzz_knock/lib/A/AFf3.v at 88154566652a; the start-up zero-shadow case checks every range of Tfib_zero_shadow by one computed forallb instead of a case split over its ranges. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFf3.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms; the statement of HIGH (the NB / SB zones as KnBlockExt.nb_ext / sb_ext) and the empty-depot proof steps (KnBlockExt and the two cases of st_depot) taken from proofs/libreac/fuzz_knock/lib/A/AFf3.v; the start-up zero-shadow case checks every range of Tfib_zero_shadow by one computed forallb instead of a case split over its ranges. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From Stdlib Require Import Sorting.Permutation.
@@ -521,7 +526,8 @@ Lemma depot' : depot_ok B ly rd' X1.
 Proof.
 pose proof (am_depot B ly X rd M) as DOK. pose proof (aso_cells _ (am_syms _ _ _ _ M)) as AC. pose proof HIGH as HI.
 revert DOK. unfold depot_ok, depot_ids, depot_traces. rewrite X1_depot. destruct (st_depot X) as [|t0 ts] eqn:EDp; intros DOK.
-(* before the first Put no chunk is live (am_alloc_depot, the last conjunct of depot_ok's pre-Put branch, YG0n.v:212), but k is one: the branch is void. *)
+(* before the first Put no chunk is live (am_alloc_depot, the last conjunct of depot_ok's pre-Put branch, YG0n.v:217),
+   but k is one: the branch is void. *)
 { destruct DOK as (_ & _ & _ & D3). exfalso. exact (D3 (ex_intro _ k Hk) eq_refl). }
 destruct DOK as (HNB0 & HSB0 & heads & links & D1 & D2 & D3). split; [exact HNB0|]. split; [exact HSB0|].
 exists heads, links. split; [|split; [|exact D3]].
@@ -531,7 +537,8 @@ apply ok_low. unfold d_tab_words, kLowMemEnd, kHighShadowBeg in *. tbnum. lia.
 assert (NB : Z.of_nat (length (st_depot X)) <= 4096).
 { pose proof (wf_depot _ _ _ _ _ WF) as [ND INC]. pose proof (NoDup_incl_length ND INC). destruct (am_universe B ly X rd M) as (U1 & _). unfold DEPOT_MAX in U1. lia. }
 rewrite EDp in NB.
-(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:213), so position 4 of static_extents (nb_ext) is its extent. *)
+(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:218), so position 4 of static_extents (nb_ext) is
+   its extent. *)
 assert (NBX : nth_error (static_extents ly) 4 = Some (ly_NB ly, kNodesBlockSize)) by (rewrite <- (nb_ext_set ly HNB0); exact (nb_ext_nth_st ly)).
 assert (OKN : forall kk, 0 <= kk < 16 -> ok (ly_NB ly + 16 * id + kk)).
 { intros kk Hkk. apply (ok_static 4 _ _ NBX ltac:(lia) ltac:(lia) ltac:(lia)). cbn [fst snd]. unfold kNodesBlockSize. lia. }

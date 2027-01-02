@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -10,8 +12,8 @@ From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Lib Require Import Tac Arr
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Spec Require Import Prelim SjModel.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Sj Require Import SjTape SjTapeList SjTapeTile.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.P Require Import Str_tac Sj_h_arith Sj_stage1_kit Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.A Require Import Layout Shadow RT_iface RT_iface2 RT_iface3 D_defs D_kit D_clx D_rlkit D_libiface I_lkit Sj_rtf Sj_akit Sj_acps Sj_hkit
-     Sj_num_akit Atp_defsA Atp_kitA Pj_rtkA Pj_lftoi1A Pj_defsA Pj_os_defsA El_defsA El_os_defsA El_ins_ifaceA.
+From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib Require Import A.Layout A.Shadow A.RT_iface A.RT_iface2 A.RT_iface3 A.D_defs A.D_kit A.D_clx A.D_rlkit A.D_libiface A.I_lkit A.Sj_rtf A.Sj_akit A.Sj_acps A.Sj_hkit
+     A.Sj_num_akit A.Atp_defsA A.Atp_kitA A.Pj_rtkA B.Pj_lftoi1A A.Pj_defsA A.Pj_os_defsA A.El_defsA A.El_os_defsA A.El_ins_ifaceA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
@@ -50,7 +52,7 @@ Notation g_FS G := (fs_size (g_ffk G)).
 
 Record gctx_ok (G : gctx) : Prop := mkGok {
   go_q : g_q G mod 32 = 0 /\ 0 <= g_fsz G /\ g_usp G + 16 <= USTACK_TOP /\ g_lo G + 12800 + RT_STACK <= g_q G;
-  go_lo : 0x7fff7f800000 <= g_lo G /\ g_sp0 G - STACK_WIN <= g_lo G;
+  go_lo : 0x7fff7f800000 <= g_lo G /\ g_sp0 G - STACK_SPAN <= g_lo G;
   go_sp0 : SEGTOP_A + STACK_WIN <= g_sp0 G <= USTACK_TOP /\ 0x7fff80000000 <= g_sp0 G;
   go_F : 0 < g_F G /\ g_F G mod 64 = 0 /\ SEGTOP_A <= g_F G /\ g_F G + 512 <= g_lo G /\ In (g_F G, 3%nat) (g_rfr G)
          /\ (g_F G + 512 <= shad (g_F G) \/ shad (g_F G) + 64 <= g_F G) /\ shad (g_F G) + 65 <= g_lo G
@@ -317,7 +319,7 @@ Section G.
 
   Lemma GINVA_callctx : forall FL W FP fcs k Σ m, GINVA G FL W FP fcs k Σ m ->
     In (g_F G, 3%nat) (rt_frames RT Σ) /\ g_F G <= g_OS G /\ g_OS G + 288 <= g_F G + fs_size 3 - 8 /\ g_OS G mod 16 = 0
-    /\ os_hullA m (g_OS G) /\ rt_sp0 RT Σ - STACK_WIN <= g_lo G /\ g_q G + 16 <= USTACK_TOP /\ g_q G mod 16 = 0 /\ g_q G mod 32 = 0
+    /\ os_hullA m (g_OS G) /\ rt_sp0 RT Σ - STACK_SPAN <= g_lo G /\ g_q G + 16 <= USTACK_TOP /\ g_q G mod 16 = 0 /\ g_q G mod 32 = 0
     /\ Z.of_nat (length (rt_frames RT Σ)) = Z.of_nat (length (g_rfr G)) + 1.
   Proof using AF GOK.
     intros FL W FP fcs k Σ m (HA & MI & FRS & LV & SP0 & CR & ST & (fill & OX & FOK) & SHO & TPL & LB & (FR & FSZ) & WF1 & WF2 & REL).
@@ -509,7 +511,7 @@ Definition KLOOPA (D : dctx) (K : config -> Prop) (j c : Z) : Prop :=
 Lemma gctx_ok_intro : forall G Σ m,
   ART RT Σ m -> rt_frames RT Σ = g_fr G -> rt_live RT Σ = g_L G -> rt_sp0 RT Σ = g_sp0 G ->
   g_q G mod 32 = 0 -> 0 <= g_fsz G -> g_usp G + 16 <= USTACK_TOP -> g_lo G + 12800 + RT_STACK <= g_q G ->
-  0x7fff7f800000 <= g_lo G -> g_sp0 G - STACK_WIN <= g_lo G ->
+  0x7fff7f800000 <= g_lo G -> g_sp0 G - STACK_SPAN <= g_lo G ->
   In (g_F G, 3%nat) (g_rfr G) -> (g_ffk G = 0%nat \/ g_ffk G = 1%nat) ->
   gctx_ok G.
 Proof using AF.

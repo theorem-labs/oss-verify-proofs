@@ -1,9 +1,11 @@
 """What no file a release keeps may disclose, and the search for it.
 
 A release leaves out what facts.hold holds back: a project held whole (by a finding, or `release: private`), the
-statements open findings of an enrolled project hold back, and every finding that holds its project back.  No file the
-release keeps may name any of them or carry a holding finding's evidence, whole or in part.  `needles` builds what to
-look for, `found` judges one file and `search` judges every file the cut keeps or writes.
+statements open findings of an enrolled project hold back, each fuzz target a project's private_harnesses holds, and
+every finding that holds its project back.  No file the release keeps may name any of them (but a fuzz target a public
+release carried before its project's hold, below), name this internal repository, or carry a holding finding's
+evidence, whole or in part.  `needles` builds what to look for, `found` judges one file and `search` judges every file
+the cut keeps or writes.
 
 What it catches is a closed list (frozen on 2026-10-26: findings never
 ship, a held project is removed or cut to a held page, and every release pull request is reviewed, so this check is a
@@ -64,23 +66,49 @@ driver's header, its bytes and byte windows, its SHA-256, the windows of its hex
 payload, whole (from PAYLOAD_MIN characters) and in windows.  A digest, recorded or computed, counts by its name and the
 windows of its hex.
 
-Names (slugs, patch file names, digests, held fuzz targets and statements, and a held project's own recipe: its SHA-256,
-its file name and, when no kept fact names it, its release tag) count only at a name boundary, in the
-file's path and text with escapes decoded, case folded, every dash read as `_`, each path resolved, and each line break
-and each blank beside a `/` deleted.  A name followed by a source or header suffix (`openssl/x509.h`) is a file name.
+Names (slugs, patch file names, digests, held fuzz targets and statements, a held project's own recipe: its SHA-256,
+its file name and, when no kept fact names it, its release tag; and the name of this internal repository) count only at
+a name boundary, in the file's path and text with escapes decoded, case folded, every dash read as `_`, each path
+resolved, and each line break and each blank beside a `/` deleted.  A name followed by a source or header suffix
+(`openssl/x509.h`) is a file name.  A fuzz target of private_harnesses also counts by the rule of held_match, its three
+forms, in the file's path and in each reading of its bytes as they are.
+
+A fuzz target of a project held whole is no name when a public release carried it before the hold began, and so is
+each statement of it that a public release carried then: what went public before a hold stays public (Sami's answer
+of 2026-11-16 in Dispatch, OSSV-142/ask/90784d37-7d8c-4b54-96a0-8ebc51e06852, "Keep them public", which #2769 put
+in the release gate's R8).  The tree records no release's contents, so a reviewed record says which those are:
+PUBLIC_BEFORE_HOLD (public_before_hold reads it, from the tree root needles is given: tree.path), a unit row
+<project>/<harness> for each such fuzz target and a statement row <project>/<harness>/<statement> for each such
+statement of it, each with the first public release that carried it and the pull request whose merge began the hold.
+It lives in tools/publish/, beside withheld.yaml: keys.NOT_THE_CHECKER leaves that directory out of every key, so a
+row re-keys no unit, and `oft release-tree` removes it from every release after reading it.  The hold's pull request
+adds the rows of its project, and pr.yml's public_rows job checks each row against the public repository's release (a
+statement row against the statements of its harness.yaml there) and against the hold's merge into main
+(tools/oft/tests/public_before_hold_rows.py).  A fuzz target with a unit row, of a project held whole, is no name,
+as <project>/<harness> and as its Rocq module; each statement of it the facts hold that has no statement row (one
+written during the hold) gets back the needles of a held statement, which those two names covered: its id, its paths
+in the per-project layout, its Rocq names, <harness>/<statement> and, in a file about its fuzz target, its short
+names.  A stated limit: a statement a public release carried before the hold that a held bug later shows false has a
+row and is no name, since the bug changes its status, not its name (its finding's names and evidence stay needles);
+and a statement name the facts do not hold has no needle once its fuzz target's names are no needles.  Every other
+needle stays: a fuzz target with no unit row (one enrolled after the hold, or an OSS-Fuzz harness the project never
+enrolled, or one with no facts), a fuzz target that private_harnesses holds, with a unit row or not (a held fuzz
+target fails closed: Dispatch issue OSSV-377, R4), the held project's own recipe, each holding finding's names and
+evidence, each held statement, and the name of this internal repository.  A record that is not there (a release's own
+tree, which keeps no tools/publish/), cannot be read, or holds a line that is no row or a row that does not fit the
+others (public_before_hold) keeps every needle.
 """
 import codecs
 import collections
 import hashlib
 import html.entities
 import os
-import posixpath
 import re
 import stat
 import unicodedata
 import urllib.parse
 
-from . import facts, lint, names, paths, urls
+from . import names, paths, schema, urls   # lint and facts only where they are used: a scan of the proofs reads neither
 
 # the shortest run of long characters that counts as a copy of evidence
 WINDOW = 32
@@ -98,6 +126,18 @@ EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 # where a fuzz target's own files live: a file under one of these may name a statement of it without its project (its
 # proofs, counterexamples and findings are under projects/ in the per-project layout)
 UNIT_DIRS = ("projects", "proofs", "counterexamples")
+# the reviewed record of the fuzz targets, and of their statements, that a public release carried before their
+# project's hold began (module docstring)
+PUBLIC_BEFORE_HOLD = "tools/publish/public-before-hold.tsv"
+# a row of it: <project>/<harness> (a unit row) or <project>/<harness>/<statement> (a statement row), the first public
+# release that carried it, and the hold's pull request.  No name of the three may hold a `/`, so the two kinds of row
+# differ by their count of slashes
+PUBLIC_ROW = re.compile(r"(%s)/(%s)(?:/(%s))?\t(v(\d{4})\.([1-9]|1[0-2])\.(\d+))\t#([1-9][0-9]*)"
+                        % (schema.SCALARS["project-name"], schema.SCALARS["harness-name"],
+                           schema.SCALARS["statement-name"]))
+# a record of the rows of PUBLIC_BEFORE_HOLD: units {(project, harness): (release, hold)} and statements
+# {(project, harness, statement): (release, hold)}, each hold a pull request number
+Record = collections.namedtuple("Record", "units statements")
 # what every counterexample note and finding summary writes about a run: build names, outcomes, articles, connectives
 # and numbers.  A window made only of these words says what the statements already say (`the plain and ubsan builds
 # exit 0, the control ...` is in public counterexample notes), so it is no evidence; a window with one other word is.
@@ -115,12 +155,13 @@ OUTCOME_WORDS = frozenset("""
 Name = collections.namedtuple("Name", "text label relative scope")
 Exact = collections.namedtuple("Exact", "data label")
 # names: [Name]; exact: [Exact]; windows: {long window: {label}}; whole: {(punctuation-form unit, its plain form):
-# {label}}; byte_windows: {WINDOW-byte run: {label}}.  needles() completes them (_complete): whole becomes
+# {label}}; byte_windows: {WINDOW-byte run: {label}}; held: {held entry <project>/<harness>: label}, which `found`
+# reads by the rule of held_match, not as a name.  needles() completes them (_complete): whole becomes
 # [(unit, plain, its long form, {label})], grams and byte_grams index the windows by their _GRAM-long runs, which
 # `found` probes every _STRIDE positions before it looks a window up (so every WINDOW-long copy is found), and
 # nul_digit says whether an input holds a NUL before an octal digit, the one byte pair YAML's writer and a C reader
 # spell otherwise
-Needles = collections.namedtuple("Needles", "names exact windows whole byte_windows grams byte_grams nul_digit")
+Needles = collections.namedtuple("Needles", "names exact windows whole byte_windows grams byte_grams nul_digit held")
 _GRAM = 16
 _STRIDE = WINDOW - _GRAM + 1
 
@@ -182,7 +223,6 @@ _STRING_GLUE = re.compile(r"[\"'][ \t]*\r?\n\s*[bBuUlLrR]?[\"']")
 _WRAP_SLASH = re.compile(r"(?<!\s)\s+(?=/)|(?<=/)\s+")
 _WORD = re.compile(r"[^\W_]+")
 _HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
-_STEPPED = re.compile(r"(?<![^\s()\[\]<>\"'`])[^\s()\[\]<>\"'`]*?(?://|/\.|\./)[^\s()\[\]<>\"'`]*")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -456,6 +496,39 @@ def _merge(into, windows):
         into.setdefault(window, set()).update(labels)
 
 
+def needles_json(needles):
+    """needles as a value of JSON: bytes as Latin-1, a label by its place in `labels`, and no probe index."""
+    labels = sorted({n.label for n in needles.names} | {e.label for e in needles.exact} | set(needles.held.values())
+                    | set().union(*needles.windows.values(), *needles.byte_windows.values(),
+                                  *(labels for *_, labels in needles.whole)))
+    at = {label: i for i, label in enumerate(labels)}
+
+    def places(some):
+        return sorted(at[label] for label in some)
+    return {"labels": labels, "names": [[n.text, at[n.label], n.relative, n.scope] for n in needles.names],
+            "exact": [[e.data.decode("latin-1"), at[e.label]] for e in needles.exact],
+            "windows": {w: places(some) for w, some in needles.windows.items()},
+            "whole": [[unit, plain, places(some)] for unit, plain, _long_form, some in needles.whole],
+            "byte_windows": {w.decode("latin-1"): places(some) for w, some in needles.byte_windows.items()},
+            "held": {entry: at[label] for entry, label in needles.held.items()}}
+
+
+def needles_from_json(value):
+    """The needles that needles_json gave as value."""
+    labels = value["labels"]
+
+    def named(places):
+        return {labels[i] for i in places}
+    return _complete(Needles(
+        [Name(text, labels[i], relative, scope and tuple(map(tuple, scope)))
+         for text, i, relative, scope in value["names"]],
+        [Exact(data.encode("latin-1"), labels[i]) for data, i in value["exact"]],
+        {w: named(places) for w, places in value["windows"].items()},
+        {(unit, plain): named(places) for unit, plain, places in value["whole"]},
+        {w.encode("latin-1"): named(places) for w, places in value["byte_windows"].items()},
+        None, None, False, {entry: labels[i] for entry, i in value["held"].items()}))
+
+
 def _named(text, needle, relative):
     """Whether text holds needle at a name boundary (and, when relative, not after a `/`), not as the stem of a source
     or header file name."""
@@ -469,11 +542,6 @@ def _named(text, needle, relative):
             return True
         i = text.find(needle, i + 1)
     return False
-
-
-def _resolved(text):
-    """Each run a reader follows as a path that resolves to another one, resolved (`.`, `..`, `//`)."""
-    return [r for r, run in ((posixpath.normpath(m.group()), m.group()) for m in _STEPPED.finditer(text)) if r != run]
 
 
 def _window_hits(text, windows, grams):
@@ -497,7 +565,9 @@ def found(rel, data, needles):
     """The labels of needles the file at rel, whose bytes are data, holds: a name in its path or text; an exact copy of
     an input or a patch, or a window of an input's bytes, in the bytes it spells; a window of evidence in its long form;
     or a whole unit of evidence in its punctuation form or its plain form, which are built only when the long form
-    holds that unit's letters and digits (the long form of a text's punctuation form is its long form)."""
+    holds that unit's letters and digits (the long form of a text's punctuation form is its long form); or a held
+    entry by the rule of held_match, in its path or in a reading of its bytes as they are (no escape decoded, no case
+    folded)."""
     readings = _readings(data)
     rounds = [_unescaped(t) for t in readings]
     rounds += [r for r in (_yaml_nul(t, steps, needles.nul_digit) for t, steps in zip(readings, rounds)) if r]
@@ -524,7 +594,7 @@ def found(rel, data, needles):
     text = "\0".join(named + unwrapped)
     # resolving paths only matters where a held path's last segment is: normpath deletes characters, it adds none
     if any(n.text.rsplit("/", 1)[-1] in text for n in needles.names if "/" in n.text):
-        text = "\0".join([text] + [r for t in unwrapped for r in _resolved(t)])
+        text = "\0".join([text] + [r for t in unwrapped for r in urls.resolved(t)])
     scoped = {}
     for n in needles.names:
         if n.scope is not None:
@@ -535,6 +605,10 @@ def found(rel, data, needles):
                 continue
         if _named(text, n.text, n.relative):
             hits.add(n.label)
+    if needles.held:
+        entries = sorted(needles.held)
+        for t in [rel] + readings:
+            hits.update(needles.held[e] for e in held_match(t, entries))
     return hits
 
 
@@ -544,12 +618,26 @@ def _search_one(root, needles, rel):
         return found(rel, fh.read(), needles)
 
 
+def _walks_into(root, rel, skip):
+    """Whether the search walks into the directory rel: not at a path of skip, not ignored, and no link."""
+    return rel not in skip and not paths.ignored(rel) and not os.path.islink(os.path.join(root, rel))
+
+
+def _reads(root, rel, skip):
+    """Whether the search reads rel, a name in a directory it walks into, on disk: not at a path of skip, not ignored
+    or generated, and a regular file (no link)."""
+    return rel not in skip and not paths.ignored(rel) and not paths.is_gen(rel) \
+        and stat.S_ISREG(os.lstat(os.path.join(root, rel)).st_mode)
+
+
 def search(root, needles, skip, writes):
-    """[(path, label)]: each kept on-disk file or write that holds a needle.  With no needle (nothing held) it reads
-    nothing.  The files are independent, so they are judged on lint's forked scanner, on every CPU this process may
-    use; the output is sorted after, so it is deterministic.  A path at or under skip, an ignored/generated path, a link
-    or a non-regular file is not read."""
-    if not any((needles.names, needles.exact, needles.windows, needles.whole, needles.byte_windows)):
+    """[(path, label)]: each kept on-disk file or write that holds a needle.  needles() always gives one, the name of
+    this internal repository, so the search reads every kept file; with no needle at all it reads nothing.  The files
+    are independent, so they are judged on lint's forked scanner, on every CPU this process may use; the output is
+    sorted after, so it is deterministic.  A path at or under skip, an ignored/generated path, a link or a non-regular
+    file is not read."""
+    from . import lint
+    if not any((needles.names, needles.exact, needles.windows, needles.whole, needles.byte_windows, needles.held)):
         return []
     skip = {s.rstrip("/") for s in skip}
     hits = [(rel, label) for rel, text in sorted(writes.items()) for label in found(rel, text.encode(), needles)]
@@ -557,14 +645,50 @@ def search(root, needles, skip, writes):
     for d, dirs, fs in os.walk(root):
         rd = os.path.relpath(d, root).replace(os.sep, "/")
         rd = "" if rd == "." else rd + "/"
-        dirs[:] = [x for x in dirs if rd + x not in skip and not paths.ignored(rd + x)
-                   and not os.path.islink(os.path.join(d, x))]
-        for f in sorted(fs):
-            rel, full = rd + f, os.path.join(d, f)
-            if rel not in skip and not paths.ignored(rel) and not paths.is_gen(rel) \
-                    and stat.S_ISREG(os.lstat(full).st_mode):
-                files.append(rel)
+        dirs[:] = [x for x in dirs if _walks_into(root, rd + x, skip)]
+        files += [rd + f for f in sorted(fs) if _reads(root, rd + f, skip)]
     judged = lint.forked_map(lambda rel: _search_one(root, needles, rel), files, lint.default_jobs())
+    for rel, labels in zip(files, judged):
+        hits += [(rel, label) for label in labels]
+    return sorted(set(hits))
+
+
+def reads_blob(rel, skip):
+    """Whether search_files reads rel, a tracked file that a sparse checkout leaves out, from its bytes in git: when
+    search would read it on disk, by its path alone (not at or under a path of skip, a set of paths without a trailing
+    `/`, and not ignored or generated)."""
+    parts = rel.split("/")
+    return not paths.is_gen(rel) and all("/".join(parts[:i]) not in skip and not paths.ignored("/".join(parts[:i]))
+                                         for i in range(1, len(parts) + 1))
+
+
+def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+    """search, for the paths rels alone: [(path, label)], sorted, of each of rels that search reads and that holds a
+    needle.  A path of writes is read as its text there; a path of blobs ({path: bytes}: a tracked file that a sparse
+    checkout leaves out, read from git) as those bytes, when search would read it on disk (not at or under a path of
+    skip, ignored or generated); any other path as search reads it on disk, when its walk reaches it (each directory
+    above it is one the walk goes into, and it is a file it reads: _walks_into, _reads), so a path the cut removes, a
+    generated one and one that is no file are not read.  The files on disk are judged on jobs processes
+    (lint.forked_map).  lint's rule `held` reads the files of a change so, with the cut's own skip and writes
+    (release_tree.Plan)."""
+    from . import lint
+    if not any((needles.names, needles.exact, needles.windows, needles.whole, needles.byte_windows, needles.held)):
+        return []
+    skip = {s.rstrip("/") for s in skip}
+    rels = sorted(set(rels))
+    blobs = blobs or {}
+    hits = [(rel, label) for rel in rels if rel in writes for label in found(rel, writes[rel].encode(), needles)]
+    for rel in rels:
+        if rel not in writes and rel in blobs and reads_blob(rel, skip):
+            hits += [(rel, label) for label in found(rel, blobs[rel], needles)]
+    files = []
+    for rel in rels:
+        parts = rel.split("/")
+        if rel not in writes and rel not in blobs and os.path.lexists(os.path.join(root, rel)) \
+                and all(_walks_into(root, "/".join(parts[:i]), skip) for i in range(1, len(parts))) \
+                and _reads(root, rel, skip):
+            files.append(rel)
+    judged = lint.forked_map(lambda rel: _search_one(root, needles, rel), files, jobs)
     for rel, labels in zip(files, judged):
         hits += [(rel, label) for label in labels]
     return sorted(set(hits))
@@ -709,6 +833,7 @@ def _module(p, h):
 def _finding_needles(tree, f, out):
     """Add to out the needles of finding f, which holds its project back.  Raises facts.BoundedFileError when one of
     its files cannot be read within its cap."""
+    from . import facts
     d = tree.path(f.path)
     patches = sorted(n for n in os.listdir(d) if n.endswith(".patch")) if os.path.isdir(d) else []
     out.names.append(_name(f.slug, "%s, the slug of finding %s" % (f.slug, f.path)))
@@ -739,6 +864,7 @@ def _own_recipe_needles(tree, hold, out):
     release.yaml's recipes): its SHA-256, its file name, and its release tag unless a fact the release keeps names that
     tag (the release's own tags, a listed recipe's, or an asset of a project it keeps), where the tag says nothing of
     the held project."""
+    from . import facts
     listed = facts.release_recipes(tree)
     kept_tags = {r["release"] for r in listed}
     if tree.release:
@@ -758,41 +884,193 @@ def _own_recipe_needles(tree, hold, out):
             out.names.append(_name(own["release"], "%s, the release tag %s" % (own["release"], what)))
 
 
-def needles(tree, hold):
-    """The Needles of what hold (facts.hold of tree) leaves out of tree: empty when nothing is held.
+def public_before_hold(path):
+    """The Record of the record at path (PUBLIC_BEFORE_HOLD), a blank line or one that starts with `#` being no row.
+    None, so that no needle relaxes, when the file is not there, is no regular file of at most facts.FINDING_FILE_CAP
+    bytes, or is no UTF-8 text, or when a row is ambiguous: a line that is no row, a row twice, a statement row whose
+    fuzz target has no unit row, or one that names another hold than its unit row or a release before its unit
+    row's."""
+    from . import facts
+    try:
+        lines = facts.read_bounded(path).decode("utf-8").split("\n")
+    except (facts.BoundedFileError, OSError, ValueError):
+        return None
+    units, statements, order = {}, {}, {}
+    for line in lines:
+        if not line.strip() or line.startswith("#"):
+            continue
+        m = PUBLIC_ROW.fullmatch(line)
+        if m is None:
+            return None
+        p, h, st, release, year, month, n, hold = m.groups()
+        key, rows = ((p, h), units) if st is None else ((p, h, st), statements)
+        if key in rows:
+            return None
+        rows[key], order[release] = (release, int(hold)), (int(year), int(month), int(n))
+    for (p, h, st), (release, hold) in statements.items():
+        unit = units.get((p, h))
+        if unit is None or unit[1] != hold or order[release] < order[unit[0]]:
+            return None
+    return Record(units, statements)
 
-    Names: each fuzz target of a project held whole, as <project>/<harness> and as its Rocq module; for a project held
-    whole that pins a recipe of its own (one release.yaml does not list: a `release: private` project's draft asset),
-    that recipe's SHA-256 (_digest), its file name, and its release tag when no fact the release keeps names that tag;
-    for each holding finding, its slug, every `*.patch` name in its directory, its recorded digests and its inputs'
-    SHA-256; for each held statement, its id, its Rocq names without the root, <harness>/<statement> (relative), and,
-    in a file about its fuzz target, <statement> and <statement>_holds (relative).  The evidence: _finding_needles."""
-    out = Needles([], [], {}, {}, {}, None, None, False)
+
+def _statement_needles(out, ns, p, h, st, what):
+    """Add to out the needles of statement st of fuzz target p/h, which what says why the release holds back: its id,
+    its folders in the per-project layout (<project>/<harness>/proofs/<statement> and .../counterexamples/<statement>,
+    under projects/, where its id is no part of the path), its Rocq names without the root, <harness>/<statement>
+    (relative), and, in a file about its fuzz target, <statement> and <statement>_holds (relative)."""
+    sid, module = "%s/%s/%s" % (p, h, st), _module(p, h)
+    out.names.append(_name(sid, "%s, %s" % (sid, what)))
+    for kind in ("proofs", "counterexamples"):
+        folder = "%s/%s/%s/%s" % (p, h, kind, st)
+        out.names.append(_name(folder, "%s, the %s folder of held statement %s" % (folder, kind, sid)))
+    for text, full in (("%s.Statements.%s" % (module, st), "%s.Statements.%s" % (names.rocq_harness(ns, p, h), st)),
+                       ("%s.%s" % (module, st), "%s.%s" % (names.rocq_harness(ns, p, h), st)),
+                       ("Proofs.%s.%s" % (module, st), names.rocq_proof(ns, p, h, st))):
+        out.names.append(_name(text, "%s, the Rocq name of held statement %s" % (full, sid)))
+    short = "%s/%s" % (h, st)
+    out.names.append(_name(short, "%s, held statement %s without its project" % (short, sid), relative=True))
+    scope = (tuple("%s/%s/%s/" % (top, p, h) for top in UNIT_DIRS) + ("notes/%s.md" % p,),
+             (_name_text(_decoded(module)),))
+    for name in (st, st + "_holds"):
+        out.names.append(_name(name, "%s, held statement %s in a file about its fuzz target" % (name, sid),
+                               True, scope))
+
+
+
+
+def needles(tree, hold):
+    """The Needles of what hold (facts.hold of tree) leaves out of tree, and the name of this internal repository.
+
+    Names: in every cut, held or not, the full name of this internal repository (schema.INTERNAL_PORT_REPOSITORY),
+    which no public file names (the cut writes the port repository `none` in its place); each fuzz target of a project
+    held whole that no unit row of PUBLIC_BEFORE_HOLD names, or that private_harnesses holds (a unit row relaxes no
+    held fuzz target), as <project>/<harness> and as its Rocq module, and of each other one a unit row names, each
+    statement the facts hold that no statement row names (_statement_needles); the Rocq module of each held fuzz
+    target of a project's private_harnesses (hold.harnesses); for a project held whole that pins a recipe of its own
+    (one release.yaml does not list: a `release: private` project's draft asset), that recipe's SHA-256 (_digest), its
+    file name, and its release tag when no fact the release keeps names that tag; for each holding finding, its slug,
+    every `*.patch` name in its directory, its recorded digests and its inputs' SHA-256; for each held statement,
+    _statement_needles.  Held: each held fuzz target of private_harnesses as its held entry <project>/<harness>, which
+    `found` reads by the rule of held_match (its three forms, held_forms).  The evidence: _finding_needles."""
+    from . import facts
+    out = Needles([], [], {}, {}, {}, None, None, False, {})
     ns = tree.namespace
+    internal = schema.INTERNAL_PORT_REPOSITORY
+    out.names.append(_name(internal, "%s, the name of this internal repository, which no release names" % internal))
+    record = (public_before_hold(tree.path(PUBLIC_BEFORE_HOLD)) or Record({}, {})) if hold.whole else Record({}, {})
     for p in sorted(hold.whole):
         proj = tree.projects[p]
         for h in sorted(set(proj.harnesses) | {e["name"] for e in proj.entries()}):
+            # a unit row relaxes a fuzz target with facts alone, whose statements the facts name, and never one that
+            # private_harnesses holds: a held fuzz target fails closed (Dispatch issue OSSV-377, R4)
+            if (p, h) in record.units and h in proj.harnesses and h not in hold.harnesses.get(p, ()):
+                for st in sorted(proj.harnesses[h].statements):
+                    if (p, h, st) not in record.statements:
+                        _statement_needles(out, ns, p, h, st, "a statement of held project %s that no public release "
+                                                              "carried before its hold" % p)
+                continue
             unit = "%s/%s" % (p, h)
             out.names.append(_name(unit, "%s, a fuzz target of held project %s" % (unit, p)))
             out.names.append(_name(_module(p, h), "%s, the Rocq module of held fuzz target %s"
                                    % (names.rocq_harness(ns, p, h), unit)))
+    for entry in sorted(hold.entries):
+        p, h = entry.split("/")
+        out.held[entry] = "%s, a held fuzz target (private_harnesses of %s)" % (entry, p)
+        out.names.append(_name(_module(p, h), "%s, the Rocq module of held fuzz target %s"
+                               % (names.rocq_harness(ns, p, h), entry)))
     _own_recipe_needles(tree, hold, out)
     for fs in facts.holding(tree).values():
         for f in fs:
             _finding_needles(tree, f, out)
     for sid in sorted(hold.ids):
         p, h, st = sid.split("/")
-        module = _module(p, h)
-        out.names.append(_name(sid, "%s, a statement an open finding of %s holds back" % (sid, p)))
-        for text, full in (("%s.Statements.%s" % (module, st), "%s.Statements.%s" % (names.rocq_harness(ns, p, h), st)),
-                           ("%s.%s" % (module, st), "%s.%s" % (names.rocq_harness(ns, p, h), st)),
-                           ("Proofs.%s.%s" % (module, st), names.rocq_proof(ns, p, h, st))):
-            out.names.append(_name(text, "%s, the Rocq name of held statement %s" % (full, sid)))
-        short = "%s/%s" % (h, st)
-        out.names.append(_name(short, "%s, held statement %s without its project" % (short, sid), relative=True))
-        scope = (tuple("%s/%s/%s/" % (top, p, h) for top in UNIT_DIRS) + ("notes/%s.md" % p,),
-                 (_name_text(_decoded(module)),))
-        for name in (st, st + "_holds"):
-            out.names.append(_name(name, "%s, held statement %s in a file about its fuzz target" % (name, sid),
-                                   True, scope))
+        _statement_needles(out, ns, p, h, st, "a statement an open finding of %s holds back" % p)
     return _complete(out)
+
+
+# The rule of a held entry `<project>/<harness>` (Dispatch issue OSSV-377, R2): the cut's copy of it.  Its twins
+# are held_forms and held_match in tools/publish/release_pins.py and in dev/stream/bin/release_pins.py.  This file
+# imports neither of them, because the cut removes both directories.  The one table tools/publish/held-match-cases.tsv
+# holds the three copies equal: the test of each copy runs every row of the table (tools/oft/tests/test_held_match.py
+# for this one).  This rule is not the rule of _named: it decodes no escapes, folds no case, and its boundary is
+# HELD_WORD.
+# A character that continues a name: the `<project>/<harness>` form and the bare form of a held entry match only where
+# neither side of the match is one of these.  `\w` is Unicode here, as in the twins: R2 says "letters, digits or
+# `_`", and a letter outside ASCII is a letter.
+HELD_WORD = re.compile(r"\w")
+
+
+def held_forms(entry):
+    """The three forms that text can hold of entry, a held entry `<project>/<harness>` (OSSV-377 R2): the path prefix
+    `projects/<p>/<h>/`, which matches wherever it stands, the entry itself, and the bare harness name.  The last two
+    match only between characters that do not continue a name (HELD_WORD).  So `p1-held_target` and
+    `held_target.patch` match `p1/held_target`, and `held_target_v2` and `p1/held_target_v2` do not.  An entry of
+    any other shape has no form and matches nothing."""
+    project, slash, harness = str(entry).partition("/")
+    if not (slash and project and harness) or "/" in harness:
+        return ()
+    return ("projects/%s/%s/" % (project, harness), "%s/%s" % (project, harness), harness)
+
+
+def held_match(text, entries):
+    """The items of entries that text matches by the rule of held_forms, sorted.  text is any text: a path, a name, a
+    line of a file or a whole file read as text.  The rule is case-sensitive."""
+    out = set()
+    for entry in entries:
+        forms = held_forms(entry)
+        if forms and _held_in(text, forms[0]):
+            out.add(entry)
+        elif forms and any(_word_in(text, form, HELD_WORD) for form in forms[1:]):
+            out.add(entry)
+    return sorted(out)
+
+
+def _held_in(text, form):
+    return form in text
+
+
+def _word_in(text, form, word):
+    """Whether text holds form with no name character (a match of the regex word, HELD_WORD or SCAN_WORD) on either
+    side of it.  text and form are both str or both bytes, of the type that word reads."""
+    start = text.find(form)
+    while start >= 0:
+        before = text[start - 1:start]
+        after = text[start + len(form):start + len(form) + 1]
+        if not word.fullmatch(before) and not word.fullmatch(after):
+            return True
+        start = text.find(form, start + 1)
+    return False
+
+
+# The scanner's reading of a held entry: the reading of ossv-binscan --held (dev/stream/bin/ossv-binscan, the one
+# scanner, held_needles), which oft lint uses so that a held name is refused where the scanner would stop.  The scanner
+# lowers each form and the data (bytes.lower(): ASCII letters only), and for the entry form and the bare form a name
+# character is [0-9a-z_] (SCAN_WORD).  tools/oft/tests/test_held_match.py holds this copy equal to the scanner's
+# needles.
+SCAN_WORD = re.compile(rb"[0-9a-z_]")
+
+
+def held_scan_match(text, entries):
+    """The items of entries that the scanner's held needles find in text, sorted: held_forms of each entry in lower
+    case, the path prefix wherever it stands, the entry and the bare name where no SCAN_WORD byte is next to them, all
+    in text's UTF-8 bytes in lower case."""
+    data = text.encode("utf-8").lower()
+    out = set()
+    for entry in entries:
+        forms = [f.lower().encode("utf-8") for f in held_forms(entry)]
+        if forms and (forms[0] in data or any(_word_in(data, f, SCAN_WORD) for f in forms[1:])):
+            out.add(entry)
+    return sorted(out)
+
+
+def held_name_stops(entry, texts):
+    """The labels of texts ([(label, text)]) in which the cut or a scanner finds the held entry `entry`, sorted: the
+    cut's needles of it (its Rocq module as a name, and the entry by the rule of held_match, as needles() gives them,
+    read by `found`), or the scanner's held needles (held_scan_match).  oft lint gives it the name, the entry form, the
+    path and the Rocq module of each kept fuzz target, and the name and the path of each project: a hit there stops
+    the cut ("nothing changed") or the gate on a file that the release keeps."""
+    p, h = entry.split("/")
+    cut = _complete(Needles([_name(_module(p, h), entry)], [], {}, {}, {}, None, None, False, {entry: entry}))
+    return sorted({label for label, text in texts
+                   if found(text, text.encode("utf-8"), cut) or held_scan_match(text, [entry])})

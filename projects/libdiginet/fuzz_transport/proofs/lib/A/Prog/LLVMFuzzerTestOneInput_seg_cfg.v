@@ -3,6 +3,13 @@
 (* Modified by Theorem Labs: the interface of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v (the context record, a state predicate per cut point, one statement per segment, the composition by SRr_bind / SRr_mono and the srealizes entry of cgif's lib/A/ACfh.v): the cut points, the registers and the frame are fuzz_uci.asan's, the slot is the core's lib/A/ACfn.v tfib_lib_contract_x_all, and the loop of five turns is composed by an induction on the turn. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v, with its module paths and module names changed; 937 of its 976 lines of code are new or changed and 163 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/LLVMFuzzerTestOneInput_segs.v, with its module paths and module names changed; 7155 of its 7226 lines of code are new or changed and 905 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* LLVMFuzzerTestOneInput_seg_cfg: proves no function (kind: segment lemma of LLVMFuzzerTestOneInput's image-A walk).
    lc_cfg_ok : lc_rom_view_stmt -> lc_src_ro_stmt -> lc_cfg_stmt (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v), the
    segment CFG of fuzz_transport.asan's LLVMFuzzerTestOneInput, from the return of diginet_session_config_default
@@ -40,10 +47,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb TSess0 TOps TWorldLemmas.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim Require InitOk.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.TransportG.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -51,7 +59,7 @@ Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TS0 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TSess0.
 Module TOP := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOps.
 Module IOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim.InitOk.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.AsanCells.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
@@ -302,7 +310,7 @@ Definition cf_rg_last : YP09.region := YP09.mkRegion (Some (A_HI 11)) (-1064) (-
 Definition cf_rg_in (k : nat) : YP09.region :=
   YP09.mkRegion (Some 19%nat) 0 (Z.of_nat k) 0 0
     (map (fun j => YP09.mkChunk (Z.of_nat j) (CVal 1 (SOff (32 + j) 0))) (seq 0 k)).
-(* The shadow byte of the cursor, named by an alias fact (the port of seg_hdr.v lh_rg_sp, 50e228257540:198). *)
+(* The shadow byte of the cursor, named by an alias fact (the port of seg_hdr.v lh_rg_sp:198). *)
 Definition cf_rg_sh : YP09.region :=
   YP09.mkRegion (Some 46%nat) 0 1 0 0 [YP09.mkChunk 0 (CVal 1 (SOff 47 0))].
 
@@ -371,7 +379,7 @@ Definition cf_wrun (cx : lcx) (a : Z) : Prop :=
   (lc_sp1 cx + 160 <= a < lc_sp1 cx + 168) \/ (lc_sp1 cx + 176 <= a < lc_sp1 cx + 184).
 
 (* lc_core without its journal: the walk keeps the journal it is given and carries the rest (the port of
-   lib/A/Prog/LLVMFuzzerTestOneInput_seg_hdr.v lh_rest, 50e228257540:506). *)
+   lib/A/Prog/LLVMFuzzerTestOneInput_seg_hdr.v lh_rest:518). *)
 Definition cf_rest (cx : lcx) (ly' : alayout) (S' : astate) (W' : world segs) (regs' : bvmap 5 word)
     (mem' : word -> option byte) : Prop :=
   frames S' = [(LF_CID, l_fpos cx)] /\ ly_F ly' = ly_F (l_ly cx) /\
@@ -424,6 +432,8 @@ split; [exact Hin|]. split; [exact Hp4|]. split; [exact Hpc|]. split; [exact Hp8
 intros a Ha. apply (blk_img segs B LAWS ly' S' W' mem' md' (l_p cx) (l_n cx) a HAR Hin). rewrite RQ. exact Ha.
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The bytes the core, the kept spill slots, the frame's shadow and io read lie outside cf_wr; a payload byte of the
    world lies in G's hull and off the stack. *)
 Lemma cf_apart : forall cx ly' S' (W' : world segs) regs' mem' md' e,
@@ -549,7 +559,7 @@ intros n Hn. rewrite (H1 n ltac:(lia)). unfold cf_E. apply Eimg_low. unfold A_TE
 Qed.
 
 (* g_cfg's 60 bytes are addressable at every AR state: the shadow of its 7 whole granules is 0 and the shadow byte
-   of its last granule is 4 (the port of lib/A/Prog/diginet_session_config_default.v scfg_ra, f6acfcb0c1b8:305). *)
+   of its last granule is 4 (the port of lib/A/Prog/diginet_session_config_default.v scfg_ra:305). *)
 Lemma cf_cfg_ra : forall ly S (W : world segs) mem md,
   trans_scfg_cells B -> @AR rc segs B ly S W mem md ->
   range_addressable (aview segs (w_H W) mem) SHADOW_OFF TA_g_cfg 60.
@@ -578,7 +588,7 @@ destruct (Z_lt_le_dec x (SCFG_C + 56)) as [Hlt|Hge].
 Qed.
 
 (* The shadow hull of a range of g_cfg is visible: its shadow bytes are g_cfg's eight (the port of
-   diginet_session_config_default.v scfg_hull, f6acfcb0c1b8:331). *)
+   diginet_session_config_default.v scfg_hull:331). *)
 Lemma cf_cfg_hull : forall ly S (W : world segs) mem md a n,
   trans_scfg_cells B -> @AR rc segs B ly S W mem md ->
   TA_g_cfg <= a -> 0 < n -> a + n <= TA_g_cfg + 60 ->
@@ -937,7 +947,7 @@ Qed.
 (* The value of register r in the machine state of a symbolic state HS: its symbolic value, computed, then tac. *)
 Ltac cf_rd HS r v H tac :=
   lazymatch type of HS with
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -1013,7 +1023,7 @@ Ltac cf_ag_go :=
     | apply env_agree_havoc_ge; [lia | cf_ag_go] ].
 Ltac cf_ag E0 :=
   lazymatch goal with
-  | HSx : OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok _ ?Ex _ _ |- _ =>
+  | HSx : OSSVerify.Common.Reusable.YP0l.st_ok _ ?Ex _ _ |- _ =>
       assert (env_agree 512 E0 Ex) by cf_ag_go
   | HSx : st_ok_pi _ _ ?Ex _ _ |- _ =>
       assert (env_agree 512 E0 Ex) by cf_ag_go
@@ -1946,7 +1956,7 @@ pose proof (Z.mod_pos_bound v 8 ltac:(lia)). lia.
 Qed.
 
 (* `andi a1, s3, 7` of a cursor one past an eight-aligned block, against a shadow byte in (1, 8): the branch to the
-   report call 0x82b70 is not taken (the port of seg_hdr.v lh_bge, 50e228257540:229). *)
+   report call 0x82b70 is not taken (the port of seg_hdr.v lh_bge:229). *)
 Lemma cf_land7g : forall x, 0 <= x < 2 ^ 64 -> zalu64 ALU_AND x 7 = x mod 8.
 Proof.
 intros x Hx. unfold zalu64, zalu_raw, zcanon, M64.
@@ -1970,7 +1980,7 @@ assert (Hc : sb = 2 \/ sb = 3 \/ sb = 4 \/ sb = 5 \/ sb = 6 \/ sb = 7) by lia.
 destruct Hc as [-> | [-> | [-> | [-> | [-> | ->]]]]]; vm_compute; reflexivity.
 Qed.
 
-(* `beqz` of an atom holding v (the port of seg_hdr.v lh_beqz, 50e228257540:216). *)
+(* `beqz` of an atom holding v (the port of seg_hdr.v lh_beqz:216). *)
 Lemma cf_beqz : forall E (m : nat) v b, bv_unsigned (ew E m) = v -> 0 <= v < 2 ^ 64 ->
   branch_taken BC_EQ (sv_denot E (SOff m 0)) (sv_denot E (SLit 0)) = b -> (v =? 0) = b.
 Proof.

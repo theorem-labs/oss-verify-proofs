@@ -17,6 +17,8 @@
    Numerals: 192 (LENGTH: write_value's frame), 8 .. 184 (LENGTH: frame offsets), 24 / 32 / 40 / 56 (LENGTH: the
    node's fields and size, PRH_Reader pj_hdrR), 8 (LENGTH: a key slot), 2 ^ 42 .. 2 ^ 48 (LENGTH: atom ranges), the
    slots (DERIVED). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -56,6 +58,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the pure pieces of the loop: the item i, what follows item j, a child's depth ---- *)
 Lemma wvi_firstn_S : forall {A} (l : list A) i d, (i < length l)%nat -> firstn (S i) l = firstn i l ++ [nth i l d].
 Proof.
@@ -638,7 +642,7 @@ assert (Hregs : regs_ok E wvi_regs regsc).
         let w := eval vm_compute in (sr_get sr r0) in change (sr_get sr r0) with w end;
       first
       [ rewrite getr_zero; reflexivity
-      | cbn [sv_denot]; rewrite Z.add_0_r, EL by (unfold A_TEXT; lia);
+      | cbn [sv_denot]; rewrite Z.add_0_r, EL by (unfold A_TEXT; (clear; lia));
         rewrite ew_Ereg_lt by wvi_zl;
         match goal with |- _ = Z_to_bv 64 (bv_unsigned (getr regsc ?x)) =>
           let y := eval vm_compute in x in change x with y end;
@@ -946,7 +950,7 @@ split; [exact (RG 21 ltac:(wvi_cs) _ G21)|]. split; [exact (RG 22 ltac:(wvi_cs) 
 split; [exact (RG 23 ltac:(wvi_cs) _ G23)|]. split; [exact (RG 24 ltac:(wvi_cs) _ G24)|].
 split; [exact (RG 25 ltac:(wvi_cs) _ G25)|]. split; [exact (RG 26 ltac:(wvi_cs) _ G26)|].
 split; [exact (RG 27 ltac:(wvi_cs) _ G27)|].
-repeat (split; [rewrite RW by lia; assumption|]). rewrite RW by lia. assumption.
+repeat (split; [rewrite RW by (clear; lia); assumption|]). rewrite RW by lia. assumption.
 Qed.
 
 (* wv_common across a run that writes nothing: the journal and Pm are the runner's, the rest is kept *)
@@ -1542,7 +1546,7 @@ pose proof (proj1 HJc) as HARc.
 destruct (HLIT slot bs lyc Sc Hpc Wc memc mdc Hlit HARc HROc) as (Hsrc & Hkept & Himg).
 assert (Hlen0 : 0 < Z.of_nat (length bs))
   by (unfold wv_lits in Hlit; cbn [In] in Hlit;
-      repeat (destruct Hlit as [Hl | Hlit]; [injection Hl as <- <-; cbn; lia |]); destruct Hlit).
+      repeat (destruct Hlit as [Hl | Hlit]; [injection Hl as <- <-; cbn; (clear; lia) |]); destruct Hlit).
 pose proof (@alloc_ceiling_value rc) as HCV. pose proof asan_consts as (C1 & _).
 assert (HB64 : bv_unsigned (Z_to_bv 64 (BASE + ret)) = BASE + ret) by (apply unsigned_lit_small; wvi_zl).
 assert (Hhome : prhWriter_src_home B lyc Sc Lamc bufc (WriterApp.w_cap (prhWriter_putN ok (y_st X) P)) (WV_STR slot)
@@ -1917,7 +1921,7 @@ assert (HSTR : forall slot bs, In (slot, bs) wv_lits -> 0 <= WV_STR slot < 2 ^ 6
 { intros slot bs Hl. destruct (HLIT slot bs lyc Sc Hpc Wc memc mdc Hl HARc HROc) as (_ & _ & Himg).
   assert (Hlen0 : 0 < Z.of_nat (length bs))
     by (unfold wv_lits in Hl; cbn [In] in Hl;
-        repeat (destruct Hl as [Hl' | Hl]; [injection Hl' as <- <-; cbn; lia |]); destruct Hl).
+        repeat (destruct Hl as [Hl' | Hl]; [injection Hl' as <- <-; cbn; (clear; lia) |]); destruct Hl).
   pose proof (pa_segs_low _ (Himg 0 ltac:(lia))) as Hlow. rewrite Z.add_0_r in Hlow.
   unfold kLowMemEnd in Hlow. split; [lia|]. change (2 ^ 64) with 18446744073709551616. lia. }
 assert (Htg : wv_tagc (y_t X) = 5 \/ wv_tagc (y_t X) = 6) by (unfold wv_tagc; destruct (y_t X); auto).
@@ -1952,7 +1956,8 @@ assert (HkrF : kr = true -> wv_tagc (y_t X) = 6 /\ 0 <= kp < 2 ^ 64 /\
     exfalso. set (z := Z.max (y_v X) (keys + 8 * Z.of_nat i)).
     apply (HAPc (keys, 8 * cap) z HkbK); [unfold pj_holdsR; cbn [fst snd]; lia | lia]. }
 exact (wvi_seat X i Wc regs memc pc (wv_tagc (y_t X)) kr kids keys nn kp Htg Hrf Hpr Hdep Hsp16
-  ltac:(unfold y_sp in *; lia) Hv8 Hv4096 Hv47 ltac:(unfold y_sp in *; exact Hvsp) Hband HRAc Vtg Vkids
+  ltac:(unfold y_sp in *; (clear - Hsp1 Hsp2; lia)) Hv8 Hv4096 Hv47 ltac:(unfold y_sp in *; exact Hvsp) Hband HRAc Vtg
+  Vkids
   Hk8 Hk4096 ltac:(wvi_zl) Vkeys Hkeysb Hkey6 Vnn ltac:(wvi_zl) ltac:(wvi_zl)
   (HSTR _ _ (wvi_sep_lit X)) (HSTR 88%nat [44] wvi_comma_lit) HkrF).
 Qed.

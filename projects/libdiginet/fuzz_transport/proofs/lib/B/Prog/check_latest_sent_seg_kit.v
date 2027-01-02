@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_latest_sent_seg_kit: the machine-level lemmas the ASan image-B walk of check_latest_sent shares between
    its footprint runs (lib/B/Prog/check_latest_sent_seg_runs*.v) and its caller-journal glue (check_latest_sent_cgW.v).
    Nothing here is a walk and nothing here mentions a journal.
@@ -29,7 +32,7 @@ Module TWK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TGK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TWLK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSK := OSSVerify.Common.Spec.DgnSpec.
 
 (* ------------------------------------------------------------------ *)
 (* the world at the machine's view                                     *)

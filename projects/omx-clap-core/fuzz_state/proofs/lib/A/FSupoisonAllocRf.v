@@ -5,8 +5,13 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/AFkn.v, with its module paths and addresses changed; 329 of its 2264 lines of code are new or changed and 114 lines of the source are left out. *)
 (* Threads UP through the donor refill walk: lib/A/AFkn.v (Section g: refill_B3U and its leaves) and lib/A/AFkm.v (LEAF_GU over AR_transportG, section a0). *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
-(* The depot_ids_boundG abbreviation follows that lemma's arguments in S0 946ad86dc9f (AFkm: its depot_inv proof no longer uses Hmf and Hmu). *)
+(* The depot_ids_boundG abbreviation follows that lemma's arguments in S0 (AFkm: its depot_inv proof no longer uses Hmf and Hmu). *)
 (* Modified by Theorem Labs, 2026-10: refill_leafU re-exports the raw memory frame (AGif0n.rleaf / CLrefill0.refill_leafR), for the ARU lift of route 1. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: seven lemmas name the hypotheses of their section that they take, so that their
+   arguments stay the same; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the facts
+   that it needs; slow calls of lia get only the facts that they need; tauto gets no hypothesis where it needs none. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -179,7 +184,9 @@ Local Abbreviation high_factsR := (@AFk5.high_factsR _ ly regs0 maxc mf au mu IM
 Local Abbreviation off_T := (@AFk5.off_T _ ly regs0 maxc mf au mu IMG LY Hmf Hmu).
 Local Abbreviation off_C := (@AFk5.off_C _ ly regs0 maxc mf au mu IMG LY Hmf Hmu).
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize; tac
 | apply off_C; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
@@ -969,7 +976,7 @@ clear. intros NC MU MF uq fq a. unfold AFkm.XC, AFkm.W_FEn, W_UW, W_USH, W_FW, W
 repeat first [apply zr_dec | apply or_dec | apply and_dec | apply beq_dec | apply zeq_dec | apply zle_dec | apply zlt_dec].
 Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* LEAF_GU: lib/A/AFkm.v LEAF_G (:1462) over ARU. AR_transportG is applied at the unpoisoned memories; the frame,    *)
+(* LEAF_GU: lib/A/AFkm.v LEAF_G (:1493) over ARU. AR_transportG is applied at the unpoisoned memories; the frame,    *)
 (* presence and U's own invariants are proved on the real ones. Section a0's hypotheses are AFkm.v:523-562.        *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section a0.
@@ -1015,7 +1022,8 @@ Local Abbreviation mem'u := (FSP.unpoison UP mem').
 Lemma refill_shadow_nonlive : forall g, kHighMemBeg <= g < 2 ^ 64 ->
   ((adr <= g < adr + kUserMapSize /\ mu2 <= kFreeArrayOffset) \/ (fadr <= g < fadr + kFreeArrayMapSize /\ mf2 <= kFreeArrayMax)) ->
   forall p nn, In (p, nn) (ablocks B ly S) -> ~ (p <= g < p + req_size nn).
-Proof.
+Proof using FSHV HARm HFQ HMF HMU HNC HNT HUQ Hadr Hau_def HcR Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf Hjsm Hmax Hmf Hmf2
+  Hmu Hmu2 Hn Hnf Hsp IMG LY USHV UWP.
 intros g Hg HW p nn Hb Hin.
 pose proof derived_rangesR as DR. pose proof Hmu as (U0 & U1 & U2 & U3). pose proof Hmf as [[M0 M1] M2].
 pose proof (region_in_prim ly c LY HcR) as (Q1 & Q2 & _). rewrite <- RBv_is in Q1, Q2.
@@ -1029,18 +1037,19 @@ destruct (FAR.ablock_in_user B ly S _ p nn HARm Hb) as [(c' & Hc' & P1 & P2 & P3
     destruct P3 as [P3a P3b]. clear - P1 P2 P3a P3b Hin GW NE HcR Hc' U0. unfold kFreeArrayOffset in *. change (2 ^ 32) with 4294967296 in *. lia.
 - pose proof (am_placed _ _ _ _ HARm) as [PL PD].
   pose proof (pairwise_In zdisjoint _ _ (ly_prim ly, kPrimResvSize) (sec_extents ly S) (static_extents ly) eq_refl PD He
-    ltac:(unfold static_extents, owned_extents; cbn; tauto)) as D.
+    ltac:(unfold static_extents, owned_extents; cbn; (clear; tauto))) as D.
   unfold zdisjoint in D. cbn [fst snd] in D. clear - D E1 E2 Hin GW Q1 Q2 U0. change (2 ^ 32) with 4294967296 in *. zlia.
 Qed.
 Lemma shadow_in_ush_granule : forall a, FSP.in_ush UP a = true ->
   exists g, g mod 8 = 0 /\ shadow_addr g = a /\ exists p nn, In (p, nn) (ablocks B ly S) /\ p <= g < p + req_size nn.
-Proof.
+Proof using HARU Hmf Hmu adr csz fadr maxc mu2 sp0.
 intros a E. destruct (FSP.ush_granule B ly S UP a (FSP.ARU_ok tfibsegs B ly S UP W mem0 md0 HARU) E) as (g & p & nn & Hb & G8 & Gs & Gp & Gn).
 pose proof (Z.mul_div_le (req_size nn) 8 ltac:(lia)) as RD.
-exists g. split; [exact G8|]. split; [exact Gs|]. exists p, nn. split; [exact Hb | lia].
+exists g. split; [exact G8|]. split; [exact Gs|]. exists p, nn. split; [exact Hb | (clear - Gp Gn RD; lia)].
 Qed.
 Lemma USH_offU : MU = mu2 -> forall a, W_USH a -> FAR.offU UP a.
-Proof.
+Proof using FSHV HARm HFQ HMF HMU HNC HNT HUQ Hadr Hau_def Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf
+  Hjsm Hmax Hmf Hmf2 Hmu Hmu2 Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY SB T USHV UWP.
 intros EM a Ha. pose proof (geo NC MU MF TOPS HNC uq fq HUQ HFQ HMU HMF HNT) as GE.
 pose proof (UQ2 NC MU MF TOPS HNC uq fq HUQ HFQ HMU HMF HNT EM) as (_ & _ & UQ).
 pose proof GE as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & G13 & G14 & _).
@@ -1053,7 +1062,8 @@ assert (Rg : kHighMemBeg <= g < 2 ^ 64) by (pose proof derived_rangesR as DR; po
 exact (refill_shadow_nonlive g Rg (or_introl (conj HG UQ)) p nn Hb Hin).
 Qed.
 Lemma FSH_offU : MF = mf2 -> forall a, W_FSH a -> FAR.offU UP a.
-Proof.
+Proof using FSHV HARm HFQ HMF HMU HNC HNT HUQ Hadr Hau_def Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf
+  Hjsm Hmax Hmf Hmf2 Hmu Hmu2 Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY SB T USHV UWP.
 intros EM a Ha. pose proof (geo NC MU MF TOPS HNC uq fq HUQ HFQ HMU HMF HNT) as GE.
 pose proof (FQ2 MF fq HFQ HMF EM) as (_ & FQ).
 pose proof GE as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & G15 & G16 & _).
@@ -1074,7 +1084,8 @@ Qed.
 Lemma high_offU : forall a, kHighMemBeg <= a < 2 ^ 64 -> FAR.offU UP a.
 Proof. intros a Ha. exact (FAR.offU_high B ly S UP W mem0 md0 a HARU Ha). Qed.
 Lemma XC_offU : forall a, 0 <= a < 2 ^ 64 -> XC NC MU MF uq fq a -> FAR.offU UP a.
-Proof.
+Proof using FSHV HARm HFQ HMF HMU HNC HNF HNT HUQ Hadr Hau_def Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna
+  Hjnf Hjsm Hmax Hmf Hmf2 Hmu Hmu2 Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY USHV UWP.
 intros a Ra Hx. pose proof derived_rangesR as DR. pose proof (geo NC MU MF TOPS HNC uq fq HUQ HFQ HMU HMF HNT) as GE.
 destruct (XC_where NC MU MF TOPS HNC uq fq HUQ HFQ HMU HMF HNF HNT a Hx) as [[X _]|[X|[[X _]|[_ [[EM X]|[EM X]]]]]].
 - exact (T_offU a X).
@@ -1118,9 +1129,13 @@ apply FAR.val_mem_to_unpoison; [|exact (FILL i Hi)]. intros k Hk. apply high_off
 clear - Hk Hi DR GE HNF. unfold AFkm.NF' in *. cbn in Hk. unfold kFreeArrayOffset, kFreeArrayMax in *. zlia.
 Qed.
 Lemma USHVu : MU = mu2 -> forall x : word, W_USH (bv_unsigned x) -> mem'u x = Some (Z_to_bv 8 250) /\ w_H Wd x = false.
-Proof. intros EM x Hx. rewrite FAR.unpoison_offU_w by exact (USH_offU EM _ Hx). exact (USHV EM x Hx). Qed.
+Proof using FSHV HARm HFQ HMF HMU HNC HNT HUQ Hadr Hau_def Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf
+  Hjsm Hmax Hmf Hmf2 Hmu Hmu2 Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY SB T USHV UWP.
+intros EM x Hx. rewrite FAR.unpoison_offU_w by exact (USH_offU EM _ Hx). exact (USHV EM x Hx). Qed.
 Lemma FSHVu : MF = mf2 -> forall x : word, W_FSH (bv_unsigned x) -> mem'u x = Some (Z_to_bv 8 250) /\ w_H Wd x = false.
-Proof. intros EM x Hx. rewrite FAR.unpoison_offU_w by exact (FSH_offU EM _ Hx). exact (FSHV EM x Hx). Qed.
+Proof using FSHV HARm HFQ HMF HMU HNC HNT HUQ Hadr Hau_def Haue Haug HcR Hcarved Hcsz Hfadr Hj64 Hjm1 Hjm2 Hjna Hjnf
+  Hjsm Hmax Hmf Hmf2 Hmu Hmu2 Hn Hnce Hncg Hneed Hnf Hnfe Hnfg Hnlt Hsha Hshf Hsp Htot IMG LY SB T USHV UWP.
+intros EM x Hx. rewrite FAR.unpoison_offU_w by exact (FSH_offU EM _ Hx). exact (FSHV EM x Hx). Qed.
 Lemma ARGu : AR tfibsegs B ly (SG NC MU MF TOPS FL HO) Wd mem'u (with_vm_backing (m_vm_lazy mdf) mat mdf).
 Proof.
 exact (AR_transportG NC MU MF TOPS FL HO Wd mdf mem'u mat WFG HNC uq fq HUQ HFQ HMU HMF HNF HNT E_elems E_runs E_rest

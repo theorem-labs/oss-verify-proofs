@@ -1,11 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List.
 From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxSound FxCall.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require Import M4Pure.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import M4H.M4Pure.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require HarnDev.
 From OSSVerify.Proofs.fast_float.from_chars.lib Require M4B_kfn.
 From OSSVerify.Proofs.fast_float.from_chars.lib.KX Require KxFFB.

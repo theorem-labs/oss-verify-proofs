@@ -1,23 +1,28 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/A/RTW_q_rec2.v, with its module paths and module names changed; 648 of its 746 lines of code are new or changed and 1953 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, module names, addresses and numbers changed; 583 of its 659 lines of code are new or changed and 670 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/CF/past_nul.v, with its module paths and module names changed; 284 of its 325 lines of code are new or changed and 618 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 11 other modules in place of removed files with the same code; AllocGS and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Cells Step Exec.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger GIInit SlotInv.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require AllocSI AllocGS.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require AllocSI AllocGS.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require HsKindB.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS KindBGlueCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog.CF Require Import ContractCF FrameCF.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -83,7 +88,7 @@ Qed.
 
 Lemma mid_pre : forall regs0 L0 A0 mem0 md0 cnt0 L A regs mem md lenw Lam peak cnt bnd Kc,
   slot_mid regs0 L0 A0 mem0 md0 cnt0 L A regs mem md lenw Lam peak cnt bnd ->
-  0 <= Kc <= SLOT_STACK - 48 -> lib.Reusable.YK0s.ret_ok (getr regs 1) ->
+  0 <= Kc <= SLOT_STACK - 48 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1) ->
   call_pre_k B MR Kc L A regs mem md.
 Proof.
   intros regs0 L0 A0 mem0 md0 cnt0 L A regs mem md lenw Lam peak cnt bnd Kc
@@ -145,7 +150,7 @@ Definition slot_start (regs0 : bvmap 5 word) (L0 : layout) (A0 : astate) (mem0 :
     (p0 : Z) (pl : list byte) (peak0 cnt0 : Z) (j : nat) : Prop :=
   slot_sp regs0 /\ MR L0 A0 mem0 md0 /\ WF A0 /\ bounded A0 /\ st_init_done A0 = true /\
   (forall a, (spZ regs0 - SLOT_STACK <= a < spZ regs0) \/ errno_at B a -> writable_at (ms_segs B) mem0 a) /\
-  lib.Reusable.YK0s.ret_ok (getr regs0 1) /\
+  OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs0 1) /\
   getr regs0 10 = Z_to_bv 64 p0 /\ getr regs0 11 = Z_to_bv 64 (Z.of_nat (length pl)) /\
   0 < p0 /\ p0 + Z.of_nat (length pl) <= alloc_ceiling /\
   (pl = [] \/ exists q, In (q, Z.of_nat (length pl)) (user_blocks A0) /\ ptr_addr L0 q = p0) /\

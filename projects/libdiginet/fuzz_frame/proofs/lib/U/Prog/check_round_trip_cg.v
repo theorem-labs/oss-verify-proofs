@@ -2,7 +2,7 @@
 (* check_round_trip in fuzz_frame.ubsan (0x131e4, fuzz/fuzz_frame.c:114-200) meets its crash-free
    contract U/Prog/check_round_trip_ccf.v (SRcf), with the contracts of its callees as premises:
    the crash-free malloc (U/Prog/LLVMFuzzerTestOneInput_cfb.v malloc_contract_ag, for every FP
-   state, as malloc of shy runs after a segment) and free (U/SlotAgree.v free_contract_cf),
+   state, as malloc of shy runs after a segment) and free (SlotAgree.v free_contract_cf),
    memset, bcmp, diginet_frame_build (U/Prog/diginet_frame_build_c.v) and spec_build_frame
    (U/Prog/spec_build_frame_c.v). The walk: crt_top_cg.v (the SRcf phases with malloc and free)
    over the same instruction segments as the SR walk U/Prog/check_round_trip.v: crt_segs.v,
@@ -11,11 +11,10 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0 SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import check_round_trip_c check_round_trip_ccf
   LLVMFuzzerTestOneInput_cfb crt_defs crt_top_cg crt_segs crt_mid crt_m1 crt_m2 crt_m3 crt_shy memset_c bcmp_c
   diginet_frame_build_c spec_build_frame_c.

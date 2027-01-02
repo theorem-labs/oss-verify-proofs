@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 comments reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, READER group: the ASan contract of each reader function of fuzz_state.asan, in S0's U form
    ((internal path) sections 0-3; lib/A/FSH_Gen.v fpreU / fpostU / wkeep, lib/A/FSH_Base.v's fs.asan numerals
    and STK_f). rule 24: no function proved. STATEMENTS ONLY: one spec per function, no walk, no lemma.
@@ -22,7 +27,7 @@
    put_utf8) needs a backslash in a string, and literal / parse_number (pf.c:289-292) need a value that is not a
    string or an object. FS_DOC_STRS excludes both.
 
-   THE STATICS IN FP (owner's 21:23Z form change; S0 7dd4849273a lib/A/FSPstat.v). ajournal's image clause spares
+   THE STATICS IN FP (owner's 21:23Z form change; S0 lib/A/FSPstat.v). ajournal's image clause spares
    inFP FP, and fuzz/alloc.c's statics (g_fail_at, g_live, g_peak, g_count) are FS_PSTAT_FP. Every function that writes
    them, directly or through a callee, states its post with its block footprint ++ FS_PSTAT_FP. These are the eight
    specs that allocate or free: parse_string (fuzz_malloc 0x85180), pj_string (fuzz_strdup 0x83c40), pj_free
@@ -32,7 +37,7 @@
    (__asan_memset only) reach no allocator (dis, both images, a Theorem Labs lane) and carry no FS_PSTAT_FP. The shared-kit FP
    clause (FP composition, RELOC's YCbq / YC85 port) is not stated here; walks that need it wait for that port.
 
-   FS_DOC_STRS (PROVED, not a hypothesis): lib/A/Prog/FSDocStrs.v FS_DOC_STRS (c3ed10a9332 on this branch), for every
+   FS_DOC_STRS (PROVED, not a hypothesis): lib/A/Prog/FSDocStrs.v FS_DOC_STRS (on this branch), for every
    body bs with bytes_ok bs: (i) STRUCTURE fs_doc_values (fs_doc (b64_enc bs)), every value of the document
    fs.c:237-248 builds is a string or an object; (ii) CHARACTERS fs_doc_strings (fs_doc (b64_enc bs)), every key and
    string is plain_bytes (no byte below 0x20, no 0x22, no 0x5c). The narrow forms of pj_parse,
@@ -47,7 +52,7 @@
      fuzz_malloc_spec, fuzz_free_spec, fuzz_strdup_spec, fuzz_realloc_spec
                         owner ALLOC (a Theorem Labs lane), U form (FSupoisonU fs_heads): parse_string (fuzz_malloc), pj_string
                         and pj_set (fuzz_strdup), grow (fuzz_realloc), pj_free (fuzz_free).
-     FS_AREALLOC_A      owner ALLOC (a Theorem Labs lane), lib/A/FSH_ReallocModel.v (54d232882e6):
+     FS_AREALLOC_A      owner ALLOC (a Theorem Labs lane), lib/A/FSH_ReallocModel.v:
                         arealloc_realizes_all at __wrap_realloc 0x53078 / trace ipc 0x535b0 (the malloc_context_size
                         = 30 branch, a Theorem Labs lane's correction on the originals; not 0x53594), for grow's two
                         fuzz_realloc calls. Open there (a Theorem Labs lane owns the n < 64513 sizes).
@@ -69,9 +74,10 @@
    is the real-stack probe and fallback 0x83018-0x8303c, which writes the real stack's shadow and which AR forbids. The
    walk MUST show the class-0 frame is granted: count_cid 0 (frames S) < fs_frames 0 (YG0d.v:287). parse_value_spec k
    carries Z.of_nat (length (frames S)) <= FRL_parse_value k = 2 + k <= 4, so count_cid 0 (frames S) <= 4 < 2 ^ 14 =
-   fs_frames 0 (YG00.v:558, kStackSizeLog 20). The premise propagates: at level k parse_value pushes one frame, and
-   parse_items / parse_value at level k + 1 take FRL_parse_value (k + 1). It is NOT trivial in the way RUNTIME found for
-   check_round_trip's class 3: parse_value recurses, so the bound is per level and grows by one each level.
+   fs_frames 0 (common/Reusable/YG00.v, kStackSizeLog 20). The premise propagates: at level k parse_value pushes one
+   frame, and parse_items / parse_value at level k + 1 take FRL_parse_value (k + 1). It is NOT trivial in the way
+   RUNTIME found for check_round_trip's class 3: parse_value recurses, so the bound is per level and grows by one each
+   level.
 
    THE CALLER'S REAL-STACK OBJECT (FSH_Fn_FORM.md 3(a), as corrected 21:15Z). pj_parse keeps `struct pj_in`
    (pf.c:30-34; {p 0, end 8, depth 16}, 24 bytes) on its REAL stack at its entry sp - 48 (dis: 0x82eac
@@ -97,9 +103,9 @@
    (owner's ruling 2026-10-29 05:05Z via a Theorem Labs lane: that premise is unsatisfiable in a reachable state, and here it
    only fed allocator calls' CTX clauses, which now rest on C5's universe-or-budget disjunct).
 
-   Ported from: a Theorem Labs lane's lib/A/FMH_Fn.v (form, a working branch a1902517c68 via S0); S0 a working branch
-   0433af44ccd (names and numerals); fs released plain contracts lib/Prog/{pj_parse,parse_value,parse_items,
-   parse_string,pj_set,grow,pj_free,pj_get,pj_get_str,pj_string,pj_object}_c.v at c8557374ad2 (functional premises and
+   Ported from: a Theorem Labs lane's lib/A/FMH_Fn.v (form, a working branch via S0); S0 a working branch
+   (names and numerals); fs released plain contracts lib/Prog/{pj_parse,parse_value,parse_items,
+   parse_string,pj_set,grow,pj_free,pj_get,pj_get_str,pj_string,pj_object}_c.v (functional premises and
    posts, NAMED: PjStruct.pj_node / pj_fd / pj_hdr / pj_slots_at / pj_zero / pj_cbytes, PjIn.pj_in_ok, ReaderRes.*,
    pj_set_c.set_trace); inputs a Theorem Labs lane's slice/reader5-posts.md (pj_free, pj_get, pj_get_str, pj_string, pj_object;
    the pobj proposal), (internal path) section 4 (parse_string plain-byte post,
@@ -128,9 +134,9 @@ Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
    (FSH_Gen.v: EV_fuzz_malloc = 1, EV_fuzz_free = 1, EV_fuzz_realloc = 3). An EAlloc is a fuzz_malloc (through
    fuzz_strdup for a string), 1. An EGrow carries its OLD request m: m = 0 is a fuzz_realloc of NULL, which tail-calls
    fuzz_malloc (fs.asan fuzz_realloc 0x829e8 `beqz a0` at 0x82a10 -> 0x82a50 -> `j 0x828ac` = fuzz_malloc), 1, and its
-   room premise is the p = 0 arm of fuzz_realloc_spec (FSH_Fn_alloc.v, paired with a working branch
-   4fa86c2ed0b); m <> 0 is a true reallocation, which ticks three times, 3. An EFree is one fuzz_free, 1. An EFail is a
-   refusal inside failing() before any tick (EV_check_reject_clean_starved, FSH_Gen.v:82), charged the dearest call as
+   room premise is the p = 0 arm of fuzz_realloc_spec (FSH_Fn_alloc.v, paired with a working branch);
+   m <> 0 is a true reallocation, which ticks three times, 3. An EFree is one fuzz_free, 1. An EFail is a
+   refusal inside failing() before any tick (EV_check_reject_clean_starved, FSH_Gen.v:86), charged the dearest call as
    an upper bound. *)
 Definition rd_ev (tr : list PjGrammar.ev) : Z :=
   fold_right (fun e s =>
@@ -143,7 +149,7 @@ Definition rd_ev (tr : list PjGrammar.ev) : Z :=
 (* live bytes a reader run may add at its peak: each event's request + HEAD (frees only lower it) *)
 Definition rd_live (tr : list PjGrammar.ev) : Z :=
   fold_right (fun e s => Z.of_nat (PjGrammar.esize e) + HEAD + s) 0 tr.
-(* every request (HEAD + n, fuzz/alloc.c:28) fits the allocator's MALLOC_MAX (YG00.v:38) *)
+(* every request (HEAD + n, fuzz/alloc.c:28) fits the allocator's MALLOC_MAX (common/Reusable/YG00.v) *)
 Definition rd_sizes_ok (tr : list PjGrammar.ev) : Prop :=
   Forall (fun e => Z.of_nat (PjGrammar.esize e) + HEAD < MALLOC_MAX) tr.
 (* a reader block (a, k) of a tree's block list (user pointer, request) is the ASan block (a - HEAD, k + HEAD) with the
@@ -344,7 +350,8 @@ Definition parse_value_spec (k : nat) : Prop :=
      (parse_items' `mv s0, a0` 0x84a5c, s0 callee-saved, `mv a0, s0` 0x84d94), so the chain at the entry s0, which
      this function's own callees' fpreU extend, IS that chain (a Theorem Labs lane, 12:4xZ). In both, every
      record's NEXT pointer is a stop or >= q + 40, so its words (nfp - 8, nfp - 16 >= q + 24) lie outside
-     struct pj_in [q, q + 24), which the walk writes. fp-chain records are (fp, ra, nfp), YG00.v:368-374. *)
+     struct pj_in [q, q + 24), which the walk writes. fp-chain records are (fp, ra, nfp), fpchain in
+     common/Reusable/YG00.v. *)
   (q = spZ regs /\ (bad_next q (ly_top ly) (s0Z regs) = true \/ q + 40 <= s0Z regs) \/
    spZ regs + 16 <= q /\ s0Z regs = q /\ exists chq, achain ly (aview segs (w_H W) (unpoison U mem)) (spZ regs) q chq /\
      Forall (fun r => bad_next (fst (fst r)) (ly_top ly) (snd r) = true \/ q + 40 <= snd r) chq) ->

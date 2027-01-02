@@ -1,4 +1,4 @@
-(* lib/A/Prog/TwAsan.v (RtStr's port, unchanged from cold/c-asan-rt-fmio-n affce6489c8) with the local-shadow change
+(* lib/A/Prog/TwAsan.v (RtStr's port, unchanged) with the local-shadow change
    (FMss_shv.v): TW_ASAN's `shadow_rw m` becomes `shv2 m a0 a1 hb nb` (the shadow words of the haystack's and the
    needle's checked bytes) and tw_asan_kept keeps it through shvis_kept.  Same names as the original; import this
    module instead of TwAsan. *)
@@ -7,7 +7,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0 AsanRT FMss_shv.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require AsanRTFacts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import TwFrame2.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require memchr_c memcmp_c memchr_wrap_c memcmp_wrap_c.
 Import ListNotations.

@@ -7,21 +7,21 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
    ro_agree / normalize / normalize_cj are convertible (exact eq_refl). *)
 Require Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.Shadow.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Step.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Mem.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.ImageA.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.Shadow.
-Module BzCl := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.Step.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.A.Shadow.
+Module BzCl := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.Step.
 
 Lemma asegs_rsegs : BzI.asegs = rsegs.
 Proof. reflexivity. Qed.

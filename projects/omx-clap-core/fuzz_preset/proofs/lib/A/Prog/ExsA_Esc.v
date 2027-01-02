@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 pin asan 1be0f53d96cb), ex_string's ESCAPE cut (ExsA_Stmt.v
    CUT_ESC):
      A 0x84138 p + 1's shadow (report 0x844d8 via the slow block 0x843a8); lbu a1,0(s5) (the escape byte e);
@@ -14,7 +15,7 @@
    One engine run per segment from a fresh state: p + 1's byte in a read-only region at s5 (atom 45), the output byte
    o (atom 19) writable, s9 .. s11 and a3 .. a6 pinned to their literals (ESB, ESK), the shadow entries of p + 1 and o
    from the live blocks' shadow (ExsA_Lib.v es_cut_mem). The report calls are not reachable inside the runs.
-   PORTED from lib/B/Prog/ExsB_Esc.v (a Theorem Labs lane's B' walk, on 66eac2b9522a): the same runs, the same branch tree (A's
+   PORTED from lib/B/Prog/ExsB_Esc.v (a Theorem Labs lane's B' walk): the same runs, the same branch tree (A's
    dispatch tests the same bounds in the same order), the same leaf proofs.
    CHANGED for A': the pcs (ESC 0x104, HEX1 0x138, CONT 0x344, FAIL 0x3f8; B' 0x114 / 0x14c / 0x3b8 / 0x470); no UBSan
    edge (B' tested beq s4,-1 at the entry and s2 + 1 < 2 before each store); o / p / p + 1 / the shadow base are
@@ -25,6 +26,8 @@
    Numerals: 0x104, 0x138, 0x344, 0x3f8 (DERIVED: cut offsets); 34, 32, 92, 101, 91, 113, 114 (WORD: the literals ESB /
    ESK name); 47, 98, 102, 110, 116, 117, 8, 12, 10, 9, 13 (WORD: the escape letters and their bytes, A's code);
    atom 45 (DERIVED: the byte e); 255 (LENGTH: byte range). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -60,6 +63,8 @@ Open Scope Z_scope.
 #[local] Notation VAL := (@pa_val _ A_prog_listing PI_prog_A).
 #[local] Notation BASE := (@pa_val _ A_prog_listing PI_prog_A A_TEXT).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition ES_RE1 : YP09.region := YP09.mkRegion (Some 21%nat) 0 1 0 0 [YP09.mkChunk 0 (CVal 1 (SOff 45 0))].
 Definition ss_esc : sstate :=
   mkSS (ES_PC + 0x104) (es_pin_sr es_pins sr_atoms) [ES_RE1; ES_RO] None

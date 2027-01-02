@@ -8,12 +8,12 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/unit_root.sh"
 U=$(unit_root "$TREE")
 M=OssFuzzTheorems.Proofs.reac_repacer.$UNIT.lib
-K=proofs/libreac/fuzz_knock/lib  # fuzz_knock's released text at 88154566652a, a commit of the earlier layout
+K=proofs/libreac/fuzz_knock/lib  # fuzz_knock's released text at a commit of the earlier layout
 E=${A_EVIDENCE:-$(unit_root "$A_CORE")/provenance/evidence/depot}
 [ ! -e "$OUT" ] || { echo "step2: $OUT exists" >&2; exit 2; }
 mkdir -p "$OUT/tree" "$OUT/gbflat" "$OUT/gb/B" "$OUT/knock" "$OUT/kb/B" "$OUT/kb/Reusable" "$OUT/cc" "$OUT/a" "$OUT/lib/B" "$OUT/glue/lib/B"
 git -C "$HUB" archive "$TREE" "$U/lib/B" | tar -x -C "$OUT/tree"
-git -C "$HUB" archive 88154566652a "$K/AU" "$K/Reusable" | tar -x -C "$OUT/knock"
+git -C "$HUB" archive internal "$K/AU" "$K/Reusable" | tar -x -C "$OUT/knock"
 for f in consumer-classes.tsv takes.tsv knock-files.txt flag-before-r26.tsv flag-baseline-655d9c-unstubbed.tsv; do
   git -C "$HUB" show "$A_CORE:$E/$f" > "$OUT/a/$f"
 done

@@ -4,6 +4,9 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFj6.v, with its module paths changed, names TfibSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AFj6.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AFj6.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in three places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -385,6 +388,8 @@ first [ apply off_img_high; tac
 | apply off_SB; unfold kStoreBlockSize; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold TFIB_IMG_END; tac ].
 Hypothesis Nrange : 0 <= n <= 48.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma K0_facts : RZ = 16 /\ 0 <= n <= 48 /\ 1 <= NPv <= 48 /\ (n = 0 -> NPv = 1) /\ (1 <= n -> NPv = n) /\
 8 <= R8v <= 48 /\ R8v mod 8 = 0 /\ NPv <= R8v /\ n <= R8v /\ 0 <= N8D <= NPv /\ N8D mod 8 = 0 /\ NPv < N8D + 8 /\
 FILv = NPv /\ NDv = R8v + 16 /\ 24 <= NDv <= 64 /\ N8D = NPv / 8 * 8 /\ R8v = (Z.max n 8 + 7) / 8 * 8.
@@ -435,6 +440,8 @@ repeat split; try lia.
 Qed.
 Hypothesis Hcl_def : cl = class_id (R8v + RZ).
 Definition CLk : sv := SAlu ALU_SRL (SOff aR8 47) (SLit 5).
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma CLk_E : forall E : env, (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> zev (rho_of E) CLk = cl.
 Proof.
 intros E HE. pose proof K0_facts as (_ & _ & _ & _ & _ & R6 & _).
@@ -471,6 +478,7 @@ destruct bt as [x|], bu as [y|]; cbn in H1; try discriminate.
 - apply Nat.eqb_eq in H1. subst. lia.
 - lia.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WSKEL_WIN : forall odd (E : env) a t,
 (forall k, (k < aHAV)%nat -> ew E k = ew E0 k) -> In t (WSKEL odd) ->
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t -> WIN odd a.
@@ -547,6 +555,8 @@ Hypothesis SEED : st_ok tfibsegs E0 SS0K (restrict (w_H W) (mkst regsI (w64 PC_a
 Lemma all_disjoint_of_forall : forall (E : env) r rs,
 (forall r', In r' rs -> extent_disjoint E r r') -> all_disjoint E r rs.
 Proof. intros E r rs H. induction rs as [|r' rs IH]; cbn; [exact I|]. split; [apply H; left; reflexivity | apply IH; intros x Hx; apply H; right; exact Hx]. Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma kept_of_frame : forall (E : env) (m m1 : word -> option byte) (X : Z -> Prop) r,
 (forall x : word, ~ X (bv_unsigned x) -> m1 x = m x) ->
 (forall a, apresent (w_H W) m a -> apresent (w_H W) m1 a) ->
@@ -602,6 +612,7 @@ pose proof (pairwise_ij _ _ 4 3 _ _ HD eq_refl eq_refl) as NS. pose proof (pairw
 destruct Hsp as (S1 & S2 & S3 & S4). unfold zdisjoint, MALLOC_IN_STK, IFRAME, kNodesBlockSize, kStoreBlockSize in *. cbn [fst snd] in *.
 split; [clear BS; lia | clear NS; lia].
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma DZONE_disj : forall odd a, DZONE a ->
 ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + NPv) /\ ~ (SUv <= a < SUv + N8D / 8) /\ ~ (sp0 - MALLOC_IN_STK <= a < sp0).
 Proof.
@@ -618,6 +629,8 @@ destruct Ha as [Ha|[Ha|Ha]].
 - clear NBhi TNB PNB NBS F1 F2 F7 F8. repeat split; lia.
 Qed.
 (* the depot's zone is off the stack, where the caller's trace object is *)
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma DZONE_stack : forall a, DZONE a -> ~ (ly_stk_lo ly <= a < ly_stk_hi ly).
 Proof.
 intros a Ha Hs. pose proof blocks_facts as (_ & _ & _ & _ & _ & _ & NBS & SBS & _).
@@ -637,6 +650,7 @@ intros lo hi wlo whi Hz0 Hz1 Hz2 Hz3. pose proof derived_ranges as DR. pose proo
 destruct Hsp as (S1 & _). pose proof (lo_top ly LY) as (_ & _ & _ & _ & _ & _ & T7).
 unfold RFACTS. numconst. clear - Hz0 Hz1 Hz2 Hz3 DR NBhi SBhi S1 T7. ceil. unfold ASAN_CEIL, zone3cases in *. numconst. lia.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma zone_T : forall lo hi wlo whi,
 T <= lo -> hi <= T + kThreadObjSize -> (whi <= wlo \/ (T <= wlo /\ whi <= T + kThreadObjSize)) -> RFACTS lo hi wlo whi.
 Proof.

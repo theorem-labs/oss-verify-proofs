@@ -7,6 +7,12 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjIn PjSt
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import parse_string_loops ps_seg_utail put_utf8_c ps_loop.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require hex4_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Lemma pss_split : forall m A n j cs, rw_cells rsegs m A (CB n j :: cs) ->
@@ -351,9 +357,9 @@ Lemma ps_ro_munch : forall W m m', MemNorm.ro_agree rsegs m -> munch W m m' ->
 Proof.
   intros W m m' H MU HW a E.
   destruct (rk_outside_dec W (bv_unsigned a)) as [O|O].
-  - rewrite <- (H a E). unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd. rewrite (MU a O). reflexivity.
+  - rewrite <- (H a E). unfold OSSVerify.Common.Lib.Mem.mrd. rewrite (MU a O). reflexivity.
   - exfalso. pose proof (bv_unsigned_in_range 64 a) as R. unfold bv_modulus in R. change (2 ^ Z.of_N 64) with (2 ^ 64) in R.
-    unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.ro_addr in E. rewrite (HW _ R O) in E. discriminate.
+    unfold OSSVerify.Common.Lib.Mem.ro_addr in E. rewrite (HW _ R O) in E. discriminate.
 Qed.
 
 Lemma ps_mb : forall segs W m m' a, munch W m m' -> 0 <= a < 2 ^ 64 -> outside W a ->
@@ -607,17 +613,19 @@ Proof using All.
       exact (proj1 (Him i Hi)).
     - pose proof (mr_blocks_disjoint B _ (aa_laws API) _ _ _ _ M2) as PW. rewrite EB2 in PW.
       assert (Hin : In (ptr_addr L p0, k0) (bb1 ++ bb2)) by (rewrite <- EB; exact (rk_blk_of_user L A p0 k0 Hp0)).
-      destruct (ps_pw_app _ bb1 _ bb2 _ PW Hin) as [D|D]; unfold ranges_disjoint in D; cbn [fst snd] in D; lia. }
+      destruct (ps_pw_app _ bb1 _ bb2 _ PW Hin) as [D|D]; unfold ranges_disjoint in D; cbn [fst snd] in D;
+      (clear - Ha0 Hk0 Hi Hr D; lia). }
   assert (TXOK : forall i, 0 <= i < len ->
             ~ scratch_k B PARSE_STRING_K regs (text + i) /\ ~ ps_e0 res (Z.of_nat Q + 1) (text + i)).
   { intros i Hi. destruct (TXN i Hi) as (_ & NS & NE). split.
-    - unfold scratch_k. intros [Hs|Hs]; [lia | exact (NE Hs)].
+    - unfold scratch_k. intros [Hs|Hs]; [(clear - DJ Hi Hs; lia) | exact (NE Hs)].
     - unfold ps_e0. intros (_ & [Hs|Hb]); [exact (NS Hs) | exact (TXNB i Hi Hb)]. }
   assert (QOK : forall i, 0 <= i < 24 -> YM05.alloc_ceiling <= q + i < 2 ^ 64 /\
             ~ scratch_k B PARSE_STRING_K regs (q + i) /\ ~ ps_e0 res (Z.of_nat Q + 1) (q + i)).
   { intros i Hi. split; [lia|]. split.
     - unfold scratch_k. lia.
-    - unfold ps_e0. intros (_ & [Hs|(Hz & Hr)]); [pose proof (STL _ Hs); lia | lia]. }
+    - unfold ps_e0. intros (_ & [Hs|(Hz & Hr)]); [pose proof (STL _ Hs); (clear - SPQ HAC HCEIL KV Hi H; lia) |
+    (clear - SPQ HAC KV RESH Hi Hz Hr; lia)]. }
   assert (RP2 : rpost B API (ALLOC_STACK + 32) L A (ms_regs ms1) m1 md (alloc_writes res) (fun a k => (a, k) = (0, 0))
                   L2 A2 regs2 mem2 md2)
     by exact (ps_call _ _ _ _ _ _ _ _ _ _ _ _ _ HM1 CP2 INIT2 AUX2 LEN2 UK2).
@@ -630,7 +638,8 @@ Proof using All.
     - rewrite SP1. lia.
     - exact HAC.
     - unfold ALLOC_STACK. lia.
-    - intros a Ha _ _. unfold alloc_writes. intros [Hs|(Hz & Hr)]; [pose proof (STL a Hs); lia | lia].
+    - intros a Ha _ _. unfold alloc_writes. intros [Hs|(Hz & Hr)];
+    [pose proof (STL a Hs); (clear - HCEIL Ha H; lia) | (clear - RESH Ha Hz Hr; lia)].
     - intros a _ _ He. unfold alloc_writes. intros [Hs|(Hz & Hr)]; apply He; (split; [lia|]);
         [left; exact Hs | right; split; [exact Hz | lia]].
     - intros p0 n0 i _ _ _ He. unfold alloc_writes. intros [Hs|(Hz & Hr)]; apply He; (split; [lia|]);
@@ -638,7 +647,8 @@ Proof using All.
     - intros p0 n0 Hp _ E. cbv beta in E. injection E as E1 E2.
       pose proof (mr_blocks_range B _ (aa_laws API) _ _ _ _ p0 n0 HM Hp). lia.
     - intros a Ha Hd. left. unfold scratch_k in Ha, Hd. rewrite SP1 in Hd. unfold alloc_writes.
-      intros [Hs|(Hz & Hr)]; [pose proof (STL a Hs); lia | lia]. }
+      intros [Hs|(Hz & Hr)]; [pose proof (STL a Hs); (clear - HAC HCEIL Ha Hd H; lia) |
+      (clear - HAC RESH Ha Hd Hz Hr; lia)]. }
   pose proof RP12 as (_ & _ & _ & Y12 & I12 & X12 & _ & UB12 & PA12 & _ & _ & H12 & _ & _ & C12).
   assert (TXK2 : forall i, 0 <= i < len -> mbyte (ms_segs B) mem2 (text + i) = mbyte (ms_segs B) mem (text + i))
     by exact (ps_txt_rp _ _ _ _ _ _ _ _ _ _ _ _ text len RP12 TXL TXOK ltac:(lia) ltac:(lia)).
@@ -653,7 +663,8 @@ Proof using All.
     destruct (H2 x) as [E1 E2].
     - lia.
     - unfold scratch_k. rewrite SP1. unfold ALLOC_STACK. lia.
-    - unfold alloc_writes. intros [Hs|(Hz & Hr)]; [pose proof (STL _ Hs); lia | lia].
+    - unfold alloc_writes. intros [Hs|(Hz & Hr)]; [pose proof (STL _ Hs); (clear - HAC HCEIL KV Hx H; lia) |
+    (clear - HAC KV RESH Hx Hz Hr; lia)].
     - rewrite SEG in E1, E2. split; [exact E1 | apply E2]. }
   assert (FRJ2 : rw_cells rsegs mem2 (spZ regs + -144) [CB 40 junk]).
   { apply (rk_rw_cells_keep m1 mem2 _ _ FRJ). intros i Hi. cbn [cells_size csize] in Hi. apply FK2. lia. }
@@ -690,15 +701,16 @@ Proof using All.
     left. split; [exact CF|]. do 6 (split; [reflexivity|]). exact PIN2.
   - assert (CNE : (cnt + 1) mod 2 ^ 64 = cnt + 1) by (apply Z.mod_small; lia).
     rewrite CNE in LED2.
-    destruct RESB as [R0|(_ & HIN2 & RLO & RHI & _)]; [lia|].
+    destruct RESB as [R0|(_ & HIN2 & RLO & RHI & _)]; [(clear - RNZ R0; lia)|].
     assert (NEWB : new_blks L A [(res, Z.of_nat Q + 1)]).
     { intros a0 k0 [E1|[]] Hin. injection E1 as <- <-. rewrite EB in Hin.
       pose proof (mr_blocks_disjoint B _ (aa_laws API) _ _ _ _ M2) as PW. rewrite EB2 in PW.
-      destruct (ps_pw_app _ bb1 _ bb2 _ PW Hin) as [D|D]; unfold ranges_disjoint in D; cbn [fst snd] in D; lia. }
+      destruct (ps_pw_app _ bb1 _ bb2 _ PW Hin) as [D|D]; unfold ranges_disjoint in D; cbn [fst snd] in D;
+      (clear - D; lia). }
     assert (TXD : res + Z.of_nat Q + 1 <= text \/ text + len <= res).
     { destruct (Z_le_gt_dec (res + Z.of_nat Q + 1) text) as [H1|H1]; [left; exact H1|].
       destruct (Z_le_gt_dec (text + len) res) as [H2|H2]; [right; exact H2|].
-      exfalso. apply (TXNB (Z.max res text - text)); [lia|]. split; [exact RNZ | lia]. }
+      exfalso. apply (TXNB (Z.max res text - text)); [(clear - TXP HRL H2; lia)|]. split; [exact RNZ | lia]. }
     assert (BNO : forall x, res <= x < res + Z.of_nat Q + 1 -> ~ owned B L2 A2 x /\ ~ in_img B x /\ ~ alloc_statics x).
     { intros x Hx. destruct (rk_blk_facts L2 A2 mem2 md2 _ _ M2 HIN2) as (_ & _ & BF).
       destruct (BF (x - (res - 16)) ltac:(lia)) as (_ & NO). replace (res - 16 + (x - (res - 16))) with x in NO by lia.
@@ -723,11 +735,12 @@ Proof using All.
       assert (HM3 : aa_MR API L2 A2 m3 md2).
       { apply (rk_MR_A SEG L2 A2 mem2 m3 md2 W M2 MU3 WM3').
         - intros x Ho. pose proof (OWL _ _ _ _ x M2 Ho) as Hlo. destruct (rk_outside_dec W x) as [O|O]; [exact O|].
-          exfalso. destruct (HW x ltac:(lia) O) as [Hw|[Hw|Hw]]; [lia | exact (proj1 (BNO x Hw) Ho) | lia].
+          exfalso. destruct (HW x ltac:((clear - HCEIL Hlo; lia)) O) as [Hw|[Hw|Hw]];
+          [(clear - HAC KV Hlo Hw; lia) | exact (proj1 (BNO x Hw) Ho) | (clear - SPQ HAC KV Hlo Hw; lia)].
         - intros x Hx O. destruct (HW x Hx O) as [Hw|[Hw|Hw]].
-          + intros Hi. pose proof (rk_img_bound SEG x Hi). lia.
+          + intros Hi. pose proof (rk_img_bound SEG x Hi). clear - HAC HCEIL KV Hw H; lia.
           + exact (proj1 (proj2 (BNO x Hw))).
-          + intros Hi. pose proof (rk_img_bound SEG x Hi). lia. }
+          + intros Hi. pose proof (rk_img_bound SEG x Hi). clear - SPQ HAC HCEIL KV Hw H; lia. }
       split; [exact HM3|].
       split.
       { apply (ps_ro_munch W mem2 m3); [rewrite <- SEG; exact ROA2 | exact MU3 |]. intros x Hx O.
@@ -759,12 +772,14 @@ Proof using All.
       - intros i Hi. destruct (rk_outside_dec W (ms_libc B + 8 + i)) as [O|O]; [exact O|]. exfalso.
         assert (Ho : owned B L2 A2 (ms_libc B + 8 + i)) by (right; unfold static_owned; right; right; left; lia).
         pose proof (OWL _ _ _ _ _ M2 Ho) as Hlo.
-        destruct (HW (ms_libc B + 8 + i) ltac:(lia) O) as [Hw|[Hw|Hw]]; [lia | exact (proj1 (BNO _ Hw) Ho) | lia].
+        destruct (HW (ms_libc B + 8 + i) ltac:((clear - HCEIL Hlo; lia)) O) as [Hw|[Hw|Hw]];
+        [(clear - HAC KV Hlo Hw; lia) | exact (proj1 (BNO _ Hw) Ho) | (clear - SPQ HAC KV Hlo Hw; lia)].
       - lia.
       - lia.
       - intros p0 n0 i Hp Hi He. destruct (mr_blocks B _ (aa_laws API) L2 A2 mem2 md2 p0 n0 i M2 Hp Hi) as (_ & Bl & Bh & _).
         split; [lia|]. destruct (rk_outside_dec W (ptr_addr L2 p0 + i)) as [O|O]; [exact O|]. exfalso.
-        destruct (HW (ptr_addr L2 p0 + i) ltac:(lia) O) as [Hw|[Hw|Hw]]; [lia | | lia].
+        destruct (HW (ptr_addr L2 p0 + i) ltac:((clear - HCEIL Hi Bl Bh; lia)) O) as [Hw|[Hw|Hw]];
+        [(clear - HAC KV Hi Bh Hw; lia) | | (clear - SPQ HAC KV Hi Bh Hw; lia)].
         apply He. apply HE0. unfold ps_e0. split; [lia|]. right. split; [exact RNZ | lia]. }
     eapply rk_kA; [exact Hh2 | exact Hl2 | |].
     { unfold mkR_of.
@@ -887,7 +902,8 @@ Proof using All.
           apply (auxv_pre_mono B (ly_sec L) (spZ regs) (spZ regs + -144) m3); [lia|].
           apply (rk_auxv_keep _ _ mem m3 (HAUX HI) (X3 HI2)).
           intros a0 Ha0. refine (proj1 (H3 a0 _ _ _)); [lia | unfold scratch_k; lia |].
-          unfold ps_e0. intros (_ & [Hs|(Hz & Hr)]); [pose proof (STL _ Hs); lia | lia].
+          unfold ps_e0. intros (_ & [Hs|(Hz & Hr)]); [pose proof (STL _ Hs); (clear - HAC HCEIL KV Ha0 H; lia) |
+          (clear - HAC KV RESH Ha0 Hz Hr; lia)].
         - exact G310.
         - exact LED3.
         - rewrite SEG. exact RO3.
@@ -912,7 +928,8 @@ Proof using All.
         - rewrite SP3. lia.
         - exact HAC.
         - unfold ALLOC_STACK. lia.
-        - intros a0 Ha0 _ _. unfold free_writes. intros [Hg|(Hz & Hr)]; [unfold G_LIVE in Hg; lia | lia].
+        - intros a0 Ha0 _ _. unfold free_writes. intros [Hg|(Hz & Hr)];
+        [unfold G_LIVE in Hg; (clear - HCEIL Ha0 Hg; lia) | (clear - RESH Ha0 Hz Hr; lia)].
         - intros a0 _ _ He. unfold free_writes. intros [Hg|(Hz & Hr)]; apply He; (split; [lia|]);
             [left; unfold alloc_statics; left; exact Hg | right; split; [exact Hz | lia]].
         - intros p0 n0 i _ _ _ He. unfold free_writes. intros [Hg|(Hz & Hr)]; apply He; (split; [lia|]);
@@ -920,7 +937,8 @@ Proof using All.
         - intros p0 n0 Hp _ E1. cbv beta in E1. injection E1 as E2 E3.
           apply (NEWB res (Z.of_nat Q + 1) (or_introl eq_refl)). rewrite <- E2, <- E3. exact (rk_blk_of_user L A p0 n0 Hp).
         - intros a0 Ha0 Hd. left. unfold free_writes. unfold scratch_k in Ha0, Hd.
-          intros [Hg|(Hz & Hr)]; [unfold G_LIVE in Hg; lia | lia]. }
+          intros [Hg|(Hz & Hr)]; [unfold G_LIVE in Hg; (clear - HAC HCEIL Ha0 Hd Hg; lia) |
+          (clear - HAC RESH Ha0 Hd Hz Hr; lia)]. }
       pose proof RP1234 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H4 & _ & _ & _).
       pose proof (rk_rw_cells_keep mem2 mem4 _ _ FRS2
         ltac:(intros i Hi; cbn [cells_size csize Nat.add] in Hi;
@@ -963,7 +981,8 @@ Proof using All.
         - replace x with (res - 16 + (x - (res - 16))) by lia. apply RNI. lia.
         - intros p0 k0 Hin Hr. rewrite EB in Hin.
           pose proof (mr_blocks_disjoint B _ (aa_laws API) _ _ _ _ M2) as PW. rewrite EB2 in PW.
-          destruct (ps_pw_app _ bb1 _ bb2 _ PW Hin) as [D|D]; unfold ranges_disjoint in D; cbn [fst snd] in D; lia. }
+          destruct (ps_pw_app _ bb1 _ bb2 _ PW Hin) as [D|D]; unfold ranges_disjoint in D; cbn [fst snd] in D;
+          (clear - Hx Hr D; lia). }
       split; [lia|]. split; [reflexivity|].
       apply (ps_pin_keep mem); [exact PIN | |].
       * intros i Hi. destruct (QOK i Hi) as (Hr & Ns & Ne). destruct (H4 (q + i) Hr Ns Ne) as [E1 E2].

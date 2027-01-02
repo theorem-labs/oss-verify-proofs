@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0scf.v at commit fec7cbb6287c (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
-(* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0scf.v at commit d0377850faab (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
+(* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0scf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
+(* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG0scf.v (the cf layer of record, field round 3 + the hull round + pf_ial_apart_t), module paths changed; the preset-side hunks kept on top are listed in the round6g report. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the event-free second allocator instance (suffix cf), cgif's YG0s.v re-proved over
    the fresh record ARmcf / ARcf (YG0ncf.v). cgif's YG0s.v is NOT edited; its lemmas that name neither ARm,
    AR, Wf / WfP nor ALedger are imported from it and used as they stand.
@@ -13,7 +14,9 @@
      - am_noholes_cf: `rg_holes (reg S c) = []` -> every hole is the sentinel (EXH_HOLE, 0) (wrc_holes).
    Added, cf forms of cgif helpers outside YG0s.v that the proofs here need: prim_chunk_off_cf (YG07.v:175,
    `< 2 ^ 31` -> `< kFreeArrayOffset`), ARmcf_ext (YG0n.v:508) and AR_wle_cf (YG0n.v:526).
-   The shadow law (YG0s.v:771-) is NOT here: AR_shadow_law_ok_cf is in YG0sshcf.v. No address. *)
+   The shadow law (YG0s.v:775-) is NOT here: AR_shadow_law_ok_cf is in YG0sshcf.v. No address. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 1 comment. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -30,6 +33,8 @@ Local Open Scope Z_scope.
 Section j. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------------- *)
 (* cf forms of cgif helpers that live outside YG0s.v.                            *)
 (* YG07.v:175, with the class window re-based on wrc_mapped_bound.               *)

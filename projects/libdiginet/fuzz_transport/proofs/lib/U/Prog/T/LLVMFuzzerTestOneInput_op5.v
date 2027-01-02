@@ -33,6 +33,8 @@ Open Scope Z_scope.
    files) sees only llvm_op5_holds. *)
 Module Op5Lib.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 (* The model's case 5, cut at its calls (no injection on a world-carrying option: every world is a variable here). *)
 Lemma op5_inv : forall I B A D c k B1 c2 k1,
   snd (fuzz_u8_m D c) mod 9 = 5 ->

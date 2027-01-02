@@ -3,8 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 2004 of its 2120 lines of code are new or changed and 895 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F30 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8275c-0x82794, the call of
-   reac_ctrl_classify_box_frame (plan-asan section 2 row F30, section 4 CLS). rule 24: no function proved.
+   reac_ctrl_classify_box_frame (a working note, not in this delivery, section 2 row F30, section 4 CLS). rule 24: no function proved.
    v1.9.0: moved onto a Theorem Labs lane's v1.9 cut bundle (a working branch, 2026-10-28); the commit messages name the
    builds that check it and the FACTS sha of each.
    With s3 = S(fr), s1 = A, s7 = Phi, s2 = len the block runs
@@ -31,13 +33,13 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation Setoid.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcParse RcClassify.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcLay reac_ctrl_classify_box_frame_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFP RcAsanFPLib
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_parse_c bcm
   asan_stack_malloc_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_fs F29.
 Import ListNotations.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
@@ -965,7 +967,7 @@ Qed.
    the eight bytes at C + 152 (owned, app memory) and the sixteen at T + 48 (owned, present).  This is the only
    place F30 reads the law.  It takes each part BY NAME from a Theorem Labs lane's field record fsf_thr_fields
    (Tac_fsfree.v, fsf_thread_fields matches every field to a conjunct by `eassumption`), so no position in the
-   law's conjunction is counted here; the statement types every part.  v1.9 (48004cf7bfc) had inserted
+   law's conjunction is counted here; the statement types every part.  v1.9 had inserted
    `word_mem (as_tp B - 88) RT_TSDMAIN` and the RT_TSDK bytes at positions 2 and 3, before `exists C T`. *)
 Lemma f30_thread : forall H mem md, AC.aa_AH AC.ASYMS AsanRTInv.RT (APIf rc) H mem md ->
   exists C T, word_mem rsegs mem RT_TSDMAIN C /\ 0 < C < 2 ^ 64 /\ 0 < T < 2 ^ 64 /\
@@ -2207,7 +2209,7 @@ Proof.
         + apply HWsh3;
             [ unfold app_mem; right; unfold HIGHMEM_BEG, APPMEM_END in *; lia | lia
             | unfold AF.SLOT_STACK, AC.FS_SIZE in *; lia | lia ].
-      - (* cf5ad0d7203: ent_kept's fifth part, the shadow of an entry block the target does not keep *)
+      - (*: ent_kept's fifth part, the shadow of an entry block the target does not keep *)
         destruct Hblks as (q & k & i & Hinq & Hni & Hi & ->).
         assert (Hinq' : In (q, k) (hb1 phi (AC.a_size (flen g j)) ++ g_H g))
           by (apply in_or_app; right; exact Hinq).

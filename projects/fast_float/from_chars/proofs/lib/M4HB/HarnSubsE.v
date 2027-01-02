@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType RiscvSemantics State Run Specs Fs.
@@ -21,14 +22,14 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanTMain2.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainSF.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXGB Require AsanMainSF AsanMainWF.
 Import OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImgScan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanImg OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTbl OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblM OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTblMd OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanPlan OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanStart OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanFinC OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2.AsanShort OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanEntry.AsanSegs OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanTMain2 OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF.AsanSpecF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainSF OSSVerify.Proofs.fast_float.from_chars.lib.FXGB.AsanMainWF.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcHA AcFam AcSubst AcSubstR AcPri AcFam2 AcFam3 AcMALlib.
-From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require Import FxMchr AsanQcsX AsanPNodes FxPNodesX AsanBodyE AsanBNodes AsanCallTE.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require M4Pure HarnFam HarnChain HarnEnt HarnDev HarnSubCh HarnMain HarnMainE HarnCertFam HarnCertLib.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcHA AACB.AcFam AACB.AcSubst AACB.AcSubstR AACB.AcPri AACB.AcFam2 AACB.AcFam3 AACB.AcMALlib.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import FXDB.FxMchr FXDB.AsanQcsX FXDB.AsanPNodes FXD.FxPNodesX FXDB.AsanBodyE FXDB.AsanBNodes FXDB.AsanCallTE.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require M4H.M4Pure M4HB.HarnFam M4HB.HarnChain M4HB.HarnEnt M4HB.HarnDev M4HB.HarnSubCh M4HB.HarnMain M4HB.HarnMainE M4HB.HarnCertFam M4HB.HarnCertLib.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanCallTE.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require HETH.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXDB Require AsanCallTP.
 From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require HarnPrepCertE HarnMainCertE.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.M4Pure OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnFam OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnChain OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnEnt OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnDev OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnSubCh OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnMain OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnMainE OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnCertFam OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnCertLib OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCallTE.HEFP OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HETH OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCallTP.HEFH OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnPrepCertE OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnMainCertE.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.M4H.M4Pure OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnFam OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnChain OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnEnt OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnDev OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnSubCh OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnMain OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnMainE OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnCertFam OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnCertLib OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCallTE.HEFP OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HETH OSSVerify.Proofs.fast_float.from_chars.lib.FXDB.AsanCallTP.HEFH OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnPrepCertE OSSVerify.Proofs.fast_float.from_chars.lib.M4HB.HarnMainCertE.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

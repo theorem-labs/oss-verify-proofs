@@ -1,10 +1,10 @@
-(* Ported by a Theorem Labs lane from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/strchr_wrap.v, unchanged but for its unused Require of AsanRTFacts (dropped). *)
+(* Ported by a Theorem Labs lane from a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/strchr_wrap.v, unchanged but for its unused Require of AsanRTFacts (dropped). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0 AsanRT BzBridge.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrFun StrFun2.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun StrFun2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import strchr_wrap_c wrap_kit.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.asan_region_is_poisoned.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_strchrw.

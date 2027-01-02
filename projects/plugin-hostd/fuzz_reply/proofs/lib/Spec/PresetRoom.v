@@ -2,16 +2,17 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/SpecA/AsanCtrl.v; 229 of its 252 lines of code are new or changed and 366 lines of the source are left out. *)
-(* CARRIED from commit 0deb5310273b0d538ec2a1697f391a1c8ad21c34,
+(* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* CARRIED from
    proofs/cgif/cgif_file_fuzzer/lib/Spec/PresetRoom.v, sha256 46d31e4bec130906b9d91004087d59e48c3484babde4c765cf9b6ed466bcd74e (donor version not released; internal record).
    DO NOT EDIT in this tree: change it on that branch and carry it again. The changes made here are in the Require lines only:
    the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable
    (lib.Spec -> fuzz_reply.lib.Spec).
 *)
-(* omx-clap-core/fuzz_preset, Spec: P8 part C, the allocator interface the per-class room bound needs (h-hpreset-7's
-(* Taken by path from a working branch a0fed4266a1b, provisional. *)
-(* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
-   port of asan_halts, piece P8; c-frame-alloc).
+(* omx-clap-core/fuzz_preset, Spec: P8 part C, the allocator interface the per-class room bound needs (a Theorem Labs lane's
+(* Taken by path from a working branch, provisional. *)
+   port of asan_halts, piece P8; a Theorem Labs lane).
 
    WHAT IT SAYS. An allocation of a primary request r (needed size <= 64 KiB) of class c returns NULL only when every
    slot of c's region is taken: live chunks of c, chunks of c in the quarantine, the quarantine's batch records (they
@@ -20,7 +21,7 @@
    at most 1021 chunks, so at least q + 8. So a class-c count of quarantined chunks is at most QT / (lo_c + 8), lo_c the
    least request of c, and the batch records at most QT / 8192 + 1.
 
-   It is stated over an abstract allocator state (room_state): the instance is the port's allocator model (h-mani-a8's
+   It is stated over an abstract allocator state (room_state): the instance is the port's allocator model (a Theorem Labs lane's
    lib/Reusable/YG0dcf.v record type when it lands; the kit's lib/AZ/Spec/AsanCtrl.v enqueue / drain / recycle /
    cache_alloc / populate_free_array is the lineage). The class map below is AsanCtrl.v's text (size_of_class,
    class_id, rz_log, rz_size, rounded_size, needed0, is_primary, max_cached, K_FREEARR_OFF, Q_MAX, Q_CACHE).
@@ -121,7 +122,7 @@ Record room_state : Type := { rs_live : list Z; rs_quar : list Z; rs_batches : Z
 
 Definition acct_size (n : Z) : Z := Z.max n 1.
 
-(* the facts the instance proves of its model (h-mani-a8, lib/Reusable/YGcfRoom.v, 2026-10-28). The quarantine's
+(* the facts the instance proves of its model (a Theorem Labs lane, lib/Reusable/YGcfRoom.v, 2026-10-28). The quarantine's
    accounted bytes at an allocation's entry (every earlier free done, with its drain and recycle): the quarantined
    chunks plus Q_BATCH_BYTES per batch record, at most Q_MAX (the global part, after a recycle at most Q_MIN) plus
    Q_CACHE (the thread's part, drained above it); and a batch holds at most Q_BATCH chunks. *)
@@ -134,7 +135,7 @@ Definition quar_bytes_ok (s : room_state) : Prop :=
      g = true -> (the call returned NULL) -> null_full s n          (YGcfRoom.malloc_cf_null_full)
    Without the flag it is FALSE: a refused KMapUser or KMapFreeArray also returns NULL, with room in the class. So the
    theorems below conclude g = false (the NULL is an environment refusal), and a consumer rules the NULL out with a
-   grant fact (c-asan's sec_grant_exists / forced_only). *)
+   grant fact (a Theorem Labs lane's sec_grant_exists / forced_only). *)
 Definition null_full (s : room_state) (n : Z) : Prop :=
   forall c, cls n = Some c ->
   Z.of_nat (ccnt c (rs_live s)) + Z.of_nat (ccnt c (rs_quar s)) +

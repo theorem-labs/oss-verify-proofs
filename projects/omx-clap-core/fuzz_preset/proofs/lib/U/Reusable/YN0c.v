@@ -2,27 +2,23 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0c.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.PlaceGap and 22 other modules in place of removed files with the same code; Reusable.YK02 and 27 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0x YO0z YO0y YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03 YH02 YV00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN03 YN02 YN2b YN2e YN04 YN0g.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0s YO0u YO0v YO10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN2c YN2f YN2g YN2d YN0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0z YO0y YO0d YK11 YK0s
+  YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00 YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01
+  YO0a YO0b YO0c YN03 YN02 YN2b YN2e YO0s YO0u YO0v YO10 YN2c YN2f YN2g YN2d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03 YH02 YV00 YN04 YN0g YN0d.
 From Stdlib Require Import List.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import PlaceGap.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import PlaceGap.
 Import ListNotations.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM01.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -255,17 +251,41 @@ apply (overlap_pins_slot b s j nZ); try lia.
 * intro Hin. apply Hnotin. cbn [map]. right. exact Hin.
 Qed.
 Lemma src0_reserved_small :
-Forall (fun p => bv_unsigned (snd p) <= 2 ^ 39) (segments_reserved src0segs) /\ (length (segments_reserved src0segs) <= 8)%nat.
+Forall (fun p => bv_unsigned (snd p) <= 2 ^ 39) (segments_reserved src0segs) /\ (length (segments_reserved src0segs) <= 4)%nat.
 Proof.
 split.
 - assert (H : forallb (fun p : word * word => bv_unsigned (snd p) <=? 2 ^ 39) (segments_reserved src0segs) = true) by (vm_compute; reflexivity).
 rewrite forallb_forall in H. apply Forall_forall. intros p Hp. apply Z.leb_le. apply H. exact Hp.
 - vm_compute. lia.
 Qed.
-Lemma src0_reserved_bytes : ivs_bytes (segments_reserved src0segs) <= 2 ^ 30.
+(* MEASURED exactly 262144 = 2^18; the old 2^30 was a round ceiling four thousand times
+   the truth.  Tightened to 2^19 so the vDSO pair that lg_reserved now appends (at most
+   20 * page_size = 81920, State.v:3847) fits without widening SLOT_BYTES or pinning
+   m_kernel.  Strictly stronger: every consumer uses it as an upper bound. *)
+Lemma src0_reserved_bytes : ivs_bytes (segments_reserved src0segs) <= 2 ^ 19.
 Proof.
-assert (H : (ivs_bytes (segments_reserved src0segs) <=? 2 ^ 30) = true) by (vm_compute; reflexivity).
+assert (H : (ivs_bytes (segments_reserved src0segs) <=? 2 ^ 19) = true) by (vm_compute; reflexivity).
 apply Z.leb_le. exact H.
+Qed.
+(* 08b1429: lg_reserved's right-hand side gained the vvar/vDSO pair (YN03.v:144-145), so every
+   site that bounds the LENGTH or the BYTES of vm_reserved now has a second summand.  The model
+   gives both: State.v:6540-6545 makes the list [] or exactly two intervals, and State.v:3844-3847
+   has vdso_len kb = (vdso_vvar_pages + vdso_text_pages kb) * page_size with
+   5 * page_size <= vdso_len kb <= 20 * page_size.  Stated over the function rather than over the
+   literal 2, per the model's own instruction at Common/AsanPlanCore.v:123-125. *)
+Lemma vdso_reserved_len : forall kb top, (length (vdso_reserved kb top) <= 2)%nat.
+Proof.
+intros kb top. unfold vdso_reserved. cbv zeta.
+destruct (_ <? _)%Z; cbn [length]; lia.
+Qed.
+Lemma vdso_reserved_bytes : forall kb top, ivs_bytes (vdso_reserved kb top) <= 20 * page_size.
+Proof.
+intros kb top. pose proof (vdso_len_bounds kb) as HB.
+pose proof (vdso_text_pages_pos kb) as HP. pose proof (vdso_text_pages_le kb) as HL.
+unfold vdso_reserved. cbv zeta.
+destruct (_ <? _)%Z; cbn [ivs_bytes snd]; [unfold page_size; lia|].
+rewrite !u64_of_Z by (unfold page_size, vdso_vvar_pages in *; lia).
+unfold vdso_len, page_size, vdso_vvar_pages in *. lia.
 Qed.
 Lemma live_bytes_nonneg : forall A, WF A -> 0 <= live_bytes A.
 Proof.
@@ -293,19 +313,24 @@ assert (Hsc : nslots A + KRES <= slot_cap (page_round len)).
 unfold MG_LIVE, MG_REQ in *.
 pose proof (live_bytes_nonneg A (mc_wf _ _ _ _ _ M)) as Hlb.
 destruct src0_reserved_small as [RS RL]. pose proof src0_reserved_bytes as RB.
-destruct (region_free_exists_cap (vm_reserved (m_vmmaps md) ++ vm_maps (m_vmmaps md)) (page_round len) (page_round len)) as (a & Ha1 & Ha2 & Ha3 & Ha4).
-- lia.
-- rewrite length_app. rewrite (lg_reserved _ _ _ _ G). pose proof (lg_count _ _ _ _ G). change (ms_segs B) with src0segs. unfold KRES in Hsc. lia.
-- rewrite ivs_bytes_app, (lg_reserved _ _ _ _ G). change (ms_segs B) with src0segs.
-rewrite (ivs_bytes_live_bytes (vm_maps (m_vmmaps md))). pose proof (lx_lb _ _ _ LX). unfold SLOT_BYTES. lia.
-- exists a. unfold grant_ok.
-rewrite (proj2 (Z.eqb_eq _ _) Ha1), (proj2 (Z.ltb_lt 0 _)) by lia.
 pose proof (YM05.ceil_le_top _ (lg_ceil _ _ _ _ G)) as Htop.
-assert (Ha3' : bv_unsigned a + page_round len <= alloc_top (m_vmmaps md)) by lia.
-rewrite (proj2 (Z.leb_le _ _) Ha3'), Ha4.
-rewrite (proj2 (Z.leb_le _ _)).
-2:{ exact Hbud. }
-reflexivity.
+assert (Hnal : page_round len mod page_size = 0) by (unfold page_round; change page_size with PGSZ; apply Z_mod_mult).
+(* 727298f3: [grant_ok] leads with Linux's placement test; the address is the one
+   [Checks.Placement.linux_place_is] gives for the NULL hint, found from a gap above the
+   bottom-up floor ([PlaceGap.place_exists_cap]). *)
+destruct (place_exists_cap (m_vmmaps md) (kb_thp (m_kernel md)) (Z_to_bv 64 0) (page_round len) (page_round len)) as (a & Ha).
+- lia.
+- exact Hnal.
+- rewrite length_app. rewrite (lg_reserved _ _ _ _ G), length_app.
+pose proof (lg_count _ _ _ _ G).
+pose proof (vdso_reserved_len (m_kernel md) (vdso_top (m_vmmaps md))).
+change (ms_segs B) with src0segs. unfold KRES in Hsc. lia.
+- rewrite ivs_bytes_app, (lg_reserved _ _ _ _ G), ivs_bytes_app. change (ms_segs B) with src0segs.
+pose proof (vdso_reserved_bytes (m_kernel md) (vdso_top (m_vmmaps md))).
+rewrite (ivs_bytes_live_bytes (vm_maps (m_vmmaps md))). pose proof (lx_lb _ _ _ LX).
+unfold SLOT_BYTES, page_size in *. lia.
+- exact Htop.
+- exists a. apply grant_ok_intro; [lia | exact Hnal | exact Ha | exact Hbud].
 Qed.
 Lemma in_wrange_list : forall E rs x,
 in_wrange E rs x ->
@@ -395,8 +420,8 @@ Lemma auxv_pre_ext : forall sec lo m m',
 (forall x, ms_libc B + 8 <= x < ms_libc B + 16 -> mbyte (ms_segs B) m' x = mbyte (ms_segs B) m x) ->
 auxv_pre B sec lo m -> auxv_pre B sec lo m'.
 Proof.
-intros sec lo m m' Hhi Hlibc (av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
-exists av, ar. repeat split; try assumption.
+intros sec lo m m' Hhi Hlibc (rs & av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10).
+exists rs, av, ar. pose proof (auxv_types_len_ge rs). unfold AUXV_RAND_K in *. repeat split; try assumption.
 - intros k Hk. rewrite Hlibc by lia. apply H1. exact Hk.
 - intros k Hk j Hj. rewrite Hhi by lia. apply H2; assumption.
 - intros k Hk. rewrite Hhi by lia. apply H3. exact Hk.

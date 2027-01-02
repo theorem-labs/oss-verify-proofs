@@ -1,5 +1,5 @@
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMrt_pre.v at origin/ossv/recipes f26f9fbd8777; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMrt_pre.v to lib/A/Rt/FMrt_pre.v, and the Requires of the moved files follow; the symbol record class BoxregSyms renamed TfibSyms (pin's lib/A/AF0m.v); the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses; icells_sc_of_ARm takes the flag byte 0x13321d (in boxreg its own 1-byte constant cell) from the constant word at 0x133218 that holds it (new lemma ro_c1_of_c8) when pin's constant table has no 1-byte cell there. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_pin/lib/A/Rt/FMrt_pre.v at 90722657971; module paths changed to reac-pw/fuzz_headamp; the flag byte 0x13321d / its constant word 0x133218 (__sanitizer::common_flags_dont_use + 0xf5 / + 0xf0) relocated to fuzz_headamp.asan 0x1369dd / 0x1369d8 by alreloc a5c53bb2bed4 in the proof text (3 numerals); the word's value 0x101000100000000 recomputed from this unit's lib/A/AF0m.v (Tfib_const_abs row z8 0x1369d8): equal; the bound 0x7fff7f800000 is a model constant, kept; the comments are the donor's, verbatim, and name the donor images' addresses. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMrt_pre.v; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMrt_pre.v to lib/A/Rt/FMrt_pre.v, and the Requires of the moved files follow; the symbol record class BoxregSyms renamed TfibSyms (pin's lib/A/AF0m.v); the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses; icells_sc_of_ARm takes the flag byte 0x13321d (in boxreg its own 1-byte constant cell) from the constant word at 0x133218 that holds it (new lemma ro_c1_of_c8) when pin's constant table has no 1-byte cell there. *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_pin/lib/A/Rt/FMrt_pre.v; module paths changed to reac-pw/fuzz_headamp; the flag byte 0x13321d / its constant word 0x133218 (__sanitizer::common_flags_dont_use + 0xf5 / + 0xf0) relocated to fuzz_headamp.asan 0x1369dd / 0x1369d8 by alreloc a5c53bb2bed4 in the proof text (3 numerals); the word's value 0x101000100000000 recomputed from this unit's lib/A/AF0m.v (Tfib_const_abs row z8 0x1369d8): equal; the bound 0x7fff7f800000 is a model constant, kept; the comments are the donor's, verbatim, and name the donor images' addresses. *)
 (* The comments in this file are libreac/fuzz_boxreg's lib/A/FMrt_pre.v, through reac-pw/fuzz_pin's lib/A/Rt/FMrt_pre.v, unchanged apart from names and this unit's image and values. omx-clap-core/fuzz_manifest's runtime contracts in the donor's form, the pre side: from the premises of a contract of
    lib/A/FMH_Rt.v (ecall_pre_k, store_clean, cstr_ok / bytes_at, AR) to the premises of a Bz body walk
    (lib/A/Bz: Mem.bytes_at, Frame.stk, I_qck.chk_ok, mem_inv, the runtime's fixed cells), and what a Bz post
@@ -45,20 +45,20 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Common.PropExec.
+Module BPE := OSSVerify.Common.A.Bz.Common.PropExec.
 Module BI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.ImageA.
-Module BMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.MState.
-Module BE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
+Module BMS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_qck.
 Module BSC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmpw.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 
 (* ---- byte arithmetic ---- *)
 Lemma u8z : forall c, 0 <= c < 256 -> bv_unsigned (Z_to_bv 8 c) = c.

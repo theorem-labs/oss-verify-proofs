@@ -1,0 +1,822 @@
+(* AU PORT (         , claim            ,            row D6A/DnmA6a_* MINE): 11-15 Both route,                          
+   (                  ): port_r4 +            , retarget_r5 <Both DUA/AddrA.v         > <     DUAU/AddrAU.v
+   54ffa5a9> +             (retarget: no change, 0 REVIEW lines).
+                                                                                                           (replay guard   ).
+   WALKS: deflate / flush_pending / crc32_z / crc32 are dis-EQUAL AU vs 11-15 Both (                                  ,
+   24 of 24 functions EQUAL symbolic); so every f_deflate + off of the Both text is the AU offset (same size 14740).
+   DATA CHECK: the only image data the text names are d_static_l_desc / d_static_d_desc / d_static_bl_desc, as
+   ADDRESSES (deflate-state layout parameters, AU names); no image data value is a literal here; deflate's one
+   rodata reference (deflate+0x124) is SAME CONTENT AU vs Both (                   ).
+       (r16 decscan + relabel_au        + addr-audit): FRi / FRis held the 11-15 image range and its shadow as DECIMAL
+   literals (base, length) -> the AU image by name, exactly as the placed AU kit                (DKF, dkf_open,
+   dkf_imgsh): rng RNG AddrAU.img_lo (AddrAU.img_hi - AddrAU.img_lo) and rng RNG (shadow_of AddrAU.img_lo)
+   (shadow_of AddrAU.img_hi - shadow_of AddrAU.img_lo) (                 , counted edits). After them: decscan
+   0 hits, addr-audit OK, and no 11-15 / AU img_hi literal by hand.
+   SHORT QUALIFIERS: 21 one-component uses `B.x` whose base B has another module of that name (    
+                , or the ASan twin of a not-yet-placed AU module) -> the full path of the module this text
+   Requires (                         ).
+   REVIEW-CODEBOUND f_crc32_z (nm_hd_pc): a call-target pc inside an if-expression of the model, not a range bound.
+   SPEED (proof only): text-local LiaFastL (    ) and the placed ASan twins' `Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.` (    step 1); every run_cfg / run_cfgN sentence in the      open form (run_cfgO: symexF_open, the sfo_* block copied word for word from IbA_Sto4a          l.87-188, StepTac.vm_eval in full), each assertion closed by its own sentences and split per goal (k: sfo_X_e then ranges of (tail; closer), last first;                   ; a heavy goal = its tail, then only the closer alternative that closes it, each as its own sentence,                      ; the div lia closer runs after narrow_div, which clears the hypotheses whose division / mod numerator is not in the goal); the cell_mD DA branch walks In's disjunction instead of tauto (tauto searched the whole context); Proof using pins = Suggest Proof Using of the PRE-SPEED port (reference               *, every closed type and Definition body kernel-compared). REVIEW-ZLIB lines: expected on this route (walks of dis-EQUAL zlib functions). The global zify division flag
+   line is kept as the source has it (false, the same line as every placed AU D6A kit this text imports). *)
+(*            (shared C5               , rules                ):                             ,                 11-15 text                          (unreplayed copy, md5                                 ):
+   module paths, short qualifiers and NAME-ruled names only. Image values: see the RETARGET notes below (none yet =
+   the 11-15 values). *)
+                                                             
+(* seat C (            )            (both; the COMMENT half of DnmA6a, OWNERS         ;           's family rows
+   D1 .. D9 of        's                       , ruled          ; row D6 for this text): deflate() on the BOTH
+   image, COMMENT (D_COM f + 0x1f38), part 2: the loop head (f + 0x1fc8, a2 = beg): pending <> pending_buf_size ->
+   the copy f + 0x20a8 with every loop register; else, the record's hcrc <> 0 and beg < pending ->
+   HCRC_UPDATE(beg)'s call crc32_z(adler, pending_buf + beg, pending - beg) with ra f + 0x2074; else a0 := strm and
+   `jal flush_pending`: flush_pending's ENTRY with ra f + 0x208c (the both code CALLS flush_pending; the ASan image
+   inlines it). The head stores nothing and reads no stage frame cell (no CFC on both): it takes SPLD and SPLD176
+   for the cells SP + 136, SP + 128, SP + 144. Loop registers: my Both/D6A/DnmA6a_6's CREG. Map:        's
+                                          ; paths:                             *.tsv. Model:        's
+   Both/D6A/DnmA6a_2 (NAME's loop head). Template D6A/DnmA6a_7.v (its comment follows). Kit: Both/D6A/DflA6a_1's
+   preamble (                                     ). *)
+(*                    (ASan deflate() G3b, footprint form): COMMENT (D_COM), part 2, over the gzip record: the loop head (+0x1b7c: pending <> pending_buf_size -> the copy +0x1d94; else HCRC_UPDATE(beg)'s crc32 call (ra +0x1c04) or straight to the inline flush +0x1c28) (cm_hdA); the loop's end (+0x1e84: HCRC_UPDATE(beg)'s crc32 call (ra +0x1f04, s0 := &strm->adler); else status := HCRC_STATE, D_HCRC) (cm_enA). On DnmA6a_6's frame cells CFC and loop registers CREG. Kit: DflA6a_1's (                 ). *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D6S Require Import DS6 CalleeKits6_free DeflSlow6_1_free DeflSlow6_2_free.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1 Require Import
+  SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux DSLayout ZSLayout FillWinMem TreeMem BitsModel BitsModel2
+  RomRead TreesRod FlushBlockModel BitsLib BuildTreeLib DeflM STower.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import
+  ZIface DeflateState Trees TreeModel SendModel DeflateLz DeflateBlk Deflate LmatchModel FillWinModel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Mem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ShadowA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import StackA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import LayoutA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DS6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DKBase6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import TreesRod6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import TreesApi6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import TrApi6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DeflBlkApi6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DeflKit6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import ShadowE1. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import ShadowSym. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import Callee6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import CalleeF6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import CalleeFk6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DeflKitA6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import TrSmallApiF6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DeflKitF6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require Import DeflStgA.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Local Ltac symex_read_hook ::= sh_rd.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require DKitDA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require DeflApiF6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require DeflPremA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require DnmA6a_6.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW Require ABase.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import GzHeader DeflateGz.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require DflA6a_1.
+Import DflA6a_1.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require LiaFastL. #[local] Ltac Stdlib.micromega.Lia.lia ::= LiaFastL.lia_fast. Local Ltac Z.euclidean_division_equations_cleanup ::= idtac. Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.FPState}.
+
+Section Walk.
+Variable ROM : (word -> option byte) -> Prop.
+Variables (mem : word -> option byte) (S : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (flush : Z) (ra : word)
+          (sp : Z) (RNG : footprint) (K : Z).
+Local Abbreviation W := (p_window p).
+Local Abbreviation PV := (p_prev p).
+Local Abbreviation HD := (p_head p).
+Local Abbreviation PB := (p_pending_buf p).
+Local Abbreviation strm := (p_strm p).
+Local Abbreviation INP := (zp_in zp).
+Local Abbreviation OUTB := (zp_out zp).
+Local Abbreviation ws := (ds_w_size ds).
+Local Abbreviation hs := (ds_hash_size ds).
+Local Abbreviation lbs := (ds_lit_bufsize ds).
+Local Abbreviation PBL := (ds_lit_bufsize ds * 4).
+Local Abbreviation OLEN0 := (Z.of_nat (length (cs_out_rev (ds_strm ds)))).
+Local Abbreviation AV0 := (cs_avail_out (ds_strm ds)).
+Local Abbreviation SP := (sp - 256).
+Local Abbreviation FR := DEFL_FR6a.
+Hypothesis HA : DKHA ROM mem S p zp ds flush ra sp K FR.
+Hypothesis HF : DKF RNG K S sp p zp ds.
+Let HH : DKH ROM mem S p zp ds flush ra sp K FR := dka_h _ _ _ _ _ _ _ _ _ _ _ HA.
+Local Abbreviation DI := (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflKit6a.DI ROM mem S p zp ds sp K FR).
+Local Abbreviation AF := (AF6a S p zp ds sp K FR).
+Let HL : ZRH6a K mem S sp p zp ds := dsh_L _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HWF : DWF ds := dsh_wf _ _ _ _ _ _ _ _ _ _ _ HH.
+
+(** * The footprint facts as the walk's accesses meet them *)
+Lemma FRf : rng RNG (sp - K) K.
+Proof using HF. exact (proj1 (proj2 (dkf_open _ _ _ _ _ _ _ HF))). Qed.
+Lemma FRi : rng RNG AddrAU.img_lo (AddrAU.img_hi - AddrAU.img_lo).
+Proof using HF. exact (proj1 (dkf_open _ _ _ _ _ _ _ HF)). Qed.
+Lemma FRis : rng RNG (shadow_of AddrAU.img_lo) (shadow_of AddrAU.img_hi - shadow_of AddrAU.img_lo).
+Proof using HF. exact (dkf_imgsh _ _ _ _ _ _ _ HF). Qed.
+Lemma FRs : rng RNG S 5968.
+Proof using HF. pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & H & _). exact H. Qed.
+Lemma FRp : rng RNG PB PBL.
+Proof using HF. pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
+Lemma FRz : rng RNG strm 112.
+Proof using HF. pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
+Lemma FRsd : rng RNG (S / 2 ^ 3 + 2147450880) ((S + 5968 - 1) / 2 ^ 3 - S / 2 ^ 3 + 1).
+Proof using HF HH.
+  pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & H & _).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (_ & HS & _). unfold ds6_SIZE in HS.
+  exact (wsr_divK RNG S 5968 ltac:(lia) ltac:(lia) H).
+Qed.
+Lemma FRpd : rng RNG (PB / 2 ^ 3 + 2147450880) ((PB + PBL - 1) / 2 ^ 3 - PB / 2 ^ 3 + 1).
+Proof using HF HWF.
+  pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H & _).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (_ & _ & _ & _ & _ & HP & _).
+  pose proof (wf_lbs _ HWF) as Wlbs.
+  exact (wsr_divK RNG PB PBL ltac:(lia) ltac:(lia) H).
+Qed.
+Lemma FRzd : rng RNG (strm / 2 ^ 3 + 2147450880) ((strm + 112 - 1) / 2 ^ 3 - strm / 2 ^ 3 + 1).
+Proof using HF HH.
+  pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H & _).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (_ & _ & _ & _ & _ & _ & Hz & _). unfold zsl_SIZE in Hz.
+  exact (wsr_divK RNG strm 112 ltac:(lia) ltac:(lia) H).
+Qed.
+
+Local Ltac div_lia0 :=
+  repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+  Z.div_mod_to_equations; lia.
+Local Ltac acc_by H := eapply (rng_acc_litZ _ _ _ _ _ _ H); [reflexivity | lia | lia].
+Local Ltac symexF_acc_hook0 ::=
+  lazymatch goal with
+  | |- acc_in _ (zw (?X / 2 ^ 3 + _), _) =>
+      lazymatch X with
+      | context [p_strm p] => eapply (rng_acc_litZ _ _ _ _ _ _ FRzd); [reflexivity | lia | div_lia0]
+      | context [p_pending_buf p] => eapply (rng_acc_litZ _ _ _ _ _ _ FRpd); [reflexivity | lia | div_lia0]
+      | context [S] => eapply (rng_acc_litZ _ _ _ _ _ _ FRsd); [reflexivity | lia | div_lia0]
+      | _ => eapply (rng_acc_litZ _ _ _ _ _ _ FRis); [reflexivity | lia | div_lia0]
+      end
+  | |- acc_in _ (zw ?E, _) =>
+      lazymatch E with
+      | context [sp] => acc_by FRf
+      | context [p_strm p] => acc_by FRz
+      | context [p_pending_buf p] => acc_by FRp
+      | context [S] => acc_by FRs
+      | _ => first [acc_by FRi | acc_by FRis]
+      end
+  end.
+
+(** * AF across a store into the walk's own frame [sp - FR, sp) *)
+Lemma AF_wbytes_topD : forall (m : word -> option byte) (b : Z) bs,
+  AF m -> sp - FR <= b -> b + Z.of_nat (length bs) <= sp -> AF (wbytes m (zw b) bs).
+Proof using HL.
+  intros m b bs HAF Hb0 Hb1. pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI.
+  pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF. pose proof (dka_fr _ _ _ _ _ _ _ _ _ _ _ HA) as HFK.
+  unfold HIGHMEM_LO in HHI.
+  apply (AF_agree_gen _ _ _ _ _ _ _ _ _ _ _ HA [(b, Z.of_nat (length bs))] m); [exact HAF | | | ].
+  - apply agree_out_wbytes; [apply agree_out_refl | lia | lia | apply sub_franges_here; lia].
+  - intros x [Hx|[]]. cbn in Hx. unfold SHB, HIGHMEM_LO. unfold DEFL_FR6a in *. lia.
+  - intros x [Hx|[]] Hi. cbn in Hx. apply (zrh_img _ _ _ _ _ _ _ HL x); [| exact Hi].
+    unfold ZRF. cbn [in_franges]. left. unfold DEFL_FR6a in *. lia.
+Qed.
+
+(* a spill read whose value is a shadow address: its bound goes through the division *)
+Local Ltac spill_rd :=
+  lazymatch goal with
+  | |- exists bs, rdn ?sg ?m (zw ?a) ?n = Some bs /\ bytes_le_to_Z bs = ?v =>
+      match goal with
+      | H : rdn sg m (zw a) n = Some (Z_to_le_bytes n _) |- _ =>
+          eapply symex_read_le; [exact H |];
+          rewrite Z.mod_small; [reflexivity |];
+          repeat match goal with H' : context [_ / 2 ^ 3] |- _ => clear H' end;
+          change (2 ^ 3) with 8; Z.div_mod_to_equations; lia
+      end
+  end.
+
+Local Ltac side_closer :=
+  try solve [ assumption
+            | first [ lia
+                    | repeat (rewrite (szwrap_small 32) by lia); repeat (rewrite (szwrap_small 64) by lia);
+                      rewrite ?Z.mod_small by lia; lia ]
+            | change (2 ^ 3) with 8 in *; zcond_close
+            | match goal with H : getr ?rs ?r = zw _ |- getr ?rs ?r = zw _ =>
+                rewrite H; first [ f_equal; lia
+                                 | lazymatch goal with |- zw ?a = zw ?b =>
+                                     lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                                       apply bv_eq; vm_compute; reflexivity end end end ] end
+            | match goal with H : getr ?rs ?r = ?w |- getr ?rs ?r = ?w => exact H end
+            | symex_read_auto
+            | sh_rd
+            | rewrite Z.mod_small by lia; sh_rd
+            | symex_sok_auto
+            | symex_store_auto
+            | intros; first [apply Z.mod_pos_bound; lia | lia]
+            | change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia
+            | symexF_acc
+            | spill_rd ].
+
+(* the value variables 32 .. 35 every run carries: S, SP, flush, strm *)
+Definition dfVBA : bounds := [(32%nat, 2 ^ 63); (33%nat, 2 ^ 63); (34%nat, 6); (35%nat, 2 ^ 63)].
+
+Local Ltac run_cfg C0 pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dfVBA ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  let C := eval vm_compute in C0 in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF s6a_segs C fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end;
+  match goal with
+  | _ : regs_ok _ _ _ |- _ => idtac
+  | |- _ => side_closer
+  end.
+(*           speed step 2:                IbA_Sto4a.v (        ) l.87-188, word for word except
+   StepTac.vm_eval written in full (AS/StepTac is a homonym).      (           's              block, copied word for word by             's A08 kit): text-local OPEN form of E1/SymEx2F.symexF, word for word except that its six side assertions are
+   left open (first branch idtac) and closed by their own sentences `6: sfo_acc. 5: sfo_sok. 4: sfo_fb. 3: sfo_vb.
+   2: sfo_pins. 1: sfo_sc.` (the branch tactics word for word), so no ENGINE sentence is over the      gate. *)
+Local Ltac sfo_sc := unfold scs_denot; repeat first [ apply Forall_nil | apply Forall_cons ]; symex_cbn; symex_auto.
+Local Ltac sfo_pins := cbn [pins_ok];
+  repeat match goal with
+         | |- context [reg_of_nat (Z.to_nat ?z)] =>
+             let n := eval vm_compute in (reg_of_nat (Z.to_nat z)) in
+             change (reg_of_nat (Z.to_nat z)) with n
+         end;
+  symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto.
+Local Ltac sfo_vb := cbn [vb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto.
+Local Ltac sfo_fb := cbn [fb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I;
+  try (intros; symex_cbn; solve [auto | split; auto | lia]); symex_auto.
+Local Ltac sfo_sok := cbn [rg_goals];
+  repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end; try exact I;
+  unfold rg_goal; cbn [fst snd]; symex_cbn;
+  repeat match goal with
+         | |- context [Z.to_nat ?e] =>
+             let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n
+         end;
+  try (split; [lia|]); try (split; [lia|]); symex_auto.
+Local Ltac sfo_acc := unfold accs_ok;
+  repeat first [ apply Forall_nil | apply Forall_cons ];
+  cbv beta iota; symex_cbn; try symexF_acc.
+Local Ltac sfo_acc_e := unfold accs_ok;
+  repeat first [ apply Forall_nil | apply Forall_cons ];
+  cbv beta iota; symex_cbn.
+Local Ltac sfo_sc_e := unfold scs_denot; repeat first [ apply Forall_nil | apply Forall_cons ]; symex_cbn.
+Local Ltac sfo_vb_e := cbn [vb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I.
+Local Ltac sfo_sok_e := cbn [rg_goals];
+  repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end; try exact I;
+  unfold rg_goal; cbn [fst snd]; symex_cbn;
+  repeat match goal with
+         | |- context [Z.to_nat ?e] =>
+             let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n
+         end.
+Local Ltac sfo_sok_r := try (split; [lia|]); try (split; [lia|]); symex_auto.
+Local Ltac symexF_open segs C fuel dirs rds pins vbx decl pvals rvals F1 F2 RNG ms R HR Hfr Hms :=
+  symex_closed C; symex_closed dirs; symex_closed rds; symex_closed pins; symex_closed vbx;
+  symex_closed decl;
+  lazymatch ms with
+  | mkst ?regs ?pcw ?mem ?rom =>
+    let pcz := lazymatch pcw with
+               | zw ?z => z | Z_to_bv 64 ?z => z
+               | _ => OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.StepTac.vm_eval (bv_unsigned pcw) end in
+    let nv := symex_len pvals in
+    let sok := symex_decl2 segs C fuel dirs rds pins vbx decl nv pcz in
+    let ss0 := constr:(entry_state pcz pins vbx nv sok) in
+    let res := eval vm_compute in (run segs C fuel true dirs rds ss0 []) in
+    let accs := eval vm_compute in (run_accs segs C fuel true dirs rds ss0) in
+    lazymatch res with
+    | (?ss1, ?scs) =>
+      let scsr := eval vm_compute in (rev scs) in
+      let EE := constr:(mkE regs (pvals ++ rvals) F1 F2) in
+      let Hsc := fresh "Hsc" in
+      let Hpins := fresh "Hpins" in
+      let Hvb := fresh "Hvb" in
+      let Hfb := fresh "Hfb" in
+      let Hsok := fresh "Hsok" in
+      let Hacc := fresh "Hacc" in
+      let Hinv := fresh "Hinv" in
+      assert (Hsc : scs_denot segs mem EE scsr);
+      [ idtac
+      | let Hsc0 := fresh "Hsc0" in
+        assert (Hsc0 : scs_denot segs mem EE scs)
+          by (unfold scs_denot in Hsc |- *; apply Forall_of_rev; exact Hsc);
+        clear Hsc; rename Hsc0 into Hsc;
+        assert (Hpins : pins_ok EE regs pins);
+        [ idtac
+        | assert (Hvb : vb_goals EE vbx);
+          [ idtac
+          | let fbv := eval vm_compute in (c_fb C) in
+            assert (Hfb : fb_goals EE fbv);
+            [ idtac
+            | assert (Hsok : rg_goals segs mem EE sok);
+              [ idtac
+              | assert (Hacc : accs_ok RNG EE accs);
+                [ idtac
+                | let Haccs := fresh "Haccs" in
+                  assert (Haccs : run_accs segs C fuel true dirs rds (entry_state pcz pins vbx (length pvals) sok)
+                                  = accs) by (vm_compute; reflexivity);
+                  destruct (symexF_sound segs C fuel dirs rds pins vbx sok regs pvals rvals F1 F2 pcz pcw mem rom
+                            ss1 scs RNG
+                            ltac:(vm_compute; reflexivity)
+                            ltac:(reflexivity)
+                            ltac:(first [ reflexivity | apply bv_eq; vm_compute; reflexivity ])
+                            Hsc Hpins Hvb Hfb Hsok
+                            ltac:(rewrite Haccs; exact Hacc))
+                  as (R & HR & Hfr & Hinv & Hms);
+                clear Hsc Hpins Hvb Hfb Hsok Hacc Haccs;
+                let ch := eval vm_compute in (changed (sr_pins pins sr_id) (s_regs ss1)) in
+                change (changed (sr_pins pins sr_id) (s_regs ss1)) with ch in Hfr;
+                cbn [s_regs s_pc s_log] in HR, Hms, Hinv;
+                symex_cbn_in Hms; symex_pc_lit_in Hms
+              ] ] ] ] ] ]
+    end
+  end.
+Local Ltac run_cfgO C0 pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dfVBA ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  let C := eval vm_compute in C0 in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF_open s6a_segs C fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end.
+
+Local Ltac fr_weak Hfr :=
+  let r := fresh "r" in let Hr := fresh "Hr" in
+  intros r Hr; apply Hfr; eapply reg_in_sub; [| exact Hr]; reflexivity.
+
+Local Ltac reg1 HR Hfr :=
+  first [ fr_weak Hfr
+        | lazymatch goal with |- getr ?R ?r = _ => rewrite (Hfr r eq_refl); assumption end
+        | let A := fresh "A" in
+          lazymatch goal with |- getr ?R ?r = _ => symex_reg HR r as A; rewrite A;
+            first [ assumption
+                  | lazymatch goal with |- ?a = ?a => reflexivity end
+                  | f_equal; lia
+                  | f_equal; repeat (rewrite (szwrap_small 32) by lia); rewrite ?Z.mod_small by lia; lia
+                  | rewrite zw_u; first [assumption | reflexivity]
+                  | lazymatch goal with |- zw ?a = _ => lazymatch isZcst a with true => apply bv_eq; vm_compute; reflexivity end end ] end ].
+
+Lemma cell_write_same_eqD : forall M a b (w : nat) v v',
+  b = a -> v' = v -> 0 <= a -> a + Z.of_nat w <= 2 ^ 64 -> cell s6a_segs (wbytes M (zw b) (Z_to_le_bytes w v')) a w v.
+Proof using . intros M a b w v v' -> -> Ha Hw. apply cell_write_same; assumption. Qed.
+
+(* a stored value against the frame fact's: arithmetic, the alignment of S, the six flush values *)
+Local Ltac val_eq :=
+  first [ reflexivity | lia
+        | rewrite land7_4D by lia; reflexivity
+        | rewrite mod8_offD by assumption; reflexivity
+        | repeat (rewrite (szwrap_small 32) by lia); rewrite ?Z.mod_small by lia; lia
+        | let E := fresh "E" in
+          assert (E : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5)
+            by (pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH); lia);
+          destruct E as [E|[E|[E|[E|[E|E]]]]]; rewrite E; reflexivity
+        | apply bv_eq; vm_compute; reflexivity ].
+
+(* frame cells over a tower of frame stores: the offsets from the frame base decide apartness by computation *)
+Lemma cell_wo_offD : forall M (B c1 c2 : Z) (w2 : nat) bs v,
+  cell s6a_segs M (B + c2) w2 v ->
+  ((0 <=? c1) && (c1 + Z.of_nat (length bs) <=? 256) && (0 <=? c2) && (c2 + Z.of_nat w2 <=? 256)
+    && ((c1 + Z.of_nat (length bs) <=? c2) || (c2 + Z.of_nat w2 <=? c1)))%bool = true ->
+  0 <= B -> B + 256 <= 2 ^ 64 ->
+  cell s6a_segs (wbytes M (zw (B + c1)) bs) (B + c2) w2 v.
+Proof using .
+  intros M B c1 c2 w2 bs v Hc Hb HB0 HB1.
+  apply andb_prop in Hb as [Hb H5]. apply andb_prop in Hb as [Hb H4]. apply andb_prop in Hb as [Hb H3].
+  apply andb_prop in Hb as [H1 H2]. apply Z.leb_le in H1, H2, H3, H4.
+  apply cell_write_other; [exact Hc | lia | lia | lia | lia |].
+  apply Bool.orb_true_iff in H5. destruct H5 as [H5|H5]; apply Z.leb_le in H5; lia.
+Qed.
+
+Lemma cell_wo_off0D : forall M (B c2 : Z) (w2 : nat) bs v,
+  cell s6a_segs M (B + c2) w2 v ->
+  ((Z.of_nat (length bs) <=? 256) && (0 <=? c2) && (c2 + Z.of_nat w2 <=? 256)
+    && ((Z.of_nat (length bs) <=? c2) || (c2 + Z.of_nat w2 <=? 0)))%bool = true ->
+  0 <= B -> B + 256 <= 2 ^ 64 ->
+  cell s6a_segs (wbytes M (zw B) bs) (B + c2) w2 v.
+Proof using .
+  intros M B c2 w2 bs v Hc Hb HB0 HB1. replace (zw B) with (zw (B + 0)) by (f_equal; lia).
+  apply cell_wo_offD; [exact Hc | | exact HB0 | exact HB1]. rewrite Z.add_0_l. exact Hb.
+Qed.
+
+Local Ltac frame_cells :=
+  repeat (first [ apply cell_write_same_at; [reflexivity | lia | cbn; lia]
+                | apply cell_write_same_eqD; [reflexivity | val_eq | lia | cbn; lia]
+                | apply cell_write_same_at; [lia | lia | cbn; lia]
+                | apply cell_write_same_eqD; [lia | val_eq | lia | cbn; lia]
+                | lazymatch goal with HB0 : 0 <= sp - 256, HB1 : sp - 256 + 256 <= 2 ^ 64 |- _ =>
+                    first [ apply cell_wo_offD; [ | vm_compute; reflexivity | exact HB0 | exact HB1]
+                          | apply cell_wo_off0D; [ | vm_compute; reflexivity | exact HB0 | exact HB1] ] end
+                | apply cell_write_other;
+                  [ | lia | cbn; lia | lia
+                  | rewrite ?length_Z_to_le_bytes; cbn [Z.of_nat Pos.of_succ_nat Pos.succ length Pos.add Pos.mul]; lia
+                  | rewrite ?length_Z_to_le_bytes; cbn [Z.of_nat Pos.of_succ_nat Pos.succ length Pos.add Pos.mul]; lia ] ]);
+  try assumption.
+
+Local Ltac clear_aparts := repeat match goal with H : _ \/ _ |- _ => clear H end.
+
+(* the base memory's change across a run's own-frame stores *)
+Local Ltac own_agree :=
+  repeat (apply agree_out_wbytes; [| lia | rewrite ?length_Z_to_le_bytes; cbn; lia
+                                 | rewrite ?length_Z_to_le_bytes; cbn; apply sub_franges_here; lia]);
+  apply agree_out_refl.
+
+Local Ltac apartF i j H :=
+  pose proof (apart_ij _ _ _ _ _ _ _ _ _ _ _ HH i j ltac:(lia) ltac:(lia)) as H;
+  unfold apart, zr_regions in H; cbn [nth fst snd] in H; unfold ds6_SIZE, dsl_SIZE, zsl_SIZE in H.
+
+Lemma wbytes_localD : forall bs (m m' : word -> option byte) (a x : word),
+  m x = m' x -> wbytes m a bs x = wbytes m' a bs x.
+Proof using .
+  induction bs as [|b bs IH]; intros m m' a x H; cbn [wbytes]; [exact H|].
+  apply IH. cbv beta. destruct (bv_eqb x a); [reflexivity | exact H].
+Qed.
+
+(* DeflKit6a's DI_st_top for any base memory m1: a store into the walk's own frame, made on both memories *)
+Lemma DI_st_top2D : forall m1 m X (a : Z) bs,
+  DI m1 m X -> sp - FR <= a -> a + Z.of_nat (length bs) <= sp -> DI (wbytes m1 (zw a) bs) (wbytes m (zw a) bs) X.
+Proof using HL.
+  intros m1 m X a bs (HB & HR & HS3) Ha0 Ha1.
+  pose proof (dsh_roml _ _ _ _ _ _ _ _ _ _ _ HH) as HRL.
+  pose proof HR as (Cw & Cp & Ch & Zs & Zi & Zo & (HRC & HRD & HAG & MF & HGR) & HC).
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
+  pose proof (dka_fr _ _ _ _ _ _ _ _ _ _ _ HA) as HFK.
+  unfold DEFL_FR6a in *.
+  split; [apply (BR_st_frame _ _ _ _ _ _ _ _ _ _ _ HH); [exact HB | unfold DEFL_FR6a; lia | lia]|].
+  split; [| exact HS3]. unfold RZ.
+  split; [apartF 0%nat 2%nat A; apply cells_write_other; try lia; exact Cw|].
+  split; [apartF 0%nat 3%nat A; apply cells_write_other; try lia; exact Cp|].
+  split; [apartF 0%nat 4%nat A; apply cells_write_other; try lia; exact Ch|].
+  split; [apartF 0%nat 6%nat A; apply zsl_scalars_frame; unfold zsl_SIZE; try lia; exact Zs|].
+  split; [apartF 0%nat 8%nat A; unfold zsl_input in *; rewrite Ein in *; apply cells_write_other; try lia; exact Zi|].
+  split; [apartF 0%nat 7%nat A; unfold zsl_outA6a in *; apply cells_write_other; try lia; exact Zo|].
+  split; [| exact HC].
+  unfold RZmisc.
+  split; [apply (trees_rod_clear_wr R6a _ _ HRC); (apply wr_ok_wbytes; [apply wr_ok_refl | intros x Hx; apply MF; lia | lia | lia])|].
+  split.
+  { refine (rom_agree6a ROM [(a, Z.of_nat (length bs))] m _ HRL HRD _ _).
+    - apply agree_out_wbytes; try lia; [apply agree_out_refl | apply sub_franges_here; lia].
+    - intros x Hx. cbn in Hx. apply (zrh_img _ _ _ _ _ _ _ HL x). unfold ZRF. cbn [in_franges]. lia. }
+  split; [intros x Hx; apply wbytes_localD; exact (HAG x Hx)|]. split; [apply mapped_wbytes; exact MF|].
+  intros x Hx. apply wbytes_grows. exact (HGR x Hx).
+Qed.
+
+(* DI and AF across the stores of a run into the walk's own frame *)
+Local Ltac dia_top HDI HAF M :=
+  lazymatch M with
+  | wbytes ?M1 (zw ?a) ?bs =>
+      dia_top HDI HAF M1;
+      lazymatch goal with
+      | H1 : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflKit6a.DI _ _ _ _ _ _ _ _ _ ?mb M1 ?X, H1' : AF6a _ _ _ _ _ _ _ M1 |- _ =>
+          let H2 := fresh "HDI" in let H2' := fresh "HAF" in
+          pose proof (DI_st_top2D mb M1 X a bs H1 ltac:(unfold DEFL_FR6a; lia)
+                        ltac:(rewrite ?length_Z_to_le_bytes; cbn; lia)) as H2;
+          pose proof (AF_wbytes_topD M1 a bs H1' ltac:(unfold DEFL_FR6a; lia)
+                        ltac:(rewrite ?length_Z_to_le_bytes; cbn; lia)) as H2';
+          clear H1 H1'
+      end
+  | _ => let H := fresh "HDI" in pose proof HDI as H; let H' := fresh "HAF" in pose proof HAF as H'
+  end.
+
+(** * The scalar stores the front and the stages make: status (S + 8), wrap (S + 48), last_flush (S + 76), and the
+    stream's msg (strm + 48) and adler (strm + 96) (U: Defl6u_1's BR_st / DI_st, Defl6u_E8's DI_st_msg) *)
+Local Abbreviation BRm := (BR s6a_segs OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_l_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_d_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_bl_desc
+                              (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflKit6a.Fd S p zp ds sp K) mem S p PBL).
+Local Ltac other9D A := apply cells_write_other; rewrite ?length_Z_to_le_bytes; try (cbn; lia); exact A.
+Local Ltac scalar_headD UPD :=
+  intros m s v HB; pose proof HB as (A & B & C & D & E & G & H & I & J);
+  pose proof (BRH_d _ _ _ _ _ _ _ _ _ _ _ HH) as (HS & HPB & Hdisj & _); unfold BitsLib.BR, ds6_SIZE, dsl_SIZE in *;
+  split; [apply UPD; unfold ds6_SIZE, dsl_SIZE; try lia; exact A|];
+  split; [unfold ds6a_arrays in *; apply arrays_write_gap; rewrite ?length_Z_to_le_bytes; unfold dsl_SIZE; try (cbn; lia); exact B|];
+  split; [exact C|];
+  split; [dsred; other9D D|];
+  split; [dsred; exact E|];
+  split; [apply agree_out_wbytes; rewrite ?length_Z_to_le_bytes; try (cbn; lia);
+          [exact G | intros x Hx; apply (HFS_d S p zp ds sp K); cbn in Hx; unfold ds6_SIZE, dsl_SIZE; lia]|];
+  split; [apply mapped_wbytes; exact H|]; split; [apply mapped_wbytes; exact I|];
+  intros x Hx; apply wbytes_grows; exact (J x Hx).
+
+Lemma BR_st_statusD : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 8)) (Z_to_le_bytes 4 v)) (set_status s v).
+Proof using HH. scalar_headD (dsl_upd_status s6a_segs OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_l_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_d_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_bl_desc). Qed.
+Lemma BR_st_wrapD : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 48)) (Z_to_le_bytes 4 v)) (set_wrap s v).
+Proof using HH. scalar_headD (dsl_upd_wrap s6a_segs OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_l_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_d_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_bl_desc). Qed.
+Lemma BR_st_last_flushD : forall m s v, BRm m s -> BRm (wbytes m (zw (S + 76)) (Z_to_le_bytes 4 v)) (set_last_flush s v).
+Proof using HH. scalar_headD (dsl_upd_last_flush s6a_segs OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_l_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_d_desc OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.d_static_bl_desc). Qed.
+
+Local Ltac di_scalarD BRL :=
+  intros m1 m X v a HDI Ea; subst a; destruct HDI as (HB & HR & HS3); split;
+  [ apply BRL; exact HB
+  | split; [ dsred; eapply (RZ_st_S _ _ _ _ _ _ _ _ _ _ _ HH); [exact HR | exact HB | lia | rewrite length_Z_to_le_bytes; lia]
+           | dsred; exact HS3 ] ].
+
+Lemma DI_st_statusD : forall m1 m X v a, DI m1 m X -> a = S + 8 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_status X v).
+Proof using HH. di_scalarD BR_st_statusD. Qed.
+Lemma DI_st_wrapD : forall m1 m X v a, DI m1 m X -> a = S + 48 -> DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_wrap X v).
+Proof using HH. di_scalarD BR_st_wrapD. Qed.
+Lemma DI_st_last_flushD : forall m1 m X v a, DI m1 m X -> a = S + 76 ->
+  DI m1 (wbytes m (zw a) (Z_to_le_bytes 4 v)) (set_last_flush X v).
+Proof using HH. di_scalarD BR_st_last_flushD. Qed.
+
+Lemma zsl_upd_msgD : forall mem' strm' p' S' st v,
+  zsl_scalars s6a_segs mem' strm' p' S' st -> 0 <= strm' -> strm' + zsl_SIZE <= 2 ^ 64 ->
+  zsl_scalars s6a_segs (wbytes mem' (zw (strm' + 48)) (Z_to_le_bytes 8 (zp_msg p' v))) strm' p' S' (cset_msg st v).
+Proof using .
+  intros mem' strm' p' S' st v H HS0 HS1.
+  exact (fields_write_field s6a_segs mem' strm' _ _ zsl_SIZE 6 48 8%nat (zp_msg p' v) H eq_refl
+           ltac:(vm_compute; reflexivity) zsl_layout_within HS0 HS1).
+Qed.
+
+Lemma cset_msg_ioD : forall st v,
+  cs_input (cset_msg st v) = cs_input st /\ cs_out_rev (cset_msg st v) = cs_out_rev st /\ cs_avail_out (cset_msg st v) = cs_avail_out st.
+Proof using . intros st v. destruct st; repeat split; reflexivity. Qed.
+
+Lemma DI_st_msgD : forall m1 m X v a, DI m1 m X -> a = strm + 48 ->
+  DI m1 (wbytes m (zw a) (Z_to_le_bytes 8 (zp_msg zp v))) (set_strm X (cset_msg (ds_strm X) v)).
+Proof using HH.
+  intros m1 m X v a HDI ->. pose proof HDI as (HB & HR & HS3). pose proof HR as (_ & _ & _ & Zs & _ & _ & _ & HC).
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
+  pose proof (cset_msg_ioD (ds_strm X) v) as (E1 & E2 & E3).
+  apply (DI_st_strm _ _ _ _ _ _ _ _ _ _ _ HH); [exact HDI | | exact E1 | exact E2 | rewrite E2, E3; exact Eout | rewrite E3; exact Hao | lia | cbn; lia].
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS0 & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
+  apply (zsl_upd_msgD m strm zp S (ds_strm X) v Zs); [lia | unfold zsl_SIZE; lia].
+Qed.
+
+Lemma cset_adler_ioD : forall st v,
+  cs_input (cset_adler st v) = cs_input st /\ cs_out_rev (cset_adler st v) = cs_out_rev st /\ cs_avail_out (cset_adler st v) = cs_avail_out st.
+Proof using . intros st v. destruct st; repeat split; reflexivity. Qed.
+
+Lemma DI_st_adlerD : forall m1 m X v a, DI m1 m X -> a = strm + 96 -> 0 <= v < 2 ^ 64 ->
+  DI m1 (wbytes m (zw a) (Z_to_le_bytes 8 v)) (set_strm X (cset_adler (ds_strm X) v)).
+Proof using HH.
+  intros m1 m X v a HDI -> Hv. pose proof HDI as (HB & HR & HS3). pose proof HR as (_ & _ & _ & Zs & _ & _ & _ & HC).
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
+  pose proof (cset_adler_ioD (ds_strm X) v) as (E1 & E2 & E3).
+  apply (DI_st_strm _ _ _ _ _ _ _ _ _ _ _ HH); [exact HDI | | exact E1 | exact E2 | rewrite E2, E3; exact Eout | rewrite E3; exact Hao | lia | cbn; lia].
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS0 & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
+  apply (zsl_upd_adler s6a_segs m strm zp S (ds_strm X) v Zs); [lia | unfold zsl_SIZE; lia].
+Qed.
+
+Local Ltac the_DI := match goal with H : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflKit6a.DI _ _ _ _ _ _ _ _ _ _ _ _ |- _ => exact H end.
+Local Ltac the_AF := match goal with H : AF6a _ _ _ _ _ _ _ _ |- _ => exact H end.
+
+Local Ltac gd_fin :=
+  lazymatch goal with H : mstepsF _ _ _ _ |- _ => idtac | |- ?g => idtac "SIDE-CM2" g; fail end.
+
+(* both: UBSan's pointer-overflow check (snez / seqz / xor) on pending_buf + beg: a positive base plus a non-negative
+   offset neither wraps nor gives 0 *)
+Local Ltac ovf_close :=
+  lazymatch goal with |- Z.lxor (if (0 <? ?b) then 1 else 0) (if (?e <? 1) then 1 else 0) <> 0 =>
+    rewrite (proj2 (Z.ltb_lt 0 b)) by lia; rewrite (proj2 (Z.ltb_ge e 1)) by lia;
+    let Hc := fresh "Hc" in intro Hc; vm_compute in Hc; discriminate Hc end.
+
+Local Ltac side_closerN :=
+  first [ solve [ ovf_close ]
+        | solve [ sh_sep | rewrite Z.mod_small by lia; sh_sep ]
+        | solve [ match goal with XR : exists bs, rdn _ _ _ 1 = Some bs /\ _ |- exists bs, rdn _ _ _ 1 = Some bs /\ _ =>
+                    exact XR end ]
+        | side_closer ].
+(*           speed: narrow_div clears the hypotheses holding a division / mod whose numerator does not occur in the goal, before ALT12's Z.div_mod_to_equations; lia (proof only) *)
+Local Ltac narrow_div :=
+  repeat match goal with H : context [?a / ?b] |- _ =>
+    lazymatch goal with |- context [a] => fail | _ => clear H end end;
+  repeat match goal with H : context [?a mod ?b] |- _ =>
+    lazymatch goal with |- context [a] => fail | _ => clear H end end.
+
+Local Ltac run_cfgN C0 pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dfVBA ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  let C := eval vm_compute in C0 in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF s6a_segs C fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end;
+  match goal with
+  | _ : regs_ok _ _ _ |- _ => idtac
+  | |- _ => side_closerN
+  end.
+Local Ltac run_cfgNO C0 pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dfVBA ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  let C := eval vm_compute in C0 in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF_open s6a_segs C fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end.
+
+Local Abbreviation CREG := (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DnmA6a_6.CREG S p sp).
+
+(* both: the exits: the copy, crc32_z's entry, flush_pending's entry (the both code calls it), D_HCRC *)
+Definition dfCC2 : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2.cfg :=
+  OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2.CFG [] [] [OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 1%nat]
+      [(addr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_deflate + 0x20a8)); OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_crc32_z; OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_flush_pending;
+       (addr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_deflate + 0x2274))] [].
+
+Local Ltac creg_in := unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DnmA6a_6.creg_of, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DnmA6a_6.cregs_of; cbn [In app];
+  repeat (first [left; reflexivity | right]).
+
+Local Ltac open_creg HN beg :=
+  pose proof (HN 2%bv SP ltac:(creg_in)) as P2; pose proof (HN 21%bv 2147450880 ltac:(creg_in)) as P21;
+  pose proof (HN 19%bv S ltac:(creg_in)) as P19; pose proof (HN 8%bv (S + 40) ltac:(creg_in)) as P8;
+  pose proof (HN 23%bv ((S + 56) / 2 ^ 3 + 2147450880) ltac:(creg_in)) as P23;
+  pose proof (HN 26%bv (S + 24) ltac:(creg_in)) as P26; pose proof (HN 18%bv (strm + 96) ltac:(creg_in)) as P18;
+  pose proof (HN 25%bv (S + 16) ltac:(creg_in)) as P25; pose proof (HN 27%bv (S + 64) ltac:(creg_in)) as P27;
+  pose proof (HN 24%bv ((S + 24) / 2 ^ 3 + 2147450880) ltac:(creg_in)) as P24;
+  pose proof (HN 20%bv ((S + 16) / 2 ^ 3 + 2147450880) ltac:(creg_in)) as P20;
+  pose proof (HN 9%bv ((strm + 96) / 2 ^ 3 + 2147450880) ltac:(creg_in)) as P9;
+  pose proof (HN 22%bv ((S + 64) / 2 ^ 3 + 2147450880) ltac:(creg_in)) as P22;
+  pose proof (HN 12%bv beg ltac:(creg_in)) as P12.
+
+(* the run pins of the loop registers, beg in value variable 36 (both: DnmA6a_6.creg_of) *)
+Definition cm_pins : list (Z * OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.expr) :=
+  [(2, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 33%nat); (21, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 2147450880); (19, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat); (8, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 40));
+   (23, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 56)) 3) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 2147450880)); (26, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 24));
+   (18, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 35%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 96)); (25, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 16)); (27, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 64));
+   (24, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 24)) 3) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 2147450880));
+   (20, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 16)) 3) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 2147450880));
+   (9, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 35%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 96)) 3) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 2147450880));
+   (22, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EShr (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EAdd (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 32%nat) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 64)) 3) (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.ELit 2147450880));
+   (12, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.EVar 36%nat)].
+
+Local Ltac creg_out HR Hfr :=
+  unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DnmA6a_6.CREG, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DnmA6a_6.creg_of, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DnmA6a_6.cregs_of; let r := fresh "r" in let v := fresh "v" in
+  let Hin := fresh "Hin" in
+  intros r v Hin; cbn [In app] in Hin;
+  repeat (destruct Hin as [Hin|Hin]; [injection Hin as <- <-; reg1 HR Hfr|]); destruct Hin.
+
+Local Ltac open_z HDI HAF :=
+  let HB := fresh "HB" in let HRZ := fresh "HRZ" in let HS3 := fresh "HS3" in
+  pose proof HDI as (HB & HRZ & HS3);
+  let Hsc := fresh "Hsc" in let MS := fresh "MS" in let MP := fresh "MP" in
+  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB) as (Hsc & _ & _ & _ & _ & MS & MP & _);
+  unfold mapped, ds6_SIZE, dsl_SIZE in MS, MP;
+  let Zs := fresh "Zs" in let MF := fresh "MF" in
+  pose proof HRZ as (_ & _ & _ & Zs & _ & _ & (_ & _ & _ & MF & _) & _); unfold mapped in MF;
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN);
+  pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF; pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH) as Hfl;
+  pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI; unfold HIGHMEM_LO in HHI;
+  pose proof (dka_fr _ _ _ _ _ _ _ _ _ _ _ HA) as HFK; unfold DEFL_FR6a in HFK, HKF;
+  pose proof (regions_amem _ _ _ _ _ _ _ _ _ _ _ HA) as (_ & AS1 & _ & _ & _ & AS5 & AS6 & _);
+  let B47S := fresh "B47S" in let B47z := fresh "B47z" in let B47p := fresh "B47p" in
+  assert (B47S : S + 5968 <= 2 ^ 47) by (clear - AS1; unfold amem_rng, SHB, HIGHMEM_LO, ds6_SIZE in AS1; lia);
+  assert (B47z : strm + 112 <= 2 ^ 47) by (clear - AS6; unfold amem_rng, SHB, HIGHMEM_LO, zsl_SIZE in AS6; lia);
+  assert (B47p : PB + PBL <= 2 ^ 47) by (clear - AS5; unfold amem_rng, SHB, HIGHMEM_LO in AS5; lia);
+  unfold ds6_SIZE in AS1; unfold zsl_SIZE in AS6;
+  let RTC := fresh "RTC" in let SSS := fresh "SSS" in let SPB := fresh "SPB" in let SST := fresh "SST" in
+  pose proof HAF as (RTC & SSS & _ & _ & _ & SPB & SST & _); unfold ds6_SIZE, zsl_SIZE in SSS, SST;
+  let C16 := fresh "C16" in let C40 := fresh "C40" in let C8 := fresh "C8" in let C64 := fresh "C64" in
+  let C56 := fresh "C56" in let C24 := fresh "C24" in
+  pose proof (ds6a_pending_buf _ _ _ _ Hsc) as C16; pose proof (ds6a_pending _ _ _ _ Hsc) as C40;
+  pose proof (ds6a_status _ _ _ _ Hsc) as C8; pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DKitDA.ds6a_gzindexD _ _ _ _ Hsc) as C64;
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DKitDA.ds6a_gzheadD _ _ _ _ Hsc) as C56;
+  pose proof (fields_nth s6a_segs _ S _ _ 3 24 8%nat _ Hsc eq_refl eq_refl) as C24;
+  let Z96 := fresh "Z96" in
+  pose proof (zsl_adler s6a_segs _ _ _ _ _ Zs) as Z96;
+  unfold cell in C16, C40, C8, C64, C56, C24, Z96;
+  let A01 := fresh "A01" in let A05 := fresh "A05" in let A06 := fresh "A06" in
+  let A15 := fresh "A15" in let A16 := fresh "A16" in let A56 := fresh "A56" in
+  apartF 0%nat 1%nat A01; apartF 0%nat 5%nat A05; apartF 0%nat 6%nat A06;
+  apartF 1%nat 5%nat A15; apartF 1%nat 6%nat A16; apartF 5%nat 6%nat A56;
+  pose proof (wf_lbs _ HWF) as Wlbs; pose proof (zrh_PB1 _ _ _ _ _ _ _ HL) as UPB1.
+
+(* both: the frame cells the head reads: SPLD's SP + 136 (shadow(S + 40)) and SP + 144 (strm), SPLD176's SP + 128 *)
+Local Ltac open_fs HSPL H176 :=
+  pose proof HSPL as HSPL0; pose proof H176 as H1760;
+  unfold SPLD, SPLD176, DEFL_FR6a in HSPL, H176;
+  pose proof HSPL as (L56 & L64 & L72 & L80 & L88 & L96 & L104 & L112 & L120 & L136 & L144);
+  unfold cell in L56, L64, L72, L80, L88, L96, L104, L112, L120, L136, L144;
+  pose proof H176 as L128; unfold cell in L128.
+
+(** * The gzip record (deflate()'s call premises over its entry memory, as unit-d's DGzA_7 / DGzA_8 take them) *)
+Variable L : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW.ABase.alayout.
+Variables (G E N C : Z) (gzh : gz_header).
+Hypothesis HGX : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflApiF6a.gzx_cellsA mem G E N C gzh.
+Hypothesis HGA : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflApiF6a.gzx_apartA S p zp ds sp K L G E N C gzh.
+Hypothesis HGS : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflPremA.gzx_shA mem RNG G E N C gzh.
+Let FRg : rng RNG G 80 := ltac:(pose proof HGS as ((_ & _ & H & _) & _); exact H).
+Let FRgd : rng RNG (G / 2 ^ 3 + 2147450880) ((G + 80 - 1) / 2 ^ 3 - G / 2 ^ 3 + 1) :=
+  ltac:(pose proof HGS as ((_ & _ & _ & H) & _); pose proof HGX as (G0 & _);
+        exact (wsr_divK RNG G 80 ltac:(lia) ltac:(lia) H)).
+
+Local Ltac symexF_acc_hook0 ::=
+  lazymatch goal with
+  | |- acc_in _ (zw (?X / 2 ^ 3 + _), _) =>
+      lazymatch X with
+      | context [p_strm p] => eapply (rng_acc_litZ _ _ _ _ _ _ FRzd); [reflexivity | lia | div_lia0]
+      | context [p_pending_buf p] => eapply (rng_acc_litZ _ _ _ _ _ _ FRpd); [reflexivity | lia | div_lia0]
+      | context [G] => eapply (rng_acc_litZ _ _ _ _ _ _ FRgd); [reflexivity | lia | div_lia0]
+      | context [S] => eapply (rng_acc_litZ _ _ _ _ _ _ FRsd); [reflexivity | lia | div_lia0]
+      | _ => eapply (rng_acc_litZ _ _ _ _ _ _ FRis); [reflexivity | lia | div_lia0]
+      end
+  | |- acc_in _ (zw ?E, _) =>
+      lazymatch E with
+      | context [sp] => acc_by FRf
+      | context [p_strm p] => acc_by FRz
+      | context [p_pending_buf p] => acc_by FRp
+      | context [G] => acc_by FRg
+      | context [S] => acc_by FRs
+      | _ => first [acc_by FRi | acc_by FRis]
+      end
+  end.
+
+Local Ltac open_rec HDI m1 m Y :=
+  let DA := fresh "DA" in
+  assert (DA : forall o (w : nat), In (o, Z.of_nat w) OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflApiF6a.gzx_rcellsA ->
+                 disj_franges (ZRF K S sp p zp ds) (G + o) (Z.of_nat w))
+    by (intros o w Hin; eapply OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DKitDA.disj_zrf_of_gzxD; pose proof HGA as (AG & _); exact (AG o (Z.of_nat w) Hin));
+  let SG := fresh "SG" in let WG := fresh "WG" in
+  pose proof HGS as ((SG & WG & _ & _) & _);
+  let WG1 := fresh "WG1" in
+  assert (WG1 : G + 80 <= 2 ^ 47) by (destruct WG as (WG' & _); unfold amem_rng, SHB, HIGHMEM_LO in WG'; lia);
+  apply (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DKitDA.shz_mD ROM mem S p zp ds flush ra sp K HA m1 m Y) in SG; [| exact HDI | lia | lia | exact WG1];
+  apply OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DKitDA.shz_shz0D in SG; [| rewrite Zplus_mod; match goal with H : G mod 8 = 0 |- _ => rewrite H end; reflexivity
+                                | lia | lia];
+  clear WG.
+
+(* the record's hcrc cell (G + 68) at the stage memory m, as hc32 = gzh_hcrc mod 2 ^ 32 *)
+Local Ltac open_hcrc HDI m1 m Y :=
+  pose proof HGX as (Gp0 & Gp1 & Gp8 & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Chc & Rhc & _);
+  open_rec HDI m1 m Y;
+  (apply (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DKitDA.cell_mD ROM mem S p zp ds sp K m1 m Y) in Chc);
+    [| exact HDI | (match goal with DA : forall o w, _ |- _ => apply (DA 68 4%nat); cbn; repeat (first [left; reflexivity | right]) end) | lia | (cbn; lia)];
+  pose proof (Z.mod_pos_bound (gzh_hcrc gzh) (2 ^ 32) ltac:(lia)) as Rhc32;
+  destruct (ex_intro (fun v => v = gzh_hcrc gzh mod 2 ^ 32) _ eq_refl) as (hc32 & Ehc32);
+  rewrite <- Ehc32 in Chc, Rhc32;
+  unfold cell in Chc.
+
+(** * both f + 0x1fc8, the loop head (a2 = beg): pending (through s0) <> pending_buf_size (s10) -> the copy f + 0x20a8;
+    else (G through SP + 128) hcrc <> 0 and beg < pending -> HCRC_UPDATE(beg)'s call crc32_z(adler, pending_buf + beg,
+    pending - beg) with ra f + 0x2074 (s2 = &strm->adler, s9 = &s->pending_buf); else a0 := strm (SP + 144) and
+    `jal flush_pending`: flush_pending's ENTRY with ra f + 0x208c (both-patched.dis l.101557 .. l.101605) *)
+Definition cm_hd_pc (Y : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.deflate_state) (beg : Z) : word :=
+  if OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y =? OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending_buf_size Y then
+    (if negb (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.GzHeader.gzh_hcrc gzh =? 0) && (beg <? OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y) then ((waddr! OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_crc32_z) : word)
+     else ((waddr! OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_flush_pending) : word))
+  else ((waddr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_deflate + 0x20a8)) : word).
+
+Lemma cm_hdA : forall regs m1 m Y beg,
+  DI m1 m Y -> AF m -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflStgA.SPLD S p flush sp m -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.DeflStgA.SPLD176 S sp m -> CREG beg regs -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_gzhead Y = G ->
+  0 <= beg <= OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y < 2 ^ 31 -> 0 <= OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending_buf_size Y < 2 ^ 31 ->
+  0 <= OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.cs_adler (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_strm Y) < 2 ^ 64 ->
+  exists R,
+    OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA.ExecF.mstepsF OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.Segs6a.s6a_segs RNG (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.mkst regs ((waddr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_deflate + 0x1fc8)) : word) m OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.Segs6a.s6a_rom)
+            (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.mkst R (cm_hd_pc Y beg) m OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A.Segs6a.s6a_rom)
+    /\ (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y <> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending_buf_size Y -> CREG beg R)
+    /\ (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending_buf_size Y -> negb (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.GzHeader.gzh_hcrc gzh =? 0) && (beg <? OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y) = true ->
+        OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R 1 = ((waddr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_deflate + 0x2074)) : word) /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R 10 = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.cs_adler (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_strm Y))
+        /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R 11 = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.zw (PB + beg) /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R 12 = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y - beg))
+    /\ (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending_buf_size Y -> negb (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.GzHeader.gzh_hcrc gzh =? 0) && (beg <? OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel.DeflateState.ds_pending Y) = false ->
+        OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R 1 = ((waddr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.f_deflate + 0x208c)) : word) /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R 10 = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Expr.zw strm)
+    /\ (forall r : reg, OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1.SymEx2Tac.reg_in r [1; 10; 11; 12; 13; 14]%bv = false -> OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr R r = OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.getr regs r).
+Proof using FRg FRgd HF HGA HL HWF.
+  intros regs m1 m Y beg HDI HAF HSPL H176 HN EG Hb Hp Hpb Had.
+  open_creg HN beg. open_z HDI HAF. open_fs HSPL H176. open_hcrc HDI m1 m Y.
+  rewrite EG in C56.
+  unfold cm_hd_pc. destruct (Z.eqb_spec (ds_pending Y) (ds_pending_buf_size Y)) as [Eq|Ne].
+  2: { run_cfgNO dfCC2 cm_pins 30%nat [true; true; true]
+         [RVal (EAdd (EShr (EAdd (EVar 32%nat) (ELit 40)) 3) (ELit 2147450880)); RVal (ELit 0); RVal (ELit 0);
+          RVal (EVar 37%nat); RVal (EVar 38%nat)]
+         [(36%nat, 2 ^ 31); (37%nat, 2 ^ 31); (38%nat, 2 ^ 31)] [beg; ds_pending Y; ds_pending_buf_size Y].
+       6: sfo_acc_e. 8-10: ((try symexF_acc); side_closerN). 6-7: ((try symexF_acc); side_closerN). 5: sfo_sok_e. 8: (sfo_sok_r; side_closerN). 7: sfo_sok_r. 7: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 6: sfo_sok_r. 6: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 5: (sfo_sok_r; side_closerN). 4: (sfo_fb; side_closerN). 3: (sfo_vb; side_closerN). 2: (sfo_pins; side_closerN). 1: sfo_sc_e. 4-8: (symex_auto; side_closerN). 2-3: (symex_auto; side_closerN). 1: symex_auto. 1: solve [spill_rd].
+       all: try solve [spill_rd].
+       all: try solve [sh_sep | rewrite Z.mod_small by lia; sh_sep].
+       all: gd_fin.
+       exists R. split; [exact Hms|]. split; [intros _; creg_out HR Hfr|].
+       split; [intros Hc; lia|]. split; [intros Hc; lia|]. fr_weak Hfr. }
+  destruct (Z.eqb_spec (gzh_hcrc gzh) 0) as [H0|H0]; cbn [negb andb].
+  - assert (hc32 = 0) by (rewrite Ehc32, H0; reflexivity). subst hc32.
+    run_cfgNO dfCC2 cm_pins 40%nat [true; true; false; true; false; false; false; true]
+      [RVal (EAdd (EShr (EAdd (EVar 32%nat) (ELit 40)) 3) (ELit 2147450880)); RVal (ELit 0); RVal (ELit 0);
+       RVal (EVar 37%nat); RVal (EVar 38%nat); RVal (ELit 0); RVal (EAdd (EVar 32%nat) (ELit 56));
+       RVal (EVar 39%nat); RVal (ELit 0); RVal (ELit 0); RVal (EVar 35%nat)]
+      [(36%nat, 2 ^ 31); (37%nat, 2 ^ 31); (38%nat, 2 ^ 31); (39%nat, 2 ^ 64 - 80)]
+      [beg; ds_pending Y; ds_pending_buf_size Y; G].
+    6: sfo_acc_e. 14-16: ((try symexF_acc); side_closerN). 11-13: ((try symexF_acc); side_closerN). 8-10: ((try symexF_acc); side_closerN). 6-7: ((try symexF_acc); side_closerN). 5: sfo_sok_e. 11: (sfo_sok_r; side_closerN). 10: sfo_sok_r. 10: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 9: sfo_sok_r. 9: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 8: (sfo_sok_r; side_closerN). 7: sfo_sok_r. 7: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 6: sfo_sok_r. 6: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 5: (sfo_sok_r; side_closerN). 4: (sfo_fb; side_closerN). 3: (sfo_vb; side_closerN). 2: (sfo_pins; side_closerN). 1: sfo_sc_e. 9-19: (symex_auto; side_closerN). 4-8: (symex_auto; side_closerN). 2-3: (symex_auto; side_closerN). 1: symex_auto. 1: solve [spill_rd].
+    all: try solve [spill_rd].
+    all: try solve [sh_sep | rewrite Z.mod_small by lia; sh_sep].
+    all: gd_fin.
+    exists R. split; [exact Hms|]. split; [intros Hc; exfalso; exact (Hc Eq)|].
+    split; [intros _ Hc; discriminate Hc|]. split; [intros _ _; split; reg1 HR Hfr|]. fr_weak Hfr.
+  - assert (Hhc : hc32 <> 0) by (intro E0; apply H0; rewrite Ehc32 in E0; clear - E0 Rhc; Z.div_mod_to_equations; lia).
+    assert (Hsz : szwrap 32 hc32 mod 2 ^ 64 <> 0)
+      by (unfold szwrap; change (32 - 1) with 31; clear - Rhc32 Hhc; Z.div_mod_to_equations; lia).
+    destruct (Z.ltb_spec beg (ds_pending Y)) as [Lb|Lb].
+    + run_cfgNO dfCC2 cm_pins 50%nat [true; true; false; true; false; false; false; false; false; true; false; false; true]
+        [RVal (EAdd (EShr (EAdd (EVar 32%nat) (ELit 40)) 3) (ELit 2147450880)); RVal (ELit 0); RVal (ELit 0);
+         RVal (EVar 37%nat); RVal (EVar 38%nat); RVal (ELit 0); RVal (EAdd (EVar 32%nat) (ELit 56));
+         RVal (EVar 39%nat); RVal (ELit 0); RVal (EVar 40%nat); RVal (EVar 35%nat); RVal (ELit 0);
+         RVal (EVar 41%nat); RVal (ELit 0); RVal (EVar 42%nat)]
+        [(36%nat, 2 ^ 31); (37%nat, 2 ^ 31); (38%nat, 2 ^ 31); (39%nat, 2 ^ 64 - 80); (40%nat, 2 ^ 32);
+         (41%nat, 2 ^ 63); (42%nat, 2 ^ 64)]
+        [beg; ds_pending Y; ds_pending_buf_size Y; G; hc32; PB; cs_adler (ds_strm Y)].
+      6: sfo_acc_e. 20: ((try symexF_acc); side_closerN). 19: (try symexF_acc). 18: ((try symexF_acc); side_closerN). 17: (try symexF_acc). 15-16: ((try symexF_acc); side_closerN). 14: (try symexF_acc). 12-13: ((try symexF_acc); side_closerN). 11: (try symexF_acc). 9-10: ((try symexF_acc); side_closerN). 8: (try symexF_acc). 7: (try symexF_acc). 6: ((try symexF_acc); side_closerN). 5: sfo_sok_e. 14: (sfo_sok_r; side_closerN). 13: sfo_sok_r. 13: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 12: sfo_sok_r. 12: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 11: (sfo_sok_r; side_closerN). 10: sfo_sok_r. 10: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 9: sfo_sok_r. 9: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 8: (sfo_sok_r; side_closerN). 7: sfo_sok_r. 7: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 6: sfo_sok_r. 6: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 5: (sfo_sok_r; side_closerN). 4: (sfo_fb; side_closerN). 3: (sfo_vb; side_closerN). 2: (sfo_pins; side_closerN). 1: sfo_sc_e. 26-28: (symex_auto; side_closerN). 22-25: (symex_auto; side_closerN). 21: symex_auto. 10-20: (symex_auto; side_closerN). 9: symex_auto. 5-8: (symex_auto; side_closerN). 4: symex_auto. 3: (symex_auto; side_closerN). 2: symex_auto. 1: symex_auto. 1: solve [spill_rd].
+      all: try solve [spill_rd].
+      all: try solve [sh_sep | rewrite Z.mod_small by lia; sh_sep].
+      all: gd_fin.
+      exists R. split; [exact Hms|]. split; [intros Hc; exfalso; exact (Hc Eq)|].
+      split; [intros _ _; repeat split; reg1 HR Hfr|]. split; [intros _ Hc; discriminate Hc|]. fr_weak Hfr.
+    + run_cfgNO dfCC2 cm_pins 40%nat [true; true; false; true; false; false; false; false; true]
+        [RVal (EAdd (EShr (EAdd (EVar 32%nat) (ELit 40)) 3) (ELit 2147450880)); RVal (ELit 0); RVal (ELit 0);
+         RVal (EVar 37%nat); RVal (EVar 38%nat); RVal (ELit 0); RVal (EAdd (EVar 32%nat) (ELit 56));
+         RVal (EVar 39%nat); RVal (ELit 0); RVal (EVar 40%nat); RVal (EVar 35%nat)]
+        [(36%nat, 2 ^ 31); (37%nat, 2 ^ 31); (38%nat, 2 ^ 31); (39%nat, 2 ^ 64 - 80); (40%nat, 2 ^ 32)]
+        [beg; ds_pending Y; ds_pending_buf_size Y; G; hc32].
+      6: sfo_acc_e. 15-16: ((try symexF_acc); side_closerN). 14: (try symexF_acc). 12-13: ((try symexF_acc); side_closerN). 11: (try symexF_acc). 9-10: ((try symexF_acc); side_closerN). 8: (try symexF_acc). 7: (try symexF_acc). 6: ((try symexF_acc); side_closerN). 5: sfo_sok_e. 11: (sfo_sok_r; side_closerN). 10: sfo_sok_r. 10: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 9: sfo_sok_r. 9: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 8: (sfo_sok_r; side_closerN). 7: sfo_sok_r. 7: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 6: sfo_sok_r. 6: solve [narrow_div; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia]. 5: (sfo_sok_r; side_closerN). 4: (sfo_fb; side_closerN). 3: (sfo_vb; side_closerN). 2: (sfo_pins; side_closerN). 1: sfo_sc_e. 10-20: (symex_auto; side_closerN). 9: symex_auto. 5-8: (symex_auto; side_closerN). 4: symex_auto. 3: (symex_auto; side_closerN). 2: symex_auto. 1: symex_auto. 1: solve [spill_rd].
+      all: try solve [spill_rd].
+      all: try solve [sh_sep | rewrite Z.mod_small by lia; sh_sep].
+      all: gd_fin.
+      exists R. split; [exact Hms|]. split; [intros Hc; exfalso; exact (Hc Eq)|].
+      split; [intros _ Hc; discriminate Hc|]. split; [intros _ _; split; reg1 HR Hfr|]. fr_weak Hfr.
+Qed.
+
+End Walk.
+End FXG.

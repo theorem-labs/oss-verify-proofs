@@ -4,10 +4,10 @@
    (lib/A/FSH_Gen.v fpreU / fpostU, FSupoisonU.fs_heads: every fs function runs with live user-poisoned heads).
    Statements only (rule 24: no function proved).
 
-   Ported from: a Theorem Labs lane's proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Fn.v:245-288 (a working branch
-   706affbdbe6: check_bounded_alloc_spec, check_as_written_spec, check_reject_clean_spec,
+   Ported from: a Theorem Labs lane's proofs/omx-clap-core/fuzz_manifest/lib/A/FMH_Fn.v:245-288 (a working branch:
+   check_bounded_alloc_spec, check_as_written_spec, check_reject_clean_spec,
    check_reject_clean_starved_spec), re-fitted to fs's code; fs's released plain contracts
-   (origin/ossv/recipes c8557374ad2e lib/Prog/check_bounded_alloc_c.v:11-21, check_reject_clean_c.v:11-30,
+   (lib/Prog/check_bounded_alloc_c.v:11-21, check_reject_clean_c.v:11-30,
    check_as_written_c.v:24-62, check_reject_clean_starved_c.v:18-52) for each function's functional premises and post;
    the callees' specs (lib/A/FSH_Fn_writer.v decode_spec / encode_spec, a Theorem Labs lane) for what the starved check must
    supply them. Numerals: lib/A/FSH_Base.v (fs.asan) and lib/A/FSH_Gen.v; measured facts in
@@ -82,7 +82,7 @@ Definition check_reject_clean_spec : Prop :=
   fpreU segs B STK_check_reject_clean ly S U W regs mem md ch -> fs_heads B ly S U ->
   (* no extra premise here (a Theorem Labs lane ruling 01:37Z): its prover a Theorem Labs lane walks fuzz_alloc_live INLINE (3 words
      auipc / ld / ret, one run A 0x81a60 .. 0x82e5c .. 0x82e64 .. return 0x81a90; a working branch
-     bab265ebece lib/A/FSH_check_reject_clean.v:4, :114), so no callee spec and no achain over s0 is formed and
+     lib/A/FSH_check_reject_clean.v:4, :114), so no callee spec and no achain over s0 is formed and
      fs_glob's live < 2^64 suffices. The achain_low route (s0 = live via `mv s0, a2` A 0x81a78 / B 0x81b74 before
      `jal fuzz_alloc_live` A 0x81a7c / B 0x81b78) would need a bound on live, but the proof does not take it. *)
   fs_glob segs W mem live peak cnt fail ->
@@ -127,7 +127,7 @@ Definition check_as_written_spec : Prop :=
    them. fs_glob (G_COUNT holds cnt, G_FAIL holds SIZE_MAX) and `quiet cnt SIZE_MAXZ 2` (cnt + 2 < 2^63 < SIZE_MAX)
    give: fuzz_alloc_fail (0) (fs.c:213) stores g_fail_at := g_count + 0 = cnt (alloc.c:140, the `k < SIZE_MAX - g_count`
    arm); preset_base64_decode's one fuzz_malloc (pf.c:608; decode reaches it on every path, as the plain proof
-   check_reject_clean_starved.v:663 shows) runs failing () with g_count = g_fail_at (alloc.c:35), so it stores
+   check_reject_clean_starved.v:672 shows) runs failing () with g_count = g_fail_at (alloc.c:35), so it stores
    g_fail_at := SIZE_MAX, g_count := cnt + 1 and returns NULL without reaching ASan malloc (alloc.c:37-38, :63):
    fs.asan fuzz_malloc 0x828e8 `bne a3, a4` (g_count, g_fail_at) falls through to 0x828ec-0x828f8 (a0 := 0;
    g_fail_at := -1; `j 0x829ac`, the epilogue), past the function's only `jal __wrap_malloc` (0x82908); fs.asan-ubsan
@@ -139,12 +139,12 @@ Definition check_as_written_spec : Prop :=
    Premises from the plain contract: t / bd / l (plain :31), the text (plain :32-34, :37), |tb| (plain :34),
    caw_answerA (plain :38-39), the ledger with fail = SIZE_MAX (plain :40) and the counter bound (plain :40
    cnt + 2 < 2^63 = quiet); bytes_ok tb and the room / event premises are what the decode / encode specs ask
-   (FSH_Fn_writer.v decode_spec, encode_spec); plain :42 hs_room is the plain twin. Post: blocks unchanged (plain :49),
-   the ledger with cnt + 1 / cnt + 2 (plain :51).
+   (FSH_Fn_writer.v decode_spec, encode_spec); plain :43 hs_room is the plain twin. Post: blocks unchanged (plain :50),
+   the ledger with cnt + 1 / cnt + 2 (plain :52).
    Its object `n` lives in its class-0 fake frame (__asan_stack_malloc_0 at 0x82578, 64 bytes), granted because at most
    FRL_CHECK = 1 fake frame is live at its call (LLVMFuzzerTestOneInput's class-0 frame) and fs_frames 0 > 1
-   (YG00.v:559), so count_cid 0 (frames S) < fs_frames 0 (astack_malloc_realizes, YG0d.v:287): the walk does not take
-   the real-stack fallback (FSH_Fn_FORM.md section 2).
+   (common/Reusable/YG00.v), so count_cid 0 (frames S) < fs_frames 0 (astack_malloc_realizes, YG0d.v:293): the walk does
+   not take the real-stack fallback (FSH_Fn_FORM.md section 2).
    FP = FS_PSTAT_FP (owner 21:23Z form): it writes fuzz/alloc.c's g_count / g_fail_at (fuzz_alloc_fail, the refused
    fuzz_malloc's failing ()), lib/A/FSPstat.v. The other three checks write no static (check_as_written's malloc /
    free go straight to the ASan interceptors; check_reject_clean only reads g_live): FP = []. *)

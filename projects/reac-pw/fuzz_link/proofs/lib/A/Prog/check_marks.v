@@ -5,7 +5,7 @@
    walk from the two semantic cuts of lib/B/Prog/PcapSourceOpenPh.v to the return. op_from_null and op_from_read prove
    `op_from op_gi_null` and `op_from op_gi_read`, i.e. lib/A's image-generic post tpcap_source_open_post (with
    topen_kept, lib/A/Prog/PcapSourceOpenDefs.v) at this image (SEGS = pa_segs, the relro window pa_relro_lo /
-   pa_relro_hi of the lib/B PAImg instance PI); PcapSourceOpen.v (the head) composes them. At ossv/recipes 25e3d17bdb50 (2026-10-29), this image had no released
+   pa_relro_hi of the lib/B PAImg instance PI); PcapSourceOpen.v (the head) composes them. At (2026-10-29), this image had no released
    proof (rule 24, a Theorem Labs lane, 22:35Z); the released v1.8 UBSan proof lib/U/Prog/pcap_source_open.v is the guard
    template only.
 
@@ -30,10 +30,10 @@
    (Reusable/YP0e.v:932) maps BC_GEU to the negation of decide_ltu2 (:922), and decide_ltu (Reusable/YP0m.v:673) finds
    atom 20 (s4) below the literal 2^64 - 3 from its range fact [4128, 0x7fffff800020] (rd_facts), which rd_entry
    proves from frames_bounds on the class-1 frame (F + 128 <= alloc_ceiling <= 0x7fffff800000). Templates: the released
-   UBSan proof of the v1.8 image, proofs/libreac/fuzz_pcap/lib/U/Prog/pcap_source_open.v on origin/ossv/recipes
-   c8557374ad2e, open_mid :286 (premise bv_unsigned sp0 < 2 ^ 63 at :291, frame bounds :295-299), which decides the
+   UBSan proof of the v1.8 image, proofs/libreac/fuzz_pcap/lib/U/Prog/pcap_source_open.v,
+   open_mid :286 (premise bv_unsigned sp0 < 2 ^ 63 at :291, frame bounds :295-299), which decides the
    guard at :410-412; and the earlier walk of this image, on a working branch
-   (a8ccd33b1a7) pcap_source_open_tl.v (sha256 4aaa5af08467; internal record) pso_rdchk :36-67 (premise bv_unsigned s4 < 2 ^ 64 - 3 at :44,
+   pcap_source_open_tl.v (sha256 4aaa5af08467; internal record) pso_rdchk :36-67 (premise bv_unsigned s4 < 2 ^ 64 - 3 at :44,
    `step; step; if_false` at :65).
 
    THE REPORT PATHS are proved unreachable; no run steps into one. Every shadow test of ps in this stretch
@@ -54,6 +54,9 @@
    imported. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpenB.v, with its module paths, module names and numbers changed; 660 of its 725 lines of code are new or changed and 1681 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/fuzz_recv_entry.v; 1027 of its 1110 lines of code are new or changed and 642 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* check_marks on image A (fuzz_link.asan 0x8848c, listing offset AF_check_marks = 0x62c0; listing
    (internal path) (internal record, sha256 0a5790c7d7c2)): the walk of its contract
    lib/A/Prog/check_marks_c.v `check_marks_acontract` (link_amem.v `aleaf_rd`, K = 32 + 2 * ESTACK = 8224,
@@ -719,6 +722,8 @@ Definition cm_Q G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc (W : world SEGS)
 
 (* THE ENTRY RUN: the frame, the shadow base, the two instrumented checks, the two counts, `bne` (decided),
    `blez`: an empty marks block returns; else the run reaches the loop head at +0x6c (KONT) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma cm_start : forall G XO OUT STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k
     (regs : bvmap 5 word) gbs mbs,
   gx_ok SEGS B G ->
@@ -1274,6 +1279,7 @@ End w.
 Section img. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context (SK : YI16.sink_head).
 Context {PI : PAImg link_listing}.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem check_marks_aproof_img : forall B, PALib B -> LinkVals -> AF0m.PcapSyms B -> pa_segs = AB1v.tfibsegs ->
   forall rlo rhi, check_marks_acontract SK pa_segs rlo rhi B.
 Proof.

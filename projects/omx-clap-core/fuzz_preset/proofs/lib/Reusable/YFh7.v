@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFh7.v, with its module paths changed; relocated to fuzz_preset asan-ubsan (pin f8f98a95bc52), map sha256 69a6a2e91fb7, checker port_addr_check.py 39e67a7eb166. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and
+   with only the facts that it needs; slow calls of lia and nia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YImgCellsB.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -25,6 +28,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, DSTACK, KSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD, A_QUAR, A_ALLOCATOR, o_quar, kRegionInfoOff, kFreeArrayOffset, kFreeArrayMax, kMaxSize, kChunkHeaderSize, YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B, B_INSTANCE_CELL in *.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition rT : nat := 32.
 Definition rC : nat := 33.
 Definition rSB : nat := 34.
@@ -153,7 +158,10 @@ Local Notation at_CD := (YFgs.at_CD W ly regs0 mem0 md0 c base rz nn hb1).
 Ltac open_FH := pose proof FH as FH_; destruct FH_ as [LY IMG Htp Hra Hra4096 Hsp Hsp_al Hpres Hcb Hc Hbase Hrz Hnn Hhb1 Hhdr Hmag Hsh_pres Hrg Hjunk SEED].
 Local Notation off_T := (YFgs.off_T W ly regs0 mem0 c base rz nn hb1 cbp muc j1 j2 FH).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats, t_stats; tac | unfold off_img; unfold YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; unfold TFIB_IMG_LO; unfold YImgTop.IMG_LO_B in *; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; unfold YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; tac ].
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats, t_stats; tac | unfold
+off_img; unfold YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; unfold TFIB_IMG_LO; unfold YImgTop.IMG_LO_B in *; unfold
+zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; unfold YImgTop.IMG_LO_B, YImgTop.IMG_TOP_B in *; tac ].
 Ltac pin_prep :=
 lazymatch goal with |- U _ _ = U _ (sr_get ?sr ?r) => let t := eval vm_compute in (sr_get sr r) in change (sr_get sr r) with t end;
 apply U_eq_by_zev; [reflexivity | reflexivity |].
@@ -268,7 +276,8 @@ Lemma A2_val : forall (rho : nat -> Z) sb b cc rel, rho 34%nat = sb -> rho 37%na
 Proof.
 intros rho sb b cc rel H34 H37 Hd Hrel Hcc Hsb Hb. unfold A2T. cbn [zev zalu_raw zmd_raw]. unfold zalu_raw, zmd_raw. rewrite H34, H37, !Z.add_0_r.
 change (Z.land (zcanon 27) 63) with 27. change (Z.land (zcanon 59) 63) with 59. change (zcanon 2475880078570760549664030720) with (2 ^ 64 - 2 ^ 27).
-rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by zlia. rewrite (zcanon_id sb), (zcanon_id b) by (unfold M64; zlia). unfold zcanon, M64. nia.
+rewrite Z.shiftl_mul_pow2, Z.shiftr_div_pow2 by zlia. rewrite (zcanon_id sb), (zcanon_id b) by (unfold M64; zlia).
+unfold zcanon, M64. clear - Hd Hrel Hcc; nia.
 Qed.
 Lemma segRC : SRr tfibsegs W cfg0 at_CD.
 Proof.
@@ -464,9 +473,12 @@ assert (R32z : 32 <= rz). { destruct Hrz as (Q1 & Q2 & Q3). apply Z.mod_divide i
 apply (st_ok_add_region _ _ _ R_MAG) in HS;
 [ | reflexivity
 | unfold YFgs.R_MAG, YP09.region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val ms_mem restrict mkst]; rewrite BV37;
-split; [clear - dS1 dS2 dB1 dB2 K1; numconst; zlia|]; split; [clear - dS1 dS2 dB1 dB2 K1; numconst; zlia|];
-split; [intros o Ho; apply apresent_writable_off; [off_by ltac:(clear - dS1 dS2 dB1 dB2 K1 Ho; numconst; zlia) | apply (proj2 (proj2 Hhdr)); clear - Ho K1; zlia]|];
-apply Forall_cons; [eapply chunk_ok_val; [reflexivity | cbn; zlia | cbn; zlia | rewrite Z.add_0_r; exact (Hmag HRZ)] | apply Forall_nil]
+split; [clear - dS1 dS2 dB1 dB2 K1; numconst; (clear - dS1 dB1; zlia)|]; split;
+[clear - dS1 dS2 dB1 dB2 K1; numconst; (clear - K1 dS2 dB2; zlia)|];
+split; [intros o Ho; apply apresent_writable_off; [off_by ltac:(clear - dS1 dS2 dB1 dB2 K1 Ho; numconst;
+(clear - K1 dS1 dS2 dB1 dB2 Ho; zlia)) | apply (proj2 (proj2 Hhdr)); clear - Ho K1; zlia]|];
+apply Forall_cons; [eapply chunk_ok_val; [reflexivity | cbn; (clear; zlia) | cbn; (clear; zlia) | rewrite Z.add_0_r;
+exact (Hmag HRZ)] | apply Forall_nil]
 | unfold YFgs.R_MAG; cbn [YP09.all_disjoint ss_mem]; unfold YP09.extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val];
 rewrite ?BV2, ?BV32, ?BV33, ?BV35, ?BV37, ?BV44, ?BV46;
 unfold T, SB, sp0 in *;
@@ -652,7 +664,8 @@ assert (A1V : zev (rho_of E') A1T = N8v) by (unfold YFgs.N8v; exact (A1_val (rho
 apply (st_ok_pin_regU _ _ _ 15%bv (SLit 0)) in HS;
 [ | intros X; discriminate
 | pin_prep; change (zev (rho_of E') (SLit 0) = zcanon (Z.land (zev (rho_of E') A1T) (zev (rho_of E') (SLit 7)))); rewrite A1V; cbn [zev];
-rewrite (zcanon_id 7) by (unfold M64; zlia); rewrite land_7_mod by (clear - dN8 dC8; zlia); unfold YFgs.N8v; rewrite Z_mod_mult; reflexivity ].
+rewrite (zcanon_id 7) by (unfold M64; (clear; zlia)); rewrite land_7_mod by (clear - dN8 dC8; zlia); unfold YFgs.N8v;
+rewrite Z_mod_mult; reflexivity ].
 unpin HS.
 apply (st_ok_pin_regU _ _ _ 11%bv (SOff 42%nat 0)) in HS;
 [ | intros X; discriminate
@@ -671,11 +684,13 @@ clear - dSP1 dSP2 dC8 dU1 dM1 dS1 dS2 dB1 dB2 dRZ K1; unfold YFgs.SPv, YFgs.Uv i
 unpin HS.
 apply (st_ok_pin_regU _ _ _ 12%bv (SOff 43%nat 0)) in HS;
 [ | intros X; discriminate
-| pin_norm; rewrite ?Z.shiftr_div_pow2 by zlia; change (2 ^ 3) with 8;
-rewrite (zcanon_id (Mv + 16)), (zcanon_id (Mv + 8)), (zcanon_id N8v), (zcanon_id (Mv + 8 + N8v)) by (clear - dS1 dS2 dB1 dB2 dM1 dRZ K1 dN8 dN8b dN1 dC8; unfold M64; numconst; zlia);
-rewrite ?(zcanon_id 1), ?(zcanon_id 0) by (unfold M64; zlia);
+| pin_norm; rewrite ?Z.shiftr_div_pow2 by (clear; zlia); change (2 ^ 3) with 8;
+rewrite (zcanon_id (Mv + 16)), (zcanon_id (Mv + 8)), (zcanon_id N8v), (zcanon_id (Mv + 8 + N8v)) by
+(clear - dS1 dS2 dB1 dB2 dM1 dRZ K1 dN8 dN8b dN1 dC8; unfold M64; numconst;
+(clear - K1 dS1 dS2 dB1 dB2 dM1 dRZ dN1 dN8b; zlia));
+rewrite ?(zcanon_id 1), ?(zcanon_id 0) by (unfold M64; (clear; zlia));
 clear - dS1 dS2 dB1 dB2 dM1 dMal dRZ K1 dN8 dN8b dN1 dC8 dSP1 dSP2; unfold YFgs.CNT8v in *; numconst; zcanon_simp;
-first [nia | zlia] ].
+first [(clear - dN8; nia) | zlia] ].
 unpin HS.
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => rename msx into msM end.
 assert (SHPRES : forall a, SPv <= a < SPv + CNT8v -> apresent (w_H W) (ms_mem msM) a).

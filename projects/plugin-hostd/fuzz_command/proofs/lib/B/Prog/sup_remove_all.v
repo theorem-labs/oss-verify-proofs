@@ -3,9 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the ASan walk of sup_reply_code (plugin-hostd/fuzz_command, 0x89d6c, 20 instructions), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v (pb_cmpPixel, a leaf that ends in a tail jump to a runtime entry) and A/ACh2.v (the step through a call and back). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/sup_reply_code.v, with its module paths and module names changed; 167 of its 229 lines of code are new or changed and 226 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The ASan+UBSan walk of sup_remove_all (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan,
    BASE + AF_sup_remove_all = 0x8b434, 10 instructions), in the form of a Theorem Labs lane's A walk re-fitted to statement
-   passes 4 and 5 (lib/A/Prog/sup_remove_all_refit.v, a working branch e84227c9553): the executor over the position-abstract
+   passes 4 and 5 (lib/A/Prog/sup_remove_all_refit.v, a working branch): the executor over the position-abstract
    listing (lib/B/Prog/CmdPaLib.v), the call of record through the kit's cl_callS_pg (PaCallPg.v), and the tail
    jump `j answer` through sup_remove_all_s3.v's sra_tail.
 
@@ -23,13 +25,13 @@
    trap sites (gen/traps.B.summary; the listing has no `unimp` in 0x8b434 .. 0x8b45c). Its symbolic state is one
    16-byte stack region (sup_remove_all_s4.v).
 
-   The frame chain record's afn_pre asks at the call: s0 is the entry s0 (a Theorem Labs lane's S0-SITES.md class A), so it is
+   The frame chain record's afn_pre asks at the call: s0 is the entry s0 (a Theorem Labs lane's working note, not in this delivery, class A), so it is
    afn_pre's chain kept above the entry sp (achain_kept: the run wrote only the frame) and lowered to the call's sp
    (achain_lower). The memory below the stack is the entry's at the call (the run's frame_of), so record's pre gets
    arodata_okP and the recorder's representation there (rec_repA_kept). After the call the frame word (ra) is kept:
    record's footprint lies below alloc_ceiling and its window below the frame.
 
-   Walk hypotheses (a Theorem Labs lane's RULING-STMT.md §1): HB, LAWS, MTL, SIGP (two program-function transfers), IMG. Not
+   Walk hypotheses (a Theorem Labs lane's working note, not in this delivery, §1): HB, LAWS, MTL, SIGP (two program-function transfers), IMG. Not
    taken: TL (no GOT word or shadow-base cell is read here), PRW (no static is written here), VHIS (no A_HI-based
    access: the PHi at 0x8b444 is consumed by its PAddHi), TLF / SMP / ASF / FFL / MTFL (no side-stack frame), ML. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
@@ -48,11 +50,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot PaNoChain PaCallPg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot B.Prog.PaNoChain B.Prog.PaCallPg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdAddr CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdAddr B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c answer_c sup_remove_all_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c hand_back_c rec_calls_free_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -169,7 +171,7 @@ assert (HREPc : rec_repA B ly S (rdW W (ms_mem ms)) R O).
     destruct (inFP_ablocks_fp_inv O a Ha) as (p & n & Hin & Hr).
     destruct (bsra_blk B LAWS ly S W mem md p n HAR (HOlive _ Hin)). lia. }
 (* the frame chain at the call: s0 is the entry's, so afn_pre's chain, kept above the entry sp and lowered to the
-   call's sp (a Theorem Labs lane's S0-SITES.md class A) *)
+   call's sp (a Theorem Labs lane's working note, not in this delivery, class A) *)
 assert (HchC : achain ly (rdW W (ms_mem ms)) (spZ regs + -16) (s0Z (ms_regs ms)) ch).
 { assert (Es0 : s0Z (ms_regs ms) = s0Z regs) by (unfold s0Z; rewrite P8, E8; reflexivity).
   rewrite Es0. apply (achain_lower ly _ (spZ regs)); [|lia].

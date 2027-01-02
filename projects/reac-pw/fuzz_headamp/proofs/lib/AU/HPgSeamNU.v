@@ -1,8 +1,8 @@
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgNearS.v at 92636bfca57; module paths
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgNearS.v; module paths
    changed to reac-pw/fuzz_headamp, the image is headamp's lib/A/Img0.v rsegs (fuzz_headamp.asan), the prefix
    near_ renamed to hsn_; the three facts computed over the image (hsn_wx, hsn_wx_apart, hsn_segs_low) are
    recomputed over headamp's segments, every other line is the donor's. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_headamp/lib/A/HPgSeamN.v at ba25b33734b; the image is headamp's lib/AU/Img0U.v rsegs (fuzz_headamp.asan-ubsan), the prefix hsn_ renamed to hsnu_, the header comment re-stated for image B; the three facts computed over the image (hsnu_wx, hsnu_wx_apart, hsnu_segs_low) are recomputed over image B's segments by the same proofs; every other line is the donor's. *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_headamp/lib/A/HPgSeamN.v; the image is headamp's lib/AU/Img0U.v rsegs (fuzz_headamp.asan-ubsan), the prefix hsn_ renamed to hsnu_, the header comment re-stated for image B; the three facts computed over the image (hsnu_wx, hsnu_wx_apart, hsnu_segs_low) are recomputed over image B's segments by the same proofs; every other line is the donor's. *)
 (* The seam of reac-pw/fuzz_headamp's image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; unstripped twin sha256
    1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, whose loaded sections are byte-equal to the
@@ -10,7 +10,7 @@
    from (SRr, lib/Reusable/YA0n.v). Proves no function (kind: segment lemma).
 
    A lib/Lib walk asks `mem_inv rsegs m` of the store it runs on (and the CJ library's walks, through
-   lib/U/CJBridge.v, `task_mem` too). The harness's store at a call site is `mrestrict (w_H W) memc`, of which that
+   lib/CJBridge.v, `task_mem` too). The harness's store at a call site is `mrestrict (w_H W) memc`, of which that
    is not derivable, so the walk runs on the NORMALIZED store
      normalize_cj rsegs (mrestrict (w_H W) memc)                                   (lib/MemNorm.v)
    which drops every stored byte at a read-only address and every stored byte at or above TASK_SIZE outside the
@@ -28,7 +28,7 @@
      reflexivity), so a view equation becomes a lib/Lib `bytes_at` and an 8-byte cell value becomes `le8`.
 
    These are short generic lemmas; the shapes follow proofs/libreac/fuzz_boxreg/lib/A/FMgxa_bridge.v and
-   proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeamNorm.v at 781f46bc05c, and the le8 / le_byte digit bridges
+   proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeamNorm.v, and the le8 / le_byte digit bridges
    follow this unit's lib/KindBGlue.v (word_mem_le8, bytes_at_le8_word). *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
@@ -53,14 +53,14 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 (* lib/Lib and lib/Reusable have modules of the same short names; every lib/Lib one is named by its full path. *)
-Module LPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.PropExec.
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.MState.
-Module LM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Mem.
-Module LEx := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Exec.
-Module LF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Frame.
-Module LFP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.FP.
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.Regs6ss.
-Module RBr := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib.RegisterBridge.
+Module LPE := OSSVerify.Common.Lib.PropExec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module LEx := OSSVerify.Common.Lib.Exec.
+Module LF := OSSVerify.Common.Lib.Frame.
+Module LFP := OSSVerify.Common.Lib.FP.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RBr := OSSVerify.Common.Lib.RegisterBridge.
 Module MN := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.MemNorm.
 
 (* ===================================================================================== *)

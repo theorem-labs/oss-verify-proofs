@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-31: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstMiss.v (a working branch 3cae605a900a, file sha256 3a8141a009c3), the generic cf instance layer, field round 3 part 3c; module paths changed only: 79 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
-(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-10-31: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YGcfInstMiss.v (a working branch, file sha256 3a8141a009c3), the generic cf instance layer, field round 3 part 3c; module paths changed only: 79 modules to this unit's lib/Reusable. No other edit; no image numeral is stated here. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 10 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
+(* Theorem Labs, 2026-10 (lane M of the generic cf instance layer, a working branch; a Theorem Labs lane).
    The cf twin of cgif/cgif_file_fuzzer lib/AGif1m.v (file sha256 a8ba029fc832; donor not released), cgif/cgif_file_fuzzer lib/AGif1mE.v (file sha256 557a16163429; donor not released) and cgif/cgif_file_fuzzer lib/MnRefillcgif.v (file sha256 3300aa9f1a0a; donor not released): the miss
    interface, its errno add-on and the memnorm-kept refill field at the call-site relation YGcfInstBase.ARXq_cf, over
    the refill window YGcfInstRefill.REP_STACK: MnRefillW.AIfaceMw / AIfaceMEw / amm_refill_w_t (AGif0n.AIfaceM /
@@ -12,7 +15,7 @@
    Fixed arguments (YGcfInstBase.v section 4): U := U_cf B, mt := malloc_cf, ARX := ARXq_cf B IOK Hp at every ghost set
    Hp, AOX := AOX_cf B, rpre := rpre_cf B, nmax := cf_malloc_max, lmax := LIVE_MAX, lpost := qtight,
    dpost := YGcfInstHit.dpost_cf B, mtag / stag := CfImg's cf_pc_malloc_max / cf_pc_spin_shadow (malloc_cf's mcheck tag
-   and shadow-remap spin, YG00cf.v:237 / :249), rtree := YGcfInstRefill.refill_tree_cf.
+   and shadow-remap spin, YG00cf.v:238 / :250), rtree := YGcfInstRefill.refill_tree_cf.
 
    Field by field, against cgif's proof:
    - if_mview (mview_cf): ARmcf's layout / tsd / const cells / cache count cell / unwinding cell (AGif1m.mview_cgif's
@@ -128,7 +131,7 @@ Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The refill tree keeps the chunks and the quarantine, and leaves the caches inited, on EVERY path: an all-paths    *)
-(* walk (YGcfXs.cfx_ipost), YGcfReallocCompose.v's ci_* walk (:84-158) over this relation.                          *)
+(* walk (YGcfXs.cfx_ipost), YGcfReallocCompose.v's ci_* walk (:86-160) over this relation.                          *)
 Definition rq_same (s s' : astate) : Prop :=
 st_chunks s' = st_chunks s /\ st_qthread s' = st_qthread s /\ st_qglobal s' = st_qglobal s /\
 st_cache_inited s' = st_cache_inited s /\ st_depot s' = st_depot s.
@@ -214,9 +217,9 @@ Proof. intros c s. unfold refill_if_empty_cf. repeat rq_step. Qed.
 #[local] Hint Resolve rq_refill_cf : rqdb.
 
 (* The refill tree's post on every returning path.  The depot clause: no step of the refill tree puts into the depot
-   (refill_tree_cf, YGcfInstRefill.v:62, and its steps YG00cf.v:38-218 and cgif's YG00 steps for the batch class have
-   no depot_put / set_depot; the only depot_put of the cf model is malloc_cf's join tail, YG00cf.v:245, after the
-   refill, and free_cf's, YG00cf.v:338); this walk checks it on every path. *)
+   (refill_tree_cf, YGcfInstRefill.v:65, and its steps YG00cf.v:39-219 and cgif's YG00 steps for the batch class have
+   no depot_put / set_depot; the only depot_put of the cf model is malloc_cf's join tail, YG00cf.v:246, after the
+   refill, and free_cf's, YG00cf.v:339); this walk checks it on every path. *)
 Lemma refill_tree_cf_post : forall c s, cfx_ipost (refill_tree_cf c s) (fun r =>
 st_chunks (snd r) = st_chunks s /\ st_qthread (snd r) = st_qthread s /\ st_qglobal (snd r) = st_qglobal s /\
 st_cache_inited (snd r) = true /\ st_depot (snd r) = st_depot s).
@@ -262,7 +265,7 @@ Hypothesis IOK_inst : IOK_ok B IOK.
 (* image: the instance object's constant cells wherever the constant cells hold (CfInstSec's INST_CELLS text, carried
    as YGcfInstHit.INST_CELLS_t; cgif: tfib_const_lookup / tfib_const_lookup_sym over Tfib_const) *)
 Hypothesis INST_CELLS : INST_CELLS_t B.
-(* YGcfInstHit's bridge premises (YGcfInstHit.v:137-152, same texts): the shadow offset, the depot's write zone and
+(* YGcfInstHit's bridge premises (YGcfInstHit.v:138-153, same texts): the shadow offset, the depot's write zone and
    footprint, and the constant cells apart from the thread cells the hit walk writes *)
 Hypothesis HSHB : ag_shadow = SHADOW_OFF.
 Hypothesis HDZO : forall ly' a, ag_dzone ly' a ->
@@ -287,7 +290,7 @@ Hypothesis HDEP : forall Hp, CLdepot.depot_field im_segs ag_depot_put im_tp B (A
   (fun ly a => ag_dzone ly a \/ ag_czone ly a).
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The out-of-memory law (the cf twin of YFi5.v:372 AR_oom): ARcf survives Allocate's out-of-memory tail, which may  *)
+(* The out-of-memory law (the cf twin of YFi5.v:375 AR_oom): ARcf survives Allocate's out-of-memory tail, which may  *)
 (* change the OOM byte (owned, junk in ARmcf) besides the frame law's memory (YG0dcf.AR_frame_law_cf with the owned *)
 (* clause relaxed at im_oom).  PROVED below (AR_oom_law_cf_ok) from ARcf and two UNIT IMAGE facts of the byte.      *)
 Definition AR_oom_law_cf : Prop :=
@@ -318,7 +321,7 @@ Hypothesis oom_owned_img : oom_areas_t.
 Hypothesis oom_const_img : oom_const_t.
 (* UNIT IMAGE obligation: the OOM byte is not in the errbuf object (the out-of-memory tail keeps the errbuf cells). *)
 Hypothesis HOEB : ~ (cf_errbuf_obj <= as_oom_byte B < cf_errbuf_obj + 56).
-(* UNIT IMAGE obligation (field round 3): the layer's row pf_cells_apart_t (YG0ncf.v:197): Printf's two writable cells
+(* UNIT IMAGE obligation (field round 3): the layer's row pf_cells_apart_t (YG0ncf.v:201): Printf's two writable cells
    are below the store, not the OOM byte and apart from the errbuf object; the out-of-memory tail keeps ARmcf's
    amc_pf_cells by its second conjunct. *)
 Hypothesis HPFA : pf_cells_apart_t B.
@@ -337,7 +340,7 @@ Hypothesis PF_AG : forall ly' a, layout_ok ly' -> im_img_cover ly' -> ly_tsd ly'
 Definition not_oom_cf (a : Z) : Prop := a <> as_oom_byte B.
 Local Notation CBO := (YG0tcf.cell_bytes_in B not_oom_cf).
 
-(* The cells' footprint avoids the OOM byte: YG0tcf.v's _in_cf family (:96-326) at P := not_oom_cf, with fz_img
+(* The cells' footprint avoids the OOM byte: YG0tcf.v's _in_cf family (:98-328) at P := not_oom_cf, with fz_img
    (which holds the byte) replaced by the five areas of oom_areas_t and the constant cells by oom_const_t. *)
 Section z.
 Variables (ly : alayout) (S : astate) (Hp : list Z) (rd : reader).
@@ -395,7 +398,7 @@ Proof. intros a Ha E. rewrite E in Ha. exact (proj1 (proj2 (proj2 (proj2 oom_own
 Lemma no_iflag_cf : forall a, as_ialloc_flag B <= a < as_ialloc_flag B + 2 -> not_oom_cf a.
 Proof. intros a Ha E. rewrite E in Ha. exact (proj2 (proj2 (proj2 (proj2 oom_owned_img))) Ha). Qed.
 
-(* copy of YG0tcf.v:141-172 (rinfo_in_cf / meta_in_cf / batch_in_cf) at not_oom_cf *)
+(* copy of YG0tcf.v:144-175 (rinfo_in_cf / meta_in_cf / batch_in_cf) at not_oom_cf *)
 Lemma rinfo_no_cf : forall a, ly_space ly + kRegionInfoOff <= a < ly_space ly + kRegionInfoOff + 4096 -> not_oom_cf a.
 Proof.
 intros a Ha. pose proof (lo_space_in _ (amc_layout _ _ _ _ _ M)) as [S1 S2]. unfold kRegionInfoOff, kSpaceSize in *.
@@ -430,7 +433,7 @@ assert (BX : ly_space ly + b_self b = region_base ly kBatchClass + x) by (unfold
 apply no_prim_cf. lia.
 Qed.
 
-(* copy of YG0tcf.v:174-326 (the cell families) at not_oom_cf *)
+(* copy of YG0tcf.v:177-329 (the cell families) at not_oom_cf *)
 Lemma region_cells_no_cf : forall c, 1 <= c <= 31 -> Forall (CBO ly) (region_cells S c).
 Proof.
 intros c Hc. apply (YG0tcf.Forall_cbi_of_range B not_oom_cf ly _ (ly_space ly + kRegionInfoOff) 4096); [exact rinfo_no_cf|].
@@ -606,7 +609,7 @@ unfold ashadow in H. destruct (find_chunk_at B ly (st_chunks S) g) as [k|] eqn:F
 Qed.
 End z.
 
-(* The law. AR_frame_law_ok_cf's proof (YG0qcf.v:669) with its owned-agreement AG at the bytes other than the OOM byte:
+(* The law. AR_frame_law_ok_cf's proof (YG0qcf.v:670) with its owned-agreement AG at the bytes other than the OOM byte:
    every byte the cells, the free arrays, the flags, the depot, the shadow and the internal allocator's zero ranges
    read is not the OOM byte (the _no_cf family above). *)
 Lemma AR_oom_law_cf_ok : AR_oom_law_cf.
@@ -963,8 +966,8 @@ split; [|exact QT']. split; [split; [exact I | split] | exact QT'].
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* if_depot_miss: the depot field at the pop state Sp.  At P'' U_cf (admits, YG01.v:157) reads the depot: the entry's *)
-(* trace premise carries to Sp through the field's depot equation (YG01.admits_keep, YG01.v:223); the entry ARX is   *)
+(* if_depot_miss: the depot field at the pop state Sp.  At P'' U_cf (admits, YG01.v:159) reads the depot: the entry's *)
+(* trace premise carries to Sp through the field's depot equation (YG01.admits_keep, YG01.v:225); the entry ARX is   *)
 (* not read (AGif1m.depot_miss_cgif).                                                                              *)
 Lemma depot_miss_cf : forall Hp inst ly ly0 S0 Sp W0 mem00 md00 W mem0 md0 tr (regs : bvmap 5 word) (mem : word -> option byte)
 (md : Model) (buf : Z),
@@ -1129,8 +1132,8 @@ exact (FRV a Ra N0 N1 NS).
 Qed.
 
 (* ame_depot_miss: YGcfInstHit.ae_depot_cf (the depot field with errno kept, AGif1mE.errno_kept_depot_cgif's script)
-   at the pop state Sp.  At P'' U_cf (admits, YG01.v:157) reads the depot: the entry's trace premise carries to Sp
-   through the field's depot equation (YG01.admits_keep, YG01.v:223); the entry ARX is not read. *)
+   at the pop state Sp.  At P'' U_cf (admits, YG01.v:159) reads the depot: the entry's trace premise carries to Sp
+   through the field's depot equation (YG01.admits_keep, YG01.v:225); the entry ARX is not read. *)
 Lemma ame_depot_miss_cf : forall Hp, MnRefillW.ame_depot_miss_w_t B (U_cf B) (ARXq_cf B IOK Hp) (dpost_cf B).
 Proof.
 intros Hp inst ly ly0 S0 Sp W0 mem00 md00 W mem0 md0 tr regs mem md buf _ HU HARXp HDP.

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.openssl.bndiv.lib.Common Require Import RegEqv.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import MState Frame ImageA.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.B Require Import RT_iface.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootStep.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLazy AxLin AxVal AxState AxSys AxModelRel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

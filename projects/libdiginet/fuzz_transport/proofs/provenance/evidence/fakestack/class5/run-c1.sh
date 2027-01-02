@@ -1,5 +1,5 @@
 #!/bin/sh
-# Relocate plugin-hostd/fuzz_command's lib/<I>/Rt/RtSM1T.v (origin/ossv/recipes 781f46bc05cd) to fuzz_transport's
+# Relocate plugin-hostd/fuzz_command's lib/<I>/Rt/RtSM1T.v to fuzz_transport's
 # image I by the class5 directory's method (class5cmp.py -> class1cmp.py for RtSM1T's fs_ranges; controls self +
 # planted word in __asan_stack_malloc_1; alreloc a5c53bb2bed4 with the resolve lines; checkrep on every row; header
 # restored from the donor, CmdBSyms -> RECORD, one notice line). One image: IMAGES (default A, the run of record of
@@ -7,7 +7,7 @@
 #   run-c1.sh WT HUB DONOR_DIR TARGET_DIR ALRELOC [--write]      env: KIT (cmpkit 86da41d3ef68), OUT, RECORD, IMAGES
 set -eu
 WT=$1 HUB=$2 DD=$3 TD=$4 AL=$5 MODE=${6:---dry}
-REF=781f46bc05cd I=${IMAGES:-A}
+REF=internal I=${IMAGES:-A}
 case $I in A) b=asan ;; B) b=asan-ubsan ;; *) echo "run-c1.sh: IMAGES is one image, A or B" >&2; exit 1 ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 : "${OUT:?}"

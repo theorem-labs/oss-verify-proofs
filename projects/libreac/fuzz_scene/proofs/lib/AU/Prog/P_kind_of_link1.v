@@ -1,21 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_grant/proofs/lib/A/Prog/KindOfLink1.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* kind_of_link1 (fuzz_scene.asan-ubsan 0x84aac, 29 instructions): the contract of the ASan+UBSan build's code and its walk.
    The function reads no memory and has no frame: it compares a0 with constants and returns Pau's
    KL1 of it (lib/Prog/RcKind.v:6) in a0.
-   The asan-ubsan twin of lib/A/Prog/P_kind_of_link1.v (at d9e17010c56): the module
+   The asan-ubsan twin of lib/A/Prog/P_kind_of_link1.v: the module
    paths are lib.AU.Prog and every number below is re-measured in this image; the statement text is the asan one.
    The core module YCbq is Required from lib.AU (its asan-ubsan copy: it differs between scene's two images);
    every other core module from lib.Reusable, as in the asan file.
-   The walk is the asan walk of lib/A/Prog/P_kind_of_link1.v (at 61afd7acb1d, itself ported from
-   a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/KindOfLink1.v, at d98082bd58b) with the
-   module paths lib.AU.Prog; RET takes this listing's PL_scene (lib/AU/Prog/ScenePa.v:36). lib/Prog/GrantModel is
+   The walk is the asan walk of lib/A/Prog/P_kind_of_link1.v (itself ported from
+   a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/KindOfLink1.v) with the
+   module paths lib.AU.Prog; RET takes this listing's PL_scene (lib/AU/Prog/ScenePa.v:37). lib/Prog/GrantModel is
    not imported (fuzz_scene has no GrantModel): the walk states GrantModel's signed64_small here, with the same proof.
    The 29 slots at AF_kind_of_link1 hold the same PW words as the asan listing's, so the walk's branches and
    returns are the asan walk's; there is no UBSan trap branch to close.
    Numbers: fuzz_scene.asan-ubsan, sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f
-   (projects/libreac/fuzz_scene/harness.yaml at c8557374ad2e); symbols from the .symtab of
+   (projects/libreac/fuzz_scene/harness.yaml); symbols from the .symtab of
    unstripped/fuzz_scene/fuzz_scene.asan-ubsan, whose bytes at 0x84aac..0x84b20 equal the pinned image's.
    - kind_of_link1 = 0x84aac, st_size 116 = 29 instructions (no compressed instruction).
    - LLVMFuzzerTestOneInput = 0x828a4 = the listing's base (SceneAddr.v:16 scene_text), so
@@ -38,15 +40,15 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import RcKind.

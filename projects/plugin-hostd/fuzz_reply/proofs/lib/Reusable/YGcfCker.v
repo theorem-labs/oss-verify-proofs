@@ -1,4 +1,4 @@
-(* CARRIED from commit 0deb5310273b0d538ec2a1697f391a1c8ad21c34,
+(* CARRIED from
    proofs/cgif/cgif_file_fuzzer/lib/YGcfCker.v, sha256 4c828894f2dd327e9fe80e0d7b577cb211de8003c8b59228c959ed91d78146e1 (donor version not released; internal record).
    DO NOT EDIT in this tree: change it on that branch and carry it again. The changes made here are in the Require lines only:
    the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable
@@ -7,6 +7,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10-30: hull_room_cf and its two instance lemmas; Cker_le_kit_cf over hull_room_cf; room_wA_parts_R over the hull form. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-30: the kit's canonical allowance fits the room's allowance form (Main 05:0xZ, option
    (beta) in the kit's form): Cker A0 ly S kk <= abudget_kit_cf S. Cker and Cker_le are a Theorem Labs lane's cgif port of the kit's
    lazy residue (YGcfLazyResid.v); abudget_kit_cf is a Theorem Labs lane's (YGcfRoomCf.v). From Cker_le: the primary and
@@ -37,7 +38,7 @@ Local Open Scope Z_scope.
 
 Section U. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* The unit's at-main allowance fits the budget's base (the A0 of Cker / base_cf, YGcfLazyResid.v:146-148). *)
+(* The unit's at-main allowance fits the budget's base (the A0 of Cker / base_cf, YGcfLazyResid.v:147-149). *)
 Definition A0_fits_cf (A0 : list (Z * Z)) : Prop := A_bytes A0 <= A_BASE_CF.
 
 (* The hull room the residue needs: the live hulls and two pages per recycled secondary (kk of them) fit the unit's
@@ -63,7 +64,7 @@ unfold A0_fits_cf in HA. unfold abudget_kit_cf, abudget_cf. lia.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* 2. What the report walk's errbuf grant reads from ARcf (F4, a working branch 1ad9ddb5882).          *)
+(* 2. What the report walk's errbuf grant reads from ARcf (F4, a working branch).          *)
 (* H_aledger: the restated alc_eager_x. *)
 Lemma ARcf_eager_x_cf : forall segs B ly S Hp W mem md, ARcf segs B ly S Hp W mem md ->
 eager_used md <= E_BASE + eager_cf ly S md.
@@ -78,7 +79,7 @@ Proof. intros segs B ly S Hp W mem md (_ & L & _). exact (alc_lazy_in_maps _ _ _
 (* The room half of errb_grant_forced (ifs_room_w at ROOMW := n): the raw allowance plus any grant of at most
    CF_HEAD fits, from the held ledger conjunct, abudget_cf <= abudget_kit_cf (abudget_le_kit_cf) and the room of
    record (room_canon_cf, YGcfRoomCf.v). The parts form reads only what every cf relation carries (Wf_cf, the
-   ledger record, the raw ledger conjunct), so the drain relation's ARcfR (CfF2b) uses it as ARcf does. *)
+   ledger record, the raw ledger conjunct), so the drain relation's ARcfR (a Theorem Labs lane) uses it as ARcf does. *)
 Lemma room_wA_parts_cf : forall segs U ly S md (W : world segs) n, Wf_cf U S -> ALedger_cf segs ly S md ->
 A_bytes (w_A W) <= abudget_cf S -> room_rec_cf ly S md -> n <= CF_HEAD ->
 eager_used md + A_bytes (w_A W) + n <= vm_limit (m_vmmaps md).

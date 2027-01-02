@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the CONFIG_RSEQ flag as a section variable and in the plan statements of the summary nodes. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -1097,6 +1100,9 @@ Variable SEGS : list Segment.
 Variable A : atable.
 Variable nx0 : nat.
 Variable LIMIT : Z.
+(* LPS 727298f3: the run's CONFIG_RSEQ flag (0 or 1), in the same relative position as
+   [AP]'s own [Variable rz] after [LIMIT], so the discharged argument orders agree. *)
+Variable rz : Z.
 Hypothesis SEGS_wx : wx_segs_nowrap SEGS.
 Hypothesis SEGS_in_hull : forall a : word, in_hull A (bv_unsigned a) = false -> find_segment SEGS (bv_unsigned a) 1 = None.
 (* [comment removed for export] *)
@@ -2112,31 +2118,31 @@ Proof.
 Qed.
 
 Theorem node_x_sound_XIMemset :
-  fill_spec SEGS (x_imemset A) 256 -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XIMemset.
+  fill_spec SEGS (x_imemset A) 256 -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XIMemset.
 Proof. intros SUM args. exact (summary_fill_sound _ _ SUM). Qed.
 
 Theorem node_x_sound_XMemset :
-  fill_spec SEGS (x_memset A) two64 -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XMemset.
+  fill_spec SEGS (x_memset A) two64 -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XMemset.
 Proof. intros SUM args. exact (summary_fill_sound _ _ SUM). Qed.
 
 Theorem node_x_sound_XIMemcpy :
-  copy_spec SEGS (x_imemcpy A) -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XIMemcpy.
+  copy_spec SEGS (x_imemcpy A) -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XIMemcpy.
 Proof. intros SUM args. exact (summary_copy_sound _ SUM). Qed.
 
 Theorem node_x_sound_XMemcpy :
-  copy_spec SEGS (x_memcpy A) -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XMemcpy.
+  copy_spec SEGS (x_memcpy A) -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XMemcpy.
 Proof. intros SUM args. exact (summary_copy_sound _ SUM). Qed.
 
 Theorem node_x_sound_XMemIsZero :
-  miz_spec SEGS (x_memiszero A) -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XMemIsZero.
+  miz_spec SEGS (x_memiszero A) -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XMemIsZero.
 Proof. intros SUM args. exact (summary_miz_sound SUM). Qed.
 
 Theorem node_x_sound_XIStrncpy :
-  istrncpy_spec SEGS (x_istrncpy A) (x_sealed A) -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XIStrncpy.
+  istrncpy_spec SEGS (x_istrncpy A) (x_sealed A) -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XIStrncpy.
 Proof. intros SUM args. exact (summary_istrncpy_sound SUM). Qed.
 
 Theorem node_x_sound_XPopFree :
-  popfree_spec SEGS (x_popfree A) -> x_stmt SEGS A nx0 LIMIT SINV argH FS0 XPopFree.
+  popfree_spec SEGS (x_popfree A) -> x_stmt SEGS A nx0 LIMIT rz SINV argH FS0 XPopFree.
 Proof. intros SUM args. exact (summary_popfree_sound SUM args). Qed.
 
 End Sound.
@@ -2356,7 +2362,7 @@ Definition spec6 (R0 R : bvmap 5 word) (t10 t11 t12 t13 t14 t15 : word) : Prop :
 Local Ltac rneq := let Hc := fresh "Hc" in intro Hc; apply (f_equal bv_unsigned) in Hc; cbv in Hc; discriminate Hc.
 Local Ltac solve_upd :=
   intros R0 R t10 t11 t12 t13 t14 t15 v (H10 & H11 & H12 & H13 & H14 & H15 & Ho); unfold spec6;
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit;
+  OSSVerify.Common.Lib.AndN.rsplit;
   first [ rewrite getr_same by rneq; reflexivity
         | rewrite getr_other by rneq; assumption
         | intros r N10 N11 N12 N13 N14 N15; rewrite getr_other by assumption; apply Ho; assumption ].
@@ -2380,7 +2386,7 @@ Lemma spec6_13 : forall R0 R t10 t11 t12 t13 t14 t15, spec6 R0 R t10 t11 t12 t13
 Lemma spec6_14 : forall R0 R t10 t11 t12 t13 t14 t15, spec6 R0 R t10 t11 t12 t13 t14 t15 -> getr R 14 = t14. Proof. intros * H; apply H. Qed.
 Lemma spec6_15 : forall R0 R t10 t11 t12 t13 t14 t15, spec6 R0 R t10 t11 t12 t13 t14 t15 -> getr R 15 = t15. Proof. intros * H; apply H. Qed.
 Lemma spec6_refl : forall R, spec6 R R (getr R 10) (getr R 11) (getr R 12) (getr R 13) (getr R 14) (getr R 15).
-Proof. intros R. unfold spec6. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity || (intros; reflexivity). Qed.
+Proof. intros R. unfold spec6. OSSVerify.Common.Lib.AndN.rsplit; reflexivity || (intros; reflexivity). Qed.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -2586,7 +2592,7 @@ Section Msb.
     intros regs M rom Ha. destruct (msb_steps regs M rom) as [MS (S10 & S11 & S12 & S13 & S14 & S15 & So)].
     destruct (msb_values (getr regs 10) Ha) as [V0 V5].
     exists (msb_rf regs). split; [exact MS|]. unfold msb_post.
-    rewrite S10, S11, S12, S13, S14, S15, V0, V5. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact So.
+    rewrite S10, S11, S12, S13, S14, S15, V0, V5. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact So.
   Qed.
 End Msb.
 

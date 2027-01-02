@@ -1,26 +1,24 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 4 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require RegisterBridge Regs6ss.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import memcpy_c memset_c same_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_parse_c pj_free_c parse_noting_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import padded_c padded.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjSame.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_seg.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_glue check_no_overread_calls.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_spec.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import check_no_overread_a check_no_overread_b check_no_overread_end.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit memcpy_c memset_c
+  same_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PjSame.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import pj_parse_c pj_free_c parse_noting_c
+  padded_c padded check_no_overread_seg check_no_overread_c check_no_overread_glue check_no_overread_calls
+  check_no_overread_spec check_no_overread_a check_no_overread_b check_no_overread_end SRCF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -42,15 +40,15 @@ Hypothesis HFREE : ms_free B = 0x18250.
 Hypothesis AX : AllocExtra B (aa_MR API).
 Hypothesis CTX : ctx_owned B API.
 Hypothesis HG : globals_free B API omx_G.
-Hypothesis MALLOC : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @malloc_contract_r fx rc B API F.
-Hypothesis FREE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @free_contract_r fx rc B API F.
+Hypothesis MALLOC : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @malloc_contract_r fx rc B API F.
+Hypothesis FREE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @free_contract_r fx rc B API F.
 Hypothesis MEMCPY : memcpy_contract.
 Hypothesis MEMSET : memset_contract.
-Hypothesis PARSE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @parse_noting_contract fx rc B API F.
-Hypothesis PJFREE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @pj_free_contract fx rc B API F.
+Hypothesis PARSE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @parse_noting_contract fx rc B API F.
+Hypothesis PJFREE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @pj_free_contract fx rc B API F.
 Hypothesis SAME : same_contract.
 
-Theorem check_no_overread_holds : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @check_no_overread_contract fx rc B API F.
+Theorem check_no_overread_holds : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @check_no_overread_contract fx rc B API F.
 Proof.
   intros fx. unfold check_no_overread_contract.
   intros L A regs mem md Lam peak cnt b data x Henv LED CNT G10 G11 XLEN XB XBLK RES ROOM GR0 GO0.
@@ -59,7 +57,7 @@ Proof.
   assert (HERR' : errno_addr B + 4 <= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.alloc_ceiling).
   { rewrite ERR. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.strtod_c.STRTOD_ERRNO.
     pose proof OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.alloc_ceiling_value. lia. }
-  assert (HPAD : forall fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState,
+  assert (HPAD : forall fx' : OSSVerify.Common.Reusable.YK11.FPState,
             @padded_contract fx' rc B API F)
     by (intros fx'; exact (padded_holds B API F SEG HERR' HMAL MALLOC MEMCPY MEMSET fx')).
   assert (KC : cno_KC B API F L A regs mem md Lam peak cnt b data x) by (eapply cnoC_holds; eassumption).

@@ -3,8 +3,12 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFl4.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFl4.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFl4.v at 9f8c843f0e03 (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AFl4.v at b0cad0df5623 (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AFl4.v was made and quote its ASan-build values. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFl4.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_headamp/lib/A/AFl4.v (image sha256 f3e0669d2819), with its module names changed (A.Axyz -> AU.Yxyz) and its addresses moved to reac-pw/fuzz_headamp's ASan+UBSan build (image sha256 53edda9bdeeb) by derive_y.py b7b132fb12a7; the Modified-by lines above describe how lib/A/AFl4.v was made and quote its ASan-build values. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -132,6 +136,8 @@ Lemma ra0_range : 0 <= ra0 < 2 ^ 64. Proof. exact (rdword_range _ _ _ _ Hra0). Q
 Lemma sp_range : 0 <= sp < 2 ^ 64. Proof. apply u64_range. Qed.
 Ltac evals := rewrite ?EaT, ?EaC, ?EaTOP, ?EaNFP, ?EaRA, ?E2, ?E10, ?E11, ?E12, ?E1.
 #[local] Notation msU0 := (mkst regs (Z_to_bv 64 A_UnwindImpl) mem (seg_rom tfibsegs)).
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) UMEM0.
 Proof.
 zone. pose proof nfp0_range as NR. pose proof ra0_range as RR. pose proof Hpc0 as PR. pose proof sp_range as SR.
@@ -245,6 +251,8 @@ Definition WSK : list (option nat * Z * Z) := WSKX ++ [(Some aQ, 0, 8)].
 Definition wsk_ok (sk : list (option nat * Z * Z)) (rs : smem) : bool :=
 forallb (fun t => existsb (win_eqb t) sk || (snd t <=? snd (fst t))) (windows rs).
 Definition envU (E : env) : Prop := forall k, (k < 35)%nat -> ew E k = ew E0 k.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma windows_WINQ : forall E rs a, envU E -> wsk_ok WSK rs = true -> in_wrange E rs a -> WINQ (bv_unsigned (ew E aQ)) a.
 Proof.
 intros E rs a HE Hb Hw. zone.
@@ -354,6 +362,7 @@ rewrite (seg_rom_none_off (T + t_unwinding) unw_off) in A, B.
 destruct (m' (Z_to_bv 64 (T + t_unwinding))) as [b'|]; [|discriminate B].
 destruct (mem (Z_to_bv 64 (T + t_unwinding))) as [b|]; [|discriminate A]. congruence.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma exit_ok : forall E ms mat acc,
 st_ok tfibsegs E S_X (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc -> bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> acc = TR ->
 SRr tfibsegs W (mkCfg ms (with_vm_backing (m_vm_lazy md) mat md)) UPOST.
@@ -412,6 +421,8 @@ memv HS 3%nat 0%nat; [rewrite THIS; reflexivity | cbn [sv_denot]; rewrite (HEk 1
 | clear - Z1 Z2 Z17 Z18 Z4; numconst; lia].
 Qed.
 Definition LT35 (j : nat) : bool := (j <? 35)%nat.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma envU_havoc : forall E k ws, envU E -> (35 <= k)%nat -> envU (havoc E k ws).
 Proof. intros E k ws HE Hk n Hn. rewrite ew_havoc_old by lia. exact (HE n Hn). Qed.
 Lemma agree_pd_havoc : forall E k ws, (35 <= k)%nat -> env_agree_pd LT35 PT E (havoc E k ws).
@@ -837,6 +848,7 @@ do_exit HS HE INVa THIS 1%nat acc IL2.
 { cbn [sv_denot]. rewrite EZ, Z.add_0_r. reflexivity. }
 symmetry. exact HTR.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma loop_ok : forall rem acc E ms mat,
 st_ok tfibsegs E S_L (restrict Hd ms) -> envU E -> INV (ms_mem ms) acc ->
 bv_unsigned (ew E aZ) = Z.of_nat (length acc) -> bv_unsigned (ew E aQ) = this + 16 + 8 * Z.of_nat (length acc) ->

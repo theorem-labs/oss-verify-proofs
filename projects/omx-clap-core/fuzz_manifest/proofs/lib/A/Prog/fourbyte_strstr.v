@@ -1,9 +1,9 @@
-(* Ported by a Theorem Labs lane from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/fourbyte_strstr.v, unchanged. *)
+(* Ported by a Theorem Labs lane from a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/fourbyte_strstr.v, unchanged. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr StrBytes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrStr StrBytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import fourbyte_strstr_c.
 Import ListNotations.
 Open Scope Z_scope.

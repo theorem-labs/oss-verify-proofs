@@ -1,26 +1,31 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mremap fallback's refusal carries its errno, ENOMEM or EINVAL for a new length past TASK_SIZE). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.Q.YW00 and 23 other modules in place of removed files with the same code; Reusable.YK0h and 29 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YP0n YM06 YK0s YM02 YK1j YK1a.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0a YO0b YO0c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YK0v YP0n
+  YM06 YK0s YM02 YK1j YK1a.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04
+  YP0g_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0a YO0b YO0c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO0t YO0x.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.Q Require Import YW02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0d YO0e.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.Q Require Import YW05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN03 YN02_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.Q Require Import YW01_cf YW00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN2b YN25_cf YN26_cf YN28_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.Q Require Import YW03_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO0t
+  YO0x.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.Q Require Import YW02.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0d YO0e.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.Q Require Import YW05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YN03 YN02_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.Q Require Import YW01_cf YW00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YN2b YN25_cf YN26_cf YN28_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.Q Require Import YW03_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN0b_cf YN07_cf YN0a_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.Q Require Import YW0e_cf YW06_cf YW07_cf YW0c_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -156,9 +161,9 @@ Qed.
 Lemma skel_S2 : forall r, skeleton (ss_mem (S2 r)) = skeleton (entry_mem r).
 Proof. intros r. rewrite S2_mem. destruct r; reflexivity. Qed.
 
-Lemma mem_S2no : forall r, ss_mem (S2no r) = ss_mem (S2 r).
+Lemma mem_S2no : forall e r, ss_mem (S2no e r) = ss_mem (S2 r).
 Proof.
-intros r. rewrite S2_mem. destruct r; vm_compute; reflexivity. Qed.
+intros e r. rewrite S2_mem. destruct r; vm_compute; reflexivity. Qed.
 Lemma wr_entry : forall E r x, in_wrange E (entry_mem r) x ->
 (base_val E (Some aSP) - 8256 <= x < base_val E (Some aSP)) \/ (base_val E (Some aTP) - 164 <= x < base_val E (Some aTP) - 160).
 Proof.
@@ -172,8 +177,8 @@ lia.
 Qed.
 Lemma wr_after : forall E x, in_wrange E after_memR x -> base_val E (Some aSP) - 8256 <= x < base_val E (Some aSP).
 Proof. intros E x (rg & [<-|[]] & Hx). cbn [r_base r_wlo r_whi] in Hx. lia. Qed.
-Lemma S4_view2 : forall r, view [19; 20; 21; 22]%nat (S4 r) = [SOff aB16 0; SLit 4095; SOff aP 0; SOff aN 0].
-Proof. intros r. destruct r; vm_compute; reflexivity. Qed.
+Lemma S4_view2 : forall e r, In e [12; 22]%Z -> view [19; 20; 21; 22]%nat (S4 e r) = [SOff aB16 0; SLit 4095; SOff aP 0; SOff aN 0].
+Proof. intros e r He. destruct He as [<-|[<-|[]]]; destruct r; vm_compute; reflexivity. Qed.
 Lemma S8_view2 : view [19; 20; 21; 22]%nat S8 = [SOff aB16 0; SLit 4095; SOff aP 0; SOff aN 0].
 Proof. vm_compute. reflexivity. Qed.
 Lemma S10_view2 : view [19; 20; 21; 22]%nat S10 = [SOff aB16 0; SLit 4095; SOff aP 0; SOff aN 0].

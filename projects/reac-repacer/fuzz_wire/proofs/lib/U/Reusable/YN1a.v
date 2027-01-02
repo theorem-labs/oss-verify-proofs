@@ -2,25 +2,36 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1a.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the allocator ledger's new fields). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 19 other modules in place of removed files with the same code; Reusable.YK02 and 32 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM06 YK1j YM00.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP06 YP03 YP04 YP0g.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YP01.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02
-YN2b YN2e YN0g YN0d YN0c YN25 YN0a YN0p
-YN2j YN2h YN2n YN2m YN2d YN2i
-YN2k YN0j YN0h YN0i YN1k YN2w YN1d YN31 YN0z
-YN13 YN1m YN15 YN16 YN17 YN18 YN12 YN1n YN1b
-YN26 YN2a YN2u YN2p YN30 YN2v YN04 YN1o YN1c YN19.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14
+  YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN02.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YN2b YN2e.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN0g YN0d YN0c.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YN25.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN0a YN0p YN2j YN2h YN2n YN2m YN2d YN2i YN2k
+  YN0j YN0h YN0i YN1k YN2w YN1d.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN0z YN13 YN1m YN15 YN16 YN17 YN18 YN12 YN1n
+  YN1b.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YN26 YN2a YN2u YN2p YN30.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN2v YN04 YN1o YN1c YN19.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -1236,7 +1247,7 @@ destruct (In_footprint_inv sq e He) as [-> | [(ar & Har & ->) | (kk & rg2 & Hrg2
 - intros x Hx. destruct (areas_off_img B (m :: X) (Some (hg, idx)) U L' sq mem' md' HIq MID' ar x Har Hx) as [NI Rx]. apply PRES; [exact (FO x Hx) | clear - Rx AC; lia | exact NI].
 - intros x Hx. pose proof (lg_placed _ _ _ _ (mid_ledger _ _ _ _ _ MID') _ rg2 Hrg2 Hlv2) as (_ & B1 & B2 & Bimg). cbn [loc_addr] in Hx.
 apply PRES; [exact (FO x Hx) | clear - Hx B1 B2 AC; lia | exact (Bimg x ltac:(clear - Hx; lia))]. }
-destruct (ledger_same B L' sq md' (mid_ledger _ _ _ _ _ MID') (mid_ledgerx _ _ _ _ _ MID') sNq md' Qr Qb eq_refl eq_refl eq_refl) as [LG5 LX5].
+destruct (ledger_same B L' sq md' (mid_ledger _ _ _ _ _ MID') (mid_ledgerx _ _ _ _ _ MID') sNq md' Qr Qb eq_refl eq_refl eq_refl eq_refl) as [LG5 LX5].
 split.
 - exact SO.
 - split; [apply Forall_forall; exact IMG | split; [apply Forall_forall; exact TAIL | exact FOOT]].

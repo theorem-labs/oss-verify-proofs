@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_sent_frame_seg_defs: the addresses, the bundles and the three run statements of the image-B walk of
    check_sent_frame (fuzz_transport.asan-ubsan, entry 0x84080 = transportb_sigma TB_check_sent_frame, 852 bytes,
    listing lib/B/Prog/DgnTransportBList.v slots 2936 .. 3148), for the caller-journal walk of
@@ -32,7 +35,7 @@ Open Scope Z_scope.
 
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DS := OSSVerify.Common.Spec.DgnSpec.
 Module PCSF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.check_sent_frame.
 
 Definition CSF_ENTRY : Z := transportb_sigma TB_check_sent_frame.

@@ -1,0 +1,11 @@
+# Generated from the build recipe of the oss-fuzz-theorems 2026.10 release; do not edit.
+# kind	path	arguments: see lay-out-sources
+tree	ext/ada-url-ada_c/src	upstream/ada-url
+link	ext/ada-url-can_parse/src	ext/ada-url-ada_c/src
+link	ext/ada-url-idna/src	ext/ada-url-ada_c/src
+link	ext/ada-url-max_length/src	ext/ada-url-ada_c/src
+link	ext/ada-url-parse/src	ext/ada-url-ada_c/src
+link	ext/ada-url-serializers/src	ext/ada-url-ada_c/src
+link	ext/ada-url-simple_absolute/src	ext/ada-url-ada_c/src
+link	ext/ada-url-unicode/src	ext/ada-url-ada_c/src
+link	ext/ada-url-url_search_params/src	ext/ada-url-ada_c/src

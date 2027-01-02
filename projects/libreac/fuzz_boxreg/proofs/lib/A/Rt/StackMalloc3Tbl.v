@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v of a working branch a1ee3c81405 (cgif_file_fuzzer's lib/A/AF0r.v for class 4) as the tables of stack_malloc_3 at 0x3d914 of libreac/fuzz_disco: class-3 frame constants (2048 frames of 512 bytes, hints at +24, flags at +0x8000, frames at +0x309000, 8 shadow stores), its own code table, fuzz_disco's addresses; module names; the Zify division flag is set #[local]. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/A/Rt/StackMalloc3Tbl.v of a working branch fc90d9018eb, with its module paths changed and its addresses moved to libreac/fuzz_boxreg's ASan build (port_core.py fe77bf54082b). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v of a commit (cgif_file_fuzzer's lib/A/AF0r.v for class 4) as the tables of stack_malloc_3 at 0x3d914 of libreac/fuzz_disco: class-3 frame constants (2048 frames of 512 bytes, hints at +24, flags at +0x8000, frames at +0x309000, 8 shadow stores), its own code table, fuzz_disco's addresses; module names; the Zify division flag is set #[local]. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/A/Rt/StackMalloc3Tbl.v of a commit, with its module paths changed and its addresses moved to libreac/fuzz_boxreg's ASan build (port_core.py fe77bf54082b). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

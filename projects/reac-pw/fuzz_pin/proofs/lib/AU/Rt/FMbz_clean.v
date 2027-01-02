@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 404 of its 523 lines of code are new or changed and 1139 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v at origin/ossv/recipes f26f9fbd8777; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMbz_clean.v to lib/A/Rt/FMbz_clean.v, and the Requires of the moved files follow; the symbol record class BoxregSyms renamed TfibSyms (pin's lib/A/AF0m.v); the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v; module paths changed (boxreg's lib.Lib modules as pin's lib.Lib modules); moved from lib/A/FMbz_clean.v to lib/A/Rt/FMbz_clean.v, and the Requires of the moved files follow; the symbol record class BoxregSyms renamed TfibSyms (pin's lib/A/AF0m.v); the comments are boxreg's, verbatim, and name fuzz_boxreg.asan's addresses. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations); internal commit ids in comments replaced by public commits or removed. *)
 (* A lib/A/Bz body walk run on the CLEANED store, carried back to the real one.
-   Every Bz walk takes `Mem.mem_inv asegs m` (A/Bz/Lib/Mem.v:96-102): the store holds no byte at a read-only image
+   Every Bz walk takes `Mem.mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no byte at a read-only image
    address and none at or above 2^47.  AR does not say that of the real store (it reads memory only through `aview`).
    So the walk is run on `clean m`, the store with every entry at such an address dropped (`clean = mrestrict Dc`),
    where mem_inv holds by construction (mem_inv_clean), and its run is carried back:
@@ -17,6 +18,9 @@
    read side by value agreement (`ragree`) instead of avoidance.  Entry point: srr_of_clean_bz; post side:
    clean_window; premise side: mem_inv_clean, bytes_at_clean, ro_cells_clean, stk_clean, chk_ok_clean. *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Rt/FMbz_clean.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); no numeral changed (every address numeral checked on the asan-ubsan image); by hand, comments only: lib/AU/Bz, and two comments say what the facts serve in neutral words. The comment lines above describe how lib/A/Rt/FMbz_clean.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; 1 comment reworded. *)
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -24,20 +28,20 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0s YK15 YK18 YP09 YK04 YK0i YK14 YP03 YA0i YA0n YA0o YG00 YG0a YG01 YG0f YG0v YG0n YG0d YI04 YK06 YM05.
 
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v YF0m.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMrt_lift.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrncmpFmh.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrncmpFmh.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require FMbz_str.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Common.PropExec.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_qck.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt.Img0.
@@ -47,14 +51,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
 Module R6 := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Exec.
+Module BPE := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.Shadow.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_qck.
 Module LEX := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib.Exec.
 
@@ -146,7 +150,7 @@ Proof.
   induction t as [c0 | c0 | c0 | c0 | c0 | c0 | n a k IH | n a v k IH];
     intros m c mr' rs HR Hi; cbn [interp_eff_accesses] in Hi |- *; try discriminate.
   - injection Hi as <- <- <-. exists m. split; [reflexivity|]. split; [reflexivity|]. intros; reflexivity.
-  - destruct (ov_read_bytes segs (mrestrict D m) a (width_bytes n)) as [bs|] eqn:Hrd; [|discriminate].
+  - destruct (ov_read_bytes segs (mrestrict D m) a (width_bytes n)) as [bs|] eqn:Hrd; [|destruct (range_meets_vvar segs a (width_bytes n)); discriminate].
     rewrite (ov_read_bytes_clean _ m a bs HR Hrd).
     destruct (interp_eff_accesses segs (k (bv_extract 0 n (le_bytes_to_word bs))) (mrestrict D m))
       as [[[c1 m1] rs1]| |] eqn:Hk; try discriminate.
@@ -235,7 +239,7 @@ Proof.
   destruct (fetch_tail_any segs (ms_mem ms) (ms_pc ms)) as [w|].
   { exact (decode_exec_accesses_clean ms w msr' rs' HR Hs). }
   exfalso. unfold fetch_failure in Hs.
-  destruct (negb (bv_unsigned (ms_pc ms) mod 2 =? 0)%Z); [discriminate|].
+  try (destruct (vdso_text_at _ _); [discriminate|]). destruct (negb (bv_unsigned (ms_pc ms) mod 2 =? 0)%Z); [discriminate|].
   destruct (fetch_byte_traps segs (ms_pc ms) || fetch_byte_traps segs (ms_pc ms + 1)
             || match fetch_half_any segs (ms_mem ms) (ms_pc ms) with
                | Some _ => fetch_byte_traps segs (ms_pc ms + 2) || fetch_byte_traps segs (ms_pc ms + 3)
@@ -507,7 +511,7 @@ Proof.
     rewrite (errno_not_ro a He) in Ha. discriminate.
 Qed.
 
-(* and so does the donor's whole rom_view (YG0d.v:382) *)
+(* and so does the donor's whole rom_view (YG0d.v:383) *)
 Lemma rom_eq_of_rom_view : forall (W : world tfibsegs) mem, rom_view tfibsegs W mem -> rom_eq (mrestrict (w_H W) mem).
 Proof. intros W mem HR a Ha. apply mrd_of_view. apply HR. exact (FMbz_str.ro_addr_in_rom a Ha). Qed.
 

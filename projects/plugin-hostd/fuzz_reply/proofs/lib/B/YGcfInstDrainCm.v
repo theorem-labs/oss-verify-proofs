@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10: the generic cf instance layer, lane F2b: the MEMORY side of F12, the
    step transport of the drain's cut relation across SizeClassAllocator64LocalCache::Deallocate's no-growth arm.
    rule 24: no function proved (kind: relation-level facts about the walk's own frame).
 
-   The cf twin of YFez.cd_fin_ARm (YFez.v:769) over ARmcfR.  The memory premise is the walk's own frame, as lane B1
+   The cf twin of YFez.cd_fin_ARm (YFez.v:770) over ARmcfR.  The memory premise is the walk's own frame, as lane B1
    words F12: [cdwin], the twin of YFgk.WIN (YFgk.v:237-240) - the stack window below the entry sp, the cache's count
    word and new slot, the cache's stats word, and (only when the cache is full) the three region-info words and the
    free-array entries the drain writes; [MEQ] mem' = mem off it, [PRES] every byte of it is present after the call,
@@ -27,10 +29,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf YG0scf YG0qcf YG0tcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfTok YG03cf YFfh YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DMspec DMiface.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG A.DMspec A.DMiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfImgRows.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstDrainR YGcfInstDrainRL YGcfInstDrainCd YGcfInstDrainX.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.YGcfInstDrainR B.YGcfInstDrainRL A.YGcfInstDrainCd B.YGcfInstDrainX.
 From Stdlib Require Import List.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -142,7 +144,7 @@ Definition okr (lo len : Z) : Prop := forall a, lo <= a < lo + len -> ok a.
 Hypothesis MEQ : forall x : word, ~ cdwin (bv_unsigned x) -> mem' x = mem x.
 Hypothesis PRES : forall a, cdwin a -> apresent (w_H W) mem' a.
 (* The image's constant cells at the call's memory.  cgif's transport takes exactly this as a hypothesis
-   (YFez.v:92 CONST'), because a const cell may sit anywhere the image puts it, including the thread object the call
+   (YFez.v:93 CONST'), because a const cell may sit anywhere the image puts it, including the thread object the call
    writes; the WALK discharges it from the unit's const table. *)
 Hypothesis CONST' : Forall (cell_holds B ly rd') (as_const B ly).
 (* The words the call writes, with their values (the twin of YFgk.at_RETK, YFgk.v:401-405): the cache's count, the new

@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdGW.v (commit 67deba317dfb, blob c018ca677975) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 6 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdGW.v (blob c018ca677975) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 6 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -25,6 +28,8 @@ Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Local Ltac numconst := ceil; unfold zone3, zone3cases, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, DSTACK, KSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD, A_QUAR, A_ALLOCATOR, o_quar, kRegionInfoOff, kFreeArrayOffset, kFreeArrayMax, kMaxSize, kUserMapSize, kFreeArrayMapSize in *.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma val_mem_rebase : forall (H H' : word -> bool) (m m' : word -> option byte) a (n : nat) v,
   val_mem tfibsegs (mrestrict H m) a n v ->
   (forall k, (k < n)%nat -> m' (Z_to_bv 64 (a + Z.of_nat k)) = m (Z_to_bv 64 (a + Z.of_nat k))) ->
@@ -154,7 +159,8 @@ assert (Usp : 0 <= sp0 < 2 ^ 64) by apply u64_range.
 assert (HCP : CNTPv = cnt - Nv) by (unfold DMcdGk.CNTPv; destruct (Z.eqb_spec cnt MAXv); [reflexivity | zlia]).
 destruct (Hfull HFULL) as (F1 & F2 & F3 & F4 & Frg & Vmx & Vold & Vmf & V80 & V88 & Psrc & Pold).
 assert (R32 : rho_of E0 32%nat = T) by (unfold rho_of; rewrite EqT; unfold w64; apply unsigned_lit_small; clear - LB; numconst; zlia).
-assert (R33 : rho_of E0 33%nat = SB) by (unfold rho_of; rewrite EqSB; unfold w64; apply unsigned_lit_small; clear - LB; numconst; zlia).
+assert (R33 : rho_of E0 33%nat = SB) by (unfold rho_of; rewrite EqSB; unfold w64; apply unsigned_lit_small; clear - LB;
+numconst; (clear - LB; zlia)).
 assert (R34 : rho_of E0 34%nat = Pv) by (unfold rho_of; rewrite EqP; unfold w64; apply unsigned_lit_small; clear - dT1 dT2 dS1 dS2 dP1 dP2 dC1 dC2 dL1 dL2 K1; numconst; zlia).
 assert (R35 : rho_of E0 35%nat = c) by (unfold rho_of; rewrite EqC; unfold w64; apply unsigned_lit_small; clear - Hc; zlia).
 assert (R36 : rho_of E0 36%nat = PCv) by (unfold rho_of; rewrite EqPC; unfold w64; apply unsigned_lit_small; clear - dT1 dT2 dS1 dS2 dP1 dP2 dC1 dC2 dL1 dL2 K1; numconst; zlia).
@@ -189,11 +195,13 @@ assert (USRC : PCv + 16 <= SRCv /\ SRCv + 4 * Nv <= PCv + 80) by (unfold DMcdGk.
 assert (UDST : kHighMemBeg <= DSTv /\ DSTv + 4 * Nv <= ASAN_CEIL) by (unfold DMcdGk.DSTv in *; clear - dB0 dB1 dB2 dS1 dS2 dF0 F1 F2 F3 F4 K5; numconst; zlia).
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => rename msx into msL end.
 assert (VSRC : getr (ms_regs msL) 22 = Z_to_bv 64 SRCv).
-{ reg_zevK HS (22%bv : bv 5) ltac:(unfold DMcdGk.SRCv, DMcdGk.Nv, DMcdGk.MAXv in *; clear - dC1 dC2 dT1 dT2 HFULL K3 K4 K5 K6 Hcnt; numconst; zcanon_simp; unfold zcanon, M64; zlia). }
+{ reg_zevK HS (22%bv : bv 5) ltac:(unfold DMcdGk.SRCv, DMcdGk.Nv, DMcdGk.MAXv in *; clear - dC1 dC2 dT1 dT2 HFULL K3 K4
+K5 K6 Hcnt; numconst; zcanon_simp; unfold zcanon, M64; (clear - HFULL dT1 dT2 dC1 dC2 K3; zlia)). }
 assert (VDST : getr (ms_regs msL) 25 = Z_to_bv 64 DSTv).
 { reg_zevK HS (25%bv : bv 5) ltac:(unfold DMcdGk.DSTv, DMcdGk.FAv, DMcdGk.RBv in *; rewrite ?K8 in *; clear - dB0 dB1 dB2 dS1 dS2 F1 F2 F3 F4 K5 K7 K9 Hc; numconst; zcanon_simp; unfold zcanon, M64; zlia). }
 assert (VEND : getr (ms_regs msL) 10 = Z_to_bv 64 (SRCv + 4 * Nv)).
-{ reg_zevK HS (10%bv : bv 5) ltac:(unfold DMcdGk.SRCv, DMcdGk.Nv, DMcdGk.MAXv in *; clear - dC1 dC2 dT1 dT2 HFULL K3 K4 K5 K6 Hcnt; numconst; zcanon_simp; unfold zcanon, M64; zlia). }
+{ reg_zevK HS (10%bv : bv 5) ltac:(unfold DMcdGk.SRCv, DMcdGk.Nv, DMcdGk.MAXv in *; clear - dC1 dC2 dT1 dT2 HFULL K3 K4
+K5 K6 Hcnt; numconst; zcanon_simp; unfold zcanon, M64; (clear - HFULL dT1 dT2 dC1 dC2 K3; zlia)). }
 idtac "CURSORS-OK".
 assert (PdstL : forall a, DSTv <= a < DSTv + 4 * Nv -> apresent (w_H W3) (ms_mem msL) a).
 { intros a Ha. destruct (PdstL0 a Ha) as [Hh [b Hb]]. split; [exact Hh|]. exists b. rewrite <- Hb. apply MQ.
@@ -215,7 +223,8 @@ eapply (cpyk_stretch W3 70%nat E3 _ msL _ DSTv SRCv (4 * Nv));
 1-2: cbn [ss_mem In] in Hr;
 repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end;
 cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rewrite ?BV2, ?BV32, ?BV36, ?BV41;
-unfold DMcdGk.DSTv in *; clear - UDST USRC DR LB K5 F1 F2 F3 F4 Hlo Hhi Usp; numconst; zlia.
+unfold DMcdGk.DSTv in *; clear - UDST USRC DR LB K5 F1 F2 F3 F4 Hlo Hhi Usp; numconst;
+(clear - DR F2 F3 USRC LB F1 Hlo Hhi UDST; zlia).
 all: idtac "SIDE-LEFT".
 intros regs3' mem3' mat3 HS3 Hfr3 Hpr3 Hcp3. rewrite wvb_collapse.
 lazymatch type of HS3 with st_ok _ ?e ?ss _ => let ss' := eval vm_compute in ss in change ss with ss' in HS3; set (E' := e) in HS3 end.
@@ -230,10 +239,10 @@ let B' := fresh B in assert (B' : bv_unsigned (ew E' k) = v) by (rewrite (HEn k 
 apply (st_ok_add_region _ _ _ DMcdGk.R_SLOT) in HS;
 [ | reflexivity
 | unfold DMcdGk.R_SLOT, YP09.region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val ms_mem restrict mkst]; rewrite BV40;
-split; [clear - DR; numconst; zlia|]; split; [clear - DR; numconst; zlia|];
+split; [clear - DR; numconst; (clear - DR; zlia)|]; split; [clear - DR; numconst; (clear - DR; zlia)|];
 split; [intros o Ho; apply apresent_writable_off; [off_by ltac:(clear - DR Ho; numconst; zlia) | apply Hpr3; apply PsrcL; unfold DMcdGk.SLOTv, DMcdGk.SRCv in *; rewrite HCP in *; clear - Ho K5; zlia] | apply Forall_nil]
 | unfold DMcdGk.R_SLOT; cbn [YP09.all_disjoint ss_mem]; unfold YP09.extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite ?BV32, ?BV36, ?BV40, ?BV41, ?BV2;
-clear - LB DR Hlo Hhi Usp; numconst; repeat split; zlia ].
+clear - LB DR Hlo Hhi Usp; numconst; repeat split; (clear - LB DR Hlo Hhi; zlia) ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS.
 srr_run_to_sh tfibtbl_rtK_ok HS 0x355f4. meq_acc SKR'. dbg HS.
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => rename msx into msC end.
@@ -293,7 +302,7 @@ eapply (call_stretch W3 73%nat E' ss _ _ mdx rs 0x35300 (AFgo.WIN (ms_regs msC))
 { unfold AFgo.WIN. rewrite USP. cbn [In] in Hr.
 repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end;
 cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val] in Ha; rewrite ?BV2, ?BV32, ?BV36, ?BV40, ?BV41 in Ha;
-clear - Ha DR LB K5 F1 F2 F3 Hlo Hhi Usp; numconst; zlia. }
+clear - Ha DR LB K5 F1 F2 F3 Hlo Hhi Usp; numconst; (clear - Hlo Hhi LB DR Ha; zlia). }
 { cbn [In] in Hr. repeat match type of Hr with _ \/ _ => destruct Hr as [<-|Hr] | False => destruct Hr end; cbn; zlia. }
 idtac "CALL-OK".
 clear SEGO. intros regs4 mem4 mat4 HS4 HP4 Hfr4 Hpr4.
@@ -312,10 +321,11 @@ pose proof (DMcdGk.WSKR_okY W ly regs0 mem0 c off cnt old mf j80 j88 jst FH E'' 
 apply (st_ok_add_region _ _ _ DMcdGk.R_STK_LO) in HS;
 [ | reflexivity
 | unfold DMcdGk.R_STK_LO, YP09.region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val ms_mem restrict mkst]; rewrite BV2;
-split; [clear - Usp dK1; numconst; zlia|]; split; [clear - Usp dK1 dK2; numconst; zlia|];
-split; [intros o Ho; apply apresent_writable_off; [off_by ltac:(clear - Usp dK1 Ho; numconst; zlia) | apply Hpr4; clear - Ho; zlia] | apply Forall_nil]
+split; [clear - Usp dK1; numconst; (clear - dK1; zlia)|]; split; [clear - Usp dK1 dK2; numconst; (clear - dK2; zlia)|];
+split; [intros o Ho; apply apresent_writable_off; [off_by ltac:(clear - Usp dK1 Ho; numconst;
+(clear - dK1 Usp Ho; zlia)) | apply Hpr4; clear - Ho; zlia] | apply Forall_nil]
 | unfold DMcdGk.R_STK_LO; cbn [YP09.all_disjoint ss_mem]; unfold YP09.extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite ?BV32, ?BV36, ?BV40, ?BV41, ?BV2;
-clear - LB DR Hlo Hhi Usp; numconst; repeat split; zlia ].
+clear - LB DR Hlo Hhi Usp; numconst; repeat split; (clear - Hlo Hhi LB DR; zlia) ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS.
 idtac "READD-OK".
 srr_run_to_sh tfibtbl_rtK_ok HS 0x34c88. meq_acc SKR4. dbg HS.
@@ -347,9 +357,11 @@ assert (DPRES : forall a, DSTv <= a < DSTv + 4 * Nv -> apresent (w_H W3) mem3' a
 split.
 {
   intros x Hx. unfold DMcdGI.WING in Hx.
-  rewrite (MQ x) by (intros HY; apply Hx; unfold DMcdGk.WINY, DMcdGk.WINF, DMcdGk.WRG in HY; unfold DMcdGk.Nv, DMcdGk.MAXv in *; tauto).
-  rewrite (Hfr3 x) by (intros HD; apply Hx; unfold DMcdGk.Nv, DMcdGk.MAXv in *; tauto).
-  apply MQX. intros HX. apply Hx. unfold DMcdGk.WINX, DMcdGk.WRG in HX. unfold DMcdGk.Nv, DMcdGk.MAXv in *; tauto. }
+  rewrite (MQ x) by (intros HY; apply Hx; unfold DMcdGk.WINY, DMcdGk.WINF, DMcdGk.WRG in HY; unfold DMcdGk.Nv,
+  DMcdGk.MAXv in *; (clear - HY; tauto)).
+  rewrite (Hfr3 x) by (intros HD; apply Hx; unfold DMcdGk.Nv, DMcdGk.MAXv in *; (clear - HD; tauto)).
+  apply MQX. intros HX. apply Hx. unfold DMcdGk.WINX, DMcdGk.WRG in HX.
+  unfold DMcdGk.Nv, DMcdGk.MAXv in *; (clear - HX; tauto). }
 split.
 {
   intros a Ha. unfold DMcdGI.WING in Ha.
@@ -371,11 +383,14 @@ split. { idtac "F1". memvo HS 5%nat 0; [ rewrite BV36; zlia
 | zevR ltac:(unfold DMcdGk.CNTPv, DMcdGk.Nv, DMcdGk.MAXv in *; rewrite ?HCP; clear - Hcnt HFULL K3 K4 K5 K6; numconst; zcanon_simp;
 repeat (rewrite zcanon_negadd; [ | zlia | unfold M64; zlia ]); zcanon_simp; unfold zcanon, M64; try zlia)
 | rewrite HCP; clear - Hcnt HFULL K3 K5 K6; zlia ]. }
-split. { idtac "F2". memvo HS 1%nat 0; [ rewrite BV40; zlia
+split. { idtac "F2". memvo HS 1%nat 0; [ rewrite BV40; (clear; zlia)
 | zevR ltac:(unfold DMcdGk.Pv, DMcdGk.RELv in *; rewrite ?K8 in *; clear - O1 O2 K1 K7 K9 dS1 dS2 Hc;
-first [ split; [apply Z.div_pos; zlia | apply Z.div_lt_upper_bound; [zlia|]; numconst; zlia]
-| numconst; zcanon_simp; unfold zcanon, M64; replace (-1 mod 2 ^ 64) with 18446744073709551615 by reflexivity; zlia ])
-| unfold DMcdGk.RELv in *; clear - O1 O2 K1; split; [apply Z.div_pos; zlia | apply Z.div_lt_upper_bound; [zlia|]; numconst; zlia] ]. }
+first [ split; [apply Z.div_pos; (clear - O1; zlia) | apply Z.div_lt_upper_bound; [(clear; zlia)|]; numconst;
+(clear - O2 K1; zlia)]
+| numconst; zcanon_simp; unfold zcanon, M64; replace (-1 mod 2 ^ 64) with 18446744073709551615 by reflexivity;
+(clear - O1 O2 K1; zlia) ])
+| unfold DMcdGk.RELv in *; clear - O1 O2 K1; split; [apply Z.div_pos; (clear - O1; zlia) | apply Z.div_lt_upper_bound;
+[(clear; zlia)|]; numconst; (clear - O2 K1; zlia)] ]. }
 split. { idtac "F3". memvo HS 2%nat 0; [ rewrite BV41; zlia | reflexivity | zlia ]. }
 split. { idtac "F4". memvo HS 3%nat 16; [ rewrite BV41; zlia
 | zevR ltac:(unfold DMcdGk.Nv, DMcdGk.MAXv in *; clear - F1 F2 F3 F4 K3 K4 K5 K6; numconst; zcanon_simp; unfold zcanon, M64; zlia)

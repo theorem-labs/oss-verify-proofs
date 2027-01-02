@@ -13,9 +13,10 @@
    C3 (the image-A twin's re-fit of lib/A/W_rig_top.v td_* / dr_bytes, mirrored): every request moves the live bytes by
    exactly its share of tr_net (W_tr_peak.v tr_net_app), td_pot weighs the pending texts too (drain frees each one as
    it reads it whole), and td_lw_pend is new.
-   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v, commit f4cd818e98d): only the
+   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v): only the
    Section header changes (W_relay_instance_gone_cx.v's generic list); dr_bytes reads no Section hypothesis.
    Proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -391,7 +392,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -426,7 +427,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).

@@ -14,7 +14,7 @@ Open Scope Z_scope.
 
 (* The #102 ubsan check_as_written (FUNC LOCAL 0x13ad4, 280 bytes, in the .symtab of the twin
    agents/pau-preset-102/omx-clap-core/unstripped/fuzz_preset/fuzz_preset.ubsan, sha256 27566683952ebd54...; listing
-   h-cmd-a7's new-ubsan-caw.ann.s, sha256 7dfcf9f91bb66b71). The frame is 80 bytes and
+   a Theorem Labs lane's new-ubsan-caw.ann.s, sha256 7dfcf9f91bb66b71). The frame is 80 bytes and
    saves s2 too; struct ex is at sp + 8. Run 1 is the entry (the two pointer-overflow traps on data + size) to the
    malloc call (0x18390, malloc); run 2 is from malloc's return (a0 <> 0) to the free call (0x18250, free), across
    ex_value (0x14710) and ex_ws (0x14cbc); run 3 is from free's return to the return of check_as_written, across

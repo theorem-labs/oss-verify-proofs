@@ -1,23 +1,25 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
-(* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v
-   at bc49657c087aa7d6ab0af1ffb2cb67fa08b15de1; the same text at fuzz_egress's module path, over this unit's
+(* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v;
+   the same text at fuzz_egress's module path, over this unit's
    lib/U/Prog/LLVMFuzzerTestOneInput_c.v and _fr.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v, with its module paths changed; 185 of its 213 lines of code are new or changed and 104 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/U/Prog/CodecSlotCF.v, with its module names changed; 84 of its 251 lines of code are new or changed and 46 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 11 other modules in place of removed files with the same code; Reusable.R.Cfg and 18 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14 YI04.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import Contract KindBGlue.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14 YI04.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require Import Contract KindBGlue.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import FrameAPI.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require MemNorm.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib Require MemNorm.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib Require MState Mem Frame Exec.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Prog Require codec_cells LLVMFuzzerTestOneInput_c.

@@ -8,6 +8,7 @@
    a1 = p >> 47 and a2 = atom 37 are pinned after 0x53774 and at 0x53788 as lib/A/AFga.v:264-275 does;
    after the unwinder's return the run stops at Deallocate's entry 0x322a4 (through 0x538d4-0x538e4 and asan_free 0x3227c-0x322a0),
    and at_DEALLOC is proved from that state as lib/AU/WrapMallocBCall.v:430-508 proves its at_ALLOC. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -189,7 +190,7 @@ pose proof (tail_facts En1 r' HEn1 Hr') as (Y1 & Y2 & Y3 & Y4 & Y5);
 unfold extent_disjoint; cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]; rewrite (HEn1 2%nat ltac:(cbv; zlia)), E2;
 clear - Y1 Y2; unfold IFRAME, ASTACK in *; zlia ] ].
 cbn [ss_pc ss_regs ss_mem ss_resv ss_facts] in HS1.
-(* AFga.v:237-253: the level-1 map cell region at atom 37 (TFIB_IAL_LO + 8 * (p / 2 ^ 32), EaIM), in IV5's zero range (fh_Hp47). *)
+(* AFga.v:244-260: the level-1 map cell region at atom 37 (TFIB_IAL_LO + 8 * (p / 2 ^ 32), EaIM), in IV5's zero range (fh_Hp47). *)
 assert (IMr : bv_unsigned (ew En1 37) = TFIB_IAL_LO + 8 * (p / 2 ^ 32)).
 { rewrite (HEn1 37%nat ltac:(cbv; zlia)), EaIM. unfold w64. rewrite unsigned_lit_small by (clear - Hp47; numconst; zlia). reflexivity. }
 assert (IMb : TFIB_IAL_LO <= TFIB_IAL_LO + 8 * (p / 2 ^ 32) /\ TFIB_IAL_LO + 8 * (p / 2 ^ 32) + 16 <= TFIB_IAL_W) by (clear - Hp47; numconst; zlia).
@@ -216,7 +217,7 @@ assert (MEQ1 : MEQI mem1).
 apply HF. intros Hw. apply Hx. exact (windows_WIN E0 (ss_mem SS0) _ (fun k _ => eq_refl) ltac:(vm_compute; reflexivity) Hw).
 - exact (conj IV1 (conj IV2 (conj IV3 (conj IV4 IV5)))). }
 clear HF HFr Hfr Hfr'.
-(* AFga.v:264-276: a1 = p >> 47 = 0 after the step past 0x53774, a2 = atom 37 at 0x53788, then the run to UnwindImpl. *)
+(* AFga.v:271-283: a1 = p >> 47 = 0 after the step past 0x53774, a2 = atom 37 at 0x53788, then the run to UnwindImpl. *)
 srr_run_sh tfibtbl_rtF_ok HS. meq_acc HEn1.
 apply (st_ok_pin_regU _ _ _ 11%bv (SLit 0)) in HS. 2:{ intros X; discriminate. }
 2:{ clear HS; numconst. pin_zev. rewrite (HEn1 10%nat ltac:(cbv; lia)), E10, Hp10. unfold w64. rewrite unsigned_lit_small by lia.

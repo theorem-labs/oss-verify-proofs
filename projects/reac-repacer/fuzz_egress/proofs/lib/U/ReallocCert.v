@@ -1,9 +1,11 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YH02 YN33.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import ZAllocator Contract AllocCut AllocForm.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YM05 YO0d.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YH02 YN33.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import ZAllocator.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import AllocCut AllocForm.
 Open Scope Z_scope.
 (* The image's realloc contracts, in the sbound form (zlib_realloc, used by the sbound FrameProof) and the pack
    form (zlib_realloc_pack, used by the pack FrameProof). This image has no realloc (ms_realloc = None): vacuous.

@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* fuzz_send (netlink.h:89-105) on image A (fuzz_link.asan 0x82290, 316 bytes; listing
    (internal path) (internal record, sha256 a64d77d6e373)): the fake send(). It keeps the
    request for the harness to read, or fails once with the errno the input chose. a0 = fd, a1 = buf, a2 = len; the flags
@@ -25,7 +27,7 @@
      +0x104  sd s0, 0(a0)  sent_len[n_sent] := len
      +0x108  a0 := s0;  +0x10c..+0x124 restore, pop, ret.
    0x40000 + 0x210 = NK_SEND_ERRNO, 0x40224 = NK_SENT, 0x42228 = NK_SENT_LEN, 0x422a8 = NK_N_SENT
-   (link_spec.v:712-719).
+   (link_spec.v:714-721).
 
    Which instruction needs which premise:
    - the journal, gp/tp, ret_ok (apre): the frame stores +0x04..+0x14; the call +0xcc takes ecall_pre-style

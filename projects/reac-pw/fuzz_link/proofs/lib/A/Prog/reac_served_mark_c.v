@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 more comment reworded. *)
 (* reac_served_mark (reac_served_mark.c:48-92) on image A (fuzz_link.asan 0x895a8, 1596 bytes; listing
    (internal path) (internal record, sha256 5943815fc488)): the marking policy for one
    interface. a0 = m (the marks block, which may be NULL), a1 = ifname. The plain contract is
@@ -44,7 +49,7 @@
      +0x360..+0x45c the frame's magic word, meta_fill_f5 (0x55f7c) over the frame's shadow and the inline flag
                    store that releases the class-3 frame (+0x37c `ld a0, 0x1f8(s3); sb zero, 0(a0)`)
      +0x458..+0x494 a0 := s5; restore, pop, ret.
-   That is link_spec's `mark_lib` (link_spec.v:446-448 over `mark_core`): a NULL block, a NULL name or an empty
+   That is link_spec's `mark_lib` (link_spec.v:448-450 over `mark_core`): a NULL block, a NULL name or an empty
    name answer - E_INVAL; a failed read or write answers that code; otherwise the verdict, with the name
    remembered when the verdict is V_MARK and the write succeeded, or when it is V_OURS and the alias is exactly
    "reac-pw:served" (the 15-byte bcmp is the plain build's strcmp of the same two strings: the literal's 14 bytes
@@ -137,10 +142,10 @@
      after odd[1], (0x21005, 0x1b), (0x21026, 0x1a), (0x21049, 0x17), (0x21066, 0x1a); open item W6, found by
      the slot's mark-arm walk), so naming them in Rd made the Pre false at op_refused 0x831f8 and op_mark 0x8347c.
      Their visibility is the Pre's own premise at entry (`astr_rt_ok` in `amk_name_ok` and `amk_table_ok`), and
-     it holds at every later state without a read set. At tfibsegs: mbyte falls back to seg_rom (YP09.v:18-22),
-     seg_rom is Some on all of [0x10000, 0x654000) (AB13.v:148 tfib_rom_all), and image bytes are never hidden
-     (YK04.v:38 H_off_segments); the same account as in the kernel contract (kernel_c.v,
-     lines 165-167). At the abstract segments: the post-NUL bytes of every registered
+     it holds at every later state without a read set. At tfibsegs: mbyte falls back to seg_rom (YP09.v),
+     seg_rom is Some on all of [0x10000, 0x654000) (AB13.v:149 tfib_rom_all), and image bytes are never hidden
+     (H_off_segments of common/Reusable/YK04.v); the same account as in the kernel contract (kernel_c.v,
+     lines 171-173). At the abstract segments: the post-NUL bytes of every registered
      .rodata literal the slice uses are owned redzones that AF0m pins as const cells of value 0 (AF0m.v:652-803,
      e.g. 0x20fc1, 0x20fec, 0x21005, 0x21026, 0x21049, 0x21066, 0x21394, 0x214e1, 0x21683), which AR's
      `am_const` fixes at every state under the instance fact `PcapSyms B` (AD2l.PcapB_syms); the post-NUL bytes
@@ -159,8 +164,8 @@
    leaves g_nl alone (it returns before any callee), even though it does push a frame and take a side frame.
    THE FLOATING-POINT STATE is `aleaf_fx`'s. Entry: the shape takes `YK0o.frm_zero (fp_csr fx)`, which the
    released printf-family contracts ask (boxreg A/Rt/SnprintfDef.v; the printf family's shared contract) and the plain
-   mark_quietly states (lib/Prog/mark_quietly_c.v:151); it holds at every call site, because the start-up fcsr
-   is 0 (`fp_frm_zero_fx0`, Reusable/YK0o.v:15) and none of link's own functions holds an f* or csr*
+   mark_quietly states (lib/Prog/mark_quietly_c.v:152); it holds at every call site, because the start-up fcsr
+   is 0 (`fp_frm_zero_fx0`, common/Reusable/YK0o.v) and none of link's own functions holds an f* or csr*
    instruction. Exit: `apostF` returns at some fx' with `BoxBase.fxr fx fx'` (every f register but f10 kept,
    the fcsr kept or its rounding mode 0), which is what the two wrapper_fprintf calls, reac_code_emit and
    remember leave.

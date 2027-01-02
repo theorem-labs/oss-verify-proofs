@@ -1,0 +1,121 @@
+# Written by buck2/python/gen.py. Do not edit.
+
+load("//buck2/python:defs.bzl", "ossv_py_check", "ossv_py_paths", "ossv_py_test")
+
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_test(
+    name = "tests.test_check",
+    test = "tests/test_check.py",
+    files = [
+        "tests/check.sh",
+        "tests/negative.py",
+        "tests/test_check.py",
+        "tools/oft/__init__.py",
+        "tools/oft/binary_code.py",
+        "tools/oft/check.py",
+        "tools/oft/claims.py",
+        "tools/oft/dependencies.py",
+        "tools/oft/elf.py",
+        "tools/oft/facts.py",
+        "tools/oft/fetch.py",
+        "tools/oft/generate.py",
+        "tools/oft/layout.py",
+        "tools/oft/lemmas.py",
+        "tools/oft/names.py",
+        "tools/oft/paths.py",
+        "tools/oft/phrasebook.yaml",
+        "tools/oft/proofrule.py",
+        "tools/oft/render.py",
+        "tools/oft/rocq.py",
+        "tools/oft/rules.py",
+        "tools/oft/schema.py",
+        "tools/oft/shapes.py",
+        "tools/oft/symbols.py",
+        "tools/oft/unitmodel.py",
+        "tools/oft/yamlio.py",
+    ],
+    modules = [
+        "tests/test_check.py",
+        "tools/oft/__init__.py",
+        "tools/oft/binary_code.py",
+        "tools/oft/claims.py",
+        "tools/oft/dependencies.py",
+        "tools/oft/elf.py",
+        "tools/oft/facts.py",
+        "tools/oft/fetch.py",
+        "tools/oft/generate.py",
+        "tools/oft/layout.py",
+        "tools/oft/lemmas.py",
+        "tools/oft/names.py",
+        "tools/oft/paths.py",
+        "tools/oft/proofrule.py",
+        "tools/oft/render.py",
+        "tools/oft/rocq.py",
+        "tools/oft/rules.py",
+        "tools/oft/schema.py",
+        "tools/oft/shapes.py",
+        "tools/oft/symbols.py",
+        "tools/oft/unitmodel.py",
+        "tools/oft/yamlio.py",
+    ],
+    programs = [
+        "tests/check.sh",
+        "tests/negative.py",
+        "tools/oft/check.py",
+    ],
+    folders = [
+        "tests/instances/no_lemma",
+    ],
+    exports = [
+        "//buck2/python:paths-root",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["tests"],
+    options = ["-o", "python_functions=ossv_never_a_name", "-o", "python_classes=ossv_never_a_name", "-n", "4", "--dist", "loadscope"],
+    order = [
+        "tests/test_check.py::Controls",
+        "tests/test_check.py::Judge",
+    ],
+)
+
+ossv_py_check(
+    name = "check",
+    tests = [
+        ":tests.test_check",
+    ],
+    paths = [
+        "//buck2/python:paths-root",
+        "//tests/zlib:py.paths",
+        "//tests/zlib_controls:py.paths",
+        "//tools/budgetwit/lean:py.paths",
+        "//tools/budgetwit:py.paths",
+        "//tools/oft/tests:py.paths",
+    ],
+    roots = [
+        "tests",
+        "tools",
+    ],
+)

@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC twin of ARM_gone's base (lib/A/W_LLVMFuzzerTestOneInput_gone_base.v,
-   a Theorem Labs lane's, adapted to integ at commit 95cae0d4740), for the conversion of ARM_gone to
+   a Theorem Labs lane's, adapted to integ), for the conversion of ARM_gone to
    the cut invariants of lib/A/W_LLVMFuzzerTestOneInput_cut_x.v (a Theorem Labs lane's route (b), step 7). _gone_base.v is
    not edited; its AR-free definitions (gn_Bx, gframe, gn_kregs, gn_op, the model notions, the GN_* texts, the cut
    points' addresses) are CITED from it.  What reads AR is restated here under its name + _x:
@@ -139,7 +140,7 @@ Proof.
   apply (ajournal_gx_pack_x pa_segs B PST ARx G 0 [] STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W (ms_mem ms') _ k memS
     H0 H1); [rewrite !Z.add_0_r; exact HJ' | exact Hag | intros a Ha; lia].
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the three plain-run wrappers over the gx journal at a world relation R.
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the three plain-run wrappers over the gx journal at a world relation R.
    W_frame_x.v has no R twin of its plain runs SRr_run_pi_AJ_x / SRr_run_to_pi_AJ_x / SRr_run_pi_AJ_call_x (Sections
    a0 / e, over ajournal_x), so their R forms are restated here first (gn_*_AJ_xR), each with the strict proof over
    YCbqG.v's SRr_chain_AJxR.  The SRr_*_AJX0_xR forms conclude strict SRr over the R journal (a straight-line run moves
@@ -162,7 +163,7 @@ Proof.
   - exact (SRr_SRrG pa_segs R WLE_R W c _ H).
   - intros W' c' _ (-> & H'). exact H'.
 Qed.
-(* W_frame_x.v:212 SRr_run_pi_AJ_x over the journal at R (local twin, gone-prefixed: W_frame_x has no R twin) *)
+(* W_frame_x.v:213 SRr_run_pi_AJ_x over the journal at R (local twin, gone-prefixed: W_frame_x has no R twin) *)
 Lemma gn_SRr_run_pi_AJ_xR : forall W n E ss ss' st ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
   img_env pa_val A_LIM E ->
   st_ok_pi pa_segs pa_val E ss (restrict (w_H W) ms) ->
@@ -187,7 +188,7 @@ Proof.
   | destruct ss; exact Hwr | ].
   intros ms' mat' HS' HJ' HF HF' HG. apply (Hk ms' mat' HS' HJ'); destruct ss; first [exact HF | exact HF' | exact HG].
 Qed.
-(* W_frame_x.v:230 SRr_run_to_pi_AJ_x over the journal at R (local twin) *)
+(* W_frame_x.v:231 SRr_run_to_pi_AJ_x over the journal at R (local twin) *)
 Lemma gn_SRr_run_to_pi_AJ_xR : forall W n stop E ss ss' st ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
   img_env pa_val A_LIM E ->
   st_ok_pi pa_segs pa_val E ss (restrict (w_H W) ms) ->
@@ -212,7 +213,7 @@ Proof.
   | destruct ss; exact Hwr | ].
   intros ms' mat' HS' HJ' HF HF' HG. apply (Hk ms' mat' HS' HJ'); destruct ss; first [exact HF | exact HF' | exact HG].
 Qed.
-(* W_frame_x.v:641 SRr_run_pi_AJ_call_x over the journal at R (local twin) *)
+(* W_frame_x.v:642 SRr_run_pi_AJ_call_x over the journal at R (local twin) *)
 Lemma gn_SRr_run_pi_AJ_call_xR : forall W n E ss ss' s ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q,
   img_env pa_val A_LIM E ->
   st_ok_pi pa_segs pa_val E ss (restrict (w_H W) ms) ->
@@ -409,10 +410,10 @@ Local Notation gn_kregs := (W_LLVMFuzzerTestOneInput_gone_base.gn_kregs B).
 Local Notation gdone := (W_LLVMFuzzerTestOneInput_gone_base.gdone RINV).
 Local Notation gn_tie := (W_LLVMFuzzerTestOneInput_gone_base.gn_tie B).
 Local Notation gn_cst := (W_LLVMFuzzerTestOneInput_gone_base.gn_cst MT).
-(* ---- the room round's count row of the arm (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c)).  RP is the room record the callees are taken at;
+(* ---- the room round's count row of the arm (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c)).  RP is the room record the callees are taken at;
    gn_pk is the arm's peak (s5-r1d's pk_gone at the instance).  GN_LS_cnt_x: at the operation's LS state the live
-   counts plus the arm's peak stay under the bounds.  Its guards are s5-r1d's fr_LS3cp_cnt_gone's exactly (commit
-   29956454065, lib/A/ReplyLScntRP.v / ReplyLScnt.v), with RINV for fr_RINV and LSx for fr_LS3cp; the walk holds each
+   counts plus the arm's peak stay under the bounds.  Its guards are s5-r1d's fr_LS3cp_cnt_gone's exactly (
+   lib/A/ReplyLScntRP.v / ReplyLScnt.v), with RINV for fr_RINV and LSx for fr_LS3cp; the walk holds each
    at GRG and carries them to the loop in gdone ---- *)
 Variable RP : roomp.
 Variable gn_pk : lfcx -> lmod -> list (hsrc * nat) -> (Z -> bool) -> nat.
@@ -555,7 +556,7 @@ Definition GJN_x (cx : lfcx) (t : Z) (m : lmod) : world segs -> config -> Prop :
   fun W c => exists regs mem md ly S kk fpos, c = cfg_at segs (fr_B0 + AF_gn_join) regs mem md /\
     gcom_x cx (gn_kq cx m) fake_shadow fpos ly S W mem md kk /\
     amodel_at B ly S W mem m /\ ablocks_sep B fr_FP cx m ly S /\
-    (* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP at the arm's state, from the
+    (* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)): the allocator's room invariant NP at the arm's state, from the
        cut's lcut_x through every allocator call's post to the latch *)
     NP S /\
     LSx cx t m ly S /\ RINV cx t m /\ gn_op cx t m /\
@@ -565,7 +566,7 @@ Definition GJN_x (cx : lfcx) (t : Z) (m : lmod) : world segs -> config -> Prop :
 (* ================================================================== the arm's own states *)
 (* what every state of the arm after the join carries: the journal, the frame (with the fake frame's shadow
    sh), the cursor slots, the input, the image views, the model and its blocks, and the room invariant NP (the room
-   round: threaded through every allocator call's post, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (d)) *)
+   round: threaded through every allocator call's post, a working note, not in this delivery (sha256 767baa12f13c; internal record) (d)) *)
 Definition gst_x (cx : lfcx) (kq : Z) (m : lmod) (sh : list Z) (fpos : Z) (ly : alayout) (S : astate)
     (W : world segs) (mem : word -> option byte) (md : Model) (kk : Z) : Prop :=
   gcom_x cx kq sh fpos ly S W mem md kk /\
@@ -638,7 +639,7 @@ Definition GCSD_x (cx : lfcx) (t : Z) (m mc : lmod) : world segs -> config -> Pr
     getr regs 23 = w64 HI_G_NSRC /\ getr regs 26 = w64 SB /\
     getr regs 3 = w64 (as_gp B) /\ getr regs 4 = w64 (as_tp B) /\ getr regs 27 = w64 t.
 
-(* ---------------------------------------------------------------- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0)
+(* ---------------------------------------------------------------- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0)
    The cut points at a world relation R: the journal is ajournal_gx_xR .. R (the cut journal runs from the operation's
    entry, across earlier frees / reallocs); every other conjunct is the strict text.  gn_nums_xR is gn_nums_x over that
    journal (its proof reads no world relation).  At R := wle each text is its strict twin above by conversion

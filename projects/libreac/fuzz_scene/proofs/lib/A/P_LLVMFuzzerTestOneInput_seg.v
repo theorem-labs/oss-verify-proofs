@@ -6,6 +6,7 @@
    of the walk, the predicate that holds there on every live path, one `seg_Sx_stmt : Prop` per segment, and the
    composition `llvmf_compose_stmt`, so the seven segments are proved in parallel lanes, each lane taking the other
    lanes' STATED predicates as hypotheses. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 
 (*   HOW THE CUTS ARE STATED, AND WHY NOT IN THE DONOR'S SYMBOLIC FORM.  cgif_file_fuzzer's harness stations
    (A/ACf5.v:70-80 rt_from with A/ACf7.v:27-180 ss_A2 .. INV_F) pair a CONCRETE SYMBOLIC STATE `ss` -- the
@@ -17,7 +18,7 @@
    The frame regions follow one rule (decided in a review with two Theorem Labs lanes): a Theorem Labs lane's proved
    `frame_setup` (lib/A/P_check_step_frame.v) applies ONLY in S0, right after the class-8 stack malloc, because its
    premise `zero_shadow` of the frame start is made false by S0's own f1 stores.  Every later lane re-adds the
-   frame and frame-shadow regions with `st_ok_pi_add_region` (A/Prog/ScenePaLib.v:105) from what the cut CARRIES:
+   frame and frame-shadow regions with `st_ok_pi_add_region` (A/Prog/ScenePaLib.v:106) from what the cut CARRIES:
    the presence of both windows and every shadow cell's value (`sc_frame`, `sc_shbg`, the object cells), the flag
    word, and `In (8, fpos) (frames S)` with own = [(8, fpos)] for write permission; presence and not-aowned also
    follow from AR's al_frames and FFL, as cgif's exitN (A/ACk2.v:319-344) uses them.  The cost is one entry block
@@ -36,7 +37,7 @@
    the unstripped twin 6ed872f7cc8c1e426ccbd2a7d1ae20b71d1cb347bd6c2cb9746780771da2a003 (same loaded bytes).
    Every number of `scene_geom_asan` is MEASURED on that image this session (the listing dis-LLVMF.asan.txt); the
    evidence per cut -- why the predicate is true there on every path, and what each segment's post gives the next
-   -- is SEG-REVIEW-1.md (sha256 69b1349ab2ef; internal record).  The cut pcs, as offsets in
+   -- is a working note, not in this delivery (sha256 69b1349ab2ef; internal record).  The cut pcs, as offsets in
    LLVMFuzzerTestOneInput (0x82878):
      C1 0x82b78 (+0x300)  after the E parse and the 6-turn mac loop, at `sd a5,0x18(s1)`;
      C2 0x82ca8 (+0x430)  after the fill and xor loops, at the first instruction of the B block;
@@ -47,7 +48,7 @@
      C5 0x82eb0 (+0x638)  the join of the T arm and the no-T arm (`beqz a0` 0x82d78 and `bne s8,a0` 0x82d84 both
                           target it), before M3's `ld a0,0x38(s1)`;
      C6 0x83020 (+0x7a8)  the join of D's two arms (`j` 0x82f48 targets it), before F2's `mv a0,s4`.
-   The segments (HAND1-PLAN.md section 2.2):
+   The segments (a working note, not in this delivery, section 2.2):
      S0 entry .. C1;  S1 C1 .. C2;  S2 C2 .. C3;  S3 one T turn;  S4 C3 .. C5 (the guard, M2, the loop closed over
      S3 by induction, the post-loop checks, bcmp and F1, and the no-T arm);  S5 C5 .. C6 (M3 and D);
      S6 C6 .. the return (F2, F3, the release).
@@ -615,7 +616,7 @@ forall cx, sc_base segs B MT WK cx ->
 sc_from_C6 segs B MT WK IM cx (sc_ret segs B MT WK cx).
 
 (* The top composition: S0 ; S1 ; S2 ; S4[S3] ; S5 ; S6 = the entry contract.  HLIBK is the shape's leaf equation;
-   for scene_shape it is LIBK pl fs K = K (LL 0 fs []), because this harness does no I/O (HAND1-PLAN.md section
+   for scene_shape it is LIBK pl fs K = K (LL 0 fs []), because this harness does no I/O (a working note, not in this delivery, section
    4.2).  No other premise is needed: the composition applies S0 at POST := sc_ret, and turns sc_ret into the
    contract's K through the contract's own third premise, as the donor's A/ACfj.v:180-207 lx_leaf_fail and
    A/ACfj.v:242-257 do. *)
@@ -638,7 +639,7 @@ End d.
 (* =================================================================================================================
    THE ASAN TABLE.  Every number is MEASURED on fuzz_scene.asan (the listing dis-LLVMF.asan.txt, 585 insns, pinned_equal);
    the register numbers are the RISC-V numbers of the registers the listing uses at that pc.  The evidence for each
-   row is SEG-REVIEW-1.md.
+   row is a working note, not in this delivery.
    ================================================================================================================= *)
 Definition RV_s0 : bv 5 := 8%bv.
 Definition RV_s1 : bv 5 := 9%bv.

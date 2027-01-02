@@ -6,9 +6,9 @@
 From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import sh_word_on.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_qck OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_qck OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.A.Shadow.
 Module SwQ := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.I_qck.
-Module SwS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.Shadow.
+Module SwS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.A.Shadow.
 Open Scope Z_scope.
 
 (* The Bz kit's aligned shadow word (I_qck.al8 of Shadow.shad, the word the runtime's check loads) is AsanRT's. *)

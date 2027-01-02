@@ -15,6 +15,9 @@
    strlen wrapper's text is lib/AU/Rt/StrlenDef.v's, and the instance is at image B's read-only window
    [0x97c20, 0x99e68) (lib/AU/PPgLib.v RO_LO / RO_HI: .data.rel.ro start .. .got end, section headers) and table
    PIN_CAT = 0x98000 (lib/AU/PPgSat.v). The theorem names and statements are the A file's at image B's numbers. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the three Print Assumptions sentences are taken out, and a comment on them has
+   other words. *)
 (* reac_box_pin_parse of reac-pw/fuzz_pin, image B (fuzz_pin.asan-ubsan, 0x80ba4): the contract tpin_parse_specX
    (lib/A/PPgCSpec.v) proved, by the walk's six segments composed:
      0x80ba4 -> 0x80cac (PPgParse0.v pp_seg0), 0x80cac -> 0x80cd0 | 0x80e98 (PPgParse1.v pp_seg1),
@@ -30,7 +33,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCeh.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require Import PPgBase PPgWrap PPgCSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgParseCx.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrlenDef.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrlenDef.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require PPgParse0 PPgParse1 PPgParse2 PPgParse2L PPgParse3 PPgParse4.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import PPgSat.
 Import ListNotations.
@@ -69,11 +72,9 @@ exact (S0 RC1 (mkPPCX STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k regs c
   (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 (conj H6 (conj H7 (conj H8 (conj H9 (conj H10 (conj H11 (conj H12
    (conj H13 (conj H14 (conj H15 H16)))))))))))))))).
 Qed.
-(* the Section hypotheses the proof uses (inside the Section they are its assumptions) *)
-Print Assumptions pin_pb_parseX.
+(* the proof uses the Section hypotheses; after the Section they are arguments of the lemma *)
 End b.
 
-Print Assumptions pin_pb_parseX.
 
 (* Image B's instance: the read-only window [0x97c20, 0x99e68) (lib/AU/PPgLib.v RO_LO / RO_HI: pin's
    .data.rel.ro start .. .got end) and the table at PPgSat.PIN_CAT (3256 bytes, 0x98000 .. 0x98cb8) lie in the
@@ -108,5 +109,3 @@ eapply pin_pb_parseX.
 all: first [ exact pin_relro_img | exact pin_cat_img | eassumption ].
 Qed.
 End c.
-
-Print Assumptions pin_pb_parseX_A.

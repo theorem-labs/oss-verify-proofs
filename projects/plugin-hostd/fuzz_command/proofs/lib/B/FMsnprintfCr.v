@@ -12,8 +12,8 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0s YK15 YK18 YP09 YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d YI04 YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFShared.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison B.Rt.RtPFH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFShared.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMgxaSeamNorm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib Require Mem.
 Import ListNotations.

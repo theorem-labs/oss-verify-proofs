@@ -3,10 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the CALLER-WINDOW call kit over YCbqG.v's journal
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
-   class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v at 85a188622c5 (statements and proofs taken
+   class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 9052c7a7d74 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule (6d4cddbdff5), premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -37,13 +37,14 @@
    conclusion at R. Each plain lemma is its R form at wle (wle_refl / wle_trans); its statement is unchanged.
    fpostW_x_R_lift: a plain fpostW_x (journal at wle) is fpostW_xR at every R that contains wle. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v; 1356 of its 1435 lines of code are new or changed and 732 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, the #102 tx TEXT-STATE GLUE: image-free and allocator-parametric, ONE copy for the tx family's walks
-   on the #102 kit (first lib/A/PRH_FnTx.v / PRH_Base.v of walk kit f97c8b2f046b, the tx texts decff67d721f's word for
+   on the #102 kit (first lib/A/PRH_FnTx.v / PRH_Base.v of walk kit, the tx texts's word for
    word; now PRH_FnTx.v 7cf918708def). OWNER a Theorem Labs lane, on that lane's branch; the SHARED HOME of the #102 tx
    glue (a Theorem Labs lane at 19:36Z: S10's #102 move cites this file). Generic in PA: every image bound is the instance's pa_lo / pa_hi or
    the CfImg's cf_img_lo / cf_img_top; no instance bound is bridged to a fixed image constant.
    It is the #102 form of S10's old-pin glue (lib/A/Prog/S10TxKit.v 8f827d2634fc and S10TxState.v 64aaa3f90115,
-   cold/h-hpreset-7-walk-S10-fold), with S10's lemma names wherever a statement keeps its shape; it Requires none of
+   a working branch), with S10's lemma names wherever a statement keeps its shape; it Requires none of
    S10's files. WHY A RE-WALK AND NOT A RE-FIT: S10's text state cannot be restated by renaming - prhtx_rec takes f,
    prh_ledger takes most / own, prhtx_fp is 28 bytes, and prhtx_out has THREE outcomes (a refused put RETURNS with
    failed = 1 and every later put takes its FAILED arm) where the old text had the fabortW abort arm; so the state
@@ -72,7 +73,7 @@
    - HPST / HPSTro : alloc.c's statics lie in the image and are not read-only (image facts; B: S1ImgB.v);
    - zs_aligned : the zero-shadow ranges of B are 8-aligned (owner a Theorem Labs lane, the unit's image binding of B);
    - img_shadow_vis_x : the shadow byte of an image address is visible, over the PER-INSTANCE bounds
-     `@cf_img_lo ci` / `@cf_img_top ci` (h-mani-a8's rule 18:56Z; its B' instance lib/AU/AImgShadowVisCfB.v);
+     `@cf_img_lo ci` / `@cf_img_top ci` (a Theorem Labs lane's rule 18:56Z; its B' instance lib/AU/AImgShadowVisCfB.v);
    - img_box / img_cf_box : the instance's kept_img bounds pa_lo / pa_hi lie in the low half and inside the CfImg
      bounds (closed facts of the instance: a vm_compute witness at it).
    Numerals: 8, 16, 24, 28 (LENGTH: word, the record's field offsets t + 8 / + 16 / + 24 and its 28 accessed bytes),
@@ -163,7 +164,7 @@ assert (P4 : (SHADOW_OFF + (x + n - 1) / 8) / 8 <= 2 ^ 42) by (apply Z.div_le_up
 unfold SHADOW_OFF in *. lia.
 Qed.
 (* the hull of a range at least 64 bytes inside [lo, hi) is the shadow of bytes of [lo, hi) (FuzzStrdup.v's
-   sd_hull_img, c-omx-alloc; fuzz_grant GrantRo.v:82-100). PER-INSTANCE: lo / hi are the caller's bounds (kept_img's
+   sd_hull_img, a Theorem Labs lane; fuzz_grant GrantRo.v:82-100). PER-INSTANCE: lo / hi are the caller's bounds (kept_img's
    pa_lo / pa_hi), not one image's literals *)
 Lemma s10_hull_img : forall lo hi a n s, 0 < n -> lo + 64 <= a -> a + n + 64 <= hi ->
   shadow_addr a / 8 * 8 <= s < shadow_addr (a + n - 1) / 8 * 8 + 8 ->
@@ -441,7 +442,7 @@ Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 #[local] Notation SRRCF := (YA0nH.SRr' segs YGcfRehidePost.RZ_cf).
 
 (* ---- THE PROGRAM-CALL RULE IN THE CALLER WINDOW for a callee whose #102 text ends in ONE fpostW (no abort arm):
-   S10TxKit.v's s10_call_orW (from YCbqGcall.v aj_call_x, c-omx-alloc) less its abort arm. A callee called at sp0 + o
+   S10TxKit.v's s10_call_orW (from YCbqGcall.v aj_call_x, a Theorem Labs lane) less its abort arm. A callee called at sp0 + o
    (o <= 0, the caller's frame below its entry sp0) with the window dw - o ---- *)
 Lemma s10_call_W : forall W E ss ms STK dw sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k STK1 FP1 (o : Z) spw raw ch1
   (Q : alayout -> astate -> list Z -> world segs -> bvmap 5 word -> (word -> option byte) -> Model -> Prop),
@@ -1126,7 +1127,7 @@ Qed.
    prhtx_kept at ANY ARx state with the read-only view ---- *)
 (* MARKED STAND-IN (owner a Theorem Labs lane, the unit's image binding of B; ARcf gives it by amc_syms / aso_zshadow, YG0f.v:191) *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
-(* MARKED STAND-IN (owner h-mani-a8, rule 18:56Z: img_shadow_vis_cf over the PER-INSTANCE CfImg bounds, restated over
+(* MARKED STAND-IN (owner a Theorem Labs lane, rule 18:56Z: img_shadow_vis_cf over the PER-INSTANCE CfImg bounds, restated over
    ARx; its B' instance lib/AU/AImgShadowVisCfB.v tfib_img_shadow_vis_cf_B) *)
 Hypothesis img_shadow_vis_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md -> cf_img_lo <= a < cf_img_top ->
   aview segs (w_H W) mem (shadow_addr a) <> None.
@@ -1267,7 +1268,7 @@ intros a Ha. destruct (Z_lt_le_dec a (x + k)) as [Hlt|Hge].
   lia.
 Qed.
 
-(* ======== PREP for the batch kit's texts (a working branch 4dcec0343c87; NOT the record glue, which is ec9d6e6a0914 on
+(* ======== PREP for the batch kit's texts (a working branch; NOT the record glue, which is ec9d6e6a0914 on
    a working branch). The batch posts are BUDGETED (PRH_Base.fpostWb = YCbqGwild.fpostW_xbR at wle' segs RZ_cf,
    PRH_Base.v:1578-1583; fpostWbm its fQmn form: the journal at a budget WS the post chooses, of which it claims P WS =
    wbudget_if f0 [] k WS), and each tx text takes a GUARDED room premise and a GUARDED consumer window (f0 = 0 -> ..).

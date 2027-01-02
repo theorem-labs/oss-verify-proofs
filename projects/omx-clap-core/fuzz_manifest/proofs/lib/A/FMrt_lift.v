@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v; 203 of its 225 lines of code are new or changed and 514 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* fm's runtime contracts in the donor's form, the generic half (a Theorem Labs lane).
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:213): the register map is moved with
@@ -15,7 +17,7 @@
    - A walk that returns to ra with the callee-saved registers kept and changes nothing but a window
      of K <= STK bytes below sp gives the donor-form post `rt_post_ro` (FMH_Rt.v:88); AR is kept by
      the donor's frame law (al_frame, YG0d.v:439), as cgif_file A/AE2j.v:142 keeps it.  Inside fm's
-     user-poison window the same walk gives `rt_post_roU` (FMH_Rt.v:96), ARU kept by
+     user-poison window the same walk gives `rt_post_roU` (FMH_Rt.v:97), ARU kept by
      FMupoison.ARU_frame.
    - A body walk of lib/A/Bz (its own copy of `evt`) is read the same way (srr_of_canon_bz). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -36,11 +38,11 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module LE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Exec.
-Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.MState.
-Module R6 := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
-Module RB := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RB := OSSVerify.Common.Lib.RegisterBridge.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

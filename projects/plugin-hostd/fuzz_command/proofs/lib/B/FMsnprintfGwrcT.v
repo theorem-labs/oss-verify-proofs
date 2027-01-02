@@ -11,6 +11,7 @@
    inverted (bltu a1, s1 to the slow path, falling into 0x459a0 where 0x45a24's bgeu goes), so each path's first run
    (MEASURED: stops at the bltu, BC_LTU (~s2) s1) and its second run (MEASURED: from the not-taken side it reaches
    FMsnprintfGwrc's state r1_*_e1 / r2*_e1) are new and every later run is FMsnprintfGwrc's; theorem vsn_wr_check_srrUT. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -27,7 +28,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YB1w YE20 YE2y.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YN01.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

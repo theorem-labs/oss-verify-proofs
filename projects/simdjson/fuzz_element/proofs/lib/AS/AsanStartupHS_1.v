@@ -1,0 +1,11 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the recorded start-up plan is renumbered by a map read from a probe run, and its join and hand-off states are computed in the build by the check itself, once per CONFIG_RSEQ value, instead of the recorded ones. *)
+(* Modified by Theorem Labs, 2026-12: the join states, hand-off states and result shape at CONFIG_RSEQ value 1, moved here from AsanStartupCert.v and collected in a walk. *)
+From Stdlib Require Import ZArith NArith List Bool.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound AsanTablesA AsanPlanImages AsanInit AsanStartup StartupPlanAsan PlanRegen PlanWalk AsanStartupRuns.
+Import ListNotations. Import AX2. Import AP.
+Open Scope Z_scope.
+
+(* A state here is a hint: the certificate checks the whole plan again. *)
+Definition REGEN_A_1 : tabs * cres := Eval vm_compute in walk_A 1.

@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the start states and the extern dispatch take the run's CONFIG_RSEQ flag, which the auxv's size and Asanz3l's scan and layout nodes read. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -41,7 +44,10 @@ Definition ASAN : atable :=
 (* [comment removed for export] *)
 Definition ASAN_TEXT_LO : Z := 0x35f58.
 Definition ASAN_TEXT_N : nat := 116387.   (* [comment removed for export] *)
-Definition asan_init : acs := init_acs_of ASAN.
+(* 08b1429: [Asanz3l.init_acs_of] gained a leading [r : Z], the run's CONFIG_RSEQ flag as 0 or 1
+   ([Asanz3l.rseq_z]), because the auxv's size depends on it.  Threaded here rather than pinned:
+   a consumer states its certificate once per [r] value and the two are joined where discharged. *)
+Definition asan_init (r : Z) : acs := init_acs_of r ASAN.
 
 (* [comment removed for export] *)
 Definition BOTH : atable :=
@@ -54,7 +60,7 @@ Definition BOTH : atable :=
      stops_more := [0x3a184; 0x3b7a8; 0x5a118; 0x60720; 0x60734; 0x60748; 0x661ec; 0x662bc; 0x737e8; 0x746f4; 0x74884; 0x749f4; 0x7e5dc] |}.
 Definition BOTH_TEXT_LO : Z := 0x35e38.
 Definition BOTH_TEXT_N : nat := 116061.   (* [comment removed for export] *)
-Definition both_init : acs := init_acs_of BOTH.
+Definition both_init (r : Z) : acs := init_acs_of r BOTH.
 End Asanfbz.
 
 Module SymStepR.
@@ -3230,7 +3236,7 @@ Proof.
   destruct (Z.leb kk rk && Z.leb (rk + rn) (kk + kn))%bool eqn:Hin.
   - injection H as <-. apply andb_prop in Hin as [H1 H2].
     apply Z.leb_le in H1. apply Z.leb_le in H2.
-    unfold estart. cbn [a_base a_off]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    unfold estart. cbn [a_base a_off]. OSSVerify.Common.Lib.AndN.rsplit; lia.
   - destruct (Z.leb (rk + rn) kk || Z.leb (kk + kn) rk)%bool; discriminate.
 Qed.
 
@@ -6217,7 +6223,7 @@ Lemma st_okR_parts : forall E base rom ss ms,
   /\ log_flat E (s_log ss) /\ know_ok segs E base (s_know ss)
   /\ ms = mkstR (ms_regs ms) (Z_to_bv 64 (s_pc ss)) (mem_denot E base (s_log ss)) rom (resv_denot E (s_resv ss)).
 Proof.
-  (intros E base rom ss ms; (first [ intro dR_133; dex1 dR_133 as regs; dand4 dR_133 as -> HR HL HK | intro dR_133; dand5 dR_133 as regs -> HR HL HK | intros (regs & -> & HR & HL & HK) ])). cbn [ms_regs ms_mem]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+  (intros E base rom ss ms; (first [ intro dR_133; dex1 dR_133 as regs; dand4 dR_133 as -> HR HL HK | intro dR_133; dand5 dR_133 as regs -> HR HL HK | intros (regs & -> & HR & HL & HK) ])). cbn [ms_regs ms_mem]. OSSVerify.Common.Lib.AndN.rsplit; assumption.
 Qed.
 
 (* [comment removed for export] *)
@@ -7504,6 +7510,12 @@ Variable IT : itab.
 Variable A : atable.
 Variable nx0 : nat.     (* [comment removed for export] *)
 Variable LIMIT : Z.     (* [comment removed for export] *)
+(* 08b1429: mirrors [Asanz3l]'s own [Section WithSegs], which gained [Variable rz : Z] at :71
+   after [LIMIT] -- the run's CONFIG_RSEQ flag as 0 or 1.  Every Asanz3l node this section
+   calls is discharged over it, so without the binder here [node_pnscan A nx0 cs] puts [cs]
+   into the [rz] slot and the kernel reports "cs has type acs while it is expected to have
+   type Z".  Declared in the SAME relative position so the discharged argument orders agree. *)
+Variable rz : Z.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -7585,6 +7597,9 @@ Definition node_sys (y : snode) (cs : acs) : option acs :=
   match y with
   | YMunmap => node_munmap A cs
   | YBrk => node_brk1 A cs
+  (* 08b1429: [node_settid] does NOT reach [rz] -- measured by the kernel, which wants [acs]
+     in the slot after [nx0].  A transitive-token closure over Asanz3l said it did; that is an
+     upper bound, not a dependency, and the kernel is the oracle here. *)
   | YSetTid => node_settid nx0 cs
   end.
 
@@ -7596,8 +7611,8 @@ Definition node_x (x : xnode) (args : list expr) (cs : acs) : option acs :=
   | XMemcpy => summary_copy segs A nx0 cs (x_memcpy A)
   | XMemIsZero => summary_miz A nx0 cs
   | XEnvScan => node_envscan A cs
-  | XPnScan => node_pnscan A nx0 cs
-  | XLayout => node_layout cs args
+  | XPnScan => node_pnscan A nx0 rz cs
+  | XLayout => node_layout rz cs args
   | XIStrncpy => summary_istrncpy A nx0 cs
   | XPopFree => summary_popfree A nx0 cs args
   | XSniff => None   (* [comment removed for export] *)
@@ -7648,7 +7663,7 @@ Definition shape_sub (sb sa : shape) : bool :=
 
 Definition check_all (chk : acs -> plan -> cres) (k : plan) (css : list acs) : cres :=
   match css with
-  | [] => CErr 3 k (init_acs_of A)
+  | [] => CErr 3 k (init_acs_of rz A)
   | cs0 :: rest =>
       match chk cs0 k with
       | COk s0 =>

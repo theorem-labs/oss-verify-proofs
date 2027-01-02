@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan walk of fuzz_reply's list_drop, in the form of the cgif walks of
    proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (free sites) and lib/A/ACbk.v (entry and return). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* list_drop(l, i) at 0x85814 frees the text of record i (the allocator's free, through the GUIDE's allocator
    parameter: the Section hypothesis AFREE, W_journal_x.v afree_cf_rule_c_x at a caller-context table CTX), moves the
    records after it down by one
@@ -77,7 +78,7 @@ unfold HarnessRep.text_rec, OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib.Mem
 rewrite length_app, !length_N_to_le_bytes. cbn [length]. lia.
 Qed.
 (* `writable_at` (YP09.v:136) is "the byte is present, or the address falls in a writable segment", so it
-   survives a step that keeps presence and hides no more (W_frame.v:76 writable_kept, across two worlds). *)
+   survives a step that keeps presence and hides no more (W_frame.v:77 writable_kept, across two worlds). *)
 Lemma writable_kept_w : forall (W W' : world SEGS) (m m' : word -> option byte) a,
 (apresent (w_H W) m a -> apresent (w_H W') m' a) -> wle W W' ->
 writable_at SEGS (mrestrict (w_H W) m) a -> writable_at SEGS (mrestrict (w_H W') m' ) a.
@@ -339,7 +340,7 @@ Context {hl : Z}.
 Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, the free rule's two new premises *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, the free rule's two new premises *)
 Variable RP : roomp.
 (* the free rule in its caller-context form (W_journal_x Section hc): the table CTX holds the context list_drop's
    free is entered with, its return site BASE + AF_fr_list_drop + 0x60 (0x85874) with an empty spine; a caller with
@@ -731,7 +732,7 @@ apply (ajournal_gx_pack_x SEGS B PST ARx G 0 [] STK sp0 FP ly S Hp W0 mem md own
 [lia | lia | rewrite !Z.add_0_r; exact HJ2 | exact Hag | intros a Ha; lia].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the body's post and the free step at a world relation R.  Each <name>_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the body's post and the free step at a world relation R.  Each <name>_xR
    below is <name> with the journal AJG -> AJGR (ajournal_gx_xR .. R), SRr SEGS -> SRrG SEGS R and the free rule
    afree_cf_rule_c_x -> afree_cf_rule_c_xR; every other token is the strict text's.  ldb_post_x is ldb_post_xR at
    R := wle (ldb_post_x_wle, by reflexivity).  The free rule's call-boundary premise (RO at the call memory) comes from
@@ -1306,7 +1307,7 @@ rewrite (Herr2 j Hj).
 exact (HEAD (as_errno B + j) ltac:(lia) HeL).
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the body walk at a world relation R.  ld_bodyX_xR is ld_bodyX_x above with
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the body walk at a world relation R.  ld_bodyX_xR is ld_bodyX_x above with
    the journal AJG -> AJGR (ajournal_gx_xR .. R), SRr SEGS -> SRrG SEGS R, the post ldb_post_x -> ldb_post_xR R
    (Section wR's), ajournal_gx_AR_x -> ajournal_gx_AR_xR, the runs -> paj_run_x_xG / paj_run_to_x_xG with
    paj_run_tok_xR / paj_run_to_tok_xR, the binds -> SRrG_bind SEGS R R_trans, the free -> Section wR's aj_free_gx_xR at
@@ -1354,7 +1355,7 @@ intros W W' m m' a nn Hp H j Hj.
 apply (writable_kept_wR W W' m m' (a + j)); [intros Hx; exact (Hp (a + j) ltac:(lia) Hx) | exact (H j Hj)].
 Qed.
 
-(* :840 ld_bodyX_x (line at 87fe4e86c75) *)
+(* :840 ld_bodyX_x (line) *)
 Lemma ld_bodyX_xR : forall W regs memc mdc sp0 FP ly S Hp W0 mem md own lyc Sc Hpc kk
 LA v n cap (i : nat) s_i len_i raw (kr : nat),
 AJGR LDROP_STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc W memc mdc kk ->

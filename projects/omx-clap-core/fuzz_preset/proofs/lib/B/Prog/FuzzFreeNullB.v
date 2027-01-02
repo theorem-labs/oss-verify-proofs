@@ -1,13 +1,13 @@
 (* fuzz_preset, image B (asan-ubsan): the kit's NULL-only text tfuzz_free_null_specX (lib/A/PRH_FnAlloc.v, image-parametric;
-   the internal file PRIMED-SHAPES.md sec. 4.1) PROVED at image B's instance (prh_img_B, PI_prog_B) and the walk's allocator
+   the internal working note, not in this delivery, sec. 4.1) PROVED at image B's instance (prh_img_B, PI_prog_B) and the walk's allocator
    relation ARcfx, by a Theorem Labs lane's walk of the NULL arm of fuzz_free, lib/B/Prog/FuzzFreeB.v ff_p0 (the frame, beqz a0
    taken, the epilogue, ret: no call is made). The B' taker crs_free0_B (lib/B/Prog/CrsFree0Bp.v) takes this same
    text at prh_img_B. The kit's file: it Requires the walk and does not edit it.
    THE ONE EXTRA STEP, as lib/A/Prog/FuzzFreeNull.v: ff_p0 states the memnorm keep as the LAST conjunct of its Q, the
    text's fpostm puts it outside Q (PRH_Base.fQmn), so one SRr_mono re-associates the post. Unprimed: no SRr', no wle'.
    rule 24: reuses the walk of fuzz_free (lib/B/Prog/FuzzFreeB.v ff_p0, a Theorem Labs lane); no new walk.
-   Inputs: lib/A/PRH_FnAlloc.v at a working branch 199ce1959e69 (blob 9bdccdc2648e); lib/B/Prog/FuzzFreeB.v
-   at a working branch 0a79ffff7ef4. No numeral in this file. *)
+   Inputs: lib/A/PRH_FnAlloc.v at a working branch (blob 9bdccdc2648e); lib/B/Prog/FuzzFreeB.v
+   at a working branch. No numeral in this file. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

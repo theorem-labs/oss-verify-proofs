@@ -2,8 +2,8 @@
    7620eb05e0adf5cb...), over lib/B/AF0m.v (a Theorem Labs lane's generated file, a Theorem Labs lane's af0m.py). Rule 24: no function is
    proved here. The B twin of lib/A/AF0mCheck.v (boxcore-in/asyms/A/AF0mCheck.v, sha256 0bcc6a06...): the same
    definitions, the same gates and the same proof scripts, with the section tables, the segment ranges and the two row
-   counts of this image. Form: libreac/fuzz_grant's lib/A/AF0mCheck.v (a working branch ac3f475adac) and cgif's
-   lib/A/AE2y.v rodata_chk / const_chk_sound (origin/ossv/recipes c8557374ad2).
+   counts of this image. Form: libreac/fuzz_grant's lib/A/AF0mCheck.v and cgif's
+   lib/A/AE2y.v rodata_chk / const_chk_sound (theorem-labs/oss-verify-proofs@a6839bb9e433).
    - Which check a cell gets depends on its ELF section (a Theorem Labs lane, 2026-10-29 00:37Z). box_file_sections and
      box_nobits_sections are the image's allocated sections (readelf -S of the pinned image), split by whether the file
      carries their bytes. file_backed a w: [a, a + w) lies in one section of box_file_sections; nobits a w: in one of

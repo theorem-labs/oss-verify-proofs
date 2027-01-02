@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane): copied from lib/A/AsmTopX.v (a working branch dac32c4fd94) for fuzz_reply.asan-ubsan (image B): the module paths changed, CfImgA dropped, and asm1_pres_ARX states class 1 over lib/B/RT_asan_stack_malloc_1_x.v. *)
+(* Modified by Theorem Labs, 2026-10-30 (a Theorem Labs lane): copied from lib/A/AsmTopX.v (a working branch) for fuzz_reply.asan-ubsan (image B): the module paths changed, CfImgA dropped, and asm1_pres_ARX states class 1 over lib/B/RT_asan_stack_malloc_1_x.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane): image B's (fuzz_reply.asan-ubsan) twin of lib/A/AsmTopX.v
-   (a working branch dac32c4fd94): the fs_iface-form contract of __asan_stack_malloc_0
+   (a working branch): the fs_iface-form contract of __asan_stack_malloc_0
    (lib/B/RT_asan_stack_malloc_0_x.v) at B top_x's relation. Rule 24: no function is proved here (instance
    discharge); the function's reuse search is lib/B/RT_asan_stack_malloc_0.v's header:
    RULE 24: `proof-index __asan_stack_malloc_0 0x3d1c0`: 0 released lemmas for either key; no released FUNCTION proof found. Second-agent
@@ -18,10 +20,10 @@
    `proof-index __asan_stack_malloc_1 0x3d334`: 0 released lemmas for both keys; second-agent
    check: CONFIRM (the 38 unreleased hits, in 5 distinct paths, are all statements or symbols; lib/B class-1 walk declarations: 0). REUSE = the port of the image-A walk of the same function.
 
-   Row ASM0 (TOPX-HYPS.md (sha256 47b88854dcb3; internal record) table) asks for `astack_malloc_pres_x segs TfibB ARX 0` at B
+   Row ASM0 (a working note, not in this delivery (sha256 47b88854dcb3; internal record) table) asks for `astack_malloc_pres_x segs TfibB ARX 0` at B
    top_x's relation
      ARX := fun ly S Hp W mem md => ARcf (cp := CfParams_reply) segs TfibB ly S Hp W mem md /\ Hp = []
-   (lib/B/W_LLVMFuzzerTestOneInput_top_x.v's Definition ARX; segs = pa_segs PB_fr = tfibsegs by reflexivity, lib/B/Rt/Bcmp.v:44).
+   (lib/B/W_LLVMFuzzerTestOneInput_top_x.v's Definition ARX; segs = pa_segs PB_fr = tfibsegs by reflexivity, lib/B/Rt/Bcmp.v:45).
    The class walk is proved for ANY relation with FCiface.fs_iface; FCifaceCf.fs_iface_ARcf gives it for ARcf from
    AR_laws_cf, and YG0lawscf.AR_laws_ok_cf discharges AR_laws_cf unconditionally. The one step this file adds is the
    Hp = [] conjunct ([fs_iface_and_hp]): every field of fs_iface is either a projection of the relation (read at the
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNa
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YG0dcf YGcfPres.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyRelroGeoB ReplyKeptAroB.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.FCiface.
-Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FCifaceCf.
+Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FCifaceCf.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.W_frame_x.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_asan_stack_malloc_0_x.
 Require OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_asan_stack_malloc_1_x.
@@ -56,7 +58,7 @@ Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
 Module FCI := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable.FCiface.
-Module FCC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FCifaceCf.
+Module FCC := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FCifaceCf.
 Module WFX := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.W_frame_x.
 Module SM0 := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_asan_stack_malloc_0_x.
 Module SM1 := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.RT_asan_stack_malloc_1_x.

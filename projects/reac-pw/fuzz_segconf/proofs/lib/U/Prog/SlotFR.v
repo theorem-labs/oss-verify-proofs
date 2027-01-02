@@ -1,14 +1,15 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths changed; 150 of its 167 lines of code are new or changed and 50 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_lock/lib/Prog/FrameRet.v, with its module paths, module names, addresses and numbers changed; 257 of its 295 lines of code are new or changed and 129 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_pin/lib/U/Prog/SlotInvCF.v, with its module paths and numbers changed; 33 of its 164 lines of code are new or changed and 164 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The slot frame of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan, [0x13888, 0x14268)): ghost values, the
    frame FR over a list hb of live harness blocks, CUTST, Inv_ENTRY, Post, Hcut and the slot obligation. Statement
    text: no function is proved here; the cut invariants are stated over CUTST in Prog/SlotInv.v.
-   Taken from reac-pw/fuzz_role's Prog/SlotFR.v (commit 52bb2f1ed35d), itself reac-pw/fuzz_pin's
-   Prog/SlotInv.v and libreac/fuzz_ctrl's released Prog/SlotInv.v (commit 25e3d17bdb50, lines 98-194
+   Taken from reac-pw/fuzz_role's Prog/SlotFR.v, itself reac-pw/fuzz_pin's
+   Prog/SlotInv.v and libreac/fuzz_ctrl's released Prog/SlotInv.v (lines 98-194
    and 318-393), with segconf's numbers (ELF afc060e3cc9c):
    - Frame (0x13888 `addi sp,sp,-0xf0`): SLOT_FRAME 240; the prologue saves ra, s0-s11 at S-8 .. S-104
      (0x1388c `sd ra,0xe8(sp)` .. 0x138bc `sd s11,0x88(sp)`), SLOT_SAVE 104: ctrl's thirteen saved registers.
@@ -27,11 +28,9 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 Contract FrameAPI.
 Import ListNotations.

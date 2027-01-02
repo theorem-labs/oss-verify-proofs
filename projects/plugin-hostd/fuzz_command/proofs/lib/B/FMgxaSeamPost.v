@@ -16,7 +16,7 @@
 
    Two facts about fm.asan's four segments (tfibsegs) are checked by vm_compute: a writable segment
    is readable (so a writable byte is a byte the harness can read), and every segment lies in
-   [0x10000, 0x606000) (0x606000 = sym 0x35000 = GXA's GLOBALS_TOP on A_img, RT_IImgA.v:73). *)
+   [0x10000, 0x606000) (0x606000 = sym 0x35000 = GXA's GLOBALS_TOP on A_img, RT_IImgA.v:74). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -24,7 +24,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK04 YK0i YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib Require Mem Frame MState FP.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA FMgxa_bridge FMgxaSeamBase.
 Import ListNotations.

@@ -1,12 +1,12 @@
-(* Modified by Theorem Labs, 2026-10: moved from image B (fuzz_preset.asan-ubsan f8f98a95), commit 3244f5c71f6, to the #102 pin B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5): 29 address numerals by the frozen alreloc (sha256 c4338d099cfb8025, commit d99acc3edd9, same-unit move, --assume-source), each by symbol + offset in both images, or for a .rodata string by its unique content in both; GXA keys and history lines kept (report and decisions: the relocation record, the internal file resolve-B-why.tsv). *)
-(* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_preset.asan-ubsan (image B, f8f98a95) from commit 3e35620c52e proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxa_mem.v: module paths (lib/A/FMgxa_mem.v -> lib/AU/PSnpL3/FMgxa_mem.v; lib/A/{Spec,Strw,Ox} -> preset's own lib/... (byte-identical modulo module paths, reused); lib/A/RT_IImgA (A_img / A_img_vsn) -> lib/CJ/RL/I/IImgB (N_img_asan / N_img_vsn)) and the address numerals by alreloc (sha256 c4338d099cfb8025, commit d99acc3edd97, --build asan-ubsan --from-build asan), each by symbol + offset in both images (per-numeral report: the relocation record, B-run). *)
+(* Modified by Theorem Labs, 2026-10: moved from image B (fuzz_preset.asan-ubsan f8f98a95), to the #102 pin B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5): 29 address numerals by the frozen alreloc (sha256 c4338d099cfb8025, same-unit move, --assume-source), each by symbol + offset in both images, or for a .rodata string by its unique content in both; GXA keys and history lines kept (report and decisions: the relocation record, the internal file resolve-B-why.tsv). *)
+(* Modified by Theorem Labs, 2026-10: relocated onto omx-clap-core/fuzz_preset.asan-ubsan (image B, f8f98a95) from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxa_mem.v: module paths (lib/A/FMgxa_mem.v -> lib/AU/PSnpL3/FMgxa_mem.v; lib/A/{Spec,Strw,Ox} -> preset's own lib/... (byte-identical modulo module paths, reused); lib/A/RT_IImgA (A_img / A_img_vsn) -> lib/CJ/RL/I/IImgB (N_img_asan / N_img_vsn)) and the address numerals by alreloc (sha256 c4338d099cfb8025, --build asan-ubsan --from-build asan), each by symbol + offset in both images (per-numeral report: the relocation record, B-run). *)
 (* GXA's interceptor call contracts for memcpy and memset (lib/CJ/RL/GXA/CopyCall.v:29-41 memcpy_stack_contract,
    SetCall.v:28-37 memset_stack_contract), discharged at the ASan instance A_img (RT_IImgA.v:102) on the pinned
    fuzz_manifest.asan, and memset also at A_img_vsn (RT_IImgA.v:113), which RT_gxa_inst.v:108 consumes.  The twin of
    RT_gxa_strnlen.v (strnlen); names, predicates and file shape follow the fuzz_reply port's pf-calls work
-   86b50358d34 proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v.
+   proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v.
    The two contract proofs are adapted from the same composition, already Qed at fuzz_manifest.asan under other image
-   instances, on commit 486fc9eb410 proofs/omx-clap-core/fuzz_manifest/lib:
+   instances, proofs/omx-clap-core/fuzz_manifest/lib:
      memcpy_stack_contract_A  adapted from  lib/A/Prog/vfprintf_snf_closed.v:180-236 memcpy_bridge_R
                                              (@CopyCall.memcpy_stack_contract VSF.N_img_vf copy_okR)
      memset_stack_contract_A  adapted from  lib/A/Prog/vsnprintf_F.v:53-103 memset_bridge_P
@@ -17,7 +17,7 @@
    closures bring AsanRT.v and the restricted-memory kit, outside this file's closure).
 
    This file proves no new function.  It composes walks that are already in the tree, at fuzz_manifest.asan's own
-   addresses (the ASan runtime proofs' Bz tree, commit affce6489c8; nothing is relocated):
+   addresses (the ASan runtime proofs' Bz tree; nothing is relocated):
    - memcpy: the Bz walk of the memcpy interceptor 0x52e9c (lib/A/Bz/A/I_memcpy.v imemcpy_spec, over I_memcpyw.v /
      I_memcpyw2.v), with its two Section hypotheses rip_stmt (R_isPoisoned.v rip_proof) and memcpy_stmt (musl
      memcpy 0x9bb04: RT_mem_bz.v mc_proof, from the libc walks lib/A/Prog/memcpy.v and memcpy_same.v).
@@ -43,7 +43,7 @@
      memcpy interceptor reads (icells: the GOT words 0xa2850 / 0xa33b8 of the shadow cell and of the flag byte
      0xac3d9, the flag byte = 1, the shadow offset 0x7fff8000, and REAL(memcpy) = musl memcpy 0x9bb04 at 0xa46c8).
    - set_ready m sp d n: when 0 <= n, the same for the one destination range, with icells_ms (REAL(memset) = musl
-     memset 0x9bf08 at 0xa46d0).  The length premise is there because GXA's pc_guard (G_printf_core_common.v:157)
+     memset 0x9bf08 at 0xa46d0).  The length premise is there because GXA's pc_guard (G_printf_core_common.v:159)
      asks set_ready at every D + N + 8 <= q with N unbounded below, where sp < 2^63 cannot follow; the contracts
      apply set_ready only to bv_unsigned lengths, which are non-negative.
    copy_ready_intro / set_ready_intro prove them from GXA's own ASan vocabulary (AsanFacts.v pf_rng / shadow_rw),
@@ -55,16 +55,16 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_tramp I_memcpyw I_memcpyw2 I_amemcpy I_memcpy I_memsetw F_memset I_imemset.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Frame.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Step.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Lib.Tac AU.PSnpBz.Lib.ImageA A.PSnpBz.Lib.SysStep.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Spec.StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.Lib.StoreFast.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.P.Str_tac A.PSnpBz.P.Startup_glue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import A.PSnpBz.A.Shadow AU.PSnpBz.A.R_small AU.PSnpBz.A.R_m2s AU.PSnpBz.A.R_thread AU.PSnpBz.A.I_consts AU.PSnpBz.A.I_qck AU.PSnpBz.A.X_atexit AU.PSnpBz.A.D_kit AU.PSnpBz.A.I_tramp AU.PSnpBz.A.I_memcpyw AU.PSnpBz.A.I_memcpyw2 AU.PSnpBz.A.I_amemcpy AU.PSnpBz.A.I_memcpy AU.PSnpBz.A.I_memsetw AU.PSnpBz.A.F_memset AU.PSnpBz.A.I_imemset.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Step.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.R_isPoisoned.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
@@ -81,18 +81,18 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpL3.RT_mem_bz.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Frame.
-Module BzCl := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Step.
+Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Frame.
+Module BzCl := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Cells.
+Module BzSt := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Step.
 Module BzRIP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.R_isPoisoned.
-Module CJS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Frame.
-Module CJCl := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Cells.
-Module CJSt := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.
-Module CJR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RStep.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJCl := OSSVerify.Common.CJ.Lib.Cells.
+Module CJSt := OSSVerify.Common.CJ.Lib.Step.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.CopyCall.
 Module GXM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.SetCall.
 Module GXF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.AsanFacts.
@@ -142,7 +142,7 @@ Definition copy_ready (m : word -> option byte) (sp d s n : Z) : Prop :=
   /\ chk_ok m s n /\ chk_ok m d n
   /\ m2s_cells m /\ icells m.
 
-(* adapted from commit 486fc9eb410 lib/A/Prog/vfprintf_snf_closed.v:180-236 memcpy_bridge_R *)
+(* adapted from lib/A/Prog/vfprintf_snf_closed.v:180-236 memcpy_bridge_R *)
 Theorem memcpy_stack_contract_A : @GXC.memcpy_stack_contract RTA.N_img_asan copy_ready.
 Proof.
   unfold GXC.memcpy_stack_contract.
@@ -229,7 +229,7 @@ Definition set_ready (m : word -> option byte) (sp d n : Z) : Prop :=
   /\ chk_ok m d n
   /\ m2s_cells m /\ icells_ms m.
 
-(* adapted from commit 486fc9eb410 lib/A/Prog/vsnprintf_F.v:53-103 memset_bridge_P *)
+(* adapted from lib/A/Prog/vsnprintf_F.v:53-103 memset_bridge_P *)
 Theorem memset_stack_contract_A : @GXM.memset_stack_contract RTA.N_img_asan set_ready.
 Proof.
   unfold GXM.memset_stack_contract.

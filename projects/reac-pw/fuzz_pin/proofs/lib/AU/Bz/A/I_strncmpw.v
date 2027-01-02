@@ -4,17 +4,19 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/bndiv/lib/A/I_strncmpw.v, with its module paths, addresses and numbers changed; 6 of its 315 lines of code are new or changed and 6 lines of the source are left out. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/Bz/A/I_strncmpw.v at origin/ossv/recipes f26f9fbd8777; module paths changed; 15 address numerals relocated from fuzz_boxreg.asan to fuzz_pin.asan (provenance/reloc-WStrncmp/ledger-bz.tsv). *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_boxreg/lib/A/Bz/A/I_strncmpw.v; module paths changed; 15 address numerals relocated from fuzz_boxreg.asan to fuzz_pin.asan (provenance/reloc-WStrncmp/ledger-bz.tsv). *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/Bz/A/I_strncmpw.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU; 7 address numerals moved to the same symbol + offset of the asan-ubsan image (each checked on that image). The comment lines above describe how lib/A/Bz/A/I_strncmpw.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit IcptSpec D_kit.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.Lib.Tac AU.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Bz.A.Shadow AU.Bz.A.R_small AU.Bz.A.R_m2s AU.Bz.A.R_thread AU.Bz.A.I_consts AU.Bz.A.I_qck AU.Bz.A.X_atexit A.Bz.A.IcptSpec AU.Bz.A.D_kit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

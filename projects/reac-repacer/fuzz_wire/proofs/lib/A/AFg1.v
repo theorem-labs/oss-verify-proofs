@@ -1,8 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFg1.v at 25e3d17bdb50 into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v, and its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises, the mapped NB / SB blocks from depot_ok_mapped and the NB / SB extents as KnBlockExt.nb_ext / sb_ext. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFg1.v at 88154566652a (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactic offw and the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/A/AFg1.v at 25e3d17bdb50; the witness of IM8 is 82736 = 0xa1980 / 8, fuzz_wire.asan's TFIB_IAL_LO / 8. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFg1.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v, and its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises, the mapped NB / SB blocks from depot_ok_mapped and the NB / SB extents as KnBlockExt.nb_ext / sb_ext. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFg1.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactic offw and the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/A/AFg1.v; the witness of IM8 is 82736 = 0xa1980 / 8, fuzz_wire.asan's TFIB_IAL_LO / 8. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -275,6 +278,8 @@ pose proof (AFfl.ext_rounded B ly S rd0 M kk Hk) as (ER & NN1 & NN2 & NN3). pose
 pose proof HI as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & ZK & _). clear - G1 G4 G5 ER NN1 NN2 NN3 EP ZK.
 unfold AFgm.N8v. rewrite EP. ceil. unfold zone3, zone3cases, in_app in *. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma p_facts : 4096 + 16 <= pa /\ pa + N8v <= ASAN_CEIL /\ pa mod 16 = 0 /\ pa mod 8 = 0 /\ 8 <= N8v /\ nn <= N8v < nn + 8 /\ N8v mod 8 = 0 /\
 1 <= LENv <= 30 /\ 0 <= IMv - 0xa1980 <= 8 * 0x7fff /\ IMv mod 8 = 0 /\ SHADOW_OFF + 514 <= SPv /\ SPv + CNT8v <= kHighMemBeg /\ SPv mod 2 = 0 /\
 CNT8v = (nn + 7) / 8.

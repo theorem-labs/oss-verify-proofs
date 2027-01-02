@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: minv's first half is the lazy-list fact. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -36,7 +39,7 @@ Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Stdlib.micromega.Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Open Scope Z_scope.
 
@@ -128,7 +131,7 @@ Proof.
   intros L pbrk mo a n HK Hb. unfold mprotect_budget_ok, vm_backing_within_limit. apply Z.leb_le.
   rewrite mprotect_model_next_eq.
   etransitivity; [apply vm_backing_used_le_live| ].
-  - unfold mprotect_model. rewrite with_vmmaps_lazy'. exact (kl_minv _ _ _ HK).
+  - unfold mprotect_model. rewrite with_vmmaps_lazy'. exact (proj1 (kl_minv _ _ _ HK)).
   - unfold mprotect_model. cbn. exact (kl_mat _ _ _ HK).
   - unfold mprotect_model. rewrite with_vmmaps_vm. cbn [vm_limit]. unfold vm_live_bytes in *. cbn [vm_maps]. exact Hb.
 Qed.

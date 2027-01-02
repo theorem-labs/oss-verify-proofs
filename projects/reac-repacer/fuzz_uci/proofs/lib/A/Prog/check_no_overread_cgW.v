@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img's image bounds taken from the unit's own Reusable/YImgTop.v. *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/YCbq.v (donor image sha256 c2c7559b29bd), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: a new file, lib/A/Prog/check_no_overread_cgW.v, that proves reac-repacer/fuzz_uci's check_no_overread on image A (fuzz_uci.asan 0x7f4fc; lib/A/Prog/check_no_overread_cg.v uci_check_no_overread_cg_holds_stmt); from the donor lib/Reusable/YCbq.v it takes aj_intrin_at's proof, carried to rp_uci_int's realizes contract at uci_sigma US_rp_uci_int and its stack window RUI_STK (cnoW_rui_at), and mbyte_of_aview's case split, at two addresses (cnoW_garr8_move); everything else is new. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* check_no_overread_cgW: the walk of check_no_overread (fuzz_uci.asan 0x7f4fc, 76 slots of lib/A/Prog/UciPList.v from
    AF_check_no_overread = 0x214) in the PA engine (lib/A/Prog/PaRun.v, UciPPaLib.v: paj_run_tok, psrr_branch_tok),
    in the form of the released image-A walk of fuzz_boxreg's read_name (proofs/libreac/fuzz_boxreg/lib/A/Prog/ReadName.v:
@@ -56,6 +58,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require rp_uci_int_cg check_no_overread_cg.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -479,6 +482,8 @@ Proof.
   split; [exact HP|]. split; [exact Hres|]. split; [exact Hfr | exact Hpres2].
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma cnoW_walk : forall (W : world SEGS) (regs : bvmap 5 word) (memc : word -> option byte) lyc Sc mdc
     (r n cur T : Z) (bs : list byte) ch (CTX : list (list Z)),
   ajournal SEGS B CNO.CNO_STK (spZ regs) [] lyc Sc W memc mdc [] lyc Sc W memc mdc 0 ->

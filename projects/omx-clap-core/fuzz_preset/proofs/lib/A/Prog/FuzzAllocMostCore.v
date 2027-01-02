@@ -1,5 +1,5 @@
 (* proves no function (kind: segment lemma): the IMAGE-FREE core of the fuzz_alloc_most walk (fuzz_preset row AL5,
-   rewalk preset-F the internal file FREE-PIECES-102.md Part 5), moved out of lib/A/Prog/FuzzAllocMostAp.v so that the B' twin
+   rewalk preset-F the internal working note, not in this delivery, Part 5), moved out of lib/A/Prog/FuzzAllocMostAp.v so that the B' twin
    lib/B/Prog/FuzzAllocMostBp.v does not Require the A' file (which Requires S1ImgA and so loads image A's PRH_Img /
    PAImg_prog instances; a Theorem Labs lane 21:45Z wrong-image hazard, asked by a Theorem Labs lane 22:33Z). This file Requires no
    lib/A image file (no Img0, Listing_prog, PAImg_prog, PRH_Img, S1ImgA): only the Reusable model files and the
@@ -9,7 +9,7 @@
       no ledger), with fam_run_hid, fam_entry and the run / frame tactics fam_wr_go / fam_wr_frame;
    2. fam_sep7: the 21 pairs of prh_pst's seven cells;
    3. fam_most_core, parametric in the image ({PI : PrhImg} {PA : PAImg L}) and in the allocator relation ARx, builds
-      the kit's text tfuzz_alloc_most_specX (lib/A/PRH_FnCheck.v:776) from the byte run: the journal by ajournal_x_init then
+      the kit's text tfuzz_alloc_most_specX (lib/A/PRH_FnCheck.v:1706) from the byte run: the journal by ajournal_x_init then
       ajournal_x_pst_write, the ledger by S1Ledger's prh_ledger_iff / prh_lblocks_kept from PRH_Base's named
       projections (never a positional destruct of prh_ledger); fam_rw_b decides a static's writability per segment
       list (each image file computes it over its own segments).

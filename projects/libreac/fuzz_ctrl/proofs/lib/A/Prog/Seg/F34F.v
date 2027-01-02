@@ -4,12 +4,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 1114 of its 1252 lines of code are new or changed and 873 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F34.v; 405 of its 663 lines of code are new or changed and 994 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/F34.v 0fc96b3fa139 (the blob this tree had at release c5e779efe8c) at fdd2ed9f9d7.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/F34.v 0fc96b3fa139 (the blob this tree had at release).
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: f34_evt_of_F re-derives F34.f34_evt at ExecF.RNG_all; f34_evt_of_F_verbatim checks by constr_eq that its
    type is the type of F34.f34_evt, apart from the first premise, which names declaration_of_contract_F in place of
    declaration_of_contract -- both first premises are checked by name too. Mechanical re-run, route (a) (lead
@@ -57,8 +59,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Image.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -75,14 +77,14 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
    8-aligned shadow word span of the window (lib/A/Prog/rng_asan.v sh_word_rng).  Required qualified, named by full
    path (image B has its own ImgBounds / rng_asan). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require RngBytes.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds rng_asan.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ShadowRwOnT.
 (* Last (as in Seg/F38F.v and Seg/F32F.v): StepF's step / if_cases and ExecF's evtF_done match evtF goals and shadow
    Step's evt ones. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF.
 Import ListNotations.
 (* Seg/F34.v's run is stated with the image-A YK11 (its alias AYK); import it again here. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 (* ExecF/StepF re-open bv_scope on Import; our Z arithmetic needs Z_scope on top (as in Seg/F31F.v). *)
 Open Scope Z_scope.
 
@@ -122,9 +124,9 @@ Lemma f34_evt_F :
        the image, its window K below sp and the aligned shadow words that cover it, the runtime words, the row and
        the aligned shadow words that cover it, the slot and the aligned shadow words that cover it *)
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.RngBytes.rng_bytes RNG ->
-    rng RNG OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI
-       - OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO) ->
+    rng RNG OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI
+       - OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO) ->
     rng RNG (spv - DECLc.DECLARATION_OF_K) DECLc.DECLARATION_OF_K ->
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.sh_word_rng RNG
       (spv - DECLc.DECLARATION_OF_K) DECLc.DECLARATION_OF_K ->
@@ -292,9 +294,9 @@ Proof.
   eapply evtF_cut.
   { eapply (MNF.evtF_normalize_ro RNG _ _ Fr _ fcs None m1 (seg_rom rsegs) RO1).
     eapply HD with (lo := lo) (row := row) (ob := ob).
-    all: rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit r),
-      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit o),
-      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+    all: rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit r),
+      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit o),
+      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
     - apply (RA.rel_stk_norm m1 (normalize rsegs m1) lo spv REL1); [|exact Hstk1].
       intros x Hx. apply RA.ro_addr_false_hi. lia.
     - unfold DECLc.DECLARATION_OF_K. lia.
@@ -343,8 +345,8 @@ Proof.
   pose proof (RA.rel_rw_back m2 m0 _ _ REL2 RW0) as RW2.
   pose proof (RA.rel_sw_back m2 m0 REL2 SW0) as SW2.
   clear MU0 WM0 MI0 ST0 RW0 BA0 AC0 SW0.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit o) in MU2, RW2 by lia.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit o) in MU2, RW2 by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
   rewrite Hok in RW2.
   replace (ret_pc (Z_to_bv 64 0x82888)) with (Z_to_bv 64 0x82888)
     by (symmetry; apply ret_pc_even; [clear; lia | reflexivity]).
@@ -446,8 +448,8 @@ Proof.
           | apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.sh_word_rng_all
           | apply rng_all ];
     unfold DECLc.DECLARATION_OF_K, RT_LO, RT_HI, ASAN_K, APPMEM_END, HIGHMEM_BEG,
-      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO,
-      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI in *;
+      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO,
+      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI in *;
     clear - HSlo HShi Ho0 Ho1 Hr0 Hr1 Hlo1 Hlo2 Hsp1; Z.div_mod_to_equations; lia.
 Qed.
 
@@ -472,7 +474,7 @@ Qed.
 (* Route (C) (a Theorem Labs lane 09:20Z; wave lead a Theorem Labs lane, ASSIGN.md (a working note, not in this delivery) and its 10:34Z amendment): the shadow bytes
    f34_evt_F's run needs present through its shadow_rw premise.  Its only use of `shadow_rw m` is to give
    declaration_of its premise on normalize m1; the callee's narrowed contract (declaration_of_c.v
-   declaration_of_contract_F_on, a Theorem Labs lane 018e976802f) asks for its own region declaration_of_shadow_R a0 a1 at the
+   declaration_of_contract_F_on, a Theorem Labs lane) asks for its own region declaration_of_shadow_R a0 a1 at the
    call's arguments a0 = r (the row), a1 = o (the slot).  The four stores at S + 8 .. S + 11 need no shadow_rw: their
    store_ok comes from the wview premise, and the stored bytes are present after the stores.  So R is the callee's
    region alone. *)
@@ -484,7 +486,7 @@ Definition f34_evt_F_shadow_R (r o : Z) : Z -> Prop := DECLc.declaration_of_shad
    AsanRTInv.RT (universal shadow_rw), and a route (C) _on lemma must not take RT (a Theorem Labs lane batch 75, 13:32Z). *)
 Section F34F_on.
 (* declaration_of's narrowed footprint contract (declaration_of_c.v), proved by a Theorem Labs lane's declaration_ofF.v
-   declaration_of_F_holds_on_closed (a working branch 63b9129e817). *)
+   declaration_of_F_holds_on_closed (a working branch). *)
 Hypothesis DECLF_on : DECLc.declaration_of_contract_F_on.
 
 (* Route (C): f34_evt_F under the narrowed premise shadow_rw_on (f34_evt_F_shadow_R r o) m and the callee's _F_on
@@ -514,9 +516,9 @@ Lemma f34_evt_F_on :
        the image, its window K below sp and the aligned shadow words that cover it, the runtime words, the row and
        the aligned shadow words that cover it, the slot and the aligned shadow words that cover it *)
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.RngBytes.rng_bytes RNG ->
-    rng RNG OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO
-      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI
-       - OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO) ->
+    rng RNG OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO
+      (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI
+       - OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO) ->
     rng RNG (spv - DECLc.DECLARATION_OF_K) DECLc.DECLARATION_OF_K ->
     OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.rng_asan.sh_word_rng RNG
       (spv - DECLc.DECLARATION_OF_K) DECLc.DECLARATION_OF_K ->
@@ -686,9 +688,9 @@ Proof.
   eapply evtF_cut.
   { eapply (MNF.evtF_normalize_ro RNG _ _ Fr _ fcs None m1 (seg_rom rsegs) RO1).
     eapply HD with (lo := lo) (row := row) (ob := ob).
-    all: rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit r),
-      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit o),
-      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+    all: rewrite ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit r),
+      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit o),
+      ?(OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
     - apply (RA.rel_stk_norm m1 (normalize rsegs m1) lo spv REL1); [|exact Hstk1].
       intros x Hx. apply RA.ro_addr_false_hi. lia.
     - unfold DECLc.DECLARATION_OF_K. lia.
@@ -739,8 +741,8 @@ Proof.
   assert (SWP : forall P, SRw.shadow_rw_on P m1 -> SRw.shadow_rw_on P m2)
     by (intros P HP; exact (SRwT.shadow_rw_on_of_rel P m2 m0 REL2 (SW0 P (SRwT.shadow_rw_on_rel P m1 _ REL1 HP)))).
   clear MU0 WM0 MI0 ST0 RW0 BA0 AC0 SW0.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit o) in MU2, RW2 by lia.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit o) in MU2, RW2 by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
   rewrite Hok in RW2.
   replace (ret_pc (Z_to_bv 64 0x82888)) with (Z_to_bv 64 0x82888)
     by (symmetry; apply ret_pc_even; [clear; lia | reflexivity]).

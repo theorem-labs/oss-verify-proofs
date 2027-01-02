@@ -4,12 +4,13 @@
    half: RGO i (0x82e1c) -> g_src + 56 i and its traps (0x82e38-0x82e48), the shadow check and load of s->eof
    (0x82e4c-0x82e60), drain (s) when s->eof = 0 (0x82e68) -> the mid cut PD (0x82e6c, W_rig_top_defs.v).  The B run is
    fuzz_reply.objdump.txt (sha256 17f5c434bf57; internal record) 86226-86246; the shape of the image-A TOP.
-   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v top_p1, commit f4cd818e98d): over
+   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v top_p1): over
    ARx at W_relay_instance_gone_cx.v's generic Section; the runners paj_run_x_x / paj_run_to_x_x, the shadow entries by
    range_addressable_of_block_hp0_x (HP0), drain's call by gx_callS_x at DRAIN_STK_x with dr_spec_x's room (dr_kr) and
    count premise (stmt_top_room), the count step after drain from stmt_dr_cnt (lib/B/W_rr_m_dcnt.v rmc_dr_cnt), and the
    entry alignment by q1_sa_align (W_drain_sa.v's lemma over alx_blocks).
    Proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -125,7 +126,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -160,7 +161,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -821,7 +822,7 @@ psrr_branch_tok RUN BR HS SHOK q1_Bspan.
     split; [exact HGL2|]. split; [exact HLS2|]. split; [exact HTM2 | exact HBU2].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): TOP's first half at a world relation R.  Each X_xR is X above with the journal
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): TOP's first half at a world relation R.  Each X_xR is X above with the journal
    ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the cx file's carriers (GLIVE, RGO, RGI, RGE, gPOST)
    and W_rig_top_defs.v's journal statements -> their R twins, the runs and the branch -> their SRrG forms (paj_run_x_xG / paj_run_to_x_xG, paj_branch_xR), the binds -> SRrG_bind SEGS R R_trans, drain -> DRAIN_R : dr_spec_xR.  Every other token is X's.  The hypothesis list is
    the cx file's Section wR, verbatim. ---- *)

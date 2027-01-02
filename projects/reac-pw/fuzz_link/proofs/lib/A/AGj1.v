@@ -1,7 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj1.v (a working branch 95e6f1d72b6, file sha256 417a48562450; written for cgif_file_fuzzer.asan-ubsan 1c29845fe605) onto libreac/fuzz_decode's asan image (pin 5973b76807d8, unstripped twin 4cb0a852e826); module paths changed, names TfibSyms -> GrantSyms; its 16 image addresses moved by code-verified function pairs (29 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj1.v (a working branch, file sha256 417a48562450; written for cgif_file_fuzzer.asan-ubsan 1c29845fe605) onto libreac/fuzz_decode's asan image (pin 5973b76807d8, unstripped twin 4cb0a852e826); module paths changed, names TfibSyms -> GrantSyms; its 16 image addresses moved by code-verified function pairs (29 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the six cases are proved together, and each goal gets only the few facts that it
+   needs. *)
 (* The post of the hit-g arm for cgif_file: from AR of the state before the pop, the machine post at Allocate's ret
    (at_RETw of the interface) and Wf / qtight of the final state, AR of the final state (AR_final).  Ported from YFj1.v over the
    frame-generic geometry: sp0 is Allocate's entry sp, the stack window is AFSTACK below it, the trace tr is a
@@ -156,6 +160,8 @@ Qed.
 Lemma NLOf : 49 <= n <= 64512 /\ 32 <= RZ <= 1024 /\ RZ = RZ / 8 * 8 /\ 4 <= RZ / 8 <= 128.
 Proof. pose proof RZ_num as (X1 & X2 & X3 & X4 & X5). clear - X1 X2 X3 X4 X5. repeat split; zlia. Qed.
 (* The walk's writes avoid the constant cells' zone (YFix.CZONE_untouched over Allocate's frame). *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma CZONE_untouched : forall odd a, CZONE ly a ->
 0 <= a < 2 ^ 64 /\ ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + n) /\ ~ (SUv <= a < SUv + N8D / 8) /\
 ~ (sp0 - 128 - DEP_STK <= a < sp0 - 128) /\ ~ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) /\ ~ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
@@ -173,13 +179,24 @@ pose proof (zone3_apart_img _ _ a F7) as CI. pose proof (zone3_apart_hsh _ _ a F
 pose proof (zone3_apart_img _ _ a NBhi) as NI. pose proof (zone3_apart_hsh _ _ a NBhi) as NH.
 pose proof (zone3_apart_img _ _ a SBhi) as BI. pose proof (zone3_apart_hsh _ _ a SBhi) as BH.
 unfold CZONE, WIN, WINT, PBW, TFIB_TSD in *. numconst. unfold T, sp0 in *.
-destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]].
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. repeat split; zlia.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI. repeat split; zlia.
-- clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH. repeat split; zlia.
-- clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH. repeat split; zlia.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. repeat split; zlia.
-- clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH. repeat split; zlia.
+destruct DR as (D1 & _ & _ & _ & _ & D6 & D7 & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & D21 & D22
+& D23 & _).
+assert (Ub : Kv + 16 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR F4 F5; lia).
+destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]];
+[ clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI
+| clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH
+| clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH ];
+repeat split; try (intros [X|[[X|[X|[X|X]]]|[[X|X]|[_ X]]]]; revert X);
+(* each goal needs the place of a and one more fact: a range, or that two blocks lie apart *)
+first [ clear - Ha S1 T7 D1 Ub RZN D6 D23; lia
+| match goal with H : _ \/ _ |- _ => clear - Ha H S1 S3 D9 D10 D11 D12 D13 D14 Pb Ub RZN; lia end
+| match goal with H : _ -> ~ _ |- _ => clear - Ha H D6 D7 D9 D10 D11 D12 D13 D14 D21 D23; lia end
+| match goal with H : 4096 <= _ /\ _ |- _ => clear - Ha H CR D6 D7 D21 D23; lia end
+| zlia ].
 Qed.
 Section b0.
 Variables (odd : bool) (z : Z) (regs' : bvmap 5 word) (mem' memD : word -> option byte) (mat : list word).

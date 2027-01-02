@@ -1,16 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac Mem Frame Cells Step Arr ImageA Exec RzCPS MState ITree Nodes.
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow RT_iface D_defs R_sizeclass R_cache_defs R_prim_defs R_glue_defs
-  R_thread R_m2s R_poison R_sec_defs R_depot_defs R_unwind_defs R_asan_defs R_allocate2 RT_state RT_rep
-  RT_frame RT_trans RT_facts0 RT_sep RT_freelift RT_geo0 RT_fkit RT_malstate RT_freestate RT_maltail RT_malart RT_malcore_p RT_malcore_stmt
-  RT_sys_stmt RT_vis RT_malsec_state RT_malsec_front RT_malsec_front2 RT_malsec_rev RT_malsec_pre RT_malsec_B RT_malsec_T
-  RT_malsec_wf RT_malsec_art.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.RT_iface A.D_defs B.R_sizeclass A.R_cache_defs A.R_prim_defs A.R_glue_defs
+  A.R_thread A.R_m2s A.R_poison A.R_sec_defs A.R_depot_defs A.R_unwind_defs A.R_asan_defs A.R_allocate2 A.RT_state A.RT_rep
+  A.RT_frame A.RT_trans A.RT_facts0 A.RT_sep A.RT_freelift A.RT_geo0 A.RT_fkit A.RT_malstate A.RT_freestate A.RT_maltail A.RT_malart A.RT_malcore_p A.RT_malcore_stmt
+  A.RT_sys_stmt A.RT_vis A.RT_malsec_state A.RT_malsec_front A.RT_malsec_front2 A.RT_malsec_rev A.RT_malsec_pre A.RT_malsec_B A.RT_malsec_T
+  A.RT_malsec_wf A.RT_malsec_art.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -1,11 +1,15 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 1 other module in place of removed files with the same code. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes FP.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import ManifestModel ManifestMem printf_facts_c snprintf_c check_round_trip_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Prog Require Import ManifestModel.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import ManifestMem printf_facts_c snprintf_c
+  check_round_trip_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Prog Require Import crt_text crt_ka0 crt_snp crt_whole.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require MemNorm.
 Import ListNotations.
 Open Scope Z_scope.
 

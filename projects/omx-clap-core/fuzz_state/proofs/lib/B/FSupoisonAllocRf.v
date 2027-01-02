@@ -5,8 +5,13 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/AFkn.v, with its module paths and module names changed; 337 of its 2264 lines of code are new or changed and 122 lines of the source are left out. *)
 (* Threads UP through the donor refill walk: lib/A/AFkn.v (Section g: refill_B3U and its leaves) and lib/A/AFkm.v (LEAF_GU over AR_transportG, section a0). *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
-(* The depot_ids_boundG abbreviation follows that lemma's arguments in S0 946ad86dc9f (AFkm: its depot_inv proof no longer uses Hmf and Hmu). *)
-(* Modified by Theorem Labs, 2026-10: the image-B port (fuzz_state.asan-ubsan) of lib/A/FSupoisonAllocRf.v at c78cdbc32e3: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), every statement is over B's tfibsegs (lib/B/YB1v.v); the mmap ecall pc is PC_MMAP_ECALL, by name from lib/B/YB1w.v. *)
+(* The depot_ids_boundG abbreviation follows that lemma's arguments in S0 (AFkm: its depot_inv proof no longer uses Hmf and Hmu). *)
+(* Modified by Theorem Labs, 2026-10: the image-B port (fuzz_state.asan-ubsan) of lib/A/FSupoisonAllocRf.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), every statement is over B's tfibsegs (lib/B/YB1v.v); the mmap ecall pc is PC_MMAP_ECALL, by name from lib/B/YB1w.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the facts that it
+   needs; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -183,7 +188,9 @@ Local Abbreviation high_factsR := (@YFk5.high_factsR _ ly regs0 maxc mf au mu IM
 Local Abbreviation off_T := (@YFk5.off_T _ ly regs0 maxc mf au mu IMG LY Hmf Hmu).
 Local Abbreviation off_C := (@YFk5.off_C _ ly regs0 maxc mf au mu IMG LY Hmf Hmu).
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize; tac
 | apply off_C; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
@@ -973,7 +980,7 @@ clear. intros NC MU MF uq fq a. unfold YFkm.XC, YFkm.W_FEn, W_UW, W_USH, W_FW, W
 repeat first [apply zr_dec | apply or_dec | apply and_dec | apply beq_dec | apply zeq_dec | apply zle_dec | apply zlt_dec].
 Qed.
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* LEAF_GU: lib/B/YFkm.v LEAF_G (:1459) over ARU. AR_transportG is applied at the unpoisoned memories; the frame,    *)
+(* LEAF_GU: lib/B/YFkm.v LEAF_G (:1497) over ARU. AR_transportG is applied at the unpoisoned memories; the frame,    *)
 (* presence and U's own invariants are proved on the real ones. Section a0's hypotheses are YFkm.v:520-559.        *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Section a0.
@@ -1038,10 +1045,10 @@ destruct (FAR.ablock_in_user B ly S _ p nn HARm Hb) as [(c' & Hc' & P1 & P2 & P3
 Qed.
 Lemma shadow_in_ush_granule : forall a, FSP.in_ush UP a = true ->
   exists g, g mod 8 = 0 /\ shadow_addr g = a /\ exists p nn, In (p, nn) (ablocks B ly S) /\ p <= g < p + req_size nn.
-Proof.
+Proof using HARU Hmf Hmu adr csz fadr maxc mu2 sp0.
 intros a E. destruct (FSP.ush_granule B ly S UP a (FSP.ARU_ok tfibsegs B ly S UP W mem0 md0 HARU) E) as (g & p & nn & Hb & G8 & Gs & Gp & Gn).
 pose proof (Z.mul_div_le (req_size nn) 8 ltac:(lia)) as RD.
-exists g. split; [exact G8|]. split; [exact Gs|]. exists p, nn. split; [exact Hb | lia].
+exists g. split; [exact G8|]. split; [exact Gs|]. exists p, nn. split; [exact Hb | (clear - Gp Gn RD; lia)].
 Qed.
 Lemma USH_offU : MU = mu2 -> forall a, W_USH a -> FAR.offU UP a.
 Proof.

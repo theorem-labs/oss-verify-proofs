@@ -2,13 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1p.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_knock's port of its copy of this file (changed Zify, lits). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-YO0i YO0f YO0a YO0c YO0g YO0x YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0a U.Reusable.YO0c U.Reusable.YO0g U.Reusable.YO0x U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK15 YM06 YK0s YK0v.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
@@ -24,7 +26,6 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Section c. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-Context {AM : AllocMode}.
 Lemma bt_ltu a b : 0 <= a < 2 ^ 64 -> 0 <= b < 2 ^ 64 -> branch_taken BC_LTU (Z_to_bv 64 a) (Z_to_bv 64 b) = (a <? b).
 Proof. intros Ha Hb. cbn [branch_taken]. unfold bv_ltu. rewrite !lit64_small by assumption. reflexivity. Qed.
 Lemma bt_geu a b : 0 <= a < 2 ^ 64 -> 0 <= b < 2 ^ 64 -> branch_taken BC_GEU (Z_to_bv 64 a) (Z_to_bv 64 b) = negb (a <? b).
@@ -36,7 +37,6 @@ Proof. intros Ha Hb. cbn [branch_taken]. unfold bv_eqb. rewrite !lit64_small by 
 End c.
 Ltac lits := unfold DEB, SCT, src0_D_debruijn32, src0_D_size_classes in *.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-Context {AM : AllocMode}.
 Section T0.
 Variables (L : layout) (A : astate) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (n : Z).
 Hypothesis PRE : call_pre B (MRx B) L A regs mem md.

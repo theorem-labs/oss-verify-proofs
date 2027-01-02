@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 426 of its 462 lines of code are new or changed and 500 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v, with its module paths and module names changed; 305 of its 381 lines of code are new or changed and 386 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/AllocPack3Cf.v, with its module paths and module names changed; 511 of its 556 lines of code are new or changed and 336 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has three computed lists unfolded last in a comparison of
+   terms. *)
 From Stdlib Require Import ZArith List Bool Lia Arith.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0g YO0s YO0u YO0x YO10 YO0q YO0d YO03 YO0j YO0m YO0n YO0o YO04.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import PlaceCap.
@@ -213,6 +215,8 @@ Definition pk_chk (A : list (list Z)) (B : list Z) : bool :=
 Lemma pk_cert : pk_chk pk_A pk_B = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* The names below are unfolded last when two terms are compared: without this the kernel computes these lists. *)
+Local Strategy 1000 [pk_A pk_B NF].
 Lemma pk_class caps : (forall k, 0 <= k < 49 -> 0 <= znth k caps) ->
   forall c, 0 <= c < 48 -> pk_D * znth c (NF caps) <= pk_lin (pk_row pk_A c) caps + znth c pk_B.
 Proof.

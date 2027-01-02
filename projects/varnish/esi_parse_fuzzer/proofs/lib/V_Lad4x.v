@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -18,7 +20,7 @@ Definition tbl_bom : list mentry :=
   [ ME 0x11091 [Z_to_bv 8 235; Z_to_bv 8 187; Z_to_bv 8 191] 0x30278 0x10af1;
     ME 0 [] 0x30280 0x116b4 ].
 Lemma tbl_bom_wf : mtab_wf tbl_bom.
-Proof. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
+Proof. cbn. OSSVerify.Common.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
 Lemma tbl_bom_strings : forall m, mem_inv rsegs m -> mtab_strings rsegs m tbl_bom.
 Proof. intros m MI. apply mtab_strings_intro; [exact MI | vm_compute; reflexivity]. Qed.
 
@@ -29,7 +31,7 @@ Definition tbl_attr_include : list mentry :=
     ME 0x102d6 [Z_to_bv 8 111; Z_to_bv 8 110; Z_to_bv 8 101; Z_to_bv 8 114; Z_to_bv 8 114; Z_to_bv 8 111; Z_to_bv 8 114; Z_to_bv 8 61] 0x302e0 0x10c2f;
     ME 0 [] 0x302e8 0x116d1 ].
 Lemma tbl_attr_include_wf : mtab_wf tbl_attr_include.
-Proof. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
+Proof. cbn. OSSVerify.Common.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
 Lemma tbl_attr_include_strings : forall m, mem_inv rsegs m -> mtab_strings rsegs m tbl_attr_include.
 Proof. intros m MI. apply mtab_strings_intro; [exact MI | vm_compute; reflexivity]. Qed.
 
@@ -41,7 +43,7 @@ Definition tbl_esi : list mentry :=
     ME 0x110b0 [Z_to_bv 8 99; Z_to_bv 8 111; Z_to_bv 8 109; Z_to_bv 8 109; Z_to_bv 8 101; Z_to_bv 8 110; Z_to_bv 8 116] 0x302d0 0x10c21;
     ME 0 [] 0x302d8 0x1148d ].
 Lemma tbl_esi_wf : mtab_wf tbl_esi.
-Proof. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
+Proof. cbn. OSSVerify.Common.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
 Lemma tbl_esi_strings : forall m, mem_inv rsegs m -> mtab_strings rsegs m tbl_esi.
 Proof. intros m MI. apply mtab_strings_intro; [exact MI | vm_compute; reflexivity]. Qed.
 
@@ -56,7 +58,7 @@ Definition tbl_starttag : list mentry :=
     ME 0x11095 [Z_to_bv 8 33; Z_to_bv 8 91; Z_to_bv 8 67; Z_to_bv 8 68; Z_to_bv 8 65; Z_to_bv 8 84; Z_to_bv 8 65; Z_to_bv 8 91] 0x302b0 0x1059a;
     ME 0 [] 0x302b8 0x10d46 ].
 Lemma tbl_starttag_wf : mtab_wf tbl_starttag.
-Proof. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
+Proof. cbn. OSSVerify.Common.Lib.AndN.rsplit; try lia; try (cbv; intuition discriminate). Qed.
 Lemma tbl_starttag_strings : forall m, mem_inv rsegs m -> mtab_strings rsegs m tbl_starttag.
 Proof. intros m MI. apply mtab_strings_intro; [exact MI | vm_compute; reflexivity]. Qed.
 

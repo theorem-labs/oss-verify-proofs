@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/mbedtls/fuzz_pkcs7/lib/Lib/Asn1Aux.v; 1278 of its 1342 lines of code are new or changed and 385 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/Prog/classify_core.v, with its module paths and module names changed; 100 of its 145 lines of code are new or changed and 1297 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_frame/lib/Prog/crt_m2_bytes.v, with its module paths and module names changed; 37 of its 68 lines of code are new or changed and 114 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* list, byte, register and code facts for the segment crt_m2 of check_round_trip in fuzz_frame.ubsan (0x1333c .. 0x133c4). *)
 (* The facts that U/Prog/crt_m2.v uses: memcmp_model of a list with itself; build_out with a
    cap of the frame length is build_frame; the parts of the frame bytes at buf; the values of
@@ -13,7 +14,7 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Spec Require Import DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import diginet_frame_build_c crt_defs.
 Import ListNotations.

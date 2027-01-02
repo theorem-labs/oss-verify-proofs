@@ -8,13 +8,15 @@
    and their word tails, the snprintf entry in a walk's journal form, the arithmetic of the realignment
    `andi sp,sp,-32` (0x8b930), the two UBSan trap branches (0x8ba50, 0x8ba60), the symbolic entry state with its
    seed, and the recorder-representation lemmas a frame write keeps.
-   TAKEN FROM: lib/A/Prog/arg_i_s0.v and arg_i_s1.v of a working branch 12dc52bfe84 (aj_snprintf_atS,
+   TAKEN FROM: lib/A/Prog/arg_i_s0.v and arg_i_s1.v of a working branch (aj_snprintf_atS,
    ai_fmt_*, ai_dec_*, sp1_facts, land_m32, denot_and_m32, ai_entry); lib/A/Prog/answer_code.v of
-   a working branch 2ba4488ce71 (preg, norm_ssp, nwin_tac, region_kept_hi, region_kept_hi2,
+   a working branch (preg, norm_ssp, nwin_tac, region_kept_hi, region_kept_hi2,
    aview_frame_pt, aval_mem_kept .. rec_repA_kept, ablocks_nodup, FFL, SMP); lib/A/Prog/sup_instance_verb_s6.v and
-   _s8.v of a working branch 2beecf4cd76 (siv_spn_le, siv_cspn_le, siv_verb_first_word,
+   _s8.v of a working branch (siv_spn_le, siv_cspn_le, siv_verb_first_word,
    siv_slice_bytes, the siv_set facts); at B's addresses (fuzz_command.asan-ubsan .symtab, lib/B/Prog/CmdRo.v and
-   lib/B/YF0m.v of a working branch 917ca7ac6b1). *)
+   lib/B/YF0m.v of a working branch). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -28,11 +30,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG0q YG05 YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-CmdSyms CmdList CmdAddr CmdPa CmdPaLib PaLibG PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCallRun PaCall PaArt PaFx.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibG A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaArt B.Prog.PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
@@ -297,7 +299,7 @@ Qed.
 
 Section z.
 Variable B : asyms.
-(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (RECB-NAMED-HYPS.md) *)
+(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (a working note, not in this delivery) *)
 Hypothesis HB : CmdBSyms B.
 (* the statement's bridge from the listing's object atoms to the image's addresses (lib/B/Prog/CmdObj.v:39-40) *)
 Hypothesis VOBJS : cmd_val_objs.
@@ -678,7 +680,7 @@ repeat (destruct Hin as [<- | Hin]; [cbn [YP09.r_base YP09.r_wlo YP09.r_whi base
 destruct Hin.
 
 (* --- the symbolic state across a call that returns at another FP state (the snprintf wrapper, answer): the
-   kit's PaFx.st_ok_pi_restrict_xfx moves it to the returned FP state (PASS4-REFIT.md A.5, "in place") ---------- *)
+   kit's PaFx.st_ok_pi_restrict_xfx moves it to the returned FP state (a working note, not in this delivery, A.5, "in place") ---------- *)
 Ltac sivb_move_fx HS fxo fxn :=
   let T := type of HS in
   let T1 := eval pattern fxo in T in

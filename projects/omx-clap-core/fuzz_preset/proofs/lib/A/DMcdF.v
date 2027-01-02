@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdF.v (commit 67deba317dfb, blob 2b8b4fe2d652) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 7 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMcdF.v (blob 2b8b4fe2d652) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 7 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: tauto gets no hypothesis where it needs none. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -1110,7 +1112,8 @@ pose (WG1b := fun a => ((sp0 - 240 - RSTACK <=? a) && (a <? sp0)) || ((RGv + 24 
   ((AFk5.FAv ly c + rg_mapped_fa (reg X c) <=? a) && (a <? AFk5.FAv ly c + rg_mapped_fa (reg X c) + kUserMapSize)) ||
   ((AFk5.SHBv + (AFk5.FAv ly c + rg_mapped_fa (reg X c)) / 8 <=? a) && (a <? AFk5.SHBv + (AFk5.FAv ly c + rg_mapped_fa (reg X c)) / 8 + 32768))).
 assert (WG1b_spec : forall a, WG1b a = true <-> WG1 a).
-{ intros a. unfold WG1b, WG1, AFkn.RANGE, AFkn.SHR. rewrite !Bool.orb_true_iff, !Bool.andb_true_iff, !Z.leb_le, !Z.ltb_lt. tauto. }
+{ intros a. unfold WG1b, WG1, AFkn.RANGE, AFkn.SHR. rewrite !Bool.orb_true_iff, !Bool.andb_true_iff, !Z.leb_le,
+!Z.ltb_lt. clear; tauto. }
 
 pose proof Hfr as Hfr'. unfold FGcN.XG, AFk5.WINR0, AFk5.W_FSH in Hfr'. rewrite SP9, ?ERG, ?EPr in Hfr'.
 

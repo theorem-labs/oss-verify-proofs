@@ -18,7 +18,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Export FSupoisonRea
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B Require Import FSH_ReallocModel.
 Local Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSRM := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.B.FSH_ReallocModel.

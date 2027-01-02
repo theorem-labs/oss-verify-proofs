@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: the gaps between the accesses come from the one fact about their base addresses *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require Import FseNCount HufPure_HufX1.
@@ -14,10 +15,14 @@ From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require Import STree AsanCtrl
 From OSSVerify.Proofs.zstd.huf_decompress.lib.LibA Require Import ExecF Shadow StepF.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import BImg AF_huf_w4s3b AF_huf_w4s33z.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import RunDraw Stdio_pure.
+From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_w4q.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.
 Set Warnings "-notation-for-abbreviation".
 Set Ltac Backtrace. Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac kx_disj_apart ::= w4q_disj.
+Local Ltac kx_log_z zv ::= w4q_log zv.
+Local Ltac w4uz ::= w4q_uz.
 Notation amem := (word -> option byte).
 
 Section CANSEC1. Context {rc : runConstT}.
@@ -83,13 +88,7 @@ Proof.
       [(S, len); (DT + 4, 2 * 2^tl)] [(SP + -480, 480); (DST, dcap); (S, len); (DT + 4, 2 * 2^tl)] [(S, len); (DT + 4, 2 * 2^tl); (DST, dcap)].
   all: try w4br.
   all: try w4word4.
-  all: try w4shd.
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 8)) /\ _ =>
-      apply (w4_shd8 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 4)) /\ _ =>
-      apply (w4_shd4 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 1)) /\ _ =>
-      apply (w4_shd_ap E X B O k); [ first [ w4xbw | w4xbt tl ] | lia | lia | w4uz | w4uz | w4apz ] end).
+  all: try w4q_shd tl.
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_regs;
       replace (Z_to_bv 64 (- tl + 64)) with (Z_to_bv 64 (64 - tl)) by (f_equal; lia);
       replace (Z_to_bv 64 (- DT + -5)) with (Z_to_bv 64 (- DT - 5)) by (f_equal; lia);
@@ -98,9 +97,6 @@ Proof.
       replace (Z_to_bv 64 (-1)) with (Z_to_bv 64 18446744073709551615) by (apply bv_eq; vm_compute; reflexivity) end).
   all: try (lazymatch goal with |- evtF _ _ _ _ =>
       repeat match goal with H : bytes_at _ _ _ _ |- _ => kx_frame H | H : rw_cells _ _ ?A _ |- _ => lazymatch A with _ + -184 => fail | _ => kx_frame H end end end).
-  all: try (lazymatch goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- evtF _ _ _ _ =>
-      repeat match goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- _ =>
-        let H' := fresh "APS" in pose proof HA as H'; unfold KXGoM.apart in H'; revert HA end; intros end).
   all: try (lazymatch goal with HD : rw_cells _ _ (_ + -184) _ |- evtF _ _ _ _ => kx_cells_split HD; w4_cells_post end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => w4_ptr_fix S off b end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_mem_free end).
@@ -114,13 +110,10 @@ Proof.
   all: try (lazymatch goal with |- 0 <= _ < 2 ^ 64 => w4_rng_all; lia | |- 0 <= _ <= 64 => w4_rng_all; lia end).
   all: try (lazymatch goal with |- 0 <= _ < _ => fail | |- 0 <= _ <= _ => fail | _ => eassumption end).
   all: try (lazymatch goal with |- Z.of_nat (length (replay _ _ _ _)) = _ => rewrite replay_length; assumption end).
-  all: try (lazymatch goal with |- _ \/ _ => unfold KXGoM.apart in *; cbn [cells_size csize length] in *; rewrite ?length_map in *; lia end).
+  all: try w4q_or.
   all: try (lazymatch goal with |- wmono _ _ _ => apply kx_wmono_log, wmono_refl end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- unpoisoned ?m' ?lo ?hi =>
-      apply (unpoisoned_munch W m m' lo hi); [assumption | exact MW |
-        cbn [disjoint_from]; unfold shad, ASHOFF; rewrite ?Z.shiftr_div_pow2 by lia; unfold KXGoM.apart in *; lia] end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- ztab_fact _ ?m' ?A ?N _ _ =>
-      apply (w4_ztab_munch m m' W A N); [assumption | exact MW | cbn [disjoint_from]; unfold KXGoM.apart in *; lia | lia | lia] end).
+  all: try w4q_unp.
+  all: try w4q_ztab.
 Qed.
 
 Lemma w4s33_l3s1 : forall (Q : machine_state -> Prop) (RNG : footprint) (mm : amem) (F : bvmap 5 word) (fc : bv 32)
@@ -187,13 +180,7 @@ Proof.
   all: try w4br_bsum.
   all: try w4br.
   all: try w4word4.
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 8)) /\ _ =>
-      apply (w4_shd8 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 4)) /\ _ =>
-      apply (w4_shd4 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 1)) /\ _ =>
-      apply (w4_shd_ap E X B O k); [ first [ w4xbw | w4xbt tl ] | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try w4shd.
+  all: try w4q_shd tl.
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_regs;
       try replace (Z_to_bv 64 (- tl + 64)) with (Z_to_bv 64 (64 - tl)) by (f_equal; lia);
       try replace (Z_to_bv 64 (- DT + -5)) with (Z_to_bv 64 (- DT - 5)) by (f_equal; lia);
@@ -203,9 +190,6 @@ Proof.
       try replace (Z_to_bv 64 (-1)) with (Z_to_bv 64 18446744073709551615) by (apply bv_eq; vm_compute; reflexivity) end).
   all: try (lazymatch goal with |- evtF _ _ _ _ =>
       repeat match goal with H : bytes_at _ _ _ _ |- _ => kx_frame H | H : rw_cells _ _ ?A _ |- _ => lazymatch A with _ + -184 => fail | _ => kx_frame H end end end).
-  all: try (lazymatch goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- evtF _ _ _ _ =>
-      repeat match goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- _ =>
-        let H' := fresh "APS" in pose proof HA as H'; unfold KXGoM.apart in H'; revert HA end; intros end).
   all: try (lazymatch goal with HD : rw_cells _ _ (_ + -184) _ |- evtF _ _ _ _ => kx_cells_split HD; w4_cells_post end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => w4_ptr_fix S off b end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_mem_free end).
@@ -221,13 +205,10 @@ Proof.
   all: try (lazymatch goal with |- 0 <= _ < 2 ^ 64 => w4_rng_all; lia | |- 0 <= _ <= 64 => w4_rng_all; lia end).
   all: try (lazymatch goal with |- 0 <= _ < _ => fail | |- 0 <= _ <= _ => fail | _ => eassumption end).
   all: try (lazymatch goal with |- Z.of_nat (length (replay _ _ _ _)) = _ => rewrite replay_length; assumption end).
-  all: try (lazymatch goal with |- _ \/ _ => unfold KXGoM.apart in *; cbn [cells_size csize length] in *; rewrite ?length_map in *; lia end).
+  all: try w4q_or.
   all: try (lazymatch goal with |- wmono _ _ _ => apply kx_wmono_log, wmono_refl end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- unpoisoned ?m' ?lo ?hi =>
-      apply (unpoisoned_munch W m m' lo hi); [assumption | exact MW |
-        cbn [disjoint_from]; unfold shad, ASHOFF; rewrite ?Z.shiftr_div_pow2 by lia; unfold KXGoM.apart in *; lia] end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- ztab_fact _ ?m' ?A ?N _ _ =>
-      apply (w4_ztab_munch m m' W A N); [assumption | exact MW | cbn [disjoint_from]; unfold KXGoM.apart in *; lia | lia | lia] end).
+  all: try w4q_unp.
+  all: try w4q_ztab.
 Qed.
 
 Lemma w4s33_l3s2 : forall (Q : machine_state -> Prop) (RNG : footprint) (mm : amem) (F : bvmap 5 word) (fc : bv 32)
@@ -294,13 +275,7 @@ Proof.
   all: try w4br_bsum.
   all: try w4br.
   all: try w4word4.
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 8)) /\ _ =>
-      apply (w4_shd8 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 4)) /\ _ =>
-      apply (w4_shd4 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 1)) /\ _ =>
-      apply (w4_shd_ap E X B O k); [ first [ w4xbw | w4xbt tl ] | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try w4shd.
+  all: try w4q_shd tl.
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_regs;
       try replace (Z_to_bv 64 (- tl + 64)) with (Z_to_bv 64 (64 - tl)) by (f_equal; lia);
       try replace (Z_to_bv 64 (- DT + -5)) with (Z_to_bv 64 (- DT - 5)) by (f_equal; lia);
@@ -310,9 +285,6 @@ Proof.
       try replace (Z_to_bv 64 (-1)) with (Z_to_bv 64 18446744073709551615) by (apply bv_eq; vm_compute; reflexivity) end).
   all: try (lazymatch goal with |- evtF _ _ _ _ =>
       repeat match goal with H : bytes_at _ _ _ _ |- _ => kx_frame H | H : rw_cells _ _ ?A _ |- _ => lazymatch A with _ + -184 => fail | _ => kx_frame H end end end).
-  all: try (lazymatch goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- evtF _ _ _ _ =>
-      repeat match goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- _ =>
-        let H' := fresh "APS" in pose proof HA as H'; unfold KXGoM.apart in H'; revert HA end; intros end).
   all: try (lazymatch goal with HD : rw_cells _ _ (_ + -184) _ |- evtF _ _ _ _ => kx_cells_split HD; w4_cells_post end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => w4_ptr_fix S off b end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_mem_free end).
@@ -328,13 +300,10 @@ Proof.
   all: try (lazymatch goal with |- 0 <= _ < 2 ^ 64 => w4_rng_all; lia | |- 0 <= _ <= 64 => w4_rng_all; lia end).
   all: try (lazymatch goal with |- 0 <= _ < _ => fail | |- 0 <= _ <= _ => fail | _ => eassumption end).
   all: try (lazymatch goal with |- Z.of_nat (length (replay _ _ _ _)) = _ => rewrite replay_length; assumption end).
-  all: try (lazymatch goal with |- _ \/ _ => unfold KXGoM.apart in *; cbn [cells_size csize length] in *; rewrite ?length_map in *; lia end).
+  all: try w4q_or.
   all: try (lazymatch goal with |- wmono _ _ _ => apply kx_wmono_log, wmono_refl end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- unpoisoned ?m' ?lo ?hi =>
-      apply (unpoisoned_munch W m m' lo hi); [assumption | exact MW |
-        cbn [disjoint_from]; unfold shad, ASHOFF; rewrite ?Z.shiftr_div_pow2 by lia; unfold KXGoM.apart in *; lia] end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- ztab_fact _ ?m' ?A ?N _ _ =>
-      apply (w4_ztab_munch m m' W A N); [assumption | exact MW | cbn [disjoint_from]; unfold KXGoM.apart in *; lia | lia | lia] end).
+  all: try w4q_unp.
+  all: try w4q_ztab.
 Qed.
 
 Lemma w4s33_l3s3 : forall (Q : machine_state -> Prop) (RNG : footprint) (mm : amem) (F : bvmap 5 word) (fc : bv 32)
@@ -401,13 +370,7 @@ Proof.
   all: try w4br_bsum.
   all: try w4br.
   all: try w4word4.
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 8)) /\ _ =>
-      apply (w4_shd8 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 4)) /\ _ =>
-      apply (w4_shd4 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 1)) /\ _ =>
-      apply (w4_shd_ap E X B O k); [ first [ w4xbw | w4xbt tl ] | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try w4shd.
+  all: try w4q_shd tl.
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_regs;
       try replace (Z_to_bv 64 (- tl + 64)) with (Z_to_bv 64 (64 - tl)) by (f_equal; lia);
       try replace (Z_to_bv 64 (- DT + -5)) with (Z_to_bv 64 (- DT - 5)) by (f_equal; lia);
@@ -417,9 +380,6 @@ Proof.
       try replace (Z_to_bv 64 (-1)) with (Z_to_bv 64 18446744073709551615) by (apply bv_eq; vm_compute; reflexivity) end).
   all: try (lazymatch goal with |- evtF _ _ _ _ =>
       repeat match goal with H : bytes_at _ _ _ _ |- _ => kx_frame H | H : rw_cells _ _ ?A _ |- _ => lazymatch A with _ + -184 => fail | _ => kx_frame H end end end).
-  all: try (lazymatch goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- evtF _ _ _ _ =>
-      repeat match goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- _ =>
-        let H' := fresh "APS" in pose proof HA as H'; unfold KXGoM.apart in H'; revert HA end; intros end).
   all: try (lazymatch goal with HD : rw_cells _ _ (_ + -184) _ |- evtF _ _ _ _ => kx_cells_split HD; w4_cells_post end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => w4_ptr_fix S off b end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_mem_free end).
@@ -435,13 +395,10 @@ Proof.
   all: try (lazymatch goal with |- 0 <= _ < 2 ^ 64 => w4_rng_all; lia | |- 0 <= _ <= 64 => w4_rng_all; lia end).
   all: try (lazymatch goal with |- 0 <= _ < _ => fail | |- 0 <= _ <= _ => fail | _ => eassumption end).
   all: try (lazymatch goal with |- Z.of_nat (length (replay _ _ _ _)) = _ => rewrite replay_length; assumption end).
-  all: try (lazymatch goal with |- _ \/ _ => unfold KXGoM.apart in *; cbn [cells_size csize length] in *; rewrite ?length_map in *; lia end).
+  all: try w4q_or.
   all: try (lazymatch goal with |- wmono _ _ _ => apply kx_wmono_log, wmono_refl end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- unpoisoned ?m' ?lo ?hi =>
-      apply (unpoisoned_munch W m m' lo hi); [assumption | exact MW |
-        cbn [disjoint_from]; unfold shad, ASHOFF; rewrite ?Z.shiftr_div_pow2 by lia; unfold KXGoM.apart in *; lia] end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- ztab_fact _ ?m' ?A ?N _ _ =>
-      apply (w4_ztab_munch m m' W A N); [assumption | exact MW | cbn [disjoint_from]; unfold KXGoM.apart in *; lia | lia | lia] end).
+  all: try w4q_unp.
+  all: try w4q_ztab.
 Qed.
 
 Lemma w4s33_l3s4 : forall (Q : machine_state -> Prop) (RNG : footprint) (mm : amem) (F : bvmap 5 word) (fc : bv 32)
@@ -508,13 +465,7 @@ Proof.
   all: try w4br_bsum.
   all: try w4br.
   all: try w4word4.
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 8)) /\ _ =>
-      apply (w4_shd8 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 4)) /\ _ =>
-      apply (w4_shd4 E X B O k); [ w4xbw | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try (lazymatch goal with |- flat ?E (SA (EAlu ALU_SRL ?X (ELit 3)) ?O) _ /\ flat ?E (SA ?B ?k) (elenZ _ (ELit 1)) /\ _ =>
-      apply (w4_shd_ap E X B O k); [ first [ w4xbw | w4xbt tl ] | lia | lia | w4uz | w4uz | w4apz ] end).
-  all: try w4shd.
+  all: try w4q_shd tl.
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_regs;
       try replace (Z_to_bv 64 (- tl + 64)) with (Z_to_bv 64 (64 - tl)) by (f_equal; lia);
       try replace (Z_to_bv 64 (- DT + -5)) with (Z_to_bv 64 (- DT - 5)) by (f_equal; lia);
@@ -524,9 +475,6 @@ Proof.
       try replace (Z_to_bv 64 (-1)) with (Z_to_bv 64 18446744073709551615) by (apply bv_eq; vm_compute; reflexivity) end).
   all: try (lazymatch goal with |- evtF _ _ _ _ =>
       repeat match goal with H : bytes_at _ _ _ _ |- _ => kx_frame H | H : rw_cells _ _ ?A _ |- _ => lazymatch A with _ + -184 => fail | _ => kx_frame H end end end).
-  all: try (lazymatch goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- evtF _ _ _ _ =>
-      repeat match goal with HA : KXGoM.apart _ _ (_ + -480) 480 |- _ =>
-        let H' := fresh "APS" in pose proof HA as H'; unfold KXGoM.apart in H'; revert HA end; intros end).
   all: try (lazymatch goal with HD : rw_cells _ _ (_ + -184) _ |- evtF _ _ _ _ => kx_cells_split HD; w4_cells_post end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => w4_ptr_fix S off b end).
   all: try (lazymatch goal with |- evtF _ _ _ _ => kx_post_mem_free end).
@@ -542,13 +490,10 @@ Proof.
   all: try (lazymatch goal with |- 0 <= _ < 2 ^ 64 => w4_rng_all; lia | |- 0 <= _ <= 64 => w4_rng_all; lia end).
   all: try (lazymatch goal with |- 0 <= _ < _ => fail | |- 0 <= _ <= _ => fail | _ => eassumption end).
   all: try (lazymatch goal with |- Z.of_nat (length (replay _ _ _ _)) = _ => rewrite replay_length; assumption end).
-  all: try (lazymatch goal with |- _ \/ _ => unfold KXGoM.apart in *; cbn [cells_size csize length] in *; rewrite ?length_map in *; lia end).
+  all: try w4q_or.
   all: try (lazymatch goal with |- wmono _ _ _ => apply kx_wmono_log, wmono_refl end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- unpoisoned ?m' ?lo ?hi =>
-      apply (unpoisoned_munch W m m' lo hi); [assumption | exact MW |
-        cbn [disjoint_from]; unfold shad, ASHOFF; rewrite ?Z.shiftr_div_pow2 by lia; unfold KXGoM.apart in *; lia] end).
-  all: try (lazymatch goal with MW : munch ?W ?m ?m' |- ztab_fact _ ?m' ?A ?N _ _ =>
-      apply (w4_ztab_munch m m' W A N); [assumption | exact MW | cbn [disjoint_from]; unfold KXGoM.apart in *; lia | lia | lia] end).
+  all: try w4q_unp.
+  all: try w4q_ztab.
 Qed.
 
 End CANSEC1.

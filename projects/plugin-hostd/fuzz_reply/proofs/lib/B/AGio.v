@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Taken by path from a working branch 5ca1fbe20ff9 (the HNW weakening `NMAXW + 4 * 4096 <= 2 ^ 30`), before c5 installs it. *)
+(* Taken by path from a working branch (the HNW weakening `NMAXW + 4 * 4096 <= 2 ^ 30`), before c5 installs it. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGio.v (commit fec7cbb6287c, round-2 layer (P'' re-take, sweep parts 1-6); file sha256 bfc907e3c028) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGio.v (round-2 layer (P'' re-take, sweep parts 1-6); file sha256 bfc907e3c028) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 1 image addresses moved by code-verified function pairs (2 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The SECONDARY arm of the frame-generic Allocate contract (AllocG.alloc_leaf), over the interfaces AGif0n.AIface
    and AGif4.AIfaceS: the case 64513 <= n < nmax, where the per-class cache cannot serve the request and the
    allocator asks the kernel for an anonymous map (LargeMmapAllocator::Allocate).
@@ -34,7 +36,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YE3d YFhy AGhy AGi9 AGid AGie AGif.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGjh AGji AGjm AGjw AGjx AGjy AGk0.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YFi3 AllocG AllocGtop AGif0reply AGif0n AGif2 AGif4 AGik.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.YFi3 B.AllocG B.AllocGtop B.AGif0reply B.AGif0n A.AGif2 B.AGif4 B.AGik.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YA00.
 Import ListNotations.
@@ -75,7 +77,7 @@ Hypothesis HNOB : NMAXW + 4 * 4096 <= NOBW.
 Hypothesis HROOM : 2 * (NMAXW + 4 * 4096) + (NMAXW + 4 * 4096) / 8 + 8192 + 2 ^ 19 <= ROOMW.
 Hypothesis IFS : AGif4.AIfaceSw B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag NMAXW NOBW ROOMW.
 Hypothesis TS : TfibSyms B.
-(* Every instantiation keeps Allocate's size-too-big branch off (AllocG.v:20). *)
+(* Every instantiation keeps Allocate's size-too-big branch off (AllocG.v:21). *)
 Hypothesis Hnmax : nmax <= NMAXW.
 (* The call site's can_fill argument: 1 for malloc / realloc, 0 for calloc (AllocG's [cf]). *)
 Variable cf : Z.
@@ -246,7 +248,7 @@ Variables (mtag stag : Z).
 Hypothesis IF : AGif0n.AIface B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis IFS : AGif4.AIfaceS B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag.
 Hypothesis TS : TfibSyms B.
-(* Every instantiation keeps Allocate's size-too-big branch off (AllocG.v:20). *)
+(* Every instantiation keeps Allocate's size-too-big branch off (AllocG.v:21). *)
 Hypothesis Hnmax : nmax <= MALLOC_MAX.
 (* The call site's can_fill argument: 1 for malloc / realloc, 0 for calloc (AllocG's [cf]). *)
 Variable cf : Z.

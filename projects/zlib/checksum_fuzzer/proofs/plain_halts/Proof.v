@@ -1,10 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
-(** Exact original zlib halting statement, from the actual complete fuzzer and driver certificates. *)
+(** [Statements.plain_halts], from [ck/Inst]: the top of [ck/Tops] for this statement, applied to the walk
+    statements it reads. *)
 From OSSVerify.zlib.checksum_fuzzer Require Statements.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Import ZValidChecksum.
-From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.Checksum Require Import DriverValid.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ck Require Inst.
+
 Theorem plain_halts_holds : Statements.plain_halts.
-Proof.
-  apply plain_halts_from_valid_checksum.
-  intros rc fx. apply checksum_valid_contract.
-Qed.
+Proof. exact OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ck.Inst.plain_halts_holds. Qed.

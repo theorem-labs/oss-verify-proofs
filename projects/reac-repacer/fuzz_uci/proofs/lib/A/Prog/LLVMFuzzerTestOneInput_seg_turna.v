@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the first half of a turn of the image-A walk of reac-repacer/fuzz_uci's LLVMFuzzerTestOneInput, in the form of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_seg_early.v (input bytes as regions added after the branch that guards them, each shadow check closed by the token rule against the input block, the kept bytes of each run) and LLVMFuzzerTestOneInput_seg_entry.v (the seat and the closing lemma): fuzz_uci.asan's byte loop of cur, its length byte and the slice length. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: one comment stands at another place. *)
 (* LLVMFuzzerTestOneInput_seg_turna: u_turn_a_ok : u_turn_a_stmt (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v).
 
    The run, by the Pa engine from the head of turn i (+0xa8) to +0x130, generic in i (the run reads no turn register):
@@ -36,6 +39,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import LLVMFuzzerTestOneInput_cg
   LLVMFuzzerTestOneInput_segs LLVMFuzzerTestOneInput_seg_lib.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
@@ -153,6 +157,8 @@ cbn [option_map]. f_equal. rewrite Z_to_bv_unsigned. unfold bv_wrap, YO0f.le_byt
 cbn [Z.of_nat Z.mul Pos.mul]. rewrite Z.shiftr_0_r. rewrite !Z.mod_small; change (2 ^ 8) with 256 in *; lia.
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The closing of a path at +0x130: the final symbolic state of the run, with the registers it leaves (s3 = len,
    s8 = off + kk, the others as at +0xa8) and the four stored bytes of cur, is u_st_pre. *)
 Lemma ta_close : forall (B : asyms) (MT : ameter_ops) (XL : Z -> Z) ly S (W0 : world SEGS) regs mem md p n pl M
@@ -414,6 +420,8 @@ Local Ltac ta_past FIN RUN RUNTO BR HS HJ SHOK KR U2 LAWS Hinb E22 E32 p n off E
     ta_fin FIN HJ KR HS E33 E34 E35 E36 E37 ltac:(ta_s3_get HS; reflexivity) ].
 
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem u_turn_a_ok : u_turn_a_stmt B MT XL RLO RHI.
 Proof.
 intros HP cx i W' c' Hi HB HOH.

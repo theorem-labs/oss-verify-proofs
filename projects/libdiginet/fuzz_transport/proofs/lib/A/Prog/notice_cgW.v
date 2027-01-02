@@ -27,7 +27,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import Transp
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import notice_seg_lib notice_seg_disp.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require
   notice_seg_desk notice_seg_state notice_seg_data notice_seg_acked notice_seg_lost notice_seg_foreign.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 
 Section notice_w. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.

@@ -1,8 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjb.v at 25e3d17bdb50 into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises and case splits on st_depot, the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the layout relation layout_grow with the lemma layout_gle_refl, the StackDepot Put stated through AD3j, DPOST over the layout, world and model after the Put, depot_ok_post / depot_ok_mapped and the depot zone as KnBlockExt.DZONE_at; fuzz_knock derived its lib/AU/YFjb.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build; the parts of this file taken from fuzz_grant come from proofs/libreac/fuzz_grant/lib/B/YFjb.v at 4f87de75d67, which was copied from proofs/cgif/cgif_file_fuzzer/lib/YFjb.v (that path at 25e3d17bdb50; donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan+UBSan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFjb.v at 88154566652a (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the definitions CZONE and abs_cell_ok, the tactics zlia, numconst, off_by and addr_tac, and the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/B/YFjb.v at 4f87de75d67. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjb.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises and case splits on st_depot, the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the layout relation layout_grow with the lemma layout_gle_refl, the StackDepot Put stated through AD3j, DPOST over the layout, world and model after the Put, depot_ok_post / depot_ok_mapped and the depot zone as KnBlockExt.DZONE_at; fuzz_knock derived its lib/AU/YFjb.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build; the parts of this file taken from fuzz_grant come from proofs/libreac/fuzz_grant/lib/B/YFjb.v, which was copied from proofs/cgif/cgif_file_fuzzer/lib/YFjb.v (that path; donor image sha256 1c29845fe605), with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan+UBSan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFjb.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the definitions CZONE and abs_cell_ok, the tactics zlia, numconst, off_by and addr_tac, and the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/B/YFjb.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; two sentences of the form `pose proof .. as _` keep the arguments of lemmas as they were; the six
+   cases are proved together, and each goal gets only the few facts that it needs; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: removed, because the lemmas have a `Proof using` list: 2 switches back to the
+   usual lia and 2 steps `pose proof .. as _`; 1 line number in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -309,6 +316,8 @@ apply andb_prop in Hc as [Hz Hc]. apply Z.leb_le in Hz.
 apply Bool.orb_prop in Hc. unfold CZONE. destruct Hc as [Hc|Hc]; [apply Z.leb_le in Hc; zlia|].
 apply andb_prop in Hc as [H1 H2]. apply Z.leb_le in H1. apply Z.leb_le in H2. zlia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma CZONE_untouched : forall odd a, CZONE a ->
 0 <= a < 2 ^ 64 /\ ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + NPv) /\ ~ (SUv <= a < SUv + N8D / 8) /\
 ~ (sp0 - 2272 - DEP_STK <= a < sp0 - 2272) /\ ~ (fst (nb_ext ly) <= a < fst (nb_ext ly) + snd (nb_ext ly)) /\ ~ (fst (sb_ext ly) <= a < fst (sb_ext ly) + snd (sb_ext ly)).
@@ -326,13 +335,24 @@ pose proof (zone3_apart_img _ _ a F7) as CI. pose proof (zone3_apart_hsh _ _ a F
 pose proof (zone3_apart_img _ _ a NBhi) as NI. pose proof (zone3_apart_hsh _ _ a NBhi) as NH.
 pose proof (zone3_apart_img _ _ a SBhi) as BI. pose proof (zone3_apart_hsh _ _ a SBhi) as BH.
 unfold CZONE, WIN, WINT, PBW, TFIB_TSD in *. numconst. unfold T, sp0 in *.
-destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]].
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. repeat split; zlia.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI. repeat split; zlia.
-- clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH. repeat split; zlia.
-- clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH. repeat split; zlia.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. repeat split; zlia.
-- clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH. repeat split; zlia.
+destruct DR as (D1 & _ & _ & _ & _ & D6 & D7 & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & D21 & D22
+& D23 & _).
+assert (Ub : Kv + 16 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR F4 F5; lia).
+destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]];
+[ clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI
+| clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH
+| clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH ];
+repeat split; try (intros [X|[[X|[X|[X|X]]]|[[X|X]|[_ X]]]]; revert X);
+(* each goal needs the place of a and one more fact: a range, or that two blocks lie apart *)
+first [ clear - Ha S1 T7 D1 Ub RZN D6 D23; lia
+| match goal with H : _ \/ _ |- _ => clear - Ha H S1 S3 D9 D10 D11 D12 D13 D14 Pb Ub RZN; lia end
+| match goal with H : _ -> ~ _ |- _ => clear - Ha H D6 D7 D9 D10 D11 D12 D13 D14 D21 D23; lia end
+| match goal with H : 4096 <= _ /\ _ |- _ => clear - Ha H CR D6 D7 D21 D23; lia end
+| zlia ].
 Qed.
 Lemma cell_holds_agree : forall (rd rd' : reader) c,
 (forall k, 0 <= k < Z.max 1 (Z.of_nat (c_w c)) -> rd' (aeval B ly (c_at c) + k) = rd (aeval B ly (c_at c) + k)) ->
@@ -425,8 +445,8 @@ bv_unsigned (getr regs 2) = sp0 - 2272 ->
 (forall i, (i < length tr)%nat -> val_mem tfibsegs (mrestrict (w_H W) mem) (sp0 - IFRAME + 16 + 8 * Z.of_nat i) 8 (nth i tr 0)) ->
 (forall a, sp0 - ASTACK <= a < sp0 -> apresent (w_H W) mem a) ->
 (forall x : word, ~ WIN false (bv_unsigned x) -> mem x = mem0 x) ->
-(* INTERIM: discharged from AR by YFix.first_put_pre_of_AR (YFix.v:750); it must not
-   reach YF0w's final statement (tfib_amalloc_realizes, YF0w.v:46). Amendment 9 changes depot_first_put_pre's body only, not this text. *)
+(* INTERIM: discharged from AR by YFix.first_put_pre_of_AR (YFix.v:770); it must not
+   reach YF0w's final statement (tfib_amalloc_realizes, YF0w.v:47). Amendment 9 changes depot_first_put_pre's body only, not this text. *)
 (st_depot S = [] -> depot_first_put_pre depot_ok B W ly S mem md tr) ->
 SRr tfibsegs W (mkCfg (mkst regs (Z_to_bv 64 A_StackDepotPut) mem (seg_rom tfibsegs)) md)
 (fun W' c' => exists ly' md', put_effect layout_grow ly W md ly' W' md' /\ layout_ok ly' /\ img_cover ly' /\

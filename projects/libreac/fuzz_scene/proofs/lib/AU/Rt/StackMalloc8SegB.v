@@ -12,7 +12,7 @@
    keeps every name, so no statement and no proof step changes. The loop moves from asan 0x3f4a8 to asan-ubsan
    0x3f4d4 (PC_SM8_LOOP of lib/AU/Rt/StackMalloc8Tbl.v), and the seven loop words were RE-DECODED on the pinned
    asan-ubsan image (`rvdis-au.py 0x3f4d4 7`): 00f678b3, 011706b3, 0006c283, 04028063, fff5051b, 00160613,
-   fe0514e3 — byte for byte the asan words, as AU-TWIN.md's whole-function decode predicts (no pc-relative
+   fe0514e3 — byte for byte the asan words, as a working note's whole-function decode, not in this delivery, predicts (no pc-relative
    operand in this stretch). The fetch lemmas below check each of them against the asan-ubsan image.
    The all-busy exit (the fall-through after `bnez a0`) is not walked: the premise
    `apath (stack_malloc CID8 S) [] (PFake CID8 pos, S')` makes fs_probe return Some, and the loop lemma follows

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import BnBase BnModel.
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.CtB Require Import Layout RT_iface.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac.
-From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import AsKit AsLoop.
+From OSSVerify.Proofs.openssl.ct.lib Require Import BnAsan.AsKit BnAsan.AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitB Require Import LibKitA ARun BnHeapA BnRepDefs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

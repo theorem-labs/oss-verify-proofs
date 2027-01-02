@@ -98,27 +98,60 @@ rebuild:
 - reac-pw-bin.tar.zst and the source assets packed by tools/enroll/assets.py from those files; every member of reac-pw-src.tar.zst
   is a git blob of an upstream tree its MANIFEST names
 proofs:
-  origin: written in this repository by Theorem Labs with AI coding agents. 2204 of its 2783 Rocq files carry Anthropic's licence
-    header; they were made from the proof files of libreac/fuzz_knock, libreac/fuzz_ctrl, libreac/fuzz_identity, omx-clap-core/fuzz_state
+  origin: written in this repository by Theorem Labs with AI coding agents. Its Rocq files that carry Anthropic's licence header
+    were made from the proof files of libreac/fuzz_knock, libreac/fuzz_ctrl, libreac/fuzz_identity, omx-clap-core/fuzz_state
     and jsoncons/fuzz_json_cursor in this repository, with their addresses moved to this fuzz target's binaries and their module
     paths renamed. The libreac files were made, directly or through another fuzz target's copy, from the proof files of cgif/cgif_file_fuzzer,
     zlib/checksum_fuzzer and varnish/esi_parse_fuzzer in this repository; those files and the Anthropic-licensed files of omx-clap-core/fuzz_state
     and jsoncons/fuzz_json_cursor came from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21 (sha256
     4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a)
-  licence: Apache-2.0 OR MIT for the 2200 Rocq files of this folder that carry that tag, each with Anthropic's copyright line;
-    MIT, the repository's licence (LICENSE), for the 4 tagged MIT; the other 579 carry no licence line
+  licence: Apache-2.0 OR MIT for the Rocq files of this folder that carry that tag, each with Anthropic's copyright line;
+    MIT, the repository's licence (LICENSE), for those tagged MIT; the other Rocq files carry no licence line
   texts:
   - LICENSES/anthropic-proofs-LICENSE
   - LICENSES/anthropic-proofs-LICENSE-MIT
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
-  modified: 'each file carries the licence lines of its source, including its source''s lines saying how it was changed; the
+  modified: 'each file, except the ones whose only sentence loads a file of the shared proof library `common/`,
+    carries the licence lines of its source, including its source''s lines saying how it was changed; the
     files that took their licence lines in this repository carry a line for each source saying how they were made from it. The
     licence lines of 820 of its files were written in this repository in 2026-11, by the licence change of the release series:
     an SPDX tag, and Anthropic''s copyright line above the tag where the file carries Anthropic''s text. In 2026-11, 405 more
     of its files took the licence lines of the Anthropic-licensed file each was made from, in this fuzz target or another (docs/adding-a-proof.md,
     requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file and says how the file was changed
     from it'
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
+    bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/), cjson/cjson_read_fuzzer
+    (projects/cjson/cjson_read_fuzzer/proofs/), glaze/binary_reflection
+    (projects/glaze/binary_reflection/proofs/), jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/),
+    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), leptonica/colorfill_fuzzer
+    (projects/leptonica/colorfill_fuzzer/proofs/), libdiginet/fuzz_codec
+    (projects/libdiginet/fuzz_codec/proofs/), libdiginet/fuzz_decode
+    (projects/libdiginet/fuzz_decode/proofs/), libreac/fuzz_ctrl (projects/libreac/fuzz_ctrl/proofs/),
+    libreac/fuzz_decode (projects/libreac/fuzz_decode/proofs/), libreac/fuzz_pcap
+    (projects/libreac/fuzz_pcap/proofs/), libreac/fuzz_scene (projects/libreac/fuzz_scene/proofs/),
+    omx-clap-core/fuzz_preset (projects/omx-clap-core/fuzz_preset/proofs/), omx-clap-core/fuzz_state
+    (projects/omx-clap-core/fuzz_state/proofs/), openssl/bignum (projects/openssl/bignum/proofs/),
+    openssl/bndiv (projects/openssl/bndiv/proofs/), openssl/pem (projects/openssl/pem/proofs/),
+    plugin-hostd/fuzz_reply (projects/plugin-hostd/fuzz_reply/proofs/), reac-pw/fuzz_link
+    (projects/reac-pw/fuzz_link/proofs/), reac-repacer/fuzz_egress
+    (projects/reac-repacer/fuzz_egress/proofs/), reac-repacer/fuzz_lock
+    (projects/reac-repacer/fuzz_lock/proofs/), reac-repacer/fuzz_uci (projects/reac-repacer/fuzz_uci/proofs/),
+    reac-repacer/fuzz_wire (projects/reac-repacer/fuzz_wire/proofs/) and varnish/esi_parse_fuzzer
+    (projects/varnish/esi_parse_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/), cgif/cgif_rgb_fuzzer
+    (projects/cgif/cgif_rgb_fuzzer/proofs/), coturn/FuzzStunClient (projects/coturn/FuzzStunClient/proofs/),
+    libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/), libreac/fuzz_disco
+    (projects/libreac/fuzz_disco/proofs/), libreac/fuzz_grant (projects/libreac/fuzz_grant/proofs/),
+    libreac/fuzz_identity (projects/libreac/fuzz_identity/proofs/), libreac/fuzz_knock
+    (projects/libreac/fuzz_knock/proofs/), omx-clap-core/fuzz_manifest
+    (projects/omx-clap-core/fuzz_manifest/proofs/), plugin-hostd/fuzz_command
+    (projects/plugin-hostd/fuzz_command/proofs/), reac-pw/fuzz_pin (projects/reac-pw/fuzz_pin/proofs/),
+    reac-pw/fuzz_qdisc (projects/reac-pw/fuzz_qdisc/proofs/), reac-pw/fuzz_rate
+    (projects/reac-pw/fuzz_rate/proofs/) and reac-pw/fuzz_role (projects/reac-pw/fuzz_role/proofs/)'
 licence:
   components:
   - component: reac-pw

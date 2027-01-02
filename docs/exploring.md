@@ -110,9 +110,11 @@ release.
 [analyses/harness-checks/checks.tsv](../analyses/harness-checks/checks.tsv)
 lists the checks recorded in the facts of the statements under `projects/`.
 It does not list every check on this page; for the harnesses with proofs, this
-page is the complete list. Its column `text_in_binary` says whether the check's
-assertion text or message was found in the binary. A check with no searchable
-text shows "not found" even when it is compiled in
+page is the complete list. Its column `text_in_binary` reads `yes` when the
+check's assertion text or message was found in the binary. It reads `code` for
+a trap check that prints no text and was found in the binary's code
+(`live: code`). A check with no searchable text and no `code` record shows
+"not found" even when it is compiled in
 ([README](../analyses/harness-checks/README.md)).
 
 ## Lemmas about what the code computes
@@ -168,9 +170,10 @@ Skip them when you read.
   the boost-beast, boost-json and jsoncons `fuzz_ubjson_encoder` proofs. In
   boost-json and jsoncons `fuzz_ubjson_parser_max`, many lemma statements are
   encoded too, so you cannot read them without running Rocq.
-- In the proofs made from Anthropic's proofs, the first line of a file tells you
-  its kind. A file that starts with the licence header is argument. A file that
-  starts with `(* This file states or restates instruction words of the task's
-  compiled program` transcribes instructions.
+- In the proofs made from Anthropic's proofs, the first line of a file often
+  tells you its kind. A file that starts with `(* This file states or restates
+  instruction words of the task's compiled program` transcribes instructions. A
+  file that starts with the licence header is argument or data: a data file that
+  was copied from Anthropic's proofs keeps that header.
 - Statements that name code addresses (`0x…`) are usually step lemmas of a
   machine walk: argument, but mechanical.

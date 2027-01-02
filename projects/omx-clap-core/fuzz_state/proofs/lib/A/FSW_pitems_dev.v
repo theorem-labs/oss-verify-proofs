@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: the value of one register is computed once and put in its place by change. *)
 (* fs program part, READER lane (a Theorem Labs lane): parse_items_spec's EMPTY-object instance (ms = []),
    the one complete machine path that calls no callee: pitems_nil (the entry run, the 0x84ad0 branch, the literal `}`
    byte, the run to the ret, FSW_ret.fsw_retU) and pitems_spec_nil (the same in parse_items_spec's own shape), which
@@ -350,7 +351,8 @@ eapply (fsw_run_tok_AJU B pitems_tbl pitems_tbl_ok W FUEL E pi_K2 fs_Bx fs_Bspan
     ([(v, v + 56)] ++ FS_PSTAT_FP) regs ly S U W mem md ly S U 0 _ HS4 Hresvf _ _ HJ2 HARU2 _ _).
   + rewrite Hpcf. vm_compute. reflexivity.
   + rewrite (st_ok_restrict_reg tfibsegs _ _ _ ms2 1%bv HS4).
-    match goal with |- context [sr_get ?l 1%bv] => replace (sr_get l 1%bv) with (SOff 1 0) by (vm_compute; reflexivity) end.
+    match goal with |- context [sr_get ?l 1%bv] => let t := eval vm_compute in (sr_get l 1%bv) in
+      change (sr_get l 1%bv) with t end.
     rewrite fsw_SOff0. unfold pi_K2. repeat rewrite ew_ewset_other by lia.
     unfold E. rewrite (ew_Ereg_nat regs (fs_extraT ++ pi_xs p (text + len) (Z.of_nat k)) 1 1%bv eq_refl). exact Hra.
   + apply (fsw_preserved _ _ _ ms2 regs (fun r : bv 5 => SOff (Z.to_nat (bv_unsigned r)) 0) HS4);

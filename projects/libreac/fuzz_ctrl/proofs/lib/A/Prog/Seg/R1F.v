@@ -4,12 +4,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names and addresses changed; 2105 of its 2257 lines of code are new or changed and 859 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A5.v, with its module paths and addresses changed; 1044 of its 1143 lines of code are new or changed and 2158 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/R1.v blob 85e78d1dcc93 at 6a74d5929d2.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/R1.v blob 85e78d1dcc93.
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: each <r>_of_F re-derives R1.<r> at ExecF.RNG_all; <r>_of_F_verbatim checks by constr_eq that its type is
    the type of R1.<r>. Mechanical re-run, route (a) (lead 22:15Z); input to the ported walk only. *)
 
@@ -122,7 +124,7 @@ Proof.
   pose proof (rc_byte_signed kb) as KR.
   lazymatch goal with |- ExecF.evtF _ _ ?QQ _ => set (Q := QQ) end.
   step. r1_br.
-  step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit d) by lia. rewrite rc_shr3.
+  step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit d) by lia. rewrite rc_shr3.
   step. step. step.
   unfold sxb. rewrite (rc_eqb0_signed (bv_signed kb)) by lia.
   enough (KC : forall (x5 x6 : word),
@@ -131,7 +133,7 @@ Proof.
                (Z_to_bv 64 d) x5 x6 a7 s2 s3 s4 s5 s6 s7 s8 (Z_to_bv 64 0) (Z_to_bv 64 K) s11 t3 t4 t5 t6)
           F (Z_to_bv 64 0x81428) fc None m (seg_rom rsegs))).
   { destruct (Z.eqb_spec (bv_signed kb) 0) as [E|E]; cbn [negb]; [apply KC|].
-    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit d) by lia.
+    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit d) by lia.
       rewrite rc_land7.
     step.
     rewrite (rc_lts_signed (d mod 8) (bv_signed kb)) by lia.
@@ -228,7 +230,7 @@ Proof.
   assert (Hdm : (ou + t) mod 8 = t) by (Z.div_mod_to_equations; lia).
   lazymatch goal with |- ExecF.evtF _ _ ?QQ _ => set (Q := QQ) end.
   step. r1_br.
-  step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit q) by lia. rewrite rc_shr3.
+  step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit q) by lia. rewrite rc_shr3.
   step. step. step.
   unfold sxb. rewrite (rc_eqb0_signed (bv_signed kq)) by lia.
   enough (KC1 : forall (x5 x6 : word),
@@ -238,14 +240,14 @@ Proof.
                (Z_to_bv 64 v) (Z_to_bv 64 K) s11 t3 t4 t5 t6)
           F (Z_to_bv 64 0x81460) fc None m (seg_rom rsegs))).
   { destruct (Z.eqb_spec (bv_signed kq) 0) as [E|E]; cbn [negb]; [apply KC1|].
-    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit q) by lia.
+    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit q) by lia.
       rewrite rc_land7.
     step.
     rewrite (rc_lts_signed (q mod 8) (bv_signed kq)) by lia.
     replace (q mod 8 <? bv_signed kq) with true by (symmetry; apply Z.ltb_lt; lia).
     apply KC1. }
   intros x5 x6.
-  step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (ou + t)) by lia.
+  step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (ou + t)) by lia.
     rewrite rc_shr3.
   step. step. step. step.
   unfold sxb. rewrite (rc_eqb0_signed (bv_signed kd)) by lia.
@@ -256,7 +258,7 @@ Proof.
                (Z_to_bv 64 v) (Z_to_bv 64 K) s11 t3 t4 t5 t6)
           F (Z_to_bv 64 0x81474) fc None m (seg_rom rsegs))).
   { destruct (Z.eqb_spec (bv_signed kd) 0) as [E|E]; cbn [negb]; [apply KC2|].
-    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (ou + t)) by lia.
+    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (ou + t)) by lia.
       rewrite rc_land7. rewrite Hdm.
     step.
     rewrite (rc_lts_signed t (bv_signed kd)) by lia.
@@ -387,7 +389,7 @@ Proof.
     split; [reflexivity|]. split; reflexivity.
   - r1_br.
     specialize (HRk N0). specialize (HOKk N0). specialize (HRm N0).
-    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit pm) by lia.
+    step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit pm) by lia.
       rewrite rc_shr3.
     step. step. step.
     unfold sxb. rewrite (rc_eqb0_signed (bv_signed km)) by lia.
@@ -399,7 +401,7 @@ Proof.
                  t3 t4 t5 t6)
             F (Z_to_bv 64 0x814bc) fc None m (seg_rom rsegs))).
     { destruct (Z.eqb_spec (bv_signed km) 0) as [E|E]; cbn [negb]; [apply KC|].
-      step. step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit pm) by lia.
+      step. step. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit pm) by lia.
         rewrite rc_land7.
       step.
       rewrite (rc_lts_signed (pm mod 8) (bv_signed km)) by lia.
@@ -407,7 +409,7 @@ Proof.
       cbn [negb]. step. apply KC. }
     intros x0 x1.
     step. step. step.
-    unfold zxb. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (bv_unsigned bm))
+    unfold zxb. rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (bv_unsigned bm))
       by lia. rewrite r1_land1 by lia.
     step. step.
     destruct (Z.eq_dec (bv_unsigned bm mod 2) 0) as [Ev|Od].
@@ -470,8 +472,8 @@ Qed.
 (* route (C) (a Theorem Labs lane 09:20Z; form a Theorem Labs lane 09:38Z, R amended 10:33Z): r1_spill_evt_F with its shadow_rw premise
    DROPPED and its post shadow_rw m' in the region form. R is empty: the run's six sd stores go to the spill cells
    [A + 48, A + 136), app memory that the rw_cells premises pay, and the run loads no shadow byte. The old proof used
-   shadow_rw m only to carry it to m'; that carry is now R1.v's local transport twin r1_shadow_rw_on (a Theorem Labs lane,
-   c5bc182745d). r1_spill_evt_F below is a corollary. *)
+   shadow_rw m only to carry it to m'; that carry is now R1.v's local transport twin r1_shadow_rw_on (a Theorem Labs lane).
+   r1_spill_evt_F below is a corollary. *)
 Lemma r1_spill_evt_F_on :
   forall (RNG : ExecF.footprint)
          (ra0 sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -642,7 +644,7 @@ Qed.
    rw_cells rsegs m (Sh + 332) [CB 1 sh1], not by shadow_rw (ASSIGN 11:45Z: drop where a rw_cells / wr_at premise
    pays each store), and the run loads no shadow byte. In the post, the byte at Sh + 332 is present in m' because the
    run stored it (r1_ba_rd); every other shadow byte is outside the munch region. The carry is R1.v's local transport
-   twin r1_shadow_rw_on (a Theorem Labs lane, c5bc182745d). r1_shadow_evt_F below is a corollary. *)
+   twin r1_shadow_rw_on (a Theorem Labs lane). r1_shadow_evt_F below is a corollary. *)
 Lemma r1_shadow_evt_F_on :
   forall (RNG : ExecF.footprint)
          (ra0 sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -799,12 +801,12 @@ Qed.
 (* ---------------------------------------------------------------- r1_call_evt *)
 
 (* route (C): r1_call_evt_F with the callee's _on contract RBC.reac_box_catalogue_contract_F_on (a Theorem Labs lane,
-   a working branch d68c95046c8, reac_box_catalogue_c.v blob d3c4f4d7f9d: the callee's shadow_rw premise
+   a working branch, reac_box_catalogue_c.v blob d3c4f4d7f9d: the callee's shadow_rw premise
    is DROPPED) and its own shadow_rw premise DROPPED. R is empty: the run stores the count cell [fr + 2656, fr + 2664)
    (app memory, paid by rw_cells) and the callee its frame [spv - 16, spv); the callee's one check reads the shadow
    byte shadow_addr (fr + 2656) = Sh + 332 through addressable m1 (fr + 2656) 8, which the run builds from the
    premise bytes_at rsegs m (Sh + 332) [Z_to_bv 8 0], not from shadow_rw. The carries are R1.v's local transport
-   twin r1_shadow_rw_on (a Theorem Labs lane, c5bc182745d). r1_call_evt_F below takes the plain callee contract, so it keeps
+   twin r1_shadow_rw_on (a Theorem Labs lane). r1_call_evt_F below takes the plain callee contract, so it keeps
    its own proof, byte-identical (a Theorem Labs lane 09:58Z). *)
 Lemma r1_call_evt_F_on : RBC.reac_box_catalogue_contract_F_on ->
   forall (RNG : ExecF.footprint)
@@ -875,18 +877,18 @@ Proof.
     eapply ExecF.evtF_cut.
     { eapply CATC with (c := fr + 2656) (lo := spv - 16) (RNG := RNG).
       - reflexivity.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. lia.
       - exact HAC1.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         intros x [Hx | [Hx | Hx]].
         + cbn [outside]. unfold GOT_CELL_K in Hx. repeat split; (exact I || lia).
         + cbn [outside]. unfold CELL_K in Hx. repeat split; (exact I || lia).
         + destruct (Hsho x Hx) as (D1 & D2). cbn [outside]. repeat split; (exact I || lia).
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         right. split; [Z.div_mod_to_equations; lia|]. split; [exact HWRc|].
         split; [lia | exact HADc].
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
       - exact Rgot.
       - exact Rcell.
       - intros _. rewrite Hshc, Hsh7.
@@ -895,7 +897,7 @@ Proof.
     intros ms' PO.
     destruct PO as (a1' & a2' & m' & E & MU2 & WM2 & MI2 & ST2 & HZ).
     subst ms'.
-    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
+    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
     replace (fr + 2656 + 8) with (fr + 2664) in MU2 by lia.
     rewrite (proj2 (Z.eqb_neq (fr + 2656) 0) ltac:(lia)) in HZ.
     replace (ret_pc (Z_to_bv 64 0x814f8)) with (Z_to_bv 64 0x814f8)
@@ -946,18 +948,18 @@ Proof.
     eapply ExecF.evtF_cut.
     { eapply CATC with (c := fr + 2656) (lo := spv - 16) (RNG := RNG).
       - reflexivity.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. lia.
       - exact HAC1.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         intros x [Hx | [Hx | Hx]].
         + cbn [outside]. unfold GOT_CELL_K in Hx. repeat split; (exact I || lia).
         + cbn [outside]. unfold CELL_K in Hx. repeat split; (exact I || lia).
         + destruct (Hsho x Hx) as (D1 & D2). cbn [outside]. repeat split; (exact I || lia).
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         right. split; [Z.div_mod_to_equations; lia|]. split; [exact HWRc|].
         split; [lia | exact HADc].
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
       - exact Rgot.
       - exact Rcell.
       - intros _. rewrite Hshc, Hsh7.
@@ -966,7 +968,7 @@ Proof.
     intros ms' PO.
     destruct PO as (a1' & a2' & m' & E & MU2 & WM2 & MI2 & ST2 & HZ).
     subst ms'.
-    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
+    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
     replace (fr + 2656 + 8) with (fr + 2664) in MU2 by lia.
     rewrite (proj2 (Z.eqb_neq (fr + 2656) 0) ltac:(lia)) in HZ.
     replace (ret_pc (Z_to_bv 64 0x814f8)) with (Z_to_bv 64 0x814f8)
@@ -1065,19 +1067,19 @@ Proof.
     eapply ExecF.evtF_cut.
     { eapply CATC with (c := fr + 2656) (lo := spv - 16) (RNG := RNG).
       - reflexivity.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. lia.
       - exact HAC1.
       - exact HSW1.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         intros x [Hx | [Hx | Hx]].
         + cbn [outside]. unfold GOT_CELL_K in Hx. repeat split; (exact I || lia).
         + cbn [outside]. unfold CELL_K in Hx. repeat split; (exact I || lia).
         + destruct (Hsho x Hx) as (D1 & D2). cbn [outside]. repeat split; (exact I || lia).
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         right. split; [Z.div_mod_to_equations; lia|]. split; [exact HWRc|].
         split; [lia | exact HADc].
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
       - exact Rgot.
       - exact Rcell.
       - intros _. rewrite Hshc, Hsh7.
@@ -1086,7 +1088,7 @@ Proof.
     intros ms' PO.
     destruct PO as (a1' & a2' & m' & E & MU2 & WM2 & MI2 & ST2 & HZ).
     subst ms'.
-    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
+    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
     replace (fr + 2656 + 8) with (fr + 2664) in MU2 by lia.
     rewrite (proj2 (Z.eqb_neq (fr + 2656) 0) ltac:(lia)) in HZ.
     replace (ret_pc (Z_to_bv 64 0x814f8)) with (Z_to_bv 64 0x814f8)
@@ -1137,19 +1139,19 @@ Proof.
     eapply ExecF.evtF_cut.
     { eapply CATC with (c := fr + 2656) (lo := spv - 16) (RNG := RNG).
       - reflexivity.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact ST.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. lia.
       - exact HAC1.
       - exact HSW1.
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         intros x [Hx | [Hx | Hx]].
         + cbn [outside]. unfold GOT_CELL_K in Hx. repeat split; (exact I || lia).
         + cbn [outside]. unfold CELL_K in Hx. repeat split; (exact I || lia).
         + destruct (Hsho x Hx) as (D1 & D2). cbn [outside]. repeat split; (exact I || lia).
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia.
         right. split; [Z.div_mod_to_equations; lia|]. split; [exact HWRc|].
         split; [lia | exact HADc].
-      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
+      - rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) by lia. exact Rwin.
       - exact Rgot.
       - exact Rcell.
       - intros _. rewrite Hshc, Hsh7.
@@ -1158,7 +1160,7 @@ Proof.
     intros ms' PO.
     destruct PO as (a1' & a2' & m' & E & MU2 & WM2 & MI2 & ST2 & HZ).
     subst ms'.
-    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
+    rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit spv) in MU2, ST2 by lia.
     replace (fr + 2656 + 8) with (fr + 2664) in MU2 by lia.
     rewrite (proj2 (Z.eqb_neq (fr + 2656) 0) ltac:(lia)) in HZ.
     replace (ret_pc (Z_to_bv 64 0x814f8)) with (Z_to_bv 64 0x814f8)

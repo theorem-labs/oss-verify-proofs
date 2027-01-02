@@ -1,12 +1,12 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_memchr_wrap_c.v at cold/port-fm-int 5d8d8a15571, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
-(* lib/A/Prog/memchr_wrap_c.v (RtStr's port, unchanged from cold/c-asan-rt-fmio-n affce6489c8) with the one change
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_memchr_wrap_c.v, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
+(* lib/A/Prog/memchr_wrap_c.v (RtStr's port, unchanged) with the one change
    of the local-shadow variant (FMss_shv.v): `shadow_rw m` becomes `shvis m P N` for the checked range, and the post's
    `shadow_rw m'` becomes `shvis m' P N`.  The constants and memchr_n stay in the original module. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0 AsanRT FMss_shv.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import memchr_c memchr_wrap_c.
 Import ListNotations.
 Open Scope bv_scope.

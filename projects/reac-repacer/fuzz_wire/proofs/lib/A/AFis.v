@@ -1,8 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFis.v at 25e3d17bdb50 into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v, and its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: the NB / SB facts with KnBlockExt.nb_ext / sb_ext, DPOST and the stations over the layout, world and model after the Put (AD3j.put_effect, layout_grow), and the post-Put station helpers (Section post_put). *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFis.v at 88154566652a (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactics zlia, numconst and off_by, and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/Reusable/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/A/AFis.v at 25e3d17bdb50; one goal of an image-bound case split is closed by cases on X4 instead of by lia; fuzz_knock's local setting of Zify's Euclidean-division option and its local redefinition of YM03.lf_lia_orig are not kept. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFis.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v, and its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: the NB / SB facts with KnBlockExt.nb_ext / sb_ext, DPOST and the stations over the layout, world and model after the Put (AD3j.put_effect, layout_grow), and the post-Put station helpers (Section post_put). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/AFis.v (donor image sha256 61768cf4739b), with its module paths changed, A/AB1v imported for A/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the tactics zlia, numconst and off_by, and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/Reusable/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/A/AFis.v; one goal of an image-bound case split is closed by cases on X4 instead of by lia; fuzz_knock's local setting of Zify's Euclidean-division option and its local redefinition of YM03.lf_lia_orig are not kept. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: removed, because the lemmas have a `Proof using` list: 2 switches back to the
+   usual lia. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -317,6 +323,8 @@ assert (E8 : RZ / 8 = 4 * q) by (rewrite Hq; replace (q * 32) with (4 * q * 8) b
 Qed.
 Ltac numconst ::= (ceil; unfold zone3, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize,
 t_cache, t_unwinding, t_stats, ASTACK, TFIB_IMG_END, TFIB_IMG_LO, kLowShadowBeg, UNW_STK, BST_SIZE, DEP_STK in * ); try pose proof RZ_num as RZN.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma derived_ranges :
 kHighMemBeg <= Kv /\ Kv + 2 ^ 16 <= ASAN_CEIL /\ Kv mod 16 = 0 /\
 0x2008fff7000 <= SKv /\ SKv + 2 ^ 13 <= kHighMemBeg /\

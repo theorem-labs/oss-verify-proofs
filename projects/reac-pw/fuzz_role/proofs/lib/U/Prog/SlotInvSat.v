@@ -1,7 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 6 other modules in place of removed files with the same code; AllocGS and 14 other modules in place of removed files that only loaded them; comments name the kept files. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* Satisfiability of the slot invariant of reac-pw/fuzz_role LLVMFuzzerTestOneInput (UBSan): SlotFR.Inv_ENTRY
-   (U/Prog/SlotFR.v:184-191) holds of a concrete state at the frame's REAL instance, the one
+   (U/Prog/SlotFR.v:189-196) holds of a concrete state at the frame's REAL instance, the one
    U/FrameProof.frame_ubsan_holds exhibits (B = src0_msyms, APIf = @zlib_API, SH = src0_sink_head, SK = src0_sink,
-   ra = RA_LIB, empty = EMPTY), with the real allocator relation aa_MR (@zlib_API rc) = U/Reusable/YN2b.MRx src0_msyms; and
+   ra = RA_LIB, empty = EMPTY), with the real allocator relation aa_MR (@zlib_API rc) = Reusable/YN2b.MRx src0_msyms; and
    at that state's entry bound the resources of the two live harness blocks (SlotInv.hb_pp, hb_pod) have room:
    malloc(pp) of 19744 bytes from hb = [] and malloc(pod) of any pod length from hb = [(pp, 19744)].
    The plain file (lib/Prog/SlotInvSat.v, reac-pw/fuzz_pin's Prog/SlotInvSat.v form) with the UBSan image's
@@ -32,12 +35,23 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Core Require Import Shapes.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import
-  YK11 YM05 YO0i YO0f YO0d YO0j YO0m YO04 YO0s YH00 YH02 YN03 YN2b YN2h YN2m YN31 YL00 YL0g YL0s YL0k YI14 YI16
-  YI5b YI5c YM0b YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YM05 YO0i YO0f YO0d YO0j YO0m YO04 YO0s.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YH00 YH02.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN2h YN2m.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL00.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL0s YL0k YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YI5b YI5c.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YM0b YP09.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YN0i.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import
-  ZAllocator AllocSlots AllocRoom AllocSI AllocGS AllocMB FrameAPI Contract MemNorm Img0.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import ZAllocator.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import AllocSlots AllocRoom AllocSI AllocGS AllocMB.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import FrameAPI Contract.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import Mem.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Prog Require Import SlotFR SlotInv.
 Import ListNotations.
@@ -64,11 +78,16 @@ Definition W_MBASE : Z := mmap_base_max.
 Definition W_INP : ProcInput :=
   mkProcInput [[Z_to_bv 8 112]] [] [] (stream_const (Z_to_bv 8 0)) (Z_to_bv 64 1000) (Z_to_bv 64 1000) []
     net_silent (Z_to_bv 64 1024) (Z_to_bv 64 0) hwcap_rv64gc false Sv48.
+(* 727298f3: the start model takes the entry draw (its vDSO draw, [Run.init_config]'s [with_vdso]); the witness's
+   draw keeps every vDSO call's state, the draw [State.init_model] itself starts from. *)
+Definition W_RND : EntryDraw := mkDraw (Z_to_bv 128 0) (Z_to_bv 64 W_SP0) vdso_keeps_all.
 Definition W_MD : Model :=
-  MD0 (Z_to_bv 64 2) (Z_to_bv 64 W_BRK) (Z_to_bv 64 W_MBASE) (Z_to_bv 64 W_SP0) Budgets.Standard.lim_source W_INP.
+  MD0 (Z_to_bv 64 2) (Z_to_bv 64 W_BRK) (Z_to_bv 64 W_MBASE) (Z_to_bv 64 W_SP0) Budgets.Standard.lim_source W_INP W_RND.
 
+(* 727298f3: the reserved ledger is [State.init_reserved], the image's reservations with the vvar/vDSO pair. *)
 Lemma W_MD_vm : m_vmmaps W_MD =
-  mkVmMapsFull (segments_reserved src0segs) [] [] (Z_to_bv 64 W_BRK) (Z_to_bv 64 W_BRK) Budgets.Standard.lim_source
+  mkVmMapsFull (init_reserved (segments_reserved src0segs) (Z_to_bv 64 W_MBASE) (Z_to_bv 64 W_SP0) (in_kernel W_INP))
+    [] [] (Z_to_bv 64 W_BRK) (Z_to_bv 64 W_BRK) Budgets.Standard.lim_source
     (Z_to_bv 64 W_MBASE) (Z_to_bv 64 W_SP0).
 Proof. reflexivity. Qed.
 
@@ -223,6 +242,14 @@ Proof.
   - unfold ceil_of_top, alloc_top. rewrite W_MD_vm. vm_compute. reflexivity.
   - intros i Hi. assert (E : vml_len src0_msyms = 0) by reflexivity. rewrite E in Hi. lia.
   - rewrite W_MD_vm. reflexivity.
+  (* 727298f3: [heap_pristine]'s two vDSO fields (Reusable/YO0d.v): the pair is in the ledger, which is the
+     image's reservations with the pair appended (as in [hp_vm] above), and the pair's top is at or above
+     [mmap_base_min] (computed on this witness; reac-pw/fuzz_pin's Prog/SlotInvSat.v). *)
+  - assert (Er : vm_reserved (m_vmmaps W_MD)
+      = segments_reserved (ms_segs src0_msyms) ++ vdso_reserved (m_kernel W_MD) (vdso_top (m_vmmaps W_MD)))
+      by reflexivity.
+    rewrite Er. apply incl_appr, incl_refl.
+  - rewrite W_MD_vm. vm_compute. discriminate.
 Qed.
 
 Definition W_L : layout := layout0 src0_msyms W_BRK 0.
@@ -282,6 +309,8 @@ Proof.
   - reflexivity.
   - reflexivity.
   - reflexivity.
+  - reflexivity.
+  (* 727298f3: [YN2m.post_fail0] also asks [m_kernel md' = m_kernel md] (the run's own kernel record) *)
   - reflexivity.
   - apply (midrep_MRx src0_msyms W_L W_A W_MEM W_MD MID W_A_wf BND); [| exact AMA |].
     + intros g am i fr Hin. cbn in Hin. destruct Hin.

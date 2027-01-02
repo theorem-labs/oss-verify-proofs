@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: renamed two definitions to f_arm_pre and F_ARM_stmt, with their uses. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -205,14 +206,14 @@ Section Client.
   (* [comment removed for export] *)
   (* [comment removed for export] *)
   (* [comment removed for export] *)
-  Definition farm_pre (en : w7e) st LBc Lc f mc K BI len max off top bot strs (od oh on : option block) (ol : word) : Prop :=
+  Definition f_arm_pre (en : w7e) st LBc Lc f mc K BI len max off top bot strs (od oh on : option block) (ol : word) : Prop :=
        f7_inv en st LBc Lc mc K BI len max off top bot strs (olist od ++ olist oh ++ olist on) /\ (8 + length strs <= f)%nat
     /\ rw_cells psegs mc (w_SP en + -64) [C8 ol; C8 (wz (oval od)); C8 (wz (oval oh)); C8 (wz (oval on))].
 
-  Definition FARM_stmt (pc : Z) : Prop :=
+  Definition F_ARM_stmt (pc : Z) : Prop :=
     forall (en : w7e) st LBc Lc f mc (K : mbk) (BI len max off top bot : Z) (strs : list block) (od oh on : option block)
            (xra t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s1v s2v t3 t4 t5 t6 ol : word),
-    farm_pre en st LBc Lc f mc K BI len max off top bot strs od oh on ol ->
+    f_arm_pre en st LBc Lc f mc K BI len max off top bot strs od oh on ol ->
     climpl f Lc st (MS (mkR xra (wz (w_SP en + -64)) (w_gp en) (w_tp en) t0 t1 t2 (wz BI) s1v (wz (oval on)) a1 a2 a3 a4 a5 a6 a7
                        s2v (w_s3 en) (w_s4 en) (w_s5 en) (w_s6 en) (w_s7 en) (w_s8 en) (w_s9 en) (w_s10 en) (w_s11 en) t3 t4 t5 t6)
                  (w_F en) (wz pc) (w_fc en) None mc (seg_rom psegs))
@@ -234,7 +235,7 @@ Section Client.
       pose proof (proj1 COM) as CST
     end.
 
-  Theorem FP7_proof : crypto_free_stmt -> X7_stmt libenv errst_at_rest errst_live -> FARM_stmt 0xdd314.
+  Theorem FP7_proof : crypto_free_stmt -> X7_stmt libenv errst_at_rest errst_live -> F_ARM_stmt 0xdd314.
   Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     intros CF X7P en st LBc Lc f mc K BI len max off top bot strs od oh on xra t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s1v s2v t3 t4 t5 t6 ol (INV & FU & LOC).
     pose proof (cfree_opt_plain CF) as CFO. unfold cfree_opt_stmt in CFO. unfold X7_stmt, J_X7 in X7P.
@@ -289,7 +290,7 @@ Section Client.
     eapply (X7P en st3 LB3 L3 f3 m3 K BI len max off top bot strs); [| clear - FU FU1 FU2 FU3; lia| exact MB3| exact KFR3| exact KL3| exact KS3| exact LIVE3| exact LEN3| exact SIN3| exact SL3| exact NDSN3| exact SFR3| exact SLBL3| exact LOC3].
     lazymatch type of COM3 with w7_com _ _ _ _ _ _ ?add => replace add with (mbk_ents K max ++ bents strs) in COM3 by (cbn [bents map]; rewrite app_nil_r; reflexivity) end. exact COM3.
   Qed.
-  Theorem FS7_proof : crypto_secure_free_stmt -> X7_stmt libenv errst_at_rest errst_live -> FARM_stmt 0xdd34c.
+  Theorem FS7_proof : crypto_secure_free_stmt -> X7_stmt libenv errst_at_rest errst_live -> F_ARM_stmt 0xdd34c.
   Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     intros CF X7P en st LBc Lc f mc K BI len max off top bot strs od oh on xra t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s1v s2v t3 t4 t5 t6 ol (INV & FU & LOC).
     pose proof (cfree_opt_secure CF) as CFO. unfold cfree_opt_stmt in CFO. unfold X7_stmt, J_X7 in X7P.
@@ -349,16 +350,16 @@ Section Client.
   Definition F7_stmt : Prop :=
     forall (en : w7e) st LBc Lc f mc (K : mbk) (BI len max off top bot : Z) (strs : list block) (od oh on : option block)
            (xra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2v t3 t4 t5 t6 ol : word),
-    farm_pre en st LBc Lc f mc K BI len max off top bot strs od oh on ol ->
+    f_arm_pre en st LBc Lc f mc K BI len max off top bot strs od oh on ol ->
     climpl f Lc st (MS (mkR xra (wz (w_SP en + -64)) (w_gp en) (w_tp en) t0 t1 t2 (wz BI) (wz (w_D en)) a0 a1 a2 a3 a4 a5 a6 a7
                        s2v (w_s3 en) (w_s4 en) (w_s5 en) (w_s6 en) (w_s7 en) (w_s8 en) (w_s9 en) (w_s10 en) (w_s11 en) t3 t4 t5 t6)
                  (w_F en) (wz J_F7) (w_fc en) None mc (seg_rom psegs))
       (w7_post libenv errst_at_rest en).
 
-  Theorem F7_proof : FARM_stmt 0xdd314 -> FARM_stmt 0xdd34c -> F7_stmt.
+  Theorem F7_proof : F_ARM_stmt 0xdd314 -> F_ARM_stmt 0xdd34c -> F7_stmt.
   Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
     intros FP7P FS7P en st LBc Lc f mc K BI len max off top bot strs od oh on xra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2v t3 t4 t5 t6 ol PRE.
-    pose proof PRE as (INV & FU & LOC). unfold FARM_stmt in FP7P, FS7P. unfold J_F7.
+    pose proof PRE as (INV & FU & LOC). unfold F_ARM_stmt in FP7P, FS7P. unfold J_F7.
     pose proof (proj1 INV) as COM. pose proof COM as (CST & FR0 & LE & INCL0 & INCL & NPL & INE & INL & PERM & SAVED & SLO & SPB & B63 & AL16 & EPE & ROOM & PAY & DLEN & NDE & REL).
     pose proof CST as (HP & CO & (errv & AV & SPB' & ST & LO & ERR & MI & TP) & LXS & LATCH & CIMG & GLO).
     unfold LX_FUZZ_STACK, GLOBALS_TOP in *.

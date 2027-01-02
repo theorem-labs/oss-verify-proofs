@@ -1,5 +1,5 @@
 (* lib/A/ACtlG/F29.v -- GLUE for stage seg_F29 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
-   `Hypothesis seg_F29`, :643 at a working branch 5f2b9fab28a).  Written by a Theorem Labs lane, one
+   `Hypothesis seg_F29`, :643 at a working branch).  Written by a Theorem Labs lane, one
    writer.  Pattern: glue-pattern.md steps G1-G5 (a working note, not in this delivery) (its section 4 form for a run
    that writes memory), worked example lib/A/ACtlG/A5.v.  rule 24: no function proved (stage glue of a walk).
 
@@ -126,7 +126,7 @@ Local Notation getrC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.get
 Local Notation fpR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_regs.
 Local Notation fpC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.fp_csr.
 Local Notation romC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.seg_rom.
-Local Notation romA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.seg_rom.
+Local Notation romA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.seg_rom.
 (* LPS's register read (Riscv/Sem.v:301), the one Regs6ss.mkR_of is written with. *)
 Local Notation reg_get := LinuxProcessSemantics.Riscv.Sem.reg_get.
 

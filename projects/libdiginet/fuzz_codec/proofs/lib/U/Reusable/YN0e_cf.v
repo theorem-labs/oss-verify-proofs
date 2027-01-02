@@ -2,26 +2,21 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0e.v, with its module paths changed. *)
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger with the vvar/vDSO pair; the place_declined_b premise of the mmap decline; munmap's refusal under a may-fail allocator; the section variables its proofs use). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 and 21 other modules in place of removed files with the same code; Reusable.R.Cfg and 30 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0x YO0z YO0y YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN03 YN02_cf YN2b YN2e YN04 YN0g_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YO0s YO0u YO0v YO10.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YN2c YN2f_cf YN2g YN2d_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0z YO0y YO0d YK11 YK0s
+  YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00 YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01
+  YO0a YO0b YO0c YN03 YN02_cf YN2b YN2e YO0s YO0u YO0v YO10 YN2c YN2f_cf YN2g YN2d_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YH00 YH03 YH02 YN04 YN0g_cf YN0d_cf YN0c_cf.
 From Stdlib Require Import List.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable.R Require Import Cfg.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05 YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -29,6 +24,8 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {AM : AllocMode}.
+(* 08b1429: the cut-free layer is used at AcfgMode only, where the ledger bounds hold (YN03.ledger_ok). *)
+Context {AMF : Forced AM}.
 Section h.
 Hypothesis AMH : alloc_meta_hyp_cf B.
 Ltac bvlit := split; apply Z.leb_le; vm_compute; reflexivity.
@@ -556,7 +553,7 @@ Theorem malloc_direct_mreal : forall L A regs mem md n,
 call_pre B (MRx B) L A regs mem md -> getr regs 10 = Z_to_bv 64 n -> MMAP_THRESHOLD <= n < 2 ^ 62 ->
 mreal_cf src0segs (mkCfg (mkst regs (Z_to_bv 64 src0_A_malloc) mem (seg_rom src0segs)) md) (malloc n A)
 (malloc_leaf B (MRx B) L A regs mem md n).
-Proof using AMH.
+Proof using AMF AMH.
 intros L A regs mem md n PRE Hn Hrange.
 pose proof PRE as (MX & HW & HB & Hret & Hal & Hceil & Hsp63 & Hstk & Htp & Herr & Hauxv).
 pose proof (MRx_MRc _ _ _ _ _ MX) as M. destruct (mc_md _ _ _ _ _ M) as (Hh & Hlz & Hmat).
@@ -593,6 +590,8 @@ eapply (knode_cf_mmap_rw src0segs regs2 _ mem2 (seg_rom src0segs) md A (n + IB +
 - rewrite (Hregs2 13%bv). vm_compute. reflexivity.
 - rewrite (Hregs2 14%bv). eval_sr_get. cbn [sv_denot]. apply bv_eq. vm_compute. reflexivity.
 - rewrite (Hregs2 15%bv). vm_compute. reflexivity.
+(* #146's decline premise; this walk pins a0 to the literal 0. *)
+- rewrite (Hregs2 10%bv). eval_sr_get. cbn [sv_denot]. apply place_declined_b_null.
 -
 intros e He. destruct He as [<- | []].
 match goal with |- mreal_cf _ _ ?t _ => change t with (@IRet astate (option sptr * astate) (None, A)) end.
@@ -620,9 +619,9 @@ match goal with |- mreal_cf _ _ ?t _ => change t with (dm_rest n A) end.
 exact (granted_branch L A regs mem md n regs2 mem2 a PRE Hn Hrange Hregs2 Hmem2 HG2 FR2 GR).
 -
 intros Hmg Hbud. rewrite (Hregs2 10%bv). eval_sr_get. cbn [sv_denot].
-apply (direct_grant_exists L A mem md (n + IB + UNIT) MX Hmg); [unfold IB, UNIT; lia | exact Hbud].
+apply (direct_grant_exists L A mem md (n + IB + UNIT) forced_amf MX Hmg); [unfold IB, UNIT; lia | exact Hbud].
 - exact Hmat.
-- exact (lx_lb _ _ _ (MRx_ledger_x B L A mem md MX)).
+- exact (lx_lb _ _ _ (MRx_ledger_x B L A mem md MX) forced_amf).
 Qed.
 End h.
 Theorem src0_malloc_realizes :

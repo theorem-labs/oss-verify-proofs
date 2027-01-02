@@ -31,6 +31,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the loop head's symbolic state: the byte uri[k - 1] (atom 32) one below s3, s9 = uri + k - 1 in the low band,
    s10 = the shadow base; the shadow entry says the byte at s9 is addressable ---- *)
 Definition crtL_byte : YP09.region := YP09.mkRegion (Some 19%nat) (-1) 0 0 0 [YP09.mkChunk (-1) (CVal 1 (SOff 32 0))].

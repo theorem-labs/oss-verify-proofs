@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the fwrite proof discharges the bridge lemma's new channel-reader premise `m_channel_reader` from PMfd's new conjunct). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -8,8 +10,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac ITree Nodes Decode SysStep ImageA RzCPS NodesA.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Import Prelim Monad Stdio Canon.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow R_small R_m2s I_consts RT_iface D_iface D_defs D_kit D_clx
-  FX_Stdio_iface F_towrite F_fwrite X_bridge X_bridge2 I_readw2 I_read I_fwritew I_iodefs X_open.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.R_small A.R_m2s A.I_consts A.RT_iface A.D_iface A.D_defs A.D_kit A.D_clx
+  A.FX_Stdio_iface A.F_towrite A.F_fwrite A.X_bridge B.X_bridge2 A.I_readw2 A.I_read A.I_fwritew A.I_iodefs A.X_open.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -150,8 +152,9 @@ Proof using AF AF_ICPT.
              (fun _ => t_emit [] T)
              (entry_st ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 sa) (Z_to_bv 64 len) (Z_to_bv 64 1)
                 (Z_to_bv 64 STDERR_FILE) a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc e_fwrite m) c
-             (ASTA_PM_mat_stable RT AF Σ F0 fs0)); [| exact TOK| exact Hc| exact IMPL|].
+             (ASTA_PM_mat_stable RT AF Σ F0 fs0)); [| | exact TOK| exact Hc| exact IMPL|].
     - intros mo fd (HAR & HF & _) Hin. cbn in Hin. destruct Hin as [<-|[]]. rewrite HF. exact HFD.
+    - intros mo (_ & _ & _ & HRD). exact HRD.
     - intros x ms' c' HQ Hc'.
       assert (R : realizes asegs c' T).
       { apply Hk. eapply ASTA_conseq; [exact Hc'|]. intros ms <-.

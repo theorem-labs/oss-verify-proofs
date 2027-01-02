@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_identity/lib/A/FMstrlen.v at 6ebe35ba632; the strlen
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_identity/lib/A/FMstrlen.v; the strlen
    wrapper's composition (entry phase, musl call, range check, epilogue) becomes the front half of the strcspn
    wrapper's walk: the entry phase up to musl __strchrnul's loops, the loops, and the phase from their exit to
    the range check of the set at 0x42d38. *)
@@ -29,7 +29,7 @@ Require Import
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE39
   OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.YE3a.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import FMcs0 FMstrcspn_front0.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import WrapRo WrapRoM.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.WrapRo AU.Rt.WrapRoM.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require PPgWrap.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YM05.
 Import ListNotations.

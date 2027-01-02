@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Arr.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnTacX BnMem.
 From OSSVerify.Proofs.openssl.ct.lib.BnWU Require Import BnUTac.
 From OSSVerify.Proofs.openssl.ct.lib.BnBoth Require Import UbKit.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepU Require Import ApUbTab ApUTac.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.

@@ -1,6 +1,7 @@
-(* CARRIED BY PATH from commit d61fa45ba152, proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcfBlockRange.v, sha256 8d33c626f42f. *)
+(* CARRIED BY PATH from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcfBlockRange.v, sha256 8d33c626f42f. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: a live block's user range, terminator included, satisfies YGcfStr.amem_range8, the
    strengthened range premise of astrcmp_realizes_cf / astrlen_realizes_cf. AR_blocks_law_cf (YG0dcf.v) gives the
    user range's in_app and 16-alignment only; amem_range8's high arm also needs the START at least
@@ -65,7 +66,7 @@ pose proof (block_amem_range8_cf segs B ly S Hp W mem md p n k HA Hin Hk) as H.
 unfold YGcfStr.amem_range8 in *. lia.
 Qed.
 
-(* Two facts a walk cites by name (h-hpreset-7's walk S9, stand-ins S9_BMAX / S9_STK64). *)
+(* Two facts a walk cites by name (a Theorem Labs lane's walk S9, stand-ins S9_BMAX / S9_STK64). *)
 (* A live block's request is below the instance's malloc ceiling: AR_blocks_law_cf's last conjunct (YG0dcf.v). *)
 Corollary ablock_n_lt_max_cf : forall segs B ly S Hp W mem md p n, ARcf segs B ly S Hp W mem md ->
 In (p, n) (ablocks B ly S) -> 0 <= n < cf_malloc_max.

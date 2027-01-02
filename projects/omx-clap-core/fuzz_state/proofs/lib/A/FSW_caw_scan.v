@@ -32,7 +32,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YI16 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YL02 YL09.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require Import
 AB1v AF0l AB1w FSupoison FSupoisonU FSH_YC20 FSH_Gen FSH_Base FSH_Rt FSW_K FSW_caw_defs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A Require FSW_caw_model.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require B.FSW_caw_model.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

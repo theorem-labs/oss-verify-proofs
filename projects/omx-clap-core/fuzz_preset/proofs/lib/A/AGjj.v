@@ -1,8 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjj.v (a working branch 84ee52cd012, file sha256 d5019f1e9757) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 15 image addresses moved by code-verified function pairs (15 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file at d1f93c50c87) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch 83209f9d9cd8), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 14 numerals changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjj.v (a working branch, file sha256 d5019f1e9757) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 15 image addresses moved by code-verified function pairs (15 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 14 numerals changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -212,7 +215,9 @@ Local Abbreviation off_NB := (@AGjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AGjm.off_shadow ly regs0 tr idx res mb Htrlen Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AGjm.DZONE ly).
@@ -470,7 +475,8 @@ split; [|split].
 - unfold NREGS. apply Forall_cons; [|apply Forall_cons; [|apply Forall_cons; [|apply Forall_nil]]].
 + unfold region_ok, lit1. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 split; [unfold TFIB_OOM; zlia|]. split; [unfold TFIB_OOM; zlia|]. split; [intros o Ho; zlia|].
-apply Forall_cons; [|apply Forall_nil]. eapply chunk_ok_val; [reflexivity | cbn; zlia | cbn; zlia |]. rewrite Z.add_0_l. exact OOM1'.
+apply Forall_cons; [|apply Forall_nil]. eapply chunk_ok_val; [reflexivity | cbn; (clear; zlia) | cbn; (clear; zlia) |].
+rewrite Z.add_0_l. exact OOM1'.
 + unfold region_ok, oomR. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 split; [unfold TFIB_OOM; zlia|]. split; [unfold TFIB_OOM; zlia|]. split; [|apply Forall_nil]. intros o Ho. rewrite Z.add_0_l. apply img_rw_writable. unfold TFIB_OOM in *. zlia.
 + unfold region_ok, errR. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
@@ -478,9 +484,12 @@ split; [unfold TFIB_ERRNO; zlia|]. split; [unfold TFIB_ERRNO; zlia|]. split; [|a
 - unfold NREGS, lit1, oomR, errR. cbn [pairwise_disjoint all_disjoint]. unfold extent_disjoint.
 cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]. clear. unfold TFIB_OOM, TFIB_ERRNO. repeat split; zlia.
 - intros r1 r2 Hr1 Hr2.
-assert (B2 : base_val E' (Some 2%nat) = sp0) by (cbn [base_val]; rewrite (HEn 2%nat ltac:(unfold sHAV; zlia)), E2; reflexivity).
+assert (B2 : base_val E' (Some 2%nat) = sp0) by (cbn [base_val]; rewrite (HEn 2%nat ltac:(unfold sHAV; (clear; zlia))),
+E2; reflexivity).
 assert (L2' : YP09.r_base r2 = None /\ ((YP09.r_lo r2 = TFIB_OOM + 1 /\ YP09.r_hi r2 = TFIB_OOM + 2) \/ (YP09.r_lo r2 = TFIB_OOM /\ YP09.r_hi r2 = TFIB_OOM + 1) \/ (YP09.r_lo r2 = TFIB_ERRNO /\ YP09.r_hi r2 = TFIB_ERRNO + 4))).
-{ unfold NREGS, lit1, oomR, errR in Hr2. destruct Hr2 as [<-|[<-|[<-|[]]]]; cbn; [split; [reflexivity|left; zlia] | split; [reflexivity|right; left; zlia] | split; [reflexivity|right; right; zlia]]. }
+{ unfold NREGS, lit1, oomR, errR in Hr2. destruct Hr2 as [<-|[<-|[<-|[]]]]; cbn;
+[split; [reflexivity|left; (clear; zlia)] | split; [reflexivity|right; left; (clear; zlia)] | split;
+[reflexivity|right; right; (clear; zlia)]]. }
 destruct L2' as [Hb2 L2].
 unfold extent_disjoint. rewrite Hb2. cbn [base_val].
 lazymatch type of Hr1 with In _ ?l =>
@@ -491,7 +500,7 @@ by (change l with (m3 ++ tl3) in Hr1; apply in_app_iff in Hr1 as [Hr1|Hr1]; [lef
 apply (in_map skel) in Hr1; replace (map skel tl3) with SKEL_TAIL in Hr1 by (vm_compute; reflexivity); exact Hr1) end.
 clear Hr1. destruct SPLIT as [Hr1|Hr1].
 + assert (BSO : base_val E' (Some 13%nat) = SOv)
-by (cbn [base_val]; rewrite (HEn 13%nat ltac:(unfold sHAV; zlia)), E13; reflexivity).
+by (cbn [base_val]; rewrite (HEn 13%nat ltac:(unfold sHAV; (clear; zlia))), E13; reflexivity).
 destruct Hso as (O1 & O2 & _).
 destruct Hr1 as [<-|[<-|[<-|[]]]]; cbn [YP09.r_base YP09.r_lo YP09.r_hi]; rewrite ?B2, ?BSO;
 clear - L2 S1 T7 U2 O1 O2; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_OOM, TFIB_ERRNO, kHighMemBeg, AFSTACK in *; unfold sp0 in *; try unfold SOv in *; zlia.
@@ -503,11 +512,13 @@ cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi] in Hr1 |- *.
 let sk := eval vm_compute in SKEL_TAIL in change SKEL_TAIL with sk in Hr1. cbn [In] in Hr1.
 repeat match type of Hr1 with _ \/ _ => destruct Hr1 as [Hr1|Hr1]; [first [discriminate Hr1 | injection Hr1 as <- <- <- <- <-] |] | False => destruct Hr1 end.
 all: pose proof BSLv_range as HB; pose proof Hinst as HIN; destruct Hso as (O1 & O2 & _); cbn [base_val];
-rewrite ?(HEn 11%nat ltac:(unfold sHAV; zlia)), ?(HEn 13%nat ltac:(unfold sHAV; zlia)), ?(HEn 32%nat ltac:(unfold sHAV; zlia)), ?(HEn 33%nat ltac:(unfold sHAV; zlia)), ?(HEn 55%nat ltac:(unfold sHAV; zlia));
+rewrite ?(HEn 11%nat ltac:(unfold sHAV; (clear; zlia))), ?(HEn 13%nat ltac:(unfold sHAV; (clear; zlia))),
+?(HEn 32%nat ltac:(unfold sHAV; (clear; zlia))), ?(HEn 33%nat ltac:(unfold sHAV; (clear; zlia))),
+?(HEn 55%nat ltac:(unfold sHAV; (clear; zlia)));
 rewrite ?E11, ?E13, ?EaT, ?EaC, ?EaBSL; try unfold w64;
-rewrite ?unsigned_lit_small by (clear - F1 F2 F7 F8 HB HIN; numconst; try unfold T in *; zlia);
+rewrite ?unsigned_lit_small by (clear - F1 F2 F7 F8 HB HIN; numconst; try unfold T in *; (clear - F7 F1 HB HIN; zlia));
 clear - L2 F1 F7 HB HIN O1 O2 S1 T7; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_OOM, TFIB_ERRNO, kHighMemBeg in *;
-try unfold T in *; try unfold SOv in *; try unfold sp0 in *; try unfold INSTv in *; zlia.
+try unfold T in *; try unfold SOv in *; try unfold sp0 in *; try unfold INSTv in *; (clear - L2 HIN F7 F1 HB; zlia).
 * pose proof (tail_lits_apart r1 Hr1 Eb) as [A1 A2]. cbn [base_val]. clear - L2 A1 A2. unfold TFIB_OOM, TFIB_ERRNO in *. zlia. }
 s_station HR S_R0.
 s_runN HR tfibtbl_rtC tfibtbl_rtC_ok 0x36fec S_R1 HX HP.
@@ -517,33 +528,57 @@ apply (at_S_facts W md0 WINPN PBUF (fun m => val_mem tfibsegs (mrestrict (w_H W)
 val_mem tfibsegs (mrestrict (w_H W) m) (INSTv + o_sec_n) 8 idx /\ val_mem tfibsegs (mrestrict (w_H W) m) (INSTv + o_sec_mutex) 4 0 /\
 (forall a, WINT a -> apresent (w_H W) m a) /\ (forall a, WINI a -> aview tfibsegs (w_H W) m a <> None))) S_RET) in HR.
 2:{ intros E' ms HE HS. pose proof (proj1 HE) as HEn. pose proof Hidx as HI. pose proof Hres as [HRS _]. pose proof BSLv_range as HB. pose proof Hinst as HIN.
-assert (UI : base_val E' (Some 11%nat) = INSTv) by (cbn [base_val]; rewrite (HEn 11%nat ltac:(unfold sHAV; zlia)), E11; reflexivity).
-assert (UT : bv_unsigned (ew E' 32) = T) by (rewrite (HEn 32%nat ltac:(unfold sHAV; zlia)), EaT; unfold w64; apply unsigned_lit_small; clear - F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia).
-assert (UBSL : bv_unsigned (ew E' 55) = BSLv) by (rewrite (HEn 55%nat ltac:(unfold sHAV; zlia)), EaBSL; unfold w64; apply unsigned_lit_small; zlia).
-split; [memv HS 61%nat 0%nat; [reflexivity | reflexivity | zlia]|].
-split; [memv HS 41%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite UT; unfold t_unwinding; zlia | reflexivity | zlia]|].
-split; [memv HS 49%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 11%nat ltac:(unfold sHAV; zlia)), E11; reflexivity | rewrite sv_denot_SOff0, (HEn 40%nat ltac:(unfold sHAV; zlia)), EaRES; reflexivity | unfold kMaxNumChunks in *; zlia]|].
-split; [memv HS 50%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 11%nat ltac:(unfold sHAV; zlia)), E11; reflexivity | rewrite sv_denot_SOff0, (HEn 41%nat ltac:(unfold sHAV; zlia)), EaNCH; reflexivity | unfold kMaxNumChunks in *; zlia]|].
-split; [memv HS 53%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 11%nat ltac:(unfold sHAV; zlia)), E11; reflexivity | reflexivity | zlia]|].
+assert (UI : base_val E' (Some 11%nat) = INSTv) by (cbn [base_val]; rewrite
+(HEn 11%nat ltac:(unfold sHAV; (clear; zlia))), E11; reflexivity).
+assert (UT : bv_unsigned (ew E' 32) = T) by (rewrite (HEn 32%nat ltac:(unfold sHAV; (clear; zlia))), EaT; unfold w64;
+apply unsigned_lit_small; clear - F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL,
+kThreadObjSize in *; try unfold T in *; (clear - F1; zlia)).
+assert (UBSL : bv_unsigned (ew E' 55) = BSLv) by (rewrite (HEn 55%nat ltac:(unfold sHAV; (clear; zlia))), EaBSL; unfold
+w64; apply unsigned_lit_small; (clear - Hinst HB; zlia)).
+split; [memv HS 61%nat 0%nat; [reflexivity | reflexivity | (clear; zlia)]|].
+split; [memv HS 41%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite UT; unfold t_unwinding; (clear; zlia) | reflexivity |
+(clear; zlia)]|].
+split; [memv HS 49%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 11%nat ltac:(unfold sHAV; (clear; zlia))), E11;
+reflexivity | rewrite sv_denot_SOff0, (HEn 40%nat ltac:(unfold sHAV; (clear; zlia))), EaRES; reflexivity | unfold
+kMaxNumChunks in *; (clear - Hidx Hres; zlia)]|].
+split; [memv HS 50%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 11%nat ltac:(unfold sHAV; (clear; zlia))), E11;
+reflexivity | rewrite sv_denot_SOff0, (HEn 41%nat ltac:(unfold sHAV; (clear; zlia))), EaNCH; reflexivity | unfold
+kMaxNumChunks in *; (clear - HI; zlia)]|].
+split; [memv HS 53%nat 0%nat; [cbn [base_val YP09.r_base]; rewrite (HEn 11%nat ltac:(unfold sHAV; (clear; zlia))), E11;
+reflexivity | reflexivity | (clear; zlia)]|].
 split.
 - intros a Hw. unfold WINT in Hw. destruct Hw as [Hw|[Hw|[Hw|Hw]]].
 + destruct (Z_lt_le_dec a (T + 2800)) as [H28|H28].
 * eapply (st_ok_window_apresent_off (w_H W) E' _ _ 40%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; zlia | off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; clear - Hw H28 F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
 * eapply (st_ok_window_apresent_off (w_H W) E' _ _ 42%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; zlia | off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; clear - Hw H28 F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
-+ eapply (st_ok_window_apresent_off (w_H W) E' _ _ 43%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; zlia | off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; clear - Hw F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
-+ eapply (st_ok_window_apresent_off (w_H W) E' _ _ 44%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; zlia | off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; clear - Hw F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
-+ eapply (st_ok_window_apresent_off (w_H W) E' _ _ 41%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; unfold t_unwinding in *; zlia | off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END, t_unwinding in *; clear - Hw F1 F2; ceil; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
++ eapply (st_ok_window_apresent_off (w_H W) E' _ _ 43%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; (clear - Hw; zlia) | off_by
+ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; clear - Hw F1 F2; ceil; unfold zone3, TFIB_IMG_LO,
+kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
++ eapply (st_ok_window_apresent_off (w_H W) E' _ _ 44%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; (clear - Hw; zlia) | off_by
+ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; clear - Hw F1 F2; ceil; unfold zone3, TFIB_IMG_LO,
+kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
++ eapply (st_ok_window_apresent_off (w_H W) E' _ _ 41%nat _ a HS);
+[reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UT; unfold t_unwinding in *; (clear - Hw; zlia)
+| off_by ltac:(unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END, t_unwinding in *; clear - Hw F1 F2; ceil; unfold
+zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, kThreadObjSize in *; try unfold T in *; zlia) ].
 - intros a Ha. assert (Ra : 0 <= a < 2 ^ 64) by (clear - Ha HB HIN; unfold WINI, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex, o_comb_stats in *; zlia).
 apply (AFib.writable_visible (w_H W) (ms_mem ms) a Ra). unfold WINI in Ha.
 destruct Ha as [Hw|[Hw|[Hw|[Hw|Hw]]]].
 + destruct (Z_lt_le_dec a (INSTv + 120)) as [A1|A1]; [|destruct (Z_lt_le_dec a (INSTv + 128)) as [A2|A2]].
-* eapply (st_ok_window_writable (w_H W) E' _ _ 49%nat _ a HS); [reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_reserved in *; zlia].
+* eapply (st_ok_window_writable (w_H W) E' _ _ 49%nat _ a HS);
+[reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_reserved in *; (clear - Hw A1; zlia)].
 * eapply (st_ok_window_writable (w_H W) E' _ _ 50%nat _ a HS); [reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; try unfold o_sec_n in *; zlia].
-* eapply (st_ok_window_writable (w_H W) E' _ _ 51%nat _ a HS); [reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_sorted in *; zlia].
-+ eapply (st_ok_window_writable (w_H W) E' _ _ 52%nat _ a HS); [reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_stats in *; zlia].
+* eapply (st_ok_window_writable (w_H W) E' _ _ 51%nat _ a HS);
+[reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_sorted in *; (clear - Hw A2; zlia)].
++ eapply (st_ok_window_writable (w_H W) E' _ _ 52%nat _ a HS);
+[reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_stats in *; (clear - Hw; zlia)].
 + eapply (st_ok_window_writable (w_H W) E' _ _ 59%nat _ a HS); [reflexivity | cbn [base_val YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UBSL; zlia].
-+ eapply (st_ok_window_writable (w_H W) E' _ _ 53%nat _ a HS); [reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_mutex in *; zlia].
-+ eapply (st_ok_window_writable (w_H W) E' _ _ 54%nat _ a HS); [reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; try unfold o_comb_stats in *; zlia]. }
++ eapply (st_ok_window_writable (w_H W) E' _ _ 53%nat _ a HS);
+[reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; unfold o_sec_mutex in *; (clear - Hw; zlia)].
++ eapply (st_ok_window_writable (w_H W) E' _ _ 54%nat _ a HS);
+[reflexivity | cbn [YP09.r_base YP09.r_wlo YP09.r_whi]; rewrite UI; try unfold o_comb_stats in *; (clear - Hw; zlia)]. }
 apply (at_S_weaken W md0 WINPN WINPN _ PNULLX S_RET) in HR; [| intros a Ha; exact Ha | intros m [H1 [H2 H3]]; exact (conj (conj H1 H2) H3)].
 change (w64 0) with (sv_denot E0 (SLit 0)).
 eapply (at_S_ret W md0 WINPN PNULLX S_RET _ _ (SLit 0) HR); [reflexivity | reflexivity | reflexivity | reflexivity | reflexivity | reflexivity |].

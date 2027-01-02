@@ -1,9 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf4.v at 25e3d17bdb50, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf4.v at theorem-labs/oss-verify-proofs@6b32741d849a, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan). *)
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776 in lib/Reusable/YG00.v, as in omx-clap-core/fuzz_manifest's copy of this file; the primary chunk bound of cfacts is unfolded (kFreeArrayOffset instead of 2 ^ 31). *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFf4.v at 25e3d17bdb50 (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the statement of HIGH (the NB / SB zones as KnBlockExt.nb_ext / sb_ext) and the empty-depot proof steps (KnBlockExt, depot_same and the two cases of st_depot) taken from proofs/libreac/fuzz_knock/lib/A/AFf4.v at 88154566652a; the start-up zero-shadow case checks every range of Tfib_zero_shadow by one computed forallb instead of a case split over its ranges. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFf4.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the statement of HIGH (the NB / SB zones as KnBlockExt.nb_ext / sb_ext) and the empty-depot proof steps (KnBlockExt, depot_same and the two cases of st_depot) taken from proofs/libreac/fuzz_knock/lib/A/AFf4.v; the start-up zero-shadow case checks every range of Tfib_zero_shadow by one computed forallb instead of a case split over its ranges. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From Stdlib Require Import ZArith List Lia Bool.
@@ -251,7 +257,7 @@ exact (pairwise_ij_f _ _ i0 (8 - i0) _ _ HD ltac:(unfold static_extents; rewrite
 ltac:(unfold static_extents; rewrite nth_error_app2 by (cbn; lia); replace (i0 + Datatypes.S (8 - i0) - length (owned_extents ly))%nat with 1%nat by (cbn; lia); reflexivity)). }
 pose proof (Z3 1%nat _ _ eq_refl ltac:(unfold kPtrArrayResv; lia)) as ZQ. pose proof (Z3 2%nat _ _ eq_refl ltac:(unfold kThreadObjSize; lia)) as ZT.
 pose proof (Z3 3%nat _ _ eq_refl ltac:(unfold kFakeStackSize; lia)) as ZF.
-(* positions 4 / 5 hold the NB / SB extents, (4096, 0) until the first StackDepot Put maps them (YG0f.v:382-383; KnBlockExt). *)
+(* positions 4 / 5 hold the NB / SB extents, (4096, 0) until the first StackDepot Put maps them (YG0f.v:383-384; KnBlockExt). *)
 pose proof (Z3 4%nat (fst (nb_ext ly)) (snd (nb_ext ly)) ltac:(rewrite nb_ext_pair; exact (nb_ext_nth ly)) (proj1 (nb_ext_len ly))) as ZNB.
 pose proof (Z3 5%nat (fst (sb_ext ly)) (snd (sb_ext ly)) ltac:(rewrite sb_ext_pair; exact (sb_ext_nth ly)) (proj1 (sb_ext_len ly))) as ZSB.
 pose proof (Z3 6%nat _ _ eq_refl ltac:(lia)) as ZC. clear Z3 HA HD.
@@ -431,6 +437,8 @@ apply D_cases in HD as [Y|[[Y _]|[[Y _]|[[Y _]|[[Y _]|[[Y _]|[Y _]]]]]]].
 - hnum. lia.
 - zd (MAPX 0 _ eq_refl).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ok_other : forall y a, In y (st_chunks X) -> ck_beg y <> ck_beg k -> ck_base B ly y <= a < ck_base B ly y + ck_extent y -> ok a.
 Proof. geo.
 intros y a Hy Hne Ha. pose proof (chunk_facts B ly X rd y M Hy) as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & GG).
@@ -789,7 +797,8 @@ apply ok_low; [| unfold DI; rewrite (ts_inst _ TB)]; rewrite ED; unfold d_tab_wo
 assert (NB : Z.of_nat (length (st_depot X)) <= 4096).
 { pose proof (wf_depot _ _ _ _ _ WF) as [ND INC]. pose proof (NoDup_incl_length ND INC). destruct (am_universe B ly X rd M) as (U1 & _). unfold DEPOT_MAX in U1. lia. }
 rewrite EDp in NB.
-(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:213), so position 4 of static_extents (nb_ext) is its extent. *)
+(* NB is mapped after the first Put (depot_ok's post branch, YG0n.v:218), so position 4 of static_extents (nb_ext) is
+   its extent. *)
 assert (NBX : nth_error (static_extents ly) 4 = Some (ly_NB ly, kNodesBlockSize)) by (rewrite <- (nb_ext_set ly HNB0); exact (nb_ext_nth_st ly)).
 assert (OKN : forall kk, 0 <= kk < 16 -> ok (ly_NB ly + 16 * id + kk)).
 { intros kk Hkk. apply (ok_static 4 _ _ NBX ltac:(lia) ltac:(lia) ltac:(lia)). cbn [fst snd]. unfold kNodesBlockSize. lia. }
@@ -1049,7 +1058,8 @@ pose proof (proj1 (Forall_forall _ _) (proj1 (am_placed _ _ _ _ M)) _ Gin) as (_
 apply (vis_zone _ _ V). left. unfold MAP, LEN, zdisjoint in *. cbn [aeval fst snd] in *. rewrite Z.add_0_r. clear - DJ0 I1 I3. hnum. lia.
 - pose proof (MAPX 3 _ eq_refl) as D3. pose proof (MAPX 2 _ eq_refl) as D2. pose proof (MAPX 0 _ eq_refl) as D0.
 unfold zdisjoint in D0, D2, D3. cbn [fst snd] in D0, D2, D3.
-(* before the first StackDepot Put the NB / SB areas have length 0 (aareas, YG0n.v:161-162); after it NB / SB are mapped (static positions 4 / 5). *)
+(* before the first StackDepot Put the NB / SB areas have length 0 (aareas, YG0n.v:166-167); after it NB / SB are mapped
+   (static positions 4 / 5). *)
 assert (VNB : range_vis B ly rd (ANB 0, match st_depot X with [] => 0 | _ :: _ => kNodesBlockSize end) ->
 range_vis B ly rd' (ANB 0, match st_depot X with [] => 0 | _ :: _ => kNodesBlockSize end)).
 { destruct (st_depot X) as [|t0 ts] eqn:EDp; intros VB; [intros i0 Hi0; cbn [snd] in Hi0; exfalso; lia|].

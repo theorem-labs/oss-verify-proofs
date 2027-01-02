@@ -4,7 +4,7 @@
    the image the build loads, so that a top lemma can be stated at it.
 
    The form is pcap's lib/A/Prog/PcapEntryTop.v sections "the listing's image" and "the instance's named
-   equalities" (origin/ossv/recipes), with link's tables: the code table lib/A/Prog/LinkPaCheck.v `linktbl`
+   equalities" (a working branch), with link's tables: the code table lib/A/Prog/LinkPaCheck.v `linktbl`
    (8289 words from fuzz_socket 0x821cc), the value table `link_val` over LinkAddr.v (66 objects, 138 auipc
    values) and the certificate `link_lib_check`. The segments are AB1v.v `tfibsegs`, which is
    `Asan.M.loaded_segments` by definition, so `HSEGS : pa_segs = tfibsegs` is `eq_refl` at this instance.

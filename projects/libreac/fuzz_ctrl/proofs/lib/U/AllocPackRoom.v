@@ -1,5 +1,5 @@
 From Stdlib Require Import ZArith List Bool Lia Arith.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0g YO0s YO0u YO0x YO10 YO0q YO0d YO03 YO0j YO0m YO0n YO0o YO04.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0s U.Reusable.YO0u U.Reusable.YO0x U.Reusable.YO10 U.Reusable.YO0q U.Reusable.YO0d U.Reusable.YO03 U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO0n U.Reusable.YO0o U.Reusable.YO04.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import PlaceCap.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import AllocSI AllocGS AllocMB AllocCount AllocBound AllocSlots AllocPack.
 Import ListNotations.

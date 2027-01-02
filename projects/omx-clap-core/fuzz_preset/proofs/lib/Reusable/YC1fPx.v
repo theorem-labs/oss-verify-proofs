@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the journal-bound part of
-   proofs/cgif/cgif_file_fuzzer/lib/YC1f.v (origin/ossv/recipes c8557374ad2e :45-48 paj_run / paj_run_to, :431-476
+   proofs/cgif/cgif_file_fuzzer/lib/YC1f.v (theorem-labs/oss-verify-proofs@6b32741d849a :45-48 paj_run / paj_run_to, :431-476
    Ltac paj_run_tok / paj_run_to_tok) over YC80x.v's runner (journal ajournal_x of YCbqG.v, allocator invariant a
    parameter ARx, program statics PST). Every journal-free lemma and tactic is YC1fP.v's, imported, not copied.
    Generic over YC4aP's listing / image classes: no address, no image instance, no ledger.
@@ -24,6 +24,8 @@
    the journal at R (YCbqG.v ajournal_xR) and the conclusion SRrG pa_segs R. The tactics paj_run_tok_xR /
    paj_run_to_tok_xR / paj_run_tok_x_invR / paj_run_to_tok_x_invR are therefore the plain tactics: they apply RUN to
    those binders by position and introduce the post's binders, which are the same. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -55,7 +57,7 @@ Variable ARx : alayout -> astate -> list Z -> world pa_segs -> (word -> option b
 Context {HL : Z}.  (* AR_laws_x's head length (YCbqG.v), implicit: inferred from LAWS *)
 Hypothesis LAWS : AR_laws_x pa_segs B ARx HL.
 Hypothesis PST_ok : forall a, Exists (in_zr a) PST -> in_img pa_segs a /\ ~ Exists (in_zr a) (as_owned_static B).
-(* cgif YC1f.v:45-48 (origin/ossv/recipes) at YC80x's runner; the _m twins take the mixed write premise. *)
+(* cgif YC1f.v:45-48 (a working branch) at YC80x's runner; the _m twins take the mixed write premise. *)
 Definition paj_run_x := SRr_run_pi_tok_AJx asym pa_segs B PST ARx LAWS pa_segs_low pa_wx (clookup pa_tbl) pa_val pa_sigma L
 pl_tpi pl_tw pa_fetch_ok pa_cert pa_B_ok A_LIM A_LIM_text pl_lim pl_len pl_tpi_eq pl_tw_eq.
 Definition paj_run_to_x := SRr_run_to_pi_tok_AJx asym pa_segs B PST ARx LAWS pa_segs_low pa_wx (clookup pa_tbl) pa_val pa_sigma L
@@ -95,7 +97,7 @@ Definition paj_run_to_x_m_invR := SRr_run_to_pi_tok_AJxm_invR asym pa_segs B PST
 pl_tpi pl_tw pa_fetch_ok pa_cert pa_B_ok A_LIM A_LIM_text pl_lim pl_len pl_tpi_eq pl_tw_eq P PLAW.
 End g.
 End d.
-(* cgif YC1f.v:431-476 (origin/ossv/recipes). RUN / RUNTO is paj_run_x / paj_run_to_x (write premise awr_ok) or
+(* cgif YC1f.v:431-476 (a working branch). RUN / RUNTO is paj_run_x / paj_run_to_x (write premise awr_ok) or
    paj_run_x_m / paj_run_to_x_m (write premise awr_byte \/ PST); both have the binders W n [stop] E K Bx Bspan SH ss st' r ms,
    then the 16 journal binders STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k Q, then the premises in one order, so one
    tactic serves both. Goals left: the obligations (srr_obls tried), the write premise, the post (paj_after_run_tok). *)
@@ -149,7 +151,7 @@ end.
    binders and the post are the plain runner's, so the tactic is the plain one. *)
 Ltac paj_run_tok_xR RUN HS HJ SHOK Bspan := paj_run_tok_x RUN HS HJ SHOK Bspan.
 Ltac paj_run_to_tok_xR RUNTO HS HJ SHOK Bspan stop := paj_run_to_tok_x RUNTO HS HJ SHOK Bspan stop.
-(* YC1fP.v:450 paj_after_run_tok, introducing the post's P premise (after HJ) as HPM. *)
+(* YC1fP.v:452 paj_after_run_tok, introducing the post's P premise (after HJ) as HPM. *)
 Ltac paj_after_run_tok_inv HS HJ SHOK HPM :=
 let ws := fresh "ws" in let ms' := fresh "ms" in let mat' := fresh "mat" in
 let Hlen := fresh "Hlen" in let HF := fresh "HF" in let HFr := fresh "HFr" in let HG := fresh "HG" in let HEI := fresh "HEI" in

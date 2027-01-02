@@ -1,6 +1,6 @@
 (** reac-pw/fuzz_segconf: the build-independent part of the kit for the satisfiability lemmas of the premises of
-    contract families F2, F3 and F4 (lib/Prog/*_c.v, lib/U/Prog/*_c.v, Prog/seg_cuts.v and U/Prog/seg_cuts.v of
-    commit aca5136e2baf), on top of Prog/SegSatKit.v (canonical images, encoding checkers, the region
+    contract families F2, F3 and F4 (lib/Prog/*_c.v, lib/U/Prog/*_c.v, Prog/seg_cuts.v and U/Prog/seg_cuts.v),
+    on top of Prog/SegSatKit.v (canonical images, encoding checkers, the region
     memory RMEM, sat_goal). The per-build parts are Prog/SegSat234.v (plain) and U/Prog/SegSat234.v (UBSan); the
     lemmas are in Prog/sat/ and U/Prog/sat/.
 
@@ -22,7 +22,6 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame FP.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec pf_pieces_spec SegSatKit.
 Import ListNotations.
@@ -61,10 +60,6 @@ Proof.
   right. unfold below_task in H. rewrite forallb_forall in H. specialize (H _ Hin). cbn [fst snd] in H.
   apply Z.leb_le in H. lia.
 Qed.
-(** The UBSan tree's copy of MemNorm states task_mem with the same text. *)
-Lemma task_mem_below_U : forall segs rs, below_task rs = true ->
-  OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.MemNorm.task_mem segs (RMEM rs).
-Proof. exact task_mem_below. Qed.
 
 (** The n bytes at a miss every reserved segment. *)
 Definition noimgb (segs : list Segment) (a n : Z) : bool :=
@@ -295,8 +290,6 @@ Ltac sat2 HB :=
   | |- mem_inv _ (RMEM _) => apply mem_inv_ro_clear; vm_compute; reflexivity
   | |- OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.MemNorm.task_mem _ (RMEM _) =>
       apply task_mem_below; vm_compute; reflexivity
-  | |- OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.MemNorm.task_mem _ (RMEM _) =>
-      apply task_mem_below_U; vm_compute; reflexivity
   | |- blk_noimg _ _ _ => apply blk_noimg_of; vm_compute; reflexivity
   | |- frm0 _ => vm_compute; reflexivity
   | |- apart_all _ _ _ => apply apart_all_of; vm_compute; reflexivity

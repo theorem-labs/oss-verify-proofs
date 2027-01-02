@@ -52,9 +52,9 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog Require Import ImgBounds.
 Local Open Scope Z_scope.
 
-(* The footprint form of bcmp_wrap_contract (RECIPE step 1): the text that the image-B footprint proofs
-   reac_ctrl_parseF.v, reac_ctrl_classify_box_frame_F.v and reac_ctrl_identity_fragment_F.v take as their hypothesis,
-   moved here from reac_ctrl_parseF.v unchanged. It is the text of lib/A/Prog/reac_ctrl_identity_fragment_F.v's
+(* The footprint form of bcmp_wrap_contract (RECIPE step 1): the text that the image-B footprint proof
+   reac_ctrl_classify_box_frame_F.v takes as its hypothesis; other image-B proofs take its _on form
+   (bcmp_wrap_c_on.v). It is the text of lib/A/Prog/reac_ctrl_identity_fragment_F.v's
    bcmp_wrap_contract_F, with its two shadow covers written in the [x / 8 * 8] form of the asan_memset and
    asan_memcpy footprint contracts (the same range, 8 * (y / 8) there). The premises of bcmp_wrap_contract are
    unchanged, then: the footprint is decided byte by byte, the image, the stack window [sp - BCMP_WRAP_K, sp), the
@@ -123,3 +123,4 @@ Proof.
                F fc m ls rs v lo HBL HBR HV MI HN ADL ADR EAL EAR A7L A7R HSPl HSPr ST HLO HHM HAE HC HSW
                HRB HRM HCF HCF1 HCF2 R0 R1 R2 R3 R4 R5 R6)).
 Qed.
+(* Modified by Theorem Labs, 2026-12: the comment on the footprint form names the proofs that take it now. *)

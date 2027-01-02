@@ -17,7 +17,7 @@ diginet_session_close_cg diginet_session_close_segs.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require
 diginet_session_close_seg_head diginet_session_close_seg_send diginet_session_close_seg_join
 diginet_session_close_seg_ntc diginet_session_close_seg_rel.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module CHead := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_session_close_seg_head.
 Module CSend := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_session_close_seg_send.
 Module CJoin := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog.diginet_session_close_seg_join.

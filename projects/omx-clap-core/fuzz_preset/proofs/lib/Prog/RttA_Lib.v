@@ -15,7 +15,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import RttGlue 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
+Module LM := OSSVerify.Common.Lib.Mem.
 
 Lemma ra_uns : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia). reflexivity. Qed.
@@ -106,18 +106,18 @@ Lemma ra_ro_munch : forall m m' lo hi, MemNorm.ro_agree (ms_segs B) m -> Frame.m
 Proof.
   intros m m' lo hi Hro HM Hlo a Ha.
   assert (Hlt : bv_unsigned a < alloc_ceiling).
-  { unfold MemNorm.ro_agree, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr in Ha.
+  { unfold MemNorm.ro_agree, OSSVerify.Common.Lib.Mem.ro_addr in Ha.
     destruct (find_segment (ms_segs B) (bv_unsigned a) 1) as [seg|] eqn:Ef; [|discriminate].
     destruct (rtt_img_low B API HSEG FA) as [_ HI]. exact (proj2 (HI _ _ Ef)). }
-  assert (E : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m' a =
-              OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m a).
-  { unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
+  assert (E : OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m' a =
+              OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m a).
+  { unfold OSSVerify.Common.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
     apply outside_one. lia. }
   rewrite E. exact (Hro a Ha).
 Qed.
 
-(* #102: struct text gains `int failed` at offset 24 (24 -> 32 bytes); tx_put_c's text_rec (cold/h-rw-pre-4-rw102-txp
-   f441f17d4895) = the three words + t + 28 <= 2 ^ 64 + failed = 0 (4 bytes at t + 24). *)
+(* #102: struct text gains `int failed` at offset 24 (24 -> 32 bytes); tx_put_c's text_rec
+    = the three words + t + 28 <= 2 ^ 64 + failed = 0 (4 bytes at t + 24). *)
 Lemma ra_rec : forall m t b len cap,
   LM.bytes_at (ms_segs B) m t (LM.le8 (Z_to_bv 64 b)) ->
   LM.bytes_at (ms_segs B) m (t + 8) (LM.le8 (Z_to_bv 64 len)) ->
@@ -403,7 +403,7 @@ Proof.
     pose proof (ra_blow L A mem md (a - 16) (n + 16) MRc Hblk). lia.
 Qed.
 
-(* #102 rtt_regs (RttBase at cold/h-rw-pre-4-rw102-rtt 133613731c31): sp = S-112, s0 = copy, s1 = regs0 a0,
+(* #102 rtt_regs (RttBase): sp = S-112, s0 = copy, s1 = regs0 a0,
    s2..s5 = s2v..s5v, gp / tp kept, s6..s11 kept. *)
 Lemma ra_regs_pres : forall regs0 regs1 regs2 copy s2v s3v s4v s5v,
   rtt_regs regs0 regs1 copy s2v s3v s4v s5v -> regs_preserved regs1 regs2 ->

@@ -9,6 +9,9 @@
 (* Modified by Theorem Labs, 2026-10: libdiginet/fuzz_frame image B's copy of this unit's image-A lib/A/Prog/DgnBcRel.v: module paths lib/B (the image-B core's YB1v / YE2k / YCbq / YC5d / AsanCells, lib/B/Prog/PaJournal.v, the listing files lib/B/Prog/FrameBSyms.v / FrameBList.v / FrameBAddr.v / FrameBPa.v / FrameBImg.v / FrameBPaLib.v / FrameBCJ.v, CanKit.v, DgnFrameCg.v, diginet_body_check_cg.v and DgnBcCut.v), the listing names (fbsym, frameb_listing, frameb_tpi, PI_frameb, PL_frameb, frameb_segs_low for dfsym, dgnframe_listing, dgnframe_tpi, PI_dgnframe, PL_dgnframe, dgnframe_segs_low), and image B's offsets (the cut at +0x2d0, the ret at +0x438: the same 91 instruction words as image A's +0x298 .. +0x400, two pc-relative targets moved). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/DgnBcRel.v; 674 of its 714 lines of code are new or changed and 278 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: image B's copy of lib/A/Prog/DgnBcScan.v: module paths lib/B, the listing frameb_listing / PI_frameb, image B's offsets (+0x1f8 .. +0x2cc / +0x43c, the release at +0x2d0), and image B's loop (the pointer body stays in s3 and i runs up in a2; each turn's state names body + i as an atom by two alias facts, and three condition facts and the range of body decide the five UBSan guard branches into the trap word +0x444). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; a Strategy line has named definitions unfolded first in a comparison of terms, so that the other side is
+   not computed. *)
 (* DgnBcScan (image B): Lemma bc_scan : bc_rel_stmt -> bc_scan_stmt (lib/B/Prog/DgnBcCut.v), the prefix scan of
    diginet_body_check (fuzz_decode.asan-ubsan 0x82970 = dgndecb_sigma DDB_diginet_body_check), offsets +0x1f8 .. +0x2cc
    and +0x43c of the listing lib/B/Prog/DgnDecodeBList.v, up to the release at +0x2d0 (BC_REL, the premise).
@@ -69,7 +72,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.
@@ -204,6 +207,8 @@ Section run. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Local Abbreviation segs := tfibsegs.
 Local Abbreviation VAL := (@pa_val _ transportb_listing PI_transportb).
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [transportb_tpi transportb_tw].
 (* The run writes no memory (its regions are read-only), so the memory after it is the memory before; the model
    after it is the model before with its materialized part replaced. *)
 Lemma bcs_run : forall (Bx : sv) (Bspan : Z * Z) (SH : list shent) (W : world segs) (E : env) (ss : sstate)

@@ -1,5 +1,5 @@
 (* omx-clap-core/fuzz_preset, Spec: P8 part D5, the 768-byte class 17 has room at every consumer allocation of the
-   harness model (h-hpreset-7's port of asan_halts / agrees, piece P8; c-frame-alloc).
+   harness model (a Theorem Labs lane's port of asan_halts / agrees, piece P8; a Theorem Labs lane).
 
    TWO KINDS OF SITE (PresetSite17).
    - Not a read-back position (room17_other): the live class-17 count is at most 2 M17 + 6 (live17_two), M17 the

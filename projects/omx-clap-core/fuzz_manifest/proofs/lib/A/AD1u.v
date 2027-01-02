@@ -3,7 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 2 address literal(s) rewritten, module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: follows YE00 and AE2k without cgif's output-file strings and fopen/fclose cells: tfib_AIL's case splits, FINV_IVS and finv_img_ivs lose the four string ranges; tfib_aenv_off_lib_fp and tfib_meta_off_lib_fp state that the library call's footprint (sink_token :: FM_PSTAT_FP) misses the cells YE01's kept lemmas keep. *)
-(* Modified by Theorem Labs, 2026-10: the sink kit is a Theorem Labs lane's shared parameter form (a working branch 4d244de18f0) instantiated for fuzz_manifest: tfib_AIL, tfib_aenv_off_lib_fp, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned). *)
+(* Modified by Theorem Labs, 2026-10: the sink kit is a Theorem Labs lane's shared parameter form (a working branch) instantiated for fuzz_manifest: tfib_AIL, tfib_aenv_off_lib_fp, finv_img_ivs, finv_frame and finv_acall_post read the sink's cells through tfib_K's ak_owned (tfib_owned_iff, tfib_core_owned). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in_list finds a member of Tfib_const_abs by its place in the list, not by one
+   proof step for each place. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -31,7 +34,13 @@ Lemma owned_off : forall lo hi a, forallb (ext_avoids lo hi) Tfib_owned_static =
 Proof. intros lo hi a Hc Ha. rewrite (ts_owned B HB). exact (ext_avoids_sound lo hi _ a Hc Ha). Qed.
 Lemma const_abs_in : forall ly c, In c Tfib_const_abs -> In c (as_const B ly).
 Proof. intros ly c Hc. rewrite (ts_const B HB). unfold Tfib_const. apply in_app_iff. right. apply in_app_iff. left. exact Hc. Qed.
-Ltac in_list := cbn; repeat (first [left; reflexivity | right]).
+(* membership in Tfib_const_abs by the place in the list: the proof then holds one number, not a rest of the list for
+   each step *)
+Ltac in_list := lazymatch goal with
+| |- In _ Tfib_const_abs =>
+  let rec from k m := lazymatch m with S ?m' => first [ apply (nth_error_In _ k); reflexivity | from (S k) m' ] end in
+  let n := eval lazy in (length Tfib_const_abs) in from O n
+| |- _ => cbn; repeat (first [left; reflexivity | right]) end.
 Ltac kcst := unfold A_threaded, A_need_locks, A_ofl_lock, A_ofl_head, FF_canary, FF_got_canary,
 FF_meta_ptr, FF_meta_mem, A_stdio_read, A_stdio_write, A_stdio_seek, A_stdio_close in *.
 Lemma tfib_owned_iff : forall a, Exists (in_zr a) (ak_owned tfib_K) <->

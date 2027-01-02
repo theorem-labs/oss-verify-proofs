@@ -1,15 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0E.v (a working branch 29b7505aa27, file sha256 3c1921912ff5) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53; pin f8f98a95bc52); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: relocated from the old pin B (pinned fuzz_preset.asan-ubsan f8f98a95bc52, twin 3b5e1a099b53; this file at 74f20580f552) to B' (#102 pin d663f82d7f48, twin c90d4fa54d43) by the relocation route of record, frozen alreloc a5c53bb2bed4ad03 (a Theorem Labs lane's internal file alreloc.py.frozen-a5c53bb2bed4ad03), --assume-source, --resolve resolve-B102.txt (sha256 5cd2316e3413; internal record) (2 lines name this file); 4 numerals changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0E.v (a working branch, file sha256 3c1921912ff5) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53; pin f8f98a95bc52); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: relocated from the old pin B (pinned fuzz_preset.asan-ubsan f8f98a95bc52, twin 3b5e1a099b53; this file) to B' (#102 pin d663f82d7f48, twin c90d4fa54d43) by the relocation route of record, frozen alreloc a5c53bb2bed4ad03 (a Theorem Labs lane's internal file alreloc.py.frozen-a5c53bb2bed4ad03), --assume-source, --resolve resolve-B102.txt (sha256 5cd2316e3413; internal record) (2 lines name this file); 4 numerals changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 12 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 14 line numbers in comments corrected. *)
 (* Errno-kept twin of AGk0.sec_arms (the SECONDARY arms of the frame-generic Allocate walk, n >= 64513).
 
    [sec_arms_e] is AGk0.sec_arms with its leaf AGif4.alloc_leaf0 replaced by [alloc_leaf0_e] (alloc_leaf0 plus
    ErrnoG.errno_kept on the grant branch, fst r <> PNull), from AGk0's section hypotheses plus
-   [IFSE : ErrnoGS.AIfaceSE ..].  A caller adds the model path ([alloc_leaf_intro_e]; cgif's AGioE.alloc_sec_e did, as history); this unit has no AGioE, and AGioMB.alloc_sec_w_em adds the path to the memnorm twin's leaf (AGioMB.v:192-194).
+   [IFSE : ErrnoGS.AIfaceSE ..].  A caller adds the model path ([alloc_leaf_intro_e]; cgif's AGioE.alloc_sec_e did, as history); this unit has no AGioE, and AGioMB.alloc_sec_w_em adds the path to the memnorm twin's leaf (AGioMB.v:196-198).
 
    Route: the interface add-on.  The grant leaf's memory facts come from the interface field AGif4.ifs_post_grant,
-   applied in AGk0.TAILg (AGk0.v:993); the errno fact is ErrnoGS.aes_post_grant (the raw form) applied at the same
+   applied in AGk0.TAILg (AGk0.v:1031); the errno fact is ErrnoGS.aes_post_grant (the raw form) applied at the same
    point with the same arguments.  The refusal arm AGk0.refuseS returns PNull, where the errno conjunct is vacuous
    ([alloc_leaf0_e_null]).  amreal has no conjunction rule and the leaf is fixed in the statements of TAILg,
    TAILgB, after_depot, grantS_ne, grantS_eq and sec_arms, so those six are copied with the leaf replaced; every
@@ -49,14 +53,14 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU Require AGk0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoG.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require ErrnoGS.
 Unset Lia Cache. Unset Nia Cache.
-(* copy of AGk0.v:41-45 *)
+(* copy of AGk0.v:43-47 *)
 Local Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 Set Printing Depth 50. Set Printing Width 180.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-(* copy of AGk0.v:47, 50-52 *)
+(* copy of AGk0.v:49, 52-53 *)
 Local Ltac zlia := first [ lia | ceil; unfold zone3, zone3cases, off_img, in_app, app_addr, in_band_rw, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kNodesBlockSize, kStoreBlockSize, kPrimResvSize, kSpaceSize, kPtrArrayResv, kMaxNumChunks in *; lia ].
 Local Ltac step HR e :=
 eapply SRr_bind; [exact e | clear HR; let W2 := fresh "W" in let c2 := fresh "c" in intros W2 c2 _ HR].
@@ -109,7 +113,7 @@ split; [exact HL|]. split; [exact HPATH | exact HO].
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* AGk0's section variables and hypotheses, in AGk0's order (copy of AGk0.v:130-189), and the errno add-on.        *)
+(* AGk0's section variables and hypotheses, in AGk0's order (copy of AGk0.v:132-191), and the errno add-on.        *)
 Section f.
 Variable B : asyms.
 (* The trace premise (C5): a predicate on the trace and the call's state (cgif: In tr (as_universe B)). *)
@@ -205,7 +209,7 @@ Local Abbreviation MS8_g := (AGk0.MS8_g NMAXW n Nrange HnW).
 Local Abbreviation QLEAF_e := (alloc_leaf0_e B ARX AOX lpost TFIB_OOM inst ly S W regs0 mem0 md0 n).
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The walk at a block base [mb] (copy of AGk0.v:258-309).                                                           *)
+(* The walk at a block base [mb] (copy of AGk0.v:264-315).                                                           *)
 Section g.
 Variable mb : Z.
 Local Abbreviation MSv := (@AGjm.MSv n).
@@ -260,7 +264,7 @@ Local Abbreviation RZF := (@AGjt.RZF ly res).
 Local Abbreviation FQ := (@AGjz.FQ ly regs0 n idx res mb).
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The grant arms, at the granted base [mb] (copy of AGk0.v:500-539).                                                *)
+(* The grant arms, at the granted base [mb] (copy of AGk0.v:502-541).                                                *)
 Section h.
 Hypothesis Hmap : mb mod 4096 = 0 /\ AGjm.mzone mb MSv.
 Hypothesis Hmap_apart :
@@ -272,7 +276,7 @@ Variables (W3 : world tfibsegs) (mat : list word) (ms : machine_state) (E' : env
 Let mdN : Model := with_vm_backing (m_vm_lazy md0) mat md0.
 Let md2 : Model := mmap_model (w64 mb) (w64 MSv) mdN.
 Let ccont : config := mkCfg (mkst (regupd (ms_regs ms) 10%bv (w64 mb)) (v_addi (Z_to_bv 64 (ss_pc S_N)) 4) (zfill (w64 mb) (w64 MSv) (ms_mem ms)) (seg_rom tfibsegs)) md2.
-Hypothesis GOK : grant_ok_na_pin mdN (w64 mb) MSv = true.
+Hypothesis GOK : grant_ok_na_pin (Z_to_bv 64 0) mdN (w64 mb) MSv = true.
 Hypothesis LE3 : wle W W3.
 Hypothesis SUB3 : hsub (w_H W3) (w_H W).
 Hypothesis MON3 : forall x : word, w_H W x = false -> w_H W3 x = false.
@@ -335,7 +339,7 @@ Local Abbreviation finOG0 := (AGk0.finOG0 B U mt ARX AOX rpre nmax lmax lpost dp
 Local Abbreviation NODEV_ := (@AGk0.nodeV_ fx rc dpost NMAXW inst ly S W regs0 mem0 md0 n tr idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 LY IMG Hsp Htrlen Hso Hbp Hinst Nrange Hidx Hres Hidx_def Hres_def regsU SEED mb Hmap Hmap_apart (sptr * astate)).
 
 (* The model's tail after the depot answer, and the leaf through ifs_post_grant and aes_post_grant. *)
-(* copy of AGk0.v:959-1030, + errno *)
+(* copy of AGk0.v:961-1032, + errno *)
 Lemma TAILg_e : N8D / 8 < 18446744073709551615 -> forall (grow : bool) (Wz : world tfibsegs) (mdz : Model) (RX : (word -> option byte) -> Prop) (Xd : Z -> Prop) z c4 s4,
 (grow = true <-> idx = res) -> rstable RX -> pstable WIN1T RX -> (grow = true -> forall m, RX m -> ZQ Wz m) ->
 (forall a, WIN a -> Xd a) -> (forall a, Xd a -> WIN a \/ (grow = true /\ QR a) \/ DX a) ->
@@ -412,7 +416,7 @@ pose proof Hcf as [C0|C1].
     eapply SRr_mono; [exact (finOG Wz mdz Xd RX grow z Hgrow HXsub HRXQ H8 _ _ HR)|].
     intros W' c' _ HP. exact (LEAF W' c' HP).
 Qed.
-(* copy of AGk0.v:1031-1041, + errno (the leaf only: the premise is contradictory) *)
+(* copy of AGk0.v:1033-1043, + errno (the leaf only: the premise is contradictory) *)
 Lemma TAILgB_e : 18446744073709551615 <= N8D / 8 -> forall (Wz : world tfibsegs) (c4 : config) (s4 : astate),
 amreal tfibsegs (((z' <- askz (KShadowRemap (ck_user (mkChunk (PSec (length (st_secs S1)) kPage) n CAllocated))
 (8 * (ck_n (mkChunk (PSec (length (st_secs S1)) kPage) n CAllocated) / 8))) ;;
@@ -424,7 +428,7 @@ intros Hbig. exfalso. pose proof Nrange as NRs. clear - Hbig NRs. unfold AGjm.N8
 rewrite Z.div_mul in Hbig by (clear; lia).
 pose proof (Z.div_lt_upper_bound n 8 (2 ^ 27) ltac:(clear; lia) ltac:(clear - NRs; lia)) as HH. clear NRs. lia.
 Qed.
-(* copy of AGk0.v:1042-1076, + errno *)
+(* copy of AGk0.v:1044-1078, + errno *)
 Lemma after_depot_e : forall (grow : bool) (Wz : world tfibsegs) (mdz : Model) (RX : (word -> option byte) -> Prop) (Xd : Z -> Prop) z c4 s3,
 (grow = true <-> idx = res) -> rstable RX -> pstable WIN1T RX -> (grow = true -> forall m, RX m -> ZQ Wz m) ->
 (forall a, WIN a -> Xd a) -> (forall a, Xd a -> WIN a \/ (grow = true /\ QR a) \/ DX a) ->
@@ -461,7 +465,7 @@ eapply amreal_pure; [reflexivity|]. eapply amreal_pure; [reflexivity|].
 apply TAIL.
 Qed.
 
-(* copy of AGk0.v:1078-1128, + errno *)
+(* copy of AGk0.v:1080-1130, + errno *)
 (* The arm where the pointer array still has a reserved slot. *)
 Theorem grantS_ne_e : idx <> res -> amreal tfibsegs (KSEC 1) W3 ccont QLEAF_e.
 Proof.
@@ -514,7 +518,7 @@ apply (after_depot_e false W3 md2 (fun _ => True) (fun a => WIN a \/ DX a) z c4 
 unfold AGk0.S1; cbn; reflexivity.
 Qed.
 
-(* copy of AGk0.v:1130-1213, + errno *)
+(* copy of AGk0.v:1132-1215, + errno *)
 (* The arm where the pointer array is full: the kernel also commits its next page (AGjt.nodeV). *)
 Theorem grantS_eq_e : idx = res -> amreal tfibsegs (KSEC 1) W3 ccont QLEAF_e.
 Proof.
@@ -545,7 +549,8 @@ pose proof VM2 as (VMa & VMr & VMl & VMb & VMi).
 apply (NODEV_ W3 md2 sV KV QLEAF_e (fun _ => True) c4 EQ HN HAI).
 - clear; intros m m' _ _; exact I.
 - rewrite EcM. exact MWV.
-- rewrite EcM. unfold mdV. rewrite m_vmmaps_wvb, VMr. unfold mdN. rewrite m_vmmaps_wvb. exact LR.
+- rewrite EcM. unfold mdV. rewrite m_vmmaps_wvb, VMr. unfold mdN. rewrite m_vmmaps_wvb.
+  destruct LR as (rx & Hrx & _ & _ & RQ & _). exists rx. split; [exact Hrx | exact RQ].
 - exact LSEG.
 - rewrite EcM. unfold mdV. rewrite m_vmmaps_wvb, VMa. right. unfold mdN. rewrite m_vmmaps_wvb. exact LQ.
 - rewrite EcM. unfold mdV. rewrite eager_used_wvb, m_vmmaps_wvb, VMl. unfold mdN in EG2 |- *. rewrite m_vmmaps_wvb. rewrite eager_used_wvb in EG2.
@@ -603,7 +608,7 @@ Qed.
 End h.
 End g.
 
-(* copy of AGk0.v:1217-1261, + errno *)
+(* copy of AGk0.v:1219-1263, + errno *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The secondary arms from Allocate's entry: the prefix to the mmap ecall at mb := 0, the node, and the arms at the
    granted base.  The leaf is alloc_leaf0_e over regs0, without the model path (only sec_arms_e below uses this lemma; cgif's AGioE added the path, as history). *)
@@ -637,7 +642,7 @@ assert (EA : a = w64 A) by (unfold w64, A; symmetry; apply Z_to_bv_bv_unsigned).
 rewrite EA in GOK, AI2, MW2, IO2, EG2, VM2. rewrite EA.
 pose proof (AGjm.size_facts n Nrange) as (Z1 & Z2 & Z3 & Z4 & Z5 & Z6 & Z7 & Z8 & Z9 & Z10 & _).
 pose proof MSBW_g as MSBW.
-pose proof (YFia.grant_parts _ (w64 A) _ GOK) as (GP1 & _).
+pose proof (AGk0.grant_parts_sec _ (w64 A) _ (proj1 MSBW) Z9 GOK) as (GP1 & _).
 destruct (IFA inst ly S W mem0 md0 mat1 (AGjm.MSv n) (w64 A) HARX MSBW Z9 GOK) as (GH & GA & _).
 assert (UA : bv_unsigned (w64 A) = A) by (rewrite <- EA; reflexivity). rewrite UA in GP1, GH, GA.
 assert (HmapA : A mod 4096 = 0 /\ AGjm.mzone A (AGjm.MSv n)) by (split; [exact GP1 | exact GH]).

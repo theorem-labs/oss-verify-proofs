@@ -13,10 +13,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import Ledger Re
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS ContractCF KindBGlueCF FrameCF ReaderResCF.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Exec := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Exec.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Exec := OSSVerify.Common.Lib.Exec.
+Module Mem := OSSVerify.Common.Lib.Mem.
 
 Lemma vm_twice : forall v1 v2 md, with_vmmaps v2 (with_vmmaps v1 md) = with_vmmaps v2 md.
 Proof. intros v1 v2 [f [mp lz mt] io fs pr li ti]. reflexivity. Qed.
@@ -281,13 +281,13 @@ Qed.
 Lemma auxv_join : forall sec lo1 lo2 mem, auxv_pre B sec lo1 mem -> auxv_pre B sec lo2 mem ->
   auxv_pre B sec (Z.max lo1 lo2) mem.
 Proof.
-  intros sec lo1 lo2 mem (av & ar & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10)
-    (av' & ar' & B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10).
+  intros sec lo1 lo2 mem (rs & av & ar & A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10)
+    (rs' & av' & ar' & B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10). pose proof (auxv_types_len_ge rs). pose proof (auxv_types_len_ge rs'). unfold AUXV_RAND_K in *.
   assert (Ea : av = av') by (apply (word_mem_uniq mem (ms_libc B + 8)); [exact A1 | exact B1 | lia | lia]).
   subst av'.
-  assert (Er : ar = ar') by (apply (word_mem_uniq mem (av + 16 * 8 + 8)); [exact A3 | exact B3 | lia | lia]).
+  assert (Er : ar = ar') by (apply (word_mem_uniq mem (av + 16 * Z.of_nat 24 + 8)); [exact A3 | exact B3 | lia | lia]).
   subst ar'.
-  exists av, ar. repeat (split; [assumption|]). lia.
+  exists rs, av, ar. try unfold AUXV_RAND_K. repeat (split; [assumption|]). lia.
 Qed.
 
 Lemma ledger_A : forall L A mem md mem' W Lam peak cnt fail,
@@ -318,12 +318,12 @@ Proof.
   intros j Hj. split; [lia|]. apply Out; [lia|]. right. exists a, k. split; [exact Hin | lia].
 Qed.
 
-Lemma mrd_eq : forall (m m' : word -> option byte) x, m' x = m x -> lib.Lib.Mem.mrd segs m' x = lib.Lib.Mem.mrd segs m x.
-Proof. intros m m' x E. unfold lib.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
+Lemma mrd_eq : forall (m m' : word -> option byte) x, m' x = m x -> OSSVerify.Common.Lib.Mem.mrd segs m' x = OSSVerify.Common.Lib.Mem.mrd segs m x.
+Proof. intros m m' x E. unfold OSSVerify.Common.Lib.Mem.mrd. rewrite E. reflexivity. Qed.
 
 Lemma rd_cells_A : forall mem mem' W, rd_cells B mem -> Frame.munch W mem mem' ->
   0 <= ms_got_guard B -> ms_got_guard B + 8 <= 2 ^ 64 -> 0 <= ms_guard B -> ms_guard B + 8 <= 2 ^ 64 ->
-  (forall x : word, lib.Lib.Mem.ro_addr segs x = true -> Frame.outside W (bv_unsigned x)) ->
+  (forall x : word, OSSVerify.Common.Lib.Mem.ro_addr segs x = true -> Frame.outside W (bv_unsigned x)) ->
   (forall k, 0 <= k < 8 -> Frame.outside W (ms_got_guard B + k) /\ Frame.outside W (ms_guard B + k)) ->
   rd_cells B mem'.
 Proof.

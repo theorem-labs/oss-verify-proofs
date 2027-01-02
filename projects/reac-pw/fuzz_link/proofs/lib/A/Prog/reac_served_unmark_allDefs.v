@@ -1,6 +1,6 @@
 (* reac_served_unmark_all (fuzz_link.asan 0x89ed4, listing offset AF_reac_served_unmark_all = 0x7d08, 1148 bytes) on
    image A: the cuts between the files of its walk, in the style of libreac/fuzz_pcap's lib/A/Prog/PcapSourceOpenPh.v
-   (origin/ossv/recipes) and of reac_link_alias_writeDefs.v. The contract is
+   (a working branch) and of reac_link_alias_writeDefs.v. The contract is
    lib/A/Prog/reac_served_unmark_all_c.v `reac_served_unmark_all_acontract` (`aleaf_rd` over the caller's journal),
    proved at PcapRelro.v's read-only window [PCAP_RLO, PCAP_RHI) (alias_write's apre asks `arodata_okP` after
    alias_read wrote g_nl, so the walk needs g_nl outside that window: a computation at these bounds).

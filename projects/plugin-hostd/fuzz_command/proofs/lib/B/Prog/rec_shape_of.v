@@ -2,14 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk of rec_shape_of (plugin-hostd/fuzz_command, image
    fuzz_command.asan-ubsan, 0x896d4, 69 instructions), ported from the ASan walk lib/A/Prog/rec_shape_of.v
-   (a working branch 6648665b722), itself in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v (the
+   (a working branch), itself in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v (the
    entry state with the GOT word and the shadow cell) and A/ACh5.v (the composition of the segments into the
    contract): the prologue up to the loop head (0x896d4 .. 0x8973c), then the loop of lib/B/Prog/rec_shape_of_s.v for
    the 28 rows, from the image's read-only table g_shapes and the literals it points to (lib/B/Prog/CmdRo.v). The
    shadow facts of g_shapes and the names, the names' word tails, the replies' read-only bytes and the relro range
    are lib/B/Prog/CmdRecFacts.v's lemmas (cmd_aread_ok_chk, cmd_tail_vis, cmd_ro_in_img, cif_ro_unowned, RRO,
    cmd_cf_got, cmd_cf_cell, cmd_rom_view_on); the replies' checks are computations over CmdChk.v and CmdRo.v's
-   cmd_ro_ends. The walk's hypotheses are those lemmas' premises, under the ruling's names (a Theorem Labs lane's RULING-STMT.md). *)
+   cmd_ro_ends. The walk's hypotheses are those lemmas' premises, under the ruling's names (a Theorem Labs lane's working note, not in this delivery). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,19 +19,19 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YG0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaSB PaDenot PaLibG CmdAddr CmdObj CmdRo
-  PaNoChain CmdGlob CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib A.Prog.PaSB A.Prog.PaDenot B.Prog.PaLibG B.Prog.CmdAddr B.Prog.CmdObj B.Prog.CmdRo
+  B.Prog.PaNoChain B.Prog.CmdGlob B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep rec_shape_of_c rec_shape_of_k rec_shape_of_s.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.rec_shape_of_c B.Prog.rec_shape_of_k B.Prog.rec_shape_of_s.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -170,7 +172,7 @@ Variable MT : ameter_ops.
 (* the runtime entries the call reaches: the statement's own hypotheses, word for word (rec_shape_of_c.v:70-71) *)
 Hypothesis ASTRLEN : forall fx0 : YK11.FPState, @astrlen_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strlen).
 Hypothesis ABCMP : forall fx0 : YK11.FPState, @abcmp_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_bcmp).
-(* the walk hypotheses under the ruling's names (RULING-STMT.md section 1 and the table of section 2.1): the
+(* the walk hypotheses under the ruling's names (a working note, not in this delivery, section 1 and the table of section 2.1): the
    per-binary record, the allocator record's symbols (a Theorem Labs lane's CmdBSyms, lib/B/YF0m.v) and the image facts
    (cmd_img_facts, lib/B/Prog/CmdRecBase.v) that CmdRecFacts' lemmas take *)
 Hypothesis LAWS : AR_laws SEGS B.

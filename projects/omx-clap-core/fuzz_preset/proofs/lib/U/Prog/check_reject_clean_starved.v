@@ -1,23 +1,21 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterValue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import check_reject_clean_starved_c CrsRun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import pj_parse_c fuzz_free_c PjWriteNeed.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_alloc_live_c fuzz_alloc_count_c fuzz_alloc_fail_c check_reject_clean_c strtod_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_alloc_ran_out_c LedgerCells.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct WriterValue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes GIInit
+  check_reject_clean_starved_c CrsRun pj_parse_c fuzz_free_c PjWriteNeed.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require fuzz_alloc_live_c fuzz_alloc_count_c
+  fuzz_alloc_fail_c check_reject_clean_c strtod_c fuzz_alloc_ran_out_c LedgerCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 Section T.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Variable KW : Z.
@@ -28,9 +26,9 @@ Hypothesis LIVEC : fuzz_alloc_live_c.fuzz_alloc_live_contract.
 Hypothesis COUNTC : fuzz_alloc_count_c.fuzz_alloc_count_contract.
 Hypothesis FAILC : fuzz_alloc_fail_c.fuzz_alloc_fail_contract.
 Hypothesis CRCC : check_reject_clean_c.check_reject_clean_contract.
-Hypothesis PARSE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @pj_parse_contract fx rc B API F.
-Hypothesis WRITE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @pj_write_need fx rc B API F KW.
-Hypothesis FREE : forall fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState, @fuzz_free_contract fx rc B API F.
+Hypothesis PARSE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @pj_parse_contract fx rc B API F.
+Hypothesis WRITE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @pj_write_need fx rc B API F KW.
+Hypothesis FREE : forall fx : OSSVerify.Common.Reusable.YK11.FPState, @fuzz_free_contract fx rc B API F.
 
 Theorem check_reject_clean_starved_holds : @check_reject_clean_starved_contract fx rc B API F KW.
 Proof.

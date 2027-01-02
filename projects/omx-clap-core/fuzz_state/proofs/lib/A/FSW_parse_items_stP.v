@@ -1,5 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a member of a short list is found by steps along the list, not by
+   intuition or tauto. *)
 (* fs program part, READER lane (a Theorem Labs lane): the parse_items member step (P), from the
    parse_string call at 0x84c4c (invariant pi_IP) to the __asan_memset call at 0x84d78 (invariant pi_IM). Route:
    FSW_parse_items_calls.pic_call_ps_84c4c (m := 1 - k, Qk := |kk|, cs := pi_csL; the key facts from pi_mem_facts,
@@ -55,6 +58,8 @@ Variable B : asyms.
 Variables (k : nat) (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world tfibsegs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) (q ot v text len p tcap : Z) (tb : list byte)
   (ms : list (list Z * PjTree.jv)) (pr : bool) (rest : list Z) (live peak cnt fail : Z).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := spZ regs.
 Let dd : Z := Z.of_nat k.
 Let xr : list word := map (YK11.getr regs) pi_saved.
@@ -546,15 +551,15 @@ pose proof (pi_regs_of_stop E2 (sh_ss pip_st_s2) ms2 (w_H W') _ HS2r Hregs2) as 
 assert (RGf : forall r e, In (r, e) ([(1%bv, SLit 0x84d7c); (2%bv, SOff 2 0); (3%bv, SOff 3 0); (4%bv, SOff 4 0);
   (8%bv, SOff 8 0); (10%bv, SOff (xatom 23) 0); (11%bv, SLit 0); (12%bv, SLit 56); (20%bv, SOff 20 0)] ++ pi_RL) ->
   YK11.getr (ms_regs ms2) r = sv_denot E2 e) by (intros r e Hin; exact (proj1 (Forall_forall _ _) RG _ Hin)).
-pose proof (RGf 1%bv (SLit 0x84d7c) ltac:(cbn; auto 20)) as G1.
-pose proof (RGf 2%bv (SOff 2 0) ltac:(cbn; auto 20)) as G2.
-pose proof (RGf 3%bv (SOff 3 0) ltac:(cbn; auto 20)) as G3.
-pose proof (RGf 4%bv (SOff 4 0) ltac:(cbn; auto 20)) as G4.
-pose proof (RGf 8%bv (SOff 8 0) ltac:(cbn; auto 20)) as G8.
-pose proof (RGf 10%bv (SOff (xatom 23) 0) ltac:(cbn; auto 20)) as G10.
-pose proof (RGf 11%bv (SLit 0) ltac:(cbn; auto 20)) as G11.
-pose proof (RGf 12%bv (SLit 56) ltac:(cbn; auto 20)) as G12.
-pose proof (RGf 20%bv (SOff 20 0) ltac:(cbn; auto 20)) as G20.
+pose proof (RGf 1%bv (SLit 0x84d7c) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G1.
+pose proof (RGf 2%bv (SOff 2 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G2.
+pose proof (RGf 3%bv (SOff 3 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G3.
+pose proof (RGf 4%bv (SOff 4 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G4.
+pose proof (RGf 8%bv (SOff 8 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G8.
+pose proof (RGf 10%bv (SOff (xatom 23) 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G10.
+pose proof (RGf 11%bv (SLit 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G11.
+pose proof (RGf 12%bv (SLit 56) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G12.
+pose proof (RGf 20%bv (SOff 20 0) ltac:(cbn; repeat (first [left; reflexivity | right]))) as G20.
 rewrite fsw_SOff0, E2n in G2, G3, G4, G8, G20 by lia.
 rewrite fsw_SOff0, E2n in G10 by (unfold xatom; lia).
 assert (HRP2 : pi_regsP B regs q v (ms_regs ms2) pi_RL).

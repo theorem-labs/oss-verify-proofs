@@ -6,14 +6,18 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memset.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_decode; 4 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/R_memset.v for libdiginet/fuzz_decode; 4 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import Tac Arr.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Strw Require Import STRWaj3.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Strw Require Import STRWaj3.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require TacDiet2.
@@ -23,7 +27,7 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Step.mem_after_store 
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.DietLia2.diet_zmlia.
+Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require StepFast.
@@ -46,12 +50,12 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Step.mem_after_store 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.

@@ -5,12 +5,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names, addresses and numbers changed; 462 of its 587 lines of code are new or changed and 1077 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R2.v, with its module paths and module names changed; 78 of its 151 lines of code are new or changed and 514 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/R2.v blob 85d74a72941b (the blob this tree had at release c5e779efe8c) at 6a74d5929d2.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/R2.v blob 85d74a72941b (the blob this tree had at release).
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: r2_evt_of_F re-derives R2.r2_evt at ExecF.RNG_all; r2_evt_of_F_verbatim checks by constr_eq that its
    type is the type of R2.r2_evt after the callee premise. Mechanical re-run, route (a) (lead 22:15Z); input to the
    ported walk only. *)
@@ -41,7 +43,7 @@ From LinuxProcessSemantics.Riscv Require Instr Sem.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_set_shadow_c asan_set_shadow_cF ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_set_shadow_c A.Prog.asan_set_shadow_cF B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import R2.
 (* Last: StepF's step / if_true / mem_after_store (evtF goals) shadow Step's (evt goals). *)
@@ -50,7 +52,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Module SSH := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_set_shadow_c.
-Module IMGB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IMGB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SSHF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_set_shadow_cF.
 Module MNF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormF.
 Module RBY := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.RngBytes.
@@ -109,20 +111,20 @@ Proof.
   eapply ExecF.evtF_cut.
   { eapply (MNF.evtF_normalize_ro RNG _ _ F _ fc None m (seg_rom rsegs) HRO).
     eapply SH0 with (junk := junk) (RNG := RNG); cbv zeta.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. intros i Hi.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. intros i Hi.
       apply HQsh. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact CHQn.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact CHQn.
     - exact (r2_ac_norm m HRO HAC).
     - apply mem_inv_normalize.
     - exact RBYT.
     - exact Rimg.
     - exact Rsp.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RQ. }
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RQ. }
   intros ms' (s0' & PO & MR & RS). unfold SSH.asan_set_shadow_post in PO.
   destruct PO as (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m0' &
                   E & MU & WM & MI' & RW').
   subst s0'.
-  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in MU, RW' by lia.
+  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in MU, RW' by lia.
   replace (ret_pc (Z_to_bv 64 0x8152c)) with (Z_to_bv 64 0x8152c) in MR
     by (symmetry; apply ret_pc_even; [lia | reflexivity]).
   destruct ms' as [R' F' pc' svc' resv' fc' mem' rom'].

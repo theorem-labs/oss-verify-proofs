@@ -862,7 +862,7 @@ HGROW HCAP32 HROOM MOK kr HRM HCNT HFK HSP).
 -- intros t Ht. exfalso. lia.
 -- lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R.  ajournal_gx_x -> ajournal_gx_xR R, SRr SEGS ->
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R.  ajournal_gx_x -> ajournal_gx_xR R, SRr SEGS ->
    SRrG SEGS R, the kit's journal lemmas -> their _xR twins, the runs and the branch -> their SRrG forms (W_journal_x.v
    paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR), the returns -> the strict step lifted by SRr_SRrG (WLE_R),
    bcmp's call -> W_sites_x.v aj_bcmp_gx_at_xR (a Theorem Labs lane's engine twin), gm_post_x / gm_spec_x

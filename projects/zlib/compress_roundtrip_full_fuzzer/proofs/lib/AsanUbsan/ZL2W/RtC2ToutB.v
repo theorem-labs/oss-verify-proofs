@@ -1,0 +1,103 @@
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
+(*                           (B 1.4,           s2: RtC2ToutB is        's, with               's ASan cure): the
+   cured ASan 1.4 RtC2Tout (a771fc67, a21's w14a23rw; 4 s) at the B link module, RtC2Link -> RtC2LinkB, nothing else.
+   b8's RtC2ToutB (e8fb1a40) is the 1.3.1 carry: it hands DOutStmt.rtout_deflate the 1.3.1 call and so hangs converting
+   the two deflates (1800 s in b7 and b8); here rtout_deflate131 (D4d14Twin.tw14c) gives the 1.3.1 form, as in ASan. *)
+(** * ZL2W.RtC2Tout — two model facts of compress2 one deflate call (              ,           ; FUZZJ share (B)).  NEW.
+    - [c2_t0_tout]: the call from compress2 fresh state [RtC2Link.c2_t0] leaves total_out = the output length (mod
+      2^64), by M0J.DOutStmt.rtout_deflate (rkI and GW hold at the fresh state, whatever the input and room);
+    - [c2_dend_ne]: deflateEnd after it answers no Z_STREAM_ERROR (pc-inflate RtDendAXJK.dend_rc_AX, its first half:
+      deflateStateCheck passes by DRebaseFaces.dm0w_inv).
+    ASan 1.4 edition (              ,           ): M0J.DOutStmt.rtout_deflate now takes the 1.4 call
+    (RtDeflate14.deflate,         [fb14]).  Handing it the 1.3.1 call made Rocq try to convert the two deflates
+    (a17: killed at the 1800 s cap).  [rtout_deflate131] gives the 1.3.1 form from it by D4d14Twin.tw14c: off the
+    arm the two calls agree; on the arm the 1.4 state is the 1.3.1 state with only last_flush changed.
+    TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
+From Stdlib Require Import ZArith List Lia Bool.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Core.Spec.PngModel.Deflate
+  Core.Spec.PngModel.Chunk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Core.ZL2.D4dLoop Core.ZL2.DhRt.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Core.ZL2.D4dRank Core.ZL2.D4dCall
+  Core.ZL2.D4dStored.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Core.M0J.DOutStmt Core.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require AsanUbsan.ZL2W.RtC2LinkB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Core.ZL2.D4d14 Core.ZL2.D4d14Twin
+  Core.ZL2.RtDeflate14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_halts.Spec.Prelim.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.Spec.ZApi ubsan_halts.Spec.ZInst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.Z.ZApiInst
+  ubsan_halts.Z.HarnessSmall ubsan_halts.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.Z.DeflateState
+  ubsan_halts.Z.RefDeflateRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Core.M0J.DRebaseStmt Core.M0J.DRebaseFaces.
+Open Scope Z_scope.
+(* the body that zify_convert_to_euclidean_division_equations_flag has here comes from ubsan_halts/Spec/ZInst.v *)
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+
+Lemma c2_t0_rk : forall lv X b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dRank.rkI
+  (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.RtSession.next_call_rt (RtC2LinkB.c2_t0 lv) X b).
+Proof. intros lv X b. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dRank.rkI. cbn. lia.
+  Qed.
+
+Lemma c2_t0_gw : forall lv X b, -1 <= lv <= 9 ->
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dCall.GW
+    (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.RtSession.next_call_rt (RtC2LinkB.c2_t0 lv) X b).
+Proof.
+  intros lv X b Hl. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dCall.GW,
+    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dStored.SV.
+  cbn. change (Z.shiftl 1 15) with 32768. change (Z.shiftl 1 (8 + 6)) with 16384. lia.
+Qed.
+
+(** the 1.3.1 form of [DOutStmt.rtout_deflate] (which takes the 1.4 call) *)
+Lemma rtout_deflate131 : forall f t0 c t1,
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dRank.rkI t0 ->
+    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4dCall.GW t0 ->
+  0 <= PngModel.Deflate.zs_availout (PngModel.Deflate.d_strm t0) -> PngModel.Deflate.deflate f t0 =
+    PngModel.Deflate.DfRet c t1 -> DOutStmt.rtout t0 -> DOutStmt.rtout t1.
+Proof.
+  intros f t0 c t1 Hi Hg Ha E H.
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.D4d14Twin.tw14c f t0) as [Eq | (_ & t2 &
+    lf & E1 & E2 & _)].
+  - apply (DOutStmt.rtout_deflate f t0 c t1 Hi Hg Ha); [| exact H].
+    rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.RtDeflate14.deflate_tw, Eq. exact E.
+  - rewrite E in E1. injection E1 as _ Et. subst t2.
+    pose proof (DOutStmt.rtout_deflate f t0 _ _ Hi Hg Ha
+      (eq_trans (f_equal (fun g => g f t0)
+        OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.ZL2.RtDeflate14.deflate_tw) E2) H) as R.
+    unfold DOutStmt.rtout in R |- *. exact R.
+Qed.
+
+Lemma c2_t0_tout : forall lv X b c t1 used made, -1 <= lv <= 9 -> 0 <= b ->
+  D4dLoop.rt_dcall (RtC2LinkB.c2_t0 lv) X b 4 = (c, t1, used, made) -> DhRt.rt_dtout t1 = Prelim.zlength made mod 2 ^
+    64.
+Proof.
+  intros lv X b c t1 used made Hl Hb E. unfold D4dLoop.rt_dcall in E.
+  destruct (PngModel.Deflate.deflate 4
+    (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.Core.RtSession.next_call_rt (RtC2LinkB.c2_t0 lv) X b)) as
+    [c2 t2|] eqn:Ed.
+  - injection E as _ <- _ Em.
+    pose proof (rtout_deflate131 4 _ c2 t2 (c2_t0_rk lv X b) (c2_t0_gw lv X b Hl) ltac:(cbn; lia) Ed eq_refl) as RO.
+    unfold DOutStmt.rtout in RO. unfold DhRt.rt_dtout. rewrite RO. subst made.
+    unfold RtC2LinkB.c2_t0. cbn [PngModel.Deflate.deflate_reset PngModel.Deflate.zs_out PngModel.Deflate.d_strm length
+      skipn].
+    reflexivity.
+  - injection E as _ <- _ <-. reflexivity.
+Qed.
+
+#[local] Transparent ubsan_halts.Spec.ZInst.the_zapi.
+
+Lemma c2_dend_ne : forall (sa :
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.DeflateState.deflate_state)
+    (z : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.ZIface.zstrm) (t :
+      PngModel.Deflate.DSt), DRebaseStmt.dm0w sa t ->
+  ubsan_halts.Spec.ZApi.d_end ubsan_halts.Spec.ZInst.the_zapi (ubsan_halts.Z.ZApiInst.mkDZ sa z) <>
+    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.ZIface.Z_STREAM_ERROR.
+Proof.
+  intros sa z t H.
+  pose proof (DRebaseFaces.dm0w_inv sa t H) as ((DDs & _) & _). destruct DDs as (DW & _).
+  pose proof (ubsan_halts.Z.RefDeflateRel.df_status _ DW) as CHK.
+  cbv [ubsan_halts.Spec.ZApi.d_end ubsan_halts.Spec.ZInst.the_zapi ubsan_halts.Z.ZApiInst.zinst]. cbn
+    [ubsan_halts.Z.ZApiInst.dz_s]. unfold ubsan_halts.Z.HarnessSmall.dend_rc. rewrite CHK.
+  destruct (Z.eqb _ _); discriminate.
+Qed.

@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Disp_word.v, with its module paths and module names changed; 116 of its 154 lines of code are new or changed and 465 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_Kit.v, with its module names changed; 989 of its 1073 lines of code are new or changed and 70 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* fuzz_preset, image B' (#102): segment WB2 of the walk of check_as_written (Caw102B.v), from cut_ev (B' 0x81fc4,
    the scratch non-NULL) through the ex_value call to cut_ws (0x82000, ex_value returned 0) or, on its refusal, through
    the scratch's free to cut_oA (0x8201c). Lane CawB102 (segment lane CawB102WB2); re-walk lane CawA102R for B'
@@ -25,10 +29,10 @@
    frm_zero (fp_csr fx), FRM0-ENTRY; prh_univ_closure :1203, prh_univ_closure_lit :1225), PRH_FnEx.v
    (tex_value_specX :291, unchanged by the batch; now f97c's text plus hull_used S S' [] in its post, PRH_FnEx.v:335, read as HHU4), lib/A/Prog/S1Ledger.v 8cf15eeb6311 (prh_ledger_kept_aview :736),
    lib/Reusable/YGcfRoomLive.v (ccnt24 :1141, rl_b24_ok :1204, RL_free_step :1432),
-   lib/A/CfRoomLivePreset.v d0e5e47dcb02 (preset_rl_b24_ok :53), lib/Spec/PresetRoomPosKeep.v
+   lib/A/CfRoomLivePreset.v d0e5e47dcb02 (preset_rl_b24_ok :54), lib/Spec/PresetRoomPosKeep.v
    (room_pos_keep_free), PresetLiveBounds.v f78da450d5f6 (L24, DRV), PresetRoom.v 0b749d72634f (ccnt),
-   lib/Reusable/YGcallMxmn.v 3c08bbab8292 (aj_free_x_ct_m :1650), YCbqGcallW.v fb6aa11676a2 (aj_call_xWF_sp :480),
-   YCbqG.v (the journal read by ajx_*; ajournal_xw_fix1 :488), YG01.v 845507e218b0 (admits_fix :218).
+   lib/Reusable/YGcallMxmn.v 3c08bbab8292 (aj_free_x_ct_m :1651), YCbqGcallW.v fb6aa11676a2 (aj_call_xWF_sp :480),
+   YCbqG.v (the journal read by ajx_*; ajournal_xw_fix1 :489), YG01.v 845507e218b0 (admits_fix :218).
    WHAT CHANGED AT THIS BASE (a Theorem Labs lane, the batch; this file was last green at
    the P'' trial), and
    why:
@@ -40,7 +44,7 @@
    file (wb2_scr_not_hp, wb2_rod, wb2_src_rd, wb2_apart_x, wb2_tree, wb2_ledger_free, wb2_free_trace, caw_WB2) is the
    base's projections caw_pre_* now; caw_WB2 poses them in the order and under the names of its former pattern. The
    premise caw_cnt C stays (the top gives it by Caw102B.caw_pre_cnt, by conversion; the named argument CAW_CNT is gone).
-   (3) THE OUTCOME (:879-888, caw_dead) is carried by cut_end only; WB2 builds cut_ws, which now ends with the free's hull budget (Caw102B.v:435), and cut_oAR, cut_oA's R form (:437-442).
+   (3) THE OUTCOME (:879-888, caw_dead) is carried by cut_end only; WB2 builds cut_ws, which now ends with the free's hull budget (Caw102B.v:437), and cut_oAR, cut_oA's R form (:438-443).
    STATEMENT CHANGES (part 3c, the free under the re-hide): caw_WB2 states the continuations' R forms at wle'
    (caw_K_wsR / caw_K_oAR in, caw_K_evR out), the re-hide's world relation past the free; every other lemma of this
    file keeps its statement and name.
@@ -127,6 +131,8 @@ Fixpoint wb2_fchunks (k : nat) (offs : list (Z * N)) : list YP09.chunk :=
   | [] => []
   | (o, w) :: r => YP09.mkChunk o (CVal w (SOff k 0)) :: wb2_fchunks (S k) r
   end.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition wb2_fregion (offs : list (Z * N)) (wlo whi : Z) : YP09.region :=
   YP09.mkRegion (Some 2%nat) (- CAWB_FRAME) 0 wlo whi (wb2_fchunks 33 offs).
 Definition wb2_sr80 : list sv := sr_set sr_atoms 2%bv (SOff 2 (- CAWB_FRAME)).
@@ -318,7 +324,7 @@ Proof. intros c l. induction l as [|[c0 p0] l IH]; cbn [count_cid length]; [lia|
 (* the live class-24 count past a step that adds the blocks l to a state's (the scratch's malloc, caw_scr): ccnt24
    counts the requests ablocks lists (YGcfRoomLive.v, YG0d.ablocks), so it grows by at most
    length l; from caw_cnt C (the text's room counts at the entry state, Caw102B.caw_pre_cnt) it bounds RL_free_step's
-   count (the A' twin: Caw102A_WA2.v f4334a4d9ca1, wa2_ccnt24_app) *)
+   count (the A' twin: Caw102A_WA2.v, wa2_ccnt24_app) *)
 Lemma wb2_filter_app_len : forall (f : Z -> bool) (l1 : list Z) (l2 : list (Z * Z)),
   Z.of_nat (length (List.filter f (l1 ++ map snd l2))) <= Z.of_nat (length (List.filter f l1)) + Z.of_nat (length l2).
 Proof.
@@ -1235,5 +1241,3 @@ destruct (prhex_V 0 (c_x C)) as [[u rest] | ] eqn:HV.
 Qed.
 End f.
 End d.
-
-Print Assumptions caw_WB2.

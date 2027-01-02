@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the CONFIG_RSEQ flag; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/SumsAsanCloseKB0.v, lines 53-56, 66. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec StoreOk Hoare AgentLib.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AxSymExec3K AxSymExec3SoundK AxSymRun3K AsanPlanCoreK AsanPlanK AsanPlanSoundK.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanPopFree AsanPlanSoundSumsK SumsAsanSpecsKB0 AsanIStrncpyKB0 AsanPopFreeAsanKB0 Eb0PlanImagesK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.StoreOk S8.Hoare S8.AgentLib.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AxSymExec3K S8.AxSymExec3SoundK S8.AxSymRun3K S8.AsanPlanCoreK S8.AsanPlanK S8.AsanPlanSoundK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanPopFree S8.AsanPlanSoundSumsK S9.SumsAsanSpecsKB0 S9.AsanIStrncpyKB0 S9.AsanPopFreeAsanKB0 S9.Eb0PlanImagesK.
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 From LinuxProcessSemantics.LinuxProcessSem Require Import Run.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -40,6 +41,10 @@ Section AsanNodes.
 Variable scfg : SpuriousCfg.
 Variable nx0 : nat.
 Variable LIMIT : Z.
+(* the run's CONFIG_RSEQ flag as 0 or 1, [APSK.x_stmt]'s sixth argument; free,
+   for the reason given at SumsAsanCloseK.v:52 and printed by
+   a build round. *)
+Variable rz : Z.
 Variable SINV : AX2K.env -> (word -> option byte) -> Prop.
 Variable argH : AX2K.env -> word -> bool.
 Hypothesis argH_high : forall E (a : word), argH E a = true -> APK.CEIL <= bv_unsigned a /\ APSK.uE E APCK.e_sp0 <= bv_unsigned a.
@@ -49,7 +54,7 @@ Hypothesis SINV_frame : forall E M M', (forall a, argH E a = true -> M' a = M a)
 Hypothesis SINV_agree : forall E E' M, env_agree nx0 E E' -> SINV E M -> SINV E' M.
 Variable FS0 : Fs.Fs.
 
-#[local] Notation XSTMT := (APSK.x_stmt ASEGS0 scfg ASAN0 nx0 LIMIT SINV argH FS0).
+#[local] Notation XSTMT := (APSK.x_stmt ASEGS0 scfg ASAN0 nx0 LIMIT rz SINV argH FS0).
 
 #[local] Ltac close_with NODE SPEC :=
   eapply NODE; try eassumption;

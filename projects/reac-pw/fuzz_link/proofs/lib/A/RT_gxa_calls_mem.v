@@ -1,4 +1,7 @@
-(* Copied from a working branch 86b50358d34 proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v; changed: module path fuzz_reply -> fuzz_disco, instance RT_IImgA.A_img -> RecAsanA.N_img_asan, the bridge module RT_gxa_calls -> RT_gxa_bridge, comments dropped; set_ready asked only when 0 <= n, as fm a working branch 3899f140f93 (memset_stack_contract and set_ready_intro re-proved for it). *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
+(* Copied from a working branch proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v; changed: module path fuzz_reply -> fuzz_disco, instance RT_IImgA.A_img -> RecAsanA.N_img_asan, the bridge module RT_gxa_calls -> RT_gxa_bridge, comments dropped; set_ready asked only when 0 <= n, as fm a working branch (memset_stack_contract and set_ready_intro re-proved for it). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -29,18 +32,18 @@ Require OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.RT_mem_bz.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Frame.
-Module BzCl := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Step.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
 Module BzRIP := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.A.R_isPoisoned.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Frame.
-Module CJCl := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Cells.
-Module CJSt := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Step.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.Reloc.RStep.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJCl := OSSVerify.Common.CJ.Lib.Cells.
+Module CJSt := OSSVerify.Common.CJ.Lib.Step.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.CopyCall.
 Module GXM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.SetCall.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.AsanFacts.

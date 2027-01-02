@@ -23,11 +23,11 @@ Theorem ubsan_agrees_of_slots : forall (LS : lib_shape)
      @lib_contract_g fx rc LS src0_msyms (@zlib_API rc) src0_sink_head src0_sink
        G frame_RELRO GI j ENTRY RA_LIB EMPTY SLOT_STACK) ->
   (forall data, @room_calls LS (payload_len data) (calls data) U.AgreeZlib.SBD_AG) ->
-  (forall a, U.Reusable.YL0g.in_globals Gu a -> U.Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
-  U.Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
-  (forall mem, U.Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
+  (forall a, Reusable.YL0g.in_globals Gu a -> Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
+  Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
+  (forall mem, Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
   (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
-     @U.SlotAgree.lib_contract_cg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
+     @SlotAgree.lib_contract_cg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
        U.Reusable.YI5b.src0_sink_head U.Reusable.YI5c.src0_sink
        Gu U.FrameAPI.frame_RELRO GIu j U.FrameAPI.ENTRY U.Reusable.YL0s.RA_LIB U.Reusable.YL0s.EMPTY
        U.FrameAPI.SLOT_STACK) ->
@@ -66,12 +66,12 @@ Theorem ubsan_agrees_of_slots_lim : forall (LS : lib_shape)
      @lib_contract_g fx rc LS src0_msyms (@zlib_API rc) src0_sink_head src0_sink
        G frame_RELRO GI j ENTRY RA_LIB EMPTY SLOT_STACK) ->
   (forall data, @room_calls LS (payload_len data) (calls data) U.AgreeZlib.SBD_AG) ->
-  (forall a, U.Reusable.YL0g.in_globals Gu a -> U.Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
-  U.Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
-  (forall mem, U.Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
+  (forall a, Reusable.YL0g.in_globals Gu a -> Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
+  Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
+  (forall mem, Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
   (forall (rc : RunCeil), limlaw_at LIM_AG U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc) ->
      forall (fx : FPState) (j : nat), (j < 4)%nat ->
-     @U.SlotAgree.lib_contract_cg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
+     @SlotAgree.lib_contract_cg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
        U.Reusable.YI5b.src0_sink_head U.Reusable.YI5c.src0_sink
        Gu U.FrameAPI.frame_RELRO GIu j U.FrameAPI.ENTRY U.Reusable.YL0s.RA_LIB U.Reusable.YL0s.EMPTY
        U.FrameAPI.SLOT_STACK) ->

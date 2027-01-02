@@ -1,13 +1,15 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 3 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK14 YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YI04.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK14 YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger fuzz_malloc_c preset_base64_encode_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Tac Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
@@ -448,7 +450,7 @@ Qed.
 Lemma auxv_high : forall L A mem mem' md sec lo lo' hi, aa_MR API L A mem md -> auxv_pre B sec lo mem ->
   munch [(lo', hi)] mem mem' -> alloc_ceiling <= lo' -> hi <= lo -> lo' <= lo -> auxv_pre B sec lo' mem'.
 Proof.
-  intros L A mem mem' md sec lo lo' hi HM (av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) MU Hlo' Hhi Hle.
+  intros L A mem mem' md sec lo lo' hi HM (rs & av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) MU Hlo' Hhi Hle. pose proof (auxv_types_len_ge rs). unfold AUXV_RAND_K in *.
   pose proof ceil_val as HC.
   assert (K : forall a v, 0 <= a -> a + 8 <= lo' \/ hi <= a -> a + 8 <= 2 ^ 64 ->
     word_mem (ms_segs B) mem a v -> word_mem (ms_segs B) mem' a v).
@@ -457,7 +459,7 @@ Proof.
   assert (LB : 0 <= ms_libc B + 8 /\ ms_libc B + 16 <= alloc_ceiling).
   { pose proof (owned_low L A mem md (ms_libc B + 8) HM ltac:(right; unfold static_owned; lia)).
     pose proof (owned_low L A mem md (ms_libc B + 15) HM ltac:(right; unfold static_owned; lia)). lia. }
-  exists av, ar. split; [apply K; [lia | lia | lia | exact H1]|].
+  exists rs, av, ar. try unfold AUXV_RAND_K. split; [apply K; [lia | lia | lia | exact H1]|].
   split; [intros k Hk; apply K; [lia | lia | lia | apply H2; exact Hk]|].
   split; [apply K; [lia | lia | lia | exact H3]|].
   split; [apply K; [lia | lia | lia | exact H4]|].

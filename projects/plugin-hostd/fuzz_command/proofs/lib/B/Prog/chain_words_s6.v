@@ -4,7 +4,7 @@
    of plugin-hostd/fuzz_command (fuzz_command.asan-ubsan): cw_S6 of lib/B/Prog/chain_words_d.v, from the join
    after the recorder call (KJ, +0x2fc = 0x8dd80) to the return (+0x498 = 0x8df1c), 60 instructions on the path
    (the real-stack release +0x3a8..+0x454, 44 instructions, is dead). The B twin of lib/A/Prog/chain_words_s6.v
-   (a working branch 5e2cdad423e): B's code here is A's from A +0x2b0 shifted by +0x4c.
+   (a working branch): B's code here is A's from A +0x2b0 shifted by +0x4c.
 
    What the code does there: the recorder's answer is in s4 already, it poisons the shadow of ids[64] with 0xf8
    (32 byte stores through s2 = the frame's shadow), writes the frame's magic word at frame + 0 (through s6),
@@ -29,6 +29,8 @@
    astr_atR cross it (rec_repA_agree / astr_atR_agree below); the release keeps the blocks, so
    4096 <= p < 2 ^ 64, the block facts and the live-byte bound carry over unchanged, and the meter crosses
    stack_free_state by MTFL. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* the environment of the two copied blocks below (the imports their sources compiled under) *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -37,7 +39,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI00 YI04 YI08 YG0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtShadow.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdRep.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -204,7 +206,7 @@ End f.
 End d.
 
 (* ---- the journal step of the shadow-fill entry __asan_set_shadow_f5: copied verbatim from
-   lib/A/Prog/PaRt.v:52-244 of a working branch (commit 474a8f474e6, the walk of
+   lib/A/Prog/PaRt.v:52-244 of a working branch (the walk of
    check_words_chain on the same base): ajournal_after_write_stk (YCbq.v's ajournal_after_write with the
    presence premise narrowed to the journal's own stack window, which is all the shadow-fill contract gives)
    and aj_set_shadow_atS (the call step, on the model of PaCall.v's aj_intrin_atS) ---- *)
@@ -422,10 +424,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaRun PaStep PaShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaStep A.Prog.PaShadow.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdAddr.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep CmdObj CmdRo.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaJournal CmdPaLib PaDenot PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaJournal B.Prog.CmdPaLib A.Prog.PaDenot A.Prog.PaSB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibF PaLibG PaLibH PaCall PaCallRun PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 number_c sup_chain_c sup_resp_c chain_words_c chain_words_d.

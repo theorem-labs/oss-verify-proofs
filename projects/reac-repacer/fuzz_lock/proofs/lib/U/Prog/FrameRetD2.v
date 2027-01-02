@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the twin of lib/U/Reusable/YO06.v, which re-exports lib/Reusable/YO06.v (the Copyright line and the SPDX line), and lib/U/ZTraceSpec.v for a return value of the fuzz target of 0 or -1 *)
-(* Donor: reac-repacer/fuzz_lock, proofs/reac-repacer/fuzz_lock/lib/U/Reusable/YO06.v (= lib/Reusable/YO06.v) and lib/U/ZTraceSpec.v at 901d1549395.
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Donor: reac-repacer/fuzz_lock, proofs/reac-repacer/fuzz_lock/lib/U/Reusable/YO06.v (= lib/Reusable/YO06.v) and lib/U/ZTraceSpec.v.
    Module: OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog.FrameRetD2. *)
 From Stdlib Require Import ZArith List Bool Lia String Ascii FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK15 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0g YO0x YO0d YO0e
-YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import TraceHalting AllocSlots AllocRoom ZTraceSpec.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK15 YM02.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import TraceHalting AllocSlots AllocRoom ZTraceSpec.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

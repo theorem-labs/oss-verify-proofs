@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyLS.v, with its module paths and module names changed; 624 of its 739 lines of code are new or changed and 479 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the image-B (fuzz_reply.asan-ubsan) port of lib/A/ReplyLS3p.v (sha256
-   d9fd931228e3; internal record) at 1318828167d3 (the same blob as at 1b1e21bdbd40), for
+   d9fd931228e3; internal record) (the same blob as), for
    row G-BLS3-port: A's definitions, lemmas, names and proofs over lib/B's records, with these swaps:
    - the Require header is lib/B/ReplyB3LS3cArms.v's plus ReplyB3LS3cArms and lib/Spec PresetRoom (lib/A ReplyLS /
      ReplyLSArms / ReplyLS3Arms / ReplyLSCntL / ReplyLS3c / ReplyLS3cArms -> lib/B ReplyLSB + ReplyB3Base / ReplyLSBArms /
@@ -16,7 +17,7 @@
      the meter MT0 quantified first and fr_live_pre `fun S0 => blocks_bytes S0 + CALL_ROOM_B <= LIVE_MAX`), with
      {SK : YI16.sink_head} in Section pot's Context (lf_base's sink argument, as ReplyB3LS3c.v Section c3);
    - rm_rr_cost m h -> rm_rr_cost MT m h (lib/B/ReplyLSBArms.v's copy takes the meter first);
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6, as A's ReplyLS3p.v): A's MT := ameter_triv -> Section pot's
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6, as A's ReplyLS3p.v): A's MT := ameter_triv -> Section pot's
      Context {MT : ameter_ops}, implicit, so the arm rules' callers keep their argument lists (it is read off their
      mo_le arguments, which no proof here reads); rm_cnl_cost / rm_cshe_cost are lib/B/W_LLVMFuzzerTestOneInput_remove.v's
      (pinned below), which take the meter first;
@@ -321,7 +322,7 @@ Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* the call room of fr_LS3 (lib/B/ReplyB3LS3.v, as ReplyLSB.fr_LS takes it) *)
 Variable CALL_ROOM_B : Z.
-(* the meter (KF-COUNT): a Variable, implicit, read off the arm rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the arm rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 
 (* ================================================================== the potential and LS v3 with it *)

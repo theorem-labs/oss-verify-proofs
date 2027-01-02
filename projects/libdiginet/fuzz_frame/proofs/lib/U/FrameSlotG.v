@@ -1,12 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/FrameSlotG.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/FrameSlotG.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_frame Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator SlotTopG Contract FrameAPI.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YM05 YO0d YO09 YP09. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YI06 YI14 YI16. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL0g YL0i. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL0k YL0s. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import ZTraceSpec. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import ZComplete ZAllocator SlotTopG. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

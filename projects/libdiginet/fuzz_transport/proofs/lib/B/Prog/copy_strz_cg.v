@@ -1,4 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: copy_strz of fuzz_frame.asan-ubsan, adapted from this unit's lib/A/Prog/diginet_cursor_init_cg.v: the names, the premises of copy_strz_F_c.v, WR = [(dst, dst + 10)] (the 10-byte field), X the field's cells after the call ([CB 10 (DgnSpec.copy_strz 10 9 s old)]), no result register; the translation proof is that file's, with its intros, the WR bound taken from the footprint premise of [dst, dst + 10), the post's existentials (t0' .. t2', a0' .. a7', t3', t4') and the cell size 10 in place of the cursor's 25; shape donor of the premises: the UBSan image's contract lib/U/Prog/copy_strz_c.v. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 (* transport_copy_strz_cg: image B's copy_strz (entry 0x8bf5c, own frame 16 bytes; image A inlines the function), its
    footprint contract (copy_strz_F_c.v, which has no shadow_rw premise) translated to the leaf form of the shared kit
    lib/B/Prog/LeafCgKit.v (SRr world walk).
@@ -39,16 +42,16 @@ Proof. reflexivity. Qed.
 
 Section LeafCg.
 Context {fx : YK11.FPState}.
-Variable world : Type.                                                (* YA0n.v:17 *)
-Variable w_H : world -> word -> bool.                                 (* YA0n.v:18 *)
-Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:34 *)
-Variable alayout : Type.                                              (* YG0f.v:42 *)
-Variable astate : Type.                                               (* YG00.v:153 *)
+Variable world : Type.                                                (* YA0n.v:18 *)
+Variable w_H : world -> word -> bool.                                 (* YA0n.v:19 *)
+Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:35 *)
+Variable alayout : Type.                                              (* YG0f.v:43 *)
+Variable astate : Type.                                               (* common/Reusable/YG00.v *)
 Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:489 *)
 Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:17 *)
-Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:538 *)
+Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v *)
 Variable ly_stk_lo ly_stk_hi : alayout -> Z.                          (* YG0f.v *)
-Variable ret_ok : word -> Prop.                                       (* YK0s.v:192 *)
+Variable ret_ok : word -> Prop.                                       (* YK0s.v *)
 Variable as_gp as_tp : Z.                                             (* asyms B *)
 Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:235 *)
 (* The kit's definitions and facts at these names (LeafCgKit.v; argument order = the kit's Section order). *)

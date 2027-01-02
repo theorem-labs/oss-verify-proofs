@@ -1,4 +1,4 @@
-(* The long-input room chain (Reusable/YGcfRoomChain.v, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (g)2) at the room round's rule texts
+(* The long-input room chain (Reusable/YGcfRoomChain.v, a working note, not in this delivery (sha256 767baa12f13c; internal record) (g)2) at the room round's rule texts
    and at fuzz_reply's instance (image A):
    - chain_cnt_ok: at every state of the chain, the allocator rules' count premise cnt_ok RP over the live blocks
      (W_journal_x.v), for ANY count record RP whose bounds leave one unit of margin over rest's counts.  It is stated

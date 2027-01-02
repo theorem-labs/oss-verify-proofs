@@ -13,10 +13,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require strtod_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require fuzz_alloc_ran_out_c.
 Import ListNotations.
 
-Module EMem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module EFrame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module EMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
-Module EExec := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
+Module EMem := OSSVerify.Common.Lib.Mem.
+Module EFrame := OSSVerify.Common.Lib.Frame.
+Module EMS := OSSVerify.Common.Lib.MState.
+Module EExec := OSSVerify.Common.Lib.Exec.
 Local Open Scope Z_scope.
 
 Lemma ent_stk_sub : forall s m lo hi lo' hi', EFrame.stk s m lo hi -> lo <= lo' -> hi' <= hi -> lo' <= hi' ->

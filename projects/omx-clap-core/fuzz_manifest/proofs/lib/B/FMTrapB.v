@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: new file for fuzz_manifest image B (asan-ubsan), piece B5 of
    the fuzz_manifest image-B piece list (row B5). U_not is copied from proofs/cgif/cgif_file_fuzzer/lib/YE2y.v:427
-   and U_add2 from proofs/cgif/cgif_file_fuzzer/lib/YN37.v:83 (origin/ossv/recipes), statements unchanged; U_not's
+   and U_add2 from proofs/cgif/cgif_file_fuzzer/lib/YN37.v:83 (a working branch), statements unchanged; U_not's
    proof uses this unit's lib/Reusable/YI08.v lxor_allones in place of YE2y's lxor_ones. The released not+bltu guard
    lemmas are YE2y.v:446 br_ovf_false and YE2b.v:48 br_novf_geu (register atoms, bounded values);
    fmt_not_ltu_not states the same guard for any operands under U p + U n < 2^64. The branch conditions at the U
@@ -16,7 +16,7 @@
    builds at these guards (s_alu keeps `not x` as SAlu ALU_XOR x (SLit (-1)), `seqz`/`snez` as ALU_SLTU unless the
    facts decide them, `addiw` as SAluw). `fm_trap_arith H` rewrites H into a Z (in)equality; `fm_kill_trap H` then
    closes the goal by lia from the walk's facts. The guard list, each guard's shape and the fact that refutes it:
-   the B5 guard table FM-B-TRAPS.md kept by the piece's lane (fm.asan-ubsan pin ca61e5c9eabc...). *)
+   the B5 guard table a working note, not in this delivery kept by the piece's lane (fm.asan-ubsan pin ca61e5c9eabc...). *)
 From Stdlib Require Import ZArith Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.

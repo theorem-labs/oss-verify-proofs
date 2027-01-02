@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: the ROOM round (an internal work row), A's re-fit git diff f6bfd4d6ab5 f6038f3d481
-   of lib/A/W_gesture_model_g.v applied by three-way merge onto lane W4's ARx text (a working branch
-   0d0105eaf4d) at B's names: pb_gesture_model_g_x at RP, and Section cf: pb_gesture_model_g_cf at the B top's ARX
+(* Modified by Theorem Labs, 2026-10-30: the ROOM round (an internal work row), A's re-fit git diff
+   of lib/A/W_gesture_model_g.v applied by three-way merge onto lane W4's ARx text (a working branch)
+   at B's names: pb_gesture_model_g_x at RP, and Section cf: pb_gesture_model_g_cf at the B top's ARX
    (lib/B/W_LLVMFuzzerTestOneInput_top_x.v Definition ARX, word for word), its literal shadow facts by
    lib/B/TopxImageB.v tfib_shp_x. The AR statements (Section r) are W4's, unchanged. *)
 (* Modified by Theorem Labs, 2026-10: IMAGE B (asan-ubsan, entry 0x86048) twin of lib/A/W_gesture_model_g.v.
@@ -17,6 +17,7 @@
    a working branch): Section c proves pb_gesture_model_g_x : gm_spec_g_x over a generic allocator relation ARx
    from the three cuts' _x theorems (pb_gesture_model_x, pb_gm_scan_x, pb_gm_found_x) and the callees' _g_x twins;
    Section r re-derives pb_gesture_model_g, statement unchanged, at ARx := W_journal_x.ARi0. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -101,7 +102,7 @@ eapply W_gesture_model.pb_gesture_model_x; try eassumption.
 intros. eapply W_gm_scan.pb_gm_scan_x; try eassumption.
 intros. eapply W_gm_found.pb_gm_found_x; eassumption.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R; the image-B twin of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the composition at a world relation R; the image-B twin of
    lib/A/W_gesture_model_g.v's Section wR.  The entry walk is W_gesture_model.pb_gesture_model_xR, the scan loop
    W_gm_scan.pb_gm_scan_xR, the found point W_gm_found.pb_gm_found_xR; the statement is W_contract_xR_g6.gm_spec_g_xR.
    list_push and list_drop are taken at R at the caller's G (LPUSH_G_R, LDROP_RO_R); list_find stays strict (LFIND_G).
@@ -172,8 +173,8 @@ End r.
 End b.
 End a.
 
-(* ---- AT the B top_x's INSTANCE (for its CNL_x / CSHE_x discharges; the twin of lib/A/W_gesture_model_g.v Section cf
-   at f6038f3d481): gesture_model's _g_x contract at B := TfibB (lib/B/YD2l.v), PST := [] and the B top's allocator
+(* ---- AT the B top_x's INSTANCE (for its CNL_x / CSHE_x discharges; the twin of lib/A/W_gesture_model_g.v Section cf):
+   gesture_model's _g_x contract at B := TfibB (lib/B/YD2l.v), PST := [] and the B top's allocator
    relation ARX (lib/B/W_LLVMFuzzerTestOneInput_top_x.v Definition ARX, spelled out here so that top_x can Require this
    file: ARX unfolds to it), MMAX := fr_MMAX.  The relation's laws and no-hidden-head are discharged as top_x's
    ARX_laws / ARX_hp0 prove them; the three literals' shadow facts by lib/B/TopxImageB.v tfib_shp_x (image B's

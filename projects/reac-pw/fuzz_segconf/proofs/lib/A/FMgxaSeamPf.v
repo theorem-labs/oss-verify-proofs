@@ -4,12 +4,12 @@
    The shared snprintf contract (FMsnprintfShared.v) states what a run prints with
    lib/A/FMsnprintfPf.v's parser and renderer (pf_parse / pf_text over pf_piece / pf_arg), copied
    from fuzz_disco lib/Rt/PfFacts.v.  GXA's musl vfprintf statement
-   (lib/CJ/RL/GXA/G_vfprintf_snf.v:206) asks instead for
+   (lib/CJ/RL/GXA/G_vfprintf_snf.v:209) asks instead for
      printf_model (OUT_snf OM) OUTFP_snf fmt args [] = ITree.Ret (Ok (r, o)).
 
    The released GXA tree already proves the agreement for ITS OWN copy of the parser and renderer:
    lib/CJ/RL/GX/Printf_text.v declares pf_piece / pf_arg / pf_parse / pf_text with the same
-   constructors and the same bodies, and printf_text_ok (Printf_text.v:869) closes
+   constructors and the same bodies, and printf_text_ok (Printf_text.v:873) closes
    printf_model = Ret (Ok (zlength T, T)) together with pass1_ok and the byte range.  Both copies
    descend from fuzz_disco's printf_facts_c.v, so nothing here is a new printf proof: this file is
    the type isomorphism between the two copies, plus the covered-piece side conditions.

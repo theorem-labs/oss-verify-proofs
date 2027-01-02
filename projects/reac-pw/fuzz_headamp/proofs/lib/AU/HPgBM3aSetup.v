@@ -1,11 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgScanHead.v at cdde2c4d95b (hd_getr_z,
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgScanHead.v (hd_getr_z,
    hd_aview_some, hd_aview_grows, restated as su_getr_z, su_aview_some, su_aview_grows) and
-   proofs/reac-pw/fuzz_role/lib/A/RPgScanSetup.v at a1fdf6ce036 (su_soff; the set-up's shape: one engine run over the
+   proofs/reac-pw/fuzz_role/lib/A/RPgScanSetup.v (su_soff; the set-up's shape: one engine run over the
    first block's three fields decided by one shadow entry, split on the booleans) for reac-pw/fuzz_headamp image A;
    the rest of the file is new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgM3aSetupBlk.v, with its module paths, module names, addresses and numbers changed; 1543 of its 1685 lines of code are new or changed and 606 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_headamp image B (fuzz_headamp.asan-ubsan, pinned sha256
    53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; the addresses are measured on the
    unstripped twin 1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff, whose loaded sections
@@ -275,6 +278,8 @@ getr regs1 (Z_to_bv 5 18) = w64 (F + SU_XO) /\
  aview rsegs (w_H W1) mem1 a = aview rsegs (w_H W) memc a) /\
 (forall a, 0 <= a < 2 ^ 64 -> aview rsegs (w_H W) memc a <> None -> aview rsegs (w_H W1) mem1 a <> None).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma su_A : forall STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k (regs : bvmap 5 word)
 (R F pos : Z) (Q : world rsegs -> config -> Prop),
 ajournal rsegs B STK sp0 FP ly S W0 mem0 md0 own lyc Sc W memc mdc k ->
@@ -558,6 +563,7 @@ getr regs3 (Z_to_bv 5 28) = w64 (pp + 0x401c) /\ getr regs3 (Z_to_bv 5 29) = w64
 getr regs3 (Z_to_bv 5 30) = w64 (pp + 0x4010) /\
 getr regs3 (Z_to_bv 5 31) = w64 (shadow_addr (pp + 0x4010)).
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma su_B : forall STK sp0 FP ly S W0 mem0 md0 own ly1 S1 W1 mem1 md1 k (regs1 : bvmap 5 word)
 (R F pp : Z) (nl ip ps : bool) (Q : world rsegs -> config -> Prop),
 ajournal rsegs B STK sp0 FP ly S W0 mem0 md0 own ly1 S1 W1 mem1 md1 k ->
@@ -1137,6 +1143,7 @@ Variable MT : ameter_ops.
 Hypothesis MTL : ameter_laws MT.
 Hypothesis AMEMSET : forall fx' : YK11.FPState, @aintrin_realizes fx' rc rsegs B OSet B_ASAN_MEMSET.
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem hqu_M3a_setup : hqu_piece_M3a_setup_stmt rsegs B MT.
 Proof using MTL AMEMSET.
 unfold hqu_piece_M3a_setup_stmt. intros cx POST r ev Hstart HPAIR HRC HRCM.

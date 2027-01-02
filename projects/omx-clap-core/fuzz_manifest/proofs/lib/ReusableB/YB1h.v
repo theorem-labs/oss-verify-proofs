@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB1h.v (donor image sha256 1c29845fe605), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: relocated to fuzz_manifest.asan-ubsan: segments_reserved, sum_sizes, the rw window and the scanN sizes are this image's own PT_LOADs *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of YB13.v, not a second scan of the same bytes. *)
 (* Read from: fuzz_manifest.asan-ubsan (omx-clap-core/fuzz_manifest asan-ubsan) sha256 ca61e5c9eabc00501d5cebab7618d8c03e73419f52c9f0b9be51c8bedff96e5e; unstripped twin sha256 b9568e38145a50214b3744e4f26bfc2ec9f670eca737d4da9be2dca6a0cfc2de *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -14,6 +15,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require Import Y
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK0c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK09 YA01 YA0c YA0e YA0f YA02.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require Import YB12.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require YB13.
  
 
 Unset Lia Cache. Unset Nia Cache.
@@ -79,7 +81,7 @@ Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5619712 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact YB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5619712%N.

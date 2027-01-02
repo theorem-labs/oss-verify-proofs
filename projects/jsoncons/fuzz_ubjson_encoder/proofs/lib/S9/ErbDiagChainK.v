@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the channel-reader premise of writev; addresses and numbers; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DiagChainK.v, lines 118, 175, 195-196. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,10 +9,10 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk StreamSim ShapeAlg ShapeLaws SpinAlg Hoare AgentLib Spec AsanAcctShape SymExec2 SymExec2Sound SymRun SymDrive SymDriveX
-  HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 DrvKitA DrvNodesLazyK As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvPiece Eb0DiagLoopK Eb0DrvStdio ErbDrvPrintfK ErbDrvPrintf1 ErbDrvExit.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require L5Defs L5KnA Eb0DiagKit Eb0DiagGlue.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.StreamSim S8.ShapeAlg S8.ShapeLaws S8.SpinAlg S8.Hoare S8.AgentLib S8.Spec S8.AsanAcctShape S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX
+  S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.DrvKitA S8.DrvNodesLazyK S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvPiece S9.Eb0DiagLoopK S9.Eb0DrvStdio S9.ErbDrvPrintfK S9.ErbDrvPrintf1 S9.ErbDrvExit.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require S8.L5Defs S8.L5KnA S9.Eb0DiagKit S9.Eb0DiagGlue.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia2.
@@ -111,7 +113,7 @@ Section Chain.
     dinvA LB LK cr A M model -> m_fs model = fs ->
     agree0 MVi (mrestrict (ahid A model) M) S -> mem_grows MVi (mrestrict (ahid A model) M) ->
     usp - 4096 <= S <= usp -> S <= Sf <= usp -> Sf mod 16 = 0 ->
-    (forall a n, usp - 8388608 <= a -> a + n <= usp -> forall d (k : nat), 0 <= d -> d + Z.of_nat k <= n -> store_ok ASEGS MVi (Z_to_bv 64 (a + d)) k = true) ->
+    (forall a n, usp - 6144513 <= a -> a + n <= usp -> forall d (k : nat), 0 <= d -> d + Z.of_nat k <= n -> store_ok ASEGS MVi (Z_to_bv 64 (a + d)) k = true) ->
     (forall i, 65536 <= i < 1306624 -> MVi (Z_to_bv 64 i) = None) ->
     exitE tid MVi -> stdoutPA MVi ->
     fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)) ->
@@ -168,6 +170,7 @@ Section Chain.
       + exact HM1.
       + exact Hh1.
       + exact FD1.
+      + exact (di_rdr _ _ _ _ _ _ _ _ _ _ D1).
       + unfold wv_regs. repeat split; assumption.
       + rewrite VIS1. unfold wv_iov. split; [exact W3|]. split; [exact W4|]. split; [exact Wc|]. split; [exact I0|]. split; [exact I1|].
         split. { replace (Z_to_bv 64 q) with (Z_to_bv 64 (q + 0)) by (f_equal; lia). apply (store_ok_mono ASEGS _ MVi ME _ MGiE). apply (WINi q (16 * c)); lia. }
@@ -187,7 +190,8 @@ Section Chain.
           - exact GRM3.
           - exact (sbm_vml _ _ SBM3).
           - exact MI3.
-          - rewrite (sbm_halted_eq _ _ SBM3). exact Hh1. }
+          - rewrite (sbm_halted_eq _ _ SBM3). exact Hh1.
+          - exact (sbm_rdrA _ _ SBM3). }
         pose proof (ahid_sbm A model1 model3 SBM3) as AH3. rewrite VIS1 in FRV3, GRV3. rewrite <- AH3 in FRV3, GRV3.
         set (MV3 := mrestrict (ahid A model3) M3) in *.
         apply (IH LB LK cr A MVi S Sf tid fs fxE R3 0x126594 M3 model3 D3).

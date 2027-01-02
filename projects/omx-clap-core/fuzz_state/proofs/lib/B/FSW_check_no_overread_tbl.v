@@ -1,11 +1,11 @@
 (* fs program part, lane CNO, image B (fs.asan-ubsan): the decode table of check_no_overread's own text (B 0x8124c,
    972 bytes), for the walk's symbolic runs (B FSW_K.v fsw_run_AJU / fsw_run_to_AJU / the token runs take
-   `table_ok tfibsegs tbl`). build_table steps pc + 4 (Reusable/YP02.v:19-22), so the count is in 32-bit words: 243.
+   `table_ok tfibsegs tbl`). build_table steps pc + 4 (common/Reusable/YP02.v), so the count is in 32-bit words: 243.
    MEASURED on the pinned fs.asan-ubsan (neutral_dis listing
    (internal path)): 0x8124c .. 0x81614 is 243
    instructions, each a 32-bit word (0x81618 - 0x8124c = 972 = 4 * 243), so the function has no compressed
    instruction and every instruction it executes is a table entry; its calls leave the range.
-   Template (text only): lib/A/FSW_check_no_overread_tbl.v at a working branch 59f0008819f. *)
+   Template (text only): lib/A/FSW_check_no_overread_tbl.v at a working branch. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFem.v, with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one sentence of the form `pose proof .. as _` keeps the arguments of a lemma as
+   they were; two members of the list of constant cells are found by steps along the list, not by tauto over all of
+   it. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -138,6 +142,8 @@ Lemma hashes_u64 : forall id, 0 <= hashes id < 2 ^ 64.
 Proof. try unfold pcap_img_end in *. try unfold IMG_TOP in *. intros id. unfold hashes. rewrite HDH. apply tfib_dhash_u64. Qed.
 Lemma hashes_mod : forall id, hashes id mod 2 ^ 64 = hashes id.
 Proof. try unfold pcap_img_end in *. try unfold IMG_TOP in *. intros id. apply Z.mod_small. apply hashes_u64. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma blocks_facts :
 4096 <= NB /\ NB + kNodesBlockSize <= 140737479966720 /\ 4096 <= SB /\ SB + kStoreBlockSize <= 140737479966720 /\
 NB mod 4096 = 0 /\ SB mod 4096 = 0 /\
@@ -1095,8 +1101,12 @@ Lemma tsd_val : ly_tsd ly mod 2 ^ 64 = TFIB_TSD.
 Proof.
 try unfold pcap_img_end in *. try unfold IMG_TOP in *.
 pose proof HCONST as HC. rewrite (ts_const B HB) in HC.
-pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0)) ltac:(unfold Tfib_const, Tfib_const_sym; cbn; tauto)) as A.
-pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x631bb8) 0x652fb8) ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; cbn; tauto)) as Bc.
+pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0))
+ltac:(apply in_or_app; left; unfold Tfib_const_sym; repeat first [left; reflexivity | right])) as A.
+pose proof Hbuf_sp as _. (* so that the lemma keeps the arguments that it had *)
+pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x631bb8) 0x652fb8)
+ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; repeat first [left; reflexivity | right]))
+as Bc.
 cbn [cell_holds c_at c_w c_val c8 z8 aeval] in A, Bc. rewrite (ts_tp B HB) in A. change (TFIB_TP + -88) with 6495160 in A. rewrite Z.add_0_r in A.
 assert (E8 : forall k, (k < 8)%nat -> YG0f.le_byte (ly_tsd ly mod 2 ^ 64) 8 k = YG0f.le_byte 6631352 8 k).
 { intros k Hk. rewrite <- le_byte_mod64. specialize (A k Hk). specialize (Bc k Hk). rewrite A in Bc. injection Bc as E. exact E. }

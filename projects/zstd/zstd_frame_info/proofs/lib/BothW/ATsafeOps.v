@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import AcctCore Exec
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.AS Require Import BackingAlgebra.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import Prelim Monad STree Stdio AsanCtrl AsanCtrlProps SizeHist AsanEmbed AsanProgDeps
   AsanInv AsanBudget AsanTotalCore AsanNodeSem AsanTotal AsanFree RSim RSimProg AsanOK.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import AProto ATsafeCore ATsafeEv ATsafeAlloc.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.AProto BothW.ATsafeCore AsanW.ATsafeEv BothW.ATsafeAlloc.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import ITree.Exc.

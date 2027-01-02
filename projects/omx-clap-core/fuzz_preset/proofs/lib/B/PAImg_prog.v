@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: PAListing and PAImg instances (YC4aP) of B_prog_listing (Listing_prog.v).  Image B (asan-ubsan, sha256 d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994), target range [0x816cc, 0x88fb0) (LLVMFuzzerTestOneInput .. end of __wrap_getpid, measured from the symbol table of the unstripped twin), 7737 slots.  Generated from mklisting.py (sha256 f9c5f7b1) at d9b9f6ff0d8 by emit_yc4ap2.py (sha256 6461551b) with pin the internal file pins102.json (sha256 cde4501c); checked by checkprog.py (sha256 a7013998) and by the hub checker checklisting.py (sha256 f605204c) through check_official.py (sha256 7ae3f356): 0 slot failures, 0 failing pairs, 0 objects outside a PT_LOAD. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Theorem Labs, 2026-10: PAListing and PAImg instances (YC4aP) of B_prog_listing (Listing_prog.v).  Image B (asan-ubsan, sha256 d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994), target range [0x816cc, 0x88fb0) (LLVMFuzzerTestOneInput .. end of __wrap_getpid, measured from the symbol table of the unstripped twin), 7737 slots.  Generated from mklisting.py (sha256 f9c5f7b1) by emit_yc4ap2.py (sha256 6461551b) with pin the internal file pins102.json (sha256 cde4501c); checked by checkprog.py (sha256 a7013998) and by the hub checker checklisting.py (sha256 f605204c) through check_official.py (sha256 7ae3f356): 0 slot failures, 0 failing pairs, 0 objects outside a PT_LOAD. *)
+(* Modified by Theorem Labs, 2026-12: bounds on closed numbers are computed, not given to lia; checks by computation run
+   once, as a VM cast in the kernel, not twice. *)
 
 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -177,7 +180,7 @@ intros ly S md LG. unfold IMG_LO_B, IMG_TOP_B. split.
 Qed.
 Definition B_prog_tpi : ptree asym := Eval vm_compute in (ptree_of_list B_prog_listing).
 Lemma B_prog_tpi_eq : ptree_of_list B_prog_listing = B_prog_tpi.
-Proof. vm_compute; reflexivity. Qed.
+Proof. lazymatch goal with |- _ = ?r => vm_cast_no_check (eq_refl r) end. Qed.
 Definition B_prog_tw : ctable := Eval vm_compute in (tw_of 0 B_prog_listing).
 #[export] Instance PL_prog_B : PAListing B_prog_listing :=
 {| pl_tpi := B_prog_tpi; pl_tpi_eq := B_prog_tpi_eq; pl_tw := B_prog_tw; pl_tw_eq := ltac:(vm_compute; reflexivity);
@@ -391,7 +394,8 @@ Qed.
 Lemma B_prog_cert : pi_check asym (clookup B_prog_tbl) B_prog_val B_prog_sigma B_prog_listing = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma B_prog_obj_img : forall i, (i < 39)%nat -> IMG_LO_B <= B_prog_val (A_OBJ i) /\ B_prog_val (A_OBJ i) + 8 <= IMG_TOP_B.
-Proof. intros i Hi. unfold IMG_LO_B, IMG_TOP_B. do 39 (destruct i as [|i]; [unfold B_prog_val, B_prog_obj, A_OBJ, A_TEXT, A_HI; cbn; lia|]). exfalso; lia.
+Proof. intros i Hi. unfold IMG_LO_B, IMG_TOP_B. do 39 (destruct i as [|i]; [vm_compute; split; discriminate|]).
+exfalso; lia.
 Qed.
 Lemma B_prog_obj0 : B_prog_val (A_OBJ 0) = 0xa2850.
 Proof. vm_compute. reflexivity. Qed.

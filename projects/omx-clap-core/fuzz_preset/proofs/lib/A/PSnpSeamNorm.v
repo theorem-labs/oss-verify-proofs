@@ -1,6 +1,6 @@
 (* The NORMALIZATION layer of the GXA seam at musl vfprintf.
 
-   GXA's statement (lib/CJ/RL/GXA/VfprintfCall.v:22 vfprintf_guarded_stmt) asks `mem_inv img_segs m`
+   GXA's statement (lib/CJ/RL/GXA/VfprintfCall.v:26 vfprintf_guarded_stmt) asks `mem_inv img_segs m`
    (VfprintfCall.v:37) of the store it runs on.  For the harness's store m = cjstore (w_H W) mem that
    is not derivable (FMgxaSeamInv.v).  So the seam runs GXA on the NORMALIZED store
      cjnorm H mem := MemNorm.normalize_cj tfibsegs (cjstore H mem)        (lib/MemNorm.v:534)
@@ -8,7 +8,7 @@
    the image (MemNorm.cj_drop, :527).  mem_inv holds of it by construction (mem_inv_cjnorm).  This file
    moves the run and every fact between the two stores:
    1. read agreement (MemNorm.ro_agree, :41) from the contract's own consts_view
-      (FMsnprintfShared.v:115), when the constant list cr covers the image's read-only bytes
+      (FMsnprintfShared.v:118), when the constant list cr covers the image's read-only bytes
       (ro_agree_of_consts; fm's instance ro_covered_fm);
    2. the normalized store and its invariant (cjnorm, mem_inv_cjnorm);
    3. each store premise of GXA's statement and of its guard vf_ready_a, from m to cjnorm H mem.
@@ -36,8 +36,10 @@
    The guard's readiness hypothesis PSnpSeamGuard.seam_calls_ready is not transferred: its
    consumers state it at the normalized store (vf_ready_cjnorm takes it at cjnorm H mem,
    vf_ready_cjnormv at cjnormv ly R H mem). *)
-(* Modified by Theorem Labs, 2026-10: copied to omx-clap-core/fuzz_preset as lib/A/PSnpSeamNorm.v (image A) from port-fm's lib/A/FMgxaSeamNorm.v (origin/cold/port-fm-rtprintf-param 3e35620c52e) under SEAM-SPLIT R1-R7: module paths fuzz_manifest -> fuzz_preset; RT_IImgA / A_img -> lib/CJ/RL/I/IImgA / N_img_asan; FMgxa_bridge / FMgxaSeamBase / FMgxaSeamCall / FMgxaSeamGuard -> lib/A/PSnpGxaBridge / PSnpSeamBase / PSnpSeamCall / PSnpSeamGuard; FMsnprintfShared / FMgxaSeamPf / FMgxaSeamNormG -> lib/Reusable/PSnpShared / PSnpSeamPf / PSnpSeamNormG (the family constructors fmt_at / pf_arg_asan / pf_args_asan from lib/Reusable/PSnpPfFam.v, as PSnpSeamDef takes them); FMupoison dropped. Its one AR fact, layout_of_preU, is over ARx: FCiface.ecall_pre_x and the Section hypothesis alx_layout_ok (YCbqG.ARx_layout_ok_law). Numerals relocated to this image (R7): the read-only segments' top 0x99000 -> 0xa1000 (the r-x segment's end, page-rounded: A 0xa04b0, B 0xa0d4c), the segments' top 0x677000 -> 0x600000 (last segment's end page-rounded: A 0x5ff1b0, B 0x5ffa70), GLOBALS_TOP = sym 0x35000 = 0x600000, got_ssp = sym 0x22e18 = 0xa2758, ssp_guard = sym 0x34288 = 0x5fd910, musl's prefix sym 0x1029e = 0x10b74, each checked by vm_compute; 0x22e18 / 0x1029e / 0x35000 themselves are GXA's sym keys; and SnpxDefs's one cross-group change (parent 15:2xZ): GXA's argument list is PSnpSeamPf.pt_pargs ps args, so args_kept_of_asan and seam_drop_keeps take any pa with Forall2 GPF.pt_parg_rel args pa (PA_u, the %04x arm, is a non-string arm). This file walks no machine step and reads no runtime-option cell (relocation rule 15:22Z). *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor origin/cold/c-libc-stdio-presetsnp-vfp ac1750cac8be: every code numeral by symbol + offset by c-asan's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/A/PSnpSeamNorm.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
+(* Modified by Theorem Labs, 2026-10: copied to omx-clap-core/fuzz_preset as lib/A/PSnpSeamNorm.v (image A) from a Theorem Labs lane's lib/A/FMgxaSeamNorm.v under SEAM-SPLIT R1-R7: module paths fuzz_manifest -> fuzz_preset; RT_IImgA / A_img -> lib/CJ/RL/I/IImgA / N_img_asan; FMgxa_bridge / FMgxaSeamBase / FMgxaSeamCall / FMgxaSeamGuard -> lib/A/PSnpGxaBridge / PSnpSeamBase / PSnpSeamCall / PSnpSeamGuard; FMsnprintfShared / FMgxaSeamPf / FMgxaSeamNormG -> lib/Reusable/PSnpShared / PSnpSeamPf / PSnpSeamNormG (the family constructors fmt_at / pf_arg_asan / pf_args_asan from lib/Reusable/PSnpPfFam.v, as PSnpSeamDef takes them); FMupoison dropped. Its one AR fact, layout_of_preU, is over ARx: FCiface.ecall_pre_x and the Section hypothesis alx_layout_ok (YCbqG.ARx_layout_ok_law). Numerals relocated to this image (R7): the read-only segments' top 0x99000 -> 0xa1000 (the r-x segment's end, page-rounded: A 0xa04b0, B 0xa0d4c), the segments' top 0x677000 -> 0x600000 (last segment's end page-rounded: A 0x5ff1b0, B 0x5ffa70), GLOBALS_TOP = sym 0x35000 = 0x600000, got_ssp = sym 0x22e18 = 0xa2758, ssp_guard = sym 0x34288 = 0x5fd910, musl's prefix sym 0x1029e = 0x10b74, each checked by vm_compute; 0x22e18 / 0x1029e / 0x35000 themselves are GXA's sym keys; and SnpxDefs's one cross-group change (parent 15:2xZ): GXA's argument list is PSnpSeamPf.pt_pargs ps args, so args_kept_of_asan and seam_drop_keeps take any pa with Forall2 GPF.pt_parg_rel args pa (PA_u, the %04x arm, is a non-string arm). This file walks no machine step and reads no runtime-option cell (relocation rule 15:22Z). *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b), from the old-pin donor: every code numeral by symbol + offset by a Theorem Labs lane's alreloc of record (frame/alreloc.py.frozen-c4338d099cfb8025, --src omx-clap-core/fuzz_preset --src-pin d83eb25d --assume-source; the chain's code is equal old -> #102); kept as written: the IImg record keys (fm addresses), the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/A/PSnpSeamNorm.v.reloc.tsv. Comment numerals are as written (sentences above that name preset A's addresses describe the old pin). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -70,17 +72,17 @@ Local Open Scope Z_scope.
 
 (* lib/Lib and lib/CJ/Lib have modules of the same short names; every one is named by its full path *)
 Module MN := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
-Module LE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Exec.
-Module CJP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.PropExec.
-Module CJMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.MState.
-Module CJM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
-Module CJE := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Exec.
-Module CJF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Frame.
-Module CJC := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Cells.
-Module CJS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.
-Module CJFP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.FP.
-Module CJA := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Arr.
-Module PR := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.Prelim.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJMS := OSSVerify.Common.CJ.Lib.MState.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module CJS := OSSVerify.Common.CJ.Lib.Step.
+Module CJFP := OSSVerify.Common.CJ.Lib.FP.
+Module CJA := OSSVerify.Common.CJ.Lib.Arr.
+Module PR := OSSVerify.Common.CJ.Spec.Prelim.
 Module GPAD := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_pad.
 Module GPOP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_pop_arg.
 Module GFP := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.G_fmt_fp_lib.
@@ -108,7 +110,7 @@ Module GPF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.PSnpSeamPf
 Lemma wx_apart_tfib : MN.wx_apart tfibsegs = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* every read-only segment lies in [0x10000, 0xa1000) (AE3h.v:1353 tfib_rom_low gives the top) *)
+(* every read-only segment lies in [0x10000, 0xa1000) (AE3h.v:1358 tfib_rom_low gives the top) *)
 Lemma tfib_ro_range : forall x : word, CJM.ro_addr tfibsegs x = true -> 0x10000 <= bv_unsigned x < 0xa1000.
 Proof.
 assert (F : forallb (fun seg => seg_writable seg ||
@@ -446,7 +448,7 @@ destruct Hl as [Hl1 Hl2]. destruct HA as [HA1 HA2].
 split; [exact (arg_ok_cjnorm H mem Fp B BS RC RCS RE RES lo sp ap w a Hro Hl1 HA1) | exact (IH slots Hl2 HA2)].
 Qed.
 
-(* ---- the guard vf_ready_a at the normalized store (G_vfprintf_snf.v:219) ---- *)
+(* ---- the guard vf_ready_a at the normalized store (G_vfprintf_snf.v:221) ---- *)
 Lemma vf_ready_cjnorm : forall copy_ready set_ready strn_ready H mem (q lo Fp CK D : Z) (dn : nat)
     (N bufp A VA : Z) (fmt : list Z) (slots : list word) (args : list PM.parg),
   A + PR.zlength fmt <= sym 0x22e18 ->
@@ -631,7 +633,7 @@ End View.
 
 (* ---- GXA's post at the harness's final state ---- *)
 (* the post GXA's guarded statement delivers (VfprintfCall.v:43, GX's vfprintf_snf_post at
-   lib/CJ/RL/GX/G_vfprintf_snf.v:203), at the store m the harness's run started from, without
+   lib/CJ/RL/GX/G_vfprintf_snf.v:209), at the store m the harness's run started from, without
    mem_inv: mem_inv comes back only if m had it (mem_inv_from_norm) *)
 Definition vf_post_store (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
     (Fp CK D N : Z) (dn : nat) (junkd : list byte) (r : Z) (o : list Z) (lo : Z) (canary : word)
@@ -682,7 +684,7 @@ split; [exact (rw_cells_from_rel _ m0' _ _ R CKC)|].
 exact (rw_cells_from_rel _ m0' _ _ R FC).
 Qed.
 
-(* the same from GXA's own post form (G_vfprintf_snf.v:60), whatever its INV *)
+(* the same from GXA's own post form (G_vfprintf_snf.v:62), whatever its INV *)
 Theorem post_from_norm_a : forall (INV : (word -> option byte) -> Prop) H mem
     (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
     (Fp CK D N : Z) (dn : nat) (junkd : list byte) (r : Z) (o : list Z) (lo : Z) (canary : word)
@@ -728,7 +730,7 @@ Definition shb (a : Z) : bool := andb (AF.LOWMEM_END <=? a) (a <? AF.HIGHMEM_BEG
 (* the 8-aligned word of a meets the range v *)
 Definition word_meets (a : Z) (v : Z * Z) : bool := andb (fst v <? a / 8 * 8 + 8) (a / 8 * 8 <? fst v + snd v).
 
-(* a is in the aligned shadow hull of the range r (the span of shadow_hull_vis, YG0d.v:310-311) *)
+(* a is in the aligned shadow hull of the range r (the span of shadow_hull_vis, YG0d.v:322-323) *)
 Definition hullb (a : Z) (r : Z * Z) : bool :=
   andb (shadow_addr (fst r) / 8 * 8 <=? a) (a <? shadow_addr (fst r + snd r - 1) / 8 * 8 + 8).
 
@@ -970,7 +972,7 @@ Lemma musl_prefix_cjnormv : forall ly R H mem, sh_kept ly R (@sym N_img_asan 0x1
   AF.musl_prefix_addressable (cjstore H mem) -> AF.musl_prefix_addressable (cjnormv ly R H mem).
 Proof. intros ly R H mem K Hp. exact (pf_rng_cjnormv ly R H mem _ _ K Hp). Qed.
 
-(* the shadow bytes args_pf reads: each %s string's (G_vfprintf_snf.v:90-98) *)
+(* the shadow bytes args_pf reads: each %s string's (G_vfprintf_snf.v:92-100) *)
 Fixpoint args_kept (ly : alayout) (R : list (Z * Z)) (slots : list word) (args : list PM.parg) {struct args} : Prop :=
   match args with
   | [] => True
@@ -1064,7 +1066,7 @@ apply (arg_ok_cjnormv ly R H mem Fp B BS RC RCS RE RES lo sp ap w a Hro); [|exac
 destruct a; try exact I. exact (conj Hl1 Ha1).
 Qed.
 
-(* ---- the guard vf_ready_a at the VIS0-aware store (G_vfprintf_snf.v:219) ---- *)
+(* ---- the guard vf_ready_a at the VIS0-aware store (G_vfprintf_snf.v:221) ---- *)
 Lemma vf_ready_cjnormv : forall copy_ready set_ready strn_ready ly R H mem (q lo Fp CK D : Z) (dn : nat)
     (N bufp A VA : Z) (fmt : list Z) (slots : list word) (args : list PM.parg),
   A + PR.zlength fmt <= sym 0x22e18 ->
@@ -1582,7 +1584,7 @@ assert (Hs : find_segment tfibsegs (bv_unsigned (Z_to_bv 64 a)) 1 = None).
 { destruct (find_segment tfibsegs (bv_unsigned (Z_to_bv 64 a)) 1) eqn:Ef; [|reflexivity].
   exfalso. pose proof (tfib_seg_top (Z_to_bv 64 a) ltac:(rewrite Ef; discriminate)). lia. }
 change (option_map (fun b : byte => bv_unsigned b)
-  (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.PropExec.seg_rom tfibsegs (Z_to_bv 64 a)) = None).
+  (OSSVerify.Common.Lib.PropExec.seg_rom tfibsegs (Z_to_bv 64 a)) = None).
 rewrite (MN.seg_rom_unmapped tfibsegs (Z_to_bv 64 a) Hs). reflexivity.
 Qed.
 

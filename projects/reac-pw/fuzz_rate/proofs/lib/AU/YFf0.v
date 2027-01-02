@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf0.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFf0.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AFf0.v at 4e3a0a9ad299, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AFf0.v was made and quote that file's image-A values; the code below carries image B's values. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFf0.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan-UBSan build. *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AFf0.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AFf0.v was made and quote that file's image-A values; the code below carries image B's values. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -468,7 +469,7 @@ apply ok_hshadow. apply hs_bounds; ceil; unfold in_app, zone3, kHighMemBeg, kHig
 -
 rewrite (ts_zsh _ TB) in Hr. unfold Tfib_zero_shadow in Hr.
 apply ok_hshadow. unfold shadow_addr, SHADOW_OFF, kLowShadowBeg, kHighMemBeg.
-repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd] in Hi |- *. (* Modified by Theorem Labs, 2026-10 (h-small-a8, --patch): scene has 6 Tfib_zero_shadow pairs (YF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own YF0m has 37 Tfib_zero_shadow pairs. *)
+repeat destruct Hr as [<-|Hr]; try contradiction; cbn [fst snd] in Hi |- *. (* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane, --patch): scene has 6 Tfib_zero_shadow pairs (YF0m / YF0m), cgif 5. *) (* Modified by Theorem Labs, 2026-10 (--patch, reac-pw/fuzz_rate): fuzz_identity's count-independent form of this line; rate's own YF0m has 37 Tfib_zero_shadow pairs. *)
 all: match goal with |- context [?x / 8] => let v := eval vm_compute in (x / 8) in change (x / 8) with v end.
 all: match type of Hi with context [?x / 8] => let v := eval vm_compute in (x / 8) in change (x / 8) with v in Hi end.
 all: lia.

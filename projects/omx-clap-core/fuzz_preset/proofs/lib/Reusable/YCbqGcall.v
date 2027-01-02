@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, cgif's program-call rule aj_call and its stack-region
-   keep region_kept_stack_sub (proofs/cgif/cgif_file_fuzzer/lib/YCbq.v:1845-1899, origin/ossv/recipes c8557374ad2e)
+   keep region_kept_stack_sub (proofs/cgif/cgif_file_fuzzer/lib/YCbq.v:1845-1899, theorem-labs/oss-verify-proofs@6b32741d849a)
    restated over YCbqG.v's journal ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, Hpc after
    Sc, program statics PST). One change in aj_call_x: the callee's post is YCbqG.v's apost_base_x itself, so the callee's
    event count is the existential of apost_base_x instead of a fixed EV1. Generic: no image class, no address, no
@@ -16,6 +16,9 @@
    ajournal_x_subR. region_kept_stack_sub_xR reads two journals at R. Each plain rule is its R form at wle (wle_refl /
    wle_trans); its statement is unchanged. The disjunctive rules aj_call_x_or / aj_call_xF_or are removed: no code
    outside this file used them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -64,7 +67,7 @@ split; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi base_val]; rew
 - apply (mbyte_of_aview segs). apply G1; zlia.
 - intros _. apply (apresent_writable segs). apply Hpres. zlia.
 Qed.
-(* cgif YCbq.v:1884-1899 (origin/ossv/recipes) over ajournal_x: a caller's stack region above the callee's window is
+(* cgif YCbq.v:1884-1899 (a working branch) over ajournal_x: a caller's stack region above the callee's window is
    kept across a call whose journal is HJ1, inside the caller's journal HJ. *)
 Lemma region_kept_stack_sub_x : forall E STK1 sp1 FP1 lyc Sc Hpc W memc mdc ly2 S2 Hp2 W2 mem2 md2 k1 n lo hi wlo whi cs sp
 STK sp0 FP ly S Hp W0 mem md own k,
@@ -119,7 +122,7 @@ exists ly2, S2, Hp2, regs2, mem2, md2, k1. rewrite Hra. split; [reflexivity|]. r
 split; [| split; [exact HJ1 | split; [exact HP | exact HQ]]].
 change own with ([] ++ own). eapply (ajournal_x_subR segs B PST ARx LAWS segs_low R Rt); [exact HJ | exact HJ1 | zlia | zlia | exact HF].
 Qed.
-(* cgif YCbq.v:1845-1883 (origin/ossv/recipes) over ajournal_x: a program call from a state the journal HJ describes.
+(* cgif YCbq.v:1845-1883 (a working branch) over ajournal_x: a program call from a state the journal HJ describes.
    The callee entry pre is YCbqG.v's afn_pre_x (built by afn_pre_x_at), the callee's text concludes in apost_base_x at
    the call's registers, and its journal composes with the caller's by ajournal_x_sub. *)
 Lemma aj_call_x : forall W E ss ms STK sp0 FP ly S Hp W0 mem md own lyc Sc Hpc mdc k STK1 FP1 (o : Z) spw raw ch1
@@ -134,7 +137,7 @@ achain lyc (aview segs (w_H W) (ms_mem ms)) (sp0 + o) (s0Z (ms_regs ms)) ch1 ->
 (afn_pre_x segs B ARx STK1 lyc Sc Hpc W (ms_regs ms) (ms_mem ms) mdc ch1 ->
  SRr segs W (mkCfg (mkst (ms_regs ms) (Z_to_bv 64 (ss_pc ss)) (ms_mem ms) (seg_rom segs)) mdc)
    (apost_base_x segs B PST ARx STK1 FP1 (ms_regs ms) lyc Sc Hpc W (ms_mem ms) mdc Q)) ->
-(* the callee's footprint, BY THE NAME YCbqG.v's ajournal_x_sub takes (h-hpreset-7 9052c7a7d74 fp_sub_x :688-691:
+(* the callee's footprint, BY THE NAME YCbqG.v's ajournal_x_sub takes (a Theorem Labs lane fp_sub_x :1409-1412:
    the caller's footprint, a temporary block, a slot of a frame the caller took since its entry, or a byte of the
    caller's own stack window; the window case carries no alloc_ceiling bound, the caller's astk_ok gives it) *)
 fp_sub_x B STK sp0 FP FP1 ly S own lyc Sc ->

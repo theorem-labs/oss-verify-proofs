@@ -16,17 +16,17 @@
    G2  the run's premises from visible state: the frame (AR_frames_law at the cut's own frame, frame law,
        layout_le), its fake-stack position (am_wf's wf_fakestack and am_layout's lo_app give fr >= 6328320),
        the stack window (the journal's present window), the input block (the core's pre, the body's Permutation,
-       AR_blocks_law / AR_shadow_law / sep_block_frame), and the carried ctl_rt_C (route (C), a working branch 1899bed1aee),
+       AR_blocks_law / AR_shadow_law / sep_block_frame), and the carried ctl_rt_C (route (C), a working branch),
        of which the run reads only asan_cells: no run of the turn takes a shadow premise (shadow-rw-consumers-A.md (a working note, not in this delivery);
        the odd-mode arm's runs are R1F's `_on` forms, whose shadow premise is dropped).
    G3  ProgBridge.cfg_at_MS and Reusable.YA0nR.SRr_xregs_eqv move the walk to the canonical map mkR_of regs3.
    G4  the whole turn is ONE footprint run r1g_turn_run at RNG := ProgBridge.RNG_W (w_H W3), composed from
        a Theorem Labs lane's Seg/R1F.v twins r1_z_evt_F, r1_ld_evt_F, r1_mode_evt_F and the route (C) forms r1_spill_evt_F_on,
-       r1_shadow_evt_F_on, r1_call_evt_F_on (R1F.v at a working branch 71e9f40f70a, blob 2db2265bda2), and
+       r1_shadow_evt_F_on, r1_call_evt_F_on (R1F.v at a working branch, blob 2db2265bda2), and
        on the w = 0 mode arm the narrowed twin Seg/R1Fs.v r1_mode_evt_Fs (below); lifted once by
        Reusable.YA0nR.SRr_fevt_hid.  NO LIFT IS CITED: r1_call_evt_F_on carries reac_box_catalogue_contract_F_on as
        its own first premise and its run spans the call, so the glue supplies that premise with the callee's closed
-       theorem reac_box_catalogueF.reac_box_catalogue_F_holds_on (a Theorem Labs lane 330e60af39d) and lifts the
+       theorem reac_box_catalogueF.reac_box_catalogue_F_holds_on (a Theorem Labs lane) and lifts the
        WHOLE run (route (a), a Theorem Labs lane 04:10Z); the caller obligations are the contract's premises, which
        r1_call_evt_F_on's own premises pay.
    G5  the three exits, each by the exit cut's ctl_from at the run's end map R and memory m': the journal by
@@ -46,17 +46,17 @@
 
    SECTION HYPOTHESES: LAWS alone (the core's AR laws, YCbq Section a0's hypothesis), as ACtl.v:210 states it.
    No placeholder: the kit helpers are cited from A.ACtlG.Kit (kit_wx, kit_segs_low, kit_frac_move; Kit.v builds on
-   the glue base 46eb24cd4b3).  No _hid placeholder: SRr_fevt_hid's own continuation carries the hidden bytes.
+   the glue base).  No _hid placeholder: SRr_fevt_hid's own continuation carries the hidden bytes.
 
    NO LOCAL COPY OF A PROGWORLD FACT: the frame bound (a live fake frame lies above the image) is cited by name,
    A.ProgWorld_Fs.ctl_frame_above_img : A.ProgWorld.ctl_frame_above_img_stmt B (a Theorem Labs lane, premise-free, files taken
-   by path from a working branch fec8db0a380).  The r1g_* lemmas are this stage's own memory and geometry
+   by path from a working branch).  The r1g_* lemmas are this stage's own memory and geometry
    steps (zone transports, the journal step, ctl_rt across the turn).
 
    CLOSURE: every project Require is qualified, no Import of a project module.
    SHADOWED NAMES: getr / seg_rom are the core's YK11 (alias YK, full path), cfg_at is Reusable.YG0d.cfg_at.
 
-   BUILD STATE: on the stand-in-free glue base (5da74c9c931 merged) and a working branch 1899bed1aee; no stand-in
+   BUILD STATE: on the stand-in-free glue base (merged) and a working branch; no stand-in
    anywhere in the closure.  No value or bound here depends on a core numeral that differs between planning and record. *)
 
 From Coq Require Import ZArith List Lia Permutation.
@@ -70,7 +70,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG00 Reusable.YG0n 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YCbq.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.Img0 A.AsanRT A.AsanRTFacts A.ACtlK.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACfn A.ACtlCut A.ACtlCutP A.ProgBridge A.BzBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgWorld A.ProgWorld_Fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnT A.ACtlRtC.
 (* Lib.Mem / MState / Step / Cells / PropExec / Frame also exist under lib/A/Bz/Lib and lib/AZ/Lib: full paths. *)
@@ -383,7 +383,7 @@ Lemma r1g_turn_run :
     n = Z.of_nat (length inp) ->
     (0 < n -> 4096 <= p /\ p + n <= ceil) ->
     (0 < n -> p + n <= fr \/ fr + 4096 <= p) ->
-    PB.range_visible H A.Prog.ImgBounds.IMG_LO (A.Prog.ImgBounds.IMG_HI - A.Prog.ImgBounds.IMG_LO) ->
+    PB.range_visible H B.Prog.ImgBounds.IMG_LO (B.Prog.ImgBounds.IMG_HI - B.Prog.ImgBounds.IMG_LO) ->
     (forall a, fr <= a < fr + 4096 -> Reusable.YG0n.apresent H m a) ->
     (forall i, 0 <= i < 512 -> Reusable.YG0n.apresent H m (ART.shadow_addr fr + i)) ->
     (forall a, csp - 32768 <= a < csp -> Reusable.YG0n.apresent H m a) ->
@@ -589,10 +589,10 @@ Proof.
            assert (Rwin : EF.rng (PB.RNG_W H) (spv - 16) 16) by (apply (r1g_rng H m); [lia | lia | intros a Ha; apply PW; lia]).
            assert (Rgot : EF.rng (PB.RNG_W H) ART.GOT_CELL_K 8).
            { apply PB.rng_of_visible. apply (PB.range_visible_sub _ _ _ _ _ VIMG);
-               unfold ART.GOT_CELL_K, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+               unfold ART.GOT_CELL_K, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
            assert (Rcell : EF.rng (PB.RNG_W H) ART.CELL_K 8).
            { apply PB.rng_of_visible. apply (PB.range_visible_sub _ _ _ _ _ VIMG);
-               unfold ART.CELL_K, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+               unfold ART.CELL_K, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
            eapply EF.evtF_cut.
            { exact (RF1.r1_spill_evt_F_on (PB.RNG_W H) ra sp gp tp t0 t1 t2 s0 s1 x0 x1 a2 a3 (Z_to_bv 64 (fr + 2624))
                       x5 x6 x7 s2 s3 s4 s5 (Z_to_bv 64 (p + 6 + 1)) (MEM.zxb (RIM.nthb inp 6)) (Z_to_bv 64 (n - 6))

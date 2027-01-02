@@ -19,6 +19,18 @@ code, joined by `,`, or `-` when the line table has none; a function of size 0 (
 four are `-`.  For a data object and a section, exact is the SHA-256 of its bytes, or `-` for one with no file
 contents (.bss), and masked, targets and lines are `-`.
 
+A whole program's fact (a unit whose harness.yaml says whole_program: true) is of revision 4,
+
+    # oss-fuzz-theorems/symbols/4 sha256=<the sha256 of the stripped binary>
+    <the eight columns of revision 2> TAB <object>
+
+whose ninth column is a function's object file, as lld's link map of the build (link_map) names the input section that
+holds its address: `<archive base name>(<member>)` or `<object base name>`, the build's folders left out (object_name),
+so that the functions of one name (a program's static functions of different files) are told apart, and Symbols.v
+names each of them (names.symbol_idents); a data object and a section have `-`.  write writes revision 2 for rows
+with no object, so a fuzz target's fact is what it always was.  Revision 3 is a number another change took, and this
+module does not read it.
+
 masked alone says too little: it is equal for two functions that call different functions or read different globals,
 since the call's displacement and the address halves are the bytes it zeroes.  targets holds what those zeroed
 immediates mean, so that classify.py and contracts.py see such a change (classify.py).
@@ -27,7 +39,13 @@ The addresses come from the unstripped twin's .symtab and the bytes from the str
 stripped file that is not the pinned binary, and a pair whose .text, data objects' bytes or allocated sections differ
 (but a note's bytes: each link writes its own build-id).  The line table is the text output of
 `llvm-dwarfdump --debug-line` of the unstripped twin, run in the toolchain image of release.yaml, so neither this
-module nor its tests need LLVM.
+module nor its tests need LLVM; a whole program built with no line table has none, and each of its functions' lines
+is `-`.
+
+The line fact of a build without UBSan (`oft lines`, run_lines) is here too: the sequences of the same line table that
+have a row of one of the fuzz target's own files, matched to its source copy by DWARF md5, which binary_code.py, the
+tool check of a live: code check, reads with the published binary.  The writer reads the twin and the table, and
+refuses a fact binary_code.structure would refuse.
 
 This module is not the checker (keys.NOT_THE_CHECKER): `oft check` never opens it, and facts.Harness.symbols imports
 it only when it is called."""
@@ -40,15 +58,23 @@ import re
 import struct
 import sys
 
-from . import elf, facts, layout, names, yamlio
+from . import binary_code, elf, facts, layout, names, yamlio
+# the checker's decoding of a two's complement field, a jal's displacement and a branch's, with which the tool check
+# of live: code reads the stripped binary: one copy, there
+from .binary_code import b_imm, jal_imm, sx
 
 HEADER = "# oss-fuzz-theorems/symbols/2 sha256=%s"
+# the header of a fact whose rows name their object file (a whole program's), revision 4
+OBJECT_HEADER = "# oss-fuzz-theorems/symbols/4 sha256=%s"
 # the most bytes a symbol fact may hold: facts.MAX_BYTES, which facts.file_cap gives its path (no row of facts.CAPS
 # names it); test_symbols holds the two equal
 CAP = 5 << 20
-# the header of a fact this module reads: the revision it writes (HEADER, 2) and the one before it, whose rows have
-# no targets column, so that a tool of this revision reads a fact a commit before the column still has (_row)
-_HEADER = re.compile(r"# oss-fuzz-theorems/symbols/([12]) sha256=([0-9a-f]{64})")
+# the header of a fact this module reads: the revisions it writes (HEADER, 2, and OBJECT_HEADER, 4) and revision 1,
+# whose rows have no targets column, so that a tool of this revision reads a fact a commit before the column still has
+# (_row); revision 3 is a number another change took
+_HEADER = re.compile(r"# oss-fuzz-theorems/symbols/([124]) sha256=([0-9a-f]{64})")
+# the columns of a row of each revision
+_FIELDS = {1: 7, 2: 8, 4: 9}
 _SHA = re.compile(r"[0-9a-f]{64}")
 _LINES = re.compile(r"-|[^\s,]+:[0-9]+-[0-9]+(?:,[^\s,]+:[0-9]+-[0-9]+)*")
 # the sections the linker fills with pointers, one slot each, whose place says nothing about what a slot holds:
@@ -62,12 +88,29 @@ SLOT_SECTIONS = (".got", ".got.plt", ".plt.got", ".data.rel.ro")
 KINDS = ("func", "object", "section")
 
 
-class Sym(collections.namedtuple("Sym", "name kind address size exact masked targets lines")):
+class Sym(collections.namedtuple("Sym", "name kind address size exact masked targets lines object", defaults=(None,))):
     """One row of a symbol fact: a function's, a data object's or an allocated section's name, its kind (KINDS),
     address and size, the SHA-256 of its bytes (exact; `-` for an object or section with no file contents and a
     function of size 0) and of mask() of them (masked; `-` but for a function with a size), what the immediates
     mask() zeroed point at (targets, a target_id: `-` but for a function with a size, and `-` or `?` for one of
-    those too), and its source lines (`-` but for a function with a size)."""
+    those too), its source lines (`-` but for a function with a size), and its object file (object_name): None in a
+    fact of a revision with no such column, `-` for a data object and a section, and for a function with none."""
+
+    def in_object_fact(self):
+        """Whether this row is of a fact of revision 4, which names object files (a whole program's): its object is an
+        object file or `-`, where a row of revision 1 or 2 has none (None)."""
+        return self.object is not None
+
+    def names_object(self):
+        """Whether this row names an object file: a function's row of a fact of revision 4 that the link map gave one
+        (neither None nor `-`)."""
+        return self.object not in (None, "-")
+
+
+def object_fact(rows):
+    """Whether rows ([Sym]) are a symbol fact of revision 4, which names object files: a whole program's
+    (Sym.in_object_fact)."""
+    return any(r.in_object_fact() for r in rows)
 
 
 # ------------------------------------------------------------------ masking
@@ -121,21 +164,6 @@ NORETURN_RUNTIME = (
 _NORETURN_RUNTIME = re.compile("|".join("(?:%s)" % pattern for pattern, _why in NORETURN_RUNTIME))
 
 
-def sx(v, bits):
-    """v, a bits-wide two's complement number, as a Python int."""
-    return v - (1 << bits) if v & (1 << (bits - 1)) else v
-
-
-def jal_imm(w):
-    """The displacement of a jal."""
-    return sx(((w >> 31) & 1) << 20 | ((w >> 12) & 0xFF) << 12 | ((w >> 20) & 1) << 11 | ((w >> 21) & 0x3FF) << 1, 21)
-
-
-def b_imm(w):
-    """The displacement of a branch."""
-    return sx(((w >> 31) & 1) << 12 | ((w >> 7) & 1) << 11 | ((w >> 25) & 0x3F) << 5 | ((w >> 8) & 0xF) << 1, 13)
-
-
 def i_imm(w):
     """The 12-bit immediate of an I-type instruction (addi, a load, jalr)."""
     return sx((w >> 20) & 0xFFF, 12)
@@ -174,18 +202,22 @@ NO_IMAGE = Image(frozenset(), lambda address, size: None, lambda address, size: 
 UNWIND = (".eh_frame", ".eh_frame_hdr", ".gcc_except_table")
 
 
-def code_addresses(sections, lo, hi, skip=()):
-    """The sorted 4-aligned addresses in [lo, hi) (.text) that sections (elf.Elf.sections) but the unwind tables
-    (UNWIND) hold as 32-bit little-endian words at 4-aligned addresses, and, when hi passes 2^32, as 64-bit ones too
+def code_addresses(sections, code, skip=()):
+    """The sorted 4-aligned addresses inside a range [lo, hi) of code, sorted and disjoint (the executable sections:
+    .text, and any other such as libc++'s __lcxx_override) that sections (elf.Elf.sections) but the unwind tables
+    (UNWIND) hold as 32-bit little-endian words at 4-aligned addresses, and, when code passes 2^32, as 64-bit ones too
     (a 64-bit pointer below 2^32 at a 4-aligned address starts with such a 32-bit word): the code addresses the
     program keeps as data, such as the labels of a computed goto's table (Image.stored).  A word, or a 64-bit word,
     that starts inside a range [start, end) of skip, sorted (jump_table_words: the entries of relative jump tables,
     offsets that no code reads as an address), is left out."""
-    starts_of_skip = [start for start, _end in skip]
+    if not code:
+        return ()
+    starts_of_skip, starts_of_code = [start for start, _end in skip], [start for start, _end in code]
+    lo, hi = code[0][0], code[-1][1]
 
-    def skipped(address):
-        k = bisect.bisect_right(starts_of_skip, address) - 1
-        return k >= 0 and address < skip[k][1]
+    def inside(v, starts, ranges):
+        k = bisect.bisect_right(starts, v) - 1
+        return k >= 0 and v < ranges[k][1]
     found = set()
     for s in sections:
         if s.bytes is None or s.name in UNWIND:
@@ -195,7 +227,8 @@ def code_addresses(sections, lo, hi, skip=()):
             for start in starts:
                 count = max(0, (len(s.bytes) - start) // size)
                 for k, v in enumerate(struct.unpack_from(fmt % count, s.bytes, start)):
-                    if lo <= v < hi and not v & 3 and not skipped(s.address + start + size * k):
+                    if (lo <= v < hi and not v & 3 and inside(v, starts_of_code, code)
+                            and not inside(s.address + start + size * k, starts_of_skip, skip)):
                         found.add(v)
     return tuple(sorted(found))
 
@@ -220,8 +253,13 @@ def jump_table_words(text, text_addr, functions, constant, noreturn=frozenset())
         spans = {}
         if jumps and _tables(words, address, constant, entered, jumps, succ, False, spans=spans):
             out += spans.values()
+    return _merged(out)
+
+
+def _merged(spans):
+    """spans ([start, end) each) sorted, those that overlap or touch joined into one."""
     merged = []
-    for start, stop in sorted(out):
+    for start, stop in sorted(spans):
         if merged and start <= merged[-1][1]:
             merged[-1] = (merged[-1][0], max(merged[-1][1], stop))
         else:
@@ -350,10 +388,12 @@ def build_image(binary, sections, noreturn, warn=None, functions=()):
             return binary.contents(address, size)
         except ValueError:
             return None
-    lo, hi = binary.text_addr, binary.text_addr + len(binary.text)
+    code = binary.code()
+    skip = _merged(span for address, text in code
+                   for span in jump_table_words(text, address, functions, binary.constant, noreturn))
     return Image(noreturn, binary.constant, data, tuple((s.address, s.address + s.size) for s in sections if s.size),
-                 code_addresses(sections, lo, hi,
-                                jump_table_words(binary.text, lo, functions, binary.constant, noreturn)),
+                 code_addresses(sections, _merged((address, address + len(text)) for address, text in code if text),
+                                skip),
                  landing_ranges(sections, warn=warn))
 
 
@@ -422,6 +462,15 @@ def mask_targets(code, addr, image=NO_IMAGE):
 
     The high half of an auipc or a lui whose low half the mask did zero gets no target of its own: the low half's
     target is the address both form, and only one pair of a high and a 12-bit low half makes it."""
+    out, points = _mask_targets(code, addr, image, None, None)[:2]
+    n = len(code) // 4
+    return struct.pack("<%dI" % n, *out) + code[4 * n:], points
+
+
+def _mask_targets(code, addr, image, spans, adds):
+    # mask_targets' (masked words, targets), then the words, the control flow it reads them on (succ) and the jumps
+    # through a register that flow sends to every instruction (neither a proven table nor a tail call bounds them);
+    # spans and adds, when given, get _tables' spans and adds of the proven tables
     n = len(code) // 4
     words = struct.unpack_from("<%dI" % n, code)
     out = list(words)
@@ -436,18 +485,22 @@ def mask_targets(code, addr, image=NO_IMAGE):
             out[i] = w & KEEP_U
             pcs.add(i)
     succ, entered, body_calls = _edges(words, addr, image.noreturn)
+    unbounded = ()
     jumps = _jumps(words, body_calls)
     if jumps or any(w & 0x7F == OP_JALR and (w >> 7) & 0x1F for w in words):
         taken, inward = _labels_taken(words, addr, image, succ, set(jumps))
         if inward and not body_calls:
             body_calls = True
             jumps = _jumps(words, True)
-        if jumps and taken and not body_calls and _loaded_tail_calls(words, addr, image, entered, jumps, succ):
+        if jumps and taken and not body_calls and _loaded_tail_calls(words, addr, image, entered, jumps, succ, spans,
+                                                                     adds):
             pass
-        elif jumps and not _tables(words, addr, image.constant, entered, jumps, succ, not body_calls and not taken):
+        elif jumps and not _tables(words, addr, image.constant, entered, jumps, succ, not body_calls and not taken,
+                                   spans=spans, adds=adds):
             everywhere = list(range(n))
             for i in jumps:
                 succ[i] = everywhere
+            unbounded = tuple(jumps)
     # held[i]: register, or frame slot (base register, offset) -> the indices of the auipc and lui instructions whose
     # address high half it holds at i, for each that holds one on every path to i; none at all in a function with
     # landing pads (image.landing), which the unwinder enters from outside at instructions other than its entry
@@ -484,7 +537,119 @@ def mask_targets(code, addr, image=NO_IMAGE):
                     out[high] = words[high] & KEEP_U
     for i in pcs - done:
         points[i] = ("none", "an auipc whose low half the mask did not zero")
-    return struct.pack("<%dI" % n, *out) + code[4 * n:], tuple(sorted(points.items()))
+    return out, tuple(sorted(points.items())), words, succ, unbounded
+
+
+def made_addresses(code, addr, code_range, entries, image=NO_IMAGE):
+    """(the addresses that the code of one function at addr, its bytes, makes for a jump or a call to go to, the jumps
+    through a register of it that neither a proven table nor a tail call bounds), or None where it may make an address
+    of code those leave out, so that it may go into any code.  The addresses: mask_targets' "at" targets (what an
+    auipc or a lui and its 12-bit low half form, a jal's or a branch's target outside the function) and where an entry
+    of a table _tables proves leads outside the function (table_exits; an entry inside is one of its own cases).  None
+    where an auipc's low half is not followed (its "none" target: the address is made by other arithmetic), or where
+    the code moves an address of code past its low half (_moves, with code_range the build's [start, end) of code and
+    entries the addresses of its sized functions: a function's address plus a constant, which C cannot make but
+    assembly can).  The jumps the tables of no proof bound go, as mask_targets reads them, to every instruction of the
+    function; where else they may go, a reader of the function that bounds them otherwise (facts.py's masked_tables)
+    may tell."""
+    spans, adds = {}, {}
+    _masked, points, words, succ, unbounded = _mask_targets(code, addr, image, spans, adds)
+    if any(kind == "none" and words[i] & 0x7F == OP_AUIPC for i, (kind, _why) in points) or _moves(
+            words, addr, succ, code_range, entries, set(spans), adds):
+        return None
+    out = {a for _i, (kind, value) in points if kind == "at" for _high, a in value}
+    for span in spans.values():
+        out |= table_exits(span, addr, 4 * len(words), image.constant)
+    return out, unbounded
+
+
+def table_exits(span, addr, size, constant):
+    """The addresses outside [addr, addr + size) that the entries of the jump table at span, [start, end), lead to:
+    each 32-bit entry (constant: elf.Elf.constant, the bytes the program cannot write) plus start."""
+    start, end = span
+    exits = set()
+    for e in range(start, end, 4):
+        target = start + sx(int.from_bytes(constant(e, 4), "little"), 32)
+        if not 0 <= target - addr < size:
+            exits.add(target & M64)
+    return exits
+
+
+def _moves(words, addr, succ, code_range, entries, proven, adds):
+    """Whether the function at addr, of words, on its control flow succ (mask_targets'), may move an address of code
+    past its 12-bit low half.  On some path to an instruction (a may analysis: the union where paths meet) a register
+    may hold an auipc's value ("pc"); a lui's ("hi": a number as often as an address, so that no instruction but an
+    add or a move of adds, as for a "pc", reads it as one); the address that an auipc's value and an addi of its low
+    half form inside code_range ([start, end): the build's code), or that a lui's value and an addi form exactly at an
+    entry of entries (the addresses of the build's sized functions: a plain constant that merely lands in code is no
+    address of code), moved by addi of 0 (mv) alone ("code"); or what an instruction of adds ({index: "a" or "t"}: the
+    adds and moves of the tables of the jumps proven, _tables' adds) makes of such a table's address: with the scaled
+    index ("a"), or with the entry ("t").  A load, a call (of the caller-saved registers, CALLER_SAVED), an ecall (of
+    a0) and any other write of an integer register end what it held.  The code moves one where an instruction reads it
+    otherwise than so: a "pc" but as the base of an addi, a load, a store or a jalr (its low half) or as the value of an
+    sd (a spill, which mask_targets follows); a "code" but as a move, a load's or store's base, a stored value or the
+    base of a jalr with no offset; an "a" but as a load's base; a "t" but as the base of its proven jump; a comparison
+    (a branch, slt, sltu, slti, sltiu) of any, which makes no address; and the adds of adds themselves aside.  A "pc", a
+    "code", an "a" and a "t" in a register that a call, a tail call, a return or an ecall hands on (an argument, a
+    return's a0 and a1) is no move, nor is it followed past that: what the callee or the caller then does with it is
+    outside the premise of facts.py's section comment (a pointer to a function's middle that is passed on).  So a
+    table's address is moved past its low half only as far as the proof of its table bounds the jump through it."""
+    lo, hi = code_range
+
+    def step(i, state):
+        w = words[i]
+        op, rd, f3, rs1 = w & 0x7F, (w >> 7) & 0x1F, (w >> 12) & 7, (w >> 15) & 0x1F
+        if op in (OP_JAL, OP_JALR) and rd or w == 0x73:
+            state = {r: tags for r, tags in state.items() if r not in (CALLER_SAVED if w != 0x73 else (10,))}
+        if not rd or not (op in WRITES_RD or op in (OP_LUI, OP_AUIPC) or (op == OP_SYSTEM and f3)
+                          or (op == 0x53 and w >> 25 in FP_TO_INTEGER)):
+            return state
+        state, tags = dict(state), set()
+        if op in (OP_AUIPC, OP_LUI):
+            tags.add(("pc" if op == OP_AUIPC else "hi", _high(words, i, addr)))
+        elif i in adds:
+            if state.get(rs1) or state.get((w >> 20) & 0x1F):
+                tags.add((adds[i],))
+        elif op == OP_IMM and f3 == 0:
+            for tag in state.get(rs1, ()):
+                value = (tag[1] + i_imm(w)) & M64 if tag[0] in ("pc", "hi", "code") else None
+                if (tag[0] == "pc" and lo <= value < hi) or (tag[0] == "hi" and value in entries) or (
+                        tag[0] == "code" and not i_imm(w)):
+                    tags.add(("code", value))
+        state.pop(rd, None)
+        if tags:
+            state[rd] = frozenset(tags)
+        return state
+    at = _flow(len(words), succ, step,
+               lambda a, b: {r: a.get(r, frozenset()) | b.get(r, frozenset()) for r in a.keys() | b.keys()})
+    for i, w in enumerate(words):
+        state = at.get(i) or {}
+        op, rd, f3, rs1, rs2 = w & 0x7F, (w >> 7) & 0x1F, (w >> 12) & 7, (w >> 15) & 0x1F, (w >> 20) & 0x1F
+        if not state or i in adds or op == OP_BRANCH or (
+                f3 in (2, 3) and (op == OP_IMM or (op == OP_REG and w >> 25 == 0))):
+            continue
+        based = (op in (OP_IMM, OP_IMM_32) and not f3) or op in (OP_LOAD, OP_LOADFP, OP_STORE, OP_STOREFP, OP_JALR,
+                                                                 OP_AMO)
+        handed = op in (OP_JAL, OP_JALR) or w == 0x73
+        for r in set(_reads(w)) | ({rs1} if based else set()):
+            for tag in state.get(r, ()):
+                base = based and r == rs1
+                if tag[0] == "hi":
+                    continue
+                if tag[0] == "pc":
+                    fine = base and op not in (OP_IMM_32, OP_AMO) or (op == OP_STORE and f3 == 3 and r == rs2)
+                elif tag[0] == "code":
+                    fine = base and (op in (OP_LOAD, OP_LOADFP, OP_STORE, OP_STOREFP)
+                                     or (op in (OP_IMM, OP_JALR) and not i_imm(w)))
+                    fine = fine or (op in (OP_STORE, OP_STOREFP) and r == rs2) or (
+                        op == OP_AMO and (r == rs1 or w >> 27 in (1, 3)))
+                elif tag[0] == "a":
+                    fine = base and op in (OP_LOAD, OP_LOADFP)
+                else:
+                    fine = base and op == OP_JALR and not rd and not i_imm(w) and i in proven
+                if not (fine or (handed and not base)):
+                    return True
+    return False
 
 
 def _edges(words, addr, noreturn):
@@ -567,13 +732,15 @@ def _known(words, i, addr, state):
     return state
 
 
-def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spans=None):
+def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spans=None, adds=None):
     """True, with each jump of jumps given the targets of its jump table as its successors in succ, when _table proves
     the table of every jump a path from the entry reaches, with the numbers the registers hold on every such path
     (_known) while the jumps go only to those targets, and no target is inside the straight-line code of a jump (a
     jump no path reaches goes nowhere); with leave, a jump with no proven table may instead be a tail call by its
     target (_tail_calls, on the same paths, with loads only through a loaded pointer), which leaves the function and
-    gets no successor; spans, when given, then gets the [start, end) of each proven table's entries, by jump.
+    gets no successor; spans, when given, then gets the [start, end) of each proven table's entries, by jump, and
+    adds, when given, the adds and moves of the straight-line code of the proven tables that make the table's address
+    plus the scaled index or plus the entry (_table's {index: "a" or "t"}).
     Otherwise False.  Such proofs hold of every run: the first jump of a run to go elsewhere would contradict its
     proof or its target's provenance, which held on the way there."""
     proven = {}
@@ -582,7 +749,9 @@ def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spa
             succ[i] = list(proven.get(i, ()))
         known = _flow(len(words), succ, lambda i, state: _known(words, i, addr, state),
                       lambda a, b: {r: v for r, v in a.items() if b.get(r) == v}, unreached=False)
-        tables = {i: _table(words, i, addr, constant, entered, known) if i in known else (i + 1, []) for i in jumps}
+        table_adds = {}
+        tables = {i: _table(words, i, addr, constant, entered, known, table_adds.setdefault(i, {})) if i in known
+                  else (i + 1, []) for i in jumps}
         unproven = [i for i, table in tables.items() if table is None]
         if unproven and not (leave and set(unproven) <= _tail_calls(words, addr, succ, unproven, loads)):
             return False
@@ -596,6 +765,9 @@ def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spa
         if found == proven:
             if spans is not None:
                 spans.update((i, table[2]) for i, table in tables.items() if table and len(table) == 3)
+            if adds is not None:
+                adds.update(kv for i, table in tables.items() if table and len(table) == 3
+                            for kv in table_adds[i].items())
             return True
         proven = found
     return False
@@ -626,12 +798,13 @@ def _tail_calls(words, addr, succ, jumps, loads=False):
     return frozenset(out)
 
 
-def _loaded_tail_calls(words, addr, image, entered, jumps, succ):
+def _loaded_tail_calls(words, addr, image, entered, jumps, succ, spans=None, adds=None):
     """True, with succ given the control flow it proves, when each jump of jumps has a proven table or is a tail call
     through a pointer loaded with nothing added (_tables, loads) and, on that control flow, the program takes no label
     of the function (_labels_taken, with escapes): every rule of _labels_taken holds but the last, which only a value
     an auipc or a lui made that the function stores, or that arithmetic other than an immediate add moved and the
-    function hands on, meets.  Otherwise False, and succ is as it was.
+    function hands on, meets; spans and adds, when given, then get _tables' of the proven tables.  Otherwise False,
+    and succ is as it was.
 
     Why the control flow may be the one this proves: such a tail call jumps to the word memory holds.  Take the first
     jump of a run to go to an instruction of the function other than its entry.  Until then every instruction of the
@@ -642,13 +815,17 @@ def _loaded_tail_calls(words, addr, image, entered, jumps, succ):
     auipc or a lui and immediate adds, outside the function, that the function passes to a callee or gives back to
     its caller, and that code then moves into a label and stores: the residual of Ruling 54, which _labels_taken
     leaves too."""
-    trial = [list(to) for to in succ]
-    if not _tables(words, addr, image.constant, entered, jumps, trial, True, loads=True):
+    trial, trial_spans, trial_adds = [list(to) for to in succ], {}, {}
+    if not _tables(words, addr, image.constant, entered, jumps, trial, True, loads=True, spans=trial_spans,
+                   adds=trial_adds):
         return False
     taken, inward = _labels_taken(words, addr, image, trial, (), escapes=True)
     if taken or inward:
         return False
     succ[:] = trial
+    for out, got in ((spans, trial_spans), (adds, trial_adds)):
+        if out is not None:
+            out.update(got)
     return True
 
 
@@ -961,7 +1138,17 @@ MAX_ROUNDS = 8
 MAX_DERIVE = 8
 
 
-def _table(words, j, addr, constant, entered, known):
+def _straight_start(words, j, entered):
+    """The index where the straight-line code that ends at words[j] starts: back from j to the target of a branch or
+    jal of the function (entered), or to the first instruction after a jump, call or system instruction, or, at the
+    most, 64 instructions."""
+    s = j
+    while s > 0 and s not in entered and j - s < 64 and words[s - 1] & 0x7F not in (OP_JAL, OP_JALR, OP_SYSTEM):
+        s -= 1
+    return s
+
+
+def _table(words, j, addr, constant, entered, known, adds=None):
     """(the index of the second instruction of the straight-line code that ends at the jump through a register
     words[j], the indices of its targets, [t, t + 4(N + 1)): the table's entries) when that code gives the jump's
     register t + the 32-bit entry at t + 4i, with t an address it computes (auipc, addi) and i in [0, N] (a bltu of a
@@ -975,10 +1162,9 @@ def _table(words, j, addr, constant, entered, known):
     function the entries lead to (one outside it leaves it).  The straight-line code runs back from the jump to the
     target of a branch or jal of the function (entered), or to the first instruction after a jump, call or system
     instruction; where it starts, a register holds the number known gives it there (known[start], _known), if any.
-    None for any other jump, which may go anywhere."""
-    s = j
-    while s > 0 and s not in entered and j - s < 64 and words[s - 1] & 0x7F not in (OP_JAL, OP_JALR, OP_SYSTEM):
-        s -= 1
+    None for any other jump, which may go anywhere.  adds, when given, gets {index: "a" or "t"} of the adds and moves
+    of that code that make t + 4i and t + the entry (both read, though the jump turns out to be another)."""
+    s = _straight_start(words, j, entered)
     # the value of each register: ("c", c) the number c; ("b", N) a number in [0, N]; ("s", N) 4 times one; ("a", t, N)
     # t + 4i, i in [0, N]; ("e", t, N) the 32-bit entry at that address; ("t", t, N) t + that entry; None unknown
     val = {r: ("c", c) for r, c in known[s].items()}
@@ -1015,6 +1201,8 @@ def _table(words, j, addr, constant, entered, known):
         elif op == OP_LOAD and f3 == 2 and w >> 20 == 0 and a and a[0] == "a":  # lw rd, 0(rs1)
             v = ("e",) + a[1:]
         val[rd] = v
+        if adds is not None and v and v[0] in ("a", "t"):
+            adds[k] = v[0]
     x = val.get((words[j] >> 15) & 0x1F)
     if not (x and x[0] == "t" and words[j] >> 20 == 0):
         return None
@@ -1155,6 +1343,114 @@ def source_lines(table, address, size):
     return ",".join("%s:%d-%d" % (name, first, last) for name, (first, last) in spans.items()) or "-"
 
 
+# lld's link map (`ld.lld -Map=FILE`): a header line, then a line for each output section (column Out), each input
+# section of it (In) and each symbol of that (Symbol), in the columns VMA, LMA, Size and Align, and the indent after
+# Align that says which of the three it is:
+#
+#              VMA              LMA     Size Align Out     In      Symbol
+#            11160            11160      104    16 .text
+#            11174            11174       20     4         a.o:(.text.dup)
+#            11174            11174       20     1                 dup
+#
+# VMA, LMA and Size are hexadecimal and Align decimal: the toy's 16-aligned c_entry prints 16, in lld 18 as in lld 20
+# (fixtures/program/README.md).  An input section is `<path>:(<section>)`, its path `<object>` or
+# `<archive>(<member>)` as the link named the file, with its folders.  The map is read by VMA and Size alone.
+MAP_HEADER = ("VMA", "LMA", "Size", "Align", "Out", "In", "Symbol")
+_MAP_LINE = re.compile(r" *([0-9a-f]+) +[0-9a-f]+ +([0-9a-f]+) +([0-9]+) ( *)(\S.*)")
+_MAP_COLUMNS = {0: "Out", 8: "In", 16: "Symbol"}
+_INPUT_SECTION = re.compile(r"(.+?):\((.+)\)")
+# an archive member's path: the archive's base name and the member are group 1
+_MEMBER = re.compile(r"(?:.*/)?([^/()]+\(.*\))")
+
+
+class InputSection(collections.namedtuple("InputSection", "address size align out path section")):
+    """An input section of a link map (link_map): its address (VMA) and size, its alignment, the output section it is
+    in (None before the map names one), the path the link gave its file, and the name of its section."""
+
+
+def link_map(text):
+    """[InputSection] of each input section with a size of the link map text, lld's `-Map` output, in its order: an
+    In line `<path>:(<section>)` (an In line of a linker script's, an assignment, is none).  ValueError, naming the
+    line, for a map with no header and a line of no column of the map."""
+    lines = text.splitlines()
+    if not lines or lines[0].split() != list(MAP_HEADER):
+        raise ValueError("line 1: not the header of lld's -Map output, %s" % " ".join(MAP_HEADER))
+    out, found = None, []
+    for no, line in enumerate(lines[1:], 2):
+        m = _MAP_LINE.fullmatch(line)
+        column = _MAP_COLUMNS.get(len(m.group(4))) if m else None
+        if column is None:
+            raise ValueError("line %d: no line of lld's -Map output: VMA, LMA and Size in hexadecimal, Align in decimal, "
+                             "then an output section, an input section or a symbol at the indent of its column" % no)
+        if column == "Out":
+            out = m.group(5)
+            continue
+        held = _INPUT_SECTION.fullmatch(m.group(5)) if column == "In" else None
+        if held and int(m.group(2), 16):
+            found.append(InputSection(int(m.group(1), 16), int(m.group(2), 16), int(m.group(3)), out, held.group(1),
+                                      held.group(2)))
+    return found
+
+
+def objects_of(functions, inputs):
+    """The InputSection of inputs (link_map) that holds each of functions, [(name, address)], in their order: the one
+    whose [address, address + size) holds its address, so that a function of size 0 at the start of an input section
+    (musl's _start) takes that section, and none at its end.  ValueError, naming them, for the functions no input
+    section holds, and for those two hold (input sections whose addresses overlap)."""
+    spans = sorted(inputs, key=lambda s: (s.address, s.size))
+    starts, reach, end = [s.address for s in spans], [], 0
+    for s in spans:
+        end = max(end, s.address + s.size)
+        reach.append(end)
+    out, missing, twice = [], [], []
+    for name, address in functions:
+        held, i = [], bisect.bisect_right(starts, address) - 1
+        while i >= 0 and reach[i] > address:
+            if address < spans[i].address + spans[i].size:
+                held.append(spans[i])
+            i -= 1
+        if len(held) == 1:
+            out.append(held[0])
+        elif held:
+            twice.append("%s at 0x%x (%s)" % (name, address, " and ".join("%s:(%s)" % (s.path, s.section)
+                                                                          for s in held)))
+        else:
+            missing.append("%s at 0x%x" % (name, address))
+    if missing:
+        raise ValueError("no input section of the link map holds %s" % ", ".join(missing))
+    if twice:
+        raise ValueError("two input sections of the link map hold %s" % ", ".join(twice))
+    return out
+
+
+def object_name(path):
+    """The object file of an input section's path (InputSection.path) as a symbol fact records it: an archive member's
+    `<archive>(<member>)` with the archive's base name, else the object's base name.  The folders are the build's
+    (obj/, /tmp/toy/lib), which a rebuild in another folder moves, and the names do not:
+    /tmp/toy/lib/libtoy.a(c.o) is libtoy.a(c.o)."""
+    m = _MEMBER.fullmatch(path)
+    return m.group(1) if m else posixpath.basename(path)
+
+
+def _objects(functions, allocated, text):
+    """{(name, address): object_name} of each function of functions (elf.Symbol) by the link map text, read in the
+    input sections of the binary's allocated sections (allocated, elf.Section): a debug section's input sections have
+    offsets in it for addresses, which may be those of code.  ValueError as objects_of, and, naming each with the path
+    the map gives its file, for two functions of one name whose object files have one name, which neither the fact
+    nor Symbols.v could tell apart."""
+    sections = {s.name for s in allocated}
+    funcs = [(s.name, s.address) for s in functions if s.kind == "func"]
+    held = objects_of(funcs, [s for s in link_map(text) if s.out in sections])
+    by = collections.defaultdict(dict)
+    for (name, address), s in zip(funcs, held):
+        by[name, object_name(s.path)][address] = s.path
+    same = ["%d functions named %r have one object file, %s: %s" % (len(at), name, obj, " and ".join(
+        "at 0x%x in %s" % a for a in sorted(at.items()))) for (name, obj), at in by.items() if len(at) > 1]
+    if same:
+        raise ValueError("functions of one name are told apart by their object files, but " + "; ".join(same))
+    return {f: object_name(s.path) for f, s in zip(funcs, held)}
+
+
 def locator(rows, word=None):
     """A function from an address to where it lands, `<name>:<size>+0x<offset>`: the smallest function or data
     object of rows ([Sym]) that holds it, else the function of size 0 that starts exactly there, else the section
@@ -1276,11 +1572,9 @@ def _sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read(unstripped, stripped, lines_text, sha256):
-    """[Sym] of every function and data object of the unstripped twin (elf.Elf.symbols) and every allocated section,
-    by address and then name, its bytes taken from the stripped binary, which must be the one whose sha256 harness.yaml
-    pins, sha256, and whose .text, data objects' bytes and allocated sections must be the twin's (a note aside: each
-    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin."""
+def _twins(unstripped, stripped, sha256):
+    """(elf.Elf of the unstripped twin, elf.Elf of the stripped binary) for `oft symbols` and `oft lines`: ValueError
+    when the stripped binary is not the one whose sha256 harness.yaml pins, sha256, or its .text is not the twin's."""
     full, bare = elf.Elf(unstripped), elf.Elf(stripped)
     if bare.sha256 != sha256:
         raise ValueError("%s has sha256 %s, but the build's pinned sha256 is %s: it is not the published binary"
@@ -1288,8 +1582,21 @@ def read(unstripped, stripped, lines_text, sha256):
     if (full.text_addr, full.text) != (bare.text_addr, bare.text):
         raise ValueError("%s is not the stripped twin of %s: their .text differs (%d bytes at 0x%x, %d bytes at 0x%x)"
                          % (stripped, unstripped, len(bare.text), bare.text_addr, len(full.text), full.text_addr))
-    table = line_table(lines_text)
-    lo, hi = bare.text_addr, bare.text_addr + len(bare.text)
+    return full, bare
+
+
+def read(unstripped, stripped, lines_text, sha256, map_text=None):
+    """[Sym] of every function and data object of the unstripped twin (elf.Elf.symbols) and every allocated section,
+    by address and then name, its bytes taken from the stripped binary, which must be the one whose sha256 harness.yaml
+    pins, sha256, and whose .text, data objects' bytes and allocated sections must be the twin's (a note aside: each
+    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin, or None for a
+    binary with no line table.  map_text, lld's link map of the build (a whole program's: link_map), gives each
+    function its object file (_objects) and each data object and section `-`, a fact of revision 4; with none, no row
+    has an object.  A function's bytes are those of the executable section that holds it: .text, or another, such as
+    libc++'s __lcxx_override."""
+    full, bare = _twins(unstripped, stripped, sha256)
+    table = line_table(lines_text or "")
+    code_of = bare.code()
     out, points = [], {}    # points: the index in out of each function row -> its mask_targets() targets
     functions = full.symbols()
     sections = bare.sections()
@@ -1304,13 +1611,17 @@ def read(unstripped, stripped, lines_text, sha256):
                                  % (stripped, unstripped, name, address))
             out.append(Sym(name, kind, address, size, "-" if data is None else _sha256(data), "-", "-", "-"))
             continue
-        if not (lo <= address and address + size <= hi):
-            raise ValueError("%s: function %s at 0x%x (%d bytes) is outside .text (0x%x to 0x%x)"
-                             % (unstripped, name, address, size, lo, hi))
+        holder = next(((start, text) for start, text in code_of
+                       if start <= address and address + size <= start + len(text)), None)
+        if holder is None:
+            raise ValueError("%s: function %s at 0x%x (%d bytes) is outside every executable section (%s)"
+                             % (unstripped, name, address, size,
+                                ", ".join("0x%x to 0x%x" % (start, start + len(text)) for start, text in code_of)))
         if size == 0:
             out.append(Sym(name, kind, address, 0, "-", "-", "-", "-"))
             continue
-        code = bare.text[address - lo:address - lo + size]
+        start, text = holder
+        code = text[address - start:address - start + size]
         masked, points[len(out)] = mask_targets(code, address, image)
         out.append(Sym(name, kind, address, size, _sha256(code), _sha256(masked), "-",
                        source_lines(table, address, size)))
@@ -1336,19 +1647,25 @@ def read(unstripped, stripped, lines_text, sha256):
     find = locator(out, word)
     for i, found in points.items():
         out[i] = out[i]._replace(targets=target_id(found, find))
+    if map_text is not None:
+        objects = _objects(functions, sections, map_text)
+        out = [s._replace(object=objects[s.name, s.address] if s.kind == "func" else "-") for s in out]
     return sorted(out, key=lambda s: (s.address, s.name))
 
 
 def _row(text, where, revision=2):
     """The Sym of one row of a symbol fact of that revision.  A row of revision 1 has no targets column: its
     function rows get `?`, the targets that are equal to nothing, since a fact written before the column says
-    nothing about what the immediates its mask zeroed point at.  Only revision 2 is ever written (write)."""
+    nothing about what the immediates its mask zeroed point at.  A row of revision 4 has a ninth column, the object
+    file of a function (object_name) or `-`, which a data object and a section always have; a row of revision 1 or 2
+    has no object (None).  Only revisions 2 and 4 are ever written (write)."""
     fields = text.split("\t")
-    want = 8 if revision == 2 else 7
+    want = _FIELDS[revision]
     if len(fields) != want:
         raise ValueError("%s: %d fields, not %d" % (where, len(fields), want))
     if revision == 1:
         fields = fields[:6] + ["?" if fields[1] == "func" and fields[3] != "0" else "-"] + fields[6:]
+    object_ = fields.pop() if revision == 4 else None
     name, kind, address, size, exact, masked, targets, lines = fields
     if not re.fullmatch(r"\S+", name):
         raise ValueError("%s: the name %r is empty or holds a space" % (where, name))
@@ -1378,18 +1695,27 @@ def _row(text, where, revision=2):
             raise ValueError("%s: the targets %r are neither a sha256 nor - nor ?" % (where, targets))
         if not _LINES.fullmatch(lines):
             raise ValueError("%s: the lines %r are neither - nor <file>:<first>-<last>, joined by ," % (where, lines))
-    return Sym(name, kind, int(address, 16), int(size), exact, masked, targets, lines)
+    if object_ is not None:
+        if not re.fullmatch(r"\S+", object_):
+            raise ValueError("%s: the object %r is empty or holds a space" % (where, object_))
+        if kind != "func" and object_ != "-":
+            raise ValueError("%s: the %s has no object file, but %r is not -" % (where, kind, object_))
+    return Sym(name, kind, int(address, 16), int(size), exact, masked, targets, lines, object_)
 
 
 def write(path, syms, stripped_sha256):
-    """Write the symbol fact of syms, read from the stripped binary whose sha256 is stripped_sha256, at path; a row
-    that load would refuse is refused instead."""
+    """Write the symbol fact of syms, read from the stripped binary whose sha256 is stripped_sha256, at path: of
+    revision 4 when a row has an object (read was given a link map: a whole program's), where a row with none has `-`,
+    and else of revision 2, the form of each fact before revision 4, byte for byte.  A row that load would refuse is
+    refused instead."""
     if not _SHA.fullmatch(stripped_sha256):
         raise ValueError("%r is not a sha256" % stripped_sha256)
-    rows = [HEADER % stripped_sha256]
+    revision = 4 if object_fact(syms) else 2
+    rows = [(OBJECT_HEADER if revision == 4 else HEADER) % stripped_sha256]
     for s in syms:
-        row = "\t".join((s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.targets, s.lines))
-        _row(row, "the row of %r" % s.name)
+        fields = (s.name, s.kind, "0x%x" % s.address, str(s.size), s.exact, s.masked, s.targets, s.lines)
+        row = "\t".join(fields + ((s.object if s.in_object_fact() else "-",) if revision == 4 else ()))
+        _row(row, "the row of %r" % s.name, revision)
         rows.append(row)
     text = "\n".join(rows) + "\n"
     if len(text.encode("utf-8")) > CAP:
@@ -1407,8 +1733,8 @@ def load(path):
 
 
 def parse(text):
-    """(stripped sha256, [Sym]) of the text of a symbol fact, of the revision of its header (HEADER, and the one
-    before it, whose rows have no targets: _row); ValueError, naming the line, for one it cannot read."""
+    """(stripped sha256, [Sym]) of the text of a symbol fact, of the revision of its header (HEADER, OBJECT_HEADER, and
+    revision 1, whose rows have no targets: _row); ValueError, naming the line, for one it cannot read."""
     if not text.endswith("\n"):
         raise ValueError("it does not end with a newline")
     lines = text[:-1].split("\n")
@@ -1423,7 +1749,7 @@ def parse(text):
 # What Symbols.v defines (generate.symbols_v renders it, templates/Symbols.v.tmpl), read in one place by lint's
 # contract-literals, contracts.py and prove.py: a module per build with a symbol fact (names.BUILD_MODULE), which
 # defines s_<ident> and Size.s_<ident> for each function and data object, and, when the fact has sections, the same
-# under Sec for each section, by the identifiers names.symbol_idents gives their names.
+# under Sec for each section, by the identifiers names.symbol_idents gives the rows.
 
 # the paths after Symbols.<Build> that name a module, not a definition: the build's module, Size, Sec and Sec.Size
 MODULES = ("", "Size", "Sec", "Sec.Size")
@@ -1442,12 +1768,19 @@ class Table(collections.namedtuple("Table", "functions sections modules")):
 
 
 def table(rows):
-    """The Table of a build whose symbol fact is rows ([Sym]).  A name two or more rows share has no identifier
-    (names.rocq_idents); ValueError as names.symbol_idents."""
-    idents, sections = names.symbol_idents(rows)
-    return Table({idents[r.name]: r for r in rows if r.kind != "section" and r.name in idents},
-                 {sections[r.name]: r for r in rows if r.kind == "section" and r.name in sections},
+    """The Table of a build whose symbol fact is rows ([Sym]), by the identifier names.symbol_idents gives each row: a
+    name two or more rows share has none, but where a whole program's fact gives functions of one name their object
+    files, each of them has its own; ValueError as names.symbol_idents."""
+    named = [(i, r) for i, r in zip(names.symbol_idents(rows), rows) if i is not None]
+    return Table({i: r for i, r in named if r.kind != "section"}, {i: r for i, r in named if r.kind == "section"},
                  frozenset(MODULES if any(r.kind == "section" for r in rows) else MODULES[:2]))
+
+
+def label(row):
+    """The name a work key and a report give a row (a Sym) of its build (contracts.py, prove.py): its name, and for a
+    function a whole program's fact gives an object file, `<name>@<object>`, since there functions of one name are told
+    apart by their object files, as Symbols.v tells them apart (names.symbol_idents)."""
+    return "%s@%s" % (row.name, row.object) if row.names_object() else row.name
 
 
 def paths(ident, section):
@@ -1491,24 +1824,50 @@ def defines(tab, path):
     return path in tab.modules or resolve(tab, path)[0] is not None
 
 
+def _published(root, harness, build, fact):
+    """(the statement folder of the unit harness, <project>/<harness>, and the path of the fact of the build,
+    each relative to root; the build's pinned sha256; harness.yaml's data), for `oft symbols` and `oft lines`: fact is
+    layout.symbol_fact or layout.line_fact.  ValueError for a unit with no harness.yaml, or a build its harness.yaml
+    publishes with no sha256."""
+    p, h = layout.split_unit(harness)
+    hdir = layout.statement_dir(p, h)
+    yml = os.path.join(root, hdir, "harness.yaml")
+    if not os.path.isfile(yml):
+        raise ValueError("projects/%s has no harness.yaml" % harness)
+    data = yamlio.load_file(yml) or {}
+    rec = (data.get("builds") or {}).get(build) or {}
+    if rec.get("withheld") or not rec.get("sha256"):
+        raise ValueError("projects/%s/harness.yaml publishes no build %s with a sha256" % (harness, build))
+    return hdir, fact(p, h, build), rec["sha256"], data
 
-def run(root, unstripped, stripped, lines, harness, build, out):
+
+def _read_text(path):
+    """The text of the file at path (the `llvm-dwarfdump --debug-line` output a command is given)."""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def run(root, unstripped, stripped, lines, harness, build, out, map_path=None):
     """`oft symbols`: write the build's symbol fact (layout.symbol_fact) from its unstripped twin, its stripped binary,
-    which must be the one harness.yaml pins, and the `llvm-dwarfdump --debug-line` output of the twin; what it did, or
-    why it refused, goes to out.  The exit status."""
+    which must be the one harness.yaml pins, the `llvm-dwarfdump --debug-line` output of the twin at the path lines
+    (None: the binary has no line table, which only a whole program may say), and lld's link map at map_path, which a
+    whole program (harness.yaml's whole_program: true) needs, so that its fact names each function's object file, and
+    a fuzz target, whose fact stays revision 2, refuses; what it did, or why it refused, goes to out.  The exit
+    status."""
     try:
-        p, h = layout.split_unit(harness)
-        rel = layout.symbol_fact(p, h, build)
-        yml = os.path.join(root, layout.statement_dir(p, h), "harness.yaml")
-        if not os.path.isfile(yml):
-            raise ValueError("projects/%s has no harness.yaml" % harness)
-        rec = ((yamlio.load_file(yml) or {}).get("builds") or {}).get(build) or {}
-        pin = rec.get("sha256")
-        if rec.get("withheld") or not pin:
-            raise ValueError("projects/%s/harness.yaml publishes no build %s with a sha256" % (harness, build))
-        with open(lines, encoding="utf-8") as f:
-            text = f.read()
-        syms = read(unstripped, stripped, text, pin)
+        _, rel, pin, data = _published(root, harness, build, layout.symbol_fact)
+        if facts.is_whole_program(data):
+            if map_path is None:
+                raise ValueError("projects/%s is a whole program: its symbol fact needs the link map that gives each "
+                                 "function its object file (--map)" % harness)
+        elif map_path is not None:
+            raise ValueError("projects/%s is a fuzz target: it takes no link map (--map): its symbol fact names no "
+                             "object file" % harness)
+        elif lines is None:
+            raise ValueError("projects/%s is a fuzz target: it needs the line table of its unstripped twin (--lines)"
+                             % harness)
+        syms = read(unstripped, stripped, None if lines is None else _read_text(lines), pin,
+                    None if map_path is None else facts.read(map_path))
         write(os.path.join(root, rel), syms, pin)
     except (OSError, ValueError) as e:
         print("FAIL oft symbols: %s" % e, file=out)
@@ -1516,4 +1875,146 @@ def run(root, unstripped, stripped, lines, harness, build, out):
     count = collections.Counter(s.kind for s in syms)
     print("%s: %d functions, %d data objects, %d sections" % (rel, count["func"], count["object"], count["section"]),
           file=out)
+    return 0
+
+
+# ------------------------------------------------------------------------------------------- the line fact
+
+# the flags column of a row of `llvm-dwarfdump --debug-line`, after address, line, column, file, ISA, discriminator
+# and op index
+_LINE_ROW = re.compile(r"0x([0-9a-f]+) +([0-9]+) +[0-9]+ +([0-9]+) +[0-9]+ +[0-9]+ +[0-9]+ *(.*)$")
+_MD5 = re.compile(r"md5_checksum: ([0-9a-f]{32})$")
+
+
+def own_files(source_dir):
+    """{md5: source/<path>} of each regular file under source_dir, the fuzz target's source copy (layout: the
+    harness's source/); two copies of one md5 are refused, since a row of that md5 would name either."""
+    out = {}
+    for dp, dirs, files in os.walk(source_dir):
+        dirs.sort()
+        for name in sorted(files):
+            path = os.path.join(dp, name)
+            if not os.path.isfile(path) or os.path.islink(path):
+                continue
+            with open(path, "rb") as f:
+                md5 = hashlib.md5(f.read()).hexdigest()
+            rel = "source/" + os.path.relpath(path, source_dir).replace(os.sep, "/")
+            if md5 in out:
+                raise ValueError("%s and %s under source/ have one md5, %s, so a row of it would name either"
+                                 % (out[md5], rel, md5))
+            out[md5] = rel
+    return out
+
+
+def line_sequences(lines_text, own):
+    """[binary_code.Sequence] of each sequence of `llvm-dwarfdump --debug-line` output that has a row of an own file,
+    each row a binary_code.Row whose file and line are an own file's source/<path> and line, or None and None for a
+    row of any other file: a file entry is an own file when its DWARF md5 is a key of own (own_files), whatever its
+    name, and its rows name that copy.  Every row of such a sequence is kept, in the table's order, line-0 rows and
+    rows without is_stmt too, and its end is the address of its end_sequence row.  A table with no md5 (DWARF 4) has no
+    own file."""
+    out, rows, md5s, entry = [], [], {}, None
+    for no, line in enumerate(lines_text.splitlines(), 1):
+        line = line.strip()
+        if line.startswith("debug_line["):
+            if rows:
+                raise ValueError("line %d of the line table: a sequence with no end_sequence row" % no)
+            md5s, entry = {}, None
+            continue
+        m = _LINE_ROW.match(line)
+        if m:
+            address, number, index = int(m.group(1), 16), int(m.group(2)), int(m.group(3))
+            if "end_sequence" in m.group(4).split():
+                if any(r.file is not None for r in rows):
+                    out.append(binary_code.Sequence(rows, address))
+                rows = []
+            else:
+                own_file = own.get(md5s.get(index))
+                rows.append(binary_code.Row(address, own_file, number if own_file else None))
+            continue
+        m = _FILE.match(line)
+        if m:
+            entry = int(m.group(1))
+            continue
+        m = _MD5.match(line)
+        if m and entry is not None:
+            md5s[entry] = m.group(1)
+    if rows:
+        raise ValueError("the line table ends inside a sequence, with no end_sequence row")
+    return out
+
+
+def line_fact_text(sha256, sequences, asan=None):
+    """The text of the line fact (binary_code.parse's format) of the stripped binary of sha256: its sequences
+    ([binary_code.Sequence]), in the order of their first address, and the address of __asan_handle_no_return of an
+    asan build."""
+    lines = [binary_code.HEADER % sha256]
+    if asan is not None:
+        lines.append("%s\t%#x" % (binary_code.ASAN, asan))
+    for s in sorted(sequences, key=lambda s: s.rows[0].address):
+        lines += ["%#x\t%s\t%d" % (r.address, r.file, r.line) if r.file is not None else "%#x\t-\t-" % r.address
+                  for r in s.rows]
+        lines.append("%#x\tend" % s.end)
+    return "\n".join(lines) + "\n"
+
+
+def read_lines(unstripped, stripped, lines_text, sha256, build, source_dir):
+    """(the text of the build's line fact, its sequences, how many kept sequences it leaves out) from its unstripped
+    twin, its stripped binary, which must be the one whose sha256 harness.yaml pins, and `llvm-dwarfdump
+    --debug-line` of the twin (line_sequences, with the own files of source_dir).  ValueError for a stripped binary
+    that is not the pinned one or a twin whose .text is not the binary's (_twins), a table with no own file, an asan
+    twin with no __asan_handle_no_return in its .symtab, and a fact that binary_code.structure refuses against the
+    binary.  A kept sequence whose rows all lie outside the binary's .text is left out: its code is not in the binary,
+    since the linker removed it (OSSV-537 plan, departure 6); one with some of its rows outside is kept, and the
+    structure check refuses it."""
+    full, bare = _twins(unstripped, stripped, sha256)
+    own = own_files(source_dir)
+    sequences = line_sequences(lines_text, own)
+    if not sequences:
+        raise ValueError("the line table has no row of a file whose md5 is that of a copy under source/ (%s): the "
+                         "unit's own files cannot be told" % (", ".join(sorted(own.values())) or "none"))
+    lo, hi = bare.text_addr, bare.text_addr + len(bare.text)
+    kept = [s for s in sequences if any(lo <= r.address < hi for r in s.rows)]
+    asan = None
+    if build == "asan":
+        asan = next((s.address for s in full.symbols() if s.name == binary_code.ASAN), None)
+        if asan is None:
+            raise ValueError("%s has no %s in its .symtab, which an asan line fact gives" % (unstripped, binary_code.ASAN))
+    text = line_fact_text(sha256, kept, asan)
+    try:
+        fact = binary_code.parse(text)
+        code, eh_frame = binary_code.read_elf(bare.data)
+        binary_code.structure(fact, code, binary_code.frame_records(eh_frame.data, eh_frame.address), build)
+    except binary_code.Refused as e:
+        raise ValueError("the line fact would not pass the tool check: %s" % e)
+    return text, kept, len(sequences) - len(kept)
+
+
+def run_lines(root, unstripped, stripped, lines, harness, build, out):
+    """`oft lines`: write the line fact of a build without UBSan (layout.line_fact) from its unstripped twin, its
+    stripped binary, which must be the one harness.yaml pins, and `llvm-dwarfdump --debug-line` of the twin
+    (read_lines); a refusal writes nothing and leaves the fact there was as it is.  A build without UBSan is one of
+    facts.builds_without_ubsan for the harness.yaml: plain or asan, unless its deviation.sanitizer holds undefined.
+    What it did, or why it refused, goes to out.  The exit status."""
+    try:
+        if build not in facts.WITHOUT_UBSAN:
+            raise ValueError("%s is a build with UBSan, whose own checks branch to the same trap instructions: only "
+                             "%s have a line fact" % (build, " and ".join(facts.WITHOUT_UBSAN)))
+        hdir, rel, pin, data = _published(root, harness, build, layout.line_fact)
+        if build not in dict(facts.builds_without_ubsan(data)):
+            raise ValueError("projects/%s/harness.yaml's deviation.sanitizer gives %s %s, so it is a build with UBSan, "
+                             "whose own checks branch to the same trap instructions: it has no line fact"
+                             % (harness, build, data["deviation"]["sanitizer"][build]))
+        source = os.path.join(root, hdir, "source")
+        fact, kept, left_out = read_lines(unstripped, stripped, _read_text(lines), pin, build, source)
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:   # a write cut short leaves the old fact
+            f.write(fact)
+        os.replace(path + ".new", path)
+    except (OSError, ValueError) as e:
+        print("FAIL oft lines: %s" % e, file=out)
+        return 1
+    print("%s: %d sequences, %d rows; %d sequence(s) whose code is not in the binary left out"
+          % (rel, len(kept), sum(len(s.rows) + 1 for s in kept), left_out), file=out)
     return 0

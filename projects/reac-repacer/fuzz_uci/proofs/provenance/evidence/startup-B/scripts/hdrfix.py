@@ -12,11 +12,11 @@ import re, sys
 # lane or worker token before a possessive or a tool path), not by the literal name, so this file holds no such name.
 SUBS = [
     (r'Modified by Theorem Labs, 20\d\d-\d\d(?:-\d\d)?:', 'Modified by Theorem Labs:'),
-    (r'\([\w.-]+/[\w.-]+ dbb5a97ad14 startup-set-2026-10-30, frozen ([0-9a-f]{12})\)',
-     r'(frozen \1, start-up tool set of commit dbb5a97ad14)'),
-    (r', [\w.-]+/[\w.-]+ dbb5a97ad14 startup-set-2026-10-30\)', ', start-up tool set of commit dbb5a97ad14)'),
+    (r'\([\w.-]+/[\w.-]+ internal startup-set-2026-10-30, frozen ([0-9a-f]{12})\)',
+     r'(frozen \1, start-up tool set of commit internal)'),
+    (r', [\w.-]+/[\w.-]+ internal startup-set-2026-10-30\)', ', start-up tool set of commit internal)'),
     (r'\bport-[a-z]+ tools/startup/', ''),
-    (r'origin/ossv/recipes (?=[0-9a-f]{7,})', 'commit '),
+    (r'origin/[\w./-]+ (?=[0-9a-f]{7,})', 'commit '),
     (r'origin/[a-z]+/[a-z]+-tools (?=[0-9a-f]{7,})', 'commit '),
     (r"by port-[a-z]+'s(?=\s)", 'by'),
     (r"\bh-[a-z]+-[a-z0-9]+'s gen_ab1hk\.py", 'gen_ab1hk.py (sha256 0f51cb9cdb18)'),
@@ -30,7 +30,7 @@ SUBS = [
     (r'\(reac-repacer/fuzz_uci asan-ubsan, pau-pipeline-next3 ORIGINAL\)', '(the reac-repacer/fuzz_uci asan-ubsan pin)'),
     (r'\(pau-pipeline-next3 reac-repacer result/bin/fuzz_uci\)', '(the reac-repacer/fuzz_uci asan-ubsan pin)'),
     (r'; generator h-[a-z]+-[a-z0-9]+ [\w-]+/sub/exitdrv/gen_exitB\.py\.', '; generator provenance/evidence/startup-B/exitdrv/gen_exitB.py.'),
-    # second pass (on the text of 44d69bf53aa): frozen / third-party tools are named by sha256 only (their copies hold
+    # second pass (on the text): frozen / third-party tools are named by sha256 only (their copies hold
     # host-path regexes and cannot ship in provenance/evidence/); this lane's own writer lives in its evidence slice
     (r'provenance/evidence/tools/(atable|gen_ad2|gen_ad1k|af0m|ae3i)\.py \(frozen', r'\1.py (frozen'),
     (r'provenance/evidence/tools/(gen_ab1hk|boxb1)\.py \(sha256', r'\1.py (sha256'),

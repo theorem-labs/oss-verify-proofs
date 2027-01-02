@@ -5,6 +5,8 @@
    proofs/cgif/cgif_file_fuzzer/lib/A/AFj0.v (the seed) and A/AFip.v (segA: the run to the unwinder's call, the
    contract application, the frame transport), to libreac/fuzz_decode's asan_calloc in image A (fuzz_decode.asan);
    [amreal_post_SRr] is YG0d.v:119 amreal_ibind's induction with an SRr continuation in place of a tree. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 (* The walk of __asan::asan_calloc (image A, 0x32e38 .. 0x32f18, 56 instructions) over the Allocate contract of
    lib/Reusable/YGAlloc.v and the fill contract of lib/A/DecodeCallocRt.v.
 
@@ -15,7 +17,7 @@
    relation, layout_le, wle, the callee-saved registers, same_io, the memory frame, the stack window, a0 = the block,
    qtight, the granted path), the block not NULL, and every byte of [a0, a0 + n) reading 0.  It does not know how
    the caller got there: the wrapper's walk (lib/A/DecodeCallocWrap.v) meets it at 0x5460c `jal 0x32e38` with
-   ra = 0x54610 ([entry_leaf_at_wrapper]).  [entry_walk_SRr] is the same run in SRr form through YG0d.v:185
+   ra = 0x54610 ([entry_leaf_at_wrapper]).  [entry_walk_SRr] is the same run in SRr form through YG0d.v:186
    amreal_SRr04, the granted path in its leaf.
 
    What the instructions do, and where the proof takes each (addresses and words read with capstone and pyelftools
@@ -45,7 +47,7 @@
 
    THE ZERO BYTES.  The size premise gives from_primary n = true ([prim_fp], ported from cgif A/AFij.v:38-49), so the
    block is a primary one: the granted path puts (fst r, n) in the block table (YGCallocModel.v calloc_block_table),
-   and the chunk facts of the allocator relation after the call (YG0s.v:240 chunk_facts) make it PPrim off with its
+   and the chunk facts of the allocator relation after the call (YG0s.v:242 chunk_facts) make it PPrim off with its
    address in [ly_space ly', ly_space ly' + 2 ^ 37) ([prim_block_in_space]).  The word at 0xa6df8 is ly_space ly'
    (the IMG_CONST cell), so a0 >= P and a0 < P + 2 ^ 37 < 2 ^ 64: neither skip is taken.  The run reaches 0x9afa8 with
    a0 = the block, a1 = 0, a2 = n, ra = 0x32ec0, and the fill contract gives aview (d + i) = Some (0 mod 256) for
@@ -57,8 +59,8 @@
    - [ALLOC]: Allocate's contract at decode's values (lib/A/DecodeCalloc.v decode_aalloc_A: alloc_pc 0x324b0, the
      instance 0xa6dd8, the out-of-memory byte 0x12c6a0, al = 8, atp = 1, cf = 0).
    - [FILL]: the fill contract (lib/A/DecodeCallocRt.v decode_zero_fill_spec_A: musl memset at 0x9afa8).
-   - [LAWS]: the allocator relation's law record (YG0d.v:496 AR_laws), which the unit's AsanAPI carries (YG0d.v:532
-     aa_laws) and every call rule of the walk layer takes as its Section hypothesis (YCbq.v:207, :815).  Used for:
+   - [LAWS]: the allocator relation's law record (YG0d.v:503 AR_laws), which the unit's AsanAPI carries (YG0d.v:532
+     aa_laws) and every call rule of the walk layer takes as its Section hypothesis (YCbq.v:208, :816).  Used for:
      the relation survives the stack stores below sp and the model's materialization step (al_frame, al_stack), and
      the block's bytes are present and not the allocator's (al_blocks, for the fill's dest_ok).
    - [IMG_CONST]: the image's constant cells the walk reads, as cells of the allocator relation's constant list
@@ -74,8 +76,8 @@
    - [HINST]: B's allocator instance is __asan::instance, as_inst B = DEC_A_instance = 0xa6dd8, so the third
      IMG_CONST cell is the word at DEC_A_space_cell = 0xa6df8 that 0x32e90 reads (cgif: ts_inst, as c5 lib/AGiy.v
      inst_cells uses it); decode's PcapSyms gives it in lib/A/DecodeARows.v dec_a_inst.
-   - [ERRNO_LOW]: errno lies in low memory, below kLowMemEnd: the first conjunct of the walk layer's YCbq.v:808
-     api_env (YCbq.v:817 Hypothesis errno_low).  Allocate's post may write errno (ascratch); this keeps the 48
+   - [ERRNO_LOW]: errno lies in low memory, below kLowMemEnd: the first conjunct of the walk layer's YCbq.v:809
+     api_env (YCbq.v:818 Hypothesis errno_low).  Allocate's post may write errno (ascratch); this keeps the 48
      saved bytes of the frame, which lie in high memory, out of that range. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -443,7 +445,7 @@ destruct (Z.leb_spec n 32256); [change (Z.shiftl 16 5) with 512; lia|].
 destruct (Z.leb_spec n 64512); [change (Z.shiftl 16 6) with 1024; lia|]. lia.
 Qed.
 (* A primary block of the block table lies in the primary space [ly_space ly, ly_space ly + 2 ^ 37), which ends
-   below 2 ^ 64: the chunk facts of the allocator relation (YG0s.v:240 chunk_facts) place a PPrim chunk of class
+   below 2 ^ 64: the chunk facts of the allocator relation (YG0s.v:242 chunk_facts) place a PPrim chunk of class
    c <= 30 at region_base ly c + x with x + class_size c <= 2 ^ 31, and a request with from_primary true is never
    a PSec chunk. *)
 Lemma prim_block_in_space : forall B ly S W mem md p n,
@@ -1092,7 +1094,7 @@ apply (amreal_post_SRr _ _ _ _ _ _ HA).
 intros r W2 c2 HL. exact (post_alloc regs1 mem1 mat r W2 c2 HR HM HL).
 Qed.
 
-(* The same run in SRr form, with the granted path of the malloc tree in the leaf (YG0d.v:185 amreal_SRr04): the form
+(* The same run in SRr form, with the granted path of the malloc tree in the leaf (YG0d.v:186 amreal_SRr04): the form
    the call rule consumes, and the form lib/Reusable/YGCallocModel.v's lemmas take. *)
 Lemma entry_walk_SRr_i :
 SRr tfibsegs W (cfg_at tfibsegs DEC_A_asan_calloc regs mem md)

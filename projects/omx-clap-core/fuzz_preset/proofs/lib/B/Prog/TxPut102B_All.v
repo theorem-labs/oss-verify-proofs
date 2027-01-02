@@ -4,7 +4,7 @@
    TxPut102B_S0.v (tp_seg_S0_ok), TxPut102B_END.v (tp_seg_END_ok),
    TxPut102B_FIT.v (tp_seg_FIT_ok; its one Section hypothesis AI, __asan_memcpy's text) and
    TxPut102B_GROW.v (tp_seg_GROW_ok): every row by its Qed lemma.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    The remaining premises: AREAL / AREALN (the realloc wrapper's two texts), ARX_DEPOT (AR_laws_x's field 25), AI
    (__asan_memcpy's text),
    IMG : tp_img B and HHI : pa_hi <= 2 ^ 40 (the image-B instance: lib/B/PAImg_prog.v's PI_prog_B by vm_compute and

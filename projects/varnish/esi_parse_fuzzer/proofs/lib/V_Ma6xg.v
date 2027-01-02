@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -263,9 +265,9 @@ Section Pure.
   Proof.
     induction l as [|e0 l IH]; intros [|i] e W Hn Hp; cbn in *; try discriminate.
     - injection Hn as ->. destruct l as [|e1 l']; [destruct W as [W0 _]; contradiction|].
-      (first [ dand4 W as W0 W1 W2 _ | destruct W as (W0 & W1 & W2 & _) ]). cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; auto.
+      (first [ dand4 W as W0 W1 W2 _ | destruct W as (W0 & W1 & W2 & _) ]). cbn. OSSVerify.Common.Lib.AndN.rsplit; try lia; auto.
     - destruct l as [|e1 l']; [destruct i; discriminate|].
-      (first [ dand4 W as W0 W1 W2 W' | destruct W as (W0 & W1 & W2 & W') ]). (first [ pose proof ((IH i e W' Hn Hp)) as dR_7; dand3 dR_7 as B1 B2 B3 | destruct (IH i e W' Hn Hp) as (B1 & B2 & B3) ]). cbn in B3 |- *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia; auto.
+      (first [ dand4 W as W0 W1 W2 W' | destruct W as (W0 & W1 & W2 & W') ]). (first [ pose proof ((IH i e W' Hn Hp)) as dR_7; dand3 dR_7 as B1 B2 B3 | destruct (IH i e W' Hn Hp) as (B1 & B2 & B3) ]). cbn in B3 |- *. OSSVerify.Common.Lib.AndN.rsplit; try lia; auto.
   Qed.
 
   Lemma wf_ptr_nonneg : forall l i e, mtab_wf l -> nth_error l i = Some e -> (0 <= me_ptr e < 2^64)%Z.

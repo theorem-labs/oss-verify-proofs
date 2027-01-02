@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: ub_resolve and ub_cmp_auto compute only closed conditions before the other arms; no statement changed. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -51,21 +52,30 @@ first [ rewrite (v_sltu_1' (Z_to_bv 64 x) (Z_to_bv 64 y)) by (rewrite (unsigned_
 | match goal with |- context [Z.shiftr (bv_unsigned (Z_to_bv 64 ?e)) ?k] =>
 rewrite (unsigned_lit e) by lia; rewrite (Z.shiftr_div_pow2 e k) by lia; rewrite (Z.div_small e (2 ^ k)) by lia end ].
 
+(* [ub_open c]: c mentions a variable of the context.  vm_compute seldom makes a literal of such a term, and
+   the arms below that have a time limit then only wait for it.  So a closed condition is computed at once,
+   an open one goes to the other arms first, and the arms with a limit come last. *)
+Ltac ub_open c := match c with context [?x] => is_var x end.
+Ltac ub_closed_refl := lazymatch goal with |- ?l = _ => tryif ub_open l then fail else (timeout 10 (vm_compute; reflexivity)) end.   (* timeout-ok: on expiry this arm fails, and without this limit the build exceeds 250 GiB *)
+
 Ltac ub_cmp_auto :=
 lazymatch goal with
 | |- evt ?segs ?Q (MS ?R ?F (if ?c then ?a else ?b) ?fc ?rv ?m ?ro) =>
-first [ replace c with false; [cbv iota | symmetry; ub_cmp_norm; timeout 10 (vm_compute; reflexivity)]   (* timeout-ok: on expiry this arm fails, and without this limit the build exceeds 250 GiB *)
+first [ replace c with false; [cbv iota | symmetry; ub_cmp_norm; ub_closed_refl]
+| replace c with true; [cbv iota | symmetry; ub_cmp_norm; ub_closed_refl]
+| replace c with false; [cbv iota | symmetry; ub_cmp_norm; timeout 10 (vm_compute; reflexivity)]   (* timeout-ok: on expiry this arm fails, and without this limit the build exceeds 250 GiB *)
 | replace c with true; [cbv iota | symmetry; ub_cmp_norm; timeout 10 (vm_compute; reflexivity)] ]   (* timeout-ok: on expiry this arm fails, and without this limit the build exceeds 250 GiB *)
 end.
 
 Ltac ub_resolve :=
 lazymatch goal with
-| |- evt _ _ (MS _ _ (if _ then _ else _) _ _ _ _) =>
-first [ timeout 5 ub_if_lit   (* timeout-ok: on expiry the next arm runs; without this limit the build exceeds 250 GiB *)
+| |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) =>
+first [ tryif ub_open c then fail else (timeout 5 ub_if_lit)   (* timeout-ok: on expiry the next arm runs; without this limit the build exceeds 250 GiB *)
 | match goal with H : ?p mod 16 = 0 |- context [Z.land (bv_unsigned (Z_to_bv 64 ?p)) _] => ubsan_align H end
 | match goal with H : ?p mod 16 = 0 |- context [Z.land ?p _] => ubsan_align H end
 | ub_align_auto
 | if_falsex
+| timeout 5 ub_if_lit   (* timeout-ok: on expiry the next arm runs; without this limit the build exceeds 250 GiB *)
 | ub_cmp_auto
 | idtac ]
 | |- _ => idtac

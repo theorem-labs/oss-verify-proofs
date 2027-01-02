@@ -2,8 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AB15.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
-(* Ported to libreac/fuzz_knock from proofs/cgif/cgif_file_fuzzer/lib/A/AB15.v at c8557374ad2: module paths renamed; image values re-derived from fuzz_knock.asan (sha256 61768cf4..), as listed in the commit message. *)
+(* Ported to libreac/fuzz_knock from proofs/cgif/cgif_file_fuzzer/lib/A/AB15.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; image values re-derived from fuzz_knock.asan (sha256 61768cf4..), as listed in the commit message. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AB15.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AB15.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma step_sb_at of common/Reusable/YK0v.v is named in full, because the
+   target has a YK0v.v of its own. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -74,7 +77,7 @@ pose proof HCODE as HC; cbn [code_at imemset_words Z.add Pos.add Pos.succ] in HC
 destruct HC as (C0 & C4 & C8 & C12 & C16 & C20 & C24 & C28 & C32 & C36 & C40 & C44 & C48 & C52 & C56 & C60 & C64 & C68 & C72 & C76 & C80 & C84 & C88 & C92 & _).
 Ltac msb F D kk :=
 chain_step; [reflexivity
-| eapply YK0v.step_sb_at with (a := at_ s kk) (v := c) (b := cbyte);
+| eapply OSSVerify.Common.Reusable.YK0v.step_sb_at with (a := at_ s kk) (v := c) (b := cbyte);
 [exact F | reflexivity | exact D
 | gres; rwH; imm_norm; rewrite ?at_addi; first [reflexivity | f_equal; lia]
 | gres; rwH; reflexivity | reflexivity

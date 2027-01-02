@@ -10,7 +10,7 @@ Inputs, all from the environment (env.example.sh lists them):
   BOX_A, BOX_B         fuzz_boxreg.asan / .asan-ubsan unstripped twins
   BOX_PIN_A, BOX_PIN_B the pinned fuzz_boxreg images
   TOOLS                a directory holding bytecmp-7daa0e2a03d9.py and repin_check-9cbc3553c09e.py, the tools of record
-                       (commit 8cd71d3a4bb) tools/bytecmp/7daa0e2a03d9/bytecmp.py and tools/repin_check/9cbc3553c09e/repin_check.py;
+                       tools/bytecmp/7daa0e2a03d9/bytecmp.py and tools/repin_check/9cbc3553c09e/repin_check.py;
                        their sha256 must start with those names, else the run stops
 The scripts drvcmp.py, closure.py and jtcheck.py beside this file are copied with the two tools into a temporary
 directory and run there. WT_LIB (the unit's proofs/reac-repacer/fuzz_uci/lib) is read by memchr-local.py --check.
@@ -96,8 +96,8 @@ def main():
     man = ['# provenance/evidence/memchr-%s: fuzz_uci image %s memchr interceptor chain = fuzz_boxreg\'s released one' % (img, img), '',
            'Written by scripts/mk_evidence_memchr.py; not edited by hand. What a reader needs to re-derive why lib/%s/Rt/Memchr.v '
            'may port fuzz_boxreg\'s released walk (proofs/libreac/fuzz_boxreg/lib/%s/Rt/Memchr.v:562 memchr_icpt_realizesM, recipes '
-           '88154566652a): the code of fuzz_uci\'s chain equals the donor\'s up to relocation. Tools cited, not shipped: '
-           'the tools of record (commit 8cd71d3a4bb) tools/bytecmp/7daa0e2a03d9/bytecmp.py and tools/repin_check/9cbc3553c09e/repin_check.py. '
+           'internal): the code of fuzz_uci\'s chain equals the donor\'s up to relocation. Tools cited, not shipped: '
+           'the tools of record (commit internal) tools/bytecmp/7daa0e2a03d9/bytecmp.py and tools/repin_check/9cbc3553c09e/repin_check.py. '
            'Generation logs are not here.' % (img, img), '',
            '## Verdict', '',
            '- chain (%s): %s' % (', '.join(FNS), 'EQUAL or EQUAL-mod-pcrel, real 0, target-differ 0' if ok else 'NOT EQUAL'),

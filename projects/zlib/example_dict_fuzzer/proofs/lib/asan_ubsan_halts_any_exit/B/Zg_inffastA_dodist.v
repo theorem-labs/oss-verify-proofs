@@ -1,0 +1,234 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr Frame.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_c_tab Zg_infl_defs Zg_infl_iface Zg_inffast_defs Zg_inffast_copy Zg_inffast_model Zg_inffast_win Zg_inffast_dist Zg_inffast_exit Zg_inffast_len.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem RefInffast17 RefInflateOkb RefInflateA_DIST1.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_bkit ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs Zg_inffastA_dkit Zg_inffastA_copy Zg_inffastA_copy3 Zg_inffastA_win Zg_inffastA_brk Zg_inffastA_dist Zg_inffastA_len Zg_inffastA_head.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib.Step.slia ::= islia.
+Local Notation wz := (Z_to_bv 64).
+Import Zg_inffast_defs (ffsave, mkFS, fs_ra, fs_x8, fs_x9, fs_x18, fs_x19, fs_x20, fs_x21, fs_x22, fs_x23, fs_x24, fs_x25, fs_x26, fs_x27).
+Import Zg_inffast_copy (srcn, srcn_succ, srcn_le, OBT, obt_step, icset_outbuf_twice, ic_outbuf_set).
+Import Z_infl_c_pure.
+
+Import Zg_inffast_defs (FINV).
+Import Zg_inffast_model (w3_shape, do3_shape, copy_op_shape, cblit_len2).
+Import Zg_inffast_dist (ff_distres, ff_distok, dodist_S, dodist_ok_S, ff_dlres, ff_dlok).
+Tactic Notation "fnorm" "in" hyp(H) := cbn [f_in f_out f_hold f_bits f_len f_dist f_op f_from f_ob fset_in fset_out fset_hold fset_bits fset_len fset_dist fset_op fset_from fset_ob fdrop] in H.
+Local Ltac bfact H := first [apply Z.leb_le in H | apply Z.ltb_lt in H | apply Z.ltb_ge in H | apply Z.leb_gt in H].
+
+Section RTS.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Section DODIST.
+Variables (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs) (sv : ffsave) (F : bvmap 5 word) (fc : bv 32).
+Local Notation xx := (ffx_of s c r).
+
+Local Ltac dd_open XO HSg HA HRS HT FI HS f XAs :=
+  pose proof HRS as (Q1 & Q2 & Q3 & Q4 & Q5 & Q6);
+  pose proof HRS as HRS0; pose proof HT as HT0; Zg_inffast_defs.ffx_pose HRS0 HT0; clear HRS0 HT0;
+  pose proof HS as (FR & GA & GT & ZS & Gc & Gwin & IN & ARRS & LAY & ZSH);
+  pose proof FI as (Fb & Fh & Fin & Fout & Fob & Fbytes);
+  pose proof HT as (Pin & Pout & Rn & Rh & Rnh & Rin31 & Rp & Rl & Rpl & Rout31 & Rout & Rbeg & Bin & Bout & Bwin & Rb & Rhold
+               & Rlb & Rdb & CPL & CPD & Rws & Rwh & Rwn & Rsane & Wnone & Wz & Whas);
+  cbn [ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in Pin, Pout, Whas, Bin, Bout;
+  assert (RH64 : 0 <= f_hold f < 2^64) by (split; [lia|]; eapply Z.lt_le_trans; [exact (proj2 Fh)|]; apply Z.pow_le_mono_r; lia);
+  pose proof HSg as (LV & FRS & SP0);
+  pose proof (av8_zlength (ix_input X) (arr_len (ix_input X)) ltac:(lia)) as LIN;
+  assert (INs : In (il_As (ix_L X), ZI_SIZE) (rt_live RT Σ)) by (rewrite LV; exact (proj2 (proj2 (proj2 XAs))));
+  pose proof (shad_range (il_S (ix_L X)) ltac:(lia)) as SR0; pose proof (shad_range (il_As (ix_L X)) ltac:(lia)) as SRA; unfold SHB, K_HIGH_SHADOW_hi in SR0, SRA.
+
+Lemma ffB_dodist : forall k p i f (x5 x6 x7 x10 x14 x24 x28 x29 x30 : word) (me m : mem),
+  ix_ok X -> IΣ RT X Σ -> ART RT Σ me -> ff_restored s c r -> ff_typed (ixP X) s c r -> FINV (ixP X) s c f ->
+  FFMsB X s c r sv me -> munch (ffWlB X) me m -> wmono bsegs me m -> FOUTB X c (f_ob f) (f_out f) m -> mem_inv bsegs m ->
+  p = is_distcode s -> 0 <= i < ctab_size p ->
+  dodist_ok xx s (arr_len (ic_input c)) (arr_len (ic_outbuf c)) (arr_len (is_window s)) (S k) (code_at s p i) f = true ->
+  evt bsegs (TPOSTB X s c r sv F fc me (dodist (S k) xx s (code_at s p i) f))
+    (FFLB X s c r F fc f PB_FF_DRECHK x5 x6 x7 x10 (wz (cp_addr haII (ix_L X) p + 4 * i)) x14 (wz (f_len f)) x24 x28 x29 x30 m).
+Proof.
+  intros k; induction k as [|k IH];
+    intros p i f x5 x6 x7 x10 x14 x24 x28 x29 x30 me m XO HSg HA HRS HT FI HS MU0 WM0 OUT MI Ep Hi DOK; subst p;
+    ix_openk XO; dd_open XO HSg HA HRS HT FI HS f XAs;
+    pose proof (ART_of_ffWlB RT AF X Σ me m XO HSg HA MU0 WM0) as HAm;
+    pose proof (icodes_nowB X s c r sv me m XO HS MU0) as Gcm;
+    pose proof (cp_addr_bnd (ix_L X) (is_distcode s) i CPD Hi ltac:(lia)) as CPB;
+    pose proof (cp_addr_al4 (ix_L X) (is_distcode s) ltac:(lia) CPD) as CPA4;
+    pose proof (code_op_range (code_at s (is_distcode s) i)) as ROP; pose proof (code_bits_range (code_at s (is_distcode s) i)) as RB;
+    pose proof (code_val_range (code_at s (is_distcode s) i)) as RVAL;
+    rewrite dodist_ok_S in DOK; cbv zeta in DOK; apply andb_prop in DOK; destruct DOK as [DB DOK]; bfact DB;
+    rewrite dodist_S; cbv zeta;
+    assert (FI2 : FINV (ixP X) s c (fdrop f (code_bits (code_at s (is_distcode s) i))))
+      by (eapply (Zg_inffast_dist.finv_drop (ixP X) s c f _ (code_bits (code_at s (is_distcode s) i))); [exact FI| lia| reflexivity ..]);
+    unfold ffWlB in MU0;
+    unfold FFLB, PB_FF_DRECHK, ff_spB;
+
+    zs;
+    pose proof (code_granule0 RT AF Σ m (ix_L X) (is_distcode s) i 1 _ HAm INs ltac:(lia) CPD Hi ltac:(lia) eq_refl) as RS;
+    fs; fs; fs; clear RS; fs;
+    pose proof (code_rd_bitsA m (ix_L X) s (is_distcode s) i (wa (cp_addr haII (ix_L X) (is_distcode s) + 4 * i + 1)) MI Gcm CPD Hi eq_refl) as RD;
+    zs; cbv beta; rewrite (bv8_small (code_bits (code_at s (is_distcode s) i))) by exact RB; clear RD;
+    ustep 0xa7ec4;
+
+    pose proof (code_granule0 RT AF Σ m (ix_L X) (is_distcode s) i 0 (cp_addr haII (ix_L X) (is_distcode s) + 4 * i) HAm INs ltac:(lia) CPD Hi ltac:(lia) ltac:(lia)) as RS;
+    fs; fs; fs; clear RS; fs;
+    pose proof (code_rd_opA m (ix_L X) s (is_distcode s) i (wa (cp_addr haII (ix_L X) (is_distcode s) + 4 * i)) MI Gcm CPD Hi eq_refl) as RD;
+    zs; cbv beta; rewrite (bv8_small (code_op (code_at s (is_distcode s) i))) by exact ROP; clear RD;
+    zs; rewrite (land63_small (code_bits (code_at s (is_distcode s) i))) by lia;
+    zs; zs; rewrite ?ZG_dkit.bv_swrap32_id by lia;
+
+    zs; br_cases K16.
+  1,3:
+    replace (Z.land (code_op (code_at s (is_distcode s) i)) 16 =? 0) with false in DOK |- * by (symmetry; apply Z.eqb_neq; lia); cbn [negb] in DOK |- *;
+    (eapply evt_eq; [| eapply (ffB_dist RT AF X Σ s c r sv F fc (is_distcode s) i (fdrop f (code_bits (code_at s (is_distcode s) i))) _ _ _ _ _ _ _ _ me m); fnorm;
+      first [ eassumption | reflexivity | unfold FOUTB; eassumption | lia | exact DOK ] ]);
+    unfold PB_FF_DIST; eapply FFCC_intro; fnorm; unfold ff_spB; ffregB.
+  all: replace (Z.land (code_op (code_at s (is_distcode s) i)) 16 =? 0) with true in DOK |- * by (symmetry; apply Z.eqb_eq; lia); cbn [negb] in DOK |- *;
+
+       zs; zs; br_cases K64.
+  1,3:
+    replace (Z.land (code_op (code_at s (is_distcode s) i)) 64 =? 0) with false in DOK |- * by (symmetry; apply Z.eqb_neq; lia);
+    (eapply evt_mono;
+     [ eapply evt_eq; [| eapply (ff_brk2B RT AF X Σ s c r sv F fc (fdrop f (code_bits (code_at s (is_distcode s) i))) MSG_ff_invalid_distance_code _ _ _ _ _ _ _ _ _ _ _ m);
+         first [ exact XO | exact HSg | exact HAm | exact HRS | exact HT | exact FI2
+               | eapply (FFMsB_transport RT AF X s c r sv Σ); [exact XO| exact HSg| exact HA| exact Whas| exact HS| exact MU0| exact WM0]
+               | unfold FOUTB; fnorm; unfold FOUTB in OUT; exact OUT | assumption | reflexivity | vm_compute; reflexivity ] ];
+       unfold PB_FF_BRK2; eapply FFLB_intro; fnorm; unfold ff_spB; Zg_inffast_defs.ffreg
+     | intros ms' PO; eapply tpostB_of_brk; [exact PO| exact FI2| exact MU0| exact WM0] ]).
+  all: replace (Z.land (code_op (code_at s (is_distcode s) i)) 64 =? 0) with true in DOK |- * by (symmetry; apply Z.eqb_eq; lia).
+  -
+    exfalso. apply andb_prop in DOK. destruct DOK as [_ DOK]. apply andb_prop in DOK. destruct DOK as [_ DOK]. cbn [dodist_ok] in DOK. discriminate DOK.
+  -
+    apply andb_prop in DOK. destruct DOK as [D16 DOK]. apply andb_prop in DOK. destruct DOK as [DI DOK]. bfact D16. bfact DI.
+    set (op := code_op (code_at s (is_distcode s) i)) in *.
+    pose proof (Z_infl_c_tab.ones_range15 op ltac:(lia)) as ROo.
+    rewrite (land_zmask (Z.shiftr (f_hold f) (code_bits (code_at s (is_distcode s) i))) op) in DI, DOK |- * by lia.
+    fnorm in DI. fnorm in DOK. fnorm.
+    set (h1 := Z.shiftr (f_hold f) (code_bits (code_at s (is_distcode s) i))) in *.
+    assert (Rh1 : 0 <= h1 < 2^64) by (subst h1; rewrite Z.shiftr_div_pow2 by lia; pose proof (Z.pow_pos_nonneg 2 (code_bits (code_at s (is_distcode s) i)) ltac:(lia) ltac:(lia)); split; [apply Z.div_pos; lia| apply Z.div_lt_upper_bound; [lia| nia]]).
+    pose proof (Z.mod_pos_bound h1 (2 ^ op) ltac:(apply Z.pow_pos_nonneg; lia)) as Rmod.
+    assert (Rpo : 2 ^ op <= 2 ^ 15) by (apply Z.pow_le_mono_r; lia). change (2 ^ 15) with 32768 in Rpo.
+    set (i2 := code_val (code_at s (is_distcode s) i) + h1 mod 2 ^ op) in *.
+    rewrite ctab_size_len in Hi.
+    assert (Hi2 : 0 <= i2 < ctab_size (is_distcode s)) by (rewrite ctab_size_len; lia).
+    pose proof (cp_addr_bnd (ix_L X) (is_distcode s) i2 CPD Hi2 ltac:(lia)) as CPB2.
+
+    zs.
+    pose proof (code_granule0 RT AF Σ m (ix_L X) (is_distcode s) i 2 _ HAm INs ltac:(lia) CPD ltac:(rewrite ctab_size_len; lia) ltac:(lia) eq_refl) as RS.
+    fs. fs. fs. clear RS. fs.
+    pose proof (code_rd_valA m (ix_L X) s (is_distcode s) i (wa (cp_addr haII (ix_L X) (is_distcode s) + 4 * i + 2)) MI Gcm CPD ltac:(rewrite ctab_size_len; lia) eq_refl) as RD.
+    zs. rewrite (zx16_small (code_val (code_at s (is_distcode s) i))) by exact RVAL. clear RD.
+    zs. rewrite !Z.shiftl_mul_pow2 by lia. change (2 ^ 2) with 4.
+
+    ustep 0xa7ec4. ustep 0xa7ec4.
+
+    zs.
+    do 3 zs. rewrite clang_mask32 by lia. rewrite (Z.land_ones h1 op) by lia.
+    zs. rewrite !Z.shiftl_mul_pow2 by lia. change (2 ^ 2) with 4.
+    zs. rewrite ZBridge.zb_lxor_ones by lia.
+    ustep 0xa7ec4.
+    zs.
+    zs. rewrite (Z_bkit.land1_mod2 _) by (Z.div_mod_to_equations; lia).
+    zs. br_true.
+
+    eapply evt_eq; [| eapply (IH (is_distcode s) i2 (fdrop f (code_bits (code_at s (is_distcode s) i))) _ _ _ _ _ _ _ _ _ me m); fnorm;
+      first [ eassumption | reflexivity | unfold FOUTB; eassumption | exact DOK | lia ] ].
+    eapply FFLB_intro; fnorm; unfold ff_spB; subst h1 i2 op; Zg_inffast_defs.ffreg.
+Qed.
+
+Lemma ffB_dlook2 : forall f2 (x5 x6 x7 x10 x11 x14 x24 x28 x29 x30 : word) (me m : mem),
+  ix_ok X -> IΣ RT X Σ -> ART RT Σ me -> ff_restored s c r -> ff_typed (ixP X) s c r -> FINV (ixP X) s c f2 ->
+  FFMsB X s c r sv me -> munch (ffWlB X) me m -> wmono bsegs me m -> FOUTB X c (f_ob f2) (f_out f2) m -> mem_inv bsegs m ->
+  (Z.land (f_hold f2) (x_dmask xx) <? ctab_len (is_distcode s)) &&
+    dodist_ok xx s (arr_len (ic_input c)) (arr_len (ic_outbuf c)) (arr_len (is_window s)) 4
+      (code_at s (is_distcode s) (Z.land (f_hold f2) (x_dmask xx))) f2 = true ->
+  evt bsegs (TPOSTB X s c r sv F fc me (dodist 4 xx s (code_at s (is_distcode s) (Z.land (f_hold f2) (x_dmask xx))) f2))
+    (FFLB X s c r F fc f2 PB_FF_DLOOK x5 x6 x7 x10 x11 x14 (wz (f_len f2)) x24 x28 x29 x30 m).
+Proof.
+  intros f2 x5 x6 x7 x10 x11 x14 x24 x28 x29 x30 me m XO HSg HA HRS HT FI HS MU0 WM0 OUT MI D2.
+  ix_openk XO. dd_open XO HSg HA HRS HT FI HS f2 XAs.
+  apply andb_prop in D2. destruct D2 as [DI D2]. bfact DI.
+  assert (EDM : x_dmask xx = zmask (is_distbits s)) by reflexivity. rewrite EDM in DI, D2 |- *.
+  set (i := Z.land (f_hold f2) (zmask (is_distbits s))) in *.
+  assert (Ri : 0 <= i) by (subst i; apply Z.land_nonneg; left; lia).
+  assert (Hi : 0 <= i < ctab_size (is_distcode s)) by (rewrite ctab_size_len; lia).
+  pose proof (cp_addr_bnd (ix_L X) (is_distcode s) i CPD Hi ltac:(lia)) as CPB.
+  pose proof (cp_addr_al4 (ix_L X) (is_distcode s) ltac:(lia) CPD) as CPA4.
+
+  pose proof (frame_nowB X s c r sv me m XO HS MU0 WM0) as FRm. unfold ff_frame_cellsB, ff_spB in FRm. rewrite EDM in FRm.
+  unfold ffWlB in MU0.
+  unfold FFLB, PB_FF_DLOOK, ff_spB.
+  do 3 zs. rewrite !Z.shiftl_mul_pow2 by lia. change (2 ^ 2) with 4. fold i.
+  zs. ustep 0xa7ec4. do 3 zs. ustep 0xa7ec4. zs. ustep 0xa7ec4. ustep 0xa7ec4.
+  eapply evt_eq; [| eapply (ffB_dodist 3 (is_distcode s) i f2 _ _ _ _ _ _ _ _ _ me m);
+    first [ eassumption | reflexivity | exact Hi | exact D2 ] ].
+  unfold PB_FF_DRECHK. eapply FFLB_intro; fnorm; unfold ff_spB; Zg_inffast_defs.ffreg.
+Qed.
+
+Lemma ffB_dlook_ok : dlookB_stmt RT X Σ s c r sv F fc.
+Proof.
+  unfold dlookB_stmt. intros f x5 x6 x7 x10 x11 x14 x24 x28 x29 x30 me m XO HSg HA HRS HT FI HS MU0 WM0 OUT MI DOK Rlen Hb.
+  unfold ff_dlres. unfold ff_dlok, pull2_ok in DOK. cbv zeta in DOK. unfold fpull2_if in DOK |- *.
+  replace (f_bits f <? 15) with false in DOK |- * by (symmetry; apply Z.ltb_ge; lia). cbn [andb] in DOK.
+  eapply (ffB_dlook2 f); eassumption.
+Qed.
+
+Lemma ffB_dref_ok : drefB_stmt RT X Σ s c r sv F fc.
+Proof.
+  unfold drefB_stmt. intros f x5 x6 x7 x10 x11 x14 x24 x28 x29 x30 me m XO HSg HA HRS HT FI HS MU0 WM0 OUT MI DOK Rlen Hb.
+  ix_openk XO. dd_open XO HSg HA HRS HT FI HS f XAs.
+  unfold ff_dlres. unfold ff_dlok, pull2_ok in DOK. cbv zeta in DOK. unfold fpull2_if in DOK |- *.
+  replace (f_bits f <? 15) with true in DOK |- * by (symmetry; apply Z.ltb_lt; lia).
+  apply andb_prop in DOK. destruct DOK as [DP DOK]. bfact DP.
+  destruct (Zg_inffast_dist.finv_pull2 (ixP X) s c r f FI HT ltac:(lia) ltac:(cbn [ixP Z_infl_defs.ix_input]; lia)) as [FI2 EP].
+  cbn [ixP Z_infl_defs.ix_L Z_infl_defs.ix_input] in EP. rewrite EP in FI2, DOK |- *.
+  match goal with |- context [dodist 4 xx s _ ?G] => set (f2 := G) in * end.
+  pose proof (ART_of_ffWlB RT AF X Σ me m XO HSg HA MU0 WM0) as HAm.
+  unfold ffWlB in MU0.
+  unfold FFLB, PB_FF_DREF, ff_spB.
+
+  zs. ustep 0xa7ec4. ustep 0xa7ec4.
+
+  pose proof (in_acc1B RT AF X Σ m (f_in f) XO HSg HAm ltac:(rewrite <- Pin; lia)) as ACC.
+  sh_reg 13 ACC RS OK BB. clear ACC. sh_load RS. sh_brh OK BB 14.
+
+  pose proof (in_acc1B RT AF X Σ m (f_in f + 1) XO HSg HAm ltac:(rewrite <- Pin; lia)) as ACC.
+  sh_reg 11 ACC RS OK BB. clear ACC. sh_load RS.
+  destruct (ff_in_readB X s c r sv (f_in f) me m (wa (il_NI (ix_L X) + f_in f)) XO HT HS MU0 ltac:(lia) eq_refl) as [RD RV0].
+  zs. cbv beta. rewrite (bv8_small _ RV0). clear RD.
+  sh_brh OK BB 5.
+
+  zs.
+  destruct (ff_in_readB X s c r sv (f_in f + 1) me m (wa (il_NI (ix_L X) + f_in f + 1)) XO HT HS MU0 ltac:(lia) ltac:(unfold wa; f_equal; lia)) as [RD RV1].
+  zs. cbv beta. rewrite (bv8_small _ RV1). clear RD.
+  set (iv0 := arr_get (ic_input c) (f_in f)) in *. set (iv1 := arr_get (ic_input c) (f_in f + 1)) in *.
+  zs.
+  zs. rewrite (land63_small (f_bits f)) by lia. rewrite (Z.shiftl_mul_pow2 iv0 (f_bits f)) by lia.
+  zs.
+  zs. rewrite (land63_small (f_bits f + 8)) by lia. rewrite (Z.shiftl_mul_pow2 iv1 (f_bits f + 8)) by lia.
+  zs.
+  zs. rewrite Zg_inffast_dist.lor16_small by lia.
+  eapply evt_eq; [| eapply (ffB_dlook2 f2 _ _ _ _ _ _ _ _ _ _ me m); subst f2; fnorm; first [eassumption | exact DOK] ].
+  unfold PB_FF_DLOOK. eapply FFLB_intro; subst f2; fnorm; unfold ff_spB; Zg_inffast_defs.ffreg.
+Qed.
+End DODIST. End RTS.

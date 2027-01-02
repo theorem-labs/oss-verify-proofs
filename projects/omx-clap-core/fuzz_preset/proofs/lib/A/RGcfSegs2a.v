@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-29: copied from proofs/omx-clap-core/fuzz_preset/lib/A/RGthinS2a.v (hub 9f4806388ad, blob 0b8806fe7195) rt_seg_mid_a, restated as YGcfReallocCompose.wrap_realloc_walk_cf's field rw_mid_a at image A (entry facts rentry_cf, Allocate's post at AOXm_cf, errno / memnorm kept). *)
+(* Modified by Theorem Labs, 2026-10-29: copied from proofs/omx-clap-core/fuzz_preset/lib/A/RGthinS2a.v (blob 0b8806fe7195) rt_seg_mid_a, restated as YGcfReallocCompose.wrap_realloc_walk_cf's field rw_mid_a at image A (entry facts rentry_cf, Allocate's post at AOXm_cf, errno / memnorm kept). *)
 (* Modified by Theorem Labs, 2026-10-31: field round 3 part 3c (the record's segments no longer keep the overlay normal
    form): rw_mid_a_A's memnorm conjunct and its proof removed, and with them the memnorm lemmas memnorm_pw /
    memnorm_se, which only the segments' memnorm keeps used. *)
 (* Modified by Theorem Labs, 2026-10-31: rw_mid_a_A takes the form of the realloc keep record's field rwk_mid_a
    (YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf): the memnorm keep right after RGtop.rkeep, proved by memnorm_pw
    (m2a leaves memory unchanged); memnorm_pw / memnorm_se restored as they were before the part-3c re-fit. *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md: the invariants K2A (Reallocate's
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery: the invariants K2A (Reallocate's
    `jalr a3` to REAL(memcpy)) and K3A (Reallocate's `jal Deallocate`) at YGcfReallocCompose.K2r_t (RGthinS.K2r / K3r
    with the caller's ghost set Hp as the record's third argument; K2r's relation is RGcfLaws.ARXqA B Hp),
    the memory lemmas the segments share, and the segment S2a: YGcfReallocComposeKeep.wrap_realloc_walk_keep_cf's field
@@ -16,6 +17,8 @@
    aowned / AOXm_cf, A/RGcfLaws.v rt_laws_aowned / rt_laws_aoxm). The proof is RGthinS2a.rt_seg_mid_a's over the
    machine run RGthinM.m2a, with the entry facts of rentry_cf (the stack bounds from Allocate's pre on the same
    layout), Allocate's post at AOXm_cf, and memnorm / errno kept (m2a leaves memory unchanged). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -43,6 +46,8 @@ Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {cp : CfParams}.
 #[local] Existing Instance CfImg_A.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rq_rng : forall x, 0 <= x -> 1 <= req_size x /\ x <= req_size x /\ req_size x <= x + 1.
 Proof. intros x Hx. unfold req_size. destruct (Z.eqb_spec x 0); lia. Qed.
 

@@ -1,10 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded. *)
 (* Theorem Labs, 2026-10: the shadow map of a whole image range is present in the view, for ANY image, from two
    laws of the invariant and one computed cover check over the image's own lists:
    - the zero-shadow law: the shadow bytes of every range of as_zero_shadow B are 0 (ARm's am_zshadow, YG0n.v:190-191;
      ARmcf's amc_zshadow is the same field);
-   - the const law: every cell of as_const B ly holds in memory (am_const, YG0n.v:211; amc_const);
+   - the const law: every cell of as_const B ly holds in memory (am_const, YG0n.v:212; amc_const);
    - img_shadow_cover zs cs L H: every granule of [L, H) has its shadow byte, at a / 8 + SHADOW_OFF, inside the shadow of one
      range of zs or at a byte of one cell of cs. It is decided over the list of granule intervals, one per range and one
      per cell byte, never per granule: shv_cover_from moves a cursor from the first granule to the end of an interval that
@@ -50,7 +51,7 @@ Qed.
 
 (* ---------------------------------------------------------------------------- *)
 (* 2. The intervals of an image's lists, in granule numbers (a / 8).             *)
-(* zero_shadow rd SHADOW_OFF lo len reads the len / 8 shadow bytes from lo / 8 + SHADOW_OFF (YG0v.v:35-36). *)
+(* zero_shadow rd SHADOW_OFF lo len reads the len / 8 shadow bytes from lo / 8 + SHADOW_OFF (common/Reusable/YG0v.v). *)
 Definition shv_zs_iv (r : Z * Z) : Z * Z := (fst r / 8, fst r / 8 + snd r / 8).
 (* the byte at x is the shadow byte of granule x - SHADOW_OFF *)
 Definition shv_cell_iv (x : Z) : Z * Z := (x - SHADOW_OFF, x - SHADOW_OFF + 1).

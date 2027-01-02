@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 479 of its 545 lines of code are new or changed and 448 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Padded102B_S1.v, with its module names changed; 21 of its 68 lines of code are new or changed and 498 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): THE LINK of the walk of padded (B' 0x830a8,
    148 bytes, 37 instructions). It composes the six segments by citation and states the walk's theorem:
      S1 Padded102B_S1.v pd_s1 (entry seat, prologue, the raw malloc wrapper by aj_malloc_x_m_keep, the step to PD_TEST),
@@ -9,7 +11,7 @@
      S4 Padded102B_S4.v pd_s4_of_s6 (UBSan check + __asan_memset), S5 Padded102B_S5.v pd_s5
      (g_own_ran_out := 1), S6 Padded102B_S6.v pd_s6 (epilogue), and the shared seat
      Padded102B.v pd_seat / pd_seat_null.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3: none exists; proof-index, fixed
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3: none exists; proof-index, fixed
    build of 16:30:16Z: padded 0 named, 0 by address, its 2 UNRELEASED hits are lib/U/Prog/padded_c.v's Definition
    PADDED, the plain image's C-model constant).
    THE THEOREM is the kit's tpadded_specX (lib/A/PRH_FnCheck.v de94d3f3a7f1: the kit cut's text c40cf3fdcd2a with clause 5
@@ -17,7 +19,7 @@
    beyond the text. The wrapper's call trace through the caller's chain comes from the text's own prh_univ_closure and
    prh_ctx by the closure's fifth clause (lib/A/PRH_Witness.v c5_padded_trace_B, Padded102B_S1.v).
    THE OPEN PREMISES, every one a named Section hypothesis or the image record, with its owner or its home file:
-     AMALLOC     amalloc_realizes_cf_keep (the raw malloc wrapper's text YG0dcf.v:335 amalloc_realizes_cf with the
+     AMALLOC     amalloc_realizes_cf_keep (the raw malloc wrapper's text YG0dcf.v:338 amalloc_realizes_cf with the
                  memnorm keep at the leaf's end)                             lib/Reusable/YGcfMallocComposeKeep.v
      AI_cpy      aintrin_realizes_xm .. OCpy at __asan_memcpy               (runtime row)
      AI_set      aintrin_realizes_xm .. OSet at __asan_memset               (runtime row)

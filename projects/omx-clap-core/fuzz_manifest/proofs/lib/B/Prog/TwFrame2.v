@@ -1,10 +1,11 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/TwFrame2.v: ported from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/TwFrame2.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Prog/TwFrame2.v at a working branch 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/TwFrame2.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/TwFrame2.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Prog/TwFrame2.v at a working branch modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrFun.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr StrBytes TwoWay TwSearch TwMaxSuf TwCrit TwSearchPf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrStr StrBytes TwoWay TwSearch TwMaxSuf
+  TwCrit TwSearchPf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import TwFrame1.
 Import ListNotations.
 Open Scope Z_scope.

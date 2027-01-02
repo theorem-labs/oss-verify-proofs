@@ -3,7 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 2962 of its 3089 lines of code are new or changed and 884 lines of the source are left out. *)
-(* Segment F36 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8289c-0x828d4 (plan-asan section 2 row F36,
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Segment F36 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): 0x8289c-0x828d4 (a working note, not in this delivery, section 2 row F36,
    call CATM@0x828d4 = reac_box_catalogue_match by its contract; ubsan twin C04).  rule 24: no function proved.
 
    The segment has six entries (each pc that code outside the segment jumps to, and the join 0x828cc) and four exits
@@ -36,19 +38,19 @@
    assembly's S_F36_827f0 / S_F36_827f4) take the exit 0x828bc from 0x828d8 through seg_F36_82810; their _810 forms
    take it as a premise.
 
-   v1.9 (libreac v1.9.0): every pc is the v1.8 one + 0xac and the cuts carry a Theorem Labs lane's v1.9 names (a working branch
-   0a1d413d7c3); the seg_F36_* lemma NAMES keep their v1.8 pcs, so no caller changes.  PRO gains [A + 32] = fr + 2880
+   v1.9 (libreac v1.9.0): every pc is the v1.8 one + 0xac and the cuts carry a Theorem Labs lane's v1.9 names (a working branch);
+   the seg_F36_* lemma NAMES keep their v1.8 pcs, so no caller changes.  PRO gains [A + 32] = fr + 2880
    as its 16th conjunct and FLC gains [A + 56] = fr + 2889 and [A + 48] = fr + 2890 as its 13th and 14th (both at the
    end); FSb takes fr and its positions 3 / 4 are the 35 body bytes at fr + 2880 and their addressability; the frame
    is FRAME_BYTES = 3136 bytes with 392 shadow bytes; frame_RELRO is the one range (0x9e348, 9344).
    v1.9 STATUS (2026-10-28): UNVERIFIED.  No build without probes has checked this file on v1.9.0.  It closed only in
-   ITERATION-ONLY builds on the v1.9 bytes (FACTS 0bfe9aa0d452) with Seg/Tac_slot.v and Seg/Tac_fsfree.v probed; it
+   ITERATION-ONLY builds on the v1.9 bytes (FACTS) with Seg/Tac_slot.v and Seg/Tac_fsfree.v probed; it
    waits for those two files' re-fit to the regenerated Contract.v / FrameAPI.v. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation Setoid.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -61,7 +63,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot T
 Import ListNotations.
 (* The plain lib/Prog files the catalogue-match contract rests on also load lib/Reusable/YK11, so the short name
    YK11 is the plain one here; the slot's cuts are stated with the image-A one, which this alias names. *)
-Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AYK := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Import AYK.
 Open Scope Z_scope.
 

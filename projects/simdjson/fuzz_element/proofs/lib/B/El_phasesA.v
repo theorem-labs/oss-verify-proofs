@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -11,9 +13,9 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim StrFu
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Sj Require Import SjTape SjTapeList SjTapeTile.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Atp_h_defs.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import Layout RT_iface RT_iface2 RT_iface3 RT_iface5 D_defs D_kit D_clx D_libiface D_auxv Sj_akit Sj_acps Sj_hkit Sj_hkit2 Sj_num_akit
-     Sj_new Sj_h_alloc Sj_stage2_iface Atp_fzwA Atp_setcapA Atp_activewA Atp_defsA Atp_h_defsA Atp_pidiA Atp_pdtorA Pj_lftoi1A Pj_defsA Pj_os_defsA
-     El_defsA El_lf1A El_lf2A El_lf2bA El_costA.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import B.Layout B.RT_iface B.RT_iface2 B.RT_iface3 B.RT_iface5 B.D_defs B.D_kit B.D_clx B.D_libiface B.D_auxv B.Sj_akit B.Sj_acps B.Sj_hkit B.Sj_hkit2 B.Sj_num_akit
+     B.Sj_new B.Sj_h_alloc B.Sj_stage2_iface B.Atp_fzwA B.Atp_setcapA B.Atp_activewA B.Atp_defsA B.Atp_h_defsA B.Atp_pidiA B.Atp_pdtorA BA.Pj_lftoi1A B.Pj_defsA B.Pj_os_defsA
+     B.El_defsA B.El_lf1A B.El_lf2A B.El_lf2bA B.El_costA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
@@ -107,7 +109,7 @@ Definition cutV (Σ0 : rts RT) (m0 : mem) (X : lfA) (d : Z) (bs : list byte) (ra
 
 Definition el_vec_cps : Prop :=
   forall (Σ0 : rts RT) (m0 : mem) (X : lfA) (d : Z) (bs : list byte) (ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (K : config -> Prop),
-    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_WIN <= lf_lo X ->
+    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_SPAN <= lf_lo X ->
     0 < d -> Z.of_nat (length bs) < 2^26 ->
     ((exists p n, In (p, n) (rt_live RT Σ0) /\ p <= d /\ d + Z.of_nat (length bs) <= p + n) \/ (bs = [] /\ d < SEGTOP_A)) ->
     (forall p n, In (p, n) (rt_live RT Σ0) -> 0 < n) -> Z.of_nat (length (rt_live RT Σ0)) + FUZZ_LIVE <= LIVE_MAX -> FUZZ_COST <= rt_credit RT Σ0 ->
@@ -184,7 +186,7 @@ Definition cutX (Wx : rts RT -> mem -> Prop) (Σ0 : rts RT) (m0 : mem) (X : lfA)
 
 Definition el_parse_cps : Prop :=
   forall (Σ0 : rts RT) (m0 : mem) (X : lfA) (d : Z) (bs : list byte) (ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (K : config -> Prop),
-    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_WIN <= lf_lo X ->
+    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_SPAN <= lf_lo X ->
     0 < d -> Z.of_nat (length bs) < 2^26 ->
     ((exists p n, In (p, n) (rt_live RT Σ0) /\ p <= d /\ d + Z.of_nat (length bs) <= p + n) \/ (bs = [] /\ d < SEGTOP_A)) ->
     (forall p n, In (p, n) (rt_live RT Σ0) -> 0 < n) -> Z.of_nat (length (rt_live RT Σ0)) + FUZZ_LIVE <= LIVE_MAX -> FUZZ_COST <= rt_credit RT Σ0 ->
@@ -195,7 +197,7 @@ Definition el_parse_cps : Prop :=
 
 Definition el_tailP_cps : Prop :=
   forall (Σ0 : rts RT) (m0 : mem) (X : lfA) (d : Z) (bs : list byte) (ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (crd : Z) (K : config -> Prop),
-    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_WIN <= lf_lo X ->
+    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_SPAN <= lf_lo X ->
     (forall p n, In (p, n) (rt_live RT Σ0) -> 0 < n) ->
     cutX2 (ART RT) Σ0 m0 X d bs ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 crd K ->
     cutX (ART RT) Σ0 m0 X d bs ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 crd K.
@@ -204,7 +206,7 @@ Definition el_disp_cps (W : Z -> rts RT -> mem -> Prop)
     (cutXW : Z -> rts RT -> mem -> lfA -> Z -> list byte -> word -> word -> word -> word -> word -> word -> word -> word -> word -> word -> word -> word -> word -> word ->
              Z -> (config -> Prop) -> Prop) : Prop :=
   forall (Σ0 : rts RT) (m0 : mem) (X : lfA) (d : Z) (bs : list byte) (ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (K : config -> Prop),
-    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_WIN <= lf_lo X ->
+    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_SPAN <= lf_lo X ->
     0 < d -> Z.of_nat (length bs) < 2^26 ->
     ((exists p n, In (p, n) (rt_live RT Σ0) /\ p <= d /\ d + Z.of_nat (length bs) <= p + n) \/ (bs = [] /\ d < SEGTOP_A)) ->
     (forall p n, In (p, n) (rt_live RT Σ0) -> 0 < n) -> Z.of_nat (length (rt_live RT Σ0)) + FUZZ_LIVE <= LIVE_MAX -> FUZZ_COST <= rt_credit RT Σ0 ->
@@ -217,7 +219,7 @@ Definition el_disp_cps (W : Z -> rts RT -> mem -> Prop)
 
 Definition el_tail2_cps : Prop :=
   forall (Σ0 : rts RT) (m0 : mem) (X : lfA) (d : Z) (bs : list byte) (ra gp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (crd : Z) (K : config -> Prop),
-    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_WIN <= lf_lo X ->
+    fdfs_only PMc -> mat_stable PMc -> lfA_ok X -> rt_sp0 RT Σ0 - STACK_SPAN <= lf_lo X ->
     (forall p n, In (p, n) (rt_live RT Σ0) -> 0 < n) ->
     (forall (Σ' : rts RT) (m' : mem) (fc' : bv 32) (F' : bvmap 5 word) (t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word),
         ART RT Σ' m' -> mem_inv bsegs m' -> stk bsegs m' (lf_lo X) (lf_usp X) -> frm0 fc' ->

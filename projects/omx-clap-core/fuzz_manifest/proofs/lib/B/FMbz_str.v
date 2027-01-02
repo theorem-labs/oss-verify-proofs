@@ -1,16 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 96 of its 255 lines of code are new or changed. *)
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMbz_str.v at a working branch 5d8d8a15571, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 3 comments reworded. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMbz_str.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
 (* The shadow half of the bridge between the donor's ASan state and the string walks'
-   memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:31) - what the
+   memory vocabulary.  The walks ask for `chk_ok m p n` (lib/A/Bz/A/I_qck.v:32) - what the
    interceptors' range check reads - while the donor's call-site contracts carry
-   `range_addressable` and `shadow_hull_vis` over `aview` (lib/Reusable/YG0v.v:32,
+   `range_addressable` and `shadow_hull_vis` over `aview` (common/Reusable/YG0v.v,
    YG0d.v:309).  This file turns the second into the first.
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
-   out (YG0n.v:17), so that it does not depend on the part of the core that is still in
-   flight (YG0n -> YA0n -> YK18, which does not compile on a working branch bad0693aadc
+   out (YG0n.v:19), so that it does not depend on the part of the core that is still in
+   flight (YG0n -> YA0n -> YK18, which does not compile on a working branch
    yet).  `aview_eq` closes that gap in one line as soon as it does.
 
    a Theorem Labs lane owns the rest of the bridge (lib/A/FMbz_bridge.v: evt/msteps -> SRr and the frame
@@ -20,8 +23,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK04 YP09 YG0v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require Import YB1v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib Require Import Mem Bytes Cells Step ImageA.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A Require Import Shadow I_qck I_consts.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step B.Bz.Lib.ImageA.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import A.Bz.A.Shadow B.Bz.A.I_qck B.Bz.A.I_consts.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -36,7 +39,7 @@ Definition FM_SHADOW_OFF : Z := 0x7fff8000.
 Lemma shad_of_addr : forall a, shad a = shadow_of_addr FM_SHADOW_OFF a.
 Proof. intros a. unfold shad, SHB, shadow_of_addr, FM_SHADOW_OFF. lia. Qed.
 
-(* `aview tfibsegs H mem` (YG0n.v:17) written out *)
+(* `aview tfibsegs H mem` (YG0n.v:19) written out *)
 Definition aview_of (H : word -> bool) (mem : word -> option byte) : Z -> option Z :=
   fun a => option_map (fun b : byte => bv_unsigned b) (mbyte tfibsegs (mrestrict H mem) a).
 
@@ -100,7 +103,7 @@ Qed.
 
 (* ---- the quick check's two aligned shadow words ---- *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -267,7 +270,7 @@ Qed.
 End c.
 
 (* ---- mem_inv: the walks' standing fact about the mutable store ----
-   Every Bz body walk takes `mem_inv asegs m` (A/Bz/Lib/Mem.v:96-102): the store holds no
+   Every Bz body walk takes `mem_inv asegs m` (common/A/Bz/Lib/Mem.v): the store holds no
    byte at a read-only address or at or above 2^47, and no segment reaches that high.  The
    donor states nothing of the kind (YG0d.v:376 defines `rom_clean` but no AR law uses it),
    so the second half is a premise of this lane's runtime contracts - `store_clean` - while

@@ -1,5 +1,5 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_twoway_strstr_c.v at cold/port-fm-int 5d8d8a15571, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
-(* lib/A/Prog/twoway_strstr_c.v (RtStr's port, unchanged from cold/c-asan-rt-fmio-n affce6489c8) with the
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_twoway_strstr_c.v, relocated A->B by asan-kit elfmap.py + remap.py over the unstripped twins; every image numeral re-derived by symbol / section (fmb-b4 reloc report). *)
+(* lib/A/Prog/twoway_strstr_c.v (RtStr's port, unchanged) with the
    local-shadow change (FMss_shv.v): the premise `shadow_rw m` and the post's `shadow_rw m'` become
    `shv2 m a0 a1 hb nb` / `shv2 m' a0 a1 hb nb` (FMss_TwAsan.v).  Same names as the original for the post and the
    contract, which shadow it: import twoway_strstr_c first (constants), then this module. *)
@@ -7,7 +7,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0 AsanRT.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrStr.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrStr.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require memchr_c memcmp_c memchr_wrap_c memcmp_wrap_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import twoway_strstr_c.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMss_TwAsan.

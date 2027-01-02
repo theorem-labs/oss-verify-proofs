@@ -10,11 +10,13 @@
    meter's laws (MTL, and MTFL for the class-7 side-stack frame) and the callees' and runtime entries' contracts at
    every FP state. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/AnswerClosed.v, with its module paths and module names changed; 37 of its 58 lines of code are new or changed and 37 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The closing file of sup_instance_verb's ASan+UBSan walk (plugin-hostd/fuzz_command, image fuzz_command.asan-ubsan),
-   in the pattern of a Theorem Labs lane's PASS4-REFIT.md section F: the walk's theorem (lib/B/Prog/sup_instance_verb.v,
+   in the pattern of a Theorem Labs lane's working note, not in this delivery, section F: the walk's theorem (lib/B/Prog/sup_instance_verb.v,
    tsup_instance_verb_holds) at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are
    tfibsegs, and B's sink head YE2k.tfib_sink_head), with the per-binary facts that its Section names discharged by
-   the Theorem Labs lane lemmas of the same names, as A's SupRemoveAllRefitClosed.v (a working branch e84227c9553) does for
+   the Theorem Labs lane lemmas of the same names, as A's SupRemoveAllRefitClosed.v (a working branch) does for
    sup_remove_all: cmd_img_facts_tfib (CmdRecImg), cmd_palib, cmd_sig_prog_PB, the PALibF record (cmd_palibf, the
    walk's TLF), the side-stack frames' flag law (cmd_frame_flag_law, the walk's FFL), the astack free law
    (cmd_astack_free_law, the statement's AFREE_LAW) and the object bridge (cmd_val_objs_PB, the statement's VOBJS)
@@ -32,7 +34,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdImg CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require
 record_c arg_line_c arg_s_c rec_shape_of_c answer_c sup_instance_verb_c.
@@ -47,7 +49,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIG s := (@pa_sigma _ cmd_listing PB_cmd s).
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1); MTLF carries the meter across the
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1); MTLF carries the meter across the
    side-stack frame's set_fs *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : ameter_laws MT.

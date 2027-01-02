@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, CfInstSec; integrator ReallocPrimary).
+(* Theorem Labs, 2026-10-30 (lane M of the generic cf instance layer, CfInstSec; a Theorem Labs lane).
    The reply image A twin of cgif's YGcfInstSeccgif.v: YGcfInstSec.v's three secondary Allocate interfaces
    (ifaceS_cf / ifaceSw_cf / ifaceSE_cf) at reply A's image classes (CfImg_A, AImg_reply, AGImg_reply, AImgS_reply),
    with every image row of YGcfInstSec.v's Section b discharged:
-   - by the reply image row of the same fact, by name (REPLY-IMG-ROWS.md sha256 a33a582e3ffd; internal record): SYM_OOM hoom_A, SYM_ERRNO herr_A,
+   - by the reply image row of the same fact, by name (a working note, not in this delivery, sha256 a33a582e3ffd; internal record): SYM_OOM hoom_A, SYM_ERRNO herr_A,
      INST_AG inst_ag_A, INST_CELLS inst_cells_A, COMB_VIS / ERRNO_VIS / DEP_UNHID comb_vis_A / errno_vis_A /
      dep_unhid_A, ZONE3 zone3_A, CONST_KEEP_S const_keep_s_A, CONST_NOT_JUNK const_not_junk_A, ERR_SEG errno_seg_A,
      EDZ / ESH / EZ3 errno_apart_*_s_A, EIMG / EUNH / EINST ErrnoApartreply's errno_in_img_reply /
-     errno_unhidden_reply / errno_apart_inst_ag_reply, ERRB_SEP CfInstHit's hit_errb_sep_A, HD CfF1's
+     errno_unhidden_reply / errno_apart_inst_ag_reply, ERRB_SEP CfInstHit's hit_errb_sep_A, HD a Theorem Labs lane's
      depot_spec_a_reply;
    - by a Theorem Labs lane's YGcfInstSecreplyB.v (the twin of YGcfInstSeccgifB.v): SYM_TSD, SHB_EQ, WFRAME_SP, DEP_FP,
      DZ_LOC, DZ_DEC, DZ_OWN, CONST_LY, CONST_LT, JUNK_LY, JUNK_LT;

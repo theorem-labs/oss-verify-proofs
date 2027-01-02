@@ -1,19 +1,24 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 8 other modules in place of removed files with the same code; AllocSlots and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YL01 YI04.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract MemNorm.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YL01 YI04.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import AllocSlots AllocRoom.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger LedgerFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import HStateRoom ReaderRes.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.HStateRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import fuzz_free_c fuzz_malloc_c preset_base64_encode_c preset_base64_decode_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjStruct.
@@ -36,8 +41,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import strlen_
 
 Definition crt_post {rc : lib.Reusable.YM05.RunCeil} (B : malloc_syms) (API : AllocAPI B) (L : layout) (A : astate)
     (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (Lam : list (Z * Z)) (peak cnt : Z)
-    (bnd : sbound) (fx0 : lib.Reusable.YK11.FPState) (c' : config) : Prop :=
-  exists (fx' : lib.Reusable.YK11.FPState) L' A' regs' mem' md' peak' cnt',
+    (bnd : sbound) (fx0 : OSSVerify.Common.Reusable.YK11.FPState) (c' : config) : Prop :=
+  exists (fx' : OSSVerify.Common.Reusable.YK11.FPState) L' A' regs' mem' md' peak' cnt',
     c' = mkCfg (@mkst fx' regs' (getr regs 1) mem' (seg_rom (ms_segs B))) md' /\
     fregs_kept fx0 fx' /\ frm_zero (@fp_csr fx') /\
     ro_agree (ms_segs B) mem' /\ guard_kept B mem mem' /\
@@ -67,7 +72,7 @@ Hypothesis MAL : ms_malloc B = 0x16c7c.
 Hypothesis FRE : ms_free B = 0x16b3c.
 Hypothesis ERR : errno_addr B + 4 <= alloc_ceiling.
 Hypothesis GF : globals_free B API [(G_FAIL, 8); (G_LIVE, 24)].
-Hypothesis AX : lib.U.Reusable.YL01.AllocExtra B MR.
+Hypothesis AX : lib.Reusable.YL01.AllocExtra B MR.
 Hypothesis CO : ctx_owned B API.
 Hypothesis BSP : block_slack_present B API.
 Hypothesis RTP : ms_tp B = U.Prog.strtod_c.STRTOD_TP.
@@ -80,16 +85,16 @@ Hypothesis BCMP : bcmp_contract.
 Hypothesis PJO : pj_object_contract.
 Hypothesis PJG : pj_get_contract.
 Hypothesis PJGS : pj_get_str_contract.
-Hypothesis MALLOC : forall fx' : lib.Reusable.YK11.FPState, malloc_contract (fx := fx') B API.
-Hypothesis FREE : forall fx' : lib.Reusable.YK11.FPState, free_contract (fx := fx') B API.
-Hypothesis FFREE : forall fx' : lib.Reusable.YK11.FPState, fuzz_free_contract (fx := fx') B API sb_form.
-Hypothesis ENC : forall fx' : lib.Reusable.YK11.FPState, preset_base64_encode_contract (fx := fx') B API sb_form.
-Hypothesis DEC : forall fx' : lib.Reusable.YK11.FPState, preset_base64_decode_contract (fx := fx') B API sb_form.
-Hypothesis PJS : forall fx' : lib.Reusable.YK11.FPState, pj_string_contract (fx := fx') B API sb_form.
-Hypothesis PJSET : forall fx' : lib.Reusable.YK11.FPState, pj_set_contract (fx := fx') B API sb_form.
-Hypothesis PJF : forall fx' : lib.Reusable.YK11.FPState, pj_free_contract (fx := fx') B API sb_form.
-Hypothesis PJW : forall fx' : lib.Reusable.YK11.FPState, pj_write_contract_sb (fx := fx') B API.
-Hypothesis PJP : forall fx' : lib.Reusable.YK11.FPState, pj_parse_contract (fx := fx') B API sb_form.
+Hypothesis MALLOC : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, malloc_contract (fx := fx') B API.
+Hypothesis FREE : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, free_contract (fx := fx') B API.
+Hypothesis FFREE : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, fuzz_free_contract (fx := fx') B API sb_form.
+Hypothesis ENC : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, preset_base64_encode_contract (fx := fx') B API sb_form.
+Hypothesis DEC : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, preset_base64_decode_contract (fx := fx') B API sb_form.
+Hypothesis PJS : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, pj_string_contract (fx := fx') B API sb_form.
+Hypothesis PJSET : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, pj_set_contract (fx := fx') B API sb_form.
+Hypothesis PJF : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, pj_free_contract (fx := fx') B API sb_form.
+Hypothesis PJW : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, pj_write_contract_sb (fx := fx') B API.
+Hypothesis PJP : forall fx' : OSSVerify.Common.Reusable.YK11.FPState, pj_parse_contract (fx := fx') B API sb_form.
 Variables (L : layout) (A : astate) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model).
 Hypothesis PRE : call_pre_k B MR CRT_STK L A regs mem md.
 Variables (Lam : list (Z * Z)) (peak cnt : Z) (bnd : sbound).
@@ -97,7 +102,7 @@ Hypothesis LG0 : ledger B L A mem Lam peak cnt (2 ^ 64 - 1).
 Hypothesis HCNT : cnt + CRT_ALLOCS < 2 ^ 63.
 Hypothesis RSP : spZ regs <= 2 ^ 47.
 Hypothesis RGT : U.Prog.strtod_c.STRTOD_GLOBALS_TOP <= spZ regs - CRT_STK.
-Variable fx0 : lib.Reusable.YK11.FPState.
+Variable fx0 : OSSVerify.Common.Reusable.YK11.FPState.
 
 Local Notation CRs := (CR B API L A regs mem md Lam peak cnt bnd).
 Local Notation post := (crt_post B API L A regs mem md Lam peak cnt bnd fx0).
@@ -125,13 +130,13 @@ Proof.
   destruct Hk as [->| ->]; reflexivity.
 Qed.
 
-Lemma crt_HRA : lib.Reusable.YK0s.ret_ok (getr regs 1).
+Lemma crt_HRA : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1).
 Proof. pose proof PRE as (_ & _ & _ & HRA & _). exact HRA. Qed.
 
 Lemma crt_spr : 0 <= spZ regs - 352 /\ spZ regs - 352 + 352 <= 2 ^ 64 /\ alloc_ceiling + 14000 <= spZ regs - 352.
 Proof. pose proof (crt_sp B API L A regs mem md PRE) as (H1 & H2 & _). pose proof alloc_ceiling_val. lia. Qed.
 
-Lemma crt_fin : forall Lc Ac memc mdc Lamc peakc cntc Nc (fx' : lib.Reusable.YK11.FPState) regs',
+Lemma crt_fin : forall Lc Ac memc mdc Lamc peakc cntc Nc (fx' : OSSVerify.Common.Reusable.YK11.FPState) regs',
   CRs [] [] Lc Ac memc mdc Lamc peakc cntc Nc -> cntc <= cnt + CRT_ALLOCS ->
   fregs_kept fx0 fx' -> frm_zero (@fp_csr fx') -> regs_preserved regs regs' ->
   post (mkCfg (@mkst fx' regs' (getr regs 1) memc (seg_rom (ms_segs B))) mdc).
@@ -590,7 +595,7 @@ Ltac kfin R' RF' :=
   repeat (split; [first [reflexivity | apply crt_spo; lia]|]); first [reflexivity | apply crt_spo; lia].
 
 Section F.
-Context {fx : lib.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState}.
 Hypothesis FK : fregs_kept fx0 fx.
 Hypothesis FRM : frm_zero (@fp_csr fx).
 

@@ -35,7 +35,7 @@
    by STK_reac_segconf_declared) and without the errno cell, which the kit treats as runtime scratch (see
    lib/A/Prog/reac_declared_vlan_split_c.v). Its own side-stack frame and that frame's shadow are not in the
    footprint either: the frame is not in frames S at the entry, and the journal keeps only those frames
-   (lib/Reusable/YCbq.v:481-483), as in fuzz_command's lib/A/Prog/number_c.v, whose class-0 frame is not in its
+   (lib/Reusable/YCbq.v:483-485), as in fuzz_command's lib/A/Prog/number_c.v, whose class-0 frame is not in its
    footprint.
    ERRNO, a change from the plain post: the plain post keeps the errno cell at ev (:135); the A post has no errno
    conjunct. split's and add's sa_kept keep the cell (reac_declared_vlan_split_c.v, its ERRNO paragraph), but this
@@ -65,7 +65,7 @@
      table by sa_heap over max + 1 entries and the count cell by sa_dst (vtab_pre of
      lib/A/Prog/reac_declared_vlan_add_c.v). Every arm keeps them off this call's stack window, which replaces the
      plain apart premises from [lo, sp), sa_img_end and blk_noimg (a block holds no image byte: the kit's lemma
-     blk_img, lib/Reusable/YCbq.v:251-252). c stays apart from the table block and from the count cell (sa_disj),
+     blk_img, lib/Reusable/YCbq.v:263-264). c stays apart from the table block and from the count cell (sa_disj),
      as in the plain pre.
    - sa_room S: room for its class-1 side-stack frame (LLVMFuzzerTestOneInput's class-3 frame is in frames S
      already; its own is the first of the nest below the harness).
@@ -85,10 +85,10 @@
    IMAGE-INDEPENDENT: no image module is Required; A_reac_segconf_declared, STK_reac_segconf_declared, RLO, RHI,
    gotw, guard and every other image cell are parameters (or fields of B).
    The WALK takes these as Section hypotheses (none is the interceptor lane's: the side-stack classes 0, 1, 3 and
-   the kit laws are the image-A owner's frame, provenance/evidence/interceptors/INTERFACE-A-interceptors.md
-   (commit 7068323e2626), its Not in this layer paragraph, at e45889d6935a and in the accepted v1 5e0b8a44fdc):
+   the kit laws are the image-A owner's frame, provenance/evidence/interceptors/INTERFACE-A-interceptors.md,
+   its Not in this layer paragraph, and in the accepted v1):
      astack_malloc_realizes 1 (lib/Reusable/YG0d.v:293), at __asan_stack_malloc_1 (image A 0x3e6f0);
-     stack_malloc_progressP (lib/Reusable/YCbq.v:1096); astack_free_law (YG0d.v:309); frame_flag_lawP
+     stack_malloc_progressP (lib/Reusable/YCbq.v:1110); astack_free_law (YG0d.v:309); frame_flag_lawP
        (YCbq.v:1090);
      reac_declared_vlan_split_contract (lib/A/Prog/reac_declared_vlan_split_c.v) at split's entry and stack (image
        A 0x89b8c), with this contract's RLO RHI gotw guard;

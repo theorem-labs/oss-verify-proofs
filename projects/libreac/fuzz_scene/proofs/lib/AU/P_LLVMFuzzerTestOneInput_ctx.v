@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the walk context of proofs/cgif/cgif_file_fuzzer/lib/A/ACf5.v (c8557374ad2e) for
+(* Modified by Theorem Labs, 2026-10: the walk context of proofs/cgif/cgif_file_fuzzer/lib/A/ACf5.v (theorem-labs/oss-verify-proofs@6b32741d849a) for
    libreac/fuzz_scene's walk of LLVMFuzzerTestOneInput, module paths changed. STATEMENTS ONLY (rule 24): no function is
    proved here, and the donor's two short lemmas are stated as Props for the walk to prove. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (*   This is the asan-ubsan tree's copy: the text of lib/A/P_LLVMFuzzerTestOneInput_ctx.v, except that YCbq and YE01
    (modules outside the trunk's lib/Reusable whose closure reaches YCbq, which differs between the two images) are
@@ -45,10 +47,10 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG00 YG0a Y
 (* ameter_ops (YC5d.v:17) is used by the pre and the post; gate 6o puts YC5d in lib.AU for this image, and
    `Require Export YCbq` does not re-export it (a Theorem Labs lane, build-20261029T015757Z.log:3280). *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YC5d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Export YCbq.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Export Reusable.YCbq.
 (* the shape (LIBK), the sink names (sink_path) and arodata_okS; a Theorem Labs lane's glue stages YO09 / YE00 / YE01. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09 YE00.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YE01.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YE01.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Namei.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 Import ListNotations.
@@ -95,7 +97,7 @@ Arguments rt_F {segs} fcid cx. Arguments rt_FL {segs} fcid cx. Arguments rt_ch {
 
 (* =================================================================================================================
    SCENE'S OWN ENTRY CONTRACT.  This is cgif_file_fuzzer A/ACfn.v:33-72 (tfib_lib_pre_x / tfib_lib_post_x /
-   tfib_lib_contract_x) with the changes a Theorem Labs lane's review required (ENTRY-REVIEW.md, RC1-RC3, 2026-10-28), and with
+   tfib_lib_contract_x) with the changes a Theorem Labs lane's review required (a working note, not in this delivery, RC1-RC3, 2026-10-28), and with
    every image value a parameter, so lib/A and lib/AU instantiate the same text.  Differences from the donor, line
    by line, for a Theorem Labs lane (its G_Top.v:390 W_LLVMFuzzerTestOneInput concludes this in place of ACfn's
    tfib_lib_contract_x):
@@ -103,7 +105,7 @@ Arguments rt_F {segs} fcid cx. Arguments rt_FL {segs} fcid cx. Arguments rt_ch {
          `scene_sink_none segs SINK_OWNED (rd W mem) md`.  cgif's record tfib_K (A/AE2k.v:9-52) names
          '/tmp/out.gif' at 0x20e00 and ak_threaded 0x5f9221; fuzz_scene.asan-ubsan also holds "fuzz/fuzz_scene."
          at 0x20e00 and ends at 0x5f9000 (MEASURED), so with tfib_K the pre is FALSE in every state of the image and
-         the contract is vacuous (ENTRY-REVIEW.md item 7a). Scene's harness opens no file, so the sink is the CLOSED one
+         the contract is vacuous (a working note, not in this delivery, item 7a). Scene's harness opens no file, so the sink is the CLOSED one
          of the unit's own released plain proof, lib/Reusable/YI14.v:112-114 (closed_stdio_env + ofl_head = 0 +
          fd_names_path = false), with its cells as the parameter SINK_OWNED: a list of (address, width) that the clause
          asks to read 0. For fuzz_scene.asan-ubsan that list is __libc + 1 (0x5f6d29, 1), ofl_lock (0x5f7188, 4) and

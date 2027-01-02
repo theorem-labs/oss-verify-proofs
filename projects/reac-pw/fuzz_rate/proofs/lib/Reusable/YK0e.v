@@ -2,7 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK0e.v, with its module paths changed. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK0e.v at origin/ossv/recipes 6ebe35ba632 (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_rate. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK0e.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_rate. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,6 +20,7 @@ Open Scope bv_scope.
 Module AX2S.
 Import AX2.
 Export AX2.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YM05.
 Lemma aluop_eqb_eq : forall a b, aluop_eqb a b = true -> a = b.
 Proof. intros [] []; cbn; intros; try reflexivity; discriminate. Qed.
 Lemma mulop_eqb_eq : forall a b, mulop_eqb a b = true -> a = b.
@@ -1281,6 +1285,8 @@ assert (Hsmall : a / 2 ^ k = 0) by (apply Z.div_small; lia). rewrite Hsmall in E
 rewrite (Hb 64 (q * 2 ^ j)) in Ht by lia. discriminate.
 Qed.
 End f0.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma erange_f_sound : forall segs E M kn fuel e rlo rhi,
 know_ok segs E M kn -> erange_f fuel kn e = Some (rlo, rhi) ->
 (rlo <= bv_unsigned (edenot E e) <= rhi)%Z.

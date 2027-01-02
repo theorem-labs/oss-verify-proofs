@@ -2,8 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: made from lib/A/Prog/PaCall.v (cl_callS), PaNoChain.v (cl_callS_na, cl_callS_wide), PaCallPg.v (cl_callS_pg), PaArt.v (aj_art_at) and PaArtOwn.v (aj_art_own_at, aj_art_blk_at) for fuzz_command's program walk after statement pass 4 (CmdBase.v's apost_baseF): the relation fxrel between the FP state at a function's entry and the FP state a call returns (apost_baseF's two FP clauses), its reflexivity and transitivity and the rounding-mode-0 fact it carries; the lifts between apost_base and apost_baseF; the call rules for a callee whose post is apost_baseF and the steps through a runtime entry whose post is art_post at some FP state (with the bridge from the shared snprintf / sprintf post, lib/A/Rt/RtPFShared.v and RtPFCmd.v, to that form). Each proof is the original's with the FP-state existential added. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaFx.v (origin/ossv/recipes 501c0d516c69) for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; csym -> ssym; CmdSyms, CmdPa -> SegSyms, SegPa; CmdBase -> SegPgBase SegBase. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaFx.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; csym -> ssym; CmdSyms, CmdPa -> SegSyms, SegPa; CmdBase -> SegPgBase SegBase. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Prog/PaFx.v for fuzz_segconf.asan-ubsan: module paths. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,7 +13,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI00 YI04.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
@@ -21,7 +23,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0p.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegSyms SegPa PaRun PaCall.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import B.Prog.SegSyms B.Prog.SegPa A.Prog.PaRun B.Prog.PaCall.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YC5d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.

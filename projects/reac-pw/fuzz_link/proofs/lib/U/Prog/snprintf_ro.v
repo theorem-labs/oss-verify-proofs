@@ -3,8 +3,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells FP.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require MemNorm.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import RoAdapt.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import RoAdapt.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import printf_facts_c snprintf_c.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import snprintf_ro_c snprintf.
 Import ListNotations.

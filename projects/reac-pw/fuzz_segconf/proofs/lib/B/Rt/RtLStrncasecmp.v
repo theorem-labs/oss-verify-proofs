@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v, with its module paths and module names changed; 344 of its 386 lines of code are new or changed and 481 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/A/HPgWrapNcmp.v's hd_strncmp_core (itself reac-pw/fuzz_pin's
-   lib/A/PPgWrapNcmp.v pin_strncmp_core at 90722657971) re-run with the caller's frame hole of lib/A/HPgHole.v
+   lib/A/PPgWrapNcmp.v pin_strncmp_core) re-run with the caller's frame hole of lib/A/HPgHole.v
    (ecall_preH in, the hole post out), as lib/A/Rt/FMrt_lift.v rt_post_roU_win re-runs rt_post_ro_win with
    lib/A/Rt/FMupoison.v ARU_frame: hd_rt_post_roH_win is rt_post_roU_win with HPgHole.ARH_frame in place of
    ARU_frame; the walk's premises that AR gives (the stack window, the runtime cells, the read-only views) are read
@@ -12,6 +12,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/A/HPgWrapNcmpH.v, with its module paths and module names changed; 210 of its 305 lines of code are new or changed and 291 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Rt/RtLStrncmp.v, with its module paths and module names changed; 267 of its 357 lines of code are new or changed and 215 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Rt/RtLStrncasecmp.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Row 7 of the interceptor interface (provenance/evidence/interceptors/INTERFACE-A-interceptors.md): strncasecmp at
    SegRtPC.PC_strncasecmp = 0x43aac, the one-instruction trampoline A/Bz/A/I_trampfm.v tramp_strncasecmp in front of
    __interceptor_strncasecmp 0x45088, stated as RtSeg.astrncasecmp_realizes.
@@ -42,7 +44,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import
 RtDefs RtBzHBase RtBzLift RtBzPre RtBzClean RtBzAdapt RtBzAdaptP.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtSeg SegRtPC RtBzSpecStrn RtLStrncmp.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require B.Rt.RtSeg B.Rt.SegRtPC A.Rt.RtBzSpecStrn B.Rt.RtLStrncmp.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_scasem.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_scase.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw3.
@@ -58,7 +60,7 @@ Module SCW := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_scase.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_strncmpw3.
 Module TRF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.I_trampfm.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A.R_isPoisoned.
-Module SN := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt.RtBzSpecStrn.
+Module SN := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Rt.RtBzSpecStrn.
 
 (* ---- the walk's answer, read on the byte values (fm lib/A/FMspec_str.v:98-237) ---- *)
 

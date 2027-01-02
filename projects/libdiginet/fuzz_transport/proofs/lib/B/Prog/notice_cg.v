@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* notice_cg: image B's ASan walk contract of notice (fuzz/fuzz_transport.c:937-973; model lib/TModel/TCb.v notice_m)
    on fuzz_transport.asan-ubsan (41113a03c82f) at 0x8341c = TImgB.v ti_notice timg_B (the twin's symbol notice, size
    652; transportb_text + AF_notice in DgnTransportBList.v; transportb_obj 10 in DgnTransportBAddr.v), as STATEMENTS
@@ -136,12 +141,12 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TCb TI
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module LIL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.check_inflight_lost_cg.
 Module LIA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.check_inflight_acked_cg.
 Module LSO := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.check_state_online_cg.
@@ -178,7 +183,7 @@ Definition notice_wr (Bw : list byte) (n : TI.ntc) (a : Z) : Prop :=
   (TI.n_kind n = TC.N_FOREIGN /\ twb_fld TW.OFF_GOT TB_GOT TW.A_GOT_foreign 4 a).
 
 (* The shadow of GOT's payload (224 bytes, 28 whole granules) is 0: a range of the record's as_zero_shadow (the
-   Tfib_zero_shadow row (0x5e4f60, 0x5e5040 - 0x5e4f60), lib/B/YF0m.v:3112). The instrumented checks of the stores
+   Tfib_zero_shadow row (0x5e4f60, 0x5e5040 - 0x5e4f60), lib/B/YF0m.v:3113). The instrumented checks of the stores
    at GOT.t[GOT.n] read it. *)
 Definition trans_notice_cells (B : asyms) : Prop := decode_zshadow_at B TB_GOT (TB_GOT + TW.SZ_GOT).
 

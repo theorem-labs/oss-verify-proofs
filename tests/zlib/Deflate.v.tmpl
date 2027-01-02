@@ -1,0 +1,70 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import List ZArith.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
+From @LIBRARY@.Model.Lib Require Import RunConst.
+From @LIBRARY@.Model.Lib Require Mem.
+From @LIBRARY@.Model.spec.zmodel Require Import ZIface.
+From @LIBRARY@.Contracts.Framework Require Spatial Ports Channel Hooked.
+From @LIBRARY@.Contracts.StreamDeflate Require PumpPlain PumpUbsan PumpAsan PumpCombined.
+From @LIBRARY@.Contracts.StreamDeflate Require Import Spec.
+From @LIBRARY@.Driver.P.Zd Require ZdLib3DP ZdDeflUnionP ZdRdiProjP ZdRdiBsP ZdPblSmallP.
+From @LIBRARY@.Driver.U.Zd Require ZdLib3DU ZdDeflUnionU ZdRdiProjU ZdRdiBsU Zd2ClosedU.
+From @LIBRARY@.Driver.Spec.D17b.DU.Zd Require ZdRdiDeflU.
+From @LIBRARY@.Driver.A Require ZRepA.
+From @LIBRARY@.Driver.AU Require ZRepA.
+
+Inductive build := Plain | Ubsan | Asan | Combined.
+
+Section Client.
+Context {rc : runConstT}.
+
+Definition image b : layout :=
+  match b with
+  | Plain => PumpPlain.image
+  | Ubsan => PumpUbsan.image
+  | Asan => PumpAsan.image Driver.A.ZRepA.HKA_FA
+  | Combined => PumpCombined.image Driver.AU.ZRepA.HKA_FA
+  end.
+
+Lemma linked b : contract (image b).
+Proof.
+  destruct b.
+  - exact (PumpPlain.verified ZdLib3DP.SAFEP3 ZdLib3DP.DRGP3
+      (ZdDeflUnionP.dfacts_union3P ZdRdiProjP.mi0_P ZdRdiBsP.bslibv0_P
+        ZdRdiProjP.mig_P ZdRdiProjP.byx_P ZdPblSmallP.pbl_small0_P ZdPblSmallP.pbl_smallG_P)
+      ZdRdiDeflU.rdi_deflate_ok ZdRdiProjP.byx_P).
+  - exact (PumpUbsan.verified ZdLib3DU.SAFEU3 ZdLib3DU.DRGU3
+      (ZdDeflUnionU.dfacts_union3 ZdRdiProjU.mi0_U ZdRdiBsU.bslibv0_U
+        ZdRdiProjU.mig_U ZdRdiProjU.byx_U Zd2ClosedU.pbl_small0_US Zd2ClosedU.pbl_smallG_US)
+      ZdRdiDeflU.rdi_deflate_ok ZdRdiProjU.byx_U).
+  - exact PumpAsan.driver.
+  - exact PumpCombined.driver.
+Qed.
+
+Definition core b := Ports.machine (ports (image b)).
+Definition output q := zr_output (snd (model q)).
+
+Lemma written b s r :
+  Channel.result bytes capacity (image b) s r = output (Hooked.argument (core b) s).
+Proof. destruct b; reflexivity. Qed.
+
+(* Sites have independent buffers, stacks, saved frames and runtime state.
+   Only the logical request is shared. *)
+Theorem read_across_builds q (sites : forall b, Ports.site (ports (image b)) q) :
+  exists bs, bs = output q /\ forall b,
+    let t := sites b in let s := Ports.entry _ _ t in
+    Hooked.run (core b) s (model q) (fun r =>
+      Hooked.returns (core b) s r /\
+      Mem.bytes_at (Channel.segments bytes capacity (image b))
+        (Hooked.after (core b) r) (Channel.dest bytes capacity (image b) s)
+        (map (Z_to_bv 8) bs) /\
+      Spatial.holds (Ports.live _ _ t) (Hooked.after (core b) r)).
+Proof.
+  exists (output q). split; [reflexivity|].
+  intros b t s. apply (call (image b) (linked b) q t).
+  intros r Done Bytes Frame. rewrite written, (Ports.same _ _ t) in Bytes.
+  exact (conj Done (conj Bytes Frame)).
+Qed.
+
+Fail Definition wrong_image : contract (image Asan) := PumpCombined.driver.
+End Client.

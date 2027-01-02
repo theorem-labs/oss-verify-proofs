@@ -1,16 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/send_message_k.v (the ASan walk,
-   a working branch 4f5a539710b) to the ASan+UBSan build fuzz_command.asan-ubsan (lib/B, entry 0x86bf8):
+   a working branch) to the ASan+UBSan build fuzz_command.asan-ubsan (lib/B, entry 0x86bf8):
    B's instruction stream is A's with only the pc-relative offsets changed (the program points keep their offsets
    from the entry), so the walk is A's at B's addresses (a Theorem Labs lane's pairing, a Theorem Labs lane's reloc). Re-fitted to a Theorem Labs lane's
-   statement passes 4 and 5 (a working branch f490061c104): the contract's premises carry rounding mode 0 in place of
+   statement passes 4 and 5 (a working branch): the contract's premises carry rounding mode 0 in place of
    astack_pres, and its post is apost_baseF. *)
 (* Modified by Theorem Labs, 2026-10: the walk kit of send_message on plugin-hostd/fuzz_command's ASan+UBSan image, ported from
-   proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close, a caller with calls) at
-   origin/ossv/recipes c8557374ad2e, with the class-1 side-stack frame steps of A/ACk4.v, A/ACk5.v and A/ACkc.v
+   proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close, a caller with calls),
+   with the class-1 side-stack frame steps of A/ACk4.v, A/ACk5.v and A/ACkc.v
    (cgif_newgif and flushFrame): module paths, fuzz_command's listing (csym, cmd_listing), atoms below A_TEXT for the
    walk's own values, the symbolic states of send_message. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,16 +22,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaJournal CmdPaLib PaLibG PaLibH PaSB PaDenot PaLibF PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YE00 YI00 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.

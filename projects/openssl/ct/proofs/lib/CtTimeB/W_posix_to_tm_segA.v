@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -10,10 +11,10 @@ From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Fpu Sem.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP Frame Cells Step Mem.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepB Require Import ApWalkTac.
 From OSSVerify.Proofs.openssl.ct.lib.CtPrnP Require Import MagicDiv.
-From OSSVerify.Proofs.openssl.ct.lib.CtTimeP Require Import TimeKit TimeMagic.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtTimeU.TimeKit CtTimeU.TimeMagic.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeB Require Import TimeDefsA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

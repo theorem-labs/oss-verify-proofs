@@ -27,9 +27,15 @@
    - Unchanged: Alloc's 77 words (both pins: 0x6ea18-0x6eb4c byte-identical), so the code addresses (A_ALLOC1 0x6ea1c,
      the jal Create 0x6f400 at 0x6eb28, A_RESUME 0x6eb2c, the entry word 0xff010113), Create's 45 words; the image end
      YImgTop.IMG_TOP = 0x5f3000 and the writable window's low end 0x96000 (YB1h.v:87-88 tfib_rw_window); MNR_STK 104.
-   lib/B/YF0m.v (WireSyms, TFIB_STORE) is on this base, generated for this image; the donor (projects/libreac/fuzz_knock/proofs/lib/AU/YD3b.v:30-31 at 41e80c0a1bbb) built its copy from a working branch
+   lib/B/YF0m.v (WireSyms, TFIB_STORE) is on this base, generated for this image; the donor (projects/libreac/fuzz_knock/proofs/lib/AU/YD3b.v:30-31) built its copy from a working branch
    (a build-only input). *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3b.v at 88154566652a (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build and its proofs' unfolds of YImgTop.IMG_TOP (in 9 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3b.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build and its proofs' unfolds of YImgTop.IMG_TOP (in 9 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -65,7 +71,7 @@ Local Open Scope Z_scope.
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
 Section kd.
-(* The layout step, as S3 states it (YD3c.v:98-102, amendment 8): the first Put's growth is the placeholder relation
+(* The layout step, as S3 states it (YD3c.v:103-107, amendment 8): the first Put's growth is the placeholder relation
    layout_grow_kd, swapped by name when the owner fixes the signature. Satisfiable: fun _ _ => True. *)
 Variable layout_grow_kd : alayout -> alayout -> Prop.
 
@@ -140,11 +146,11 @@ Definition alloc_post (W : world tfibsegs) (ly : alayout) (S : astate) (regs : b
    the stack band of 16 + BIC_STK bytes in high memory (kHighMemBeg <= ly_stk_lo ly: no layout_ok here, since lo_app
    fails while ly_SB ly = 0; it keeps the band, the idx cell and the store cells apart).
    Discharge at Put's call site (Store passes them on): F + cnt <= 2 ^ 20 (the run stays in block 0) is a Theorem Labs lane's
-   depot_alloc_one_block (lib/B/YD3i.v:289, a Theorem Labs lane's twin of lib/A/AD3i.v:281), from WireSyms B,
+   depot_alloc_one_block (lib/B/YD3i.v:330, a Theorem Labs lane's twin of lib/A/AD3i.v:322), from WireSyms B,
    Wf (as_universe B) S, In tr (as_universe B) and F <= 32 + depot_frames S, with cnt = length tr + 1;
    0 <= ly_SB ly < 2^64 is 0 while the store block is unmapped
    (a Theorem Labs lane's encoding) and, once mapped, knock-branch lo_app gives in_app (ly_SB ly) kStoreBlockSize, so
-   4096 <= ly_SB ly < ASAN_CEIL; the first-use premises Create shares are cited in AD3c.v's header (S3, e0c0148e076);
+   4096 <= ly_SB ly < ASAN_CEIL; the first-use premises Create shares are cited in AD3c.v's header (S3);
    ly_stk_hi ly <= kHighMemEnd, which amendment 8 adds to Create's pre, was already a premise here. *)
 Definition tfib_alloc_spec : Prop :=
   forall (W : world tfibsegs) (ly : alayout) (S : astate) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model)
@@ -175,7 +181,7 @@ End g.
 
 (* ===================== The proof of tfib_alloc_ok =====================
    The walk framework of YFem (the mapped-case depot proof this branch joins): the symbolic runner over the fetch table
-   tfibtbl_rtB (YB1q.v:19, which covers Store + Alloc 0x6e8f4 for 150 insns and Create 0x6f400), seeds built with
+   tfibtbl_rtB (YB1q.v:20, which covers Store + Alloc 0x6e8f4 for 150 insns and Create 0x6f400), seeds built with
    entry_st_ok_full, register pins between runs, and SRr_ret_at at the return. The statement above is closed before
    these imports, so they cannot change how its names resolve; the theorem is restated over the same Section
    variables and hypotheses in the same order (its closed type is unchanged). *)
@@ -560,6 +566,8 @@ Ltac mrel_step HIold HInew :=
     clear HF0 HG0 HIold; try clear mso; try rename msn into ms
   end.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma mapped_arm : ly_SB ly <> 0 -> SRr tfibsegs W (mkCfg ms0 md) (alloc_post layout_grow_kd B W ly S regs mem md F cnt idxp alloc).
 Proof.
 intros HM0. pose proof Hwx_tfa as HWX. pose proof (seedM HM0) as HS. pose proof MREL_mem as HI0.

@@ -7,17 +7,19 @@
    at the format family FR_cmd, the window CMD_SNP_K, the stack-protector cells 0xa6bf8 / 0x604158, the image range
    0x10000 .. 0x606000 and the read-only words CMD_SNP_CR), for a destination inside a side-stack frame the walk's
    journal holds. The post is FP-existential: the step is PaFx.v's srr_art_postF_of_pf (the shared post as
-   art_postF) and aj_art_own_atF (the journal step), as a Theorem Labs lane's PASS4-REFIT.md section E gives it; the walk continues
+   art_postF) and aj_art_own_atF (the journal step), as a Theorem Labs lane's working note, not in this delivery, section E gives it; the walk continues
    with PaFx.v's srr_after_artF at the FP state fx1 the call returns.
    The contract's premises are discharged here from the caller's facts: ecall_pre and the window from the journal,
-   the read-only view rt_rom_view (a Theorem Labs lane 0934cb146c3's contract form) by a Theorem Labs lane's CmdRecImg.cmd_consts_view_snp, the guard words by
+   the read-only view rt_rom_view (a Theorem Labs lane's contract form) by a Theorem Labs lane's CmdRecImg.cmd_consts_view_snp, the guard words by
    CmdRecCells.cmd_rec_cells, va_words with no stack words, the disjointness of the read-only words, the guard cells,
    the window and the destination (the image lies below the fake stack, the fake stack below the machine stack),
    dest_ok / shadow_hull_vis from the frame (AR's frame law), the band premise `amem_range d (sn_len (n - 1) T + 8)`
-   of the shared contract at a Theorem Labs lane fc8bcbd8b42 (a Theorem Labs lane's final snprintf `+ 8`: the destination's 8 bytes past its
-   written part lie in the same class-7 fake frame, a Theorem Labs lane's PASS4-REFIT.md E.0, the frame's room PaLibH.v's
+   of the shared contract at a Theorem Labs lane (a Theorem Labs lane's final snprintf `+ 8`: the destination's 8 bytes past its
+   written part lie in the same class-7 fake frame, a Theorem Labs lane's working note, not in this delivery, E.0, the frame's room PaLibH.v's
    amem_range_sub_app), and dest_off_globals by a Theorem Labs lane's lib/B/Rt/RtPFDog.v pa_dest_off_globals_frame (the image hull
    below the fake stack, the frame's place in it: pa_frame_above_img), over this walk's image instance. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -34,12 +36,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YG05 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFShared RtPFCmd RtPFSx RtPFDog.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFShared B.Rt.RtPFCmd A.Rt.RtPFSx B.Rt.RtPFDog.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts PaFx.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

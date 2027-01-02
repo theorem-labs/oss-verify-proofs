@@ -1,8 +1,9 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YN0i_cf YN10_cf YN23_cf YN0x_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN0i_cf YN10_cf YN23_cf YN0x_cf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable.Q Require Import YW06_cf YW0a_cf YY00_cf YY02_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM06_cf YO0d_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM06_cf YO0d_cf.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Theorem realloc_fb_gen : OBL_fb_gen.
 Proof using.

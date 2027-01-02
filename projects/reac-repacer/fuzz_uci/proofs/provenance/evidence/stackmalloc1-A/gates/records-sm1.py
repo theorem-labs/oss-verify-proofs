@@ -87,7 +87,7 @@ with open(f'{out}/byvalue.txt', 'w') as fh:
 shutil.copy(f'{g}/decval.tsv', f'{out}/byvalue-rows.tsv')
 shutil.copy(f'{g}/decval-review.tsv', f'{out}/byvalue-review.tsv')
 with open(f'{out}/settings-count.txt', 'w') as fh:
-    for tag, p in (('the three files', 'v10-uciA.out'), ("fuzz_grant's released counterparts (recipes 4f87de75d67)", 'v10-grant-counterparts.out'),
+    for tag, p in (('the three files', 'v10-uciA.out'), ("fuzz_grant's released counterparts (recipes internal)", 'v10-grant-counterparts.out'),
                    ('control: a second global Zify flag line planted in AF0s.v', 'v10-plant.out')):
         section(fh, tag, keep(f'{g}/{p}', lambda l: l.startswith(('SUMMARY', 'TOOL', 'read ', '   :', 'rc='))))
 with open(f'{out}/yh03check.txt', 'w') as fh:
@@ -124,8 +124,8 @@ if palog != '-':
 if fitlog != '-':
     src, body = scratch(fitlog, fitsrc, 'ZSm1Fit')
     open(f'{out}/consumer-fit.txt', 'w').write(
-        '# The consumer\'s hypothesis closed by exact, on a scratch merge (never pushed) of the consumer\'s commit 9ee6811b6c95\n'
-        '# (lib/A/UciClose.v:143 H_RT_STACK_MALLOC1, bindings segs := ucisegs0, B := AD2l.UciB) with this branch at 8d60aff2fa87:\n'
+        '# The consumer\'s hypothesis closed by exact, on a scratch merge (never pushed) of the consumer\'s commit internal\n'
+        '# (lib/A/UciClose.v:143 H_RT_STACK_MALLOC1, bindings segs := ucisegs0, B := AD2l.UciB) with this branch at internal:\n'
         '# the merge had no conflict; the scratch file lib/A/ZSm1Fit.v below states the hypothesis\'s type verbatim under\n'
         '# UciClose.v\'s two bindings and closes it by exact of stack_malloc1_contract. Built by `CB_COMPILE=<it> cb build`.\n'
         '## the scratch file\n' + src + '## its compile output (the build log\'s lines after it)\n' + body + '\n')

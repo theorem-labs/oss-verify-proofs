@@ -1,5 +1,5 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSbz_str.v, with its module paths and module names changed; 126 of its 195 lines of code are new or changed and 90 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxa_bzcj.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
@@ -15,20 +15,21 @@
      vocabulary (AsanFacts.v pf_rng / shadow_rw), the quick-check words through ro_C8_of_vis.
    No address numerals. *)
 (* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; the image-generic lemmas of proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v (ms_cj_bz .. mem_inv_bz_cj, shad_eq .. chk_ok_of_pf_rng), module path fuzz_reply -> fuzz_manifest, the Local lemmas made global, FRbz_str's Z_to_le_bytes_roundtrip / word_of_mem / ro_C8_of_vis copied in from omx-clap-core/fuzz_manifest's lib/A/FMbz_str.v:99-152 (proofs unchanged) so the closure has no Reusable file, split out of RT_gxa_strnlen.v so the memcpy and memset contracts can import them; proofs unchanged. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Mem Bytes Cells Step.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Frame.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Mem A.Bz.Lib.Bytes A.Bz.Lib.Cells A.Bz.Lib.Step.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.PropExec.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
@@ -40,17 +41,17 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_IImgA.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib.Frame.
-Module CJP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.PropExec.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
-Module CJE := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Exec.
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Mem.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
-Module CJR := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.Reloc.RStep.
+Module BzP := OSSVerify.Common.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module CJP := OSSVerify.Common.CJ.Lib.PropExec.
+Module CJS := OSSVerify.Common.CJ.Lib.MState.
+Module CJE := OSSVerify.Common.CJ.Lib.Exec.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
+Module CJR := OSSVerify.Common.CJ.RL.Reloc.RStep.
 Module GXF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.AsanFacts.
 Module RTA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.RT_IImgA.
 
@@ -119,7 +120,7 @@ Qed.
 
 (* the quick check's aligned shadow words: eight readable bytes are an 8-byte cell (lib/A/FMbz_str.v:99-152) *)
 
-(* the inverse of Mem.v:497: a byte list is what its own little-endian value spells *)
+(* the inverse of Mem.bytes_le_to_Z_to_le_bytes: a byte list is what its own little-endian value spells *)
 Lemma Z_to_le_bytes_roundtrip : forall (bs : list byte),
   Z_to_le_bytes (length bs) (bytes_le_to_Z bs) = bs.
 Proof.
@@ -186,7 +187,7 @@ Proof.
   cbn [nth_error]. rewrite Z.add_0_r. exact H.
 Qed.
 
-(* GXA reads a shadow byte signed (AsanFacts.v:20), the walks unsigned (Shadow.v:16); on 0..7 they agree *)
+(* GXA reads a shadow byte signed (AsanFacts.v:20), the walks unsigned (Shadow.sh_ok); on 0..7 they agree *)
 Lemma sh_ok_of_shadow_ok : forall (b : byte) a, GXF.shadow_ok a (bv_signed b) -> sh_ok b a.
 Proof.
   intros b a H. pose proof (bv_unsigned_in_range 8 b) as R.

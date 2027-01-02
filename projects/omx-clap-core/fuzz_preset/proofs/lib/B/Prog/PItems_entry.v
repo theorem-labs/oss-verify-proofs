@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: parse_items image B', segment ENTRY + EPILOGUE, rebound to the batch kit 240b06ed4fd4
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: renamed a goal to f_arm, with its selector. *)
+(* Theorem Labs, 2026-10: parse_items image B', segment ENTRY + EPILOGUE, rebound to the batch kit
    (PRH_FnParse.v ed236011cf99:360-466, tparse_items_specX d CTX CTX0 CW): no DW, the cursor set CW with its two entry
    premises prh_cw_entry / wild_room (pi_ent's last two conjuncts), the post at fpostWFbm (wbudget CW 0). The journal at
    the entry is the EMPTY-budget one from S (ajournal_x = ajournal_xw .. []), so the head's spec gets WS0 = [] and
@@ -16,6 +18,8 @@
    rule 24: no function proved
    proves no function (kind: segment lemma of an existing walk; the top theorem that proves parse_items is not
    this file's) *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; three commands that only
+   wrote text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -504,12 +508,12 @@ split.
     pose proof (Hvapart (A_OBJ 12) ltac:(right; reflexivity)) as Dv12.
     pose proof (Hspapart (A_OBJ 0) ltac:(left; reflexivity)) as Ds0.
     pose proof (Hspapart (A_OBJ 12) ltac:(right; reflexivity)) as Ds12.
-    repeat split; lia.
+    repeat split; (clear - Ds0 Ds12 Hsq Hvsp HgcD Hsplo Hgot HIMG Dv0 Hcell Dv12 Hqv; lia).
   + split; [|split; [exact I | exact I]].
     cbn [f_atoms atoms_ok pie_facts]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp, E10, E11, E12, E32, E33, E34, E35, !unsigned_lit_small by (unfold SHADOW_OFF; try lia; destruct o; lia).
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite !Z.pow_0_r, !Z.mod_1_r.
-    unfold SHADOW_OFF. repeat split; try lia; destruct o; cbn; lia.
+    unfold SHADOW_OFF. repeat split; try lia; destruct o; cbn; (clear; lia).
 - unfold sh_ok, pie_SH. constructor; [|constructor; [|constructor]].
   + apply (shent_ok_of_range SEGS (w_H W) mem E pie_Bx2 10 q 24 q 0 24 Hqra HBx);
     [ rewrite (U_atom E 10 q E10) by lia; reflexivity | lia | lia |].
@@ -1020,7 +1024,7 @@ assert (RWv : rd_rw SEGS (rdW W (ms_mem ms')) v 56)
 (* the node's bytes past the type word are kept, so they are still zero *)
 assert (KV : forall x, v + 4 <= x < v + 56 -> aview SEGS (w_H W) (ms_mem ms') x = aview SEGS (w_H W) mem x).
 { intros x Hx. apply KEPT; [lia|]. unfold pie_wset.
-  intros [Hf | [Hf | [Hf | Hf]]]; first [lia | destruct Hqv as [Hqv' | Hqv']; lia]. }
+  intros [Hf | [Hf | [Hf | Hf]]]; first [(clear - Hvsp Hx Hf Hqv; lia) | destruct Hqv as [Hqv' | Hqv']; lia]. }
 assert (Z8 : forall off, 8 <= off -> off + 8 <= 56 -> rd_u64 SEGS (rdW W (ms_mem ms')) (v + off) 0).
 { intros off H1 H2. destruct (pie_zero_u64 _ v off HZ ltac:(lia) H2) as [Hr Hvm]. split; [exact Hr|].
   apply (pi_val_kept (L := Lb) (PI := PIb) (w_H W) mem (ms_mem ms')); [|exact Hvm].
@@ -1083,7 +1087,7 @@ apply (tpiP_Q_of_R (ok := []) (res := None) (tr := []) (okr := []) (D := []) (La
 refine {| tpiP_run := ?[frun]; tpiP_ledger := ?[fled]; tpiP_room := ?[froom]; tpiP_hull := ?[fhull];
   tpiP_live := ?[flive]; tpiP_pos := ?[fpos]; tpiP_outcome := ?[fout]; tpiP_injected := ?[finj];
   tpiP_ledger_move := ?[fmove]; tpiP_blocks_move := ?[fblk]; tpiP_bytes := ?[fbytes]; tpiP_lsum := ?[flsum];
-  tpiP_arm := ?[farm] |}.
+  tpiP_arm := ?[f_arm] |}.
 [frun]: { rewrite Hd; unfold PjGrammar.jr_items, PjGrammar.jr_cont; reflexivity. }
 [fled]: { eapply pie_ledger_kept; [exact HLED | |].
   - intros a Ha. pose proof (pie_img_below a (pst_in_img_B a Ha)) as Hlo. apply KEPT; [unfold kLowMemEnd in Hlo; lia|].
@@ -1116,7 +1120,7 @@ refine {| tpiP_run := ?[frun]; tpiP_ledger := ?[fled]; tpiP_room := ?[froom]; tp
   split; [apply Permutation_refl|]. cbn [hpeakR]. lia. }
 [fbytes]: { unfold prh_held; cbn [PjGrammar.held PjGrammar.calls]; lia. }
 [flsum]: { reflexivity. }
-[farm]: {
+[f_arm]: {
   apply tpiP_ANone_of_R.
   refine {| tpiPn_ret := ?[nret]; tpiPn_freeord := ?[nfo]; tpiPn_in_after := ?[nin]; tpiPn_fd := ?[nfd] |}.
   [nret]: { exact H10''. }
@@ -1480,10 +1484,11 @@ assert (RWv : rd_rw SEGS (rdW W (ms_mem ms')) v 56)
   by (intros x Hx; apply (writable_at_grows SEGS _ _ x HGR); apply Hvrw; exact Hx).
 (* what the prologue did not write *)
 assert (NWlow : forall a, 0 <= a < YM05.alloc_ceiling -> ~ (v <= a < v + 56) -> ~ pie_wset regs q v a).
-{ intros a Ha Hv. unfold pie_wset. intros [Hf | [Hf | [Hf | Hf]]]; lia. }
+{ intros a Ha Hv. unfold pie_wset. intros [Hf | [Hf | [Hf | Hf]]]; (clear - HSTK F1 Ha Hf Hq0 Hv; lia). }
 assert (NWsh : forall a, SHADOW_OFF <= a < kHighMemBeg -> ~ pie_wset regs q v a).
 { intros a Ha. unfold pie_wset.
-  intros [Hf | [Hf | [Hf | Hf]]]; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, SHADOW_OFF in *; lia. }
+  intros [Hf | [Hf | [Hf | Hf]]]; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, SHADOW_OFF in *;
+  (clear - CR HSTK F1 Ha Hf Hq0 Hvam; lia). }
 assert (KT : forall a, text <= a < text + len -> aview SEGS (w_H W) (ms_mem ms') a = aview SEGS (w_H W) mem a).
 { intros a Ha. apply KEPT; [lia|]. apply NWlow; [lia|]. destruct Htv; lia. }
 assert (KSH : forall a, 0 <= a < 2 ^ 47 ->
@@ -1491,7 +1496,7 @@ assert (KSH : forall a, 0 <= a < 2 ^ 47 ->
 { intros a Ha. unfold shadow_of_addr. apply KEPT; [unfold SHADOW_OFF; lia|]. apply NWsh. unfold SHADOW_OFF, kHighMemBeg; lia. }
 assert (KV : forall x, v + 4 <= x < v + 56 -> aview SEGS (w_H W) (ms_mem ms') x = aview SEGS (w_H W) mem x).
 { intros x Hx. apply KEPT; [lia|]. unfold pie_wset.
-  intros [Hf | [Hf | [Hf | Hf]]]; first [lia | destruct Hqv as [Hqv' | Hqv']; lia]. }
+  intros [Hf | [Hf | [Hf | Hf]]]; first [(clear - Hvsp Hx Hf Hqv; lia) | destruct Hqv as [Hqv' | Hqv']; lia]. }
 assert (Z8 : forall off, 8 <= off -> off + 8 <= 56 -> rd_u64 SEGS (rdW W (ms_mem ms')) (v + off) 0).
 { intros off H1 H2. destruct (pie_zero_u64 _ v off HZ ltac:(lia) H2) as [Hr Hvm]. split; [exact Hr|].
   apply (pi_val_kept (L := Lb) (PI := PIb) (w_H W) mem (ms_mem ms')); [|exact Hvm].
@@ -1702,7 +1707,7 @@ assert (FR2 : pi_frame regs regs2 W mem W2 mem2 e q v).
 { apply (pie_frame_win regs (ms_regs ms') regs2 W mem W W2 (ms_mem ms') mem2 e q v FRc Usp2
     ltac:(rewrite S3; reflexivity) ltac:(rewrite S4; reflexivity) Hsq).
   intros a Ha Hn. apply HX; [rewrite Usp in Ha; unfold PI_FRAME in *; lia|].
-  intros (r & Hr & Hrr). destruct Hr as [<- | []]. cbn [fst snd] in Hrr. lia. }
+  intros (r & Hr & Hrr). destruct Hr as [<- | []]. cbn [fst snd] in Hrr. clear - Hn Hrr; lia. }
 (* PItems_head.v's segment, at the entry's empty budget WS0 = [], its journal at wle' *)
 apply (HEAD fx fx ly S Hp W mem md ch CTX regs e q v o text len tb p Lam peak cnt fail ran most own kr ly2 S2 Hp2 W2 mem2
   md2 (k' + k1) regs2 []
@@ -1738,11 +1743,11 @@ split.
   destruct o; reflexivity. }
 pose proof Eroom as (RL1 & RL2 & RL3).
 split; [exact (Hrk RL1)|]. split; [exact RL2|].
-(* The batch kit's tip 03fcabb582d0: rd_room's live conjunct is prh_live_evs over the live list, and skip_ws keeps the state *)
+(* The batch kit's tip: rd_room's live conjunct is prh_live_evs over the live list, and skip_ws keeps the state *)
 first [rewrite HSeq; exact RL3 | rewrite <- HSeq; exact RL3].
 Qed.
 
-(* THE ENTRY OF parse_items, image B': the kit's tparse_items_specX d CTX CTX0 CW (the batch kit 240b06ed4fd4), from the entry
+(* THE ENTRY OF parse_items, image B': the kit's tparse_items_specX d CTX CTX0 CW (the batch kit), from the entry
    block (pie_core), the depth refusal (pie_refuse, closed) and the skip_ws call (pie_call: skip_ws_mn.v's skip_ws_holds,
    then PItems_head.v's segment), the post at the budget wbudget CW 0. The text's hull budget (Hhull) is threaded to the
    walk as pi_ent's last conjunct. Instance fact taken: 8 <= cf_head (the harness head covers a head word; alloc.c's
@@ -1779,6 +1784,3 @@ End call.
 End core.
 
 Check pi_entry_holds.
-Print Assumptions pi_entry_holds.
-Print Assumptions pi_epi_holds.
-Print Assumptions pi_post_stable.

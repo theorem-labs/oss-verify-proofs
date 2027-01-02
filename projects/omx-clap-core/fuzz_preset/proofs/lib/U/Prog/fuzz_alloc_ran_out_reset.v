@@ -6,6 +6,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_reject_clean_starved.v, with its module names and numbers changed; 714 of its 791 lines of code are new or changed and 998 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_as_written.v, with its module paths and module names changed; 295 of its 339 lines of code are new or changed and 747 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/CF/fuzz_free.v; 15 of its 28 lines of code are new or changed and 326 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Tac Bytes Step ZBridge.
@@ -14,7 +16,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import fuzz_a
 Import ListNotations.
 Open Scope Z_scope.
 
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Step.mem_after_store_opt ::= idtac.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store_opt ::= idtac.
 
 Lemma wfin : forall m o bs, 0 <= o -> o + Z.of_nat (length bs) <= 2^64 ->
   bytes_at rsegs (write_to_mem m (wa o) bs) o bs /\

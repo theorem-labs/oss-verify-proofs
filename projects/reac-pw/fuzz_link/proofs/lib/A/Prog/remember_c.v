@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* remember (reac_served_mark.c:38-47) on image A (fuzz_link.asan 0x89db4, 288 bytes; listing
    (internal path) (internal record, sha256 e02062b286f1)): keep the name of an interface this
    run marked, once, at most 32 of them. a0 = m (the struct reac_served_marks block), a1 = ifname. The plain contract
@@ -24,7 +28,7 @@
      +0xc8  sw a3, 0(s0)                                         (m->n := n + 1, BEFORE the slot is written)
      +0xcc  a3 := ifname;  +0xd0..+0xf0 restore, pop (sp back to the entry sp)
      +0xf4  j wrapper_snprintf (0x43088)                         (TAIL call: snprintf(slot, 16, "%s", ifname))
-   That is link_spec's `remember` (link_spec.v:411-413): a hit leaves the list alone; a miss with fewer than
+   That is link_spec's `remember` (link_spec.v:413-415): a hit leaves the list alone; a miss with fewer than
    MARKS_MAX = 32 names appends `firstn 15 nm` (snprintf stores 15 bytes and a NUL into the 16-byte slot).
 
    Which instruction needs which premise:
@@ -52,10 +56,10 @@
      `asnprintf_link_realizes`) asks of d = a0 + 4 + 16 n and w <= 16: the
      bytes writable and outside the window (the write set's `ajw`, `amarks_at`'s writability and
      `apart_frame`), in memory, addressable with the hull visible (`amarks_blk_ok`), not the runtime's
-     (`~ aowned`), placed by `link_snp_place d w` (LinkSnpDef.v:179-180:
+     (`~ aowned`), placed by `link_snp_place d w` (LinkSnpDef.v:181-182:
      above the image, the span between the stack-guard .got word and the guard, or the low arm
      `d + w <= IMG_LO`) and apart from the runtime cells `link_snp_rt_cells` (all inside the image [0x10000,
-     0x654000); `link_snp_rt_cells_of_off`, LinkSnpDef.v:283).
+     0x654000); `link_snp_rt_cells_of_off`, LinkSnpDef.v:292).
      `amarks_ledger bl a0` gives the last three: `In (a0, MK_SIZE) bl` over the block list `aleaf_fx` hands the
      Pre (AR's block law then gives `~ aowned`), and `YCbq.off_img a0 MK_SIZE` (the block below the image's
      first page or above its top). The second is stated because no other premise places the block, and it is
@@ -96,8 +100,8 @@
    Released proofs (rule 24): none of remember (link-a/index/SUMMARY.md (internal record, sha256 58ab2c29f038)).
    THE FLOATING-POINT STATE is `aleaf_fx`'s. Entry: the shape takes `YK0o.frm_zero (fp_csr fx)`, which the
    released snprintf contract asks (boxreg A/Rt/SnprintfDef.v, its last premise) and the plain mark_quietly
-   states (lib/Prog/mark_quietly_c.v:151); it holds at every call site, because the start-up fcsr is 0
-   (`fp_frm_zero_fx0`, Reusable/YK0o.v:15) and none of the 36 listings of link's own functions holds an f* or
+   states (lib/Prog/mark_quietly_c.v:152); it holds at every call site, because the start-up fcsr is 0
+   (`fp_frm_zero_fx0`, common/Reusable/YK0o.v) and none of the 36 listings of link's own functions holds an f* or
    csr* instruction (checked over link-a/listings/*.fuzz_link.asan.s (36 internal records, the sha256 of each in the
    records MANIFEST)). Exit: `apostF` returns at some fx' with `BoxBase.fxr fx fx'` (every f register but f10 kept, the
    fcsr kept or its rounding mode 0), which is what the snprintf tail call leaves (the printf family's shared post).

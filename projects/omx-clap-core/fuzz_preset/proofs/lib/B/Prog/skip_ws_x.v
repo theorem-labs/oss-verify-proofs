@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: skip_ws of fuzz_preset's asan-ubsan image (B' = the #102 pin d663f82d7f48, unstripped twin c90d4fa54d43; skip_ws at 0x86948) in the running-journal program-walk form of cgif's tlzw_specX (YCbh.v), over YCbqG's ajournal_x; functional result by lib/Spec/PjGrammar.v's skip.
-   RELOCATED from the old-pin walk (B = f8f98a95bc52, twin 3b5e1a099b53; origin/cold/h-verbs-1-skip-union ad1c5072e3e7, blob c677369102a2) by alreloc c4338d099cfb8025: the four address remarks below and the comments; the walk itself names the listing (PAImg_leaves / Listing_leaves, the #102 leaf listing) and no address. One statement change, no new walk: the q-off-image premise states image B's bounds (off_img_at IMG_LO_B IMG_TOP_B, YImgTop's per-image names; the old form off_img named image A's bounds, which differ from B's on the #102 pins). *)
+   RELOCATED from the old-pin walk (B = f8f98a95bc52, twin 3b5e1a099b53;, blob c677369102a2) by alreloc c4338d099cfb8025: the four address remarks below and the comments; the walk itself names the listing (PAImg_leaves / Listing_leaves, the #102 leaf listing) and no address. One statement change, no new walk: the q-off-image premise states image B's bounds (off_img_at IMG_LO_B IMG_TOP_B, YImgTop's per-image names; the old form off_img named image A's bounds, which differ from B's on the #102 pins). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
 (* Caller-facing premises: every premise of tskip_ws_leafX follows from those of the tskip_ws_specX (lib/A/PRH_FnReader.v: fpre, pj_in_okR, fwin, spZ regs <= q, q + 24 <= spZ regs + e, range_addressable q 24, src_rd) with the journal at (STK_skip_ws + e) (spZ regs + e); q is pj_parse's struct pj_in on the real stack (B' 0x86340 `addi a0, sp, 8`), inside that window at all six B' call sites. TL is PALibCore: PALib's A_OBJ 1 field is false at the per-function listing PI_skip_ws. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -26,6 +29,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition SKIP_WS_TSTK : Z := 16.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
@@ -176,7 +181,7 @@ Qed.
 Lemma skw_mask_U : forall E c, ew E 32 = Z_to_bv 64 c -> 0 <= c <= 32 ->
 U E (SAlu ALU_AND (SAlu ALU_SRL (SLit SKW_MASK) (SOff 32 0)) (SLit 1)) = if PjGrammar.ws c then 1 else 0.
 Proof.
-intros E c H Hc. rewrite !U_SAlu, (U_atom E 32 c H) by lia. rewrite !U_lit by (unfold SKW_MASK; lia).
+intros E c H Hc. rewrite !U_SAlu, (U_atom E 32 c H) by lia. rewrite !U_lit by (unfold SKW_MASK; (clear; lia)).
 clear H. revert Hc. generalize c. intros x Hx.
 assert (A : forallb (fun y => Z.eqb (zcanon (zalu_raw 63 64 ALU_AND (zcanon (zalu_raw 63 64 ALU_SRL SKW_MASK y)) 1))
 (if (y =? 32) || (y =? 9) || (y =? 10) || (y =? 13) then 1 else 0)) (map Z.of_nat (seq 0 33)) = true)
@@ -487,7 +492,7 @@ rewrite Z.add_0_r in VQ.
 pmkst HS.
 eapply SRr_mono.
 { eapply (IH W _ _ _ STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc k q text len (P + 1) txt);
-[ lia | lia | exact HJ
+[ (clear - Hn; lia) | (clear - HP Hc; lia) | exact HJ
 | cbn [ms_regs]; rewrite R1, E1; exact Hra
 | cbn [ms_regs]; rewrite R10, E10; reflexivity
 | cbn [ms_regs]; rewrite R11, U15; reflexivity
@@ -505,12 +510,14 @@ eapply SRr_mono.
 | exact Hq4 | exact Hq8 | exact Hqam
 | intros x Hx; split; [exact (proj1 (Hqw x Hx)) | apply GALL; exact (proj2 (Hqw x Hx))]
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Hqra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Hq4 Hqend Hx Hqam; lia)
 | exact VQ | exact Ht4 | exact Htam
-| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL; lia
+| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL; (clear - Ht4 Hlen Hend Hx Hdqt; lia)
 | exact Hlen
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Htra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Ht4 Hend Hx Hqam; lia)
 | exact Hdqt
 | cbn [ms_regs]; rewrite SP4; exact Hdsq
 | cbn [ms_regs]; rewrite SP4; exact Hdst ]. }
@@ -665,7 +672,7 @@ rewrite Z.add_0_r in VQ.
 pmkst HS.
 eapply SRr_mono.
 { eapply (skw_loop (Z.to_nat (text + len - p)) W _ _ _ STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc k q text len p txt);
-[ lia | lia | exact HJ
+[ (clear - Hpe; lia) | (clear - Hpr Hpe; lia) | exact HJ
 | cbn [ms_regs]; rewrite R1, E1; exact Hra
 | cbn [ms_regs]; rewrite R10, E10; reflexivity
 | cbn [ms_regs]; rewrite R11, E33; reflexivity
@@ -676,22 +683,25 @@ eapply SRr_mono.
 | cbn [ms_regs]; rewrite R16; reflexivity
 | cbn [ms_regs]; rewrite R17; reflexivity
 | cbn [ms_regs]; rewrite R5; reflexivity
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs ms_mem]; rewrite SP1, R1, E1; replace (spZ regs - 16 + 8) with (spZ regs + -8) by lia; exact VS
+| cbn [ms_regs]; rewrite SP1; (clear - Hal; lia)
+| cbn [ms_regs]; rewrite SP1; (clear - Hstk1 C1 Hceil Hslo; lia)
+| cbn [ms_regs]; rewrite SP1; (clear - Hstk2 Hshi H47; lia)
+| cbn [ms_regs ms_mem]; rewrite SP1, R1, E1; replace (spZ regs - 16 + 8) with (spZ regs + -8) by (clear; lia); exact VS
 | exact Hq4 | exact Hq8 | exact Hqam
 | intros x Hx; split; [exact (proj1 (Hqw x Hx)) | apply GALL; exact (proj2 (Hqw x Hx))]
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Hqra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Hq4 Hqend Hx Hstk1 Hqam C1 Hceil Hslo; lia)
 | exact VQ | exact Ht4 | exact Htam
-| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL; lia
+| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL;
+(clear - Ht4 Hlen Hend Hx Hdqt Hdst; lia)
 | exact Hlen
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Htra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Ht4 Hend Hx Hstk1 Hqam C1 Hceil Hslo; lia)
 | exact Hdqt
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs]; rewrite SP1; lia ]. }
+| cbn [ms_regs]; rewrite SP1; (clear - Hdsq; lia)
+| cbn [ms_regs]; rewrite SP1; (clear - Hdst; lia) ]. }
 cbv beta. intros W5 c5 _ (-> & regs5 & mem5 & md5 & -> & HJ5 & HK5 & Hsp5 & Hkp5 & V5).
 split; [reflexivity|]. exists regs5, mem5, md5.
 split; [cbn [ms_regs]; rewrite R1, E1; reflexivity|].

@@ -2,8 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFf2.v, with its module paths changed. *)
-(* Modified by Theorem Labs, 2026-10: the kit's EV_MAX = 11776 (5e580eb5ab5) bounds a class region's mapped user part by kFreeArrayOffset (YG0s cfacts, YG07 prim_chunk_off), not 2 ^ 31; nb_geom, batch_geom and ext_zone state kFreeArrayOffset, and the proofs unfold it where lia needs its value. *)
+(* Modified by Theorem Labs, 2026-10: the kit's EV_MAX = 11776 bounds a class region's mapped user part by kFreeArrayOffset (YG0s cfacts, YG07 prim_chunk_off), not 2 ^ 31; nb_geom, batch_geom and ext_zone state kFreeArrayOffset, and the proofs unfold it where lia needs its value. *)
 (* Modified by Theorem Labs, 2026-10: the depot length bound is 20480 from depot_inv_cap (the depot need not lie inside the universe). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -18,6 +21,8 @@ Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (pro
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition batch_own_cells (b2 : batch) (nx : aexp) : list acell :=
 c8 (batch_exp b2) nx :: z8 (aoff (batch_exp b2) 8) (b_bytes b2) :: z8 (aoff (batch_exp b2) 16) (Z.of_nat (length (b_items b2)))
 :: map (fun iv => c8 (aoff (batch_exp b2) (24 + 8 * Z.of_nat (fst iv))) (sptr_exp (ck_hdr (snd iv)))) (combine (seq 0 (length (b_items b2))) (b_items b2)).

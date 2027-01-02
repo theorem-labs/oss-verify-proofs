@@ -1,7 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_turna: u_turn_a_ok : u_turn_a_stmt (lib/A/Prog/LLVMFuzzerTestOneInput_segs.v), the
    turn_a segment of image A's walk (+0xa4 .. +0xfc, the seven checks on f): the image-A twin of this unit's
-   lib/B/Prog/LLVMFuzzerTestOneInput_seg_turna.v (commit da4c55efd5b6), itself in the form of reac-repacer/fuzz_uci's
-   lib/A/Prog/LLVMFuzzerTestOneInput_seg_turnb.v and _seg_turnb_lib.v (commit 14922e68e3b0): a run of the Pa engine
+   lib/B/Prog/LLVMFuzzerTestOneInput_seg_turna.v, itself in the form of reac-repacer/fuzz_uci's
+   lib/A/Prog/LLVMFuzzerTestOneInput_seg_turnb.v and _seg_turnb_lib.v: a run of the Pa engine
    to a call, the callee's caller-journal contract (the record u_prem) at the call, the cut state rebuilt at the return
    address. Image A's offsets, its modules (lib/A, lib/Reusable) and its segment library (lib/A/Prog/WirePPa.v,
    WirePPaImg.v, WirePPaLib.v, PaJournal.v, LLVMFuzzerTestOneInput_seg_lib.v).
@@ -52,7 +55,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module PFWD := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_forward_cg.
 Module PRET := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_ret_cg.
 Module PDS := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.check_downstream_cg.

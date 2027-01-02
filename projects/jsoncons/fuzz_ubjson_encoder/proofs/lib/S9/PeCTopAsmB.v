@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,11 +8,11 @@ From Stdlib Require Import ZArith List Lia Bool.
 From stdpp.bitvector Require Import definitions.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec StoreOk ShapeAlg SpinAlg AsanAcct HeapIface HeapIfaceA IcptIfaceAB0 L5Defs L5Core L5DefsA XIcptAs0B0 L5CoreAS9 HeapIfaceAEx HeapIfaceAExI HeapIfaceAEr LibIface LibIfaceAB LibIfaceAE.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.StoreOk S8.ShapeAlg S8.SpinAlg S8.AsanAcct S8.HeapIface S8.HeapIfaceA S9.IcptIfaceAB0 S8.L5Defs S8.L5Core S8.L5DefsA S9.XIcptAs0B0 S9.asan.L5CoreAS9 S8.HeapIfaceAEx S8.HeapIfaceAExI S8.HeapIfaceAEr S8.LibIface S8.LibIfaceAB S8.LibIfaceAE.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import PmLayout PmLayoutA PnLayout PeLayoutA.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PmModel PmStatics PmStaticsA PmSpecs PmSpecsA PmSpecsAX PeSpecsAb PeSpecsAmc PeBImgGap.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PmModel S8.PmStatics S8.PmStaticsA S8.PmSpecs S9.PmSpecsA S9.PmSpecsAX S9.PeSpecsAb S8.PeSpecsAmc S9.PeBImgGap.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import PeCLayout PeCLayoutB.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PeCSink PeCModel PeCSpecs PeCStatics PeCSinkA PeCModelA PeCStaticsA PeCSpecsA PeCSpecsAb PeCTxtSpecsA PeCValSpecA PeCDtorSpecsA PeTopAL PeCTopB PeBCStr PeBCIss PeBCParse PeBEPusq PeBSinkPush PeBCBegArr PeBCBegObj PeBEncBgn PeBEncBgnL PeBEncDbl PeBEncEnd PeBCRdVal PeCEPushSpecsA PeBEPushF PeBEPusqF PeBEPush PeBOpnew PeBOpdel PeBLoc PeBSys PeBIosDtor PeBSrcDtor PeBResize PeBEncFlush PeSpecsBXJ PeBAnn PeBVecClear PeBConeMiu PeBCReset PeBCErr PeBCEnd PeBCRdCtor PeBCRtv PeBSlowMi PeBOpnewN PeBConeMi PeBConeMs PeBConeMsu PeBSlowMs PeBSlowMsu PeBSlowMiu PeBEncBool PeBCHarness PeBCRdKey PeBCGetLen PeBSnkDtor PeBSnkClr PeBSnkAnn PeBEstkDtor PeBEstkClr PeBEstkAnn PeBCSrcFill PeBCSrcPeek PeBCSrcIgn PeBCSrcRead PeBCRdSpan3 PeBCSrd5 PeBCResize PeBCSrcFillTb PeBPbIndSpec PeBPbInd PeBEncStr PeBCVal PeBCValR PeBB10 PeBVecDtor PeBEncNull PeBEncU64 PeBEncPutLen PeBEncI64 PeBEncKey PeCRdReadSpecZ PeBCRdRead.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S9.PeCSink S9.PeCModel S9.PeCSpecs S8.PeCStatics S9.PeCSinkA S9.PeCModelA S8.PeCStaticsA S9.PeCSpecsA S9.PeCSpecsAb S9.PeCTxtSpecsA S9.PeCValSpecA S9.PeCDtorSpecsA S9.PeTopAL S9.PeCTopB S9.PeBCStr S9.PeBCIss S9.PeBCParse S9.PeBEPusq S9.PeBSinkPush S9.PeBCBegArr S9.PeBCBegObj S9.PeBEncBgn S9.PeBEncBgnL S9.PeBEncDbl S9.PeBEncEnd S9.PeBCRdVal S9.PeCEPushSpecsA S9.PeBEPushF S9.PeBEPusqF S9.PeBEPush S9.PeBOpnew S9.PeBOpdel S9.PeBLoc S9.PeBSys S9.PeBIosDtor S9.PeBSrcDtor S9.PeBResize S9.PeBEncFlush S9.PeSpecsBXJ S9.PeBAnn S9.PeBVecClear S9.PeBConeMiu S9.PeBCReset S9.PeBCErr S9.PeBCEnd S9.PeBCRdCtor S9.PeBCRtv S9.PeBSlowMi S9.PeBOpnewN S9.PeBConeMi S9.PeBConeMs S9.PeBConeMsu S9.PeBSlowMs S9.PeBSlowMsu S9.PeBSlowMiu S9.PeBEncBool S9.PeBCHarness S9.PeBCRdKey S9.PeBCGetLen S9.PeBSnkDtor S9.PeBSnkClr S9.PeBSnkAnn S9.PeBEstkDtor S9.PeBEstkClr S9.PeBEstkAnn S9.PeBCSrcFill S9.PeBCSrcPeek S9.PeBCSrcIgn S9.PeBCSrcRead S9.PeBCRdSpan3 S9.PeBCSrd5 S9.PeBCResize S9.PeBCSrcFillTb S9.PeBPbIndSpec S9.PeBPbInd S9.PeBEncStr S9.PeBCVal S9.PeBCValR S9.PeBB10 S9.PeBVecDtor S9.PeBEncNull S9.PeBEncU64 S9.PeBEncPutLen S9.PeBEncI64 S9.PeBEncKey S9.PeCRdReadSpecZ S9.PeBCRdRead.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.Spec Require Import UbjRef.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9.Spec Require Import UbjRefFactsS9.
 Import ListNotations.

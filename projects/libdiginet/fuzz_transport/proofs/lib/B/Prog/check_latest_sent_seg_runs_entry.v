@@ -11,14 +11,14 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B Require TransportGB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import TWorldG.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import
   AsanKA AsanKAProof TWorldB check_state_wake_c check_latest_sent_seg_kit.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import
-  check_latest_sent_seg_model check_latest_sent_seg_runs.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import
+  A.Prog.check_latest_sent_seg_model B.Prog.check_latest_sent_seg_runs.
 Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
 (* The step tactics' hypothesis transport, extended with the facts this walk carries: cls_body, cls_wok,
-   addressable and mem_grows (image A's block, 91f8c40cf11 lib/A/Prog/check_latest_sent_seg_runs.v). Local, so a
+   addressable and mem_grows (image A's block, lib/A/Prog/check_latest_sent_seg_runs.v). Local, so a
    file that Requires this one keeps the library's own transport. *)
 Local Ltac footprint_after_store segs m a bs ::=
   repeat match goal with

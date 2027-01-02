@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the user-poisoned-heads form of the asan state (unpoison, ARU, ecall_preU and their U = []
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/UPoison.v (donor image sha256 c2c7559b29bd), with its module paths changed. *)
-   lemmas), taken by path from proofs/omx-clap-core/fuzz_state/lib/A/FSupoison.v:13-55, Section u only (a working branch
-   7c46ddd1720; itself from a Theorem Labs lane's FMupoison.v, a working branch 7ba11794c88, design/POISON.md), into the shared core,
+   lemmas), taken by path from proofs/omx-clap-core/fuzz_state/lib/A/FSupoison.v:13-55, Section u only (a working branch;
+   itself from a Theorem Labs lane's FMupoison.v, a working branch, design/POISON.md), into the shared core,
    module prefix only. The frame lemmas of FSupoison's Section l are not taken: the strcmp U form (AStrcmpDefU.v) needs only
    these definitions and the three _nil lemmas. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Reusable/UPoison.v, with its module paths changed; 329 of its 373 lines of code are new or changed and 4 lines of the source are left out. *)
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMupoison.v (a working branch 3e35620c52e); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan, symbol + offset; table pfinst/tool/tables/reply-A/FMupoison.table). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/UPoison.v (donor image sha256 c2c7559b29bd), with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMupoison.v (a working branch); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan, symbol + offset; table pfinst/tool/tables/reply-A/FMupoison.table). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,7 +22,7 @@ Local Open Scope Z_scope.
 (* User-poisoned granules inside live chunks (fuzz/alloc.c poisons a 16-byte head in each block it gets from
    malloc). The donor's AR fixes every chunk granule's shadow byte to the allocator's value; ARU is AR of the memory
    read with the user-poisoned shadow bytes as 0, plus where those ranges are and that their shadow bytes read 0xf7.
-   ARU with no range is AR (ARU_nil). Design: design/POISON.md of port-fm. *)
+   ARU with no range is AR (ARU_nil). Design: design/POISON.md of a Theorem Labs lane. *)
 Section u. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.
 Variable B : asyms.

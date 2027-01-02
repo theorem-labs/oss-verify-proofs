@@ -1,8 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormLocG.v (a working branch 30a1993588f, c5 + memnorm; file sha256 2c1064554072) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/MemnormLocG.v (a working branch, c5 + memnorm; file sha256 2c1064554072) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, callee add-ons): the image-free part of the location lemmas for the memnorm
-   keeps (brief CALLEE-BRIEF.md (sha256 473ea00fb987; internal record)).  rule 24: no function proved (kind: generic lemmas).
+   keeps (brief a working note, not in this delivery (sha256 473ea00fb987; internal record)).  rule 24: no function proved (kind: generic lemmas).
 
    Over any segment list [segs] (an instance takes its own: cgif_file tfibsegs / im_segs, preset its own), no image
    constant:

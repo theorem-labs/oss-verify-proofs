@@ -39,6 +39,3 @@ apply (text_buf_aproof SK AD2l.PcapB ameter_triv CTX LAWS (PcapB_palib LV HSEGS)
     eassumption.
 Qed.
 End inst.
-
-Print Assumptions text_buf_aproof.
-Print Assumptions text_buf_aproof_pcapb.

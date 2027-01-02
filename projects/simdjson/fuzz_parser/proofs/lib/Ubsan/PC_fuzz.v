@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -14,7 +15,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Malloc Require Import MallocBlock
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import RMallocRep RMallocTree RMalloc_iface ROpNew_iface ROpNew ROpNew_nt.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require RMalloc_ifaceP.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import Prelim Monad Stdio Malloc HarnessP ProgP SjStage1 SjS1Bytes.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import Plain.RunDraw.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import PC_kit PC_ukit PC_docdtor PC_impldtor PC_dtor PC_s12iface PC_pid PU_iface.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

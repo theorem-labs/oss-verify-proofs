@@ -1,0 +1,74 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State MemImageType.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Walk Arr Cells Frame Mem RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ShadowA LayoutA ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require BuildModeSuffixA BuildModeLoopStartA BuildModeMemoryA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require build_mode_siteSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A35_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells KitFacts.
+Import ListNotations.
+Local Open Scope Z_scope.
+Module Store := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.BuildModeMemoryA.
+Module Loop := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.BuildModeLoopStartA.
+Module Suffix := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf.BuildModeSuffixA.
+#[local] Abbreviation wz := (Z_to_bv 64).
+#[local] Abbreviation segs := psegsAS.
+Section Count.
+  Context {rc:runConstT}.
+  Variables (R:footprint) (Q:machine_state->Prop) (ctx:actxA) (a mode rw lo sp:Z)
+    (v:vmc) (payload:list byte) (m0:word->option byte) (F:bvmap 5 word) (fc:bv 32).
+  Variables x1 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31:word.
+  #[local] Abbreviation state := (Store.state a mode lo sp v payload m0).
+  #[local] Abbreviation ev m off r := (evtF segs R Q (MS r F (wz (AddrAS.f_build_mode+off)) fc None m (seg_rom segs))).
+  #[local] Abbreviation encode := (map (Z_to_bv 8)).
+  #[local] Abbreviation image_range := (rng R AddrAS.img_lo (AddrAS.img_hi-AddrAS.img_lo)).
+  Definition terminal m (n:Z) := forall u1 u5 u6 u8 u9 u10 u13 u14 u15 u16 u18 u19 u28 u29 u30 u31:word,ev m 0x29c (mkR u1 (wz sp) x3 x4 u5 u6 (wz n) u8 u9 u10 (wz mode) (wz rw) u13 u14 u15 u16 (wz SHB) u18 u19 x20 x21 x22 x23 x24 x25 x26 x27 u28 u29 u30 u31).
+
+  Hypotheses (L:Store.layout a mode lo sp v payload) (image:image_range)
+    (vr:rng R a VSIZE) (vs:rng R (shadow_of a) (Z.of_nat (nshz a VSIZE)))
+    (pr:rng R (mv_prog v) (mv_prog_len v)) (ps:rng R (shadow_of (mv_prog v)) (Z.of_nat (nshz (mv_prog v) (mv_prog_len v)))).
+  Hypotheses (ctx_ok:fpA ctx R) (globals:glob_shzSA m0)
+    (buffer_rng:rng R mode 16) (shadow_rng:rng R (shadow_of mode) 1)
+    (zero:bytes_at segs m0 (shadow_of mode) [Z_to_bv 8 0]).
+
+  Lemma run m b q pc pre rest :
+    0<=b<=1 -> b=Z.of_nat (length pre) -> 0<=q<=6 ->
+    state pc (encode pre++rest) m ->
+    (forall ex final trailing mx, build_mode_siteSU.bm_extrasU (mv_frame_end v) payload pc (Z.to_nat q)=(ex,final) ->
+       state final (encode (pre++ex)++trailing) mx -> terminal mx (Z.of_nat (length (pre++ex)))) ->
+    ev m (if b=?0 then 0x148 else 0x294) (Loop.initial x1 (wz sp) x3 x4 x7 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x29 x30 x31 mode rw a b q).
+  Proof.
+    intros bias idx amount active K.
+    pose proof (Store.memory _ _ _ _ _ _ _ _ _ _ active) as inv.
+    pose proof (Store.capacity _ _ _ _ _ _ _ _ _ _ active) as cap.
+    pose proof (Store.input_area _ _ _ _ _ _ L) as va.
+    pose proof (Store.buffer_area _ _ _ _ _ _ L) as ba.
+    assert (dest:0<=mode<2^47) by (unfold amem_rng,SHB,HIGHMEM_LO in ba;lia).
+    assert (vm:0<=a<2^47) by (unfold amem_rng,SHB,HIGHMEM_LO,VSIZE in va;lia).
+    assert (length_ok:0<=q<=6) by
+      (first [exact amount|pose proof (Z.mod_pos_bound q 7 ltac:(lia));lia]).
+    eapply Loop.choose;try eassumption.
+    - intros none u w. rewrite none in K.
+      specialize (K [] pc rest m eq_refl). rewrite app_nil_r in K. rewrite idx. apply (K active).
+    - intros positive u w. eapply Loop.prepare;try eassumption;try lia.
+      intros p t h.
+      remember (Z.to_nat q) as rounds eqn:round_count;destruct rounds as [|fuel];[lia|].
+      assert (fuel_size:Z.of_nat (S fuel)=q) by lia.
+      pose proof (Suffix.walk R Q ctx a mode rw lo sp (b+q) v payload m0 F fc x1 x3 x4
+        x20 x21 x22 x23 x24 x25 x26 x27 L image vr vs pr ps ctx_ok globals buffer_rng shadow_rng zero
+        fuel pre rest pc m (Suffix.Scratch p t h)) as walk.
+      cbv zeta in walk. specialize (walk ltac:(lia) ltac:(lia) ltac:(lia) active).
+      rewrite <-idx in walk. unfold Suffix.regs,Suffix.Extra.regs in walk. unfold Loop.ready.
+      replace (b+q-b) with q in walk by lia.
+      apply walk. intros ex final trailing mx temp result saved.
+      pose proof (Store.cursor _ _ _ _ _ _ _ _ _ _ active) as bound.
+      pose proof (SU_A35_proof.bm_extras35 (mv_frame_end v) payload pc (S fuel) (proj2 bound)) as shape.
+      rewrite result in shape. cbn [fst snd] in shape.
+      specialize (K ex final trailing mx result saved). unfold terminal in K.
+      rewrite length_app,Nat2Z.inj_add,<-idx in K. replace (Z.of_nat (length ex)) with q in K by lia.
+      destruct temp;apply K.
+  Qed.
+End Count.

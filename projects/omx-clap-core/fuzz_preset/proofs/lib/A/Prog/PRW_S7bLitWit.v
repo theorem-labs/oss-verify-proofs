@@ -1,17 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
 (* Theorem Labs, 2026-10: fuzz_preset image A' (#102 pin asan 1be0f53d, unstripped twin bff8519b), lane S7b (WalkS7bR,
    a Theorem Labs lane): the INSTANCE WITNESSES of the LITERAL image premises of the writer walks (unit ruling a Theorem Labs lane
    16:45Z: an image premise counts only beside a lemma closed by vm_compute at the real instance). Proves nothing about
    the program, and no walk Requires this file. The premises, each witnessed by ONE lemma stated as the premise's text
    at PA := PI_prog_A, B := AD2l.TfibB, for EVERY allocator relation ARx with AR_laws_x at TfibB:
-     pj_write HLIT      (PRW_pj_write.v:214-217)                                     : s7bl_pjw_hlit
-     put_string HLIT17  (PRW_put_string_base.v:943-946; the same text in _a.v:117-120, _l.v:119-122,
-                         _t.v:150-153, PRW_put_string.v:94-97)                       : s7bl_ps_hlit17
+     pj_write HLIT      (PRW_pj_write.v:230-233)                                     : s7bl_pjw_hlit
+     put_string HLIT17  (PRW_put_string_base.v:1043-1046; the same text in _a.v:117-120, _l.v:119-122,
+                         _t.v:150-153, PRW_put_string.v:95-98)                       : s7bl_ps_hlit17
      put_string HLIT85 / 87 / 91 / 93 / 89 (`ps_lit_fact B ARx k l`, PRW_put_string_base.v:937-940; _a.v:123-127,
-                         _e.v:127-131, PRW_put_string.v:98-102)                      : s7bl_ps_hlit85 / 87 / 91 / 93 / 89
+                         _e.v:127-131, PRW_put_string.v:99-103)                      : s7bl_ps_hlit85 / 87 / 91 / 93 / 89
      write_value HLIT   (PRW_write_value.v:1244-1249, all ten wv_lits)              : s7bl_wv_hlit
-   THE INSTANCE (the kit's cut 7cdbb61b5fa0): PAImg_prog.v 505a51ff7d08 (PI_prog_A),
+   THE INSTANCE (the kit's cut): PAImg_prog.v 505a51ff7d08 (PI_prog_A),
    Listing_prog.v 7ed1529926bd, AD2l.v eb321db7a357 (TfibB), AF0m.v 97f423adf6eb (Tfib_owned_static,
    Tfib_zero_shadow, Tfib_const_shadow, TFIB_ERRNO), PRH_Base.v ef7c8ca98529 (src_rd / kept_at / kept_img, route (a)),
    YImgShadowCover.v c773dcbec9bc, PresetRodata.v 4eb7e95e7e93. The segments are the FULLY QUALIFIED A' image
@@ -46,6 +48,9 @@
    Numerals: the slots 18 / 65 / 85 / 87 / 89 / 91 / 93 / 103 / 122 / 126 / 39 / 42 / 59 / 130 / 151 / 216 / 219 and the
    byte lists are the premises' own; 0 (the NUL); 1 (the byte before a literal); 4 (errno's width); 8, 64 (LENGTH: a
    granule, a shadow granule's span); 4096 (LENGTH: page 0, in s7bl_lit). *)
+(* Modified by Theorem Labs, 2026-12: the two names of a literal's address are unfolded before they are compared, and
+   the lemmas get one of them; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -308,7 +313,7 @@ Proof. reflexivity. Qed.
 Lemma s7bl_ps_str : forall k, PRW_put_string_base.ps_str (rc := rc) (PA := PA) k = s7bl_ps k.
 Proof. intros k. reflexivity. Qed.
 Lemma s7bl_wv_str : forall k, PRW_write_value.WV_STR (rc := rc) (PA := PA) k = s7bl_wv k.
-Proof. intros k. reflexivity. Qed.
+Proof. intros k. unfold PRW_write_value.WV_STR, s7bl_wv. reflexivity. Qed.
 
 (* kept_img (route (a)) at each literal, exactly [p, p + n) with n the premise's length *)
 Lemma s7bl_kept_img_ps65 : kept_img (PA := PA) TA (PRW_put_string_base.ps_str (rc := rc) (PA := PA) 65) 1.
@@ -361,7 +366,7 @@ intros ARx HL LAWS p l Hn C. destruct s7bl_bounds_c as (HPL & HPH).
 exact (s7bl_lit (PA := PA) TA ARx HL LAWS AF0m.Tfib_const_shadow p l s7bl_ic_A HPL HPH s7bl_zs_aligned_A Hn C).
 Qed.
 
-(* pj_write's HLIT (PRW_pj_write.v:208-211) *)
+(* pj_write's HLIT (PRW_pj_write.v:230-233) *)
 Lemma s7bl_pjw_hlit : forall (ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop)
     (HL : Z), AR_laws_x SEGS TA ARx HL ->
   forall ly' S' Hp' (W' : world SEGS) m' md',
@@ -374,7 +379,7 @@ intros ARx HL LAWS. rewrite s7bl_pjw_nl.
 exact (s7bl_lit_A ARx HL LAWS s7bl_pjw [10] ltac:(cbn [length]; lia) (proj1 s7bl_c_pjw)).
 Qed.
 
-(* put_string's HLIT17 (PRW_put_string_base.v:935-938; _a / _l / _t repeat it) *)
+(* put_string's HLIT17 (PRW_put_string_base.v:1043-1046; _a / _l / _t repeat it) *)
 Lemma s7bl_ps_hlit17 : forall (ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop)
     (HL : Z), AR_laws_x SEGS TA ARx HL ->
   forall ly' S' Hp' (W' : world SEGS) m' md',
@@ -388,7 +393,7 @@ exact (s7bl_lit_A ARx HL LAWS (PRW_put_string_base.ps_str (rc := rc) (PA := PA) 
   (proj1 s7bl_c_ps65)).
 Qed.
 
-(* put_string's HLIT85 / 87 / 91 / 93 / 89 (PRW_put_string_a.v:124-128, PRW_put_string_e.v:128-132) *)
+(* put_string's HLIT85 / 87 / 91 / 93 / 89 (PRW_put_string_a.v:125-129, PRW_put_string_e.v:131-135) *)
 Lemma s7bl_ps_hlit85 : forall (ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop)
     (HL : Z), AR_laws_x SEGS TA ARx HL ->
   PRW_put_string_base.ps_lit_fact (PA := PA) TA ARx 85 [92; 116; 0].
@@ -430,7 +435,7 @@ exact (s7bl_lit_A ARx HL LAWS (PRW_put_string_base.ps_str (rc := rc) (PA := PA) 
   ltac:(cbn [length]; lia) (proj1 s7bl_c_ps89)).
 Qed.
 
-(* write_value's HLIT (PRW_write_value.v:1233-1238), all ten wv_lits *)
+(* write_value's HLIT (PRW_write_value.v:1279-1284), all ten wv_lits *)
 Lemma s7bl_wv_hlit : forall (ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop)
     (HL : Z), AR_laws_x SEGS TA ARx HL ->
   forall (k : nat) (bs : list Z) ly' S' Hp' (W' : world SEGS) m' md',
@@ -457,7 +462,8 @@ assert (C : (0 < length bs)%nat /\ LIT_OK (s7bl_wv k) bs).
   - exact (proj1 s7bl_c_wv216).
   - exact (proj1 s7bl_c_wv219). }
 destruct C as (Hn & C).
-destruct (s7bl_lit_A ARx HL LAWS (PRW_write_value.WV_STR (rc := rc) (PA := PA) k) bs Hn C ly' S' Hp' W' m' md' HAR HRO)
+rewrite (s7bl_wv_str k).
+destruct (s7bl_lit_A ARx HL LAWS (s7bl_wv k) bs Hn C ly' S' Hp' W' m' md' HAR HRO)
   as (H1 & H2).
 split; [exact H1|]. split; [exact H2|].
 exact (s7bl_lit_img _ _ _ _ _ _ _ _ bs C).

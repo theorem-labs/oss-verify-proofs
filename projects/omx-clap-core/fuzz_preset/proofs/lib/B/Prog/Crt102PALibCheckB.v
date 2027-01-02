@@ -7,10 +7,10 @@
    PALibB; none is assumed.
 
    THE STAND-INS AND THEIR WITNESSES (texts: Crt102EntryB's Section f hypotheses, lib/B/Prog/Crt102EntryB.v
-   27ad45449ff3 at commit 9179085e57d, :193 / :196 / :202; zs_aligned as
-   lib/A/Prog/Crt102Top.v 0d349525589f :356 states it):
+   27ad45449ff3, :193 / :196 / :202; zs_aligned as
+   lib/A/Prog/Crt102Top.v 0d349525589f :357 states it):
      PAL            : PALib (L := B_prog_listing) (PI := PA) B          crt102_PAL_TfibB, = PALibB.exvi_eh_palib (every
-                                                                         field by vm_compute at TfibB, PALibB.v :58)
+                                                                         field by vm_compute at TfibB, PALibB.v :59)
      pal_uar_img    : IMG_LO_B <= as_uar_cell B /\ as_uar_cell B + 4 <= IMG_TOP_B
                                                                          crt102_uar_img_TfibB, vm_compute
      pal_pst_static : forall a, Exists (in_zr a) PST -> ~ Exists (in_zr a) (as_owned_static B) /\
@@ -23,8 +23,8 @@
    pal_stack_malloc3 is Crt102AF0lCheckB.crt102_stack_malloc3_TfibB (the code record). img_shadow_vis_x is NOT witnessed
    here: it reads the allocator state ARx, which the contract keeps free.
 
-   INPUTS OF RECORD (by path; blobs of the base commit 100c8e45583c unless named):
-   - TAKEN BY PATH from the integration commit bedf6e890875 (image / generated files only; each one's base blob beside
+   INPUTS OF RECORD (by path; blobs of the base unless named):
+   - TAKEN BY PATH from the integration (image / generated files only; each one's base blob beside
      it): lib/B/PALibB.v 5baa19c890f7 (new on the lane), lib/Reusable/YD2l.v 0d0bc856b447 (base 4deb698ee695: the old
      pin's shadow / uar / GOT cells and junk; the integration's is the #102 B' record), lib/Reusable/YCej.v ae866e8addb2
      (base 9d858604e7c0: the old pin's traces, under which TfibB_syms' DRV_TRACES membership and PALibB's pal_env do not
@@ -33,7 +33,7 @@
      lib/Reusable/YF0l.v 4a405a3dba65, lib/Reusable/YF0m.v f82202ebccdf, lib/Reusable/YImgTop.v d2a97d3111ce;
      lib/B/PRH_ImgB.v 3216eca68342 (prh_img_B; the integration's c0678e5bddf3 differs only in its generator header).
    - contract / engine texts read, not taken: lib/A/PRH_Base.v ee2f5cd7ed35 (prh_pst, :542), lib/Reusable/YC1fP.v
-     5a3e259a9c67 (PALib, :331), lib/Reusable/YP08.v 5d64fd5f9d0a (zallb), lib/Reusable/YG0n.v 7e71196e38f6 (in_zr).
+     5a3e259a9c67 (PALib, :332), lib/Reusable/YP08.v 5d64fd5f9d0a (zallb), lib/Reusable/YG0n.v 7e71196e38f6 (in_zr).
    NUMERALS. ADDRESS: none typed (every address is a field of TfibB / YF0m, prh_pst of prh_img_B, or IMG_LO_B /
    IMG_TOP_B; the Eval lines print them). LENGTH: 4 (the uar flag's width; errno's width), 8 (the shadow granule).
    WORD: 0 (the residue mod 8). *)
@@ -94,7 +94,7 @@ Section c. Context {rc : YM05.RunCeil}.
 #[local] Notation PST := (@prh_pst prh_img_B).
 #[local] Notation TB := (YD2l.TfibB).
 
-(* PAL: PALibB's witness at the same instance, cited (PALibB.v 5baa19c890f7 :58) *)
+(* PAL: PALibB's witness at the same instance, cited (PALibB.v 5baa19c890f7 :59) *)
 Lemma crt102_PAL_TfibB : PALib (L := B_prog_listing) (PI := PA) TB.
 Proof. exact PALibB.exvi_eh_palib. Qed.
 

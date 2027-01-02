@@ -14,6 +14,7 @@
    size < res + 1 side of the branch at 0x4598c (MEASURED: from 0x4598c not taken the run reaches 0x45990 with
    s1 = s3 = size, s2 = str, a0 = res; run r_fEt), whose check WRITE_RANGE (str, size) is FMsnprintfGwrcT.v's
    vsn_wr_check_srrUT; there sn_len (n - 1) T = n. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -30,9 +31,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YI00 YI16 YK06.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YE20 YE2y.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison B.Rt.RtPFH.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMsnprintfImg FMsnprintfK.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMsnprintfSk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import FMsnprintfGk0 FMsnprintfGt0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMsnprintfGwrc FMsnprintfGwrcT.

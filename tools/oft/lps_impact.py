@@ -20,6 +20,20 @@ CI gives it, and the run costs one facts load per unit.
                      [--units proved|all] [--shard K/N] [--first FILE]
                      [--jobs N] [--work DIR] --out DIR
 
+It reads the units, their proofs and their statements from
+index/harnesses.tsv, index/proofs.tsv and index/statements.tsv.  The public
+repository's main commits them, as each release renders them, and where
+HEAD's tree commits index/harnesses.tsv the files are read.  This
+repository's main holds none of the shared generated files
+(tools/oft/paths.py SHARED), and a render `oft generate` left in a checkout
+of it is ignored by git and kept as it is when HEAD moves, so it may be older
+than the facts: there the three tables are rendered from the facts in
+memory, once per process, as `oft generate` renders them; no file of that
+render is read, and nothing is written to the tree.  A checkout (a .git at
+its top) that git cannot answer for has its tables rendered the same way.  A
+tree with no .git at its top is read as it is when it holds
+index/harnesses.tsv.
+
 Both arms are read per proof, never per unit.  `oft check` runs every step of
 a unit and keeps going, and it names each step it fails (`FAIL <proof path>:
 ...`) and each proof that passed (`<proof path>: proves <id>; assumptions:
@@ -113,6 +127,8 @@ import threading
 import time
 import uuid
 
+from . import facts, generate, layout, rules
+
 HEADER_UNITS = ("unit", "parts", "result", "stage", "exit", "first_error", "proofs_pass", "proofs_fail",
                 "wall_s", "control", "control_stage", "control_exit")
 HEADER_IMPACT = ("id", "kind", "reading", "status", "revision_change", "proof", "recheck", "class", "stage",
@@ -136,6 +152,9 @@ STAGE_OF_EXIT = {124: "timeout", 125: "docker-start", 126: "not-executable", 127
 WORK_IN_CONTAINER = "/oftwork"
 # `oft check` names the compiler's log of a failure in its error line, as `(see <path>)`.
 SEE_LOG = re.compile(r"\(see ([^)\s]+)\)")
+# The line that fail_details prints on standard error for each log path that log_detail refuses: the arm, the path.
+REFUSED = ("lps-impact: %s: refused the log path a failure names, "
+           "it is not a file of this unit's harvested logs: %s\n")
 # What is worth copying out of the container's TMPDIR, and how much of a log is kept.
 LOG_SUFFIXES = (".log", ".out", ".stderr", ".err")
 LOG_TAIL_BYTES = 1 << 20
@@ -147,13 +166,80 @@ class ImpactError(RuntimeError):
 
 def _tsv(path):
     with open(path, encoding="utf-8") as f:
-        rows = [l.rstrip("\n").split("\t") for l in f if l.strip()]
+        return _rows(f.read())
+
+
+def _rows(text):
+    rows = [line.split("\t") for line in text.split("\n") if line.strip()]
     return rows[0], rows[1:]
 
 
+# The three tables this command reads, rendered from the facts, by the real path of each tree whose index/ files it
+# does not read (_reads_files): once per process (_index).
+_RENDERED = {}
+
+
+def _reads_files(root):
+    """Whether _index reads the three tables from the files of index/ at root.  Where git names root as the top of a
+    work tree, by its HEAD: when HEAD's tree commits index/harnesses.tsv (`git ls-tree HEAD`), as it does in the
+    public repository, where each release commits the rendered index.  This repository's commits hold none of the
+    shared generated files (tools/oft/paths.py SHARED), so a checkout of it holds at most a render that `oft generate`
+    left there, which git ignores and keeps as it is when HEAD moves: it may be older than HEAD's facts, and it is
+    never read.  A checkout whose HEAD git cannot list (no commit yet) commits no file either.  A tree with a .git
+    entry at root (a directory, or the file of a worktree or a submodule) is a checkout even where git cannot answer
+    for it (no git program, git refuses the tree under safe.directory, GIT_DIR names no repository, or git's top of
+    the work tree is another directory): its files are not read, and the tables are rendered.  A tree with no .git at
+    root that git does not name as a top (a copy of a tree, an unpacked archive of one, or such a tree inside another
+    repository's work tree, whose HEAD says nothing of it) has no HEAD to judge its files by: its files are read when
+    index/harnesses.tsv is there, and the tables are rendered when it is not."""
+    try:
+        top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        if top.returncode == 0 and os.path.realpath(top.stdout.rstrip("\n")) == os.path.realpath(root):
+            listed = subprocess.run(["git", "-C", root, "ls-tree", "HEAD", "--", "index/harnesses.tsv"],
+                                    capture_output=True, text=True)
+            return listed.returncode == 0 and listed.stdout.strip() != ""
+    except OSError:                  # no git program here
+        pass
+    checkout = os.path.exists(os.path.join(root, ".git"))
+    return not checkout and os.path.isfile(os.path.join(root, "index", "harnesses.tsv"))
+
+
+def _index(root, name):
+    """(header, rows, where) of index/<name> at root, for name harnesses.tsv, proofs.tsv or statements.tsv, where
+    `where` names what was read, for an error to cite.  The file is read where _reads_files says so: the public
+    repository's checkouts, whose HEAD commits the rendered index, and a tree with no .git at root that holds it.
+    Anywhere else, as in every checkout of this repository, the three tables are rendered from root's facts, as `oft
+    generate` renders them, once per process; nothing is written to the tree."""
+    path = os.path.join(root, "index", name)
+    if _reads_files(root):
+        return _tsv(path) + (path,)
+    key = os.path.realpath(root)
+    if key not in _RENDERED:
+        _RENDERED[key] = _render_index(root)
+    return _RENDERED[key][name] + ("index/%s rendered from the facts" % name,)
+
+
+def _render_index(root):
+    """{name: (header, rows)} of the three tables, as generate.index_files renders them from the tree at root, which
+    is built as generate.run builds it: the facts and the rules' checks.  It refuses as generate.run does: when the
+    facts have an error, and when a sparse tree lacks proof libraries of its fuzz targets."""
+    tree = facts.load(root)
+    rules.check(tree)
+    rules.symbol_facts(tree)
+    if tree.errors:
+        raise ImpactError("\n".join(["error: " + e for e in tree.errors] + [
+            "oft lps-impact: the index of %s is rendered from its facts, which have %d error(s): no index rendered"
+            % (root, len(tree.errors))]))
+    missing = layout.unwritten_libraries(root, sorted("%s/%s" % (h.project.name, h.name) for h in tree.harnesses()))
+    if missing:
+        raise ImpactError(layout.unwritten_libraries_message("oft lps-impact", missing, root))
+    files = generate.index_files(tree)
+    return {name: _rows(files["index/" + name]) for name in ("harnesses.tsv", "proofs.tsv", "statements.tsv")}
+
+
 def units_of(root, scope):
-    """Every unit of the tree (`all`), or every unit with a proof (`proved`), sorted."""
-    _, rows = _tsv(os.path.join(root, "index", "harnesses.tsv"))
+    """Every unit of the tree (`all`), or every unit with a proof (`proved`), sorted: index/harnesses.tsv (_index)."""
+    _, rows, _ = _index(root, "harnesses.tsv")
     every = sorted("%s/%s" % (r[0], r[1]) for r in rows)
     proved = proof_units(root)
     if scope == "proved":
@@ -162,8 +248,8 @@ def units_of(root, scope):
 
 
 def proof_units(root):
-    """The units index/proofs.tsv gives a proof."""
-    _, rows = _tsv(os.path.join(root, "index", "proofs.tsv"))
+    """The units index/proofs.tsv gives a proof (_index)."""
+    _, rows, _ = _index(root, "proofs.tsv")
     return {"%s/%s" % (r[0], r[1]) for r in rows}
 
 
@@ -219,16 +305,28 @@ def order_first(units, first):
 ERROR_LINE = re.compile(r"^(?:FAIL |error: |Error)")
 
 
+def one_line(line):
+    """A line of output as a row keeps it: stripped, each run of white space one space, at most 400 characters.
+    first_error and proof_outcomes keep a line this way, and fail_details keys a line this way for with_detail."""
+    return re.sub(r"\s+", " ", line.strip())[:400]
+
+
 def first_error(text):
     """The first line of `oft check` output that names a failure; "" when none does."""
     for line in text.splitlines():
         line = line.strip()
         if ERROR_LINE.match(line):
-            return re.sub(r"\s+", " ", line)[:400]
+            return one_line(line)
     for line in text.splitlines():
         if "Error" in line or "error" in line:
-            return re.sub(r"\s+", " ", line.strip())[:400]
+            return one_line(line)
     return ""
+
+
+def fail_label(line):
+    """The label of a `FAIL <label>: ...` line, or None when the line has none."""
+    m = FAIL_LABEL.match(line)
+    return m.group(1).strip() if m else None
 
 
 def is_proof_label(label):
@@ -245,11 +343,10 @@ def proof_outcomes(text):
     and a proof named by neither never ran: the unit ended before it."""
     failed, passed = {}, set()
     for raw in text.splitlines():
-        m = FAIL_LABEL.match(raw)
-        if m:
-            label = m.group(1).strip()
+        label = fail_label(raw)
+        if label is not None:
             if is_proof_label(label):
-                failed.setdefault(label, re.sub(r"\s+", " ", raw.strip())[:400])
+                failed.setdefault(label, one_line(raw))
             continue
         m = PROOF_PASS.match(raw)
         if m and is_proof_label(m.group(1)):
@@ -265,10 +362,9 @@ def stage_of(code, err):
         return "none"
     if code in STAGE_OF_EXIT:
         return STAGE_OF_EXIT[code]
-    m = FAIL_LABEL.match(err or "")
-    if not m:
+    label = fail_label(err or "")
+    if label is None:
         return "no-diagnostic"
-    label = m.group(1).strip()
     if label == "statements":
         return "statements"
     if is_proof_label(label):
@@ -445,35 +541,67 @@ def harvest_logs(tmp, dest):
     return n
 
 
-def log_detail(err, dest):
-    """The first error of the log that `err` names, read from the copy harvested into `dest`; "" when the error
-    names no log, or the log holds no error.  This is the Rocq diagnostic: without it `err` is one line saying a
-    proof did not type-check, naming a file inside a container that no longer exists, and every real break reads
-    `other`.
+def log_detail(named, dest):
+    """The first error of the log at `named`, the path in the container that the first `(see ...)` of a `FAIL `
+    line names, read from the copy harvested into `dest`.  This is the Rocq diagnostic: without it a failure is one
+    line saying a proof did not type-check, naming a file inside a container that no longer exists, and every real
+    break reads `other`.
 
-    The path comes from the container's own output, so it is read only when it resolves inside this unit's
-    harvested directory: `(see /oftwork/../outside.log)` would otherwise quote a file of this host as a unit's
-    build error, in a column that is published as evidence about the proof trees."""
-    m = SEE_LOG.search(err or "")
-    if not m or not m.group(1).startswith(WORK_IN_CONTAINER + "/"):
-        return ""
-    path = os.path.realpath(os.path.join(dest, os.path.relpath(m.group(1), WORK_IN_CONTAINER)))
+    The path comes from the container's own output, and a row is published as evidence about the proof trees.  So
+    the path is refused, and nothing is read, when it does not start with `/oftwork/`, when a segment of it is `..`,
+    when it holds a NUL (no file has such a name, and the calls below raise on one), when it resolves outside
+    `dest`, or when it is not a regular file there: `(see /oftwork/../outside.log)` would otherwise quote a file of
+    this host as a unit's build error.
+    -> (detail, refused); ("", False) when nothing is at that path in `dest`, or when the log holds no error"""
     root = os.path.realpath(dest)
-    if path != root and not path.startswith(root + os.sep):
-        return ""
+    if not named.startswith(WORK_IN_CONTAINER + "/") or ".." in named.split("/") or "\0" in named:
+        return "", True
+    path = os.path.realpath(os.path.join(root, os.path.relpath(named, WORK_IN_CONTAINER)))
+    if not path.startswith(root + os.sep):
+        return "", True
     try:
-        if not stat.S_ISREG(os.lstat(path).st_mode):
-            return ""
+        mode = os.lstat(path).st_mode
+    except OSError:                      # nothing is there: the container left no such log
+        return "", False
+    if not stat.S_ISREG(mode):
+        return "", True
+    try:
         with open(path, encoding="utf-8", errors="replace") as f:
             text = f.read()
     except OSError:
-        return ""
-    return first_error(text)
+        return "", False
+    return first_error(text), False
 
 
-def with_detail(err, dest):
-    """`err` with the diagnostic of the log it names, so that one line carries both what failed and why."""
-    detail = log_detail(err, dest)
+def fail_details(text, dest, name):
+    """{line: detail} of the output `text` of the arm `name`: for each raw `FAIL ` line, that line as a row keeps
+    it (one_line), and the detail log_detail reads from the log that the line's first `(see ...)` names.  When two
+    raw lines keep the same text, the first one gives the detail.
+
+    A raw line is the text between two `\\n`, before any strip, cut or change of white space.  Only a raw line that
+    starts with `FAIL ` gives a path: `oft check` writes its verdicts there, and it starts each line of a log it
+    quotes with `  | ` (check.py QUOTE), so proof text cannot start one.  Each distinct path is checked and read
+    once, and each path refused is one line on standard error that names the arm."""
+    firsts, seen = {}, {}
+    for raw in text.split("\n"):
+        if not raw.startswith("FAIL "):
+            continue
+        m = SEE_LOG.search(raw)
+        named = m.group(1) if m else None
+        if named and named not in seen:
+            seen[named] = log_detail(named, dest)
+        firsts.setdefault(one_line(raw), seen[named][0] if named else "")
+    refused = [p for p, (_, refuse) in seen.items() if refuse]
+    if refused:
+        sys.stderr.write("".join(REFUSED % (name, p) for p in refused))
+    return firsts
+
+
+def with_detail(err, firsts):
+    """`err` with the detail of the first raw `FAIL ` line whose text, as one_line keeps it, is `err`, so that one
+    line carries both what failed and why.  `firsts` is fail_details of the same output.  An error that first_error
+    took from another line gets no detail."""
+    detail = firsts.get(err, "")
     return "%s | %s" % (err[:300], detail[:300]) if detail else err
 
 
@@ -535,7 +663,9 @@ def _arm(image, work, tools, pydeps, work_root, unit, parts, timeout, proof_jobs
     read its per-proof outcome.  Both arms run through here, so neither can drift from the other.
 
     `raw_error` is the first error as the checker printed it, which `stage_of` and the statements-step test read;
-    `error` is that line with the diagnostic of the log it names, which is what a reader of a row gets.
+    `error` is that line with the diagnostic of the log its own `FAIL ` line names, which is what a reader of a row
+    gets.  A log path is taken only from a line that starts with `FAIL `, log_detail says which paths it refuses, and
+    each path refused is one line on standard error (fail_details).
     -> dict(exit, stage, raw_error, error, passed, failed, wall_s)"""
     tmp = _fresh(os.path.join(tmp_root, name)) if tmp_root else None
     dest = os.path.join(logs, name + ".d")
@@ -547,9 +677,10 @@ def _arm(image, work, tools, pydeps, work_root, unit, parts, timeout, proof_jobs
         shutil.rmtree(tmp, ignore_errors=True)
     failed, passed = proof_outcomes(text)
     raw = first_error(text)
+    firsts = fail_details(text, dest, name)
     return dict(exit=code, stage=stage_of(code, raw), raw_error=raw, wall_s=wall, passed=sorted(passed),
-                failed={p: with_detail(line, dest) for p, line in failed.items()},
-                error="" if code == 0 else with_detail(raw or "exit %d" % code, dest))
+                failed={p: with_detail(line, firsts) for p, line in failed.items()},
+                error="" if code == 0 else with_detail(raw or "exit %d" % code, firsts))
 
 
 def check_one(work, tools, pydeps, work_root, unit, parts, image, control, timeout, logs, proof_jobs,
@@ -608,7 +739,7 @@ def run(root, out, commit, image, control=None, scope="all", shard_spec=None, fi
         units = shard(units, k, n)
     if first:
         with open(first, encoding="utf-8") as f:
-            units = order_first(units, [l.strip() for l in f if l.strip()])
+            units = order_first(units, [entry.strip() for entry in f if entry.strip()])
     proved = proof_units(root)
     rows = []
     queue = list(units)
@@ -691,8 +822,8 @@ def write_units(out, rows, commit, image, line, scope):
 
 
 def _columns(header, path, want):
-    """{name: index} of the columns `want` in `header`, or an error naming the file: this index is read by name,
-    so that a column inserted in it does not silently shift a statement's reading, status or proof."""
+    """{name: index} of the columns `want` in `header`, or an error naming `path`, where header was read: this index
+    is read by name, so that a column inserted in it does not silently shift a statement's reading, status or proof."""
     at = {name: i for i, name in enumerate(header)}
     missing = [w for w in want if w not in at]
     if missing:
@@ -714,9 +845,8 @@ def write_impact(root, out, rows):
     statements to check.  The control image is read the same way, proof by proof: a unit with a proof that was
     broken before the model moved must not report the proofs this move broke as `pre-existing`."""
     by_unit = {r["unit"]: r for r in rows}
-    spath = os.path.join(root, "index", "statements.tsv")
-    header, stmts = _tsv(spath)
-    at = _columns(header, spath, STATEMENT_COLUMNS)
+    header, stmts, where = _index(root, "statements.tsv")
+    at = _columns(header, where, STATEMENT_COLUMNS)
     path = os.path.join(out, "impact.tsv")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\t".join(HEADER_IMPACT) + "\n")

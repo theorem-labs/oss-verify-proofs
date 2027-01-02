@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/FMgxaSeam.v, with its module paths and module names changed; 23 of its 56 lines of code are new or changed and 477 lines of the source are left out. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamFm.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x22e18, 0x34288, 0x7f000400); names: TfibSyms -> CmdBSyms. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* 2026-10-29: Section F takes `Context {H8 : RtWH8.WH8}` (the world field w_H8 as a class, lib/B/Rt/RtWH8.v),
    which FMgxaSeamReady.seam_ready_holds needs. *)
 (* THE GXA SEAM AT fm.asan's MUSL VFPRINTF, CLOSED: FMgxaSeam.fm_vfprintf_seam with every Section
@@ -27,13 +28,13 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK04 YK0i YK0s YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA Require G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA FMgxaSeamDef.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMgxaSeamNorm FMgxaSeamReady FMgxaSeamPf FMgxaSeam FMgxa_mem RT_gxa_strnlen.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.FMgxaSeamNorm B.FMgxaSeamReady A.FMgxaSeamPf B.FMgxaSeam B.FMgxa_mem B.RT_gxa_strnlen.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtWH8.
 Import ListNotations.
 Local Open Scope Z_scope.

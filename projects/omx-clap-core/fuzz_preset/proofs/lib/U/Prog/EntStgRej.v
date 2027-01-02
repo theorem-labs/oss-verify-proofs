@@ -1,21 +1,32 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 8 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01 YL0g YI14 YI16.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01 YL0g YI14 YI16.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes EntC1_Defs EntC1_Glue LLVMFuzzerTestOneInput_c check_reject_clean_starved_c EntSegA EntryDefs EntrySR EntBase EntGlue EntStg.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct EntC1_Defs.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntC1_Glue
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.LLVMFuzzerTestOneInput_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.check_reject_clean_starved_c
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntSegA
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntryDefs
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntrySR
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntBase
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntGlue
+  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.EntStg.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 (* The rc != 0 stage of LLVMFuzzerTestOneInput on the #102 ubsan pin (fuzz_preset.c:825-830, unchanged from the base
    source): check_reject_clean_starved (0x13c3c) is called at 0x13834 with (data, size, took, NULL) and returns to
    0x13838, which jumps to 0x137e4: return 0 and the epilogue (EntSegA.ent_segC2). The callee's contract
-   (check_reject_clean_starved_c @ rw102-crcs 6d86620145430ef7) needs both flag bytes 0, which the stage has
+   (check_reject_clean_starved_c @ rw102-crcs) needs both flag bytes 0, which the stage has
    (ent_flags). HKW: the callee's stack fits below the entry's 112-byte frame (SLOT_K = 112 + CRT_K = 14704). *)
 
 Lemma ents1_growth0 : forall x took, 0 <= took -> 0 <= crcs_growth x took 0 JNull <= took.

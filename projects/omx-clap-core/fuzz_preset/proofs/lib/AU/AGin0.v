@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGin0.v (cold/c-asan-realloc-c5 84ee52cd012, file sha256 1b54805973d3) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 17 image addresses moved by code-verified function pairs (17 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGin0.v (file sha256 1b54805973d3) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 17 image addresses moved by code-verified function pairs (17 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The k-path MISS arm of the frame-generic Allocate contract (AllocG.alloc_leaf) at can_fill = 0 (calloc's call,
    Allocate's a5 = 0), and the k-path MISS arm for can_fill cf in {0, 1}.
 
@@ -71,7 +72,7 @@ Hypothesis TS : TfibSyms B.
 Variable rtree : Z -> M unit.
 (* The miss fields: c5 AGif0n.AIfaceM, as AGin. *)
 Hypothesis IFM : AGif0n.AIfaceM B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag rtree.
-(* ERRNO-KEPT (the _e twins only): the refill with errno kept, and h-decbox-a9's errno-apart image Props. *)
+(* ERRNO-KEPT (the _e twins only): the refill with errno kept, and a Theorem Labs lane's errno-apart image Props. *)
 Hypothesis IFME : ErrnoG.AIfaceME B U mt ARX AOX rpre nmax lmax lpost dpost mtag stag rtree.
 Hypothesis EAI : ErrnoApart.errno_in_img.
 Hypothesis EAS : ErrnoApart.errno_apart_shadow_ag.

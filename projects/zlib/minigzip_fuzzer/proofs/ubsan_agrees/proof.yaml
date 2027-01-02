@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/minigzip_fuzzer/ubsan_agrees
+fingerprint: adc76da65542fb54805a4f4847b6248f82c9c530026cc07484a3aeec0809e28a

@@ -4,6 +4,8 @@
    journal (Reusable/YCbq.v:351 ajournal) with two extensions the donor's programs never needed, and the
    run chain of Reusable/YC80.v restated over it. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_journal.v, with its module paths and module names changed; 81 of its 127 lines of code are new or changed and 849 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* receive_seg_alloc: the two allocator calls of a G-form caller-journal walk (lib/A/W_journalG.v ajournal_gx with
    XO = 0 and OUT = []), and the facts about the block they add and remove. Nothing here names a program function.
    - gx_malloc_at: YC85.v amalloc04_sub inside the G journal (TransportGCg.v gx_open gives the donor journal at a start
@@ -38,7 +40,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module YI16 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI16.
 
 (* The trace of an allocator call. *)

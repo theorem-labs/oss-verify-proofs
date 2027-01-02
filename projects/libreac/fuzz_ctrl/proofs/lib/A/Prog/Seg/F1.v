@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names, addresses and numbers changed; 1684 of its 1797 lines of code are new or changed and 898 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R6.v, with its module paths, module names and numbers changed; 1340 of its 1484 lines of code are new or changed and 1653 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F1 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, patched image A): the frame-loop head, turn j, from
    0x81d40 through the allocation call at 0x81da0 to its return point 0x81da4 (F2's entry).
      81d40 srli a0,s6,3; add a0,a0,s10; lb a0,0(a0); bnez a0,82978 -- the instrumented check of the byte at the
@@ -26,13 +28,13 @@
    a Theorem Labs lane's f4_fra_spill); the allocation is AC.aa_malloc on SlotInv.fra_call_pre, with the room premise from
    FRA's live-bytes bound (f1_place_room) and the per-class premises from ENT #14 (Tac_cls.sl_malloc_cls); FRA
    moves across it by Tac_slot.sl_mid_perm (f1_malloc_keep) and ENT by f1_ent_call_perm (a Theorem Labs lane's R7.v
-   ent_call_perm). The instruction-level run lemmas and the room lemmas are a Theorem Labs lane's (a working branch
-   b5a32896e10). rule 24: no function proved. *)
+   ent_call_perm). The instruction-level run lemmas and the room lemmas are a Theorem Labs lane's (a working branch).
+   rule 24: no function proved. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.

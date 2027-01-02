@@ -1,18 +1,22 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43), lane
-   BCrs of h-rw-pre-5 (relocated to B' by lane CrcBp): the IMAGE-PREMISE REPAIR of lib/B/Prog/CrcB.v
-   (check_reject_clean_holds_B) and its instance witnesses, after the template of lib/A/Prog/S6PalLitRefute.v
-   (cold/h-hpreset-7-walk-S6 9b261c2b0c8). Every fact is a vm_compute of a CLOSED goal at the B' instance of this tree:
-   segments B/Img0.v rsegs (blob d17de1e3b380; = pa_segs PI_prog_B, PAImg_prog.v:405 `pa_segs := rsegs`) and asyms
+   BCrs of a Theorem Labs lane (relocated to B' by lane CrcBp): the IMAGE-PREMISE REPAIR of lib/B/Prog/CrcB.v
+   (check_reject_clean_holds_B) and its instance witnesses, after the template of lib/A/Prog/S6PalLitRefute.v.
+   Every fact is a vm_compute of a CLOSED goal at the B' instance of this tree:
+   segments B/Img0.v rsegs (blob d17de1e3b380; = pa_segs PI_prog_B, PAImg_prog.v:410 `pa_segs := rsegs`) and asyms
    YD2l.TfibB (lib/Reusable/YD2l.v 95803a8b9493, whose as_owned_static is YF0m.Tfib_owned_static and as_errno
-   YF0m.TFIB_ERRNO, YD2l.v:34 / :23; YF0m.v f82202ebccdf).
+   YF0m.TFIB_ERRNO, YD2l.v:35 / :24; YF0m.v f82202ebccdf).
    (a) THE REFUTATION of the old premise in its own words at the B' instance: CrcB.v's stand-in pal_rom_ok (`forall a,
-       in_rom SEGS a -> ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4)`, CrcB.v:251 at
+       in_rom SEGS a -> ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4)`, CrcB.v:253 at
        the old-pin blob 10dc5869c48c) is FALSE: an owned-static range of positive size starts inside a read-only
        segment (the ASan redzones of .rodata globals). cr_pal_rom_ok_false_B.
-       AGREEMENT with g-ph-relay's #102 refutation pal_rom_ok_false_B102 (origin/cold/g-ph-relay-p102-N9-ROMVIEW-102Bp
-       0d0f7930f0a3, lib/ZZRomviewProbe102Bp.v:46-49, over the same blobs Img0 d17de1e3b380 / YF0m f82202ebccdf):
+       AGREEMENT with a Theorem Labs lane's #102 refutation pal_rom_ok_false_B102 (
+       lib/ZZRomviewProbe102Bp.v:46-49, over the same blobs Img0 d17de1e3b380 / YF0m f82202ebccdf):
        cr_pal_rom_ok_txt_B102 shows the old text at TfibB IS relay's proposition (by conversion), and
        cr_pal_rom_ok_false_B102 restates relay's lemma verbatim from cr_pal_rom_ok_false_B. The Evals below print the
        same counts as relay's probe (:51-53).
@@ -52,8 +56,8 @@ Local Open Scope Z_scope.
    name `Img0.rsegs` resolves to THAT one (Locate, measured 19:2xZ), not to lib/B/Img0.v's *)
 #[local] Notation SEGS_B := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Img0.rsegs.
 
-(* CrcB.v's OLD pal_rom_ok (:251, blob 10dc5869c48c), verbatim over its Section's SEGS (= pa_segs PI_prog_B = rsegs,
-   PAImg_prog.v:405) and B *)
+(* CrcB.v's OLD pal_rom_ok (:252, blob 10dc5869c48c), verbatim over its Section's SEGS (= pa_segs PI_prog_B = rsegs,
+   PAImg_prog.v:410) and B *)
 Definition cr_pal_rom_ok_txt (B : asyms) : Prop :=
   forall a, in_rom SEGS_B a ->
     ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
@@ -72,13 +76,13 @@ destruct (Hall (fst r) ltac:(exists s; split; [exact Hs|]; split; [exact H0|]; l
 apply Hn. apply Exists_exists. exists r. split; [exact Hr|]. unfold in_zr. lia.
 Qed.
 
-(* (a') the old text at TfibB is g-ph-relay's proposition (ZZRomviewProbe102Bp.v:46-48), by conversion *)
+(* (a') the old text at TfibB is a Theorem Labs lane's proposition (ZZRomviewProbe102Bp.v:46-48), by conversion *)
 Lemma cr_pal_rom_ok_txt_B102 : cr_pal_rom_ok_txt YD2l.TfibB <->
   (forall a, in_rom SEGS_B a -> ~ Exists (in_zr a) YF0m.Tfib_owned_static
                                   /\ ~ (YF0m.TFIB_ERRNO <= a < YF0m.TFIB_ERRNO + 4)).
 Proof. split; intros H; exact H. Qed.
 
-(* g-ph-relay's pal_rom_ok_false_B102, its statement verbatim, from (a) *)
+(* A Theorem Labs lane's pal_rom_ok_false_B102, its statement verbatim, from (a) *)
 Lemma cr_pal_rom_ok_false_B102 :
   ~ (forall a, in_rom SEGS_B a -> ~ Exists (in_zr a) YF0m.Tfib_owned_static
                                        /\ ~ (YF0m.TFIB_ERRNO <= a < YF0m.TFIB_ERRNO + 4)).
@@ -116,11 +120,11 @@ apply Z.eqb_eq in H1. apply Z.leb_le in H2. apply Z.leb_le in H3.
 exists q, m. split; [exact Hin|]. split; [exact H1|]. split; [exact H2 | exact H3].
 Qed.
 
-(* (e) THE WALK AT THE B' INSTANCE: check_reject_clean_holds_B at B := TfibB and ARx := h-mani-a8's ARcf rsegs TfibB
+(* (e) THE WALK AT THE B' INSTANCE: check_reject_clean_holds_B at B := TfibB and ARx := a Theorem Labs lane's ARcf rsegs TfibB
    (PALibB.v's ARI), with its static image premises DISCHARGED: LAWS by PALibB.exvi_eh_laws (blob 5baa19c890f7),
    EMPTY_RO by cr_empty_ro_B, EMPTY_ZS by cr_empty_zs_B. What stays a premise is what this walk does not own: the
    callee texts (fuzz_alloc_live's text, owner the accessor lane; the bcmp row in the keep form, owner
-   a Theorem Labs lane) and the image-shadow fact at ARcf (owner a Theorem Labs lane: tfib_img_shadow_vis_cf_B, AImgShadowVisCfB.v:48). *)
+   a Theorem Labs lane) and the image-shadow fact at ARcf (owner a Theorem Labs lane: tfib_img_shadow_vis_cf_B, AImgShadowVisCfB.v:51). *)
 Section inst. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {RL : PrhRoomLive}.
 (* the guard: CrcB.v's SEGS (pa_segs PI_prog_B) IS image B's segments, so every fact above is about the walk's image *)
 Lemma cr_segs_B : @pa_segs _ B_prog_listing PI_prog_B = SEGS_B.

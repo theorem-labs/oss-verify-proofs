@@ -1,5 +1,5 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_TwAsan.v at a working branch 5d8d8a15571, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
-(* lib/A/Prog/TwAsan.v (a Theorem Labs lane's port, unchanged from a working branch affce6489c8) with the local-shadow change
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMss_TwAsan.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
+(* lib/A/Prog/TwAsan.v (a Theorem Labs lane's port, unchanged from a working branch) with the local-shadow change
    (FMss_shv.v): TW_ASAN's `shadow_rw m` becomes `shv2 m a0 a1 hb nb` (the shadow words of the haystack's and the
    needle's checked bytes) and tw_asan_kept keeps it through shvis_kept.  Same names as the original; import this
    module instead of TwAsan. *)
@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT FMss_shv.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require AsanRTFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import TwFrame2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require memchr_c memcmp_c memchr_wrap_c memcmp_wrap_c.
 Import ListNotations.

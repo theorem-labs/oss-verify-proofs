@@ -42,7 +42,7 @@ jump target of the 518 rows names the same symbol + offset in both images (7466 
 
 ## What the verdicts rest on
 
-The old commands in `NOTES.md` named elfdis.py (sha256 ed45f6bea2e5, `217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py`).
+The old commands in `NOTES.md` named elfdis.py (sha256 ed45f6bea2e5, `internal:audit-tools/elfdis.py`).
 That tool is fail-open on the comparison-tool registry's false-equal plant set (23 plants, manifest sha256
 `31c4dfb2053aacc591d627bcc3a94a97415cb0b58778172df0bef374ce10b2b2`): it printed EQUAL on 23 of the 23 plants and caught none; its
 `--diff` verdict compares mnemonic sequences only. elfdis is not cited as evidence anywhere in this record. Every
@@ -257,11 +257,11 @@ is caught at the planted access (exactly 1 DIFFERENT); every baseline has 0.
 
 ## The ab1wB generator scripts and the values of lib/A/AB1w.v and lib/B/AB1w.v
 
-`../ab1wB/NOTES.md` (Commands) regenerates `lib/B/AB1w.v` with the scripts in `../ab1wB/work/` (commit
-`0ec8bd3fae71ca36acb3467a84b0dd52f3cf3893`; `check.py` differs from that commit's only in its docstring). A byte-for-byte
+`../ab1wB/NOTES.md` (Commands) regenerates `lib/B/AB1w.v` with the scripts in `../ab1wB/work/`
+(a commit; `check.py` differs from that commit's only in its docstring). A byte-for-byte
 regeneration shows only that the generator is deterministic, so the scripts' use of elfdis and the values themselves are checked here.
 
-**How the scripts use elfdis** (elfdis.py = `217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py`):
+**How the scripts use elfdis** (elfdis.py = `internal:audit-tools/elfdis.py`):
 
 - elfdis.py:81-84: `disasm()` returns capstone's full `(address, mnemonic, op_str)` for every instruction; `func()`
   (:87-91) calls it. elfdis.py:107-109: the operand drop (`ma = [m for _, m, _ in ia]`) and the mnemonic-only compare
@@ -442,13 +442,13 @@ Tools, by sha256:
 | `bcheck.py`: the values of lib/A/AB1w.v and lib/B/AB1w.v | `362933834ea36acc06a41da9bab931400206bd0935f67833b88c3bb4967f0fe0` |
 | `ab1wB_fix.py`: the correction of `../ab1wB/RERUN-cmpkit-4bbd3a74be89.md` lines 188 and 191 | `74ccbbb86894b1b4177763e5fd8f2a365b21882bb7efff028e0445b5f99a7cf1` |
 
-Two tools changed after `../ab1wB/RERUN-cmpkit-4bbd3a74be89.md` was committed (commit `a4891bbedbebe479e3e795c3119e111545a2cf4b`),
+Two tools changed after `../ab1wB/RERUN-cmpkit-4bbd3a74be89.md` was committed,
 and that record keeps the versions it was made with: `luitrace.py` `12eda0ad0e63f06c2e7943eb953f6f4931063d6c90249606f5592fc606baa0d3` ->
 `d1b1a391cc09d999fde252ad9a30072f93ce0dde56a4cdbf268a05e694db8826` (adds the cgif / boxreg image pair and finds each value's containing function), and
 `rootcheck.py` `3fdb7676cbace31308006e7843317fd55ca039c79ae22203c05b5996d52c30a4` -> `58b86013d2a3916552019b76d20a42b4e809f5f479689d6c2ca4807aae83a381` (takes its
 image list from the environment). Re-run with the new versions on the ab1wB pair: the lui trace output
 (`luitrace-regress.out`, sha256 `0674996381da83aed953e0e93f494f64e655c677ccddcadd239004465f183060`) is the output of the
-run recorded with `a4891bbedbeb` plus one new first line that names the two images; without that line it is
+run recorded with a commit plus one new first line that names the two images; without that line it is
 byte-identical to that run's output (both `9a1e364c498127103de0ef5b2cb978d0557bf6a17e2ec7a9e60c8565b6fd2cfc`). The
 fmt_fp frame-base check output (`fmtfp-roots-regress.out`) is byte-identical to that run's output (both
 `f266b836e65a9cc07678a9cbe36911e409e7c54e806a9770d98be9a6aaf189b9`).
@@ -458,7 +458,7 @@ unchanged). Their tool is `settle_ab1w.py` (sha256 `6bcfb98e0d774dd665e0a30dcca1
 the two corrected texts; `ab1wB_fix.py` (sha256 `74ccbbb86894b1b4177763e5fd8f2a365b21882bb7efff028e0445b5f99a7cf1`) re-runs the ab1wB measurements of
 `settle.py` (sha256 `ec1daa7d89ca40d347a10e50e6c545bdfda526603136d82832172ba8ca522139`, unchanged, still holding the old texts) with
 that override and replaces exactly those two lines. A full regeneration of the ab1wB record from the corrected
-measurements differs from the record committed at `a4891bbedbeb` only at lines 63-64 (the two tool versions above),
+measurements differs from the record committed only at lines 63-64 (the two tool versions above),
 188 and 191.
 
 Runtime source of record: as in `../ab1wB/RERUN-cmpkit-4bbd3a74be89.md`, section "Runtime source of record"

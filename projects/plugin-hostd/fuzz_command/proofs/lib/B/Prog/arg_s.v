@@ -4,8 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: arg_s's ASan+UBSan walk (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan,
    .symtab LOCAL FUNC arg_s at 0x8a820, 344 bytes, 86 instructions; lib/B/Prog/arg_s_aux.v lists the code). It proves
    a Theorem Labs lane's targ_s_spec (lib/B/Prog/arg_s_c.v) unchanged. The A image inlines arg_s at every call site, so this walk
-   follows the B code alone, after the A walks' inlined segments (lib/A/Prog/sup_pin_accept_s4.v, a working branch
-   3cc8391594b: the entry seed, the branch split, the run to the meet).
+   follows the B code alone, after the A walks' inlined segments (lib/A/Prog/sup_pin_accept_s4.v, a working branch:
+   the entry seed, the branch split, the run to the meet).
 
    The segments:
    - the entry (+0x00 .. +0x64): the frame, the two UBSan checks of c, the shadow base, the load4 check of c->nargs,
@@ -20,6 +20,8 @@
      0x8a874 `bnez a0` (load4 check of c + 4, report 0x8a948): tok_branch_pi's shadow token over the slot's shadow
        entry (as_shok: the record's zero shadow of g_rec / record.spill);
      0x8a880 `blt a1,a0` with a1 = 5: decided by atom 33's fact (c->nargs = m, [0, 5] or [6, 6]). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -37,11 +39,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain PaArt.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain B.Prog.PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 CmdRecBase CmdRecCells CmdRecRo CmdRecRest CmdRecImg RecBLemmas RecBridge.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import

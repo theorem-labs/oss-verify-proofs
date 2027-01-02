@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import MM_syscalls WStr.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.LibA Require Import SysStepF.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.BothW Require Import BImg AProto ABase AKit AKit2 ABytes AModelFacts ARep ARepKit ARepFrame ALayout AHeapP ARepExt ARefill_iface ARefillP APrimFacts F_acache F_acache2 F_acache3 F_acache4.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.AKit BothW.AKit2 BothW.ABytes AsanW.AModelFacts BothW.ARep BothW.ARepKit BothW.ARepFrame BothW.ALayout BothW.AHeapP BothW.ARepExt BothW.ARefill_iface BothW.ARefillP AsanW.APrimFacts BothW.F_acache BothW.F_acache2 BothW.F_acache3 BothW.F_acache4.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Common Require Import RunDraw.
 Import ListNotations.
 Import Exc.

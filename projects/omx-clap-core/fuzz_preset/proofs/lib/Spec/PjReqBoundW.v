@@ -5,8 +5,8 @@
    sizeof(struct pj) + sizeof(char * ) = 64) ONCE, from the input's size, and alloc.c refused(n) (:70-78) sets ran_out
    only for n <= g_most. So every allocator request of the checks that run after the parse - the writer's buffer, the
    read-back of the writer's text, the rewrite's pj_string / pj_set / pj_write / read-back - is judged against
-   PJ_ALLOC_BOUND(|x|), x the input, not against the bound of the text it reads. The terms below are a Theorem Labs lane's (kit
-   3438f3406f33, lib/A/PRH_FnCheck.v 37d8e4d0072e) with their bodies written out, sm for prh_jr_strtod:
+   PJ_ALLOC_BOUND(|x|), x the input, not against the bound of the text it reads. The terms below are a Theorem Labs lane's (kit,
+   lib/A/PRH_FnCheck.v 37d8e4d0072e) with their bodies written out, sm for prh_jr_strtod:
      RQW t p          = rqw t p                   (WriterSpec.newcap 0 (|wdoc t p| + 1))
      RQ_pj_parse tl   = rq_read prh_jr_strtod tl  (prh_maxreq (snd (jr_run prh_jr_strtod tl [])))
      RQA_rtt t p      = rqa_rtt prh_jr_strtod t p
@@ -25,7 +25,7 @@
    - the rewrite: crt_tree t is well formed for the same sm (crt_wf_sm), its compact text is at most 36 bytes longer
      (crt_len_false), its pretty text 40 (check_round_trip_m.crt_len); pj_set's kids grow is 56 cap2 (members t) with
      2 members + 2 <= |x| (SlotSizes.s_read), pj_string's 21.
-   Measured worst case (the internal file REQBOUND-WRITER.md): a 32-deep array of k zeros, |wdoc t true| = 33.5 |x|, so RQW t true
+   Measured worst case (the internal working note, not in this delivery): a 32-deep array of k zeros, |wdoc t true| = 33.5 |x|, so RQW t true
    < 67 |x| + 4096; the bound has a factor of about 3.8 to spare. The examples below pin that transliteration to the
    model. *)
 From Stdlib Require Import ZArith List Lia.

@@ -7,10 +7,15 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths and module names changed; 821 of its 896 lines of code are new or changed and 690 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/io_send_seg_rty.v, with its module names changed; 1285 of its 1425 lines of code are new or changed and 756 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* io_send's image-B ASan walk (libdiginet/fuzz_transport, fuzz_transport.asan-ubsan 41113a03c82f, entry 0x82ffc =
    TImgB.v ti_io_send timg_B; the frozen statement is lib/B/Prog/io_send_cg.v transport_io_send_cg_holds_stmt):
    the segment from the cut IOS_CSF (0x83064, the return of check_sent_frame) through the dispatch on f.cmd and the
-   ACK and E3 arms, 0x83064 .. 0x830c8 (io_send_cg.v header lines 92-102). sp is the walk's sp, the entry sp less
+   ACK and E3 arms, 0x83064 .. 0x830c8 (io_send_cg.v header lines 97-107). sp is the walk's sp, the entry sp less
    IOSEND_FRAME = 160; GOT = TB_GOT.
 
    0x83064 - 0x8306c  a0 = f.cmd (lbu at sp + 48, io_send's own frame, no instrumented check); 0xe1 < a0 goes to
@@ -32,7 +37,7 @@
    counters are bytes of G in iosend_wr; each leaf call goes through TransportGCg.v gx_call_leaf and
    DgnTransportBLeafb.v decode_leafb_journal. The two branches to the trap word are refuted by the model:
    io_send_segs.v ios_arm_ack / ios_arm_e3 give int_inc of the counter = Some _, so it is not INT_MAX and the 32-bit
-   add does not wrap (lib/B/Prog/m_set_cgW.v of f1aee3563f32, run 3a). *)
+   add does not wrap (lib/B/Prog/m_set_cgW.v, run 3a). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -74,14 +79,14 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module ACells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module AKA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Module CSW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.check_state_wake_c.

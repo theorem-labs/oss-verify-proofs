@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: the twin of lib/Reusable/YO06.v (SPECX, the Copyright and SPDX lines) and of the arm statements of lib/U/Reusable/YL10_cfw.v ... YL19_cfw.v (no licence line) for a return value of the fuzz target of 0 or -1 *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* Donor: reac-repacer/fuzz_lock, proofs/reac-repacer/fuzz_lock/lib/Reusable/YO06.v and lib/U/Reusable/YL10_cfw.v ...
-   U/Reusable/YL19_cfw.v at 901d1549395.
+   U/Reusable/YL19_cfw.v.
    Module: OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog.AgreeRetD2.
    SPECX_q ret is YO06.v SPECX with the driver leaf chosen on the payload of the input file: the kit's leaf_shapeX where
    ret is 0 on that payload, U/Prog/FrameRetD2.v leaf_shapeX_r where it is -1. The agreement step takes any shape LS, so
@@ -13,19 +15,18 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YK0p YP0n YM06 YM02.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a YL00 YL04 YL0c YL09 YL05 YL0g YL0k YL0o YL0m YL0u YL0r YL0s.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YI06 YI16 YI14 YI5b YI5c YL0i YL06 YL03 YL0l YL0t GIWalk.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YM0b YO03 YO04 DriverSlots YI04.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0d_cf YO04_cfw YK15_cfw YL0k_cfw YL0i_cfw YL0l_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a YL00 YL04 YL0c YL09 YL05 YL0g. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k YL0o YL0m YL0u YL0r YL0s.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YI06 YI16 YI14. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL0i YL06 YL03. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0l YL0t GIWalk.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YM0b YO03 YO04 DriverSlots YI04.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0d_cf YO04_cfw YK15_cfw. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k_cfw. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL0i_cfw. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0l_cfw.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0u_cfw YL0r_cfw YL0t_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract AllocSI AllocGS AllocSlots SlotAgree.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract AllocSI AllocGS AllocSlots SlotAgree.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet FrameRetD1 FrameRetD2 AgreeRetD1.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Prog Require Import FrameRetD1. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRetD2 AgreeRetD1.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.

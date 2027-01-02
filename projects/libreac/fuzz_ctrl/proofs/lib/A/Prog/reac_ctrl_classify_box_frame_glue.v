@@ -322,8 +322,8 @@ Lemma cls_rng_img : forall W : world Img.rsegs, LEF.rng (PB.RNG_W (w_H W)) 0x100
 Proof.
   intros W. apply PB.rng_of_visible.
   apply (PB.range_visible_sub _ _ _ _ _ (PB.img_vis_W W));
-    unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO,
-      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI; lia.
+    unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO,
+      OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI; lia.
 Qed.
 
 (* Stretch A, lifted: classify's entry 0x831b8 to reac_ctrl_parse's entry 0x83578 (ra = 0x83200). *)
@@ -1087,7 +1087,7 @@ Variable B : asyms.
 Variables RLO RHI : Z.
 Hypothesis RELRO_IMG : forall a, RLO <= a < RHI -> in_img SEGS a.
 Hypothesis LAWS : AR_laws tfibsegs B.
-(* reac_ctrl_parse (a working branch 55301a93133), its own spec type. *)
+(* reac_ctrl_parse (a working branch), its own spec type. *)
 Hypothesis TPARSE : treac_ctrl_parse_spec (SK := SK) B RLO RHI.
 (* The ctrl runtime facts at a cut (a Theorem Labs lane 05:04Z), route (C) (L3-recipe.md (a working note, not in this delivery), a Theorem Labs lane 13:12Z): (i) RT_used_C:
    a Theorem Labs lane's PROVED ProgWorldRtC.RT_used_of_AR_C, cited by name; its premises beyond LAWS are TSYMS only (no

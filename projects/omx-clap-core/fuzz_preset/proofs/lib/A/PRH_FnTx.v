@@ -1,10 +1,10 @@
 (* This file carries the kit's text of the re-hiding move for the four tx texts
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.12-2.15 and sec. 5.1): each concludes SRr' segs RZ_cf with its post
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.12-2.15 and sec. 5.1): each concludes SRr' segs RZ_cf with its post
    fpostWbmR .. (wle' segs RZ_cf), and prhtx_refused_at is world-free.
    The unit owner's ruling C2 (2026-10-31 04:19Z) struck the scratch notice that stood here, by a
    comment-only edit that keeps the header at 5 lines, so every line after it keeps its number. *)
 (* fuzz_preset, program part (the kit's tx texts): the ASan contract TEXTS of the harness's text renderer, tx_put,
-   tx_string, tx_line and tx_value (the merged #102 fuzz_preset.c :379-475; the base @0b89c6c1bd :353-441), in cgif's
+   tx_string, tx_line and tx_value (the merged #102 fuzz_preset.c :379-475; the base :353-441), in cgif's
    per-function form (cgif_file
    lib/YC21.v:33-66; the fm port's FMH_Fn.v:101-180), as PRH_FnAlloc.v: fpre (YCbqG's afn_pre_x + the read-only view), the
    argument registers, the realloc trace in the image's universe, the allocator room on the entry state,
@@ -80,7 +80,7 @@
    room_live_cf S' in every post. NO primary room_cf, not even at
    tx_put's raw realloc (the kit owner's ruling (i), on the Tx part's measured composition defect: tx_string / tx_line /
    tx_value could not supply it at their 2nd..kth tx_put state). room_cf's only consumer is a8's
-   malloc_cf_success_of_room (YGcfPath.v:544, it excludes the NULL); the realloc rule takes none. The class-full NULL
+   malloc_cf_success_of_room (YGcfPath.v:545, it excludes the NULL); the realloc rule takes none. The class-full NULL
    is excluded ONCE, globally, by the driver (the driver-contract owner's LLVMFuzzerTestOneInput slot: P8's preset_room -> room_at ->
    no_null_preset); in these texts a refusal lands in the REFUSED outcome (prhtx_out). The live room is
    RELATIVE to the buffer, `blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX` in all four texts (the S10 walk's tx_value part: the
@@ -177,13 +177,13 @@ Variable SK : YI16.sink_head.
 (* the realloc call's trace for a real-stack record (C-TXTRACE; the short traces are prh_univ_closure's): the
    trace of every frame chain the unwinder can read from s0 = t, through any reader that agrees with the entry view
    on [t - 16, ly_top ly) outside the record's 28 bytes, and that region present (so such a chain exists).
-   IN THE STATE-FREE FORM `inU (as_universe B) ..` (YG01.v:145; why: the note below), NOT arealloc_realizes_cf's
-   premise `admits (as_universe B) .. S` (YGcfRealloc.v:98). The old `In _ (as_universe B)` meant, through the
+   IN THE STATE-FREE FORM `inU (as_universe B) ..` (YG01.v:146; why: the note below), NOT arealloc_realizes_cf's
+   premise `admits (as_universe B) .. S` (YGcfRealloc.v:100). The old `In _ (as_universe B)` meant, through the
    coercion u_fix, the FIXED list, which holds at this site only the 2-word trace (ACej.v:253) and the slack
    continuations of prh_univ_closure's clause 5 over the callers' contexts (ACej.v:254-268), while the run's trace
    goes on with the fake-frame chain's words: so all four tx texts were VACUOUS on both images. This gap PREDATES the
    P'' batch (it is C-TXTRACE); the universes now carry the site's wild prefix (A' [0x53c74; 0x84db0] ACej.v:273, B'
-   [0x53d60; 0x8529c] YCej.v:414), so the trace is inU, and admits adds the ROOM: a caller supplies it from the wild
+   [0x53d60; 0x8529c] YCej.v:415), so the trace is inU, and admits adds the ROOM: a caller supplies it from the wild
    prefix plus the room COUNT (|wild_part| < u_wmax, or the trace already in the depot), so the four tx texts' rows
    stay CONDITIONAL ON THE COUNT THREAD (owned by the S1 owner, not proved). *)
 (* STATE-FREE (the slice walker's measurement, 2026-10-30; it OVERTURNS the kit owner's 00:20Z pre-ruling that a guard on the
@@ -192,11 +192,11 @@ Variable SK : YI16.sink_head.
    (no lemma in this tree proves it), REFUTES the old premise (d = 1, len0 = cap0 = 0; put 1 grows with k1 = 1, put 2
    fits, K = 1; U = MkUniv [] [[7]] 1, tr = [7;1], depot S0 = [], S1 = [[7;2]], WS1 = [[7;2]]: every caller fact holds
    and `admits (as_universe B) tr S1` is still FALSE - tr is not in the depot, not fixed, and |wild_part| = 1 is not
-   < u_wmax = 1). CORROBORATION FROM THE OTHER SIDE: compiling Tx102Glue on 62dc819e58ff needed exactly one added
+   < u_wmax = 1). CORROBORATION FROM THE OTHER SIDE: compiling Tx102Glue needed exactly one added
    fact in tx_state_fold, `forall tr, admits (as_universe B) tr S -> admits (as_universe B) tr S'`, which no callee
    post gives. WHY `inU` AND NOT A GUARD OR A POST CONJUNCT: admission now comes from the callee's OWN GUARDED ROOM
    premise (a growing put has k = 1 and a fresh slot, so YCbqGwild.wild_room_admits gives admits at its realloc; a
-   fitting put makes no realloc and needs none; applied at TxPut102A_Grow.v:1452 and TxPut102B_GROW.v:1040); inU is
+   fitting put makes no realloc and needs none; applied at TxPut102A_Grow.v:1459 and TxPut102B_GROW.v:1040); inU is
    STATE-FREE, so the existing memory-only trace keep carries it across calls; and unlike the old
    `In _ (as_universe B)` it is NOT VACUOUS, because it includes the wild prefix. Adding prhtx_trace ly' S' W' mem' t
    to every tx post would instead need tx_put's walk to show that a GROW STORES tr, which no realloc post exposes. *)
@@ -245,7 +245,7 @@ Definition prhtx_inv (Lam : list (Z * Z)) (ly : alayout) (S : astate) (W : world
 
 (* bytes a later runtime read finds again, with their shadow facts and values, after an allocator or program call:
    kept_at (a live harness block; a registered read-only global by in_zs; or an image string by route (a), kept_img,
-   its granules' const-shadow cells kept by AR_laws_x's alx_const_cells, journal d15706bda36) or inside one fake frame
+   its granules' const-shadow cells kept by AR_laws_x's alx_const_cells, journal) or inside one fake frame
    of S (the journal keeps a frame's bytes and shadow outside FP) *)
 Definition prhtx_kept (Lam : list (Z * Z)) (ly : alayout) (S : astate) (p n : Z) : Prop :=
   kept_at B Lam p n \/
@@ -282,7 +282,7 @@ Definition prhtx_grow (ly : alayout) (S : astate) (ly' : alayout) (S' : astate) 
      (cap0 = 0 /\ ablocks B ly S = bl1 ++ bl2 \/ 0 < cap0 /\ ablocks B ly S = bl1 ++ (b0, cap0) :: bl2) /\
      Permutation (ablocks B ly' S') ((b1, cap1) :: bl1 ++ bl2)).
 
-(* the footprint of a run of tx_put calls on the record at t with buffer (b0, cap0) (tx_put_c.v:37-38 tx_writes): the
+(* the footprint of a run of tx_put calls on the record at t with buffer (b0, cap0) (tx_put_c.v:41-42 tx_writes): the
    record's 28 accessed bytes and the old buffer's block. g_own_ran_out, which a refused grow sets, is a PST cell
    (prh_pst), not FP: the posts state its value (the ledger's own field). *)
 Definition prhtx_fp (t b0 cap0 : Z) : list (Z * Z) :=
@@ -300,17 +300,17 @@ Definition prhtx_post (Lam : list (Z * Z)) (regs : bvmap 5 word) (dw : Z) (ly : 
 
 (* THE REFUSAL (#102): a realloc of the wrapper was REFUSED, with the allocator state S1 right after the refused call.
    It is the evidence of a REFUSED arm, which RETURNS NORMALLY: the harness no longer aborts there (new:394-399).
-   WORLD-FREE (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 5.1): the four conjuncts of the allocator-model owner's refusal
+   WORLD-FREE (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 5.1): the four conjuncts of the allocator-model owner's refusal
    leaf malloc_cf_null_post (YG0dcf.v) that a refusal changes, with NO world. Under the re-hiding move the refused arm's
    leaf is the PRIMED one, whose post re-hides a dead set, so the old world-bound witness (malloc_cf_null_post at a
    fixed W: wle W Wc and an unexcepted view frame) needs that set empty; this form does not read the set at all. It
    is WEAKER than the old one (malloc_cf_null_post gives each conjunct), and the allocator-model owner's realloc_cf_refused_state
-   gives it from the primed row (lib/Reusable/YGcfRealloc.v:136). *)
+   gives it from the primed row (lib/Reusable/YGcfRealloc.v:138). *)
 Definition prhtx_refused_at (S1 : astate) : Prop :=
   exists S0 rq, blocks S1 = blocks S0 /\ st_chunks S1 = st_chunks S0 /\
     from_primary rq = true /\ YG00cf.exh_mem_cf S1 (chunk_class rq) = true.
 
-(* THE THREE OUTCOMES of a run of tx_put calls that would append `add` (the B' walker's arm draft, the internal file REWALK-102-PLAN.md T4,
+(* THE THREE OUTCOMES of a run of tx_put calls that would append `add` (the B' walker's arm draft, the internal working note, not in this delivery T4,
    for tx_put; the same three for its callers, whose bodies did not change):
    - DONE: failed was 0 and stays 0; all of add appended; capacity capf; g_own_ran_out kept.
    - FAILED AT ENTRY: failed was 1, so every tx_put returns at once (A0, new:390-391): nothing appended, the buffer
@@ -353,8 +353,8 @@ Proof.
   - rewrite IH, app_assoc.
     replace (len + a + TxModel.zsum ks) with (len + (a + TxModel.zsum ks)) by lia. reflexivity.
 Qed.
-(* THE GROW COUNT of one buffer (the internal file WILD-COUNT.md section 3.2, the tx k's: one realloc, so at most one wild trace, per
-   grow; the internal file TRACE-CARRIER.md section 9.1). The doubling is the model's, not a premise: a grow happens only when
+(* THE GROW COUNT of one buffer (the internal working note, not in this delivery, section 3.2, the tx k's: one realloc, so at most one wild trace, per
+   grow; the internal working note, not in this delivery, section 9.1). The doubling is the model's, not a premise: a grow happens only when
    need = len + k + 1 > cap and sets cap := 2 * need, so it at least doubles cap + 2; the last grow's need is at most
    len + zsum ks + 1 for pieces >= 0. The pieces must be >= 0 (every caller's ks is a TxModel.plen, so they are):
    with negative pieces the count has no bound at a fixed total (ks = [1; -1; 4; -4; 10; -10; ..], total 0, one
@@ -397,7 +397,7 @@ Proof.
   assert (E29 : 2 ^ 29 = 536870912) by reflexivity.
   lia.
 Qed.
-(* the k of a tx text that starts from an empty buffer, in the internal file WILD-COUNT.md's form *)
+(* the k of a tx text that starts from an empty buffer, in the internal working note's form, not in this delivery *)
 Lemma prhtx_evs_le_30 : forall ks : list Z,
   Forall (fun k => 0 <= k) ks -> TxModel.zsum ks + 1 <= 2 ^ 28 -> (length (prhtx_evs 0 0 ks) <= 30)%nat.
 Proof. intros ks Hks Hsum. pose proof (prhtx_evs_le_28 ks Hks Hsum) as H28. lia. Qed.
@@ -409,7 +409,7 @@ Proof. intros ks Hks Hsum. pose proof (prhtx_evs_le_28 ks Hks Hsum) as H28. lia.
    n := len0 + n, b[n] := 0. The source is prhtx_kept (R1) and overlaps neither the record nor the old buffer
    (tx_put_c.v:68-71; __asan_memcpy reports an overlap). Write set: the record's 28 bytes (in the caller window), the
    old buffer (written or freed), g_own_ran_out (PST); the new buffer is fresh. The four arms (A0 FAILED, A1 FIT,
-   A2 GROW-OK, A3 GROW-NULL) are the B' walker's (the internal file REWALK-102-PLAN.md T4); the REFUSED outcome here is A3 alone, so it is
+   A2 GROW-OK, A3 GROW-NULL) are the B' walker's (the internal working note, not in this delivery T4); the REFUSED outcome here is A3 alone, so it is
    stated exactly: nothing appended, the buffer unchanged, errno 12 (the wrapper), prhtx_refused_at S'. *)
 Definition ttx_put_specX (CTX0 : list (list Z)) : Prop :=
   forall (rp_sm : list Z -> Z * Z) (rp_x : list Z) (rp_os : list (option nat * option nat * option nat))
@@ -420,7 +420,7 @@ Definition ttx_put_specX (CTX0 : list (list Z)) : Prop :=
   (* THE RUN HAS AT MOST 4 CALLS: A17's prefix bound needs it for the grow's hull at the position
      (lib/A/PresetDrvHeadroomA.v and lib/AU/PresetDrvHeadroomB.v: drv_cf_headroom_at_call_A / _B at HRe, drv_cf_headroom_at_malloc_A / _B at HMal) *)
   (length rp_os <= 4)%nat ->
-  (* THE WILD BUDGET (the room count of P'', the S1 owner's internal file WILD-COUNT.md; PRH_Base's BUDGETED TWINS): this subtree
+  (* THE WILD BUDGET (the room count of P'', the S1 owner's internal working note, not in this delivery; PRH_Base's BUDGETED TWINS): this subtree
      stores a wild trace only at the GROW's raw realloc (prhtx_trace's site), one per grow, so k is the EXACT
      number of grows - the length of this call's own event list, which composes by prhtx_evs_app. Constant bound
      PRH_Base.prh_wk F_tx_put = 1.
@@ -449,7 +449,7 @@ Definition ttx_put_specX (CTX0 : list (list Z)) : Prop :=
   (f0 = 0 -> cap0 < len0 + n + 1 -> nth_error (PresetRun.hruns rp_sm rp_x rp_os) rp_i =
      Some (if cap0 =? 0 then PresetReqAt.HMal (2 * (len0 + n + 1)) else PresetReqAt.HRe cap0 (2 * (len0 + n + 1)))) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + n + 1) < cf_malloc_max ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.12): the grow's raw realloc frees the old
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.12): the grow's raw realloc frees the old
      buffer, so the run ends at wle' segs RZ_cf: SRr' and the post's journal at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_put) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 [n])))
@@ -691,7 +691,7 @@ Definition ttx_string_specX (CTX0 : list (list Z)) : Prop :=
   (f0 = 0 -> prh_run_at rp_sm rp_x rp_os rp_i (prhtx_evs len0 cap0 ks)) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + Z.of_nat (length add) + 1) < cf_malloc_max ->
   count_cid 0 (frames S) < fs_frames 0 ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.13): its puts cross the grow's realloc *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.13): its puts cross the grow's realloc *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_string) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 ks)))
       STK_tx_string dw (prhtx_fp t b0 cap0) regs ly S Hp W mem md
@@ -846,7 +846,7 @@ Definition ttx_line_specX (CTX0 : list (list Z)) : Prop :=
      failed it makes no event; see tx_put); see the post's note *)
   (f0 = 0 -> prh_run_at rp_sm rp_x rp_os rp_i (prhtx_evs len0 cap0 ks)) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + 1 + 2 * d + 1) < cf_malloc_max ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.14): its puts cross the grow's realloc *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.14): its puts cross the grow's realloc *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_line) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 ks)))
       STK_tx_line dw (prhtx_fp t b0 cap0) regs ly S Hp W mem md
@@ -1010,7 +1010,7 @@ Definition ttx_value_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
   (f0 = 0 -> prh_run_at rp_sm rp_x rp_os rp_i (prhtx_evs len0 cap0 ks)) ->
   blocks_bytes S - cap0 + LIVE_tx <= LIVE_MAX -> 2 * (len0 + Z.of_nat (length add) + 1) < cf_malloc_max ->
   count_cid 0 (frames S) < fs_frames 0 ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.15): its puts, strings and lines cross the
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.15): its puts, strings and lines cross the
      grow's realloc *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_tx_value) regs mem md)
     (fpostWbmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (wbudget_if f0 [] (length (prhtx_evs len0 cap0 ks)))

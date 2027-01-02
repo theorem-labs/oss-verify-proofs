@@ -1,18 +1,20 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code; 2 comments reworded. *)
 (** Facts for the checking segment of reac-pw/fuzz_role's LLVMFuzzerTestOneInput (UBSan) beyond the shared ones of
-    Prog/RoleCheck/Facts.v: MemNorm.task_mem of the UBSan library across a callee and a store, the key test
+    Prog/RoleCheck/Facts.v: MemNorm.task_mem of the UBSan image across a callee and a store, the key test
     `snez; addi -1; and` of the compiled pod_string, and refuse_code's codes[] table in .data.rel.ro (its 16 bytes
     are image bytes, so the stack and the pod block are apart from it). No function of a binary is proved here. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Pod Require Import Cursor.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Prog.RoleCheck Require Import Facts.
 Import ListNotations.
 Open Scope Z_scope.
 
-(** ** MemNorm.task_mem (UBSan library) *)
+(** ** MemNorm.task_mem (UBSan image) *)
 Lemma wview_task_u : forall m x, MemNorm.task_mem rsegs m -> wview rsegs m x <> None ->
   find_segment rsegs (bv_unsigned x) 1 <> None \/ bv_unsigned x < TASK_SIZE.
 Proof.

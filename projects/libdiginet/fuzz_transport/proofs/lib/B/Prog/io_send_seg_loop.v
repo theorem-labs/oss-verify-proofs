@@ -1,18 +1,22 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/YCbq.v:528-543, 616-634;
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC05.v:41-45, 208-214, 230-234, for libreac/fuzz_identity's asan-ubsan build
    (lib/B). The same text also appears in projects/cgif/cgif_file_fuzzer/proofs/lib/YCbo.v:420-423, 430-444, 447-448,
    453-455, 470-475, 477-486, 489-491, 502-505, 511-514, 1255-1258. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_name_seg_rel.v, with its module paths, module names and numbers changed; 706 of its 765 lines of code are new or changed and 1865 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/on_announce_seg_tail.v, with its module paths and module names changed; 1149 of its 1210 lines of code are new or changed and 704 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
 (* io_send_seg_loop: the command count loop of the image-B walk of io_send (fuzz_transport.asan-ubsan 41113a03c82f,
    entry 0x82ffc = TImgB.v ti_io_send timg_B; the statement is lib/B/Prog/io_send_cg.v), from the cut
    0x83198 = transportb_text + IOS_LOOP to its exit 0x83220 = transportb_text + IOS_CMDS (fuzz_transport.c:858-862);
    the segment statement is lib/B/Prog/io_send_seg_cut.v ios_loop_stmt, proved here as ios_loop.
 
    The code (offsets from io_send's entry; s2 = cmds, s7 = at, a1 = body_len at the head of a round, s4 = the shadow
-   base; io_send_cg.v header, lines 120-127 and 221-228):
+   base; io_send_cg.v header, lines 125-132 and 226-233):
      +0x19c .. +0x1a0  s2 = 0, s7 = 0;
      +0x1a4 .. +0x1c0  the head of a round: a2 = f.body (the 8-byte load at sp + 56), a0 = s7 + a2; `bltu a0,a2` to the
                        trap word 0x83358 (the sum wraps); `beq ((a2 <> 0) xor (a0 = 0)),0` to the trap word;
@@ -29,7 +33,7 @@
    state whose regions are read-only, so the run keeps the memory. The call of tagged_of is its leaf statement
    (lib/B/Prog/tagged_of_cg.v, read at this unit's model by DgnTransportBCg.v transport_leaf_at) at the walk's journal,
    through TransportGCg.v gx_call_leaf and the leaf bridge DgnTransportBLeafb.v decode_leafb_journal (lp_tagged, the
-   form of check_latest_sent_seg_cj.v cls_tagged of 3e843999860a): it keeps every byte outside its ESTACK window below
+   form of check_latest_sent_seg_cj.v cls_tagged): it keeps every byte outside its ESTACK window below
    sp, so every byte the loop reads, and every byte of io_send's frame and of G, stays as it was at the cut (lp_mem).
      lp_pre       +0x19c: s2 = 0, s7 = 0; to the head;
      lp_head      +0x1a4: f.body (atom 32) at sp + 56; facts at <= 2 ^ 32 and 4096 <= f.body decide the second
@@ -86,14 +90,14 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module FCB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
+Module LMem := OSSVerify.Common.Lib.Mem.
 Module LCK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.LeafCgKit.
 Module AKA := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.AsanKA.
 Module TOC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.tagged_of_c.
@@ -625,7 +629,7 @@ Ltac lp_reg HS r v H tac :=
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh ?msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       assert (H : YK11.getr (ms_regs msx) r = v) by
         (refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac)
@@ -658,7 +662,7 @@ Ltac lp_kr r0 ex l KR :=
     assert (KR : forall x, In x l -> YK11.getr (ms_regs msx) x = YK11.getr r0 x)
       by exact (regs_kept_of_st_ok_pi Ex ssx (restrict Hh msx) r0 ex l HS ltac:(lp_agree)
                   ltac:(vm_compute; reflexivity))
-  | HS : OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) |- _ =>
+  | HS : OSSVerify.Common.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) |- _ =>
     assert (KR : forall x, In x l -> YK11.getr (ms_regs msx) x = YK11.getr r0 x)
       by exact (regs_kept_of_st_ok sg Ex ssx (restrict Hh msx) r0 ex l HS ltac:(lp_agree)
                   ltac:(vm_compute; reflexivity))

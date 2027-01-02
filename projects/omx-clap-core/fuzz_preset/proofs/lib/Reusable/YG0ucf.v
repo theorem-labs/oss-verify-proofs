@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the MODEL LAWS record.
    cgif's YG0u.v exports malloc_gen_ns (:21) and malloc_ok_ns (:199), and cgif's model_laws record
    (YG0d.v:514-529) is assembled in YG05.v (model_laws_ok :139). Their cf forms:
@@ -7,7 +8,7 @@
      with the class-full arm, which returns PNull with no refused request.
    - malloc_ok_ns (cgif's ml_malloc_ns): its cf form ml_malloc_ns_cf is stated in apath / gflag form in
      YGcfPath.v (lane C), not here.
-   - model_laws (YG0d.v:514): model_laws_cf below. Its event premises `st_nev s < EV_MAX` (:515, :517) are
+   - model_laws (YG0d.v:526): model_laws_cf below. Its event premises `st_nev s < EV_MAX` (:515, :517) are
      gone; the call premises are the instance's live-state ones (secondary count, ERRB_ROOM,
      batch_room_cf). ml_malloc_big / ml_free_big (:523-526) are dropped: they take regime_big, whose caps
      this instance breaks. ml_malloc_ns (:527) is lane C's, as above.

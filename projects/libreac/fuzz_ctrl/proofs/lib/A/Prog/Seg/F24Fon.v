@@ -5,25 +5,27 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths and module names changed; 914 of its 1020 lines of code are new or changed and 1096 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F24.v; 35 of its 125 lines of code are new or changed and 930 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/F24Fon.v -- route (C) twin of Seg/F24F.v's (not in this delivery) f24_evt_F (a Theorem Labs lane 12:52Z twin rule: an ADDITIVE
    beside-file; Seg/F24F.v (not in this delivery) stays byte-identical).  Writer: a Theorem Labs lane, for glue stage seg_F24.
    proves no function (kind: segment lemma).
 
-   BASE: Seg/F24F.v (not in this delivery) at a Theorem Labs lane's fold a working branch 4bae33fdf54 (blob e6648db89d5), not the
+   BASE: Seg/F24F.v (not in this delivery) at a Theorem Labs lane's fold a working branch (blob e6648db89d5), not the
    blob 2ea56089851 of a working branch: the two differ only in the fold's full qualification of the twin-library lemmas
    (A.Tk.UL.MState / Mem / Frame), which this file keeps.
 
    THE CHANGE, and only it: f24_evt_F's premise `shadow_rw m` is REMOVED, and its callee premise
-   reac_ports_parse_contract_F becomes reac_ports_parse_contract_F_on (LANDED.md (a working note, not in this delivery): a Theorem Labs lane d4f70537e6f, proof
-   a Theorem Labs lane 4038362e590 reac_ports_parse_F_holds_on).  Why removed, not narrowed: the run 0x825c8 -> 0x825d4 is two register
+   reac_ports_parse_contract_F becomes reac_ports_parse_contract_F_on (LANDED.md (a working note, not in this delivery): a Theorem Labs lane, proof
+   a Theorem Labs lane reac_ports_parse_F_holds_on).  Why removed, not narrowed: the run 0x825c8 -> 0x825d4 is two register
    moves and the call; it reads and stores no shadow byte itself, and its only use of `shadow_rw m` in f24_evt_F was
    to feed the callee's premise, which the _on contract drops (the callee reads its shadow bytes from `addressable`
    and the runtime cells).  The post is unchanged. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -89,7 +91,7 @@ Proof.
   pose proof (munch_refl [(spv - 16, spv); (fr + 128, fr + 140)] m) as MU.
   pose proof (wmono_refl rsegs m) as WM.
   assert (Hspu : bv_unsigned (Z_to_bv 64 spv) = spv) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit; lia).
   step. step. step.
   eapply ExecF.evtF_cut.
   { eapply PP with (p := phi + 18) (q := fr + 128) (bs := bs) (lo := lo) (RNG := RNG).
@@ -113,8 +115,8 @@ Proof.
   lazymatch goal with
   | |- ExecF.evtF _ _ _ (MS _ _ ?pcx _ _ _ _) =>
       replace pcx with (Z_to_bv 64 0x825d4)
-        by (symmetry; first [ rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_fold;
-          apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; lia
+        by (symmetry; first [ rewrite ?OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_fold;
+          apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; lia
                             | apply bv_eq; vm_compute; reflexivity
                             | vm_compute; reflexivity ])
   end.
@@ -128,7 +130,7 @@ Proof.
   - destruct Hbr as (Q0 & Q4 & Q8 & MUc).
     eexists _, _, _, _, _, _, _, _, _, _, _, _, m'. split; [reflexivity|].
     split.
-    { eapply munch_weaken; [|exact MUc]. unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.sub_fp.
+    { eapply munch_weaken; [|exact MUc]. unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.sub_fp.
       cbn [outside].
       intros x (Hx1 & Hx2 & _). unfold REAC_PORTS_PARSE_FRAME.
       split; [lia|]. split; [lia | exact I]. }
@@ -140,12 +142,12 @@ Proof.
     intros E; discriminate E.
   - eexists _, _, _, _, _, _, _, _, _, _, _, _, m'. split; [reflexivity|].
     split.
-    { eapply munch_weaken; [|exact Hbr]. unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.sub_fp.
+    { eapply munch_weaken; [|exact Hbr]. unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.sub_fp.
       cbn [outside].
       intros x (Hx1 & _). unfold REAC_PORTS_PARSE_FRAME. split; [lia | exact I]. }
     split; [exact WMc|].
     split; [intros E; discriminate E|].
     intros _. eapply munch_weaken; [|exact Hbr].
-      unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.sub_fp. cbn [outside].
+      unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.sub_fp. cbn [outside].
     intros x (Hx1 & _). unfold REAC_PORTS_PARSE_FRAME. split; [lia | exact I].
 Qed.

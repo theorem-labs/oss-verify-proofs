@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -5,7 +7,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require RoAdapt.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Spec Require StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Prog Require Import memset_c memset_ro_c memset_ro.
 Import ListNotations.
 Open Scope Z_scope.
@@ -16,7 +18,7 @@ Open Scope Z_scope.
    left at the start of the block. The walk
    runs from calloc+0x64 (0x17b34) to the return of the tail-called memset, and ends in the same postcondition as
    CallocRun.run_clear (the arm below 4096 bytes).
-   Ported from mbedtls/fuzz_pkcs7 lib/U/HP_calloc.v on ossv/recipes 4b6f0df50aa (rcalloc_clear, rcc_outer,
+   Ported from mbedtls/fuzz_pkcs7 lib/U/HP_calloc.v (rcalloc_clear, rcc_outer,
    rcc_inner, rcc_final, rcc_after_memset, rblk_chunk, rblk_read8): link's calloc is the same 78 instructions
    (calloc at 0x3f960 there, 0x17ad0 here; memset at 0x46e44 there, 0x1f894 here). The writable block is carried as
    Frame.stk instead of wr_at plus a premise on the image, and memset is link's frame-v3 contract memset_ro_holds

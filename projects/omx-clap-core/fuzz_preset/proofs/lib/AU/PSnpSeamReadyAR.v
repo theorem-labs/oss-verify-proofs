@@ -2,19 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 452 of its 508 lines of code are new or changed and 648 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's 7e395de08f5 -> 3e35620c52e change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v (a working branch) to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's -> change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeam.v, with its module paths and module names changed; 975 of its 1040 lines of code are new or changed and 443 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamReady.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan: module paths changed; 12 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), 2 of them by hand where predict gave no value (:759 / :763 0x20d00 -> 0x20cc0, the end of the image's first zero-shadow range = ZERO+0x0 of boxreg's lib/A/AF0m.v, as lib/A/Rt/FMgxaSeamShadow.v relocated the same numeral; the third 0x20d00, in the comment above them, with them); GXA symbol keys 0x1029e / 0x22e18 kept (keys of boxreg lib/A/RT_IImgA.v A_exact, not fm addresses); name TfibSyms -> BoxregSyms (boxreg's lib/A/AF0m.v record); re-pointed Requires: FMupoison, FMgxaSeamBase, FMgxaSeamShadow, FMgxaSeamNorm, FMgxaSeamNormG, FMgxaSeamGuard -> lib.A.Rt; FMgxa_mem -> lib.A.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.A.RT_gxa_calls. New file. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamReady.v (a working branch) to libreac/fuzz_boxreg.asan: module paths changed; 12 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), 2 of them by hand where predict gave no value (:759 / :763 0x20d00 -> 0x20cc0, the end of the image's first zero-shadow range = ZERO+0x0 of boxreg's lib/A/AF0m.v, as lib/A/Rt/FMgxaSeamShadow.v relocated the same numeral; the third 0x20d00, in the comment above them, with them); GXA symbol keys 0x1029e / 0x22e18 kept (keys of boxreg lib/A/RT_IImgA.v A_exact, not fm addresses); name TfibSyms -> BoxregSyms (boxreg's lib/A/AF0m.v record); re-pointed Requires: FMupoison, FMgxaSeamBase, FMgxaSeamShadow, FMgxaSeamNorm, FMgxaSeamNormG, FMgxaSeamGuard -> lib.A.Rt; FMgxa_mem -> lib.A.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.A.RT_gxa_calls. New file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeamReady.v, with its module paths and addresses changed; 32 of its 172 lines of code are new or changed and 900 lines of the source are left out. *)
 (* READINESS OF THE THREE INTERCEPTORS, THE AR HALF: the facts about the harness's state that the GXA seam's assembly
-   (PSnpSeam.v: stack_hull, prefix_hull) and the clauses (PSnpSeamReady.v) read, split out of port-fm's
+   (PSnpSeam.v: stack_hull, prefix_hull) and the clauses (PSnpSeamReady.v) read, split out of a Theorem Labs lane's
    FMgxaSeamReady.v so that PSnpSeam.v needs no interceptor contract.  From FMgxaSeamReady.v's header, items 1-3 and 5:
    the hull lemmas over any reader (hull_sub, hull_prefix, hull_in_shadow, hull_kept), a visible hull over any stack
    range (stack_view0, stack_hull, stack_rng) and the musl prefix's hull (prefix_hull: the zero shadow of the image's
    first range), and the shadow band's word arithmetic (band_word, shadow_band). *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's restatement for fuzz_preset image A (L3-V2, the GXA seam over ARx;
-   parent c-libc-stdio 14:3xZ) of part of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v at
-   origin/cold/port-fm-rtprintf-param 3e35620c52e (its :152-318 without the FMgxa_bzcj / FMgxaSeamNorm lemmas,
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's restatement for fuzz_preset image A (L3-V2, the GXA seam over ARx;
+   parent a Theorem Labs lane 14:3xZ) of part of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamReady.v
+    (its :152-318 without the FMgxa_bzcj / FMgxaSeamNorm lemmas,
    :669-775 and :1044-1057), over the engine's ARx with the ghost head list Hp passed through unchanged instead of
    Poison's ARU over U (FMupoison.v is not ported): the stack's zero shadow from AR_laws_x's alx_zshadow_byte (in place
    of am_zshadow at the stack range, ARU_view_out, ARU_shadow_out_block and ARU_stack_not_block: ARx is over mem itself,
@@ -23,8 +23,12 @@
    lib/A/PSnpBz, RT_IImgA.A_img -> CJ.RL.I.IImgA.N_img_asan; preset A's numbers: musl's prefix at sym 0x1029e = 0x10b7c in
    the first zero-shadow range (0x10000, 0x20f40 - 0x10000) (YF0m.v Tfib_zero_shadow; PSnpSeamShadow.v
    sym_musl_prefix / zsh_rodata_of_tfib). *)
-(* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamReadyAR.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan (rebuilt pin, by path from h-hpreset-7-pvN-B 16345363f93d via c-libc-str f697dea427f), lib/A/PSnpBz -> lib/AU/PSnpBz, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Preset B's numbers: musl's prefix at sym 0x1029e = 0x10b7c, in B's first zero-shadow range (0x10000, 0x20f40 - 0x10000) (YF0m.v:1744). Sentences above that name image A or fm describe the A twin. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor origin/cold/c-libc-stdio-presetsnp-vfp ac1750cac8be: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSeamReadyAR.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: image B twin (fuzz_preset.asan-ubsan f8f98a95) of lib/A/PSnpSeamReadyAR.v, by the unit's image-B convention (lib/AU/FCxA.v's rule): the image record CJ.RL.I.IImgA.N_img_asan -> CJ.RL.I.IImgB.N_img_asan (rebuilt pin, by path from a Theorem Labs lane via a Theorem Labs lane), lib/A/PSnpBz -> lib/AU/PSnpBz, the image-A core A<x> -> image B's Y<x> (lib/Reusable), the PSnp seam files lib/A -> lib/AU. Preset B's numbers: musl's prefix at sym 0x1029e = 0x10b7c, in B's first zero-shadow range (0x10000, 0x20f40 - 0x10000) (YF0m.v:1745). Sentences above that name image A or fm describe the A twin. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSeamReadyAR.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -42,24 +46,24 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Frame.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GX.G_printf_core_common.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.G_printf_core_common.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Common.PropExec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Common.PropExec.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.AsanFacts.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.Shadow.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.Shadow.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_qck.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.Spec.StrFun.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
 
-Module CJM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Mem.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
 Module GAF := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GXA.AsanFacts.
-Module BSh := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.Shadow.
+Module BSh := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.PSnpBz.A.Shadow.
 Module BQ := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.AU.PSnpBz.A.I_qck.
 (* this file does not Import RStep, where the image's symbol map `sym` lives *)
-Module RSt := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RStep.
+Module RSt := OSSVerify.Common.CJ.RL.Reloc.RStep.
 
 #[local] Existing Instance N_img_asan.
 

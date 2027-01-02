@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_state_desk_seg_kit: what the footprint runs (lib/Lib/ExecF.v evtF, StepF's step) of check_state_desk in
    image B share (fuzz_transport.asan-ubsan 41113a03c82f, entry 0x854bc = transportb_sigma TB_check_state_desk, 196
    words; listing lib/B/Prog/DgnTransportBList.v, the slots of AF_check_state_desk): the image addresses as names,
@@ -48,7 +51,7 @@ Open Scope Z_scope.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
-Module DS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DS := OSSVerify.Common.Spec.DgnSpec.
 Module TC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TCb.
 Module PW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.T.check_state_desk.
 

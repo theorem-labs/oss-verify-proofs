@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: four checks by computation run once, as a VM cast in the kernel, not twice. *)
 (* Read from: fuzz_transport.asan-ubsan (the libdiginet/fuzz_transport asan-ubsan pin) sha256 41113a03c82fde8282db830ab5f4fbe376e392a38d22670b8cb8c9f02969ece4; unstripped twin sha256 e217cb0a84f1e1810805155304b281a259ef83a85f50efcf0c65b40697bfa4dc *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -17,7 +18,7 @@ Proof. reflexivity. Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5705728 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5705728%N.
@@ -71,7 +72,7 @@ destruct (N.lt_ge_cases i h) as [Hl|Hge].
 replace (base + h + (i - h))%N with (base + i)%N in IH by lia. exact IH.
 Qed.
 Lemma tfib_zero3 : zscanN AsanUbsan_seg_bytes_003 64 16288 5689440 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_rom3 : forall x, 0xa5000 <= x < 0x616000 ->
 seg_rom TSEGS (Z_to_bv 64 x) = hex_byte_at AsanUbsan_seg_bytes_003 (Z.to_N (x - 0xa5000)).
 Proof.
@@ -112,9 +113,9 @@ intros x Hx. destruct (Z.lt_ge_cases x 0xa5000) as [Hl|Hl].
 - rewrite tfib_rom3 by lia. exact (scanN_sound _ 64 0 5705728 tfib_hex3 (Z.to_N (x - 0xa5000)) ltac:(lia)).
 Qed.
 Lemma tfib_hex0 : scanN AsanUbsan_seg_bytes_000 64 0 135168 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_hex1 : scanN AsanUbsan_seg_bytes_001 64 0 466944 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len0 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_000) / 2) = 135168%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len1 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_001) / 2) = 466944%N.

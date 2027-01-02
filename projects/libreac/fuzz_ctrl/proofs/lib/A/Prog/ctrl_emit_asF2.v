@@ -37,9 +37,9 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib RcPorts RcPortsLib RcBox RcSynth RcLay
   RcLayLib RcFin RcFinLib RcEmit RcEmitLib RcAsan RcAsanLib.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT asan_stack_malloc_c RcAsanFP RcAsanFPLib
-  asan_memcpy_c asan_memset_c ctrl_lay_block_c reac_braid_encode_ns0_c ctrl_finish_c reac_box_model_block_c
-  ctrl_emit_as_c ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Prog.RcAsanRT A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP A.Prog.RcAsanFPLib
+  A.Prog.asan_memcpy_c A.Prog.asan_memset_c A.Prog.ctrl_lay_block_c A.Prog.reac_braid_encode_ns0_c A.Prog.ctrl_finish_c A.Prog.reac_box_model_block_c
+  A.Prog.ctrl_emit_as_c B.Prog.ImgBounds.
 (* a Theorem Labs lane's footprint texts of the two helpers, kept qualified; rng_asan is their one home for
    sh_word_rng / sh_al8_lo / sh_al8_hi (both _cF files Require Export it). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require rng_asan asan_memcpy_cF asan_memset_cF.
@@ -2625,8 +2625,3 @@ Proof.
   clear RWSH0 RFSH0 RROWS0 RMDS0 RDBS0 RSBS0 RTM0 RNB0 RGB0 ROB0 RJ140 RJ130.
   eapply amain_split; eassumption.
 Qed.
-
-(* The three tops of this file rest on nothing but the semantics' own axioms (the build log shows the list). *)
-Print Assumptions ctrl_emit_as_pre_lay_F.
-Print Assumptions ctrl_emit_as_post_lay_F.
-Print Assumptions ctrl_emit_as_holds_F_of_split.

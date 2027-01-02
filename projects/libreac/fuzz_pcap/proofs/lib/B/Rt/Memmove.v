@@ -1,6 +1,7 @@
 From OSSVerify.Proofs.libreac.fuzz_pcap.lib Require Import SymAddr.
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Written by Theorem Labs, 2026-10 (a Theorem Labs lane), for libreac/fuzz_pcap's v1.9.0 asan-ubsan build: the twin of
    lib/A/Rt/Memmove.v (the same proof; its addresses moved from the asan build to the asan-ubsan build by function pairing). *)
 (* __asan_memmove (0x51c40) of libreac/fuzz_pcap's v1.9.0 asan-ubsan build meets the contract
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.libreac.fuzz_pcap.lib.Reusable Require Import YK04 YA0i YA
 From OSSVerify.Proofs.libreac.fuzz_pcap.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_pcap.lib.Reusable Require Import YB1v YE34 YF0l YF0m YF0x YE2y.
-From OSSVerify.Proofs.libreac.fuzz_pcap.lib.B.Rt Require Import MemmoveDef MemmoveIm MemmoveK MemmovePaths.
+From OSSVerify.Proofs.libreac.fuzz_pcap.lib Require Import A.Rt.MemmoveDef B.Rt.MemmoveIm B.Rt.MemmoveK B.Rt.MemmovePaths.
 From OSSVerify.Proofs.libreac.fuzz_pcap.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

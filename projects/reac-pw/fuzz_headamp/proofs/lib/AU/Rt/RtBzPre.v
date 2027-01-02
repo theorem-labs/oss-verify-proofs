@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtBzPre.v at 2d2ff01bb6f; module paths changed to reac-pw/fuzz_headamp; 0 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
+(* Modified by Theorem Labs, 2026-10: proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtBzPre.v; module paths changed to reac-pw/fuzz_headamp; 0 numeral(s) moved from fuzz_command.asan to fuzz_headamp.asan by alreloc a5c53bb2bed4. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/Rt/RtBzPre.v of this library by derive_y.py b7b132fb12a7: module paths lib.A -> lib.AU, the image module Asan -> AsanUbsan and Img0 -> Img0U, addresses moved from fuzz_headamp's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/Rt/RtBzPre.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
 (* The runtime layer of omx-clap-core/fuzz_manifest, the pre side of the strncmp contract: from the premises of
    lib/AU/Rt/RtBzHStr.v astrncmp_realizes (ecall_pre_k, rom_viewN / rom_viewO, cstr_ok, AR) to the premises of a Bz body
@@ -30,15 +30,15 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU Require Import YB1v YF0m YF0x.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require Import RtBzHBase.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Rt Require RtBzStr RtBzBridge RtBzLift RtBzClean.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.MState.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.R_m2s.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_consts.
 Require OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_qck.
@@ -47,15 +47,15 @@ Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Common.PropExec.
+Module BPE := OSSVerify.Common.A.Bz.Common.PropExec.
 Module BI := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.ImageA.
-Module BMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.MState.
-Module BE := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.Shadow.
+Module BMS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.AU.Bz.A.I_qck.

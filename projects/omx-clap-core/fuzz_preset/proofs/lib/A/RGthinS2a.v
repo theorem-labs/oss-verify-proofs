@@ -1,4 +1,6 @@
-(* Modified by Theorem Labs, 2026-10-29: relocated from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS2a.v (hub 66a127cb11e, blob fd1ee0a542d4) to omx-clap-core/fuzz_preset's asan image A by a Theorem Labs lane's internal file alreloc.py (frozen-c4338d099cfb8025), module paths and every image numeral moved by symbol + offset; record, the internal file A5.md. *)
+(* Modified by Theorem Labs, 2026-10-29: relocated from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinS2a.v (blob fd1ee0a542d4) to omx-clap-core/fuzz_preset's asan image A by a Theorem Labs lane's internal file alreloc.py (frozen-c4338d099cfb8025), module paths and every image numeral moved by symbol + offset; record, the internal file A5.md. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* fuzz_preset.asan image A: the thin segment S2a (RGtop.seg_mid_a): Allocate's return into Reallocate with a block ->
    REAL(memcpy)'s entry, over the machine run RGthinM.m2a (ported from cgif_rgb's YF67.v:156 c1_copy and YF78.v:263
    c1_at_mid, relocated to fuzz_reply's image). *)
@@ -41,6 +43,8 @@ Hypothesis HERR : as_errno B = RT_ERRNO.
 Lemma req_size_rng : forall x, 0 <= x -> 1 <= req_size x /\ x <= req_size x /\ req_size x <= x + 1.
 Proof. intros x Hx. unfold req_size. destruct (Z.eqb_spec x 0); lia. Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem rt_seg_mid_a : seg_mid_a tfibsegs B U ARX AOX rpre nmax lmax lpost fpre rU RSTACK rpreA rpreD RT_PC0 RT_INST RT_PCM
   (K1r B) (K2r B ARX).
 Proof.

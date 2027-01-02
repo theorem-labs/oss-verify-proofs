@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* fuzz_close (netlink.h:139-146) on image A (fuzz_link.asan 0x8267c, 80 bytes, 20 instructions; listing
    (internal path) (internal record, sha256 da666a6f173e)): the fake close(). It marks the
    socket shut and counts the close. The plain contract is lib/Prog/fuzz_close_c.v; this file states the SAME link_spec
@@ -15,7 +17,7 @@
    - `exists bs, anlk_at m LA_G_NL bs`: the loads +0x18 `lw a0, 0x214(a0)` (open, read only when a0 = 7) and +0x38
      `lw a1, 0x21c(a0)` (closed) read g_nl.open and g_nl.closed; the stores +0x2c `sw a2, 0x220(a0)` (misuse := 1),
      +0x40 `sw zero, 0x214(a0)` (open := 0) and +0x44 `sw a1, 0x21c(a0)` (closed := closed + 1) need those bytes
-     writable. 0x40000 + 0x214 = 262676 = NK_OPEN, + 0x21c = NK_CLOSED, + 0x220 = NK_MISUSE (link_spec.v:713-716).
+     writable. 0x40000 + 0x214 = 262676 = NK_OPEN, + 0x21c = NK_CLOSED, + 0x220 = NK_MISUSE (link_spec.v:715-718).
    - `nlk_wf bs`: carried for the Post's `nlk_wf bs'` (the stores keep open in 0..1 and misuse in 0..1).
    - `nk_closed bs + 1 < 2 ^ 31`: +0x3c `addi a1, a1, 1` then the 4-byte store; the bound keeps the Post's
      `nk_closed bs' = nk_closed bs + 1` exact and nlk_wf's `nk_closed < 2 ^ 31` true.

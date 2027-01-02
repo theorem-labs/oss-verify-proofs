@@ -31,8 +31,8 @@
    No string other than the leaf depends on the input, and no value depends on the input in its kind. A "string" here
    is what put_string writes: a member key (preset_file.c:546) or a string value (preset_file.c:535). put_string takes
    its plain path for a byte c exactly when c is not 0x22 (double quote), not 0x5c (backslash) and not below 0x20
-   (preset_file.c:494), which is [plain_byte c] of lib/A/FSH_Gen.v:144, the narrow-form predicate the WRITER and the
-   READER lanes share (one definition for the port; a Theorem Labs lane wrote it, FSH_Gen.v:135-156 holds it).
+   (preset_file.c:494), which is [plain_byte c] of lib/A/FSH_Gen.v:148, the narrow-form predicate the WRITER and the
+   READER lanes share (one definition for the port; a Theorem Labs lane wrote it, FSH_Gen.v:139-160 holds it).
 
    THE MODEL. The document value is the released [crt_doc] (lib/Prog/check_round_trip_stages_b.v:48-49): [fs_doc es]
    below is [JObj (crt_doc es)], the tree for which crt_doc_ok (check_round_trip_stages_b.v:188-255) proves pj_wf, the
@@ -40,15 +40,15 @@
    builds, member for member, with each released byte list equal to its C literal. Its leaf is the encoder's text: for
    every [bs] with [bytes_ok bs] (lib/Prog/preset_base64_encode_c.v:43), the released plain post of
    preset_base64_encode (preset_base64_encode_contract, preset_base64_encode_c.v:35-67, proved by
-   preset_base64_encode_holds, lib/Prog/preset_base64_encode.v:449) says that the bytes of the returned text are
+   preset_base64_encode_holds, lib/Prog/preset_base64_encode.v:451) says that the bytes of the returned text are
    [b64_enc bs] and then its NUL (preset_base64_encode_c.v:66-67). So the document of input [bs] is
    [fs_doc (b64_enc bs)]. Clause (i) holds for [fs_doc es] for every [es] by the construction. In clause (ii), the ten
    constants are plain by computation ([fd_consts_plain]) and the leaf by the encoder's output alphabet
    ([b64_enc_alphabet], by induction over every [bs], not from an example).
 
-   RELEASED RESULTS CONSUMED (blob shas; each file is byte-identical at c8557374ad2 (origin/ossv/recipes at the cut of
-   a working branch, an ancestor of this branch), at origin/ossv/recipes a8831f7c5c2 and at release/pau-projects-recipes
-   b6a0088adc):
+   RELEASED RESULTS CONSUMED (blob shas; each file is byte-identical (a working branch at the cut of
+   a working branch, an ancestor of this branch), and):
+   
      lib/Spec/PjTree.v                     180b25cdb3  jv
      lib/Prog/WriterSpec.v                 95b32834cf  special, b64c, b64_enc, bytes_ok
      lib/Prog/WriterSpecFacts.v            73cdcfb59a  list3_ind, bytes_ok_cons
@@ -58,9 +58,9 @@
    The source of the leaf, cited above and not imported: lib/Prog/preset_base64_encode_c.v f7f2dcea09 and
    lib/Prog/preset_base64_encode.v 36d0b221aa.
 
-   NOT RELEASED, IMPORTED FOR ITS PREDICATES: lib/A/FSH_Gen.v:144-156 (plain_byte, plain_bytes, jv_plain; a Theorem Labs lane's
+   NOT RELEASED, IMPORTED FOR ITS PREDICATES: lib/A/FSH_Gen.v:147-159 (plain_byte, plain_bytes, jv_plain; a Theorem Labs lane's
    text, moved there by the S0 base so the port has one copy). [plain_not_special] is restated here over FSH_Gen's
-   [plain_byte] (same proof as lib/A/FSW_writer_model.v:19-26 of a working branch f995a01189d).
+   [plain_byte] (same proof as lib/A/FSW_writer_model.v:19-26 of a working branch).
 
    STATEMENTS (no Admitted, no Axiom, no Parameter, no Section hypothesis):
      FS_DOC_STRS             for every [bs] with [bytes_ok bs]:
@@ -296,7 +296,7 @@ Theorem FS_DOC_STRS : forall bs, WriterSpec.bytes_ok bs ->
   fs_doc_values (fs_doc (WriterSpec.b64_enc bs)) /\ fs_doc_strings (fs_doc (WriterSpec.b64_enc bs)).
 Proof. intros bs Hb. exact (conj (FS_DOC_STRS_values (WriterSpec.b64_enc bs)) (FS_DOC_STRS_strings bs Hb)). Qed.
 
-(* The same document in the WRITER's form: [jv_plain] (FSH_Gen.v:146-156) over the whole tree, keys and values at any
+(* The same document in the WRITER's form: [jv_plain] (FSH_Gen.v:186-196) over the whole tree, keys and values at any
    depth. This is the premise [jv_plain t] of a Theorem Labs lane's pj_write_spec (the writer's walk of pj_write over the
    harness document fs.c:237-248), discharged here for the document the harness builds. *)
 Lemma fs_doc_jv_plain : forall bs, WriterSpec.bytes_ok bs -> jv_plain (fs_doc (WriterSpec.b64_enc bs)).

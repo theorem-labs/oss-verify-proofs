@@ -33,7 +33,7 @@
 
    SECTION HYPOTHESES and their owners.  RO, ML, TL: the glue (a Theorem Labs lane).  AMALLOC: a Theorem Labs lane (AM_*.v).
    AMEMSET, AMEMCPY, ABCMP: a Theorem Labs lane.  ASH00, ASHF8: SetShadowDef, from two Theorem Labs lanes.  SSB, SSM: a Theorem Labs lane
-   (P_reac_ctrl_scene_build.v, P_reac_ctrl_scene_set_mac.v).  HEV, HLIVE, HSTK: the entry's budgets (HAND1-PLAN.md
+   (P_reac_ctrl_scene_build.v, P_reac_ctrl_scene_set_mac.v).  HEV, HLIVE, HSTK: the entry's budgets (a working note, not in this delivery
    section 2.4); every callee window of S5 (2 * ESTACK, 32 + ESTACK, 16 + ESTACK) is below ASTACK, so HSTK covers
    them.  HTRACE: a Theorem Labs lane (P_LLVMFuzzerTestOneInput_trace.v).  HWRLO, HWRHI: LANE-LOCAL, in a Theorem Labs lane's verbatim
    text; the 04:04Z ruling made them segment-Section bindings (S3.v:198-199, S4.v:477-480), which the composition discharges by eq_refl.  The sink head SK is a Section variable passed by name to every

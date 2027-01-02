@@ -1,9 +1,11 @@
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgW6bC1.v at 32f84792c2a6; for image B
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgW6bC1.v; for image B
    (fuzz_rate.asan-ubsan): the block lemma is w6bb_c1 of lib/AU/RtPgW6bBaseB.v over RtPgStepsB.rtsb_post; the pcs,
    registers and real-frame cells are image B's; the pod object is e62 (F + 0x210) in the class-4 frame (4, pos); the
    kind byte and what is left reach the tail through the spill cells [R+0x128] and [R+0x70]; the cursor stays in s10;
    the strlen wrapper's hypothesis is at image B's entry 0x421ec (lib/A/Rt/StrlenDef.v astrlen_realizes, the
    image-parametric definition only); the prefix c1_ becomes c1b_. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_rate image B (fuzz_rate.asan-ubsan, pinned sha256
    c30584a7214902c43e35abebe35194418b7fdefacb6e7ed16fe0492228ec1d14; every address measured on the unstripped twin
    a1e5fa55ae27e657ea2719297ec4c037110f10fa9047c3ea7bb6ea7fcb358cb1, same loaded bytes): the block lemma w6bb_c1 of
@@ -105,6 +107,8 @@ Let LAWS : AR_laws rsegs B := AR_laws_ok rsegs B.
 Hypothesis AMEMCPY : aintrin_realizes rsegs B OCpy W6BB_MEMCPY.
 Hypothesis ASTRLEN : astrlen_realizes rsegs B W6BB_STRLEN.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem w6bb_c1 : w6bb_c1_stmt B MT.
 Proof using MTL AMEMCPY ASTRLEN.
 unfold w6bb_c1_stmt, w6bb_case_stmt.

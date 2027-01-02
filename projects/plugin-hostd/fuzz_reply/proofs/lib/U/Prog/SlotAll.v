@@ -149,7 +149,7 @@ Proof.
   split; assumption.
 Qed.
 
-(* h-relay-2's relay_instance_gone_p_holds, its callee contracts discharged as in exit_contracts/drain_contracts. *)
+(* A Theorem Labs lane's relay_instance_gone_p_holds, its callee contracts discharged as in exit_contracts/drain_contracts. *)
 Lemma gone_partial_reply_holds : forall B API LS SH SK ra empty rc, frame_facts B API LS SH SK ra empty ->
   gone_partial_S rc B (API rc).
 Proof.

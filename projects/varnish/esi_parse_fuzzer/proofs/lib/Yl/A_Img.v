@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -307,7 +309,7 @@ Lemma img_tabs_of_consts : forall v, consts_hold LPA v -> img_tabs v.
 Proof.
   intros v CH. split; [|split; [|split; [|split; [| exact (vepvars_of_consts v CH)]]]];
     (eapply ro_cells_of_bytes_eq; [apply (consts_lookup v _ _ CH); vm_compute; reflexivity
-                                  | cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I || exact Logic.I
+                                  | cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I || exact Logic.I
                                   | vm_compute; reflexivity]).
 Qed.
 

@@ -2,7 +2,7 @@
    (lib/A/Prog/read_members_inst.v, read_members_holds_inst) with a Theorem Labs lane's pj_get / pj_get_str A' walks
    (lib/A/Prog/S6PjGet.v caa17d88daea pj_get_holds, lib/A/Prog/S6PjGetStr.v 846c46d9b454 pj_get_str_holds: the
    tpj_get_specX / tpj_get_str_specX), at PA := PI_prog_A, B := AD2l.TfibB, ARx := ARcf at CfParams_preset, on
-   a Theorem Labs lane's P'' set (a working branch 19a067d0b7eb, which carries every file used here; nothing
+   a Theorem Labs lane's P'' set (a working branch, which carries every file used here; nothing
    taken by path). The A' mirror of the B' corollary lib/B/Prog/read_members_Bp2.v.
    DISCHARGED HERE, the walks' Section hypotheses at the instance:
      LAWS  PALibA.palib_laws_A (lib/A/PALibA.v 88c72c8175cf)
@@ -45,7 +45,7 @@ Variable SK : YI16.sink_head.
 (* the allocator instance, as read_members_inst.v states it (the A' segments, written fully qualified) *)
 #[local] Abbreviation ARI :=
   (YG0ncf.ARcf (rc := rc) (cp := CP) OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Img0.rsegs TA).
-(* the walks' one call row: the strcmp row at the wrapper (owner c-libc-stdio), as S6PjGet.v states it (ASCR) *)
+(* the walks' one call row: the strcmp row at the wrapper (owner a Theorem Labs lane), as S6PjGet.v states it (ASCR) *)
 Hypothesis ASC : YGcallMxmn.astrcmp_realizes_xrom (fx := fx) SEGSA TA ARI (@pa_relro_lo _ _ PIA) (@pa_relro_hi _ _ PIA)
   (@pa_sigma _ A_prog_listing PIA AS___wrap_strcmp).
 Theorem read_members_holds_Ap_c :

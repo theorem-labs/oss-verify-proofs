@@ -1,22 +1,24 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/check_reply.v (the ASan walk, a working branch 91059853ab1) to the ASan+UBSan build fuzz_command.asan-ubsan (lib/B, entry 0x86e64): B's addresses, the words' clause with `ww mod 8 = 0`, and the record facts carried under a Theorem Labs lane's names with B's stack-guard cells (A_SSP_GOT 0xa6bf8, A_SSP_GUARD 0x604158). *)
+(* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/check_reply.v (the ASan walk, a working branch) to the ASan+UBSan build fuzz_command.asan-ubsan (lib/B, entry 0x86e64): B's addresses, the words' clause with `ww mod 8 = 0`, and the record facts carried under a Theorem Labs lane's names with B's stack-guard cells (A_SSP_GOT 0xa6bf8, A_SSP_GUARD 0x604158). *)
 (* Modified by Theorem Labs, 2026-10: check_reply's ASan+UBSan walk (fuzz_command.asan-ubsan, 0x86e64) assembled from its
    segments, as proofs/cgif/cgif_file_fuzzer/lib/A/ACh5.v assembles cgif_close's (pb_cgif_closeX):
      s1 the entry to the memchr call, s2 memchr / check_reply_answer / sup_reply_code, s3 the code's split,
      s4 snprintf, s4b rec_code_declared, s5 strcmp, s6 strlen / rec_shape_of, s7 syntax_reply_matches twice,
      s8 the frame's release and the return.
    snprintf is the only call that changes the FP state, so s4b, s5 and s8 (the segments after it) are taken at every
-   FP state and s4 uses them at the state the wrapper returns (a Theorem Labs lane's PASS4-REFIT.md A.5).
+   FP state and s4 uses them at the state the wrapper returns (a Theorem Labs lane's working note, not in this delivery, A.5).
    `pb_check_reply` is tcheck_reply_spec (lib/B/Prog/check_reply_c.v). The walk's facts at the entry that the
    statement no longer states come from its premises: the record's cells (replace_str flag byte, stack guard, errno)
    from CmdRecCells' cmd_rec_cells, the recorder's GOT words from cmd_ro_ok's RO_ptr_a6bxx bytes, the read-only
    ranges from CmdRecRo's cmd_ro_in_img, and the words' shadow from AR's zshadow_ok of the stack window
    [ly_stk_lo, ly_stk_hi) (the words lie in it: spZ regs <= w and w + WORDS_W + 12 <= ly_stk_hi ly). The kit lemmas
    take the image facts IMG (cmd_img_facts); the segments take CmdRecImg's cmd_heap_tail_vis, and its
-   cmd_prog_unowned and cmd_rom_view_on at IMG, so no record fact is a Section hypothesis (RULING-STMT.md section 1
+   cmd_prog_unowned and cmd_rom_view_on at IMG, so no record fact is a Section hypothesis (a working note, not in this delivery, section 1
    and 2). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,9 +34,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtFormat RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaRun PaShadow PaStep CmdSyms
-  CmdList CmdPa PaJournal CmdPaLib PaLibG PaLibH PaLibF PaDenot PaSB PaCall CmdBase CmdRep CmdObj CmdRo CmdZsh
-  CmdRecBase CmdRecCells CmdRecRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow A.Prog.PaStep B.Prog.CmdSyms
+  B.Prog.CmdList B.Prog.CmdPa A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF A.Prog.PaDenot A.Prog.PaSB B.Prog.PaCall A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh
+  B.Prog.CmdRecBase B.Prog.CmdRecCells B.Prog.CmdRecRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_reply_code_c check_reply_answer_c
   rec_code_declared_c rec_shape_of_c syntax_reply_matches_c check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_reply_k check_reply_m check_reply_t.
@@ -90,7 +92,7 @@ Hypothesis ASTRLEN : forall fx0 : YK11.FPState, @astrlen_realizes fx0 rc SEGS B 
 Hypothesis ASNPRINTF : forall fx0 : YK11.FPState, @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) A_SSP_GOT A_SSP_GUARD.
 Hypothesis ASTRCMP : forall fx0 : YK11.FPState, @astrcmp_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strcmp).
 
-(* the walk's engine facts, under a Theorem Labs lane's names (RULING-STMT.md section 1: LAWS, TL, TLF, ML, SMP, HB, SIGP), and
+(* the walk's engine facts, under a Theorem Labs lane's names (a working note, not in this delivery, section 1: LAWS, TL, TLF, ML, SMP, HB, SIGP), and
    IMG, the image facts the kit's cmd_rec_cells, cmd_ro_ok_of_aro, cmd_ro_in_img and CmdRecImg's lemmas take, whose
    fields cif_relro_img and cif_ro_below_ofl are RRO and ro_below_ofl at CMD_RLO / CMD_RHI *)
 Hypothesis LAWS : AR_laws SEGS B.

@@ -4,7 +4,7 @@
 # projects/libdiginet/fuzz_transport/harness.yaml pins: a re-pin is a re-run.
 #   run.sh WT HUB AGENTS TARGET_DIR ALRELOC [--write]
 #     WT          this unit's worktree (its harness.yaml names the pin; relocated files are written there)
-#     HUB         the git hub holding the donor refs (origin/ossv/recipes history)
+#     HUB         the git hub holding the donor refs (<branch> history)
 #     AGENTS      the root of the pipeline directories (agents/): each donor's <pipeline>/<project>/bin/<unit>/ and
 #                 <pipeline>/<project>/unstripped/<unit>/ (donor() names the pipeline whose file is the donor ref's pin)
 #     TARGET_DIR  a directory with bin/fuzz_transport/fuzz_transport.asan-ubsan (or result/bin/...) and unstripped/...
@@ -27,12 +27,12 @@ omx-clap-core/fuzz_preset"
 SRC=plugin-hostd/fuzz_command
 donor() { # unit -> ref, pipeline, lib directory of its asan-ubsan image, its symbol record, the files a relocation writes
   case $1 in
-    plugin-hostd/fuzz_command) echo 781f46bc05cd pau-pipeline B CmdBSyms B/Rt/RtSM3T.v B/Rt/RtSM3.v ;;
-    libreac/fuzz_boxreg) echo ee71d1fd3fcf pau-pipeline B BoxregSyms B/Rt/StackMalloc3Tbl.v B/Rt/StackMalloc3.v ;;
-    libreac/fuzz_identity) echo cffeac4df63e pau-pipeline B TfibSyms B/Rt/StackMalloc3Tbl.v B/Rt/StackMalloc3.v ;;
-    libreac/fuzz_disco) echo b5cf457a8820 pau-pipeline Y TfibSyms Y/Rt/StackMalloc3Tbl.v Y/Rt/StackMalloc3.v ;;
-    omx-clap-core/fuzz_state) echo d0e2eea9a341 pau-pipeline B TfibSyms B/FCimg.v B/FCm3r.v B/FCm3s.v ;;
-    omx-clap-core/fuzz_preset) echo 4cda83dac850 pau-preset-102 AU TfibSyms AU/FCimgB.v AU/FCm3r.v AU/FCm3s.v ;;
+    plugin-hostd/fuzz_command) echo internal pau-pipeline B CmdBSyms B/Rt/RtSM3T.v B/Rt/RtSM3.v ;;
+    libreac/fuzz_boxreg) echo internal pau-pipeline B BoxregSyms B/Rt/StackMalloc3Tbl.v B/Rt/StackMalloc3.v ;;
+    libreac/fuzz_identity) echo internal pau-pipeline B TfibSyms B/Rt/StackMalloc3Tbl.v B/Rt/StackMalloc3.v ;;
+    libreac/fuzz_disco) echo internal pau-pipeline Y TfibSyms Y/Rt/StackMalloc3Tbl.v Y/Rt/StackMalloc3.v ;;
+    omx-clap-core/fuzz_state) echo internal pau-pipeline B TfibSyms B/FCimg.v B/FCm3r.v B/FCm3s.v ;;
+    omx-clap-core/fuzz_preset) echo internal pau-preset-102 AU TfibSyms AU/FCimgB.v AU/FCm3r.v AU/FCm3s.v ;;
   esac
 }
 here=$(cd "$(dirname "$0")" && pwd)

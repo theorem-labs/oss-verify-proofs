@@ -1,4 +1,4 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMstrncasecmp.v at a working branch b6bc009d623, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMstrncasecmp.v at a working branch, relocated A->B by Theorem Labs tools over the unstripped twins; every image numeral re-derived by symbol / section (a Theorem Labs lane reloc report). *)
 (* fm's strncasecmp runtime contract in the donor's form: `astrncasecmp_realizes` (lib/A/FMH_Rt.v) at PC_strncasecmp.
    No new walk. The machine half is the Bz body walk of the interceptor, already proved at fm.asan's addresses:
    the trampoline 0x41338 (A/Bz/A/I_tramp.v tramp_strncasecmp) and __interceptor_strncasecmp 0x42400
@@ -21,7 +21,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMH_Base 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.ReusableB Require YF0x YB13.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require FMbz_bridge FMbz_str FMspec_str.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import FMbz_clean FMrt_lift.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib Require Exec Mem Frame Cells Step MState ImageA.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require A.Bz.Lib.Exec A.Bz.Lib.Mem A.Bz.Lib.Frame A.Bz.Lib.Cells A.Bz.Lib.Step A.Bz.Lib.MState B.Bz.Lib.ImageA.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A Require
   I_scasem I_scase I_strncmpw I_strncmpw3 I_qck I_consts R_m2s I_tramp R_isPoisoned.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Regs6ss RegisterBridge.
@@ -30,12 +30,12 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
-Module BzC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Cells.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Step.
-Module BzMS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.MState.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BzC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BzMS := OSSVerify.Common.A.Bz.Lib.MState.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
 Module SCM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_scasem.
 Module SCS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_scase.
@@ -46,8 +46,8 @@ Module ICN := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_consts.
 Module M2S := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 Module TRP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_isPoisoned.
-Module LR := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Regs6ss.
-Module LRB := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.RegisterBridge.
+Module LR := OSSVerify.Common.Lib.Regs6ss.
+Module LRB := OSSVerify.Common.Lib.RegisterBridge.
 Module FB := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMbz_bridge.
 Module FS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMbz_str.
 Module FP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.FMspec_str.

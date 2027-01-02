@@ -31,7 +31,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFH.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfImg FMsnprintfK.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import FMsnprintfGk0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require SegRtPC.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

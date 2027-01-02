@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: regenerated for fuzz_manifest.asan: every address moved from cgif_file_fuzzer.asan by the address map of the two binaries; each of the 50 register_globals tails runs 17 summarised memsets (16 globals and the descriptor array) where cgif_file_fuzzer's ran 4; each instruction-table window is the hull of its instructions moved by that map. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges] is taken out, because the start-up run reads the
+   table of AB01rb.v now. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.Riscv Require Import Instr.
@@ -3541,4 +3543,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x30404, 857%nat); (0x320f8, 2076%nat); (0x360f8, 2076%nat); (0x3c0f8, 5705%nat); (0x46a74, 8854%nat); (0x5145c, 4124%nat); (0x5845c, 25628%nat); (0x7245c, 2076%nat); (0x7945c, 2076%nat); (0x7c45c, 1052%nat); (0x7f45c, 2360%nat); (0x874f8, 4276%nat); (0x8c514, 2051%nat); (0x9209c, 4731%nat)]%Z.

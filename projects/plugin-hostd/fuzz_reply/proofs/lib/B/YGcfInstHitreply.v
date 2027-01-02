@@ -1,6 +1,6 @@
 (* The reply image B twin of cgif's YGcfInstHitcgif.v: the image premises of YGcfInstHit.v (Section b) and the two
    cf rows of YGcfErrbSep.v / YGcfImgRows.v at reply B's instances (CfImg_B, AImg_reply, AGImg_reply, AImgS_reply;
-   B with im_syms).  Each holds by the reply image row of the same fact (REPLY-IMG-ROWS.md sha256 a33a582e3ffd; internal record), by name:
+   B with im_syms).  Each holds by the reply image row of the same fact (a working note, not in this delivery, sha256 a33a582e3ffd; internal record), by name:
    - [hit_hshb_B]        HSHB       ReplyImg_hshb.HSHB_B
    - [hit_hdzo_B]        HDZO       ReplyImg_hdzo.hdzo_B
    - [hit_hdzx_B]        HDZX       ReplyImg_hdzx.hdzx_B
@@ -23,7 +23,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply CfImgB ImgBaseAG ImgBaseAGS AGif0reply AGif4reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.AGif2reply B.CfImgB B.ImgBaseAG A.ImgBaseAGS B.AGif0reply B.AGif4reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfImgRows.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfErrbSep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyImg_hshb ReplyImg_hdzo ReplyImg_hdzx ReplyImg_hcw.
@@ -73,7 +73,7 @@ Proof. exact ReplyImgRowsB.exh_off_B. Qed.
 
 (* PF_AG (YGcfInstHit.v's local premise, field round 3) at reply B: the projection of the layer row pf_cells_apart_t
    (reply B's proof ReplyRelroGeoB.pf_cells_apart_reply_B) through reply B's depot zone ag_dzone := AGis.DZONE
-   (B/AGis.v:231), whose static part starts at 0x178508 = TFIB_STORE = as_store B (B/YF0m.v:17, ts_store); its node
+   (B/AGis.v:232), whose static part starts at 0x178508 = TFIB_STORE = as_store B (B/YF0m.v:18, ts_store); its node
    and store blocks lie off the image window by lo_disj (static extents 4 / 5 vs 9; ReplyImg_hdzx.static_disj_r),
    which covers the image, and the two cells (0x9fe38 / 0x138350, B/CfImgB.v:74 / :78) lie in it. *)
 Theorem hit_pf_ag_B : forall ly' a, layout_ok ly' -> @im_img_cover AImg_reply ly' -> ly_tsd ly' = as_tsd B ->

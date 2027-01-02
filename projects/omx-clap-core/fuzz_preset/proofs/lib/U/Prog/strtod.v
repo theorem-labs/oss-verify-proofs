@@ -3,7 +3,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Cells Step Exec Frame FP.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import CJBridge.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import CJBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require MState Mem Cells Step Exec Frame FP.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require RStep.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.I Require IImgU InstU.
@@ -53,11 +53,11 @@ Proof.
   rewrite ZL, ZT in RS.
   unfold STRTOD_K, STRTOD_GLOBALS_TOP, STRTOD_IMG_LO in *.
   specialize (RS BY BYT' eq_refl NUM ltac:(lia) ltac:(lia)
-                 (proj2 (rw_cells_iff rsegs m e [lib.Lib.Cells.C8 ejunk]) SLOT)
+                 (proj2 (rw_cells_iff rsegs m e [OSSVerify.Common.Lib.Cells.C8 ejunk]) SLOT)
                  SC ST ltac:(lia) ltac:(lia) SPH ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)
-                 (conj (proj2 (rw_cells_iff rsegs m STRTOD_GOT_GUARD [lib.Lib.Cells.C8 (Z_to_bv 64 STRTOD_GUARD)]) GG)
-                       (proj2 (rw_cells_iff rsegs m STRTOD_GUARD [lib.Lib.Cells.C8 canary]) QQ))
-                 (proj2 (rw_cells_iff rsegs m STRTOD_ERRNO [lib.Lib.Cells.C4 ev]) ERR)
+                 (conj (proj2 (rw_cells_iff rsegs m STRTOD_GOT_GUARD [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 STRTOD_GUARD)]) GG)
+                       (proj2 (rw_cells_iff rsegs m STRTOD_GUARD [OSSVerify.Common.Lib.Cells.C8 canary]) QQ))
+                 (proj2 (rw_cells_iff rsegs m STRTOD_ERRNO [OSSVerify.Common.Lib.Cells.C4 ev]) ERR)
                  (mem_inv_to_cj rsegs m MI TM) FRM Htp Ha0 Ha1).
   eapply evt_bridge; [| exact RS].
   intros ms' P. unfold G_Scan_iface.rstrtod_post in P.
@@ -70,11 +70,11 @@ Proof.
   split; [rewrite Hms; reflexivity|].
   split; [unfold strtod_model; exact SC|].
   split; [lia|].
-  split; [exact (proj1 (rw_cells_iff rsegs m' e [lib.Lib.Cells.C8 (Z_to_bv 64 (s + c))]) PEC)|].
+  split; [exact (proj1 (rw_cells_iff rsegs m' e [OSSVerify.Common.Lib.Cells.C8 (Z_to_bv 64 (s + c))]) PEC)|].
   split; [exact FA0|].
   split; [exact FOK|].
   split; [exact FRM'|].
-  split; [exact (proj1 (rw_cells_iff rsegs m' STRTOD_ERRNO [lib.Lib.Cells.C4 ev']) ERR')|].
+  split; [exact (proj1 (rw_cells_iff rsegs m' STRTOD_ERRNO [OSSVerify.Common.Lib.Cells.C4 ev']) ERR')|].
   split; [exact MU|].
   split; [exact WM|].
   split; [exact MI2|].

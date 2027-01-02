@@ -4,8 +4,10 @@
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk of sup_quarantine_clear (plugin-hostd/fuzz_command,
    fuzz_command.asan-ubsan), its tail: the walk's statement and the segment from the return of rec_shape_of
    (0x8bde8) through the tail jump into answer (0x8be04) to the statement's post. In the form of
-   lib/A/Prog/sup_quarantine_clear_s3.v (the A walk, a working branch f2402580166: sqc_SX's
+   lib/A/Prog/sup_quarantine_clear_s3.v (the A walk, a working branch: sqc_SX's
    rec_shape_of return, run E and answer tail), re-derived on B's code. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* sup_quarantine_clear on B, 0x8bde8 .. 0x8be04 (8 instructions, no branch, no ASan check, no UBSan trap):
    li a2,1; mv a1,a0; mv a0,s1; ld ra,24(sp); ld s0,16(sp); ld s1,8(sp); addi sp,sp,32; j answer.
@@ -26,11 +28,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 xmalloc_c rec_calls_free_c record_c arg_s_c rec_shape_of_c mix_call_c hand_back_c answer_c sup_quarantine_clear_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecRest CmdRecRo CmdRecImg RecBLemmas.
@@ -77,7 +79,7 @@ Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
 (* the statement's callee answer (sup_quarantine_clear_c.v, at every FP state), the object bridge, and the walk
-   hypotheses (a Theorem Labs lane's RULING-STMT.md section 1): the record HB, the image facts IMG of a Theorem Labs lane's lib/B/Prog/CmdRecBase.v,
+   hypotheses (a Theorem Labs lane's working note, not in this delivery, section 1): the record HB, the image facts IMG of a Theorem Labs lane's lib/B/Prog/CmdRecBase.v,
    from which a Theorem Labs lane's CmdRecRest / CmdRecRo give the read-only and program-static facts below *)
 Context {TANSWER : forall fx0 : YK11.FPState, @tanswer_spec fx0 rc SK PI B MT}.
 Context {VOBJS : cmd_val_objs}.

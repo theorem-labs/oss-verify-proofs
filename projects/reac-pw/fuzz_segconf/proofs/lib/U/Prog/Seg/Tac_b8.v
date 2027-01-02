@@ -3,13 +3,15 @@
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_fr.v, with its module paths and module names changed; 486 of its 603 lines of code are new or changed and 410 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/U/Prog/Seg/Tac_slot.v, with its module paths and module names changed; 511 of its 611 lines of code are new or changed and 503 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 (* Frame helpers of the segments of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan): opening and closing cuts at
    any FP state with rounding mode 0 (b8_cut_open, b8_cut_close), straight runs (b8_run_to, b8_run_ex), runs through
    a Kind A callee on the normalized memory (b8_mid), FR across a window-only change (b8_FR_frame), Post from FR
    (b8_post_FR), and the free call of a live harness block in any position of hb (b8_free_call: libreac/fuzz_ctrl's
    released Prog/Seg/Tac_b3.v b3_free_call statement on fuzz_pin's one-block proof, without ctrl's 1 <= n).
-   Taken from reac-pw/fuzz_role's Prog/Seg/Tac_b8.v (commit 52bb2f1ed35d), itself
-   reac-pw/fuzz_pin's and libreac/fuzz_ctrl's released Prog/Seg/Tac_b8.v (origin/ossv/recipes 25e3d17bdb50) adapted
+   Taken from reac-pw/fuzz_role's Prog/Seg/Tac_b8.v, itself
+   reac-pw/fuzz_pin's and libreac/fuzz_ctrl's released Prog/Seg/Tac_b8.v adapted
    (ctrl's cut-bundle transports FT / VCm / IFS / CC7 / OURb / M7 and its Tac_b8m model facts are not here), with
    segconf's numbers: frame 240 bytes, saved registers [S - 104, S), free at 0x173d8, errno at 0x335b0 - 164,
    frame_RELRO's first block (0x21430, 3456), the sink symbols 0x53841 / 0x53c68 / 0x53c70 (frame_facts_ubsan's
@@ -24,11 +26,16 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Exec Step Tac Regs6ss RegisterBridge.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k
+  YO0o YO09.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YI06.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Mem Frame Image.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 Contract FrameAPI KindBGlue.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import SlotFR.
@@ -562,7 +569,7 @@ Proof.
 Qed.
 
 (* free of a live harness block (p, n) in any position of hb, n >= 0: FR with hb1 ++ (p, n) :: hb2 becomes FR with
-   hb1 ++ hb2 (libreac/fuzz_ctrl's released Prog/Seg/Tac_b3.v b3_FR_free, origin/ossv/recipes 25e3d17bdb50, on
+   hb1 ++ hb2 (libreac/fuzz_ctrl's released Prog/Seg/Tac_b3.v b3_FR_free, on
    fuzz_pin's b8_FR_free proof: the other blocks keep their bytes because block starts are distinct, blocks_nodup,
    so 1 <= n is not needed). The bytes from the frame's sp up and the bytes of the other live blocks hb1 ++ hb2 are
    unchanged. *)

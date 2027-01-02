@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN07.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -23,6 +25,8 @@ Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Section g.
 Variable xv : nat -> Z.
 Hypothesis XR : forall n, 0 <= xv n < 2 ^ 64.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ew_EV n : bv_unsigned (ew (EV xv) n) = xv n.
 Proof. cbn. apply lit64_small. apply XR. Qed.
 Lemma U_off n z : 0 <= xv n + z < 2 ^ 64 -> bv_unsigned (sv_denot (EV xv) (SOff n z)) = xv n + z.
@@ -34,6 +38,8 @@ Proof. cbn [sv_denot]. apply lit64_unsigned. Qed.
 Lemma base_val_EV n : base_val (EV xv) (Some n) = xv n.
 Proof. cbn [base_val]. apply ew_EV. Qed.
 End g.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma nth_regs_init n : (1 <= n <= 31)%nat -> nth n regs_init (SLit 0) = SOff n 0.
 Proof.
 intros H. unfold regs_init.
@@ -266,6 +272,8 @@ rewrite ?(base_val_EV (xvf _) (xvf_range _ _ _ _ FP)); cbn [base_val];
 unfold aP, aSP, aTP, aG, aMEM, aOFF, aH3, aIDX, aRSV, aBITS, aAV, aFR, aAREA, aSC, aTQ, aSCL, aLAST, aML, aMP, aEND, aPN, aEP, aSEC;
 cbn [xvf Nat.ltb Nat.leb nat_to_reg] end.
 Section j. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pd_common k r v m (FP : free_pre k r v m) : pairwise_disjoint (EV (xvf v)) common_mem.
 Proof.
 unfold common_mem. cbn [pairwise_disjoint all_disjoint].
@@ -318,11 +326,15 @@ unfold aP, aSP, aTP, aG, aMEM, aOFF, aH3, aIDX, aRSV, aBITS, aAV, aFR, aAREA, aS
 cbn [xvf Nat.ltb Nat.leb nat_to_reg]; reflexivity end.
 Ltac chunk_from H := eapply chunk_ok_val; [val_tac | lin | eapply (bytes_are_at _ _ _ _ _ H); lin].
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma le_byte_0 w kk : le_byte 0 w kk = 0.
 Proof. unfold le_byte. rewrite Z.mod_0_l by (apply Z.pow_nonzero; lia). rewrite Z.shiftr_0_l. reflexivity. Qed.
 End l.
 Ltac chunk0_from H := apply chunk_ok_lit0; intros kk Hk; pose proof (H kk Hk) as B; rewrite le_byte_0 in B; rewrite <- B; f_equal; lin.
 Section p. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma rok_hdr k r v m (FP : free_pre k r v m) : region_ok src0segs (EV (xvf v)) m reg_hdr.
 Proof.
 apply region_ok_intro; reg_num; [lin | lin | intros o Ho; apply (fp_w_hdr _ _ _ _ FP); lin |].
@@ -413,6 +425,8 @@ unfold aP, aSP, aTP, aG, aMEM, aOFF, aH3, aIDX, aRSV, aBITS, aAV, aFR, aAREA, aS
 cbn [xvf Nat.ltb Nat.leb nat_to_reg];
 repeat match goal with |- _ /\ _ => split | |- True => exact I end end.
 Section q. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma atoms_common k r v m (FP : free_pre k r v m) : atoms_ok (EV (xvf v)) common_atoms.
 Proof.
 pose proof (fp_sp _ _ _ _ FP) as [_ S16]. pose proof (fp_p _ _ _ _ FP) as [_ P16]. unfold fv_sp, fv_p in S16, P16.
@@ -436,6 +450,8 @@ unfold aP, aSP, aTP, aG, aMEM, aOFF, aH3, aIDX, aRSV, aBITS, aAV, aFR, aAREA, aS
 cbn [xvf Nat.ltb Nat.leb nat_to_reg]; rewrite ?Z.add_0_r end.
 Ltac weq := apply (proj2 (word_eq _ _)).
 Section s. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma bits_hyps k r v m (FP : free_pre k r v m) : 0 <= fv_last v < 32 /\ 0 <= fv_sc v < 64 /\ 0 <= fv_ml v /\ fv_ml v < 2 ^ 52.
 Proof. lin. Qed.
 Lemma al_h3idx k r v m (FP : free_pre k r v m) : sv_denot (EV (xvf v)) (SAlu ALU_AND (SOff aH3 0) (SLit 31)) = sv_denot (EV (xvf v)) (SOff aIDX 0).
@@ -470,6 +486,8 @@ Ltac bitsF := match goal with FP : free_pre _ _ _ _ |- _ =>
 let B := fresh "B" in let L1 := fresh "L1" in let L2 := fresh "L2" in let L3 := fresh "L3" in let L4 := fresh "L4" in
 destruct (bits_facts _ _ _ _ FP) as (B & L1 & L2 & L3 & L4); rewrite B end.
 Section a0. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma al_last k r v m (FP : free_pre k r v m) :
 sv_denot (EV (xvf v)) (SAlu ALU_AND (SOff aBITS 0) (SLit 31)) = sv_denot (EV (xvf v)) (SOff aLAST 0).
 Proof. weq. den. rewrite alu64_and, !lit64_small by lin. bitsF. apply bits_land31; lia. Qed.
@@ -582,6 +600,8 @@ Qed.
 End a0.
 Ltac cond_prep := unfold acond_ok; cbn [ac_c ac_a ac_b]; rewrite ?branch_geu, ?branch_ltu, ?branch_eq, ?branch_ne; den.
 Section b0. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma U_SELF k r v m (FP : free_pre k r v m) : bv_unsigned (sv_denot (EV (xvf v)) SELF) = sx32 (2 ^ fv_idx v).
 Proof.
 den. rewrite sllw_rr_unsigned, !lit64_small by lin. rewrite sllw_1 by lin. rewrite Z.mod_small by lin. reflexivity.

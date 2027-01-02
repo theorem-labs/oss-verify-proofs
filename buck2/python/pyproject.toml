@@ -1,0 +1,70 @@
+# The packages of the tool tests' actions: one group for each set of packages that a job of .github/workflows/ installs
+# to run a test file today, at the versions that it pins, and the runner, which each action adds. One environment for
+# every test would let a module import a package that its job lacks, and its tests would still pass.
+#
+# Written by hand; after a change, in this folder, `uvx uv@0.13.6 lock`, then from the root
+# `python3 -I buck2/python/wheels.py`, which writes wheels.bzl and groups.bzl from the lock. uv runs only there, never
+# in an action. `python3 -I buck2/python/wheels.py --check` names each group whose versions differ from the file that
+# pins its set today (wheels.py's PINS).
+
+[project]
+name = "ossv-tool-tests"
+version = "0"
+requires-python = "==3.12.*"
+
+[dependency-groups]
+# pytest 9.1.1 with pytest-xdist 3.8.0 in every group: xdist 3.8.0 loses its `xdist_group` marks under pytest 9.2
+# (dev/stream/pyproject.toml's dev group says how), and the stream's tests rely on them.
+#
+# The packages of tools/oft/requirements.txt, which the jobs that run the tests of tools/ install alone, and pip, which
+# the job's own python has and tools/publish/release_held.py runs as `python -m pip install`.
+tools = [
+    "idna==3.20",
+    "pip==26.3.1",
+    "pytest==9.1.1",
+    "pytest-xdist==3.8.0",
+    "pyyaml==6.0.3",
+]
+# Every package that dev/stream/uv.lock's ci group installs on CPython 3.12 on Linux, at that lock's version: the
+# packages that the group's own entries need are listed too, since uv would otherwise take their newest releases. pip
+# too: stream_tools runs its tests with the runner's python, which has pip, and bin/ossv-n6-cluster runs `python3 -m pip`.
+stream = [
+    "capstone==5.0.9",
+    "execnet==2.1.2",
+    "google-crc32c==1.9.0",
+    "iniconfig==2.3.1",
+    "packaging==26.3",
+    "pip==26.3.1",
+    "pluggy==1.7.0",
+    "pyelftools==0.33",
+    "pygments==2.21.0",
+    "pytest==9.1.1",
+    "pytest-xdist==3.8.0",
+    "pyyaml==6.0.3",
+    "ruff==0.17.3",
+    "zstandard==0.25.0",
+]
+# dev/stream/proofgen/fleet-tools/tools/shacite/615af8e8c1f9/test_shacite.py, which no job runs: the stream group's
+# packages, and markdown-it-py 4.4.0, which its shacite.py imports, with what that needs.
+shacite = [
+    "capstone==5.0.9",
+    "execnet==2.1.2",
+    "google-crc32c==1.9.0",
+    "iniconfig==2.3.1",
+    "markdown-it-py==4.4.0",
+    "mdurl==0.1.2",
+    "packaging==26.3",
+    "pluggy==1.7.0",
+    "pyelftools==0.33",
+    "pygments==2.21.0",
+    "pytest==9.1.1",
+    "pytest-xdist==3.8.0",
+    "pyyaml==6.0.3",
+    "ruff==0.17.3",
+    "zstandard==0.25.0",
+]
+
+[tool.uv]
+package = false
+# The test image's platform: CPython 3.12 on x86_64 Linux.
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]

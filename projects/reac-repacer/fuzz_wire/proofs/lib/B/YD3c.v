@@ -30,9 +30,14 @@
      0x202d2 ("StackStore" on both pins), the size 0x800000; the image end TFIB_IMG_END = YImgTop.IMG_TOP = 0x5f3000
      (YF0x.v:27; Reusable/YImgTop.v:5), the writable window's low end 0x96000 (YFem.v:303 rw_writable), MNR_STK 104
      (YD3d.v:97).
-   lib/B/YF0m.v (WireSyms, TFIB_STORE) is on this base, generated for this image; the donor (projects/libreac/fuzz_knock/proofs/lib/AU/YD3c.v:33-34 at 41e80c0a1bbb) built its copy from a working branch
+   lib/B/YF0m.v (WireSyms, TFIB_STORE) is on this base, generated for this image; the donor (projects/libreac/fuzz_knock/proofs/lib/AU/YD3c.v:33-34) built its copy from a working branch
    (a build-only input). *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3c.v at 88154566652a (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build, YImgTop taken from lib/B instead of lib/Reusable and its proofs' unfolds of YImgTop.IMG_TOP (in 4 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YD3c.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms, its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build, YImgTop taken from lib/B instead of lib/Reusable and its proofs' unfolds of YImgTop.IMG_TOP (in 4 of the donor's unfold steps) removed (this unit's lib/B/YImgTop.v states the image bounds as notations, fuzz_knock's lib/Reusable/YImgTop.v as definitions). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -84,12 +89,12 @@ Proof.
 Qed.
 
 
-(* a Theorem Labs lane's helper; the same text as lib/Reusable/YG0f.v:97-99 (set_ly_SB). *)
+(* a Theorem Labs lane's helper; the same text as lib/Reusable/YG0f.v:98-100 (set_ly_SB). *)
 Definition set_ly_SB (ly : alayout) (sb : Z) : alayout :=
 ALayout (ly_prim ly) (ly_space ly) (ly_Q ly) (ly_T ly) (ly_C ly) (ly_F ly) (ly_NB ly) sb (ly_top ly)
 (ly_stk_lo ly) (ly_stk_hi ly) (ly_tsd ly) (ly_tr0 ly) (ly_extra ly) (ly_D ly) (ly_vis0 ly) (ly_img ly) (ly_sec ly).
 
-(* static_extents ly (YG0f.v:375-385) without the store block's own entry (ly_SB ly, kStoreBlockSize): the extents
+(* static_extents ly (YG0f.v:376-386) without the store block's own entry (ly_SB ly, kStoreBlockSize): the extents
    the new block must avoid. With ly_SB ly = 0 that entry is (0, kStoreBlockSize), which no layout fact places.
    amendment 5: the nodes map's entry is listed only once it is mapped (a Theorem Labs lane's sentinel ly_NB ly = 0). *)
 Definition ext_but_SB (ly : alayout) : list (Z * Z) := [(ly_prim ly, kPrimResvSize); (ly_Q ly, kPtrArrayResv); (ly_T ly, kThreadObjSize); (ly_F ly, kFakeStackSize)] ++ (if ly_NB ly =? 0 then [] else [(ly_NB ly, kNodesBlockSize)]) ++ [(ly_C ly, 256); (ly_D ly, 4096); (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly); ly_img ly].
@@ -100,8 +105,8 @@ Section kd.
    of that shape, swapped by name when the owner fixes the signature. Satisfiable: layout_grow_kd := fun _ _ => True. *)
 Variable layout_grow_kd : alayout -> alayout -> Prop.
 Hypothesis kd_grow_SB : forall ly sb, ly_SB ly = 0 -> layout_grow_kd ly (set_ly_SB ly sb).
-(* S4, MmapNoReserveOrDie: YD3d's mnr_contract MNR_STK, used through mnr_holds (YD3d.v:1113) in create_walk. *)
-(* Create's frame (0x70128 addi sp,sp,-0x20) above MmapNoReserveOrDie's touched band (MNR_STK = 104, YD3d.v:98). *)
+(* S4, MmapNoReserveOrDie: YD3d's mnr_contract MNR_STK, used through mnr_holds (YD3d.v:1121) in create_walk. *)
+(* Create's frame (0x70128 addi sp,sp,-0x20) above MmapNoReserveOrDie's touched band (MNR_STK = 104, YD3d.v:108). *)
 Definition BIC_STK : Z := 32 + MNR_STK.
 (* Cell offsets in StackStore (as_store B): allocated_ at 8, blocks_[0] = BlockInfo {data_ 16; stored_ 24; mtx_ 28}. *)
 Definition ss_alloc : Z := 8.
@@ -155,7 +160,7 @@ Definition tfib_blockinfo_create_spec (B : asyms) : Prop :=
                val_mem tfibsegs m' (SS + bi0_mtx) 4 0 /\
                (forall a, apresent H mem a -> apresent (w_H W') mem' a) /\ same_io md md' /\
                md_takes md' (x, kStoreBlockSize) /\ (forall e, md_takes md e -> md_takes md' e) /\
-      (* model, exactly (amendment 8 note 6; YD3d.v:204-213 carried through Create's steps) *)
+      (* model, exactly (amendment 8 note 6; YD3d.v:214-223 carried through Create's steps) *)
                (exists mat, md' = with_vm_backing
                    (m_vm_lazy (YK0x.mmap_model_noreserve (Z_to_bv 64 x) (Z_to_bv 64 kStoreBlockSize) md)) mat
                    (YK0x.mmap_model_noreserve (Z_to_bv 64 x) (Z_to_bv 64 kStoreBlockSize) md)) /\
@@ -348,7 +353,7 @@ Proof.
 Qed.
 
 (* amendment 10: md_takes' second disjunct is page_floor (alloc_top) <= fst e, so freshness against it needs the grant
-   to end at or below page_floor (alloc_top), which YD3d's grant_end_page_floor (YD3d.v:38-43) gives from page
+   to end at or below page_floor (alloc_top), which YD3d's grant_end_page_floor (YD3d.v:44-49) gives from page
    alignment. *)
 Lemma takes_out : forall x n e a,
   Forall (fun q => zdisjoint (x, n) (bv_unsigned (fst q), bv_unsigned (snd q))) (vm_reserved (m_vmmaps md) ++ vm_maps (m_vmmaps md)) ->

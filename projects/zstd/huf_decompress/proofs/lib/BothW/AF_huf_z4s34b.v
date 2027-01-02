@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: no longer imports AF_huf_z4s31b; the frames take the gap from the one fact about the two base addresses. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require Import FseNCount FuzzProducer HufPure_FseDecomp HufPure_HufX1 HufPure_HufX2.
 From stdpp Require Import gmap.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import RunDraw.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_reloadi.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import KXCell KXCell2.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_reloadi AF_huf_z4s3b.
-From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s31k AF_huf_z4s31b.
+From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s31k.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.
 Set Warnings "-notation-for-abbreviation".
@@ -25,6 +26,9 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import KXCell KXCell2.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s34k AF_huf_z4s34a.
+From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_w4q.
+Local Ltac kx_disj_apart ::= w4q_disj.
+Local Ltac kx_log_z zv ::= w4q_log zv.
 
 Definition C34J (RNG : footprint) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (FR : bvmap 5 word) (fc : bv 32)
     (m0 : amem) (DST dcap SS DT mtl tl lo : Z) (src : list Z) (cbs : list byte) (Q : machine_state -> Prop)

@@ -1,0 +1,123 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+ 
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms Inflate InflateInv InflateInvKit InflateInvRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Import Segs6u.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Callee6u.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout InflMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import IS6 InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import InflA_Check1 Callee6c InflGzChk InflGzHcrc2 InflGzLib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.cks Require CkModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require CkZAgree.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Section GzCrc.
+  Variable v : icv.
+  Hypothesis C : ictx v.
+  Variable ROM : (word -> option byte) -> Prop.
+  Hypothesis ROMok : forall M, rod6_clear M -> ROM M.
+  Hypothesis CRC : crc32_run6j ROM.
+
+   
+  Definition CCALL (ret ck n : Z) (R : bvmap 5 word) : Prop :=
+    getr R 1 = zw ret /\ getr R 2 = zw (cv_sp v - 256) /\ getr R 10 = zw ck /\ getr R 11 = zw (cv_sp v - 256 + 148)
+    /\ getr R 12 = zw n.
+
+  Lemma gz_crc_call : forall s c r R1 Ma Mb d ret ck,
+    0 <= ck < 2 ^ 64 -> (1 <= length d <= 4)%nat -> ret_ok (zw ret) ->
+    LMEM v (mkW s c r) Ma -> RETC v (mkW s c r) Ma -> RINV (cv_NI v) (cv_NO v) r ->
+    agree_out (HOLE v) Ma Mb -> (forall x, Ma x <> None -> Mb x <> None) ->
+    rdn s6u_segs Mb (zw (cv_sp v - 256 + 148)) (length d) = Some d ->
+    CCALL ret ck (Z.of_nat (length d)) R1 ->
+    exists R2 mem3,
+      msteps s6u_segs (mkst R1 (Z_to_bv 64 AddrUS.f_crc32) Mb s6u_rom) (mkst R2 (Z_to_bv 64 ret) mem3 s6u_rom)
+      /\ getr R2 10 = zw (icrc32_upd ck (map bv_unsigned d)) /\ getr R2 2 = zw (cv_sp v - 256)
+      /\ (forall q : reg, reg_in q Callee6u.c_clob = false -> getr R2 q = getr R1 q)
+      /\ LMEM v (mkW s c r) mem3 /\ RETC v (mkW s c r) mem3 /\ MFRAME v (ir_put r) (ir_put r) Ma mem3
+      /\ 0 <= icrc32_upd ck (map bv_unsigned d) < 2 ^ 32.
+  Proof.
+    intros s c r R1 Ma Mb d ret ck Hck Hlen Hret HMa HRCa RI AGb Gb Hrdn HC.
+    destruct HC as (A1 & A2 & A10 & A11 & A12).
+    open_ictx C. pose proof RI as RI0. open_rinv RI0.
+    assert (Hput : 0 <= ir_put r <= cv_NO v) by (clear - Rpt0 Rpl Rlf0; lia).
+    pose proof (LMEM_agree_hole v C _ c r Ma Mb HMa Hput AGb Gb) as HMb.
+    pose proof (RETC_agree_hole v C (mkW s c r) Ma Mb HRCa AGb) as HRCb.
+    pose proof (lm_rod _ _ _ HMb) as Mrodb. pose proof (lm_map_f _ _ _ HMb) as Mmapb. unfold mapped, INF_FRAME, INF_SCRATCH in Mmapb.
+    destruct (CRC Mb R1 ck (cv_sp v - 256 + 148) d (cv_sp v - 256) (zw ret) Hrdn
+                ltac:(clear - Hck; lia) ltac:(clear - Csp; lia) ltac:(clear - Csp Hlen; lia) ltac:(clear - Hlen; lia)
+                ltac:(unfold CRC_FR6J; clear - Csp; lia) ltac:(clear - Csp; lia))
+      as (R2 & mem3 & Hms2 & B10 & B2 & Hfr2 & AG & Hgrow).
+    { intros x Hx; apply Mmapb; unfold CRC_FR6J in Hx; clear - Hx; lia. }
+    { intros _; right; lia. }
+    { apply ROMok; exact Mrodb. }
+    { exact Hret. }
+    { exact A1. }
+    { exact A2. }
+    { exact A10. }
+    { change (reg_get R1 11) with (getr R1 11); rewrite A11; reflexivity. }
+    { change (reg_get R1 12) with (getr R1 12); rewrite A12; reflexivity. }
+    assert (Hbm : Forall (fun b => 0 <= b < 256) (map bv_unsigned d)).
+    { apply Forall_forall; intros b Hb; apply in_map_iff in Hb; destruct Hb as (y & <- & _).
+      pose proof (bv_unsigned_in_range _ y) as Ry; unfold bv_modulus in Ry; change (2 ^ Z.of_N 8) with 256 in Ry; exact Ry. }
+    assert (EC : CkModel.crc32_z_model (cv_sp v - 256 + 148) ck (map bv_unsigned d) = icrc32_upd ck (map bv_unsigned d))
+      by (rewrite CkZAgree.crc32_z_agree by exact Hbm; reflexivity).
+    assert (HA32 : 0 <= icrc32_upd ck (map bv_unsigned d) < 2 ^ 32) by (apply icrc32_upd_range32; exact Hbm).
+    rewrite EC in B10. change (reg_get R2 10) with (getr R2 10) in B10. change (reg_get R2 2) with (getr R2 2) in B2.
+    assert (AG' : agree_out (SCR v) Mb mem3).
+    { eapply agree_out_weaken; [exact AG|]; intros x Hx; unfold SCR, INF_FRAME, INF_SCRATCH, CRC_FR6J in *; cbn in Hx |- *; clear - Hx; lia. }
+    pose proof (MFRAME_of_hole v C (ir_put r) Ma Mb AGb Gb) as HFb.
+    assert (HFc : MFRAME v (ir_put r) (ir_put r) Mb mem3).
+    { split; [lia|]; split; [exact Hgrow|].
+      intros x N1 N2 N3 N4; rewrite (AG x) by (unfold in_franges, CRC_FR6J, INF_FRAME, INF_SCRATCH in *; cbn; clear - N1; lia); reflexivity. }
+    exists R2, mem3. split; [exact Hms2|]. split; [exact B10|]. split; [exact B2|]. split; [exact Hfr2|].
+    split; [exact (LMEM_agree_scratch v C s c r Mb mem3 HMb Hput AG' Hgrow)|].
+    split; [exact (RETC_agree_scratch v C (mkW s c r) Mb mem3 HRCb AG')|].
+    split; [exact (MFRAME_trans v _ _ _ _ _ _ HFb HFc) | exact HA32].
+  Qed.
+
+   
+  Lemma gz_check_mem : forall s c r M A, RINV (cv_NI v) (cv_NO v) r ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M ->
+    LMEM v (mkW (iset_check s A) c r) (wbytes M (zw (cv_S v + 40)) (Z_to_le_bytes 8 A))
+    /\ RETC v (mkW (iset_check s A) c r) (wbytes M (zw (cv_S v + 40)) (Z_to_le_bytes 8 A))
+    /\ MFRAME v (ir_put r) (ir_put r) M (wbytes M (zw (cv_S v + 40)) (Z_to_le_bytes 8 A)).
+  Proof.
+    intros s c r M A RI HM HRC.
+    open_ictx C. pose proof RI as RI0. open_rinv RI0.
+    assert (Hput : 0 <= ir_put r <= cv_NO v) by (clear - Rpt0 Rpl Rlf0; lia).
+    split.
+    { apply (LMEM_store_scalar v C s c r _ M 40 _ HM); [lia | cbn; lia | exact Hput | | reflexivity | reflexivity | reflexivity | reflexivity].
+      apply (is6_upd_check_h M (cv_S v) _ s A (lm_sc _ _ _ HM)); [clear - CS; lia | clear - CS; unfold is6_SIZE; lia]. }
+    split; [apply (RETC_regs v (mkW s c r)); [retc_tower C HRC | reflexivity]|].
+    apply (MFRAME_store v (ir_put r) (ir_put r) (ir_put r) M M); [apply MFRAME_refl | lia | clear - CS; lia | clear - CS; cbn; lia | right; left; clear; cbn; lia].
+  Qed.
+
+   
+  Lemma gz_mode_mem : forall s c r M m, RINV (cv_NI v) (cv_NO v) r ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M ->
+    LMEM v (mkW (iset_mode s m) c (irset_bits (irset_hold r 0) 0)) (wbytes M (zw (cv_S v + 8)) (Z_to_le_bytes 4 m))
+    /\ RETC v (mkW (iset_mode s m) c (irset_bits (irset_hold r 0) 0)) (wbytes M (zw (cv_S v + 8)) (Z_to_le_bytes 4 m))
+    /\ MFRAME v (ir_put r) (ir_put r) M (wbytes M (zw (cv_S v + 8)) (Z_to_le_bytes 4 m)).
+  Proof.
+    intros s c r M m RI HM HRC.
+    open_ictx C. pose proof RI as RI0. open_rinv RI0.
+    assert (Hput : 0 <= ir_put r <= cv_NO v) by (clear - Rpt0 Rpl Rlf0; lia).
+    split.
+    { apply (LMEM_regs v _ c r c _ _); [| reflexivity ..].
+      apply (LMEM_store_scalar v C s c r _ M 8 _ HM); [lia | cbn; lia | exact Hput | | reflexivity | reflexivity | reflexivity | reflexivity].
+      apply (is6_upd_mode_h M (cv_S v) _ s m (lm_sc _ _ _ HM)); [clear - CS; lia | clear - CS; unfold is6_SIZE; lia]. }
+    split; [apply (RETC_regs v (mkW s c r)); [retc_tower C HRC | reflexivity]|].
+    apply (MFRAME_store v (ir_put r) (ir_put r) (ir_put r) M M); [apply MFRAME_refl | lia | clear - CS; lia | clear - CS; cbn; lia | right; left; clear; cbn; lia].
+  Qed.
+End GzCrc.
+End FXG.

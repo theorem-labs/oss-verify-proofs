@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/pj_write.v, with its module paths and module names changed; 496 of its 536 lines of code are new or changed and 709 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/ReaderKB.v, with its module paths and module names changed; 173 of its 196 lines of code are new or changed and 513 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fm's runtime contracts in the donor's form, the generic half.
    - A walk proved over the machine state alone (lib/Lib `evt`, its registers written `mkR ...`) is
      read at a donor call site (`SRr` from `cfg_at`, YG0d.v:213): the register map is moved with
@@ -40,11 +42,11 @@ Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
-Module LE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Exec.
-Module LMS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.MState.
-Module R6 := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Regs6ss.
-Module RB := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.RegisterBridge.
-Module BzE := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.Exec.
+Module LE := OSSVerify.Common.Lib.Exec.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module R6 := OSSVerify.Common.Lib.Regs6ss.
+Module RB := OSSVerify.Common.Lib.RegisterBridge.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Lib.ImageA.
 
 Section l. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

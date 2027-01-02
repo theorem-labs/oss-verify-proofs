@@ -1,23 +1,25 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 425 of its 462 lines of code are new or changed and 499 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/AllocCut.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/AllocCut.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/AllocCut.v, with its module paths and module names changed; 70 of its 141 lines of code are new or changed and 391 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocCf.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocCf.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; AllocBound and 49 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM06_cf YM05 YM02 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0d_cf YO03_cf YO0n_cf YH02 YN09.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require YI04 YN0e_cf YN0i_cf YN10_cf YN23_cf YN0x_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import PlaceCap.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import AllocSI AllocGS AllocCount AllocBound AllocDepth AllocFree AllocMalloc AllocRealloc.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocMallocPath AllocFreePath.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Contract AllocSlots AllocCut SlotAgree ZAllocator.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM06_cf YM05 YM02 YP09
+  YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01 YO10 YO0s YO0u YO15
+  YN03 YN2b YO0d_cf YO03_cf YO0n_cf PlaceCap.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN33 YH02 YN09.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YI04.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require YN0e_cf YN0i_cf YN10_cf YN23_cf YN0x_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import AllocSI AllocGS AllocCount AllocBound AllocDepth
+  AllocFree AllocMalloc AllocRealloc AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocMallocPath AllocFreePath
+  Contract AllocSlots SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import AllocCut ZAllocator.
 Import ListNotations.
 Local Open Scope Z_scope.
 

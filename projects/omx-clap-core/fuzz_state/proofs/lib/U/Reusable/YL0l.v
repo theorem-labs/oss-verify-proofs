@@ -2,17 +2,24 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0l.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (argv[0] is no longer a section variable; the channel-reader conjunct); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/U/Reusable/YL0l.v); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0p and 23 other modules in place of removed files with the same code; Reusable.YK0h and 29 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p
+  YP0n YM06 YM02.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
+  YP0f YP04 YN3v.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m
+  YO0l YO0n YO0k YO0o YO09 YO06.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e YN35 YN3f YN3g YN34.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a YL0b YL00 YL0c YL09 YL0k YL0o YL0m.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0f YL02 YL0a
+  YL0b YL00 YL0c YL09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YL0k YL0o YL0m.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -120,11 +127,13 @@ Qed.
 Section j.
 Variable API : AllocAPI src0_msyms.
 Hypothesis AX : AllocExtra src0_msyms (aa_MR API).
-Variables (sp tid : word) (a0 path : list byte) (inp : ProcInput) (data : list byte) (rnd : EntryDraw).
+(* [E_main] and [E_m1] read the entry strings and execfn from [inp] at 727298f3, so [a0] is no
+   longer a variable here; as libreac/fuzz_decode's copy. *)
+Variables (sp tid : word) (path : list byte) (inp : ProcInput) (data : list byte) (rnd : EntryDraw).
 Hypothesis Hlk : fs_lookup (in_fs inp) path = Some data.
 Let L : Z := Z.of_nat (length data).
-Let E9 : env := edset (E_main sp [a0; path] (in_envp inp) tid rnd) 2 data.
-Hypothesis HSA0 : forall G, anchored_atoms G = anchored_atoms RD_facts -> stack_anchored (E_main sp [a0; path] (in_envp inp) tid rnd) G.
+Let E9 : env := edset (E_main sp inp tid rnd) 2 data.
+Hypothesis HSA0 : forall G, anchored_atoms G = anchored_atoms RD_facts -> stack_anchored (E_main sp inp tid rnd) G.
 Variable PRES : dleaf * astate -> Prop.
 Definition E_lp (J : list word) (buf g len cap : Z) : env :=
 ewset (ewset (ewset (ewset (havoc E9 29 J) 14 (Z_to_bv 64 buf)) 26 (Z_to_bv 64 g)) 27 (Z_to_bv 64 len)) 28 (Z_to_bv 64 cap).
@@ -148,21 +157,24 @@ Definition md_post (md : Model) : Prop :=
 fdchan (Z_to_bv 64 1) (Z_to_bv 64 1) md /\ fdchan (Z_to_bv 64 2) (Z_to_bv 64 2) md /\ m_fs md = in_fs inp /\
 m_fds md = STDFDS.
 Lemma md_loop_vm : forall md off vm, md_loop md off -> md_loop (with_vmmaps vm md) off.
-Proof. intros md off vm (H1 & [H2 H2'] & [H3 H3'] & H4 & H5). unfold md_loop, fdchan. autorewrite with model. repeat split; assumption. Qed.
+(* 08b1429: [fdchan] has THREE conjuncts, the third being [m_channel_reader model = true]
+   (Common/CatSim.v:1521).  The two-name patterns below left the reader bound up inside H2'
+   and H3', so the final [assumption] had nothing for the third goal. *)
+Proof. intros md off vm (H1 & [H2 [H2' H2r]] & [H3 [H3' H3r]] & H4 & H5). unfold md_loop, fdchan. autorewrite with model. repeat split; assumption. Qed.
 Lemma md_loop_ex : forall md md' off, md_loop md off -> (exists vm, md' = with_vmmaps vm md) -> md_loop md' off.
 Proof. intros md md' off H [vm ->]. apply md_loop_vm. exact H. Qed.
 Lemma md_loop_read : forall md off off' e,
 md_loop md off -> e = FdFile path (Z_to_bv 64 off') ->
 md_loop (with_fds (fd_insert (m_fds md) (Z_to_bv 64 3) e) md) off'.
 Proof.
-intros md off off' e (H1 & [H2 H2'] & [H3 H3'] & H4 & H5) ->. unfold md_loop, fdchan. autorewrite with model.
+intros md off off' e (H1 & [H2 [H2' H2r]] & [H3 [H3' H3r]] & H4 & H5) ->. unfold md_loop, fdchan. autorewrite with model.
 rewrite fd_lookup_insert_eq. rewrite !fd_lookup_insert_neq by (intros H; apply (f_equal bv_unsigned) in H; discriminate).
 repeat split; try assumption. rewrite H5. apply fd_insert3_std.
 Qed.
 Lemma md_loop_close : forall md off,
 md_loop md off -> md_post (with_fds (fd_remove (m_fds md) (Z_to_bv 64 3)) md).
 Proof.
-intros md off (H1 & [H2 H2'] & [H3 H3'] & H4 & H5). unfold md_post, fdchan. autorewrite with model.
+intros md off (H1 & [H2 [H2' H2r]] & [H3 [H3' H3r]] & H4 & H5). unfold md_post, fdchan. autorewrite with model.
 rewrite !fd_lookup_remove_neq by (intros H; apply (f_equal bv_unsigned) in H; discriminate).
 repeat split; try assumption. rewrite H5. apply fd_remove3_std.
 Qed.
@@ -230,7 +242,7 @@ Lemma anch_lp : forall J buf g len cap Ec G,
 ext29 (E_lp J buf g len cap) Ec -> anchored_atoms G = anchored_atoms RD_facts -> stack_anchored Ec G.
 Proof.
 intros J buf g len cap Ec G [HX _] HG.
-apply (stack_anchored_ext (E_main sp [a0; path] (in_envp inp) tid rnd) Ec RD_facts G (HSA0 RD_facts eq_refl) HG).
+apply (stack_anchored_ext (E_main sp inp tid rnd) Ec RD_facts G (HSA0 RD_facts eq_refl) HG).
 intros [n K] Hin. cbn [fst].
 match type of Hin with In _ ?l => let v := eval vm_compute in l in change l with v in Hin end.
 assert (Hn : (n < 10)%nat /\ n <> 14%nat).
@@ -477,7 +489,8 @@ assert (HS1 : st_ok src0segs E1 (resume S_RE (SLit 0) (ss_mem S_RE) (ss_facts S_
 { apply (st_ok_resume_sv src0segs E1 S_RE regs mem (SLit 0)); [exact Hregs | exact Hmem | exact HG | reflexivity]. }
 clear Hregs HG Hmem HS. rename HS1 into HS.
 match goal with |- realizes _ (mkCfg _ ?M) _ =>
-assert (Hmd1 : md_loop M len) by (apply (md_loop_read md len len); [exact Hmd | f_equal; rewrite bv_off_add by (cbn; lia); cbn; rewrite Z.add_0_r; reflexivity]);
+assert (Hmd1 : md_loop M len) by (apply (md_loop_read md len len);
+[exact Hmd | f_equal; rewrite bv_off_add by (cbn; (clear - Hlen Hcapr; lia)); cbn; rewrite Z.add_0_r; reflexivity]);
 assert (Hh1 : m_halted M = None) by (autorewrite with model; exact Hh);
 assert (Hlz1 : m_vm_lazy M = []) by (autorewrite with model; exact Hlz) end.
 apply (MR_with_fds src0_msyms (aa_MR API) (aa_laws API)) with (f := fd_insert (m_fds md) (Z_to_bv 64 3) (FdFile path (Z_to_bv 64 len + len_word (@nil byte))%bv)) in HMR1.
@@ -522,7 +535,8 @@ assert (HX2 : ext29 (E_lp J buf g len cap) E2) by (unfold E2; apply ext29_ewset;
 assert (HmemW : mem_ok src0segs E2 (wbytes mem (Z_to_bv 64 RS_LO) bs) (ss_mem S_RE)) by (destruct HS as (_ & _ & _ & _ & _ & _ & _ & HM & _); exact HM).
 assert (E47 : bv_unsigned (ew E2 47) = n) by (unfold E2; rewrite ew_ewset_same; unfold len_word; rewrite u64_of_Z by lia; lia).
 match goal with |- realizes _ (mkCfg _ ?M) _ =>
-assert (Hmd1 : md_loop M (len + n)) by (apply (md_loop_read md len (len + n)); [exact Hmd | f_equal; rewrite Hndef; apply bv_off_add; lia]);
+assert (Hmd1 : md_loop M (len + n)) by (apply (md_loop_read md len (len + n));
+[exact Hmd | f_equal; rewrite Hndef; apply bv_off_add; (clear - Hlen Hcapr Hndef HnL; lia)]);
 assert (Hh1 : m_halted M = None) by (autorewrite with model; exact Hh);
 assert (Hlz1 : m_vm_lazy M = []) by (autorewrite with model; exact Hlz);
 apply (MR_with_fds src0_msyms (aa_MR API) (aa_laws API)) with (f := m_fds M) in HMR1; cbn [m_fds with_fds] in HMR1 || idtac end.
@@ -541,15 +555,16 @@ rewrite H10C in Hr10; rewrite H11C in Hr11; rewrite H12C in Hr12;
 eapply (src0_memcpy_from_abs API AX E2 S_CP msx _ Lc A bufp cap (buf + len) RS_LO n bs A_BUF K_CP RA_CP _ HS ltac:(drv_anch) ltac:(vm_compute; reflexivity) HMR1 Hin);
 [ change A_BUF with 14%nat; rewrite (Ec14 J buf g len cap E2 HX2 Hbufr); exact Hbuf
 | rewrite Hr10, (denot_lit_U E2), (U_dst J buf g len cap E2 HX2 Hbufr Hlenr Hcapr); reflexivity
-| lia | lia
+| (clear - Hbuf Hlenr; lia) | (clear - Hbuf HnL; lia)
 | rewrite Hr11; reflexivity
-| unfold RS_LO, src0_D_read_stage; lia
-| unfold RS_LO, src0_D_read_stage; lia
-| intros i Hi; apply read_stage_img; lia
+| unfold RS_LO, src0_D_read_stage; (clear; lia)
+| unfold RS_LO, src0_D_read_stage; (clear - Hw Hnp; lia)
+| intros i Hi; apply read_stage_img; (clear - Hw Hnp Hi; lia)
 | exact Hwin
-| lia
-| rewrite Hr12, (denot_lit_U E2); change (U E2 (SOff A_N 0)) with (U E2 (SOff 47 0)); rewrite U_SOff, E47, Z.add_0_r, zcanon_id by (unfold M64; lia); reflexivity
-| lia
+| (clear - Hndef; lia)
+| rewrite Hr12, (denot_lit_U E2); change (U E2 (SOff A_N 0)) with (U E2 (SOff 47 0)); rewrite U_SOff, E47, Z.add_0_r,
+zcanon_id by (unfold M64; (clear - Hw Hnp; lia)); reflexivity
+| (clear - Hnp; lia)
 | clear Hr10 Hr11 Hr12 ] end.
 intros mq3 HS3 HMR3 Hout3 Hbd3.
 assert (HD3 : blk_data src0_msyms (ms_mem mq3) buf (firstn (Z.to_nat (len + n)) data)).
@@ -562,7 +577,8 @@ transitivity (nth_error (firstn (Z.to_nat len) data) (Z.to_nat i)).
 - replace (buf + i) with (buf + len + (i - len)) by lia. rewrite (Hbd3 (i - len)) by lia.
 rewrite Hbs. rewrite (nth_error_firstn (Z.to_nat w)), nth_error_skipn, (nth_error_firstn _ data).
 replace (Z.to_nat len + Z.to_nat (i - len))%nat with (Z.to_nat i) by lia.
-destruct (PeanoNat.Nat.ltb_spec (Z.to_nat (i - len)) (Z.to_nat w)); destruct (PeanoNat.Nat.ltb_spec (Z.to_nat i) (Z.to_nat (len + n))); try reflexivity; try lia. }
+destruct (PeanoNat.Nat.ltb_spec (Z.to_nat (i - len)) (Z.to_nat w)); destruct
+(PeanoNat.Nat.ltb_spec (Z.to_nat i) (Z.to_nat (len + n))); try reflexivity; try (clear - Hi H0 Hnp H; lia). }
 clear HS HMR1 Hout3 Hbd3 HD1 Hwin.
 lazymatch type of HS3 with st_ok _ ?Ec _ ?msx => set (E3 := Ec) in HS3; change (st_ok src0segs E3 S_CPp msx) in HS3 end.
 assert (HX3 : ext29 (E_lp J buf g len cap) E3) by (unfold E3; apply ext29_havoc; [unfold K_CP; lia | exact HX2]).
@@ -610,7 +626,9 @@ drv_run_to_with src0tbl_ok HS src0_A_malloc HF.
 lazymatch type of HS with st_ok _ _ _ ?msx => change (st_ok src0segs E3 S_MG msx) in HS end.
 carry E3 S_MG HS HF HMR HD Hin (len + n) Hfl.
 unfold TREE in HJt, HGt, HLt |- *.
-rewrite (bind_ext1 _ _ (driver_tail data) A (read_phase_grow_eq f L cap bufp ltac:(apply Z.ltb_ge; lia) ltac:(apply Z.leb_gt; unfold MAX_INPUT; lia))) in HJt, HGt, HLt |- *.
+rewrite (bind_ext1 _ _ (driver_tail data) A (read_phase_grow_eq f L cap bufp
+ltac:(apply Z.ltb_ge; (clear - Hnlen Heq; lia)) ltac:(apply Z.leb_gt; unfold MAX_INPUT; (clear - Hcr Hnmax; lia)))) in
+HJt, HGt, HLt |- *.
 apply jinv_bind_assoc in HJt. apply gtree_bind_assoc in HGt. apply leaves_bind_assoc in HLt.
 apply (rz_conseq _ _ (tset (bind (malloc (2 * cap)) (fun p => bind (grow_k f L cap bufp p) (driver_tail data)) A) K)); [| apply t_eq_sym; apply tset_bind_assoc].
 rewrite tset_mbind'.
@@ -633,7 +651,8 @@ assert (Hmdl2 : md_loop md2 (len + n)) by (subst md2; apply md_loop_vm; exact Hm
 assert (Hch2'' : fdchan (Z_to_bv 64 2) (Z_to_bv 64 2) md2) by exact (proj1 (proj2 (proj2 Hmdl2))).
 destruct (Hstab _ _ Hin) as [Hin2 Hpb2]. rewrite <- Hbuf in Hpb2.
 assert (HD2 : blk_data src0_msyms (ms_mem mq2) buf (firstn (Z.to_nat (len + n)) data)).
-{ eapply (blk_data_kept src0_msyms); [| exact HD]. intros i Hi. rewrite Hbuf. apply (Hbk bufp cap i Hin). rewrite (Hfl (len + n)) in Hi by lia. lia. }
+{ eapply (blk_data_kept src0_msyms); [| exact HD]. intros i Hi. rewrite Hbuf. apply (Hbk bufp cap i Hin). rewrite
+(Hfl (len + n)) in Hi by lia. clear - Heq Hi; lia. }
 lazymatch type of HS2 with st_ok _ _ _ ?msx => change (st_ok src0segs (post_env E3 K_MG (ms_regs mq2) g2) S_MGp msx) in HS2 end.
 set (E4 := post_env E3 K_MG (ms_regs mq2) g2) in HS2, HSA2.
 assert (HX4 : ext29 (E_lp J buf g len cap) E4) by (unfold E4; apply ext29_post; [unfold K_MG; lia | exact HX3]).
@@ -647,16 +666,18 @@ assert (Hinb : In (nb, 2 * cap) (user_blocks A2)) by (rewrite HubA2; apply in_ap
 pose proof (mr_blocks _ _ (aa_laws API) L2 A2 (ms_mem mq2) md2 nb (2 * cap) 0 HMR2 Hinb ltac:(lia)) as (_ & Hn1 & Hn2 & _).
 pose proof (mr_blocks_aligned _ _ (aa_laws API) L2 A2 (ms_mem mq2) md2 nb _ HMR2 Hinb) as Hnal.
 assert (Hnbp : nb <> bufp).
-{ intros ->. pose proof (blocks_same_ptr _ _ (aa_laws API) _ _ _ _ _ _ _ _ HMR2 Hinb Hin2 ltac:(lia) ltac:(lia) eq_refl). lia. }
+{ intros ->. pose proof (blocks_same_ptr _ _ (aa_laws API) _ _ _ _ _ _ _ _ HMR2 Hinb Hin2 ltac:(lia) ltac:(lia)
+eq_refl). clear - Hcr H; lia. }
 unfold grow_k in HJ2, HG2, HL2 |- *.
 apply jinv_bind_assoc in HJ2. apply gtree_bind_assoc in HG2. apply leaves_bind_assoc in HL2.
 apply (rz_conseq _ _ (tset (bind (free (Some bufp)) (fun u => bind ((fun _ : unit => read_phase f L (2 * cap) nb) u) (driver_tail data)) A2) K)); [| apply t_eq_sym; apply tset_bind_assoc].
 rewrite tset_mbind'.
 assert (H63 : bv_unsigned (ew E4 63) = ptr_addr L2 nb).
-{ unfold E4. change 63%nat with (K_MG + 4)%nat. rewrite post_env_a0, Hq0. apply u64_of_Z. lia. }
+{ unfold E4. change 63%nat with (K_MG + 4)%nat. rewrite post_env_a0, Hq0. apply u64_of_Z. clear - Hac Hcap2 Hn1 Hn2;
+lia. }
 apply (st_ok_add_fact src0segs _ S_MGp mq2 A_NB blkq_fact) in HS2.
 2:{ unfold afact_ok, blkq_fact. cbn [af_lo af_hi af_al2]. change A_NB with 63%nat. rewrite H63. change (2 ^ 4) with 16.
-pose proof YM05.alloc_ceiling_val. lia. }
+pose proof YM05.alloc_ceiling_val. clear - Hcr Hn1 Hn2 Hnal H; lia. }
 drv_run_to_with src0tbl_ok HS2 src0_A_memcpy HF.
 lazymatch type of HS2 with st_ok _ _ _ ?msx => change (st_ok src0segs E4 S_MC msx) in HS2 end.
 carry E4 S_MC HS2 HF HMR2 HD2 Hin2 (len + n) Hfl.
@@ -665,11 +686,13 @@ pose proof (st_ok_reg src0segs _ _ _ 10%bv HS2) as Hr10; pose proof (st_ok_reg s
 rewrite (proj1 S_MC_facts) in Hr10; rewrite (proj1 (proj2 S_MC_facts)) in Hr11; rewrite (proj2 (proj2 S_MC_facts)) in Hr12;
 eapply (src0_memcpy_site API AX E4 S_MC msx md2 L2 A2 nb (2 * cap) (len + n) bufp cap buf A_NB K_MC RA_MC1 _ HS2 ltac:(drv_anch) ck_MC HMR2 Hinb Hin2 Hnbp);
 [ rewrite Hr10; cbn [sv_denot]; rewrite Z.add_0_r; change A_NB with 63%nat; rewrite <- H63, Z_to_bv_bv_unsigned; reflexivity
-| rewrite Hr11, (denot_lit_U E4), U_SOff; change A_BUF with 14%nat; rewrite (Ec14 J buf g len cap E4 HX4 Hbufr), Z.add_0_r, zcanon_id by (unfold M64; lia); reflexivity
-| rewrite Hpb2; lia
-| rewrite Hpb2; lia
-| rewrite Hr12, (denot_lit_U E4), (U_len1 J buf g len cap E4 HX4 Hbufr Hlenr Hcapr n ltac:(lia) E47''); reflexivity
-| lia | lia
+| rewrite Hr11, (denot_lit_U E4), U_SOff; change A_BUF with 14%nat; rewrite (Ec14 J buf g len cap E4 HX4 Hbufr),
+Z.add_0_r, zcanon_id by (unfold M64; (clear - Hbufr; lia)); reflexivity
+| rewrite Hpb2; (clear; lia)
+| rewrite Hpb2; (clear - Heq; lia)
+| rewrite Hr12, (denot_lit_U E4), (U_len1 J buf g len cap E4 HX4 Hbufr Hlenr Hcapr n ltac:((clear - Hlen Heq; lia))
+E47''); reflexivity
+| (clear - Hcr Heq; lia) | (clear - Hcr Heq; lia)
 | clear Hr10 Hr11 Hr12 ] end.
 intros mq5 HS5 HMR5 Hout5 Hbd5.
 assert (HD5 : blk_data src0_msyms (ms_mem mq5) (ptr_addr L2 nb) (firstn (Z.to_nat (len + n)) data)) by (apply Hbd5; [exact HD2 | rewrite (Hfl (len + n)); lia]).
@@ -701,7 +724,8 @@ destruct (Hstab6 nb (2 * cap) Hinb Hnbp) as [Hinb3 Hpnb3].
 assert (Hid3 : st_init_done A3 = true) by (exact (free_keeps_init_done _ _ _ _ _ Hid2 (cpath_yields _ _ _ Hpath6))).
 assert (Hmdl6 : md_loop md6 (len + n)) by (subst md6; apply md_loop_vm; exact Hmdl2).
 assert (HD6 : blk_data src0_msyms (ms_mem mq6) (ptr_addr L2 nb) (firstn (Z.to_nat (len + n)) data)).
-{ eapply (blk_data_kept src0_msyms); [| exact HD5]. intros i Hi. apply (Hbk6 nb (2 * cap) i Hinb Hnbp). rewrite (Hfl (len + n)) in Hi by lia. lia. }
+{ eapply (blk_data_kept src0_msyms); [| exact HD5]. intros i Hi. apply (Hbk6 nb (2 * cap) i Hinb Hnbp). rewrite
+(Hfl (len + n)) in Hi by lia. clear - Heq Hi; lia. }
 clear HS5 HMR5 Hhi6 Hbk6 HD5.
 lazymatch type of HS6 with st_ok _ ?Ec _ ?msx => set (E6 := Ec) in HS6, HSA6; change (st_ok src0segs E6 S_RD' msx) in HS6 end.
 assert (HX6 : ext29 (E_lp J buf g len cap) E6) by (unfold E6; apply ext29_post; [unfold K_FR; lia | exact HX5]).
@@ -730,7 +754,8 @@ rewrite (denot_lit_U E6), (U_dbl J buf g len cap E6 HX6 Hbufr Hlenr Hcapr n ltac
 +++ rewrite u64_of_Z by lia. change (2 ^ 0) with 1. rewrite Z.mod_1_r. lia.
 +++ rewrite u64_of_Z by lia. change (2 ^ 16) with 65536. split; [lia|]. split; [| lia].
 replace (2 * cap) with (cap + cap) by lia. rewrite Z.add_mod, Hcm by lia. reflexivity.
-+++ rewrite u64_of_Z by lia. rewrite Hpnb3. change (2 ^ 4) with 16. pose proof YM05.alloc_ceiling_val. repeat split; lia.
++++ rewrite u64_of_Z by (clear - Hac Hcap2 Hn1 Hn2 Hpnb3; lia). rewrite Hpnb3. change (2 ^ 4) with 16.
+pose proof YM05.alloc_ceiling_val. repeat split; (clear - Hn1 Hcr Hn2 H Hnal; lia).
 ** destruct HS6 as (_ & _ & _ & _ & _ & _ & _ & HM & _).
 apply (mem_ok_relayout src0segs) with (l := back (map snd LH_cut)) in HM; [| exact relayout_RD']. rewrite back_cut in HM.
 eapply (mem_ok_agree_pd src0segs P_GR PT E6); [| exact (proj1 LH_mem_atoms) | exact HM].
@@ -798,30 +823,37 @@ intros k Hk. unfold P_RDLH, P_junk in Hk. apply andb_prop in Hk as [Hk1 Hk2]. ap
 destruct (Nat.eqb_spec k 27); [discriminate|]. repeat split; intros; lia || congruence.
 -- clear HS. subst E. subst buf.
 lazymatch type of HS' with st_ok _ _ _ ?msx =>
-apply (IHN fuel cap bufp (len + n) A Lc J' g msx _ K ltac:(lia) Hcap Hfuel ltac:(lia) ltac:(lia) Hub HW HB Hid HS' HMR Hmd1 HD HJt HGt HLt HK HPOST) end.
+apply (IHN fuel cap bufp (len + n) A Lc J' g msx _ K ltac:((clear - HN Hcapr Hnp HnL; lia)) Hcap Hfuel
+ltac:((clear - Hlenr Hnp HnL Hne; lia)) ltac:((clear - HnL; lia)) Hub HW HB Hid HS' HMR Hmd1 HD HJt HGt HLt HK HPOST)
+end.
 Qed.
 Theorem src0_read_loop : forall (brk mbase : word) (lim : Z) regs' g ms md Lc A bufp vm (K : dleaf * astate -> TSet),
-st_ok src0segs (E_m1 sp tid [a0; path] (in_envp inp) rnd regs' g) ss_m1_post ms ->
+st_ok src0segs (E_m1 sp tid inp rnd regs' g) ss_m1_post ms ->
 getr regs' 10%bv = Z_to_bv 64 (ptr_addr Lc bufp) ->
 aa_MR API Lc A (ms_mem ms) md -> WF A -> bounded A -> st_init_done A = true ->
 user_blocks A = [(bufp, CAP0)] ->
-md = with_vmmaps vm (MD_file path tid brk mbase sp lim inp) ->
+md = with_vmmaps vm (MD_file path tid brk mbase sp lim inp rnd) ->
+(* The revision's [fdchan] carries a third conjunct, [m_channel_reader model = true], so the
+   [md_loop] this proof establishes at its base needs the launch's reader fact; the caller
+   (YL0j.v) discharges it from its own [Hcr], as libdiginet/fuzz_decode's copy does
+   (libdiginet/fuzz_decode's repair of the same file). *)
+in_channel_reader inp = true ->
 jinv K (TREE READ_FUEL CAP0 bufp A) -> gtree mgrant (TREE READ_FUEL CAP0 bufp A) -> leaves PRES (TREE READ_FUEL CAP0 bufp A) ->
 (forall r, t_eq (K r) (leaf_shapeX data (in_fs inp) r)) ->
 POST K ->
 realizes src0segs (mkCfg ms md) (tset (TREE READ_FUEL CAP0 bufp A) K).
 Proof.
-intros brk mbase lim regs' g ms md Lc A bufp vm K HS Ha0 HMR HW HB Hid Hub Hmd HJ HG HL HK HPOST.
+intros brk mbase lim regs' g ms md Lc A bufp vm K HS Ha0 HMR HW HB Hid Hub Hmd Hcr HJ HG HL HK HPOST.
 destruct (mr_model _ _ (aa_laws API) _ _ _ _ HMR) as (Hh & Hlz & _).
 assert (Hin : In (bufp, CAP0) (user_blocks A)) by (rewrite Hub; left; reflexivity).
 pose proof (mr_blocks _ _ (aa_laws API) Lc A (ms_mem ms) md bufp CAP0 0 HMR Hin ltac:(unfold CAP0; lia)) as (_ & Hq1 & Hq2 & _).
 pose proof (mr_blocks_aligned _ _ (aa_laws API) Lc A (ms_mem ms) md bufp CAP0 HMR Hin) as Hqal.
 unfold CAP0 in Hq2. assert (Hac : alloc_ceiling < 2 ^ 47) by (pose proof YM05.alloc_ceiling_val; lia).
-set (E0 := E_m1 sp tid [a0; path] (in_envp inp) rnd regs' g) in HS.
+set (E0 := E_m1 sp tid inp rnd regs' g) in HS.
 assert (E14 : ew E0 14 = Z_to_bv 64 (ptr_addr Lc bufp)).
 { unfold E0, E_m1. change 14%nat with (K_M1 + 4)%nat. rewrite post_env_a0. exact Ha0. }
 assert (HSAE0 : forall G, anchored_atoms G = anchored_atoms RD_facts -> stack_anchored E0 G).
-{ intros G HGa. apply (stack_anchored_ext (E_main sp [a0; path] (in_envp inp) tid rnd) E0 RD_facts G (HSA0 RD_facts eq_refl) HGa).
+{ intros G HGa. apply (stack_anchored_ext (E_main sp inp tid rnd) E0 RD_facts G (HSA0 RD_facts eq_refl) HGa).
 intros [n K0] Hn. cbn [fst].
 match type of Hn with In _ ?l => let v := eval vm_compute in l in change l with v in Hn end.
 assert (Hn10 : (n < 10)%nat).
@@ -875,7 +907,7 @@ apply (loop_rd (S (Z.to_nat (2 ^ 28))) READ_FUEL CAP0 bufp 0 A Lc J g msx md K l
 ltac:(unfold CAP0; lia) ltac:(unfold L; lia) Hub HW HB Hid HS' HMR) end.
 + subst md. unfold md_loop, MD_file, fdchan. autorewrite with model. rewrite MD0_fds, MD0_fs.
 rewrite fd_lookup_insert_eq, !fd_lookup_insert_neq by (intros H'; apply (f_equal bv_unsigned) in H'; discriminate).
-repeat split; first [apply fd_insert_std3 | reflexivity].
+repeat split; first [apply fd_insert_std3 | reflexivity | (rewrite ?MD0_channel_reader; exact Hcr)].
 + cbn. apply (blk_data_nil src0_msyms).
 + exact HJ.
 + exact HG.

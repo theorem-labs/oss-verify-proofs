@@ -1,0 +1,94 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: lia's entry points first run ZArithSel's hypothesis selection (Local redefinitions
+   after its Requires); Proof using lines that clear unused section variables on 21 section lemmas. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/Plain/F_memchr.v at
+   theorem-labs/oss-verify-proofs@07c9dc0b0c67: each file's text after its Require lines in a module of the file's name,
+   its Requires at the top of this file (only those whose names the kept texts use) and its imports inside its module;
+   the definitions no other file uses removed; memchr_spec proved from the shared walk zshared/MemchrPShared.v over
+   the footprint that holds every access (zshared/SymPlain.v); addresses written as names of Symbols.Plain, two of
+   them as a name plus an offset. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment is removed. *)
+From Stdlib Require ZArith.
+From Stdlib Require NArith.
+From Stdlib Require List.
+From Stdlib Require Lia.
+From Stdlib Require Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require BvBase.
+From LinuxProcessSemantics.LinuxProcessSem Require RiscvSemantics.
+From LinuxProcessSemantics.LinuxProcessSem Require MemImageType.
+From LinuxProcessSemantics.LinuxProcessSem Require State.
+From LinuxProcessSemantics.LinuxProcessSem Require Run.
+From LinuxProcessSemantics.Riscv Require Prelude.
+From LinuxProcessSemantics.Riscv Require Instr.
+From LinuxProcessSemantics.Riscv Require Decode.
+From LinuxProcessSemantics.Riscv Require DecodeC.
+From LinuxProcessSemantics.Riscv Require Sem.
+From LinuxProcessSemantics.Riscv Require Fpu.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Tac.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require StrFun.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain Require PImg.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.zshared Require CodeAt MemchrPShared SymPlain.
+From OSSVerify.Proofs.zlib.checksum_fuzzer.lib Require Symbols.
+
+Module F_memchr.
+Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
+Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics
+  LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State
+  LinuxProcessSemantics.LinuxProcessSem.Run.
+Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode
+  LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Tac
+  OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Bytes.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Common.StrFun.
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.Plain.PImg.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope bv_scope.
+
+Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ZArithSel.
+Local Ltac Lia.lia ::= gdisp ltac:(lia_tuned).
+
+
+Definition memchr_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
+    (a0 a1 a2 : word) (buf : list byte) (m : word -> option byte) : machine_state -> Prop :=
+  fun ms' => exists t0 t1 t2 a1' a2' a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1
+                 (Z_to_bv 64 (memchr_res (bv_unsigned a0) (bv_unsigned a1 mod 256) (bv_unsigned a2) buf))
+                 a1' a2' a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             F (ret_pc ra) fc None m' (seg_rom psegs)
+    /\ munch [] m m' /\ wmono psegs m m' /\ mem_inv psegs m'
+    /\ bytes_at psegs m' (bv_unsigned a0) buf.
+
+Lemma memchr_post_eq : MemchrPShared.memchr_post psegs = memchr_post.
+Proof. reflexivity. Qed.
+
+Lemma memchr_code_P : CodeAt.code_ok psegs Symbols.Plain.s_memchr
+  (MemchrPShared.memchr_items (Symbols.Plain.Sec.s_rodata + 0x1768)%Z (Symbols.Plain.Sec.s_rodata + 0x1758)%Z).
+Proof. apply CodeAt.code_okb_sound. vm_compute. reflexivity. Qed.
+
+Lemma memchr_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+    (F : bvmap 5 word) fc (m : word -> option byte) (buf : list byte),
+  bytes_at psegs m (bv_unsigned a0) buf ->
+  memchr_ok (bv_unsigned a0) (bv_unsigned a1 mod 256) (bv_unsigned a2) buf ->
+  mem_inv psegs m ->
+  evt psegs (memchr_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc a0 a1 a2 buf m)
+    (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+        F (Z_to_bv 64 Symbols.Plain.s_memchr) fc None m (seg_rom psegs)).
+Proof.
+  intros until buf. intros BUF OK MI. rewrite <- memchr_post_eq. apply (ExecF.evtF_evt psegs SymPlain.allF).
+  pose proof (bytes_at_bound _ _ _ _ BUF) as BB.
+  exact (MemchrPShared.memchr_spec psegs Symbols.Plain.Sec.s_rodata Symbols.Plain.Seg.top Symbols.Plain.s_memchr
+    (Symbols.Plain.Sec.s_rodata + 0x1768)%Z (Symbols.Plain.Sec.s_rodata + 0x1758)%Z
+    (proj1 memchr_code_P) (proj2 memchr_code_P) ltac:(vm_compute; reflexivity)
+    ltac:(split; apply Z.leb_le; reflexivity) ltac:(vm_compute; reflexivity)
+    ltac:(split; apply Z.leb_le; reflexivity) ltac:(split; apply Z.leb_le; reflexivity)
+    SymPlain.allF ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+    F fc m buf BUF OK MI (SymPlain.rng_allF _ _ (proj1 BB) (proj2 BB))
+    (SymPlain.rng_allF Symbols.Plain.Sec.s_rodata (Symbols.Plain.Seg.top - Symbols.Plain.Sec.s_rodata)
+       ltac:(apply Z.leb_le; reflexivity) ltac:(apply Z.leb_le; reflexivity))).
+Qed.
+End F_memchr.

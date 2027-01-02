@@ -4,13 +4,17 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YP0n.v, with its module paths and module names changed; 967 of its 1043 lines of code are new or changed and 1914 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_Base.v, with its module paths and module names changed; 336 of its 376 lines of code are new or changed and 1003 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* fuzz_preset lib/A, the #102 re-walk of tx_put on image A' (ASan build): the SHARED BASE of the segment lemmas
    of the walk. STATEMENTS ONLY: the entry record, the text's premises, the cut predicates and the
    segment statements; the segment files TxPut102A_S*.v prove them, TxPut102A_Top.v composes them and
    TxPut102A_Inst.v instantiates the image.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    THE IMAGE: A' = asan pin sha256 1be0f53d96cb9d6c (unstripped twin bff8519bbe3ea0e4; 0 differing instruction words
-   over the function range, the internal file REWALK-102-PLAN.md section 0).
+   over the function range, the internal working note, not in this delivery, section 0).
    THE INPUTS, each BY PATH, cited by blob:
    - listing (owner 13:10Z): lib/A/Listing_prog.v
      1ab147923c5d, lib/A/PAImg_prog.v 47eeb54e93be, lib/Reusable/YPsym.v b6f5a85d234d. This file is PARAMETRIC over
@@ -57,8 +61,8 @@
      model run's event at the entry position rp_i is the grow's own
      realloc / malloc. PRH_FnTx.v's text has no such premise, and the post's position conjunct
      `exists rp_i' rp_hist', rp_i <= rp_i' /\ iface_room_pos .. rp_i' .. S'` is NOT derivable without it on the
-     GROW-OK arm: the only keep rules are PresetRoomPosKeep.room_pos_keep_realloc (:380) and
-     room_pos_keep_realloc0 (:456), each of which asks for the event. Reported at 14:1xZ and
+     GROW-OK arm: the only keep rules are PresetRoomPosKeep.room_pos_keep_realloc (:571) and
+     room_pos_keep_realloc0 (:664), each of which asks for the event. Reported at 14:1xZ and
      ruled at 14:2xZ: carry it as ONE named argument of the GROW-OK arm, keep its use in ONE lemma, the texts' author restates the
      text as an implication keyed on the call's own run event. The FAILED, FIT and REFUSED arms need nothing
      (room_pos_keep_realloc_null / room_pos_keep_realloc0_null keep rp_i).
@@ -168,13 +172,13 @@ Record tp_img : Prop := {
   (* NO field for __asan_memcpy: its text is taken at the listing's own `SIGMA AS___asan_memcpy`, as
      FuzzStrdup.v does, so no equation against `pc_asan_memcpy (as_code B)` is needed and
      tp_img stays a record of PA / CfImg facts, each closed at the instance by vm_compute. *)
-  (* THE IMAGE BINDING OF B, in one field (YC1fP.v:322-330 PALibCore, the facts pinned at EVERY listing):
+  (* THE IMAGE BINDING OF B, in one field (YC1fP.v:324-332 PALibCore, the facts pinned at EVERY listing):
      as_got_shadow B = VAL (A_OBJ 0) and as_shadow_cell B = VAL (A_OBJ 12) - without them the prologue's GOT pair
      (A' 0x84d28 PHi 58 / 0x84d2c PLdHi .. (A_OBJ 0) .. SZ8, then 0x84d30 `ld s6, 0(a2)`) cannot use ARx's const
      law and s6 = SHADOW_OFF is unreachable, so tp_shregs and every shadow check are blocked (found at
      TPA-S0 / TPA-FIT, 15:1xZ); their disjointness palc_got_cell, which the entry state's region list needs; and
      api_env B (palc_env), which YGcallRx's realloc rule takes as errno_low. It is a fact of the BINDING of B, so
-     the instance takes it from the unit's stand-in (FuzzFree.v:387 PAL's shape), not by computation.
+     the instance takes it from the unit's stand-in (FuzzFree.v:416 PAL's shape), not by computation.
      AUDIT of every image-dependent read of tx_put on A' (listing Listing_prog.v (sha256 62db5cdc9519; internal record), slots 3523..3656), so no
      further gap appears: slot 3539 is a TYPED PLdHi .. (A_OBJ 0) .. SZ8 (the GOT word: the listing names the
      object, only the two PALibCore equations are needed); slot 3540 `ld s6, 0(a2)` reads the shadow cell at the
@@ -192,10 +196,10 @@ Record tp_img : Prop := {
      journal exempts prh_pst from its image clause, and the runtime rules keep a static only when in_img) *)
   tpi_pst_rw : forall a, Exists (in_zr a) prh_pst -> ~ in_roP segs (@pa_relro_lo _ _ PA) (@pa_relro_hi _ _ PA) a;
   tpi_pst_img : forall a, Exists (in_zr a) prh_pst -> in_img segs a;
-  (* the two B-side facts the PST write rule asks (YCbqG.v:575 ajournal_x_pst_write): a static of prh_pst is not one
+  (* the two B-side facts the PST write rule asks (YCbqG.v:1218 ajournal_x_pst_write): a static of prh_pst is not one
      of the runtime's own statics and is not errno. They are facts of the IMAGE BINDING of B, not of PA, so the
      instance file does not close them by computation: it takes them from the unit's binding of B, as FuzzFree.v
-     :389-390 (pal_pst_ok) and Cno102A_Base.v (cni_pst_ok) do. Owner: the kit. A finding (TPA-NULL). *)
+     :418-419 (pal_pst_ok) and Cno102A_Base.v (cni_pst_ok) do. Owner: the kit. A finding (TPA-NULL). *)
   tpi_pst_owned : forall a, Exists (in_zr a) prh_pst -> ~ Exists (in_zr a) (as_owned_static B);
   tpi_pst_errno : forall a, Exists (in_zr a) prh_pst -> ~ (as_errno B <= a < as_errno B + 4);
   (* The GROW row's two findings (15:4xZ), both from tp_side after the realloc - GROW is the only row that carries
@@ -208,7 +212,7 @@ Record tp_img : Prop := {
        supplies", here over YImgTop's IMG_LO / IMG_TOP, the names kept_at and kept_img use): src_rd's
        shadow_hull_vis for an in_zs global or a kept_img string reads shadow bytes outside the zero-shadow ranges
        and the const cells, which neither ARcf nor a journal clause keeps across the realloc. A fact of the image
-       binding of B: the instance takes img_shadow_vis_cf from the unit's stand-in (FuzzStrdup.v:249-251's
+       binding of B: the instance takes img_shadow_vis_cf from the unit's stand-in (FuzzStrdup.v:250-252's
        shape) and bridges cf_img_lo / cf_img_top to IMG_LO / IMG_TOP by vm_compute. *)
   tpi_head_wide : prh_head_wide;
   (* over the instance's own image bounds pa_lo / pa_hi, the wording of kept_at / kept_img since PRH_Base.v
@@ -589,7 +593,7 @@ End segs.
    premises of the statement, BEFORE P (the rows with the memnorm keep: the walk carries P across the call by
    srr_inv_call, which reads the leaf's keep). TxPut102A_Top.v / TxPut102A_Inst.v take them as named Variables,
    discharged at the instance by AllocAssembleA.arealloc_realizes_cf_A / arealloc_null_realizes_cf_A
-   (lib/A/AllocAssembleA.v:58, :91). With them, ARX_DEPOT: the depot of every ARcfx state has no repeats, which the batch kit admission
+   (lib/A/AllocAssembleA.v:61, :94). With them, ARX_DEPOT: the depot of every ARcfx state has no repeats, which the batch kit admission
    at the call needs (YCbqGwild.ajournal_xw_admits's NoDup premise). It is AR_laws_x's field 25 (YCbqG.v
    ARx_depot_nodup_law) at ARcfx: the statement keeps it as a binder, and TxPut102A_Inst.v gives it as the field's
    projection alx_depot_nodup of the cf laws. ---- *)

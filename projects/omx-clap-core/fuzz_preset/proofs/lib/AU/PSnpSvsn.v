@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSvsni.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); name TfibSyms -> BoxregSyms (2x; boxreg's lib/A/AF0m.v record); re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMsnprintfSx, FMupoison -> lib.A.Rt; FMH_Base -> lib.A.Rt.SnprintfFmh. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSvsni.v (a working branch) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); name TfibSyms -> BoxregSyms (2x; boxreg's lib/A/AF0m.v record); re-pointed Requires: FMsnprintfShared, FMsnprintfPf, FMsnprintfSx, FMupoison -> lib.A.Rt; FMH_Base -> lib.A.Rt.SnprintfFmh. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: fm.asan's __interceptor_vsnprintf 0x458a0 over the GXA-route contract
@@ -27,13 +27,13 @@
    region is the walk's own frame [sp - 0x130, sp) (Gvsn's spans the whole chain's band), so that the walk needs the
    caller's window only where the contract gives it. The callees' cells are carried in the kcall XW instead of in a
    band below sp. New file. *)
-(* Modified by Theorem Labs, 2026-10: port-fm's FMsnprintfSvsn.v (origin/cold/port-fm-rtprintf-param 7e395de08f5)
-   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), c-omx-hpreset 10:51Z) and re-pinned
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's FMsnprintfSvsn.v
+   restated over the engine's generic ARx with the ghost list Hp fixed (route (a), a Theorem Labs lane 10:51Z) and re-pinned
    at preset image A (fuzz_preset.asan, unstripped f0d2e8d4, pin d83eb25d). Restatement: ARU tfibsegs B .. U .. ->
    ARx .. Hp ..; the shared contracts -> their _x forms (PSnpSx); AMEMSET's aintrin_realizesU (FMsnprintfI) -> the
    engine's YGcallMx.aintrin_realizes_x (the same text over ecall_pre_x); the laws are Section hypotheses named after
    their AR_laws_x fields (alx_frame, alx_stack, alx_zshadow_byte), not the record; stk_kHighMemBeg (ARU_ARm ..) ->
-   stk_bounds_x, a Section hypothesis of the engine lemma's exact statement (YCbqG.stk_bounds_x, 7792959a2abb);
+   stk_bounds_x, a Section hypothesis of the engine lemma's exact statement (YCbqG.stk_bounds_x);
    FMsnprintfG.stack_zero_shadow -> PSnpG.stack_zero_shadow_x (from alx_zshadow_byte); g_ecall_preU -> PSnpGt's
    g_ecall_pre_x. Re-pin: the stack-protector cells FM_GOT_canary / FM_canary (FMH_Base) -> preset A's
    AE2p.A_GOT_canary 0xa2758 / AE2p.A_canary 0x5fd910 (by symbol: the .got slot of __stack_chk_guard, which vsnprintf
@@ -66,16 +66,23 @@
      __stack_chk_guard (object)                       +0x0    0x5fd910 -> 0x5fe1d0  (YE2p.A_canary)
      .got slot of __stack_chk_guard                           0xa2758 -> 0xa2ff8  (YE2p.A_GOT_canary)
    TFIB_IMG_END is 0x600000 at A' and 0x601000 at B' (YF0x.v). *)
-(* Modified by Theorem Labs, 2026-10: port-fm 00daeaf3796's destination slack (origin/cold/port-fm-rtprintf-param, the
-   final text 3e35620c52e) passed through: the _xa entry's 'amem_range d (sn_len (n - 1) T + 8)' is the Section
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's destination slack (a working branch, the
+   final text) passed through: the _xa entry's 'amem_range d (sn_len (n - 1) T + 8)' is the Section
    hypothesis HD8, which is the vfprintf interceptor's GXA (5) at s0 = d, n0 = n - 1. The '+ 8' is an address-range fact. *)
-(* Modified by Theorem Labs, 2026-10: the memnorm keep (c-omx-alloc 17:03Z ruling (b); c-libc-stdio KEEP-SPLIT G2):
+(* Modified by Theorem Labs, 2026-10: the memnorm keep (a Theorem Labs lane 17:03Z ruling (b); a Theorem Labs lane KEEP-SPLIT G2):
    AMEMSET is now the engine's YGcallMxmn.aintrin_realizes_xm at OSet (= PSnpLeaves.leaf_memset, whose post ends in
-   the keep; c-libc-stdio RowsSet's prow_memset_icpt_xm_B_lit at 0x523cc fills it). Each PSnpSk.sw_step takes the
+   the keep; a Theorem Labs lane RowsSet's prow_memset_icpt_xm_B_lit at 0x523cc fills it). Each PSnpSk.sw_step takes the
    step's keep `memnorm segs mem -> memnorm segs mem'`: after memset its post's last conjunct (carried through kcall's
    Q), after the vfprintf interceptor vf_post's last conjunct, at the store *d = 0 PSnpKeep.memnorm_of_subframe over the
    one writable byte d; sn_post's keep is sw_frame's sixth conjunct. *)
-(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor origin/cold/c-libc-stdio-presetsnp-vfp ac1750cac8be: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: c-libc-stdio scratch/p102/reloc/AU/PSnpSvsn.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-10: moved to the #102 pins, image B' (fuzz_preset.asan-ubsan d663f82d, unstripped c90d4fa5), from the old-pin donor: every code numeral by symbol + offset, checked equal to the B -> B' map of record (preset-F reloc102-maps bmap_b2bp.py 27b4c628bef6 over this file); B''s derived bounds from that map: the read-only top / writable start 0xa1000 -> 0xa2000, the image top 0x600000 -> 0x601000; kept as written: the IImg record keys, the instruction words and the segment sizes; audited by port_addr_check 0767e70e074a (only the record keys flag). Per-numeral table: a Theorem Labs lane scratch/p102/reloc/AU/PSnpSvsn.v.reloc.tsv. Comment numerals are as written. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses; 1
+   line number in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -104,6 +111,8 @@ Open Scope Z_scope.
 (* ---- the walk's symbolic states and runs. Atom 2 = the entry sp, atoms 0..31 the entry registers, atom 32 the
    canary value; the stack region is the walk's own frame [sp - 0x130, sp). ---- *)
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition sv_facts : facts := mkFacts [(2%nat, mkAF (2 ^ 44) (2 ^ 47) 4); (11%nat, mkAF 1 (2 ^ 31 - 1) 0)] [] [].
 Definition sv_stk0 : YP09.region := YP09.mkRegion (Some 2%nat) (-304) 0 (-304) 0 [].
 Definition sv_s0 : sstate := mkSS A_VSN sr_atoms [sv_stk0; gv_got; gv_can] None sv_facts.
@@ -256,6 +265,8 @@ Lemma s4_fields :
 Proof. vm_compute. repeat split; reflexivity. Qed.
 End r.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- two 4-byte fields read as one 8-byte word, and the range of a word read ---- *)
 Lemma sv_cat4 : forall m a lo hi v,
   val_mem tfibsegs m a 4 lo -> val_mem tfibsegs m (a + 4) 4 hi ->
@@ -295,7 +306,7 @@ Variable ARx : alayout -> astate -> list Z -> world tfibsegs -> (word -> option 
 Hypothesis alx_frame : ARx_frame_law tfibsegs B ARx.
 Hypothesis alx_stack : ARx_stack_law tfibsegs B ARx.
 Hypothesis alx_zshadow_byte : ARx_zshadow_byte_law tfibsegs ARx.
-(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, c-omx-alloc 7792959a2abb YCbqG.v:308,
+(* the stack band, as the engine lemma's exact statement (YCbqG.stk_bounds_x, a Theorem Labs lane YCbqG.v:311,
    which needs the whole AR_laws_x record): an instance passes `YCbqG.stk_bounds_x segs B ARx LAWS`; never proved here *)
 Hypothesis stk_bounds_x : forall ly S Hp W mem md, ARx ly S Hp W mem md ->
   kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
@@ -374,6 +385,8 @@ Proof. intros E z HE. cbn [sv_denot]. rewrite (svOK_sp E HE). reflexivity. Qed.
 (* ---- numbers of the walk's windows ---- *)
 Lemma sv_pres : forall a, sp - K <= a < sp -> apresent (w_H W) mem a.
 Proof. svp. exact HPp. Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma sv_geom : 2 ^ 44 <= sp /\ sp <= 2 ^ 47 /\ sp mod 16 = 0 /\ ly_stk_lo ly + K <= sp /\ sp <= ly_stk_hi ly /\
   0 < d /\ d + w <= 2 ^ 63 /\ 1 <= w /\ 1 <= n < 2 ^ 31 /\ (d + w <= sp - K \/ sp <= d) /\
   17594333495296 <= sp - K /\ 4400 <= K.
@@ -430,6 +443,8 @@ Qed.
 (* ---- what a walk state at ANY FP state gives: the callee returns at its own fp_regs / fcsr, and the epilogue
    (canary check, restore, ret) runs there ---- *)
 Section e1. Context {fy : YK11.FPState}.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma sv_rd : forall E ss ms (r : bv 5), st_ok (fx:=fy) tfibsegs E ss (restrict (w_H W) ms) ->
   getr (ms_regs ms) r = sv_denot E (sr_get (ss_regs ss) r).
 Proof. intros E ss ms r HS. exact (st_ok_reg_denot (w_H W) E ss ms r HS). Qed.
@@ -440,6 +455,8 @@ Proof.
 intros E ss m m' a HE Hfo Hw Ha Hb. apply aview_same. apply Hfo. rewrite unsigned_lit_small by lia.
 intros Hin. pose proof (sv_win_sound E _ a Hw Hin) as X. cbn [base_val] in X. rewrite (svOK_sp E HE) in X. lia.
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma sv_frame_run : forall XW E ss ss' ms ms1 mdX mat1,
   svFR XW (ms_mem ms) mdX -> svOK E -> st_ok (fx:=fy) tfibsegs E ss' (restrict (w_H W) ms1) ->
   frame_of E (ss_mem ss) (ms_mem ms) (ms_mem ms1) -> sv_win (ss_mem ss) = true -> sv_stk (ss_mem ss') = true ->
@@ -461,6 +478,8 @@ apply (sw_run tfibsegs B ARx alx_frame alx_stack stk_bounds_x ly S Hp W mem md (
     * rewrite Hb2, Hlo2, Hhi2. cbn [base_val]. rewrite (svOK_sp E HE). lia.
     * unfold TFIB_IMG_END. lia.
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the canary check and the epilogue, at the FP state the callee returned with *)
 Lemma sv_epi : forall E ms mdX,
   svOK E -> st_ok (fx:=fy) tfibsegs E sv_s5 (restrict (w_H W) ms) -> svFR svXW (ms_mem ms) mdX ->
@@ -625,6 +644,8 @@ split.
 - unfold aview, mbyte, mrestrict. rewrite Hh, HmD. reflexivity.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the call of __wrap_vfprintf = __interceptor_vfprintf (the FILE at sp - 0x130, f, ap) ---- *)
 Lemma sv_call2 : forall E ms mdX, svOK E -> st_ok tfibsegs E sv_e4 (restrict (w_H W) ms) ->
   svFR (fun a => a = d) (ms_mem ms) mdX -> aview tfibsegs (w_H W) (ms_mem ms) d = Some 0 ->

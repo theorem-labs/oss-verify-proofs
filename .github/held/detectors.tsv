@@ -1,0 +1,86 @@
+# The detectors this PUBLIC repository carries in the open. One row per detector, tab separated:
+#
+#   name <TAB> category <TAB> flags <TAB> pattern <TAB> canary template
+#
+# `flags` is `-` or `i` (case-insensitive). `pattern` is a Python regular expression, matched over
+# BYTES with re.MULTILINE. `canary template` is the fresh negative-of-a-negative: text whose `{n:a}`
+# placeholders are replaced with n bytes drawn from /dev/urandom over the named alphabet `a`
+# (.github/held/held_content_scan.py, ALPHABETS). Every scan draws one canary per row and refuses to
+# report anything unless each row matched ITS OWN canary. A detector that no longer fires is a
+# detector that cannot find what it is for, and a clean result from it means nothing.
+#
+# These rows are a port of the credential half of the leak check that guards every push and every
+# `gh` write from Theorem's own machines, at the tag `leak-check-v13` of the internal tool that
+# holds it (its `LEAK_SECRET` and `LEAK_SECRET_VALUE` tables, with the canary each alternative
+# gets in its `draw_canaries`). They are here
+# in the clear because a credential's published FORMAT is public knowledge -- every scanner ships
+# the same list -- and because a detector a contributor can read is one they can satisfy before
+# they push. Seven rows depart from that port, and one is not in it (Dispatch issue OSSV-591).
+# cloud-signature has the flag `i`, because `gcloud storage sign-url` writes the name in lower
+# case, `x-goog-signature=`. After the name it takes `=`; `%3D`, also with `25` once or more
+# before the `3D` (a link inside one link or more); `\u003d` or `\x3d`; an HTML entity of `=`
+# (`&#61;`, `&#x3d;`, with or without leading zeros, or `&equals;`); or a colon, `=` or `=>`,
+# with spaces and an optional quote, or escaped quote, on each side, and an optional `[` after
+# it. These are the ways a signed link is written in a URL, in escaped JSON, JavaScript or HTML,
+# in a header, in YAML, in TOML, in JSON (a value or an array), in JSON inside a JSON string, and
+# in Go's, Python's and Ruby's print of a link's parsed query.
+# cloud-signature-form, which is not in the port, finds a POST policy's HTML form input: its name
+# and its value, in either order, at most 1,000 characters apart, with no `<` or `>` between, so
+# that its time grows with the length of a line and not with its square. A quote around the name
+# or the value can be escaped with `\`, as in a JSON string, be `\u0022` or `\u0027`, or be an
+# HTML entity of a quote, as an HTML escaper writes it; and `=` can be `\u003d`, as Gson writes it.
+# private-key-id takes only a space or a tab around its colon, where the port takes any of space,
+# \t, \n, \v, \f and \r. url-password reads at most 31 characters of a URL's scheme, and reads for
+# `not-a-secret` only as far as a password can reach; connection-password reads at most 200
+# characters of a value, environment-password at most 200 for `not-a-secret`, and jwt at most
+# 2,000 characters of a first part that starts right after a letter, digit, `_` or `-`. In the
+# port each of these reads to the end of the line from each place it starts, so one long line took
+# a time that grows with the square of its length. quoted-password reads up to 40 characters before
+# each place it tries in the port; here it first checks the letters of a key word at that place, and
+# only there looks back at most 41 characters. Both find the same lines.
+# Keep its (?=[acprs]), the first letters of its key words: without it the row takes 2.06 times as long.
+#
+# The other half of that check reads for content this repository holds back. Those patterns name
+# what they look for, so they are not in a public file: they are the private table, in the Actions
+# variable HELD_CONTENT_RULES, in exactly this format, and pinned by row count and sha256 in
+# .github/held/private-detectors.sha256. The private rows run in
+# .github/workflows/held-content-private.yml, a workflow that no release carries, and its output
+# is not public. A missing, short or altered private table is a fault of that workflow, which
+# scans with both tables. .github/workflows/held-content.yml scans with this table alone, and its
+# log says so.
+#
+# A format match is refused even in a test fixture: this check cannot tell a throwaway key from a
+# live one. Write a fixture credential so it does not match (see must-pass-lines.txt), or do not
+# write one.
+private-key	secret	-	-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY( BLOCK)?-----	-----BEGIN {8:aws} PRIVATE KEY-----
+github-token	secret	-	\bgh[pousr]_[A-Za-z0-9]{36,}	token ghp_{36:alnum}
+github-pat	secret	-	\bgithub_pat_[A-Za-z0-9_]{22,}	github_pat_{22:pat}
+gitlab	secret	-	\bglpat-[A-Za-z0-9_-]{20,}	glpat-{20:token}
+anthropic-key	secret	-	\bsk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}	key sk-ant-api03-{20:token}
+openai-scoped	secret	-	\bsk-(proj|svcacct|admin)-[A-Za-z0-9_-]{20,}	sk-proj-{20:token}
+openai-key	secret	-	\bsk-[A-Za-z0-9]{32,}	sk-{32:alnum}
+aws-key	secret	-	\b(AKIA|ASIA)[0-9A-Z]{16}\b	aws AKIA{16:aws}
+google-api	secret	-	\bAIza[0-9A-Za-z_-]{35}	AIza{35:token}
+google-oauth	secret	-	\bGOCSPX-[A-Za-z0-9_-]{20,}	GOCSPX-{20:token}
+google-access	secret	-	\bya29\.[0-9A-Za-z_-]{20,}	ya29.{20:token}
+slack-token	secret	-	\bxox[abposr]-[0-9A-Za-z-]{10,}	xoxb-{10:slackdash}
+slack-hook	secret	-	hooks\.slack\.com/(services|workflows|triggers)/[A-Za-z0-9/_-]{20,}	hooks.slack.com/services/{20:slash}
+stripe	secret	-	\b[rs]k_live_[0-9A-Za-z]{20,}	sk_live_{20:alnum}
+tailscale	secret	-	\btskey-[a-z]+-[A-Za-z0-9-]{16,}	tskey-auth-{16:slackdash}
+huggingface	secret	-	\bhf_[A-Za-z0-9]{30,}	hf_{30:alnum}
+npm	secret	-	\bnpm_[A-Za-z0-9]{36}\b	npm_{36:alnum}
+pypi	secret	-	\bpypi-[A-Za-z0-9_-]{50,}	pypi-{50:token}
+sentry	secret	-	\bsntrys_[A-Za-z0-9_=+/-]{20,}	sntrys_{20:sentry}
+jwt	secret	-	\beyJ(?:(?<![A-Za-z0-9_-]eyJ)[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|[A-Za-z0-9_-]{10,2000}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})	eyJ{10:token}.eyJ{10:token}.{10:token}
+private-key-id	secret	-	"private_key_id"[ \t]*:[ \t]*"[0-9a-f]{20,}"	"private_key_id": "{20:hex}"
+cloud-signature	secret	i	X-(Goog|Amz)-Signature(=|%(25)*3D|\\u003d|\\x3d|&#0*61;|&#x0*3d;|&equals;|\\?["']?[ \t]*(:|=>?)[ \t]*(\[[ \t]*)?\\?["']?)[0-9a-f]{32,}	X-Goog-Signature={32:hex}
+cloud-signature-form	secret	i	\bname[ \t]*(=|\\u003d)[ \t]*(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)X-(Goog|Amz)-Signature(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)[^<>]{0,1000}?\bvalue[ \t]*(=|\\u003d)[ \t]*(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)[0-9a-f]{32,}|\bvalue[ \t]*(=|\\u003d)[ \t]*(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)[0-9a-f]{32,}(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)[^<>]{0,1000}?\bname[ \t]*(=|\\u003d)[ \t]*(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)X-(Goog|Amz)-Signature(\\?["']|\\u00(22|27)|&(quot|apos|#0*3[49]|#x0*2[27]);)	<input name="x-goog-signature" value="{32:hex}">
+query-signature	secret	-	[?&](sig|Signature)=[A-Za-z0-9%+/=_-]{20,}	?sig={20:sig}
+account-key	secret	-	\bAccountKey=[A-Za-z0-9+/]{40,}	AccountKey={40:b64}
+shared-access-key	secret	-	\bSharedAccessKey=[A-Za-z0-9+/=]{20,}	SharedAccessKey={20:b64p}
+basic-auth	secret	-	(?i:\bauthorization:\s*(?:basic|token)\s+)(?!\S*not[-_]a[-_]secret)[A-Za-z0-9._~+/=-]{16,}	Authorization: Basic {16:basic}
+bearer	secret	-	(?i:\bbearer\s+)(?!\S*not[-_]a[-_]secret)[A-Za-z0-9._~+/-]{20,}=*	Authorization: Bearer {20:bearer}
+url-password	secret	-	(?i:\b[a-z][a-z0-9+.-]{0,30}://)[^/\s:@]+:(?!(?i:pass(?:word|wd)?|secret|token|x+)@)(?![^/\s@$<>{}*\[\]]*not[-_]a[-_]secret)[^/\s@$<>{}*\[\]]{3,}@[^\s/]+	postgres://{8:nsurl1}:{3:nsurl2}@{8:nsurl3}
+quoted-password	secret	-	(?i:(?=[acprs])(?=pass|api|secret|access|auth|refresh|client)(?<![a-z0-9_]{41})(?:password|passwd|passphrase|api[_-]?key|secret[_-]?key|access[_-]?key|auth[_-]?token|access[_-]?token|refresh[_-]?token|client[_-]?secret))["']?\s*[:=]\s*["'](?![A-Z][A-Z0-9_]*["'])(?![^"']*not[-_]a[-_]secret)[^\s"'$<>{}*]{8,}["']	password = "p{7:nsq}"
+connection-password	secret	-	(?i:\b(?:password|pwd)=)(?![^;\s]{0,200}not[-_]a[-_]secret)[^;\s"'$<>{}*]{6,200};	pwd={6:nssemi};
+environment-password	secret	-	\b(?:[A-Z0-9]+_)*(?:PASSWORD|PASSWD|PASSPHRASE|SECRET_KEY|API_KEY|APIKEY|ACCESS_KEY|CLIENT_SECRET|[A-Z0-9]+_TOKEN)=(?!\S{0,200}not[-_]a[-_]secret)[^\s"'$<>{}*`]{12,}	export DB_PASSWORD=p{11:nse}

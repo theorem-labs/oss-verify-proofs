@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE6y.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the return address of the mem_is_zero call in __asan_region_is_poisoned, written here in decimal, is fuzz_grant.asan's 345324 (0x544ec), not cgif_file's 344780. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AE6y.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
+(* Modified by Theorem Labs, 2026-11: the carried 2026-10 line on the copy from cgif_file_fuzzer's A/AE6y.v and the one that names fuzz_grant.asan's 345324 describe libreac/fuzz_grant's A/AE6y.v, before its names GrantSyms became WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; here the mem_is_zero call in __asan_region_is_poisoned has the return address 343188 (0x53c94), written in decimal. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

@@ -6,6 +6,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -13,7 +14,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.libreac.fuzz_decode.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YO0d.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YK11 YK00 YK15 YK18 YP0n
-YP0m YP09 YP0l YP06 YP08 YP03 YN3q YN3v YI04 YK04 YA0i YA0n YA0o YA0p YA0q. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09 YA0e.
+YP0m YP09 YP0l YP06 YP08 YP03 YN3q YN3v YI04 YK04 YA0i YA0n YA0o YA0p YA0q. From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09 B.YA0e.
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YG00 YG01 YG0f YG0n YG0d. From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YCe5 YB1v YB12 YB1h YB13 YF0m
 YD2j YD2i YD1t YE22  .
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require Import YM05.

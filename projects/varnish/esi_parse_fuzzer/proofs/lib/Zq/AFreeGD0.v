@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap cuts its range out of vm_maps with maps_subtract, so maps5 states the mappings after the free as map_remove less the empty entries at h + msz, and the ledger and cover proofs show each kept entry has a positive size). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -53,7 +56,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -66,6 +69,10 @@ Notation wz z := (Z_to_bv 64 z) (only parsing).
 Ltac kung_all := unfold kHighMemBeg, kDepotNodesBlock, kStackStoreBlockBytes, kShadowOffset, kRegionSize, kSpaceSize, kFreeArrayOffset,
                         kHighShadowMapBeg, kHighShadowMapSize, kSpaceReserve, kMaxSize, kLowShadowMapBeg, kLowShadowBeg, kShadowGapBeg,
                         kPtrArrayReserve, kChunksBlockCount, kFakeStackBytes, kPageSize, kSecondaryHeaderSize, kMaxPrimaryUser in *.
+
+(* LPS 727298f3: munmap cuts its range out of vm_maps ([Ledger.maps_subtract_rm_nz]); an entry of positive size passes the [nz_at] filter. *)
+Lemma fsm_nz_at_pos : forall z (b s : word), 0 < bv_unsigned s -> nz_at z (b, s) = true.
+Proof. intros z b s Hs. unfold nz_at. cbn [fst snd]. destruct (Z.eqb_spec (bv_unsigned s) 0) as [E|E]; [exfalso; lia | reflexivity]. Qed.
 
 Section Chain.
 Context {Clg : Ceiling}.
@@ -98,7 +105,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((a8_geo A m md p n0 AI HL NQB)) as dR_1; dand15 dR_1 as G1 G2 G3 G4 G5 G6 G7 G8 M1 M2 M3 M4 SHA BIG SIDE | pose proof (a8_geo A m md p n0 AI HL NQB) as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & M1 & M2 & M3 & M4 & SHA & BIG & SIDE) ]).
     (first [ pose proof ((sk_geo A m md p n0 AI HL NQ')) as dR_2; dand11 dR_2 as HLO HAL MSZ MSZAL HHI _ _ _ _ H5 _ | pose proof (sk_geo A m md p n0 AI HL NQ') as (HLO & HAL & MSZ & MSZAL & HHI & _ & _ & _ & _ & H5 & _) ]). pose proof alloc_ceiling_val as CE.
     assert (LM : len mod 4096 = 0) by (rewrite <- Zminus_mod_idemp_l, M3, <- Zminus_mod_idemp_r, M2; reflexivity).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try (kung_all; lia); try (apply unsigned_lit; kung_all; lia); try assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; try (kung_all; lia); try (apply unsigned_lit; kung_all; lia); try assumption.
     - unfold page_round_up_Z, page_size. pose proof (Z_div_mod_eq_full len 4096) as Q. rewrite LM, Z.add_0_r in Q.
       set (q := len / 4096) in *. clearbody q. clear -Q. rewrite Q. replace (4096 * q + 4096 - 1) with (q * 4096 + 4095) by lia.
       rewrite Z.div_add_l by lia. change (4095 / 4096) with 0. lia.
@@ -134,16 +141,23 @@ Context {Clg : Ceiling}.
     Proof. rewrite (same_but_materialized_vmmaps _ _ SB5), MD4, munmap_modelL_vmmaps, vmmaps3. reflexivity. Qed.
     Lemma maps3 : vm_maps (m_vmmaps md3) = vm_maps (m_vmmaps md).
     Proof. rewrite vmmaps3. reflexivity. Qed.
-    Lemma maps5 : vm_maps (m_vmmaps md5) = map_remove (vm_maps (m_vmmaps md)) (wz h).
-    Proof. rewrite vmmaps5. reflexivity. Qed.
     Lemma resv5 : vm_reserved (m_vmmaps md5) = vm_reserved (m_vmmaps md) /\ vm_reserved (m_vmmaps md3) = vm_reserved (m_vmmaps md) /\ vm_reserved (m_vmmaps md1) = vm_reserved (m_vmmaps md).
-    Proof. rewrite vmmaps5, vmmaps3, vmmaps1. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+    Proof. rewrite vmmaps5, vmmaps3, vmmaps1. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
     (* [comment removed for export] *)
     Lemma fsm_in_maps : In (wz h, wz msz) (vm_maps (m_vmmaps md)).
     Proof. destruct LG as (L1 & _). apply L1. eapply nth_error_In. exact (bm_nth_sec A _ _ NTH). Qed.
     Lemma fsm_has : map_has (vm_maps (m_vmmaps md3)) (wz h) (wz msz) = true.
     Proof. rewrite maps3. apply In_map_has. exact fsm_in_maps. Qed.
+    (* LPS 727298f3: the munmap of (h, msz) is map_remove less the empty entries based at h + msz *)
+    Lemma maps5 : vm_maps (m_vmmaps md5) = List.filter (nz_at (h + msz)) (map_remove (vm_maps (m_vmmaps md)) (wz h)).
+    Proof.
+      pose proof len_facts as (_ & _ & _ & _ & _ & _ & _ & _ & U3 & U4 & _ & _ & MP & _).
+      pose proof (asI_minv A m md AI) as [HMI _].
+      assert (HN : 0 < bv_unsigned (wz msz)) by (rewrite U4; exact MP).
+      pose proof (maps_subtract_rm_nz _ (wz h) (wz msz) HN (minv_nooverlap HMI) fsm_in_maps) as EQ.
+      rewrite vmmaps5. cbn [vm_maps munmap_vmmaps]. rewrite EQ, U3, U4. reflexivity.
+    Qed.
 
     Lemma fsm_eager : eager_map (wz h) (wz msz) md3.
     Proof.
@@ -154,7 +168,7 @@ Context {Clg : Ceiling}.
 
     Lemma fsm_ceil : alloc_top (m_vmmaps md5) = alloc_ceiling /\ alloc_top (m_vmmaps md3) = alloc_ceiling /\ alloc_top (m_vmmaps md1) = alloc_ceiling.
     Proof.
-      pose proof (ai_ceil _ _ _ _ _ _ _ AI) as TOP. unfold alloc_top in *. rewrite vmmaps5, vmmaps3, vmmaps1. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact TOP.
+      pose proof (ai_ceil _ _ _ _ _ _ _ AI) as TOP. unfold alloc_top in *. rewrite vmmaps5, vmmaps3, vmmaps1. cbn. OSSVerify.Common.Lib.AndN.rsplit; exact TOP.
     Qed.
 
     Lemma fsm_frame : amd_frame md md5.
@@ -168,7 +182,7 @@ Context {Clg : Ceiling}.
       (first [ dand18 F3 as B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 B13 B14 B15 B16 B17 _ | destruct F3 as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10 & B11 & B12 & B13 & B14 & B15 & B16 & B17 & _) ]).
       (first [ dand18 F5 as D1 D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 D13 D14 D15 D16 D17 _ | destruct F5 as (D1 & D2 & D3 & D4 & D5 & D6 & D7 & D8 & D9 & D10 & D11 & D12 & D13 & D14 & D15 & D16 & D17 & _) ]).
       (first [ dand18 C2 as C21 C22 C23 C24 C25 C26 C27 C28 C29 C210 C211 C212 C213 C214 C215 C216 C217 _ | destruct C2 as (C21 & C22 & C23 & C24 & C25 & C26 & C27 & C28 & C29 & C210 & C211 & C212 & C213 & C214 & C215 & C216 & C217 & _) ]). (first [ dand6 C4 as C41 C42 C43 C44 C45 C46 | destruct C4 as (C41 & C42 & C43 & C44 & C45 & C46) ]).
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try congruence.
+      OSSVerify.Common.Lib.AndN.rsplit; try congruence.
       rewrite D17, MD4, <- munmap_model_modelL, munmap_model_halted. rewrite B17, MD2. rewrite madvise_model_halted. rewrite A17. exact HH.
     Qed.
 
@@ -221,13 +235,15 @@ Context {Clg : Ceiling}.
       unfold aledger_. cbv zeta. rewrite maps5. (first [ dand3 resv5 as RV5 RV3 RV1 | destruct resv5 as (RV5 & RV3 & RV1) ]). rewrite RV5.
       split; [| split; [exact L2| split; [exact L3| split; [exact L4| split; [| split; [| split]]]]]].
       - (* [comment removed for export] *)
-        intros b s Hin. unfold map_remove. apply filter_In. split.
+        intros b s Hin.
+        assert (BS : 0 <= b /\ 0 < s /\ b + s <= 2^47).
+        { apply (bm_bounds A b s W). unfold big_maps, big_maps_ in Hin |- *. cbn [sec_remove sr_chunks] in Hin. apply in_app_iff in Hin as [Hin|Hin]; apply in_or_app; [left; exact Hin| right].
+          apply in_map_iff in Hin as (c & <- & Hc). apply in_map_iff. exists c. split; [reflexivity|]. apply (chunks'_in_iff A m md (CS h n0) i AI NTH) in Hc as [Hc _]. exact Hc. }
+        apply filter_In. split; [| apply fsm_nz_at_pos; rewrite unsigned_lit by lia; lia].
+        unfold map_remove. apply filter_In. split.
         + apply L1. unfold big_maps_ in Hin |- *. cbn [sec_remove sr_chunks] in Hin. apply in_app_iff in Hin as [Hin|Hin]; apply in_or_app; [left; exact Hin| right].
           apply in_map_iff in Hin as (c & <- & Hc). apply in_map_iff. exists c. split; [reflexivity|]. apply (chunks'_in_iff A m md (CS h n0) i AI NTH) in Hc as [Hc _]. exact Hc.
         + cbn [fst]. unfold bv_eqb. rewrite U3. apply Bool.negb_true_iff. apply Z.eqb_neq.
-          assert (BS : 0 <= b /\ 0 < s /\ b + s <= 2^47).
-          { apply (bm_bounds A b s W). unfold big_maps, big_maps_ in Hin |- *. cbn [sec_remove sr_chunks] in Hin. apply in_app_iff in Hin as [Hin|Hin]; apply in_or_app; [left; exact Hin| right].
-            apply in_map_iff in Hin as (c & <- & Hc). apply in_map_iff. exists c. split; [reflexivity|]. apply (chunks'_in_iff A m md (CS h n0) i AI NTH) in Hc as [Hc _]. exact Hc. }
           rewrite unsigned_lit by lia.
           unfold big_maps_ in Hin. cbn [sec_remove sr_chunks] in Hin. apply in_app_iff in Hin as [Hin|Hin].
           * (* [comment removed for export] *)
@@ -264,12 +280,13 @@ Context {Clg : Ceiling}.
       pose proof (asI_minv A m md AI) as [HMI _]. pose proof alloc_ceiling_val as CE.
       unfold acover_. rewrite maps5. destruct resv5 as (RV5 & _). rewrite RV5. split; [| split; [| exact RSV]].
       - exists fog. split; [exact FL|]. split; [exact FS|]. split; [| split; [| exact F2']].
-        + intros e He. apply map_remove_In in He as [He NE]. pose proof (COV e He) as X. cbv zeta in X |- *.
+        + intros e He. apply filter_In in He as [He _]. apply map_remove_In in He as [He NE]. pose proof (COV e He) as X. cbv zeta in X |- *.
           destruct X as [X|[X|X]]; [| right; left; exact X| right; right; exact X]. left.
           unfold big_maps_ in X |- *. cbn [sec_remove sr_chunks]. apply in_app_iff in X as [X|X]; apply in_or_app; [left; exact X| right].
           apply in_map_iff in X as (c & E & Hc). apply in_map_iff. exists c. split; [exact E|]. apply (chunks'_in_iff A m md (CS h n0) i AI NTH). split; [exact Hc|].
           intros ->. apply NE. cbn [cs_map cs_n] in E. injection E as E1 E2. apply bv_eq. rewrite U3. symmetry. exact E1.
-        + intros bs Hbs. unfold map_remove. apply filter_In. split; [exact (F1' bs Hbs)|]. cbn [fst]. unfold bv_eqb. rewrite U3. apply Bool.negb_true_iff. apply Z.eqb_neq.
+        + intros bs Hbs. apply filter_In. split; [| apply fsm_nz_at_pos; pose proof (proj1 (Forall_forall _ _) FS bs Hbs) as (_ & SZ & _); rewrite unsigned_lit by lia; lia].
+          unfold map_remove. apply filter_In. split; [exact (F1' bs Hbs)|]. cbn [fst]. unfold bv_eqb. rewrite U3. apply Bool.negb_true_iff. apply Z.eqb_neq.
           (first [ pose proof ((proj1 (Forall_forall _ _) FS bs Hbs)) as dR_23; dand3 dR_23 as S1 S2 S3 | pose proof (proj1 (Forall_forall _ _) FS bs Hbs) as (S1 & S2 & S3) ]). rewrite unsigned_lit by lia.
           (* [comment removed for export] *)
           intros E. pose proof (minv_nooverlap HMI) as NO.
@@ -280,7 +297,8 @@ Context {Clg : Ceiling}.
           destruct (nooverlap_In_In _ _ _ NO INf INm) as [D|D]; [exact (NEQ D)|].
           unfold Ledger.hi, Ledger.lo in D. cbn [fst snd] in D. rewrite ?U3, ?U4 in D. rewrite !unsigned_lit in D by lia. rewrite ?U3, ?U4 in D.
           (first [ pose proof ((sk_geo A m md p n0 AI HL NQ')) as dR_25; dand4 dR_25 as _ _ MSZ _ | pose proof (sk_geo A m md p n0 AI HL NQ') as (_ & _ & MSZ & _) ]). lia.
-      - unfold map_remove. apply filter_In. split; [exact C3|]. cbn [fst]. unfold bv_eqb. rewrite U3, unsigned_lit by (kung_all; lia). apply Bool.negb_true_iff. apply Z.eqb_neq.
+      - apply filter_In. split; [| apply fsm_nz_at_pos; rewrite unsigned_lit by (kung_all; lia); kung_all; lia].
+        unfold map_remove. apply filter_In. split; [exact C3|]. cbn [fst]. unfold bv_eqb. rewrite U3, unsigned_lit by (kung_all; lia). apply Bool.negb_true_iff. apply Z.eqb_neq.
         pose proof (sk_geo A m md p n0 AI HL NQ') as (HLO & _). (first [ pose proof ((aobj_facts _ _ HLO)) as dR_26; dand5 dR_26 as _ NN _ _ SIDE | pose proof (aobj_facts _ _ HLO) as (_ & NN & _ & _ & SIDE) ]). clear -SIDE NN. kung_all. lia.
     Qed.
   End Models.
@@ -295,7 +313,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -384,7 +402,7 @@ Section ImgAgree.
   Proof.
     intros PC. pose proof PC as PC'. (first [ dand13 PC' as Ccan Cgotcf Cthr Cgotsh Cshoff Cgotmid Cgotmide Cgothi Chivars Cgotms Creal Cgotps Cps | destruct PC' as (Ccan & Cgotcf & Cthr & Cgotsh & Cshoff & Cgotmid & Cgotmide & Cgothi & Chivars & Cgotms & Creal & Cgotps & Cps) ]).
     unfold poison_consts, CF in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    OSSVerify.Common.Lib.AndN.and_splits;
       (eapply ro_cells_agq; [eassumption|]; intros i Hi; cbn [cells_size csize Nat.add] in Hi; unfold img_quiet; clear -Hi; lia).
   Qed.
 
@@ -392,7 +410,7 @@ Section ImgAgree.
   Proof.
     intros canary AC. pose proof AC as AC'. (first [ dand10 AC' as C144 C219 C244 C260 CSG CSC CLP CSL CDG CDY | destruct AC' as (C144 & C219 & C244 & C260 & CSG & CSC & CLP & CSL & CDG & CDY) ]).
     unfold a8_consts, CF, SSP_GOT, SSP_CELL, LIBC_PAGESIZE, SEALED_GOT, DYING_GOT, DYING in *.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+    OSSVerify.Common.Lib.AndN.and_splits;
       (eapply ro_cells_agq; [eassumption|]; intros i Hi; cbn [cells_size csize Nat.add] in Hi; unfold img_quiet; clear -Hi; lia).
   Qed.
 
@@ -453,7 +471,7 @@ Context {Clg : Ceiling}.
                0 < len /\ pbeg + len = pend /\ 0 < pbeg /\ pend <= kHighMemBeg /\ 0x60a000 <= h /\ h + msz <= alloc_ceiling /\ 0 < msz.
   Proof.
     (first [ pose proof ((len_facts A m md p n0 AI HL NQB)) as dR_13; dand14 dR_13 as F1 F2 F3 F4 F5 F6 U1 U2 U3 U4 H5 HHI MP _ | pose proof (len_facts A m md p n0 AI HL NQB) as (F1 & F2 & F3 & F4 & F5 & F6 & U1 & U2 & U3 & U4 & H5 & HHI & MP & _) ]).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   Lemma rm2_spec : forall x, rm2 x = if in_range pbeg len x then Some (Z_to_bv 8 0) else rm1 x.

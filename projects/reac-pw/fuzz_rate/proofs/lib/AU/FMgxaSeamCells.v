@@ -1,12 +1,13 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v (cold/port-fm-rtprintf-param 0ddf65fd8cc); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 2 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamCells.table); GXA symbol keys kept (0x22e18, 0x34288); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamCells.v at 2d2ff01bb6f2 relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 2 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamCells.table); GXA symbol keys kept (0x22e18, 0x34288); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamCells.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the harness's WORDS and WRITABILITY as the CJ
    tree's CELLS.
 
    The shared contract (FMsnprintfShared.v) states memory as `rdword` reads of whole words
    (`words_at`, the stack-protector cells gc -> gv -> cval) and as `writable_at` per byte.  The
    released GXA statement (lib/CJ/RL/GXA/VfprintfCall.v, G_vfprintf_snf.v) asks for `rw_cells`
-   (CJ/Lib/Step.v:25): a cell list whose bytes the store holds (`cells_at`) and whose span the
+   (common/CJ/Lib/Step.v): a cell list whose bytes the store holds (`cells_at`) and whose span the
    store may write (`wr_at`).  Everything here goes through one fact, `bytes_of_rdword`: the
    little-endian bytes a word read sees are the bytes of `C8 (w64 v)`.
 
@@ -14,9 +15,11 @@
    is 33 cells over the same 232 bytes (it splits words 0, 15, 17 and 18 into C4 halves).  The two
    byte strings are equal when snw is GXA's `sym K_SN_WRITE` (rw_cells_snf_file).
 
-   GXA's va_list slots (`va_area`, G_pop_arg.v:456) are the same words as the contract's
+   GXA's va_list slots (`va_area`, G_pop_arg.v:458) are the same words as the contract's
    `words_at`, in both directions (va_area_words_at_iff). *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeamCells.v at 71994ff034c7, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeamCells.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeamCells.v keeps its donor's comment text) is kept as lib/A/FMgxaSeamCells.v writes it. *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMgxaSeamCells.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMgxaSeamCells.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMgxaSeamCells.v keeps its donor's comment text) is kept as lib/A/FMgxaSeamCells.v writes it. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; 1 comment reworded; its first line is now the
+   comment for machine-generated data. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -144,7 +147,7 @@ intros H mem p ws. revert p. induction ws as [|v ws IH]; intros p Hp Hhi Hw.
   + cbn [Cells.cbytes]. rewrite Mem.length_le8. exact IB.
 Qed.
 
-(* ---- GXA's va_area (G_pop_arg.v:456) over the same words ---- *)
+(* ---- GXA's va_area (G_pop_arg.v:458) over the same words ---- *)
 Lemma u64s_words : forall ws : list Z,
   Arr.u64s (map w64 ws) = Cells.cells_bytes (map (fun v => Cells.C8 (w64 v)) ws).
 Proof.
@@ -162,7 +165,7 @@ cbn [Arr.u64s]. destruct i as [|i]; cbn [nth].
   replace (8 * S i + k - 8)%nat with (8 * i + k)%nat by lia. cbn [length] in Hi. apply IH; lia.
 Qed.
 
-(* the pairing port-reply's snf_spill_ok and the SRr-side callers meet through: GXA's slot
+(* the pairing a Theorem Labs lane's snf_spill_ok and the SRr-side callers meet through: GXA's slot
    predicate over the plain byte model versus the shared contract's word reader.
    Instance at the vsnprintf geometry: VA = S - 40, ws = map (argZ regs) [3;4;5;6;7] ++ xs. *)
 Lemma va_area_words_at_iff : forall H mem (VA : Z) (ws : list Z),

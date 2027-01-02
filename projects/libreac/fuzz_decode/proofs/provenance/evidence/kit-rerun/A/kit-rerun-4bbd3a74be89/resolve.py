@@ -49,7 +49,7 @@ SY = {'C': symtab(C), 'A': symtab(A)}
 # sorted (addr, size, name, type) of FUNC/OBJECT, for containment lookup
 TAB = {k: sorted((v, z, n, t) for n, l in SY[k].items() for (v, z, t) in l) for k in 'CA'}
 ST = {k: [r[0] for r in TAB[k]] for k in 'CA'}
-SHADOW_OFF, IMG_HI = 0x7fff8000, 0x5f6000          # decode A's own, lib/A/AB12.v TFIB record at 88154566652a
+SHADOW_OFF, IMG_HI = 0x7fff8000, 0x5f6000          # decode A's own, lib/A/AB12.v TFIB record
 SHADOW_LO, SHADOW_HI = 0x7fff8000, 0x80100000
 SEG = {k: [(g['p_vaddr'], g['p_memsz'], g['p_filesz'])
            for g in ELFFile(open(p, 'rb')).iter_segments() if g['p_type'] == 'PT_LOAD']

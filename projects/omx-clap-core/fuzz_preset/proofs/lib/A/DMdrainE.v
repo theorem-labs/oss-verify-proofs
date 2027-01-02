@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainE.v (commit 67deba317dfb, blob 1cb74a6c3c8c) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 1 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainE.v (blob 1cb74a6c3c8c) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb); module paths changed; 1 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; comments on settings of lia say why
+   the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -100,6 +106,8 @@ Qed.
 
 Lemma val_mem_writable : forall a (w : nat) v o, val_mem tfibsegs m a w v -> a <= o < a + Z.of_nat w -> off_img o -> writable_at tfibsegs m o.
 Proof. intros a w v o Hv Ho Ha. apply vis_writable_off; [exact Ha|]. replace o with (a + (o - a)) by lia. eapply val_mem_vis; [exact Hv | lia]. Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma Usp : 0 <= sp0 < 2 ^ 64.
 Proof. unfold sp0. apply u64_range. Qed.
 
@@ -158,6 +166,8 @@ apply Forall_cons; [|apply Forall_nil].
   eapply chunk_ok_val; [reflexivity | cbn; unfold kQuarantineMin; lia | cbn; lia | rewrite Z.add_0_l; exact VMIN]. }
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma PAIRS_ok : pairwise_disjoint E0 AFgj.REG0.
 Proof.
 pose proof Usp as U. destruct Hstk as [S1 S2]. destruct HT as (T1 & T2 & T3).
@@ -174,6 +184,8 @@ unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg in Z2. unfold kThrea
 repeat split; lia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms AFgj.FFD).
 Proof.
 pose proof Usp as U. destruct Hstk as [S1 S2]. destruct HT as (T1 & T2 & T3). destruct HSB as (B1 & B2 & B3).

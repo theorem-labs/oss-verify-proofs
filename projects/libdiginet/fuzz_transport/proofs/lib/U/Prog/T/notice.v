@@ -289,6 +289,8 @@ Ltac state_tail B p NB NBl K4 n NM B' lo sp Hsp ST FR MI ONL :=
     injection NM as <-;
     epi; wexact ].
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem notice_holds : check_state_online_contract -> check_inflight_acked_contract -> check_inflight_lost_contract ->
   check_state_desk_contract -> check_state_data_contract -> notice_contract.
 Proof.

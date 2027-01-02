@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamFam.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfShared, FMsnprintfPf -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamFam.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfShared, FMsnprintfPf -> lib.A.Rt. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the FORMAT and the ARGUMENTS.
 
    The shared contract's family (FMsnprintfShared.v pf_family, refined in FMgxaSeamDef.v as
@@ -42,7 +42,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GX Require G_printf_core_com
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA Require AsanFacts G_vfprintf_snf.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import RT_IImgA.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMsnprintfPf FMsnprintfShared.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMgxaSeamBase FMgxaSeamPf FMgxaSeamDef FMgxaSeamShadow FMgxaSeamCells.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import B.Rt.FMgxaSeamBase A.Rt.FMgxaSeamPf B.Rt.FMgxaSeamDef B.Rt.FMgxaSeamShadow B.Rt.FMgxaSeamCells.
 Import ListNotations.
 Local Open Scope Z_scope.
 

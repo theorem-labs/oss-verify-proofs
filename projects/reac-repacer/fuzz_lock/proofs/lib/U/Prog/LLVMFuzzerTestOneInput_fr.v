@@ -1,16 +1,16 @@
 (* The frame invariant of fuzz_lock.ubsan's LLVMFuzzerTestOneInput (0x12bbc) and the machinery its walk runs on:
-   libreac/fuzz_decode's released lib/U/Prog/LLVMFuzzerTestOneInput_fr.v (25e3d17bdb50) at fuzz_lock's UBSan
+   libreac/fuzz_decode's released lib/U/Prog/LLVMFuzzerTestOneInput_fr.v at fuzz_lock's UBSan
    addresses, with lib_post replaced by lib_post_r (the return register holds r, 0 or -1: see U/Prog/FrameRet.v).
    The guard's GOT slot is 0x1caf8 (U/FrameAPI.v frame_ubsan). Written by Theorem Labs. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require YK14.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require YK14.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem Frame MState Regs6ss.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c.
 Import ListNotations.

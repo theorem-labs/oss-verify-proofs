@@ -2,7 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK1g.v, with its module paths changed. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK1g.v at origin/ossv/recipes 6ebe35ba632 (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_qdisc. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YK1g.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_qdisc. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the statement of [chain_mst_realizes_mmap] names [mmap_model] of this target's own
+   YK0v.v by its full path, because the shared YK0v.v is loaded too now. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -218,8 +221,8 @@ Lemma chain_mst_realizes_mmap : forall segs ms ms' model a n T,
 m_halted model = None ->
 m_vm_lazy model = [] ->
 msteps segs ms ms' ->
-YK15.realizes segs (mkCfg ms' (YK0v.mmap_model a n model)) T ->
-YK15.realizes segs (mkCfg ms (YK0v.mmap_model a n model)) T.
+YK15.realizes segs (mkCfg ms' (OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable.YK0v.mmap_model a n model)) T ->
+YK15.realizes segs (mkCfg ms (OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable.YK0v.mmap_model a n model)) T.
 Proof.
 intros segs ms ms' model a n T Hh Hlazy Hms Hr.
 chain_mst; [exact Hms | exact Hr].

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the auxv premise is taken apart in its new shape (a list of key-value pairs and its facts); taken in part from projects/simdjson/fuzz_parser/proofs/lib/Ubsan/RF_malloc_join.v, line 131. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -15,7 +17,7 @@ From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import STree Mal
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Malloc Require Import Malloc_fp F_malloc_enf F_malloc_join.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import RMallocRep RMallocTree RMallocKit_A RMalloc_fp RF_malloc_enf RAllocSlot_iface.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Ubsan Require Import RunDraw.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import Plain.RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -128,7 +130,7 @@ Lemma rauxv_ok_malloc_fp st st2 lo sp m0 m2 m m' B :
 Proof.
   intros MR0 MR2 AUX PE CLO SB. eapply rauxv_ok_pres; [exact AUX| exact PE| |].
   - intros a Ha Hfp. destruct (rmalloc_fp_cases st st2 lo sp m0 m2 a MR0 MR2 Hfp); [lia|].
-    destruct AUX as (av & x3 & x4 & x5 & x16 & x6 & x11 & x12 & x23 & rnd & _ & _ & _ & HH). atop_facts. lia.
+    destruct AUX as (av & vs & r & rnd & _ & _ & _ & HH). atop_facts. lia.
   - intros a Ha Hfp. unfold RAUXV_CELL, RLIBC in Ha.
     destruct (rmalloc_fp_image st st2 lo sp m0 m2 a MR0 MR2 Hfp CLO ltac:(lia)) as [X|X]; unfold RCTX in X; lia.
 Qed.

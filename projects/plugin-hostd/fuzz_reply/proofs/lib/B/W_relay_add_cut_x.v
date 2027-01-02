@@ -8,7 +8,7 @@
    RA_SAVED, RA_HI_*, ra_cells, ra_aligned, the rebase lemmas, ra_apart and the placement facts of Section fr) are
    cited from lib/B/W_relay_add_cut.v, not copied.
 
-   The ROOM round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record); the B kit's room texts, W_contract_x.v Section w5 `Variable RP : roomp`):
+   The ROOM round (a working note, not in this delivery (sha256 767baa12f13c; internal record); the B kit's room texts, W_contract_x.v Section w5 `Variable RP : roomp`):
    ra_spec_x quantifies the room budget kr after its premises and asks rp_RM RP S (Z.to_nat (ra_cost MT_rk T) + kr) and
    cnt_ok_pk RP (ra_peak T) (ablocks B ly S); ra_post_x gives rp_RM RP S' kr.  relay_add itself takes no fake frame
    (0x82af4: no frame pointer, no __asan_stack_malloc call), so the room moves only at the realloc (the rule's post
@@ -240,7 +240,7 @@ berrno_kept W m W2 m2.
 Proof. intros W m W1 m1 W2 m2 H1 H2 i Hi. rewrite (H2 i Hi). exact (H1 i Hi). Qed.
 Lemma rb_errno_refl : forall W m, berrno_kept W m W m.
 Proof. intros W m i Hi. reflexivity. Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the segment interface at a world relation R.  relay_add's realloc of the table
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the segment interface at a world relation R.  relay_add's realloc of the table
    re-hides at the cf instance (R := wle' SEGS RZ_cf), so the walk's cut journal (BLIVE) and every segment's step relation
    are at R: BLIVER (ajournal_gx_xR .. R ..), RBHR / RBAR / RBUR, the four segment statements at SRrG SEGS R, and
    ra_all_xR composing them into ra_spec_xR (W_contract_srlf_xR.v).  BBASE, the register, frame and errno

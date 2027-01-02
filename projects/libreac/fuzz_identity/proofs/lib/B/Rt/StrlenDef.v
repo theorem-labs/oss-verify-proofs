@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: only the contract of the strlen wrapper of libreac/fuzz_identity.asan-ubsan (trampoline 0x421f4 -> ___interceptor_strlen 0x42284 -> musl strlen 0x94f50), restated from cgif_file_fuzzer lib/YG0d.v:401-419 astrnlen_realizes without the n bound (no `getr regs 11 = w64 n`, no `0 <= n < 2 ^ 63`, no `k + 8 <= n`; the string ends at the NUL at x + k, so first_byte is stated at k + 1), and with `rom_view segs W mem` replaced by `aro_unowned segs B (aview segs (w_H W) mem)` (lib/B/Rt/WrapRo.v: only the unowned read-only bytes, which a caller can carry across __asan_stack_malloc_<c>); module names. The text is lib/A/Rt/StrlenDef.v's; only STRLEN_ENTRY, the WrapRo module and the comments differ. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK0
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 Import ListNotations.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.

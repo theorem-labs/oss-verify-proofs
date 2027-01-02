@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset, program part: g_live is below alloc_ceiling. Lane BCrs of h-rw-pre-5.
+(* Theorem Labs, 2026-10: fuzz_preset, program part: g_live is below alloc_ceiling. Lane BCrs of a Theorem Labs lane.
    rule 24: proves no function (kind: segment lemma - a pure interval-sum fact and its ledger corollary).
    WHY: a caller that holds `live = fuzz_alloc_live ()` (= Ledger.lsum Lam) in s0 across a program call meets
    YCbqGcall.v aj_call_x's frame-chain premise `achain lyc rd (sp0 + o) (s0Z regs) ch1` (YCbq.v:218) only through its

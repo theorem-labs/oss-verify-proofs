@@ -3,18 +3,17 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.omx_clap_core.fuzz_preset Require Statements Images.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o
-  YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YL0j YN03 YN2b YN33 YP09 DriverSlots.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import
-  ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
-  Agree AgreeTop AgreeLim SlotPack FrameSlotP Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require FrameProof.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0g YO0x
+  YO0d YO05 YO0j YO0m YO03 YO09 YO06 YO04 YO0o YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YL0j YN03
+  YN2b YN33 YP09 DriverSlots.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import ZImage ZTraceSpec AllocSlots AllocRoom ZComplete
+  ZAllocator Contract FrameAPI FrameSlotG Agree AgreeTop AgreeLim SlotPack FrameSlotP Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require FrameProof Contract SlotPack.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Ledger LLVMFuzzerTestOneInput_c Statement SlotGI
   PackSlot EntrySR LinkPlain.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require AgreePack AgreeZlib SlotAgreeV FrameAPI ZAllocator
-  Contract SlotPack.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YH02 YI5b YI5c YL0s YL0g.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require AgreePack AgreeZlib SlotAgreeV FrameAPI ZAllocator.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YH02 YI5b YI5c YL0s.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YL0g.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -34,10 +33,10 @@ Theorem ubsan_agrees_of_halts_pg34 : forall (LS : lib_shape) (CS CSu : list byte
   (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
      @lib_contract_pg fx rc LS src0_msyms (@zlib_API rc) src0_sink_head src0_sink CS G frame_RELRO GI j
        ENTRY RA_LIB EMPTY SLOT_STACK) ->
-  U.SlotPack.CS_ok CSu ->
-  (forall a, U.Reusable.YL0g.in_globals Gu a -> U.Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
-  U.Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
-  (forall mem, U.Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
+  SlotPack.CS_ok CSu ->
+  (forall a, Reusable.YL0g.in_globals Gu a -> Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
+  Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
+  (forall mem, Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
   (forall (rc : RunCeil), limlaw_at SRC_LIM_MIN U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc) ->
      forall (fx : FPState) (j : nat), (j < 4)%nat ->
      @U.SlotAgreeV.lib_contract_cgpg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
@@ -74,7 +73,7 @@ Proof. unfold Prog.LLVMFuzzerTestOneInput_c.slot_syms. repeat (split; [reflexivi
 Lemma ph_globals : Prog.LLVMFuzzerTestOneInput_c.slot_globals src0_msyms.
 Proof. intros a Ha. exact (FrameProof.frame_G_facts a (Prog.Statement.slot_G_frame a Ha)). Qed.
 
-(* #102: the numerals below are FrameAPI.frame_facts_plain's (rw102-ent bfd74483ce6c), each checked against the
+(* #102: the numerals below are FrameAPI.frame_facts_plain's (rw102-ent), each checked against the
    relocated src0_msyms / src0_sink by reflexivity; the frame's globals are LedgerCells.GL_runs, by name. *)
 Lemma ph_sinks : @Prog.LLVMFuzzerTestOneInput_c.slot_sinks src0_msyms src0_sink_head src0_sink.
 Proof.

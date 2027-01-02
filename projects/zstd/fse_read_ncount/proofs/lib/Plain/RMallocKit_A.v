@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rauxv_ok_pres re-proved for rauxv_ok's new witnesses, the launch auxv record and the entry, uid, gid, hwcap and exec-name words). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,7 +15,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Malloc Require Export MallocKit_A
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RMallocRep RMallocTree.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope Z_scope.
 Section CANSEC1. Context {rc : runConstT}.
@@ -71,8 +73,8 @@ rauxv_ok m B -> rpres_except C m m' ->
 (forall a, B <= a -> ~ C a) -> (forall a, RAUXV_CELL <= a < RAUXV_CELL + 8 -> ~ C a) ->
 rauxv_ok m' B.
 Proof.
-intros C m m' B (av & x3 & x4 & x5 & x16 & x6 & x11 & x12 & x23 & rnd & C1 & A1 & A2 & H) HP HB HC.
-exists av, x3, x4, x5, x16, x6, x11, x12, x23, rnd. split; [|split; [|split; [|exact H]]].
+  intros C m m' B (av & rnd & la & ent & uid & gid & hw & efn & C1 & A1 & A2 & H) HP HB HC.
+  exists av, rnd, la, ent, uid, gid, hw, efn. split; [|split; [|split; [|exact H]]].
 - eapply rpres_except_rw_cells; [exact HP| exact C1|]. cbn. intros a Ha. apply HC. Local Ltac2 Set LiaHints.tbl := fun () => "0020>31848951228.256568648877.25 00000400:S2HaS1H2Ha".
 lia.
 - eapply rpres_except_bytes_at; [exact HP| exact A1|]. intros a Ha. apply HB. lia.

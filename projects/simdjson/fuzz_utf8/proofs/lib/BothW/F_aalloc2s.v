@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,8 +11,8 @@ From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState 
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import StrFun.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import ExecF ITreeA SysStepF StepF.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import STree AsanCtrl AsanCtrlProps AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import BImg AProto ABase ABytes AKit AKit2 AModelFacts APrimFacts ASecFacts
-     ADepot_iface ARep ARepFrame F_ammap F_apoison F_apoison0 APoisonR_iface F_aalloc2 F_aalloc2g.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AKit BothW.AKit2 AsanW.AModelFacts AsanW.APrimFacts BothW.ASecFacts
+     BothW.ADepot_iface BothW.ARep BothW.ARepFrame BothW.F_ammap BothW.F_apoison BothW.F_apoison0 BothW.APoisonR_iface BothW.F_aalloc2 BothW.F_aalloc2g.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import LiaTier0U.

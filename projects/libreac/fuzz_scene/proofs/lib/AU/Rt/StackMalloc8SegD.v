@@ -23,8 +23,8 @@
    keeps every name, so no statement, no lemma name and no proof step changes. The epilogue moves from asan
    0x3f54c to asan-ubsan 0x3f578 (PC_SM8_MSRET of lib/AU/Rt/StackMalloc8Tbl.v), and its eight words were
    RE-DECODED on the pinned asan-ubsan image (`rvdis-au.py 0x3f578 8`): 00090513, 02813083, 02013403,
-   01813483, 01013903, 00813983, 03010113, 00008067 — byte for byte the asan words, as AU-TWIN.md's
-   whole-function decode predicts (no pc-relative operand in this stretch). `sm8d_tbl`, `sm8d_fetch`, `sm8d_nec`
+   01813483, 01013903, 00813983, 03010113, 00008067 — byte for byte the asan words, as a working note's
+   whole-function decode, not in this delivery, predicts (no pc-relative operand in this stretch). `sm8d_tbl`, `sm8d_fetch`, `sm8d_nec`
    and the eight `sm8d_d*` decode lemmas below re-check each of them against the asan-ubsan image.
 
    No start-up / constant-cell fact is needed here: PoisonShadow's cells are inside the summary's proof, and the

@@ -1,24 +1,27 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
 (* talk, PLAIN build: the message loop fragment F_msg (lib/Prog/talk_defs.v), 0x1580c .. 0x15840,
    with its arms 0x15888 / 0x15a70 .. 0x15aa4 (NLMSG_ERROR) and 0x15898 / 0x15a68 (RTM_NEWLINK).
    Induction on the fuel of msg_scan; each turn reads ml (lwu), the type (lhu) and, for an
    NLMSG_ERROR of ml >= 36, the int32 code at off+16 (lbu, lbu, lbu, lb joined by slli / or). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import link_mem talk_defs talk_kit.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Import Tac Bytes ZBridge.
-(* the faster stepping, as lib/Prog/memcpy.v lines 19-40 *)
+(* the faster stepping, as lib/Prog/memcpy.v lines 21-42 *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require StepFast.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.StepFast.sfx_on := Ltac2.Init.true.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Step.zstep ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.StepFast.sf_zstep.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Destzna.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Tac.destruct_exs PO ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Destzna.dk_exs PO.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Tac.destruct_ands PO ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Destzna.dk_ands PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_exs PO ::= OSSVerify.Common.Lib.Destzna.dk_exs PO.
+Local Ltac OSSVerify.Common.Lib.Tac.destruct_ands PO ::= OSSVerify.Common.Lib.Destzna.dk_ands PO.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require WeqGuard.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.WeqGuard.word_eq_guarded.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.WeqGuard.word_eq_guarded.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require AndN.
-Local Ltac lia ::= OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 

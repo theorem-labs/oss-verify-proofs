@@ -1,16 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the step relation's new vDSO arms). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon Require Import PropExec FastWord FastWordSem ShapeAlg ShapeAlgCfg.
+From OSSVerify.Proofs.openssl.ct.lib Require Import VCommon.PropExec Common.FastWord Common.FastWordSem VCommon.ShapeAlg VCommon.ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.ct.lib.VCommon.BootWitness Require Import BootDefs BootStep.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import ExTrie.
-From OSSVerify.Proofs.openssl.ct.lib.VCommon.Ax Require Import AxZZ AxLin AxVal AxBytes AxMem AxState AxAcc AxMat AxAmo AxStep AxFetchFast AxDecFast AxDecInt AxFetchFast2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import Common.Ax.ExTrie.
+From OSSVerify.Proofs.openssl.ct.lib Require Import VCommon.Ax.AxZZ VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxBytes VCommon.Ax.AxMem VCommon.Ax.AxState VCommon.Ax.AxAcc VCommon.Ax.AxMat VCommon.Ax.AxAmo VCommon.Ax.AxStep Common.Ax.AxFetchFast VCommon.Ax.AxDecFast Common.Ax.AxDecInt Common.Ax.AxFetchFast2.
 Import ListNotations.
 
 Local Open Scope Z_scope.
@@ -207,6 +209,17 @@ Proof.
       try (match goal with H1 : ms_svc_pending ms = Some _ |- _ => rewrite Hsvc in H1; discriminate H1 end).
     + exists tt. match goal with H2 : mi_account_step _ _ _ = _ |- _ => rewrite Hst in H2; injection H2 as <- <- end.
       split; reflexivity.
+    + match goal with H2 : mi_account_step _ _ _ = _ |- _ => rewrite Hst in H2; discriminate H2 end.
+    + match goal with H2 : mi_account_step _ _ _ = _ |- _ => rewrite Hst in H2; discriminate H2 end.
+    (* Run.sstep_cfg went from 8 constructors to 11 in the retarget window
+       (f1006fe8 -> 08b1429, byte-unchanged 08b1429 -> 75d69e00), gaining
+       sstep_cfg_vdso_call, sstep_cfg_vdso_materialization_fault and
+       sstep_cfg_vdso_unmodeled.  All three carry ms_svc_pending ms = None, so the
+       svc_pending `try` above does not reach them, and all three require
+       mi_account_step segs ms model = MachineUnmodeled, which Hst contradicts.
+       Three explicit bullets in the shape of the two above: if the arm count moves
+       again, Qed fails loudly with remaining open goals rather than silently. *)
+    + match goal with H2 : mi_account_step _ _ _ = _ |- _ => rewrite Hst in H2; discriminate H2 end.
     + match goal with H2 : mi_account_step _ _ _ = _ |- _ => rewrite Hst in H2; discriminate H2 end.
     + match goal with H2 : mi_account_step _ _ _ = _ |- _ => rewrite Hst in H2; discriminate H2 end.
 Qed.

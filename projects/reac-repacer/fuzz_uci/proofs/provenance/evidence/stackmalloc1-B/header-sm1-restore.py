@@ -3,7 +3,7 @@
 requirement 7).
 
 Per file of this run:
-- Every INHERITED licence line is restored from grant's donor blob at the release commit (recipes 4f87de75d67): the
+- Every INHERITED licence line is restored from grant's donor blob at the release commit (recipes): the
   Copyright line, the SPDX line and every donor `Modified by` line, in the donor's order. Then ONLY the release scrub table is
   applied to them: a working-branch reference becomes `a working branch` (row R27). This puts back the donor's dates, and it
   undoes port_core's rename inside the inherited notice text (for example `TfibSyms renamed GrantSyms`).
@@ -15,7 +15,7 @@ HUB is a git repository holding the release commit."""
 import os, re, subprocess, sys
 
 LIB, HUB = sys.argv[1], sys.argv[2]
-REL = '4f87de75d67'
+REL = 'internal'
 DONOR = {'B/Rt/YF0r.v': 'proofs/libreac/fuzz_grant/lib/B/Rt/YF0r.v',
          'B/Rt/YF0s.v': 'proofs/libreac/fuzz_grant/lib/B/Rt/YF0s.v',
          'Reusable/YF0v.v': 'proofs/libreac/fuzz_grant/lib/Reusable/YF0v.v'}

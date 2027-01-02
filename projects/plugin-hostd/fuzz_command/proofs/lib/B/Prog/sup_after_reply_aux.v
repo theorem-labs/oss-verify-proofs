@@ -8,12 +8,14 @@
    (0x8c790) on a Theorem Labs lane's CmdSnText helpers; the symbolic entry state with its seed; the words and bytes a region of
    the symbolic state records; the frame chain at a call whose s0 is the frame pointer (achain_push); the recorder's
    state across writes outside it; the model step.
-   TAKEN FROM: the ASan walk of answer_code (lib/A/Prog/answer_code.v, a working branch 2ba4488ce71, lines
+   TAKEN FROM: the ASan walk of answer_code (lib/A/Prog/answer_code.v, a working branch, lines
    28-527: the region helpers, rec_repA_kept and its parts, the entry seed with the realigned sp as an atom) and the
-   ASan walk of arg_i (lib/A/Prog/arg_i_s0.v, a working branch 12dc52bfe84: the "%d" facts). B inlines arg_i
+   ASan walk of arg_i (lib/A/Prog/arg_i_s0.v, a working branch: the "%d" facts). B inlines arg_i
    into sup_after_reply; the frame code (0x8c758-0x8c854, 0x8c8a0-0x8c934) is arg_i's (A 0x8a238-0x8a32c,
    0x8a3b0-0x8a444) with the registers renamed. The literal's shadow comes from the allocator record (lib/B/YF0m.v),
-   as in lib/B/Prog/sup_lv2_worker_set_aux.v (a working branch 5c04ebe0308). *)
+   as in lib/B/Prog/sup_lv2_worker_set_aux.v (a working branch). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -29,14 +31,14 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG0q YCbq YC5d YM05 YG05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0d_tail.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YN0d.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-CmdSyms CmdList CmdAddr CmdPa CmdPaLib PaLibG PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCallRun PaCall.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibG A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCallRun B.Prog.PaCall.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFShared RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFShared B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c RecBLemmas.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdSnText.
@@ -181,7 +183,7 @@ Lemma sar_cs_3ee : In (z1 (ANum 0x7fffc3ee) 0xf9) Tfib_const_shadow.
 Proof. apply sar_cell_in. vm_compute. reflexivity. Qed.
 Lemma sar_cs_3ef : In (z1 (ANum 0x7fffc3ef) 0xf9) Tfib_const_shadow.
 Proof. apply sar_cell_in. vm_compute. reflexivity. Qed.
-(* the end of "%d" (0x21f42) is one of CmdRo's literal ends (CmdRo.v cmd_ro_ends, regenerated at a Theorem Labs lane 917ca7ac6b1) *)
+(* the end of "%d" (0x21f42) is one of CmdRo's literal ends (CmdRo.v cmd_ro_ends, regenerated at a Theorem Labs lane) *)
 Lemma sar_end_21f42 : In 0x21f42 cmd_ro_ends.
 Proof.
 assert (H : existsb (Z.eqb 0x21f42) cmd_ro_ends = true) by (vm_compute; reflexivity).

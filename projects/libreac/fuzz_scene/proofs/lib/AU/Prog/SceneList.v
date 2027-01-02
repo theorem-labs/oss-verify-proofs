@@ -1,10 +1,11 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: libreac and the harness, compiled with the memory-checking runtime) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Generated from fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f) by mklisting.py, sha256 b39bde09dd82c7145e8d7f6d64672434e9e1bae7a8bd14a241d13a4ed7d7d950 (with the --pin aliasing fix, a Theorem Labs lane 20:43Z), run with fuzz_grant's own flags and no --pin, and by emit_rocq_au.py, sha256 1085eb2ae647583d23a0f6aafe23c1e7a6d719568d4be1cf0fbf73d66675df1a, the copy of emit_rocq.py (sha256 349555509064; internal record) that writes the files of this build under lib/AU/Prog. *)
 (* fuzz_scene.asan-ubsan's program code as a position-abstract listing: one slot per
    4-byte instruction from the entry function's address upwards. The words are
    read from fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f);
    each AF_<fn> is that function's address in the .symtab of the unstripped twin unstripped/fuzz_scene/fuzz_scene.asan-ubsan (its loaded bytes are the pinned image's apart from the ELF header's section-table fields and the build-id note), minus scene_text. *)
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable SceneSyms.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable AU.Prog.SceneSyms.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.

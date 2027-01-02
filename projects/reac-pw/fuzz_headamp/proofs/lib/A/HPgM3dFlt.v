@@ -1,24 +1,26 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: lib/A/RPgCheck.v (ck_entry, the code table ck_tbl / ck_wx / ck_segs_low) and
-   lib/A/RPgCheckStr.v (rl_cstr_kept) at 77f59d02b01 for the MATCH HALF of reac-pw/fuzz_role's image-A segment M02:
+   lib/A/RPgCheckStr.v (rl_cstr_kept) for the MATCH HALF of reac-pw/fuzz_role's image-A segment M02:
    the half's code table, the entry state of a run that starts at one of its cuts (the registers, the real frame at
    s1 and the role cell as regions), the stack facts of lib/A/RPgSeg.v's rs_pre, the seam between RPgSeg's rs_core and
    lib/A/RPgCSpec.v's callee contracts (rl_pre before a call, rl_post after it), and the strings and cells the callees
    read, carried from the segment's start to a cut (rl_cstr_kept with two worlds and the half's write set). *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgM02Base.v at 7e8cf15c304 (m2_core_step and
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgM02Base.v (m2_core_step and
    the shape of m2_core_call: a cut's journal-and-frame part across a run of the engine and across a call) and
-   proofs/reac-pw/fuzz_role/lib/A/RPgM02KeyF.v at 7e8cf15c304 (m2f_cut / m2f_exit_mal: a cut's facts carried to a
+   proofs/reac-pw/fuzz_role/lib/A/RPgM02KeyF.v (m2f_cut / m2f_exit_mal: a cut's facts carried to a
    state of the arm, every byte outside the arm's write zone and every callee-saved register kept) for
    reac-pw/fuzz_headamp image A: the cut texts are lib/A/HPgSegM.v's hq_cut_RFA and lib/A/HPgM3dBase.v's hv_cut_FA /
    hv_cut_TAIL, the write zone is HPgM3dBase's hv_wz, s4 is not kept (the arm computes the value in it) and the
    float state is related to the cut's by every register but f8 and f10. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: two facts get their short form from a stated type, not from a slow fold. *)
 (* reac-pw/fuzz_headamp image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; every address measured on the unstripped twin
    b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a, the same loaded bytes except .note.gnu.build-id): THE FLOAT ARM of M03's
    piece value_nearest in the walk of LLVMFuzzerTestOneInput (0x80bc0), from lib/A/HPgM3dBase.v's cut FA 0x83430 to
    lib/A/HPgSegM.v's cut RFA 0x83454 or HPgM3dBase's cut TAIL 0x83534: hvl_flt_A : hv_piece_flt_stmt.
-   proves function LLVMFuzzerTestOneInput (reuse search: at ossv/recipes 2d2ff01bb6f2, read by the released-proof
+   proves function LLVMFuzzerTestOneInput (reuse search:, read by the released-proof
    index v5 built 2026-10-30T13:16:21Z, no released proof of these pieces; the lookup record is in the PR body).
 
    THE CODE: the inlined pod_float + pod_nearest(f, 0, 255) of cell_value (pod.h:118-120, 152-171,
@@ -1061,7 +1063,8 @@ pose proof hvl_geo as (H46 & _ & Hrs & Hwin & _ & H47 & _ & HTS & _).
 assert (E20 : ew (Ereg regs3 []) 20 = w64 hvl_t)
   by (rewrite (ew_Ereg_nat regs3 [] 20 (Z_to_bv 5 20) eq_refl); exact A20).
 assert (Hg0 : (0 <=? hvl_g) = false) by (apply Z.leb_gt; exact Hg).
-destruct (hvl_le3 hvl_s NearSF.MHALF_128) as [Hl | [Hl | Hl]]; fold hvl_l in Hl.
+assert (C3 : hvl_l = -1 \/ hvl_l = 0 \/ hvl_l = 1) by exact (hvl_le3 hvl_s NearSF.MHALF_128).
+destruct C3 as [Hl | [Hl | Hl]].
 - (* l = -1: frac < -1/2, s4 - 1 *)
   rewrite Hl in A10.
   hvl_enter_a0 HM fx3 0x8351c W3 regs3 mem3 (-1) A10.
@@ -1120,7 +1123,8 @@ Proof.
 intros fx3 ly3 S3 W3 regs3 mem3 md3 HM C98 Hge Hok A10 A20 C90 C88.
 pose proof hvl_geo as (H46 & _ & Hrs & Hwin & _ & H47 & _ & HTS & _).
 pose proof (HM) as (_ & _ & HR3 & _).
-destruct (hvl_ge3 hvl_s NearSF.HALF_128) as [Hg | [Hg | Hg]]; fold hvl_g in Hg.
+assert (C3 : hvl_g = -1 \/ hvl_g = 0 \/ hvl_g = 1) by exact (hvl_ge3 hvl_s NearSF.HALF_128).
+destruct C3 as [Hg | [Hg | Hg]].
 - (* g = -1: frac < 1/2, the call of __lttf2 *)
   rewrite Hg in A10.
   pose proof (hvl_mid_cell _ _ _ _ _ _ _ 0xa8 _ HM ltac:(lia) (proj2 hvl_FA_halves)) as Ca8.

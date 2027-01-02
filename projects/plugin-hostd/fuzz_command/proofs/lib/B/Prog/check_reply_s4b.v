@@ -1,17 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/check_reply_s4b.v (the ASan walk, a working branch, check_reply_s4b.v as a Theorem Labs lane compiled it at 10:10Z on a working branch e84227c9553) to the ASan+UBSan build fuzz_command.asan-ubsan (lib/B, entry 0x86e64): B's addresses ("resp %d" at 0x21100). *)
+(* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/check_reply_s4b.v (the ASan walk, a working branch, check_reply_s4b.v as a Theorem Labs lane compiled it at 10:10Z on a working branch) to the ASan+UBSan build fuzz_command.asan-ubsan (lib/B, entry 0x86e64): B's addresses ("resp %d" at 0x21100). *)
 (* Modified by Theorem Labs, 2026-10: segment 4b of check_reply's walk (fuzz_command.asan-ubsan, 0x86e64): the refusal
    path from the return of snprintf at 0x870b4 to the strcmp call at 0x870d0 (cr_s4b : CR_STRCMP_stmt ->
    CR_RSNP_stmt, lib/B/Prog/check_reply_m.v), after proofs/cgif/cgif_file_fuzzer/lib/A/ACh2.v (a call step with
    cl_callS and jafter_call_keep_pi).
 
    The segment is stated at its section's FP state, and check_reply_s4.v uses it at the FP state the snprintf wrapper
-   returns (a Theorem Labs lane's PASS4-REFIT.md A.5, the segment-lemma form): the walk seeds the mid-walk state at 0x870b4
+   returns (a Theorem Labs lane's working note, not in this delivery, A.5, the segment-lemma form): the walk seeds the mid-walk state at 0x870b4
    (check_reply_sd.v cr_seed) with g_rec's fields as the only region, runs `mv a0,s5` to the call of
    rec_code_declared, takes the code's declared answer 1 (reply_okA), so the abort branch at 0x870bc is not taken,
    and runs over the inline check of g_rec.reply and the loads of the reply and the refusal to 0x870d0. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -28,9 +30,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs R
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaRun PaShadow PaStep CmdSyms
-  CmdList CmdPa PaJournal CmdPaLib PaLibG PaLibH PaLibF PaDenot PaSB PaCall PaArt CmdBase CmdRep CmdObj CmdRo CmdZsh
-  PaNoChain CmdRecBase CmdRecCells CmdRecImg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaRun A.Prog.PaShadow A.Prog.PaStep B.Prog.CmdSyms
+  B.Prog.CmdList B.Prog.CmdPa A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH B.Prog.PaLibF A.Prog.PaDenot A.Prog.PaSB B.Prog.PaCall B.Prog.PaArt A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh
+  B.Prog.PaNoChain B.Prog.CmdRecBase B.Prog.CmdRecCells B.Prog.CmdRecImg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_reply_code_c check_reply_answer_c
   rec_code_declared_c rec_shape_of_c syntax_reply_matches_c check_reply_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import check_reply_k check_reply_m check_reply_sd

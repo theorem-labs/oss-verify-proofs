@@ -1,6 +1,7 @@
-(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMiface.v @ 86aa4177b94 (c-asan, cold/c-asan-nmax-param: F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only. *)
+(* copied from proofs/cgif/cgif_file_fuzzer/lib/DMiface.v (a Theorem Labs lane, a working branch: F1 / F2 + NMAX-PARAM + EV_MAX value-independence; installs in c5 ~18:30Z), module paths changed only. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The names the real-merge drain proof (DMdrain.v) reads the allocator relation by.
 
    The drain proof is over an opaque allocator relation [ARX inst] and owned set [AOX] (DMspec.v), and over
@@ -8,7 +9,7 @@
    the shared instance: ARcf over WfR_cf, without Compl0, which a cut with batches still to free breaks).  It reads
    the machine through them only by the facts below; they are fields of DeallocG's DIface (DGif0.v: di_qview,
    di_qowned, di_stack, di_frame (and its ARXr form, di_frame_t ARXr AOX), di_requar_x, di_requar_r, di_requar_e,
-   di_rchunk, di_cdealloc; field list kept by lane h-verbs-5).
+   di_rchunk, di_cdealloc; field list kept by a Theorem Labs lane).
 
    - [qview]: the quarantine as the machine holds it at Drain's entry, in cgif's cell vocabulary (YG0n.quar_cells:
      the two mutex bytes, the thread cache's and the global cache's headers and batch cells), with the batch objects'
@@ -66,7 +67,7 @@ Definition bobj (ly : alayout) (b : batch) (a : Z) : Prop :=
 ly_space ly + b_self b <= a < ly_space ly + b_self b + kBatchBytes.
 (* The quarantine's words outside the batch objects: the mutex word (inst + o_quar + 152 .. 156) and the global
    header (+ 160 .. 192), the thread cache's header (T + t_qc .. + 32). Bytes + 156 .. 160 are outside it: cgif's ARm
-   keeps const cells there (YF0m.v:211-212; h-w6-2 03:14Z), as the released window YFgj.WINF does. *)
+   keeps const cells there (YF0m.v:212-213; a Theorem Labs lane 03:14Z), as the released window YFgj.WINF does. *)
 Definition qhdr (inst : Z) (ly : alayout) (a : Z) : Prop :=
 (inst + o_quar + 152 <= a < inst + o_quar + 156) \/ (inst + o_quar + 160 <= a < inst + o_quar + 192) \/
 (ly_T ly + t_qc <= a < ly_T ly + t_qc + 32).

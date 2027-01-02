@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -6,7 +7,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import ITree Nodes De
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import BImg AProto ABase ADepot_iface.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import AKit AKit2 AModelFacts APrimFacts F_memset F_apoison F_aalloc_s.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import BothW.AKit BothW.AKit2 AsanW.AModelFacts AsanW.APrimFacts BothW.F_memset BothW.F_apoison BothW.F_aalloc_s.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 Import ListNotations.
 (* [comment removed for export] *)

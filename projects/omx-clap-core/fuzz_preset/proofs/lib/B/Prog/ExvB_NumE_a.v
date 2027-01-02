@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Does not rest on tex_word_specX; memnorm only as EXN_keepM(_cur)'s keep: runs' frames, m-form call keeps (kit 4f18c75d4900). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Does not rest on tex_word_specX; memnorm only as EXN_keepM(_cur)'s keep: runs' frames, m-form call keeps (kit). *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value's NUMBER SEGMENT, sub-piece Ec (lib/B/Prog/ExvB_NumCut.v EXN_Ec), PART a: the symbolic states, their
    seats from the machine facts, the cut facts (geometry, the node header, the tree root), the close to CD and the
@@ -8,7 +9,7 @@
    in->differs store whose ASan guard 0x83ec8 -> errpath_store4 0x84180 the run shows not taken from q's shadow
    entry). ExvB_NumE.v proves EXN_Ec from them. Proves no function (kind: segment lemma). Code: the neutral listing
    the internal file ex_value.fuzz_preset.asan-ubsan.s (a Theorem Labs lane's listing of the B' pin), lines 582-619 (ExvB_NumE.v's header).
-   Old-pin kit 4f18c75d4900 (rebind base a9d3e245c2b): the engine tactics are ExvB_Num_eng.v's (ex_ws_x.v's, restated);
+   Old-pin kit (rebind base): the engine tactics are ExvB_Num_eng.v's (ex_ws_x.v's, restated);
    exe_mn_run / exe_mn_of give the memnorm keep EXN_keepM_cur asks across each engine run from the run's frame on the
    whole overlay; exe_v_rng / exe_first_byte_nz / exe_blk_op restate ExvB_Disp_str_k.v's exvs_v_rng /
    exvs_first_byte / exvs_blk_op (that file does not compile on the kit yet).
@@ -24,6 +25,9 @@
    2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64 (LENGTH: the low page, the shadow's size, the length, stack, address-space and word
    bounds); 2 ^ 31, 0x7fff8000 (LENGTH: a bound above kLowMemEnd, and kLowMemEnd's value, the top of the image
    segments' range). No ADDRESS: every pc is exv_pc of a DERIVED offset or a callee's B_prog_sigma. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one bound on the stack is proved by transitivity: lia computed the
+   closed terms in it to compare them. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -64,6 +68,8 @@ Open Scope Z_scope.
 #[local] Existing Instance prh_img_B.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======== the pcs of the piece (DERIVED offsets of ex_value's entry; callee entries from the listing) ======== *)
 Definition EXE_CC : Z := exv_pc EXN_CC.        (* the cut CC *)
 Definition EXE_CD : Z := exv_pc EXN_CD.        (* the cut CD *)
@@ -582,7 +588,7 @@ assert (HZ : 16384 <= zmaxl [STK_RT_ECALL; STK_RT_STR; STK_RT_STRTOD; STK_ex_str
   pose proof (Z.le_max_l STK_RT_STRTOD (Z.max STK_ex_string (Z.max STK_ex_word (Z.max STK_ex_ws 0)))) as M1.
   pose proof (Z.le_max_r STK_RT_STR (Z.max STK_RT_STRTOD (Z.max STK_ex_string (Z.max STK_ex_word (Z.max STK_ex_ws 0))))) as M2.
   pose proof (Z.le_max_r STK_RT_ECALL (Z.max STK_RT_STR (Z.max STK_RT_STRTOD (Z.max STK_ex_string (Z.max STK_ex_word (Z.max STK_ex_ws 0)))))) as M3.
-  lia. }
+  exact (Z.le_trans _ _ _ (Z.eq_le_incl _ _ (eq_sym HS)) (Z.le_trans _ _ _ M1 (Z.le_trans _ _ _ M2 M3))). }
 pose proof (Nat2Z.is_nonneg (e_n E)) as Hn. rewrite Nat2Z.inj_succ. nia.
 Qed.
 
@@ -705,7 +711,7 @@ split; [exact (proj1 HVR)|]. split; [exact (proj2 HVR)|]. split; [exact Hal | ex
 Qed.
 
 (* ---- ExvB_Disp_str_k.v's exvs_v_rng / exvs_first_byte / exvs_blk_op, restated here: that file (ExvDisp's) does not
-   compile on the old-pin kit 4f18c75d4900 yet (its exvs_geom reads a stack-layout conjunct the kit no longer has),
+   compile on the old-pin kit yet (its exvs_geom reads a stack-layout conjunct the kit no longer has),
    so this piece no longer Requires it ---- *)
 Local Ltac exe_zl := Zify.zify; xlia zchecker.
 
@@ -865,7 +871,7 @@ Ltac exe_awr_ro :=
     let rs' := eval vm_compute in rs in change rs with rs' end;
   repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil.
 
-(* the memnorm keep across an engine run (EXN_keepM / EXN_keepM_cur's premise, kit 4f18c75d4900): the run's frame on
+(* the memnorm keep across an engine run (EXN_keepM / EXN_keepM_cur's premise, kit): the run's frame on
    the whole overlay changes only bytes of its write windows; they lie in [2 ^ 31, 2 ^ 47) (the real stack), above
    every image segment (B_prog_segs_low) and below TASK_SIZE, so YAkMemnorm.memnorm_frame_off_segs applies *)
 Lemma exe_mn_run : forall E rs (m m' : word -> option byte) (Zs : Z -> Prop),

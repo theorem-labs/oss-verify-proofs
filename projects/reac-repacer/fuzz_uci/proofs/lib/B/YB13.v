@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs: generated from proofs/cgif/cgif_file_fuzzer/lib/YB13.v (commit 25e3d17bdb50) with its module paths changed and every image numeral recomputed from reac-repacer/fuzz_uci's asan-ubsan image by the rule the donor's own numeral follows (decode's gen.py slots_AB13 + segment 1's base): its four PT_LOAD pages (bases, sizes, byte counts), the writable window 0x96000..0x5f4000 and TFIB_BSS = (0x9ba10, 0x5f4000), the start of the image's zero suffix up to img_hi; the rules reproduce cgif's released text on cgif's image. *)
+(* Modified by Theorem Labs: generated from proofs/cgif/cgif_file_fuzzer/lib/YB13.v (commit theorem-labs/oss-verify-proofs@6b32741d849a) with its module paths changed and every image numeral recomputed from reac-repacer/fuzz_uci's asan-ubsan image by the rule the donor's own numeral follows (decode's gen.py slots_AB13 + segment 1's base): its four PT_LOAD pages (bases, sizes, byte counts), the writable window 0x96000..0x5f4000 and TFIB_BSS = (0x9ba10, 0x5f4000), the start of the image's zero suffix up to img_hi; the rules reproduce cgif's released text on cgif's image. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: four checks by computation run once, as a VM cast in the kernel, not twice. *)
 (* Read from: fuzz_uci.asan-ubsan (the reac-repacer/fuzz_uci asan-ubsan pin) sha256 a1b86e424adde6f65d345459822690a6c21e9e606446b91b4ad25e9f3ef6e7fc; unstripped twin sha256 8d07ffcf594874884207465cc34ff9f3b1062f21f6d9b3622e0771fa76490b16 *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -18,7 +20,7 @@ Proof. reflexivity. Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5619712 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5619712%N.
@@ -72,7 +74,7 @@ destruct (N.lt_ge_cases i h) as [Hl|Hge].
 replace (base + h + (i - h))%N with (base + i)%N in IH by lia. exact IH.
 Qed.
 Lemma tfib_zero3 : zscanN AsanUbsan_seg_bytes_003 64 14864 5604848 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_rom3 : forall x, 0x98000 <= x < 0x5f4000 ->
 seg_rom TSEGS (Z_to_bv 64 x) = hex_byte_at AsanUbsan_seg_bytes_003 (Z.to_N (x - 0x98000)).
 Proof.
@@ -113,9 +115,9 @@ intros x Hx. destruct (Z.lt_ge_cases x 0x98000) as [Hl|Hl].
 - rewrite tfib_rom3 by lia. exact (scanN_sound _ 64 0 5619712 tfib_hex3 (Z.to_N (x - 0x98000)) ltac:(lia)).
 Qed.
 Lemma tfib_hex0 : scanN AsanUbsan_seg_bytes_000 64 0 126976 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_hex1 : scanN AsanUbsan_seg_bytes_001 64 0 421888 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len0 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_000) / 2) = 126976%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len1 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_001) / 2) = 421888%N.

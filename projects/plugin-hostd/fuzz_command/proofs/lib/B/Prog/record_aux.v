@@ -5,10 +5,12 @@
    fuzz_command.asan-ubsan) that need no callee statement and no image: the walk's points in B's listing, the listing's
    62 slots, the symbolic states of the entry and of the meet of record()'s two arms, the slot, the footprint, and the
    recorder's representation under record()'s stores. After A's inlined record() in lib/A/Prog/sup_pin_accept_s4.v
-   (a working branch 3cc8391594b: spa_acall_new, spa_rep_record_lt, spa_rep_spill_fn, spa_rep_ncalls) and
+   (a working branch: spa_acall_new, spa_rep_record_lt, spa_rep_spill_fn, spa_rep_ncalls) and
    lib/A/Prog/sup_pin_accept_r.v (spa_arep_rest, spa_arep_keep), re-derived on B's code (below). A's record() is
    inlined in every recording function; B keeps it as a function, so there is no A walk of it. The Generation-N
-   walk lib/B/Prog/record.v of a working branch 543f2c3645b was read as a B-code template only, not ported. *)
+   walk lib/B/Prog/record.v of a working branch was read as a B-code template only, not ported. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* record on B (recorder.c:205-221; entry BASE + AF_record = 0x8a728, .symtab LOCAL FUNC, 248 bytes, 62 instructions;
    measured with capstone 5.0.7 on fuzz_command.asan-ubsan, sha256 658cefbe806b535ba1fbe5a37c8efe02099fc39c...;
@@ -56,11 +58,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecCells CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import RecBLemmas RecBridge.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import rec_calls_free_c record_c CmdRecAns.

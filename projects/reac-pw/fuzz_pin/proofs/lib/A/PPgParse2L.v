@@ -1,8 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_qdisc/lib/A/QPgMain3.v (reseatQ) and QPgRt.v (U_offx) at
-   160c9b4d5750, and proofs/libreac/fuzz_knock/lib/A/APgMain4.v (reseatK), APgStep.v and APgRt.v (upd_aboveW) at
-   6ebe35ba632; adapted to the row loop of reac_box_pin_parse (the strlen and strncmp wrapper calls). *)
+   160c9b4d5750, and proofs/libreac/fuzz_knock/lib/A/APgMain4.v (reseatK), APgStep.v and APgRt.v (upd_aboveW);
+   adapted to the row loop of reac_box_pin_parse (the strlen and strncmp wrapper calls). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -232,7 +235,7 @@ sv_denot E (SAlu ALU_ADD (SOff 32 0) (SAlu ALU_SRL (SOff n 0) (SLit 3)))
 Proof. intros E n m H. cbn [sv_denot]. rewrite H. reflexivity. Qed.
 
 (* a byte outside every writable window of the state is unchanged by a run [knock A/APgRt.v's upd_aboveW,
-   lib/A/ACep.v:60-66 aview_kept_frame with one address] *)
+   lib/A/ACep.v:61-67 aview_kept_frame with one address] *)
 Lemma pl_aview_frame : forall E rs (H : word -> bool) (m m' : word -> option byte) a,
 frame_of E rs (mrestrict H m) (mrestrict H m') -> 0 <= a < 2 ^ 64 -> ~ in_wrange E rs a ->
 aview tfibsegs H m' a = aview tfibsegs H m a.
@@ -301,6 +304,8 @@ Hypothesis FFL : frame_flag_lawP tfibsegs B.
 
 (* 0x80cec addi s3,s3,-1 / addi s8,s8,0x128 / addi s6,s6,0x25 / addi s7,s7,0x128 / 0x80cfc bnez s3,0x80cc0;
    not taken (row 10 was the last): 0x80d00 a3 = -1, `j 0x80d94`, the count cell's shadow byte back to 0xf8. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pp_next : forall i,
 pp_from B MT RLO RHI cat TP DP ss_P4 (INV_P4 B MT RLO RHI cat TP DP) ->
 ((S i < CAT_N)%nat -> pp_from B MT RLO RHI cat TP DP ss_PL (INV_PL B MT RLO RHI cat TP DP (S i))) ->
@@ -451,6 +456,7 @@ Hypothesis ASTRNCMP : astrncmp_realizes tfibsegs B 0x41914.
 (* 0x80cc0 the instrumented check of row i's first 8 bytes (its error path 0x80e68 is not reached),
    0x80cc8 s10 = TP i, 0x80cd0 the strlen wrapper on it, 0x80cd4 `bne a0,s9` -> ss_PN, else 0x80ce4 the
    strncmp wrapper on the spec string and the token, 0x80ce8 `beqz a0` -> ss_P3, else ss_PN. *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pp_row : forall i,
 pp_from B MT RLO RHI cat TP DP ss_P3 (INV_P3 B MT RLO RHI cat TP DP) ->
 pp_from B MT RLO RHI cat TP DP ss_PN (INV_PN B MT RLO RHI cat TP DP i) ->

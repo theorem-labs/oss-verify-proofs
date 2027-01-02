@@ -1,4 +1,8 @@
-(* lib/A/Prog/TwFront.v (a Theorem Labs lane's port, unchanged from a working branch affce6489c8), re-run over the
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrBytes and 5 other modules in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* lib/A/Prog/TwFront.v (a Theorem Labs lane's port, unchanged from a working branch), re-run over the
    local-shadow TW_ASAN / TW_STATIC / twoway contract (FMss_TwAsan.v, FMss_TwSetup_c.v, FMss_twoway_strstr_c.v);
    only the imports differ. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
@@ -6,22 +10,23 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch TwSearchPf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun StrStr StrBytes TwoWay TwSearch
+  TwSearchPf.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import twoway_strstr_c TwFrame1 TwFrame2.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMss_TwAsan FMss_twoway_strstr_c FMss_TwFrame3 FMss_TwSetup_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require TacDiet2.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_transport_chunks segs m a bs.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_mem_after_store.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_addr_eq_tac.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_word_eq_tac.
+Local Ltac OSSVerify.Common.Lib.Step.transport_chunks segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_transport_chunks segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Tac.footprint_after_store segs m a bs ::= OSSVerify.Common.Lib.TacDiet2.diet_footprint_after_store segs m a bs.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.TacDiet2.diet_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.addr_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_addr_eq_tac.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require StepFast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.zstep ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.StepFast.sf_zstep.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require WeqGuard.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.WeqGuard.weq_guard; OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.TacDiet2.diet_word_eq_tac ].
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= first [ exact eq_refl | OSSVerify.Common.Lib.WeqGuard.weq_guard; OSSVerify.Common.Lib.TacDiet2.diet_word_eq_tac ].
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Stor0fe.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Step.mem_after_store ::= OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Stor0fe.sb_mem_after_store.
+Local Ltac OSSVerify.Common.Lib.Step.mem_after_store ::= OSSVerify.Common.Lib.Stor0fe.sb_mem_after_store.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require AndN.
 Import ListNotations.
 Open Scope Z_scope.
@@ -91,7 +96,7 @@ Proof.
   assert (SB : store_ok rsegs m (wa (bv_unsigned sp + -144 + 8 * i)) 8 = true)
     by (apply (u64arr_store_ok rsegs m _ bset i _ BSm); [rewrite BL; lia | reflexivity]).
   change (Z_to_bv 64 (bv_unsigned sp + -144 + 8 * i)) with (wa (bv_unsigned sp + -144 + 8 * i)).
-  unfold FOK. OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.AndN.and_splits.
+  unfold FOK. OSSVerify.Common.Lib.AndN.and_splits.
   3: apply u64arr_write; [exact BSm | lia].
   all: tf_frame.
 Qed.
@@ -105,7 +110,7 @@ Proof.
   assert (SB : store_ok rsegs m (wa (bv_unsigned sp + -2192 + 8 * i)) 8 = true)
     by (apply (u64arr_store_ok rsegs m _ tbl i _ TBm); [rewrite TL; lia | reflexivity]).
   change (Z_to_bv 64 (bv_unsigned sp + -2192 + 8 * i)) with (wa (bv_unsigned sp + -2192 + 8 * i)).
-  unfold FOK. OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.AndN.and_splits.
+  unfold FOK. OSSVerify.Common.Lib.AndN.and_splits.
   2: apply u64arr_write; [exact TBm | lia].
   all: tf_frame.
 Qed.
@@ -240,7 +245,7 @@ Proof.
   - lia.
   - lia.
   - exact EB0.
-  - unfold FOK. OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.AndN.and_splits; eassumption.
+  - unfold FOK. OSSVerify.Common.Lib.AndN.and_splits; eassumption.
   - exact tw_BSET_nil.
   - apply tw_TBL_nil. exact TL0.
   - apply sb_u_byte.

@@ -6,12 +6,13 @@
    is W_rig_top_p1.v (the entry pointer and its traps, the eof check, drain), its second W_rig_top_p2.v (snprintf,
    strlen, the nheld test).  The lemma tracks are W_rig_top_bud.v / _bytes.v (budget), _rep.v (representation),
    _live.v (keeping), _gin.v (the cut invariants) and _calls.v (the two runtime calls).
-   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v, commit f4cd818e98d): TOP over
+   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v): TOP over
    any allocator relation ARx with its laws and the room record RP, at W_relay_instance_gone_cx.v's generic Section c
    (its list copied verbatim in every TOP file); the AR statement is dropped (no consumer).  rig_top_proof is
-   rig_top_of_cnt at drain's count lemma lib/B/W_rr_m_dcnt.v rmc_dr_cnt.  HLITGOT (the window's 4d3f3ddb1df, verbatim)
+   rig_top_of_cnt at drain's count lemma lib/B/W_rr_m_dcnt.v rmc_dr_cnt.  HLITGOT (the window, verbatim)
    is W_rig_top_calls.v's, for snp_call (the narrowed snprintf contract's location premises M1 / M3).
    Proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -68,7 +69,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -103,7 +104,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -211,7 +212,7 @@ Qed.
 Theorem rig_top_proof : rig_top_stmt B PST ARx MT RP MMAX RG.
 Proof. exact (rig_top_of_cnt W_rr_m_dcnt.rmc_dr_cnt). Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): TOP at a world relation R.  Each X_xR is X above with the journal
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): TOP at a world relation R.  Each X_xR is X above with the journal
    ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the cx file's carriers (GLIVE, RGO, RGI, RGE, gPOST)
    and W_rig_top_defs.v's journal statements -> their R twins, the halves and the lemma tracks -> their R twins; it concludes the cx file's rig_top_stmt_xR.  Every other token is X's.  The hypothesis list is
    the cx file's Section wR, verbatim. ---- *)

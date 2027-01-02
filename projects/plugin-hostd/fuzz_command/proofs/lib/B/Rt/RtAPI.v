@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the record that collects the runtime contracts of an image beyond cgif_file_fuzzer's AsanAPI (lib/YG0d.v:530-545), in the shape cgif_rgb_fuzzer's AsanAPI2 (lib/YG0e.v:60-72) has, with the entries plugin-hostd/fuzz_command calls and the program counters of its own image. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Rt/RtAPI.v for fuzz_command.asan-ubsan: module paths and the runtime's addresses in that image. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtStack RtShadow RtString RtNumber RtFormat RtAlloc.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs A.Rt.RtStack A.Rt.RtShadow B.Rt.RtString B.Rt.RtNumber B.Rt.RtFormat B.Rt.RtAlloc.
 Import ListNotations.
 Open Scope Z_scope.
 

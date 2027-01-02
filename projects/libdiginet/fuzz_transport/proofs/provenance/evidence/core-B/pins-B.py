@@ -23,8 +23,8 @@ import capstone
 from elftools.elf.elffile import ELFFile
 
 P, T, HUB = os.environ['P'], os.environ['T'] + '/result', os.environ['HUB']
-DONREV = os.environ.get('DONREV', '88154566652a')
-UCISYMS = os.environ.get('UCISYMS', '09fe004d91a8:proofs/reac-repacer/fuzz_uci/provenance/evidence/core-B/fuzz_grant.asan-ubsan.syms.txt')
+DONREV = os.environ.get('DONREV', 'internal')
+UCISYMS = os.environ.get('UCISYMS', '6d15d8457aee:projects/reac-repacer/fuzz_uci/proofs/provenance/evidence/core-B/fuzz_grant.asan-ubsan.syms.txt')  # theorem-labs/oss-verify-proofs@6d15d8457aee
 HERE = os.path.dirname(os.path.abspath(__file__))
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
 git = lambda *a: subprocess.run(['git', '-C', HUB, *a], capture_output=True, text=True, check=True).stdout

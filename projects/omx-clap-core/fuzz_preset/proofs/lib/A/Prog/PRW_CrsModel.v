@@ -10,7 +10,7 @@
      with every outcome accepting it is the plain WriterApp.putN; from a fresh w0 with an unreachable g_fail_at it
      makes 1..N calls and stops exactly at the first refused one; with g_fail_at set inside the run it stops at the
      first refusal or at the injected failure, whichever comes first.
-   - the reader under refusal (PRH_Base.v:277-281 prh_oks with PjGrammar's G7 family): a run whose outcomes are cut
+   - the reader under refusal (PRH_Base.v:946-950 prh_oks with PjGrammar's G7 family): a run whose outcomes are cut
      at the j-th harness allocation returns None and makes 1..j+1 calls, exactly j+1 when nothing was refused.
    - the whole function's g_count arithmetic: cnt grows by at most ck_crcs_max and by exactly ck_crcs_growth when
      g_ran_out ends 0.
@@ -21,7 +21,7 @@
    - lib/Prog/RttModel.v:127 wcalls_pos (1 <= wcalls t p).
    - lib/Prog/WriterApp.v:37 putN_cons.
    - lib/Spec/PjGrammar.v:758 ok_upto_dec, :1346 G7_1_calls, :1350 G7_2.
-   - the plain walk texts lib/Prog/CrsSegA.v:89 crs_djb2_range, CrsSegB.v:21 crsb_djb2_range, :27 crsb_pick and
+   - the plain walk texts lib/Prog/CrsSegA.v:89 crs_djb2_range, CrsSegB.v:27 crsb_djb2_range, :33 crsb_pick and
      CrsRun.v:1037 crs_pk_lt prove the hash and pick facts for the plain (identical) djb2 / pick of
      check_reject_clean_starved_c.v:20-26; they are WALK files, which this file must not Require, so their two-line
      proofs are transcribed here at ck_djb2 / ck_pick and cited.
@@ -53,14 +53,14 @@ Proof.
   cbn [app ck_djb2]. apply IH.
 Qed.
 
-(* transcribed from the walk text lib/Prog/CrsSegA.v:89 crs_djb2_range (= CrsSegB.v:21 crsb_djb2_range) *)
+(* transcribed from the walk text lib/Prog/CrsSegA.v:121 crs_djb2_range (= CrsSegB.v:27 crsb_djb2_range) *)
 Lemma crs_djb2_range : forall x h, 0 <= h < 2 ^ 64 -> 0 <= ck_djb2 h x < 2 ^ 64.
 Proof.
   intros x. induction x as [|c r IH]; intros h Hh; cbn [ck_djb2]; [exact Hh|].
   apply IH. apply Z.mod_pos_bound. lia.
 Qed.
 
-(* ---- 3-4. fuzz_pick itself (plain CrsSegB.v:27 crsb_pick, CrsRun.v:1037 crs_pk_lt) ---- *)
+(* ---- 3-4. fuzz_pick itself (plain CrsSegB.v:33 crsb_pick, CrsRun.v:1037 crs_pk_lt) ---- *)
 
 Lemma crs_pick_eq : forall x n, 0 < n -> ck_pick x n = ck_djb2 5381 x mod n.
 Proof.

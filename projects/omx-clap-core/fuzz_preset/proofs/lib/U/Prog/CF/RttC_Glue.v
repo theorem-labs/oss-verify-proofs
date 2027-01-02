@@ -1,11 +1,16 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
@@ -14,7 +19,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import TxRet.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterValue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import RttDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import RttDefs.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import PjWriteHyp round_trip_text_c fuzz_free_c pj_free_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import RttGlue RttModel RttBase.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
@@ -22,9 +27,9 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRC
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module LMem := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
-Module LFrame := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Frame.
-Module LMS := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.MState.
+Module LMem := OSSVerify.Common.Lib.Mem.
+Module LFrame := OSSVerify.Common.Lib.Frame.
+Module LMS := OSSVerify.Common.Lib.MState.
 
 Lemma rc_uns : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia). reflexivity. Qed.
@@ -65,8 +70,8 @@ Proof.
 Qed.
 
 (* #102: RTT_F 112 (addi sp, sp, -0x70 at ROUND_TRIP_TEXT 0x15334) and RTT_K = RTT_F + CF parse_noting_c.PN_K
-   (CF round_trip_text_c at cold/h-rw-pre-4-rw102-rtt 683b0b9349d6): 112 + (48 + max PJ_PARSE_K 16) = 112 + 14208.
-   The mirror of lib/Prog/RttC_Glue.v (plain, cold/h-drain-a1-p102-T1 57cb05617903). *)
+   (CF round_trip_text_c): 112 + (48 + max PJ_PARSE_K 16) = 112 + 14208.
+   The mirror of lib/Prog/RttC_Glue.v (plain). *)
 Lemma rc_rttk : RTT_K = 14320 /\ ALLOC_STACK = 8192 /\
   forall d, (d <= 32)%nat -> 0 <= PJ_FREE_K d /\ RTT_F + PJ_FREE_K d <= RTT_K.
 Proof.
@@ -79,7 +84,7 @@ Qed.
 Lemma rc_stat_rng : forall a, alloc_statics a -> GL_FAIL <= a < GL_COUNT + 8.
 Proof. intros a Ha. unfold alloc_statics, G_LIVE, G_PEAK, G_COUNT, G_FAIL in Ha. unfold GL_FAIL, GL_COUNT. lia. Qed.
 
-(* #102 rtt_regs (CF RttBase, the mirror of plain RttBase 1a5309005128): sp = S-112, s0 = copy, s1 = regs0 a0,
+(* #102 rtt_regs (CF RttBase, the mirror of plain RttBase): sp = S-112, s0 = copy, s1 = regs0 a0,
    s2..s5 = s2v..s5v, gp / tp kept, s6..s11 kept. *)
 Lemma rc_pres : forall regs0 r1 r2 copy s2v s3v s4v s5v, regs_preserved r1 r2 ->
   rtt_regs regs0 r1 copy s2v s3v s4v s5v -> rtt_regs regs0 r2 copy s2v s3v s4v s5v.

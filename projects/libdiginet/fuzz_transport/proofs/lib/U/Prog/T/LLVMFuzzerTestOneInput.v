@@ -10,11 +10,10 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05 YL0i YH02 YH03 YI5b YI5c.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i YH02 YH03 YI5b
+  YI5c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 ZAllocator.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import WMem receive_c build_and_receive_c
@@ -69,6 +68,3 @@ Proof.
   - exact RECV.
   - exact BAR.
 Qed.
-
-Print Assumptions LLVMFuzzerTestOneInput_holds.
-Print Assumptions LLVMFuzzerTestOneInput_holds_cf.

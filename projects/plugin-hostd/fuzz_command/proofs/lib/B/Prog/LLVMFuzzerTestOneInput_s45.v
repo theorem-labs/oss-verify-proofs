@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the first half of a round of the split loop of LLVMFuzzerTestOneInput's inlined words_of on the ASan+UBSan image B (plugin-hostd/fuzz_command, 0x868e4 .. 0x8698c: the *t test, the strspn wrapper call, its UBSan pointer-overflow test, the exit when only separators are left, w.n + 1 and &w.v[n] behind their UBSan tests, the 8-byte check and the store of the word's address, the strcspn wrapper call), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_s45.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACbk.v (a symbolic seed at a point of the function and the runs from it) and A/ACh2.v:122-290 (a call and back, with the facts carried over it). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,9 +23,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YCfn YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2y.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaArt PaSB CmdGlob PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep CmdObj CmdRo CmdAddr PaCallPg.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaArt A.Prog.PaSB B.Prog.CmdGlob A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdAddr B.Prog.PaCallPg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_defs LLVMFuzzerTestOneInput_s01 LLVMFuzzerTestOneInput_s40
@@ -359,7 +360,7 @@ Hypothesis ASTRSPN : forall fx0 : YK11.FPState,
   @astrspn_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strspn) 0xa6bf8 0x604158.
 Hypothesis ASTRCSPN : forall fx0 : YK11.FPState,
   @astrcspn_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strcspn) 0xa6bf8 0x604158.
-(* the per-binary facts, with the names of a Theorem Labs lane's RULING-STMT.md section 1 *)
+(* the per-binary facts, with the names of a Theorem Labs lane's working note, not in this delivery, section 1 *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis IMG : cmd_img_facts SEGS B.
@@ -644,7 +645,7 @@ split; [|split; [|split]].
 - change (0x210e0 + astr_len SlotWords.SEPS) with 0x210e2.
   apply (cmd_tail_vis_at SEGS B LAWS HB IMG ly S W mem md 0x210e2 HAR). apply In_of_existsb. vm_compute. reflexivity.
 - exact (cmd_rom_view_on SEGS B LAWS HB IMG CMD_RLO CMD_RHI W mem HRO).
-- (* the set " \t" is a .rodata literal: low band (a Theorem Labs lane's PASS4-REFIT.md E.0.1) *)
+- (* the set " \t" is a .rodata literal: low band (a Theorem Labs lane's working note, not in this delivery, E.0.1) *)
   change (astr_len SlotWords.SEPS) with 2. apply amem8_of_low; unfold kLowMemEnd; lia.
 Qed.
 (* the rest of the line from byte j of the copy buffer: the string a wrapper scans *)
@@ -672,7 +673,7 @@ split; [|split; [|split]].
 - rewrite Hlen. apply (cmd_heap_tail_vis SEGS B LAWS HB ly S W mem md copy (q_L0 cx q + 1));
     [exact HAR | exact Hin | rewrite ws_req by lia; lia].
 - (* the cursor is in words_of's copy block: heap band, also when the NUL is the block's last byte
-     (a Theorem Labs lane's PASS4-REFIT.md E.0.1, kit PaLibH.amem8_of_block) *)
+     (a Theorem Labs lane's working note, not in this delivery, E.0.1, kit PaLibH.amem8_of_block) *)
   rewrite Hlen. apply (amem8_of_block SEGS B LAWS ly S W mem md copy (q_L0 cx q + 1) (copy + Z.of_nat j)
     (Z.of_nat (length (q_LN cx q)) - Z.of_nat j) HAR Hin); [lia | rewrite ws_req by lia; lia | lia].
 Qed.

@@ -1,9 +1,11 @@
-(* Modified by a Theorem Labs lane (ReallocPrimary.CfW.ReplyEnqReloc), 2026-10-30: carried BY PATH from commit d3183c6ef2d0 (CfF1's lane F1 head; blobs hold on layer ae2fa80b0325), proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrno.v, sha256 bea965f8b8143337. The only change is the module paths: OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib M -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable M, except lib.A for: ImgBase ImgBaseAG ImgBaseDG YGcfMallocCompose ErrnoG ErrnoGcf YGcfDIface ErrnoApart. No numeral and no statement changed. *)
+(* Modified by a Theorem Labs lane, 2026-10-30: carried BY PATH (a Theorem Labs lane F1 head; blobs hold on layer), proofs/cgif/cgif_file_fuzzer/lib/YGcfInstErrno.v, sha256 bea965f8b8143337. The only change is the module paths: OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib M -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable M, except lib.A for: ImgBase ImgBaseAG ImgBaseDG YGcfMallocCompose ErrnoG ErrnoGcf YGcfDIface ErrnoApart. No numeral and no statement changed. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstErrno.v at commit f303438be5b, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
-(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; integrator ReallocPrimary).
-   The cf twin of proofs/cgif/cgif_file_fuzzer/lib/ErrnoApartcgif.v at c5 30a1993588f (with AGif1m.v's
+(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstErrno.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10 (lane F1 of the generic cf instance layer; a Theorem Labs lane).
+   The cf twin of proofs/cgif/cgif_file_fuzzer/lib/ErrnoApartcgif.v at c5 (with AGif1m.v's
    errno_not_owned_cgif and CLenqcgifE.v's errno_kept_view / enq_errno_kept, the errno facts the cgif arms read
    beside it), feeding ErrnoGcf.v.
    rule 24: no function proved (kind: interface-instance discharge: errno's image facts and errno kept at the cf
@@ -33,7 +35,7 @@
      ErrnoGcf.errno_kept and YGcfMallocCompose.errno_kept_cf are one text (conversion).
    The image window comes from the ledger through the kit's image premise YGcfDIface.IMG_COVER (ALedger_cf ->
    im_img_cover; preset's Reusable/YGcfDIface.v:266, carried by path in the layer): one name for that fact.
-   EVENT-FREE: no event count, event ceiling, regime or cgif meter term appears here (CF-LAYER-LANES.md (sha256 f291131825b7; internal record)'s gate). *)
+   EVENT-FREE: no event count, event ceiling, regime or cgif meter term appears here (a working note, not in this delivery (sha256 f291131825b7; internal record)'s gate). *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -46,7 +48,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG03 YG0f YG0v YG0n YG0d YG0s YG0q YG0h.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseAG ImgBaseDG.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.ImgBaseAG A.ImgBaseDG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0dcf YG0scf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCompose.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ErrnoG ErrnoGcf YGcfDIface.

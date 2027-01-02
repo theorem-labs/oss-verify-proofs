@@ -17,7 +17,7 @@
      `lbu`, the next-digit test (B 0x83818-0x83820, exn_next_digit_digit) -> B 0x83f98 (`li s5, -1`) -> CT;
      the fall-through B 0x83824-0x8384c: s7 = s2 + 32, `sd s2 + 64, 136(s1)`, a3 = -11, a4 = 58, a5 = exn_MASK,
      a0 = s6, then CL at j = EXN_i1 + exn_sg c.
-   THE RUNS (h-verbs-1's listing engine YC80x / YC1fPx, paj_run_to_x over YCbqG's ajournal_x, at the listing of
+   THE RUNS (a Theorem Labs lane's listing engine YC80x / YC1fPx, paj_run_to_x over YCbqG's ajournal_x, at the listing of
    record B_prog_listing / PL_prog_B / PI_prog_B, every pc `exv_pc off` = B_prog_base + EXA_PC off): run 1, CN ..
    CN + 0xc (the two shadow stores, token band empty: the frame's shadow bytes lie in the shadow band); run 2 from
    CN + 0xc with the shadow band as token band, the s1 slot at +136 and the text bytes x[j0], x[j0 + 1] (atoms 32,
@@ -37,6 +37,12 @@
    2 ^ 47 - 64, 2 ^ 64 (address bounds), 2 ^ 5 (s1's alignment), 0, 1, 2 (byte counts). WORD: 45 '-', 48 '0',
    -58, -10, -11, -1, 58, 18446744073709551605 / ..606 / ..615 (= -11, -10, -1 mod 2 ^ 64, as the engine prints
    the listing's immediates), 255 / 256 (a byte); register and atom numbers 2 .. 33. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; a contradiction is looked for last, not first, in a choice of cases; one command that only wrote text
+   is taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; comments on settings of lia say why
+   the lemmas below keep section hypotheses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -70,6 +76,8 @@ Open Scope Z_scope.
 
 (* ======== pure: the arm's refusals before the scan (ExvB_NumPure's exn_N_unfold) ======== *)
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma exa_skipn_nth : forall (x : list Z) i, (i < length x)%nat -> skipn i x = nth i x 0 :: skipn (S i) x.
 Proof.
 induction x as [|y x IH]; intros [|i] Hi; cbn [length] in Hi; try lia; [reflexivity|].
@@ -602,6 +610,8 @@ Hypothesis U27 : bv_unsigned (ew E0 27) = c.
 Hypothesis U32 : bv_unsigned (ew E0 32) = b0.
 Hypothesis U33 : bv_unsigned (ew E0 33) = b1.
 
+(* the lia of YM05.v again: with the faster lia the lemmas below would lose section hypotheses *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma exa_cLT_ok : forall o, 0 <= o <= 2 -> exv_i1 E + o < len -> acond_ok E0 (exa_cLT o).
 Proof.
 intros o Ho Hl. pose proof exa_facts as (_ & _ & _ & _ & _ & F6 & F7 & F8 & F9 & _).
@@ -664,6 +674,8 @@ destruct (Z.eq_dec n 1) as [->|Hn1].
     apply Nat2Z.inj_lt. rewrite Nat2Z.inj_succ, Nat2Z.inj_add. unfold EXN_i1. rewrite Z2Nat.id by lia. lia.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma exa_entry : forall sg n cs, (sg = 1 /\ c = 45 \/ sg = 0 /\ c <> 45) -> 0 <= n <= 2 ->
   exv_i1 E + sg + n <= len -> regions_wf [exa_R136; exa_RT sg n; exa_R4; exa_R8] = true -> conds_ok E0 cs ->
   st_ok_pi rsegs VAL E0 (exa_ss1 sg n cs)
@@ -716,10 +728,9 @@ Ltac exa_regcbn H :=
   rewrite ?U9, ?U26, ?U11 in H.
 Ltac exa_awr1 :=
   unfold awr_byte;
-  first [ exfalso; lia
-        | left; lia
+  first [ left; lia
         | right; right; right; unfold in_frames; exists 1, pos; split; [left; reflexivity|];
-          right; unfold in_zr; cbn [fst snd]; change (fs_frame_bytes 1 / 8) with 16; lia ].
+          right; unfold in_zr; cbn [fst snd]; change (fs_frame_bytes 1 / 8) with 16; lia | exfalso; lia ].
 Ltac exa_awr :=
   lazymatch goal with |- awr_ok ?E ?rs ?stk ?sp0 ?fp ?b0 ?bc ?ly ?own =>
     let rs' := eval vm_compute in rs in change (awr_ok E rs' stk sp0 fp b0 bc ly own) end;
@@ -733,16 +744,16 @@ Ltac exa_inw_split Hin tac :=
   exfalso; exact (exa_inw_nil _ _ Hin).
 Ltac exa_wz1 :=
   let z := fresh "z" in let Hz := fresh "Hz" in let Hin := fresh "Hin" in intros z Hz Hin;
-  exa_inw_split Hin ltac:(cbv beta; unfold exa_wz; first [exfalso; lia | left; lia | right; left; lia | right; right; lia]).
+  exa_inw_split Hin ltac:(cbv beta; unfold exa_wz; first [left; lia | right; left; lia | right; right; lia | exfalso;
+  lia ]).
 Ltac exa_wz2 :=
   let z := fresh "z" in let Hz := fresh "Hz" in let Hin := fresh "Hin" in intros z Hz Hin;
-  exa_inw_split Hin ltac:(cbv beta; first [exfalso; lia | lia]).
+  exa_inw_split Hin ltac:(cbv beta; first [lia | exfalso; lia ]).
 (* a run's write windows lie in [kLowMemEnd, TASK_SIZE) (the s1 slot on the stack, the frame's shadow bytes) *)
 Ltac exa_mnb :=
-  first [ exfalso; lia
-        | let HkL := fresh "HkL" in let HTS := fresh "HTS" in
+  first [ let HkL := fresh "HkL" in let HTS := fresh "HTS" in
           pose proof asan_consts as (_ & _ & _ & _ & HkL);
-          assert (HTS : TASK_SIZE = 2 ^ 47) by reflexivity; unfold SHADOW_OFF in *; lia ].
+          assert (HTS : TASK_SIZE = 2 ^ 47) by reflexivity; unfold SHADOW_OFF in *; lia | exfalso; lia ].
 (* the overlay facts across the run, from its frame on the whole overlay (the frame_of that is not restricted) *)
 Ltac exa_mn_step HN :=
   match goal with HF : frame_of ?E ?rs ?m ?m' |- _ =>
@@ -1023,5 +1034,3 @@ eapply (exa_core (fx := fxc) B ARx SK E pos HYP MK KS Wc regs memc mdc lyc Sc Hp
 - intros regs' M md' HCL. exact (HL fxc lyc Sc Hpc Wc regs' M md' k c (EXN_i1 E + exn_sg c)%nat HPRE HCL).
 Qed.
 End p.
-
-Print Assumptions exn_A.

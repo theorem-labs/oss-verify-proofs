@@ -2,7 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AFij.v, with its module paths and module names changed; 65 of its 90 lines of code are new or changed and 53 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGtop.v (a working branch ced28ed2383, file sha256 2db975f84ec7) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 2 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGtop.v (a working branch, file sha256 2db975f84ec7) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 2 image addresses moved by code-verified function pairs (2 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 2 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* The top of the frame-generic primary-size Allocate walk: the dispatch of YFij.v (hit / miss, k path n <= 48 /
    g path 49 <= n) ending in AllocG.aalloc_prim_realizes.  The cgif_file corollary is AGtopcgif.v.
 
@@ -31,7 +33,7 @@ Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* YFij.v:37 prim_fp, generic in n. *)
+(* YFij.v:38 prim_fp, generic in n. *)
 Lemma prim_fp_g : forall n, 0 <= n <= 64512 -> from_primary n = true.
 Proof.
 intros n Nrange. unfold from_primary, needed_primary, rounded_size, round_up, rz_size, rz_log, kMaxSize. apply Z.leb_le.
@@ -90,7 +92,7 @@ Hypothesis ARM_MISSK : forall inst so bp ly S W regs mem md n tr, cf = 0 \/ cf =
   pc_chunks (cache S (chunk_class n)) = [] ->
   GOAL inst ly S W regs mem md n tr.
 
-(* YFij.v:68 malloc_prim, generic. *)
+(* YFij.v:69 malloc_prim, generic. *)
 Theorem aalloc_prim_realizes_of_arms :
   aalloc_prim_realizes tfibsegs B U mt ARX AOX rpre nmax lmax lpost 0x31ef4 oomb 8 1 cf.
 Proof.

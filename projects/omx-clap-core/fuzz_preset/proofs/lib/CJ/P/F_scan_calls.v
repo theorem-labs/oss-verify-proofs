@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -31,8 +33,8 @@ Module F_f128_div_wide.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_sf_helpers2 OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 
@@ -72,8 +74,8 @@ Module F_f128_div_core1.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 F_f128_div_wide.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_sf_helpers2 OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 F_f128_div_wide.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 
@@ -111,8 +113,8 @@ Module F_f128_div_core2.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 F_f128_div_wide F_f128_div_core1.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_sf_helpers2 OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Common.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 F_f128_div_wide F_f128_div_core1.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 
@@ -384,8 +386,8 @@ Module F_f128_div_top.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers2 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul_top OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 F_f128_div_wide F_f128_div_core1 F_f128_div_core2.
+Import OSSVerify.Common.CJ.Lib.SFModel.
+Import OSSVerify.Common.CJ.P.F_sf_helpers2 OSSVerify.Common.CJ.P.F_f128_mul.F_f128_mul_core1 OSSVerify.Common.CJ.P.F_f128_mul OSSVerify.Common.CJ.P.F_f128_mul_top OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers3 F_f128_div_wide F_f128_div_core1 F_f128_div_core2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 
@@ -480,10 +482,10 @@ Module F_fmt_calls.
 Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
 Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State LinuxProcessSemantics.LinuxProcessSem.Run.
 Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SFModel OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Arr OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.Prelim OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.SoftFloat OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.FmtFp OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec.StrFun.
+Import OSSVerify.Common.CJ.Lib.SFModel OSSVerify.Common.CJ.Lib.Arr OSSVerify.Common.CJ.Lib.SysStep.
+Import OSSVerify.Common.CJ.Spec.Prelim OSSVerify.Common.CJ.Spec.SoftFloat OSSVerify.Common.CJ.Spec.FmtFp OSSVerify.Common.CJ.Spec.StrFun.
 
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.Exit_tac.STRW_tac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.SFW1_lemmas OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_le OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_sf_helpers2.F_f128_to_u32 OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_mul_top F_f128_div_top OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_fmt_out.
+Import OSSVerify.Common.CJ.P.Exit_tac.STRW_tac OSSVerify.Common.CJ.P.SFW1_lemmas OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_f128_le OSSVerify.Common.CJ.P.F_sf_helpers2.F_f128_to_u32 OSSVerify.Common.CJ.P.F_f128_mul_top F_f128_div_top OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.F_fmt_out.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 
@@ -536,7 +538,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require Import SFModel Arr SysStep.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec Require Import Prelim SoftFloat StrFun FloatScan.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require Exit_tac.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P.Exit_tac.STRW_tac.
+Import OSSVerify.Common.CJ.P.Exit_tac.STRW_tac.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.P Require Import SFW1_lemmas F_f128_le F_f128_mul_top.
 Import F_f128_div_top.
 Export F_fmt_calls.

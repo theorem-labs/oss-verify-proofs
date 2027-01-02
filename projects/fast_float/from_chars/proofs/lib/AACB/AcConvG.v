@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's reservations with the vDSO pair). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -13,10 +15,10 @@ Import OSSVerify.Proofs.fast_float.from_chars.lib.Common.FxLin OSSVerify.Proofs.
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import AxMng.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChFix FxChSep FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_put3.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcHA AcEntry AcCarve AcConv AcConvInvLib AcConvInvG AcMALlib.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcHA AACB.AcEntry AACB.AcCarve AACB.AcConv AACB.AcConvInvLib AACB.AcConvInvG AACB.AcMALlib.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcDepDen AcConvLib.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcEntry OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcCarve OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvInvLib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvInvG OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvLib.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcEntry OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcCarve OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConv OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvInvLib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvInvG OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcMALlib OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcDepDen OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcConvLib.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -78,7 +80,8 @@ Proof. LiaFast.lf_pins LiaFast.u0.
   assert (Hc1 : covered (vm_maps (m_vmmaps model)) x = true).
   { apply (grant_covered E _ M model g (dn_maps _ _ _ _ _ _ _ _ _ Hd) (dn_gsh _ _ _ _ _ _ _ _ _ Hd) Hg Hgm). unfold x. lia. }
   pose proof (dn_mres _ _ _ _ _ _ _ _ _ Hd x Hc1) as Hc2. rewrite (dn_res _ _ _ _ _ _ _ _ _ Hd) in Hc2.
-  rewrite (res_cov x ltac:(unfold x; lia)) in Hc2. discriminate.
+  (* the launch ledger is the segments' then the vDSO pair's ([dn_res]) *)
+  rewrite FxBacking.covered_app, (res_cov x ltac:(unfold x; lia)) in Hc2. cbn [orb] in Hc2. discriminate.
 Qed.
 
 (* [comment removed for export] *)

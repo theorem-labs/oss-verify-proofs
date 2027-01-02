@@ -1,12 +1,14 @@
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/SlotTopK.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/SlotTopK.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.libdiginet.fuzz_decode Require Statements.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-  YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YH00 YH02 YI5b YI5c YL0g YL0i YL0k YL0s DriverSlots.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZTraceSpec ZComplete ZAllocator Img0 AllocSlots SlotTopR.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Export SlotKept.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YM05 YM02 YO0i YO0d YO05 YO06 YO09 YL0g
+  YL0i DriverSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0k YL0s.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import ZTraceSpec AllocSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import ZComplete ZAllocator Img0 SlotTopR.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Export SlotKept.
 Import ListNotations.
 Open Scope Z_scope.
 Definition TB_room (LS : lib_shape) : Prop :=

@@ -1,11 +1,11 @@
-(* lib/A/Prog/memchr_wrap_c.v (a Theorem Labs lane's port, unchanged from a working branch affce6489c8) with the one change
+(* lib/A/Prog/memchr_wrap_c.v (a Theorem Labs lane's port, unchanged from a working branch) with the one change
    of the local-shadow variant (FMss_shv.v): `shadow_rw m` becomes `shvis m P N` for the checked range, and the post's
    `shadow_rw m'` becomes `shvis m' P N`.  The constants and memchr_n stay in the original module. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0 AsanRT FMss_shv.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import memchr_c memchr_wrap_c.
 Import ListNotations.
 Open Scope bv_scope.

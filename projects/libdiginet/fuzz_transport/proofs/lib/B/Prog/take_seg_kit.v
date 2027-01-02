@@ -4,6 +4,9 @@
    runtime vocabulary (Reusable/YG0d.v, from proofs/cgif/cgif_file_fuzzer/lib/YG0d.v) does not name, in its shape. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/W_sites.v, with its module paths and module names changed; 818 of its 926 lines of code are new or changed and 345 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/TransportGCg.v, with its module paths and module names changed; 1482 of its 1577 lines of code are new or changed and 831 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* take_seg_kit: the kit of the walk of take in image B (lib/B/Prog/take_cgW.v, Theorem transport_take_cg_holds,
    the statement transport_take_cg_holds_stmt of lib/B/Prog/take_cg.v): the G-form caller-journal walk of take
    (transport/src/diginet_session.c:353-386) on fuzz_transport.asan-ubsan at 0x8a160 = transportb_sigma TB_take
@@ -46,13 +49,13 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import DgnTra
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import TransportGCg TWorldG.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import TransportGRwB TWorldB.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import m_set_cg diginet_body_check_cg take_cg.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import take_seg_model take_seg_run.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import A.Prog.take_seg_model B.Prog.take_seg_run.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TSess0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnLib.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
-Module YKK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YKK := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.

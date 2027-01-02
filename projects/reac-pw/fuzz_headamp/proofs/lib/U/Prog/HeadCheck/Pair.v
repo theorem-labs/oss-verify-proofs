@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** The pair loop of expect_of (fuzz_headamp.c:119-155) in the UBSan LLVMFuzzerTestOneInput, from the loop head
     0x14268 to 0x14784 (after the store of x->rc at 0x14780): PairInv.v [loop_stmt], with U/Prog/HeadCheck/Cut.v
     [key_stmt] (the pair with the prefix, 0x14354 -> 0x144f4 / 0x146fc) and strncmp_contract as Section hypotheses.
@@ -17,7 +19,7 @@ From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Layout Accessors Nearest Headamp.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require Import HeadBytes.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Prog.HeadCheck Require Import Facts PairFacts.

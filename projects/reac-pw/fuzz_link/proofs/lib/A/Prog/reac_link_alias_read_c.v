@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments taken out. *)
 (* reac_link_alias_read (reac_link_alias.c:95-119) on image A (fuzz_link.asan 0x8867c, 760 bytes; listing
    (internal path) (internal record, sha256 7c23ed8f465f)): the library reads one
    netdev's link kind and interface alias over rtnetlink. a0 = name, a1 = kind, a2 = kind_n, a3 = alias, a4 = alias_n.
@@ -72,10 +77,10 @@
      which that caller states visible (`amk_block_ok`). Their
      visibility at the call +0x174 follows from the premise at entry as in the mark contracts' account
      (reac_served_mark_c.v, open item W6): at tfibsegs mbyte falls back to
-     seg_rom (YP09.v:18-22), seg_rom is Some on all of the image (AB13.v:148 tfib_rom_all) and image bytes are never
-     hidden (YK04.v:38 H_off_segments); at the abstract segments the post-NUL bytes of the registered literals are
-     owned redzones that AF0m pins as const cells (AR's `am_const`), and a g_names entry's tail is in neither a write
-     set nor the owned list, so `akept`'s image clause keeps it.
+     seg_rom (YP09.v), seg_rom is Some on all of the image (AB13.v:149 tfib_rom_all) and image bytes are never
+     hidden (H_off_segments of common/Reusable/YK04.v); at the abstract segments the post-NUL bytes of the registered
+     literals are owned redzones that AF0m pins as const cells (AR's `am_const`), and a g_names entry's tail is in
+     neither a write set nor the owned list, so `akept`'s image clause keeps it.
    - `anlk_at`, `nlk_wf`, `nk_open = 0`, the two count bounds, errno (`aerrno_ok`, nl_talk_c.v): nl_talk's Pre.
    - the READ SET (`reac_link_alias_read_ard`): the name's bytes through its NUL (when name <> 0) and every table
      string's bytes through its NUL. frame_alloc_1 (+0x78) changes the runtime's bytes and +0xcc..+0x114 store into
@@ -110,7 +115,7 @@
    `inG`, of the blocks by `in_tmp_block`); own = [(4, p4)], frames S = [], so `aside_room Sc [(1, 1); (9, 1)]` is
    0 + 1 <= 8192 and 0 + 1 <= 32 (fs_frames c = 2 ^ (14 - c), YG00.v:565); the read set (the name and the 64 table
    strings, in g_names and .rodata, through their NULs) is `akb` by the image clause: the instance's
-   as_owned_static (AF0m.v Tfib_owned_static at 4a315fd508ce) meets none of those bytes, nor g_nl or errno (its rows
+   as_owned_static (AF0m.v Tfib_owned_static) meets none of those bytes, nor g_nl or errno (its rows
    by the odd strings start right after each NUL: the redzones); `st_nev S + k <= EV_MAX` as in link-a/form/WITNESS.md
    (internal record, sha256 b8aaf8151f7f) section 1.
 

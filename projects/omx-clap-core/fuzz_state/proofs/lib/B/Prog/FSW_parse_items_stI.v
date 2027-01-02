@@ -9,9 +9,12 @@
                   FSW_ret.fsw_retU -> parse_items_spec k's post (pib_Q) for the object of all members
                   (FSW_parse_items_obj.pio_close).
    The B form of the post-run halves of the A walk's pi_step_Vc / pi_step_Ve (a working branch
-   4480a5df1ae lib/A/FSW_parse_items_stVc.v, stVe.v); pib_expect / pib_cs_eq / pib_expect_saved copy its pve_expect /
+   lib/A/FSW_parse_items_stVc.v, stVe.v); pib_expect / pib_cs_eq / pib_expect_saved copy its pve_expect /
    pve_cs_eq / pve_expect_saved over B's saved registers.
    rule 24: proves no function (kind: step lemmas). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -382,8 +385,8 @@ apply (pis_loop_sw B k ly S U W regs mem md q ot v text len p tcap tb ms live pe
     - lia.
     - destruct I10 as (A0' & A1' & A2'). split; [exact A0'|]. split; [exact A1'|]. intros j Hj.
       pose proof (A2' j Hj) as Hb. pose proof (SBm (text + Z.of_nat j) ltac:(lia)) as Ej.
-      unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd,
-        OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa in *. rewrite Ej. exact Hb. }
+      unfold OSSVerify.Common.Lib.Mem.mrd,
+        OSSVerify.Common.Lib.Mem.wa in *. rewrite Ej. exact Hb. }
   (* ---- the frame chain and the caller's window ---- *)
   pose proof HPRE as ((HAP0 & _ & _) & _). pose proof HAP0 as (_ & _ & _ & _ & _ & Hstk0 & _).
   pose proof Hstk0 as (_ & _ & _ & _ & _ & H47l & _ & Htopl & Htopl2).
@@ -626,8 +629,8 @@ apply (pis_loop_sw B k ly S U W regs mem md q ot v text len p tcap tb ms live pe
       - lia.
       - destruct I10 as (A0' & A1' & A2'). split; [exact A0'|]. split; [exact A1'|]. intros j Hj.
         pose proof (A2' j Hj) as Hb. pose proof (SBm (text + Z.of_nat j) ltac:(lia)) as Ej.
-        unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.mrd,
-          OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.wa in *. rewrite Ej. exact Hb.
+        unfold OSSVerify.Common.Lib.Mem.mrd,
+          OSSVerify.Common.Lib.Mem.wa in *. rewrite Ej. exact Hb.
       - unfold dd. lia. }
     assert (WK : wkeep tfibsegs W W' mem M2 (spZ regs) ot q 24).
     { apply (pil_wkeep_trans k S W regs mem q ot ms Hk HDEP W' W' mem' M2 sp0 HWK'); [|lia].

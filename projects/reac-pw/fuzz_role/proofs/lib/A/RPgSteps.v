@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_role image A (fuzz_role.asan, pinned sha256
    614cffc0864cc31d9d1ced61322c4efd567b64bc89fe09a227a05b5126e0debb; every address below is measured on its unstripped
    twin sha256 6da77bafc5c050954dd89149e1e55a24064c2211e3cbd351822d1c0a20900ad6): the step kit of the image-A walk of
@@ -1062,7 +1065,7 @@ Print Assumptions rl_u32_block3.
    it, not the token runner: the token layer's cells_safe_b would ask the shadow of the shadow row, which is not
    addressable. What the block needs instead is the right to write there, and the kit's journal already grants it:
    awr_byte's in_frames case covers [shadow_addr F, shadow_addr F + fs_frame_bytes cid / 8) for a frame the walk
-   owns (YCbq.v:348-351), and the frames law gives those bytes present (YG0d.v:463-465). *)
+   owns (YCbq.v:349-352), and the frames law gives those bytes present (YG0d.v:464-466). *)
 
 Section fsh. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {SK : YI16.sink_head}.

@@ -3,19 +3,20 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1m.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: made from lib/B/YD1m.v (tfib_lib_site_x) for the cf driver of image B, as
-   lib/A/AD1mcf.v (a working branch 46f1762ad5a) was made from lib/A/AD1m.v; A's text with image B's modules
+   lib/A/AD1mcf.v (a working branch) was made from lib/A/AD1m.v; A's text with image B's modules
    and names (lib/B's W8 files, YCfn / YCfn_cf's _b names, YE01 / YE2k from lib/B, YCeg, YD2f, YD1ucf, YD1w_cf,
    ReplyGuardB).  The call site lib_site_cf is derived from the cf program interface fr_lib_contract_drv
    (B/YD1w_cf.v).  Changes against the donor: every allocator predicate is over ARcf at Hp = []; the event room is
    gone, LIBROOM is preset's LIB_ROOM abudget_cf CF_LIB discharged from Wf_cf and qloose (lib_room_fr_of_wf); the
    live-state bounds, the surviving blocks and the footprint are YCfn_cf's (fr_live_pre_b, fr_live_post_b, fr_surv_b,
-   sink_token :: fr_FP_b); fr_LI, rom_view, NP and the readable stack above sp pass through.  KF-COUNT #7: the meter's
+   sink_token :: fr_FP_b); fr_LI, rom_view, NP and the readable stack above sp pass through.  A Theorem Labs lane #7: the meter's
    room MT_PRE asks the run count to leave this call's step, NS S + XNMAX <= NRUN (at MT_sec, NS is a Theorem Labs lane's nsec_cf
    and NRUN := cf_kmax), which the caller passes in; the post's `mo_le MT S S' (XN_LIB n)` gives the caller back the
    count's step NS S' <= NS S + XNMAX (NS_MO, XN_BND).  The room is asked for THIS call only (not `NS S <= NRUN`): at
    MT_sec, mo_ok MT S (XM_LIB n) is nsec S + XM_LIB n <= KMAX, so `NS S <= NRUN` would force NRUN + XM_LIB n <= KMAX
    on top of NS_START's NRUN >= 12 + 4 * XNMAX, i.e. 5 * SEC_CALL + 12 <= cf_kmax, false at reply's 2 ^ 23 (a Theorem Labs lane's
-   measurement; a Theorem Labs lane's ruling 2026-10-30 15:16Z; A's 1d79995f144). *)
+   measurement; a Theorem Labs lane's ruling 2026-10-30 15:16Z; A). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -55,7 +56,7 @@ Definition CF_LIB_FR : Z := 2 ^ 33.
 Definition LIBROOM_fr {cp : CfParams} (S : astate) : Prop := LIB_ROOM abudget_cf CF_LIB_FR S.
 
 (* preset's lib_room_of_wf (PresetCfnA.v): the room holds before every call from the state invariant and, since field
-   round 3, the call's hull admission cf_hull_ok (Reusable/YG08cf.v:312 abudget_room_cf). *)
+   round 3, the call's hull admission cf_hull_ok (Reusable/YG08cf.v:313 abudget_room_cf). *)
 Lemma lib_room_fr_of_wf : forall (cp : CfParams) U pp cc bb s, @WfP_cf cp U pp cc bb s -> qloose s ->
   @cf_hull_ok cp s -> @LIBROOM_fr cp s.
 Proof.
@@ -76,7 +77,7 @@ Variable NP : astate -> Prop.
 Variable NS : astate -> Z.
 Variable NRUN : Z.
 Variable XNMAX : Z.
-(* route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
+(* route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
    contract at R (fr_lib_contract_cf_xR) gives the continuation only R W W' and its journal is ajournal_xR at R; the
    cf instance takes R := wle' tfibsegs RZ_cf (B/YD1pcf.v). The three laws in the route-R crew's order and names. *)
 Variable R : world tfibsegs -> world tfibsegs -> Prop.
@@ -154,7 +155,7 @@ Variables RLO RHI : Z.
 (* the meter's room for the call (the interface's pre `mo_ok MT S (XM_LIB n)`), from what the driver knows at every
    call: the live bytes leave the call's room (fr_live_pre), the non-primary room NP, the run count under its bound
    NRUN, the allocator's state invariant and qtight, for an input of less than 2 ^ 26 bytes.  The instance's meter is
-   KF-COUNT's MT_sec (a Theorem Labs lane's lib/B/ReplyKfMeterB.v) with NS := a Theorem Labs lane's nsec_cf; its witness is
+   a Theorem Labs lane's MT_sec (a Theorem Labs lane's lib/B/ReplyKfMeterB.v) with NS := a Theorem Labs lane's nsec_cf; its witness is
    lib/B/YD1w_cf_wit.v mt_pre_wit_B_sec (a Theorem Labs lane), under `NRUN + XM_LIB n <= KMAX` for every input length.  At
    ameter_triv it is `fun _ _ _ _ _ _ _ _ => I`. *)
 Hypothesis MT_PRE : forall S n, Wf_cf (as_universe B) S -> qtight S -> blocks_bytes S <= DRV_LIVE -> NP S -> NS S + XNMAX <= NRUN ->

@@ -1,15 +1,15 @@
 (* fuzz_preset, the crt102 walk: THE ELABORATION CHECK of its statements (the family lead's rule, 2026-10-29:
    a class-implicit FPState can resolve to the wrong one and the statement still type-checks and proves).
 
-   YK11.FPState is a Class (YK11.v:15). So any glue predicate that depends on the Section's `fx` takes it as an
-   implicit instance argument, and an application that omits `(fx := ..)` while a second FPState (`fxk`) is bound is
-   resolved by instance search, which can pick `fxk`. This file prints, with implicit arguments shown:
+   YK11.FPState is a Class (common/Reusable/YK11.v). So any glue predicate that depends on the Section's `fx` takes it
+   as an implicit instance argument, and an application that omits `(fx := ..)` while a second FPState (`fxk`) is bound
+   is resolved by instance search, which can pick `fxk`. This file prints, with implicit arguments shown:
    (1) the argument list of every glue predicate, so the reader sees WHICH depend on an FPState at all;
    (2) the elaborated statement of each landed slice's top lemma, so the reader sees what `fx` resolved to.
    It proves nothing and is read from the build log. Built through pins102 like every lane file.
 
-   Inputs of record: as Crt102Glue.v's header (contract texts fab331f29a65, PresetReqAt 379c33e9e482,
-   engine 459129c18903, listing v3 74dcda1eda12, route pins102). *)
+   Inputs of record: as Crt102Glue.v's header (contract texts, PresetReqAt 379c33e9e482,
+   engine, listing v3, route pins102). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Crt102Glue Crt102Entry Crt102Arms Crt102Kit.
 

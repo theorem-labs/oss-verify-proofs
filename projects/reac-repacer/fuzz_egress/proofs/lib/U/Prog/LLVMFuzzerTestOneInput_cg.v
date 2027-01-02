@@ -1,14 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
-(* Modified by Theorem Labs: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/fd_glue_cg.v at
-   25e3d17bdb5059606131377a3722d585415ab5d6; g_run_cf, g_malloc_cf and g_free_cf at this unit's module path (over
+(* Modified by Theorem Labs: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/fd_glue_cg.v;
+   g_run_cf, g_malloc_cf and g_free_cf at this unit's module path (over
    lib/U/Prog/LLVMFuzzerTestOneInput_gl.v's g_pre and g_above), and g_crs_cf, g_cm_cf and g_ci_cf that file's g_crt_cf
    at this program's three K-style callees, the cf twins of lib/U/Prog/LLVMFuzzerTestOneInput_gl.v's g_crs, g_cm and
    g_ci. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: AgreeLift and 10 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 (* The cut-free (SRcf) walk of fuzz_egress's LLVMFuzzerTestOneInput on the UBSan image, against
    lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v's LLVMFuzzerTestOneInput_sr_contract_cf: LLVMFuzzerTestOneInput_holds_of_cf,
-   as reac-repacer/fuzz_uci's lib/U/Prog/LLVMFuzzerTestOneInput_cg.v (at bc49657c087a) is to its U walk. Section M is
+   as reac-repacer/fuzz_uci's lib/U/Prog/LLVMFuzzerTestOneInput_cg.v is to its U walk. Section M is
    lib/U/Prog/LLVMFuzzerTestOneInput.v's with SR replaced by SRcf (SRcf_bind / SRcf_ret, llvm_run_norm_cf): malloc at
    the agree room (malloc_contract_ag, room_ag), free at free_contract_cf, the three K-style callees at their cf
    contracts (check_restamp_ccf.v, check_mute_ccf.v, check_inject_ccf.v: cr_room_cf / cm_room_cf / ci_room_cf), the
@@ -21,18 +23,19 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import memset_c memcpy_c check_gate_c
   check_restamp_c check_mute_c check_inject_c LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr
   LLVMFuzzerTestOneInput_evt LLVMFuzzerTestOneInput_gl.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import LLVMFuzzerTestOneInput_cfb
   check_restamp_ccf check_mute_ccf check_inject_ccf LLVMFuzzerTestOneInput_early_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require LLVMFuzzerTestOneInput.

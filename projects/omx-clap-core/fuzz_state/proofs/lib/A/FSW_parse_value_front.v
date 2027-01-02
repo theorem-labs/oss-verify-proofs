@@ -7,6 +7,8 @@
    build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg10.v, with its module paths and module names changed; 2634 of its 2686 lines of code are new or changed and 608 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_parse_value.v; 249 of its 299 lines of code are new or changed and 2636 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; lia is not tried on goals of three forms that it never proves here. *)
 (* parse_value 0x82f9c on fs.asan: the FRONT of the walk, the entry -> the arm entry (0x831b0 for a string, 0x831a0 for
    an object): pv_seg0, pv_sm, pv_seg1, pv_loop, pv_disp of FSH_parse_value.v composed, with the entry data carried to
    the resume memory by FSH_parse_value.pv_front_keep / pv_front_keep_blk. Kept apart from FSH_parse_value.v because it
@@ -53,6 +55,10 @@ Hypothesis SMP : stack_malloc_progressP B.
 (* the image facts (FSH_Rt.v, the reader statements' Section hypothesis; FSImgFacts.fs_img_facts_TfibB for TfibB) *)
 Hypothesis IMG : fs_img_facts tfibsegs B.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- val_mem _ _ _ _ _ => fail | |- ARU _ _ _ _ _ _ _ _ => fail | |- Forall _ _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* parse_value's entry 0x82f9c -> the arm entry (0x831b0 for byte 34, 0x831a0 for byte 123): the prologue, the
    class-0 grant, the frame header, the white-space loop over ws and the dispatch. *)
 Lemma pv_front : forall k ly S U (W : world tfibsegs) regs mem md ch q ot v text len p (tb : list byte) tcap

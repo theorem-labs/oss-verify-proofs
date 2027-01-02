@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names and addresses changed; 1348 of its 1450 lines of code are new or changed and 1100 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/A1.v; 179 of its 338 lines of code are new or changed and 1291 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/A1Fs.v -- NARROWED footprint (_Fs) forms of the prologue runs of Seg/A1F.v (0x80edc-0x80f50 of
    LLVMFuzzerTestOneInput, fuzz_ctrl image A, libreac v1.9.0), each with a proved PIN that re-derives a Theorem Labs lane's
    _F lemma from it, and the one composite run the stage glue lib/A/ACtlG/A1.v lifts.  Written by a Theorem Labs
@@ -12,16 +14,16 @@
    glue owner in its own new file, with a proved pin back to a Theorem Labs lane's lemma; relayed by a Theorem Labs lane, 2026-10-29).
    rule 24: no function proved (segment runs of a walk).
 
-   WHY NARROWED (measured on the glue base 46eb24cd4b3)
-   - a1_store_evt_F (A1F.v:68) states `stk rsegs mem (S - 1048576) S` and `rng RNG (S - 1048576) 1048576`: the
+   WHY NARROWED (measured on the glue base)
+   - a1_store_evt_F (A1F.v:69) states `stk rsegs mem (S - 1048576) S` and `rng RNG (S - 1048576) 1048576`: the
      source's slot stack window of 1 MiB.  The walk's journal gives presence and visibility only for the LLVMF
      window [c_sp - LLVMF_STK, c_sp), LLVMF_STK = 32768 (A/ACfn.v:25, YCbq.v ajournal), and the run writes only
      [S - 416, S).  a1_store_evt_Fs takes the window's low end lo as a binder (0 <= lo, lo + 416 <= S) and the
      footprint of the 14 stores, rng (S - 416) 416.  Its script is A1F.v's, unchanged.
-   - a1_tail_evt_F (A1F.v:148) states `S < APPMEM_END`; the core's pre gives only S <= APPMEM_END (afn_pre's
+   - a1_tail_evt_F (A1F.v:149) states `S < APPMEM_END`; the core's pre gives only S <= APPMEM_END (afn_pre's
      astk_ok, sp0 <= ly_stk_hi <= kHighMemEnd = APPMEM_END; a Theorem Labs lane's ruling, batch 4: PREFC / FRAC / FRAHC
      state c_sp <= APPMEM_END).  a1_tail_evt_Fs takes S <= APPMEM_END; its script is A1F.v's, unchanged.
-   - a1_req_evt_pre_F (A1F.v:255) is ONE jal and carries the source run's whole premise list (TLS cells, fake-stack
+   - a1_req_evt_pre_F (A1F.v:256) is ONE jal and carries the source run's whole premise list (TLS cells, fake-stack
      place, ...), none of which the jal reads.  a1_jal_Fs states the jal alone, for any sp and a0.
    PINS: a1_store_evt_F_of_Fs, a1_tail_evt_F_of_Fs, a1_req_evt_pre_F_of_Fs state A1F's three lemmas; the
    *_verbatim checks below assert by constr_eq that each pin's type IS the A1F lemma's type, term for term.
@@ -36,8 +38,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -45,7 +47,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_stack_malloc_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Sm6.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec Require StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_fs Tac_fsfree.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import A1.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require A1F.
@@ -61,7 +63,7 @@ Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Section S.
 Context {fx : FPState}.
 
-(* A1F.v:51-63's stw, verbatim (an Ltac of A1F's Section S, which does not survive its End): one `sd` of the
+(* A1F.v:52-64's stw, verbatim (an Ltac of A1F's Section S, which does not survive its End): one `sd` of the
    prologue, whose store is inside the 416-byte window the carried wr_at covers. *)
 Ltac stw addr :=
   let HS := fresh "HS" in
@@ -78,7 +80,7 @@ Ltac stw addr :=
   end.
 
 (* ---- a1_store_evt (A1.v:97), narrowed: the slot window [lo, S) instead of [S - 1048576, S), the footprint of the
-   14 stores [S - 416, S) instead of the whole window, S <= APPMEM_END.  Script: A1F.v:91-142, with its stw. ---- *)
+   14 stores [S - 416, S) instead of the whole window, S <= APPMEM_END.  Script: A1F.v:92-143, with its stw. ---- *)
 Lemma a1_store_evt_Fs :
   forall (RNG : ExecF.footprint)
          (ra0 gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -88,7 +90,7 @@ Lemma a1_store_evt_Fs :
   ExecF.rng RNG (S - 416) 416 ->
   ExecF.evtF rsegs RNG
     (fun ms => exists mem',
-       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                           s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                fp_regs (Z_to_bv 64 0x80f18) fp_csr None mem' (seg_rom rsegs) /\
        munch [(S - 416, S)] mem mem' /\ wmono rsegs mem mem' /\
@@ -96,7 +98,7 @@ Lemma a1_store_evt_Fs :
        bytes_at rsegs mem' (S - 104)
          (le8 s11 ++ le8 s10 ++ le8 s9 ++ le8 s8 ++ le8 s7 ++ le8 s6 ++ le8 s5 ++ le8 s4 ++ le8 s3 ++ le8 s2 ++
           le8 s1 ++ le8 s0 ++ le8 ra0))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80edc) fp_csr None mem (seg_rom rsegs)).
 Proof.
@@ -105,7 +107,7 @@ Proof.
   unfold APPMEM_END in HS2.
   assert (HW : wr_at rsegs mem (S - 416) 416).
   { destruct HST as (H0 & H1 & H). split; [lia|]. split; [lia|]. intros i Hi. exact (proj1 (H (S - 416 + i) ltac:(lia))). }
-  unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR.
+  unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR.
   step.
   stw (S - 416).
   stw (S - 8).
@@ -156,7 +158,7 @@ Proof.
   ba_one.
 Qed.
 
-(* ---- a1_tail_evt (A1.v:197), narrowed: S <= APPMEM_END instead of S < APPMEM_END.  Script: A1F.v:169-190. ---- *)
+(* ---- a1_tail_evt (A1.v:197), narrowed: S <= APPMEM_END instead of S < APPMEM_END.  Script: A1F.v:170-191. ---- *)
 Lemma a1_tail_evt_Fs :
   forall (RNG : ExecF.footprint)
          (ra0 gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
@@ -170,11 +172,11 @@ Lemma a1_tail_evt_Fs :
   ExecF.rng RNG UAR 4 -> ExecF.rng RNG CELL_K 8 ->
   ExecF.evtF rsegs RNG
     (fun ms => exists a1' a2',
-       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 A) gp tp t0 t1 t2 (Z_to_bv 64 S) (Z_to_bv 64 A)
+       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 A) gp tp t0 t1 t2 (Z_to_bv 64 S) (Z_to_bv 64 A)
                           (Z_to_bv 64 3136) a1' a2' a3 a4 a5 a6 a7
                           s2 s3 s4 s5 s6 a0 a1 s9 (Z_to_bv 64 ASAN_K) s11 t3 t4 t5 t6)
                fp_regs (Z_to_bv 64 0x80f50) fp_csr None mem (seg_rom rsegs))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80f18) fp_csr None mem (seg_rom rsegs)).
 Proof.
@@ -187,10 +189,10 @@ Proof.
   pose proof (rd8 mem _ _ HK ltac:(apply length_le8)) as RK.
   unfold GOT_UAR, GOT_CELL_K, UAR, CELL_K in RG1, RG2, RU, RK.
   unfold GOT_UAR, GOT_CELL_K, UAR, CELL_K in RG1a, RG2a, RUa, RKa.
-  unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR.
+  unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR.
   step. step.
   replace (S - 416 + 416) with S by lia.
-  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit (S - 416)) by lia.
+  rewrite (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit (S - 416)) by lia.
   rewrite (land_align32 (S - 416)) by lia.
   rewrite <- HA.
   step. step. step. step. step. step. step. step. step.
@@ -200,22 +202,22 @@ Proof.
   apply ExecF.evtF_done. eexists. eexists. reflexivity.
 Qed.
 
-(* ---- the jal at 0x80f50 (A1F.v:255-296's one step), for any sp and a0: it reads no memory. ---- *)
+(* ---- the jal at 0x80f50 (A1F.v:256-297's one step), for any sp and a0: it reads no memory. ---- *)
 Lemma a1_jal_Fs :
   forall (RNG : ExecF.footprint)
          (ra0 sp gp tp0 t0 t1 t2 s0v s1v a0v a1v a2v a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7v s8v s9 s10v s11 t3 t4 t5 t6 : word)
          (mem : word -> option byte),
   ExecF.evtF rsegs RNG
-    (fun ms => ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR (Z_to_bv 64 0x80f54) sp gp tp0 t0 t1 t2 s0v s1v a0v
+    (fun ms => ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR (Z_to_bv 64 0x80f54) sp gp tp0 t0 t1 t2 s0v s1v a0v
                           a1v a2v a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7v s8v s9 s10v s11 t3 t4 t5 t6)
                  fp_regs (Z_to_bv 64 ASAN_STACK_MALLOC_6) fp_csr None mem (seg_rom rsegs))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 sp gp tp0 t0 t1 t2 s0v s1v a0v a1v a2v a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 sp gp tp0 t0 t1 t2 s0v s1v a0v a1v a2v a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7v s8v s9 s10v s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80f50) fp_csr None mem (seg_rom rsegs)).
 Proof.
   intros RNG ra0 sp gp tp0 t0 t1 t2 s0v s1v a0v a1v a2v a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7v s8v s9 s10v s11 t3 t4 t5 t6
     mem.
-  unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR.
+  unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR.
   step.
   apply ExecF.evtF_done. reflexivity.
 Qed.
@@ -236,7 +238,7 @@ Lemma a1_pro_Fs :
   ExecF.rng RNG UAR 4 -> ExecF.rng RNG CELL_K 8 ->
   ExecF.evtF rsegs RNG
     (fun ms => exists mem' a1' a2',
-       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR (Z_to_bv 64 0x80f54) (Z_to_bv 64 ((S - 416) / 32 * 32)) gp tp t0 t1 t2 (Z_to_bv 64 S)
+       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR (Z_to_bv 64 0x80f54) (Z_to_bv 64 ((S - 416) / 32 * 32)) gp tp t0 t1 t2 (Z_to_bv 64 S)
                           (Z_to_bv 64 ((S - 416) / 32 * 32)) (Z_to_bv 64 3136) a1' a2' a3 a4 a5 a6 a7
                           s2 s3 s4 s5 s6 a0 a1 s9 (Z_to_bv 64 ASAN_K) s11 t3 t4 t5 t6)
                fp_regs (Z_to_bv 64 ASAN_STACK_MALLOC_6) fp_csr None mem' (seg_rom rsegs) /\
@@ -245,7 +247,7 @@ Lemma a1_pro_Fs :
        bytes_at rsegs mem' (S - 104)
          (le8 s11 ++ le8 s10 ++ le8 s9 ++ le8 s8 ++ le8 s7 ++ le8 s6 ++ le8 s5 ++ le8 s4 ++ le8 s3 ++ le8 s2 ++
           le8 s1 ++ le8 s0 ++ le8 ra0))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80edc) fp_csr None mem (seg_rom rsegs)).
 Proof.
@@ -295,7 +297,7 @@ Lemma a1_store_evt_F_of_Fs :
   ExecF.rng RNG (S - 1048576) 1048576 ->
   ExecF.evtF rsegs RNG
     (fun ms => exists mem',
-       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                           s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
                fp_regs (Z_to_bv 64 0x80f18) fp_csr None mem' (seg_rom rsegs) /\
        munch [(S - 416, S)] mem mem' /\ wmono rsegs mem mem' /\
@@ -303,7 +305,7 @@ Lemma a1_store_evt_F_of_Fs :
        bytes_at rsegs mem' (S - 104)
          (le8 s11 ++ le8 s10 ++ le8 s9 ++ le8 s8 ++ le8 s7 ++ le8 s6 ++ le8 s5 ++ le8 s4 ++ le8 s3 ++ le8 s2 ++
           le8 s1 ++ le8 s0 ++ le8 ra0))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 S) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80edc) fp_csr None mem (seg_rom rsegs)).
 Proof.
@@ -327,11 +329,11 @@ Lemma a1_tail_evt_F_of_Fs :
   ExecF.rng RNG UAR 4 -> ExecF.rng RNG CELL_K 8 ->
   ExecF.evtF rsegs RNG
     (fun ms => exists a1' a2',
-       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 A) gp tp t0 t1 t2 (Z_to_bv 64 S) (Z_to_bv 64 A)
+       ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 A) gp tp t0 t1 t2 (Z_to_bv 64 S) (Z_to_bv 64 A)
                           (Z_to_bv 64 3136) a1' a2' a3 a4 a5 a6 a7
                           s2 s3 s4 s5 s6 a0 a1 s9 (Z_to_bv 64 ASAN_K) s11 t3 t4 t5 t6)
                fp_regs (Z_to_bv 64 0x80f50) fp_csr None mem (seg_rom rsegs))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 (S - 416)) gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80f18) fp_csr None mem (seg_rom rsegs)).
 Proof.
@@ -369,10 +371,10 @@ Lemma a1_req_evt_pre_F_of_Fs :
                  (bv_unsigned T + 48, bv_unsigned T + 64);
                  (bv_unsigned DB + 24, bv_unsigned DB + 32)] (A - ASAN_STACK_MALLOC_K) ASAN_STACK_MALLOC_K ->
   ExecF.evtF rsegs RNG
-    (fun ms => ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR (Z_to_bv 64 0x80f54) (Z_to_bv 64 A) gp tp0 t0 t1 t2 s0v s1v (Z_to_bv 64 3136)
+    (fun ms => ms = MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR (Z_to_bv 64 0x80f54) (Z_to_bv 64 A) gp tp0 t0 t1 t2 s0v s1v (Z_to_bv 64 3136)
                           a1v a2v a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7v s8v s9 s10v s11 t3 t4 t5 t6)
                  fp_regs (Z_to_bv 64 ASAN_STACK_MALLOC_6) fp_csr None mem (seg_rom rsegs))
-    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 A) gp tp0 t0 t1 t2 s0v s1v (Z_to_bv 64 3136) a1v a2v a3 a4 a5 a6 a7
+    (MS (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.mkR ra0 (Z_to_bv 64 A) gp tp0 t0 t1 t2 s0v s1v (Z_to_bv 64 3136) a1v a2v a3 a4 a5 a6 a7
                    s2 s3 s4 s5 s6 s7v s8v s9 s10v s11 t3 t4 t5 t6)
         fp_regs (Z_to_bv 64 0x80f50) fp_csr None mem (seg_rom rsegs)).
 Proof.

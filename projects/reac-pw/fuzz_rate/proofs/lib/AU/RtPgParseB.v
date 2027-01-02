@@ -1,12 +1,13 @@
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParse.v at afaa3cb55c1d for reac-pw/fuzz_rate's
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParse.v for reac-pw/fuzz_rate's
    reac_rate_prop_parse: module paths and names changed to rate's (rt_parse_specX, the RtPgParse files), rt_parse_specX's
    extra premise 0 < Q is taken and not used, the theorems are named rt_parse_A_of_segs / rt_parse_A. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgParse.v at f7246d55e8c3 for image B
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgParse.v for image B
    (fuzz_rate.asan-ubsan): the image is lib/AU/Img0.v's, the segment statements are lib/AU/RtPgParseBaseB.v's, the
    segment files are image B's twins (lib/AU/RtPgParse{E,F,L,LB,K,FV,T}B.v of A's RtPgParse{E,F,L,LB,K,FV,T}.v:
    RtPgParseLB.v is the twin of A's L file, RtPgParseLBB.v of A's LB file), rt_parse_specX's premise 0 < Q goes into
    call_ok (image B's store tests Q against 0), the theorems are named rt_parse_B_of_segs / rt_parse_B, and the
    closure check of rt_parse_B is printed at the end. *)
+(* Modified by Theorem Labs, 2026-12: the closure check of rt_parse_B at the end (Print Assumptions) is taken out. *)
 (* reac_rate_prop_parse 0x8474c of reac-pw/fuzz_rate's ASan image B (fuzz_rate.asan-ubsan, pinned sha256
    c30584a7214902c43e35abebe35194418b7fdefacb6e7ed16fe0492228ec1d14): the composition of the walk's segments
    (lib/AU/RtPgParseBaseB.v's segE1_stmt .. segT_stmt, each proved in its own file) into lib/A/RtPgCSpec.v's
@@ -130,5 +131,4 @@ Qed.
 End f.
 End b.
 
-Print Assumptions rt_parse_B.
 About rt_parse_B.

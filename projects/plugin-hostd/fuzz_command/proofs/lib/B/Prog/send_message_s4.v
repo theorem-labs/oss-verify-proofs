@@ -1,17 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/send_message_s4.v (the ASan walk,
-   a working branch 4f5a539710b, re-fitted d0af25245f3) to the ASan+UBSan build fuzz_command.asan-ubsan
+   a working branch, re-fitted) to the ASan+UBSan build fuzz_command.asan-ubsan
    (lib/B): B's program points (the same offsets from the entry 0x86bf8) and statements; the record facts and the
    call rules from a Theorem Labs lane's kit (lib/B/Prog/CmdRecRo.v, CmdRecImg.v, PaFx.v); a Theorem Labs lane's statement passes 4, 4b and 5
-   (a working branch f490061c104): verbs_receive's post is apost_baseF, so its call is PaFx.v's cl_callS_pgF and the rest
+   (a working branch): verbs_receive's post is apost_baseF, so its call is PaFx.v's cl_callS_pgF and the rest
    of the walk runs at the FP state it returns; no astack_pres. *)
 (* Modified by Theorem Labs, 2026-10: segment s4 of send_message's walk on plugin-hostd/fuzz_command's ASan+UBSan
    image (0x86d58 `mv a0,s5; jal verbs_receive` up to the return 0x86d60), ported from
-   proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v at c8557374ad2e — the program-call step of
+   proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v — the program-call step of
    cgif_close (A/ACh1.v:321-405: cl_callS over a callee's contract, the callee's premises discharged at the call
    state, the next point's statement discharged from the call's post) over fuzz_command's listing and
    send_message's segment interface (lib/B/Prog/send_message_k.v, send_message_l.v). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,16 +23,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaJournal CmdPaLib PaLibG PaLibH PaSB PaDenot PaLibF PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YE00 YI00 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
@@ -193,7 +195,7 @@ Hypothesis VR : forall fx0 : YK11.FPState, @tverbs_receive_spec fx0 rc SK PI B M
 (* the read-only range facts arodata_ok_journalP asks *)
 Hypothesis RELRO_IMG : forall a, RLO <= a < RHI -> in_img SEGS a.
 Context {RO : ro_below_ofl SEGS RLO RHI}.
-(* the per-binary record (RULING-STMT.md §1 HB) and the image facts (CmdRecBase.v cmd_img_facts), which a Theorem Labs lane's
+(* the per-binary record (a working note, not in this delivery, §1 HB) and the image facts (CmdRecBase.v cmd_img_facts), which a Theorem Labs lane's
    read-only law cmd_ro_ok_of_aro (CmdRecRo.v) takes *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis IMG : cmd_img_facts SEGS B.
@@ -206,7 +208,7 @@ Hypothesis G_SPILL_PROG : forall a, A_REC_SPILL <= a < A_REC_SPILL + SC_SIZE -> 
 Hypothesis G_QUITTING_PROG : forall a, A_G_QUITTING <= a < A_G_QUITTING + 4 -> Exists (in_zr a) (as_prog_static B).
 Hypothesis CMD_PG_NOT_RO : forall a, inFP cmd_PG a -> ~ in_roP SEGS RLO RHI a.
 
-(* P4 is a segment of a closed section: it holds at the FP state fx1 verbs_receive returns (PASS4-REFIT.md A.5) *)
+(* P4 is a segment of a closed section: it holds at the FP state fx1 verbs_receive returns (a working note, not in this delivery, A.5) *)
 Theorem sm_s4 : (forall fx0 : YK11.FPState, SM_P4_stmt (fx := fx0) B MT) -> SM_P3_stmt B MT.
 Proof.
 intros P4 ly S W regs mem md ch src n D R O rest lyc Sc Wc regs1 memc mdc k fpos res O1

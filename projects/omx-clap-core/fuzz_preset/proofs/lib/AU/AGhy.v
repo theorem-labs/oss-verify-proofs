@@ -2,14 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: REGENERATED (not relocated) from proofs/cgif/cgif_file_fuzzer/lib/AGhy.v
-   (cold/c-asan-realloc-primary 63b73430c18, file sha256 378d6b206c74) for omx-clap-core/fuzz_preset's asan-ubsan
+   (file sha256 378d6b206c74) for omx-clap-core/fuzz_preset's asan-ubsan
    image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53), method
-   h-mani-a8's agreloc-method.md section 3.  No numeral of the cgif seed is carried
+   a Theorem Labs lane's agreloc-method.md section 3.  No numeral of the cgif seed is carried
    over: A_Allocate and the two constant call-site arguments are the generated names of AU/FCimgB.v, and the
    start-up cells TAIL0G are derived from this unit's OWN seed (Reusable/YFhy.v REG0), so they follow that file's
    image.  B deviates from the note in one point: REGS_G's a5 is kept as the generic can_fill atom [SOff 15 0]
    (fact (15%nat, mkAF 0 1 0)), as in the cgif seed, because AGhz / AGi0 / AGi2 / AGi4 and AllocG's contract are
    generic in cf; FCimgB.ALLOC_CF_MALLOC = 1 is the value of the malloc call site only, an instantiation. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The seeds of the frame-generic walk of Allocator::Allocate (the AG* files, generalized from YFhy-YFjg).
 
    The walk starts at Allocate's first instruction (A_Allocate) with the caller's frame abstract.  Over the
@@ -66,7 +67,7 @@ SOff 18 0; SOff 19 0; SOff 20 0; SOff 21 0; SOff 22 0; SOff 23 0; SOff 24 0; SOf
 SOff 28 0; SOff 29 0; SOff 30 0; SOff 31 0].
 (* The start-up cells, derived from this unit's own seed: YFhy.REG0 without its stack region, with the two
    allocator-instance regions (the atom8 at TFIB_INST + 0x20 and the lits8 at TFIB_INST + 0xe20, entries 8 and 9
-   of [tl YFhy.REG0]) re-based on the instance atom aINST.  This is the transformation c-asan applied to cgif's
+   of [tl YFhy.REG0]) re-based on the instance atom aINST.  This is the transformation a Theorem Labs lane applied to cgif's
    YFhy.REG0 by hand; written this way it carries no image numeral of its own. *)
 Definition rebase_inst (r : YP09.region) : YP09.region :=
 YP09.mkRegion (Some aINST) (YP09.r_lo r - TFIB_INST) (YP09.r_hi r - TFIB_INST) (YP09.r_wlo r) (YP09.r_whi r)

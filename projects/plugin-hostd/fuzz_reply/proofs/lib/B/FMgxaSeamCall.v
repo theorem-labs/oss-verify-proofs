@@ -1,11 +1,11 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCall.v (a working branch 3e35620c52e); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamCall.table); names: record RT_IImgA -> . *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCall.v (a working branch); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamCall.table); names: record RT_IImgA -> . *)
 (* The GXA side of the seam, packaged: the three ASan interceptor call contracts the released
    theorem leaves open, the readiness predicates its guard asks for, and musl vfprintf's walk at
    fm.asan instantiated on them.
 
    RT_gxa_inst.v leaves exactly three hypotheses (its header): memcpy_stack_contract at
    __wrap_memcpy 0x51a64, memset_stack_contract at __wrap_memset 0x51a60, strnlen_stack_contract at
-   __wrap_strnlen 0x412cc.  h-rw-ide-4 supplies the first two (lib/A/FMgxa_mem.v, relocating
+   __wrap_strnlen 0x412cc.  A Theorem Labs lane supplies the first two (lib/A/FMgxa_mem.v, relocating
    c-asan-rt-stateio-n's I_memcpyw*.v / I_memsetw.v) and RtPrintf.GxStrn the third.  Each is stated
    over a `*_ready` predicate that says when the interceptor may be called; the released design
    pushes that readiness to the caller (G_vsnprintf.v's vsnprintf_ready does the same one layer up),

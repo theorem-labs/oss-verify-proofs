@@ -6,6 +6,8 @@
    libreac/fuzz_identity's ASan build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths and module names changed; 987 of its 1030 lines of code are new or changed and 1037 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/A/Prog/m_rx_seg_head.v, with its module paths, module names and numbers changed; 492 of its 579 lines of code are new or changed and 943 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_session_close_seg_head: Lemma close_head : close_head_stmt (lib/B/Prog/diginet_session_close_segs.v), the
    head piece of image B's walk of diginet_session_close (fuzz_transport.asan-ubsan 0x87648 = transportb_sigma
    TB_diginet_session_close, AF_diginet_session_close = 0x63a8 of lib/B/Prog/DgnTransportBList.v), from the entry to
@@ -61,7 +63,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module FCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
@@ -104,7 +106,7 @@ Ltac clo_rg HS tac :=
   | st_ok_pi ?segsx ?vl ?Ex ?ssx (restrict ?Hh msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       refine (eq_trans (st_ok_pi_restrict_reg Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?segsx ?Ex ?ssx (restrict ?Hh msx) =>
       let e := eval vm_compute in (sr_get (ss_regs ssx) r) in
       refine (eq_trans (st_ok_restrict_reg segsx Hh Ex ssx msx r HS) _); change (sv_denot Ex e = v); tac
   | ?T => idtac "clo_rg: no match for" T; fail
@@ -501,7 +503,7 @@ Ltac clo_region0 HS HR :=
       let r0 := eval vm_compute in (nth 0 (ss_mem ssx) got_regionP) in
       assert (HR : region_ok sg Ex (ms_mem (restrict Hh msx)) r0)
         by (apply (st_ok_pi_region_nth Ex ssx (restrict Hh msx) 0 r0 HS); vm_compute; reflexivity)
-  | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
+  | OSSVerify.Common.Reusable.YP0l.st_ok ?sg ?Ex ?ssx (restrict ?Hh ?msx) =>
       let r0 := eval vm_compute in (nth 0 (ss_mem ssx) got_regionP) in
       assert (HR : region_ok sg Ex (ms_mem (restrict Hh msx)) r0)
         by (apply (st_ok_region_nth Ex ssx (restrict Hh msx) 0 r0 HS); vm_compute; reflexivity)

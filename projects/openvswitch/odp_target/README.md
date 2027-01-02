@@ -11,7 +11,7 @@ odp_flow_from_string / odp_flow_key_to_flow / odp_flow_key_from_flow / odp_flow_
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-- after string -> ODP key -> flow -> ODP key, the regenerated key must fit ODPUTIL_FLOW_KEY_BYTES; violation only printf's and sets exit_code=1, and LLVMFuzzerTestOneInput discards parse_keys()'s return value, so the check never fails the run ([lines 73-77](source/odp_target.c#L73-L77)): prints only; confirmed in the binary.
+- after string -> ODP key -> flow -> ODP key, the regenerated key must fit ODPUTIL_FLOW_KEY_BYTES; violation only printf's and sets exit_code=1, and LLVMFuzzerTestOneInput discards parse_keys()'s return value, so the check never fails the run ([lines 73-77](source/odp_target.c#L73-L77)): prints only; not confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 

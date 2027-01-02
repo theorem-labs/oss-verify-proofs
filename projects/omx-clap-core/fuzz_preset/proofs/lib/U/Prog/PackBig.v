@@ -1,7 +1,10 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 2 other modules in place of removed files with the same code; Reusable.PlaceCap and 4 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO03 PlaceCap.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import AllocPack AllocPackRoom.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackFit PackOwn PackVec.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO03 PlaceCap.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import AllocPack AllocPackRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PackFit.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackOwn PackVec.
 Import ListNotations.
 Local Open Scope Z_scope.
 

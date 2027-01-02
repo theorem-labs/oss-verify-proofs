@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* attr_text (fuzz_link.c:168-172) on image A (fuzz_link.asan 0x86b18, 820 bytes; listing
    (internal path) (internal record, sha256 03340ee12716)): one attribute holding a text, put
    into the reply kernel builds: `nl_attr_put(w, type, s, strlen(s) + !bare)` (netlink.h:283-289, nl_put :225-235,
@@ -38,7 +42,7 @@
    - C1, the 8 bytes of n, [w + 4096, w + 4104): the shadow byte of w + 4096, at s5, loaded at +0x58, +0xd8, +0xec,
      +0x15c, +0x170, +0x1c0, +0x1d4, +0x230 (`lbu`; `bnez` -> errpath_load8 with a0 = w + 4096). No slow path: it
      passes only when s = 0. `range_addressable (ard m) SHADOW_OFF w NW_SIZE` gives s = 0: the 8-byte range holds the
-     last byte of its first granule, where saddr_ok (Reusable/YG0v.v:29) leaves only s = 0. The callees between
+     last byte of its first granule, where saddr_ok (common/Reusable/YG0v.v) leaves only s = 0. The callees between
      the loads leave that byte as it was: checked_memcpy / checked_memset change no byte outside their destination
      (inside w->b) and their window (YG0d.v aintrin_realizes).
    - C2, the 4-byte store of full, [w + 4104, w + 4108): +0x8c, +0x114, +0x198, +0x204 (`lb`; s = 0 passes, else
@@ -58,8 +62,8 @@
      aj_gx_intrin_at for checked_memcpy / checked_memset, aj_gx_strlen_at for the strlen wrapper); +0x268 ret.
    - K = 64 + ESTACK = 4160: the 64-byte frame (no realignment: no `andi sp`), then the deepest callee window,
      ESTACK for checked_memcpy / checked_memset (YG0d.v:325-343 aintrin_realizes) and for wrapper_strlen: link's
-     strlen contract (lib/A/Rt/RtString.v:74-84 `astrlen_realizes`, the libc port of
-     plugin-hostd/fuzz_command's, on the form branch since f961453c8093) takes `PRE ESTACK` and `aread_ok ESTACK`.
+     strlen contract (lib/A/Rt/RtString.v:75-85 `astrlen_realizes`, the libc port of
+     plugin-hostd/fuzz_command's, on the form branch) takes `PRE ESTACK` and `aread_ok ESTACK`.
      The plain K (64: strlen, memcpy and memset counted as using no stack) does not carry over.
    - `anlw_at m w bs`, `nlw_wf bs`: every load and store of n, full and b. nlw_wf's n <= 4096 keeps each room test
      exact (no wrap in n - 4095, n + len, n + 3) and n <= 4096 after each step; full is only ever stored as 1.
@@ -70,7 +74,7 @@
      allows a high-memory string of up to 2 ^ 47 bytes (the kernel comparer's refusal, 2026-10-30).
    - the slack (`exists slack, abytes m (s + |str| + 1) slack /\ (- (s + |str| + 1)) mod 8 <= |slack|`): the plain
      conjunct (AMEND-slot item 1); the strlen contract asks the bytes after the NUL to its 8-byte granule's end to
-     be visible (`atail_vis (x + |str|)`, RtString.v:80, RtDefs.v:54-55: musl's word loop). No shadow
+     be visible (`atail_vis (x + |str|)`, RtString.v:81, RtDefs.v:54-55: musl's word loop). No shadow
      premise on those bytes: the runtime's check covers [s, s + |str| + 1) only, and long_alias's bytes 301..303
      share a granule whose shadow byte is 5.
    - `apart w NW_SIZE s (|str| + 1)`: checked_memcpy's `d + n <= x \/ x + n <= d` (YG0d.v:332), and the stores of
@@ -135,8 +139,8 @@
    literal a right redzone; .str.8 ends 30 bytes before msg_build.codes at 0x210e0), and either makes
    `range_addressable ... 0x210c0 2` true; the hull's shadow bytes are visible ([INFERENCE] the image's shadow is in
    the shadow band AR reads, zshadow_ok YG0n.v:188-191 and as_zero_shadow). amem_range: 0x210c2 < kLowMemEnd; w's
-   frame is app memory (`in_app`, frames_bounds YCbq.v:447-450). Separation: w (fake stack, below alloc_ceiling)
-   and 0x210c0 (image) are below the window [sp - 4160, sp) (`astk_ok`, YCbq.v:330-332), and apart.
+   frame is app memory (`in_app`, frames_bounds YCbq.v:462-465). Separation: w (fake stack, below alloc_ceiling)
+   and 0x210c0 (image) are below the window [sp - 4160, sp) (`astk_ok`, YCbq.v:345-347), and apart.
    The journal: LLVMFuzzerTestOneInput's, `ajournal_gx segs B LA_G 0 [] STK sp0 [sink_token] ly S W0 mem0 md0 own lyc
    Sc W memc mdc k` (link-a/form/WITNESS.md (internal record, sha256 b8aaf8151f7f) section 1), own = [(8, p8); (4, p4)]
    (kernel's and LLVMFuzzerTestOneInput's side frames), frames Sc = own; `ajw` of [w, w + 4112) by `in_frames own`

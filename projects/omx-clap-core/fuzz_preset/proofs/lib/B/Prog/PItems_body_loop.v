@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PItems_entry.v, with its module paths and module names changed; 3268 of its 3420 lines of code are new or changed and 1413 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: segment PI_O_LOOP of parse_items' image-B walk.
    Block: PI_O_LOOP (0x87b70 .. 0x87bb8), the member loop's head: a0 = v, the grow call, the refusal test and
    the frame cache the loop body reads (pi_regs_body). It stops at PI_O_BODY (0x87bbc), which is PItems_body.v's.
@@ -10,7 +11,7 @@
    in another file).
    THE RESULT: pi_loop_holds (section 5), `(forall N, pi_body_spec d CTX0 CW N) -> pi_loop_spec d CTX0 CW`: pi_loop_pre
    fixes the cursor pc inside an existential, so the cut is taken at N := length (rest_atR tb text pc).
-   KIT: the batch kit 240b06ed4fd4 (form (b), POST-IMPLICATION): no rp_* binders; the ledger's most / own (the entry's)
+   KIT: the batch kit (form (b), POST-IMPLICATION): no rp_* binders; the ledger's most / own (the entry's)
    POST-IMPLICATION): no rp_* binders; the ledger's most / own (the entry's) ride in every prh_ledger / pi_cur / pi_post;
    the prefix's travelling facts are PItems_posb.v's pi_posb / pi_live, extended at the grow call by tgrow_specX's per-arm
    live requests and position implication (pil_s_trav), and grow's two live-count premises come from pi_ent's by
@@ -50,6 +51,8 @@
    array / object) and 12 is a WORD (ENOMEM, inside tgrow_specX's post copied verbatim); 2 ^ 46, 2 ^ 47, 2 ^ 54,
    2 ^ 60 (written once as 1152921504606846976, the run's literal) and 2 ^ 64 are DERIVED. No ADDRESS in code: every
    pc is PI_AT PI_O_* at the image-B listing instance (the hex numbers above are comments). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; two commands that only wrote
+   text are taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -82,7 +85,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Import PItems
 (* the batch's travelling facts: memnorm and its runner laws (YSRrMemnorm is override-free), the run position *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YAkMemnorm YSRrMemnorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetRoomPos.
-(* The batch kit (the kit's batch 240b06ed4fd4): the order-list layer (PRH_PjOrder), the granted-prefix and ledger tools (PItems_ledk1),
+(* The batch kit (the kit's batch): the order-list layer (PRH_PjOrder), the granted-prefix and ledger tools (PItems_ledk1),
    granted-prefix and ledger tools (PItems_ledk1), the ordered exit lemmas (PItems_forder) and the capacity frame (PvB_Frees, by path) *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require PRH_PjOrder.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require PItems_ledk1 PItems_forder PvB_Frees.
@@ -1703,7 +1706,8 @@ apply pil_move_granted.
   assert (HlsC : Ledger.lsum Lamc = Ledger.lsum D0 + Ledger.lsum Lam)
     by (rewrite (pil_lsum_perm _ _ HPL); apply pvm_lsum_app).
   rewrite HlsL, HlsC, HLS, Hc2, pil_kblk. pose proof (pil_held_hpeak tr0).
-  destruct (Nat.eqb_spec cap 0) as [E3|E3]; [subst cap; cbn [Ledger.lsum]; lia | cbn [Ledger.lsum]; lia].
+  destruct (Nat.eqb_spec cap 0) as [E3|E3]; [subst cap; cbn [Ledger.lsum]; (clear - E3; lia) | cbn [Ledger.lsum];
+  (clear - H; lia)].
 Qed.
 
 (* ---- arm 4: an array, the kids moved ---- *)
@@ -2253,7 +2257,7 @@ split.
   - rewrite HPK', hpeak_app, Hls. cbn [hpeakR held_ev PjGrammar.held].
     assert (HlsC : Ledger.lsum Lamc = Ledger.lsum D0 + Ledger.lsum Lam)
       by (rewrite (pil_lsum_perm _ _ HPL); apply pvm_lsum_app).
-    rewrite HlsC, HLS, Hc2. pose proof (pil_held_hpeak tr0). lia. }
+    rewrite HlsC, HLS, Hc2. pose proof (pil_held_hpeak tr0). clear - H; lia. }
 split.
 { split; [|split; [|split]].
   - intros a k Hin. rewrite Ho, pil_sblk_true, pil_kblk, pil_yblk in Hin.
@@ -3786,7 +3790,8 @@ pose proof (pil_grow_step B ARx LAWS PIL_HEAD) as STEP. unfold pil_grow_step_stm
 assert (HOUT := STEP ly S d o tb text len p q v e regs0 Lam peak cnt fail ran most own kr lyc Sc Hpc Wc (ms_mem ms)
   (Nat.succ f') n cap acc kids keys Di pc ok0 tr0 D0 Lamc peakc cntc failc ranc af kb yb ly2 S2 Hp2 W2 regs2 mem2 md2
   HPM HCURm HCNT HCONTm HDEP HAP HPERM HFU HEQ
-  (pil_rest_ne tb text p ltac:(lia)) ltac:(lia) HLED HBLK HPOSB HLIVE HBB HOK HLS HROOM HGRANT HCAPN HNCAPSm HFOm HFLE
+  (pil_rest_ne tb text p ltac:((clear - Eplt Hple0 Hlen0; lia))) ltac:((clear - HCNT0 Hcnt64; lia)) HLED HBLK HPOSB
+  HLIVE HBB HOK HLS HROOM HGRANT HCAPN HNCAPSm HFOm HFLE
   HKB HK HKmn
   (pil_kdi _ lyc Sc Hpc Wc (ms_mem ms) (ms_mem ms) _ Lamc peakc cntc failc ranc most own o v kids keys cap Di _ _ ly2 S2
      Hp2 W2 mem2 md2 k1 HARm HLGm Hinc HND HapD HJ1)
@@ -3796,7 +3801,8 @@ assert (HOUT := STEP ly S d o tb text len p q v e regs0 Lam peak cnt fail ran mo
   (pil_kcur _ ly S Hp W mem Lam peak cnt fail ran most own regs0 e q v text len tb d lyc Sc Hpc Wc (ms_mem ms) _ pc Lamc
      peakc cntc failc ranc o kids keys cap Di D0 (spZ regs0 - PI_FRAME) ly2 S2 Hp2 W2 mem2 md2 k1 HL0 HHOME0 Hlen0'
      (Htv Hlen0')
-     Hvw Hspq Hqe ltac:(lia) HARm HCURm HPERM B1 B2 Hinc' HAP eq_refl He0 HJ1 HX ltac:(lia) ltac:(lia))
+     Hvw Hspq Hqe ltac:((clear - Fsp' Hsp4; lia)) HARm HCURm HPERM B1 B2 Hinc' HAP eq_refl He0 HJ1 HX
+     ltac:((clear - Fsp Fsp' A4 HSTKB HSTKG Eslo2; lia)) ltac:((clear - A5 Eshi2; lia)))
   ltac:(rewrite Hfr1; apply Permutation_refl)).
 (* ---- the return site ---- *)
 lazymatch goal with |- context [{| cfg_ms := mkst ?rg ?pcw ?mm _; cfg_model := ?mdx |}] =>
@@ -3810,7 +3816,7 @@ assert (WIN : forall mem3, (forall a, spZ regs + 40 <= a < spZ regs0 + e -> avie
 apply (pil_ret_run fxc d e regs0 q v ly _ Hp W mem md ly2 S2 Hp2 W2 mem2 md2 (k + k1) regs2 _ HJ2).
 - rewrite Rsp2. lia.
 - rewrite Rsp2, Fsp'. lia.
-- rewrite Rsp2, Fsp'. lia.
+- rewrite Rsp2, Fsp'. clear - He16 A1; lia.
 - rewrite Rsp2. exact Fsp'.
 - exact He0.
 - unfold PI_FRAME in *. lia.
@@ -3894,7 +3900,8 @@ apply (pil_ret_run fxc d e regs0 q v ly _ Hp W mem md ly2 S2 Hp2 W2 mem2 md2 (k 
     split.
     { apply (pil_cur_agr (fun a => 0 <= a < 2 ^ 64 /\ ~ (spZ regs2 <= a < spZ regs2 + 40)) regs0 e q v text len tb d
         ly2 S2 Hp2 W2 mem2 md2 mem3 pc Lam' peak' cnt' fail' ran' most own HAR2);
-        first [exact AGR | exact HCUR2 | exact HFlo | exact HFq | lia]. }
+        first [exact AGR | exact HCUR2 | exact HFlo | exact HFq |
+        (clear - Hv4096 C1 Hvl Hspq Fsp' Hsp4 Hqe A5 A6; lia)]. }
     split; [lia|]. split; [exact Hncap2|].
     split.
     { apply (pi_cont_frame (mrestrict (w_H W2) mem2) (mrestrict (w_H W2) mem3) (prh_lin Lam') o v kids' keys' n cap' acc Di
@@ -3921,5 +3928,3 @@ Qed.
 End body.
 
 (* the closures of this file's two top lemmas (no Axiom of the development, no Admitted) *)
-Print Assumptions pi_loop_holds.
-Print Assumptions pil_grow_step.

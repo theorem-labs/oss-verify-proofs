@@ -22,7 +22,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem ExecF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AsanRT ProgBridge AF0m.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorld_Fs ProgWorldVisFrame ProgWorldTlsApart.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds asan_stack_malloc_c RcAsanFP.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_stack_malloc_c A.Prog.RcAsanFP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require C_reac_ctrl_parseW.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YM05 YA0n YG0f YG0n YConstIn.
 Import ListNotations.
@@ -37,7 +37,7 @@ Module AF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AF0m.
 Module PWF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorld_Fs.
 Module PWVF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldVisFrame.
 Module PWTA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgWorldTlsApart.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.
 Module PZ := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.C_reac_ctrl_parseW.

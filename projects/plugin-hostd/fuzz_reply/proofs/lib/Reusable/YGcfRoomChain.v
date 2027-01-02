@@ -1,4 +1,4 @@
-(* THE LONG-INPUT ROOM CHAIN (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (g)2; ROOM round piece #7, ROOM-PIECES.md (sha256 6c9d89de0d5a; internal record)).
+(* THE LONG-INPUT ROOM CHAIN (a working note, not in this delivery (sha256 767baa12f13c; internal record) (g)2; ROOM round piece #7, a working note, not in this delivery (sha256 6c9d89de0d5a; internal record)).
    The room round's allocator rules need, at each allocator call's OWN pre state S: the room invariant
    room_live_cf S and the live counts (rl_sec_ok Lsec S, ccnt24 S <= L24, rl_b24_ok (L24 + 1) S, and the
    per-class lines).  The summed forms failed exactly on long inputs (a relay held array that grows once per begin,
@@ -10,14 +10,14 @@
      - the counts of rest leave one unit of margin under the bounds (the held block may change class as it grows),
    and, at each step, Wf_cf and qtight at its pre state (what the rule's ARcf and its journal carry at each call) and
    the model realloc path with its side conditions, chain_inv proves at EVERY state S k, k <= N: room_live_cf (S k)
-   (by room_live_call_keep, YGcfRoomLive.v:1410, at each step), blocks (S k) = rest ++ [h k] up to order (the
+   (by room_live_call_keep, YGcfRoomLive.v:1411, at each step), blocks (S k) = rest ++ [h k] up to order (the
    allocator's own realloc post YGcfAmx2.amx_realloc_cf gives the block effect), and the counts, so every call's full
    count premise holds.  Each live count differs from rest's by the held block's class membership only: at most + 1.
    Generic in N (chain_inv), with the instance N := 72,687 (chain_inv_long).
    SCOPE: this is a satisfiability witness at the allocator model, not a walk lemma: the model path of each call exists
    inside the cf realloc site's proof (arealloc_realizes_cf), one call at a time, and the room kit's realloc rule does
    not export it.  The chain changes only the held block, as (g)2 states it (the real input also mallocs other blocks
-   between reallocs; their counts are LS's cut bounds, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c)).
+   between reallocs; their counts are LS's cut bounds, a working note, not in this delivery (sha256 767baa12f13c; internal record) (c)).
    The count of the requests satisfying P is bcnt P, the body of W_journal_x.v:625's acnt over the blocks. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Permutation.
@@ -158,7 +158,7 @@ Corollary chain_bcnt : forall k P, (k <= N)%nat -> (bcnt P (blocks (S k)) <= bcn
 Proof. intros k P Hk. destruct (chain_inv k Hk) as [_ HP]. exact (bcnt_shape P _ _ _ HP). Qed.
 End chain.
 
-(* THE INSTANCE: N := 72,687 replace-reallocs (the long acceptance input, ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (g)) *)
+(* THE INSTANCE: N := 72,687 replace-reallocs (the long acceptance input, a working note, not in this delivery (sha256 767baa12f13c; internal record) (g)) *)
 Definition N_LONG : nat := 72687%nat.
 
 Corollary chain_inv_long : forall {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} B Lsec L24 S h rest,

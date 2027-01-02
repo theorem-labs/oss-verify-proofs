@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/ATxLine.v, with its module paths and module names changed; 1231 of its 1334 lines of code are new or changed and 921 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; three commands that only wrote text are taken out. *)
 (* RULE 24: proves function tx_string (image A').
    fuzz_preset IMAGE A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the walk of
    tx_string (fuzz_preset.c :408-430; 216 instructions from slot 3909 of lib/A/Listing_prog.v, A' 0x852f4) against the
@@ -93,6 +95,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image A': tx_string's entry, its seams (DERIVED; see the header) ---- *)
 Definition TS_PC_A : Z := 4 * Z.of_nat (A_prog_slot AS_tx_string).
 Definition TS_A2_OFF_A : Z := 92.    (* 0x85350: lw a2, 0(a2), the use-after-return flag *)
@@ -1572,11 +1576,8 @@ End inst.
 (* the audit: the axioms of the walk modulo the loop step, of the function theorem (their Section hypotheses are
    their arguments, each MARKED above with its A' witness or its discharge in tx_string_A_inst) and of the instance
    lemma (its one premise, the callee text TXPUT_I, is its argument) *)
-Print Assumptions tx_string_A_of_step.
 About tx_string_A_of_step.
-Print Assumptions tx_string_A_holds.
 About tx_string_A_holds.
-Print Assumptions tx_string_A_inst.
 About tx_string_A_inst.
 (* the Print implicit check: the function theorem and the instance lemma, every implicit argument shown (image A'
    names only: PI_prog_A / A_prog_listing / prh_img_A) *)

@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for libreac/fuzz_grant image B (asan-ubsan, sha256 fde52226dc48) by the start-up tool set *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Read from: fuzz_grant.asan-ubsan (libreac/fuzz_grant asan-ubsan) sha256 fde52226dc48de254681156061de9263409c123ca0a0d6c5010ded4e17f602df *)
 From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
-From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c. From OSSVerify.Proofs.libreac.fuzz_grant.lib.B Require Import YK09 YA01 YA0c.
+From OSSVerify.Proofs.libreac.fuzz_grant.lib.Reusable Require Import YK0c. From OSSVerify.Proofs.libreac.fuzz_grant.lib Require Import Reusable.YK09 B.YA01 B.YA0c.
 Import ListNotations. Import AX2. Import APC. Import APG.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

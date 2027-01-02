@@ -23,6 +23,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require Import diginet_
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import ExecF StepF.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import diginet_frame_parse_segs.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
 
 (* The code fr_code b, from the outcomes of the tests on the length, the EtherType and numbytes in the context. *)
@@ -92,6 +93,8 @@ Proof.
   rewrite Z.lor_comm, lor_shiftl8_add by lia. lia.
 Qed.
 
+(* from here on: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem fp_head_holds : fp_head_stmt.
 Proof.
   unfold fp_head_stmt.

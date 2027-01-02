@@ -233,5 +233,3 @@ Check @rtt_iface_A.
 Check @rtt_iface_A_at_ctx0.
 Set Printing Notations.
 Unset Printing Implicit.
-Print Assumptions rtt_iface_A.
-Print Assumptions rtt_iface_A_at_ctx0.

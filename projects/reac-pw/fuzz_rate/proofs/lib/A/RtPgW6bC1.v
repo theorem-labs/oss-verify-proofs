@@ -97,6 +97,8 @@ Let LAWS : AR_laws rsegs B := AR_laws_ok rsegs B.
 Hypothesis AMEMCPY : aintrin_realizes rsegs B OCpy W6B_MEMCPY.
 Hypothesis ASTRLEN : astrlen_realizes rsegs B W6B_STRLEN.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem w6b_c1 : w6b_c1_stmt B MT.
 Proof using MTL AMEMCPY ASTRLEN.
 unfold w6b_c1_stmt, w6b_case_stmt.

@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for its five crossing texts
-   (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.16-2.20): each concludes SRr' segs RZ_cf. tput / tindent (fpostWm) and tput_string /
+   (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.16-2.20): each concludes SRr' segs RZ_cf. tput / tindent (fpostWm) and tput_string /
    twrite_value (fpostWFm) are SHARED families, so their posts are the R forms at wle' segs RZ_cf; tpj_write keeps
    fpostFm, which is AFTER-FREE-ONLY and already at wle' (PRH_Base.v).
    The unit owner's ruling C2 (2026-10-31 04:19Z) struck the scratch notice that stood here, by a
@@ -9,7 +9,7 @@
    FMH_Fn.v:101-180), over YCbqG's journal and PRH_Base.v's kit: fpre (YCbqG's afn_pre_x + the read-only view), the
    argument registers, the allocation traces in the image's universe (the writer grows its buffer through
    fuzz_realloc), the alloc.c ledger (prh_ledger), and SRr' segs RZ_cf to the return address. Every conclusion is
-   `srealizes` through SRr' segs RZ_cf (lib/Reusable/YA0nH.v:163, over SRrG :27-30 at wle' :147).
+   `srealizes` through SRr' segs RZ_cf (lib/Reusable/YA0nH.v:164, over SRrG :32-35 at wle' :152).
    IMAGE-PARAMETRIC: the image is the listing class (YC4aP PAImg L); each entry is pa_sigma AS_<fn>; no image constant
    is named here (the addresses in comments are image A's, for the reader only).
    ALLOCATOR-PARAMETRIC: ARx is an explicit argument; the walks instantiate it at the allocator-model owner's ARcf segs B.
@@ -70,7 +70,7 @@
      gives these addresses (no numeral address in a text), so the walks need them as an image fact (FMH_Fn.v:45-60
      fm_img_facts form).
    - THE FAKE FRAME: put_string takes a frame_alloc_0 frame (A 0x87ea0) only when the runtime's use-after-return flag
-     is nonzero: A 0x87e84 loads the GOT word at 0xa1b28 (listing v3 703cc4a8796d A_OBJ 1), and 0x87e8c `lw a2, 0(a2)`
+     is nonzero: A 0x87e84 loads the GOT word at 0xa1b28 (listing v3 A_OBJ 1), and 0x87e8c `lw a2, 0(a2)`
      reads the 4-byte flag `__asan_option_detect_stack_use_after_return` at 0xaa8c0 (f0d2e8d4 .symtab,
      the ranout-image asan pin's nm listing the internal file fuzz_preset.nm.txt:443). It is NOT the shadow-base cell
      `__asan_shadow_memory_dynamic_address` (0xaa8b8, the internal file nm.txt:701, reached by the GOT word 0xa1ad0 at 0x87e88).
@@ -78,7 +78,7 @@
      (frames-count premise, YG0d.v:300 at cid 0); the walk takes the flag's value (1 on the rebuilt images, to be
      re-derived from the image) and `as_got_uar B = VAL (A_OBJ 1)`, a marked hypothesis until the core owner rules on
      pal_got_uar. The PALib witnesses of record are PALibA 88c72c8175cf (A', every field by vm_compute on AF0l
-     dfca6bb1a8d7) and PALibB 5baa19c890f7 (B', pin-neutral, commit ed438196d17c): PAL,
+     dfca6bb1a8d7) and PALibB 5baa19c890f7 (B', pin-neutral): PAL,
      pal_pst_ok, pal_uar_img and pal_stack_malloc* are discharged by citing them (no kit text carries them).
    Statements only.
    THE MODEL-RUN POSITION (the kit owner's ruling, 2026-10-29): every text below that makes allocator calls in its
@@ -321,7 +321,7 @@ Definition prhWriter_in_frame (ly : alayout) (S : astate) (v : Z) : Prop :=
    LAST GRANULE visible. This is what put_string's cstr_ok (keys, strings), write_value's strlen + put of a number's
    text (cstr_ok, src_rd) and write_value's own shadow-checked loads of kids[i] / keys[i] ask of a tree block.
    NARROWED to the allocator-model owner's body (the kit owner's approval): YGcfTreeVis.tree_vis_cf (lib/Reusable/YGcfTreeVis.v:42,
-   the internal file HSMAP-DESIGN.md 4(b):650-656 word for word), which a8's tree_vis_of_blocks_cf (:57) PROVES from ARcf alone for a
+   the internal working note, not in this delivery, 4(b):650-656 word for word), which a8's tree_vis_of_blocks_cf (:57) PROVES from ARcf alone for a
    D whose blocks are harness blocks with hidden heads. So this premise is no longer the caller's to state by hand,
    and a lane's rt_slack_vis_law retires. The narrowing also REPAIRS a defect of the old body: it asked
    `a + k + 8 <= alloc_ceiling` and visibility to a + k + 8, which is FALSE for a block whose last granule ends at
@@ -460,8 +460,8 @@ Definition tput_specX (CTX0 : list (list Z)) : Prop :=
      - the slice walker's witness at indent's loop call (A 0x881f0): word[o - 16] = o + 8 and word[o] = 0 at entry
      make `achain .. o [(o, ra, o + 8)]` hold, and after the first put grows the buffer word[o] >= 4096 and no
      one-record chain from o exists. The ra bound that closes CASE 2 is fpre's `raZ regs < YM05.alloc_ceiling`;
-     its one-copy discharge is PRW_StepKit.pa_slot_lt_ceil (commit c3a0b928f54,
-     lib/A/Prog/PRW_StepKit.v:235). *)
+     its one-copy discharge is PRW_StepKit.pa_slot_lt_ceil (
+     lib/A/Prog/PRW_StepKit.v:236). *)
   (spZ regs + 16 <= o ->
      exists ra, rdword (aview segs (w_H W) mem) (o - 8) = Some ra /\
        exists nfp, rdword (aview segs (w_H W) mem) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling) ->
@@ -481,7 +481,7 @@ Definition tput_specX (CTX0 : list (list Z)) : Prop :=
      `blocks_bytes S + LIVE_put st bs <= LIVE_MAX`, entry bytes plus the callee's maximum - no proof used it and it was
      not dischargeable; discharger the live-bytes owner's entry_sum_ok, proved (lib/Spec/PresetLiveBytes.v:1751) *)
   prh_live_evs S (prhWriter_evs [] st [bs]) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.16): fpostWm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.16): fpostWm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_put) regs mem md)
     (fpostWmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) STK_put d (prhWriter_cfp o buf (WriterApp.w_cap st))
@@ -672,7 +672,7 @@ Definition tindent_specX (CTX0 : list (list Z)) : Prop :=
      `blocks_bytes S + LIVE_indent st (negb (pretty =? 0)) depth <= LIVE_MAX` - no proof used it and it was not
      dischargeable; discharger the live-bytes owner's entry_sum_ok, proved (lib/Spec/PresetLiveBytes.v:1751) *)
   prh_live_evs S (prhWriter_evs [] st (WriterValue.wind (negb (pretty =? 0)) depth)) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.17): fpostWm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.17): fpostWm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_indent) regs mem md)
     (fpostWmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) STK_indent d (prhWriter_cfp o buf (WriterApp.w_cap st))
@@ -816,8 +816,8 @@ Definition tput_string_specX (CTX0 : list (list Z)) : Prop :=
      - the slice walker's witness at indent's loop call (A 0x881f0): word[o - 16] = o + 8 and word[o] = 0 at entry
      make `achain .. o [(o, ra, o + 8)]` hold, and after the first put grows the buffer word[o] >= 4096 and no
      one-record chain from o exists. The ra bound that closes CASE 2 is fpre's `raZ regs < YM05.alloc_ceiling`;
-     its one-copy discharge is PRW_StepKit.pa_slot_lt_ceil (commit c3a0b928f54,
-     lib/A/Prog/PRW_StepKit.v:235). *)
+     its one-copy discharge is PRW_StepKit.pa_slot_lt_ceil (
+     lib/A/Prog/PRW_StepKit.v:236). *)
   (spZ regs + 16 <= o ->
      exists ra, rdword (aview segs (w_H W) mem) (o - 8) = Some ra /\
        exists nfp, rdword (aview segs (w_H W) mem) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling) ->
@@ -840,7 +840,7 @@ Definition tput_string_specX (CTX0 : list (list Z)) : Prop :=
      `blocks_bytes S + LIVE_put_string st bs <= LIVE_MAX` - no proof used it and it was not dischargeable; discharger
      the live-bytes owner's entry_sum_ok, proved (lib/Spec/PresetLiveBytes.v:1751) *)
   prh_live_evs S (prhWriter_evs [] st (WriterSpec.spieces bs)) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.18): fpostWFm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.18): fpostWFm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_put_string) regs mem md)
     (fpostWFmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) STK_put_string d (prhWriter_cfp o buf (WriterApp.w_cap st))
@@ -986,8 +986,8 @@ Definition twrite_value_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
      - the slice walker's witness at indent's loop call (A 0x881f0): word[o - 16] = o + 8 and word[o] = 0 at entry
      make `achain .. o [(o, ra, o + 8)]` hold, and after the first put grows the buffer word[o] >= 4096 and no
      one-record chain from o exists. The ra bound that closes CASE 2 is fpre's `raZ regs < YM05.alloc_ceiling`;
-     its one-copy discharge is PRW_StepKit.pa_slot_lt_ceil (commit c3a0b928f54,
-     lib/A/Prog/PRW_StepKit.v:235). *)
+     its one-copy discharge is PRW_StepKit.pa_slot_lt_ceil (
+     lib/A/Prog/PRW_StepKit.v:236). *)
   (spZ regs + 16 <= o ->
      exists ra, rdword (aview segs (w_H W) mem) (o - 8) = Some ra /\
        exists nfp, rdword (aview segs (w_H W) mem) (o - 16) = Some nfp /\ nfp < YM05.alloc_ceiling) ->
@@ -1027,7 +1027,7 @@ Definition twrite_value_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
      `blocks_bytes S + LIVE_write_value st t (negb (pretty =? 0)) dep <= LIVE_MAX` - no proof used it and it was not
      dischargeable; discharger the live-bytes owner's entry_sum_ok, proved (lib/Spec/PresetLiveBytes.v:1751) *)
   prh_live_evs S (prhWriter_evs [] st (WriterValue.wvpieces t (negb (pretty =? 0)) dep)) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.19): fpostWFm is SHARED, so the post is its R
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.19): fpostWFm is SHARED, so the post is its R
      form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_write_value) regs mem md)
     (fpostWFmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) (STK_write_value n) d
@@ -1180,7 +1180,7 @@ Definition tpj_write_specX (CTX0 : list (list Z)) (n : nat) : Prop :=
   Z.of_nat (length (WriterValue.wdoc t (negb (pretty =? 0)))) + 1 <= prhWriter_WMAX ->
   prhWriter_WMAX + cf_head < cf_malloc_max ->
   blocks_bytes S + LIVE_pj_write t (negb (pretty =? 0)) <= LIVE_MAX ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.20); fpostFm is already at wle' *)
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.20); fpostFm is already at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_pj_write) regs mem md)
     (fpostFm B ARx SK (STK_pj_write n) [] regs ly S Hp W mem md (fun ly' S' Hp' W' regs' mem' md' =>
        exists ok ran' q Lam' peak',

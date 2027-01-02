@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* fuzz_state image B, realloc segment S1 (a Theorem Labs lane, 2026-10-29).
    segA: the machine walk from __wrap_realloc 0x530e8 to Allocator::Allocate's entry 0x31f64 under free_hyps.  The B twin
-   of lib/A/FSRealloc_S1_t.v (a working branch ce07ca45bca; port of cgif_rgb_fuzzer lib/YF6t.v).
+   of lib/A/FSRealloc_S1_t.v (a working branch; port of cgif_rgb_fuzzer lib/YF6t.v).
    Every B address literal is the A file's at fs-addr-map.tsv's B column (internal path), each checked by
    capstone (RV64, no compressed instructions) over the pinned fuzz_state.asan-ubsan (sha256 5ac5ce0954f87e2d...):
    same instruction word at the A and the B address.
@@ -18,7 +18,10 @@
    GetCurrentThreadStats 0x5bab4 inline; stats bump 0x329d0-0x329e4) -> `jal -0xa9c` 0x32a00 -> 0x31f64.  Every error /
    CHECK branch is decided untaken by the symbolic run from free_hyps. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10-29: the image-B twin of lib/A/FSRealloc_S1_t.v (a working branch ce07ca45bca): image B's modules (lib/B/Yxxx for lib/A/Axxx) and fuzz_state.asan-ubsan's addresses (a Theorem Labs lane's realloc-thin/fs-addr-map.tsv, capstone-checked). *)
+(* Modified by Theorem Labs, 2026-10-29: the image-B twin of lib/A/FSRealloc_S1_t.v (a working branch): image B's modules (lib/B/Yxxx for lib/A/Axxx) and fuzz_state.asan-ubsan's addresses (a Theorem Labs lane's realloc-thin/fs-addr-map.tsv, capstone-checked). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -41,7 +44,7 @@ Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (pro
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold IFRAMER, zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_unwinding, t_stats, ASTACK, TFIB_IMG_END, UNW_STK, BST_SIZE, DEP_STK, IAL_STK, IFRAMER, SHADOW_OFF, TFIB_IAL_LO, TFIB_IAL_HI, TFIB_IAL_W, TFIB_IAL_FLAG, TFIB_TP, TFIB_TSD in *.

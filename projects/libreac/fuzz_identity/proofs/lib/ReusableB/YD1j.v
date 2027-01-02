@@ -2,11 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: made from projects/cgif/cgif_file_fuzzer/proofs/lib/YD1j.v, with its module paths and addresses changed; 5 of its 185 lines of code are new or changed and 5 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel reader that fdchan asks for at LPS 727298f3 carried beside the descriptor fact, from cs_ok's co_rdr). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK15 YK18 YP0n YM02 YP0m YP09 YP0l YP06 YP08 YP03 YN3q YN3v YI04 YK04 YA0i YA0n YG00 YG01 YG0f YG0v YG0n YG0s YG0d YL02. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YA0e YCe5 YB1v YF0m YF0x YD2j YD2i YD1t YD20 YD1v YD2h YD2f YD1w YD1x.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK15 YK18 YP0n YM02 YP0m YP09 YP0l YP06 YP08 YP03 YN3q YN3v YI04 YK04 YA0i YA0n YG00 YG01 YG0f YG0v YG0n YG0s YG0d YL02. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import ReusableB.YA0e Reusable.YCe5 ReusableB.YB1v ReusableB.YF0m ReusableB.YF0x ReusableB.YD2j ReusableB.YD2i ReusableB.YD1t ReusableB.YD20 ReusableB.YD1v ReusableB.YD2h ReusableB.YD2f ReusableB.YD1w ReusableB.YD1x.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YE2p YE3i YE3h YE3m YE23 YE36 YE37 YD1k YD1o.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YO05 YO09 YO06 YO01.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
@@ -121,7 +123,7 @@ match type of Hr with ?lo <= a < ?hi => apply (G lo hi a); [vm_compute; reflexiv
 Qed.
 Theorem tfib_exit_site : exit_site_tfa B est xst.
 Proof.
-intros XI E W regs mem md ly S usp d fs code k HXI E0 [Ulo Uhi] U16 Htid Ha0 Hcode Hsp Hd Hret R3 R4 HMX Hwin HAI HAR HTOP Hnev HEST HK Hfd1 Hfs.
+intros XI E W regs mem md ly S usp d fs code k HXI E0 [Ulo Uhi] U16 Htid Ha0 Hcode Hsp Hd Hret R3 R4 HMX Hwin HAI HAR HTOP Hnev HEST HK Hfd1 Hcr Hfs.
 assert (HXI' : XI = IMG_X \/ XI = IMG_XL) by (destruct HXI as [[HX _] | HX]; [left | right]; exact HX).
 assert (HXC : exists cls, XC XI cls /\ ((XI = IMG_X /\ k = 0%nat /\ cls = ex_consts1) \/ (XI = IMG_XL /\ cls = ex_consts))).
 { destruct HXI as [[HX Hk] | HX]; [exists ex_consts1 | exists ex_consts]; (split; [| first [left; repeat split; assumption || reflexivity | right; split; [assumption | reflexivity]]]);
@@ -180,7 +182,8 @@ HPRE Hsp44 Hstk Hband Ha0 Hcode' HTPX HC Htidc ltac:(lia) Hgot Hcan (u64_range (
 * rewrite length_pend. lia.
 * rewrite HBS. lia.
 * intros i Hi. rewrite (HPEND i Hi). f_equal. f_equal. apply nth_indep. exact Hi.
-* split; [exact (Hfd1 Hk1) | reflexivity].
+(* [fdchan]'s third conjunct at LPS 727298f3 is the model's channel reader. *)
+* split; [exact (Hfd1 Hk1) | split; [reflexivity | exact (Hcr Hk1)]].
 * exact HXown.
 * exact HBown.
 * exact HAI.

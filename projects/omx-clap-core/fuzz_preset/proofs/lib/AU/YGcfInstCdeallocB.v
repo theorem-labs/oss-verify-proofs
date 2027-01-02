@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/YGcfInstCdeallocB.v (commit ce1a656b52b7, file sha256 10810cbd8ad6) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its image-row names to preset's (ReplyImg_* -> PresetImg_*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10-31: from proofs/plugin-hostd/fuzz_reply/lib/B/YGcfInstCdeallocB.v (file sha256 10810cbd8ad6) onto omx-clap-core/fuzz_preset's ASan+UBSan image B' (fuzz_preset.asan-ubsan, pin d663f82d7f48, twin c90d4fa54d43); module paths changed; reply's image-instance names mapped to preset's B' instance (AGif2reply / AImg_reply -> AGif2cgif / AImg_cgif) and its image-row names to preset's (ReplyImg_* -> PresetImg_*, *reply -> *preset); its 0 image numerals moved by symbol from fuzz_reply.asan-ubsan (pin 10ffb5f9202a) to B' (port_addr_check 3d2eee813cce predictions; object addresses written in decimal by the same symbol map), and 0 addresses named in comments; comment references to people and refs dropped; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-30 (a prior worker, for a Theorem Labs lane: reply B's CDH, the image-B twin of lib/A/YGcfInstCdealloc.v):
    the CacheDealloc callee field of the Deallocate interfaces at reply B's cf instance,
    ARXr := YGcfInstDrainR.ARXr_cf B IOK Hp, DRq := DRq_cf B kQuarantineMax, AOX := aowned B (lib/A's parameters, which
@@ -12,7 +13,7 @@
    released proof; the unreleased H3 chain only.  The composition is cgif's DMdrainTopC.v:46-48 (the cdealloc
    premise of drain_ok_cd) at reply B, and the weakenings are cgif's YGcfInstDrain.v:121-140 with the DrainSigC
    field replaced by that proof.
-   - [de_cdealloc_m_cf]: MnRecycle.de_cdealloc_m_t (raw frame + errno + memnorm), CfF2b's premise CDH of
+   - [de_cdealloc_m_cf]: MnRecycle.de_cdealloc_m_t (raw frame + errno + memnorm), a Theorem Labs lane's premise CDH of
      YGcfInstDrainTopRh.ds_drain_rh_cf;
    - [de_cdealloc_cf] (drop the memnorm keep), [dr_cdealloc_cf] (drop errno), [di_cdealloc_cf] (drop the raw frame).
    Section hypotheses: TS : TfibSyms B and HIOK : YGcfInstBase.IOK_ok B IOK, the two that YGcfInstCdReads' Section F

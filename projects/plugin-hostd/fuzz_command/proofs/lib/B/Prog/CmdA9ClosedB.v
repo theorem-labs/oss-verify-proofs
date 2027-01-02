@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for a Theorem Labs lane's seven
+(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for a Theorem Labs lane's seven
    ASan+UBSan walks of plugin-hostd/fuzz_command (xmalloc, rec_calls_free, rec_calls_equal, rec_canonical, joined,
    rec_calls_copy, check_round_trip), the B twin of lib/A/Prog/CmdA9Closed.v: each walk's theorem with the per-binary
    record hypotheses it names discharged at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments
@@ -9,6 +9,7 @@
    CmdRecImg.cmd_img_facts_tfib, and the listing's object bridge (HVAL) cmd_val_objs_PB. What remains is HB, the
    meter laws (MTL, and MTFL for check_round_trip), and the statements' own hypotheses: the callees' and the runtime
    entries' contracts at every FP state. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,8 +21,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YC5d
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v YB13.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtAlloc RtAlloc04.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtAlloc B.Rt.RtAlloc04.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaLibF CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require xmalloc_c rec_calls_free_c rec_calls_equal_c
@@ -41,7 +42,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SK := YE2k.tfib_sink_head.
 Variable B : asyms.
 Variable MT : ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : ameter_laws MT.
 Hypothesis MTFL : ameter_fs_laws MT.

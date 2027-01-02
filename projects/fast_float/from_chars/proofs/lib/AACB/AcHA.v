@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -9,7 +10,7 @@ From OSSVerify.fast_float.from_chars.images Require Import AsanUbsan.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec FxLin FxCore FxSound FxMem FxSubst FxEnt.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxWvC.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_put3.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcPri.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcPri.
 
 Module AcLv.
 (* [comment removed for export] *)
@@ -19,7 +20,7 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec F
 From OSSVerify.Proofs.fast_float.from_chars.lib.MAX Require Import AxMng.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChDen FxChLib FxChSep.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_put AXG_np AXG_nf1 AXG_npf.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require Import AcAst AcPri.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import AAC.AcAst AACB.AcPri.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -430,7 +431,7 @@ Proof. intros a p H. cbn [lv_clear with_lv a_live] in H. rewrite (lv_split a). a
 (* [comment removed for export] *)
 End AcLv.
 
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA.AcLv.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

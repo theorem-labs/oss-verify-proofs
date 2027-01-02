@@ -1,16 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane (statements) and a Theorem Labs lane
-   (B2's proof): the asan-ubsan (lib/AU) twin of AD3j.v (sha256 16ba7f4ee046; internal record) (a working branch,
-   by three Theorem Labs lanes, the B2 provers, for another Theorem Labs lane; with its final statements incl. the in_app premise,
-   B2's proof, tfib_dzone_lo / _hi,
+   (the first-Put block's proof): the asan-ubsan (lib/AU) twin of AD3j.v (sha256 16ba7f4ee046; internal record) (a working branch,
+   for another Theorem Labs lane; with its final statements incl. the in_app premise,
+   the first-Put block's proof, tfib_dzone_lo / _hi,
    first_put_layout's proof, first_malloc_AR's proof and its kd_*
    helpers, first_put_maps_fresh, the file-local Zify flag, and
    amendment 11 (depot_first_put_post's two freshness conjuncts over vm_maps (m_vmmaps md),
    first_put_vm_maps_fresh)), statements and proofs carried over under the map below.
    Built against a Theorem Labs lane's working branch, whose YFl0.v:74 has the st_depot S <> [] premise.
-   rev6b LANE (a working branch): this text twins AD3j.v (sha256 3228422a1bb1; internal record)
-   (a Theorem Labs lane's rev6b lane of AD3j: depot_cells_kd
+   rev6b (a working branch): this text twins AD3j.v (sha256 3228422a1bb1; internal record)
+   (AD3j: depot_cells_kd
    is rev6b's knock depot_cells, AR_but_depot's eager bound gains nb_eager ly', first_put_vis0_pos closes with rev6b's
    lo_vis0 positivity and first_put_layout reads lo_vis0 as cover /\ positivity; then first_put_AR is deleted,
    a Theorem Labs lane; a later merge leaves AD3j as it was; then kd_alloc_row_rev6
@@ -24,6 +24,7 @@
    rule 24: proves function StackDepotPut (first Put, 0x70ef0 tail-jumping to StackDepotBase<StackDepotNode,1,20>::Put
    0x70f10), asan-ubsan (reuse search: proof-index tfib_depot_first_put_ok depot_put_early_ok tfib_depot_put_any
    0x70ef0 0x70f10, no lib/AU Qed proof on any ref; a Theorem Labs lane CONFIRM, 2026-10-29). *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed depot_room_at, AR_but_depot). *)
 (* The text is AD3j's under the AU name map only: lib/A/AXyz -> lib/AU/YXyz (lib/AU keeps the name AWalkFw0), so
    AF0m AF0x AB1w AB13 AFl0 AFem AF0w -> YF0m YF0x YB1w YB13 YFl0 YFem YF0w and AD3a AD3b AD3c AD3d AD3g AD3h AD3i AD3k
    -> YD3a YD3b YD3c YD3d YD3g YD3h YD3i YD3k; the Reusable Requires are unchanged; every name, Section premise and
@@ -47,7 +48,7 @@
      YFjm.v:588), the depot [0x180418, 0x5c0428) -> [0x180458, 0x5c0468) (theDepot size
      0x440010 = d_map1 + 8 * 32768, YFl0.v:64) and the store head [0x170408, 0x170448) -> [0x170448, 0x170488).
      tfib_dzone_lo / _hi hold its bounds (0x170448 / 0x5c0bd0; AD3j's 0x170408 / 0x5c0b90).
-   - B2's proof (b2_mod_cells, b2_tsd_val and tfib_depot_first_put_ok's ALC0) reads as_const rows by address: the
+   - The first-Put block's proof (b2_mod_cells, b2_tsd_val and tfib_depot_first_put_ok's ALC0) reads as_const rows by address: the
      mod_cells rows above (YF0m.v:181, 104, 183), common_flags + 0x100 0x130168 -> 0x1301a8 (YF0m.v:74, value
      0x1010101; its byte 4 at 0x13016c -> 0x1301ac = MOD_CF + 0x104) and common_flags + 0x90 0x1300f8 -> 0x130138
      (YF0m.v:60, value 0; nm _ZN11__sanitizer21common_flags_dont_useE 0x1300a8 size 0x120), allocated_ 0x170410 ->
@@ -98,7 +99,7 @@
    placeholder depot_ok_kd; and the layout step layout_grow_kd ly ly' with ly' = set_ly_SB (set_ly_NB ly nb) sb.
 
    PLACEHOLDERS (kd_inst below instantiates the Section variables and hypotheses of the first two items with rev6b's kernel terms; the third item is fixed text):
-   - layout_grow_kd, kd_grow_NB, kd_grow_SB: the S-pieces' (YD3g.v:74-75, YD3c.v:100-101); kd_grow_trans: a Theorem Labs lane's
+   - layout_grow_kd, kd_grow_NB, kd_grow_SB: the S-pieces' (YD3g.v:75-76, YD3c.v:101-102); kd_grow_trans: a Theorem Labs lane's
      layout_grow_trans (YG0f.v:99-124 of rev3 / rev5). Satisfiable: fun _ _ => True.
    - depot_ok_kd stands for YG0n.depot_ok (rev5); depot_ok_pre_kd / depot_ok_post_kd for rev5's depot_ok_pre (YG0n.v:231)
      and depot_ok_post (YG0n.v:242) with knock's depot_ids (length (st_depot S)), depot_traces (st_depot S) and
@@ -131,14 +132,14 @@
      presence, false at the first Put since stored_ is never-written .bss, is gone with amendment 9.)
    - am_const after the first Put: as_const's allocated_ row (YF0m.v:128 in Tfib_const_abs: ACell (ANum 0x170450) 0
      (AV (ANum 0)), = as_store + ss_alloc; BlockInfo::Create's amoadd.d makes allocated_ kStoreBlockSize, S3's
-     post, YD3c.v:153) has width 0, so it holds at any value (kd_alloc_row_rev6). The POST keeps every as_const cell but that one and states allocated_ =
+     post, YD3c.v:154) has width 0, so it holds at any value (kd_alloc_row_rev6). The POST keeps every as_const cell but that one and states allocated_ =
      kStoreBlockSize, and kd_const gives am_const from the two; rev6b's knock depot cells hold allocated_ (0 / kStoreBlockSize by
      st_depot S, YG0n.v:119 / :121).
 
    tfib_depot_put_any: ONE Put lemma for every Put consumer. Same shared PRE as B2 and
-   tfib_depot_spec (YFl0.v:69-79); B2's own premises under st_depot S = [] (depot_first_put_pre), tfib_depot_spec's own
+   tfib_depot_spec (YFl0.v:69-79); the first-Put block's own premises under st_depot S = [] (depot_first_put_pre), tfib_depot_spec's own
    under st_depot S <> [] (layout_ok, depot_mem_ok; the case itself is the st_depot S <> [] premise that a Theorem Labs lane's
-   AFl0 edit (lib/A/AFl0.v) adds after depot_mem_ok). POST: (st_depot S = [] -> B2's post)
+   AFl0 edit (lib/A/AFl0.v) adds after depot_mem_ok). POST: (st_depot S = [] -> the first-Put block's post)
    /\ (st_depot S <> [] -> tfib_depot_spec's post), both verbatim (depot_first_put_post, depot_put_post). Proved by case
    on st_depot S from tfib_depot_first_put_ok and YFem.tfib_depot_ok : tfib_depot_spec B. The shipped YFl0 has
    that edit's twin (YFl0.v:74: st_depot S <> [] after depot_mem_ok), and YFem proves that spec (YFem.v:1552), so
@@ -163,10 +164,10 @@ From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YP03 YO0f.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YG0b YG08.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
-(* lia on mod / div goals (B2's proof): the closure leaves Zify's flag false; set to true for this file only (Local:
+(* lia on mod / div goals (the first-Put block's proof): the closure leaves Zify's flag false; set to true for this file only (Local:
    importers keep their own). *)
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
-(* YM04.v:36-43 redefines lia's core so that it fails on an `or` hypothesis; B2's proof restores YM03.v:179's own text
+(* YM04.v:36-43 redefines lia's core so that it fails on an `or` hypothesis; the first-Put block's proof restores YM03.v:179's own text
    (Local: importers keep YM04's). *)
 Local Ltac YM03.lf_lia_orig ::= Zify.zify; xlia zchecker.
 Local Set Warnings "-abstract-large-number".
@@ -208,12 +209,12 @@ Definition aareas_depot_kd (S : astate) : list (aexp * Z) :=
 Definition depot_junk_kd : list (aexp * Z) := [(ADepot (d_nuniq + 4), 12); (AStore 8, 8); (AStore 24, 8)].
 
 (* The cells the first Put's callees read as 0 that no kernel cell fixes (see the header): the nodes-map mutex word
-   (TwoLevelMap::Create's lock, YD3g.v:96), stored_ (Store's stored_ += n + 1, YD3a.v:179) and mtx_ of blocks_[0]
-   (BlockInfo::Create's lock, YD3c.v:128). *)
+   (TwoLevelMap::Create's lock, YD3g.v:97), stored_ (Store's stored_ += n + 1, YD3a.v:180) and mtx_ of blocks_[0]
+   (BlockInfo::Create's lock, YD3c.v:129). *)
 Definition put_zero_cells : list acell :=
   [ z4 (ADepot tlm_mu) 0; z4 (AStore YD3a.bi0_stored) 0; z4 (AStore bi0_mtx) 0 ].
 
-(* The extents the two new blocks must miss (S7's P3 list, YD3g.v:100 / :112): the static extents without NB / SB
+(* The extents the two new blocks must miss (S7's P3 list, YD3g.v:101 / :113): the static extents without NB / SB
    (ext_but_NB, with ly_SB ly = 0), the extras, the secondaries and the shadow bands. *)
 Definition first_put_avoid (ly : alayout) (S : astate) : list (Z * Z) :=
   ext_but_NB ly ++ ly_extra ly ++ sec_extents ly S ++ band_maps.
@@ -223,7 +224,8 @@ Definition first_put_avoid (ly : alayout) (S : astate) : list (Z * Z) :=
    walk's own X / k). *)
 Definition depot_room_at (W : world tfibsegs) (md : Model) : Prop :=
   ((exists g, g mod 4096 = 0 /\ 0 < g /\ g + kNodesBlockSize <= alloc_top (m_vmmaps md) /\
-      region_free (vm_reserved (m_vmmaps md) ++ vm_maps (m_vmmaps md)) (Z_to_bv 64 g) (Z_to_bv 64 kNodesBlockSize) = true) /\
+      region_free (vm_reserved (m_vmmaps md) ++ vm_maps (m_vmmaps md)) (Z_to_bv 64 g) (Z_to_bv 64 kNodesBlockSize) = true /\
+      LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.task_unmapped_base <= g) /\
    eager_used md + A_bytes (w_A W) + 2 * kNodesBlockSize <= vm_limit (m_vmmaps md)) /\
   eager_used md + A_bytes (w_A W) + 3 * kNodesBlockSize + kStoreBlockSize <= vm_limit (m_vmmaps md) /\
   (forall (xw nw : word) (md' : Model) (Wx' : world tfibsegs),
@@ -234,7 +236,8 @@ Definition depot_room_at (W : world tfibsegs) (md : Model) : Prop :=
     (forall e, In e (vm_maps (m_vmmaps md')) -> e = (xw, nw) \/ In e (vm_maps (m_vmmaps md))) ->
     eager_used md' <= eager_used md + kNodesBlockSize -> A_bytes (w_A Wx') <= A_bytes (w_A W) + kNodesBlockSize ->
     (exists g, g mod 4096 = 0 /\ 0 < g /\ g + kStoreBlockSize <= alloc_top (m_vmmaps md') /\
-      region_free (vm_reserved (m_vmmaps md') ++ vm_maps (m_vmmaps md')) (Z_to_bv 64 g) (Z_to_bv 64 kStoreBlockSize) = true) /\
+      region_free (vm_reserved (m_vmmaps md') ++ vm_maps (m_vmmaps md')) (Z_to_bv 64 g) (Z_to_bv 64 kStoreBlockSize) = true /\
+      LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.task_unmapped_base <= g) /\
     eager_used md' + A_bytes (w_A Wx') + kStoreBlockSize <= vm_limit (m_vmmaps md')).
 
 (* rev5 section 4's two knock branches of YG0n.depot_ok (depot_ids / depot_traces at their knock meanings, section
@@ -297,7 +300,7 @@ Qed.
 Lemma same_io_trans3 : forall m1 m2 m3, same_io m1 m2 -> same_io m2 m3 -> same_io m1 m3.
 Proof. intros m1 m2 m3 (A1 & A2 & A3 & A4) (B1 & B2 & B3 & B4). repeat split; congruence. Qed.
 
-(* ===== Helpers of B2's proof (tfib_depot_first_put_ok, at the end of Section kd). ===== *)
+(* ===== Helpers of the first-Put block's proof (tfib_depot_first_put_ok, at the end of Section kd). ===== *)
 (* kept U H m H' m': off the set U every byte keeps its hiding bit and its memory byte (a walk segment's or a callee's
    frame, as the K-lemmas and S7 / S1 state it). *)
 Definition kept (U : Z -> Prop) (H : word -> bool) (m : word -> option byte) (H' : word -> bool)
@@ -492,7 +495,7 @@ Qed.
 Fixpoint nonbsb (e : aexp) : bool := match e with ANB _ | ASB _ => false | ASh e' => nonbsb e' | _ => true end.
 Lemma aeval_nonbsb : forall B ly x sx e, nonbsb e = true -> aeval B (set_ly_SB (set_ly_NB ly x) sx) e = aeval B ly e.
 Proof. intros B ly x sx e. induction e; cbn; intros Hn; try reflexivity; try discriminate Hn. rewrite (IHe Hn). reflexivity. Qed.
-(* T / C / D against the stack extent and the image extent: ext_but_NB's pairwise disjointness (B2's premise). *)
+(* T / C / D against the stack extent and the image extent: ext_but_NB's pairwise disjointness (the first-Put block's premise). *)
 Lemma b2_tcd_disj : forall ly, ly_SB ly = 0 -> pairwise zdisjoint (ext_but_NB ly) ->
   zdisjoint (ly_T ly, kThreadObjSize) (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly) /\ zdisjoint (ly_T ly, kThreadObjSize) (ly_img ly) /\
   zdisjoint (ly_C ly, 256) (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly) /\ zdisjoint (ly_C ly, 256) (ly_img ly) /\
@@ -506,7 +509,7 @@ Proof.
   apply Forall_cons_iff in FD as [D1 FD]. apply Forall_cons_iff in FD as [D2 _].
   tauto.
 Qed.
-(* The classifier of as_const's rows for B2's frame: image rows off the store cells and the depot cells Put writes
+(* The classifier of as_const's rows for the first-Put block's frame: image rows off the store cells and the depot cells Put writes
    (but allocated_, which as_const_g2 drops), thread / ctx / D rows inside their objects, and no NB / SB address. *)
 Definition b2_wsafe (a : Z) (w : nat) : bool :=
   forallb (fun k => let y := a + Z.of_nat k in
@@ -691,7 +694,7 @@ Ltac b2z := cbv beta in *; b2_keepz;
     TFIB_IMG_LO, YImgTop.IMG_TOP, YImgTop.IMG_LO, TFIB_DEPOT, TFIB_STORE, kNodesBlockSize, kStoreBlockSize, d_nuniq, d_map1,
     MOD_STK, MNR_STK, s_total, s_block0, ss_alloc, bi0_mtx, YD3a.bi0_stored, d_tab_words in *; lia.
 Section kd.
-(* PLACEHOLDER, the S-pieces' (YD3g.v:74-75, YD3c.v:100-101): the first Put's layout growth and its two intro lemmas,
+(* PLACEHOLDER, the S-pieces' (YD3g.v:75-76, YD3c.v:101-102): the first Put's layout growth and its two intro lemmas,
    plus a Theorem Labs lane's layout_grow_trans (B2 composes S7's step ly -> set_ly_NB ly nb with S1's set_ly_NB ly nb -> ly').
    Satisfiable: layout_grow_kd := fun _ _ => True. kd_inst instantiates them with a Theorem Labs lane's layout_grow, layout_grow_NB, layout_grow_SB,
    layout_grow_trans (YG0f.v:99-124). *)
@@ -708,20 +711,20 @@ Hypothesis depot_ok_pre_kd : forall B ly rd S, st_depot S = [] -> (depot_ok_kd B
 Hypothesis depot_ok_post_kd : forall B ly rd S, st_depot S <> [] -> (depot_ok_kd B ly rd S <-> depot_ok_post_text B ly rd S).
 
 (* INTERIM: as_const without its allocated_ row (YF0m.v:128, ACell (ANum 0x170450) 0 (AV (ANum 0)), = as_store B +
-   ss_alloc), which the first Put makes kStoreBlockSize (S3's post, YD3c.v:153). The row has width 0 already; as_const_g2 is
+   ss_alloc), which the first Put makes kStoreBlockSize (S3's post, YD3c.v:154). The row has width 0 already; as_const_g2 is
    not swapped to as_const by name (the value of allocated_ is in knock's depot cells in rev6b: 0 before the first Put,
    kStoreBlockSize after, YG0n.v:119 / :121). Satisfiable: as_const_g2 B ly := filter of as_const B ly by c_at c <> that address. *)
 Variable as_const_g2 : asyms -> alayout -> list acell.
 Hypothesis as_const_g2_def : forall B ly c, In c (as_const_g2 B ly) <-> In c (as_const B ly) /\ c_at c <> ANum (as_store B + ss_alloc).
 
-(* ===== put_effect ly W md ly' W' md' (a Theorem Labs lane's shape ruling): what ONE StackDepot Put does to the layout,
+(* ===== put_effect ly W md ly' W' md': what ONE StackDepot Put does to the layout,
    the world and the model.
    Left arm, no map (a Put after the first one, or no Put at all): layout and world unchanged, the model changed only in
    its materialization (same_but_materialized, YK04.v:539: md' = with_vm_backing (m_vm_lazy md) mat md, as
    tfib_depot_spec's post states it).
    Right arm, the first Put (B2): both blocks unmapped before (ly_NB ly = ly_SB ly = 0), mapped at nb, sb <> 0 after;
    ly' = set_ly_SB (set_ly_NB ly nb) sb with the layout step layout_grow_kd ly ly'; W grows by exactly the two blocks
-   (w_A consed, w_H unchanged outside them); the model as S7 (YD3g.v:116-117) and S1 (YD3a.v:115-116) state it after
+   (w_A consed, w_H unchanged outside them); the model as YD3g.v:117-118 and YD3a.v:117-118 state it after
    the two maps: no I/O change, the maps of mmap_model sb (mmap_model nb md), the store block lazy.
    put_effect_refl: the left arm. put_effect_trans: left-left by wvb_wvb (YA0o.v:20), left-right / right-left because
    the right arm reads md only through m_vmmaps, m_vm_lazy and same_io, which with_vm_backing keeps; right-right is
@@ -794,7 +797,7 @@ Definition depot_put_early (B : asyms) (W : world tfibsegs) (ly : alayout) (S : 
     (forall x : word, ~ (sp - DEP_STK <= bv_unsigned x < sp) -> mem' x = mem x) /\
     (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a).
 
-(* ===== B2's post at the state after the Put (ly', W', md'), nb := ly_NB ly', sb := ly_SB ly' (the layout, world and
+(* ===== The first-Put block's post at the state after the Put (ly', W', md'), nb := ly_NB ly', sb := ly_SB ly' (the layout, world and
    model change itself is put_effect's right arm). a0 = 1 (the new id), callee-saved registers kept; the oracle
    answer z = 1 (aok); memory unchanged outside DEP_STK and the depot footprint over ly'; presence grows; as_const
    over ly' without its allocated_ row (as_const_g2, INTERIM); the section 7 facts and allocated_ = kStoreBlockSize; the
@@ -859,7 +862,7 @@ Definition tfib_depot_first_put_spec (B : asyms) : Prop :=
     (fun W' c' => exists (ly' : alayout) (md' : Model),
        put_effect ly W md ly' W' md' /\ depot_first_put_post B W ly S regs mem md tr ly' W' md' c').
 
-(* B2's own premises (those tfib_depot_spec does not have), bundled for tfib_depot_put_any's empty case, in
+(* The first-Put block's own premises (those tfib_depot_spec does not have), bundled for tfib_depot_put_any's empty case, in
    tfib_depot_first_put_spec's order, without 1 <= length tr (tfib_depot_put_any covers tr = [] by depot_put_early,
    the early return of a Put on a size-0 trace). *)
 Definition depot_first_put_pre (B : asyms) (W : world tfibsegs) (ly : alayout) (S : astate) (mem : word -> option byte)
@@ -873,7 +876,7 @@ Definition depot_first_put_pre (B : asyms) (W : world tfibsegs) (ly : alayout) (
   md_takes md (TFIB_IMG_LO, TFIB_IMG_END - TFIB_IMG_LO) /\
   kHighMemBeg <= ly_stk_lo ly /\ ly_stk_hi ly <= kHighMemEnd.
 
-(* ===== Every Put, first or later (header): tfib_depot_spec's shared premises in its order (YFl0.v:73-79), B2's own
+(* ===== Every Put, first or later (header): tfib_depot_spec's shared premises in its order (YFl0.v:73-79), the first-Put block's own
    under st_depot S = [], tfib_depot_spec's own under st_depot S <> []; the post of the arm that runs: the first Put
    (empty depot, tr <> []), the early return (empty depot, tr = []), a later Put (st_depot S <> []). ===== *)
 Definition tfib_depot_put_any_spec (B : asyms) : Prop :=
@@ -1012,7 +1015,7 @@ Proof using.
 Qed.
 
 (* ===== first_put_layout (DPOST v4): the grown layout is a layout. From rev4's layout_ok at the empty
-   depot and B2's placement facts (page_aligned / in_app / disjointness of (nb, NB), (sb, SB) in depot_first_put_post);
+   depot and the first-Put block's placement facts (page_aligned / in_app / disjointness of (nb, NB), (sb, SB) in depot_first_put_post);
    img_cover only reads ly_img, which the growth keeps. D1W_ok's post gains `layout_ok ly' /\ img_cover ly'` from it.
    Proved on the rev6b kernel (owned_extents_set / static_extents_set / vis0_zones_set, lo_vis0 = cover /\ positivity,
    YG0f.v:455-459). ===== *)
@@ -1160,7 +1163,9 @@ Definition AR_but_depot (B : asyms) (ly' : alayout) (S : astate) (W : world tfib
   (* ALedger *)
   (forall sg, In sg tfibsegs -> fst (ly_img ly') <= Z.of_N (seg_base sg) /\
      Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly') + snd (ly_img ly')) /\
-  ASAN_VM_LMIN <= vm_limit (m_vmmaps md) /\ vm_reserved (m_vmmaps md) = segments_reserved tfibsegs /\
+  ASAN_VM_LMIN <= vm_limit (m_vmmaps md) /\
+  (* the image's reservations followed by a tail, as [YG0n.ALedger]'s [al_reserved] states it *)
+  (exists rx, vm_reserved (m_vmmaps md) = segments_reserved tfibsegs ++ rx /\ res_tail_ok ly' rx) /\
   (exists pieces, prim_pieces_ok ly' S pieces /\ (forall p, In p pieces <-> (In (wiv p) (vm_maps (m_vmmaps md)) /\
      0 < snd p /\ ly_prim ly' <= fst p /\ fst p + snd p <= ly_prim ly' + kPrimResvSize))) /\
   In (wiv (ly_Q ly', kPtrArrayResv)) (vm_maps (m_vmmaps md)) /\
@@ -1326,7 +1331,7 @@ Proof using.
 Qed.
 
 (* am_const, the allocated_ row (YF0m.v:128, ACell (ANum 0x170450) 0 (AV (ANum 0)) at as_store B + ss_alloc): rev5's as_const pins it to 0,
-   the first Put makes it kStoreBlockSize (S3's post, YD3c.v:153), so on rev5 this step is FALSE. In this tree it holds:
+   the first Put makes it kStoreBlockSize (S3's post, YD3c.v:154), so on rev5 this step is FALSE. In this tree it holds:
    rev6b moves allocated_ into knock's depot_cells (YG0n.v:119 / :121, s_alloc 0 / kStoreBlockSize), and YF0m.v:128
    lists the row in Tfib_const_abs with width 0, so it holds for every reader (the proof checks by vm_compute that every
    Tfib_const row at that address with a plain value has width 0). *)
@@ -2219,7 +2224,7 @@ Proof using kd_grow_NB kd_grow_SB kd_grow_trans depot_ok_pre_kd depot_ok_post_kd
 Qed.
 
 (* 'empty -> post-Put depot_ok': from an empty depot, the section 7 facts give the post-Put depot_ok (rev5 section 7:
-   cgif's init_facts with tr0 := tr1, so the proof is the one-trace depot_init, YG0r.v:209-221, true branch:
+   cgif's init_facts with tr0 := tr1, so the proof is the one-trace depot_init, YG0r.v:210-222, true branch:
    heads := fun b => if b =? b1 then 1 else 0, links := fun _ => 0). *)
 Lemma depot_ok_first_put : forall B ly' rd' S tr,
   st_depot S = [] -> depot_first_put_facts B ly' (depot_after 1 tr S) tr rd' ->

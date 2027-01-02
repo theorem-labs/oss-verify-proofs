@@ -1125,8 +1125,8 @@ Lemma n_auxv_agree : forall sec lo m m', auxv_pre B sec lo m ->
   (forall x, (ms_libc B + 8 <= x < ms_libc B + 16) \/ (lo <= x < 2 ^ 63) -> mbyte segs m' x = mbyte segs m x) ->
   auxv_pre B sec lo m'.
 Proof.
-  intros sec lo m m' (av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) HA.
-  exists av, ar.
+  intros sec lo m m' (rs & av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) HA. pose proof (auxv_types_len_ge rs). unfold AUXV_RAND_K in *.
+  exists rs, av, ar. try unfold AUXV_RAND_K.
   split; [apply (n_word_agree m); [exact H1 | intros k Hk; apply HA; lia]|].
   split; [intros k Hk; apply (n_word_agree m); [exact (H2 k Hk) | intros j Hj; apply HA; lia]|].
   split; [apply (n_word_agree m); [exact H3 | intros j Hj; apply HA; lia]|].
@@ -1597,7 +1597,7 @@ Qed.
 Lemma n_present_of_mrd : forall m x b, ~ in_img B x -> 0 <= x < 2 ^ 64 -> mrd rsegs m (wa x) = Some b -> present m x.
 Proof.
   intros m x b Hn Hx H. unfold mrd in H. destruct (m (wa x)) as [b'|] eqn:E; [exists b'; exact E|].
-  exfalso. apply Hn. cbv beta iota delta [lib.Lib.PropExec.seg_rom memory_read] in H.
+  exfalso. apply Hn. cbv beta iota delta [OSSVerify.Common.Lib.PropExec.seg_rom memory_read] in H.
   match type of H with context [find_segment rsegs ?a ?nn] =>
     assert (Ea : a = x) by (first [apply wa_unsigned | apply unsigned_lit]; lia);
     assert (En : nn = 1) by reflexivity;

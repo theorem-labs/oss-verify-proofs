@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10 (lane F2a, a working branch, plan row (c)): the PRIMED twin of the generic cf layer's
    Deallocate top YGcfInstFreeTop.v, under the re-hide.  A secondary Recycle unmaps its map and re-hides the dead
    shadow interior, so the released post (plain wle, a frame with no exception) cannot hold at a real recycle; this
@@ -30,7 +31,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DeallocG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG DMspec DMiface DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG A.DMspec A.DMiface B.DGif0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT MemnormDleaf ErrnoG.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YG0dH.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfRehidePost.
@@ -40,7 +41,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCom
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstFreeSig.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreeView YGcfInstFreeQ YGcfInstFreeModel YGcfInstFree.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstFreePost.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YGcfDIface CLdepot YGcfInstDrainR.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.YGcfDIface A.CLdepot B.YGcfInstDrainR.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Open Scope Z_scope.

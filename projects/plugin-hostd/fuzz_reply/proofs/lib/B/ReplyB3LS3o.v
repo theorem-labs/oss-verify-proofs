@@ -2,8 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/ReplyLS.v, with its module paths and module names changed; 559 of its 679 lines of code are new or changed and 474 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the image-B (fuzz_reply.asan-ubsan) port of the rules of lib/A/ReplyLS3o.v (sha256
-   385bcddd64a1; internal record) at d9e8f914caaf (the same blob as at 1b1e21bdbd40),
+   385bcddd64a1; internal record) (the same blob as),
    row G-BLS3-port, over lib/B/ReplyLSBo.v's fr_OUT (B has ONE fr_OUT: `fr_OUT OM cx t m ly S`, ReplyLSBo.v :138).
    proves no function (kind: invariant lemma).
    WHAT IS ALREADY AT B (not restated here), A name -> lib/B name:
@@ -37,7 +38,7 @@
      (lib/B/W_bx_defs.v :154, :273; lx_exit_cost takes the meter first, as lib/B/W_LLVMFuzzerTestOneInput_exit.v
      :172 reads it); LLVMF_STK := YCfn.LLVMF_STK (as lib/B/W_LLVMFuzzerTestOneInput_exit_x.v
      :78).  fr_live_post3 at OM := YCfn_cf.OUT_MAX (= OUT_MAX4, lib/B/YCfn_cf.v :49) is YCfn_cf.fr_live_post_b's text;
-   - KF-COUNT (the meter pattern of a Theorem Labs lane, A #6; A's ReplyLS3e.v LS_exit_end3e the same): A's
+   - a Theorem Labs lane (the meter pattern of a Theorem Labs lane, A #6; A's ReplyLS3e.v LS_exit_end3e the same): A's
      MT := ameter_triv -> Section oexit's Context {MT : ameter_ops}, implicit (read off the exit rules' mo_le
      argument, which no proof reads).  LS_exit_end3 / LS_exit_end3_x no longer conclude the exit's meter conjunct
      `mo_le MT (c_S cx) (stack_free_state 1 fpos S') (XN_LIB (c_n cx))` (proved by `exact I` at ameter_triv; the B
@@ -726,7 +727,7 @@ Variable B : asyms.
 Variable CALL_ROOM_B : Z.
 Variable OM : Z.
 Hypothesis HOM : OUT_MAX4 <= OM.
-(* the meter (KF-COUNT): a Variable, implicit, read off the exit rules' mo_le arguments *)
+(* the meter (a Theorem Labs lane): a Variable, implicit, read off the exit rules' mo_le arguments *)
 Context {MT : ameter_ops}.
 (* the contract's fr_live_post with OUT_MAX read as the parameter OM (at OM := YCfn_cf.OUT_MAX it is
    YCfn_cf.fr_live_post_b's text, lib/B/YCfn_cf.v :63-64) *)

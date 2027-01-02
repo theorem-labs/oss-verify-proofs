@@ -12,6 +12,7 @@ on:
     branches: ["proofs/**"]
 permissions:
   contents: read   # it pulls no image
+cache-mode: none
 concurrency:
   # each push has a run of its own that nothing cancels
   group: ledger-${{ github.ref }}-${{ github.sha }}

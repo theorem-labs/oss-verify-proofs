@@ -7,7 +7,7 @@ Usage, from the repository root:  reproduce.py PINNED TWINS TOOLS OUT
   TOOLS   one directory per tools-registry directory tools/yh03check/<dir>/, each with its yh03check.py and
           yh03regen.py: e5d7cbda4e27 (v6.3), 5e92f52b8caa, ca63d81d7725, 09f5eb289e5e
   OUT     an empty directory; the files are written under OUT/yh03/ with the names README.md lists
-Needs pyelftools for the tools. Each run works on the YH03.v files of the commit README.md names, taken with
+Needs pyelftools for the tools. Each run works on the YH03.v files of the commit each README.md row's run used (not public, so not named there), taken with
 `git archive` into a scratch tree under OUT/trees/, and is run from that tree's root, so the file labels in the
 outputs are repository paths. Prints the sha256 of each file written.
 """
@@ -24,7 +24,7 @@ UNIT = "proofs/libreac/fuzz_boxreg"
 FILES = {"plain": f"{UNIT}/lib/Reusable/YH03.v", "ubsan": f"{UNIT}/lib/U/Reusable/YH03.v"}
 TAGS = {"plain": "lib/Reusable/YH03.v", "ubsan": "lib/U/Reusable/YH03.v"}
 GOT = {"plain": "0x1d260", "ubsan": "0x1d660"}   # gotfix.<side>.diff
-BEFORE, SUPERSEDED, RECORD, RELEASED = "b5dd72116a44", "0dbfaec69fb2", "a60f6b380c99", "b2e59f3b3308"
+BEFORE, SUPERSEDED, RECORD, RELEASED = "internal", "internal", "internal", "internal"
 
 
 def sh(cmd, cwd=None, out=None):
@@ -130,7 +130,7 @@ def readers(rev, name):
 
 
 def derived(o, w):
-    # diff-vs-0dbfaec69fb2.diff
+    # diff-vs-internal.diff
     d = b""
     for s in ("plain", "ubsan"):
         a, b = os.path.join(o, f".a.{s}"), os.path.join(o, f".b.{s}")
@@ -140,7 +140,7 @@ def derived(o, w):
                              f"{TAGS[s]} (this commit)", a, b], capture_output=True).stdout
         os.remove(a)
         os.remove(b)
-    open(w("diff-vs-0dbfaec69fb2.diff"), "wb").write(d)
+    open(w("diff-vs-internal.diff"), "wb").write(d)
     # 4e9a57e74cac/read-cells.tsv
     lines = ["side\tcell\tread_before_port\tread_after_port\tvalue_before\tvalue_after\tcheck_5e92f52b8caa_before\tcheck_5e92f52b8caa_after"]
     for s in ("plain", "ubsan"):

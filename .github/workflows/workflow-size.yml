@@ -1,0 +1,98 @@
+# GitHub starts no run of a workflow file over 500 KB (docs.github.com/en/actions/reference/limits), so a guard inside
+# it never runs: this small file fails a change in which a workflow file is over 490,000 bytes, by pr.yml's step.
+# It runs no tool of the change but the stall guard, and one of the base:
+# OSSV-276's R53 caps the new workflow's files, counted by the base's
+# workflow_steps/new_workflow_size.py, so no change runs its own count.
+name: workflow-size
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+
+permissions:
+  contents: read
+cache-mode: none
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # an unanswered TLS handshake costs git 300 s; the guard sends it again after 30 s (tools/oft/README.md)
+  STALL_GUARD: >-
+    r=$GITHUB_SHA; [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ] || r=main; g=$RUNNER_TEMP/git-guard; why=;
+    api() { curl -sS --connect-timeout 10 -m 10 --retry 3 --retry-all-errors --retry-max-time 12 -w '%{http_code}'
+    -H "authorization: Bearer $GUARD_TOKEN" "$@"; };
+    s=$(api -D "$g.headers" -o "$g.rate" "$GITHUB_API_URL/rate_limit") || s=;
+    if [ "$s" != 200 ]; then why="the read of the API's rate limit answered ${s:-nothing}";
+    elif ! left=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["resources"]["core"]["remaining"])'
+    "$g.rate"); then why="python3 read no count of calls left from the API's rate limit";
+    elif [ "$left" -lt 3000 ]; then why="$left API calls left this hour, under 3000";
+    else s=$(api -H "accept: application/vnd.github.raw" -o "$g.py"
+    "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/workflows/stall-guard.py?ref=$r") || s=;
+    if [ "$s" = 404 ] && [ "$r" = main ]; then why="main does not hold the guard yet";
+    elif [ "$s" != 200 ]; then why="the read of the guard at $r answered ${s:-nothing}";
+    else GUARD_TOKEN= python3 "$g.py" start --api-headers "$g.headers" || why="the guard's start exited $?"; fi; fi;
+    [ -z "$why" ] || echo "::warning::git-guard: not started: $why"
+
+jobs:
+  workflow-size:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: the stall guard of github.com (the workflow's env says why)
+        env: {GUARD_TOKEN: '${{ github.token }}'}
+        run: eval "$STALL_GUARD"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: head
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+      - name: no workflow file is over 490,000 bytes, so GitHub still starts its runs
+        run: |
+          set -euo pipefail
+          limit=490000
+          over=0 n=0
+          while IFS= read -r -d '' f; do
+            n=$((n + 1))
+            size=$(wc -c < "$f")
+            if [ "$size" -gt "$limit" ]; then
+              echo "::error file=${f#head/}::${f#head/} is $size bytes, over $limit: GitHub starts no run of a workflow file over 500 KB, so move text out of it"
+              over=1
+            fi
+          done < <(find head/.github/workflows -maxdepth 1 \( -type f -o -type l \) \( -iname '*.yml' -o -iname '*.yaml' \) -print0 | sort -z)
+          [ "$over" = 0 ] || exit 1
+          echo "each of the $n workflow files is $limit bytes or less"
+      - id: b
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          L: ${{ github.base_ref == 'main' && github.sha || 'main' }}
+        run: |
+          p=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .parents[0].sha)
+          gh api "repos/$GITHUB_REPOSITORY/compare/$L...$p" --jq '"s=\(.merge_base_commit.sha)"' >> "$GITHUB_OUTPUT"
+      - name: the plan named a base commit to check out into base/
+        env:
+          BASE: ${{ steps.b.outputs.s || github.event.merge_group.base_sha }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: base
+          ref: ${{ steps.b.outputs.s || github.event.merge_group.base_sha }}
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /workflow_steps/
+      - id: new-set-count
+        name: each of the new workflow's files is at most 64,000 bytes
+        if: hashFiles('base/workflow_steps/new_workflow_size.py') != ''
+        run: python3 -I base/workflow_steps/new_workflow_size.py head
+      - id: new-set-count-none
+        name: each of the new workflow's files is at most 64,000 bytes
+        if: hashFiles('base/workflow_steps/new_workflow_size.py') == '' && hashFiles('head/.github/workflows/ci.yml') != ''
+        run: echo "::error::the base holds no workflow_steps/new_workflow_size.py to count the head's ci.yml"; exit 1

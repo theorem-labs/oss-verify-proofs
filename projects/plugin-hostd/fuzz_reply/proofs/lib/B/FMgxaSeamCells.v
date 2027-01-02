@@ -1,4 +1,4 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v (a working branch 3e35620c52e); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 2 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamCells.table); GXA symbol keys kept (0x22e18, 0x34288); names: record RT_IImgA -> ; A-core -> B-core (lib.B): AB1v->YB1v. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCells.v (a working branch); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 2 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamCells.table); GXA symbol keys kept (0x22e18, 0x34288); names: record RT_IImgA -> ; A-core -> B-core (lib.B): AB1v->YB1v. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the harness's WORDS and WRITABILITY as the CJ
    tree's CELLS.
 
@@ -26,7 +26,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib Require Mem Cells Step 
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G Require G_pad G_pop_arg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GX Require G_printf_core_common G_vfprintf_snf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import RT_IImgA FMsnprintfShared FMgxaSeamBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.RT_IImgA A.FMsnprintfShared B.FMgxaSeamBase.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -158,7 +158,7 @@ cbn [Arr.u64s]. destruct i as [|i]; cbn [nth].
   replace (8 * S i + k - 8)%nat with (8 * i + k)%nat by lia. cbn [length] in Hi. apply IH; lia.
 Qed.
 
-(* the pairing port-reply's snf_spill_ok and the SRr-side callers meet through: GXA's slot
+(* the pairing a Theorem Labs lane's snf_spill_ok and the SRr-side callers meet through: GXA's slot
    predicate over the plain byte model versus the shared contract's word reader.
    Instance at the vsnprintf geometry: VA = S - 40, ws = map (argZ regs) [3;4;5;6;7] ++ xs. *)
 Lemma va_area_words_at_iff : forall H mem (VA : Z) (ws : list Z),

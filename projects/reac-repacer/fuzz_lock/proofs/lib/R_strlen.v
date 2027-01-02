@@ -1,7 +1,10 @@
-(* Modified by Theorem Labs: ported from libreac/fuzz_disco proofs/libreac/fuzz_disco/lib/R_strlen.v at 25e3d17bdb5059606131377a3722d585415ab5d6, donor pin sha256 04988e3ab31341965e44f0ca1bb0e5ed18fe6892e2c753df7a87bec197576f7c, for reac-repacer/fuzz_lock: module paths and image addresses only, entry strlen 0x1e970 (donor) -> 0x1b414 (this image). *)
+(* Modified by Theorem Labs: ported from libreac/fuzz_disco proofs/libreac/fuzz_disco/lib/R_strlen.v, donor pin sha256 04988e3ab31341965e44f0ca1bb0e5ed18fe6892e2c753df7a87bec197576f7c, for reac-repacer/fuzz_lock: module paths and image addresses only, entry strlen 0x1e970 (donor) -> 0x1b414 (this image). *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -20,8 +23,8 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.Step.mem_after_store 
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.Tac.transport_after_call segs m m' MU WM ::= OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.TacDiet2.diet_transport_after_call segs m m' MU WM.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require StepFast.
@@ -31,7 +34,7 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.Step.zstep ::= OSSVer
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Destzna.
@@ -44,13 +47,13 @@ Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.Step.mem_after_store 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 

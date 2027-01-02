@@ -5,8 +5,8 @@
 (* Modified by Theorem Labs, 2026-10: made for reac-pw/fuzz_qdisc from
    proofs/libreac/fuzz_knock/lib/A/APgCSpec.v (the Section form of its lines 32-164) and
    proofs/libreac/fuzz_knock/lib/A/ACfn.v (lines 27-71, the harness contract tfib_lib_pre_x / _post_x /
-   _contract_x; its lines 72-73, tfib_lib_contract_x_all, are not carried here) at origin/ossv/recipes
-   6ebe35ba632, with their module paths changed (h-small-a3). rule 24 (reuse): no function is proved here;
+   _contract_x; its lines 72-73, tfib_lib_contract_x_all, are not carried here),
+   with their module paths changed (a Theorem Labs lane). rule 24 (reuse): no function is proved here;
    this file states the three ASan-level contracts only.
 
    THE QDISC CHANGES, and why each one is there.
@@ -33,7 +33,7 @@
      and its value as the premise `val_mem segs .. am 8 QD_MAGIC`. Each image discharges that premise from
      its own read-only-data fact. The constant is image-shared: the 8 bytes at 0x10350 are
      0x431BDE82D7B634DB in both fuzz_qdisc.asan (980e2b845852) and fuzz_qdisc.asan-ubsan (eb657d77bd4b),
-     read out of the pinned files by this lane and checked independently by h-small-a3; only `am` could
+     read out of the pinned files by this lane and checked independently by a Theorem Labs lane; only `am` could
      differ between images (here both load 0x10350).
    - the result: catchup's post pins a0 to slots_spec (lib/Prog/qdisc_spec.v:8-11, the C source's
      slots_of); check_slots returns void, and its contract's content is that it RETURNS -- its abort
@@ -46,6 +46,7 @@
    the sink `K`, the entry addresses and the harness constants are all Section variables or parameters. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_qdisc/lib/A/QPgCSpec.v, with its module paths and module names changed; 6 of its 69 lines of code are new or changed and 64 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/CPgMainC.v, with its module paths and module names changed; 231 of its 258 lines of code are new or changed and 42 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The image-B contracts of the encoders of fuzz_codec's library code and of the leaves they share:
    diginet_personality_of, diginet_ring_dot, diginet_ring_fill, diginet_meter_mask,
    diginet_meter_segments, diginet_seg7, the twelve encoders, and leds_encode, which is a function of its

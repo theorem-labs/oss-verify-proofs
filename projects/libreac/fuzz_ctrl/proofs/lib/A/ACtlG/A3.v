@@ -7,6 +7,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R7tail.v; 1150 of its 1202 lines of code are new or changed and 1180 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R7.v, with its module names changed; 329 of its 397 lines of code are new or changed and 1134 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/P1_70.v, with its module names and addresses changed; 226 of its 260 lines of code are new or changed and 363 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/A3.v -- GLUE for stage seg_A3 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:651,
    `Hypothesis seg_A3 : forall POST, CF POST C_A810e4 -> CF POST C_A80f88`).  Written by a Theorem Labs lane's glue lane
    (piece W0/W1); single writer.  The pattern is
@@ -21,9 +23,9 @@
    the 68 single-byte shadow stores at S(fr) .. S(fr) + 67, s9 = S(fr) + 68) and the call of meta_fill_f8
    (__asan_set_shadow_f8, 0x55008) at 0x810e0 that fills S(fr) + 68 .. S(fr) + 254 with 0xf8.
 
-   RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28 20:16:23Z
-   from e966c513ee6, ossv/recipes@a8831f7c5c), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
-   donor is cgif/cgif_file_fuzzer at origin/ossv/recipes c8557374ad2e; its walk lifts no outside-proved run, so this
+   RULE 24 (released proofs first): proof-index LLVMFuzzerTestOneInput (index v5, built 2026-10-28 20:16:23Z,
+   a working branch), second-agent check a Theorem Labs lane 21:10Z CONFIRM: the released ASan
+   donor is cgif/cgif_file_fuzzer; its walk lifts no outside-proved run, so this
    glue has no donor counterpart.  Its pieces are the donor's SRr (YA0n) and ajournal (YCbq), a Theorem Labs lane's kit and
    bridge (Reusable/YA0nR.v SRr_xregs_eqv / SRr_fsteps; A/ProgBridge.v cfg_at_MS, tfibsegs_rsegs, RNG_W,
    rng_of_visible, img_vis_W, rng_bytes_RNG_W, fp_avoids_RNG_W), a Theorem Labs lane's ProgWorld (ajournal_of_fsteps,
@@ -99,8 +101,8 @@
    Export of a project module); no statement here names a frame-route identifier.  The twin modules this file names
    (YK11 YK1b YM05 YO09) are loaded by absolute Require lines and written through the fully qualified aliases CK11 /
    CK1b / CM05 / CO09; lib/Lib's modules and lib/A/Tk/UL's through absolute aliases; ctrl's YK11 (the run's)
-   through AK11.  Frame-route files of record in the closure (through Seg/A3F.v), blobs at the glue worktree HEAD
-   f32c86d5c0b: Seg/A3F.v 0c88255b8c0, Seg/A3.v 0d4714ea12b, SlotInv.v 4cf85db229a, SlotModel.v 04dc7903221,
+   through AK11.  Frame-route files of record in the closure (through Seg/A3F.v), blobs at the glue worktree HEAD:
+   Seg/A3F.v 0c88255b8c0, Seg/A3.v 0d4714ea12b, SlotInv.v 4cf85db229a, SlotModel.v 04dc7903221,
    Seg/Tac_slot.v de02ff45188, Seg/Tac_fs.v 8bd492a660d, AsanRT.v b67d26f8ec7 (mcs 30), AsanRTInv.v 2a8602e8526,
    Contract.v fa6fd478d9a, FrameAPI.v f6ffefa9bb4, MemNorm.v cb518fc0304, MemNormF.v 9e5ea0ff243; the callee files
    asan_set_shadow_c.v 7153a91e7cc, asan_set_shadow_cF.v 2400425d11d, asan_set_shadowF.v 96806d7fcf8, memset.v
@@ -124,15 +126,15 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Step.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.CellBridge.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Step.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.CellBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YA0n Reusable.YA0nR Reusable.YG00 Reusable.YG01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YG0f Reusable.YG0n Reusable.YG0d Reusable.YC5d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YCbq Reusable.YK04 Reusable.YK04R.
@@ -140,7 +142,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlCut A.ACtlCutP A.ProgBridge A.ProgWorld A.ProgWorld_Fs.
 (* route (C): the cut's runtime conjunct, its producer from AR, the symbol record it takes *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AF0m A.ShadowRwOn A.ACtlRtC A.ProgWorldCtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.asan_set_shadow_cF.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.asan_set_shadow_cF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_set_shadowF A.Prog.memset.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.A3 A.Prog.Seg.A3F.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlG.Kit A.ACtlG.KitMem.
@@ -152,15 +154,15 @@ Module CK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
 Module CK1b := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK1b.
 Module CM05 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YM05.
 Module CO09 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YO09.
-Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Module AK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Module LMState := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LRegs := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Regs6ss.
 Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Module LF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LX := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF.
-Module US := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Step.
-Module UCl := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Cells.
-Module CBr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.CellBridge.
+Module US := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Step.
+Module UCl := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Cells.
+Module CBr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.CellBridge.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module KM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlG.KitMem.
 Module SSH := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_set_shadow_cF.
@@ -220,7 +222,7 @@ Hypothesis TFIB_SYMS : A.AF0m.CtrlTSyms B.
 (* The owned class-6 frame lies above the image: a Theorem Labs lane's proved ProgWorld_Fs.ctl_frame_above_img at class 6. *)
 Lemma a3g_frame6_above_img : forall ly S (W : Reusable.YA0n.world segs) mem md pos,
   Reusable.YG0n.AR segs B ly S W mem md -> In (6, pos) (Reusable.YG01.frames S) ->
-  A.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly 6 pos.
+  B.Prog.ImgBounds.IMG_HI <= Reusable.YG0f.frame_addr ly 6 pos.
 Proof. intros ly S W mem md pos HAR Hin. exact (A.ProgWorld_Fs.ctl_frame_above_img B ly S W mem md 6 pos HAR Hin). Qed.
 
 (* ---------------------------------------------------------------------------------------------------------
@@ -251,7 +253,7 @@ Proof.
   destruct (@Reusable.YG0f.ASAN_CEIL_range rc) as [HCE _].
   unfold Reusable.YG0f.ASAN_CEIL in HCE.
   unfold Reusable.YG0f.in_app, Reusable.YG0f.ASAN_CEIL in Happ.
-  unfold A.Prog.ImgBounds.IMG_HI in Himg.
+  unfold B.Prog.ImgBounds.IMG_HI in Himg.
   unfold A.ACfn.LLVMF_STK in Hceil2.
   unfold Reusable.YG0f.kLowShadowBeg, Reusable.YG0f.kHighMemBeg in Hpband.
   assert (ESfr : ACtlCutP.Sfr fr = fr / 8 + 0x7fff8000) by reflexivity.

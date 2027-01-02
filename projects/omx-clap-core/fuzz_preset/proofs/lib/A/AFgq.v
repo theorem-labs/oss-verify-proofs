@@ -1,8 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgq.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where h-mani-a2's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
-(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's B3 weakening of the Enqueue / DoRecycle walk premises (commits ba6af81cc6b + de1e889fb0f; proofs/cgif/cgif_file_fuzzer/lib/YFgq.v, file sha256 f109f806567d) applied at A' by a 3-way merge: base = c5 8e0ff8e049b's YFgq.v relocated cgif -> A', theirs = de1e889fb0f's YFgq.v relocated the same way, ours = this file; 12 lines changed, no conflict; this file's #102 adaptations are kept. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFgq.v, with its module paths changed; its address literals moved to omx-clap-core/fuzz_preset's ASan build where a Theorem Labs lane's maps/reloc-cgif-preset.A.tsv maps them; the literals it does not map are still cgif_file_fuzzer.asan's (listed in the commit that moved them). *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane's B3 weakening of the Enqueue / DoRecycle walk premises (commits; proofs/cgif/cgif_file_fuzzer/lib/YFgq.v, file sha256 f109f806567d) applied at A' by a 3-way merge: base = c5's YFgq.v relocated cgif -> A', theirs = a commit's YFgq.v relocated the same way, ours = this file; 12 lines changed, no conflict; this file's #102 adaptations are kept. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and
+   with only the facts that it needs. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -27,6 +31,8 @@ Open Scope Z_scope.
 Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold zone3, zone3cases, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize,
 t_qc, t_cache, t_cache_stats, t_unwinding, t_stats, ASTACK, QSTACK, RSTACK, TFIB_IMG_END, kBatchBytes, kBatchSlots, SHADOW_OFF, TFIB_TP, TFIB_TSD, kQuarantineMax, kFreeArrayOffset in *.
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition qT : nat := 32.
 Definition qSB : nat := 33.
 Definition qU : nat := 34.
@@ -295,7 +301,9 @@ Proof. intros a Ha Hw. destruct (WIN_zone a Hw) as (_ & B & _). exact (B Ha). Qe
 Lemma off_T : forall a, T <= a < T + kThreadObjSize -> off_img a.
 Proof. intros a Ha. exact (zone3_off_img _ _ a (proj1 LYB) Ha). Qed.
 Ltac off_by tac :=
-first [ apply off_img_high; tac
+first [ apply off_T; match goal with H : _ <= _ < _, D : _ /\ _ + 2 ^ 16 <= _ /\ _ mod 16 = 0 /\ _ |- _ => clear - D H
+end; unfold kThreadObjSize; lia
+| apply off_img_high; tac
 | apply off_T; unfold kThreadObjSize, t_qc, t_cache, t_cache_stats; tac
 | unfold off_img, YImgTop.IMG_LO, YImgTop.IMG_TOP; unfold TFIB_IMG_LO; unfold TFIB_IMG_END; tac ].
 Definition MEQ (m : word -> option byte) : Prop := forall x : word, ~ WIN (bv_unsigned x) -> m x = mem0 x.

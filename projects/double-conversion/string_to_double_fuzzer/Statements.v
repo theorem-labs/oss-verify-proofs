@@ -21,9 +21,12 @@
     WHAT THE HARNESS CHECKS.  StringToDoubleConverter (hex, octal, junk, spaces,
     case-insensitive, hex floats) .StringToDouble on the input; the double and
     processed-digit count are discarded (no DoubleToString round trip).  The
-    harness makes no check of its own beyond not crashing, so a statement about
-    it says only that the code it calls never crashes, hangs or trips a
-    sanitizer.
+    harness makes no check of its own beyond not crashing.  Its halts statements
+    say only that the code it calls never crashes, hangs or trips a sanitizer.
+    Its agreement statements say only that the code never crashes or trips a
+    sanitizer, and allow a run that never ends.  Its bound statements say only
+    how often its builds may disagree.  Its decidability statements say only
+    that some program decides where its builds agree.
 
     Whether each statement is open, proved or known false is recorded in the
     harness README, not here: this file changes only when a statement does. *)
@@ -91,8 +94,8 @@ Definition ubsan_halts_may_fail : Prop :=
     build ever faults, aborts or leaves the model, and the two write the same
     bytes and exit with the same status.  An ASan report aborts, so a proof
     shows that ASan reports nothing on any such input: no memory error that this
-    build's ASan detects happens in the code it instruments (the harness,
-    double-conversion and the driver, less the code the harness README lists as
+    build's ASan detects happens in the code it instruments (the harness and
+    double-conversion, less the code the harness README lists as
     uninstrumented).  Stated with abort() read as death by SIGABRT rather than
     as a step the model does not cover; the statement still forbids it.
 
@@ -113,10 +116,9 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, double-conversion and the driver, less the code the harness README
-    lists as uninstrumented).  Stated with abort() read as death by SIGABRT
-    rather than as a step the model does not cover; the statement still forbids
-    it. *)
+    harness and double-conversion, less the code the harness README lists as
+    uninstrumented).  Stated with abort() read as death by SIGABRT rather than
+    as a step the model does not cover; the statement still forbids it. *)
 Definition asan_ubsan_agrees : Prop :=
   agrees_abort_modelled Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 

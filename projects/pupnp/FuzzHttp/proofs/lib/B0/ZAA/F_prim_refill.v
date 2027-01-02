@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ NodesLZ.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Lib Require Import STRW_tac STRW_merge Ceiling.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Http Require Import HttpRep HttpTac CellConv.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0 ATac.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim ATacA ACells LJ PEnv APrimSpec APrimSpec2 APrimLem AFrame APrimPop APrimPopR APrimRefill APrimQ APrimFrame F_prim_icr F_prim_gfa2 ATacFix.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim A0.ZAA.ATacA B0.ZAA.ACells B0.ZAA.LJ B0.ZAA.PEnv B0.ZAA.APrimSpec B0.ZAA.APrimSpec2 B0.ZAA.APrimLem B0.ZAA.AFrame B0.ZAA.APrimPop B0.ZAA.APrimPopR B0.ZAA.APrimRefill B0.ZAA.APrimQ B0.ZAA.APrimFrame B0.ZAA.F_prim_icr B0.ZAA.F_prim_gfa2 B0.ZAA.ATacFix.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

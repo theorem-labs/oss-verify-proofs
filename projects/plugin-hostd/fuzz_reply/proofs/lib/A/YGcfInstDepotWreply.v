@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/YGcfInstF1WA.v, with its module paths changed; 7 of its 29 lines of code are new or changed and 173 lines of the source are left out. *)
-(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator ReallocPrimary): reply's twin, at
-   image A (fuzz_reply.asan), of the two depot-contract rows of CfF1's cgif witness
+(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; a Theorem Labs lane): reply's twin, at
+   image A (fuzz_reply.asan), of the two depot-contract rows of a Theorem Labs lane's cgif witness
    proofs/cgif/cgif_file_fuzzer/lib/YGcfInstF1Wcgif.v (depot_spec_a_cgif / depot_spec_d_cgif): the released
    StackDepotPut contract A/AFem.tfib_depot_ok (over A/AFl0.tfib_depot_spec, the P'' admits form) stated as the
    generic CLdepot.depot_spec_x at Allocate's and Deallocate's call sites.  Its one premise is the image's dhash row

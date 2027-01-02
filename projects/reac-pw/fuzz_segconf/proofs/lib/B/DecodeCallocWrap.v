@@ -8,6 +8,8 @@
    cell and offset below is decode's own. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_decode/lib/A/DecodeCallocWrap.v (donor image sha256 5973b76807d8), with its module paths changed, names decodesegs0 -> tfibsegs and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/DecodeCallocWrap.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib/DecodeCallocKit.v to its image-B copy lib/B/DecodeCallocKit.v) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* The middle of the calloc walk of image A: from the wrapper's first call (lib/A/DecodeCallocSeed.v's at_C1,
    pc 0x5239c) to the call of __asan::asan_calloc at 0x524a4, whose target 0x31bd4 the reached state sits at.
 
@@ -60,7 +62,7 @@
    THE TRACE.  The unwinder's post names tr = if bp + 16 <? ly_top ly then unwind_of_chain pc0 ((bp, ra0, nfp0)
    :: ch) else [pc0], at bp = the entry sp, ra0 = the entry ra and nfp0 = the entry s0 (the wrapper saved those
    two at entry sp - 8 and entry sp - 16, 0x52368 and 0x5236c), and pc0 = 0x52438.  That is, word for word,
-   YG0d.v:224 call_trace ly DEC_A_calloc_ra0 regs0 ch: the trace the unit's calloc contract names.  [at_C2]
+   YG0d.v:230 call_trace ly DEC_A_calloc_ra0 regs0 ch: the trace the unit's calloc contract names.  [at_C2]
    states the object's three cells in the form YGAlloc.alloc_pre asks for them: [this] = the buffer,
    [this + 8] (8 bytes) = the length, and [buffer + 8 * i] = the i-th pc.  The 8-byte read of the length is the
    unwinder's 4-byte write at this + 8 above the four zero bytes 0x523c0 left at this + 12 (the unwinder writes
@@ -71,7 +73,7 @@
    ([dec_cells_A]'s second conjunct), so `bltu a1, a0` at a1 = 2 is taken and the executor walks 0x52434
    onwards.  The other side, 0x523d0 .. 0x523fc, cannot reach [at_C2] whatever this walk did with it: it calls
    GetCurrentPc at 0x523e4, so the pc it writes into the buffer is 0x523e8 and not 0x52438, and at a cell value
-   of 0 it leaves the length 0 and writes no pc at all.  Neither trace is YG0d.v:224 call_trace at
+   of 0 it leaves the length 0 and writes no pc at all.  Neither trace is YG0d.v:230 call_trace at
    DEC_A_calloc_ra0, and the second breaks YGAlloc.alloc_pre's 1 <= length tr; so that arm has no post that the
    next segment can consume, and the cell value is what closes it.
 
@@ -121,7 +123,7 @@ Definition DEC_A_calloc_ret : Z := 0x57204.
    `lbu s4, 0x22(a1)`, a1 = 0x1328e8). *)
 Definition DEC_A_cf_fast : Z := DEC_A_common_flags + CF_FAST_UNWIND_ON_MALLOC.
 (* __asan::malloc_context_size at the call: ASan's default, the value cgif's own image carries at its
-   counterpart cell (A/AF0m.v:86 `z4 (ANum 0xa6cfc) 0x1e`).  The unwinder contract's a5 premise is 30. *)
+   counterpart cell (A/AF0m.v:87 `z4 (ANum 0xa6cfc) 0x1e`).  The unwinder contract's a5 premise is 30. *)
 Definition DEC_A_MCS : Z := 30.
 
 (* A read-only region of the symbolic state over an image cell: cgif's A/AFhy.v:23-25 lit8 / lit1.  Its base is
@@ -409,7 +411,7 @@ intros E m m' rs Heq. apply Forall_forall. intros r _. split.
 Qed.
 End d.
 
-(* [jafter_call2] of lib/Reusable/YI04.v:1649 for this walk's three-region state: the state after a call keeps
+(* [jafter_call2] of lib/Reusable/YI04.v:1653 for this walk's three-region state: the state after a call keeps
    the two image cells and the part of the wrapper's frame above [stklo], which is what the callee did not
    write.  The [Forall region_kept] premise is left as a goal, as jafter_call2 leaves it. *)
 Ltac dcall3 HS k regs2 mem2 HP stklo HS2 :=
@@ -454,7 +456,7 @@ Hypothesis CELLS : dec_cells_A ly W mem0.
 
 Let sp0 : Z := spZ regs0.
 
-(* The trace the call records: YG0d.v:224 call_trace at this unit's pc0 (0x52438). *)
+(* The trace the call records: YG0d.v:230 call_trace at this unit's pc0 (0x52438). *)
 Let DEC_tr : list Z := call_trace ly DEC_A_calloc_ra0 regs0 ch.
 
 (* Item 4: the state at the call of asan_calloc, 0x524a4, whose target 0x31bd4 the run stops at. *)

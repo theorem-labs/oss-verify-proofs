@@ -1,11 +1,14 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes strcmp_c strlen_c same_c memcpy_c fuzz_alloc_ran_out_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import PjWriteHyp round_trip_text_c tx_put_c tx_value_c parse_noting_c pj_free_c fuzz_free_c pj_write_c write_value_c put_c PjWriteAdapt RttBase RttEntry RttStgTx1 RttStgTxv RttStgNl RttStgCmp RttStgOom RttStgFf RttStgSame RttStgEnd.
@@ -13,8 +16,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRC
 Local Open Scope Z_scope.
 
 (* round_trip_text of the #102 ubsan twin (0x15334), CF form: the contract from the walk's stage statements (RttBase.v)
-   and the stage lemmas; the mirror of P6-u's U top (lib/U/Prog/round_trip_text.v, origin/cold/h-rw-ide-20-p102-P6-u
-   ee95a2850612) with CF Requires and SRCF.  rtt_entry_holds proves the prologue and pj_write up to stg_tx1's pre; the
+   and the stage lemmas; the mirror of P6-u's U top (lib/U/Prog/round_trip_text.v)
+   with CF Requires and SRCF.  rtt_entry_holds proves the prologue and pj_write up to stg_tx1's pre; the
    other stages chain through their own NEXT premises: tx1 -> txv -> nl -> cmp -> {oom (ran out: a0 = 1) | ff -> same ->
    end (a0 = 0)}.  The Section hypotheses are the callees' contracts the stage lemmas step over: free (ms_free B =
    0x18250, free in the symtab of the #102 ubsan twin 27566683, = lib/U/FrameAPI.v frame_ubsan; round_trip_text calls

@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamShadow.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 11 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset) (6 of them decided by hand where the tool gave no single value, listed in the commit body); names TfibSyms -> BoxregSyms; re-pointed Requires: FMupoison -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamShadow.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 11 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset) (6 of them decided by hand where the tool gave no single value, listed in the commit body); names TfibSyms -> BoxregSyms; re-pointed Requires: FMupoison -> lib.A.Rt. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the ASAN SHADOW.
 
    The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:18):

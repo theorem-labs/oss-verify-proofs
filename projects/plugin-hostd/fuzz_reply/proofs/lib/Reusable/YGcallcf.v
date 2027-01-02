@@ -1,4 +1,4 @@
-(* CARRIED from commit a0fed4266a1b18b1453af093bfe2ee477dcbe241,
+(* CARRIED from
    proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallcf.v, sha256 f26843de34bf8209d3b0733f995d869c8436f477f7f80e8473ab8926ba82e675.
    DO NOT EDIT in this tree: change it on that branch and carry it again. The only change
    made here is the module prefix OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib. *)
@@ -10,6 +10,7 @@
    REFLEXIVITY; QM := QM_cf, their STATE part (the new FA_GROW headroom + FA_GROW_MAX / 8, and cf_hull_ok), for the model
    laws; QMQ_cf (QMm_cf S mem -> QM_cf S) is a projection. QM_cf_of_room takes cf_hull_ok, as the layer's
    acall_pre_cf_intro does (abudget_room_cf and mroom_cf_of_live need it); QMm_cf_of_room adds the two memory facts. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the cf BRIDGE. Each call form of the second allocator instance (YG0dcf.v) IS the generic
    form of YGcallx.v at
      ARx  := fun ly S Hp W mem md => ARcf segs B ly S Hp W mem md,
@@ -21,9 +22,9 @@
    with `xs_placed_cf ly' (snd r)` (YG0dcf.v), so the malloc forms are related at the relation ARcf /\ xs_placed_cf
    (malloc_leaf_cf_xs, an iff), not at plain ARcf.
    The laws: AR_laws_x at ARcf (hl := cf_head) follows from AR_laws_cf alone (AR_laws_x_cf): the one law AR_laws_cf
-   lacks, the extra-area law, is h-mani-a8's YGcfExtra.ARx_extra_law_ok_ARcf (cgif's AR_extra_law_ok, YG0p.v:39, over
-   ARcf); the harness-block shadow law (field 14) is h-mani-a8's YGcfHeadSh.ARx_hshadow_law_cf_ok at cf_head; the
-   tail-granule law (field 15) is h-mani-a8's YGcfTail.amalloc_tail_vis_end_cf; the const cells (field 16) are
+   lacks, the extra-area law, is a Theorem Labs lane's YGcfExtra.ARx_extra_law_ok_ARcf (cgif's AR_extra_law_ok, YG0p.v:39, over
+   ARcf); the harness-block shadow law (field 14) is a Theorem Labs lane's YGcfHeadSh.ARx_hshadow_law_cf_ok at cf_head; the
+   tail-granule law (field 15) is a Theorem Labs lane's YGcfTail.amalloc_tail_vis_end_cf; the const cells (field 16) are
    ARmcf's amc_const (YG0ncf.v); the image law (field 17) is ALedger_cf's alc_img and, for the frames, frame_facts_cf
    with layout_ok's lo_img; the layout law (field 18) is ARmcf's amc_layout. ARx_owned_low_law is AR_laws_cf's
    alc_owned_low; ARx_wf_law is ARmcf's amc_wf.
@@ -422,7 +423,7 @@ exists ly', regs', mem', md'. exact (conj Hc (conj (conj (conj A1 HX) R) (conj H
 exists ly', regs', mem', md'. exact (conj Hc (conj (conj A1 R) (conj Hg (conj Hq (conj He (conj HX (conj HE HR))))))).
 Qed.
 
-(* The free leaf at ARxs, from the cf leaf, xs_placed_cf at the call and free_cf's state frame (h-mani-a8's
+(* The free leaf at ARxs, from the cf leaf, xs_placed_cf at the call and free_cf's state frame (a Theorem Labs lane's
    free_leaf_cf_xs_keep, YGcfXs.v, restated at the leaf's own layout). *)
 Lemma free_leaf_cf_xs : forall ly S Hp W regs mem md ch p n r W' c',
 acall_pre_cf segs B ly S Hp W regs mem md ch -> xs_placed_cf ly S -> free_frame_cf S (snd r) ->

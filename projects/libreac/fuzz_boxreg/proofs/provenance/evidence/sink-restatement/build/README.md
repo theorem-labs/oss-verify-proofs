@@ -1,9 +1,9 @@
-# Builds, Print Assumptions and Print All Dependencies of the restated tree (13514b13daad)
+# Builds, Print Assumptions and Print All Dependencies of the restated tree
 
-The tree is 13514b13daad: the restatement in fuzz_knock's form, the YH03 changes, YI5cSat.v and the call-site list.
+The tree holds the restatement in fuzz_knock's form, the YH03 changes, YI5cSat.v and the call-site list.
 Every build ran on a build VM with the cb build tool (versioned cb-80326e751d22), on a clone of the series branch at
-13514b13daad, called `<clone>` below. Base f7e88c4793ca, facts ed6b6b7b0abd. Each build log starts with
-`cb: pins libreac/fuzz_boxreg at facts ed6b6b7b0abd: 4 PINNED, 0 MISMATCH, 0 MISSING, 0 UNPINNED, 0 ABSENT` and a
+a commit, called `<clone>` below. Each build log starts with
+`cb: pins libreac/fuzz_boxreg at facts: 4 PINNED, 0 MISMATCH, 0 MISSING, 0 UNPINNED, 0 ABSENT` and a
 passing sync check.
 
 ## Builds
@@ -28,7 +28,7 @@ wrapper.log at 00:42Z, and that log is byte-identical to the other runs' logs to
 check's wrapper output; Wrapper.v.txt is its wrapper source, renamed so no build compiles it.
 
 Every wrapper.log is byte-identical to the one taken before the restatement (pa-pre: the release tree, record of
-b5dd72116a44 / a60f6b380c99): sha256 d0a538d26101ede9... for all 14 files. Every Wrapper.v is equal too.
+two commits): sha256 d0a538d26101ede9... for all 14 files. Every Wrapper.v is equal too.
 
 ## Print All Dependencies (OBLIGATIONS.md rows 29-31, 41, 271, 272)
 
@@ -40,7 +40,7 @@ Fully Qualified`, with `Redirect "sinkdeps-<top>"`:
       cb build <clone> proofs/libreac/fuzz_boxreg/lib/SinkDepsAudit.vo
       (build-20261031T014637Z: rc 0, wall 3621 s; 1 target compiled, and 0 more compiled outside the target, so its
       dependencies are the files of the dune build above; layout line: `cb: layout old (the unit's proofs are
-      proofs/libreac/fuzz_boxreg; base f7e88c4793ca, facts ed6b6b7b0abd, clone HEAD 13514b13daad)`)
+      proofs/libreac/fuzz_boxreg; base …, facts …, clone HEAD …)`)
     on the VM, in the clone's build directory (_build/default):
       LC_ALL=C awk '/^[A-Za-z_][A-Za-z0-9_.'"'"']* :/{print $1}' sinkdeps-<top>.out | LC_ALL=C sort -u > sinkdeps-<top>.names
     deps-gate.py <dir of the 7 .names files> > deps-gate.txt

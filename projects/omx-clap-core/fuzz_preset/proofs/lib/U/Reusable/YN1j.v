@@ -2,16 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1j.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK0w and 6 other modules in place of removed files with the same code; Reusable.YK0h and 11 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK0w.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YP02 YH00 YH03 YN32.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0g YO14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN2e.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK0w YP02 YN32
+  YO0a YO0b YO0c YO0i YO0f YO0g YO14 YN2e YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -88,6 +91,8 @@ chain_step; [ reflexivity | eapply step_branch_tk_gen; [ exact F | reflexivity |
 Local Ltac stepbfz F0 D := let F := litF F0 in
 chain_step; [ reflexivity | eapply step_branch_ft_gen; [ exact F | reflexivity | exact D | brz ] | step_simpl ].
 Section e. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition span_cond (span size : Z) : bool := Z.lxor span (span + size - 1) <? 4096.
 Fixpoint span_stops (fuel : nat) (span size : Z) : bool :=
 match fuel with
@@ -228,7 +233,8 @@ UNIT + class_size sc * (aidx + 2) + class_size sc * (299 + 2) < 2 ^ 31.
 Proof.
 intros Hsc Ha.
 pose proof (proj1 (forallb_forall _ _) span_table_ok sc ltac:(apply In_zseq; lia)) as H. cbn beta in H.
-pose proof (proj1 (forallb_forall _ _) H aidx ltac:(apply In_zseq; lia)) as H2. unfold span_entry_ok in H2.
+pose proof (proj1 (forallb_forall _ _) H aidx ltac:(apply In_zseq; lia)) as H2.
+revert H2; unfold span_entry_ok; intros H2.
 apply andb_prop in H2 as [H2 H3]. apply Z.ltb_lt in H3. split; [exact H2 | exact H3].
 Qed.
 Lemma span_stops_mono f span size : span_stops f span size = true -> span_stops (S f) span size = true.

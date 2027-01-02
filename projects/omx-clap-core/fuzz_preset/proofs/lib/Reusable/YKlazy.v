@@ -1,10 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YKlazy.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 8 comments; 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected and 1 taken out. *)
 (* Theorem Labs, 2026-10-30: lazy_in_maps_cf (ALedger_cf's alc_lazy_in_maps, YG0ncf.v) and its keep lemmas at the
    MODEL level: this file Requires only YK* / YM05 / YZ00 model files, so the start-up arms of YA02 / YA07 / YA08 /
    YA09 can call it (YGcfLazyMaps.v Requires YG0j / YG0b, which Require YA05 / YA08 / YA09: an import cycle there).
-   Moved verbatim from YGcfLazyMaps.v (359900b9176): the definition, lim_cov_app / lim_cov_cons and the keeps for
+   Moved verbatim from YGcfLazyMaps.v: the definition, lim_cov_app / lim_cov_cons and the keeps for
    init, mmap, noaccess, add_lazy, backing, lim_mmap_range, noreserve, munmap; YGcfLazyMaps.v re-exports this file.
    Re-proved from YG0j.v:20-42 under the same statements: cov_app, cov_subtract_out, cov_lazy_interior_out.
    New: keeps for YK13.mprotect_model and YK02.brk_model, lim_noaccess_range (prot-0 twin of lim_mmap_range), and
@@ -124,7 +127,7 @@ replace ((bv_unsigned a <=? x) && (x <? bv_unsigned a + bv_unsigned n))%bool wit
 symmetry. apply andb_true_iff. split; [apply Z.leb_le | apply Z.ltb_lt]; lia.
 Qed.
 
-(* A MAP_NORESERVE map (YK0x.v:85-86): the map, then its lazy interior. *)
+(* A MAP_NORESERVE map (YK0x.v): the map, then its lazy interior. *)
 Lemma lazy_in_maps_noreserve_cf : forall a n md, lazy_in_maps_cf md ->
 bv_unsigned a + bv_unsigned n <= 2 ^ 64 -> lazy_in_maps_cf (YK0x.mmap_model_noreserve a n md).
 Proof.
@@ -132,8 +135,61 @@ intros a n md H Hb. unfold YK0x.mmap_model_noreserve.
 apply lazy_in_maps_add_lazy_cf; [apply lazy_in_maps_mmap_cf; exact H | exact Hb | apply lim_mmap_range].
 Qed.
 
-(* munmap_model (YK0v.v:86) drops every mapping based at addr and subtracts [addr, addr + n) from both lists;
-   it keeps the field when every mapping based at addr ends inside [addr, addr + n). *)
+(* munmap_model (common/Reusable/YK0v.v) drops every mapping based at addr and subtracts [addr, addr + n) from both
+   lists; it keeps the field when every mapping based at addr ends inside [addr, addr + n). *)
+(* Theorem Labs, 2026-11-06 (LPS 75d69e0079f9): munmap_model's vm_maps component became
+   maps_subtract, so the munmap keep below has to carry a covered point from a list to that
+   list's subtraction.  YK0g.maps_subtract_sem would do it but wants ivs_wf of vm_maps, which
+   lazy_in_maps_munmap_cf does not have and cannot gain without moving twelve positional call
+   sites.  It is not needed: iv_wf would only buy the right remnant's Z_to_bv round trip, and
+   there x bounds both of its components on its own. *)
+Lemma lim_cov_range : forall l x, YK0g.ivs_wf l -> YK0g.covered l x = true -> 0 <= x < 2 ^ 64.
+Proof.
+intros l x W C. unfold YK0g.covered in C. apply existsb_exists in C as (c & Hc & Hi). cbv beta in Hi.
+pose proof (W c Hc) as Hw. unfold YK0g.iv_wf in Hw. pose proof (YK0g.B_range c) as Hb.
+unfold YK0g.in_iv, YK0g.in_rng in Hi. apply andb_true_iff in Hi as [H1 H2].
+apply Z.leb_le in H1. apply Z.ltb_lt in H2. lia.
+Qed.
+
+Lemma lim_cov_subtract_keep : forall l lo hi x, 0 <= x < 2 ^ 64 ->
+YK0g.in_rng lo hi x = false -> YK0g.covered l x = true ->
+YK0g.covered (maps_subtract l lo hi) x = true.
+Proof.
+intros l lo hi x Hx HO. induction l as [|c l IH].
+- intros C. discriminate C.
+- intros C. destruct c as [a sz]. rewrite lim_cov_cons in C. cbn [maps_subtract].
+  rewrite lim_cov_app. apply orb_true_iff.
+  apply orb_true_iff in C as [C|C]; [left|right; exact (IH C)].
+  unfold YK0g.in_iv, YK0g.in_rng, YK0g.B, YK0g.S in C. cbn [fst snd] in C.
+  apply andb_true_iff in C as [C1 C2]. apply Z.leb_le in C1. apply Z.ltb_lt in C2.
+  pose proof (bv_unsigned_in_range 64 a) as Ra. pose proof (bv_unsigned_in_range 64 sz) as Rs.
+  unfold bv_modulus in Ra, Rs.
+  unfold YK0g.in_rng in HO. apply andb_false_iff in HO as [O|O];
+    [apply Z.leb_gt in O | apply Z.ltb_ge in O].
+  + (* x < lo: the left remnant keeps x *)
+    assert (EL : (bv_unsigned a <? lo)%Z = true) by (apply Z.ltb_lt; lia).
+    assert (RT : bv_unsigned (Z_to_bv 64 (Z.min (bv_unsigned sz) (lo - bv_unsigned a)))
+                 = Z.min (bv_unsigned sz) (lo - bv_unsigned a)) by (apply YK0g.fg_lit; lia).
+    unfold YK0g.covered. apply existsb_exists.
+    exists (a, Z_to_bv 64 (Z.min (bv_unsigned sz) (lo - bv_unsigned a))).
+    split; [unfold iv_subtract; cbv zeta; rewrite EL; apply in_or_app; left; left; reflexivity|].
+    cbv beta. unfold YK0g.in_iv, YK0g.in_rng, YK0g.B, YK0g.S. cbn [fst snd]. rewrite RT.
+    apply andb_true_iff. split; [apply Z.leb_le; lia | apply Z.ltb_lt; lia].
+  + (* hi <= x: the right remnant keeps x *)
+    assert (ER : (hi <? bv_unsigned a + bv_unsigned sz)%Z = true) by (apply Z.ltb_lt; lia).
+    assert (RB : bv_unsigned (Z_to_bv 64 (Z.max (bv_unsigned a) hi))
+                 = Z.max (bv_unsigned a) hi) by (apply YK0g.fg_lit; lia).
+    assert (RS : bv_unsigned (Z_to_bv 64 (bv_unsigned a + bv_unsigned sz - Z.max (bv_unsigned a) hi))
+                 = bv_unsigned a + bv_unsigned sz - Z.max (bv_unsigned a) hi)
+      by (apply YK0g.fg_lit; lia).
+    unfold YK0g.covered. apply existsb_exists.
+    exists (Z_to_bv 64 (Z.max (bv_unsigned a) hi),
+            Z_to_bv 64 (bv_unsigned a + bv_unsigned sz - Z.max (bv_unsigned a) hi)).
+    split; [unfold iv_subtract; cbv zeta; rewrite ER; apply in_or_app; right; left; reflexivity|].
+    cbv beta. unfold YK0g.in_iv, YK0g.in_rng, YK0g.B, YK0g.S. cbn [fst snd]. rewrite RB, RS.
+    apply andb_true_iff. split; [apply Z.leb_le; lia | apply Z.ltb_lt; lia].
+Qed.
+
 Lemma lazy_in_maps_munmap_cf : forall addr n md, lazy_in_maps_cf md ->
 YK0g.ivs_wf (vm_noaccess (m_vmmaps md)) -> YK0g.ivs_wf (m_vm_lazy md) ->
 (forall c, In c (vm_maps (m_vmmaps md)) -> fst c = addr -> bv_unsigned (snd c) <= bv_unsigned n) ->
@@ -143,7 +199,8 @@ intros addr n md H Wn Wl Hlen x Hx.
 assert (Hlh : bv_unsigned addr <= bv_unsigned addr + bv_unsigned n) by (pose proof (bv_unsigned_in_range 64 n); lia).
 change (YK0g.covered (maps_subtract (vm_noaccess (m_vmmaps md)) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n)
   ++ maps_subtract (m_vm_lazy md) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n)) x = true) in Hx.
-change (YK0g.covered (map_remove (vm_maps (m_vmmaps md)) addr) x = true).
+change (YK0g.covered (maps_subtract (vm_maps (m_vmmaps md)) (bv_unsigned addr)
+  (bv_unsigned addr + bv_unsigned n)) x = true).
 rewrite lim_cov_app, (proj2 (proj2 (YK0g.maps_subtract_sem _ _ _ Wn Hlh))),
   (proj2 (proj2 (YK0g.maps_subtract_sem _ _ _ Wl Hlh))) in Hx.
 assert (OUT : YK0g.in_rng (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n) x = false).
@@ -152,14 +209,11 @@ assert (OUT : YK0g.in_rng (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n) 
 assert (IN : YK0g.covered (vm_noaccess (m_vmmaps md) ++ m_vm_lazy md) x = true).
 { rewrite lim_cov_app. apply orb_true_iff in Hx as [Hx|Hx]; apply andb_true_iff in Hx as [Hx _]; rewrite Hx;
   [reflexivity | apply orb_true_r]. }
-pose proof (H x IN) as HM. unfold YK0g.covered in HM |- *. apply existsb_exists in HM as (c & Hc & Hi). cbv beta in Hi.
-apply existsb_exists. exists c. split; [|exact Hi].
-unfold map_remove. apply filter_In. split; [exact Hc|]. cbv beta.
-destruct (bv_eqb (fst c) addr) eqn:E; [|reflexivity]. exfalso.
-apply bv_eqb_eq in E. pose proof (Hlen c Hc E) as Hl.
-unfold YK0g.in_iv, YK0g.in_rng, YK0g.B, YK0g.S in Hi, OUT. rewrite E in Hi.
-apply andb_true_iff in Hi as [H1 H2]. apply Z.leb_le in H1. apply Z.ltb_lt in H2.
-apply andb_false_iff in OUT as [O|O]; [apply Z.leb_gt in O | apply Z.ltb_ge in O]; lia.
+(* Hlen is no longer used: with maps_subtract an entry based at addr is cut rather than
+   dropped, so x being outside [addr, addr + n) is the whole argument.  The hypothesis stays
+   in the statement so that none of the twelve call sites moves. *)
+apply lim_cov_subtract_keep; [ | exact OUT | exact (H x IN) ].
+exact (lim_cov_range _ x (YK0g.ivs_wf_app _ _ Wn Wl) IN).
 Qed.
 
 (* ---- New keeps (the kit owner's measured gaps, 2026-10-30). ---- *)
@@ -209,7 +263,7 @@ change (YK0g.covered (maps_subtract (m_vm_lazy md) (bv_unsigned a) (bv_unsigned 
 exact (lim_cov_subtract_sub _ _ _ x W Hlh H1).
 Qed.
 
-(* mprotect_model (YK13.v:245-249): maps and lazy list unchanged, [addr, addr + n) leaves the noaccess list. *)
+(* mprotect_model (YK13.v:313-317): maps and lazy list unchanged, [addr, addr + n) leaves the noaccess list. *)
 Lemma lazy_in_maps_mprotect_cf : forall addr n md, lazy_in_maps_cf md ->
 YK0g.ivs_wf (vm_noaccess (m_vmmaps md)) -> lazy_in_maps_cf (YK13.mprotect_model addr n md).
 Proof.
@@ -223,41 +277,10 @@ apply H. rewrite lim_cov_app in Hx |- *. apply orb_true_iff in Hx as [Hx|Hx].
 - rewrite Hx. apply orb_true_r.
 Qed.
 
-(* brk_model (YK02.v:163 = Mmap.v with_brk_next): a grow conses brk_grants onto vm_maps; a shrink to r below the
-   break b subtracts [r, b) from vm_maps and only the page-rounded brk_unmaps from the noaccess and lazy lists.
-   So it keeps the field when no noaccess or lazy address lies in [r, b) (vacuous for every r >= b). *)
-Lemma lazy_in_maps_brk_cf : forall req r md, lazy_in_maps_cf md ->
-YK0g.ivs_wf (vm_maps (m_vmmaps md)) -> YK0g.ivs_wf (vm_noaccess (m_vmmaps md)) -> YK0g.ivs_wf (m_vm_lazy md) ->
-(forall x, bv_unsigned r <= x < bv_unsigned (vm_brk (m_vmmaps md)) ->
-  YK0g.covered (vm_noaccess (m_vmmaps md) ++ m_vm_lazy md) x = false) ->
-lazy_in_maps_cf (YK02.brk_model req r md).
-Proof.
-intros req r md H Wm Wn Wl Hsh x Hx.
-assert (Ev : m_vmmaps (YK02.brk_model req r md) = brk_model_next (m_vmmaps md) req r).
-{ unfold YK02.brk_model, with_brk_next. cbv zeta. rewrite lim_forget_ranges_vmmaps. reflexivity. }
-assert (El : YK0g.covered (m_vm_lazy (YK02.brk_model req r md)) x = true -> YK0g.covered (m_vm_lazy md) x = true).
-{ intros Hl. unfold YK02.brk_model, with_brk_next in Hl. cbv zeta in Hl.
-  exact (lim_forget_ranges_lazy _ (with_vmmaps (brk_model_next (m_vmmaps md) req r) md) x Wl Hl). }
-rewrite Ev in Hx |- *. rewrite lim_cov_app in Hx. apply orb_true_iff in Hx.
-assert (IN : YK0g.covered (vm_noaccess (m_vmmaps md) ++ m_vm_lazy md) x = true).
-{ rewrite lim_cov_app. destruct Hx as [Hx|Hx].
-  - change (YK0g.covered (maps_subtract_ranges (vm_noaccess (m_vmmaps md)) (brk_unmaps r (vm_brk (m_vmmaps md)))) x
-      = true) in Hx.
-    rewrite (lim_subtract_ranges_sub _ _ x Wn Hx). reflexivity.
-  - rewrite (El Hx). apply orb_true_r. }
-change (YK0g.covered (brk_maps_next (m_vmmaps md) req r) x = true). unfold brk_maps_next.
-match goal with |- context [if ?c then _ else _] => destruct c eqn:E end.
-- apply andb_true_iff in E as [_ E]. apply Z.ltb_lt in E.
-  assert (Hle : bv_unsigned r <= bv_unsigned (vm_brk (m_vmmaps md))) by lia.
-  assert (NR : ~ (bv_unsigned r <= x < bv_unsigned (vm_brk (m_vmmaps md))))
-    by (intros Hr; rewrite (Hsh x Hr) in IN; discriminate IN).
-  rewrite (cov_subtract_out _ _ _ x Wm Hle NR). exact (H x IN).
-- rewrite lim_cov_app, (H x IN). apply orb_true_r.
-Qed.
 
-(* ---- Equation forms of YA09's post records (the kit owner, 2026-10-30 07:12Z; YA09 / YA0e lines below at 359900b9176). Each
+(* ---- Equation forms of YA09's post records (the kit owner, 2026-10-30 07:12Z; YA09 / YA0e lines below). Each
    takes the record's own field equations as hypotheses (a YA* function in a field is a bool parameter), so YA09's
-   builders can call it. YA0e.v:36 in_ivs z l is YK0g.covered l z by conversion: these apply to in_ivs goals. ---- *)
+   builders can call it. YA0e.v:40 in_ivs z l is YK0g.covered l z by conversion: these apply to in_ivs goals. ---- *)
 
 Lemma lim_in_iv_range : forall (a n : word) x, YK0g.in_iv (a, n) x = true ->
 bv_unsigned a <= x < bv_unsigned a + bv_unsigned n.
@@ -266,7 +289,7 @@ intros a n x H. unfold YK0g.in_iv, YK0g.in_rng, YK0g.B, YK0g.S in H. cbn [fst sn
 apply andb_true_iff in H as [H1 H2]. apply Z.leb_le in H1. apply Z.ltb_lt in H2. lia.
 Qed.
 
-(* grant_post (YA09.v:1716): gp_maps (:1717) and gp_lazy (:1720, lz := kind_lazy kd). At grant_cs1_ok (YA09.v:1903):
+(* grant_post (YA09.v:1764): gp_maps (:1765) and gp_lazy (:1768, lz := kind_lazy kd). At grant_cs1_ok (YA09.v:1959):
    lzsub_grant_post_eq (kind_lazy kd) a n model model' (gp_maps _ _ _ _ _ GPo) (gp_lazy _ _ _ _ _ GPo) Hsub. *)
 Lemma lzsub_grant_post_eq : forall (lz : bool) (a n : word) model model',
 vm_maps (m_vmmaps model') = (a, n) :: vm_maps (m_vmmaps model) ->
@@ -279,7 +302,7 @@ destruct lz; [rewrite lim_cov_cons in Hz; apply orb_true_iff in Hz as [Hz|Hz]; [
 rewrite (H z Hz); apply orb_true_r.
 Qed.
 
-(* The same with the noaccess list: gp_maps (:1717), gp_noacc (:1719, nb := kind_none kd), gp_lazy (:1720).
+(* The same with the noaccess list: gp_maps (:1765), gp_noacc (:1767, nb := kind_none kd), gp_lazy (:1768).
    lazy_in_maps_grant_post_eq_cf (kind_none kd) (kind_lazy kd) a n model model' (gp_maps _ _ _ _ _ GPo)
    (gp_noacc _ _ _ _ _ GPo) (gp_lazy _ _ _ _ _ GPo) H. *)
 Lemma lazy_in_maps_grant_post_eq_cf : forall (nb lz : bool) (a n : word) model model',
@@ -304,10 +327,10 @@ rewrite lim_cov_app, En, El in Hx. apply orb_true_iff in Hx as [Hx|Hx].
   rewrite (H x IN). apply orb_true_r.
 Qed.
 
-(* slice_post (YA09.v:3125): sp_maps (:3126) and sp_lazy (:3131-3136). sp_lazy matches on YA09's slarm, so its
-   three outcomes enter as a disjunction (SlM | SlF | SlE, SlG). At slice_cs1_ok (YA09.v:3342, after its
+(* slice_post (YA09.v:3209): sp_maps (:3126) and sp_lazy (:3131-3136). sp_lazy matches on YA09's slarm, so its
+   three outcomes enter as a disjunction (SlM | SlF | SlE, SlG). At slice_cs1_ok (YA09.v:3430, after its
    `destruct s0; rewrite <- Es`): lzsub_slice_post_eq addr n model model' (sp_maps _ _ _ _ _ SPo) LZ W3 RNG Hsub,
-   LZ from sp_lazy _ _ _ _ _ SPo per arm, RNG from sl_in_maps (YA09.v:3202; word-quantified: lim_range_words). *)
+   LZ from sp_lazy _ _ _ _ _ SPo per arm, RNG from sl_in_maps (YA09.v:3290; word-quantified: lim_range_words). *)
 Lemma lzsub_slice_post_eq : forall (addr n : word) model model',
 vm_maps (m_vmmaps model') = vm_maps (m_vmmaps model) ->
 (m_vm_lazy model' = m_vm_lazy model
@@ -356,7 +379,7 @@ rewrite lim_cov_app in Hx. apply orb_true_iff in Hx as [Hx|Hx].
   + apply H. rewrite lim_cov_app, (lim_cov_subtract_sub _ _ _ x Wl Hlh Hx). apply orb_true_r.
 Qed.
 
-(* sl_in_maps (YA09.v:3202) quantifies over words; this gives the Z-quantified range premise above from it. *)
+(* sl_in_maps (YA09.v:3290) quantifies over words; this gives the Z-quantified range premise above from it. *)
 Lemma lim_range_words : forall (a n : word) l, bv_unsigned a + bv_unsigned n <= 2 ^ 64 ->
 (forall x : word, bv_unsigned a <= bv_unsigned x < bv_unsigned a + bv_unsigned n -> YK0g.covered l (bv_unsigned x) = true) ->
 forall x, bv_unsigned a <= x < bv_unsigned a + bv_unsigned n -> YK0g.covered l x = true.
@@ -365,7 +388,7 @@ intros a n l Hb H x Hx. pose proof (bv_unsigned_in_range 64 a) as Ra.
 pose proof (YK0g.fg_lit x ltac:(lia)) as E. rewrite <- E. apply H. rewrite E. exact Hx.
 Qed.
 
-(* dest_post (YA09.v:3646): dp_maps (:3647) and dp_lazy (:3650). At dest_cs1_ok (YA09.v:3789):
+(* dest_post (YA09.v:3759): dp_maps (:3760) and dp_lazy (:3763). At dest_cs1_ok (YA09.v:3906):
    lzsub_dest_post_eq addr n model model' (dp_maps _ _ _ _ DPo) (dp_lazy _ _ _ _ DPo) W1 W3 Hsub. *)
 Lemma lzsub_dest_post_eq : forall (addr n : word) model model',
 vm_maps (m_vmmaps model') = maps_subtract (vm_maps (m_vmmaps model)) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n) ->
@@ -381,8 +404,8 @@ rewrite Em, (proj2 (proj2 (YK0g.maps_subtract_sem _ _ _ Wm Hlh))).
 apply andb_true_iff in Hz as [Hz Ho]. rewrite (H z Hz), Ho. reflexivity.
 Qed.
 
-(* The same with the noaccess list: dp_maps (:3647), dp_noacc (:3649), dp_lazy (:3650). It is also the keep of
-   YA05.v:656 fixedin_destroyed_model (whose three equations hold by reflexivity), which this file cannot name.
+(* The same with the noaccess list: dp_maps (:3760), dp_noacc (:3762), dp_lazy (:3763). It is also the keep of
+   YA05.v:657 fixedin_destroyed_model (whose three equations hold by reflexivity), which this file cannot name.
    lazy_in_maps_dest_post_eq_cf addr n model model' (dp_maps _ _ _ _ DPo) (dp_noacc _ _ _ _ DPo)
    (dp_lazy _ _ _ _ DPo) W1 W2 W3 H. *)
 Lemma lazy_in_maps_dest_post_eq_cf : forall (addr n : word) model model',

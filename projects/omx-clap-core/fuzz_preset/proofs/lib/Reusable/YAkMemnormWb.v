@@ -1,11 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YAkMemnormWb.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, route R1 (a Theorem Labs lane, lane MnPrefix): memnorm (YAkMemnorm.memnorm) kept across a
    kernel read into a window, the one overlay change on the path from main to the driver loop head that is neither a
    runner segment nor a call site (port/mnloop-prefix-leaves.md §5): the read node of rd_step_pos_cf
-   (lib/A/PresetRdcfA.v:205-206, B: lib/AU/PresetRdcfB.v:216-217) leaves the overlay `wbytes mem (Z_to_bv 64 a) bs`
-   (srr_read_win, lib/A/AD25.v:98, post :111; B: lib/Reusable/YD25.v:102).
+   (lib/A/PresetRdcfA.v:206-207, B: lib/AU/PresetRdcfB.v:218-219) leaves the overlay `wbytes mem (Z_to_bv 64 a) bs`
+   (srr_read_win, lib/A/AD25.v:100, post :112; B: lib/Reusable/YD25.v:103).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
 
    - memnorm_wbytes: YK0h.wbytes, one YAkMemnorm.memnorm_upd per byte; each written byte has wview defined in every

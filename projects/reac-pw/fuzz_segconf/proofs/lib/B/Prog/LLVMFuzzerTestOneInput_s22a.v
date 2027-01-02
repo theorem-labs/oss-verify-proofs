@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PutStringB_Base.v, with its module paths and module names changed; 702 of its 770 lines of code are new or changed and 1945 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): piece 1 of segment
    S14 of the walk of the test harness's entry function LLVMFuzzerTestOneInput (0x84dc0), S14 piece a: the
    statement s22_p1_stmt of LLVMFuzzerTestOneInput_s22k.v, from the head of the inlined m_declared loop at turn i
@@ -12,12 +14,12 @@
 
    THE FORM: plugin-hostd/fuzz_command's lib/A/Prog/chain_words_s1.v (a plain run through stores to the frame's
    shadow, the region fshadow_region, its write permission by awr_byte's in_frames disjunct) and its harness walk's
-   LLVMFuzzerTestOneInput_s45.v (a string wrapper taken by PaArt.aj_art_at), at origin/ossv/recipes 3abc3740de97;
+   LLVMFuzzerTestOneInput_s45.v (a string wrapper taken by PaArt.aj_art_at);
    the seed of image A's twin piece (the LLVMFuzzerTestOneInput_s22a.v of image A's S14 walk (piece a), in progress,
    sha256 186ccb366a88: the alias of m + (i << 8), the shadow byte of the ignore word as a region of literal 0),
-   renamed to image B's registers and slots; the keep facts of image B's S21 / ret kit (image B's S21 / ret commit
-   315447ae529c, LLVMFuzzerTestOneInput_s25k.v s25_img_kept / s25_lit_kept) and S01 / S02 kit (image B's S01 / S02
-   commit c9accd8a8a50, LLVMFuzzerTestOneInput_s12k.v lk_hblk / lk_word_kept / lk_pres_reg).
+   renamed to image B's registers and slots; the keep facts of image B's S21 / ret kit (image B's S21 / ret,
+   LLVMFuzzerTestOneInput_s25k.v s25_img_kept / s25_lit_kept) and S01 / S02 kit (image B's S01 / S02,
+   LLVMFuzzerTestOneInput_s12k.v lk_hblk / lk_word_kept / lk_pres_reg).
 
    The code (dis/LLVMFuzzerTestOneInput.fuzz_segconf.asan-ubsan.s:853-890, SegList.v:902-939):
    - 0x85b0c .. 0x85b1c: a0 := 184(s1) = SH(FR); sb zero,4(a0); sb zero,5(a0); sb 4,6(a0): v's three shadow bytes
@@ -48,7 +50,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI00 YI04 YI08.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
@@ -63,7 +65,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require RtSeg.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaRun PaStep PaShadow SegSyms SegList SegPa PaJournal SegPaLib PaDenot PaSB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaRun A.Prog.PaStep A.Prog.PaShadow B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.PaJournal B.Prog.SegPaLib B.Prog.PaDenot B.Prog.PaSB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaLibF PaLibG PaCall PaArt PaCallRun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import LLVMFuzzerTestOneInput_c SegInstB.

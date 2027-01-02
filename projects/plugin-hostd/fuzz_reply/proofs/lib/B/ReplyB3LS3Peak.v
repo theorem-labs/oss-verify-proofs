@@ -1,11 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/ReplyLSBDrainPre.v, with its module names changed; 896 of its 1045 lines of code are new or changed and 537 lines of the source are left out. *)
-(* The image-B (fuzz_reply.asan-ubsan) port of lib/A/ReplyLS3Peak.v at
-   1318828167d3 (sha256 1962b69c8fbd; internal record), row G-BLS-drain:
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* The image-B (fuzz_reply.asan-ubsan) port of lib/A/ReplyLS3Peak.v
+    (sha256 1962b69c8fbd; internal record), row G-BLS-drain:
    the same lemmas under the same names over lib/B's records, at
    LS := lib/B/ReplyB3LS3.v fr_LS3 B CALL_ROOM_B, RINV := lib/B/ReplyRINVB.v fr_RINV; no lemma reads a meter except
-   the top_x-text corollaries at MT := ameter_triv (KF-COUNT B step 3, below).
+   the top_x-text corollaries at MT := ameter_triv (a Theorem Labs lane B step 3, below).
    PORTED, in A's order: the texts TX_LS_drain_pre, TX_LS_rm_rr_pre and TX_GN_LS_rig (A :128-184, Variable MMAX as on
    A); pk_fr_MMAX / pk_WR_MMAX (A :188-191); pk_TXM and pk_pw8 .. pk_dr_tr_max8 (A :192-340); Section req (A :341-614:
    pk_rr_tr_max, pk_ok8 .. pk_gp_le_pend); pk_room_pend (A :619-637); the drain half pk_drain_c5_slack / pk_drain_c5 /
@@ -20,7 +21,7 @@
    A's ReplyLS3eCap.v (ent_capout_ok0, ls3e_cap_lt_MMAX) is lib/B/ReplyB3LS3eCap.v and A's v3 rig
    (fr_LS3c_gone_rig_c1 / _c2p) is lib/B/ReplyB3LS3cTopxRig.v; their MMAX is fr_MMAX, the same constant as the texts'
    CfParamsReply.fr_MMAX, so A's `rewrite pk_fr_MMAX` steps (to A's WR_MMAX) are not needed here.
-   KF-COUNT B step 3 (a Theorem Labs lane 09:35Z / 10:31Z; s5-r1d's KF-METER-PATTERN): the meter conjunct is dropped from
+   A Theorem Labs lane B step 3 (a Theorem Labs lane 09:35Z / 10:31Z; s5-r1d's KF-METER-PATTERN): the meter conjunct is dropped from
    pk_drain_pre (its mo_ok of dr_cost), pk_rm_rr_pre (its mo_ok of rm_rr_cost) and pk_gone_rig (its mo_ok of tr_cost),
    names kept.  Each plug at top_x's text has a version without the text's meter conjunct (meter-free, so generic in
    any MT) and keeps its name at ameter_triv as a corollary that supplies the conjunct by I: pk_tx_drain_pre_of_m ->
@@ -149,7 +150,7 @@ Definition TX_LS_rm_rr_pre : Prop :=
   mo_ok MT S ((ReplyB3LS3cTopxPost.tx_rm_rr_cost MT) m h) /\ lm_cap m < CfParamsReply.fr_MMAX /\
   blocks_bytes S + tr_peak (rm_rr_tr m h) + 4 * Z.max (lm_cap m) (tr_max (rm_rr_tr m h)) <= LIVE_MAX.
 
-(* GN_LS_rig (A's ReplyLS3cTopxDefs.v:177, W8's G8 text 1fcc03569d3); R2 and R5 in peak form; added: gn_op, |re_U|
+(* GN_LS_rig (A's ReplyLS3cTopxDefs.v:177, W8's G8 text); R2 and R5 in peak form; added: gn_op, |re_U|
    of every entry, the model blocks' sizes, every slot's HSRC, HCAP0 (A :168-184) *)
 Variable MMAX : Z.
 Definition TX_GN_LS_rig : Prop := forall cx t m ly S hs,

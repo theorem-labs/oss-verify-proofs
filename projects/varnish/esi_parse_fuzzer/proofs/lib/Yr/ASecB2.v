@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -188,7 +190,7 @@ Context {Clg : Ceiling}.
     - exact wF.
     - (* [comment removed for export] *) (first [ dand5 wB as B1 B2 B3 B4 B5 | destruct wB as (B1 & B2 & B3 & B4 & B5) ]). unfold as_nlive, as_tinycred in NLV.
       unfold wf_budget_. rewrite as_livebytes_insert, as_nlive_insert, tiny_live_insert by exact FR. cbn [li_n]. rewrite IT0 in *.
-      OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+      OSSVerify.Common.Lib.AndN.rsplit; lia.
     - exact wI.
     - (* [comment removed for export] *)
       (first [ dand4 wE as E1 E2 E3 E4 | destruct wE as (E1 & E2 & E3 & E4) ]). unfold as_seccred in SCRED. unfold wf_dead_. cbn [sr_chunks]. rewrite app_length. cbn [length]. rewrite Nat2Z.inj_add. cbn [Z.of_nat Pos.of_succ_nat].

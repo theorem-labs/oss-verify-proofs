@@ -1,8 +1,12 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_inst.v (a working branch 3e35620c52e); changed: module prefix fuzz_manifest -> fuzz_disco, record RT_IImgA.A_img/A_sym -> RecAsanVfA.N_img_asan_vf/N_sym_asan_vf and RT_IImgA.A_img_vsn/A_sym_vsn -> RecAsanA.N_img_asan/N_sym_asan, numerals 0x41308 -> 0x429f8 and 0x8ede0 -> 0x95fac. *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_inst.v (a working branch); changed: module prefix fuzz_manifest -> fuzz_disco, record RT_IImgA.A_img/A_sym -> RecAsanVfA.N_img_asan_vf/N_sym_asan_vf and RT_IImgA.A_img_vsn/A_sym_vsn -> RecAsanA.N_img_asan/N_sym_asan, numerals 0x41308 -> 0x429f8 and 0x8ede0 -> 0x95fac. *)
 (* GXA's two top theorems, instantiated on the pinned fuzz_manifest.asan.
 
    lib/CJ/RL/GXA holds the format-general ASan printf core, proved and Qed over an abstract image
-   record: printf_core_a_proof (G_printf_core.v:1028), vfprintf_snf_a_closed and
+   record: printf_core_a_proof (G_printf_core.v:1030), vfprintf_snf_a_closed and
    vfprintf_snf_a_guarded_closed (G_vfprintf_snf_closed.v:109, :118) and vsnprintf_x_proof
    (G_vsnprintf.v).  Every image fact they take is discharged for this harness in RT_IImgA_ok.v at
    RT_IImgA.v's instance A_img (and A_img_vsn for musl vsnprintf, whose call to vfprintf lands on
@@ -10,9 +14,9 @@
    image facts in and leaves exactly three hypotheses open, the ASan interceptor call contracts
    that the wrapper walks supply:
 
-     memcpy_stack_contract copy_ready    (CopyCall.v:30)     at __wrap_memcpy   0x52d74
-     memset_stack_contract set_ready     (SetCall.v:29)      at __wrap_memset   0x52d70
-     strnlen_stack_contract strn_ready   (StrnlenCall.v:30)  at __wrap_strnlen  0x43048
+     memcpy_stack_contract copy_ready    (CopyCall.v:29)     at __wrap_memcpy   0x52d74
+     memset_stack_contract set_ready     (SetCall.v:28)      at __wrap_memset   0x52d70
+     strnlen_stack_contract strn_ready   (StrnlenCall.v:29)  at __wrap_strnlen  0x43048
 
    pop_arg, pop_arg_x and __extenddftf2 are NOT hypotheses: this build calls them directly and
    RT_IImgA_ok.v closes their contracts (fr_pop_arg_contract, fr_pop_arg_x_contract).

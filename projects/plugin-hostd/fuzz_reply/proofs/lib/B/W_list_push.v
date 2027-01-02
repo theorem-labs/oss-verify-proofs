@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: the image-B (asan-ubsan) walk of plugin-hostd/fuzz_reply's list_push
    (0x85324, 223 instructions, frame 96), proving lib/B/W_contract.v's lp_spec / lp_spec_g at
    BASE + AF_fr_list_push (lib/B/W_listing.v:23, 0x2fe0).  Written in the shape of the image-A walk
-   (a working branch ff4c06b2f3a, lib/A/W_list_push.v + lib/A/W_lp_tail.v + lib/A/W_list_push_tail.v, Qed),
+   (a working branch, lib/A/W_list_push.v + lib/A/W_lp_tail.v + lib/A/W_list_push_tail.v, Qed),
    over lib/B's own listing: image B is NOT a relocation of image A (UBSan runs in trap mode here, so every
    check is an inline branch to `unimp`, which changes the register allocation and inserts 19 trap branches in
    this function).  The A tail files are inlined here as one lemma (lp_tail_seg), as the lane gets one new file.
@@ -19,7 +19,7 @@
    AMEMCPY (aintrin_realizes_x OCpy); the forced-success posts refute the NULL arms (0x853e4, 0x85470 /
    __asan_handle_no_return; abort).
 
-   The 19 UBSan trap branches to the `unimp` at 0x855c0 (census: TRAPS-CENSUS.md (sha256 b33c2b52103e; internal record)).
+   The 19 UBSan trap branches to the `unimp` at 0x855c0 (census: a working note, not in this delivery (sha256 b33c2b52103e; internal record)).
    Seven of them stop the runner and are closed with lib/B/W_traps.v (a Theorem Labs lane), the other twelve the runner
    decides itself from this walk's facts:
      0x85360  ALIGN8 LA              trap_align8      (lp_spec's LA mod 8 = 0)
@@ -45,13 +45,14 @@
    holds unchanged from image A.  Registers differ from A only in s5 / s6: B keeps the shadow base SB in s6
    (atom 22) and the shadow address of l->n in s5 (atom 21); A has them the other way round.
 
-   The room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record) and C3, as image A's F1b (lib/A/W_list_push.v / W_lp_tail.v at
-   e32cc1247c0): the Sections take the room record RP; lp_spec_x's live bytes are C3's peak over list_push's trace
+   The room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record) and C3, as image A's F1b (lib/A/W_list_push.v / W_lp_tail.v):
+   the Sections take the room record RP; lp_spec_x's live bytes are C3's peak over list_push's trace
    (lp_peak_grow / lp_peak_nogrow give each call's own premise), its room budget 3 (grow) or 1 (lp_rk_eq) is spent as
    realloc's 2 and the tail malloc's 1, and its peak-form counts give each call's count premise (lp_cnt_at at S; at the
    tail after realloc, S's counts plus the new vector, the old one gone).  lp_tail_pre_x (local here; image A's is
    lib/A/W_list_push_tail.v's text) takes kr and carries the tail malloc's rp_RM RP Sc (1 + kr) and cnt_ok at Sc,
    word for word as image A's; the malloc's stack room comes from the call's journal (W_journal_x.aj_stack_room_x). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -198,7 +199,7 @@ intros H H' m m' a l HK Hg j Hj. destruct (Hg j Hj) as [Hv Hr]. split; [|exact H
 apply (val_mem_kept SEGS H H' m m' (a + Z.of_nat j) 1); [|exact Hv].
 intros k Hk. rewrite <- !Z.add_assoc. apply HK. lia.
 Qed.
-(* ---- the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record) and C3's peak premise: list_push's room budget, live bytes, counts ---- *)
+(* ---- the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record) and C3's peak premise: list_push's room budget, live bytes, counts ---- *)
 (* lp_spec_x's room budget Z.to_nat (lp_cost MT_rk ..): 3 when the vector grows (realloc, then malloc), else 1 *)
 Lemma lp_rk_eq : forall l n, Z.to_nat (lp_cost MT_rk l n) = ((if lp_grow l then 2 else 0) + 1)%nat.
 Proof. intros l n. unfold lp_cost. destruct (lp_grow l); reflexivity. Qed.
@@ -247,7 +248,7 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx hl.
 Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Hypothesis TL : PALib B.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, as W_contract_x.v Section w2 *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the room invariant and the live counts, as W_contract_x.v Section w2 *)
 Variable RP : roomp.
 Hypothesis MLAW : ameter_laws MT.
 Variable MMAX : Z.
@@ -284,7 +285,7 @@ Let RET := paj_ret_at (PL := PL_fr) (PI := PI).
      the frame holds the caller's ra and s0 .. s10;
    - the blocks: the old vector replaced by the new one when l was full; the source still a live block other than
      the vector, holding x; the meter has paid the growth;
-   - the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record), as image A's lib/A/W_list_push_tail.v lp_tail_pre_x: the tail's malloc at its
+   - the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record), as image A's lib/A/W_list_push_tail.v lp_tail_pre_x: the tail's malloc at its
      own pre state Sc, with the room budget 1 + kr and the live counts. *)
 Definition lp_tail_pre_x (W : world SEGS) ly S (Hp : list Z) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model)
 (LA SRC : Z) (l : hlist) (lines : bool) (x : list byte) (q k : Z)
@@ -304,7 +305,7 @@ hl_recs lc = hl_recs l /\ hl_cap lc = grow_cap (hl_n l) (hl_cap l) /\ hl_n lc < 
 frames Sc = frames S /\
 mo_le MT S Sc (if lp_grow l then mo_malloc MT (lp_vbytes l) + mo_free MT else 0) /\
 mo_ok MT S (lp_cost MT l n) /\
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the tail's malloc at its own pre state Sc *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the tail's malloc at its own pre state Sc *)
 rp_RM RP Sc (1 + kr) /\ cnt_ok RP (ablocks B lyc Sc) /\
 blocks_bytes Sc + (n + 1) <= LIVE_MAX /\ n < 2 ^ 16 /\
 garr8 SEGS (mrestrict (w_H Wc) memc) SRC (bzs x) /\
@@ -2233,7 +2234,7 @@ all: split; [intros a _ _ _ Hpa; exact (apresent_grows _ _ _ a HGT Hpa)|].
 all: intros i Hi; destruct (lp_errno_out LA (as_errno B + i) HGL ltac:(clear - Hi; lia)) as [HeR HeL];
   apply aview_eq_of; apply KEEP; [clear - HeR C1; lia | right; right; exact HeL].
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, 3, 4): list_push at a world relation R, stated as W_contract_xR.lp_spec_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, 3, 4): list_push at a world relation R, stated as W_contract_xR.lp_spec_xR
    (journal ajournal_gx_xR R, step relation SRrG SEGS R, post W_contract_xR.lp_post_xR R); image B's twin of image A's
    lib/A/W_list_push.v Section c wR with lib/A/W_lp_tail.v (pb_lp_tail_xR) and lib/A/W_list_push_tail.v
    (lp_tail_pre_xR), whose tail segment image B has here (lp_tail_seg).  The runs are the G runs
@@ -2277,7 +2278,7 @@ hl_recs lc = hl_recs l /\ hl_cap lc = grow_cap (hl_n l) (hl_cap l) /\ hl_n lc < 
 frames Sc = frames S /\
 mo_le MT S Sc (if lp_grow l then mo_malloc MT (lp_vbytes l) + mo_free MT else 0) /\
 mo_ok MT S (lp_cost MT l n) /\
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) v3): the tail's malloc at its own pre state Sc *)
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) v3): the tail's malloc at its own pre state Sc *)
 rp_RM RP Sc (1 + kr) /\ cnt_ok RP (ablocks B lyc Sc) /\
 blocks_bytes Sc + (n + 1) <= LIVE_MAX /\ n < 2 ^ 16 /\
 garr8 SEGS (mrestrict (w_H Wc) memc) SRC (bzs x) /\
@@ -3875,7 +3876,7 @@ Proof.
 intros G HG HGR.
 eapply pb_list_push_x; eassumption.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0, 4): list_push's G-generic form at a world relation R (W_contract_xR.lp_spec_g_xR),
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0, 4): list_push's G-generic form at a world relation R (W_contract_xR.lp_spec_g_xR),
    image B's twin of image A's lib/A/W_list_push.v Section g wR: pb_list_push_xR (Section c wR) with the realloc rule at
    R at CTX_R and the malloc rule at R at CTX_M, their call-boundary premise from RO_ARx and realloc's hull
    admission from HA_call; __asan_memcpy stays the strict AMEMCPY.  pb_list_push_g_x keeps its strict proof. *)

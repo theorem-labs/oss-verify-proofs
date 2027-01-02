@@ -1,4 +1,4 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_pre.v (cold/port-fm-rtprintf-param 3e35620c52e); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMrt_pre.table); hand checks: Bz.A.I_strncmpw STOP: no twin: strncmp / strncasecmp are absent from both disco images (P0 README; FMrt_pre drops its use). *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_pre.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMrt_pre.table); hand checks: Bz.A.I_strncmpw STOP: no twin: strncmp / strncasecmp are absent from both disco images (P0 README; FMrt_pre drops its use). *)
 (* Modified by Theorem Labs, 2026-10 (G9 row P5-A-clean-FMrt_pre, by hand after the tool): dropped `Require
    I_strncmpw`, `Module BSC`, icells_sc_of_ARm and icells_sc_of_ARm_clean (___interceptor_strncmp is absent from
    fuzz_disco.asan, so I_strncmpw has no twin; no route file uses the two lemmas), and dropped `Require
@@ -7,8 +7,8 @@
    fm's only user is FMstrchr.v; disco's lib/A/YF0m.v Tfib_const has no 1-byte rows at the strchr interceptor's
    flag bytes 0x13acdd / 0x13ace5, only the 8-byte rows 0x13acd8 / 0x13ace0 holding the same bytes, so the exact
    cell_lookup the proof uses is None). Everything else is the tool's text. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMrt_pre.v at 71994ff034c7, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMrt_pre.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMrt_pre.v keeps its donor's comment text) is kept as lib/A/FMrt_pre.v writes it. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMrt_pre.v at 2d2ff01bb6f2 relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/FMrt_pre.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/FMrt_pre.v was made and quote that file's image-A values; the code below carries image B's values; a numeral in a comment that quotes the donor's text (lib/A/FMrt_pre.v keeps its donor's comment text) is kept as lib/A/FMrt_pre.v writes it. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMrt_pre.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
 (* fm's runtime contracts in the donor's form, the pre side (RtScan lane): from the premises of a contract of
    lib/A/FMH_Rt.v (ecall_pre_k, store_clean, cstr_ok / bytes_at, AR) to the premises of a Bz body walk
    (lib/A/Bz: Mem.bytes_at, Frame.stk, I_qck.chk_ok, mem_inv, the runtime's fixed cells), and what a Bz post
@@ -35,41 +35,41 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import SnUpoison.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require Import FMH_Base.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU Require FMbz_str FMbz_bridge FMrt_lift FMbz_clean.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.MState.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_strchrw.
 Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memchrw.
-Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_rate.lib.A.Bz.Spec.StrFun.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BPE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Common.PropExec.
+Module BPE := OSSVerify.Common.A.Bz.Common.PropExec.
 Module BI := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.ImageA.
-Module BMS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.MState.
-Module BE := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.Shadow.
+Module BMS := OSSVerify.Common.A.Bz.Lib.MState.
+Module BE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BM := OSSVerify.Common.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Common.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Common.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Common.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_qck.
 Module BCH := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_strchrw.
 Module BMC := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.A.I_memchrw.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_rate.lib.AU.Bz.Spec.StrFun.
+Module BSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 
 (* ---- byte arithmetic ---- *)
 Lemma u8z : forall c, 0 <= c < 256 -> bv_unsigned (Z_to_bv 8 c) = c.

@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSecReads.v (commit 3d8ad2aeb77e, H4 stage B (slack-indexed post relation; DMrcDefs / DGif1Geo split; re-hide head); file sha256 cad2bf4780da) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
-(* Theorem Labs, 2026-10-30 (lane B1, slice H4; interface DMwalkIF.v at dc3949af11c): the SECONDARY arm of
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSecReads.v (H4 stage B (slack-indexed post relation; DMrcDefs / DGif1Geo split; re-hide head); file sha256 cad2bf4780da) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Theorem Labs, 2026-10-30 (lane B1, slice H4; interface DMwalkIF.v): the SECONDARY arm of
    __asan::QuarantineCallback::Recycle (0x33e30) over the opaque cut relation [ARXr], from the munmap ecall to the return,
    in MnRecycle.de_rchunk_m_t's post.
    rule 24: proves function __asan::QuarantineCallback::Recycle (secondary arm), at cgif_file_fuzzer's asan-ubsan image;
    reuse search LOOKUP-B1-drain.txt (sha256 c6e48b676fd5; internal record) (2026-10-29T23:07:48Z exit 0), rule-24 check B1LookupCheck CONFIRM.
-   FIELDS (CfF2b's obligations at ARXr_cf; at cgif YFfc / YFf4 / YFg8.MAP_facts / YFg8.FIN_core):
+   FIELDS (a Theorem Labs lane's obligations at ARXr_cf; at cgif YFfc / YFf4 / YFg8.MAP_facts / YFg8.FIN_core):
    rc_sec_cut_t   the CUT READ: DMrcSecFc.sec_cut at the call, inst = as_inst B, the TSD and the image's constant cells;
    rc_sec_mapr_t  the MAP READ: the map's index in the array, its interval in the world's account, its vm map, the
                   model's well-formedness and the madvise gate over its shadow;

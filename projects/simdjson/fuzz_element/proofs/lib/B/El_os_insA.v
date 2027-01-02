@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import Tac Arr Bytes
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim Monad PrintfModel PrintfFormats.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Export FX_lib.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Startup_glue Pj_steps Pj_loc_kit Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_mlib El_fmt_facts.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import U.Printf_mlib U.El_fmt_facts.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import Layout R_m2s I_consts I_qck D_kit D_clx RT_iface RT_iface2 RT_iface3 F_achk Fe_icalls I_pchead I_vprintfw I_vfsn6 I_vsn6 Sj_akit Sj_acps Sj_hkit Sj_num_akit Pj_defsA Pj_os_defsA Pj_loc_getA.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import El_os_xsputnA El_np_wgiA El_np_intA El_ins_ifaceA.

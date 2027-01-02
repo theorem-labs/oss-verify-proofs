@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/tx_put.v, with its module paths and module names changed; 2748 of its 2845 lines of code are new or changed and 931 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4e2.v, with its module paths and module names changed; 4090 of its 4391 lines of code are new or changed and 2544 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/ACtlW4c.v, with its module names, addresses and numbers changed; 602 of its 682 lines of code are new or changed and 4311 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/F26.v -- GLUE for stage seg_F26 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput
    (lib/A/ACtl.v:824).  Written by a Theorem Labs lane; single writer of this file.
    rule 24: no function proved (stage glue of a walk).
@@ -24,7 +26,7 @@
    Reusable.YA0nR.SRr_fevt_hid at RNG := A.ProgBridge.RNG_W (w_H W3).  It cites NO <f>_SRr_at: the caller
    obligation here is the CONTRACT's premises (which f26_evt_F_on states), not a lift's premises.
 
-   ROUTE (C) (a Theorem Labs lane 1502cba0417 / 1899bed1aee): the cut carries A.ACtlRtC.ctl_rt_C B ly3 S3 mem3, the
+   ROUTE (C) (a Theorem Labs lane): the cut carries A.ACtlRtC.ctl_rt_C B ly3 S3 mem3, the
    runtime cells, shadow_rw_on over cut_shadow B ly3 S3 and over img_shadow, and ro_agree.  The run needs no shadow
    byte (its callee's _on contract dropped the premise), so the entry's two regions are only carried to the exit cut,
    which has the same state (ly3, S3): each by A.ShadowRwOnT.shadow_rw_on_kept across the run's write set, the
@@ -55,10 +57,10 @@
 
    SECTION HYPOTHESES (exact text in the file; why)
    - LAWS : Reusable.YG0d.AR_laws segs B -- the core's AR law record (YCbq.v:207), as ACtl.v:183 has it.
-   No other Section hypothesis.  The kit's image facts are CITED from lib/A/ACtlG/Kit.v (glue base
-   46eb24cd4b3, Kit.v blob 7e164a09a73, which builds): A.ACtlG.Kit.kit_wx (SRr_fevt_hid's wx_segs_nowrap) and
-   A.ACtlG.Kit.kit_segs_low (ajournal_exec's image placement).  On the first base (eb89fed7fac, commit
-   28c54b3cbdd) they were named Section hypotheses with the kit's exact text, because Kit.v did not compile
+   No other Section hypothesis.  The kit's image facts are CITED from lib/A/ACtlG/Kit.v (glue base,
+   Kit.v blob 7e164a09a73, which builds): A.ACtlG.Kit.kit_wx (SRr_fevt_hid's wx_segs_nowrap) and
+   A.ACtlG.Kit.kit_segs_low (ajournal_exec's image placement).  On the first base ()
+   they were named Section hypotheses with the kit's exact text, because Kit.v did not compile
    there.  kit_frac_move is NOT used: this stage rebuilds FRAC from its own destructuring (the run keeps
    2 3 4 8 9 19 26).  kit_RNG0 is NOT used: the run reads and writes memory, so the footprint is RNG_W.
 
@@ -73,7 +75,7 @@
    SHADOWED NAMES: getr / mkst / seg_rom are lib.Reusable.YK11-qualified and cfg_at Reusable.YG0d-qualified
    (through the local Reusable alias block) everywhere.
 
-   BUILD STATE: type-checks on a working branch 1899bed1aee (a working branch); its build of
+   BUILD STATE: type-checks on a working branch (a working branch); its build of
    record (cbrec) is reported by the lane, not here.  No Axiom, no Parameter, no unproved step. *)
 
 From Coq Require Import ZArith List Lia Permutation.
@@ -89,12 +91,12 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YI16.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.ACfn A.AE2k A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge A.ProgWorldVisWin A.ProgWorldVisHeap.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.SlotModel A.Prog.rng_asan.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.SlotModel A.Prog.rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Prog.RcPorts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.reac_ports_unknown_c A.Prog.reac_ports_unknownF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.B7Cuts A.Prog.Seg.F24 A.Prog.Seg.F26Fon.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnT A.ACtlRtC.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Contract A.Reusable.YP09 A.MemNorm.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Contract B.Reusable.YP09 A.MemNorm.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Lib.ExecF Lib.Regs6ss.
@@ -429,14 +431,14 @@ Qed.
 (* ro_agree survives a run that writes only above the image. *)
 Lemma b7g_ro : forall (W : list Lib.Frame.ivl) (m m' : word -> option byte),
   A.ACtlK.ro_agree_at m -> Lib.Frame.munch W m m' ->
-  (forall lo hi, In (lo, hi) W -> A.Prog.ImgBounds.IMG_HI <= lo) -> A.ACtlK.ro_agree_at m'.
+  (forall lo hi, In (lo, hi) W -> B.Prog.ImgBounds.IMG_HI <= lo) -> A.ACtlK.ro_agree_at m'.
 Proof.
   intros W m m' HRO MU HW a Ha.
-  assert (Hlt : bv_unsigned a < A.Prog.ImgBounds.IMG_HI).
+  assert (Hlt : bv_unsigned a < B.Prog.ImgBounds.IMG_HI).
   { unfold Lib.Mem.ro_addr in Ha.
     destruct (find_segment A.Img0.rsegs (bv_unsigned a) 1) as [s|] eqn:E; [| discriminate Ha].
     pose proof (A.Prog.Seg.F24.b7_seg_lt _ s E) as Hs.
-    unfold A.Contract.GT in Hs. unfold A.Prog.ImgBounds.IMG_HI. lia. }
+    unfold A.Contract.GT in Hs. unfold B.Prog.ImgBounds.IMG_HI. lia. }
   assert (Hout : Lib.Frame.outside W (bv_unsigned a)).
   { clear -HW Hlt. induction W as [| [lo hi] W IH]; cbn [Lib.Frame.outside]; [exact I |].
     split; [pose proof (HW lo hi ltac:(left; reflexivity)); lia |].
@@ -447,20 +449,20 @@ Qed.
 
 (* A byte present at or above the image stays present across a run that keeps writability. *)
 Lemma b7g_grow : forall (m m' : word -> option byte) (x : word),
-  A.Prog.ImgBounds.IMG_HI <= bv_unsigned x -> Lib.Frame.wmono A.Img0.rsegs m m' -> m x <> None -> m' x <> None.
+  B.Prog.ImgBounds.IMG_HI <= bv_unsigned x -> Lib.Frame.wmono A.Img0.rsegs m m' -> m x <> None -> m' x <> None.
 Proof.
   intros m m' x Hgt WM Hx.
   pose proof (bv_unsigned_in_range 64 x) as Hr. change (bv_modulus 64) with (2 ^ 64) in Hr.
-  assert (Hgt' : A.Contract.GT <= bv_unsigned x) by (unfold A.Contract.GT; unfold A.Prog.ImgBounds.IMG_HI in Hgt; lia).
+  assert (Hgt' : A.Contract.GT <= bv_unsigned x) by (unfold A.Contract.GT; unfold B.Prog.ImgBounds.IMG_HI in Hgt; lia).
   destruct (m x) as [b |] eqn:E; [| exfalso; exact (Hx eq_refl)].
   assert (Hmrd : Lib.Mem.mrd A.Img0.rsegs m (Lib.Mem.wa (bv_unsigned x)) = Some b).
   { unfold Lib.Mem.mrd, Lib.Mem.wa. rewrite Z_to_bv_bv_unsigned, E. reflexivity. }
-  assert (HW : A.Reusable.YP09.writable_at A.Img0.rsegs m (bv_unsigned x))
+  assert (HW : B.Reusable.YP09.writable_at A.Img0.rsegs m (bv_unsigned x))
     by exact (A.Prog.Seg.F24.b7_hi_wr m (bv_unsigned x) Hgt' Hr (ex_intro _ b Hmrd)).
-  unfold A.Reusable.YP09.writable_at in HW. rewrite Z_to_bv_bv_unsigned in HW.
+  unfold B.Reusable.YP09.writable_at in HW. rewrite Z_to_bv_bv_unsigned in HW.
   pose proof (WM x HW) as HW'.
-  assert (HW2 : A.Reusable.YP09.writable_at A.Img0.rsegs m' (bv_unsigned x))
-    by (unfold A.Reusable.YP09.writable_at; rewrite Z_to_bv_bv_unsigned; exact HW').
+  assert (HW2 : B.Reusable.YP09.writable_at A.Img0.rsegs m' (bv_unsigned x))
+    by (unfold B.Reusable.YP09.writable_at; rewrite Z_to_bv_bv_unsigned; exact HW').
   destruct (A.Prog.Seg.F24.b7_hi_rd m' (bv_unsigned x) Hgt' Hr HW2) as (b' & Hb').
   unfold Lib.Mem.mrd, Lib.Mem.wa in Hb'. rewrite Z_to_bv_bv_unsigned in Hb'.
   intros Heq. rewrite Heq in Hb'.
@@ -497,15 +499,15 @@ Qed.
 
 (* The frame-above-image bound is NOT proved here: F25 and F24 cite a Theorem Labs lane's
    A.ProgWorld.ctl_frame_above_img_stmt, proved premise-free by A.ProgWorld_Fs.ctl_frame_above_img.  The local copy
-   b7g_frame_GT (commits 3a0d3ca9bdf .. a65aa4b8dfd) is deleted. *)
+   b7g_frame_GT (commits ..) is deleted. *)
 
 (* One writable byte at or above the image, from the core's apresent. *)
 Lemma b7g_wr1 : forall (m : word -> option byte) (a : Z),
-  A.Prog.ImgBounds.IMG_HI <= a -> 0 <= a < 2 ^ 64 ->
+  B.Prog.ImgBounds.IMG_HI <= a -> 0 <= a < 2 ^ 64 ->
   (exists b, m (Z_to_bv 64 a) = Some b) -> Lib.Mem.wr_at A.Img0.rsegs m a 1.
 Proof.
   intros m a Hgt Ha (b & Hb).
-  assert (Hgt' : A.Contract.GT <= a) by (unfold A.Contract.GT; unfold A.Prog.ImgBounds.IMG_HI in Hgt; lia).
+  assert (Hgt' : A.Contract.GT <= a) by (unfold A.Contract.GT; unfold B.Prog.ImgBounds.IMG_HI in Hgt; lia).
   assert (Hmrd : Lib.Mem.mrd A.Img0.rsegs m (Lib.Mem.wa a) = Some b)
     by (unfold Lib.Mem.mrd, Lib.Mem.wa; rewrite Hb; reflexivity).
   split; [lia |]. split; [lia |]. intros i Hi.
@@ -573,8 +575,8 @@ Proof.
   unfold A.ACfn.LLVMF_STK in Hstklo.
   unfold A.AsanRT.APPMEM_END in HSapp.
   unfold ACtlCutP.FRAME_BYTES in HfrA.
-  assert (Hwin : fr + 3136 < sp - 16 /\ A.Prog.ImgBounds.IMG_HI <= sp - 16 /\ sp <= ACtlCut.c_sp cx).
-  { unfold A.Prog.ImgBounds.IMG_HI. repeat split; lia. }
+  assert (Hwin : fr + 3136 < sp - 16 /\ B.Prog.ImgBounds.IMG_HI <= sp - 16 /\ sp <= ACtlCut.c_sp cx).
+  { unfold B.Prog.ImgBounds.IMG_HI. repeat split; lia. }
   destruct Hwin as (Hfrwin & Himg & Hspsp).
   assert (Hsp0 : 0 <= sp - 16 /\ sp < 2 ^ 64) by (change (2 ^ 64) with 18446744073709551616; lia).
   (* the block of this turn is live, so it sits below the window *)
@@ -606,17 +608,17 @@ Proof.
     assert (Hmrd : Lib.Mem.mrd A.Img0.rsegs mem3 (Lib.Mem.wa a) = Some b)
       by (unfold Lib.Mem.mrd, Lib.Mem.wa; rewrite Hbv; reflexivity).
     split; [| exists b; exact Hmrd].
-    assert (Hga : A.Contract.GT <= a) by (unfold A.Contract.GT; unfold A.Prog.ImgBounds.IMG_HI in Himg; lia).
+    assert (Hga : A.Contract.GT <= a) by (unfold A.Contract.GT; unfold B.Prog.ImgBounds.IMG_HI in Himg; lia).
     pose proof (A.Prog.Seg.F24.b7_hi_wr mem3 a Hga ltac:(change (2 ^ 64) with 18446744073709551616; lia)
                   (ex_intro _ b Hmrd)) as HWa.
-    unfold A.Reusable.YP09.writable_at in HWa. exact HWa. }
+    unfold B.Reusable.YP09.writable_at in HWa. exact HWa. }
   assert (HOUT : forall x, A.AsanRT.GOT_CELL_K <= x < A.AsanRT.GOT_CELL_K + 8 \/
                            A.AsanRT.CELL_K <= x < A.AsanRT.CELL_K + 8 \/ A.AsanRT.in_shadow x ->
                   Lib.Frame.outside [(sp - 16, sp)] x).
   { intros x Hx. cbn [Lib.Frame.outside]. split; [| exact I].
     unfold A.AsanRT.GOT_CELL_K, A.AsanRT.CELL_K, A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END,
       A.AsanRT.LOWSHADOW_END, A.AsanRT.HIGHSHADOW_BEG, A.AsanRT.HIGHMEM_BEG in *.
-    unfold A.Prog.ImgBounds.IMG_HI in Himg. lia. }
+    unfold B.Prog.ImgBounds.IMG_HI in Himg. lia. }
   assert (HADp : A.AsanRT.addressable mem3 (phi + 18) 20).
   { destruct HHB as (_ & Hadphi). unfold A.ACtlK.a_size in Hadphi.
     apply (A.AsanRTFacts.addressable_sub mem3 phi (Z.max (ACtlCutP.flen cx j) 1) 18 20 Hadphi); lia. }
@@ -695,7 +697,7 @@ Proof.
   assert (AW : A.AsanRTFacts.all_app W).
   { unfold W. cbn [A.AsanRTFacts.all_app]. split; [| exact I].
     intros x Hx. unfold A.AsanRT.app_mem, A.AsanRT.HIGHMEM_BEG, A.AsanRT.APPMEM_END.
-    unfold A.Prog.ImgBounds.IMG_HI in Himg. right. lia. }
+    unfold B.Prog.ImgBounds.IMG_HI in Himg. right. lia. }
   assert (Dlo : forall a n, 0 <= n -> a + n <= sp - 16 -> Lib.Frame.disjoint_from W a n).
   { intros a n Hn Ha. unfold W. cbn [Lib.Frame.disjoint_from]. split; [left; lia | exact I]. }
   assert (Dhi : forall a n, sp <= a -> Lib.Frame.disjoint_from W a n).
@@ -761,7 +763,7 @@ Proof.
       * rewrite (MU x Hout). exact Hx.
       * destruct (A.Prog.Seg.F24.b7_in_cases W (bv_unsigned x) Hout) as (lo & hi & Hin & Hr).
         unfold W in Hin. cbn [In] in Hin. destruct Hin as [E | []]. injection E as <- <-.
-        apply (b7g_grow mem3 m' x); [unfold A.Prog.ImgBounds.IMG_HI in *; lia | exact WM | exact Hx].
+        apply (b7g_grow mem3 m' x); [unfold B.Prog.ImgBounds.IMG_HI in *; lia | exact WM | exact Hx].
     + exact Hhid.
     + exact Hsbm.
     + intros a Ha. left. unfold A.ACfn.LLVMF_STK. lia.
@@ -848,7 +850,7 @@ Proof.
     { unfold A.ACtlK.asan_cells_at in *.
       apply (A.AsanRTFacts.asan_cells_kept W mem3 m' HAC MU).
       apply Dlo; [unfold A.AsanRT.RT_LO, A.AsanRT.RT_HI; lia |].
-      unfold A.AsanRT.RT_LO, A.AsanRT.RT_HI. unfold A.Prog.ImgBounds.IMG_HI in Himg. lia. }
+      unfold A.AsanRT.RT_LO, A.AsanRT.RT_HI. unfold B.Prog.ImgBounds.IMG_HI in Himg. lia. }
     split.
     { exact (A.ShadowRwOnT.shadow_rw_on_kept _ mem3 m' Hcut (A.AsanRTFacts.munch_meta W mem3 m' MU AW) WM). }
     split.

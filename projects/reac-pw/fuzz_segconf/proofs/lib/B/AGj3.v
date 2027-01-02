@@ -1,9 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj3.v (cold/c-frame-alloc-dgraw-frozen ced28ed2383, file sha256 64827f915eef) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 7 image addresses moved by code-verified function pairs (8 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGj3.v (file sha256 64827f915eef) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 7 image addresses moved by code-verified function pairs (8 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/omx-clap-core/fuzz_state/lib/A/AGj3.v (donor image sha256 64b53ff86172), with its module paths changed, names TfibSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AGj3.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia clears Hso and is then YM05.v's lf_lia_fast, which tries
+   without the equations of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -264,6 +267,8 @@ assert (Hx : ly_stk_lo ly <= BPv + 8 * Z.of_nat i + Z.of_nat k < ly_stk_hi ly) b
 destruct (F9 _ Hx) as [N1 N2]; pose proof (HCdisj _ Hx) as HC;
 clear - Hi Hk LEN DR' HKR N1 N2 HC T7' T4' Hlo_ Hhi_ Hbp1_ Hbp2_ F1 F2 F3 F4 F5 F6 F7 F8;
 unfold WIN1, WINT, PBW in *; numconst; rewrite unsigned_lit_small by zlia; zlia ].
+(* to the end of this section: YM05.v's lf_lia_fast, but without Hso, so that the lemmas keep their arguments *)
+Local Ltac Lia.lia ::= try clear Hso; YM05.lf_lia_fast.
 Lemma segA : SRr tfibsegs W cfg0 (at_ST KS_B).
 Proof.
 pose proof Hwx_tfa as Hwx. pose proof SEED as HS.

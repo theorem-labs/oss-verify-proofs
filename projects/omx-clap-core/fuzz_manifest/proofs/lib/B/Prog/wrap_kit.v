@@ -1,4 +1,4 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/wrap_kit.v: ported from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/wrap_kit.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Prog/wrap_kit.v at a working branch 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/wrap_kit.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/wrap_kit.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Prog/wrap_kit.v at a working branch modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
@@ -11,7 +11,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memchr.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.asan_memcpy.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_musl.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_strnlenw.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Spec.StrFun.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_memchrw.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp.
@@ -27,7 +27,7 @@ Module SLc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.strlen_c.
 Module SLp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.strlen.
 Module MHc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memchr_c.
 Module MHp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memchr.
-Module BzSF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Spec.StrFun.
+Module BzSF := OSSVerify.Common.A.Bz.Spec.StrFun.
 Module BzMC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.I_memchrw.
 Module MCc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp_c.
 Module MCp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcmp.

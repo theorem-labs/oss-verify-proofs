@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Malloc Prog LibProg CtSizes CtWire ApPrim.
@@ -13,10 +14,10 @@ From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlock
 From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMallocTree RMalloc_iface RAligned_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import STree Monad ProgG.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit Printf_lib F_memcpy.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit BnHeap BnRep W_crypto.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit CtBnP.BnHeap CtBnP.BnRep CtBnP.W_crypto.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpInit HxpFacts.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApRep ApWalkTac W_item_d2i_stmt W_item_d2i_img.
-From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncPure EncStmt EncKit W_asn1_enc_leaves W_asn1_i2d.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApRep CtRepP.ApWalkTac CtRepP.W_item_d2i_stmt CtRepP.W_item_d2i_img.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtEncU.EncPure CtEncP.EncStmt CtEncP.EncKit CtEncP.W_asn1_enc_leaves CtEncP.W_asn1_i2d.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

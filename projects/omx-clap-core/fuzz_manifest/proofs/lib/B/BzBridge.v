@@ -1,24 +1,24 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/BzBridge.v: ported from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/BzBridge.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/BzBridge.v at a working branch 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/BzBridge.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/BzBridge.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/BzBridge.v at a working branch modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.Shadow.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Step.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Mem.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.ImageA.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.Shadow.
-Module BzCl := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Step.
+Module BzS := OSSVerify.Common.A.Bz.A.Shadow.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
 
 Lemma asegs_rsegs : BzI.asegs = rsegs.
 Proof. reflexivity. Qed.

@@ -1,6 +1,6 @@
 (* The AR -> ARU transfer of a Theorem Labs lane's FROZEN allocator interface (a Theorem Labs lane; brief L16-AruIfaceM).
 
-   a Theorem Labs lane's frame-generic Allocate / Deallocate walks (a working branch 95e6f1d72b6, frozen) take the
+   a Theorem Labs lane's frame-generic Allocate / Deallocate walks (a working branch, frozen) take the
    allocator invariant as a parameter [ARX : Z -> alayout -> astate -> world segs -> (word -> option byte) -> Model ->
    Prop] and read it only through interface RECORDS (lib/Reusable/AGif0n.v AIface / AIfaceK / AIfaceM, AGif4.v AIfaceS,
    DGif0.v DIface, DIfaceR.v DIfaceR).  cgif instantiates ARX with [inst = I /\ AR] ([ARX_AR] below); fuzz_state
@@ -52,7 +52,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.

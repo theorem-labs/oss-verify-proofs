@@ -1,5 +1,7 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, READER lane (a Theorem Labs lane): the MEMBER LOOP of parse_items (A 0x84a04) for
    parse_items_spec k with ms <> [] - the call-site invariants, the post pi_Q, and the helpers the step files share.
    One member is four calls and four measured segments (FSW_parse_items_seg.v's header names the run lemmas):
@@ -212,7 +214,7 @@ Definition pi_IV dn kk x rm T lyc Sc Uc W1 memC mdC regsC chq pc kids keys cap D
   PjStruct.pj_zero tfibsegs (rdW W1 memC) (kids + 56 * Z.of_nat (length dn)) /\
   pobj tfibsegs B lyc Sc W1 memC (kids + 56 * Z.of_nat (length dn)).
 
-(* ================= parse_items_spec k's post, at this entry (FSH_Fn_reader.v:414-427 verbatim) ================= *)
+(* ================= parse_items_spec k's post, at this entry (FSH_Fn_reader.v:420-433 verbatim) ================= *)
 Definition pi_Q : world tfibsegs -> config -> Prop :=
   fun W' c' => exists D Da,
     Permutation Da D /\

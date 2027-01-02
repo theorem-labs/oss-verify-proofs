@@ -1,9 +1,9 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/fourbyte_strstr.v: ported from cold/c-asan-rt-fmio-n affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/fourbyte_strstr.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/fourbyte_strstr.v at cold/port-fm-int 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/fourbyte_strstr.v: ported from proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/fourbyte_strstr.v, which equals the A->B relocation (asan-kit elfmap.py + remap.py) of lib/A/Prog/fourbyte_strstr.v modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith Arith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Tac Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Spec Require Import StrStr StrBytes.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrStr StrBytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import fourbyte_strstr_c.
 Import ListNotations.
 Open Scope Z_scope.

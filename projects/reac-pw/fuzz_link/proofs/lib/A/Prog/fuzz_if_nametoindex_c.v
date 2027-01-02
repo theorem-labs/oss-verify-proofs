@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* fuzz_if_nametoindex (netlink.h:148-154) on image A (fuzz_link.asan 0x826cc, 264 bytes; listing
    (internal path) (internal record, sha256 c3f31e966607)): the index of an interface
    name in the fake kernel's table, or 0. a0 = name (never NULL at a call site: both callers test `!name || !name[0]`
@@ -39,8 +42,8 @@
      lift of the strcmp wrapper itself is on link yet: pcap's aj_strcmp_at, A/Prog/PcapFuzzFopen.v:109-125, and
      link_ajkit.v's aj_gx_strncmp_at are the models); +0xe8 ret.
    - K = 80 + 2 * ESTACK = 8272: the 80-byte frame, then the strcmp wrapper's window [sp' - 2 ESTACK, sp') at
-     sp' = sp - 80: link's strcmp contract (lib/A/Rt/RtString.v:102-113 astrcmp_realizes, on the form
-     branch since f961453c8093) takes `PRE (2 * ESTACK)` and `aread_ok (2 * ESTACK)` of each string (each outside
+     sp' = sp - 80: link's strcmp contract (lib/A/Rt/RtString.v:103-114 astrcmp_realizes, on the form
+     branch) takes `PRE (2 * ESTACK)` and `aread_ok (2 * ESTACK)` of each string (each outside
      [sp' - 2 ESTACK, sp'), RtDefs.v:35-40). link-a/form/FORM.md (internal record, sha256 13aeff774164) section 5's 4176
      (one ESTACK) is too small. No realignment. The plain K (48) does not carry over.
    - `anlk_at m LA_G_NL bs`: +0x38 reads n_if, +0x78 reads if_name[i], +0xbc reads if_index[i].
@@ -56,7 +59,7 @@
      `|nm| + 1 < 2 ^ 32`, `amem_range y (|nm| + 1)` (which gives `y + |nm| + 1 <= 2 ^ 63`), `range_addressable` and
      `shadow_hull_vis` over [y, y + |nm| + 1), and the string outside this frame and the wrapper's window
      (`apart_frame regs K`, the plain lesson: a pointer argument is separated from everything the function writes);
-     and `atail_vis (y + |nm|)` (RtString.v:109, RtDefs.v:54-55): the bytes after the NUL up to the end of its 8-byte
+     and `atail_vis (y + |nm|)` (RtString.v:110, RtDefs.v:54-55): the bytes after the NUL up to the end of its 8-byte
      granule are visible (musl's strcmp under the interceptor may read word-wise). Their values do not enter the
      Post, so they are not in the read set.
    - each table string p of entry i (strcmp's first string, read for every i < n_if): the same facts over

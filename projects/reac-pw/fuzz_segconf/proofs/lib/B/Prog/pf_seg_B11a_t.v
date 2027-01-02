@@ -23,6 +23,8 @@
    achain_chain_pre of it. joined's new premises at its call: len's 8 bytes present (the journal's window), and
    (pass 5b) the stack from len - 16 present, from the statement's astack_pres kept by astack_pres_journal. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 530 of its 593 lines of code are new or changed and 4990 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): the RS1 cut of segment
    B11a of reac_segconf_parse_file's walk, b11_rs1_ok : HA_LOWOUT n -> B11_RS1_stmt n (lib/B/Prog/pf_seg_B11a_k.v,
    lib/B/Prog/pf_pieces.v). The B11a segment lane of the image-B G3 walk owner, 2026-10-30 (a sub-lane).
@@ -61,10 +63,10 @@
    holds m in b11_cf1, model_set holds le4 1, model_file T, NUL and the old bytes) and b11ts_cf1_model; the counters'
    room at the next line by pfA_facts.pf_cnt_mono / pf_next_skipn_lt; registers PF_RL ++ PF_RM ++ [(10, -8)].
    ADAPTED from a working branch + U piece walks; templates a lane clone
-   lib/B/Prog/pf_seg_B3_p1.v (the B3 segment lane, f5fd160e1686: seed with a slot chunk, token run to the snprintf call, the
-   call through the journal), a lane clone lib/B/Prog/pf_seg_B8b_s.v (the B8b segment lane,
-   0207861118e1: the snprintf of c->reading into an entry's file field, the return's plain run, the cut at the callee's
-   FP state), a lane clone lib/B/Prog/pf_seg_B11a_m.v (the B11a segment lane, db5280e50cc6: regions
+   lib/B/Prog/pf_seg_B3_p1.v (the B3 segment lane: seed with a slot chunk, token run to the snprintf call, the
+   call through the journal), a lane clone lib/B/Prog/pf_seg_B8b_s.v (the B8b segment lane,:
+   the snprintf of c->reading into an entry's file field, the return's plain run, the cut at the callee's
+   FP state), a lane clone lib/B/Prog/pf_seg_B11a_m.v (the B11a segment lane: regions
    read back, b11_move), a lane clone lib/B/Prog/pf_seg_B11a_h.v (the B11a segment lane,
    b11h_base_fx), lib/B/Prog/trim_f.v (shent_ok_of_range). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
@@ -87,14 +89,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YC5d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pf_pieces_spec pfA_facts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal
-SegSyms SegList SegAddr SegPa SegObj SegGlob.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal
+B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa B.Prog.SegObj B.Prog.SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaDenot PaLibG PaLibF PaLibH PaCall
 PaCallRun PaSB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import refuse_c reac_segconf_parse_file_c SegInstB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx RtPFCmd RtFormat.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx B.Rt.RtPFCmd B.Rt.RtFormat.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaArt PaFx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import pf_pieces pf_seg_B11a_k pf_seg_B11a_g
   pf_seg_B11a_f.

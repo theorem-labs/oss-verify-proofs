@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjm.v, with its module paths changed, names TfibSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AFjm.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in five places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -330,6 +333,8 @@ split; [exact (ast_rdwords _ _ _ _ A0)|]. split.
 apply val_mem_4_4; [lia | lia | exact (ast_rd32s _ _ _ _ A8) | replace (pT + 8 + 4) with (pT + 12) by lia; exact (ast_rd32s _ _ _ _ A12)].
 - intros i Hi. exact (ast_rdwords _ _ _ _ (AF i Hi)).
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma high_facts :
 zone3 T kThreadObjSize /\ T + kThreadObjSize <= ASAN_CEIL /\ kHighMemBeg <= ly_prim ly /\ ly_prim ly <= SB /\
 SB + kSpaceSize + 4096 <= ly_prim ly + kPrimResvSize /\ ly_prim ly + kPrimResvSize <= ASAN_CEIL /\
@@ -355,6 +360,8 @@ do 4 (split; [clear TS PS QS CS ZT ZC ZQ; lia|]).
 intros a Ha; repeat split; intros Hx; [clear PS QS CS | clear TS QS CS | clear TS PS CS | clear TS PS QS]; clear ZT ZC ZQ; lia.
 Qed.
 (* the caller's trace object (with its 30-frame buffer) lies in the stack, off the thread, primary and context regions *)
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma trace_ivs :
 (T + kThreadObjSize <= pT \/ pT + 256 <= T) /\ (ly_prim ly + kPrimResvSize <= pT \/ pT + 256 <= ly_prim ly) /\
 (ly_C ly + 256 <= pT \/ pT + 256 <= ly_C ly) /\ ly_stk_lo ly <= pT /\ pT + 256 <= ly_stk_hi ly.
@@ -401,6 +408,7 @@ zdisjoint (mb, MSv) (T, kThreadObjSize) /\ zdisjoint (mb, MSv) (ly_C ly, kCtxMap
 zdisjoint (mb, MSv) (ly_prim ly, kPrimResvSize) /\ zdisjoint (mb, MSv) (Qb, kPtrArrayResv) /\
 zdisjoint (mb, MSv) (ly_NB ly, kNodesBlockSize) /\ zdisjoint (mb, MSv) (ly_SB ly, kStoreBlockSize) /\
 zdisjoint (mb, MSv) (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly).
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma map_facts :
 TFIB_IMG_END <= mb /\ mb + MSv <= ASAN_CEIL /\ mb mod 4096 = 0 /\ Kv = mb + 4096 /\ Uv = mb + 6144 /\
 ENDv = Uv + R8v + 2048 /\ UEv = Uv + R8v /\ ENDv mod 8 = 0 /\ UEv mod 8 = 0 /\ mb + MSv = ENDv + TLv /\ mb + MSv = UEv + RLv /\
@@ -455,6 +463,8 @@ Lemma WINP_WIN : forall a, WINP a -> WIN a.
 Proof. intros a H. unfold WIN. unfold WINP in H. destruct H as [H|[H|H]]; [left | right; left | right; right; left]; exact H. Qed.
 Definition WIN1P (a : Z) : Prop := (sp0 - MALLOC_IN_STK <= a < sp0 - IFRAME) \/ (sp0 - IFRAME <= a < sp0 - IFRAME) \/ WINT a \/ WINI a.
 Definition WIN1 (a : Z) : Prop := WIN1P a \/ WINM a.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma WIN1P_WINP : forall a, WIN1P a -> WINP a.
 Proof. intros a H. unfold WIN1P, WINP, IFRAME, MALLOC_IN_STK in *. destruct H as [H|[H|H]]; [left; lia | left; lia | right; exact H]. Qed.
 Lemma WIN1_WIN : forall a, WIN1 a -> WIN a.
@@ -495,6 +505,7 @@ destruct bt as [x|], bu as [y|]; cbn in H1; try discriminate.
 Qed.
 Definition in_win (E : env) (a : Z) (t : option nat * Z * Z) : Prop :=
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WSKELP_WINP : forall (E : env) a t,
 (forall k, (k < sHAV)%nat -> ew E k = ew E0 k) -> In t WSKELP -> in_win E a t -> WINP a.
 Proof. try clear Hmap_apart; try clear Hmap.
@@ -610,6 +621,8 @@ Let cfg0 : config := mkCfg (mkst regsI (w64 PC_asan_malloc) mem0 (seg_rom tfibse
 Lemma all_disjoint_of_forall : forall (E : env) r rs,
 (forall r', In r' rs -> extent_disjoint E r r') -> all_disjoint E r rs.
 Proof. intros E r rs H. induction rs as [|r' rs IH]; cbn; [exact I|]. split; [apply H; left; reflexivity | apply IH; intros x Hx; apply H; right; exact Hx]. Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma img_rw_writable : forall (m : word -> option byte) a, 0xa1000 <= a < 0x601000 -> writable_at tfibsegs m a.
 Proof. intros m a Ha. unfold writable_at. apply AB13.tfib_rw_window. rewrite unsigned_lit_small by lia. exact Ha. Qed.
 Lemma kept_of_frame : forall (E : env) (m m1 : word -> option byte) (X : Z -> Prop) r,
@@ -664,6 +677,7 @@ first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply of
 Definition DZONE (a : Z) : Prop :=
 (0x17dec8 <= a < 0x5ce650) \/ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) \/ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
 Variable DPOST : Z -> (word -> option byte) -> Prop.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma DZONE_disj : forall a, DZONE a -> ~ WIN a /\ ~ (sp0 - MALLOC_IN_STK <= a < sp0).
 Proof.
 intros a Ha. pose proof high_facts as (F1 & _ & _ & _ & _ & _ & _ & _ & F9 & _).
@@ -682,6 +696,8 @@ destruct Ha as [Ha|[Ha|Ha]].
 - clear NBhi TNB QNB NBS MNB. split; lia.
 Qed.
 (* the depot's zone is off the stack, where the caller's trace object is *)
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma DZONE_stack : forall a, DZONE a -> ~ (ly_stk_lo ly <= a < ly_stk_hi ly).
 Proof.
 intros a Ha Hs. pose proof blocks_facts as (_ & _ & _ & _ & _ & _ & NBS & SBS & _).
@@ -724,6 +740,7 @@ pose proof stack_ivs as (_ & _ & DC & _). pose proof blocks_facts as (_ & _ & _ 
 unfold RFACTS. unfold zdisjoint in CNB, CSB. cbn [fst snd] in CNB, CSB. numconst.
 clear - Hz0 Hz1 Hz2 F7 F8 DC CNB CSB. ceil. unfold ASAN_CEIL, zone3cases in *. numconst. lia.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma tail_ext_ok : forall (E : env) r,
 (forall k, (k < sHAV)%nat -> ew E k = ew E0 k) -> In (skel r) SKEL_TAIL ->
 let b := base_val E (YP09.r_base r) in
@@ -874,6 +891,8 @@ Definition stack_shaped (ss : sstate) : bool :=
 (existsb (win_eqb (Some 2%nat, - MALLOC_IN_STK, - IFRAME)) (windows (ss_mem ss))
 || (existsb (win_eqb (Some 2%nat, - MALLOC_IN_STK, - 2272)) (windows (ss_mem ss)) && existsb (win_eqb (Some 2%nat, - 2272, - IFRAME)) (windows (ss_mem ss))))
 && existsb (win_eqb (Some 2%nat, - IFRAME, - IFRAME)) (windows (ss_mem ss)).
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma window_present : forall (Hh : word -> bool) (E' : env) rs (m : word -> option byte) b wlo whi a,
 mem_ok tfibsegs E' (mrestrict Hh m) rs -> In (b, wlo, whi) (windows rs) ->
 base_val E' b + wlo <= a < base_val E' b + whi -> TFIB_IMG_END <= a < 2 ^ 64 -> apresent Hh m a.

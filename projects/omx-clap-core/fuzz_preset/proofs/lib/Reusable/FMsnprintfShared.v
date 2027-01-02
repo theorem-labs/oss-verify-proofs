@@ -1,23 +1,23 @@
-(* copy of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfShared.v@0ddf65fd8cc; module paths fuzz_manifest -> fuzz_preset, lib.A -> lib.Reusable *)
-(* The snprintf contracts every Pau target shares (statements): h-rw-dis-5's lib/Rt/SnprintfDef.v and VsnprintfDef.v
-   (origin/cold/h-rw-dis-5-s4printf 4a8b5df89c3) restated over fm's library, with pieces, parser and renderer in
+(* copy of proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfShared.v; module paths fuzz_manifest -> fuzz_preset, lib.A -> lib.Reusable *)
+(* The snprintf contracts every Pau target shares (statements): a Theorem Labs lane's lib/Rt/SnprintfDef.v and VsnprintfDef.v
+   restated over fm's library, with pieces, parser and renderer in
    FMsnprintfPf.v. Kept as there: the arguments (va_words: a3..a7 then the caller's stack slots at sp; words_at ap for
    the v* entries), the read-only constants a run reads (consts_view cr), the stack-protector cells gc -> gv -> cval,
    the disjointness lists (no alloc_ceiling: the destination and the strings may lie on the machine stack outside the
    callee's window), 1 <= n < 2^31, a0 = |T| (the untruncated length).
    Changed:
    - the format family is a parameter FF rd rs f ws T: "the format at f, with the argument words ws, reads only bytes
-     disjoint from the regions rs and renders T". pf_family PK is h-rw-dis-5's family (fmt_at, pf_parse, pf_args_asan,
+     disjoint from the regions rs and renders T". pf_family PK is a Theorem Labs lane's family (fmt_at, pf_parse, pf_args_asan,
      pf_text) for the conversions PK covers, with every %.*s precision >= 1 (pf_prec_pos, true for a PK without Pps):
-     h-rw-dis-5: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
-   - the stack windows (h-rw-dis-5's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
+     a Theorem Labs lane: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
+   - the stack windows (a Theorem Labs lane's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
      of each contract (fm's chain needs 3 * ESTACK at the snprintf entry);
-   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, origin/ossv/recipes):
+   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, a working branch):
      sn_bytes N T = firstn N T ++ [0] at d, N = n - 1 (the cookie's count), nothing else written outside the window;
    - every destination premise (the disjointness lists, dest_ok, amem_range, the shadow) is over the written part
      w = sn_len (n - 1) T = min (|T|, n - 1) + 1 only (GXA's dn; ASan's WRITE_RANGE (str, min (size, res + 1)));
    - each contract is stated over Poison's user-poisoned ranges U (FMupoison.v: ecall_preU, ARU in the post; fm calls
-     snprintf inside a poison window); h-rw-dis-5's form (ecall_pre, AR) is its U = [] instance (sh_*_of_U).
+     snprintf inside a poison window); a Theorem Labs lane's form (ecall_pre, AR) is its U = [] instance (sh_*_of_U).
    The entries are separate contracts: snprintf, the vsnprintf interceptor, musl vsnprintf, the vfprintf interceptor
    on musl vsnprintf's FILE (musl vfprintf: the same interface), and ASan's printf_common (RtPrintf.Pcommon's text).
    ff_stable / ff_mono are what a family gives the format-generic chain. *)
@@ -35,7 +35,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import FMsn
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* ---- as in h-rw-dis-5's SnprintfDef.v ---- *)
+(* ---- as in a Theorem Labs lane's SnprintfDef.v ---- *)
 Definition words_at (rd : reader) (p : Z) (ws : list Z) : Prop :=
 forall i, (i < length ws)%nat -> rdword rd (p + 8 * Z.of_nat i) = Some (nth i ws 0).
 Definition va_words (regs : bvmap 5 word) (rd : reader) (sp : Z) (xs ws : list Z) : Prop :=
@@ -72,7 +72,7 @@ Definition snp_out (K sp d n : Z) : list (Z * Z) := [(sp - K, K); (d, n)].
 Definition sn_file (snw bp cp : Z) : list Z :=
 [0; 0; 0; 0; 0; 0; 0; 0; 0; snw; 0; bp; 0; 0; 0; 0; 0; 0xffffffff00000000; 0xffffffff; cp;
 0; 0; 0; 0; 0; 0; 0; 0; 0].
-(* (h-rw-dis-5: (s0, n0 + 1); here the written part w) *)
+(* (a Theorem Labs lane: (s0, n0 + 1); here the written part w) *)
 Definition vfp_out (K sp s0 w fp cp : Z) : list (Z * Z) := [(sp - K, K); (s0, w); (fp, 232); (cp, 16)].
 
 (* ---- format families ---- *)
@@ -91,7 +91,7 @@ match ps, args with
 | _ :: ps', _ :: a' => pf_prec_pos ps' a'
 | _ :: _, [] => True
 end.
-(* h-rw-dis-5's family for the conversions PK covers *)
+(* A Theorem Labs lane's family for the conversions PK covers *)
 Definition pf_family (PK : pf_piece -> Prop) : fmt_fam := fun rd rs f ws T =>
 exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
 fmt_at rd rs f fmt /\ pf_parse fmt = Some ps /\ Forall PK ps /\ pf_args_asan rd rs ws args /\
@@ -153,7 +153,7 @@ getr regs' 10 = w64 (Z.of_nat (length T)) /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < d + sn_len (n - 1) T) ->
 ~ (spZ regs - K <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
-(* h-rw-dis-5's form: no user-poisoned range *)
+(* A Theorem Labs lane's form: no user-poisoned range *)
 Definition sh_asnprintf_realizes (FF : fmt_fam) (K gc gv img_lo img_hi : Z) (cr : list (Z * Z)) (pc : Z) : Prop :=
 forall ly S W regs mem md d n f (xs ws T : list Z) cval,
 ecall_pre segs B ly S W regs mem md ->
@@ -479,7 +479,7 @@ Proof. intros. repeat split; reflexivity. Qed.
 
 End s.
 
-(* h-rw-dis-5's conversions satisfy pf_prec_pos (they have no %.*s) *)
+(* A Theorem Labs lane's conversions satisfy pf_prec_pos (they have no %.*s) *)
 Lemma pf_prec_pos_nopps : forall ps args, Forall (fun p => p <> Pps) ps -> pf_prec_pos ps args.
 Proof.
 intros ps. induction ps as [|p ps IH]; intros args Hp; [exact I|].

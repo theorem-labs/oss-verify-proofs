@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the new launch (process input, auxv, group id, exec file name); the string read-ahead slack of 9. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,11 +9,11 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk StreamSim ShapeAlg ShapeLaws SpinAlg Hoare AgentLib Spec AsanAcctShape SymExec2 SymExec2Sound SymRun SymDrive SymDriveX
-  HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 DrvKitA DrvNodesLazyK As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvPiece Eb0DiagLoopK Eb0DrvStdio ErbDrvPrintfK ErbDrvPrintf1 ErbDrvExit
-  Eb0DrvA Eb0DrvG_defs Eb0DrvG ErbDrvE ErbDiagChainK ErbDiagArmRefuse ErbDiagStrK ErbDiagArmOpen ErbDrvH.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require L5Defs L5KnA ArtMem EbrFsInv EbrWrapMallocX Eb0RegionPoisoned Eb0AsanMemcpy Eb0DiagStrnlen Eb0DiagKit Eb0DiagGlue Eb0DiagReadA.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.StreamSim S8.ShapeAlg S8.ShapeLaws S8.SpinAlg S8.Hoare S8.AgentLib S8.Spec S8.AsanAcctShape S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX
+  S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.DrvKitA S8.DrvNodesLazyK S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvPiece S9.Eb0DiagLoopK S9.Eb0DrvStdio S9.ErbDrvPrintfK S9.ErbDrvPrintf1 S9.ErbDrvExit
+  S9.Eb0DrvA S9.Eb0DrvG_defs S9.Eb0DrvG S9.ErbDrvE S9.ErbDiagChainK S9.ErbDiagArmRefuse S9.ErbDiagStrK S9.ErbDiagArmOpen S9.ErbDrvH.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require S8.L5Defs S8.L5KnA S8.ArtMem S9.EbrFsInv S9.EbrWrapMallocX S9.Eb0RegionPoisoned S9.Eb0AsanMemcpy S9.Eb0DiagStrnlen S9.Eb0DiagKit S9.Eb0DiagGlue S9.Eb0DiagReadA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia2.
@@ -73,7 +75,7 @@ Section Arm.
     assert (G10 : getr R 10%bv = Z_to_bv 64 1319120) by (regv HR (10%bv : reg); reflexivity).
     assert (G11 : getr R 11%bv = Z_to_bv 64 127622) by (regv HR (11%bv : reg); reflexivity).
     assert (G12 : getr R 12%bv = Z_to_bv 64 (bv_unsigned p1)) by (regv HR (12%bv : reg); cbn [edenot ev ENVA]; rewrite P2; symmetry; apply Z_to_bv_bv_unsigned).
-    assert (Hp : S <= bv_unsigned p1 /\ bv_unsigned p1 + Z.of_nat (length path) + 1 + 16 <= 2 ^ 47) by (unfold S; lia).
+    assert (Hp : S <= bv_unsigned p1 /\ bv_unsigned p1 + Z.of_nat (length path) + 1 + 9 <= 2 ^ 47) by (unfold S; lia).
     assert (HSm : 140735332552704 + 5440 <= S <= 140737488355328) by (unfold S; lia).
     apply (die_of_chain scfg L ar C IL HI HIok ICok ILY sp0 Hsp Hal DL Hex M0 [] [Eb0DiagReadA.DRA.PRE19 ++ path ++ Eb0DiagReadA.DRA.SUF1] _ vals knHE LB LK cr A M model fxq R fs S HK OKb P0 D EFS FD2
              ltac:(unfold S; lia) ltac:(unfold S; lia) HS16).
@@ -101,10 +103,10 @@ Section Arm.
       exact (fin_ofA sp0 MV S R fxE RX MX G4 (POST fxE RX MX (fun x Hx => FRX x (fun X => Hx ltac:(lia))) GRX KX)).
   Qed.
 
-  #[using="C IL HIok ICok ILY Hsp Hal DL Hex Hdg Hdgs"] Theorem read_armA : forall fs0 p0 p1 can LK0 cr0 A0, str_atA ar sp0 M0 A0 p1 dot_path ->
-    read_err_kA scfg L ar HI sp0 fs0 p0 p1 can M0 LK0 cr0 A0 (t_die (msg_read_error dot_path) fs0).
+  #[using="C IL HIok ICok ILY Hsp Hal DL Hex Hdg Hdgs"] Theorem read_armA : forall fs0 auxvp p1 can LK0 cr0 A0, str_atA ar sp0 M0 A0 p1 dot_path ->
+    read_err_kA scfg L ar HI sp0 fs0 auxvp p1 can M0 LK0 cr0 A0 (t_die (msg_read_error dot_path) fs0).
   Proof.
-    intros fs0 p0 p1 can LK0 cr0 A0 [PLO STR NONUL PLEN PDEF SAH]. unfold read_err_kA.
+    intros fs0 auxvp p1 can LK0 cr0 A0 [PLO STR NONUL PLEN PDEF SAH]. unfold read_err_kA.
     intros vals R M model A A1 HL P0 P1 P2 P3 P48 HR HK DI HINC F1 F2 HBR.
     apply (dg_read_site fx vals R M model [(A1, 65536)] LK0 (adebit L cr0 65536) A fs0 p1 dot_path HR HK P0 P2 DI F2).
     - rewrite F1. vm_compute. reflexivity.

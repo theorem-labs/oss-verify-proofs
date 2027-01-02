@@ -12,7 +12,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YI16 YI5b Y
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import set_state_cg set_state_segs.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require set_state_seg_head set_state_seg_ntc
   set_state_seg_rel.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink_laws : typeclass_instances.

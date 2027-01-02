@@ -3,7 +3,7 @@
    expected's entry, the strings), and every segment builds its own symbolic state from it (FMW_plain.v's entry-lemma
    pattern: L_entry, N_entry). The segments are stated here as Props; each segment file proves one of them from the
    Props of the segments it jumps to; FMW_ex_top.v composes them (the main loop by induction on |t| - i, as fm's plain
-   proof does, lib/Prog/expected_ml.v:983).
+   proof does, lib/Prog/expected_ml.v:989).
    Frame (MEASURED, fm-fn-measure.md 5, expected): addi sp,sp,-208; ra@200, s0@192, s1@184, s2@176, s3@168, s4@160,
    s5@152, s6@144, s7@136, s8@128, s9@120, s10@112, s11@104 (offsets from F = entry sp - 208). Slots after the setup
    0x81200..0x8125c: F+0x18 declared, F+0x20 uri, F+0x30 n = strlen uri, F+0x38 uri - text - 2, F+0x40 text + 1,
@@ -130,7 +130,7 @@ Definition ex_slots (cx : ecx) (W3 : world tfibsegs) (mem3 : word -> option byte
 Definition ex_sregs (cx : ecx) (regs3 : bvmap 5 word) : Prop :=
   getr regs3 23 = w64 (cx_t cx) /\ getr regs3 22 = w64 6 /\ getr regs3 18 = w64 5 /\ getr regs3 8 = w64 32.
 
-(* the model state of the scan at a declaration index i (fm plain expected_ml.v:985-986) *)
+(* the model state of the scan at a declaration index i (fm plain expected_ml.v:991-992) *)
 Definition ex_scan (cx : ecx) (i d f : nat) : Prop :=
   (i <= length (cx_tb cx))%nat /\ (d <= 16)%nat /\ (length (cx_tb cx) - i < f)%nat /\
   (length (cx_ub cx) <> 0)%nat /\

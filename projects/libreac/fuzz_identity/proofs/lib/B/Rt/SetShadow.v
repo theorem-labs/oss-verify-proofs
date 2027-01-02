@@ -2,9 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the shadow-fill entries __asan_set_shadow_00 (0x54780) and __asan_set_shadow_f5 (0x54888) of libreac/fuzz_identity, over the asan-state definitions and the musl memset walk of the cgif_file_fuzzer proof as libreac/fuzz_identity holds them; one image instead of the two-image selector; addresses; module names; tfxsegs and TfxSyms become tfibsegs and TfibSyms. *)
-(* Modified by Theorem Labs, 2026-10: moved from libreac/fuzz_grant (a Theorem Labs lane a1ee3c81405) to libreac/fuzz_identity: hex addresses for fuzz_identity.asan, record name TfibSyms (original; identity runs the release with no --rename, a Theorem Labs lane, 10-29), code table StackMallocTbl. *)
+(* Modified by Theorem Labs, 2026-10: moved from libreac/fuzz_grant (a Theorem Labs lane) to libreac/fuzz_identity: hex addresses for fuzz_identity.asan, record name TfibSyms (original; identity runs the release with no --rename, a Theorem Labs lane, 10-29), code table StackMallocTbl. *)
 (* Modified by Theorem Labs, 2026-10: image B: hex addresses for fuzz_identity.asan-ubsan (baf1a4d065e0), each relocated by function symbol + offset (code) or by image read-back / containing symbol (data); the entries and helpers used here sit at A + 0x68, which is NOT a rule for other code (memset: A 0x94a18, B 0x94d04); modules lib.B. *)
 (* Modified by Theorem Labs, 2026-10: image B on the release two-image layout: Requires of lib.B.A<x> are lib.ReusableB.Y<x>, image-specific Reusable modules are lib.ReusableB. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,7 +23,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v YB1w YE34 YF0l YF0m YF0x YE2y YE3d.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YN32.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

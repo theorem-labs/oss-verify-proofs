@@ -1,6 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/pj_string_seg_ep.v, with its module paths and module names changed; 1144 of its 1229 lines of code are new or changed and 275 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need; two
+   commands that only wrote text are taken out; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; 1 line number in comments corrected.
+   *)
 (* fuzz_preset image A, slice S6: a Theorem Labs lane's program walk of pj_string (46 instructions) over the ONE image-A program
    listing (lib/A/Listing_prog.v v4, a Theorem Labs lane), generic in the image facts (Context PAImg A_prog_listing) and in the
    allocator relation ARx (LAWS : AR_laws_x .. cf_head), concluding the text tpj_string_specX from the memset row and
@@ -13,13 +19,13 @@
    `jal fuzz_strdup`, where ps_tail takes over: the call (YCbqGcallW.v aj_call_xW), v's node at the return state by
    its place (a harness block, another block, a caller's fake frame), a fresh seat at +0x60 (ss_ps3), the str store
    and the epilogue (YC80xf_inv.v paj_run_xf_inv: v may be in a caller's fake frame), the ret (paj_ret_at), the post.
-   Texts: the kit's cut 7cdbb61b5fa0 (lib/A/PRH_FnPj.v 5aca5cbe2cfb, PRH_FnAlloc.v 4d8aeba047e5, PRH_Base.v
+   Texts: the kit's cut (lib/A/PRH_FnPj.v 5aca5cbe2cfb, PRH_FnAlloc.v 4d8aeba047e5, PRH_Base.v
    ef7c8ca98529, PRH_Reader.v 4266e709561a). History: re-fitted 2026-10-29 from the old-pin kit preset-tree-at-2026-10-29T13-54-32Z.tsv (sha256 14e543909afe; internal record) onto the
    #102 kit, then onto the batch and the cut: the ledger's most / own threaded, fpre's frm_zero passed to fuzz_strdup, fuzz_strdup's
    post-implication position arms applied at pj_string's own run, kept_img's per-instance pa_hi bound in pal_lit).
    Engine on the cut: YGcallMxmn.v 3c08bbab8292, YC80x.v 14f84f225e8f, YC1fPx.v 7814b594066f, YSRrMemnorm.v
    5ffa8525936b, YCbqGcallW.v fb6aa11676a2, YC80xf_inv.v 082f0c430210; PRW_StepKit.v 0df3991c13f4; listing
-   Listing_prog.v 7ed1529926bd, PAImg_prog.v 505a51ff7d08 (first proved with a Theorem Labs lane's set s1b 459129c18903 over listing
+   Listing_prog.v 7ed1529926bd, PAImg_prog.v 505a51ff7d08 (first proved with a Theorem Labs lane's set s1b over listing
    v4).
    Image-free pieces: lib/A/Prog/PjStringCommon.v (one copy with image B: pjs_bytes, pjs_hdr, pjs_node_str, pjs_fd0,
    the pjs1_ and pjs2_ lemmas), S6PjCommon.v. A's own: ps_vplace, ps_vheads, ps_cstr_kept, pjs0_lit_ok_A (A's twin of image B's
@@ -32,7 +38,7 @@
    pal_lit RESTATED 2026-10-29 (owner 16:50Z): the literal step asks only for the ONE byte it reads (arodata_okP's
    form); the old 8-byte not-owned-static claim is refuted at the instance (S6PalLitRefute.v pal_lit_unsat_A).
    Rule 24: no donor (proof-index pj_string 2026-10-29: released hits are the plain / UBSan images only; the B
-   lane cold/h-rw-man-5-b-pjstring is image B's walk; its image-free lemmas are shared through PjStringCommon.v).
+   lane working branch is image B's walk; its image-free lemmas are shared through PjStringCommon.v).
    Numerals: 32 (LENGTH: pj_string's frame), 56 / 16 / 24 / 8 / 4 (LENGTH: the node, str field, words), 4 (WORD: the
    tag of PjTree.JStr), 52 / 96 (DERIVED: return slots, listing offsets from AF_ps), 2 ^ 44 / 2 ^ 46 / 2 ^ 47
    (DERIVED: shadow and stack bounds); atom indices (DERIVED: the engine's numbering). No address literal: addresses
@@ -83,8 +89,8 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
 #[local] Abbreviation rdW W mem := (mrestrict (w_H W) mem).
-(* The kit's tpj_string_specX (PRH_FnPj.v 5aca5cbe2cfb at the kit's cut; first written against an earlier batch commit
-   62dc819e58ff, and at the cut the live bound holds only under cnt <> fail: the run's strtod model keyed to ReaderRes.jr_strtod, DW dropped, the consumer-allocation entry premise
+(* The kit's tpj_string_specX (PRH_FnPj.v 5aca5cbe2cfb at the kit's cut; first written against an earlier batch,
+   and at the cut the live bound holds only under cnt <> fail: the run's strtod model keyed to ReaderRes.jr_strtod, DW dropped, the consumer-allocation entry premise
    prh_cons_from, the dead refusal arm (cnt <> fail -> a <> 0) of DEAD-PJSTRING) with fpostWm .. Q =
    fpostW .. (fQmn mem Q) generalised to fpostW .. (fun .. => Q .. /\ (P mem -> P mem')): equal to the text by
    conversion at P := YAkMemnorm.memnorm segs (tpj_string_specX_of_P below) *)
@@ -126,6 +132,8 @@ Lemma tpj_string_specX_of_P : forall CTX0, tpj_string_specXP (YAkMemnorm.memnorm
 Proof. intros CTX0 H. exact H. Qed.
 End xp.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ======== image A's numbers ======== *)
 (* pj_string's offset in the listing (DERIVED: its slot times 4, PAImg_prog A_entry_pj_string) *)
 Definition AF_ps : Z := 4 * Z.of_nat (A_prog_slot AS_pj_string).
@@ -189,7 +197,7 @@ Hypothesis PAB : @pa_lo _ _ PA = IMG_LO.
 (* the callees: the memset row with its memnorm keep (a Theorem Labs lane's YGcallMxmn.v aintrin_realizes_xm) and the text of
    fuzz_strdup (PRH_FnAlloc.v, m-form) *)
 Hypothesis AIM : aintrin_realizes_xm SEGS B ARx OSet (SIGMA AS___asan_memset).
-(* fuzz_strdup's text (the kit, PRH_FnAlloc.v 4d8aeba047e5 on the kit's cut 7cdbb61b5fa0: post-implication position
+(* fuzz_strdup's text (the kit, PRH_FnAlloc.v 4d8aeba047e5 on the kit's cut: post-implication position
    arms and the outcome conjunct under the run hypothesis; the hull budget for its one event at entry, which ps_tail
    pays from pj_string's run position, and the hull use in its post) *)
 Hypothesis STRDUP : tfuzz_strdup_specX (cp := CP) (PI := prh_img_A) (PA := PA) B ARx SK.
@@ -214,7 +222,7 @@ Hypothesis pal_lit :
   (forall a, PS_LIT < a < PS_LIT + 8 -> seg_rom SEGS (Z_to_bv 64 a) <> None) /\
   (forall ly, In (z1 (ANum (shadow_addr PS_LIT)) 1) (as_const B ly)).
 (* kit fact, a STATE claim on every allocator state (not a layout claim): the image's shadow map is visible; the kit's
-   shadow facts give it, as image B's pjs_g_lit_of_kit (lib/B/Prog/pj_string_top.v:101). Split off the old pal_lit
+   shadow facts give it, as image B's pjs_g_lit_of_kit (lib/B/Prog/pj_string_top.v:207). Split off the old pal_lit
    unchanged. *)
 Hypothesis pal_lit_sh :
   forall ly S Hp W mem md a, ARx ly S Hp W mem md -> IMG_LO <= a < IMG_TOP ->
@@ -423,7 +431,7 @@ destruct HAT as [(a0 & k0 & Hin0 & Ha0 & Hk0) | [(b & m & Hin1 & Hnl & Hb & Hm) 
 Qed.
 
 (* the "" literal at the call: an image string under route (a), A's twin of image B's pjs0_lit_ok
-   (lib/B/Prog/pj_string_seg_ent.v:245-292), over the image fact pal_lit (the one byte read) and the kit fact
+   (lib/B/Prog/pj_string_seg_ent.v:250-297), over the image fact pal_lit (the one byte read) and the kit fact
    pal_lit_sh *)
 Lemma pjs0_lit_ok_A : forall ly S Hp W m md Lam, ARx ly S Hp W m md ->
   arodata_okP SEGS (@pa_relro_lo _ _ PA) (@pa_relro_hi _ _ PA) B (aview SEGS (w_H W) m) ->
@@ -688,8 +696,9 @@ assert (KST : forall a, spZ regs - 32 <= a < 2 ^ 64 -> aview SEGS (w_H W2) mem3 
 (* v's shadow at the call state *)
 assert (HVRAc : range_addressable (aview SEGS (w_H W) memc) SHADOW_OFF v 56).
 { eapply range_addressable_agree; [|exact HRA]. intros x Hx. pose proof (gs_shadow_low x ltac:(lia)).
-  apply KMc; [lia | unfold amem_range, shadow_of_addr, SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *; lia |
-    unfold YM05.alloc_ceiling in *; rewrite FS, FS2 in Hslo; lia]. }
+  apply KMc; [(clear - H; lia) | unfold amem_range, shadow_of_addr, SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in
+  *; (clear - HAMR Hx; lia) |
+    unfold YM05.alloc_ceiling in *; rewrite FS, FS2 in Hslo; (clear - Hceil Hslo C1 Hes H; lia)]. }
 (* v's facts at the return state, by its place; the new block apart from v (its user bytes) and from the str word
    (its head word) *)
 assert (HV2 : garr8 SEGS (mrestrict (w_H W2) mem3) v (pjs_bytes 0) /\
@@ -721,7 +730,7 @@ assert (HV2 : garr8 SEGS (mrestrict (w_H W2) mem3) v (pjs_bytes 0) /\
     assert (Rn : 1 <= req_size (Z.of_nat (length cs) + 1 + 16) /\
       Z.of_nat (length cs) + 1 + 16 <= req_size (Z.of_nat (length cs) + 1 + 16)) by (apply req_size_pos; lia).
     unfold zdisjoint in Hd. cbn [fst snd] in Hd.
-    split; intros x Hx Hx'; lia.
+    split; intros x Hx Hx'; (clear - Ha0 Hk0 Rq Hd Rn Hx Hx'; lia).
   - (* another live allocator block *)
     assert (Rm : 1 <= req_size m /\ m <= req_size m) by (apply req_size_pos; lia).
     pose proof (HBK _ Hin1) as Hin1'.
@@ -754,7 +763,7 @@ assert (HV2 : garr8 SEGS (mrestrict (w_H W2) mem3) v (pjs_bytes 0) /\
     assert (Rn : 1 <= req_size (Z.of_nat (length cs) + 1 + 16) /\
       Z.of_nat (length cs) + 1 + 16 <= req_size (Z.of_nat (length cs) + 1 + 16)) by (apply req_size_pos; lia).
     unfold zdisjoint in Hd. cbn [fst snd] in Hd.
-    split; intros x Hx Hx'; lia.
+    split; intros x Hx Hx'; (clear - Hb Hm Rm Hd Rn Hx Hx'; lia).
   - (* a caller's fake frame *)
     assert (Hin2' : In (cid, pos) (frames S2)) by (rewrite Hfrs2; exact Hin2).
     destruct (alx_frames SEGS B ARx LAWS ly2 S2 Hp2 W2 mem3 md3 cid pos HAR2 Hin2') as (_ & _ & Hfown & _).
@@ -778,7 +787,7 @@ assert (HV2 : garr8 SEGS (mrestrict (w_H W2) mem3) v (pjs_bytes 0) /\
     assert (Rn : 1 <= req_size (Z.of_nat (length cs) + 1 + 16) /\
       Z.of_nat (length cs) + 1 + 16 <= req_size (Z.of_nat (length cs) + 1 + 16)) by (apply req_size_pos; lia).
     unfold zdisjoint in Hd. cbn [fst snd] in Hd.
-    split; intros x Hx Hx'; lia.
+    split; intros x Hx Hx'; (clear - Hf Hfm Hd Rn Hx Hx'; lia).
   - lia. }
 destruct HV2 as (HVB2 & HVW2 & HVRA2 & HAP2).
 (* res: 0, or a new block's user address below alloc_ceiling *)
@@ -864,7 +873,8 @@ assert (HS3 : st_ok_pi SEGS VAL EN ss_ps3
     cbn [ps_facts2 f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp3, Uv3, QF18, G183, unsigned_lit_small by (unfold SHADOW_OFF; lia).
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite Z.pow_0_r, Z.mod_1_r.
-    repeat match goal with |- _ /\ _ => split end; try exact I; unfold YM05.alloc_ceiling in *; rewrite ?FS, ?FS2 in Hslo; lia. }
+    repeat match goal with |- _ /\ _ => split end; try exact I; unfold YM05.alloc_ceiling in *; rewrite ?FS, ?FS2 in
+    Hslo; (clear - Hceil Hslo C1 HTOP H47 Hal16 H4096 Hv47 HRW8; lia). }
 assert (SHOK3 : sh_ok SEGS PS_Bx2 PS_SH2 EN (mrestrict (w_H W2) mem3)).
 { unfold sh_ok, PS_SH2. constructor; [|constructor]. unfold shent_ok, app_apart. cbn [she_m she_lo she_hi].
   assert (UB : U EN PS_Bx2 = SHADOW_OFF).
@@ -923,7 +933,7 @@ assert (KR : forall r, In r [3%bv; 4%bv; 19%bv; 20%bv; 21%bv; 22%bv; 23%bv; 24%b
     [3%bv; 4%bv; 19%bv; 20%bv; 21%bv; 22%bv; 23%bv; 24%bv; 25%bv; 26%bv; 27%bv] HS3 HAE3
     ltac:(vm_compute; reflexivity) r Hr) as K3.
   cbn [ms_regs restrict] in K3. rewrite K3.
-  rewrite (P3 r) by (cbn in Hr |- *; tauto).
+  rewrite (P3 r) by (cbn in Hr |- *; (clear - Hr; tauto)).
   destruct Hr as [<- | [<- | Hr]]; [rewrite G3; exact (eq_sym Hgp) | rewrite G4; exact (eq_sym Htp) | exact (G19 r Hr)]. }
 (* the str word res at v + 16 *)
 assert (VSTR : val_mem SEGS (mrestrict (w_H W2) (ms_mem ms)) (v + 16) 8 res).
@@ -947,8 +957,10 @@ split.
   unfold rae. rewrite Z_to_bv_bv_unsigned. unfold YK0s.ret_ok in Hra. rewrite Hra. reflexivity. }
 split; [apply (ajournal_x_materialize (SK := SK) SEGS B PST ARx LAWS Hsegs); exact HJ2|].
 split.
-{ intros a Ha _. rewrite KV by (unfold YM05.alloc_ceiling in *; rewrite ?FS, ?FS2 in Hslo; lia).
-  rewrite KST by lia. apply KMc; [lia | unfold YM05.alloc_ceiling in *; rewrite ?FS, ?FS2 in Hslo; lia | lia]. }
+{ intros a Ha _. rewrite KV by (unfold YM05.alloc_ceiling in *; rewrite ?FS, ?FS2 in Hslo;
+(clear - Hceil Hslo H47 Htop2 C1 Hdtop Ha Hv47; lia)).
+  rewrite KST by lia. apply KMc; [(clear - Hceil Hslo H47 Htop2 C1 FS FS2 Hdtop Ha; lia) | unfold YM05.alloc_ceiling in
+  *; rewrite ?FS, ?FS2 in Hslo; (clear - Hceil Hslo Hv47 Ha; lia) | (clear - Ha; lia)]. }
 split.
 { intros r Hr. unfold acallee_saved in Hr.
   destruct Hr as [-> | [-> | [-> | [-> | [-> | Hr]]]]].
@@ -1010,7 +1022,8 @@ split.
         destruct (alx_blocks SEGS B ARx LAWS ly S Hp W mem md _ _ HAR Hab) as (_ & H4 & Hc & _).
         assert (Rq1 : 1 <= req_size (k2 + 16) /\ k2 + 16 <= req_size (k2 + 16)) by (apply req_size_pos; lia).
         unfold YM05.alloc_ceiling in *. lia.
-      * destruct HRB as [Hr | (Hr1 & Hr2)]; [contradiction|]. unfold YM05.alloc_ceiling in *. lia.
+      * destruct HRB as [Hr | (Hr1 & Hr2)]; [contradiction|]. unfold YM05.alloc_ceiling in *.
+      clear - C1 Hr1 Hr2 Ha; lia.
       * unfold kLowMemEnd, kHighShadowEnd in *. lia.
     + destruct (HAP2 Hr0) as (HAPU & HAPH).
       destruct Ha as [Ha | [(x & k2 & i & Hin & Hi & ->) | [Ha | Ha]]].
@@ -1037,7 +1050,8 @@ split.
          pose proof (proj1 (Forall_forall _ _) Hnz (nth jj cs 0) (nth_In _ _ Hjj)) as Hnz0. cbn beta in Hnz0. lia.
       -- unfold bytes_at in HBY0. apply (garr8R_frame SEGS (mrestrict (w_H W2) mem3) (mrestrict (w_H W2) (ms_mem ms)) res _ HBY0).
          intros x Hx. apply (mbyte_of_aview SEGS). rewrite length_app in Hx. cbn [length] in Hx.
-         apply KV; [destruct HRB as [Hr | (Hr1 & Hr2)]; [contradiction | unfold YM05.alloc_ceiling in *; lia]|].
+         apply KV; [destruct HRB as [Hr | (Hr1 & Hr2)]; [contradiction | unfold YM05.alloc_ceiling in *;
+         (clear - C1 Hr1 Hr2 Hx; lia)]|].
          intros Hx'. exact (HAPU x ltac:(lia) ltac:(lia)).
     * intros x Hx. exact (HAPU x ltac:(lia)).
 - intros Hr0. subst res. split.
@@ -1186,7 +1200,7 @@ pose proof (regs_kept_of_st_ok SEGS E _ _ regs [Z_to_bv 64 SHADOW_OFF]
   [19%bv; 20%bv; 21%bv; 22%bv; 23%bv; 24%bv; 25%bv; 26%bv; 27%bv] HS HAE0 ltac:(vm_compute; reflexivity)) as K19.
 cbn [ms_regs restrict] in K19.
 assert (G19 : forall r : bv 5, In r [19%bv; 20%bv; 21%bv; 22%bv; 23%bv; 24%bv; 25%bv; 26%bv; 27%bv] ->
-  getr regs2 r = getr regs r) by (intros r Hr; rewrite P2 by (cbn in Hr |- *; tauto); exact (K19 r Hr)).
+  getr regs2 r = getr regs r) by (intros r Hr; rewrite P2 by (cbn in Hr |- *; (clear - Hr; tauto)); exact (K19 r Hr)).
 assert (G3 : getr regs2 3%bv = w64 (as_gp B)).
 { rewrite P2 by (cbn; tauto). rewrite Rgp, (AG 3%nat) by lia. rewrite (ew_Ereg_nat regs _ 3 3%bv eq_refl). exact Hgp. }
 assert (G4 : getr regs2 4%bv = w64 (as_tp B)).
@@ -1250,7 +1264,8 @@ assert (HS2 : st_ok_pi SEGS VAL EN ss_ps2
     cbn [ps_facts2 f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp2, Uv2, F18, G18, unsigned_lit_small by (unfold SHADOW_OFF; lia).
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite Z.pow_0_r, Z.mod_1_r.
-    repeat match goal with |- _ /\ _ => split end; try exact I; lia. }
+    repeat match goal with |- _ /\ _ => split end; try exact I;
+    (clear - Hceil Hslo C1 FS FS2 HTOP H47 Hal16 H4096 Hv47 HRW8; lia). }
 assert (SHOK2 : sh_ok SEGS PS_Bx2 PS_SH2 EN (mrestrict (w_H W) mem2)).
 { unfold sh_ok, PS_SH2. constructor; [|constructor]. unfold shent_ok, app_apart. cbn [she_m she_lo she_hi].
   assert (UB : U EN PS_Bx2 = SHADOW_OFF).
@@ -1260,7 +1275,8 @@ assert (SHOK2 : sh_ok SEGS PS_Bx2 PS_SH2 EN (mrestrict (w_H W) mem2)).
   - replace (v + 0) with v by lia. replace (56 - 0) with 56 by lia.
     eapply range_addressable_agree; [|exact HRA]. intros x Hx. pose proof (gs_shadow_low x ltac:(lia)).
     pose proof asan_consts as (CC1 & _). unfold YM05.alloc_ceiling in *.
-    apply KM2; [lia | unfold amem_range, shadow_of_addr, SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *; lia | lia].
+    apply KM2; [(clear - H; lia) | unfold amem_range, shadow_of_addr, SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd
+    in *; (clear - HAMR Hx; lia) | (clear - Hceil Hslo FS FS2 Hes H CC1; lia)].
   - intros a Ha. unfold amem_range in HAMR. unfold SHADOW_OFF, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia. }
 clear HS SHOK HEI.
 (* ---- slots 13-19: the shadow byte of v, the type word 4, bnez s1 ---- *)
@@ -1383,8 +1399,6 @@ Qed.
 End f.
 End d.
 
-Print Assumptions pj_string_holds_P.
-Print Assumptions pj_string_holds.
 Set Printing All.
 Check pj_string_holds.
 Unset Printing All.

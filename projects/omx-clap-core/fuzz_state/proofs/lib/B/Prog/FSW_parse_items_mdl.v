@@ -1,12 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: lib/B (fs.asan-ubsan) B-LOCAL COPY of the A walk's model lemmas, copied from
-   a working branch 4480a5df1ae proofs/omx-clap-core/fuzz_state/lib/A/FSW_parse_items_mdl.v
+   a working branch proofs/omx-clap-core/fuzz_state/lib/A/FSW_parse_items_mdl.v
    (a Theorem Labs lane). It has no B twin. The lemmas name no machine state and no image value; the changes are the two
    image-bound modules: lib/A FSH_Fn_reader -> lib/B FSH_Fn_reader (the accounting functions rd_ev / rd_live / ... are
    outside its Section c and have A's text) and lib/A FSW_parse_items -> lib/B/Prog FSW_parse_items (whose pi_mgo is
    the A walk's, copied verbatim there). Statements and proofs verbatim.
    The A header, kept: *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fs program part, READER lane: the pure MODEL lemmas of parse_items' member loop (A 0x84a04), for the walk
    lib/A/FSW_parse_items.v and its composition lane. No machine state, no engine, no callee spec: every lemma here is
    about the released models (lib/Spec PjTree / PjGrammar / PjRoundTrip, lib/Prog WriterValue / WriterSpec /
@@ -18,7 +23,7 @@
      (T1) the trace of an object, member by member: pim_ttrace_obj, pim_tgo_app, pim_tgo_cons, pim_capf (the cap after
           a prefix of members), pim_capf_app, pim_gcap_inv, pim_capf_inv, pim_gcap_lt, pim_grow_tr (grow_spec's event
           list IS the model's grow_ev), pim_cap2, pim_held_grow, pim_grow_size (the bound grow_spec and pj_slots_at
-          need, from the trace's own sizes: MALLOC_MAX = 2 ^ 28, Reusable/YG00.v:39).
+          need, from the trace's own sizes: MALLOC_MAX = 2 ^ 28, common/Reusable/YG00.v).
      (T2) additivity and bounds of the accounting functions: pim_rd_ev_app / _nn, pim_rd_live_app / _nn,
           pim_sizes_app, pim_held_live, pim_D_live, pim_rd_sum_app, pim_rd_heads_app, pim_rd_hblocks_app,
           pim_quiet_split, pim_rd_ev_alloc.
@@ -31,7 +36,7 @@
    PjRoundTrip.jr_value_wdoc).
    COPIED: nothing. The small list facts (the pimh_ lemmas) are proved here so that the file does not depend on Stdlib
    lemma names that moved between releases; no lemma of another walk family's lib/A file (the AF, AE, AD and ZZ files)
-   is loaded (the implicit-instance guard of FSH_Gen.v:29).
+   is loaded (the implicit-instance guard of FSH_Gen.v:34).
    CLOSURE (Print Assumptions over the 35 interface lemmas, which use every pimh_ lemma; throwaway, log
    build-20261029T092351Z on a build machine): every one is Closed under the global context. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.

@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjw.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFjw.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -206,7 +209,9 @@ Local Abbreviation off_NB := (@AFjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AFjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AFjm.off_shadow ly regs0 idx res mb Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AFjm.DZONE ly).
@@ -443,6 +448,8 @@ Local Ltac uoffs := unfold zone3, TFIB_IMG_LO, kLowShadowBeg, o_sec, o_sec_chunk
 Local Ltac junk_atom_chunk k j Hj :=
 apply (chunk_atom _ _ 8 k 0 (j mod 2 ^ 64)); [rewrite Z.sub_0_r; apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity
 | pose proof (Z.mod_pos_bound j (2 ^ 64)); zlia | apply val_mem_mod8; first [exact Hj | rewrite Z.add_0_r; exact Hj] | cbn; pose proof (Z.mod_pos_bound j (2 ^ 64)); zlia | cbn; zlia].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma SREG0_ok : Forall (region_ok tfibsegs E0 m0) SREG0.
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hq1 & hq2 & hqa & hta & hsa & hca & hf9). pose proof size_facts as SZ.

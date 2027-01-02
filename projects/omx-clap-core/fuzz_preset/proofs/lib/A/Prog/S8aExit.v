@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Exit.v, with its module paths, module names and numbers changed; 354 of its 533 lines of code are new or changed and 282 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, slice S8a EX-VALUE, image A' (asan #102; pin sha256 1be0f53d96cb9d6c, unstripped twin bff8519b): S8a
    PIECE 11, the walk of ex_value's EXIT, A' 0x83d48-0x83e18 (53 instructions), against the piece interface
    lib/A/Prog/S8aIface.v (ev_exit_spec, ev_at_exit, ev_mid, ev_regs, ev_post, ev_Q) at L := A_prog_listing,
@@ -27,7 +28,7 @@
    THE RUN POSITION (ev_Q's second conjunct `iface_room_pos .. (ea_S a) -> iface_room_pos .. S'`): taken from ev_mid's
    run-position conjunct at P_EXIT, which the kit owner added to S8aIface.v after this piece found it missing
    (S8aIface.v blob c9dc41743560): without it nothing in ev_mid
-   related the fields iface_room_pos reads (PresetRoomPos.v :26-33) at the P_EXIT state to ea_S a.
+   related the fields iface_room_pos reads (PresetRoomPos.v :27-34) at the P_EXIT state to ea_S a.
    SECTION HYPOTHESES (beyond B, ARx, LAWS, SK as S8aEntry.v takes them):
    - ASFX: YGcallSx.v's aj_flag_store_x hypothesis of that name, VERBATIM at segs := SEGS (the model's frame free in
      ARx form; cf discharge YGcallScf.v astack_free_x_xs). No law of AR_laws_x gives it.

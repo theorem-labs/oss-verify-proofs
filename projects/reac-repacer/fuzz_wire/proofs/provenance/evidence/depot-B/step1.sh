@@ -6,7 +6,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 FILES1=${FILES1:-$HERE/knockB-files.txt}
 [ ! -e "$OUT" ] || { echo "step1: $OUT exists" >&2; exit 2; }
 mkdir -p "$OUT/tgt"
-HUB="$HUB" bash "$HERE/../core-B/mkdon.sh" 88154566652a fuzz_knock AU "$OUT/donB-knock"
+HUB="$HUB" bash "$HERE/../core-B/mkdon.sh" internal fuzz_knock AU "$OUT/donB-knock"
 . "$HERE/unit_root.sh"
 RT=$(unit_root "$TREE"); RA=$(unit_root "$A_CORE")
 git -C "$HUB" archive "$TREE" "$RT/lib" | tar -x -C "$OUT/tgt"

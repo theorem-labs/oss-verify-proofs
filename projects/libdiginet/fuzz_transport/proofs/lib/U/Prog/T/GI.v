@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 (* libdiginet/fuzz_transport, ubsan build: the slot's G and GI, and the frame's obligations for them.
 
    G = frame_G = [(W_BASE_UBSAN, W_LEN)] (U/FrameAPI.v): the world, the one .bss region of the harness's writable
@@ -29,7 +31,7 @@
                                the harness calls only at :1016 *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0f YO0d YL0g.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0f YO0d YL0g.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import WMem.
@@ -38,11 +40,11 @@ Local Open Scope Z_scope.
 
 Definition GI (j : nat) (m : word -> option byte) : Prop := True.
 
-(* G_local_c (U/Contract.v:291): GI reads no byte, so a run that keeps frame_G's bytes keeps it. *)
+(* G_local_c (U/Contract.v:294): GI reads no byte, so a run that keeps frame_G's bytes keeps it. *)
 Lemma GI_local : forall B, G_local_c B frame_G GI.
 Proof. intros B j m m' _ _. exact I. Qed.
 
-(* G_img_c (U/Contract.v:294): GI holds of the image at call 0. *)
+(* G_img_c (U/Contract.v:297): GI holds of the image at call 0. *)
 Lemma GI_img : forall B mem, G_img_c B frame_G mem -> GI 0%nat mem.
 Proof. intros B mem _. exact I. Qed.
 
@@ -54,7 +56,7 @@ Proof.
   - intros H. exists W_BASE_UBSAN, W_LEN. split; [left; reflexivity | exact H].
 Qed.
 
-(* frame_ubsan's global clause (U/FrameAPI.v:45-46) for every B that has the frame's symbol values: the world is in
+(* frame_ubsan's global clause (U/FrameAPI.v:49-50) for every B that has the frame's symbol values: the world is in
    the image (wmem_in_img, U/Prog/T/WMem.v), and below every allocator-static range, the malloc context and errno. *)
 Lemma frame_G_clause : forall B : malloc_syms,
   ms_segs B = rsegs -> ms_guard B = 0x63690 -> ms_got_guard B = 0x22050 ->

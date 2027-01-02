@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: fuzz_preset.asan image A (pin d83eb25dbf0d, unstripped twin f0d2e8d40c7e). The allocator laws
    RTlaws (A/RGthinS.v) that the relocated thin realloc segments take, at the realloc record's relation
    ARX := ARXqA B Hp = YGcfInstBase.ARXq_cf B (fun i => i = as_inst B) at image A (every ghost set Hp, B with
@@ -243,7 +244,7 @@ intros ly S W mem md HX. pose proof (ARXqA_ARcf _ _ _ _ _ _ _ HX) as (M & _). un
 split; apply (cf_const_lookup B TB ly S Hp (w_H W) mem M); vm_compute; reflexivity.
 Qed.
 
-(* interim: deleted when the layer's YGcfXsMapped.xs_mapped_cf_sbm lands (a Theorem Labs lane 11:46Z; TkSecLink adds A5-r6's
+(* interim: deleted when the layer's YGcfXsMapped.xs_mapped_cf_sbm lands (a Theorem Labs lane 11:46Z; a Theorem Labs lane adds A5-r6's
    3-line lemma to the cf layer's YGcfXsMapped.v, ReplyEnqReloc re-carries reply's copy, then rt_write calls it and
    this file is a pure relocation of A5-r6 again). Same statement and same proof as A5-r6's
    Reusable/YGcfXsMapped.v:259. *)

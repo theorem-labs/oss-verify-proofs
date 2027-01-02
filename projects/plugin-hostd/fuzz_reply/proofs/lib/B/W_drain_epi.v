@@ -9,7 +9,7 @@
      1. lib/A/W_drain_epi.v of a working branch: the same two segments in the same framework on image A
         (A_dr_end 0x83bbc, A_dr_eof 0x83b64, A_dr_epi 0x83b80): the entry states, the runner, the errno call, the
         footprint lemmas (dend_* below) and dend_post.
-     2. A working branch 1c09e330abe lib/B/Prog/drain_p_exit_step.v (a Theorem Labs lane's old-framework
+     2. A working branch lib/B/Prog/drain_p_exit_step.v (a Theorem Labs lane's old-framework
         walk of image-B drain): the two arms of the tail (closed: bdr_closed, bdr_eof, bdr_epi; open: bdr_again, the
         __errno_location call 0x83eac -> 0x83eb0, bdr_eset, bdr_eexit, bdr_epi); its SR statements do not
         transport.
@@ -37,6 +37,7 @@
    ARx FORM (an internal work row, the image-B twin of image A's slice B): Section cx proves dr_epi_x and dr_end_x,
    W_drain_cx_x.v's dr_epi_stmt_x and dr_end_stmt_x at the room texts, over any allocator relation ARx, its journal at
    W_contract_x.v's DRAIN_STK_x; the AR walk (Section c: dr_epi, dr_end) is unchanged. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -1836,7 +1837,7 @@ Proof. intros. rewrite !app_assoc. apply Permutation_middle. Qed.
 (* ---- END: DEND 0x83e94 -> h->closed ? (s->eof = 1 at 0x83fa8) : (errno = EAGAIN, 0x83eac / 0x83574), then dr_epi_x. ---- *)
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twin of each relation-dependent lemma above.  Each
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twin of each relation-dependent lemma above.  Each
    twin is its strict text with the journal and the step relation at R: ajournal_gx_x -> ajournal_gx_xR .. R,
    SRr SEGS -> SRrG SEGS R, the runs and the branch are their SRrG forms (W_journal_x.v paj_run_x_xG /
    paj_run_to_x_xG, W_kit.v paj_branch_xR), each carrier X_x -> its twin X_xR (R last), the journal lemmas their _xR

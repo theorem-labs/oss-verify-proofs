@@ -13,6 +13,13 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/rec_canonical.v, with its module paths and module names changed; 696 of its 835 lines of code are new or changed and 2224 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/rec_canonical.v, with its module paths, module names, addresses and numbers changed; 520 of its 641 lines of code are new or changed and 714 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/reply.v, with its module paths and module names changed; 399 of its 440 lines of code are new or changed and 600 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrStr in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the 25 cells are found by their places in the list of constant cells,
+   not by a search for each. *)
 (* fm's strstr runtime contract in the donor's form: astrstr_realizes PC_strstr (lib/A/FMH_Rt.v), the strstr
    interceptor (trampoline 0x412dc -> __interceptor_strstr 0x4295c -> musl strstr 0x92fac -> StrstrCheck 0x42a38)
    called inside fm's user-poison window (lv2_locate.c:98), over Poison's ARU.
@@ -38,7 +45,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require PropExec MStat
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Img0 AsanRT.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require FMss_shv FMss_TwAsan FMss_strstr_wrap_c FMss_strstr_wrap.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require strstr_wrap_c asan_memcpy.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require StrStr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A Require I_qck Shadow.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib Require Mem.
 Import ListNotations.
@@ -46,11 +53,11 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Mem.
-Module LF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.Frame.
+Module LM := OSSVerify.Common.Lib.Mem.
+Module LF := OSSVerify.Common.Lib.Frame.
 (* LE (lib/Lib Exec), R6 (Regs6ss), RB (RegisterBridge) come from FMrt_lift *)
-Module LS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.MState.
-Module LP := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib.PropExec.
+Module LS := OSSVerify.Common.Lib.MState.
+Module LP := OSSVerify.Common.Lib.PropExec.
 Module IM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Img0.
 Module ART := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.AsanRT.
 Module SHV := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMss_shv.
@@ -60,13 +67,15 @@ Module SSW := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMss_strstr_wra
 Module SWc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.strstr_wrap_c.
 Module AMC := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.asan_memcpy.
 Module SPS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMspec_str.
-Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec.StrStr.
+Module SST := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec.StrStr.
 Module BzQ := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.I_qck.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
+Module BzS := OSSVerify.Common.A.Bz.A.Shadow.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 
 (* ---- image facts (computed on fm.asan's segment table) ---- *)
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* the eight bytes of __stack_chk_guard (0x5f4db0, .bss) read from the image whatever the store holds there *)
 Lemma fm_guard_rom : forall j, 0 <= j < 8 -> exists b, LP.seg_rom IM.rsegs (LM.wa (SWc.GUARD + j)) = Some b.
 Proof.
@@ -278,9 +287,11 @@ Lemma ss_cells_const : forall ly, Forall (fun c => In c (as_const B ly)) ss_cell
 Proof.
   intros ly. rewrite (ts_const B TFS ly). unfold Tfib_const.
   apply Forall_forall. intros c Hc. apply in_or_app. right. apply in_or_app. left.
-  unfold ss_cells in Hc. cbn [In] in Hc.
-  repeat (destruct Hc as [<- | Hc]; [unfold Tfib_const_abs; cbn [In]; repeat (first [left; reflexivity | right]) |]).
-  destruct Hc.
+  assert (E : ss_cells = map (fun k => nth k Tfib_const_abs (z8 (ANum 0) 0))
+    [141; 309; 305; 74; 66; 30; 31; 296; 49; 143; 51; 52; 80; 50; 154; 57; 53; 146; 54; 144; 55; 145; 64; 65; 147]%nat)
+    by (vm_compute; reflexivity).
+  rewrite E in Hc. apply in_map_iff in Hc as (k & <- & Hk). apply nth_In. apply Nat.ltb_lt.
+  revert k Hk. apply forallb_forall. vm_compute. reflexivity.
 Qed.
 
 (* a constant cell below the shadow, read through ARU's memory, is a lib/Lib byte run of the walk's (cleaned) memory *)

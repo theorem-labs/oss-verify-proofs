@@ -1,0 +1,15 @@
+(* SPDX-License-Identifier: MIT *)
+
+From OSSVerify.zlib.example_small_fuzzer.images Require Plain.
+Module M := Plain.M.
+Notation Src_zlib_example_small_fuzzer_repro_init_pc := Plain.Plain_init_pc (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_loaded_segments := Plain.Plain_loaded_segments (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_phdrs := Plain.Plain_phdrs (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_seg_bytes_000 := Plain.Plain_seg_bytes_000 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_seg_bytes_001 := Plain.Plain_seg_bytes_001 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_seg_bytes_002 := Plain.Plain_seg_bytes_002 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_seg_bytes_003 := Plain.Plain_seg_bytes_003 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_segment_000 := Plain.Plain_segment_000 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_segment_001 := Plain.Plain_segment_001 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_segment_002 := Plain.Plain_segment_002 (only parsing).
+Notation Src_zlib_example_small_fuzzer_repro_segment_003 := Plain.Plain_segment_003 (only parsing).

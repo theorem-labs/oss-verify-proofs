@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: 2 comments reworded. *)
 (* diginet_session_deadline_cg: image A's diginet_session_deadline, its footprint contract
    (diginet_session_deadline_F_c.v) translated to the leaf form of the shared kit lib/A/Prog/LeafCgKit.v (SRr world
    walk), as a STATEMENT (a Definition of a Prop), with the mechanical translation lemma
@@ -15,7 +18,7 @@
    world relation at the view aview tfibsegs (w_H W) mem; on the harness globals' payloads, which are image bytes
    (never hidden), that view is csw_view mem. asan_cells and the two cells' addresses come from the record's constant
    cells (DgnTransportCg.v transport_cells), and the addressable premise from the zero shadow of g_s's payload: the
-   record's Tfib_zero_shadow row (0x5df9c0, 0x5e4118 - 0x5df9c0) (lib/A/AF0m.v:3105), a range of as_zero_shadow B,
+   record's Tfib_zero_shadow row (0x5df9c0, 0x5e4118 - 0x5df9c0) (lib/A/AF0m.v:3106), a range of as_zero_shadow B,
    read at the call state through DgnTransportCg.v decode_zshadow_at / decode_zshadow_rd (as
    diginet_session_config_default_cg.v reads g_cfg's).
    The proof of transport_diginet_session_deadline_cg_of_F takes the kit's leaf_cg_of_evtF_stmt as the Section
@@ -40,16 +43,16 @@ Proof. reflexivity. Qed.
 
 Section LeafCg.
 Context {fx : YK11.FPState}.
-Variable world : Type.                                                (* YA0n.v:17 *)
-Variable w_H : world -> word -> bool.                                 (* YA0n.v:18 *)
-Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:34 *)
-Variable alayout : Type.                                              (* YG0f.v:42 *)
-Variable astate : Type.                                               (* YG00.v:153 *)
+Variable world : Type.                                                (* YA0n.v:18 *)
+Variable w_H : world -> word -> bool.                                 (* YA0n.v:19 *)
+Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:35 *)
+Variable alayout : Type.                                              (* YG0f.v:43 *)
+Variable astate : Type.                                               (* common/Reusable/YG00.v *)
 Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:489 *)
 Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:17 *)
-Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:538 *)
+Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v *)
 Variable ly_stk_lo ly_stk_hi : alayout -> Z.                          (* YG0f.v *)
-Variable ret_ok : word -> Prop.                                       (* YK0s.v:192 *)
+Variable ret_ok : word -> Prop.                                       (* YK0s.v *)
 Variable as_gp as_tp : Z.                                             (* asyms B *)
 Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:235 *)
 (* The kit's definitions and facts at these names (LeafCgKit.v; argument order = the kit's Section order). *)

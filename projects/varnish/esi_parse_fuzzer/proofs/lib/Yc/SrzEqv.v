@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar arm of a failed load, the new branches of fetch_failure, and the srealizes transport re-proved over sstep_eqv with node_ok's third conjunct). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -8,6 +11,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import PropExec MState Frame Regs6ss RzEqv.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require ShapeAlg.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yc Require Import Divembc SpinAlg.
+From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Acfg.
 Import ListNotations.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
@@ -89,7 +93,7 @@ Section Park.
   | PkStore : forall n a v k k', eff_park ko k k' -> eff_park ko (EStore n a v k) (EStore n a v k').
 
   Lemma park_base : forall F pc fc rv, core_park None (Core R F pc fc rv) (Core R' F pc fc rv).
-  Proof. intros. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+  Proof. intros. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
   Local Ltac ctac :=
     unfold core_park, core_rest, rset, fset, with_regs, with_fregs, with_pc, with_fcsr, with_resv,
@@ -98,27 +102,27 @@ Section Park.
   Lemma park_rset : forall k v c c', core_park None c c' -> core_park (Some k) (rset k v c) (rset k v c').
   Proof.
     intros k v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as [-> ->] -> -> -> -> | destruct H as ([-> ->] & -> & -> & -> & ->) ]).
-    destruct (is_x0 k); simpl; (split; [exists v; split; reflexivity| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]).
+    destruct (is_x0 k); simpl; (split; [exists v; split; reflexivity| OSSVerify.Common.Lib.AndN.rsplit]).
   Qed.
   Lemma park_fset : forall ko r v c c', core_park ko c c' -> core_park ko (fset r v c) (fset r v c').
-  Proof. intros ko r v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]. Qed.
+  Proof. intros ko r v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]. Qed.
   Lemma park_with_pc : forall ko v c c', core_park ko c c' -> core_park ko (with_pc v c) (with_pc v c').
-  Proof. intros ko v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]. Qed.
+  Proof. intros ko v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]. Qed.
   Lemma park_with_fcsr : forall ko v c c', core_park ko c c' -> core_park ko (with_fcsr v c) (with_fcsr v c').
-  Proof. intros ko v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]. Qed.
+  Proof. intros ko v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]. Qed.
   Lemma park_with_resv : forall ko v c c', core_park ko c c' -> core_park ko (with_resv v c) (with_resv v c').
-  Proof. intros ko v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]. Qed.
+  Proof. intros ko v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]. Qed.
   Lemma park_accrue : forall ko fl c c', core_park ko c c' -> core_park ko (accrue fl c) (accrue fl c').
-  Proof. intros ko fl [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]. Qed.
+  Proof. intros ko fl [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]). split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]. Qed.
   Lemma park_fwrite : forall ko fmt r v c c', core_park ko c c' -> core_park ko (fwrite fmt r v c) (fwrite fmt r v c').
   Proof.
     intros ko fmt r v [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]).
-    destruct fmt; simpl; (split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]).
+    destruct fmt; simpl; (split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]).
   Qed.
   Lemma park_inval_resv : forall ko a c c', core_park ko c c' -> core_park ko (inval_resv a c) (inval_resv a c').
   Proof.
     intros ko a [R1 F p f s] [R1' F' p' f' s'] H. ctac. (first [ dand5 H as HR -> -> -> -> | destruct H as (HR & -> & -> & -> & ->) ]).
-    destruct s' as [r|]; [destruct (Z.eqb _ _)|]; simpl; (split; [exact HR| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit]).
+    destruct s' as [r|]; [destruct (Z.eqb _ _)|]; simpl; (split; [exact HR| OSSVerify.Common.Lib.AndN.rsplit]).
   Qed.
   Lemma park_if : forall ko (b : bool) c1 c1' c2 c2',
     core_park ko c1 c1' -> core_park ko c2 c2' -> core_park ko (if b then c1 else c2) (if b then c1' else c2').
@@ -213,16 +217,16 @@ Lemma interp_park : forall R R' ko t t', eff_park R R' ko t t' -> forall m,
   end.
 Proof.
   intros R R' ko t t' H. induction H; intros m; cbn [interp_eff_accesses]; auto.
-  - destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|]; [|exact I].
+  - destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|]; [|destruct (range_meets_vvar segs a (width_bytes n)); exact I].
     specialize (H0 (bv_extract 0 n (le_bytes_to_word bs)) m).
     destruct (interp_eff_accesses segs (k _) m) as [ra| |]; destruct (interp_eff_accesses segs (k' _) m) as [rb| |];
       cbn [access_value accessed_ranges] in *; try exact H0; try contradiction.
-    (first [ dand3 H0 as C S -> | destruct H0 as (C & S & ->) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try apply C; exact S.
+    (first [ dand3 H0 as C S -> | destruct H0 as (C & S & ->) ]). OSSVerify.Common.Lib.AndN.rsplit; try apply C; exact S.
   - destruct (store_ok segs m a (width_bytes n)); [|exact I].
     specialize (IHeff_park (write_to_mem m a (Z_to_le_bytes (width_bytes n) (bv_unsigned v)))).
     destruct (interp_eff_accesses segs k _) as [ra| |]; destruct (interp_eff_accesses segs k' _) as [rb| |];
       cbn [access_value accessed_ranges] in *; try exact IHeff_park; try contradiction.
-    (first [ dand3 IHeff_park as C S -> | destruct IHeff_park as (C & S & ->) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try apply C; exact S.
+    (first [ dand3 IHeff_park as C S -> | destruct IHeff_park as (C & S & ->) ]). OSSVerify.Common.Lib.AndN.rsplit; try apply C; exact S.
 Qed.
 
 Lemma decode_exec_park : forall ms ms' w, ms_eqv ms ms' ->
@@ -232,13 +236,13 @@ Proof.
   destruct ms as [R F pc svc rv fc m ro], ms' as [R' F' pc' svc' rv' fc' m' ro'].
   (first [ dand8 Heqv as HR HF Hpc Hsvc Hrv Hfc Hm Hro | destruct Heqv as (HR & HF & Hpc & Hsvc & Hrv & Hfc & Hm & Hro) ]); simpl in *; subst.
   unfold decode_exec_accesses, dest_of_word. destruct (is_ecall w).
-  - simpl. rewrite H17. split; [exists w0; split; reflexivity|]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit.
+  - simpl. rewrite H17. split; [exists w0; split; reflexivity|]. OSSVerify.Common.Lib.AndN.rsplit.
   - destruct (decode_any w) as [[i isz]|]; [| destruct (is_defined_illegal w); exact I]. simpl.
     pose proof (interp_park R R' (gpr_dest i) _ _ (exec_park R R' F' pc' fc' rv' (Z_to_bv 64 isz) i HR) m') as K.
     destruct (interp_eff_accesses segs (exec _ i (Core R F' pc' fc' rv')) m') as [[[c m1] acc]| |];
     destruct (interp_eff_accesses segs (exec _ i (Core R' F' pc' fc' rv')) m') as [[[c' m1'] acc']| |];
     simpl in *; try exact K; try contradiction.
-    (first [ dand3 K as [HRR (H2 & H3 & H4 & H5)] -> -> | destruct K as ([HRR (H2 & H3 & H4 & H5)] & -> & ->) ]). split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; simpl; auto].
+    (first [ dand3 K as [HRR (H2 & H3 & H4 & H5)] -> -> | destruct K as ([HRR (H2 & H3 & H4 & H5)] & -> & ->) ]). split; [| OSSVerify.Common.Lib.AndN.rsplit; simpl; auto].
     destruct (gpr_dest i) as [k|]; cbn [osetT].
     + (first [ dex1 HRR as v; destruct HRR as [E1 E2] | dand3 HRR as v E1 E2 | destruct HRR as (v & E1 & E2) ]). exists v. simpl. split; assumption.
     + destruct HRR as [E1 E2]. exists w0. simpl. split; assumption.
@@ -260,7 +264,8 @@ Proof.
     rewrite <- Hpc, <- Hm, F1, F2, F3. apply decode_exec_park. exact Heqv. }
   exists None. intros ms' Heqv. (first [ pose proof (Heqv) as dR_17; dand8 dR_17 as _ _ Hpc _ _ _ Hm _ | pose proof Heqv as (_ & _ & Hpc & _ & _ & _ & Hm & _) ]).
   rewrite <- Hpc, <- Hm, F1, F2, F3.
-  unfold fetch_failure. destruct (negb _); [exact I|]. destruct (_ || _)%bool; exact I.
+  unfold fetch_failure.
+  repeat match goal with |- context [if ?b then _ else _] => destruct b end; exact I.
 Qed.
 
 (* [comment removed for export] *)
@@ -280,9 +285,9 @@ Proof.
 Qed.
 
 Lemma ms_rest_eq_trans : forall a b c, ms_rest_eq a b -> ms_rest_eq b c -> ms_rest_eq a c.
-Proof. intros a b c (?&?&?&?&?&?&?) (?&?&?&?&?&?&?). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence. Qed.
+Proof. intros a b c (?&?&?&?&?&?&?) (?&?&?&?&?&?&?). OSSVerify.Common.Lib.AndN.rsplit; congruence. Qed.
 Lemma ms_rest_eq_sym : forall a b, ms_rest_eq a b -> ms_rest_eq b a.
-Proof. intros a b (?&?&?&?&?&?&?). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence. Qed.
+Proof. intros a b (?&?&?&?&?&?&?). OSSVerify.Common.Lib.AndN.rsplit; congruence. Qed.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -332,18 +337,33 @@ Theorem srealizes_eqv : forall c T, srealizes segs c T ->
 Proof.
   intros c T H.
   induction H as [c I evs nx T i0 Hnode Hcont IH | c Hh | c Hspin Hh | c T T' H IH Heq]; intros c' Heqv.
-  - destruct c as [ms mo], c' as [ms' mo']. destruct Heqv as [Hms Hmo]; cbn in Hms, Hmo. subst mo'.
-    destruct Hnode as [Hn1 Hn2].
-    apply (srz_node segs (mkCfg ms' mo) I evs (fun i => xport_cfg segs ms ms' (nx i)) T i0).
-    + split.
-      * intros i. exact (proj1 (sstep_xport segs ms ms' mo (evs i) (SNext (nx i)) Hms (Hn1 i))).
-      * intros e st Hst'.
-        destruct (sstep_xport segs ms' ms mo e st (ms_eqv_sym _ _ Hms) Hst') as [S _].
-        (first [ pose proof ((Hn2 e (xport segs ms' ms st) S)) as dR_25; dex1 dR_25 as i; destruct dR_25 as [-> Hx] | pose proof ((Hn2 e (xport segs ms' ms st) S)) as dR_25; dand3 dR_25 as i -> Hx | destruct (Hn2 e (xport segs ms' ms st) S) as (i & -> & Hx) ]).
-        exists i. split; [reflexivity|].
-        rewrite <- (xport_round_trip segs ms ms' mo (evs i) st Hms Hst'). rewrite Hx. reflexivity.
-    + intros i. apply (IH i).
-      exact (proj2 (sstep_xport segs ms ms' mo (evs i) (SNext (nx i)) Hms (Hn1 i))).
+  - (* 08b1429: the new node's index carries its own next configuration ([sstep_eqv]); see
+       RzEqv.realizes0_eqv *)
+    destruct c as [ms mo], c' as [ms' mo']. destruct Heqv as [Hms Hmo]; cbn in Hms, Hmo. subst mo'.
+    destruct Hnode as [Hn1 [Hn2 Hrob]].
+    set (I' := {i : I & {c2 : config | sstep_cfg segs ACFG (mkCfg ms' mo) (evs i) (SNext c2) /\ cfg_eqv (nx i) c2}}).
+    assert (Fwd : forall i, exists c2, sstep_cfg segs ACFG (mkCfg ms' mo) (evs i) (SNext c2) /\ cfg_eqv (nx i) c2).
+    { intros i. destruct (sstep_eqv segs ms ms' mo (evs i) (SNext (nx i)) Hms (Hn1 i)) as ([c2|] & Hs & Hto);
+        [|contradiction]. exists c2. split; [exact Hs | exact Hto]. }
+    destruct (Fwd i0) as (c20 & Hs0 & He0).
+    apply (srz_conseq segs (mkCfg ms' mo)
+             (ShapeAlg.t_alt (fun j : I' => ShapeAlg.t_emit (evs (projT1 j)) (T (projT1 j))))).
+    + apply (srz_node segs (mkCfg ms' mo) I' (fun j => evs (projT1 j)) (fun j => proj1_sig (projT2 j))
+               (fun j => T (projT1 j)) (existT i0 (exist _ c20 (conj Hs0 He0)))).
+      * split; [| split].
+        -- intros j. destruct j as [i [c2 [Hs He]]]. cbn [projT1 projT2 proj1_sig]. exact Hs.
+        -- intros e st Hst'.
+           destruct (sstep_eqv segs ms' ms mo e st (ms_eqv_sym _ _ Hms) Hst') as (X & Hs & Hto).
+           destruct (Hn2 e X Hs) as (i & -> & ->).
+           destruct st as [c2|]; cbn [to_eqv] in Hto; [|contradiction].
+           exists (existT i (exist _ c2 (conj Hst' (conj (ms_eqv_sym _ _ (proj1 Hto)) (eq_sym (proj2 Hto)))))).
+           split; reflexivity.
+        -- exact (sys_rob_ms_eqv segs ms ms' mo Hms Hrob).
+      * intros [i [c2 [Hs He]]]. cbn [projT1 projT2 proj1_sig]. exact (IH i c2 He).
+    + intros tr. split.
+      * intros (j & Hj). exists (projT1 j). exact Hj.
+      * intros (i & Hi). destruct (Fwd i) as (c2 & Hs & He).
+        exists (existT i (exist _ c2 (conj Hs He))). exact Hi.
   - apply srz_halt. destruct Heqv as [_ <-]. exact Hh.
   - destruct Hspin as [[] _].   (* [comment removed for export] *)
   - eapply srz_conseq; [apply IH; exact Heqv| exact Heq].
@@ -369,7 +389,7 @@ Theorem srealizes_of_mkR : forall (R F : bvmap 5 word) pc fc rv m rom mo T
   srealizes segs (mkCfg (MS R F pc fc rv m rom) mo) T.
 Proof.
   intros. eapply srealizes_ms_eqv; [| eassumption].
-  split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit].
+  split; [| OSSVerify.Common.Lib.AndN.rsplit].
   apply xregs_eqv_sym. apply mkR_eqv_of; rewrite <- RzEqv.getr_reg_get by reflexivity; assumption.
 Qed.
 

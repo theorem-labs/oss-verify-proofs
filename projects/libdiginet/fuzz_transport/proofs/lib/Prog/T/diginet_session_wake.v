@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/mbedtls/fuzz_pkcs7/lib/Lib/Asn1Aux.v; 533 of its 587 lines of code are new or changed and 395 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_frame/lib/Prog/diginet_frame_build.v, with its module paths, module names and numbers changed; 359 of its 417 lines of code are new or changed and 529 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Prog/T/diginet_session_close.v, with its module names, addresses and numbers changed; 398 of its 540 lines of code are new or changed and 275 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: a Strategy line has the functions that read and write the list of bytes unfolded
+   last in a comparison of terms. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
@@ -301,6 +303,8 @@ Proof.
     exact F1.
 Qed.
 
+(* The names below are unfolded last when two terms are compared: without this lists of bytes are computed first. *)
+Local Strategy 1000 [upd put sub s32_at].
 Theorem diginet_session_wake_holds :
   send_control_contract -> memcpy_contract -> memset_contract -> notice_contract ->
   diginet_session_wake_contract.

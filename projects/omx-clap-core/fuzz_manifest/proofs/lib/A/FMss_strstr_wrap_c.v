@@ -1,4 +1,4 @@
-(* lib/A/Prog/strstr_wrap_c.v (a Theorem Labs lane's port, unchanged from a working branch affce6489c8) with the
+(* lib/A/Prog/strstr_wrap_c.v (a Theorem Labs lane's port, unchanged from a working branch) with the
    local-shadow change (FMss_shv.v): the premise `shadow_rw m` and the post's `shadow_rw m'` become
    `shv2 m a0 a1 hb nb` / `shv2 m' a0 a1 hb nb` (FMss_TwAsan.v): the shadow words of the haystack's bytes and NUL
    and of the needle's.  Same names as the original for the post and the contract, which shadow it: import
@@ -7,7 +7,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0 AsanRT.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrStr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import memchr_c memcmp_c strstr_wrap_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMss_TwAsan.
 Import ListNotations.

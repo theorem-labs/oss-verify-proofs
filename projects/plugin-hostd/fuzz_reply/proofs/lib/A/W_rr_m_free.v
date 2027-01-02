@@ -5,10 +5,10 @@
    field 0x83f7c-0x83f8c (the report 0x840ac is not taken); ld a0,16(a1); jal free 0x83f94 (AFREE when the entry has
    a buffer, cap > 0; AFREEN, s->buf = NULL, cap = 0) -> RRC i 0x83f98.
 
-   rule 24: proves function relay_remove MATCH hop 3 (kind: segment lemma of the W6 walk, PORTED from 2ad36763b22
+   rule 24: proves function relay_remove MATCH hop 3 (kind: segment lemma of the W6 walk, PORTED from
    relay_remove_p_c_free.v rrf_hop_proved; lookup + CONFIRM in context).
 
-   Where each part comes from (the retired lane form: commit 2ad36763b22, lib/A/Prog/relay_remove_p_c_free.v):
+   Where each part comes from (the retired lane form: lib/A/Prog/relay_remove_p_c_free.v):
    - rmf_buf_cell: the lane's rrf_buf_cell (:70-100: the buffer pointer at offset 16 of the cleared slot), restated
      over garr8 (the lane's rw_cells / rrf_ec_bytes are not needed: W6's entry_cleared is the lane's rrf_ec).
    - the case split in rr_m_free: the lane's rrf_call (:227: cap = 0 /\ buf = 0 -> free (NULL); cap > 0 -> the
@@ -37,6 +37,7 @@
    conjunct).  The room round: the free is applied at kr := rxkr cx with RRF's rp_RM RP S1 (1 + rxkr cx) and
    cnt_ok RP (ablocks B ly1 S1) (the hop only loads and checks shadow before the jal, so RRF's state is the call's);
    the rule's post rp_RM RP S2 (rxkr cx) is RRC's last conjunct. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -277,7 +278,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -933,7 +934,7 @@ split.
 exact HRM2.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the FREE hop at a world relation R, stated as W_rr_match_cx.v hop_free_stmt_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the FREE hop at a world relation R, stated as W_rr_match_cx.v hop_free_stmt_xR
    (RRF_xR / RRC_xR over RLIVE_xR's journal ajournal_gx_xR .. R; the step relation YA0nH.SRrG SEGS R).  rmf_free_xR is
    rmf_free over the R free rules (W_journal_x.v afree_cf_rule_c_xR / afree_null_cf_rule_c_xR .. RO CTX_AFREE R) in
    W_gestures_end.v gse_free_xR's form: their call-boundary premise RO at the call memory comes from the call state's

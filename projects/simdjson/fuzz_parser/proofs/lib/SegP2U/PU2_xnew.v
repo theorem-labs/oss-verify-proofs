@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the auxv bound is read from the auxv premise in its new shape (27 or 29 key-value pairs), with a comment. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
@@ -17,7 +19,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Malloc Require Import MallocBlock
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import RMallocRep RMallocTree RMalloc_iface ROpNew_iface ROpNew ROpNew_nt.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require RMalloc_ifaceP RF_free_spec RDriver_facts F_stdio_exit.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import Prelim Monad HarnessP ProgP SjStage1 SjS1Bytes SjInv.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Ubsan Require Import RunDraw PU_iface PC_kit PC_s12iface.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import Plain.RunDraw Ubsan.PU_iface Ubsan.PC_kit Ubsan.PC_s12iface.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Seg Require Import SegExplore SegTmpl SegGhost SegProg SegLib SegVCx.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegA Require Import MuslMemU.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.SegN Require Import SFPU_sum PFFU_sum.
@@ -122,7 +124,9 @@ Section XN.
     pose proof (scan_S1OUT d idx Hscan) as S1. pose proof (s1_n _ _ _ S1) as Sn.
     pose proof Hlo2 as Hlo2'. unfold PS2_STACK, OPNEW_NT_STACK, OPNEW_STACK, RMALLOC_STACK in Hlo2'. atop_facts.
     pose proof (u_rng' sp) as Rsp.
-    assert (HAUXB : B <= 2 ^ 64 - 160) by (destruct HAUX as (av & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Hbb & Hav & _); lia).
+    (* LPS 727298f3: the auxv the scan sees is 27 or 29 pairs, so at least 54 words lie above B. *)
+    assert (HAUXB : B <= 2 ^ 64 - 160) by (destruct HAUX as (av & vs & r & rnd & _ & _ & _ & _ & Hbb & Hav & _);
+      first [ (unfold rauxv_list in Hav; rewrite length_map in Hav; destruct r; cbn in Hav; lia) | (destruct r; cbn in Hav; lia) ]).
     pose proof (s2_reg_of s LB m sp lo B d idx pim psi pcp ptp psb poc pia THIS ASI ACP ATP ASB AOC AIA DOC BUF nim nsi ncp ntp nsb noc nia
                   HR ND Ith Hnim Isi Hnsi Icp Hb1 Hb2 Itp Isb Ioc Hnoc Iia Hnia Hntp8 Hntp Hnsb3 Hnsb Hlen ltac:(lia) Hspd Hdb Hda HAUXB Hlo1
                   ltac:(lia) Hsp16 Hsp47) as REG.

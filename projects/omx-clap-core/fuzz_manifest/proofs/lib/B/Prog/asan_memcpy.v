@@ -1,11 +1,11 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/asan_memcpy.v: ported from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/asan_memcpy.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Prog/asan_memcpy.v at a working branch 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/Prog/asan_memcpy.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/Prog/asan_memcpy.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/Prog/asan_memcpy.v at a working branch modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT AsanRTFacts BzBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import asan_memcpy_c.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec.StrFun.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_same.
@@ -19,7 +19,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_isPoisoned.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Spec.StrFun.
+Module SF := OSSVerify.Common.Spec.StrFun.
 Module MCc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_c.
 Module MCp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy.
 Module MCs := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog.memcpy_same.

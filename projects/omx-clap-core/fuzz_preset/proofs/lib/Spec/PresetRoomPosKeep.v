@@ -6,7 +6,7 @@
    (iface_room_pos_set_fs / iface_room_pos_stack_free). The parse_value proof walk (lib/A/VrdTop.v) cites them at the frame take
    and release; the names are stable.
    WHY THEY HOLD: iface_room_pos (lib/Spec/PresetRoomPos.v) reads blocks, st_chunks, the two quarantine caches and the
-   batch list - never st_fs. set_fs changes st_fs alone (YG01.v:1842 stack_free_state is a set_fs too), so both are
+   batch list - never st_fs. set_fs changes st_fs alone (YG01.stack_free_state is a set_fs too), so both are
    true BY CONVERSION, the same argument as the allocator-model owner's room_live_set_fs / room_live_stack_free. A fake-frame take
    (__asan_stack_malloc, astack_malloc_realizes_cf's post at S' = set_fs f S) and its release therefore keep the run
    position. The one kit text that needs them is ex_value (lib/A/PRH_FnEx.v), whose body takes a class-1 fake frame.
@@ -16,6 +16,7 @@
    `req_size r <= kQuarantineMax`), rp_free_parts_big the recycle side; the free history is PresetRunQ.hfrees_q,
    so room_pos_keep_free / _realloc / _bulk_free hold for both sides and keep int102's statements;
    iface_room_pos_bulk reads PresetRunQ.qfilter (firstn k L). *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YG00 YG01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PresetRoomPos.
 
@@ -37,7 +38,7 @@ Proof. intros sm x os i H0 hist S c p H. exact H. Qed.
    directly (fuzz_copy, expected's scratch, tx_put's raw realloc) carries its request as made. HRe m n: m the old
    block's request, n the new one (PresetReqAt.v:86); HFr n: the freed block's request (:88). A refused allocation is
    no model event (rd_hev (EFail _) = [], :87): the position stays (the *_null keeps).
-   THE CALL PREMISES are amalloc_realizes_cf's / afree_realizes_cf's (YG0dcf.v:335-342, :447-455), which every kit call site
+   THE CALL PREMISES are amalloc_realizes_cf's / afree_realizes_cf's (YG0dcf.v:337-344, :449-457), which every kit call site
    holds: acall_pre_cf first (it gives Wf_cf, universe_ok, qtight and ROOM_cf), the request bound, blocks_bytes,
    the trace in the universe; the realloc keep also takes ROOM_cf_k S RK_realloc (from room_live_cf, room_live_room_k),
    which pays the batch room of the inner free.
@@ -350,7 +351,7 @@ subst S'. destruct (st_internal_inited S).
 Qed.
 
 (* one malloc_cf, at the cf level: the blocks, qtight, the FIFO suffix. The trace premise is the ADMISSION at S
-   (the B' walker's restatement, commit 4564dd337bcd, taken here as the one home, owner
+   (the B' walker's restatement, taken here as the one home, owner
    ruling 2026-10-30 04:07Z); a fixed-trace caller passes admits_fix U tr S HU (In tr U), as this lemma did inside. *)
 Lemma rp_alloc_parts : forall U S r tr trc p S' hist,
   universe_ok U -> Wf_cf U S -> ROOM_cf S -> 0 <= r < cf_malloc_max -> blocks_bytes S + r <= LIVE_MAX -> admits U tr S ->
@@ -373,7 +374,7 @@ Qed.
 
 (* one free_cf of a live (p, r), at the cf level, against any model list A that holds r.
    TWO CASES (free_cf's size test, Quarantine::Put: a chunk above kQuarantineMax is recycled at once; the ASan owner's
-   change, commit 6e4492231127): rp_free_parts is the SMALL case (req_size r <= kQuarantineMax), its
+   change): rp_free_parts is the SMALL case (req_size r <= kQuarantineMax), its
    body today's; rp_free_parts_big below is the BIG case (the chunk is not quarantined: freed_cf S p = [], no history
    entry, mf unchanged). *)
 Lemma rp_free_parts : forall U S p r tr trc S' (A d : list Z) H0 mf hist,
@@ -562,7 +563,7 @@ exact (PresetReqAt.rm1_in m A Hm).
 Qed.
 
 (* THE ADMISSION AT THE CALL STATE S, not the fixed-trace `In tr (as_universe B)` (the B' walker's restatement,
-   TxPutRoomPos102.v c05c5ea74cc0 at commit 4564dd337bcd, taken as the one home on the
+   TxPutRoomPos102.v c05c5ea74cc0, taken as the one home on the
    unit owner's ruling 2026-10-30 04:07Z; the second half of the free lemmas' move to `admits .. S`). The
    state-free prhtx_trace gives tx_put's realloc trace in the engine's form `inU (as_universe B) ..`, which the fixed
    list does not hold. The admission is carried S -> S1 -> S2 by YG01.admits_keep over the depot steps of the free
@@ -752,7 +753,7 @@ destruct (Z_le_gt_dec (req_size r) kQuarantineMax) as [Hsz|Hbig].
   split; [exact T'|split; [exact Q'|split; [exact N' | split; [exact F' | exact HC']]]].
 Qed.
 
-(* a NULL free inside a bulk event (pj_free's fuzz_free(NULL): no model event, the B' walker's internal file PJFREE-ORDER.md): the
+(* a NULL free inside a bulk event (pj_free's fuzz_free(NULL): no model event, the B' walker's internal working note, not in this delivery): the
    sub-position k stays; free_cf PNull moves st_nev / st_internal_inited only (YGcfRoomLive.rl_free_null) *)
 Theorem room_pos_bulk_keep_free_null :
   forall ly S Hp W regs mem md ch sm x os i L k H0 hist tr trc S',

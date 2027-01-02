@@ -1,7 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, origin/cold/pg-prog), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: the entry segment of the image-A walk of libreac/fuzz_decode's LLVMFuzzerTestOneInput, with proof steps adapted from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlStampHeadamp.v (pb_reac_ctrl_stamp_headamp's prologue and its class-0 stack malloc, a working branch), proofs/libreac/fuzz_grant/lib/A/Prog/GrantACja.v (land_m32, denot_and_m32, sp1_facts), proofs/libreac/fuzz_grant/lib/A/Prog/GrantFrame.v (val_mem_of_rd32, rdword_of_val_mem, val_mem_moved), lib/Reusable/YCbq.v (call_effect_journal) and lib/A/Prog/YC85.v (aj_stack_malloc_atS); module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first; a Strategy line has named definitions unfolded first in a comparison of terms, so that the other
+   side is not computed. *)
 (* CanKit: four pieces the side-stack-frame walks of this unit use (diginet_body_check's among them).
    1. can_sm_path / can_sf_frames: the frame list and the untouched fields of the allocator state after
       `stack_malloc` and `stack_free_state`, by computation on lib/Reusable/YG00.v's own definitions.
@@ -31,10 +35,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import PaTabl
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import DgnTransportSyms DgnTransportList DgnTransportAddr DgnTransportPa DgnTransportImg DgnTransportPaLib.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A Require Import AB1v.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module YI16 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI16.
 
 (* ------------------------------------------------------------------ *)
@@ -90,6 +95,8 @@ Hypothesis LAWS : AR_laws segs B.
 Hypothesis segs_low : forall a, in_img segs a -> 0 <= a < kLowMemEnd.
 Local Notation ajournal := (ajournal segs B).
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* lib/Reusable/YCbq.v call_effect_journal, for a call whose memory clause is the stack malloc's: it may change only
    owned bytes and its own stack window, never a heap block, and names no errno byte, so api_env is not needed. *)
 Lemma can_sm_effect_journal : forall stk lyc Sc W regs memc mdc ly2 S2 W2 mem2 md2 nf k1,
@@ -255,6 +262,10 @@ Hypothesis FFL : frame_flag_lawP SEGS B.
 Definition can_plain_stop (st : prun_status tsym) : Prop :=
   match st with PRS_running | PRS_stopped _ => True | _ => False end.
 
+(* The names below are unfolded first when two terms are compared: without this the other side is computed. *)
+Local Strategy expand [transport_tpi transport_tw].
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma can_flag_store_pi : forall W n E ss ss' st ms STK sp0 FP ly S W0 mem md own' lyc Sc mdc k cid pos Q,
   img_env VAL A_LIM E ->
   st_ok_pi SEGS VAL E ss (restrict (w_H W) ms) ->
@@ -566,6 +577,8 @@ assert (A2' : (ly_stk_hi ly - ly_stk_lo ly) mod 8 = 0)
 eapply range_addressable_sub; [exact (zero_shadow_range _ _ _ _ E1 A2' A3) | lia | lia].
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma can_stack_hull : forall ly S (W : world segs) mem md x n,
   AR segs B ly S W mem md -> ly_stk_lo ly <= x -> 0 < n -> x + n <= ly_stk_hi ly ->
   shadow_hull_vis (aview segs (w_H W) mem) x n.

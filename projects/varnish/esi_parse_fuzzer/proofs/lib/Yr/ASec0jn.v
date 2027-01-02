@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the mmap step's place_declined_b premise, proved for its NULL hint by computation (place_declined_b_null). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -35,7 +38,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -118,8 +121,10 @@ Context {Clg : Ceiling}.
     assert (PRU : page_round_up_Z (bv_unsigned (ms_gpr ms1 1)) = map_size n).
     { rewrite A1E, unsigned_lit by lia. apply page_round_up_id; lia. }
     eapply (srz_mmap_rw_nf_ex rsegs ms1 md1 (wz 222) (wz 34) T1 HH1 eq_refl eq_refl).   (* [comment removed for export] *)
-    - unfold mmap_rw_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity; exact mmap_modeled_b_plain].
+    - unfold mmap_rw_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Common.Lib.AndN.rsplit; try reflexivity; exact mmap_modeled_b_plain].
       intros E. apply (f_equal bv_unsigned) in E. rewrite !unsigned_lit in E by lia. lia.
+    - (* LPS 727298f3: the hint is NULL here ([A0E]), so the decline is false by computation *)
+      rewrite A0E. apply OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.RelSpec.place_declined_b_null.
     - cbv zeta. rewrite PRU, A0E. exact (sec_grant_exists A m md md1 n AI SB1 HI1 NR30).
     - (* [comment removed for export] *)
       intros mbw GOK. cbv zeta in GOK. rewrite PRU, A0E in GOK. subst ms1.

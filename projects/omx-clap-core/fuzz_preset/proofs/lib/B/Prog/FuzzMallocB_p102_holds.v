@@ -2,23 +2,25 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk (image B, fuzz_reply.asan-ubsan) of fuzz_reply's
    relay_finish, a NEW walk over lib/B/W_listing.v (B's body is not A's up to relocation: VERDICT.md (sha256 810ca1df9ca9; internal record)),
-   after lib/A/W_relay_finish_h.v (a working branch a3987bff22c: its loop rf_loop and its tail rf_tail), in the
-   form of the B walks lib/B/W_check_bounded.v (a working branch 7e062bb9b9c) and lib/B/W_gse_loop.v
-   (a working branch bb5ed8a0689). *)
+   after lib/A/W_relay_finish_h.v (a working branch: its loop rf_loop and its tail rf_tail), in the
+   form of the B walks lib/B/W_check_bounded.v (a working branch) and lib/B/W_gse_loop.v
+   (a working branch). *)
 (* Modified by Theorem Labs, 2026-10: the room `_x` form (a Theorem Labs lane, RoomRFB): the walk is pb_relay_finish_x,
    stated over any allocator relation ARx with its laws as W_contract_x.v rf_spec_x (Section c below: PST / ARx / hl /
    LAWS / HP0 / BLKN, the callees' and the allocator rules' `_x` twins, PSTR / PSTC), and it threads rf_spec_x's room
    round: the budget rp_RM RP (each round: the free's 1, then gestures_end's charge) and the count premise
    cnt_ok_pk RP rf_pk (rf_pk = 5) to the free (cnt_ok) and to gestures_end (gse_pk = 4); the round's room bound follows
    rf_room's `- cap` threading (the round frees the old g_out block).  The room argument is lib/A/W_relay_finish_h.v's
-   (a working branch 9e4f84a8fb9), the ARx form that of lib/B/W_list_free.v / W_source_reset.v
-   (a working branch dfa1a225350).
+   (a working branch), the ARx form that of lib/B/W_list_free.v / W_source_reset.v
+   (a working branch).
    B's relay_finish sets no frame pointer and calls no __asan_stack_malloc, so A's fake-frame seat, its set_fs step and rp_RPF across the seat do not apply.
    pb_relay_finish keeps its statement, byte-identical, and its Section hypotheses (the same terms in the same order;
    HPLAIN / HWSEG write rf_cells as rf_cells RG GTU GL): it is re-derived from pb_relay_finish_x at ARx := ARi0,
    PST := [], RP := RP_AR (Section cAR); pb_relay_finish_fr / _fr_tfib are unchanged. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_relay_finish.v, with its module paths and module names changed; 2648 of its 2780 lines of code are new or changed and 4211 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/FuzzReallocB_p102.v, with its module paths, module names and numbers changed; 715 of its 832 lines of code are new or changed and 2663 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 (* fuzz_preset, the #102 re-walk of fuzz_malloc on image B' (asan-ubsan, pinned d663f82d; merged alloc.c fuzz_malloc
    :80-93, refused :70-78; B' 0x85d08, 45 instructions, frame 16, own out of line at 0x85dbc) against the batch-cut
    text tfuzz_malloc_specX (lib/A/PRH_FnAlloc.v blob 4d8aeba047e5 with PRH_Base.v ef7c8ca98529, the cut of
@@ -30,7 +32,7 @@
    with g_peak := max (g_peak, min SIZE_MAX (g_live + n)) and g_ran_out := 1 iff n <= g_most, the ledger with g_most /
    g_own_ran_out as FIELDS (prh_glob / prh_ledger bind most own; S1Ledger 8cf15eeb6311), the m-form post fpostm,
    room_live_cf), at preset's CfParams (cf_malloc_max
-   2 ^ 28 + 2 ^ 27, lib/A/CfParamsPreset.v of the cf layer 0dcba76f6f92), the allocator relation ARcf pa_segs B /\
+   2 ^ 28 + 2 ^ 27, lib/A/CfParamsPreset.v of the cf layer), the allocator relation ARcf pa_segs B /\
    xs_placed_cf (the cf layer's YG0ncf.v; YGcallcf.v's ARxs) and image B' numbers prh_img_B (lib/B/PRH_ImgB.v, generated on
    the unstripped twin c90d4fa5).
    The listing facts, the symbolic state, the windows, the entry state and the pure engine runs of every segment are
@@ -687,19 +689,24 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
   all: rename Hc into Hcp.
   (* both arms, to the g_most compare *)
   all: paj_run_tok_x_inv (RUNM mem) HS2 HJ2 SHOK' HPM FM_Bspan;
-    [ intros a Ha; refine (fmw_wr E' _ (spZ regs) _ _ _ _ a _ HEI' Usp' _ Ha); [vm_compute; reflexivity | lia] |].
+    [ intros a Ha; refine (fmw_wr E' _ (spZ regs) _ _ _ _ a _ HEI' Usp' _ Ha);
+    [vm_compute; reflexivity | (clear - WS Has; lia)] |].
   all: rename HFr into HFr5; clear HF HG.
   all: psrr_branch_tok RUN BR HS2 SHOK' FM_Bspan.
   all: rename Hc into Hcm.
   (* each of the four paths, to the shared epilogue's ret *)
   all: paj_run_tok_x_inv (RUNM mem) HS2 HJ2 SHOK' HPM FM_Bspan;
-    [ intros a Ha; refine (fmw_wr E' _ (spZ regs) _ _ _ _ a _ HEI' Usp' _ Ha); [vm_compute; reflexivity | lia] |].
+    [ intros a Ha; refine (fmw_wr E' _ (spZ regs) _ _ _ _ a _ HEI' Usp' _ Ha);
+    [vm_compute; reflexivity | (clear - WS Has; lia)] |].
   all: rename HFr into HFr6; clear HF HG.
   (* the two compares, read through U: held is fm_held_U's, g_most is atom 37, n is atom 10 *)
-  all: pose proof (fm_held_U E' (Ledger.lsum Lam) n ltac:(rewrite OLD by lia; exact E35)
-         ltac:(rewrite OLD by lia; exact E10) ltac:(lia) ltac:(lia)) as HUh; unfold fm_held_sv in HUh.
-  all: assert (HUp : U E' (SOff 36 0) = peak) by (apply U_atom; [rewrite OLD by lia; exact E36 | lia]).
-  all: assert (HUm : U E' (SOff 37 0) = most) by (apply U_atom; [rewrite OLD by lia; exact E37 | lia]).
+  all: pose proof (fm_held_U E' (Ledger.lsum Lam) n ltac:(rewrite OLD by (clear; lia); exact E35)
+         ltac:(rewrite OLD by (clear; lia); exact E10) ltac:((clear - Rlp Rpk; lia)) ltac:((clear - Hn0 Hnmax; lia))) as
+         HUh; unfold fm_held_sv in HUh.
+  all: assert (HUp : U E' (SOff 36 0) = peak) by (apply U_atom;
+  [rewrite OLD by (clear; lia); exact E36 | (clear - Rlp Rpk; lia)]).
+  all: assert (HUm : U E' (SOff 37 0) = most) by (apply U_atom;
+  [rewrite OLD by (clear; lia); exact E37 | (clear - Rmost; lia)]).
   all: assert (HUn : U E' (SOff 10 0) = n) by (apply U_atom; [rewrite OLD by lia; exact E10 | lia]).
   all: rewrite ?branch_geu_U, ?branch_ltu_U, ?HUp, ?HUh in Hcp; rewrite ?branch_geu_U, ?branch_ltu_U, ?HUm, ?HUn in Hcm.
   all: set (held := Z.min (2 ^ 64 - 1) (Ledger.lsum Lam + n)) in *.
@@ -712,7 +719,7 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
     eapply (RET W2 _ _ _ _ _ HSx eq_refl ltac:(vm_compute; reflexivity)); intros mat';
     unfold fpost, apost_base_x;
     exists ly2, S2, Hp, (ms_regs msc), (ms_mem msc); do 2 eexists;
-    split; [cbn [ms_regs]; rewrite Q1, OLD, E1, Hra by lia; reflexivity|];
+    split; [cbn [ms_regs]; rewrite Q1, OLD, E1, Hra by (clear; lia); reflexivity|];
     split; [apply (ajournal_x_materialize (SK := SK) SEGS B PST ARc LAWS pa_segs_low); exact HJ2|];
     split; [eapply (aregs_preserved_of_st_ok SEGS _ E' _ _ regs _ HSx);
             [exact HAE' | vm_compute; reflexivity]|];
@@ -721,10 +728,13 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
   end.
   all: assert (HKS : fmw_ks m0 mF) by
     (eapply fmw_ks_trans; [exact HKS1|];
-     eapply fmw_ks_trans; [eapply fmw_ks_frame; [exact HFr3 | vm_compute; reflexivity | exact HEI' | rewrite Usp'; lia]|];
-     eapply fmw_ks_trans; [eapply fmw_ks_frame; [exact HFr4 | vm_compute; reflexivity | exact HEI' | rewrite Usp'; lia]|];
-     eapply fmw_ks_trans; [eapply fmw_ks_frame; [exact HFr5 | vm_compute; reflexivity | exact HEI' | rewrite Usp'; lia]|];
-     eapply fmw_ks_frame; [exact HFr6 | vm_compute; reflexivity | exact HEI' | rewrite Usp'; lia]).
+     eapply fmw_ks_trans; [eapply fmw_ks_frame; [exact HFr3 | vm_compute; reflexivity | exact HEI' | rewrite Usp';
+     (clear - Rsp; lia)]|];
+     eapply fmw_ks_trans; [eapply fmw_ks_frame; [exact HFr4 | vm_compute; reflexivity | exact HEI' | rewrite Usp';
+     (clear - Rsp; lia)]|];
+     eapply fmw_ks_trans; [eapply fmw_ks_frame; [exact HFr5 | vm_compute; reflexivity | exact HEI' | rewrite Usp';
+     (clear - Rsp; lia)]|];
+     eapply fmw_ks_frame; [exact HFr6 | vm_compute; reflexivity | exact HEI' | rewrite Usp'; (clear - Rsp; lia)]).
   all: destruct (fmw_own_most W mem W2 _ HKS) as (Kown & Kmost).
   all: exists 0; split; [rewrite Q10; reflexivity|].
   all: split; [exact HRL2|].
@@ -758,8 +768,9 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
            img_env VAL A_LIM E0 -> bv_unsigned (ew E0 2) = spZ regs ->
            mbyte SEGS m' (as_errno B + Z.of_nat k) = mbyte SEGS m (as_errno B + Z.of_nat k))
            by (intros E0 rs0 m m' HF Hw HE0 Hsp0; apply (fm_frame_keep E0 rs0 m m' _ HF Hw HE0);
-               [unfold kLowMemEnd in *; lia | rewrite Hsp0; unfold kLowMemEnd in *; lia |
-                intros Hx; destruct (pal_pst_ok _ (fmw_stored_pst _ Hx)) as [_ Hne]; apply Hne; lia]);
+               [unfold kLowMemEnd in *; (clear - He0 He1 Hk; lia) | rewrite Hsp0; unfold kLowMemEnd in *;
+               (clear - Rsp He1 Hk; lia) |
+                intros Hx; destruct (pal_pst_ok _ (fmw_stored_pst _ Hx)) as [_ Hne]; apply Hne; (clear - Hk; lia)]);
          unfold mF in *;
          rewrite (Hnw _ _ _ _ HFr6 ltac:(vm_compute; reflexivity) HEI' Usp'),
                  (Hnw _ _ _ _ HFr5 ltac:(vm_compute; reflexivity) HEI' Usp'),
@@ -769,10 +780,12 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
   (* the ledger: Lam, Hp and the blocks unchanged; the four statics off the last symbolic memory *)
   all: pose proof (fmw_keep3 m0 mF (Ledger.lsum Lam) 0 0 HKS) as (Kl & _).
   all: pose proof (Kl Mlive) as Ml'.
-  all: pose proof (fm_cell E' mF _ 1 _ 7 0 8 (SOff 32 1) _ HEI' ltac:(lia) HMO eq_refl eq_refl ltac:(cbn; left; reflexivity)
-         (Dcnt E' ltac:(apply OLD; lia)) Rcnt1 ltac:(cbn; lia)) as Mc'.
-  all: pose proof (fm_cell E' mF _ 2 _ 8 0 8 (SOff 33 0) fail HEI' ltac:(lia) HMO eq_refl eq_refl ltac:(cbn; left; reflexivity)
-         (Dfail E' ltac:(apply OLD; lia)) ltac:(cbn; lia) ltac:(cbn; lia)) as Mf'.
+  all: pose proof (fm_cell E' mF _ 1 _ 7 0 8 (SOff 32 1) _ HEI' ltac:((clear; lia)) HMO eq_refl eq_refl
+  ltac:(cbn; left; reflexivity)
+         (Dcnt E' ltac:(apply OLD; (clear; lia))) Rcnt1 ltac:(cbn; (clear; lia))) as Mc'.
+  all: pose proof (fm_cell E' mF _ 2 _ 8 0 8 (SOff 33 0) fail HEI' ltac:((clear; lia)) HMO eq_refl eq_refl
+  ltac:(cbn; left; reflexivity)
+         (Dfail E' ltac:(apply OLD; (clear; lia))) ltac:(cbn; (clear - Rfail; lia)) ltac:(cbn; (clear; lia))) as Mf'.
   all: change (N.to_nat 8) with 8%nat in Mc', Mf'. all: rewrite Z.add_0_r in Mc', Mf'.
   all: change (A_OBJ 7) with OBJ_g_count in Mc'. all: change (A_OBJ 8) with OBJ_g_fail_at in Mf'.
   all: rewrite O1 in Mc'. all: rewrite O2 in Mf'.
@@ -780,31 +793,35 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
   all: assert (Mp' : val_mem SEGS mF (@pi_g_peak prh_img_B) 8 (Z.max peak (Z.min SIZE_MAXZ (Ledger.lsum Lam + n))));
     [ rewrite <- Hheld, <- O5;
       first
-      [ apply Bool.negb_true_iff, Z.ltb_ge in Hcp; rewrite Z.max_l by lia;
-        exact (fm_cell E' mF _ 5 _ 10 0 8 (SOff 36 0) peak HEI' ltac:(lia) HMO eq_refl eq_refl
-          ltac:(cbn; left; reflexivity) (Dpeak E' ltac:(apply OLD; lia)) ltac:(cbn; lia) ltac:(cbn; lia))
-      | apply Bool.negb_false_iff, Z.ltb_lt in Hcp; rewrite Z.max_r by lia;
-        refine (fm_cell E' mF _ 5 _ 10 0 8 _ held HEI' ltac:(lia) HMO eq_refl eq_refl ltac:(cbn; left; reflexivity)
-          _ ltac:(cbn; unfold held; lia) ltac:(cbn; lia));
+      [ apply Bool.negb_true_iff, Z.ltb_ge in Hcp; rewrite Z.max_l by (clear - Hcp; lia);
+        exact (fm_cell E' mF _ 5 _ 10 0 8 (SOff 36 0) peak HEI' ltac:((clear; lia)) HMO eq_refl eq_refl
+          ltac:(cbn; left; reflexivity) (Dpeak E' ltac:(apply OLD; (clear; lia))) ltac:(cbn; (clear - Rlp Rpk; lia))
+          ltac:(cbn; (clear; lia)))
+      | apply Bool.negb_false_iff, Z.ltb_lt in Hcp; rewrite Z.max_r by (clear - Hcp; lia);
+        refine (fm_cell E' mF _ 5 _ 10 0 8 _ held HEI' ltac:((clear; lia)) HMO eq_refl eq_refl
+        ltac:(cbn; left; reflexivity)
+          _ ltac:(cbn; unfold held; (clear - Rlp Hcp; lia)) ltac:(cbn; (clear; lia)));
         unfold U in HUh; rewrite <- HUh; rewrite Z_to_bv_bv_unsigned; reflexivity ]
     |].
   (* g_ran_out: kept when g_most < n, 1 when n <= g_most *)
   all: assert (Mr' : val_mem SEGS mF (@pi_g_ran_out prh_img_B) 1 (if n <=? most then 1 else ran));
     [ rewrite <- O3;
       first
-      [ apply Z.ltb_lt in Hcm; replace (n <=? most) with false by (symmetry; apply Z.leb_gt; lia);
-        exact (fm_cell E' mF _ 3 _ 11 0 1 (SOff 34 0) ran HEI' ltac:(lia) HMO eq_refl eq_refl
-          ltac:(cbn; left; reflexivity) (Dran E' ltac:(apply OLD; lia)) ltac:(cbn; destruct Rran; lia) ltac:(cbn; lia))
-      | apply Z.ltb_ge in Hcm; replace (n <=? most) with true by (symmetry; apply Z.leb_le; lia);
-        exact (fm_cell E' mF _ 3 _ 11 0 1 (SLit 1) 1 HEI' ltac:(lia) HMO eq_refl eq_refl
-          ltac:(cbn; left; reflexivity) eq_refl ltac:(cbn; lia) ltac:(cbn; lia)) ]
+      [ apply Z.ltb_lt in Hcm; replace (n <=? most) with false by (symmetry; apply Z.leb_gt; (clear - Hcm; lia));
+        exact (fm_cell E' mF _ 3 _ 11 0 1 (SOff 34 0) ran HEI' ltac:((clear; lia)) HMO eq_refl eq_refl
+          ltac:(cbn; left; reflexivity) (Dran E' ltac:(apply OLD; (clear; lia)))
+          ltac:(cbn; destruct Rran; (clear - H; lia)) ltac:(cbn; (clear; lia)))
+      | apply Z.ltb_ge in Hcm; replace (n <=? most) with true by (symmetry; apply Z.leb_le; (clear - Hcm; lia));
+        exact (fm_cell E' mF _ 3 _ 11 0 1 (SLit 1) 1 HEI' ltac:((clear; lia)) HMO eq_refl eq_refl
+          ltac:(cbn; left; reflexivity) eq_refl ltac:(cbn; (clear; lia)) ltac:(cbn; (clear; lia))) ]
     |].
   all: apply (prh_ledger_frame B ly S Hp W mem ly2 S2 Hp W2 (ms_mem _) Lam peak cnt fail ran
          (Z.max peak (Z.min SIZE_MAXZ (Ledger.lsum Lam + n))) ((cnt + 1) mod 2 ^ 64) fail (if n <=? most then 1 else ran)
          most own HLED).
   all: try (refine (fmw_glob_raise W2 _ _ _ _ _ _ most own Ml' _ Mp' _ Mc' Rcnt1 Mf' Rfail Mr' _
          (Kmost most HMOST) (Kown own HOWN));
-    [ lia | unfold SIZE_MAXZ; lia | destruct (n <=? most); [right; reflexivity | exact Rran] ]).
+    [ (clear - Rlp; lia) | unfold SIZE_MAXZ; (clear - Rpk Hcp; lia) | destruct (n <=? most);
+    [right; reflexivity | exact Rran] ]).
   all: try (refine (fmw_hk _ _ ly S Hp W mem md [] ly2 S2 Hp W2 _ _ _ Lam HJ2 HFA _); intros a k0 _ H; rewrite Eab2; exact H).
   all: try (intros a k0 _ H; rewrite Eab2; exact H).
   all: try apply Permutation_refl.
@@ -967,7 +984,7 @@ all: rewrite fm_denot0, E'52 in Hc; cbn [sv_denot] in Hc; unfold w64 in Hc; rewr
   split; [rewrite EHp3; f_equal; lia|].
   split; [rewrite Eab3, Eab2; do 3 f_equal; lia|].
   split.
-  { destruct (Z.eq_dec n 0) as [-> | Hn1]; [apply range_addressable_nil; lia|].
+  { destruct (Z.eq_dec n 0) as [-> | Hn1]; [apply range_addressable_nil; (clear; lia)|].
     apply (block_shadow_range _ SHADOW_OFF (res + 16) (n + 16 - 16) (res + 16) n Hbs); lia. }
   split.
   { intros Hn1 s Hs. apply Hhv.

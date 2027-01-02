@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the head of the top loop of LLVMFuzzerTestOneInput's ASan walk (plugin-hostd/fuzz_command, 0x865f4 .. 0x86694: the header bytes, the cases r = 1, r = 2 and r >= 3, the 8192 clamp), from LT_LH_stmt's state to the mid point LH_M1_stmt, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (a segment lemma from one point of the function to the next, its seed lemma cl_seedX) and A/ACbk.v (the walk through the branches). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/LLVMFuzzerTestOneInput_s23.v, with its module paths, module names and numbers changed; 990 of its 1070 lines of code are new or changed and 452 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_segconf, ASan image A (fuzz_segconf.asan, pin sha256 48c5355bdacb): segment S04 of the walk of the
    test harness's entry function LLVMFuzzerTestOneInput, 0x85024 .. 0x850f4 (_s14 of the harness walk): the head of
    file turn f - the turn's three header bytes lb, len lo, len hi (fuzz_u8 / fuzz_u16, checks 4-6 at 0x85034,
@@ -156,6 +158,8 @@ Let RUN := paj_run B LAWS.
 Let BR := paj_branch (PI := PI).
 
 (* ---- the malloc call (0x850f4) to K850f8: the text block joins the blocks, every fact kept ---- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma s14_malloc : forall f, LTA_K850f8 B MT f ->
   forall cx ly S (W : world SEGS) regsT memT md k acc c m,
   s14_pt B MT f cx ly S W regsT memT md k acc c m true ->

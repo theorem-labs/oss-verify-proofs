@@ -1,15 +1,15 @@
 (* omx-clap-core/fuzz_preset, Spec: the READ-ONLY IMAGE BYTES predicates, in_roP and arodata_okP, and nothing else.
 
-   WHY THIS FILE EXISTS (h-hpreset-7's ruling, 2026-10-29, with the unit owner; both ruled the same way). The two
+   WHY THIS FILE EXISTS (a Theorem Labs lane's ruling, 2026-10-29, with the unit owner; both ruled the same way). The two
    bodies were defined in lib/A/PRH_Base.v and copied, body for body, into TWO other files, because PRH_Base's
    Require closure drags the tactic override `Ltac lia ::=` and a file that wants these names override-free had no
-   route to them. The route, measured by h-pre-b1 from the build's .Makefile.d:
+   route to them. The route, measured by a Theorem Labs lane from the build's .Makefile.d:
      lib/A/PRH_Base.v <- lib/Prog/Ledger.v <- lib/Contract.v <- lib/Lib/Exec.v <- lib/Lib/PropExec.v <- lib/LiaTwx2.v
    and LiaTwx2.v is where `Ltac lia ::=` is set. The copies were:
      (1) lib/Reusable/YGcallMxmn.v - body for body, proved convertible with PRH_Base's in both directions by
-         `exact H` in a scratch file (c-omx-alloc);
+         `exact H` in a scratch file (a Theorem Labs lane);
      (2) lib/Reusable/YGcallSnp.v  - `arodata_okP_x`, with a reflexivity check against PRH_Base's in
-         lib/Reusable/YGcallSnpRo.v (c-omx-alloc, 2026-10-29 12:33Z).
+         lib/Reusable/YGcallSnpRo.v (a Theorem Labs lane, 2026-10-29 12:33Z).
    Both agreed with PRH_Base's when they were written and NOTHING KEPT THEM AGREEING. A kit name with two homes is
    not allowed, so both copies are deleted in the same commit that adds this file, and PRH_Base re-exports these two
    names as abbreviations (the lib/Spec/PresetLiveBounds.v pattern: one term, so every consumer and every lemma

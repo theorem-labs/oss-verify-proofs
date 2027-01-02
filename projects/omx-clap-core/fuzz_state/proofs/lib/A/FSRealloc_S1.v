@@ -22,16 +22,21 @@
      where the two readings agree (appz, vm_lo / vm_T / vm_C); FINH re-establishes ARU at s1;
    - p's facts (PF) come from the chunk of p (YG0s chunk_facts) instead of cgif_rgb's free walk (YF1p.p_facts);
    - the leaf stops at Allocate's entry 0x31ef4 (one `jal` after the donor's 0x32990), and the glue (seg_pre_core) turns
-     it into seg_pre's post: alloc_pre (AllocG.v:69) from PAST_top, K1_fs, the frame and rin.
+     it into seg_pre's post: alloc_pre (AllocG.v:83) from PAST_top, K1_fs, the frame and rin.
    - word_of_bytes is fs's A/AFio.v lemma (copied; AFio is not a dependency).
 
-   The theorem: fs_seg_pre : TfibSyms B -> FS_seg_pre B Up, against a Theorem Labs lane's c5 seg_pre (RGtop.v @ 2bd8ae006ef): c5's
+   The theorem: fs_seg_pre : TfibSyms B -> FS_seg_pre B Up, against a Theorem Labs lane's c5 seg_pre (RGtop.v): c5's
    realloc_pre states the user-stack bound `ly_bot ly + RSTACK < spZ regs` (RSTACK := FS_RFRAME at fs; Allocate's alloc_pre
    asks `ly_bot ly < spZ regsA`, spZ regsA = spZ regs - FS_RFRAME), seg_pre hands over Allocate's trace premise
    [U tr S1], and its post carries the frame on the raw memory too (pa_leaf's raw conjunct, from the walk's write set).
    Every error / CHECK branch of the prefix is decided untaken by the symbolic walk (FSRealloc_S1_t.segA).  No Axiom,
    no Admitted. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; goals on numbers alone call lia without any fact first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -59,10 +64,12 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Set Printing Depth 100. Set Printing Width 200.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma wvb_self : forall md, with_vm_backing (m_vm_lazy md) (m_vm_materialized md) md = md.
 Proof. intros [fd [maps lazy mat] io fs proc lim tm]. reflexivity. Qed.
 Lemma same_io_wvb : forall md mat, same_io md (with_vm_backing (m_vm_lazy md) mat md).
@@ -79,8 +86,8 @@ Let rp : Z := sptr_addr B ly pp.
 Let sp0 : Z := bv_unsigned (getr regs 2).
 (* the allocator's reading of memory: fs's ARU reads the user-poisoned shadow bytes as 0 *)
 Local Notation memu := (FSupoison.unpoison Up mem).
-(* acall_pre (YG0d.v:225) with AR over the unpoisoned reading and every other fact over the machine's memory: what
-   realloc_pre (ReallocG.v:108) at FS_ARX gives; the same shape as acall_pre, so the donor's destruct patterns apply *)
+(* acall_pre (YG0d.v:234) with AR over the unpoisoned reading and every other fact over the machine's memory: what
+   realloc_pre (ReallocG.v:129) at FS_ARX gives; the same shape as acall_pre, so the donor's destruct patterns apply *)
 Hypothesis PRE : AR tfibsegs B ly S W memu md /\ aregime S /\
 YK0s.ret_ok (getr regs 1) /\
 spZ regs mod 16 = 0 /\ ly_stk_lo ly + ASTACK <= spZ regs /\ ly_bot ly < spZ regs /\ spZ regs <= ly_stk_hi ly /\
@@ -324,7 +331,8 @@ Ltac offw := first [ lia | apply off_img_high; unfold TFIB_IMG_END, kHighMemBeg 
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac lit_region :=
-reg_intro; split; [lia|]; split; [lia|]; split; [intros o Ho; lia|];
+reg_intro; split; [first [clear; lia | lia]|]; split; [first [clear; lia | lia]|]; split;
+[intros o Ho; first [clear - Ho; lia | lia]|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply vm_lo; [lia | unfold SHADOW_OFF; cbn; lia | apply cell_lit; vm_compute; reflexivity] | cbn; lia | cbn; lia] |]); apply Forall_nil.
 Lemma REG0_ok : Forall (region_ok tfibsegs E0 m0) FSRealloc_S1_u.REG0.
 Proof.
@@ -864,4 +872,3 @@ all: first [ exact TB | exact PRE | exact OKU | exact POU | exact HBLK | exact H
            | exact tfib_unwind_ok | exact HTSD | exact HBOT ].
 Qed.
 End b.
-

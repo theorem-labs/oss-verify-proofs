@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Does not rest on tex_word_specX. memnorm only as EXN_keepM / EXN_keepM_cur's step keep, which each run gives by
-   YAkMemnorm.memnorm_msteps over its own msteps (kit 4f18c75d4900). *)
+   YAkMemnorm.memnorm_msteps over its own msteps (kit). *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value's NUMBER SEGMENT, sub-pieces T and F of lib/B/Prog/ExvB_NumCut.v:
      T  CT (exv_pc 0xa70, B 0x83f9c) -> CX (exv_pc 0xa7c, B 0x83fa8)          exn_T : EXN_T B ARx SK E pos
@@ -165,7 +166,7 @@ Lemma I_a70 : exnft_ins 0xa70 0xff800513 (OpImm ALU_ADD 10 0 4088). Proof. exnft
 Lemma I_a74 : exnft_ins 0xa74 0xad0223 (Store SZ1 26 10 4). Proof. exnft_ins_tac. Qed.
 Lemma I_a78 : exnft_ins 0xa78 0xad0423 (Store SZ1 26 10 8). Proof. exnft_ins_tac. Qed.
 
-(* the same eight words in h-verbs-1's listing of record (slot = (exv_pc off - B_prog_base) / 4) *)
+(* the same eight words in a Theorem Labs lane's listing of record (slot = (exv_pc off - B_prog_base) / 4) *)
 Definition exnft_lst (off w : Z) : Prop := @plookup asym B_prog_tpi (exv_pc off - B_prog_base) = Some (@PW asym w).
 Lemma exnft_pins_listing :
   exnft_lst 0x9a8 0x6c503 /\ exnft_lst 0x9ac 0x38051063 /\ exnft_lst 0x9b0 0xa93 /\ exnft_lst 0x9b4 0x169b023 /\

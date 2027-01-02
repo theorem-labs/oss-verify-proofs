@@ -1,12 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Loop_kitQ.v, with its module paths and module names changed; 1116 of its 1156 lines of code are new or changed and 156 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: segment VALUE of parse_items' image-B walk, the CALL block (rebound to the kit's
    a Theorem Labs lane, prover PvCall2; the batch kit's rebind PItemsB.K1Value). Proves no function (kind: segment lemma).
      pv_call_holds : forall N, pv_aftv_spec B ARx SK d CTX0 CW N -> pv_call_spec B ARx SK d CTX0 CW N
    (PItems_value_pres.v), at prh_img_B / B_prog_listing / PI_prog_B / PL_prog_B.
    The block is one instruction, PI_O_PVAL `jal parse_value`, with its return site PI_O_AFTV. parse_value's text is
-   the batch kit's tparse_value_specX at S d (lib/A/PRH_FnParse.v ed236011cf99, the batch kit 240b06ed4fd4; Section hypothesis PV,
+   the batch kit's tparse_value_specX at S d (lib/A/PRH_FnParse.v ed236011cf99, the batch kit; Section hypothesis PV,
    the text's own): it takes the cursor set CW, prh_cw_entry, wild_room and the hull budget over its all-granted events
    at the call, and concludes YA0nH.SRr' pa_segs RZ_cf in the BUDGETED m-form window-float post fpostWFbm (wbudget CW 0)
    .. (fQmn mem Q), at wle'; Q is the text's tpvP_Q, read through tpvP_R_of and its fields. The specs take the journal at
@@ -50,6 +51,7 @@
    slots), 24 (the cursor), 20, 16, 8 (the cursor's words, a frame record), 56 (a pj_value node), 4 (the jal).
    WORD: 4096 (the smallest chain return address, YG00.v fpchain), 0 and -1 (the result). DERIVED: 2 ^ 47, 2 ^ 64,
    and the fuel / count / peak arithmetic (1, 2, 3, 224, 512 from the kit's bounds). *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From Stdlib Require Import FunctionalExtensionality.
@@ -365,10 +367,10 @@ Context {HL : Z}.
 Hypothesis LAWS : AR_laws_x SEGS B ARx HL.
 Variable d : nat.
 Variable CTX0 : list (list Z).
-(* the cursor set of the walk (the batch kit 240b06ed4fd4): parse_items' own CW, handed on to parse_value unchanged *)
+(* the cursor set of the walk (the batch kit): parse_items' own CW, handed on to parse_value unchanged *)
 Variable CW : list (list Z).
 (* the callee: the kit's record text of parse_value at depth S d (lib/A/PRH_FnParse.v ed236011cf99 tparse_value_specX,
-   the batch kit 240b06ed4fd4: CW, prh_cw_entry, wild_room, the budgeted post at wbudget CW 0), owner PValueB *)
+   the batch kit: CW, prh_cw_entry, wild_room, the budgeted post at wbudget CW 0), owner PValueB *)
 Hypothesis PV : (d < PjGrammar.MAXD)%nat -> forall (fy : YK11.FPState) (CTX' : list (list Z)),
   tparse_value_specX (fx := fy) (L := B_prog_listing) (PA := PA) B ARx SK (Nat.succ d) CTX' CTX0 CW.
 (* the harness-block shadow law, PItems_defs.v's one text (discharged at ARcf by YGcfHeadSh.v) *)
@@ -640,7 +642,7 @@ assert (Hlen0 : 0 < len) by lia.
 (* SRC-CEIL (the kit's PRH_Base.v src_rd): the ceiling bounds the text's own bytes, no `+ 8` *)
 assert (Htxc : text + len <= YM05.alloc_ceiling) by lia.
 (* the cursor's p word below alloc_ceiling, which prh_cur_entry's arm at F_parse_items asks at the call (pvc_cur_low),
-   from rd_pre's strict text ceiling (the batch kit's tip 03fcabb582d0 / c23331281d07, rd_pre's last conjunct) *)
+   from rd_pre's strict text ceiling (the batch kit's tip, rd_pre's last conjunct) *)
 assert (HTXS : text + len < YM05.alloc_ceiling)
   by (match goal with H : text + len < YM05.alloc_ceiling |- _ => exact H end).
 pose proof (pvc_cur_low text len pc ltac:(lia) HTXS) as HPCC.
@@ -665,7 +667,7 @@ assert (TS : text + len <= sl \/ sl + 56 <= text).
       by (apply (Permutation_in _ (Permutation_sym HBperm)); apply in_or_app; right; exact Hb).
     assert (Hne : (b, m0) <> (kids - cf_head, 56 * Z.of_nat cap + cf_head)) by (intros E; rewrite E in Hb; exact (Hknew Hb)).
     pose proof (sep_blocks_x SEGS B ARx LAWS lyc Sc Hpc Wc memc mdc _ _ _ _ HARc Hbc Hkab Hne) as Hdj.
-    unfold zdisjoint in Hdj. cbn [fst snd] in Hdj. rewrite Hkreq in Hdj. lia. }
+    unfold zdisjoint in Hdj. cbn [fst snd] in Hdj. rewrite Hkreq in Hdj. clear - Hncap Hh0 Hsl H1 H2 Hdj; lia. }
   assert (RO : (forall a, text <= a < text + len -> in_roP SEGS RLO RHI a) -> text + len <= sl \/ sl + 56 <= text).
   { intros Hro.
     destruct (Z_le_gt_dec (text + len) sl) as [Hl1|Hl1]; [left; exact Hl1|].
@@ -738,7 +740,8 @@ assert (RWq : rdword (aview SEGS (w_H Wc) (ms_mem ms)) q = Some pc) by (apply pv
 assert (RWq8 : rdword (aview SEGS (w_H Wc) (ms_mem ms)) (q + 8) = Some (text + len))
   by (apply pvc_rdword_of_val; [exact Mend | lia]).
 destruct (pvc_achain16 lyc (aview SEGS (w_H Wc) (ms_mem ms)) (spZ (ms_regs ms)) q pc (text + len) RWq RWq8
-  ltac:(lia) ltac:(lia) ltac:(lia)) as (ch1 & Hch1).
+  ltac:((clear - Htx4096 Hlen0; lia)) ltac:((clear - Hsq Hpcr Hsp0 HTXS; lia)) ltac:((clear - Hsq Ush; lia))) as (ch1 &
+  Hch1).
 rewrite <- Us0 in Hch1.
 (* ---- the two cursor words at the call state (prh_cur_entry), from the entry's: a word at or above the entry sp
    outside the cursor's cells is the entry view's; the saved ra / s0 slots hold the entry ra / s0 ---- *)
@@ -761,7 +764,8 @@ assert (XW : forall a w, (a = spZ regs0 - 8 \/ a = spZ regs0 - 16 \/
     rewrite E1 in Hw. injection Hw as <-. reflexivity.
   - rewrite (proj2 (Z.eqb_neq a (spZ regs0 - 8))) by lia. rewrite (proj2 (Z.eqb_neq a (spZ regs0 - 16))) by lia.
     rewrite <- Hw. apply rdword_ext. intros kk Hkk. symmetry. apply Hwin; [lia|].
-    intros (r0 & Hin & Hr). destruct Hin as [<- | [<- | [<- | []]]]; cbn [fst snd] in Hr; lia. }
+    intros (r0 & Hin & Hr). destruct Hin as [<- | [<- | [<- | []]]]; cbn [fst snd] in Hr;
+    (clear - Ha3 Hkk Hr Hvwin Ha1 Ha2; lia). }
 assert (Hqc : q = spZ regs0 \/ q = spZ regs0 + 8 \/ spZ regs0 + 16 <= q) by lia.
 (* a word at or above the entry sp - 16 that the callee's entry form names is the call view's word *)
 assert (WE : forall a w, spZ regs0 - 16 <= a -> prh_word_entry Wc (ms_mem ms) (ms_regs ms) a w ->
@@ -882,7 +886,8 @@ eapply (SRr'_bind SEGS YGcfRehidePost.RZ_cf).
         split; [split; [exact Hsl8 | intros x Hx; apply (apresent_writable SEGS); exact (proj1 (SLB x Hx))]|].
         split; [exact HZERO|].
         split; [left; exists kids, (56 * Z.of_nat cap); split; [exact Hkblk | lia]|].
-        split; [unfold amem_range; unfold in_app, kLowShadowBeg, ASAN_CEIL in Hkapp; lia|].
+        split; [unfold amem_range; unfold in_app, kLowShadowBeg, ASAN_CEIL in Hkapp;
+        (clear - Hncap C4 C5 Hh0 Hsp0 Hq47 Hkapp Hsl Hqc; lia)|].
         split; [intros x Hx; split; [exact (proj2 (SLB x Hx)) | rewrite Ush; lia]|].
         destruct (HSH lyc Sc Hpc Wc (ms_mem ms) _ (kids - cf_head) (56 * Z.of_nat cap + cf_head) HARc2 Hkab Hkhp)
           as (Hbs & _).
@@ -938,10 +943,10 @@ assert (KEEPB : forall bb, In bb (ablocks B lyc Sc) -> In bb (ablocks B ly2 S2))
 assert (LSUB : forall a kk, In (a, kk) Lamc -> In (a, kk) Lam2)
   by (intros a kk H; apply (Permutation_in _ (Permutation_sym HLp)); apply in_or_app; right; exact H).
 assert (NFPlo : forall x, x < YM05.alloc_ceiling -> ~ (sl <= x < sl + 56) -> ~ inFP (rd_fp q sl) x)
-  by (intros x Hx Hs; apply pvc_notfp; lia).
+  by (intros x Hx Hs; apply pvc_notfp; (clear - Hsq Hsp0 Hx Hs; lia)).
 assert (KW : forall a, spZ regs0 - 144 <= a < spZ regs0 ->
    aview SEGS (w_H W2) mem2 a = aview SEGS (w_H Wc) (ms_mem ms) a)
-  by (intros a Ha; apply HWIN; [lia | apply pvc_notfp; lia]).
+  by (intros a Ha; apply HWIN; [(clear - Hsq Hqs Ha; lia) | apply pvc_notfp; (clear - Hsq Ha Hncap Hsp0 Hsl Hkc; lia)]).
 assert (HND0 : NoDup (map fst (pi_sblk o kids keys cap ++ Di ++ Dk))).
 { apply NoDup_ListNoDup. apply (Permutation_NoDup (Permutation_map fst HD0)).
   apply (pvc_nodup_app_l _ _ (map fst Lam)). rewrite <- map_app.
@@ -951,7 +956,7 @@ assert (Hslapp : in_app sl 56).
 assert (Hqhi : kHighMemBeg <= q) by lia.
 (* ---- the node v: its bytes are kept (outside the callee's footprint: apart from the cursor and the kid array) ---- *)
 assert (VNF : forall x, v <= x < v + 56 -> ~ inFP (rd_fp q sl) x).
-{ intros x Hx. apply pvc_notfp; [lia | lia|]. intros Hs.
+{ intros x Hx. apply pvc_notfp; [(clear - Hqv Hx; lia) | (clear - Hqv Hx; lia)|]. intros Hs.
   apply (HAPART (kids, 56 * Z.of_nat cap) x Hkin); [unfold pj_holdsR; cbn [fst snd]; lia | exact Hx]. }
 destruct (pvc_v_place _ _ _ _ lyc Sc Hpc Wc (ms_mem ms) _ ly2 S2 Hp2 W2 mem2 md2 k1 WS1 Lamc peakc cntc failc ranc most
   own regs0 e v HJ1 HARc2 HLEDc KEEPB Hat Hvwin VNF) as (Hv4096' & Hvceil & SV).
@@ -974,7 +979,7 @@ destruct (CURM (wle' SEGS YGcfRehidePost.RZ_cf) regs0 e q v text len tb d lyc Sc
 { intros b m Hb Hcov. split; [exact (KEEPB _ Hb)|].
   apply (pvc_hp_kept lyc Sc Hpc Wc (ms_mem ms) ly2 S2 Hp2 W2 mem2 md2 Lamc peakc cntc failc ranc most own
     Lam2 peak2 cnt2 fail2 ran2 most own Dv b m HLEDc HLED2 HAR2 HLp HBn2 KEEPB Hb). destruct Hcov; lia. }
-{ intros a Ha. apply pvc_notfp; lia. }
+{ intros a Ha. apply pvc_notfp; (clear - Hsq Hsp0 HTXS Ha TS; lia). }
 { intros a Ha. apply pvc_shadow_notfp; [lia | exact Hqhi | exact Hslapp]. }
 { intros a Ha. apply pvc_shadow_notfp; [lia | exact Hqhi | exact Hslapp]. }
 { exact (pvc_rdfp_closed q sl ltac:(lia) ltac:(lia)). }
@@ -1002,7 +1007,7 @@ assert (APK : forall a kk x, In (a, kk) Lamc -> (a, kk) <> (kids, 56 * Z.of_nat 
   pose proof (pvc_lam_apart lyc Sc Hpc Wc (ms_mem ms) _ Lamc peakc cntc failc ranc most own a kk kids
     (56 * Z.of_nat cap) x HARc2 HLEDc Hb Hkblk Hne Hx) as Hap.
   eapply pvc_hb_same; [exact HJ1 | exact HARc2 | exact HLEDc | exact KEEPB | exact Hb | exact Hx |].
-  apply NFPlo; lia. }
+  apply NFPlo; (clear - Hx Hc Hncap Hsl Hap; lia). }
 assert (SKY : o = true -> forall x, keys <= x < keys + 8 * Z.of_nat cap ->
    pis_same SEGS (mrestrict (w_H Wc) (ms_mem ms)) (mrestrict (w_H W2) mem2) x).
 { intros Ho x Hx. apply (APK keys (8 * Z.of_nat cap) x (Hkyblk Ho)); [intros Hq0; injection Hq0 as E1 E2; lia | lia]. }
@@ -1131,7 +1136,8 @@ split.
   split; [eapply pvc_val_xfer; [intros kk Hk; apply KW; lia | exact S48]|].
   split; [eapply pvc_val_xfer; [intros kk Hk; apply KW; lia | exact S40]|].
   split; [|exact (conj Hret0 (conj He0 He16))].
-  intros a Ha Hn. rewrite (HWIN a ltac:(lia) (pvc_notfp2 q v sl a Hn ltac:(lia))). exact (Hwin a Ha Hn). }
+  intros a Ha Hn. rewrite (HWIN a ltac:((clear - Ha; lia)) (pvc_notfp2 q v sl a Hn
+  ltac:((clear - Hncap Hsp0 Hsl Hkc Ha; lia)))). exact (Hwin a Ha Hn). }
 split.
 { (* pi_regs *)
   split; [rewrite P9, Q9; exact R9|]. split; [rewrite P19, Q19; exact R19|]. split; [rewrite P18, Q18; exact R18|].
@@ -1290,7 +1296,8 @@ destruct res as [[t r]|].
       rewrite HGR, nth_repeat in Hn. discriminate Hn. }
     remember (Z.to_nat (fail - cnt) - calls tr0)%nat as j eqn:Hj.
     assert (IOK : PresetReqAt.okk (Z.to_nat (fail - cnt)) = ok0 ++ PresetReqAt.okk j).
-    { unfold PresetReqAt.okk. rewrite HGR. replace (Z.to_nat (fail - cnt)) with (calls tr0 + j)%nat by lia.
+    { unfold PresetReqAt.okk. rewrite HGR. replace (Z.to_nat (fail - cnt)) with (calls tr0 + j)%nat by
+    (clear - IK0 Hj; lia).
       rewrite repeat_app, <- app_assoc. reflexivity. }
     rewrite IOK in IR, IC.
     destruct (jr_value prh_jr_strtod (Nat.succ d) (rest_atR tb text pc) (PresetReqAt.okk j)) as [[rv tv] okv] eqn:IEV.
@@ -1316,37 +1323,38 @@ destruct res as [[t r]|].
     assert (IG : prh_granted okc cntc failc (calls tr)).
     { destruct (Nat.lt_ge_cases j (calls (prhPv_gtrace (Nat.succ d) (rest_atR tb text pc)))) as [Hjin|Hjout].
       - (* inside the value's window: the value's own clause *)
-        assert (EJ : Z.to_nat (failc - cntc) = j) by (rewrite IEfc, IEcc'; lia).
+        assert (EJ : Z.to_nat (failc - cntc) = j) by (rewrite IEfc, IEcc'; (clear - Hj; lia)).
         apply (HINJ2 osm ox oos (oi + length (PresetReqAt.rd_hevs tr0))%nat oH0 ohist1 IP1).
         + rewrite EJ. change ReaderRes.jr_strtod with prh_jr_strtod. rewrite IEV. exact IRv.
         + rewrite EJ. change ReaderRes.jr_strtod with prh_jr_strtod. rewrite IEV. exact ICv.
-        + rewrite IEfc, IEcc'. lia.
+        + rewrite IEfc, IEcc'. clear - IW IK0 IEcc' IEfc Hjin EJ; lia.
       - (* past the value's window: a contradiction *)
         exfalso.
         assert (IEtv : tv = prhPv_gtrace (Nat.succ d) (rest_atR tb text pc)).
         { assert (IU : ok_upto (PresetReqAt.okk j)
             (calls (snd (fst (jr_value prh_jr_strtod (Nat.succ d) (rest_atR tb text pc) []))))).
           { intros ii Hii. unfold PresetReqAt.okk.
-            rewrite app_nth1 by (rewrite repeat_length; unfold prhPv_gtrace in Hjout; lia). apply nth_repeat. }
+            rewrite app_nth1 by (rewrite repeat_length; unfold prhPv_gtrace in Hjout; (clear - Hjout Hii; lia)).
+            apply nth_repeat. }
           pose proof (proj1 (agrees_jr_value prh_jr_strtod (Nat.succ d) (rest_atR tb text pc) (PresetReqAt.okk j)) IU)
             as IA.
           rewrite IEV in IA. injection IA as _ IEt _. exact IEt. }
         assert (IWv : failc < cntc \/
           cntc + Z.of_nat (calls (prhPv_gtrace (Nat.succ d) (rest_atR tb text pc))) <= failc)
-          by (right; rewrite IEfc, IEcc'; lia).
+          by (right; rewrite IEfc, IEcc'; (clear - IW IK0 Hj Hjout; lia)).
         rewrite IEtv in IRv, ICv.
         destruct (HOUT2 osm ox oos (oi + length (PresetReqAt.rd_hevs tr0))%nat oH0 ohist1 IP1 IRv ICv IWv)
           as (_ & IEjv & _).
         assert (IEjv' : fst (jr_value prh_jr_strtod (Nat.succ d) (rest_atR tb text pc) []) = (None, tr)) by exact IEjv.
         assert (IEga : pvm_gafter f (Nat.succ d) o n cap (rev acc) nm (rest_atR tb text pc) = [])
           by (unfold pvm_gafter; rewrite IEjv'; reflexivity).
-        rewrite HGTI, IEga, app_nil_r, calls_app in IW. lia. }
+        rewrite HGTI, IEga, app_nil_r, calls_app in IW. clear - IW IK0 Hj Hjout; lia. }
     intros ii Hii Hn. rewrite calls_app in Hii.
     destruct (Nat.lt_ge_cases ii (calls tr0)) as [Hi0|Hi0].
     - rewrite app_nth1 in Hn by (rewrite HLEN; exact Hi0). rewrite HGR, nth_repeat in Hn. discriminate Hn.
     - rewrite app_nth2 in Hn by (rewrite HLEN; exact Hi0). rewrite HLEN in Hn.
-      rewrite (Hnth (ii - calls tr0)%nat ltac:(lia)) in Hn.
-      pose proof (IG (ii - calls tr0)%nat ltac:(lia) Hn) as IE. rewrite IEcc', IEfc in IE. lia. }
+      rewrite (Hnth (ii - calls tr0)%nat ltac:((clear - Hii Hi0; lia))) in Hn.
+      pose proof (IG (ii - calls tr0)%nat ltac:(lia) Hn) as IE. rewrite IEcc', IEfc in IE. clear - Hi0 IE; lia. }
   split; [exact HFOv|].
   intros ok1. rewrite <- app_assoc, (HFLV (okn ++ ok1)). unfold pi_jfv_k. cbv zeta.
   rewrite (HJVR ok1), (HFV ok1). reflexivity.

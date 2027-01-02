@@ -1,13 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the revision's launch (CONFIG_RSEQ-sized auxv, execfn, group id, launch premises)); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 26 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: memnorm twins of the core segments, written against core blob <sha> of each file, image A'
-   (#102 asan pin 1be0f53d, twin bff8519b; the core at commit b19e45bf552a):
+   (#102 asan pin 1be0f53d, twin bff8519b; the core):
    lib/A/AD26.v d3c4938c4380 (m1c_run :95, rd0_run :129), lib/A/AD25.v 9126f0c398a5 (rd_to_RW :240, cp_run :659),
-   lib/A/AD23.v 1528c0d85010 (mg_run :171), lib/A/AD2g.v 16018f44d51c (short_run :50, h1_run :59, ovr_run :68,
-   p_run :77), lib/A/AD2c.v
-   b7ad0272218e (pb_run :69, bq_run :78), lib/A/AD2d.v 22004a37378e (pe_run :242, pm_run :325), lib/A/AD2e.v
+   lib/A/AD23.v 1528c0d85010 (mg_run :171), lib/A/AD2g.v 16018f44d51c (short_run :51, h1_run :60, ovr_run :69,
+   p_run :78), lib/A/AD2c.v
+   b7ad0272218e (pb_run :70, bq_run :79), lib/A/AD2d.v 22004a37378e (pe_run :243, pm_run :326), lib/A/AD2e.v
    ea84e36fdb33 (pc_run :207, pl_run :218), lib/A/AD1r.v d33d8f723e32 (vp_run :333, br_run :342, l2_run :351).
-   Moved from image A (commit 5f6a2b85e1b9) to A': rd0_run's return pc main+0x54, 0x81100 -> 0x81194 (the
+   Moved from image A to A': rd0_run's return pc main+0x54, 0x81100 -> 0x81194 (the
    same move as AD26.v's; A' main is 0x81140), the only image numeral of this file.
    The original statements do not move; each twin <name>_mn is a NEW lemma.
    (The segments on the path from main to the driver loop head, port/mnloop-prefix-leaves.md §3 and §4.)
@@ -52,7 +54,7 @@ Variable P : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws tfibsegs P.
 Let HWXi : wx_segs_nowrap tfibsegs := Hwx_tfa.
 
-(* AD23.v:171 mg_run *)
+(* AD23.v:198 mg_run *)
 Lemma mg_run_mn : forall E (W : world tfibsegs) ms md buf cap,
 st_ok tfibsegs E S_G (restrict (w_H W) ms) -> gvals E buf cap -> cap < 2 ^ 26 -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st S_G S_MG E W (ms_mem ms) md W' c' /\
@@ -67,7 +69,7 @@ rewrite Z.div_small in Hc by (destruct G as (_ & _ & _ & _ & _ & Hc'); lia). dis
 { srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr. }
 Qed.
 
-(* AD26.v:129 rd0_run *)
+(* AD26.v:154 rd0_run *)
 Lemma rd0_run_mn : forall E2 (W : world tfibsegs) regs mem md,
 st_ok tfibsegs E2 (add_cond ss_m1r (mkAC Instr.BC_NE (SOff A_BUF 0) (SLit 0))) (restrict (w_H W) (mkst regs (Z_to_bv 64 0x81194) mem (seg_rom tfibsegs))) ->
 P mem ->
@@ -79,7 +81,7 @@ intros E2 W regs mem md HS HPM. pose proof HWXi as HWX.
 srr_run_to_with_inv tfibtbl_drv_ok PLAW HS HPM A_RD. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD25.v:656 cp_run *)
+(* AD25.v:700 cp_run *)
 Lemma cp_run_mn : forall E3 (W : world tfibsegs) regs mem md,
 st_ok tfibsegs E3 S_CHK' (restrict (w_H W) (mkst regs (Z_to_bv 64 A_CHK_END) mem (seg_rom tfibsegs))) ->
 P mem ->
@@ -90,7 +92,7 @@ intros E3 W regs mem md HS HPM. pose proof HWXi as HWX.
 srr_run_to_with_inv tfibtbl_lp_ok PLAW HS HPM A_icpt_memcpy. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2g.v:59 h1_run *)
+(* AD2g.v:75 h1_run *)
 Lemma h1_run_mn : forall E (W : world tfibsegs) ms md,
 st_ok tfibsegs E S_H6 (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st S_H6 S_H1 E W (ms_mem ms) md W' c' /\
@@ -99,7 +101,7 @@ Proof.
 intros E W ms md HS HPM. pose proof HWXi as HWX. srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2g.v:77 p_run *)
+(* AD2g.v:93 p_run *)
 Lemma p_run_mn : forall E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond S_H1 cond_OK) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st S_H6 S_P E W (ms_mem ms) md W' c' /\
@@ -108,7 +110,7 @@ Proof.
 intros E W ms md HS HPM. pose proof HWXi as HWX. srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2g.v:50 short_run (the header's short arm: tail_at_pinv_A carries memnorm to the exit leaf too) *)
+(* AD2g.v:66 short_run (the header's short arm: tail_at_pinv_A carries memnorm to the exit leaf too) *)
 Lemma short_run_mn : forall E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond S_HDR cond_SH) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st S_HDR S_SHORT E W (ms_mem ms) md W' c' /\
@@ -117,7 +119,7 @@ Proof.
 intros E W ms md HS HPM. pose proof HWXi as HWX. srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2g.v:68 ovr_run (the header's overrun arm) *)
+(* AD2g.v:84 ovr_run (the header's overrun arm) *)
 Lemma ovr_run_mn : forall E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond S_H1 cond_OV) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st S_H6 S_OVR E W (ms_mem ms) md W' c' /\
@@ -126,7 +128,7 @@ Proof.
 intros E W ms md HS HPM. pose proof HWXi as HWX. srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2c.v:69 pb_run *)
+(* AD2c.v:82 pb_run *)
 Lemma pb_run_mn : forall (c0 : bool) E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (if c0 then ssP0 else ssP1) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st (if c0 then ssP0 else ssP1) (if c0 then sB0 else sB1) E W (ms_mem ms) md W' c' /\
@@ -136,7 +138,7 @@ intros c0 E W ms md HS HPM. pose proof HWXi as HWX.
 destruct c0; srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM; mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2c.v:78 bq_run *)
+(* AD2c.v:91 bq_run *)
 Lemma bq_run_mn : forall (c0 : bool) E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond (if c0 then sB0 else sB1) (if c0 then cond_CL0 else cond_CL1)) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st (if c0 then sB0 else sB1) (if c0 then sQ0 else sQ1) E W (ms_mem ms) md W' c' /\
@@ -146,7 +148,7 @@ intros c0 E W ms md HS HPM. pose proof HWXi as HWX.
 destruct c0; srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM; mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2d.v:241 pe_run *)
+(* AD2d.v:260 pe_run *)
 Lemma pe_run_mn : forall (c0 : bool) k E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond (sQ c0 k) cond_PL0) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st (sQ c0 k) (if c0 then sPE0 else sPE1 k) E W (ms_mem ms) md W' c' /\
@@ -157,7 +159,7 @@ destruct c0; unfold sQ in *; [rewrite <- Q0 | rewrite <- (Q1 k)]; unfold sPE, sQ
 srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM; mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2d.v:324 pm_run *)
+(* AD2d.v:343 pm_run *)
 Lemma pm_run_mn : forall (c0 : bool) k E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond (sQ c0 k) cond_PL1) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st (sQ c0 k) (if c0 then sPM0 else sPM1 k) E W (ms_mem ms) md W' c' /\
@@ -168,7 +170,7 @@ destruct c0; unfold sQ in *; [rewrite <- Q0 | rewrite <- (Q1 k)]; unfold sPM, sQ
 srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM; mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2e.v:207 pc_run *)
+(* AD2e.v:229 pc_run *)
 Lemma pc_run_mn : forall (c0 : bool) k E (W : world tfibsegs) regs mem md,
 st_ok tfibsegs E (add_cond (if c0 then S_PMr0 else S_PMr1 k) (cPTR A_PBLK)) (restrict (w_H W) (mkst regs (Z_to_bv 64 RA_PM) mem (seg_rom tfibsegs))) ->
 P mem ->
@@ -180,7 +182,7 @@ intros c0 k E W regs mem md HS HPM. pose proof HWXi as HWX. pose proof S_PC_eq a
 destruct c0; [rewrite <- Q0 | rewrite <- (Q1 k)]; srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM; mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD2e.v:218 pl_run *)
+(* AD2e.v:240 pl_run *)
 Lemma pl_run_mn : forall (c0 : bool) k E (W : world tfibsegs) regs mem md,
 st_ok tfibsegs E (if c0 then S_PCr0 else S_PCr1 k) (restrict (w_H W) (mkst regs (Z_to_bv 64 A_PC_RET) mem (seg_rom tfibsegs))) ->
 P mem ->
@@ -192,7 +194,7 @@ intros c0 k E W regs mem md HS HPM. pose proof HWXi as HWX. pose proof S_PL_eq a
 destruct c0; [rewrite <- Q0 | rewrite <- (Q1 k)]; srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM; mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD1r.v:333 vp_run *)
+(* AD1r.v:345 vp_run *)
 Lemma vp_run_mn : forall E (W : world tfibsegs) regs mem md,
 st_ok tfibsegs E S_LR (restrict (w_H W) (mkst regs (Z_to_bv 64 RA_LLVMF) mem (seg_rom tfibsegs))) ->
 P mem ->
@@ -203,7 +205,7 @@ intros E W regs mem md HS HPM. pose proof HWXi as HWX. rewrite <- S_VP_eq.
 srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD1r.v:342 br_run *)
+(* AD1r.v:354 br_run *)
 Lemma br_run_mn : forall E (W : world tfibsegs) regs mem md,
 st_ok tfibsegs E S_VPr (restrict (w_H W) (mkst regs (Z_to_bv 64 RA_EMIT) mem (seg_rom tfibsegs))) ->
 P mem ->
@@ -214,7 +216,7 @@ intros E W regs mem md HS HPM. pose proof HWXi as HWX. rewrite <- S_BR_eq.
 srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD1r.v:351 l2_run *)
+(* AD1r.v:363 l2_run *)
 Lemma l2_run_mn : forall E (W : world tfibsegs) ms md,
 st_ok tfibsegs E (add_cond S_BR cond_BRt) (restrict (w_H W) ms) -> P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_st S_BR S_L2 E W (ms_mem ms) md W' c' /\
@@ -225,22 +227,24 @@ srr_run_with_inv tfibtbl_lp_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
 Section f.
-Variables (sp : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte).
-#[local] Notation EL := (YP08.E0 sp [a0; p] (in_envp inp) xw xd).
+(* the entry draw rnd is a Section variable after p, as in the core's AD25.v / AD26.v Section f (YP08.E0 takes the
+   draw's top, the run's kb_rseq flag and the execfn at 727298f3) *)
+Variables (sp : word) (inp : ProcInput) (xw : nat -> word) (xd : nat -> list byte) (a0 p : list byte) (rnd : EntryDraw).
+#[local] Notation EL := (YP08.E0 sp (ed_top rnd) (kb_rseq (in_kernel inp)) [a0; p] (in_envp inp) (in_execfn inp) xw xd).
 
-(* AD26.v:95 m1c_run *)
+(* AD26.v:120 m1c_run *)
 Lemma m1c_run_mn : forall (W : world tfibsegs) ms md,
 st_ok tfibsegs EL ss_m1 (restrict (w_H W) ms) -> P (ms_mem ms) ->
-SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_m1c sp inp xw xd a0 p W ms md W' c' /\
+SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_m1c sp inp xw xd a0 p rnd W ms md W' c' /\
   exists ms' md', c' = mkCfg ms' md' /\ P (ms_mem ms')).
 Proof.
 intros W ms md HS HPM. pose proof HWXi as HWX.
 srr_run_with_inv tfibtbl_drv_ok PLAW HS HPM. mn_ret HS HPM HF HFr.
 Qed.
 
-(* AD25.v:240 rd_to_RW *)
+(* AD25.v:268 rd_to_RW *)
 Lemma rd_to_RW_mn : forall E (W : world tfibsegs) ms md len cap,
-AD25.eagree sp inp xw xd a0 p E -> st_ok tfibsegs E S_RD (restrict (w_H W) ms) ->
+AD25.eagree sp inp xw xd a0 p rnd E -> st_ok tfibsegs E S_RD (restrict (w_H W) ms) ->
 bv_unsigned (ew E A_LEN) = len -> bv_unsigned (ew E A_CAP) = cap -> 0 <= len < cap -> cap <= 2 ^ 26 ->
 P (ms_mem ms) ->
 SRr tfibsegs W (mkCfg ms md) (fun W' c' => at_RW E W (Z.min (cap - len) 65536) (ms_mem ms) md W' c' /\

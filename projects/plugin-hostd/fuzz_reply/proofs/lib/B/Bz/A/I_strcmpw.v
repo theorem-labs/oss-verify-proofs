@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Ported from, release commit 1aeda8ab8602, projects/leptonica/fhmtgen_fuzzer/proofs/lib/K5/B10/:
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Ported from, release, projects/leptonica/fhmtgen_fuzzer/proofs/lib/K5/B10/:
      I_strcmpw2.v    sha256 a734f85b4ca5  (shadow scans, slow-path calls, the two range checks)
      I_strcmpw.v     sha256 47bad47bee2a  (runtime cells and their transport lemmas)
      I_strcmp_spec.v sha256 dc1d443700b9  (cmpx, sc_pre)
@@ -14,7 +16,7 @@
    The two range checks start where this release's statements put them, after the flag and wrap tests that the
    caller walks (0x42b6c and 0x42bbc), and their results keep every register the code leaves alone.  The stack
    bound is kHighShadowEnd < lo, which is all this tree's rip_stmt and try_init_spec ask for. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

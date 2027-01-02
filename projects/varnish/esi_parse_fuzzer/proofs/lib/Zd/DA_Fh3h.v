@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the write steps take the channel-reader premise (m_channel_reader) the model's new write arms read and carry it through page materialisation (sbm_reader). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -65,9 +68,9 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac Stdlib.micromega.Lia.lia ::= first [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid; Stdlib.omega.PreOmega.Z.euclidean_division_equations_cleanup; xlia Stdlib.micromega.Lia.zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_prune; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.V_Kit.vk_lia_prune; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
+Local Ltac Stdlib.micromega.Lia.lia ::= first [ OSSVerify.Common.Lib.LiaTwx2.zify_prune; OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid; Stdlib.omega.PreOmega.Z.euclidean_division_equations_cleanup; xlia Stdlib.micromega.Lia.zchecker | OSSVerify.Common.Lib.LiaTwx2.zify_prune; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.V_Kit.vk_lia_prune; Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker | Stdlib.micromega.Zify.zify; xlia Stdlib.micromega.Lia.zchecker ].
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -86,9 +89,9 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.ATac.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_mlia.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.ATac.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_mlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stepobi.
@@ -98,7 +101,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.azstep ::= OS
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -115,7 +118,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 
 Definition IOCTL_ECALL : Z := 0x9e2e4.
@@ -134,7 +137,7 @@ Definition file_cells5 (f : mfile) : list cell :=
   C1 (Z_to_bv 8 5) :: C1 (Z_to_bv 8 0) :: C1 (Z_to_bv 8 0) :: C1 (Z_to_bv 8 0) :: tl (file_cells f).
 
 Lemma file_cells5_wf : forall f, cells_wf (file_cells5 f).
-Proof. intros f. cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit. Qed.
+Proof. intros f. cbn. OSSVerify.Common.Lib.AndN.rsplit. Qed.
 Lemma file_cells5_bytes : forall f, mf_flags f = 5 -> cells_bytes (file_cells5 f) = cells_bytes (file_cells f).
 Proof. intros f FL. unfold file_cells5, file_cells. rewrite FL. cbn [tl cells_bytes cbytes]. rewrite <- (le4_lit 5) by lia. reflexivity. Qed.
 Lemma file_at5 : forall m Fa f, mf_flags f = 5 -> file_at m Fa f -> rw_cells rsegs m Fa (file_cells5 f).
@@ -142,7 +145,7 @@ Proof. intros m Fa f FL H. exact (rw_cells_recast rsegs m Fa _ _ H (file_cells5_
 Lemma file_at5_inv : forall m Fa f, mf_flags f = 5 -> rw_cells rsegs m Fa (file_cells5 f) -> file_at m Fa f.
 Proof.
   intros m Fa f FL H. refine (rw_cells_recast rsegs m Fa _ _ H _ (eq_sym (file_cells5_bytes f FL))).
-  cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit.
+  cbn. OSSVerify.Common.Lib.AndN.rsplit.
 Qed.
 
 (* [comment removed for export] *)
@@ -262,7 +265,7 @@ Section Leaf.
   Lemma stdout_write_ok : stdout_write_stmt.
   Proof.
     unfold stdout_write_stmt. intros until K. cbv zeta.
-    intros AINV MI A0 A1 A2 FILE FDf FLf BUF BSZ FDL WB WP PB PS LPOS PLE LS S0 S1 SEP SEPF [g CAN] GOT ST LO CEIL SPHI HK HKONT.
+    intros AINV MI A0 A1 A2 FILE FDf FLf BUF BSZ FDL RDR WB WP PB PS LPOS PLE LS S0 S1 SEP SEPF [g CAN] GOT ST LO CEIL SPHI HK HKONT.
     unfold STDOUT_WRITE_STACK in *. subst a0 a1 a2.
     pose proof (zr_word sp) as SPR; unfold inr64 in SPR. assert (CEILv : 0x7fff7f800000 <= lo) by (pose proof alloc_ceiling_val; lia).
     pose proof CAN as CAN'. unfold SSP_GUARD in CAN'. pose proof GOT as GOT'. unfold SSP_GOT, SSP_GUARD in GOT'.
@@ -313,6 +316,7 @@ Section Leaf.
       | unfold STDOUT_F; lia | unfold STDOUT_F, SSP_GUARD; lia
       | exact IMGC
       | cbn [mf_fd mf_set_write_lbf]; rewrite FDf, FDS2, FDS1; exact FDL
+      | rewrite (sbm_reader _ _ SBM0), (sbm_reader _ _ SBM); exact RDR   (* 08b1429: channel-reader-premise *)
       | cbn [mf_wbase mf_buf mf_set_write_lbf]; rewrite BUF; exact WB
       | cbn [mf_wpos mf_set_write_lbf]; exact WP
       | cbn [mf_buf mf_set_write_lbf]; rewrite BUF; reflexivity
@@ -329,7 +333,7 @@ Section Leaf.
       | eexists; eassumption | eassumption
       | rewrite unsigned_lit by lia; exact ST1 | unfold STDIO_WRITE_STACK; rewrite unsigned_lit by lia; lia | exact CEIL | rewrite unsigned_lit by lia; lia | exact HK | ].
     (* [comment removed for export] *)
-    (intros m3 md3 AINV3; (first [ intro dR_5; dand3 dR_5 as FS3 FDS3 HH3 | intros (FS3 & FDS3 & HH3) ]); intros FILE3 ms' PO).
+    (intros m3 md3 AINV3; (first [ intro dR_5; dand4 dR_5 as FS3 FDS3 HH3 RDR3 | intros (FS3 & FDS3 & HH3 & RDR3) ]); intros FILE3 ms' PO).
     (first [ dex14 PO as y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13; dand5 PO as -> MU3 WM3 MI3 ST3 | dand19 PO as y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 -> MU3 WM3 MI3 ST3 | destruct PO as (y0 & y1 & y2 & y3 & y4 & y5 & y6 & y7 & y8 & y9 & y10 & y11 & y12 & y13 & -> & MU3 & WM3 & MI3 & ST3) ]).
     unfold STDIO_WRITE_STACK, STDOUT_F in MU3. rewrite unsigned_lit in MU3 by lia. rewrite unsigned_lit in ST3 by lia.
     transport_after_call rsegs (aview A m2) (aview A m3) MU3 WM3. clear MU3 WM3.
@@ -346,7 +350,8 @@ Section Leaf.
     pose proof (as_minv LPA A m4 md4 AINV4) as [_ HH4].
     (first [ pose proof ((sbm_io _ md4 SBM1)) as dR_4; dand3 dR_4 as FS4 FDS4 _ | pose proof (sbm_io _ md4 SBM1) as (FS4 & FDS4 & _) ]).
     eapply (HKONT m4 md4 AINV4).
-    { split; [| split; [| exact HH4]]. rewrite FS4, FS3, FS2, FS1; reflexivity. rewrite FDS4, FDS3, FDS2, FDS1; reflexivity. }
+    { split; [| split; [| split; [exact HH4 |]]]. rewrite FS4, FS3, FS2, FS1; reflexivity. rewrite FDS4, FDS3, FDS2, FDS1; reflexivity.
+      rewrite (sbm_reader _ _ SBM1), RDR3, (sbm_reader _ _ SBM0), (sbm_reader _ _ SBM); reflexivity.   (* 08b1429: channel-reader-premise *) }
     { cbn [mf_buf mf_bufsize mf_set_write_lbf] in FILE3. rewrite BUF, BSZ in FILE3. exact FILE3. }
     repeat (lazymatch goal with |- ex _ => eexists end). split; [reflexivity|].
     split. { exact MU. }
@@ -360,7 +365,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac OSSVerify.Proofs.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -383,9 +388,9 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.transport_after
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.addr_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_addr_eq_tac.
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.TacDiet2.diet_word_eq_tac.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_zmlia.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.RL.sec := Ltac2.Init.true.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.ATac.mlia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietLia2.diet_mlia.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.ZBridge.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_zmlia.
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietLia2.RL.sec := Ltac2.Init.true.
+Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.ATac.mlia ::= OSSVerify.Common.Lib.DietLia2.diet_mlia.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Stepobi.
@@ -395,7 +400,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Zd.DA_Tac.azstep ::= OS
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -412,7 +417,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.mem_after_stor
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Lemma sx32_neg : forall z, -2^31 <= z < 0 -> sx32 (Z_to_bv 64 z) = Z_to_bv 64 (18446744073709551616 + z).
@@ -686,7 +691,7 @@ Section LeafB.
   Lemma fwritex_flush_ok : fwritex_flush_stmt.
   Proof.
     unfold fwritex_flush_stmt. intros until K. cbv zeta.
-    intros AINV MI A0 A1 A2 FILE FDR WRH WB WP WE B0 B1 B2 NOFIT PLE L26 FAlo FAhi IMGC FDL PB PS S0 S1 SEPB SEPS [g CAN] GOT ST LO CEIL SPHI HK HKONT.
+    intros AINV MI A0 A1 A2 FILE FDR WRH WB WP WE B0 B1 B2 NOFIT PLE L26 FAlo FAhi IMGC FDL RDR PB PS S0 S1 SEPB SEPS [g CAN] GOT ST LO CEIL SPHI HK HKONT.
     unfold FWRITEX_STACK in *. subst a0 a1 a2.
     pose proof (zr_word sp) as SPR; unfold inr64 in SPR. assert (CEILv : 0x7fff7f800000 <= lo) by (pose proof alloc_ceiling_val; lia).
     assert (FAhi' : Fa + 152 <= 0x60a000) by (unfold SSP_GUARD in FAhi; lia).
@@ -710,17 +715,19 @@ Section LeafB.
               Fa f pend s sa (mf_buf f + Z.of_nat (length pend)) lo K AINV1 MI1 eq_refl eq_refl eq_refl);
       [ eassumption | exact FDR | exact FAlo | exact FAhi | exact IMGC
       | rewrite FDS1; exact FDL
+      | rewrite (sbm_reader _ _ SBM); exact RDR   (* 08b1429: channel-reader-premise *)
       | exact WB | exact WP | reflexivity
       | eassumption | eassumption
       | exact L26 | lia | lia | lia | lia | exact PLE | lia | lia
       | unfold STDIO_WRITE_STACK; lia | unfold STDIO_WRITE_STACK; lia
       | eexists; eassumption | eassumption
       | exact ST1 | unfold STDIO_WRITE_STACK; lia | exact CEIL | rewrite ?unsigned_lit by lia; lia | exact HK | ].
-    (intros m2 md2 AINV2; (first [ intro dR_8; dand3 dR_8 as FS2 FDS2 HH2 | intros (FS2 & FDS2 & HH2) ]); intros FILE2 ms' PO).
+    (intros m2 md2 AINV2; (first [ intro dR_8; dand4 dR_8 as FS2 FDS2 HH2 RDR2 | intros (FS2 & FDS2 & HH2 & RDR2) ]); intros FILE2 ms' PO).
     (first [ dex14 PO as y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13; dand5 PO as -> MU2 WM2 MI2 ST2 | dand19 PO as y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 -> MU2 WM2 MI2 ST2 | destruct PO as (y0 & y1 & y2 & y3 & y4 & y5 & y6 & y7 & y8 & y9 & y10 & y11 & y12 & y13 & -> & MU2 & WM2 & MI2 & ST2) ]).
     unfold STDIO_WRITE_STACK in MU2.
     eapply (HKONT m2 md2 AINV2).
-    { split; [| split; [| exact HH2]]. rewrite FS2, FS1; reflexivity. rewrite FDS2, FDS1; reflexivity. }
+    { split; [| split; [| split; [exact HH2 |]]]. rewrite FS2, FS1; reflexivity. rewrite FDS2, FDS1; reflexivity.
+      rewrite RDR2, (sbm_reader _ _ SBM); reflexivity.   (* 08b1429: channel-reader-premise *) }
     { exact FILE2. }
     hot_eexists_all. split; [reflexivity|].
     split. { eapply munch_trans; [exact MU|]. eapply munch_weaken; [| exact MU2]. unfold sub_fp; cbn [outside]; intros; lia. }
@@ -852,7 +859,7 @@ Section LeafD.
   Lemma fwritex_nl_ok : fwritex_nl_stmt.
   Proof.
     unfold fwritex_nl_stmt. intros until K. cbv zeta.
-    intros AINV MI A0 A1 A2 FILE FDf FLf BUF BSZ WRH LBF WB WP WE FIT FDL BJ PEND PS S0 S1 SL SEPF MC [g CAN] GOT ST LO CEIL SPHI HK HKONT.
+    intros AINV MI A0 A1 A2 FILE FDf FLf BUF BSZ WRH LBF WB WP WE FIT FDL RDR BJ PEND PS S0 S1 SL SEPF MC [g CAN] GOT ST LO CEIL SPHI HK HKONT.
     unfold FWRITEX_STACK in *. subst a0 a1 a2.
     pose proof (zr_word sp) as SPR; unfold inr64 in SPR. assert (CEILv : 0x7fff7f800000 <= lo) by (pose proof alloc_ceiling_val; lia).
     pose proof CAN as CAN'. unfold SSP_GUARD in CAN'. pose proof GOT as GOT'. unfold SSP_GOT, SSP_GUARD in GOT'.
@@ -887,6 +894,7 @@ Section LeafD.
               f pend [Z_to_bv 8 10] sa lo K AINV1 MI1 eq_refl eq_refl eq_refl);
       [ exact FILE' | exact FDf | exact FLf | exact BUF | exact BSZ
       | rewrite FDS1; exact FDL
+      | rewrite (sbm_reader _ _ SBM); exact RDR   (* 08b1429: channel-reader-premise *)
       | exact WB | exact WP
       | (* [comment removed for export] *) eapply bytes_at_ext; [| exact PEND]; pose proof (rw_cells_bytes_at _ _ _ _ BJ') as BB; cbn [cells_bytes cbytes] in BB; rewrite app_nil_r in BB;
           rewrite <- (firstn_skipn (length pend) bj) in BB; apply bytes_at_app in BB; destruct BB as [BB _]; exact BB
@@ -896,7 +904,7 @@ Section LeafD.
       | unfold STDOUT_F; cbn [length]; lia
       | eexists; eassumption | eassumption
       | rewrite unsigned_lit by lia; exact ST1 | unfold STDOUT_WRITE_STACK; rewrite unsigned_lit by lia; lia | exact CEIL | rewrite ?unsigned_lit by lia; lia | exact HK | ].
-    (intros m2 md2 AINV2; (first [ intro dR_9; dand3 dR_9 as FS2 FDS2 HH2 | intros (FS2 & FDS2 & HH2) ]); intros FILE2 ms' PO).
+    (intros m2 md2 AINV2; (first [ intro dR_9; dand4 dR_9 as FS2 FDS2 HH2 RDR2 | intros (FS2 & FDS2 & HH2 & RDR2) ]); intros FILE2 ms' PO).
     (first [ dex14 PO as y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13; dand5 PO as -> MU2 WM2 MI2 ST2 | dand19 PO as y0 y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 -> MU2 WM2 MI2 ST2 | destruct PO as (y0 & y1 & y2 & y3 & y4 & y5 & y6 & y7 & y8 & y9 & y10 & y11 & y12 & y13 & -> & MU2 & WM2 & MI2 & ST2) ]).
     unfold STDOUT_WRITE_STACK, STDOUT_F in MU2. rewrite unsigned_lit in MU2 by lia. rewrite unsigned_lit in ST2 by lia.
     transport_after_call rsegs (aview A m1) (aview A m2) MU2 WM2. clear MU2 WM2.
@@ -918,7 +926,8 @@ Section LeafD.
     pose proof (as_minv LPA A m3 md3 AINV3) as [_ HH3].
     (first [ pose proof ((sbm_io _ md3 SBM0)) as dR_7; dand3 dR_7 as FS3 FDS3 _ | pose proof (sbm_io _ md3 SBM0) as (FS3 & FDS3 & _) ]).
     eapply (HKONT m3 md3 AINV3).
-    { split; [| split; [| exact HH3]]. rewrite FS3, FS2, FS1; reflexivity. rewrite FDS3, FDS2, FDS1; reflexivity. }
+    { split; [| split; [| split; [exact HH3 |]]]. rewrite FS3, FS2, FS1; reflexivity. rewrite FDS3, FDS2, FDS1; reflexivity.
+      rewrite (sbm_reader _ _ SBM0), RDR2, (sbm_reader _ _ SBM); reflexivity.   (* 08b1429: channel-reader-premise *) }
     { eassumption. }
     { eexists; exact BJ3. }
     hot_eexists_all. split; [reflexivity|].

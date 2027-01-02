@@ -1,0 +1,150 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import InitMem Z_kit Zg_sto_model.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_kit Z_tr_kit Z_ukit Z_fw_model Zg_fw_model
+     Z_readbuf Zg_adler32_iface Zg_readbuf Zg_defl_iface Zg_sto_kit Zg_sto_head Zg_sto_emit Zg_sto_copy.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk SendModel FillWinModel ZChkAdl AdlerModel
+     RefDeflFast1 RefDeflFastM RefDeflStored1 RefDeflStored2 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflStored8.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+(* kr_t_Zg_sto_rdo: the encoded 1.3.1 proofs, dropped with them *)
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Definition rdo_strm (s : deflate_state) (l : list Z) (n : Z) : cstrm :=
+  let st := rbo_strm s l n in cset_total_out (cset_avail_out st (cs_avail_out st - n)) (wrap64 (cs_total_out st + n)).
+
+
+
+
+
+
+
+Lemma st_rdo_rdo : forall s n, 0 < n <= cs_avail_in (ds_strm s) -> ds_wrap s <> 2 ->
+  st_rdo s n = set_strm s (rdo_strm s (arr_slice (cs_input (ds_strm s)) (cs_next_in (ds_strm s)) n) n).
+Proof.
+  intros s n Hn W2. unfold st_rdo.
+  replace (negb (n =? 0)) with true by (symmetry; apply Bool.negb_true_iff; apply Z.eqb_neq; lia).
+  rewrite (read_buf_eqo s n n) by (first [unfold rb_len; destruct (Z.ltb_spec n (cs_avail_in (ds_strm s))); lia | lia | exact W2]).
+  unfold rdo_strm. destruct s; reflexivity.
+Qed.
+
+Ltac kill_br K := exfalso; first [lia
+  | (rewrite ?unsigned_lit in K by lia; lia)
+  | (rewrite ?Z.mod_small in K by lia; rewrite ?unsigned_lit in K by lia; lia)
+  | (let T := type of K in idtac "DBGK" T; fail 2)].
+
+Section RDO.
+Variables (L : dlay) (flush ai0 : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : sto_ctx L inp rest0 lo r me.
+Hypothesis HADL : adler32_stmt.
+
+Definition KLATCH (Q : machine_state -> Prop) (last : Z) (X6 : deflate_state) : Prop :=
+  forall (y1 y5 y6 y7 y9 y10 y11 y12 y13 y14 y15 y16 y17 y18 y20 y28 y29 y30 y31 : word) (m' : mem),
+    STOINV L flush rest0 lo r me X6 m' ->
+    evt usegs Q (MS (stoR L flush ai0 last r y1 y5 y6 y7 y9 y10 y11 y12 y13 y14 y15 y16 y17 y18 y20 y28 y29 y30 y31)
+                    F (wz Z_STO_LATCH) fc None m' (seg_rom usegs)).
+
+Variables (Q : machine_state -> Prop) (last : Z) (X5 : deflate_state) (n : Z).
+Hypothesis TIE : din_tie inp X5.
+Hypothesis HV5 : so_inv X5.
+Hypothesis WRAP : ds_wrap X5 <> 2.
+Hypothesis RWR : 0 <= ds_wrap X5 <= 2.
+Hypothesis RAD : 1 <= ds_wrap X5 -> 0 <= cs_adler (ds_strm X5) < 2^64.
+Hypothesis RAI : 0 <= cs_avail_in (ds_strm X5) < 2^31.
+Hypothesis RAO : 0 <= cs_avail_out (ds_strm X5) < 2^31.
+Hypothesis RNI : 0 <= cs_next_in (ds_strm X5).
+Hypothesis RINL : cs_next_in (ds_strm X5) + cs_avail_in (ds_strm X5) <= zlength inp.
+Hypothesis RTI : 0 <= cs_total_in (ds_strm X5) < 2^64.
+Hypothesis RN : n = 0 \/ (0 < n <= cs_avail_in (ds_strm X5) /\ n <= cs_avail_out (ds_strm X5)).
+Hypothesis RM6 : Box (length (cs_out_rev (ds_strm (st_rdo X5 n))) <= length rest0)%nat.
+Hypothesis KL : KLATCH Q last (st_rdo X5 n).
+
+Lemma sto_rdo : KRDO L flush ai0 rest0 lo r F fc me Q last X5 n.
+Proof using KL RM6 RN RTI RINL RNI RAO RAI RAD RWR WRAP TIE HADL CTX inp.
+  unfold KRDO. intros until m'. intros INV. pose proof KL as KL'. unfold KLATCH in KL'. unfold Z_STO_RDO, stoR.
+  assert (RNz : 0 <= n < 2^31) by lia.
+  zstep. br_cases K.
+  { assert (En : n = 0) by lia. rewrite En, st_rdo_0 in KL'. unfold stoR in KL'. eapply KL'. exact INV. }
+  assert (RN' : 0 < n <= cs_avail_in (ds_strm X5) /\ n <= cs_avail_out (ds_strm X5)) by lia. clear RN.
+  pose proof INV as (DR & DOUT & RM & FR & STK & MU & WM & MI). pose proof FR as RW0. unfold sto_frame in FR.
+  pose proof (tc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_STORED_STACK in LOsp.
+  pose proof (tc_sp16 _ _ _ _ _ _ CTX) as SP16.
+  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
+  pose proof DR as DR0. destruct DR as [ZS ST]. pose proof (st_lay _ _ _ _ ST) as LAY. lay_open LAY.
+  pose proof (tc_bel _ _ _ _ _ _ CTX) as BEL. pose proof BEL as BEL'. below_open BEL'.
+  pose proof (tc_io _ _ _ _ _ _ CTX) as IO. pose proof IO as IO'. io_open IO'.
+  destruct (lo_S L LAY) as (_ & LSm & _). assert (AL : Z.land (dl_S L) 7 = 0) by (change 7 with (Z.ones 3); rewrite Z.land_ones by lia; change (2^3) with 8; lia).
+  pose proof (sto_din _ _ _ _ _ _ CTX m' MU) as DIN.
+  pose proof ST as ST0. pose proof ZS as ZS0.
+  open_DST ST. open_A GA. open_zs ZS.
+  zstep. zstep. br_cases K1.
+  1:{ exfalso; lia. }
+  zstep. zstep. br_cases K2.
+  1:{ exfalso; exact (K2 AL). }
+  zstep. zstep.
+  assert (ESP : bv_unsigned (wz (bv_unsigned (r_sp r) + -112)) = bv_unsigned (r_sp r) + -112) by (apply unsigned_lit; lia).
+  unfold sto_W, slow_W in MU.
+  lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) =>
+    pose proof (munch_refl [(lo, bv_unsigned (wz (bv_unsigned (r_sp r) + -112))); (dl_S L, dl_S L + 112); (dl_NO L, dl_NO L + Z.of_nat (length rest0))] mc) as MUf;
+    pose proof (wmono_refl usegs mc) as WMf end.
+  assert (KLn : (length (cs_out_rev (ds_strm X5)) + Z.to_nat n <= length rest0)%nat).
+  { pose proof (unbox _ RM6) as R6. rewrite (st_rdo_eq X5 n) in R6 by lia. unfold st_rbfin, rb_mid in R6.
+    destruct (ds_wrap X5 =? 1); [|destruct (ds_wrap X5 =? 2)]; dsred in R6; rewrite cs_emit_out_len, arr_slice_length' in R6; dsred in R6; lia. }
+  zstep.
+  call (read_buf_out_spec HADL L X5 inp rest0 lo n (dl_NO L + Z.of_nat (length (cs_out_rev (ds_strm X5))))).
+  all: try first [assumption | reflexivity | lia | (unfold Z_READBUF_STACK in *; lia) | eassumption].
+  all: try (rewrite ESP; assumption).
+  all: try (rewrite ESP; lia).
+  all: try (rewrite ESP; unfold dlay_below; repeat split; lia).
+  all: try (rewrite ESP; rewrite Z.add_mod by lia; rewrite SP16; reflexivity).
+  all: try (pose proof (unbox _ RM6) as R6; rewrite (st_rdo_eq X5 n) in R6 by lia; unfold st_rbfin, rb_mid in R6;
+    destruct (ds_wrap X5 =? 1); [|destruct (ds_wrap X5 =? 2)]; dsred in R6; rewrite cs_emit_out_len, arr_slice_length' in R6; dsred in R6; lia).
+  rewrite ESP in *.
+  replace (rb_len X5 n) with n in * by (unfold rb_len; destruct (Z.ltb_spec n (cs_avail_in (ds_strm X5))); lia).
+  replace (n =? 0) with false in * by (symmetry; apply Z.eqb_neq; lia).
+  cbv zeta in *.
+  destruct PC0 as (p1 & p2 & p3 & resv & ZS2). unfold rbo_zs in ZS2.
+  try clear GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS.
+  pose proof PC1 as ST1. open_DST ST1.
+  lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mc _) =>
+    pose proof (munch_refl [(dl_S L, dl_S L + 112)] mc) as MUs;
+    pose proof (wmono_refl usegs mc) as WMs end.
+  zstep. zstep. br_cases K3.
+  1:{ exfalso; lia. }
+  zstep. zstep. br_cases K4.
+  1:{ exfalso; exact (K4 AL). }
+  zstep. zstep. zstep. zstep. zstep. br_cases K5.
+  1:{ kill_br K5. }
+  zstep. br_cases K6.
+  1:{ kill_br K6. }
+  zstep. br_cases K7.
+  1:{ kill_br K7. }
+  zstep. zstep. zstep. zstep. zs. zs. zs. zstep.
+  tr_groups MUs WMs.
+  rewrite (st_rdo_rdo X5 n) in KL' by lia.
+  unfold stoR in KL'. eapply KL'.
+  assert (Ll : length (arr_slice (cs_input (ds_strm X5)) (cs_next_in (ds_strm X5)) n) = Z.to_nat n) by apply arr_slice_length'.
+  split; [split|].
+  - eexists _, _, _, _. unfold zs_call_cells, zs_priv_cells. cbn [app]. unfold rdo_strm, rbo_strm, rbn_adler in *.
+    destruct (ds_wrap X5 =? 1); dsred; unfold cs_emit; dsred; rewrite ?rev_append_rev, ?length_app, ?length_rev, ?Ll;
+    first [close_cells ZS2 | (let T := type of ZS2 in idtac "DBGZS" T; match goal with |- ?G => idtac "DBGG" G end; fail 1)].
+    all: try (rewrite ?wrap64_mod; first [cell_eq | (f_equal; lia)]).
+    all: try (rewrite ?unsigned_lit by lia; rewrite (Z_dkit.bv_swrap32_id (cs_avail_out (ds_strm X5) - n)) by lia; reflexivity).
+  - constructor; [exact GA0| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+                 | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY0].
+  - split; [unfold dout in *; unfold rdo_strm, rbo_strm; destruct (ds_wrap X5 =? 1);
+      (apply (u8arr_transport usegs _ _ _ _ _ POST MUs WMs); cbn [disjoint_from];
+       rewrite ?outv_length by (rewrite ?cs_emit_out_len, ?Ll; lia); first [lia | slia | (let T := match goal with |- ?G => G end in idtac "DBGD" T; fail 1)])|].
+    split; [rewrite <- (st_rdo_rdo X5 n) by lia; exact RM6|].
+    split; [first [exact FR | (unfold sto_frame; exact FR)]|]. split; [assumption|]. split; [unfold sto_W, slow_W; first [exact MU | assumption]|]. split; [first [exact WM | assumption]| assumption].
+Qed.
+End RDO.

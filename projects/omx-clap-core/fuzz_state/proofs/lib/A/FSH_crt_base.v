@@ -14,12 +14,12 @@
    regions, in the order YI0n.st_ok_add_region' / FSW_frame.fsw_readd_frame_regions put them); crt_spec_of_base checks
    that crt_base / crt_post state exactly check_round_trip_spec.
 
-   Port-from: cgif origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
+   Port-from: cgif a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACj6.v:42-90 (flcx, fl_base, fl_E, fl_post,
    fl_from) and lib/A/ACid.v:57-118 (fl_baseX, fl_EX, fl_postX, fl_fromX0): the shape only; the content is crt's
-   (FSH_Fn_crt.v) and the env layout is a Theorem Labs lane's crcs_extra (a working branch c4bfd3bc057,
-   lib/A/FSH_check_reject_clean_starved.v:210-218). A new file: no licence lines (internal).
+   (FSH_Fn_crt.v) and the env layout is a Theorem Labs lane's crcs_extra (a working branch,
+   lib/A/FSH_check_reject_clean_starved.v:211-219). A new file: no licence lines (internal).
    rule 24: proves no function (kind: segment-walk interface of check_round_trip, build A), PORTED from
-   a working branch d25a984c903 proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip_*.v - the
+   a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip_*.v - the
    bespoke ASan proof of THIS function on the SAME fs.asan bytes (0x81a9c), Qed, Require closure 334 files with 0
    Admitted / Axiom / Parameter: its stage cuts (stdefs.v St0..St25), its carried invariant CR (calls.v:142, crt_shadow
    :96, crt_unsh :98, crt_fake :104) and its FP lemmas (sdglue.v) are the template for crt_base / crt_INV_* / crt_from;
@@ -229,10 +229,10 @@ Definition crt_base (cx : crt_cx) : Prop :=
      here so no positional destruct of crt_base moves; a Theorem Labs lane 07:4xZ, ENTRY pays it) *)
   Forall (fun q => c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= fst q \/ fst q + snd q <= c_t cx) (c_U cx).
 
-(* the post's Q over the record's fields, in the stream owner's restated count form (a Theorem Labs lane 23:58Z): g_count is
+(* the post's Q over the record's fields, in the restated count form (a Theorem Labs lane 23:58Z): g_count is
    bumped by allocations only, never by a free, so the increment is at most the released CRT_ALLOCS = 68
    (lib/Prog/check_round_trip_c.v:17, :54 `cnt <= cnt' <= cnt + CRT_ALLOCS`), not EV_check_round_trip = 78, which counts
-   the frees too. S0 carries that form since a working branch 88f2996f1ce, so crt_allocs IS FSH_Fn_crt.CRT_ALLOCS
+   the frees too. S0 carries that form since a working branch, so crt_allocs IS FSH_Fn_crt.CRT_ALLOCS
    and crt_post is check_round_trip_spec's post (crt_spec_of_base below). *)
 Definition crt_allocs : Z := CRT_ALLOCS.
 Definition crt_Q (cx : crt_cx) : alayout -> astate -> world tfibsegs -> bvmap 5 word -> (word -> option byte) -> Model -> Prop :=
@@ -257,7 +257,7 @@ Definition crt_from (ss : sstate) (INV : crt_inv) : Prop :=
   st_ok tfibsegs E ss (restrict (w_H W3) ms3) ->
   SRr tfibsegs W3 (mkCfg ms3 md3) (crt_post cx).
 
-(* crt_base / crt_post ARE check_round_trip_spec's premises and post (S0 88f2996f1ce): the walk's entry theorem is the
+(* crt_base / crt_post ARE check_round_trip_spec's premises and post (S0): the walk's entry theorem is the
    statement. The walk's picks are free in both. *)
 Lemma crt_spec_of_base :
   (forall cx, crt_base cx ->
@@ -279,7 +279,7 @@ Proof. intros cx pos text want. reflexivity. Qed.
 (* ================= the walk's boundary invariants (owner: a Theorem Labs lane, by a Theorem Labs lane's decision 00:4xZ) =================
    One `crt_INV_<pc>` per call boundary, of type crt_inv. Each is the document / buffer state the program holds at that
    pc - the ASan twin of the released plain proof's St_k (lib/Prog/check_round_trip_stdefs.v St0..St7 on
-   origin/ossv/recipes). The text of each is the PROVING group's, sent to me and taken verbatim:
+   a working branch). The text of each is the PROVING group's, sent to me and taken verbatim:
      0x82068 (A -> B) and 0x821ac (B -> C): a Theorem Labs lane, 00:41Z.
      0x82268 (C -> D): a Theorem Labs lane, 23:5xZ (its register list, with s9 = back and s8 = same corrected from the
        disassembly: 0x8207c `mv s9, a0` after the first decode, 0x81cd0 `mv s8, a0` after the second malloc).
@@ -351,7 +351,7 @@ Definition crt_INV_82068 : crt_inv :=
      blocks_bytes S3 <= blocks_bytes (c_S cx) + LIVE_82068 cx /\
      c_cnt cx <= cnt <= c_cnt cx + CNT_82068 cx /\ k <= K_82068 cx).
 
-(* ================= crt_INV_8212c, the lane boundary B1 -> B2 (a Theorem Labs lane's text, a working branch 20330e6b385 FSH_crt_segB.v:435-484) =================
+(* ================= crt_INV_8212c, the lane boundary B1 -> B2 (a Theorem Labs lane's text, a working branch FSH_crt_segB.v:435-484) =================
    0x8212c is the return of the second pj_object (0x82128). Since 0x82068: the second decode (0x82074) made `dec`, a
    live reader block of dec_size tb2 bytes holding bs (its head joins U), and wrote |bs| at F + 0x1c0; bcmp (0x82098)
    found dec = bd; segment 12's 29 shadow stores (0x820a0-0x82110) made the five frame objects addressable, s11 became
@@ -361,7 +361,7 @@ Definition crt_INV_82068 : crt_inv :=
    pj_object_spec's post gives `rtree v (JObj []) []`, and PjStruct.pj_node's JObj arm pins str, n, and (with D = [])
    cap, kids and keys to 0, but not num. Nothing else allocated or freed, so the block list, U and g_live are those
    of 0x82068 plus dec. The forms of the want / same blocks and of the n cell are crt_INV_821ac's, so B2's transport
-   is the identity on them. Ported from d25a984c903 lib/A/Prog/check_round_trip_stdefs.v St4 (:315, crt_obj_stage
+   is the identity on them. Ported from lib/A/Prog/check_round_trip_stdefs.v St4 (:315, crt_obj_stage
    at 0x8213c with (JObj []) (JObj []) [] [] []) and check_round_trip_sd3.v crt_obj_hdr (:693), restated over the S0
    predicates. a0 is not stated: pj_object returns void. *)
 Definition K_8212c (cx : crt_cx) : Z := K_82068 cx + FSH_Fn_writer.dec_ev (crt_es cx).
@@ -598,12 +598,12 @@ Definition crt_INV_822ac : crt_inv :=
 Definition crt_room_D1 (cx : crt_cx) : Prop :=
   K_822ac cx <= EV_check_round_trip /\
   LIVE_82268 cx + (FSH_Fn_writer.dec_size (WriterSpec.b64_enc (c_bs cx)) + HEAD) <= LIVE_check_round_trip.
-(* C2's room (a Theorem Labs lane, a working branch 0bdfefed3be FSH_crt_segC2.v Section roomC2, verbatim): the
+(* C2's room (a Theorem Labs lane, a working branch FSH_crt_segC2.v Section roomC2, verbatim): the
    by-trace pj_write count at 0x82224 and pj_parse's trace at 0x82244, over crt_wst / crt_TR (above). Its terms are
    WRITER's and READER's by-trace posts on S0, so no restatement is needed: lib/A/FSH_crt_room.v crt_room_C2_holds
    discharges a lane's `HROOM2 : forall cx, crt_base B cx -> crt_room_C2 cx`. *)
-(* clause 1 also carries the D groups' allowance, which C2 pays at 0x82268 into crt_INV_82268 (c2_chain, a working branch
-   ebb2a46b8f3): 15 doc blocks, length Dback <= length crt_TR by pj_parse's post. By trace the
+(* clause 1 also carries the D groups' allowance, which C2 pays at 0x82268 into crt_INV_82268 (c2_chain, a working branch):
+   15 doc blocks, length Dback <= length crt_TR by pj_parse's post. By trace the
    worst case is exactly 78 = EV_check_round_trip (tight at 18 text sizes, a Theorem Labs lane's measure) *)
 Definition crt_room_C2 (cx : crt_cx) : Prop :=
   K_82218 cx + FSH_Fn_writer.wev0 (crt_wst cx) + rd_ev (crt_TR cx) +
@@ -796,7 +796,7 @@ Definition crt_INV_81fb8 : crt_inv :=
      awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
        (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a) /\
   (* what the loop body's two ASan shadow checks and its NUL test read (a Theorem Labs lane 05:0xZ): the text and output bytes
-     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2732), are disjoint, the
+     lie in live CURRENT blocks (range_addressable_of_block, YCbq.v:2723; shent_ok_of_range :2724), are disjoint, the
      text has no inner NUL (the released invariant's premise, check_round_trip_loops.v:806-809), and neither buffer
      overlaps a user-poisoned head, so the machine's shadow reads as `unpoison U3` does *)
   (exists pt kt, In (pt, kt) (ablocks B ly3 S3) /\ pt <= c_t cx /\ c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= pt + kt) /\
@@ -868,7 +868,7 @@ split; [exact H2|]. split; [exact H3|]. split; [exact H4|]. split; [exact H8|]. 
 intros j _. apply ew_Ereg_extra.
 Qed.
 
-(* ================= shared facts about crt's class-3 frame (from a Theorem Labs lane's FSH_crt_segC.v:61-128, by path) ========= *)
+(* ================= shared facts about crt's class-3 frame (from a Theorem Labs lane's FSH_crt_segC.v:62-129, by path) ========= *)
 Lemma crt_frame3 : fs_frame_bytes 3 = 512.
 Proof. reflexivity. Qed.
 (* the statics of FS_PSTAT_FP are image bytes (the last RW segment [0xa1000, 0x5fd000) of tfibsegs) *)
@@ -935,8 +935,8 @@ split.
 - intros a Ha. exists 3, pos. split; [left; reflexivity|]. left. unfold in_zr. cbn [fst snd].
   rewrite crt_frame3. fold F. lia.
 Qed.
-(* ================= the walk's program-call step and its helpers, from a Theorem Labs lane's FSH_crt_segC.v:128-218 and
-   :220-424 by path (a working branch head 17f9e8967d2), renamed crt_ -> crt_ so the four segment
+(* ================= the walk's program-call step and its helpers, from a Theorem Labs lane's FSH_crt_segC.v:129-219 and
+   :220-424 by path (a working branch head), renamed crt_ -> crt_ so the four segment
    files share one copy (owner decision 00:3xZ). Its proof route: FSW_K3.fsw_ajournal_sub4 for the journal,
    FSW_rres.fsw_resume_after_rtU_s0 for the state. ================= *)
 (* ---- a chunk whose value is an atom offset reads the same under two envs that agree on that atom ---- *)
@@ -1110,7 +1110,7 @@ assert (HE' : crt_E cx E').
     unfold crt_SF. lia. }
 assert (Hag : forall n, (32 <= n < 50)%nat -> ew E' n = ew E n) by exact (crt_env_agree cx E E' HE HE').
 (* the composed journal: FSW_K3.fsw_ajournal_sub5, whose FP relation is exactly fsw_fp_sub's five arms (the fifth, an
-   entry-frame byte, came with S0 b04db294041's kit update), so HFP fits as given *)
+   entry-frame byte, came with S0's kit update), so HFP fits as given *)
 assert (HJ2 : ajournal tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (c_ly cx) (c_S cx) (c_W cx)
     (unpoison (c_U cx) (c_mem cx)) (c_md cx) [(3, c_pos cx)] ly' S' W' (unpoison U' mem') md' (k + kc)).
 { eapply (fsw_ajournal_sub5 B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (c_ly cx) (c_S cx) (c_W cx)
@@ -1277,7 +1277,7 @@ assert (HSTK : 208 <= STK_check_round_trip) by (unfold STK_check_round_trip; vm_
 unfold crt_ss_ret, fss_ret_s0_args, fss_ret_s0_regs, crt_ret_regions, crt_s0_region, fs_ret_s0_region,
   crt_slot_region, crt_frame_region, crt_shadow_region.
 cbn [ss_mem].
-assert (HFarm : forall a, crt_F cx <= a < crt_F cx + 512 ->
+assert (HF_arm : forall a, crt_F cx <= a < crt_F cx + 512 ->
   awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
     (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a).
 { intros a Ha. left. right. right. right. exists 3, (c_pos cx). split; [left; reflexivity|]. left.
@@ -1294,7 +1294,7 @@ apply awr_ok_cons_stack_off with (n := 9%nat) (d := crt_sp1 cx - spZ (c_regs cx)
   [reflexivity | cbn; rewrite E9; lia | cbn; lia | cbn; lia|].
 (* the frame itself: the own-frame arm *)
 apply awr_ok_cons_gen with (k := 47%nat) (b := crt_F cx); [reflexivity | exact E47 | | ].
-{ cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HFarm. rewrite crt_frame3 in Ha. lia. }
+{ cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HF_arm. rewrite crt_frame3 in Ha. lia. }
 (* the frame's shadow granules: the same arm, through in_frames' shadow disjunct *)
 apply awr_ok_cons_gen with (k := 19%nat) (b := crt_SF cx); [reflexivity | exact E19 | | ].
 { cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HSarm. rewrite crt_frame3 in Ha. cbn in Ha. lia. }

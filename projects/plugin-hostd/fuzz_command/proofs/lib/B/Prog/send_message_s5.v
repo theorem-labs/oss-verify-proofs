@@ -1,17 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported from this harness's lib/A/Prog/send_message_s5.v (the ASan walk,
-   a working branch 4f5a539710b, re-fitted d0af25245f3) to the ASan+UBSan build fuzz_command.asan-ubsan
+   a working branch, re-fitted) to the ASan+UBSan build fuzz_command.asan-ubsan
    (lib/B): B's program points (the same offsets from the entry 0x86bf8); the record fact cmd_prog_unowned and the
    transport lemmas from a Theorem Labs lane's kit (lib/B/Prog/CmdRecImg.v, PaCallPg.v); a Theorem Labs lane's statement passes 4, 4b and 5
-   (a working branch f490061c104): the free entry at every FP state (forall fx0), and the post apost_baseF (no
+   (a working branch): the free entry at every FP state (forall fx0), and the post apost_baseF (no
    printf-reaching code after verbs_receive, so its left disjunct). *)
 (* Modified by Theorem Labs, 2026-10: send_message's last walk segment on plugin-hostd/fuzz_command's ASan+UBSan image, from
    verbs_receive's return (0x86d60) to the `ret`: the copy freed through the free wrapper, the inline release of the
    class-1 side-stack frame (shadow 0xf8, the retired magic, shadow 0xf5, the flag byte cleared), the epilogue and the
    contract's post. Ported from proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close's
-   segment chain and post assembly, ACh2.v) at origin/ossv/recipes c8557374ad2e, with the free call of A/ACho.v
+   segment chain and post assembly, ACh2.v), with the free call of A/ACho.v
    (flushFrame) and the frame release of A/AChx.v and A/ACk5.v (exitR). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -21,16 +23,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0n YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaJournal CmdPaLib PaLibG PaLibH PaSB PaDenot PaLibF PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaJournal B.Prog.CmdPaLib B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YE00 YI00 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
@@ -96,7 +98,7 @@ Hypothesis MTFL : ameter_fs_laws MT.
 Hypothesis ASF : astack_free_law SEGS B.
 Hypothesis FFL : frame_flag_lawP SEGS B.
 Hypothesis AFREE4 : forall fx0 : YK11.FPState, @afree04_rule fx0 rc SK SEGS B MT.
-(* the per-binary record (RULING-STMT.md §1 HB), the image facts (CmdRecBase.v cmd_img_facts), and a Theorem Labs lane's
+(* the per-binary record (a working note, not in this delivery, §1 HB), the image facts (CmdRecBase.v cmd_img_facts), and a Theorem Labs lane's
    per-binary record fact cmd_prog_unowned (CmdRecImg.v) they give *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis IMG : CmdRecBase.cmd_img_facts SEGS B.
@@ -105,7 +107,7 @@ Let RUNP := SRr_run_pi_AJ B LAWS.
 Let RUNC := SRr_run_pi_AJ_call B LAWS.
 Let RUNF := aj_flag_store_pi B LAWS ML ASF FFL.
 
-(* the seed at verbs_receive's return (sm_entry's form, send_message_k.v:178-250) *)
+(* the seed at verbs_receive's return (sm_entry's form, send_message_k.v:179-251) *)
 Lemma sm5_seed : forall ly S W (regs : bvmap 5 word) mem md ch FP lyc Sc Wc (regs1 : bvmap 5 word) memc mdc k fpos n src res,
 afn_pre SEGS B SEND_MESSAGE_STK ly S W regs mem md ch ->
 sm_jr B FP ly S W regs mem md fpos lyc Sc Wc memc mdc k ->

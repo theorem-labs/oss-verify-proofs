@@ -3,14 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the ASan walk of check_reply_answer (plugin-hostd/fuzz_command, 0x88450, 75 instructions), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close, a caller with calls). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_answer.v, with its module paths and module names changed; 954 of its 1064 lines of code are new or changed and 503 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* The ASan walk of check_provenance (fuzz_segconf image A, BASE + AF_check_provenance = 0x872e0, 58 instructions)
    against check_provenance_contract (lib/A/Prog/check_provenance_c.v), in the form of plugin-hostd/fuzz_command's
-   lib/A/Prog/check_reply_answer.v at origin/ossv/recipes 501c0d516c69: one symbolic run per straight piece over
+   lib/A/Prog/check_reply_answer.v: one symbolic run per straight piece over
    the position-abstract listing (lib/A/Prog/SegList.v), the two instrumented checks removed by tok_load with the
    contract's sa_addr on want's mseg entry, the strcmp wrapper through its lib/A/Rt contract (a Section
    hypothesis), every branch to the no-return hook and abort refuted from the contract's two same_text conjuncts.
    The kit (call rule, entry state, byte bridges) is check_provenance_lem.v. Control flow: the plain walk
-   lib/Prog/check_provenance.v at the plain / UBSan integration commit 440d61eaa8c8.
+   lib/Prog/check_provenance.v at the plain / UBSan integration.
 
    Nine paths: the role_file test (want + 0x14 / want + 0x3c) leaves three (flag clear and the answer NULL; flag
    set and the answer the field's own address; flag set and strcmp(rf, want + 0x3c) = 0), and from each the
@@ -113,6 +116,8 @@ Let RUN := paj_run B LAWS.
 Let BR := paj_branch (PI := PI).
 Let RET := paj_ret_at (PL := PL_seg) (PI := PI).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem check_provenance_walk :
   check_provenance_contract SEGS B (BASE + AF_check_provenance) STK_check_provenance RLO_A RHI_A.
 Proof using LAWS TL ASTRCMP RUN BR RET.

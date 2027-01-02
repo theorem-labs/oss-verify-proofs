@@ -6,22 +6,26 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_reject_clean_starved.v, with its module names and numbers changed; 714 of its 791 lines of code are new or changed and 998 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_as_written.v, with its module paths, module names, addresses and numbers changed; 1718 of its 1786 lines of code are new or changed and 723 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/U/Prog/check_no_overread.v, with its module paths, module names and numbers changed; 1318 of its 1476 lines of code are new or changed and 1628 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocRoom and 8 other modules in place of removed files with the same code; AllocSlots and 19 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YL01 YI04 YO10.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract MemNorm.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import AllocSlots AllocRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YL01 YI04 YO10.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import AllocSlots AllocRoom.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger LedgerFacts.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import KindBGlue.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import HState.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import HStateRoom ReaderRes.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.HStateRoom.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import WriterSpec.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import fuzz_free_c fuzz_malloc_c preset_base64_encode_c preset_base64_decode_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjStruct.
@@ -219,14 +223,14 @@ Proof.
 Qed.
 
 Section W.
-Context {fx : lib.Reusable.YK11.FPState} {rc : lib.Reusable.YM05.RunCeil}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : lib.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Let MR := aa_MR API.
 Hypothesis SEG : ms_segs B = rsegs.
 Hypothesis ERR : errno_addr B + 4 <= alloc_ceiling.
 Hypothesis GF : globals_free B API [(G_FAIL, 8); (G_LIVE, 24)].
-Hypothesis AX : lib.U.Reusable.YL01.AllocExtra B MR.
+Hypothesis AX : lib.Reusable.YL01.AllocExtra B MR.
 Hypothesis CO : ctx_owned B API.
 Variables (L : layout) (A : astate) (regs : bvmap 5 word) (mem : word -> option byte) (md : Model).
 Hypothesis PRE : call_pre_k B MR CRT_STK L A regs mem md.
@@ -252,7 +256,7 @@ Definition CR (X P : list (Z * Z)) (Lc : layout) (Ac : astate) (memc : word -> o
   res_ok_slots Ac (bat X P) /\ hs_cap (bat X P) Nc CRT_SIZE.
 
 Lemma crt_pre : forall Lc Ac memc mdc regsc K, GI B API L A regs mem md Lc Ac memc mdc ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   0 <= K -> K + 352 <= CRT_STK ->
   spZ regsc = spZ regs - 352 /\ call_pre_k B MR K Lc Ac regsc memc mdc.
 Proof.
@@ -427,7 +431,7 @@ Lemma crt_ub_free : forall Lc Ac A' p n, WF Ac -> In (p, n) (user_blocks Ac) ->
   ublocks_kept Lc Ac A' (ptr_addr Lc p, n).
 Proof.
   intros Lc Ac A' p n HW Hp H q k Hq Hne. apply (H q k Hq). intros ->. apply Hne.
-  pose proof (lib.Reusable.YO10.user_block_ptrs_NoDup Ac HW) as ND.
+  pose proof (OSSVerify.Common.Reusable.YO10.user_block_ptrs_NoDup Ac HW) as ND.
   rewrite (crt_fst_uniq _ p k n ND Hq Hp). reflexivity.
 Qed.
 
@@ -455,7 +459,7 @@ Qed.
 Lemma w_malloc : malloc_contract B API -> ms_malloc B = 0x16c7c ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc n (Q : config -> Prop),
   CR X P Lc Ac memc mdc Lamc peakc cntc (Datatypes.S Nc) ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 n -> 0 < n <= CRT_SIZE ->
   (forall Lc' Ac' regs' memc' mdc' w,
      regs_preserved regsc regs' -> getr regs' 10 = Z_to_bv 64 w -> 4096 <= w -> w + n <= alloc_ceiling ->
@@ -516,7 +520,7 @@ Qed.
 Lemma w_free : free_contract B API -> ms_free B = 0x16b3c ->
   forall X P1 P2 Lc Ac regsc memc mdc Lamc peakc cntc Nc w n (Q : config -> Prop),
   CR X (P1 ++ (w, n) :: P2) Lc Ac memc mdc Lamc peakc cntc Nc ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 w -> 0 < n ->
   (forall Lc' Ac' regs' memc' mdc',
      regs_preserved regsc regs' ->
@@ -601,7 +605,7 @@ Qed.
 Lemma w_ffree : fuzz_free_contract B API sb_form ->
   forall X1 X2 P Lc Ac regsc memc mdc Lamc peakc cntc Nc p k (Q : config -> Prop),
   CR (X1 ++ (p, k) :: X2) P Lc Ac memc mdc Lamc peakc cntc Nc ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 p ->
   (forall Lc' Ac' regs' memc' mdc' Lamc',
      regs_preserved regsc regs' ->
@@ -659,7 +663,7 @@ Qed.
 Lemma w_enc : preset_base64_encode_contract B API sb_form ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc data len bs (Q : config -> Prop),
   CR X P Lc Ac memc mdc Lamc peakc cntc (Datatypes.S Nc) ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 data -> getr regsc 11 = Z_to_bv 64 len ->
   0 <= data < 2 ^ 64 -> data + len <= 2 ^ 64 ->
   bytes_ok bs -> Z.of_nat (length bs) = len -> len <= 2 ^ 27 ->
@@ -735,7 +739,7 @@ Qed.
 Lemma w_dec : preset_base64_decode_contract B API sb_form ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc text lenp tb slack bs (Q : config -> Prop),
   CR X P Lc Ac memc mdc Lamc peakc cntc (Datatypes.S Nc) ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 text -> getr regsc 11 = Z_to_bv 64 lenp ->
   no_zero tb -> bytes_ok tb -> Z.of_nat (length tb) <= 2 ^ 28 ->
   Mem.bytes_at (ms_segs B) memc text (map (Z_to_bv 8) (tb ++ [0]) ++ slack) ->
@@ -830,7 +834,7 @@ Hypothesis RGT : U.Prog.strtod_c.STRTOD_GLOBALS_TOP <= spZ regs - CRT_STK.
 
 Lemma crt_rdc : forall Lc Ac memc mdc, MR Lc Ac memc mdc -> ro_agree rsegs memc -> rd_cells B memc.
 Proof.
-  intros Lc Ac memc mdc HM RA. destruct (lib.U.Reusable.YL01.ax_statics AX _ _ _ _ HM) as (W1 & (g & _ & W2) & _).
+  intros Lc Ac memc mdc HM RA. destruct (lib.Reusable.YL01.ax_statics AX _ _ _ _ HM) as (W1 & (g & _ & W2) & _).
   split; [rewrite SEG; exact RA|]. split; [exact W1 | exists g; exact W2].
 Qed.
 
@@ -882,7 +886,7 @@ Proof.
 Qed.
 
 Lemma crt_renv : forall Lc Ac memc mdc regsc K, GI B API L A regs mem md Lc Ac memc mdc ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   0 <= K -> K + 352 <= CRT_STK -> frm_zero fp_csr ->
   spZ regsc = spZ regs - 352 /\ reader_env B API K Lc Ac regsc memc mdc.
 Proof.
@@ -954,7 +958,7 @@ Lemma w_string : pj_string_contract B API sb_form ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc v s str slack (Q : config -> Prop),
   frm_zero fp_csr ->
   CR X P Lc Ac memc mdc Lamc peakc cntc (Datatypes.S Nc) ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 v -> getr regsc 11 = Z_to_bv 64 s ->
   spZ regs - 352 <= v -> v + 56 <= spZ regs - 104 -> v mod 8 = 0 ->
   s <> 0 -> Mem.bytes_at (ms_segs B) memc s (str ++ Z_to_bv 8 0 :: slack) -> ~ In (Z_to_bv 8 0) str ->
@@ -1100,7 +1104,7 @@ Lemma w_set : pj_set_contract B API sb_form ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc o w k ms tv D Dw Y kname slack (Q : config -> Prop),
   frm_zero fp_csr ->
   CR X P Lc Ac memc mdc Lamc peakc cntc (Datatypes.S (Datatypes.S (Datatypes.S Nc))) ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 o -> getr regsc 11 = Z_to_bv 64 k -> getr regsc 12 = Z_to_bv 64 w ->
   spZ regs - 352 <= o -> o + 56 <= spZ regs - 104 ->
   spZ regs - 352 <= w -> w + 56 <= spZ regs - 104 -> o + 56 <= w \/ w + 56 <= o ->
@@ -1266,7 +1270,7 @@ Qed.
 Lemma w_pfree : pj_free_contract B API sb_form ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc v t D Y (Q : config -> Prop),
   frm_zero fp_csr -> CR X P Lc Ac memc mdc Lamc peakc cntc Nc ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 v -> spZ regs - 352 <= v -> v + 56 <= spZ regs - 104 ->
   pj_node rsegs memc (lin Lamc) v t D -> (depth t <= 2)%nat -> Permutation X (D ++ Y) ->
   (forall Lc' Ac' regs' memc' mdc' Lamc',
@@ -1344,11 +1348,11 @@ Qed.
 Lemma w_write : pj_write_contract_sb B API ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc v t D Y (Q : config -> Prop),
   frm_zero fp_csr -> CR X P Lc Ac memc mdc Lamc peakc cntc (Datatypes.S (Datatypes.S Nc)) ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 v -> getr regsc 11 = Z_to_bv 64 1 -> spZ regs - 352 <= v -> v + 56 <= spZ regs - 104 ->
   pj_node rsegs memc (lin Lamc) v t D -> Permutation X (D ++ Y) -> (depth t <= 2)%nat ->
   Z.of_nat (length (wdoc t true)) + 1 <= 2 ^ 22 -> cntc < 2 ^ 63 ->
-  (forall (fx' : lib.Reusable.YK11.FPState) Lc' Ac' regs' memc' mdc' q c peakc' cntc',
+  (forall (fx' : OSSVerify.Common.Reusable.YK11.FPState) Lc' Ac' regs' memc' mdc' q c peakc' cntc',
      fregs_kept fx fx' -> frm_zero (@fp_csr fx') -> regs_preserved regsc regs' -> getr regs' 10 = Z_to_bv 64 q ->
      CR ((q, c) :: X) P Lc' Ac' memc' mdc' ((q, c) :: Lamc) peakc' cntc' Nc -> cntc' <= cntc + 11 ->
      Z.of_nat (length (wdoc t true)) + 1 <= c -> c + 16 <= CRT_SIZE -> c mod 4096 = 0 ->
@@ -1447,7 +1451,7 @@ Qed.
 Lemma w_parse : pj_parse_contract B API sb_form ->
   forall X P Lc Ac regsc memc mdc Lamc peakc cntc Nc t0 tb out t (Q : config -> Prop),
   frm_zero fp_csr -> CR X P Lc Ac memc mdc Lamc peakc cntc Nc ->
-  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> lib.Reusable.YK0s.ret_ok (getr regsc 1) ->
+  getr regsc 2 = Z_to_bv 64 (spZ regs - 352) -> getr regsc 4 = getr regs 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regsc 1) ->
   getr regsc 10 = Z_to_bv 64 t0 -> getr regsc 11 = Z_to_bv 64 (Z.of_nat (length tb)) ->
   getr regsc 12 = Z_to_bv 64 out -> spZ regs - 352 <= out -> out + 56 <= spZ regs - 104 -> out mod 8 = 0 ->
   Mem.bytes_at (ms_segs B) memc t0 tb -> zb tb = wdoc t true -> PjRoundTrip.pj_wf jr_strtod t ->
@@ -1455,7 +1459,7 @@ Lemma w_parse : pj_parse_contract B API sb_form ->
   Z.of_nat (length tb) < 2 ^ 22 -> cntc < 2 ^ 63 ->
   Forall (fun e => Z.of_nat (esize e) + 16 <= CRT_SIZE) (PjRoundTrip.ttrace t) ->
   (length (PjRoundTrip.ttrace t) <= Nc)%nat ->
-  (forall (fx' : lib.Reusable.YK11.FPState) Lc' Ac' regs' memc' mdc' Lamc' peakc' cntc' D,
+  (forall (fx' : OSSVerify.Common.Reusable.YK11.FPState) Lc' Ac' regs' memc' mdc' Lamc' peakc' cntc' D,
      fregs_kept fx fx' -> frm_zero (@fp_csr fx') -> regs_preserved regsc regs' -> getr regs' 10 = Z_to_bv 64 0 ->
      CR (D ++ X) P Lc' Ac' memc' mdc' Lamc' peakc' cntc' (Nc - length (PjRoundTrip.ttrace t)) ->
      cntc' <= cntc + Z.of_nat (length (PjRoundTrip.ttrace t)) ->

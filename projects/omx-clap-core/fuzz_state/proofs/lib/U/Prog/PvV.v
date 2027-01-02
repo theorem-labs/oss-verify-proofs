@@ -2,13 +2,15 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YI06.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract KindBGlue Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YI06.
+Require Import OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Contract
+  OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require MState Mem Frame Exec Cells Step.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjStruct PjIn.
@@ -17,43 +19,43 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import PvDefs 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require strtod_c.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module Frame := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Frame.
-Module MState := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.MState.
-Module Mem := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.
+Module Frame := OSSVerify.Common.Lib.Frame.
+Module MState := OSSVerify.Common.Lib.MState.
+Module Mem := OSSVerify.Common.Lib.Mem.
 
-Lemma stk_back : forall m m0 lo hi, U.MemNorm.mem_rel rsegs m m0 -> Frame.stk rsegs m0 lo hi -> Frame.stk rsegs m lo hi.
+Lemma stk_back : forall m m0 lo hi, MemNorm.mem_rel rsegs m m0 -> Frame.stk rsegs m0 lo hi -> Frame.stk rsegs m lo hi.
 Proof.
   intros m m0 lo hi HR (H1 & H2 & H). split; [exact H1|]. split; [exact H2|]. intros a Ha.
   destruct (H a Ha) as (Hw & b & Hb). split.
-  - rewrite <- (U.MemNorm.wview_rel_rw rsegs m m0 _ HR (U.MemNorm.ro_false_of_wview rsegs m m0 _ HR Hw)). exact Hw.
-  - exists b. rewrite (U.MemNorm.mrd_rel rsegs m m0 _ HR). exact Hb.
+  - rewrite <- (MemNorm.wview_rel_rw rsegs m m0 _ HR (MemNorm.ro_false_of_wview rsegs m m0 _ HR Hw)). exact Hw.
+  - exists b. rewrite (MemNorm.mrd_rel rsegs m m0 _ HR). exact Hb.
 Qed.
 
-Lemma pj_in_ok_norm : forall m q text len p d tb, U.MemNorm.ro_agree rsegs m ->
+Lemma pj_in_ok_norm : forall m q text len p d tb, MemNorm.ro_agree rsegs m ->
   (forall i, 0 <= i < 24 -> Mem.ro_addr rsegs (Z_to_bv 64 (q + i)) = false) ->
-  pj_in_ok rsegs m q text len p d tb -> pj_in_ok rsegs (U.MemNorm.normalize rsegs m) q text len p d tb.
+  pj_in_ok rsegs m q text len p d tb -> pj_in_ok rsegs (MemNorm.normalize rsegs m) q text len p d tb.
 Proof.
   intros m q text len p d tb HRO Hq (H1 & H2 & H3 & H4 & H5).
-  pose proof (U.MemNorm.mem_rel_normalize rsegs m HRO) as HR.
-  split; [exact (U.MemNorm.bytes_at_normalize rsegs m _ _ HRO H1)|].
-  split; [exact (U.MemNorm.bytes_at_normalize rsegs m _ _ HRO H2)|].
-  split; [exact (U.MemNorm.bytes_at_normalize rsegs m _ _ HRO H3)|].
-  split; [apply (U.MemNorm.wr_at_norm rsegs m _ q 24 HR H4); intros i Hi; exact (Hq i Hi)|].
+  pose proof (MemNorm.mem_rel_normalize rsegs m HRO) as HR.
+  split; [exact (MemNorm.bytes_at_normalize rsegs m _ _ HRO H1)|].
+  split; [exact (MemNorm.bytes_at_normalize rsegs m _ _ HRO H2)|].
+  split; [exact (MemNorm.bytes_at_normalize rsegs m _ _ HRO H3)|].
+  split; [apply (MemNorm.wr_at_norm rsegs m _ q 24 HR H4); intros i Hi; exact (Hq i Hi)|].
   destruct H5 as (H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12).
   split; [exact H5|]. split; [exact H6|]. split; [exact H7|]. split; [exact H8|]. split; [exact H9|].
-  split; [exact (U.MemNorm.bytes_at_normalize rsegs m _ _ HRO H10)|]. split; [exact H11 | exact H12].
+  split; [exact (MemNorm.bytes_at_normalize rsegs m _ _ HRO H10)|]. split; [exact H11 | exact H12].
 Qed.
 
-Lemma pj_in_ok_back : forall m m0 q text len p d tb, U.MemNorm.mem_rel rsegs m m0 ->
+Lemma pj_in_ok_back : forall m m0 q text len p d tb, MemNorm.mem_rel rsegs m m0 ->
   pj_in_ok rsegs m0 q text len p d tb -> pj_in_ok rsegs m q text len p d tb.
 Proof.
   intros m m0 q text len p d tb HR (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10 & H11 & H12).
-  split; [exact (proj2 (U.MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H1)|].
-  split; [exact (proj2 (U.MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H2)|].
-  split; [exact (proj2 (U.MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H3)|].
-  split; [exact (U.MemNorm.wr_at_rel rsegs m m0 _ _ HR H4)|].
+  split; [exact (proj2 (MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H1)|].
+  split; [exact (proj2 (MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H2)|].
+  split; [exact (proj2 (MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H3)|].
+  split; [exact (MemNorm.wr_at_rel rsegs m m0 _ _ HR H4)|].
   split; [exact H5|]. split; [exact H6|]. split; [exact H7|]. split; [exact H8|]. split; [exact H9|].
-  split; [exact (proj2 (U.MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H10)|]. split; [exact H11 | exact H12].
+  split; [exact (proj2 (MemNorm.bytes_at_rel rsegs m m0 _ _ HR) H10)|]. split; [exact H11 | exact H12].
 Qed.
 
 Lemma zeros_sub : forall m a (N : nat) off len, Mem.bytes_at rsegs m a (repeat (Z_to_bv 8 0) N) ->
@@ -80,7 +82,7 @@ Lemma vb_disj : forall L A mem md a1 n1 a2 n2, MR L A mem md ->
 Proof.
   intros L A mem md a1 n1 a2 n2 HM H1 H2 Hne Hn1 Hn2.
   pose proof (mr_blocks_disjoint _ _ (aa_laws API) L A mem md HM) as HP.
-  destruct (U.Reusable.YI06.pairwise_in2 _ _ _ _ HP H1 H2 Hne) as [Hd|Hd]; unfold ranges_disjoint in Hd; cbn in Hd; lia.
+  destruct (Reusable.YI06.pairwise_in2 _ _ _ _ HP H1 H2 Hne) as [Hd|Hd]; unfold ranges_disjoint in Hd; cbn in Hd; lia.
 Qed.
 
 Lemma vb_lblock : forall L A mem Lam peak cnt fail a k, ledger B L A mem Lam peak cnt fail -> In (a, k) Lam ->

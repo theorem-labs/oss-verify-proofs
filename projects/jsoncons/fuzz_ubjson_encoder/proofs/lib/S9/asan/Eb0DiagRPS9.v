@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the string read-ahead slack of 9; addresses and numbers. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BigLinkZA.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
@@ -9,9 +11,9 @@ From stdpp.bitvector Require Import definitions.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare ShapeAlg SpinAlg HeapIface
-     AxSymExec3 AxSymExec3B AxSymExec3Sound AxSymRun3 SegRun SegPlan Eb0PlanKit AsanPlanCore
-     BigLinkBase BigLinkGlue L5Defs L5Kn L5KnA.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.Hoare S8.ShapeAlg S8.SpinAlg S8.HeapIface
+     S8.AxSymExec3 S8.AxSymExec3B S8.AxSymExec3Sound S8.AxSymRun3 S8.SegRun S8.SegPlan S9.Eb0PlanKit S8.AsanPlanCore
+     S8.BigLinkBase S8.BigLinkGlue S8.L5Defs S8.L5Kn S8.L5KnA.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9.seg Require BndP_Eb_086S9 BndP_Eb_083S9.
 Import ListNotations. Import AX2. Import AX2B. Import AX2S.
 Open Scope Z_scope.
@@ -161,7 +163,7 @@ Lemma drA_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 ->
   getr R (reg 1) = Z_to_bv 64 691988 -> getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 10) = Z_to_bv 64 1319120 -> getr R (reg 11) = Z_to_bv 64 127622 -> getr R (reg 12) = Z_to_bv 64 (V 33%nat) ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 2352) 2352 -> L5.defined M ((V 2%nat) - 2352) 2352 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 2352) + 2352 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 2352)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 2352) + 2352 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 2352)) ->
   L5.u64_at RSEGS M 2147466832 0 -> L5.u8_at RSEGS M 1338840 1 -> L5.u8_at RSEGS M 1932412 1 -> L5.u64_at RSEGS M 1335544 2147450880 ->
   exists fx' R' M', mem_grows M M'
     /\ (forall a : word, ~ (((V 2%nat) - 2352) <= bv_unsigned a < ((V 2%nat) - 2352) + 2352) -> M' a = M a)
@@ -353,7 +355,7 @@ Lemma drB_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 19%nat) < 2 ^ 64 -> 0 <= (V 20%nat) < 2 ^ 64 -> 0 <= (V 21%nat) < 2 ^ 64 -> 0 <= (V 22%nat) < 2 ^ 64 -> 0 <= (V 23%nat) < 2 ^ 64 -> 0 <= (V 24%nat) < 2 ^ 64 -> 0 <= (V 25%nat) < 2 ^ 64 -> 0 <= (V 26%nat) < 2 ^ 64 -> 0 <= (V 27%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 -> 0 <= (V 40%nat) < 2 ^ 64 -> 0 <= (V 120%nat) < 2 ^ 64 -> 0 <= (V 121%nat) < 2 ^ 64 -> 0 <= (V 122%nat) < 2 ^ 64 -> 0 <= (V 123%nat) < 2 ^ 64 ->
   getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 8) = Z_to_bv 64 ((V 2%nat) + 2240) -> getr R (reg 19) = Z_to_bv 64 127643 -> getr R (reg 20) = Z_to_bv 64 (V 120%nat) -> getr R (reg 21) = Z_to_bv 64 (V 121%nat) -> getr R (reg 22) = Z_to_bv 64 (V 122%nat) -> getr R (reg 23) = Z_to_bv 64 (V 123%nat) -> getr R (reg 24) = Z_to_bv 64 ((V 2%nat) + 56) -> getr R (reg 25) = Z_to_bv 64 12297829382473034410 -> getr R (reg 26) = Z_to_bv 64 18446744073709551615 -> getr R (reg 27) = Z_to_bv 64 37 ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 896) 3136 -> L5.defined M ((V 2%nat) - 896) 3136 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 896) + 3136 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 896)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 896) + 3136 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 896)) ->
   L5KA.zeros_at M (((V 2%nat) / 8) + 2147451102) 32 -> L5.u64_at RSEGS M 2147466832 0 -> L5.writable RSEGS M 1319120 4 -> L5.writable RSEGS M 1319128 8 ->
   L5.writable RSEGS M 1319136 8 -> L5.writable RSEGS M 1319152 8 -> L5.writable RSEGS M 1319160 8 -> L5.writable RSEGS M 1319176 8 ->
   L5.writable RSEGS M 1319208 8 -> L5.writable RSEGS M 1319216 8 -> L5.writable RSEGS M 1319256 4 -> L5.u64_at RSEGS M ((V 2%nat) + 2232) 431324 ->
@@ -650,7 +652,7 @@ Lemma drD_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 ->
   getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 8) = Z_to_bv 64 37 -> getr R (reg 9) = Z_to_bv 64 2147483647 -> getr R (reg 10) = Z_to_bv 64 1 -> getr R (reg 18) = Z_to_bv 64 2147483628 -> getr R (reg 19) = Z_to_bv 64 19 -> getr R (reg 20) = Z_to_bv 64 1319120 -> getr R (reg 21) = Z_to_bv 64 127643 -> getr R (reg 22) = Z_to_bv 64 0 -> getr R (reg 23) = Z_to_bv 64 (V 33%nat) -> getr R (reg 25) = Z_to_bv 64 18446744073709551615 -> getr R (reg 26) = Z_to_bv 64 0 ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 2224) 2272 -> L5.defined M ((V 2%nat) - 2224) 2272 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 2224) + 2272 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 2224)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 2224) + 2272 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 2224)) ->
   L5.writable RSEGS M 1319160 8 -> L5.u8_at RSEGS M 1319120 5 -> L5.u64_at RSEGS M 1319152 ((V 2%nat) + 640) -> L5.u64_at RSEGS M 1319160 ((V 2%nat) + 579) ->
   L5.u32_at RSEGS M 1319264 4294967295 -> L5.u8_at RSEGS M 1338841 1 -> L5.u64_at RSEGS M 1308880 1244208 -> L5.u8_at RSEGS M ((V 33%nat) + 1) 0 ->
   exists fx' R' M', mem_grows M M'
@@ -748,7 +750,7 @@ Lemma drDs_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 ->
   getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 8) = Z_to_bv 64 37 -> getr R (reg 9) = Z_to_bv 64 2147483647 -> getr R (reg 10) = Z_to_bv 64 (V 33%nat) -> getr R (reg 11) = Z_to_bv 64 1 -> getr R (reg 12) = Z_to_bv 64 1319120 -> getr R (reg 18) = Z_to_bv 64 0 -> getr R (reg 19) = Z_to_bv 64 19 -> getr R (reg 20) = Z_to_bv 64 1319120 -> getr R (reg 21) = Z_to_bv 64 127643 ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 64) 64 -> L5.defined M ((V 2%nat) - 64) 64 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 64) + 64 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 64)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 64) + 64 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 64)) ->
   L5.u64_at RSEGS M 1319152 ((V 2%nat) + 640) -> L5.u64_at RSEGS M 1319160 ((V 2%nat) + 579) -> L5.u32_at RSEGS M 1319264 4294967295 ->
   exists fx' R' M', mem_grows M M'
     /\ (forall a : word, ~ (((V 2%nat) - 64) <= bv_unsigned a < ((V 2%nat) - 64) + 64) -> M' a = M a)
@@ -835,7 +837,7 @@ Lemma drEa_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 ->
   getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 8) = Z_to_bv 64 1319120 -> getr R (reg 9) = Z_to_bv 64 1 -> getr R (reg 19) = Z_to_bv 64 0 -> getr R (reg 26) = Z_to_bv 64 1 ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 16) 80 -> L5.defined M ((V 2%nat) - 16) 80 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 16) + 80 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 16)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 16) + 80 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 16)) ->
   L5.writable RSEGS M 1319160 8 -> L5.u64_at RSEGS M 1319160 ((V 2%nat) + 643) -> L5.u64_at RSEGS M ((V 2%nat) + 56) 1212768 -> L5.u64_at RSEGS M ((V 2%nat) + 48) 37 ->
   L5.u64_at RSEGS M ((V 2%nat) + 40) 2147483647 -> L5.u64_at RSEGS M ((V 2%nat) + 32) 0 -> L5.u64_at RSEGS M ((V 2%nat) + 24) 19 -> L5.u64_at RSEGS M ((V 2%nat) + 16) 1319120 ->
   L5.u64_at RSEGS M ((V 2%nat) + 8) 127643 -> L5.u8_at RSEGS M 1319120 5 -> L5.u64_at RSEGS M 1319152 ((V 2%nat) + 704) -> L5.u32_at RSEGS M 1319264 4294967295 ->
@@ -934,7 +936,7 @@ Lemma drFa_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 22%nat) < 2 ^ 64 -> 0 <= (V 23%nat) < 2 ^ 64 -> 0 <= (V 24%nat) < 2 ^ 64 -> 0 <= (V 25%nat) < 2 ^ 64 -> 0 <= (V 26%nat) < 2 ^ 64 -> 0 <= (V 27%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 -> 0 <= (V 40%nat) < 2 ^ 64 -> 0 <= (V 123%nat) < 2 ^ 64 -> 0 <= (V 124%nat) < 2 ^ 64 -> 0 <= (V 125%nat) < 2 ^ 64 -> 0 <= (V 127%nat) < 2 ^ 64 ->
   getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 8) = Z_to_bv 64 1319120 -> getr R (reg 9) = Z_to_bv 64 1 -> getr R (reg 19) = Z_to_bv 64 0 -> getr R (reg 22) = Z_to_bv 64 1 -> getr R (reg 23) = Z_to_bv 64 (V 123%nat) -> getr R (reg 24) = Z_to_bv 64 (V 124%nat) -> getr R (reg 25) = Z_to_bv 64 (V 125%nat) -> getr R (reg 26) = Z_to_bv 64 1 -> getr R (reg 27) = Z_to_bv 64 (V 127%nat) ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 16) 624 -> L5.defined M ((V 2%nat) - 16) 624 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 16) + 624 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 16)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 16) + 624 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 16)) ->
   L5.writable RSEGS M 1319160 8 -> L5.u64_at RSEGS M 1319160 ((V 2%nat) + 644) -> L5.u64_at RSEGS M ((V 2%nat) + 56) 1210176 -> L5.u64_at RSEGS M ((V 2%nat) + 48) 37 ->
   L5.u64_at RSEGS M ((V 2%nat) + 40) 2147483647 -> L5.u64_at RSEGS M ((V 2%nat) + 32) 2147483627 -> L5.u64_at RSEGS M ((V 2%nat) + 24) 20 -> L5.u64_at RSEGS M ((V 2%nat) + 16) 1319120 ->
   L5.u64_at RSEGS M ((V 2%nat) + 8) 127644 -> L5.u64_at RSEGS M ((V 2%nat) + 160) 6922688 -> L5.u64_at RSEGS M 6922688 (V 40%nat) -> L5.u64_at RSEGS M ((V 2%nat) + 496) (V 40%nat) ->
@@ -1083,7 +1085,7 @@ Lemma drGa_conc fx R M (V : nat -> Z) :
   0 <= (V 2%nat) < 2 ^ 64 -> 0 <= (V 8%nat) < 2 ^ 64 -> 0 <= (V 9%nat) < 2 ^ 64 -> 0 <= (V 18%nat) < 2 ^ 64 -> 0 <= (V 19%nat) < 2 ^ 64 -> 0 <= (V 20%nat) < 2 ^ 64 -> 0 <= (V 21%nat) < 2 ^ 64 -> 0 <= (V 22%nat) < 2 ^ 64 -> 0 <= (V 33%nat) < 2 ^ 64 -> 0 <= (V 34%nat) < 2 ^ 64 -> 0 <= (V 40%nat) < 2 ^ 64 -> 0 <= (V 118%nat) < 2 ^ 64 -> 0 <= (V 119%nat) < 2 ^ 64 -> 0 <= (V 120%nat) < 2 ^ 64 -> 0 <= (V 122%nat) < 2 ^ 64 ->
   getr R (reg 2) = Z_to_bv 64 (V 2%nat) -> getr R (reg 8) = Z_to_bv 64 0 -> getr R (reg 9) = Z_to_bv 64 1319120 -> getr R (reg 18) = Z_to_bv 64 (V 118%nat) -> getr R (reg 19) = Z_to_bv 64 (V 119%nat) -> getr R (reg 20) = Z_to_bv 64 (V 120%nat) -> getr R (reg 21) = Z_to_bv 64 6922688 -> getr R (reg 22) = Z_to_bv 64 (V 122%nat) ->
   140735332552704 <= (V 2%nat) <= 140737488355328 -> aligned (V 2%nat) 16 -> L5.writable RSEGS M ((V 2%nat) - 16) 16 -> L5.defined M ((V 2%nat) - 16) 16 ->
-  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355311 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 16) + 16 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 16)) ->
+  L5.img_clear M 65536 1306624 -> 140735332552704 <= (V 33%nat) <= 140737488355318 -> 1 <= (V 34%nat) <= 1 -> (((V 2%nat) - 16) + 16 <= (V 33%nat) \/ (V 33%nat) + ((V 34%nat) + 1) <= ((V 2%nat) - 16)) ->
   L5.writable RSEGS M 1319120 4 -> L5.writable RSEGS M 1319152 8 -> L5.writable RSEGS M 1319160 8 -> L5.writable RSEGS M 1319176 8 ->
   L5.writable RSEGS M 1319208 8 -> L5.writable RSEGS M 1319216 8 -> L5.u64_at RSEGS M 1319208 ((V 2%nat) + 128) -> L5.u64_at RSEGS M 1319216 80 ->
   L5.u64_at RSEGS M 6922688 (V 40%nat) -> L5.u64_at RSEGS M ((V 2%nat) + 40) (V 40%nat) -> L5.u64_at RSEGS M ((V 2%nat) + 104) 1209712 -> L5.u64_at RSEGS M ((V 2%nat) + 96) 1319120 ->

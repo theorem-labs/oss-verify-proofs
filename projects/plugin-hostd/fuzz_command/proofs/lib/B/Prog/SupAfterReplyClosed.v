@@ -3,10 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the closing of sup_after_reply's ASan+UBSan walk (lib/B/Prog/sup_after_reply.v,
    tsup_after_reply_holds) at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs,
-   and the sink head YE2k.tfib_sink_head), as a Theorem Labs lane's PASS4-REFIT.md section F describes: VOBJS is cmd_val_objs_PB,
+   and the sink head YE2k.tfib_sink_head), as a Theorem Labs lane's working note, not in this delivery, section F describes: VOBJS is cmd_val_objs_PB,
    TL is cmd_palib, TLF is cmd_palibf, SIGP is cmd_sig_prog_PB, the image facts are cmd_img_facts_tfib, the frame
    flag law is cmd_frame_flag_law and the stack free law is cmd_astack_free_law (a Theorem Labs lane's lib/B/Prog/CmdRecRest.v and
    CmdRecImg.v). What remains is HB, MTL, MTLF and the callee and runtime contracts at every FP state. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -17,7 +18,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdRecFacts PaLibF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
@@ -32,7 +33,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SEGS := (@pa_segs _ cmd_listing PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Hypothesis MTLF : YC5d.ameter_fs_laws MT.

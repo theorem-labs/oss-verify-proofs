@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -9,8 +10,8 @@ From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import AsanAcct.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Mem Frame Cells Step ImageA.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require RzCPS.
 From OSSVerify.Proofs.openssl.bndiv.lib.B Require Import Layout. From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Shadow. From OSSVerify.Proofs.openssl.bndiv.lib.B Require Import RT_iface RT_state RT_main_shape.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
-From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie ExBytes AxLazy AxLin AxVal AxBytes AxMem AxZZ AxScan AxState AxSys AxLz AxModelRel.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.FastWord.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import Common.Ax.ExTrie VCommon.Ax.ExBytes VCommon.Ax.AxLazy VCommon.Ax.AxLin VCommon.Ax.AxVal VCommon.Ax.AxBytes VCommon.Ax.AxMem VCommon.Ax.AxZZ VCommon.Ax.AxScan VCommon.Ax.AxState VCommon.Ax.AxSys VCommon.Ax.AxLz VCommon.Ax.AxModelRel.
 From OSSVerify.Proofs.openssl.bndiv.lib.AxA Require Import AxExport AxExportM AxExportH AxExportQ AxExportV. From OSSVerify.Proofs.openssl.bndiv.lib.AxB Require Import AxExportS.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

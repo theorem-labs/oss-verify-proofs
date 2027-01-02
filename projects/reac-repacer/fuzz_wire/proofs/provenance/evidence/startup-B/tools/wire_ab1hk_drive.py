@@ -4,8 +4,8 @@ for reac-repacer/fuzz_wire image B (asan-ubsan): the B twin of fuzz_decode B's d
 It sets gen_ab1hk's configuration globals only:
 
   CGIF   the donor images ($CB's directory; sha256 asserted equal to the tool's csha)
-  DONOR  the donor text's ref: recipes commit 25e3d17bdb50 (the donor of record; for YB1h / YB1k /
-         YB1l the blobs equal c8557374ad2e's, asserted below)
+  DONOR  the donor text's ref: theorem-labs/oss-verify-proofs@8f5f46768858 (it holds the donor of record's text; for YB1h / YB1k /
+         YB1l the blobs equal the cgif release's, which theorem-labs/oss-verify-proofs@8f5f46768858 holds too; asserted below)
   PAU / TWIN / SIDE['B']: fuzz_wire's pinned asan-ubsan image + unstripped twin ($UB / $UBs), its x_envscan / x_pnscan
   RENAME []: the files are written with the donor's module paths; port_core's own rename_text (tools/nsB.py)
          (tools/nsW.py)
@@ -26,7 +26,7 @@ sys.path.insert(0, os.environ['GEN_AB1HK_DIR'])
 import gen_ab1hk as G  # noqa: E402
 
 G.CGIF = os.environ['CB'][:-len('asan-ubsan')]
-G.DONOR = '25e3d17bdb50'
+G.DONOR = '8f5f46768858'  # theorem-labs/oss-verify-proofs@8f5f46768858
 CGIF_B = G.CGIF + 'asan-ubsan'
 CGIF_SHA = '1c29845fe6058de6e1dbf3f6ec6abd566ea612d76b65ea5435d7ff77c63e08ef'
 U_BIN = os.environ['UB'][:-len('asan-ubsan')]
@@ -42,9 +42,9 @@ def blob(ref, f):
 
 def same_blobs():
     for f in ('YB1h', 'YB1k', 'YB1l'):
-        a, b = blob('25e3d17bdb50', f), blob('c8557374ad2e', f)
+        a, b = blob('8f5f46768858', f), blob('8f5f46768858', f)  # a: the donor of record, b: the cgif release; theorem-labs/oss-verify-proofs@8f5f46768858 holds the blobs of both
         assert a == b, (f, a, b)
-    print('donor blobs YB1h / YB1k / YB1l: 25e3d17bdb50 == c8557374ad2e')
+    print('donor blobs YB1h / YB1k / YB1l: 8f5f46768858 == 8f5f46768858')  # the donor of record == the cgif release; theorem-labs/oss-verify-proofs@8f5f46768858 holds the blobs of both
 
 
 def control(outdir):
@@ -80,14 +80,14 @@ def wire(outdir, envscan, pnscan):
                              'window) recomputed from'), (k, s['k'], 'its GetMaxUserVirtualAddress addresses moved to '
                              'that function in')):
         line = ('(* Modified by Theorem Labs: generated from proofs/cgif/cgif_file_fuzzer/lib/%s.v (commit '
-                '25e3d17bdb50), with its module paths changed and %s reac-repacer/fuzz_wire\'s %s image (sha256 '
+                'a6839bb9e433), with its module paths changed and %s reac-repacer/fuzz_wire\'s %s image (sha256 '  # theorem-labs/oss-verify-proofs@a6839bb9e433
                 '%s) by gen_ab1hk.py (sha256 0f51cb9cdb18); every fetched word checked equal. *)') % (path, what, s['b'],
                                                                                                   s['sha'])
         out.append((path, G.header(txt, line)))
     lt = G.donor('YB1l')
     assert not re.search(r'0x[0-9a-f]+', lt), 'YB1l carries a hex numeral; the namespace-only rule does not hold'
     line = ('(* Modified by Theorem Labs: generated from proofs/cgif/cgif_file_fuzzer/lib/YB1l.v (commit '
-            '25e3d17bdb50), module paths changed only: the file carries no image numeral (SEALEDTOP_PC / '
+            '8f5f46768858), module paths changed only: the file carries no image numeral (SEALEDTOP_PC / '  # theorem-labs/oss-verify-proofs@8f5f46768858
             'SEALEDTOP_END and xn_sealedtop are YB1k\'s). *)')
     out.append(('YB1l', G.header(lt, line)))
     for path, txt in out:

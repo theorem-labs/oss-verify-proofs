@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** Satisfiability of the premises of the callee contracts (UBSan image): for each contract of U/Prog/*_c.v with
     a premise, its premises hold together at one concrete state of rate's real instance: the UBSan image's loaded
     segments (rsegs), main's own stack (entry sp W_S0 = 0x7ffffffef000, the slot's entry sp of the frame's start
@@ -21,7 +23,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells FP.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0 FrameAPI.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YL0k.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Pod Require Import Cursor Spa Model Nearest Rate RateCfg RateCsv.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require Import printf_facts_c snprintf_c.

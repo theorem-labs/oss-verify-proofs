@@ -1,4 +1,2 @@
-claims: toy/exit0/plain_halts
-theorem: plain_halts_holds
 refused_at: axioms
-because: Candidate.neg_extra_axiom.Proof.cheat
+because: OSSVerify.Proofs.toy.extra_axiom.plain_halts.Proof.cheat

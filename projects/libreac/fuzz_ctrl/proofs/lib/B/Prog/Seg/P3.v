@@ -8,7 +8,7 @@
    instructions, cut Inv_B81cb0 (v1.9 pc 0x81cb0) -> cut Inv_B81d18 (v1.9 pc 0x81d18) (plan-asan-ubsan.md section 2,
    row P3; section 4, MSET = checked_memset 0x52600, INIT = reac_identity_init 0x87de8).
    rule 24: no function proved (a slot segment).  With s3 = S(fr) the code marks the init frame variables usable in
-   the frame shadow (plan-asan FP.4): the identity record at fr + 2688 (S(fr) + 336 .. 340 = 00 00 00 00 06,
+   the frame shadow (a working note, not in this delivery, FP.4): the identity record at fr + 2688 (S(fr) + 336 .. 340 = 00 00 00 00 06,
    0x81cb0 .. 0x81cbc and 0x81ce4), the fragment scratch at fr + 2768 (S(fr) + 346 .. 354 = 00 x 9, 0x81cc4 ..
    0x81cd8 and 0x81ce8 .. 0x81cf0) and, new in v1.9.0, the local `first` at fr + 2880 (S(fr) + 360 .. 364 = 00 x 5,
    0x81cdc / 0x81ce0 and 0x81cf4 .. 0x81cfc); then it zeroes `first` (0x81d00 li a2,40; 0x81d04 ld a0,168(s1),

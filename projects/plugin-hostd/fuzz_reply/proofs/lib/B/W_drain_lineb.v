@@ -6,9 +6,9 @@
 (* Modified by Theorem Labs, 2026-10: lib/B/W_drain_lineb.v, half B of the LINEA stage of the image-B
    (fuzz_reply.asan-ubsan) walk of fuzz_reply's drain.  Proves no function (kind: segment lemma):
    dr_lineb : dr_lineb_stmt B MT MMAX RG (lib/B/W_drain_lineb_cx.v), DLS 0x839f4 -> DLN (S q) 0x839d4 or DGS 0x83aa4.
-   PORTED from lib/A/W_drain_lineb.v (a working branch e6b5f95b285, the same proof over image A), with image
-   B's own code (objdump of fuzz_reply.asan-ubsan) and lib/B's interface (a working branch
-   4c7c7ff2c10):
+   PORTED from lib/A/W_drain_lineb.v (a working branch, the same proof over image A), with image
+   B's own code (objdump of fuzz_reply.asan-ubsan) and lib/B's interface (a working branch):
+   
      0x839f4 .. 0x839fc  strrchr(line, ' ')            -> s3 (A: s9)
      0x83a04 .. 0x83a14  strncmp(line, .str.6, 13)      .str.6 = "param_gesture", A_OBJ 18 (A: 21)
      0x83a18             bnez a0 -> DLN
@@ -21,9 +21,10 @@
      0x83a68 .. 0x83a78  strcmp(last + 1, .str.7 "begin") -> s9 (A: s3), A_OBJ 20 (A: 23); reloads again
      0x83a8c             beqz a0 -> DGS
      0x83a90 .. 0x83a9c  strcmp(last + 1, .str.8 "end"), A_OBJ 21 (A: 24); bnez a0 -> DLN; else DGS at 0x83aa4.
-   STRUCTURE also cross-checked against a working branch 1c09e330abe
+   STRUCTURE also cross-checked against a working branch
    lib/B/Prog/drain_p_seen_strrchr.v / drain_p_seen_strncmp.v / drain_p_seen_gtest.v / drain_p_seen_gbeg.v (the old
    h-lane framework's walk of the same bytes); nothing is copied from them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -3359,7 +3360,7 @@ Ltac lb_awr2_x := apply awr_ok_x_cons; [|apply awr_ok_x_cons; [|apply awr_ok_x_n
   cbn [lb_frame_region YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi]; let a := fresh "a" in let Ha := fresh "Ha" in
   intros a Ha; exfalso; clear - Ha; lia.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) section 0): LINEB at a world relation R.  dr_lineb_stmt_x / DLS_x / DLN_x / DGS_x /
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) section 0): LINEB at a world relation R.  dr_lineb_stmt_x / DLS_x / DLN_x / DGS_x /
    DLC_x / LCORE_x / DMEM_x / dPOST_x -> their R twins (W_drain_cx_x.v, W_drain_lineb_cx.v), ajournal_gx_x ->
    ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the runs and the branch -> their SRrG forms (W_journal_x.v
    paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR), the three string sites -> W_sites_x.v aj_gx_entry_at_xR (the

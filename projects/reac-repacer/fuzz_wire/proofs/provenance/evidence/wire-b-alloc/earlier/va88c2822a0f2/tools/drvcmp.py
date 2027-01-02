@@ -2,9 +2,9 @@
 """drvcmp.py -- per-function byte compare of named functions between ELF images. Read-only.
 
 Reuses, without running their mains (these copies differ only in comments and in host paths read from the environment):
-  - bytecmp.py 1480ca2faea0 (tool registry commit 797e8971d27d, tools/bytecmp/1480ca2faea0/bytecmp.py): load / words /
+  - bytecmp.py 1480ca2faea0 (tools/bytecmp/1480ca2faea0/bytecmp.py): load / words /
     auipc_states / cmp, everything above its `base = {` line;
-  - repin_check.py e5487165abb8 (tool registry commit f69e6d74ebe, tools/repin_check/e5487165abb8/repin_check.py): class
+  - repin_check.py e5487165abb8 (tools/repin_check/e5487165abb8/repin_check.py): class
     Img (lines 31-59) and sx / targets / tcmp / w_off (lines 188-247), its target pass: every pc-relative target (jal, auipc+lo12 bound
     by bytecmp's MUST dataflow) is resolved to symbol+offset on both images and compared; two different names, or a name
     on one side only, are a difference; a target with no symbol on either side is compared by its bytes.

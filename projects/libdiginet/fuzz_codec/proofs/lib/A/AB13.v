@@ -1,7 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB13.v at origin/ossv/recipes c8557374ad2e, with its module paths changed to libdiginet/fuzz_codec's library and every image numeral recomputed from fuzz_codec.asan by the rule the donor's own numeral follows (the rule reproduces cgif's released text on cgif's image: the control). The image numerals are fuzz_codec.asan's four PT_LOAD pages (their bases, sizes and byte counts), its writable window 0x9d000..0x5fb000 and TFIB_BSS = (0xa2dc0, 0x5fb000), the start of the image's zero suffix (cgif's 0xa2930 by the same rule) up to img_hi. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB13.v at theorem-labs/oss-verify-proofs@6b32741d849a, with its module paths changed to libdiginet/fuzz_codec's library and every image numeral recomputed from fuzz_codec.asan by the rule the donor's own numeral follows (the rule reproduces cgif's released text on cgif's image: the control). The image numerals are fuzz_codec.asan's four PT_LOAD pages (their bases, sizes and byte counts), its writable window 0x9d000..0x5fb000 and TFIB_BSS = (0xa2dc0, 0x5fb000), the start of the image's zero suffix (cgif's 0xa2930 by the same rule) up to img_hi. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: four checks by computation run once, as a VM cast in the kernel, not twice. *)
 (* Read from: fuzz_codec.asan (libdiginet/fuzz_codec asan) sha256 7d470194ffdbde8b30a9810840f8e81d620ba1c555d510c475daeff37548a422; unstripped twin sha256 b28356da1a6547814e3a3c56e2d9e065e4f5b45715ccb5a236942cda3471fe1d *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -19,7 +21,7 @@ Proof. reflexivity. Qed.
 Lemma tfib_hex2 : scanN Asan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN Asan_seg_bytes_003 64 0 5619712 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_003) / 2) = 5619712%N.
@@ -73,7 +75,7 @@ destruct (N.lt_ge_cases i h) as [Hl|Hge].
 replace (base + h + (i - h))%N with (base + i)%N in IH by lia. exact IH.
 Qed.
 Lemma tfib_zero3 : zscanN Asan_seg_bytes_003 64 15808 5603904 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_rom3 : forall x, 0x9f000 <= x < 0x5fb000 ->
 seg_rom TSEGS (Z_to_bv 64 x) = hex_byte_at Asan_seg_bytes_003 (Z.to_N (x - 0x9f000)).
 Proof.
@@ -114,9 +116,9 @@ intros x Hx. destruct (Z.lt_ge_cases x 0x9f000) as [Hl|Hl].
 - rewrite tfib_rom3 by lia. exact (scanN_sound _ 64 0 5619712 tfib_hex3 (Z.to_N (x - 0x9f000)) ltac:(lia)).
 Qed.
 Lemma tfib_hex0 : scanN Asan_seg_bytes_000 64 0 131072 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_hex1 : scanN Asan_seg_bytes_001 64 0 446464 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tfib_len0 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_000) / 2) = 131072%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len1 : Z.to_N (Uint63.to_Z (PrimString.length Asan_seg_bytes_001) / 2) = 446464%N.

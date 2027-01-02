@@ -1,12 +1,12 @@
 (* fuzz_preset lib/A, the #102 re-walk of tx_put on image A': THE INSTANCE WITNESSES of the three image stand-ins
    TxPut102A_Inst.v takes (pal_core, pal_pst_ok, img_shvis), each proved from ONE binding of record of B,
-   AF0m.TfibSyms B (lib/A/AF0m.v blob 97f423adf6eb, h-hpreset-7's #102 AF0m: the generated binding of the #102 A'
+   AF0m.TfibSyms B (lib/A/AF0m.v blob 97f423adf6eb, a Theorem Labs lane's #102 AF0m: the generated binding of the #102 A'
    image, ELF sha256 bff8519bbe3ea0e4), at PA := PI_prog_A, CfImg_A, CfParams_preset, by vm_compute on the closed
    lists TfibSyms pins.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    (kind: instance witnesses of tx_put's image premises; the owner's 16:45Z unit ruling.)
    1. tp_pal_of_tfib : PALibCore from the binding. ts_code pins as_code B = Tfib_code of lib/A/AF0l.v, here RelocA's
-      AUDITED A' AF0l, blob dfca6bb1a8d7 (origin/cold/h-rw-pre-4-reloc102-a; owner 17:14Z). The earlier AF0l
+      AUDITED A' AF0l, blob dfca6bb1a8d7 (a working branch; owner 17:14Z). The earlier AF0l
       eb3d91d8c440 had every literal 0x94 low and REFUTED PALibCore (the 16:5xZ finding; that refutation is replaced
       by this witness). tpw_code_chk checks every acode field the listing names against PI_prog_A's SIGMA
       (__wrap_free / __wrap_malloc / __interceptor_free / __interceptor_malloc / __asan_memcpy / __asan_memset /
@@ -22,7 +22,7 @@
       tp_rt_below_of_tfib, tp_errno_of_tfib (api_env's first two conjuncts; S1ImgA.v's in_img_b).
    2. tp_pst_of_tfib : no byte of alloc.c's statics (prh_pst, 7 cells) is a runtime-owned static
       (ts_owned: Tfib_owned_static) or errno (ts_errno): a byte-wise check by vm_compute (S1ImgA.v's pst_allb).
-   3. tp_shvis_of_tfib : h-mani-a8's img_shadow_vis_cf, AImgShadowVisCf.tfib_img_shadow_vis_cf.
+   3. tp_shvis_of_tfib : a Theorem Labs lane's img_shadow_vis_cf, AImgShadowVisCf.tfib_img_shadow_vis_cf.
    Every statement passes its instance arguments by name (the owner's 16:49Z rule). No ADDRESS is typed: every
    address is a TfibSyms list's, PI_prog_A's or prh_img_A's. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -189,7 +189,7 @@ intros B HB a Ha. rewrite (ts_owned B HB), (ts_errno B HB).
 apply tpw_off_b_sound. exact (pst_allb_sound _ _ a tpw_pst_check Ha).
 Qed.
 
-(* ---- 3. the image's shadow is present in every ARcf state (h-mani-a8's AImgShadowVisCf) ---- *)
+(* ---- 3. the image's shadow is present in every ARcf state (a Theorem Labs lane's AImgShadowVisCf) ---- *)
 Lemma tp_shvis_of_tfib : forall B, TfibSyms B ->
   YGcfAmx2.img_shadow_vis_cf (rc := rc) (ci := CfImg_A) (cp := CfParams_preset) segsA B.
 Proof. intros B HB. exact (tfib_img_shadow_vis_cf (rc := rc) (cp := CfParams_preset) segsA B HB). Qed.

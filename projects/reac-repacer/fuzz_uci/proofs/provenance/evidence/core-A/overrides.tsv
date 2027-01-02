@@ -60,7 +60,7 @@ A/AD1o.v	99	82572	79650
 A/AD1o.v	99	700788	700638
 # AD1g static_img_chk: image start 0x10000 (first PT_LOAD of fuzz_uci.asan)
 A/AD1g.v	1276	0x10000	0x10000	1,2
-# fuzz_uci.asan links neither __asan_memset nor the bcmp trampoline (no symbol); absent entry = 0 as in knock (commit 4bd6d23a351 A/AF0l.v:4); no code at 0 (image starts at 0x10000)
+# fuzz_uci.asan links neither __asan_memset nor the bcmp trampoline (no symbol); absent entry = 0 as in knock (A/AF0l.v:4); no code at 0 (image starts at 0x10000)
 A/AF0l.v	13	0x51c98	0
 A/AF0l.v	14	0x42144	0
 # CZONE shadow bound: the page-aligned bound 0x80050000 that cgif, ctrl and grant all keep (grant's released AFhn:419, AFix:285/289, AFjb:284/288, AFju:576/586, AFkm:1305, AFkz:898 hold it). With a grant donor there is no twin image, so KEPT-TWIN-EQUAL cannot keep it and the shadow rule moved it to 0x8004f498, a value with no role (partner-left FAIL x3). Kept: it is >= the end of fuzz_uci's highest constant shadow cell 0x8000b722 (A/AF0m.v Tfib_const_shadow; port_core's own CZONE check).

@@ -1,6 +1,6 @@
 (* ubsan_halts of reac-pw/fuzz_role from the UBSan frame and the slot of LLVMFuzzerTestOneInput: the plain
    lib/Prog/RoleEnd.v (reac-pw/fuzz_pin's U/Prog/PinEnd.v form: libreac/fuzz_ctrl's released U/Prog/Seg/Segs.v +
-   SlotLink.v, origin/ossv/recipes 25e3d17bdb50) on the UBSan build's files.
+   SlotLink.v) on the UBSan build's files.
    - The segment lemmas, each as its segment file states it once its Section closes (Section hypotheses:
      U/FrameAPI.frame_facts_ubsan, then the one contract the segment takes): seg_E01_stmt (U/Prog/Seg/E01.v: the
      prologue and malloc(pp)), seg_M01_stmt (U/Prog/Seg/M01.v: role_build_contract and malloc(pod)), seg_M02_stmt
@@ -15,7 +15,8 @@
    and the two evt contracts. *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require FrameProof.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Prog Require Import SlotFR SlotInv LLVMFuzzerTestOneInput_c.

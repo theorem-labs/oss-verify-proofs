@@ -4,4 +4,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.reac_repacer.fuzz_uci.lib)
  (package rocq-oss-verify-reac-repacer-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.reac_repacer.fuzz_uci))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.reac_repacer.fuzz_uci))

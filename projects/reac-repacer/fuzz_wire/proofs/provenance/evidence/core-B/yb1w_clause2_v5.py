@@ -4,7 +4,7 @@ DIFFERENT-SYMBOL rule (ruled 20:58Z), the name rule (ruled 2026-10-31 02:56Z, ch
 test of D cells (ruled 04:35Z, 04:38Z, 05:05Z) over EVERY named cell of one start-up function table (`Definition
 tfib_A_<X> : Z := v.`, `tfib_E_<X>`, `tfib_D_<X>`), with a class, its readers and whether
 the donor already held it. Every input is an option: --table, --twin, --donor-table, --donor-twin and --repo are
-required; the others default to fuzz_lock's image B (commit ef9486db1b3, donor fuzz_grant B 4f87de75d677), so an
+required; the others default to fuzz_lock's image B (donor fuzz_grant B), so an
 image-A unit runs it unchanged with its own --rev / --lib / --stmt / --module / --other-module:
 
   --table FILE         the table to classify (a file; e.g. `git show REV:<lib>/B/YB1w.v > FILE`)
@@ -117,7 +117,7 @@ ap.add_argument('--twin', required=True)
 ap.add_argument('--donor-table', required=True)
 ap.add_argument('--donor-twin', required=True)
 ap.add_argument('--repo', required=True)
-ap.add_argument('--rev', default='ef9486db1b3d242cf865bd4a3ef7c25fbc02c6dd')
+ap.add_argument('--rev', default='internal')
 ap.add_argument('--lib', default='proofs/reac-repacer/fuzz_lock/lib')
 ap.add_argument('--stmt', nargs='*', default=['projects/reac-repacer/fuzz_lock'])
 ap.add_argument('--module', default='B.YB1w')

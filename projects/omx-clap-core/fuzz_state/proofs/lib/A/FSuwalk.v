@@ -1,5 +1,5 @@
 (* Transfer lemmas for a runtime walk stepped over FSupoison.ARU (any U) instead of AR (U = []): the walks of
-   __asan_stack_malloc_k (AF0uU.v, AF0sU.v; recipe in ARU-RECIPE.md at the worktree root). The walk's symbolic run is
+   __asan_stack_malloc_k (AF0uU.v, AF0sU.v; recipe in a working note, not in this delivery at the worktree root). The walk's symbolic run is
    on the machine memory mem; the donor invariant AR holds for unpoison U mem (FSupoison.ARU). A byte the walk reads or
    writes is outside U's shadow bytes when it is off the shadow range (image cells, application memory, the stack) or
    when it is a shadow byte of a free side-stack frame (no heap block holds a frame), so there the two memories agree. *)

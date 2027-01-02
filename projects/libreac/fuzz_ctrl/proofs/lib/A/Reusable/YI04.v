@@ -2,19 +2,21 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YI04.v, with its module paths changed. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed interp_eff0_grows, fetch_failure_not_ok). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YM06 YK0s.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+B.Reusable.YK11 B.Reusable.YK0h B.Reusable.YK0i B.Reusable.YK14 B.Reusable.YK1b B.Reusable.YK1a A.Reusable.YK15 A.Reusable.YM06 B.Reusable.YK0s.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+B.Reusable.YP0m B.Reusable.YP0e B.Reusable.YP09 B.Reusable.YP02 B.Reusable.YP0l B.Reusable.YP0k A.Reusable.YP06 A.Reusable.YP03 A.Reusable.YP04 B.Reusable.YP01 B.Reusable.YP00.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YN3v.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YO0i YO0f YO0x YO0d YO0e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM02.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM05.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -30,7 +32,8 @@ Proof.
 induction t as [c0| | | | | |n a k IH|n a v k IH]; intros m c1 m' H; cbn [interp_eff0] in H;
 try discriminate.
 - injection H as <- <-. apply mem_grows_refl.
-- destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|]; [|discriminate]. eapply IH. exact H.
+- destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|];
+[|destruct (range_meets_vvar segs a (width_bytes n)); discriminate]. eapply IH. exact H.
 - destruct (store_ok segs m a (width_bytes n)); [|discriminate].
 eapply mem_grows_trans; [apply write_to_mem_grows|]. eapply IH. exact H.
 Qed.
@@ -47,6 +50,13 @@ Qed.
 Lemma fetch_failure_not_ok : forall m a st', fetch_failure segs m a = MachineOk st' -> False.
 Proof.
 intros m a st' H. unfold fetch_failure in H.
+(* LPS 08b1429: fetch_failure gained a LEADING arm, vdso_text_at addr, answering
+   MachineUnmodeled before the alignment test, so there are THREE tests now, not two
+   (75d69e00:theories/LinuxProcessSem/RiscvSemantics.v:1156-1181).  Donor: this tree's own
+   Reusable/YI04.v:62, character-identical.  Deliberately NOT a `repeat match ... destruct b`:
+   that form stops silently when a `destruct` fails and hands `discriminate` the original
+   symptom, so a real breakage would wear this family's error text. *)
+destruct (vdso_text_at _); [discriminate|].
 destruct (negb _); [discriminate|]. destruct (_ || _ || _)%bool; discriminate.
 Qed.
 Lemma step_mem_grows : forall st st',

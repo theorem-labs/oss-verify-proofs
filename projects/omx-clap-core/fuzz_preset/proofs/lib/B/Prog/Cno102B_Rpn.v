@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1138 of its 1209 lines of code are new or changed and 707 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Crt102TailB.v, with its module paths and module names changed; 1122 of its 1216 lines of code are new or changed and 1115 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 (* rule 24: no function proved
    rule 24: proves no function (kind: segment lemma)
    fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): the three parse_noting CALL STEPS of the
@@ -9,8 +11,8 @@
    lane CnoB102rR (a Theorem Labs lane, plan, the internal file PLAN-cno-caw-102.md 5.2): cnb_pn1_step (CNB_PN1 632, 0x81c68 -> CNB_READ2),
    cnb_pn2_step (CNB_PN2 676, 0x81c94 -> CNB_READ3), cnb_pn3_step (CNB_PN3 720, 0x81cc0 -> 724 `mv s7, a0` -> CNB_CMP),
    each an instance of the one generic step cnb_pn_call (the `jal parse_noting` at a cut, then the call).
-   RE-FIT TO THE KIT CUT a working branch 7cdbb61b5fa0 (this row's base 
-   75415fdb6e76) from the f97c texts (sub-lane CnoBPn's proof, the port of image A''s lib/A/Prog/Cno102A_Rpn.v).
+   RE-FIT TO THE KIT CUT a working branch (this row's base)
+   from the f97c texts (sub-lane CnoBPn's proof, the port of image A''s lib/A/Prog/Cno102A_Rpn.v).
    INPUTS: the contract lib/B/Prog/Cno102B_Base.v (cnb_pre CTX0 D with the wild_room conjunct; cnb_J D wk, the budgeted
    journal at the spent wild budget; cnb_base .. k wk; cnb_at_pn1 / pn2 / pn3 at wk 0 / 2 / 4 -> cnb_ex_read2 / read3 /
    cmp at wk 2 / 4 / 6; cnb_fo, the trees' free order against pj_frees), in its forms for the move below: cnb_JR /
@@ -553,10 +555,10 @@ destruct (Nat.lt_ge_cases i (length (map PjReqBound.ev_req (filter PjGrammar.is_
 - apply (nth_In _ 0) in Hl. apply in_map_iff in Hl as (e & <- & He).
   (* prh_ev_reqs's filter is stdpp's (a decidable predicate): its membership through elem_of *)
   assert (He' : In e (snd (PjGrammar.jr_run sm x ok))).
-  { first [ apply list_elem_of_In in He | apply elem_of_list_In in He ].
+  { first [ apply list_elem_of_In in He | apply list_elem_of_In in He ].
     apply list_basics.list.list_elem_of_filter in He.
     destruct He as (_ & He).
-    first [ apply list_elem_of_In; exact He | apply elem_of_list_In; exact He ]. }
+    first [ apply list_elem_of_In; exact He | apply list_elem_of_In; exact He ]. }
   exact (cnbp_req_le sm x ok e He').
 - rewrite nth_overflow by exact Hg. apply cnbp_maxreq_nonneg.
 Qed.
@@ -838,7 +840,7 @@ assert (Hout : ck_out_ok B STK_parse_noting ly S W regs mem d 56).
 { split.
   - exists CNB_CID, (bi_fpos D). split; [exact Hin3|]. rewrite EFa, Efb. lia.
   - split; [lia|]. split; [lia|].
-    split; [unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd; lia|].
+    split; [unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd; (clear - C1 HFapp Hdd; lia)|].
     split; [|split; [exact (proj1 Hdop) | intros _; exact (proj2 Hdop)]].
     intros a Ha. destruct (HFb a ltac:(lia)) as (Hpr & Hno).
     split; [exact (apresent_writable SEGS _ _ _ Hpr)|]. split; [exact Hno|]. rewrite Hsp, ES2. lia. }
@@ -899,7 +901,8 @@ assert (KSH : forall a, shadow_addr (cnb_F D) <= a < shadow_addr (cnb_F D) + 64 
 { intros a Ha. apply (G4 CNB_CID (bi_fpos D) a Hin3).
   - right. unfold in_zr. cbn [fst snd]. rewrite EFa, Efb. change (512 / 8) with 64. lia.
   - intros Hf. apply HnFP in Hf. unfold shadow_addr, SHADOW_OFF in Ha.
-    pose proof (Z.div_mod (cnb_F D) 8 ltac:(lia)). pose proof (Z.mod_pos_bound (cnb_F D) 8 ltac:(lia)). lia. }
+    pose proof (Z.div_mod (cnb_F D) 8 ltac:(lia)). pose proof (Z.mod_pos_bound (cnb_F D) 8 ltac:(lia)).
+    clear - HFapp Hdd Ha Hf H; lia. }
 assert (KST : forall a, cnb_S1 D <= a < cnb_sp0 D -> aview SEGS (w_H W2) mem2 a = aview SEGS (w_H W) mem a)
   by (intros a Ha; apply G1; lia).
 assert (KBL : forall p n i, In (p, n) (ablocks B ly S) -> In (p, n) (ablocks B ly2 S2) -> 0 <= i < req_size n ->
@@ -996,10 +999,10 @@ assert (HCP : forall r0, cnb_copy B D ly S Hp W mem r0 -> cnb_copy B D ly2 S2 Hp
         apply (Permutation_in _ (Permutation_sym Hh1)). apply in_map_iff. exists (a, kk). split; [exact Ea | exact Hak].
     - pose proof (sep_blocks_x SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 (a - cf_head) (kk + cf_head) r0 (cnb_size D + 16)
         HAR2 Hab2 Hb2 ltac:(intros Eq; injection Eq as _ E2; exact (Ek E2))) as Hz.
-      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. lia.
+      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. clear - Hnc Hnc0 Hq1 Ea Hz; lia.
     - pose proof (sep_blocks_x SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 (a - cf_head) (kk + cf_head) r0 (cnb_size D + 16)
         HAR2 Hab2 Hb2 ltac:(intros Eq; injection Eq as E1 _; exact (Ea E1))) as Hz.
-      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. lia. }
+      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. clear - Eh Hhr Hq1 Hz; lia. }
   split; [exact Hb2|]. split; [intros Hh; apply (Hnoh r0 Hh); rewrite Hrq; lia|].
   destruct Hsrc as (Hby & H4 & Hc & Ham & Hra & Hhv).
   destruct (alx_shadow SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 r0 (cnb_size D + 16) HAR2 Hb2 Hnoh) as (Hbs & Hhv2).
@@ -1038,7 +1041,7 @@ assert (HAGR : forall d0 D1, cnb_F D + 32 <= d0 -> d0 + 56 <= cnb_F D + 280 -> (
   incl D1 Lam -> pj_agreeR SEGS (rdW W mem) (rdW W2 mem2) (pj_footR d0 D1)).
 { intros d0 D1 Hd01 Hd02 Hdis Hinc x Hx.
   destruct Hx as [Hx|((a & kk) & Hbk & Hx)].
-  + split; [apply (mbyte_of_aview SEGS); apply KFR; lia|].
+  + split; [apply (mbyte_of_aview SEGS); apply KFR; (clear - Hd01 Hd02 Hx Hdis; lia)|].
     intros _. apply (apresent_writable SEGS). exact (proj1 (HFb2 x ltac:(lia))).
   + unfold pj_holdsR in Hx. cbn [fst snd] in Hx.
     pose proof (Hinc _ Hbk) as HbL.
@@ -1065,7 +1068,7 @@ assert (HDOC : forall d0 st0, cnb_F D + 32 <= d0 -> d0 + 56 <= cnb_F D + 280 -> 
       [|intros a kk Hak; unfold prh_lin in *; apply (Permutation_in _ (Permutation_sym HSTL2)); apply in_or_app; right; exact Hak].
     exact (pj_nodeR_frame SEGS t0 (rdW W mem) (rdW W2 mem2) (prh_lin Lam) d0 D1 Hn (HAGR d0 D1 Hd01 Hd02 Hdis Hinc)).
   - apply (pj_zeroR_frame SEGS (rdW W mem) (rdW W2 mem2) d0 Hdoc). intros x Hx. apply (mbyte_of_aview SEGS).
-    apply KFR; lia. }
+    apply KFR; (clear - Hd01 Hd02 Hx Hdis; lia). }
 (* THE FREE ORDER of a tree of another struct, kept (the kit's cnb_fo_keep, PRH_PjOrder.pj_foR_frame over the same
    footprint) *)
 assert (HFOK : forall o d0 st0, cnb_F D + 32 <= d0 -> d0 + 56 <= cnb_F D + 280 -> (d0 + 56 <= d \/ d + 56 <= d0) ->
@@ -1101,7 +1104,7 @@ split.
   { unfold cnb_saved in *. apply Forall_forall. intros [o rr] Hin.
     pose proof (proj1 (Forall_forall _ _) HSAV (o, rr) Hin) as Hv. cbn [fst snd] in Hv |- *.
     assert (Ho : 56 <= o <= 152)
-      by (cbn in Hin; repeat destruct Hin as [Hin|Hin]; try (injection Hin as <- _; lia); destruct Hin).
+      by (cbn in Hin; repeat destruct Hin as [Hin|Hin]; try (injection Hin as <- _; (clear; lia)); destruct Hin).
     rewrite <- Hv. apply (ro_rdword_kept _ _ (cnb_S1 D) (cnb_sp0 D)); [exact KST | lia | lia]. }
   split; [exact (eq_trans (HP2 3 ltac:(unfold acallee_saved; lia)) HG3)|].
   split; [exact (eq_trans (HP2 4 ltac:(unfold acallee_saved; lia)) HG4)|].
@@ -1125,7 +1128,8 @@ split.
   split; [exact HROOM2|].
   split.
   { rewrite (blocks_bytes_bsum B ly2 S2), (bsum_perm _ _ HSTAB2), bsum_app, <- (blocks_bytes_bsum B ly S).
-    assert (E3 : Z.of_nat (3 - Datatypes.S nr) = Z.of_nat (3 - nr) - 1) by lia. rewrite E3, Z.mul_sub_distr_r, Z.mul_1_l.
+    assert (E3 : Z.of_nat (3 - Datatypes.S nr) = Z.of_nat (3 - nr) - 1) by (clear - Hnr; lia).
+    rewrite E3, Z.mul_sub_distr_r, Z.mul_1_l.
     set (NL := Z.of_nat (3 - nr) * PRH_FnPj.LIVE_pj_parse (bi_x D)) in *. lia. }
   split; [exact (HOPEN 32 ltac:(lia) eq_refl HO1)|].
   split; [exact (HOPEN 128 ltac:(lia) eq_refl HO2)|].
@@ -1134,17 +1138,20 @@ split.
   { destruct (Z.eqb d (cnb_d1 D)) eqn:E1b in HU1.
     - apply Z.eqb_eq in E1b. destruct HU1 as (_ & ->). rewrite <- E1b. exact HSTdoc.
     - apply Z.eqb_neq in E1b. rewrite HU1.
-      apply HDOC; [lia | lia | lia | intros x Hx; apply HinL; apply in_or_app; left; exact Hx | exact HD1]. }
+      apply HDOC; [(clear - Hd123; lia) | (clear - Hd123; lia) | (clear - Hd E1b Hd123; lia) | intros x Hx; apply HinL;
+      apply in_or_app; left; exact Hx | exact HD1]. }
   split.
   { destruct (Z.eqb d (cnb_d2 D)) eqn:E1b in HU2.
     - apply Z.eqb_eq in E1b. destruct HU2 as (_ & ->). rewrite <- E1b. exact HSTdoc.
     - apply Z.eqb_neq in E1b. rewrite HU2.
-      apply HDOC; [lia | lia | lia | intros x Hx; apply HinL; apply in_or_app; right; apply in_or_app; left; exact Hx | exact HD2]. }
+      apply HDOC; [(clear - Hd123; lia) | (clear - Hd123; lia) | (clear - Hd E1b Hd123; lia) | intros x Hx; apply HinL;
+      apply in_or_app; right; apply in_or_app; left; exact Hx | exact HD2]. }
   split.
   { destruct (Z.eqb d (cnb_d3 D)) eqn:E1b in HU3.
     - apply Z.eqb_eq in E1b. destruct HU3 as (_ & ->). rewrite <- E1b. exact HSTdoc.
     - apply Z.eqb_neq in E1b. rewrite HU3.
-      apply HDOC; [lia | lia | lia | intros x Hx; apply HinL; apply in_or_app; right; apply in_or_app; right; exact Hx | exact HD3]. }
+      apply HDOC; [(clear - Hd123; lia) | (clear - Hd123; lia) | (clear - Hd E1b Hd123; lia) | intros x Hx; apply HinL;
+      apply in_or_app; right; apply in_or_app; right; exact Hx | exact HD3]. }
   split; [exact (cnbp_perm_lam _ _ _ _ _ _ _ _ _ _ HSTL2 HPL HUp)|].
   split; [exact (cnbp_perm_blocks _ _ _ _ _ _ _ _ _ _ _ HSTAB2 HPB HUp)|].
   split.

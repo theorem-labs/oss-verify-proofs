@@ -1,14 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac ImageA Arr Walk SysStep ITree.
 From OSSVerify.Proofs.openssl.bndiv.lib.Malloc Require Import MallocKit_AB.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow R_small R_m2s R_thread R_cache_defs R_sizeclass R_classid
-  R_refill_ic R_prim_defs R_mmapfixed.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.R_small A.R_m2s A.R_thread A.R_cache_defs B.R_sizeclass A.R_classid
+  A.R_refill_ic A.R_prim_defs A.R_mmapfixed.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Definition zidle (P : Prop) : Prop := P.

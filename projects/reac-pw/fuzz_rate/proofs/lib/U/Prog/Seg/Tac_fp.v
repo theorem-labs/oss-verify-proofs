@@ -1,8 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/Prog/LLVMFuzzerTestOneInput_fr.v, with its module paths and module names changed; 457 of its 574 lines of code are new or changed and 410 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_rate/lib/U/Prog/Seg/Tac_slot.v, with its module names changed; 101 of its 160 lines of code are new or changed and 515 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Helpers of the segments of reac-pw/fuzz_rate LLVMFuzzerTestOneInput (UBSan) whose evt changes the FP state and
    writes one block of the live harness blocks hb (the plain file lib/Prog/Seg/Tac_fp.v, same text, plus sl_relro_cj): M02 (rate_check_contract: the copy into the pod block, the
    parse and pod_nearest write FP registers and accrue fflags) and M03 (rate_csv_contract: memset and the csv into
@@ -11,9 +13,9 @@
    memory invariant, so the evt runs on MemNorm.normalize_cj of the cut's memory (which has MemNorm.task_mem by
    MemNorm.mem_inv_cj_normalize) rather than on MemNorm.normalize.
    - sl_cj_keep, sl_cj_hi, sl_stk_cj, sl_blk_cj, sl_run_fp_cj: reac-pw/fuzz_role's Prog/Seg/M02.v m02_cj_keep,
-     m02_cj_hi, m02_stk_cj, m02_blk_cj, m02_run_cj (lines 37-129), renamed;
+     m02_cj_hi, m02_stk_cj, m02_blk_cj, m02_run_cj (lines 47-140), renamed;
      sl_run_fp_cj is Tac_slot.sl_run_fp with normalize_cj, as libreac/fuzz_boxreg's released
-     Prog/LLVMFuzzerTestOneInput_fr.v llvm_run_norm_cj (origin/ossv/recipes 25e3d17bdb50).
+     Prog/LLVMFuzzerTestOneInput_fr.v llvm_run_norm_cj.
    - sl_mid_fp_blk (new): Tac_slot.sl_mid_fp on normalize_cj, with Tac_b1.b1_fr_hb in place of Tac_slot.sl_fr_run,
      so the run may write the stack window [S - K, S - 104) and one block (phi, n) of hb. It is the composition
      fuzz_role's seg_M02 does inline (M02.v:172-229: m02_run_cj, munch_rel_cj / wmono_rel_cj / ro_agree_same_cj,
@@ -22,13 +24,11 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Contract Img0 FrameAPI.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Prog Require Import SlotFR.

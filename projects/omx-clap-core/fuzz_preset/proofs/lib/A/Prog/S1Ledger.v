@@ -21,20 +21,20 @@
    cf_head is CfParams' field; no lemma here needs `cf_head = 16`: the head is read at a - cf_head and written at
    b = (b + cf_head) - cf_head, and the alignment is taken as the premise (b + cf_head) mod 16 = 0, which the texts'
    arms state of res = b + cf_head anyway. Only cf_head_nonneg (a CfParams field) is used.
-   RULE-24 (the internal file BRIEF-COMMON.md): the released pieces this file restates over the ledger, by concept and shape:
+   RULE-24 (the internal working note, not in this delivery): the released pieces this file restates over the ledger, by concept and shape:
    - preset plain lib/Prog/Ledger.v:127-148 ledger_frame (frame lemma: Lam's blocks kept + mbyte equal on the
      statics and the head words) -> prh_ledger_kept / prh_lblocks_kept;
    - preset plain lib/Prog/LedgerFacts.v:14 lsum_app, :17 lsum_nonneg, :28 ledger_sizes, :35-71 ledger_free (the
      disown shape: blocks b1 ++ x :: b2 -> b1 ++ b2, the rest of Lam kept) -> prh_lsum_app, prh_lsum_nonneg,
      prh_ledger_sizes, prh_lblocks_drop / prh_ledger_disown;
-   - preset plain lib/Prog/MallocRuns.v:293-333 lam_room (freshness of the new block from the blocks' pairwise
+   - preset plain lib/Prog/MallocRuns.v:302-342 lam_room (freshness of the new block from the blocks' pairwise
      disjointness) -> prh_fresh_core / prh_fresh_malloc / prh_fresh_realloc; its room half is replaced by the
      blocks_bytes route (prh_lsum_room), which the texts' LIVE_MAX premise feeds;
-   - released cgif_file_fuzzer (origin/ossv/recipes) lib/A/ACj3.v:55 val_mem_mod (same statement) ->
-     prh_val_mem_mod; lib/A/AD1r.v:544 blocks_bytes_ablocks (same statement over its bsum) ->
+   - released cgif_file_fuzzer (a working branch) lib/A/ACj3.v:55 val_mem_mod (same statement) ->
+     prh_val_mem_mod; lib/A/AD1r.v:557 blocks_bytes_ablocks (same statement over its bsum) ->
      prh_blocks_bytes_ablocks; lib/A/ACjc.v:48 val_mem_frame (the frame_of form) -> prh_mbyte_of_mrestrict +
      prh_val_mem_keep;
-   - core lib/Reusable/YCbq.v:177-199 (pairwise_app_l, pairwise_In2) for the pairwise style; YI04.v:145
+   - core lib/Reusable/YCbq.v:179-201 (pairwise_app_l, pairwise_In2) for the pairwise style; YI04.v:146
      le_byte_small (cited, used).
    RULE-24 METHOD grep (the four released refs, 'proofs/*', 2026-10-28): no released ledger_own / ledger_disown /
    ledger_reown; ledger_free exists only in other units' allocator models (mosh / openssl AxGrant.v, nccl), over
@@ -592,7 +592,7 @@ destruct HL as (_ & HF & _). rewrite Forall_forall in HF. specialize (HF _ Hin).
 cbn [fst snd] in HF. exact (proj1 (proj2 (proj2 HF))).
 Qed.
 
-(* FRESHNESS (plain MallocRuns.v:293 lam_room's second half): a block disjoint from every block of Lam is not the
+(* FRESHNESS (plain MallocRuns.v:311 lam_room's second half): a block disjoint from every block of Lam is not the
    allocator block of a member of Lam *)
 Lemma prh_fresh_core : forall (Lam : list (Z * Z)) b m, 0 < m ->
   (forall a k, In (a, k) Lam -> 0 <= k /\ zdisjoint (b, m) (a - cf_head, req_size (k + cf_head))) ->
@@ -700,7 +700,7 @@ unfold LIVE_MAX in *. split; lia.
 Qed.
 
 Section cf. Context {ci : CfImg}.
-(* the size fact at preset's allocator relation ARcf (YG0ncf.v:242): amc_wf -> Wf_cf -> wfc_chunks -> chunk_ok_cf's
+(* the size fact at preset's allocator relation ARcf (YG0ncf.v:611): amc_wf -> Wf_cf -> wfc_chunks -> chunk_ok_cf's
    0 <= ck_req *)
 Lemma prh_ablocks_nonneg_cf : forall ly S Hp W mem md,
   ARcf segs B ly S Hp W mem md -> Forall (fun b => 0 <= snd b) (ablocks B ly S).

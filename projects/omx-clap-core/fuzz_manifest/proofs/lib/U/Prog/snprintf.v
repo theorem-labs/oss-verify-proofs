@@ -1,11 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: CJBridge and 2 other modules in place of removed files with the same code. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells FP Arr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import Img0.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import CJBridge.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require MemNorm.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require YK1j.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import CJBridge.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YK1j.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.CJ.Lib Require ITree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.CJ.Spec Require Prelim.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.CJ.RL.Reloc Require RStep.

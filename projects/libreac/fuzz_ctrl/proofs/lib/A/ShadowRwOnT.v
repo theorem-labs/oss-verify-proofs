@@ -6,14 +6,14 @@
    Each twin is the original's proof with the region guard P carried through (the originals argue per address):
      shadow_rw_on_kept       <- A.AsanRTFacts.shadow_rw_kept      (AsanRTFacts.v:54; meta_kept + wmono)
      shadow_rw_on_rel        <- the stage-local forward shadow_rw_rel (Seg/A1.v:325, F18.v:232, P7.v:136, ...; mem_rel)
-     shadow_rw_on_normalize  <- A.MemNormTr.shadow_rw_normalize   (MemNormTr.v:113; ro_agree)
-     shadow_rw_on_of_rel     <- A.MemNormTr.shadow_rw_of_rel      (MemNormTr.v:214; mem_rel, backward)
+     shadow_rw_on_normalize  <- A.MemNormTr.shadow_rw_normalize   (MemNormTr.v:114; ro_agree)
+     shadow_rw_on_of_rel     <- A.MemNormTr.shadow_rw_of_rel      (MemNormTr.v:215; mem_rel, backward)
      shadow_rw_on_mem_mono   <- A.Prog.MemMono.shadow_rw_mono     (MemMono.v:49; wmono + rd_mono)
    fl_shadow_rw_on (<- RcAsanFPLib.fl_shadow_rw) moved to lib/A/ShadowRwOnK.v (12:1xZ; light closure). *)
 From Stdlib Require Import ZArith Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AsanRT A.Img0 A.ShadowRwOn A.AsanRTFacts A.MemNorm A.MemNormTr.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.ImgBounds A.Prog.MemMono.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds A.Prog.MemMono.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame.
 Local Open Scope Z_scope.
 
@@ -32,7 +32,7 @@ Proof.
   { apply A.MemNormTr.ro_addr_above_img.
     unfold A.AsanRT.in_shadow, A.AsanRT.LOWMEM_END, A.AsanRT.LOWSHADOW_END, A.AsanRT.HIGHSHADOW_BEG,
       A.AsanRT.HIGHMEM_BEG in Ha.
-    unfold A.Prog.ImgBounds.IMG_HI. lia. }
+    unfold B.Prog.ImgBounds.IMG_HI. lia. }
   split; [rewrite (A.MemNorm.wview_rel_rw A.Img0.rsegs m m0 _ REL E); exact Hv|].
   exists b. rewrite <- (A.MemNorm.mrd_rel A.Img0.rsegs m m0 _ REL). exact Hb.
 Qed.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the proof of PAIRS_ok moved to YF5vp.v, which does not read YF5u.v; the lemma keeps its statement. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YG00 YG0a YG01 YG0
 From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YF00 YF03.
 From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YF8r YF8s.
 From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YP09.
-From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YF64 YF3v YF3w YF3x YF41 YF47 YF0a YF5k YF5t YF5u.
+From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YF64 YF3v YF3w YF3x YF41 YF47 YF0a YF5k YF5t YF5u YF5vp.
 From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YF04.
 From OSSVerify.Proofs.cgif.cgif_rgb_fuzzer.lib Require Import YN05.
 Import ListNotations.
@@ -447,21 +448,7 @@ s_join HR k clob SJ ])
 end.
 Let m0 := mrestrict (w_H W) mem0.
 Lemma PAIRS_ok : pairwise_disjoint E0 SREG0.
-Proof.
-pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hq1 & hq2 & hqa & hta & hsa & hca & hf9).
-pose proof (lo_top ly LY) as (T1 & T2 & T3 & T4 & T5 & T6 & T7). destruct Hsp as (S1 & S2 & S3 & S4).
-ceil; unfold zone3, TFX_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kPtrArrayResv, t_cache, t_unwinding in hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hq1, hq2, T2, T4, T7.
-img_apply pairwise_disjoint_of_extents. unfold SREG0, REG0, lit1, lit4, lit8, lits8, atom8, atom8w, extent_of_region, CTZ_TABLE, R_bsl.
-cbn [firstn app map YQ0b.r_base YQ0b.r_lo YQ0b.r_hi base_val length Z.of_nat Pos.of_succ_nat Pos.succ].
-unfold aSB, aSHB, aC, aT, aTOP, aBSL. pose proof BSLv_range as HB. unfold TFX_INST in HB.
-rewrite E2, EaT, EaC, EaBSL. unfold w64. rewrite !unsigned_lit_small by zlia.
-pose proof stack_ivs as (SI1 & SI2 & SI3 & SI4). pose proof HCX as (CP & CT & QT & CQ). unfold zdisjoint in CP, CT, QT, CQ. cbn [fst snd] in CP, CT, QT, CQ.
-clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 hq1 hq2 SI1 SI2 SI3 SI4 CP CT QT CQ HB.
-unfold TFX_TP, TFX_TSD, TFX_INST, o_sec, o_sec_chunks, o_sec_reserved, o_sec_n, o_sec_sorted, o_sec_stats, o_sec_mutex, t_unwinding, ASTACK in *.
-cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-unfold sp0, T, SB in *. unfold t_cache, t_stats, kThreadObjSize, kPrimResvSize, kPtrArrayResv in *.
-repeat split; zlia.
-Qed.
+Proof. exact ((AR2 ((AR5 (AR4 (@YF5vp.PAIRS_ok _))) Hsp)) DPOST S). Qed.
 Lemma FACTS_ok : atoms_ok E0 (f_atoms FS).
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hq1 & hq2 & hqa & hta & hsa & hca & hf9).

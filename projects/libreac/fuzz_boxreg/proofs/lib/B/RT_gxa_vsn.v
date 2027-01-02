@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: new for libreac/fuzz_boxreg (asan-ubsan); the same corollary as omx-clap-core/fuzz_manifest
-   lib/A/FMgxa_mem.v:279 memset_stack_contract_Avsn (a working branch 6831b682b74), proved through an
+   lib/A/FMgxa_mem.v:279 memset_stack_contract_Avsn, proved through an
    image-free transfer lemma (a Theorem Labs lane's measured fix, 2026-10-29: `change (img_segs A_img_vsn) with
    (img_segs A_img)` did not finish in 30 min, because conversion unfolds both symbol tables). *)
 (* proves no function (kind: segment lemma -- a view lemma). A_img_vsn (RT_IImgA.v:117) has A_img's segments and

@@ -1,0 +1,133 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType.
+From @LIBRARY@.Model.Lib Require Import RunConst.
+From @LIBRARY@.Model.Lib Require Mem.
+From @LIBRARY@.Contracts.Framework Require Spatial Target.
+From @LIBRARY@.Driver.P Require DPSImg.
+From @LIBRARY@.Driver.U Require DUSImg.
+From @LIBRARY@.Driver.A Require DASImg.
+From @LIBRARY@.Driver.AU Require DAUSImg.
+From @LIBRARY@.Driver.P.Zc Require ZcStmtDP.
+From @LIBRARY@.Driver.U.Sp Require ZcStmtDUE.
+From @LIBRARY@.Driver.A.AsanW Require AMalloc_iface.
+From @LIBRARY@.Driver.AU.AsanW Require AMalloc_iface.
+From @LIBRARY@.Driver.A.Zc Require ZcStmtSAE.
+From @LIBRARY@.Driver.AU.Zc Require CompressClientStmtAU.
+From @LIBRARY@.Contracts.Compress Require Import Spec Caller Model Link.
+From @LIBRARY@.Contracts.Compress Require Plain Ubsan Asan Combined LinkPlain LinkUbsan LinkAsan LinkCombined.
+
+From @LIBRARY@.Model.spec.zmodel Require Prog Deflate Api14.
+From @LIBRARY@.Model.DslSpec Require Import ZHooksD.
+From @LIBRARY@.Driver.Spec.D17b.DslSpec Require ZLogCompress.
+
+Definition initial q := mkG (tick q) (schedule q) (config q) nil.
+Definition legacy q r :=
+  Deflate.compress2_m (hooksD req_zc G0) (capacity q) (source q) (level q) (initial q) =
+    Prog.MRet (output r, final r).
+
+(* With a zeroing allocator the old and 1.4 models give the same final
+   ghost state, including the complete allocation and release log. *)
+Theorem upgrade q r : legacy q r <-> run q r.
+Proof. unfold run. rewrite ZLogCompress.compress2_14_G0. reflexivity. Qed.
+
+Theorem default_entry q r : level q = (-1)%Z ->
+  (Api14.compress14_m (hooksD req_zc G0) (capacity q) (source q) (initial q) =
+    Prog.MRet (output r, final r) <-> run q r).
+Proof. intro E. unfold run. rewrite E. reflexivity. Qed.
+
+Inductive build := Direct | Undefined | Address | Both.
+Section Compare.
+Context {rc : runConstT}.
+Variable ai : @LIBRARY@.Driver.A.AsanW.AMalloc_iface.AMallocIface.
+Variable aui : @LIBRARY@.Driver.AU.AsanW.AMalloc_iface.AMallocIface.
+Variable ra rau : list (Z * Z).
+Variable p : ZcStmtDP.compress_stmtP.
+Variable p2 : ZcStmtDP.compress2_stmtP.
+Variable u : ZcStmtDUE.compress_stmtU_e.
+Variable u2 : ZcStmtDUE.compress2_stmtU_e.
+Variable a : ZcStmtSAE.compress_stmtSAE ai ra.
+Variable a2 : ZcStmtSAE.compress2_stmtSAE ai ra.
+Variable au : CompressClientStmtAU.compress_stmtSAE aui rau.
+Variable au2 : CompressClientStmtAU.compress2_stmtSAE aui rau.
+
+Definition image b := match b with
+| Direct => Plain.image | Undefined => Ubsan.image
+| Address => Asan.image ai ra | Both => Combined.image aui rau end.
+Definition effects b := match b with
+| Direct => Plain.effects | Undefined => Ubsan.effects
+| Address => Asan.effects ai ra | Both => Combined.effects aui rau end.
+
+Theorem ready b : binding (effects b) (image b).
+Proof.
+  destruct b.
+  - exact (LinkPlain.linked p p2).
+  - exact (LinkUbsan.linked u u2).
+  - exact (LinkAsan.linked ai ra a a2).
+  - exact (LinkCombined.linked aui rau au au2).
+Qed.
+
+Theorem agree_all q (sites : forall b, site (image b) q) :
+  exists r, run q r /\ behavior q r /\ forall b, finishes (sites b) r.
+Proof.
+  apply (agreement image effects ready q sites).
+  exact (Plain.site_valid q (sites Direct)).
+Qed.
+
+Record destination := at_buffer {
+  segments : list Segment;
+  data : Z;
+  room : Z;
+  size : Z
+}.
+
+Definition location (b : build) : Spatial.state (Mutable.abi (image b)) -> destination :=
+  match b as i return Spatial.state (Mutable.abi (image i)) -> destination with
+  | Direct => fun s => at_buffer DPSImg.psegsS (Plain.dst s) (Plain.dlen s) (Plain.dlc s)
+  | Undefined => fun s => at_buffer DUSImg.psegsUS (Ubsan.dst s) (Ubsan.dlen s) (Ubsan.dlc s)
+  | Address => fun s => at_buffer DASImg.psegsAS (Asan.dst s) (Asan.dlen s) (Asan.dlc s)
+  | Both => fun s => at_buffer DAUSImg.psegsAUS (Combined.dst s) (Combined.dlen s) (Combined.dlc s)
+  end.
+
+Definition written d r :=
+  Target.stored (segments d) (data d) (room d) (size d) 0
+    (snd (fst (output r))) (snd (output r)) 0.
+
+Lemma layout_at b s q r :
+  Mutable.updated (image b) s q r = written (location b s) r.
+Proof. destruct b; reflexivity. Qed.
+
+Theorem read_output b q (s : site (image b) q) r :
+  finishes s r ->
+  let d := location b (Mutable.entry _ _ s) in
+  exists n,
+    Spatial.returns (Mutable.abi (image b)) (Mutable.entry _ _ s) r n /\
+    Mem.bytes_at (segments d) n (data d) (map (Z_to_bv 8) (snd (fst (output r)))) /\
+    Target.lengths (segments d) (size d) 0 n (snd (output r)) 0.
+Proof.
+  intros (n & Returned & _ & Cells & Frame) d.
+  exists n. split; [exact Returned|].
+  rewrite layout_at in Cells.
+  exact (Target.read_prefix (segments d) (data d) (room d) (size d) 0 _ _ 0 n Cells).
+Qed.
+
+Theorem reuse q (sites : forall b, site (image b) q) r :
+  legacy q r -> behavior q r /\ forall b, finishes (sites b) r.
+Proof.
+  intro Old. destruct (agree_all q sites) as (s & Run & Result).
+  now rewrite (deterministic q r s (proj1 (upgrade q r) Old) Run).
+Qed.
+
+Theorem denied q (sites : forall b, site (image b) q) :
+  (-1 <= level q <= 9)%Z ->
+  ZLogCompress.den (tick q) (schedule q) (config q) 0 = true ->
+  forall b, finishes (sites b) (denied_result q).
+Proof.
+  intros Level Stop.
+  pose proof (first_denial q (valid_level _ Level) Stop) as Failed.
+  exact (proj2 (reuse q sites _ (proj2 (upgrade q _) Failed))).
+Qed.
+
+Fail Definition mixed := LinkUbsan.linked u p2.
+Fail Definition layout_swap : Spec.contract (image Address) := logical (ready Both).
+End Compare.

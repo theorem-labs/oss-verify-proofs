@@ -4,6 +4,7 @@
    proved from the call precondition), A/AFis.v (E0, at_ST) and A/AFip.v (segA: the run of the seed to the wrapper's
    first call) to libreac/fuzz_decode's calloc wrapper chain in image A (fuzz_decode.asan); module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_decode/lib/A/DecodeCallocSeed.v (donor image sha256 5973b76807d8), with its module paths changed, names decodesegs0 -> tfibsegs and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
 (* The seed of the calloc walk of image A, and its run to the wrapper's first call.
 
    [SEED_ok] proves the entry state DecodeCallocSkel.SS0 at the trampoline 0x51f68 from the unit's call precondition
@@ -42,7 +43,7 @@ Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Lemma decode_wx : wx_segs_nowrap tfibsegs.
 Proof. apply wx_segs_nowrap_of_b. vm_compute. reflexivity. Qed.
 
-(* No loaded segment of image A reaches IMG_TOP (YImgTop.v:44 segs_in_asan, decided against the image module). *)
+(* No loaded segment of image A reaches IMG_TOP (Rt/CallocImgTop.v's segs_in_asan, decided against the image module). *)
 Lemma find_segment_above : forall (l : list Segment) a,
 segs_in l = true -> IMG_TOP <= a -> find_segment l a 1 = None.
 Proof.

@@ -7,9 +7,9 @@
    per-function walks: afn_pre at the entry, the symbolic executor over the position-abstract listing between the
    calls, the callee contracts record_c, arg_s_c and mix_call_c through cl_callS_wide, the return through paj_ret_at,
    and apost_base at the end. It is the B re-walk of the A walk lib/A/Prog/lv2_refusals_forget.v (+ _s1.v, _s2.v,
-   a working branch cbd8900ed8c), where A inlines record() and xstrdup and B calls record and
+   a working branch), where A inlines record() and xstrdup and B calls record and
    arg_s; the B code template was read from the Generation-N walk lib/B/Prog/lv2_refusals_forget.v (template only,
-   not ported: a working branch 543f2c3645b).
+   not ported: a working branch).
 
    B's code (capstone on fuzz_command.asan-ubsan, sha256 658cefbe..., symbol lv2_refusals_forget):
      0x8cd54 addi sp,sp,-32; sd ra,24(sp); sd s0,16(sp); sd s1,8(sp); mv s1,a0; li a0,25
@@ -27,13 +27,15 @@
    call of arg_s in the state lrfb_ssC (lrfb_canon_ok), where s1 = a1 = the atom of the recorded string.
 
    Section hypotheses beyond the statement's: HB (the allocator record) and MTL (the meter's laws), as the A walk names
-   them (lib/A/Prog/lv2_refusals_forget.v:58-60); and the per-binary facts a Theorem Labs lane proves only at the pinned image
+   them (lib/A/Prog/lv2_refusals_forget.v:59-61); and the per-binary facts a Theorem Labs lane proves only at the pinned image
    (PI := PB_cmd), each under a Theorem Labs lane's lemma name with its statement at this walk's abstract PAImg:
    `cmd_sig_prog_PB : cmd_sig_prog` (the program functions' call targets), `cmd_val_his_PB : cmd_val_his` (the auipc
    value A_HI 207 of the store at 0x8cd9c, a Theorem Labs lane 08:12Z), `cmd_img_facts_tfib` (lib/B/Prog/CmdRecImg.v), and
    `PRW : prog_rw SEGS B` (the hypothesis of lib/B/Prog/CmdRecCells.v PROG_WRITABLE). Every other per-binary fact is
    a Theorem Labs lane's lemma over them, by exact: CmdRecRo.v CMD_RO_IN, cmd_ro_ok_of_aro, RELRO_IMG, ROB; CmdRecRest.v
    cmd_ro_prog_apart, cmd_prog_img; CmdRecImg.v cmd_heap_tail_vis; CmdRecCells.v PROG_WRITABLE. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -51,11 +53,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 xmalloc_c rec_calls_free_c record_c arg_s_c mix_call_c lv2_refusals_forget_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -273,7 +275,7 @@ Hypothesis TRECORD : forall fx0 : YK11.FPState, @trecord_spec fx0 rc SK PI B MT.
 Hypothesis TARG_S : forall fx0 : YK11.FPState, @targ_s_spec fx0 rc SK PI B MT.
 Hypothesis TMIX_CALL : forall fx0 : YK11.FPState, @tmix_call_spec fx0 rc SK PI B MT.
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk's hypotheses, with the A walk's names (lib/A/Prog/lv2_refusals_forget.v:58-60): HB, the allocator record
+(* the walk's hypotheses, with the A walk's names (lib/A/Prog/lv2_refusals_forget.v:59-61): HB, the allocator record
    (lib/B/YF0m.v, Record CmdBSyms); MTL, the meter's laws *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : ameter_laws MT.
@@ -767,7 +769,7 @@ assert (Hkeep1 : forall a, 0 <= a < alloc_ceiling -> rdW W (ms_mem ms1) a = rdW 
 pose proof (lrfb_aro_kept _ _ O ly S W mem md _ ly S W (ms_mem ms1) _ _ HJ HAR HO HROD) as HROD1.
 pose proof (lrfb_rep_keep_low ly S W W mem (ms_mem ms1) md R O HAR HREP Hkeep1) as HREP1.
 assert (Hs0 : s0Z (ms_regs ms1) = s0Z regs) by (unfold s0Z; rewrite R8, (EE 8%nat 8%bv eq_refl); reflexivity).
-(* s0 at the call of record is the entry's (class A, a Theorem Labs lane's S0-SITES.md): afn_pre's chain, kept above the entry sp
+(* s0 at the call of record is the entry's (class A, a Theorem Labs lane's working note, not in this delivery): afn_pre's chain, kept above the entry sp
    (the prologue writes only below it) and lowered to the call's sp *)
 assert (Hch1 : achain ly (aview SEGS (w_H W) (ms_mem ms1)) (spZ regs + -32) (s0Z (ms_regs ms1)) ch).
 { rewrite Hs0. apply (achain_lower ly _ (spZ regs) _ _ ch); [|lia].

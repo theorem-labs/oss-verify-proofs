@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -352,7 +354,7 @@ Section MCHR.
     unfold KE. clear -Hwin HK0. pose proof (u64_range s).
     pose proof (Z.div_mod (bv_unsigned s + K) 8 ltac:(lia)).
     pose proof (Z.mod_pos_bound (bv_unsigned s + K) 8 ltac:(lia)).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try lia.
+    OSSVerify.Common.Lib.AndN.rsplit; try lia.
     replace (bv_unsigned s + ((bv_unsigned s + K) / 8 * 8 + 8 - bv_unsigned s))%Z
       with (8 + ((bv_unsigned s + K) / 8) * 8)%Z by lia.
     rewrite Z.mod_add by lia. reflexivity.
@@ -476,7 +478,7 @@ Section MCHR.
       change (c_eq (TW x) (Z_to_bv 64 Hc) = b) end;
     apply lem; lia.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try reflexivity; try (f_equal; lia);
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try reflexivity; try (f_equal; lia);
                try (unfold v_addi; unorm; f_equal; lia); try solve_keeps_cs.
 
   (* [comment removed for export] *)

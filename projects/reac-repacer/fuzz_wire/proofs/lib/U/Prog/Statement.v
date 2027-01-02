@@ -1,9 +1,13 @@
-(* Modified by Theorem Labs: reac-repacer/fuzz_uci's lib/U/Prog/Statement.v (6874bc78b1f) at fuzz_wire's module
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs: reac-repacer/fuzz_uci's lib/U/Prog/Statement.v at fuzz_wire's module
    paths and UBSan image values: the allocator and sink addresses of lib/U/FrameAPI.v, malloc 0x14898, free 0x14758,
    guard 0x4e8f0 and its GOT slot 0x1d300; LLVM_K unfolds through check_copy's CC_STACK. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0s YK15 YM05 YO0f YO0d YO09 YO0o YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0s YK15 YM05 YO0f YO0d YO09 YO0o YL0g
+  YI16.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Mem.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import check_copy_c LLVMFuzzerTestOneInput_c.

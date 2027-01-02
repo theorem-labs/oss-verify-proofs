@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** pod_nearest of fuzz_rate's UBSan build (0x14b84): proof of [pod_nearest_contract] (U/Prog/pod_nearest_c.v)
     from the contracts of its soft-float callees and the binary128 value facts [near_sf_facts].
 
@@ -12,7 +14,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Prog Require Import pod_nearest.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.Reloc Require RStep.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.G Require C_extendsftf2 C_floatditf G_letf2 G_getf2 G_subtf3.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.CJ.RL.I Require IImgU.

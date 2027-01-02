@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ENTRY segment of pj_string's image-B walk (fuzz_preset asan-ubsan; the cuts of
-   lib/B/Prog/pj_string_defs.v): from the kit's premises (pjs_pre, the kit's tip d607d12e4b0f) and
+   lib/B/Prog/pj_string_defs.v): from the kit's premises (pjs_pre, the kit's tip) and
    fuzz_strdup's live-set bounds (pjs_cnt, derived in the top) at the entry to the cut pjs_C1 at the
    `jal fuzz_strdup` (+0x68), then the C1 segment (pjs_seg_C1, a premise) to the walk's post pjs_FIN.
    proves no function (kind: segment lemma): pjs_seg_entry_holds is pjs_seg_entry from pjs_texts, pjs_g_lit and
@@ -26,6 +27,8 @@
    Numerals: 32 / 24 / 16 / 8 / 56 / 4 (LENGTH: frame, slots, node, type); 4096 / 4128 (LENGTH: page, ESTACK + frame);
    2 ^ 44 / 2 ^ 46 / 2 ^ 47 / 2 ^ 64 (LENGTH: shadow span, stack band, words); 88 (DERIVED: the slot of `bnez s1`
    times 4); atom 32 (DERIVED: the first extra atom). No ADDRESS literal: PJS_LIT's numbers are computed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -63,6 +66,8 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the three seats ---- *)
 Definition PJS0_BR : Z := PJS_PC + 88.   (* the `bnez s1` *)
 Definition PJS0_Bspan : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).

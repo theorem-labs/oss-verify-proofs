@@ -1,10 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfFmI.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 5 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); name TfibSyms -> BoxregSyms (3x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared, FMsnprintfSx -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMgxaSeamDef, FMgxaSeamFF, FMsnprintfMs32, FMgxaSeam, FMsnprintfFm, FMsnprintfCr, FMsnprintfSeamI -> lib.B.Rt; RT_pf_sh, RT_pf_shU, RT_IImgA -> lib.B. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfFmI.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 5 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); name TfibSyms -> BoxregSyms (3x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared, FMsnprintfSx -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMgxaSeamDef, FMgxaSeamFF, FMsnprintfMs32, FMgxaSeam, FMsnprintfFm, FMsnprintfCr, FMsnprintfSeamI -> lib.B.Rt; RT_pf_sh, RT_pf_shU, RT_IImgA -> lib.B. *)
 (* fm.asan's snprintf over the shared contract, closed on the GXA route: FMsnprintfFm.fm_snprintf_shared instantiated at
    fm's format family FF_fm, the read-only image fm_cr (FMsnprintfCr.v), printf_common from a Theorem Labs lane
    (RT_pf_shU.pcom_shz), the FILE memset (FMsnprintfMs32.memset_icpt_realizesU) and musl vfprintf from a Theorem Labs lane's
    seam (FMsnprintfSeamI.fm_seam_inst). New file. *)
-(* Modified by a Theorem Labs lane on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
-(* Modified by a Theorem Labs lane: fm_snprintf_gxa_r / _r_AR renamed fm_snprintf_gxa / fm_snprintf_gxa_AR (no premise beyond AR_laws, BoxregSyms). *)
+(* Modified by Theorem Labs, 2026-11: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by Theorem Labs, 2026-11: fm_snprintf_gxa_r / _r_AR renamed fm_snprintf_gxa / fm_snprintf_gxa_AR (no premise beyond AR_laws, BoxregSyms). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

@@ -3,16 +3,21 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the ASan walk of check_reply_answer (plugin-hostd/fuzz_command, 0x88450, 75 instructions), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close, a caller with calls). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_reply_answer.v, with its module paths and module names changed; 961 of its 1069 lines of code are new or changed and 505 lines of the source are left out. *)
-(* the image-B port of lib/A/Prog/check_provenance.v (commit 9e9d574ba383): the walk of
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
+(* the image-B port of lib/A/Prog/check_provenance.v: the walk of
    check_provenance on fuzz_segconf image B (asan-ubsan, BASE + AF_check_provenance = 0x87278, 61 instructions)
-   against check_provenance_contract (lib/B/Prog/check_provenance_c.v, image B's copy of the FINAL contract 6f783602b5e3),
-   in the form of plugin-hostd/fuzz_command's lib/A/Prog/check_reply_answer.v at origin/ossv/recipes 501c0d516c69:
+   against check_provenance_contract (lib/B/Prog/check_provenance_c.v, image B's copy of the FINAL contract),
+   in the form of plugin-hostd/fuzz_command's lib/A/Prog/check_reply_answer.v:
    one symbolic run per straight piece over the position-abstract listing (lib/B/Prog/SegList.v), the two
    instrumented checks removed by tok_load with the contract's sa_addr on want's mseg entry, the strcmp wrapper
    through its lib/B/Rt contract (a Section hypothesis), every branch to the no-return hook and abort refuted from
    the contract's two same_text conjuncts. The kit (call rule, entry state, byte bridges, image B's numbers) is
-   check_provenance_lem.v. Control flow: the plain walk lib/Prog/check_provenance.v at commit
-   440d61eaa8c8; the UBSan trap as lib/U/Prog/check_provenance.v at commit b544ddc5a62a refutes it.
+   check_provenance_lem.v. Control flow: the plain walk lib/Prog/check_provenance.v;
+   the UBSan trap as lib/U/Prog/check_provenance.v refutes it.
 
    Image B's code is image A's with other addresses and UBSan's alignment test of want after the saves:
    0x8728c mv s0,a1; 0x87290 andi a1,a2,3; 0x87294 bnez a1 -> 0x87344 unimp; 0x87298 mv s1,a2 (image A: mv s1,a2;
@@ -33,18 +38,18 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI04 YI00.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16 YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaRun PaShadow PaJournal SegSyms SegList SegPa SegPaLib SegObj SegGlob PaDenot PaSB PaCall.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.SegObj B.Prog.SegGlob B.Prog.PaDenot B.Prog.PaSB B.Prog.PaCall.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
@@ -128,6 +133,8 @@ Let RET := paj_ret_at (PL := PL_seg) (PI := PI).
 
 (* at image B's instance file's numbers (lib/B/Prog/SegInstB.v; cpv_STK_B / cpv_RLO_B / cpv_RHI_B name them in
    check_provenance_lem.v) *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem check_provenance_walk :
   check_provenance_contract SEGS B (BASE + AF_check_provenance) SegInstB.STK_check_provenance SegInstB.RLO_A
     SegInstB.RHI_A.
@@ -202,7 +209,7 @@ unfold cfg_at. change (w64 (BASE + AF_check_provenance)) with (Z_to_bv 64 (BASE 
    sa_addr on the entry), the flag word role_set, the mask want + 0x3c or 0, then beq a0,a3. The run decides the
    UBSan branch at 0x87294 not taken by itself: atom 12 (a2 = want) carries the alignment fact 2 ^ 2 of
    cpv_facts, which cpv_entry proves from the contract's first conjunct want mod 4 = 0, so the simplifier turns
-   andi a1,a2,3 into the literal 0 (s_and_ptr, lib/Reusable/YP0m.v:969-975: a mask below the atom's alignment). *)
+   andi a1,a2,3 into the literal 0 (s_and_ptr, common/Reusable/YP0m.v: a mask below the atom's alignment). *)
 paj_run_tok RUN HS HJ SHOK CPspan.
 { cbn [ms_mem mkst]. rewrite (U_atom_off E 12 want 20 E12) by lia.
   apply (obl_of_block SEGS B LAWS ly S W mem md E Bxp _ 4 wb wm HAR Hwin UB); lia. }

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,8 +9,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Lib Require Import SFModel Arr SysStep Image FP ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Lib Require Bytes PropExec.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Spec Require Import Prelim Monad PrintfModel PrintfFormats Stdio.
-From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.U Require Import Printf_lib F_memset F_memcpy F_fwritex F_pop_arg Printf_mlib F_printf_iface F_printf_core F_printf_snsink F_towrite F_vfprintf F_vsnprintf.
-From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.U Require Import Printf_pieces Printf_stdio_iface.
+From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib Require Import U.Printf_lib U.F_memset U.F_memcpy U.F_fwritex U.F_pop_arg P.Printf_mlib U.F_printf_iface U.F_printf_core U.F_printf_snsink U.F_towrite U.F_vfprintf U.F_vsnprintf.
+From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib Require Import P.Printf_pieces U.Printf_stdio_iface.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Spec Require Import PrintfModel.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Lib Require Import StoreFast.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

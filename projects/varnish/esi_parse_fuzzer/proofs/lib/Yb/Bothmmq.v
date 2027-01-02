@@ -1,4 +1,7 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the run's CONFIG_RSEQ flag is threaded through the start node statements and the plan check, the start-up invariant, its hidden ranges and the initial plan state take the kernel build and the exec file name, the initial valuation takes the GID, the start-up theorem takes the launch's mmap-base and launch facts, and the environment and program-name scans read the stack through the stack's view of the input. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -695,7 +698,7 @@ Section MEMISZERO.
     enough (G : exists regs',
       msteps segs (mkst r0 (at_ base 48) (mem1 ret) rom) (mkst regs' ret (mem1 ret) rom)
       /\ regs_agree CL regs regs' /\ getr regs' 10 = Z_to_bv 64 1 /\ getr regs' 2 = sp /\ getr regs' 1 = ret).
-    { (first [ dex1 G as r'; dand5 G as RUN AG P10 P2 P1 | dand6 G as r' RUN AG P10 P2 P1 | destruct G as (r' & RUN & AG & P10 & P2 & P1) ]). exists r'. split; [exact RUN|]. split; [|OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption].
+    { (first [ dex1 G as r'; dand5 G as RUN AG P10 P2 P1 | dand6 G as r' RUN AG P10 P2 P1 | destruct G as (r' & RUN & AG & P10 & P2 & P1) ]). exists r'. split; [exact RUN|]. split; [|OSSVerify.Common.Lib.AndN.rsplit; assumption].
       apply (regs_agree_strengthen memisz_clob memisz_clob'); [exact AG|].
       intros r Hr Hnr. unfold memisz_clob', memisz_clob in *. cbn [In] in Hr.
       destruct Hr as [<-|[<-|Hr]]; [rewrite P1, H1; reflexivity | rewrite P2, H2; reflexivity |].
@@ -3459,7 +3462,7 @@ Section AL.
           renm. stepn F_a1f54 D_a1f54.
           renm. stepb_tk F_a1f58 D_a1f58 ltac:(cond).         (* [comment removed for export] *)
           stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [gres; exact H1 | gres; exact H11 | gres; exact H13 | solve_keeps].
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; [gres; exact H1 | gres; exact H11 | gres; exact H13 | solve_keeps].
       + cbv beta. (intros r1; (first [ intro dR_11; dand4 dR_11 as R1 R11 R13 K1 | intros (R1 & R11 & R13 & K1) ])).
         (first [ pose proof ((b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_1; dex1 dR_1 as r2; destruct dR_1 as [RUN K2] | pose proof ((b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_1; dand3 dR_1 as r2 RUN K2 | destruct (b1_run r1 ret k Hret R1 R11 R13 ltac:(lia) ltac:(lia)) as (r2 & RUN & K2) ]).
         exists r2. split; [exact RUN | eapply keeps_trans; eassumption].
@@ -3495,7 +3498,7 @@ Section AL.
           renm. stepn F_a1f7c D_a1f7c.
           renm. stepb_ft F_a1f80 D_a1f80 ltac:(cond).         (* [comment removed for export] *)
           stn_done. mk_eq. stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [gres; exact H1 | gres; rwH; rewrite ?at_addi; reflexivity
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; [gres; exact H1 | gres; rwH; rewrite ?at_addi; reflexivity
                                  | gres; rwH; rewrite ?at_addi; reflexivity | solve_keeps].
       + cbv beta. (intros r1; (first [ intro dR_12; dand4 dR_12 as R1 R11 R13 K1 | intros (R1 & R11 & R13 & K1) ])).
         (first [ pose proof ((b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_2; dex1 dR_2 as r2; destruct dR_2 as [RUN K2] | pose proof ((b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia))) as dR_2; dand3 dR_2 as r2 RUN K2 | destruct (b1_run r1 ret (k + 2)%Z Hret R1 R11 R13 ltac:(lia) ltac:(lia)) as (r2 & RUN & K2) ]).
@@ -3521,7 +3524,7 @@ Section AL.
       + renm. stepn F_a1d08 D_a1d08.                          (* [comment removed for export] *)
         renm. stepb_tk F_a1d0c D_a1d0c ltac:(cond).           (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
     - stn_eexists. split.
       + renm. stepn F_a1d08 D_a1d08.
         renm. stepb_ft F_a1d0c D_a1d0c ltac:(cond).           (* [comment removed for export] *)
@@ -3531,7 +3534,7 @@ Section AL.
         renm. stepn F_a1d1c D_a1d1c.                          (* [comment removed for export] *)
         renm. stepn F_a1d20 D_a1d20.                          (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
   Qed.
 
   (* [comment removed for export] *)
@@ -3552,7 +3555,7 @@ Section AL.
       + renm. stepn F_a1ce8 D_a1ce8.                          (* [comment removed for export] *)
         renm. stepb_tk F_a1cec D_a1cec ltac:(cond).           (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try (f_equal; lia); try reflexivity. solve_keeps.
     - stn_eexists. split.
       + renm. stepn F_a1ce8 D_a1ce8.
         renm. stepb_ft F_a1cec D_a1cec ltac:(cond).
@@ -3563,7 +3566,7 @@ Section AL.
         renm. stepn F_a1d00 D_a1d00.                          (* [comment removed for export] *)
         renm. stepn F_a1d04 D_a1d04.                          (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity. solve_keeps.
   Qed.
 
   (* [comment removed for export] *)
@@ -3596,7 +3599,7 @@ Section AL.
         renm. stepn F_a1ce0 D_a1ce0.                          (* [comment removed for export] *)
         renm. stepb_ft F_a1ce4 D_a1ce4 ltac:(unfold v_addi; cond).   (* [comment removed for export] *)
         stn_done. mk_eq. stn_done. apply mst_refl.
-      + OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
+      + OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
         * stn_open. unfold v_addi. unorm. f_equal. lia.
         * solve_keeps.
     - eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1cb8 : word) (MK (k + 16)) rom)
@@ -3616,7 +3619,7 @@ Section AL.
           renm. stepn F_a1ce0 D_a1ce0.
           renm. stepb_tk F_a1ce4 D_a1ce4 ltac:(unfold v_addi; cond).   (* [comment removed for export] *)
           stn_done. mk_eq. stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity.
           -- stn_open. unfold v_addi. unorm. f_equal. lia.
           -- solve_keeps.
       + cbv beta. (intros r1; (first [ intro dR_13; dand6 dR_13 as R1 R11 R13 R12 R14 K1 | intros (R1 & R11 & R13 & R12 & R14 & K1) ])).
@@ -3624,7 +3627,7 @@ Section AL.
         exists r2. split.
         * stn_open. replace (k + 16 * (Z.of_nat (S q) + 1))%Z with (k + 16 + 16 * (Z.of_nat q + 1))%Z by lia. exact RUN.
         * stn_open. replace (k + 16 * (Z.of_nat (S q) + 1))%Z with (k + 16 + 16 * (Z.of_nat q + 1))%Z by lia.
-          decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
+          decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
   Qed.
 
   Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
@@ -3650,7 +3653,7 @@ Section AL.
         stn_open. replace (n - (n - k) mod 16)%Z with k by (rewrite Z.mod_small; lia).
         stn_done. apply mst_refl.
       + stn_open. rewrite (Z.mod_small (n - k) 16) by lia. stn_open. replace (n - (n - k))%Z with k by lia.
-        OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
+        OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
     - set (q := Z.to_nat ((n - k) / 16 - 1)).
       assert (Hq : (16 * (Z.of_nat q + 1) <= n - k < 16 * (Z.of_nat q + 1) + 16)%Z).
       { subst q. stn_open. rewrite Z2Nat.id by (apply Z.le_0_sub, Z.div_le_lower_bound; lia).
@@ -3666,11 +3669,11 @@ Section AL.
           renm. stepb_ft F_a1cb0 D_a1cb0 ltac:(cond).         (* [comment removed for export] *)
           renm. stepn F_a1cb4 D_a1cb4.                        (* [comment removed for export] *)
           stn_done. apply mst_refl.
-        * cbv beta. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
+        * cbv beta. OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; try reflexivity. solve_keeps.
       + cbv beta. (intros r1; (first [ intro dR_14; dand6 dR_14 as R1 R11 R13 R12 R14 K1 | intros (R1 & R11 & R13 & R12 & R14 & K1) ])).
         (first [ pose proof ((al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq)) as dR_4; dex1 dR_4 as r2; destruct dR_4 as [RUN P] | pose proof ((al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq)) as dR_4; dand3 dR_4 as r2 RUN P | destruct (al_loop q r1 ret k R1 R11 R13 R12 R14 ltac:(lia) Hq) as (r2 & RUN & P) ]).
         exists r2. stn_open. rewrite <- Hk'. stn_open. replace ((n - k) mod 16)%Z with (n - (k + 16 * (Z.of_nat q + 1)))%Z by lia.
-        decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
+        decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption.
   Qed.
 
   (* [comment removed for export] *)
@@ -3878,7 +3881,7 @@ Section MIS.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac sbp := apply sb_val_plain.
 
   (* [comment removed for export] *)
@@ -4347,7 +4350,7 @@ Section C1.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m24 := eapply (merge_s24 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -4526,7 +4529,7 @@ Section C1.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -4732,7 +4735,7 @@ Section C2.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m16 := eapply (merge_s16 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -4913,7 +4916,7 @@ Section C2.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -5119,7 +5122,7 @@ Section C3.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   Ltac m8 := eapply (merge_s8 _ _ _ _ _ HOK); [reflexivity | lia | lia | lia | lia].
 
   (* [comment removed for export] *)
@@ -5293,7 +5296,7 @@ Section C3.
     exists r3, m.
     assert (E : (kk + Z.land m 16 + Z.land m 8 + Z.land m 4 = n - (Z.land m 2 + Z.land m 1))%Z) by lia.
     rewrite E in RUN3, S11, S13.
-    split; [| split; [lia | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption]].
+    split; [| split; [lia | OSSVerify.Common.Lib.AndN.rsplit; try assumption]].
     - eapply msteps_trans; [exact RUN1|]. eapply msteps_trans; [exact RUN2|]. exact RUN3.
     - eapply keeps_trans; [| exact K3]. eapply keeps_trans; eassumption.
   Qed.
@@ -5447,7 +5450,7 @@ Section ALL.
   Ltac mk_eq := match goal with |- context [mkst _ _ (MK ?a) _] =>
                   match goal with |- msteps _ _ (mkst _ _ (MK ?b) _) => replace (MK a) with (MK b) by (f_equal; lia) end end.
 
-  Ltac post := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
+  Ltac post := OSSVerify.Common.Lib.AndN.rsplit; gres; rwH; rewrite ?at_addi; try (f_equal; lia); try reflexivity; try solve_keeps.
   (* [comment removed for export] *)
   Ltac conda := rwH; unfold at_; cond.
 
@@ -5473,17 +5476,17 @@ Section ALL.
     eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1ce8 : word) (MK (n - m)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m) /\ getr r 13 = at_ dst (n - m) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk)) as dR_2; dex1 dR_2 as r; destruct dR_2 as [R P] | pose proof ((al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk)) as dR_2; dand3 dR_2 as r R P | destruct (al16_run _ _ _ _ _ rom HOK regs ret k H1 H11 H13 H12 Hk) as (r & R & P) ]). exists r.
-      subst m. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. }
+      subst m. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. }
     cbv beta. (intros r2; (first [ intro dR_21; dand5 dR_21 as S1 S11 S13 S12 K2 | intros (S1 & S11 & S13 & S12 & K2) ])).
     eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1d08 : word) (MK (n - m + Z.land m 8)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m + Z.land m 8) /\ getr r 13 = at_ dst (n - m + Z.land m 8) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_3; dex1 dR_3 as r; destruct dR_3 as [R P] | pose proof ((al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_3; dand3 dR_3 as r R P | destruct (al8_run _ _ _ _ _ rom HOK r2 ret (n - m) m (Z.land m 8) S1 S11 S13 S12 ltac:(lia) ltac:(lia) ltac:(lia)) as (r & R & P) ]).
-      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
+      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
     cbv beta. (intros r3; (first [ intro dR_22; dand5 dR_22 as T1 T11 T13 T12 K3 | intros (T1 & T11 & T13 & T12 & K3) ])).
     eapply (runs_trans BSEGS _ (fun r => mkst r (0xa1f4c : word) (MK (n - m + Z.land m 8 + Z.land m 4)) rom)
              (fun r => getr r 1 = ret /\ getr r 11 = at_ src (n - m + Z.land m 8 + Z.land m 4) /\ getr r 13 = at_ dst (n - m + Z.land m 8 + Z.land m 4) /\ getr r 12 = Z_to_bv 64 m /\ keeps regs r)).
     { (first [ pose proof ((al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_4; dex1 dR_4 as r; destruct dR_4 as [R P] | pose proof ((al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia))) as dR_4; dand3 dR_4 as r R P | destruct (al4_run _ _ _ _ _ rom HOK r3 ret (n - m + Z.land m 8) m T1 T11 T13 T12 ltac:(lia) ltac:(lia) ltac:(lia)) as (r & R & P) ]).
-      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
+      exists r. split; [exact R|]. decompose [and] P. OSSVerify.Common.Lib.AndN.rsplit; try assumption. eapply keeps_trans; eassumption. }
     cbv beta. (intros r4; (first [ intro dR_23; dand5 dR_23 as U1 U11 U13 U12 K4 | intros (U1 & U11 & U13 & U12 & K4) ])).
     (first [ pose proof ((t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia))) as dR_5; dex1 dR_5 as r; destruct dR_5 as [R P] | pose proof ((t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia))) as dR_5; dand3 dR_5 as r R P | destruct (t2_run _ _ _ _ _ rom HOK r4 ret (n - m + Z.land m 8 + Z.land m 4) m Hret U1 U11 U13 U12 ltac:(lia) B2 B1 ltac:(lia) ltac:(lia)) as (r & R & P) ]).
     exists r. split; [exact R | eapply keeps_trans; eassumption].
@@ -6373,11 +6376,11 @@ Section ISTRNCPY.
                  (fun r => getr r 10 = dst /\ getr r 11 = src /\ getr r 12 = Z_to_bv 64 4095
                            /\ getr r 13 = Z_to_bv 64 jj1 /\ regs_agree CL regs0 r));
         [ destruct (copy_iter rr jj A B C D ltac:(lia)) as (r' & RUN & B10 & B11 & B12 & B13 & K');
-          exists r'; split; [exact RUN | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; eapply regs_agree_trans; [exact K | exact K']]
+          exists r'; split; [exact RUN | OSSVerify.Common.Lib.AndN.rsplit; try assumption; eapply regs_agree_trans; [exact K | exact K']]
         | cbv beta; clear rr K A B C D; intros rr (A & B & C & D & K) ]
       end.
     do 8 cp_iter.
-    exists rr. split; [apply mst_refl | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption].
+    exists rr. split; [apply mst_refl | OSSVerify.Common.Lib.AndN.rsplit; assumption].
   Qed.
 
   Theorem istrncpy_run : forall regs (ret : word),
@@ -6406,7 +6409,7 @@ Section ISTRNCPY.
     eapply (runs_trans segs _ (fun r => mkst r (at_ base 8) (MK 8) rom)
              (fun r => getr r 10 = dst /\ getr r 11 = src /\ getr r 12 = Z_to_bv 64 4095
                        /\ getr r 13 = Z_to_bv 64 8 /\ regs_agree CL regs r)).
-    { exists r8. split; [exact RUN8 | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption]. }
+    { exists r8. split; [exact RUN8 | OSSVerify.Common.Lib.AndN.rsplit; assumption]. }
     cbv beta. clear r8 RUN8 L10 L11 L12 L13 K8. intros r8 (L10 & L11 & L12 & L13 & K8).
     (* [comment removed for export] *)
     eapply (runs_trans segs _ (fun r => mkst r (at_ base 68) (MZ 0) rom)
@@ -6611,6 +6614,9 @@ Proof. exact both_popfree_spec. Qed.
 Section AsanNodes.
 Variable nx0 : nat.
 Variable LIMIT : Z.
+(* LPS 727298f3: the run's CONFIG_RSEQ flag (0 or 1), after [LIMIT] as in [APSX]'s
+   [Section Sound] and [APS.x_stmt]. *)
+Variable rz : Z.
 Variable SINV : AX2.env -> (word -> option byte) -> Prop.
 Variable argH : AX2.env -> word -> bool.
 Hypothesis argH_high : forall E (a : word), argH E a = true -> APC.CEIL <= bv_unsigned a.
@@ -6620,7 +6626,7 @@ Hypothesis SINV_agree : forall E E' M, env_agree nx0 E E' -> SINV E M -> SINV E'
 Hypothesis NX0_ok : APS.nx0_ok nx0.   (* [comment removed for export] *)
 Variable FS0 : Fs.Fs.
 
-#[local] Notation XSTMT := (APS.x_stmt BSEGS BOTH nx0 LIMIT SINV argH FS0).
+#[local] Notation XSTMT := (APS.x_stmt BSEGS BOTH nx0 LIMIT rz SINV argH FS0).
 
 #[local] Ltac close_with NODE SPEC :=
   eapply NODE; try eassumption;
@@ -6795,12 +6801,24 @@ Section AsanInstance.
   Variable uid : word.
   Variable hw : word.
   Hypothesis Hfit : entry_stack_fits sp argv envp.   (* [comment removed for export] *)
+  (* LPS 727298f3: AsanInit's [SINV0]/[argH0] read AT_GID, the kernel build and the exec
+     file name; Asanj99's [Section NodesD] reads the stack through a [ProcInput] and takes
+     the launch facts over it.  They are stated over the stack's view of the input
+     ([AsanInit.stk_inp]), the same propositions as over the full input by conversion. *)
+  Variable gid : word.
+  Variable kb : KernelBuild.
+  Variable execfn : list byte.
+  Hypothesis Hlaunch : valid_launch (AsanInit.stk_inp argv envp uid gid hw kb execfn).
+  Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) (AsanInit.stk_inp argv envp uid gid hw kb execfn).
   Variable nx0 : nat.
   Hypothesis Hnx0 : (NX0 <= nx0)%nat.
 
   Context {BL : AsanInit.BootLim}.   (* [comment removed for export] *)
-  #[local] Notation SINV0i := (SINV0 BPH sp rdraw brk0 argv envp uid hw).
-  #[local] Notation argH0i := (argH0 BPH sp rdraw argv envp uid hw).
+  #[local] Notation SINV0i := (SINV0 BOTH BPH sp rdraw brk0 mbase argv envp uid gid hw kb execfn).
+  #[local] Notation argH0i := (argH0 sp rdraw argv envp kb execfn).
+  #[local] Notation RZ := (rseq_z (kb_rseq kb)).
+  #[local] Notation SINP := (AsanInit.stk_inp argv envp uid gid hw kb execfn).
+  #[local] Notation ENTRY := (Z_to_bv 64 (a_entry BOTH)).
 
   Lemma sp_lo' : sp_window_lo <= bv_unsigned sp.
   Proof. destruct Hsp as [H _]. exact H. Qed.
@@ -6818,34 +6836,42 @@ Section AsanInstance.
     Hypothesis SINV_frame : forall E M M', (forall a, argH0i E a = true -> M' a = M a) -> SINV E M -> SINV E M'.
     Hypothesis SINV_agree : forall E E' M, env_agree nx0 E E' -> SINV E M -> SINV E' M.
 
-    Theorem node_x_sound_XEnvScan_asan_gen : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) SINV argH0i FS0 XEnvScan.
+    (* [Section NodesD] is instantiated at the stack's view of the input and the image's
+       entry, the two [SINV0]'s memory conjunct reads; its launch premises and the
+       [SINV]-facts are discharged by name, so the script does not depend on which of
+       them each theorem's proof happens to use. *)
+    Theorem node_x_sound_XEnvScan_asan_gen : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) RZ SINV argH0i FS0 XEnvScan.
     Proof.
-      exact (x_sound_envscan BSEGS BOTH nx0 (@AsanInit.blim BL) SINV argH0i FS0 both_wx both_in_hull both_hull_ok SINV_frame
+      eapply (x_sound_envscan BSEGS BOTH nx0 (@AsanInit.blim BL) SINV argH0i FS0 both_wx both_in_hull both_hull_ok SINV_frame
                 W_97990 W_97994 W_97998
                 ltac:(cbn [x_envscan x_envscan_k BOTH]; lia)
                 (fetch_lit _ _ _ _ eq_refl F_97990) (fetch_lit _ _ _ _ eq_refl F_97994) (fetch_lit _ _ _ _ eq_refl F_97998)
                 ltac:(repeat split; reflexivity)
                 D_97990 D_97994 D_97998
-                BPH sp rdraw argv envp uid hw Hva Hve sp_lo' sp_hi'
-                (SINV0_vals BPH sp rdraw brk0 argv envp Hsp Hva Hve uid hw Hfit SINV SINV_SINV0)
-                (SINV0_sp BPH sp rdraw brk0 argv envp Hsp Hva Hve uid hw Hfit SINV SINV_SINV0)
-                (SINV0_envp BPH sp rdraw brk0 argv envp uid hw SINV SINV_SINV0)).
+                BPH SINP mbase ENTRY sp brk0 rdraw);
+        first [ exact Hva | exact Hve | exact Hlaunch | exact Hlau | exact sp_lo' | exact sp_hi'
+              | exact (SINV0_vals BOTH BPH sp rdraw brk0 mbase argv envp Hsp Hva Hve uid hw Hfit gid kb execfn SINV SINV_SINV0)
+              | exact (SINV0_sp BOTH BPH sp rdraw brk0 mbase argv envp Hsp Hva Hve uid hw Hfit gid kb execfn SINV SINV_SINV0)
+              | exact (SINV0_envp BOTH BPH sp rdraw brk0 mbase argv envp uid hw gid kb execfn SINV SINV_SINV0)
+              | exact (SINV0_str0 BOTH BPH sp rdraw brk0 mbase argv envp Hva uid hw gid kb execfn Hlau SINV SINV_SINV0) ].
     Qed.
 
-    Theorem node_x_sound_XPnScan_asan_gen : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) SINV argH0i FS0 XPnScan.
+    Theorem node_x_sound_XPnScan_asan_gen : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) RZ SINV argH0i FS0 XPnScan.
     Proof.
-      exact (x_sound_pnscan BSEGS BOTH nx0 (@AsanInit.blim BL) SINV argH0i FS0 both_wx both_in_hull both_hull_ok
-                (argH0_high BPH sp rdraw argv envp uid hw Hsp Hva) argH0_agree_n SINV_frame SINV_agree nx0_ok_n
+      eapply (x_sound_pnscan BSEGS BOTH nx0 (@AsanInit.blim BL) SINV argH0i FS0 both_wx both_in_hull both_hull_ok
+                (argH0_high sp rdraw argv envp kb execfn Hsp Hva) argH0_agree_n SINV_frame SINV_agree nx0_ok_n
                 W_97a4c W_97a50 W_97a54 W_97a58 W_97a5c
                 ltac:(cbn [x_pnscan x_pnscan_k BOTH]; lia)
                 (fetch_lit _ _ _ _ eq_refl F_97a4c) (fetch_lit _ _ _ _ eq_refl F_97a50) (fetch_lit _ _ _ _ eq_refl F_97a54)
                 (fetch_lit _ _ _ _ eq_refl F_97a58) (fetch_lit _ _ _ _ eq_refl F_97a5c)
                 ltac:(repeat split; reflexivity)
                 D_97a4c D_97a50 D_97a54 D_97a58 D_97a5c
-                BPH sp rdraw argv envp uid hw Hva Hve sp_lo' sp_hi'
-                (SINV0_vals BPH sp rdraw brk0 argv envp Hsp Hva Hve uid hw Hfit SINV SINV_SINV0)
-                (SINV0_sp BPH sp rdraw brk0 argv envp Hsp Hva Hve uid hw Hfit SINV SINV_SINV0)
-                (SINV0_str0 BPH sp rdraw brk0 argv envp Hva Hve uid hw Hfit SINV SINV_SINV0 SINV_frame)).
+                BPH SINP mbase ENTRY sp brk0 rdraw);
+        first [ exact Hva | exact Hve | exact Hlaunch | exact Hlau | exact sp_lo' | exact sp_hi'
+              | exact (SINV0_vals BOTH BPH sp rdraw brk0 mbase argv envp Hsp Hva Hve uid hw Hfit gid kb execfn SINV SINV_SINV0)
+              | exact (SINV0_sp BOTH BPH sp rdraw brk0 mbase argv envp Hsp Hva Hve uid hw Hfit gid kb execfn SINV SINV_SINV0)
+              | exact (SINV0_envp BOTH BPH sp rdraw brk0 mbase argv envp uid hw gid kb execfn SINV SINV_SINV0)
+              | exact (SINV0_str0 BOTH BPH sp rdraw brk0 mbase argv envp Hva uid hw gid kb execfn Hlau SINV SINV_SINV0) ].
     Qed.
 
     (* [comment removed for export] *)
@@ -6853,15 +6879,15 @@ Section AsanInstance.
 
   (* [comment removed for export] *)
   Lemma SINV0_agree_n : forall E E' M, env_agree nx0 E E' -> SINV0i E M -> SINV0i E' M.
-  Proof. intros E E' M H HS. exact (SINV0_agree BPH sp rdraw brk0 argv envp uid hw E E' M (env_agree_le NX0 nx0 E E' H Hnx0) HS). Qed.
+  Proof. intros E E' M H HS. exact (SINV0_agree BOTH BPH sp rdraw brk0 mbase argv envp uid gid hw kb execfn E E' M (env_agree_le NX0 nx0 E E' H Hnx0) HS). Qed.
 
-  Theorem node_x_sound_XEnvScan_asan : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) SINV0i argH0i FS0 XEnvScan.
+  Theorem node_x_sound_XEnvScan_asan : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) RZ SINV0i argH0i FS0 XEnvScan.
   Proof. apply node_x_sound_XEnvScan_asan_gen; [auto | apply SINV0_frame]. Qed.
 
-  Theorem node_x_sound_XPnScan_asan : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) SINV0i argH0i FS0 XPnScan.
+  Theorem node_x_sound_XPnScan_asan : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) RZ SINV0i argH0i FS0 XPnScan.
   Proof. apply node_x_sound_XPnScan_asan_gen; [auto | apply SINV0_frame | apply SINV0_agree_n]. Qed.
 
-  Theorem node_x_sound_XLayout_asan : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) SINV0i argH0i FS0 XLayout.
+  Theorem node_x_sound_XLayout_asan : x_stmt BSEGS BOTH nx0 (@AsanInit.blim BL) RZ SINV0i argH0i FS0 XLayout.
   Proof. apply x_sound_layout. Qed.
 End AsanInstance.
 End Asanc52.
@@ -7192,9 +7218,9 @@ Lemma XB0_sound : forall SEGS A nx0 LIMIT SINV argH FS0, ext2_stmt SEGS A nx0 LI
 Proof. intros ? ? ? ? ? ? ?. intros id args cs csa csb E R FULL model TA TB _ H. discriminate H. Qed.
 
 (* [comment removed for export] *)
-Lemma XSniff_vacuous : forall (nx0 : nat) (LIMIT : Z) (SINV : env -> (word -> option byte) -> Prop) (argH : env -> word -> bool) (FS0 : Fs.Fs),
-    x_stmt BSEGS BOTH nx0 LIMIT SINV argH FS0 XSniff.
-Proof. intros ? ? ? ? ?. intros args cs cs' E R FULL model T _ _ H. discriminate H. Qed.
+Lemma XSniff_vacuous : forall (nx0 : nat) (LIMIT : Z) (rz : Z) (SINV : env -> (word -> option byte) -> Prop) (argH : env -> word -> bool) (FS0 : Fs.Fs),
+    x_stmt BSEGS BOTH nx0 LIMIT rz SINV argH FS0 XSniff.
+Proof. intros ? ? ? ? ? ?. intros args cs cs' E R FULL model T _ _ H. discriminate H. Qed.
 
 Section Run.
   (* [comment removed for export] *)
@@ -7208,6 +7234,11 @@ Section Run.
   Variable groups : list word.
   Variable net : NetQueue.
   Variable urandom : InputStream.   (* [comment removed for export] *)
+  (* LPS 727298f3: the input's kernel build, exec file name and SIGPIPE disposition
+     ([AsanInit.inp]'s three new fields) *)
+  Variable kb : KernelBuild.
+  Variable execfn : list byte.
+  Variable sigdfl : bool.
   Hypothesis Hsp : valid_sp sp.
   Hypothesis Hbrk : valid_brk BSEGS brk0.
   Hypothesis Hva : valid_argv argv.
@@ -7215,42 +7246,56 @@ Section Run.
   Hypothesis Hfit : entry_stack_fits sp argv envp.
   Hypothesis Huid : valid_id uid.
   Hypothesis Hhw : valid_hwcap hw.
+  (* LPS 727298f3: the launch facts [AsanInit.init_cs_ok] reads (valid_entry's mmap-base and
+     launch conjuncts, valid_input's [valid_launch]) *)
+  Hypothesis Hmb : valid_mmap_base mbase.
+  Hypothesis Hlaunch : valid_launch (AsanInit.inp argv envp fs stdin uid gid nofile sigmask hw groups net urandom kb execfn sigdfl).
+  Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw)
+                      (AsanInit.inp argv envp fs stdin uid gid nofile sigmask hw groups net urandom kb execfn sigdfl).
 
-  #[local] Notation SINV := (SINV0 BPH sp rdraw brk0 argv envp uid hw).
-  #[local] Notation argH := (argH0 BPH sp rdraw argv envp uid hw).
-  #[local] Notation E0a := (E0 BPH sp rdraw brk0 argv envp uid hw).
+  #[local] Notation SINV := (SINV0 BOTH BPH sp rdraw brk0 mbase argv envp uid gid hw kb execfn).
+  #[local] Notation argH := (argH0 sp rdraw argv envp kb execfn).
+  #[local] Notation E0a := (E0 sp rdraw brk0 argv envp uid gid hw kb execfn).
+  #[local] Notation RZ := (rseq_z (kb_rseq kb)).
+  #[local] Notation SINP := (AsanInit.stk_inp argv envp uid gid hw kb execfn).
   Context {BL : AsanInit.BootLim}.   (* [comment removed for export] *)
   #[local] Notation LIM := (@AsanInit.blim BL).
 
   (* [comment removed for export] *)
-  Let AH : forall E (a : word), argH E a = true -> CEIL <= bv_unsigned a := argH0_high BPH sp rdraw argv envp uid hw Hsp Hva.
-  Let SF : forall E M M', (forall a, argH E a = true -> M' a = M a) -> SINV E M -> SINV E M' := SINV0_frame BPH sp rdraw brk0 argv envp uid hw.
+  Let AH : forall E (a : word), argH E a = true -> CEIL <= bv_unsigned a := argH0_high sp rdraw argv envp kb execfn Hsp Hva.
+  Let SF : forall E M M', (forall a, argH E a = true -> M' a = M a) -> SINV E M -> SINV E M' :=
+    SINV0_frame BOTH BPH sp rdraw brk0 mbase argv envp uid gid hw kb execfn.
   Let AT : forall E M (a : word), SINV E M -> argH E a = true -> uE E e_sp0 <= bv_unsigned a :=
-    argH0_top BPH sp rdraw brk0 argv envp uid hw Hsp Hva Hve Hfit.
+    argH0_top BOTH BPH sp rdraw brk0 mbase argv envp uid gid hw kb execfn Hsp Hva Hve Hfit.
 
   Section AnyNx0.
     (* [comment removed for export] *)
     Variable nx0 : nat.
     Hypothesis Hnx0 : (NX0 <= nx0)%nat.
+    (* the launch facts the start nodes read, over the stack's view of the input, so the
+       theorems below do not depend on the input's other fields *)
+    Hypothesis HlaunchS : valid_launch SINP.
+    Hypothesis HlauS : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) SINP.
 
     Let NXok : nx0_ok nx0 := nx0_ok_n nx0 Hnx0.
-    Let AA : forall E E' (a : word), env_agree nx0 E E' -> argH E a = argH E' a := argH0_agree_n sp rdraw argv envp uid hw nx0.
-    Let SA : forall E E' M, env_agree nx0 E E' -> SINV E M -> SINV E' M := SINV0_agree_n sp rdraw brk0 argv envp uid hw nx0 Hnx0.
+    Let AA : forall E E' (a : word), env_agree nx0 E E' -> argH E a = argH E' a := argH0_agree_n sp rdraw argv envp kb execfn nx0.
+    Let SA : forall E E' M, env_agree nx0 E E' -> SINV E M -> SINV E' M :=
+      SINV0_agree_n sp rdraw brk0 mbase argv envp uid hw gid kb execfn nx0 Hnx0.
 
     (* [comment removed for export] *)
-    Theorem both_node_x_sound_all : forall x, x_stmt BSEGS BOTH nx0 LIM SINV argH fs x.
+    Theorem both_node_x_sound_all : forall x, x_stmt BSEGS BOTH nx0 LIM RZ SINV argH fs x.
     Proof.
       intros [ | | | | | | | | | | ].
-      - apply (both_node_x_sound_XIMemset nx0 LIM SINV _ AH AA SF SA NXok fs).
-      - apply (both_node_x_sound_XIMemcpy nx0 LIM SINV _ AH AA SF SA NXok fs).
-      - apply (both_node_x_sound_XMemset nx0 LIM SINV _ AH AA SF SA NXok fs).
-      - apply (both_node_x_sound_XMemcpy nx0 LIM SINV _ AH AA SF SA NXok fs).
-      - apply (both_node_x_sound_XMemIsZero nx0 LIM SINV _ AH AA SF SA NXok fs).
-      - apply (node_x_sound_XEnvScan_asan sp rdraw brk0 argv envp fs Hsp Hva Hve uid hw Hfit nx0 Hnx0).
-      - apply (node_x_sound_XPnScan_asan sp rdraw brk0 argv envp fs Hsp Hva Hve uid hw Hfit nx0 Hnx0).
-      - apply (node_x_sound_XLayout_asan sp rdraw brk0 argv envp fs uid hw nx0).
-      - apply (both_node_x_sound_XIStrncpy nx0 LIM SINV _ AH AA SF SA NXok fs).
-      - apply (both_node_x_sound_XPopFree nx0 LIM SINV _ AH AA SF SA NXok fs).
+      - apply (both_node_x_sound_XIMemset nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
+      - apply (both_node_x_sound_XIMemcpy nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
+      - apply (both_node_x_sound_XMemset nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
+      - apply (both_node_x_sound_XMemcpy nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
+      - apply (both_node_x_sound_XMemIsZero nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
+      - eapply node_x_sound_XEnvScan_asan; first [ exact HlaunchS | exact HlauS | eassumption ].
+      - eapply node_x_sound_XPnScan_asan; first [ exact HlaunchS | exact HlauS | eassumption ].
+      - apply node_x_sound_XLayout_asan.
+      - apply (both_node_x_sound_XIStrncpy nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
+      - apply (both_node_x_sound_XPopFree nx0 LIM RZ SINV _ AH AA SF SA NXok fs).
       - apply XSniff_vacuous.
     Qed.
 
@@ -7270,13 +7315,13 @@ Section Run.
              (HOLES_nil : forall h E fs', HOLES h E fs' [])
              (HOLES_sound : holes_stmt BSEGS BOTH LIM HS SINV argH HOLES fs)
              (KC BFUEL FUEL : nat) (p : plan) (cs : acs) (s : shape),
-        check BSEGS IT BOTH nx0 LIM (XNb2 nx0) XE0 XB0 HS KC BFUEL FUEL None cs p = COk s ->
+        check BSEGS IT BOTH nx0 LIM RZ (XNb2 nx0) XE0 XB0 HS KC BFUEL FUEL None cs p = COk s ->
         forall E R FULL model,
           cs_ok BSEGS BOTH LIM SINV argH fs E cs R FULL model ->
           srealizes BSEGS (cfg_of BSEGS R (pc cs) FULL model) (sd HOLES t_nil E (m_fs model) s).
-    Proof.
+    Proof using Hsp Hva Hve Hfit Hnx0 HlaunchS HlauS.
       intros IT IT_ok HS HOLES HOLES_agree HOLES_nil HOLES_sound KC BFUEL FUEL p cs s Hc E R FULL model HC.
-      exact (check_sound BSEGS IT IT_ok BOTH nx0 LIM HS (XNb2 nx0) XE0 XB0
+      exact (check_sound BSEGS IT IT_ok BOTH nx0 LIM RZ HS (XNb2 nx0) XE0 XB0
                both_wx both_in_hull both_hull_ok both_shadow_ok NXok SINV argH AH AA SF SA
                HOLES HOLES_agree HOLES_nil fs KC
                (OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yb.Asang2p.Asanku0.node_sys_sound BSEGS BOTH nx0 LIM SINV argH fs both_res_len both_hull_ok both_shadow_ok AA SF SA NXok AT)
@@ -7305,17 +7350,21 @@ Section Run.
            (HOLES_nil : forall h E fs', HOLES h E fs' [])
            (HOLES_sound : holes_stmt BSEGS BOTH LIM HS SINV argH HOLES fs)
            (KC BFUEL FUEL : nat) (p : plan) (s : shape),
-      check BSEGS IT BOTH NX0 LIM (XNb2 NX0) XE0 XB0 HS KC BFUEL FUEL None both_init p = COk s ->
+      check BSEGS IT BOTH NX0 LIM RZ (XNb2 NX0) XE0 XB0 HS KC BFUEL FUEL None (both_init RZ) p = COk s ->
       forall apc : N, Z.of_N apc = a_entry BOTH ->
-      srealizes BSEGS (init_config BSEGS apc BPH sp brk0 mbase rdraw LIM (AsanInit.inp argv envp fs stdin uid gid nofile sigmask hw groups net urandom))
+      srealizes BSEGS (init_config BSEGS apc BPH sp brk0 mbase rdraw LIM
+                         (AsanInit.inp argv envp fs stdin uid gid nofile sigmask hw groups net urandom kb execfn sigdfl))
                 (sd HOLES t_nil E0a fs s).
   Proof.
     intros IT IT_ok HS HOLES HOLES_agree HOLES_nil HOLES_sound KC BFUEL FUEL p s Hc apc Hapc.
-    rewrite (init_cfg_eq BSEGS BOTH BPH sp rdraw brk0 mbase argv envp fs stdin uid gid nofile sigmask hw groups net urandom apc Hapc).
-    pose proof (init_cs_ok BSEGS BOTH BPH sp rdraw brk0 mbase argv envp fs stdin uid gid nofile sigmask hw groups net urandom
-                  both_img_facts Hsp Hbrk Hva Hve Hfit Huid Hhw) as HC.
-    pose proof (both_check_sound NX0 (le_n NX0) IT IT_ok HS HOLES HOLES_agree HOLES_nil HOLES_sound KC BFUEL FUEL p both_init s Hc
-                  _ _ _ _ HC) as RZ.
-    exact RZ.
+    rewrite (init_cfg_eq BSEGS BOTH BPH sp rdraw brk0 mbase argv envp fs stdin uid gid nofile sigmask hw groups net urandom kb execfn sigdfl apc Hapc).
+    pose proof (init_cs_ok BSEGS BOTH BPH sp rdraw brk0 mbase argv envp fs stdin uid gid nofile sigmask hw groups net urandom kb execfn sigdfl
+                  both_img_facts Hsp Hbrk Hmb Hva Hve Hfit Huid Hhw Hlaunch Hlau) as HC.
+    (* [Hlaunch]/[Hlau] are over the full input; [both_check_sound] takes them over the
+       stack's view of it, the same propositions by conversion (they read only argv, envp,
+       the exec file name and the kernel build). *)
+    pose proof (both_check_sound NX0 (le_n NX0) Hlaunch Hlau IT IT_ok HS HOLES HOLES_agree HOLES_nil HOLES_sound KC BFUEL FUEL p (both_init RZ) s Hc
+                  _ _ _ _ HC) as Hres.
+    exact Hres.
   Qed.
 End Run.

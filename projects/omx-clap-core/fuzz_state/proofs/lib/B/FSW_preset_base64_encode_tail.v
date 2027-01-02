@@ -3,7 +3,7 @@
    Section R (lib/A/FSW_preset_base64_encode.v); every numeral and register here is B's.
 
    What it proves (names and binder order as image A's, lib/A/FSW_preset_base64_encode.v at
-   a working branch 0a3016aa4bf / a working branch 6e3b1de9c97).
+   a working branch / a working branch).
    - encR_loop_exit: from the loop's exit 0x849b8 with exactly the premises encR_loop's KEXIT hands over
      (len <= 3R + 2, 3R <= len, the invariant, encR_exit_regs ms R, the first R output quads) to encode_spec's
      post. The exit's `bgeu a3,s0,84b24` (0x849b8) splits: 3R >= len, i.e. len = 3R, goes straight to 0x84b24 with
@@ -36,13 +36,13 @@
    stop TS_running with no obligation and no __asan_report_* edge is taken.
 
    rule 24: proves function preset_base64_encode (part tail; reuse search: proof-index preset_base64_encode,
-   ported from a working branch 402eb5565fc + donor a working branch b96980d72d1)
-   Ported from: lib/A/FSW_preset_base64_encode.v at a working branch 402eb5565fc lines 61-86 (the state /
+   ported from a working branch + donor a working branch)
+   Ported from: lib/A/FSW_preset_base64_encode.v at a working branch lines 61-86 (the state /
    seat / shent form), 356-443 (enc_round_state: the st_ok of a walk state), 1571-2009 (encR_round_step: the segment
    runs, the seats, the keep chain and the output bytes, the pattern this file follows), 1032-1232 (encR_nul, whose
-   premise list the KNUL hypothesis is); lib/B/FSW_preset_base64_encode_loop.v (a working branch
-   4478ee7c74e) for encR_exit_regs and the shape encR_loop's KEXIT hands over. Old-B donor
-   a working branch b96980d72d1 lib/B/Prog/preset_base64_encode_blocks.v:792-809 (enc_tail_c0), :821-843
+   premise list the KNUL hypothesis is); lib/B/FSW_preset_base64_encode_loop.v (a working branch)
+   for encR_exit_regs and the shape encR_loop's KEXIT hands over. Old-B donor
+   a working branch lib/B/Prog/preset_base64_encode_blocks.v:792-809 (enc_tail_c0), :821-843
    (enc_tail_c1), :845-877 (enc_tail_a), :879-914 (enc_tail_b), :916-941 (enc_tail_b2), :943-970 (enc_tail_d1),
    :972-1007 (enc_tail_d2), :1009-1051 (enc_tail_e), :1093-1117 (enc_tail_list1 / list2), :1119-1247 (enc_tail: the
    step order and the split on len - 3R), :1287-1295 (the exit test 0x849b8). *)
@@ -100,6 +100,10 @@ Ltac encRapp X := let f := ltac2:(x |- sec_exact1 x) in f X.
 End EncTL2.
 Ltac encRapp X := EncTL2.encRapp X.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* fail: goals that it never proves here; clear: without hypotheses *)
+  | |- S _ <> S _ => clear; YM05.lf_lia_div | |- Zpos _ <= 0 => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ---- the tail's symbolic state (atoms: 8 len, 9 data, 10 q, 11 the output quad q + 4R, 13 j = 3R, 18 the shadow
    base; a4 = x14 is the LITERAL g_b64, which is what makes `not a7,a4` (0x84a28) fold and the three table deciders
    0x84a2c / 0x84a70 / 0x84ab8 range-decidable; 60 / 70 the two leftover input bytes' seats and 100 / 200 / 300 the
@@ -746,7 +750,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
         | lia ]. }
     pose proof (enc_seat_ro1 _ _ (restrict (w_H Wc) ms2) 12%bv 100 (G_B64 + bA / 4)
       (WriterSpec.b64c (bA / 4)) G_B64 (G_B64 + 63) HS
-      ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) RT0
+      ltac:(vm_compute; reflexivity) ltac:(vm_compute; (clear; discriminate)) RT0
       ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia)
       ltac:(pose proof (b64c_range (bA / 4) ltac:(lia)); lia)
       ltac:(cbn [ms_mem restrict];
@@ -835,7 +839,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
           | lia ]. }
       pose proof (enc_seat_ro1 _ _ (restrict (w_H Wc) ms4) 13%bv 200 (G_B64 + (bA mod 4) * 16)
         (WriterSpec.b64c ((bA mod 4) * 16)) G_B64 (G_B64 + 63) HSd
-        ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) RT1
+        ltac:(vm_compute; reflexivity) ltac:(vm_compute; (clear; discriminate)) RT1
         ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia)
         ltac:(pose proof (b64c_range ((bA mod 4) * 16) ltac:(lia)); lia)
         ltac:(cbn [ms_mem restrict];
@@ -941,10 +945,13 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
         rewrite <- EbA. cbn [WriterSpec.b64_enc]. reflexivity. }
       assert (HPRE5 : garr8 tfibsegs (mrestrict (w_H Wc) (ms_mem ms5)) q (WriterSpec.b64_enc bs)).
       { rewrite HMOD. apply (encR_garr8_app4 _ _ _ _ _ _ q (4 * R));
-          first [ solve [apply (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
+          first [ solve [lazymatch goal with |- garr8 _ _ _ _ => idtac end; apply
+          (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
                            (fun x => q + 4 * R <= x < q + 4 * R + 4) KEEP5 ltac:(lia)
                            ltac:(rewrite HLEN4; lia) ltac:(intros i Hi; rewrite HLEN4 in Hi; lia) HPRE)]
-                | solve [exact HLEN4] | solve [lia] | solve [exact VO0] | solve [exact VO1]
+                | solve [exact HLEN4]
+                | lazymatch goal with |- val_mem _ _ _ _ _ => first [exact VO0 | exact VO1 | exact VO2 | exact VO3] end
+                | solve [lia] | solve [exact VO0] | solve [exact VO1]
                 | solve [exact VO2] | solve [exact VO3] ]. }
       (* the hand-off at 0x84b24 *)
       apply (KNUL ms5 _);
@@ -1033,7 +1040,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
       assert (E11h : bv_unsigned (ew EE 11) = q + 4 * R) by (encT_peel 11%nat; exact E11u)
     end.
     pose proof (enc_seat_ro1 _ _ (restrict (w_H Wc) ms2) 9%bv 70 (data + 3 * R + 1) bB 4096 PTOP HS
-      ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) RB ltac:(lia)
+      ltac:(vm_compute; reflexivity) ltac:(vm_compute; (clear; discriminate)) RB ltac:(lia)
       ltac:(unfold PTOP; lia) ltac:(unfold PTOP; lia) ltac:(lia)
       ltac:(cbn [ms_mem restrict]; exact VB2)
       ltac:(apply all_disjoint_of_extents;
@@ -1090,7 +1097,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
         [ apply (enc_tU_i0 _ 61%nat bA); [encT_peel 61%nat; apply ew_ewset_same | lia] | lia ]. }
     pose proof (enc_seat_ro1 _ _ (restrict (w_H Wc) ms3) 12%bv 100 (G_B64 + bA / 4)
       (WriterSpec.b64c (bA / 4)) G_B64 (G_B64 + 63) HS
-      ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) RT0
+      ltac:(vm_compute; reflexivity) ltac:(vm_compute; (clear; discriminate)) RT0
       ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(lia)
       ltac:(cbn [ms_mem restrict]; exact (encR_tab_keep (ms_mem ms3) HA3 HTABc (bA / 4) ltac:(lia)))
       ltac:(apply all_disjoint_of_extents;
@@ -1189,7 +1196,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
     pose proof (enc_seat_ro1 _ _ (restrict (w_H Wc) ms5) 13%bv 200
       (G_B64 + ((bA mod 4) * 16 + bB / 16)) (WriterSpec.b64c ((bA mod 4) * 16 + bB / 16))
       G_B64 (G_B64 + 63) HSd
-      ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) RT1
+      ltac:(vm_compute; reflexivity) ltac:(vm_compute; (clear; discriminate)) RT1
       ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(lia)
       ltac:(cbn [ms_mem restrict];
             exact (encR_tab_keep (ms_mem ms5) HA5 HTABc ((bA mod 4) * 16 + bB / 16) ltac:(lia)))
@@ -1266,7 +1273,7 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
         [ apply (enc_tU_i2 _ 71%nat bB); [encT_peel 71%nat; apply ew_ewset_same | lia] | lia ]. }
     pose proof (enc_seat_ro1 _ _ (restrict (w_H Wc) ms6) 12%bv 300 (G_B64 + (bB mod 16) * 4)
       (WriterSpec.b64c ((bB mod 16) * 4)) G_B64 (G_B64 + 63) HSd2
-      ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) RT2
+      ltac:(vm_compute; reflexivity) ltac:(vm_compute; (clear; discriminate)) RT2
       ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(unfold G_B64; lia) ltac:(lia)
       ltac:(cbn [ms_mem restrict];
             exact (encR_tab_keep (ms_mem ms6) HA6 HTABc ((bB mod 16) * 4) ltac:(lia)))
@@ -1387,10 +1394,13 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
       rewrite <- EbA, <- EbB. cbn [WriterSpec.b64_enc]. reflexivity. }
     assert (HPRE7 : garr8 tfibsegs (mrestrict (w_H Wc) (ms_mem ms7)) q (WriterSpec.b64_enc bs)).
     { rewrite HMOD. apply (encR_garr8_app4 _ _ _ _ _ _ q (4 * R));
-        first [ solve [apply (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
+        first [ solve [lazymatch goal with |- garr8 _ _ _ _ => idtac end; apply
+        (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
                          (fun x => q + 4 * R <= x < q + 4 * R + 4) KEEP7 ltac:(lia)
                          ltac:(rewrite HLEN4; lia) ltac:(intros i Hi; rewrite HLEN4 in Hi; lia) HPRE)]
-              | solve [exact HLEN4] | solve [lia] | solve [exact VO0] | solve [exact VO1]
+              | solve [exact HLEN4]
+              | lazymatch goal with |- val_mem _ _ _ _ _ => first [exact VO0 | exact VO1 | exact VO2 | exact VO3] end
+              | solve [lia] | solve [exact VO0] | solve [exact VO1]
               | solve [exact VO2] | solve [exact VO3] ]. }
     (* the hand-off at 0x84b24 *)
     apply (KNUL ms7 _);
@@ -1431,8 +1441,8 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 60 0) (b := SOff 9 0);
          apply (encT_kept_use ms Rk); solve [unfold acallee_saved; lia | lia]) ].
 Qed.
 
-(* encR_tail (A's name and binder order, lib/A/FSW_preset_base64_encode.v at a working branch
-   6e3b1de9c97): the tail from 0x849bc, composed with encR_nul, so its post is encode_spec's *)
+(* encR_tail (A's name and binder order, lib/A/FSW_preset_base64_encode.v at a working branch):
+   the tail from 0x849bc, composed with encR_nul, so its post is encode_spec's *)
 Lemma encR_tail : forall ms md R,
   encR_inv (ms_mem ms) md ->
   encR_exit_regs ms R ->
@@ -1631,7 +1641,7 @@ eapply SRr_sym_branch with (c := BC_GEU) (a := SOff 13 0) (b := SOff 8 0);
 Qed.
 
 (* encR_loop_exit (A's name and binder order = encR_loop's KEXIT, lib/A/FSW_preset_base64_encode.v at
-   a working branch 0a3016aa4bf): the exit 0x849b8 composed with the tail and encR_nul *)
+   a working branch): the exit 0x849b8 composed with the tail and encR_nul *)
 Lemma encR_loop_exit : forall ms md R,
   len <= 3 * R + 2 -> 3 * R <= len ->
   encR_inv (ms_mem ms) md -> encR_exit_regs ms R ->

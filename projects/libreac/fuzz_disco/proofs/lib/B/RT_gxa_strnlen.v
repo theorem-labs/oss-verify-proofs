@@ -5,9 +5,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/Prog/drain_b_seg.v, with its module paths, module names and numbers changed; 578 of its 664 lines of code are new or changed and 1143 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/U/Prog/relay_finish_seg.v, with its module paths and module names changed; 360 of its 432 lines of code are new or changed and 592 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/U/Prog/CF/RecKindB.v, with its module paths and module names changed; 186 of its 219 lines of code are new or changed and 399 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg.asan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 4 address numeral(s) rewritten, module paths changed; GXA sym KEYS (the donor key space, `sym RTA.A_img 0x...`) kept unrelocated. *)
+(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply (a working branch) to libreac/fuzz_boxreg.asan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 4 address numeral(s) rewritten, module paths changed; GXA sym KEYS (the donor key space, `sym RTA.A_img 0x...`) kept unrelocated. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_gxa_calls.v, with its module paths and addresses changed; 11 of its 111 lines of code are new or changed and 119 lines of the source are left out. *)
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_strnlen.v (a working branch 0ddf65fd8cc); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 3 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); GXA symbol keys kept (0x21920); names: record RT_IImgA -> A_img RecAsanVfB.N_img_asan_ubsan_vf. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_strnlen.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 3 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); GXA symbol keys kept (0x21920); names: record RT_IImgA -> A_img RecAsanVfB.N_img_asan_ubsan_vf. *)
 (* GXA's interceptor call contract for strnlen (lib/CJ/RL/GXA/StrnlenCall.v:30 strnlen_stack_contract),
    discharged at the ASan instance A_img (RT_IImgA.v:102) on the pinned fuzz_manifest.asan.
 
@@ -28,20 +28,22 @@
    Numerals introduced here, each keyed on its fuzz_manifest.asan symbol + offset:
      0x412cc  __wrap_strnlen = __interceptor_trampoline_strnlen + 0  (the A_img row KV 0x21920 0x412cc)
      0x415f8  ___interceptor_strnlen + 0                             (the target of the j at 0x412cc; istrnlen_spec's entry pc) *)
-(* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; from a working branch 5247aa4d0b9 proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v, module path fuzz_reply -> fuzz_manifest, FRsl -> FMmch, renamed RT_gxa_calls.v -> RT_gxa_strnlen.v, its image-generic lemmas moved to lib/A/FMgxa_bzcj.v (a working branch 0ddf65fd8cc), and 2 fuzz_reply.asan address numerals re-imaged by symbol + offset: __interceptor_trampoline_strnlen 0x42190 -> 0x412cc, ___interceptor_strnlen 0x424c4 -> 0x415f8 (comments: musl memchr 0x963d0 -> 0x924a8, musl strnlen 0x96e48 -> 0x92f68). *)
+(* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan; from a working branch proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls.v, module path fuzz_reply -> fuzz_manifest, FRsl -> FMmch, renamed RT_gxa_calls.v -> RT_gxa_strnlen.v, its image-generic lemmas moved to lib/A/FMgxa_bzcj.v (a working branch), and 2 fuzz_reply.asan address numerals re-imaged by symbol + offset: __interceptor_trampoline_strnlen 0x42190 -> 0x412cc, ___interceptor_strnlen 0x424c4 -> 0x415f8 (comments: musl memchr 0x963d0 -> 0x924a8, musl strnlen 0x96e48 -> 0x92f68). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A Require Import Shadow R_small R_m2s R_thread I_consts I_qck X_atexit IcptSpec D_kit I_ikit I_musl I_memchrw I_strnlenw I_strnlen.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require Import A.Bz.A.Shadow B.Bz.A.R_small B.Bz.A.R_m2s B.Bz.A.R_thread B.Bz.A.I_consts B.Bz.A.I_qck B.Bz.A.X_atexit A.Bz.A.IcptSpec B.Bz.A.D_kit B.Bz.A.I_ikit B.Bz.A.I_musl B.Bz.A.I_memchrw B.Bz.A.I_strnlenw B.Bz.A.I_strnlen.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_isPoisoned.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.FMmch.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.PropExec.
@@ -57,11 +59,11 @@ Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.RT_gxa_bridge_seam.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzP := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
-Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
+Module BzP := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
+Module BzS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Module BzF := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
 Module BzRIP := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_isPoisoned.
 Module FMM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.FMmch.
 Module CJP := OSSVerify.Proofs.libreac.fuzz_disco.lib.CJ.Lib.PropExec.

@@ -23,25 +23,25 @@
      A/Prog/YC85G.v, for checked_memcpy; for the strnlen wrapper no journal lift exists yet: pcap's aj_strcmp_at,
      A/Prog/PcapFuzzFopen.v:109-125, is the model); +0xac ret.
    - K = 48 + 2 * ESTACK = 8240: the 48-byte frame, then the deepest callee window, the strnlen wrapper's
-     [sp' - 2 * ESTACK, sp') of Reusable/YG0d.v:402-420 astrnlen_realizes (checked_memcpy's is ESTACK,
-     YG0d.v:318-336). The plain K (80 = 48 + strnlen's 32) does not carry over.
+     [sp' - 2 * ESTACK, sp') of Reusable/YG0d.v:409-427 astrnlen_realizes (checked_memcpy's is ESTACK,
+     YG0d.v:325-343). The plain K (80 = 48 + strnlen's 32) does not carry over.
    - `au16_at m a l`, `RTA_HDR <= l <= 65535`: +0x48 `lhu`. The range is repeated in the Post (its walker's lesson:
      `au16_at`, like `u16_at`, fixes only l mod 2 ^ 16).
    - `abytes m (a + 4) pay`, `length pay = l - 4`: the strnlen wrapper reads the payload up to its first NUL or to
      l - 4 bytes; checked_memcpy reads s3 <= l - 4 of them.
    - `0 < a`, `amem_range a l`: the strnlen wrapper's `0 < x` and amem_range; checked_memcpy's `amem_range x n` and
-     `x + n <= 2 ^ 63` (YG0d.v:317, :321, :325).
+     `x + n <= 2 ^ 63` (YG0d.v:324, :328, :332).
    - `apart_frame regs K a l`: the attribute is outside [sp - K, sp): the frame stores do not touch it, and the
-     wrapper and checked_memcpy ask their source to be outside their own windows (YG0d.v:315, :409).
+     wrapper and checked_memcpy ask their source to be outside their own windows (YG0d.v:322, :416).
    - `range_addressable (ard m) SHADOW_OFF a 2`: the check +0x38..+0x44 passes (s = 0, or a & 7 < s - 1).
    - `range_addressable (ard m) SHADOW_OFF (a + 4) (l - 4)` and its `shadow_hull_vis`: the strnlen wrapper checks
-     the bytes it read, checked_memcpy checks [a + 4, a + 4 + s3) and reads the shadow hull (YG0d.v:323-326).
+     the bytes it read, checked_memcpy checks [a + 4, a + 4 + s3) and reads the shadow hull (YG0d.v:330-333).
    - the visible bytes after the attribute up to its 8-byte granule's end: a placeholder for the wider strnlen
      contract (the libc slice's), whose wrapper may read the payload word-wise; the kit's astrnlen_realizes asks the
-     same of the bytes after the NUL (YG0d.v:412).
+     same of the bytes after the NUL (YG0d.v:419).
    - out <> 0 and n >= 1 (both tests +0x1c, +0x24 fall through):
-     `apart_frame regs K out n`: the frame stores, and checked_memcpy's dest outside its window (YG0d.v:313);
-     `apart out n (a + 4) (l - 4)`: checked_memcpy's `d + n <= x \/ x + n <= d` (YG0d.v:325);
+     `apart_frame regs K out n`: the frame stores, and checked_memcpy's dest outside its window (YG0d.v:320);
+     `apart out n (a + 4) (l - 4)`: checked_memcpy's `d + n <= x \/ x + n <= d` (YG0d.v:332);
      `abuf m out n`: checked_memcpy's dest is writable (dest_ok), and +0x8c's store;
      `amem_range out n`: checked_memcpy's dest range;
      `range_addressable (ard m) SHADOW_OFF out n` and its `shadow_hull_vis`: checked_memcpy's dest check, and the
@@ -67,10 +67,10 @@
    - the plain `arg regs 0 + RTA_HDR < 2 ^ 64`: implied by `amem_range a l`.
 
    THE STRNLEN CALLEE (open, see link-a/form/FORM.md (internal record, sha256 13aeff774164) section 10 item 8; owner: libc slice):
-   the released wrapper contract astrnlen_realizes (YG0d.v:402-420) applies only when a NUL lies at an index k with k + 8 <= the
+   the released wrapper contract astrnlen_realizes (YG0d.v:409-427) applies only when a NUL lies at an index k with k + 8 <= the
    bound. copy_attr calls it on a payload the input controls: with no NUL, with a payload under 8 bytes, or as in the witness of
    link-a/form/WITNESS.md (internal record, sha256 b8aaf8151f7f) ("ab\0\0": bound 4, NUL at 2), the premise is false. The memchr contract
-   has the same bound (YG0d.v:388). This contract does not narrow its premises to that case; its walk needs the wider strnlen contract.
+   has the same bound (YG0d.v:395). This contract does not narrow its premises to that case; its walk needs the wider strnlen contract.
    Proves no function (kind: statement text). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

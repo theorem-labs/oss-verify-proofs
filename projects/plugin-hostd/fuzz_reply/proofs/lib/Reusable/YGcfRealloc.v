@@ -1,18 +1,19 @@
-(* CARRIED from commit fec7cbb6287c9fd68af5237a45b58f1431d31a82,
+(* CARRIED from
    proofs/cgif/cgif_file_fuzzer/lib/YGcfRealloc.v, sha256 628b00af9dcfd4da5028163be2915bc3240f1f4e82b24cf6346c36055ac2d2ec (donor version not released; internal record).
    DO NOT EDIT in this tree: change it on that branch and carry it again. The only change made here is the module
    prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib -> OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable
    (lib.Spec -> fuzz_reply.lib.Spec). *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Taken by path from a working branch a0fed4266a1b, provisional. *)
+(* Taken by path from a working branch, provisional. *)
 (* Modified by Theorem Labs, 2026-10: module paths changed from fuzz_preset lib.Reusable to cgif_file_fuzzer lib; the text is otherwise unchanged. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the realloc forms of the event-free second allocator instance (suffix cf), over
-   c-asan's ReallocP.v (its P forms, instantiated at mt := malloc_cf, ft := free_cf, cpre := acall_pre_cf at a
+   a Theorem Labs lane's ReallocP.v (its P forms, instantiated at mt := malloc_cf, ft := free_cf, cpre := acall_pre_cf at a
    fixed Hp, rpre := True, nmax := cf_malloc_max, lmax := LIVE_MAX, areal := amreal). realloc(p, n) also takes
    afree_realizes_cf's premise ~ In (sptr_addr B ly p) Hp (YG0dcf.v:461): the harness shows a hidden head before it
    reallocates (fuzz_realloc's disown, alloc.c:97, before its realloc, alloc.c:98; its own buffers are never hidden),
-   so the base is never hidden at the call (h-mani-a8, 2026-10-29 16:12Z). So arealloc_realizes_cf is written out:
+   so the base is never hidden at the call (a Theorem Labs lane, 2026-10-29 16:12Z). So arealloc_realizes_cf is written out:
    arealloc_realizes_allP at the instance with that premise after a0.
    The ghost set after a realloc is realloc_hp_cf: on success the old block is freed, so its base leaves Hp
    (law (d); with the premise above, remove of an absent base is Hp); on a NULL result the old block stays live and
@@ -70,7 +71,7 @@ qtight (snd r) /\
 aview segs (w_H W') mem' (sptr_addr B ly' (fst r) + i) = aview segs (w_H W) mem (sptr_addr B ly p + i)) /\
 (fst r = PNull -> rd32 (aview segs (w_H W') mem') (as_errno B) 12 /\ aview segs (w_H W') mem' (as_oom_byte B) = Some 1) /\
 xs_placed_cf ly' (snd r) /\
-(* errno's four bytes are kept on SUCCESS (the raw form of c-asan's alloc_post_e / dealloc_post_raw_e: a realloc
+(* errno's four bytes are kept on SUCCESS (the raw form of a Theorem Labs lane's alloc_post_e / dealloc_post_raw_e: a realloc
    success is a granted Allocate and a Deallocate); the refusal arm stores ENOMEM, above. *)
 (fst r <> PNull -> forall i, 0 <= i < 4 -> mem' (w64 (as_errno B + i)) = mem (w64 (as_errno B + i))) /\
 (* the frame on the RAW memory, at this leaf's exception set (YG0dcf.v malloc_leaf_cf's) *)

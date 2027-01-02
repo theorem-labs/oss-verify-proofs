@@ -1,5 +1,5 @@
 (* fuzz_frame's UBSan halting statement from the slot contract of LLVMFuzzerTestOneInput, in the form of
-   libreac/fuzz_decode's lib/U/Prog/Statement.v (bf7779f81ed7), which concludes from U/FrameAPI.v frame_ubsan.
+   libreac/fuzz_decode's lib/U/Prog/Statement.v, which concludes from U/FrameAPI.v frame_ubsan.
    Written by Theorem Labs.
 
    llvm_frame binds the allocator and sink words of fuzz_frame.ubsan as U/FrameAPI.v frame_ubsan does; each is a
@@ -29,9 +29,8 @@
    calloc contract (the image links no calloc). *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0s YK15 YM05 YO0f YO0d YO09 YO0o
-  YL0g YL0i YI14 YI16 YL01.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0 FrameAPI SlotAgree.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0s YK15 YM05 YO0f YO0d YO09 YO0o YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0 FrameAPI. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Lib Require Mem.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c
   LLVMFuzzerTestOneInput_cfb.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: what acall_post_cf (YG0dcf.v:57-65) gives about PRESENCE (apresent, YG0n.v:28-29).
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* Theorem Labs, 2026-10: what acall_post_cf (YG0dcf.v:255-263) gives about PRESENCE (apresent, YG0n.v:28-29).
    The frame clause keeps the VIEW (aview) of every byte outside aowned B ly S, aowned B ly' S', ascratch and E.
    A kept view is a kept presence only off the loaded segments: aview falls back to seg_rom when the memory has
    no byte, so on a segment byte the frame clause cannot tell a present byte from a lost one.
@@ -168,7 +170,7 @@ destruct (Z_le_gt_dec (spZ regs - stk) a) as [L1|L1]; [destruct (Z_lt_ge_dec a (
   + exists b. rewrite RAW; [exact Hb | rewrite E1; exact N1 | rewrite E1; exact N2 | rewrite E1; exact NS | rewrite E1; exact NE].
 Qed.
 
-(* The image-byte presence of a free site rule (port-reply's afree_cf_rule / afree_null_cf_rule, W_journal.v, their
+(* The image-byte presence of a free site rule (a Theorem Labs lane's afree_cf_rule / afree_null_cf_rule, W_journal.v, their
    last conjunct) at free_leaf_cf's exception set, for every p: the freed range is excepted only when p <> PNull
    (free_leaf_cf's E), so at p = PNull nothing is excepted (free_post_img_presence_null). The image lies below
    kLowMemEnd (the donor's segs_low). *)
@@ -239,7 +241,7 @@ assert (Hlt : (a + 1 <= Z.of_N (seg_base sg) + Z.of_N (seg_size sg))%Z) by lia.
 exact (find_segment_none_spec segs a 1 N sg Hsg (conj H1 Hlt)).
 Qed.
 
-(* port-reply's errno conjunct (W_journal.v: errno's four bytes keep their view) from a leaf's raw errno conjunct.
+(* A Theorem Labs lane's errno conjunct (W_journal.v: errno's four bytes keep their view) from a leaf's raw errno conjunct.
    The extra premise, that errno's bytes are segment bytes, is not in the post (the donor's api_env gives it). *)
 Corollary errno_view_of_raw : forall segs B (W W' : world segs) (mem mem' : word -> option byte),
 (forall i, 0 <= i < 4 -> 0 <= as_errno B + i < 2 ^ 64 /\ in_img segs (as_errno B + i)) ->

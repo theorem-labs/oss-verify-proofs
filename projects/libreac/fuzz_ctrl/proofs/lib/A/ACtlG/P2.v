@@ -6,18 +6,20 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R6.v, with its module names and numbers changed; 1086 of its 1232 lines of code are new or changed and 1651 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R7tail.v; 1150 of its 1202 lines of code are new or changed and 1180 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/ACtlG/R7.v, with its module names changed; 269 of its 325 lines of code are new or changed and 1146 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/ACtlG/P2.v -- GLUE for stage seg_P2 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v:715):
      glue_seg_P2 : forall POST, CF POST C_A81b14 -> CF POST C_A81b10
    with ACtl.v's own CF notation (SK := A.AE2k.tfib_sink_head, FP := []), i.e. exactly ACtl.v's Section hypothesis
    seg_P2.  Written by a Theorem Labs lane (piece W3a: P1, P1_70, P2, P4); single writer.
    rule 24: no function proved (stage glue of a walk).
 
-   THE SEGMENT (Seg/P2.v at U 6a74d5929d2, seg_P2 :119; v1.9 0x81b10 -> 0x81b14): the single instruction
+   THE SEGMENT (Seg/P2.v at U, seg_P2 :119; v1.9 0x81b10 -> 0x81b14): the single instruction
    `sb s2,332(s3)` with s3 = S(fr), one store of one byte into the OWN frame's shadow, at S(fr) + 332.  The exit
    cut C_A81b14 is C_A81b10's body with the stack pointer named (spv) and bounded.
 
-   THE RUN LIFTED: a Theorem Labs lane's footprint run seg_P2_run_F (lib/A/Prog/Seg/P2F.v (at head lib/A/Prog/Seg/P2F.v:76) (an earlier version, blob 75f692c4dba, not in this delivery)) in its
-   route-(C) form seg_P2_run_F_on (lib/A/Prog/Seg/P2F_on.v, this lane's twin; P2F.v's code is unchanged since release c5e779efe8c (comments edited) and differs from the blob above: 39 of its code lines changed or removed, 72 added).  The twin asks for
+   THE RUN LIFTED: a Theorem Labs lane's footprint run seg_P2_run_F (lib/A/Prog/Seg/P2F.v (at head lib/A/Prog/Seg/P2F.v:77) (an earlier version, blob 75f692c4dba, not in this delivery)) in its
+   route-(C) form seg_P2_run_F_on (lib/A/Prog/Seg/P2F_on.v, this lane's twin; P2F.v's code is unchanged since release (comments edited) and differs from the blob above: 39 of its code lines changed or removed, 72 added).  The twin asks for
    the ONE shadow byte it stores, `shadow_rw_on (seg_P2_run_shadow_R fr)`, where the old run asked for the
    universal A.AsanRT.shadow_rw, which route (C)'s cut no longer carries.
 
@@ -46,9 +48,9 @@
 
    CITED BY NAME: a Theorem Labs lane's PROVED A.ProgWorld.ajournal_of_fsteps (ProgWorld.v:1091) and a Theorem Labs lane's PROVED
    A.ACtlG.KitMem.kitmem_rng_frame_sh / kitmem_addressable_mrd / kitmem_mrd_munch / kitmem_input_apart
-   (a working branch 4a56e997c0f + dcdc870e8ff, merged); a Theorem Labs lane's PROVED
-   A.Prog.Seg.P1.p1_sh_bytes_on (Seg/P1.v b2bcfe72edf (the blob this tree had at release c5e779efe8c), taken by path from a working branch
-   a4e0d5b5a2e); a Theorem Labs lane's PROVED, premise-free A.ProgWorld_Fs.ctl_frame_above_img.
+   (a working branch, merged); a Theorem Labs lane's PROVED
+   A.Prog.Seg.P1.p1_sh_bytes_on (Seg/P1.v b2bcfe72edf (the blob this tree had at release), taken by path from a working branch);
+   a Theorem Labs lane's PROVED, premise-free A.ProgWorld_Fs.ctl_frame_above_img.
    SECTION HYPOTHESES (exact text below)
    - LAWS       : the core's AR laws (ACtl.v:183).
 
@@ -72,7 +74,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Reusable.YK04 Reusable.YK04R
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.AB1v A.AE2k A.ACfn A.Img0 A.AsanRT A.AsanRTFacts.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ACtlK A.ACtlCut A.ACtlCutP.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ProgBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.MemNormTr A.Prog.ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.MemNorm A.MemNormTr B.Prog.ImgBounds.
 (* route (C): the narrowed runtime predicate and its leaf *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ACtlRtC.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.Seg.P1 A.Prog.Seg.P2F_on.
@@ -130,7 +132,7 @@ Qed.
 (* p2_ro_at_write: a write outside the image's read-only addresses keeps ro_agree_at. *)
 Lemma p2_ro_at_write : forall (m : word -> option byte) (a : Z) (bs : list byte),
   A.ACtlK.ro_agree_at m -> 0 <= a -> a + Z.of_nat (length bs) <= 2 ^ 64 ->
-  A.Prog.ImgBounds.IMG_HI <= a ->
+  B.Prog.ImgBounds.IMG_HI <= a ->
   A.ACtlK.ro_agree_at (write_to_mem m (Lib.Mem.wa a) bs).
 Proof.
   intros m a bs H Ha Hl Himg x Hx.
@@ -190,7 +192,7 @@ Proof.
     unfold Reusable.YG0f.frame_addr. rewrite EF. reflexivity. }
   assert (HFB6 : Reusable.YG00.fs_frame_bytes 6 = 4096) by reflexivity.
   rewrite <- Efr, HFB6 in Hfceil, Hfapp. rewrite <- Efr in Hfimg, Hf4096.
-  unfold A.Prog.ImgBounds.IMG_HI in Hfimg.
+  unfold B.Prog.ImgBounds.IMG_HI in Hfimg.
   unfold Reusable.YG0f.in_app, Reusable.YG0f.kLowShadowBeg, Reusable.YG0f.kHighMemBeg,
     Reusable.YG0f.ASAN_CEIL in Hfapp.
   pose proof HFRAC as (Af & spf & F2 & F16 & FspZ & _ & _ & F9 & _ & F19 & _ & Ffr32 & FA32 & FAc & FspA & FfrA &
@@ -239,7 +241,7 @@ Proof.
     intros a Ha. unfold A.Prog.Seg.P2F_on.RFon.seg_P2_run_shadow_R in Ha.
     assert (Ea : a = Sh + 332) by (rewrite Ha; reflexivity).
     rewrite Ea. apply HFsh. lia. }
-  pose proof (A.Prog.Seg.P2F_on.seg_P2_run_F_on (fx := A.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
+  pose proof (A.Prog.Seg.P2F_on.seg_P2_run_F_on (fx := B.Reusable.YK11.mkFP CK11.fp_regs CK11.fp_csr)
     regs3 mem3 fr RNG ltac:(unfold ACtlCut.rgv in F19; exact F19)
     ltac:(exact (HSH 332 ltac:(lia))) HSW332 ltac:(exact RSH)) as HRUN.
   pose proof (A.ProgBridge.fevt_of_evtF _ _ _ HRUN) as HFS.
@@ -428,7 +430,7 @@ Proof.
     split; [exact Himg'|].
     rewrite Em'.
     exact (p2_ro_at_write mem3 (Sh + 332) bs HRO ltac:(lia) ltac:(lia)
-             ltac:(unfold A.Prog.ImgBounds.IMG_HI; lia)).
+             ltac:(unfold B.Prog.ImgBounds.IMG_HI; lia)).
 Qed.
 
 End GlueP2.

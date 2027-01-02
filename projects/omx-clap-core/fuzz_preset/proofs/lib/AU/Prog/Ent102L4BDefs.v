@@ -32,7 +32,7 @@
   The kit TEXTS (names only): lib/A/PRH_Base.v (prh_run_at), lib/A/PRH_FnCheck.v (ck_crcs_evs, ck_ncalls): generic over
   the listing class, the same files on both images.
   rule 24: proves function LLVMFuzzerTestOneInput, segment L4 on image B' (reuse search: origin/main,
-  origin/ossv/recipes, origin/ossv/candidates, origin/release/*, the internal lemma index and live heads, via
+  working branches, the internal lemma index and live heads, via
   `proof-index seg_L4_B seg_L4_A 0x81884 0x819c0 0x819c4`, index v5 built 2026-10-29T16:10:25Z,
   the internal file rule24-LL4B.txt: seg_L4_B 0 hits; seg_L4_A only on the A' walk's unreleased
   internal branch, the port source; the family lead's census-1 internal-branch sweep 16:03-16:07Z found no other #102 walk).

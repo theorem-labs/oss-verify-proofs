@@ -3,7 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0s.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: EV_MAX raised to 11776, as in omx-clap-core/fuzz_manifest's copy of this file; cfacts bounds a primary chunk's rg_mapped_user by kFreeArrayOffset instead of 2 ^ 31. *)
-(* Relocated from proofs/libreac/fuzz_grant/lib/YG0s.v at 25e3d17bdb50 by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Relocated from proofs/libreac/fuzz_grant/lib/YG0s.v by port_core 83f5203d2a2f onto libdiginet/fuzz_transport (asan). *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -12,6 +15,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := let H := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H.
 Local Set Warnings "-abstract-large-number".
@@ -19,6 +23,8 @@ Local Open Scope Z_scope.
 Section j. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.
 Ltac show := match goal with |- ?g => idtac g end.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma le_byte_8 : forall v k, le_byte v 8 k = (v mod 2 ^ 64) / 2 ^ (8 * Z.of_nat k) mod 256.
 Proof. intros v k. unfold le_byte. rewrite Z.shiftr_div_pow2 by lia. reflexivity. Qed.
 Lemma le_bytes8 : forall v, 0 <= v < 2 ^ 64 ->

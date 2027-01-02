@@ -2,7 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the ASan walk of check_reply_answer (plugin-hostd/fuzz_command, 0x88450, 75 instructions), in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh1.v..ACh8.v, AChc.v and ACke.v (cgif_close, a caller with calls). *)
-(* Modified by Theorem Labs, 2026-10: re-walked on fuzz_command.asan-ubsan (0x88754, 81 instructions) from lib/A/Prog/check_reply_answer.v (a working branch 7308930bf5f): module paths, the image's addresses, the three UBSan trap sites (0x887c8, 0x88804, 0x8880c) decided by the run from atom facts, the strcmp test's branch sense (bnez to the abort block), and the record facts from lib/B/Prog/CmdRecFacts.v (a working branch 713692f1e0c): the literals' shadow by cmd_aread_ok_chk over CmdChk's checkers, their tails by cmd_tail_vis_at over CmdRo's cmd_ro_ends. *)
+(* Modified by Theorem Labs, 2026-10: re-walked on fuzz_command.asan-ubsan (0x88754, 81 instructions) from lib/A/Prog/check_reply_answer.v (a working branch): module paths, the image's addresses, the three UBSan trap sites (0x887c8, 0x88804, 0x8880c) decided by the run from atom facts, the strcmp test's branch sense (bnez to the abort block), and the record facts from lib/B/Prog/CmdRecFacts.v (a working branch): the literals' shadow by cmd_aread_ok_chk over CmdChk's checkers, their tails by cmd_tail_vis_at over CmdRo's cmd_ro_ends. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* One symbolic run per straight piece over the position-abstract listing (lib/B/Prog/CmdList.v), the inline checks
    removed by tok_load / tok_branch, the program callee through PaNoChain's cl_callS_na (neither this function nor
    sup_reply_code allocates, so no frame chain) with its statement as a Section hypothesis,
@@ -26,20 +28,20 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI00 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YC5d.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaDenot PaSB PaCall.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib A.Prog.PaDenot A.Prog.PaSB B.Prog.PaCall.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo
-  CmdRecFacts CmdAddr CmdZsh PaArt PaNoChain sup_reply_code_c check_reply_answer_c check_reply_answer_k.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo
+  B.Prog.CmdRecFacts B.Prog.CmdAddr B.Prog.CmdZsh B.Prog.PaArt B.Prog.PaNoChain B.Prog.sup_reply_code_c B.Prog.check_reply_answer_c B.Prog.check_reply_answer_k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require PaLibH.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

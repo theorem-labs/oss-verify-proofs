@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v of a working branch a1ee3c81405 (cgif_file_fuzzer's lib/A/AF0r.v for class 4) as the tables of stack_malloc_3 at 0x3d0f4 of libreac/fuzz_identity: class-3 frame constants (2048 frames of 512 bytes, hints at +24, flags at +0x8000, frames at +0x309000, 8 shadow stores), its own code table, fuzz_identity's addresses; module names. *)
-(* Modified by Theorem Labs, 2026-10: taken from libreac/fuzz_disco (a Theorem Labs lane, a working branch dd0065d53dc) for libreac/fuzz_identity: module names, TfibSyms; hex addresses for fuzz_identity.asan (each by function symbol + offset or image read-back; __asan_stack_malloc_3 code identical to disco's); YImgTop names are notations here, so they are no longer unfolded. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v of a working branch (cgif_file_fuzzer's lib/A/AF0r.v for class 4) as the tables of stack_malloc_3 at 0x3d0f4 of libreac/fuzz_identity: class-3 frame constants (2048 frames of 512 bytes, hints at +24, flags at +0x8000, frames at +0x309000, 8 shadow stores), its own code table, fuzz_identity's addresses; module names. *)
+(* Modified by Theorem Labs, 2026-10: taken from libreac/fuzz_disco (a Theorem Labs lane, a working branch) for libreac/fuzz_identity: module names, TfibSyms; hex addresses for fuzz_identity.asan (each by function symbol + offset or image read-back; __asan_stack_malloc_3 code identical to disco's); YImgTop names are notations here, so they are no longer unfolded. *)
 (* Modified by Theorem Labs, 2026-10: image B: hex addresses for fuzz_identity.asan-ubsan (baf1a4d065e0), each relocated by function symbol + offset (code) or by image read-back / containing symbol (data); modules lib.B. *)
 (* Modified by Theorem Labs, 2026-10: image B on the release two-image layout: Requires of lib.B.A<x> are lib.ReusableB.Y<x>, image-specific Reusable modules are lib.ReusableB. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -16,7 +18,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YN3v YI0
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK04 YA0i YA0n YA0o YA0p YA0q.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YG0t.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YCe5.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YCe5.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v YE34 YF0l YF0m YF0x YE2y.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YN32.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YM05.

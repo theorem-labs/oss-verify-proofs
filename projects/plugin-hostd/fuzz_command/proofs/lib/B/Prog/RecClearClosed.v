@@ -1,8 +1,8 @@
-(* Modified by Theorem Labs, 2026-10: the closing file of rec_clear's ASan+UBSan walk (a Theorem Labs lane's PASS4-REFIT.md section
+(* Modified by Theorem Labs, 2026-10: the closing file of rec_clear's ASan+UBSan walk (a Theorem Labs lane's working note, not in this delivery, section
    F, on the B image): trec_clear_closed proves a Theorem Labs lane's trec_clear_spec (lib/B/Prog/rec_clear_c.v) at the pinned
    image, lib/B/Prog/CmdImg.v's instance PB_cmd (segments tfibsegs) with B's sink head YE2k.tfib_sink_head, both
    passed explicitly. It discharges the walk's (lib/B/Prog/rec_clear.v, trec_clear_holds) per-binary hypotheses as
-   a Theorem Labs lane's lib/A/Prog/RecBClosed.v (a working branch f349bdaedba) and lib/A/Prog/SupRemoveAllRefitClosed.v
+   a Theorem Labs lane's lib/A/Prog/RecBClosed.v (a working branch) and lib/A/Prog/SupRemoveAllRefitClosed.v
    do on A: TL is CmdRecRest.cmd_palib, VOBJS is CmdRecRest.cmd_val_objs_PB, cmd_sig_prog_PB is CmdRecRest's lemma of
    that name, cmd_img_facts_tfib is CmdRecImg's lemma of that name, and PRW is CmdRecRest.cmd_prw_tfib (the program's
    statics lie in tfibsegs' read-write window, lib/B/YB13.v's tfib_rw_window). What remains: the allocator record HB,
@@ -31,7 +31,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIG c := (@pa_sigma _ cmd_listing PB_cmd c).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem trec_clear_closed

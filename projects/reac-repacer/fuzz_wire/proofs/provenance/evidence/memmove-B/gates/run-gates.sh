@@ -5,13 +5,13 @@
 # unit, image, donor, file names, tool versions and plants changed. The bytecmp gate (GATES.md section 0) is the
 # relocation's, not re-run here; the cb build is the row owner's.
 # Environment (each tool and image named by sha; nothing here depends on a host path the tree names):
-#   HUB        git dir holding recipes 5098883da0b (fuzz_pcap's released lib/B/Rt/Memmove*.v, the donor)
+#   HUB        git dir holding fuzz_pcap's released lib/B/Rt/Memmove*.v (the donor)
 #   WIRE_BIN   fuzz_wire.asan-ubsan (sha256 af4534831a45) and fuzz_wire.asan-ubsan.unstripped (51eb4bef2425), as
 #              ../../memmove-reloc/run.sh reads them
 #   PCAP_PIN   fuzz_pcap.asan-ubsan, the donor's pin (9e66f771f22a)
 #   PCAP_TWIN  fuzz_pcap.asan-ubsan, the donor's unstripped twin (c969d83cdd59), as run.sh reads it
 #   CKDIR      the directory of port_addr_check.py sha256 efa19b81e92b; DONORS its --donors-from tree
-#   SET        the start-up set of record at tool-registry commit 5aa27b4282c: its directory under tools/startup-set/ whose bundle
+#   SET        the start-up set of record: its directory under tools/startup-set/ whose bundle
 #              startup-set-*.tsv is sha256 453349f98b04 (frozen-run.sh, codeptr 12348302dfd2, keyset 38b229c6ad08,
 #              atable 6a35bb77e745)
 #   GS         global_settings.py 439f8e3bd463 (v10, the registered global_settings release 2)
@@ -22,7 +22,7 @@ H=$(cd "$(dirname "$0")" && pwd); LIB=$(cd "$H/../../../../lib" && pwd)
 WB=$WIRE_BIN/fuzz_wire.asan-ubsan; WT=$WIRE_BIN/fuzz_wire.asan-ubsan.unstripped
 PB=$PCAP_PIN/fuzz_pcap.asan-ubsan; PT=$PCAP_TWIN/fuzz_pcap.asan-ubsan
 CK=$CKDIR/port_addr_check.py
-REF=5098883da0b; SRCD=proofs/libreac/fuzz_pcap/lib/B/Rt
+REF=internal; SRCD=proofs/libreac/fuzz_pcap/lib/B/Rt
 N5="MemmoveDef MemmoveIm MemmoveK MemmovePaths Memmove"
 F5=$(for n in $N5; do printf 'B/Rt/%s.v ' "$n"; done)
 sha() { sha256sum "$1" | cut -c1-12; }

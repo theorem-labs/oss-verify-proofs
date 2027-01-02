@@ -1,9 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjy.v at 25e3d17bdb50 into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises and case splits on st_depot, the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the layout relation layout_grow, the StackDepot Put stated through AD3j, DPOST over the layout, world and model after the Put, depot_ok_pre / depot_ok_mapped, the NB / SB apartness hypothesis Hmap_apart and the depot zone as KnBlockExt.DZONE_at; fuzz_knock derived its lib/AU/YFjy.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build; the same cgif file was copied into libreac/fuzz_grant as its lib/A/AFjy.v (grant A's file, from whose later lib/B/YFjy.v at 4f87de75d67 this file takes parts), with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; there the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan), and the image end over 8 is fuzz_grant.asan's 0x5fa000 / 8 = 783360 (cgif_file_fuzzer.asan: 783872). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjy.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put: st_depot S <> [] premises and case splits on st_depot, the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the layout relation layout_grow, the StackDepot Put stated through AD3j, DPOST over the layout, world and model after the Put, depot_ok_pre / depot_ok_mapped, the NB / SB apartness hypothesis Hmap_apart and the depot zone as KnBlockExt.DZONE_at; fuzz_knock derived its lib/AU/YFjy.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build; the same cgif file was copied into libreac/fuzz_grant as its lib/A/AFjy.v (grant A's file, from whose later lib/B/YFjy.v this file takes parts), with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build; there the case split over Tfib_zero_shadow takes its 15 ranges for fuzz_grant.asan (5 for cgif_file_fuzzer.asan), and the image end over 8 is fuzz_grant.asan's 0x5fa000 / 8 = 783360 (cgif_file_fuzzer.asan: 783872). *)
 (* Modified by Theorem Labs, 2026-10: grant A's file relocated to image B (fuzz_grant.asan-ubsan fde52226dc48) by port_core 53ec3af2afc9, A -> B; the numbers below were then image B's unless a comment said image A. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFjy.v at 88154566652a (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the statements Z_img and Z_lowsh, the tactics zlia, numconst, off_by, addr_tac and ladder_arith, and the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/B/YFjy.v at 4f87de75d67. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFjy.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the statements Z_img and Z_lowsh, the tactics zlia, numconst, off_by, addr_tac and ladder_arith, and the image-bound proof steps, which write the image bounds as numbers instead of YImgTop's, taken from proofs/libreac/fuzz_grant/lib/B/YFjy.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one evaluation shows that no constant cell names a second region, not a proof step
+   for each cell. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -1567,8 +1570,16 @@ unfold XC0 in HX. unfold WIN, WINM in N1. unfold DZONE, KnBlockExt.DZONE_at, YD3
 Qed.
 Lemma CONSTlt : forall nn, Forall (YFib.cell_lt nn) (as_const B ly).
 Proof.
-intros nn. rewrite (ts_const B TS ly). clear. unfold Tfib_const, Tfib_const_sym, Tfib_const_abs, Tfib_const_shadow. cbn [app].
-repeat (apply Forall_cons; [exact (conj I I)|]). apply Forall_nil.
+intros nn. rewrite (ts_const B TS ly). clear.
+(* no cell of the list names a second region: one evaluation, not a proof step for each cell with the rest of the list
+   *)
+set (g := fix g (e : aexp) : bool := match e with ASec _ _ => false | ASh e' => g e' | _ => true end).
+assert (G : forall e, g e = true -> asec_lt nn e) by (induction e; cbn; intros H; try exact I;
+[discriminate H | exact (IHe H)]).
+assert (E : forallb (fun c => g (c_at c) && match c_val c with AV e => g e | AVmask _ _ => true end) (Tfib_const ly) =
+true) by (vm_compute; reflexivity).
+apply Forall_forall. intros c Hc. apply (proj1 (forallb_forall _ _) E), andb_prop in Hc. destruct Hc as [H1 H2].
+split; [exact (G _ H1)|]. destruct (c_val c); [exact (G _ H2) | exact I].
 Qed.
 Lemma JUNKlt : forall nn lyx, Forall (fun r => YFib.asec_lt nn (fst r)) (as_junk B lyx).
 Proof. intros nn lyx. apply Forall_forall. intros r Hr. destruct (ts_junk B TS lyx r Hr) as (zz & -> & _). exact I. Qed.

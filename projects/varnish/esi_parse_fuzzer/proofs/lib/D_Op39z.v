@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -213,7 +215,7 @@ Lemma itinerary_63_64 :
   /\ (s_pc (fst (fst rI4)), snd (fst rI4)) = (0x2299c%Z, []).
 (* [comment removed for export] *)
 Proof.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+  OSSVerify.Common.Lib.AndN.and_splits;
   lazymatch goal with |- @eq ?T ?a ?b => vm_cast_no_check (@eq_refl T b) end.
 Qed.
 
@@ -239,6 +241,6 @@ Lemma itinerary_le62 :
   /\ (s_pc (fst (fst rI)), snd (fst rI)) = (0x2299c%Z, []).
 (* [comment removed for export] *)
 Proof.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+  OSSVerify.Common.Lib.AndN.and_splits;
   lazymatch goal with |- @eq ?T ?a ?b => vm_cast_no_check (@eq_refl T b) end.
 Qed.

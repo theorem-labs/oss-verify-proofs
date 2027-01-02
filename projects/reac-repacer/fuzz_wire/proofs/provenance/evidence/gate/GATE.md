@@ -1,14 +1,14 @@
 # fuzz_wire kit relocation: gate record on the series tree
 
 Tool: port_addr_check.py, sha256 prefix 3d2eee813cce (it keys each image by its build letter: P = plain, U = ubsan).
-Donor: proofs/libreac/fuzz_decode/lib at 25e3d17bdb5059606131377a3722d585415ab5d6. Images (pins, sha256 prefix):
+Donor: proofs/libreac/fuzz_decode/lib. Images (pins, sha256 prefix):
 decode plain 556b61e63c44, decode ubsan ff70f30e22dc; fuzz_wire plain c8763dfc4e81, fuzz_wire ubsan 6e91fe0b5555.
-Tree checked: this unit's lib/ at the series head, after the code commits 21a12f93ff3 (FILE-sink restatement), 5dc55e235e5 (YH03 cells),
-8b420399cf8c (review fixes), 167c590ef1b8 (YK1a self-test constants) and a8248a48a2c5 (YH03 keeps the three true stdio cells).
+Tree checked: this unit's lib/ at the series head, after the code commits (FILE-sink restatement), (YH03 cells),
+(review fixes), (YK1a self-test constants) and (YH03 keeps the three true stdio cells).
 
 Command (arguments in angle brackets are local paths):
 
-    port_addr_check.py --git <hub clone> --src 25e3d17bdb50:proofs/libreac/fuzz_decode/lib --dst <this unit's lib>
+    port_addr_check.py --git <hub clone>:proofs/libreac/fuzz_decode/lib --dst <this unit's lib>
       --src-image P=<decode plain pin>:<twin> --src-image U=<decode ubsan pin>:<twin>
       --dst-image P=<fuzz_wire plain pin>:<twin> --dst-image U=<fuzz_wire ubsan pin>:<twin>
       --assign 'U/**=U' --assign '**=P' --paired-only --fail-on-flags --summary --only-flags --out gate.tsv
@@ -21,11 +21,11 @@ Each flagged class, with its measured reason (plain and U alike):
 
 | rows | class | file:line | reason |
 |---|---|---|---|
-| 62 | UNPAIRED-PORTED | Reusable/YI14.v, Reusable/YL03.v (U the same) | the FILE-sink restatement (21a12f93ff3): its option-typed lines have no donor line; they are not relocations. |
-| 744 | UNPAIRED-SOURCE | Reusable/YI14.v, YL03.v, YH03.v; FrameAPI.v:33, :62 (U the same) | donor lines the restatement replaced; the 5 YH03 cells 5dc55e235e5 deleted (no reader); the donor YH03 definitions the unit does not use; `ms_calloc B` is `None` (the plain and UBSan images have no symbol named `calloc`; musl's __libc_calloc is linked). |
+| 62 | UNPAIRED-PORTED | Reusable/YI14.v, Reusable/YL03.v (U the same) | the FILE-sink restatement: its option-typed lines have no donor line; they are not relocations. |
+| 744 | UNPAIRED-SOURCE | Reusable/YI14.v, YL03.v, YH03.v; FrameAPI.v:33, :62 (U the same) | donor lines the restatement replaced; the 5 YH03 cells deleted (no reader); the donor YH03 definitions the unit does not use; `ms_calloc B` is `None` (the plain and UBSan images have no symbol named `calloc`; musl's __libc_calloc is linked). |
 | 2 | DIFFERENT-SYMBOL | Reusable/YH03.v (U the same) src0_A_stdio_seek | the relocation of record sets this code cell BY NAME to this unit's __stdio_seek; the tool expects the donor's symbol + offset (__stdio_write+0x164), and the donor's value was not __stdio_seek. |
 | 8 | NON-ADDRESS-CHANGED | FrameAPI.v:14/15, Reusable/YL0k.v:183 (0xb8 -> 0xa0); Reusable/YN3f.v:283, :343 (U the same) | the RELRO list length from the section headers (.init_array up to the stack-guard .got slot = 0xa0 in both builds); the jal immediates of instruction words read from this unit's image (each word is a fetch_word fact proved in the same file, which compiles). |
-| 122 (reported, not flagged) | UNPAIRED-FILE-UNMEASURED | one row per file | files of this unit's lib/ that the relocation script does not write (the unit's own walks, specs and harness files, and the new YI5cSat.v, whose 2 rows go with its deletion by 05336ebfc612: 120 at the series head): no donor counterpart, so not relocations; the gate measures no numeral in them. |
+| 122 (reported, not flagged) | UNPAIRED-FILE-UNMEASURED | one row per file | files of this unit's lib/ that the relocation script does not write (the unit's own walks, specs and harness files, and the new YI5cSat.v, whose 2 rows go with its deletion by a commit: 120 at the series head): no donor counterpart, so not relocations; the gate measures no numeral in them. |
 No row is a relocation error. Verbatim tool output: the internal record of the series (named in the pull request body), file gate/gate.tsv, sha256 65995893cb56e260876517654a3afce9e53c1ff81b7ab110ab014b8980318671; run log: the internal record of the series (named in the pull request body), file gate/gate-run.log, sha256 ca1b72ac64c4bf552c7a4cff445dfcc0ea5d68d5d5f59ad6a701d360b5baa929.
 
 ## Re-run on port_addr_check 0d24592683b6
@@ -45,8 +45,8 @@ pull request body), file gate/gate-0d24.tsv, sha256 4c9c23a23f2ef748f148cc5d0f7e
 
 ## Re-run on the series head after the shared restatements (RECORD.md items 6 and 8)
 
-The same command, inputs and checker (port_addr_check.py sha256 prefix 0d24592683b6) on the series head bbe1bbba6aeb,
-where lib/Lib/Acfg.v (4f4da94a3b6a) and lib/Reusable/R/Cfg.v (b96006e5d59f) are the shared clean-room restatements, taken byte-equal by
+The same command, inputs and checker (port_addr_check.py sha256 prefix 0d24592683b6) on the series head,
+where lib/Lib/Acfg.v and lib/Reusable/R/Cfg.v (theorem-labs/oss-verify-proofs@f92feaf8b7e6) are the shared clean-room restatements, taken byte-equal by
 sha: exit 4. `count files paired: 1108`. `FLAG-CLASSES 575d398c6022 27 classes count as findings (--list-flag-classes prints them)`. `UNMEASURED named-symbol 0 / 90 cells  UNMEASURED-NAME 0 rows  UNPAIRED-FILE-UNMEASURED 120 rows`. `FLAGGED 852 rows in 5 classes: DIFFERENT-SYMBOL=2 GEOMETRY-CHANGED=1 NON-ADDRESS-CHANGED=8 UNPAIRED-PORTED=79 UNPAIRED-SOURCE=762`.
 
 Against the set above: 32 rows more, 0 rows fewer, and every added row is in one of the two restated files:

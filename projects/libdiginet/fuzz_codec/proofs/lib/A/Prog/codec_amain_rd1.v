@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/ct/lib/CtColA/W_set0A.v, with its module paths and module names changed; 571 of its 593 lines of code are new or changed and 122 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/U/Prog/codec_main_owe0.v; 247 of its 266 lines of code are new or changed and 574 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/A/Prog/codec_amain_owe1.v; 37 of its 69 lines of code are new or changed and 234 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* Segment RD1 (BUTTON) of the image-A walk of LLVMFuzzerTestOneInput: seg_rd_run 1 of
    lib/A/Prog/codec_amain_inv.v, from the reader cut at 0x80f68 to RUN 0x820d0. k.a, k.b, k.c = fuzz_u32 each (fuzz_codec.c: case BUTTON), stored at 24(s6), 28(s6), 32(s6).
    Each fuzz_u32 is four guarded byte reads (a missing byte reads 0): the test of in.n, the cursor advanced, the
@@ -30,6 +32,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A.Prog Require Import CodecCJ CP
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A.Prog Require Import codec_amain_inv codec_amain_st CPgTokJ codec_amain_rdlib codec_amain_rdin.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Prog Require codec_owe.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -45,6 +48,8 @@ Variable XM_LIB : Z -> Z.
 Hypothesis TL : TfibLib B.
 Hypothesis LAWS : AR_laws tfibsegs B.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Theorem seg_rd1_holds : seg_rd_run B MT K XM_LIB 1.
 Proof.
 intros g pos sp1 ops W2 c2 Hrd.

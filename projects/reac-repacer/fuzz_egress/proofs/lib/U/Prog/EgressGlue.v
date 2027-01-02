@@ -9,24 +9,27 @@
    variable K instead of decode's CRT_STACK, and with cr_frame_call generalised from decode's fixed frame cell list
    to any (base, cells): so fuzz_uci's check_no_overread and check_value, whose frames differ, share one copy. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/Prog/CheckGlue.v, with its module paths changed; 52 of its 299 lines of code are new or changed and 244 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require
   PropExec MState Mem Cells Exec Frame Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require EgressFrame.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Spec Require StrFun.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i YL01 YO10.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract KindBGlue Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YM05 YL0i YL01 YO10.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Regs6ss RegisterBridge.
 Local Open Scope Z_scope.
 
-(* The allocator-call glue of decode's check_round_trip (crt_glue.v, check_round_trip.v at 25e3d17bdb50),
+(* The allocator-call glue of decode's check_round_trip (crt_glue.v, check_round_trip.v),
    shared by check_restamp, check_mute and check_inject. *)
 Lemma eg_vm : forall vm1 vm2 md, with_vmmaps vm2 (with_vmmaps vm1 md) = with_vmmaps vm2 md.
 Proof. intros vm1 vm2 [f [mp lz mt] io fs pr li ti]. reflexivity. Qed.

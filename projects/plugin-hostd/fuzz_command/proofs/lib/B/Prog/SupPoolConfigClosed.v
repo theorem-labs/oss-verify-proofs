@@ -4,13 +4,15 @@
 (* Modified by Theorem Labs, 2026-10: the closing of sup_pool_config's ASan+UBSan walk (plugin-hostd/fuzz_command,
    fuzz_command.asan-ubsan; lib/B/Prog/sup_pool_config.v, tsup_pool_config_holds) at the pinned image:
    lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink head YE2k.tfib_sink_head. The
-   pattern of a Theorem Labs lane's PASS4-REFIT.md section F, as lib/B/Prog/SupResetClosed.v and lib/B/Prog/AnswerCodeClosed.v
-   close theirs, with a Theorem Labs lane's B CmdRecFacts (a working branch 707acd856cb): the image facts are
+   pattern of a Theorem Labs lane's working note, not in this delivery, section F, as lib/B/Prog/SupResetClosed.v and lib/B/Prog/AnswerCodeClosed.v
+   close theirs, with a Theorem Labs lane's B CmdRecFacts (a working branch): the image facts are
    CmdRecImg.cmd_img_facts_tfib; the statement's VOBJS is CmdRecRest.cmd_val_objs_PB and its AFREE_LAW (the side-stack
    free law, astack_free_law) is CmdRecRest.cmd_astack_free_law; the walk's call targets, runtime pcs and shadow
    cells, side-stack pcs and use-after-return cells, and frame flag law are CmdRecRest.cmd_sig_prog_PB, cmd_palib,
    cmd_palibf and cmd_frame_flag_law. What remains is the allocator record HB, the meter's laws MTL and MTLF, and the
    statement's callee and runtime contracts at every FP state. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -22,7 +24,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest PaLibF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require
@@ -36,7 +38,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SEGS := (@pa_segs _ cmd_listing PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1; MTLF: the side-stack form) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1; MTLF: the side-stack form) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Hypothesis MTLF : YC5d.ameter_fs_laws MT.

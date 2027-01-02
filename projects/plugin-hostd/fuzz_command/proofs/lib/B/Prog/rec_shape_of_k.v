@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the walk kit of rec_shape_of on fuzz_command.asan-ubsan (0x896d4), ported from
-   the ASan walk's kit lib/A/Prog/rec_shape_of_k.v (a working branch 6648665b722), itself in the form of
+   the ASan walk's kit lib/A/Prog/rec_shape_of_k.v (a working branch), itself in the form of
    proofs/cgif/cgif_file_fuzzer/lib/A/AChc.v (cgif_close's offsets, symbolic register files, regions and seeds):
    the loop head, the two return sites of the wrapper calls, the frame of eleven saved registers, the row of the
    read-only table g_shapes that iteration i reads, and the shadow entries the inline checks are discharged
    against. B's instruction stream is A's with only the pc-relative offsets changed, so the program points, the
    frame and the register files are A's; the addresses (g_shapes 0xa5a20, "resp 0" 0x21d20, the rows) are B's. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -14,18 +16,18 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YG0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaSB CmdAddr CmdObj CmdRo PaNoChain CmdRecFacts.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib A.Prog.PaSB B.Prog.CmdAddr B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaNoChain B.Prog.CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdBase CmdRep rec_shape_of_c.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.CmdBase B.Prog.CmdRep B.Prog.rec_shape_of_c.
 From Stdlib Require Import Permutation.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -403,7 +405,7 @@ Z.of_nat (length v) <= 16 ->
 abytes_atR (rdW W mem) p v /\
 (in_blockA (ablocks B ly S) p (Z.of_nat (length v)) \/
  astr_argA B ly S (rdW W mem) (in_roP SEGS RLO RHI) [] p (Some v)).
-(* the relro range [RLO, RHI) in the image (CmdRecFacts' RRO, RULING-STMT.md section 1), and the statement's
+(* the relro range [RLO, RHI) in the image (CmdRecFacts' RRO, a working note, not in this delivery, section 1), and the statement's
    bound on len (rec_shape_of_c.v:81), which the bcmp call's length needs *)
 Definition rso_gaps (v : list byte) : Prop :=
 (forall a, RLO <= a < RHI -> in_img SEGS a) /\ Z.of_nat (length v) < 2 ^ 64.

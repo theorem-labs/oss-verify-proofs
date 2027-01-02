@@ -3,8 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_knock/lib/A/APgRt.v (the context record, rt_from, rt_entry,
    rt_E_havoc / rt_E_ewset, awrRT / keptRT / relowRT / rt_hand / rt_prelude, fs_roF / fs_rwF) and
-   proofs/libreac/fuzz_knock/lib/A/APgLoop0.v (the shape of the shared cut states and their invariants) at
-   origin/ossv/recipes 6ebe35ba632, made the interface of the walk of reac-pw/fuzz_pin's reac_box_pin_parse on image A
+   proofs/libreac/fuzz_knock/lib/A/APgLoop0.v (the shape of the shared cut states and their invariants),
+   made the interface of the walk of reac-pw/fuzz_pin's reac_box_pin_parse on image A
    (fuzz_pin.asan, 0x80b44, 832 bytes): the callee context record ppcx, the contract premises pp_pre / pp_base, the
    continuation pp_from (caller-journal form, the class-0 frame on the side stack for frames in the journal's own list,
    the kept-memory fact in lib/Reusable/YCbq.v's acall_kept form), the entry state ss_pp0 and pp_entry, the five cut
@@ -39,6 +39,8 @@
    REGION ORDER at every cut: shadow of F (88) :: frame F (75) :: the sp1 spills (70; not at P4) :: the save area (2).
    The frame's shadow region is read-only at every cut (the token runner cannot justify a writable window in the
    shadow band); pp_fs_rw / pp_fs_ro re-window it for the shadow stores. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -161,7 +163,7 @@ pin_post_parse tfibsegs B MT (c_STK cx) (c_sp0 cx) (c_FP cx) (c_ly cx) (c_S cx) 
 (c_own cx) (c_k cx) (c_regs cx) cat DP (c_sa cx) (c_mo cx) (c_lb cx) (c_s cx)
 (c_lyc cx) (c_Sc cx) (c_W cx) (c_memc cx) (c_mdc cx).
 
-(* the kept-memory fact, lib/Reusable/YCbq.v:826 *)
+(* the kept-memory fact, lib/Reusable/YCbq.v:827 *)
 Definition pp_KE (B : asyms) (cx : ppcx) (WN : world tfibsegs) (memN : word -> option byte) : Prop :=
 acall_kept tfibsegs B (c_lyc cx) (c_Sc cx) (c_W cx) (c_memc cx) WN memN
 (spZ (c_regs cx) - T_parse_STK) (spZ (c_regs cx)) (pp_oc cx).

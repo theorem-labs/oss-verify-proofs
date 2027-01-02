@@ -1,10 +1,11 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfFmI.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 8 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); names: TfibSyms -> SegBSyms. *)
+(* Theorem Labs, 2026-11: the line above, which names SegBSyms where fuzz_command's names CmdBSyms, describes the file relocated for plugin-hostd/fuzz_command.asan, fuzz_command's lib/A/FMsnprintfFmI.v; this file is reac-pw/fuzz_segconf's copy of it, with, among its changes, its module paths changed, its addresses moved to fuzz_segconf.asan and CmdBSyms renamed SegBSyms in its code and comments; and this change names this image and gives its GOT slot and image top where the comments named fm and gave others, calls the formats that end at the GOT slot FF_fmP's where a comment called them fm's, the comment on FF_fmP no longer places its formats in an image's .rodata and names pf_fm_piece where it said fm's pieces, and the head comment no longer calls this file new. Of the lines below that begin Modified in omx-clap-core/fuzz_manifest: this file's theorems reach the general form of fm_vfprintf_seam_closed, FMgxaSeamFm.v's fm_vfprintf_seam_closedP, through FMsnprintfSeamI.fm_seam_instP; and fm_snprintf_gxa and fm_snprintf_gxa_AR take bounds on img_lo, img_hi and K besides AR_laws and SegBSyms, the only premises the line on their rename names. *)
 (* 2026-10-29: Section f takes `Context {H8 : RtWH8.WH8}` (the world field w_H8 as a class, lib/A/Rt/RtWH8.v),
    which FMsnprintfSeamI.fm_seam_instP passes down to FMgxaSeamReady. *)
-(* fm.asan's snprintf over the shared contract, closed on the GXA route: FMsnprintfFm.fm_snprintf_shared instantiated at
+(* fuzz_segconf.asan's snprintf over the shared contract, closed on the GXA route: FMsnprintfFm.fm_snprintf_shared instantiated at
    fm's format family FF_fm, the read-only image fm_cr (FMsnprintfCr.v), printf_common
    (RT_pf_shU.pcom_shz), the FILE memset (FMsnprintfMs32.memset_icpt_realizesU) and musl vfprintf from the GXA
-   seam (FMsnprintfSeamI.fm_seam_inst). New file. *)
+   seam (FMsnprintfSeamI.fm_seam_inst). *)
 (* Modified in omx-clap-core/fuzz_manifest: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified in omx-clap-core/fuzz_manifest: fm_snprintf_gxa_r / _r_AR renamed fm_snprintf_gxa / fm_snprintf_gxa_AR (no premise beyond AR_laws, SegBSyms). *)
 (* Modified in omx-clap-core/fuzz_manifest: FF_fmP PK and fm_snprintf_gxaP for any covered-piece predicate PK with its four arms;
@@ -32,9 +33,9 @@ Import ListNotations.
 Local Open Scope Z_scope.
 
 (* ---- fm's format family ---- *)
-(* FMgxaSeamDef.v's pf_family_ro at fm's .rodata (formats from 0x10000 up to the GOT slot sym 0x22e18 = 0xa7098) and
+(* FMgxaSeamDef.v's pf_family_ro with its formats from 0x10000 up to the GOT slot sym 0x22e18 = 0xa36d8, and
    the printf_common contract's two further facts: a nonempty format, and every string with its NUL word in application memory;
-   FF_fmP PK is the same family for the conversions PK covers, FF_fm its instance at fm's pieces *)
+   FF_fmP PK is the same family for the conversions PK covers, FF_fm its instance at pf_fm_piece *)
 Definition FF_fmP (PK : pf_piece -> Prop) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
     fmt_at rd rs f fmt /\ pf_parse fmt = Some ps /\ Forall PK ps /\ pf_args_asan rd rs ws args /\
@@ -71,7 +72,7 @@ Lemma FF_fm_ro : forall rd rs f ws T, FF_fm rd rs f ws T -> pf_family_ro pf_fm_p
 Proof. exact (FF_fmP_ro pf_fm_piece). Qed.
 
 (* FF_fmP PK is inside printf_common's family at any wider piece predicate PK' (RT_pf_sh.FF_pcomK), since
-   fm's formats end at the GOT slot 0xa7098, below the image top TFIB_IMG_END = 0x606000 *)
+   FF_fmP's formats end at the GOT slot 0xa36d8, below the image top TFIB_IMG_END = 0x601000 *)
 Lemma FF_fmP_pcomK : forall PK PK', (forall p, PK p -> PK' p) ->
   forall rd rs f ws T, FF_fmP PK rd rs f ws T -> RT_pf_sh.FF_pcomK PK' rd rs f ws T.
 Proof.
@@ -91,7 +92,7 @@ Module GVA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.RL.GXA.G_vfprintf_snf
 
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {H8 : RtWH8.WH8}.
-(* fm's snprintf on the GXA route, for every window K >= fm_glue_img + VF_DEPTH = 8160 (the seam's readiness is
+(* fuzz_segconf.asan's snprintf on the GXA route, for every window K >= fm_glue_img + VF_DEPTH = 8160 (the seam's readiness is
    discharged in FMgxaSeamFm.v, so this takes no hypothesis for it), for fm's family at any covered-piece predicate
    PK whose pieces have their four arms: the three seam arms (FMgxaSeamPf.v) and the printf_common arm
    (RT_pf_sh.v pcom_pcx_arm) *)

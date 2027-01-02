@@ -1,13 +1,15 @@
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_pcap proofs/libreac/fuzz_pcap/lib/U/Prog/memmove.v at bdfe881c79ce48f2ab686e0aa4ea503bbb4be095, donor pin sha256 83af59086893b5608e2e6e71ea75e7355843d61ec2b20bf3fa1106f362b5e43f, for reac-repacer/fuzz_wire: module paths and image addresses only, entry memmove 0x1c01c (donor) -> 0x1bb0c (this image). *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_pcap proofs/libreac/fuzz_pcap/lib/U/Prog/memmove.v, donor pin sha256 83af59086893b5608e2e6e71ea75e7355843d61ec2b20bf3fa1106f362b5e43f, for reac-repacer/fuzz_wire: module paths and image addresses only, entry memmove 0x1c01c (donor) -> 0x1bb0c (this image). *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import memcpy_c memmove_c.
 Import ListNotations.

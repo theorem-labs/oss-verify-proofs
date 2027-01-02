@@ -2,9 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for libreac/fuzz_decode by the frozen atable emitter (atable.py b9aa677211b7) from the pau-pipeline ORIGINAL bin/fuzz_decode/fuzz_decode.asan-ubsan (sha256 5d05689fd5b196976890b91e68c113953d385775b9d811ef98c712b2cac7d4a9) and its unstripped twin (sha256 6744989bb2e66ffa4fb48e042ecedff4a3b4ba2301f43c1217e76fd1b090d0a4); every field a symbol+offset of this image. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.libreac.fuzz_decode.lib.B Require Import YK09.
+From OSSVerify.Proofs.libreac.fuzz_decode.lib Require Import Reusable.YK09.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations. Import APC.
 Open Scope Z_scope.

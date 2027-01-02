@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Malloc CtSizes CtWire.
@@ -12,9 +13,9 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface Malloc_ifaceP.
 From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMallocTree RMalloc_iface RAligned_iface.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit F_memcpy.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApWalkTac W_asn1_string W_item_d2i_img.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApWalkTac CtRepP.W_asn1_string CtRepP.W_item_d2i_img.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctDefs W_sct_list_free SctRep W_sct_leaves W_sk_leaves.
-From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncPure EncStmt EncKit W_asn1_enc_leaves W_asn1_i2d W_asn1_i2d2 W_i2o_sct.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtEncU.EncPure CtEncP.EncStmt CtEncP.EncKit CtEncP.W_asn1_enc_leaves CtEncP.W_asn1_i2d CtEncP.W_asn1_i2d2 CtEncP.W_i2o_sct.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

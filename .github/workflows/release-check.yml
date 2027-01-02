@@ -1,18 +1,17 @@
 # release-check.yml: what a commit changes, checked on that commit alone; the README's badge.
 #
-#   plan           the base (this commit's parent), the paths the commit changes, and the parts to
-#                  check of every harness with a committed proof (the proof.yaml of a
+#   plan           the base (tools/oft/README.md, "The base of a pull request's run"), the paths the commit
+#                  changes, and the parts to check of every harness with a committed proof (the proof.yaml of a
 #                  proofs/<p>/<h>/<s>/ or projects/<p>/<h>/proofs/<s>/) or finding (the finding.yaml of a
 #                  findings/<p>/<h>/<slug>/ or projects/<p>/<h>/findings/<slug>/, also on a harness that
 #                  withholds every build), through `oft plan`, which keeps a part whose content key
 #                  (tools/oft/keys.py) differs from its key at the base.  A dispatched run plans every part
 #                  instead (a full plan).  A push checks here only the harnesses whose own files it changes,
-#                  and a push that changes shared tooling alone checks none here (below).  A push whose every
-#                  commit pr.yml's merge queue already checked plans no part (below), and so does the push of
-#                  the tree main before it pins for a deferred check (tools/oft/migration-pin.yaml), whose
-#                  check of record it names.  The plan also
-#                  names the planned binaries in a release that a read-only token cannot see (a draft),
-#                  and which group needs each
+#                  and a push that changes shared tooling alone checks none here (below).  The push of the tree
+#                  that its base pins for a deferred check (tools/oft/migration-pin.yaml) plans no part: the
+#                  pin's check_of_record line names its check.  A pin counts for a release alone (the step
+#                  `base`).  The plan also names the planned binaries in a release that a read-only token
+#                  cannot see (a draft), and which group needs each
 #   fetch-drafts   each of those binaries once, checked against its pin, as an artifact
 #                  of its own (skipped when there is none)
 #   check          each group of harnesses: fetch (a draft from its artifact), build the
@@ -23,14 +22,13 @@
 #                  harness was not checked, if a full plan named no harness at all, or if the plan gave an
 #                  answer it cannot read
 #
-# What each commit's own diff decides.  A commit that changes only CHANGELOG.md, docs/, release.yaml's
-# version and date, .github/workflows/, tools/enroll/, tools/publish/ or dev/stream/ (the OSS Verify stream's
-# operational tools, which are under no path a key holds: keys.checker reads tools/ alone) changes no key, so it
-# plans no proof job and the badge is green in minutes; a commit that changes one unit's proofs, counterexamples,
-# findings or facts re-checks that unit, and never more than the full plan.  A change to the checker image pin
-# (release.yaml images.checker), theories/ or toolchain/allowed-axioms.txt changes every build key, and so
-# re-checks every build; so does a form of dune-project that every build reads, while a project's own package
-# stanza re-checks that project's builds alone (keys.dune_project).  A dune file of a unit's build path (its
+# What each commit's own diff decides.  A commit that changes only CHANGELOG.md, docs/, release.yaml's version
+# and date or .github/workflows/ changes no key, so it plans no proof job and the badge is green in minutes; a
+# commit that changes one unit's proofs, counterexamples, findings or facts re-checks that unit, and never more
+# than the full plan.  A change to the checker image pin (release.yaml images.checker), theories/ or
+# toolchain/allowed-axioms.txt changes every build key, and so re-checks every build; so does a form of
+# dune-project that every build reads, while a project's own package stanza re-checks that project's builds alone
+# (keys.dune_project).  A dune file of a unit's build path (its
 # statement folder and every folder above it, its proofs folder and every folder above it, and the
 # counterexamples and findings folders the statement theory would take, keys._dune_path) changes that unit's
 # build key, both generated barriers included.  A counterexamples or findings run reads no dune file, so no
@@ -40,13 +38,15 @@
 # the images), a .gitattributes, and .github/actions/ (whose place-drafts the check job runs).  A
 # hand-written dune file that could change a build is refused by the plan (keys.check_hand_dune).  A path git
 # quotes ('"', '\' or a control character in its name) is read by no rule here, and is FULL too.
-# pr.yml runs the stream tools' own check for a commit that touches dev/stream/; this workflow deploys nothing.
+# This workflow deploys nothing.
 #
 # A push checks on GitHub-hosted runners only what it changes of its own harnesses: a harness is checked here
 # when its key moved and the push changes a file under
 # projects/<p>/<h>/, proofs/<p>/<h>/, counterexamples/<p>/<h>/ or findings/<p>/<h>/, or a file of its project
-# (projects/<p>/project.yaml and its siblings, findings/<p>/unpatched.yaml).  A harness whose key moved only
-# through a shared file (theories/, the checker image pin in release.yaml, dune-project) is not checked here.
+# that a content key reads (keys.project_of: projects/<p>/project.yaml, its unpatched.yaml, a dune file in
+# projects/<p>/ or proofs/<p>/).  A file of its project that no key reads (its generated README.md, an opam
+# file) owns no harness.  A harness whose key moved only through a shared file (theories/, the checker image pin
+# in release.yaml, dune-project) is not checked here.
 # A push that would take the full plan (a change to toolchain/, to .github/actions/ (whose place-drafts the
 # check job runs), to the checker the check job runs -- every file of tools/ but those
 # keys.NOT_THE_CHECKER names -- to tools/oft/keys.py, to a .gitattributes or a path git quotes, or a
@@ -58,34 +58,23 @@
 # the harnesses whose own files it changes, and a tools or toolchain change alone costs none.
 #
 # A change under .github/workflows/ plans no proof.  What such a change can break is the workflows
-# themselves, and pr.yml's run of the change runs the tools' own tests (which read these workflow
-# files) and the controls in full for any change under .github/: its merge queue run, or, for a push
-# the queue did not check, its push run; re-compiling every proof would say nothing more about it.
+# themselves, and pr.yml's run of the change, a pull request's and a push's alike, runs the tools' own
+# tests (which read these workflow files) and the controls in full for any change under .github/;
+# re-compiling every proof would say nothing more about it.
 # This is also the rule the publishing gate's own router follows.
 #
-# No earlier push is credited.  The plan judges this commit against its parent and reads no record of
+# No earlier push is credited.  The plan judges this commit against its base and reads no record of
 # passes (`oft plan --store`), and each commit's run has a concurrency group of its own, so a new push
 # never cancels the run that is checking the push before it: every commit of main is decided and
 # checked on its own.
 #
-# The one exception is pr.yml's own: a main that merges through a merge queue becomes the very commits
-# the queue's runs of pr.yml checked, each on its own parent (pr.yml's queue_run).  When every commit a
-# push brings has such a run that passed main-gate, the push takes no full plan, and tools/ and the
-# root .gitattributes of every commit those runs planned with (their parents) are this commit's, the
-# plan names no part, and release-check names those runs.  Those runs planned every part this plan
-# would, and may have planned more: each judged its own commit against its own parent by the same
-# content keys (`--pr-kind release`, the same tools on both sides), so each part whose key this push
-# changes from main before it was planned by the run of the last commit of the push that changed that
-# key, and checked on that commit's own tree (pr.yml's check job takes a release's own tree), where it
-# has the key it has here; a part a later commit changed back was checked although this plan would
-# leave it out.  Any other push is planned here whatever ran in the queue: the queue
-# planned with the parents' tools (pr.yml keys both sides with them, so it cannot tell a checker
-# change), and the planner itself (plan.py, pack.py) is no part of the checker id.  A dispatch and
-# any other push are planned by their own change, as above.
-#
 # The parts are planned with THIS commit's statements and tools (`--pr-kind release`, `--tools HEAD`),
 # which are what the check job runs (it copies work/tools out of the tree it checks).  pr.yml instead
 # judges a pull request with the base's tools, which a reviewer has read.
+#
+# The jobs run in theorem-labs/oss-verify-proofs alone.  In any other repository the `if:` of plan is false;
+# fetch-drafts, check and lps_pin need plan's success, so they are skipped with it; and release-check, which
+# always() would run after skipped jobs, names the repository in its own `if:`.
 #
 # It runs on every push to main and on request, and on no schedule: a scheduled run would check a
 # commit nothing changed, a run no change decides.  pr.yml checks what a pull request touches;
@@ -95,12 +84,13 @@
 #
 # A token with contents: read cannot see a draft release, and a release's new
 # binaries stay drafts until release.yml publishes them.  So fetch-drafts alone
-# has contents: write; it checks out nothing and runs no script from the tree,
-# only `gh release download` of the pins the plan listed and a SHA-256 check of
+# has contents: write; it checks out nothing and runs no script from the tree:
+# it downloads the pins the plan listed, a published file from its public
+# address and a draft with `gh release download`, and checks the SHA-256 of
 # each.  Its YAML is the checked commit's fetch-drafts.yml: this workflow runs
 # on a push to main and on a request by someone with write
 # access (of main or another branch), never for a pull request.  Every other
-# job has read access only.
+# job has read access at most.
 #
 # One cache, which makes a run cheaper, never more trusting: the release assets, keyed by their
 # pinned SHA-256; `oft fetch` checks every archive and file against the facts before using it.
@@ -108,6 +98,8 @@
 # dune's cache off, so every image, statement and proof is compiled afresh every run.
 # A job that read a draft does not save the assets: a pull request can restore a cache saved on
 # main, and the assets hold the binaries' bytes, which would then outlive the draft's one-day artifact.
+# The check job is the one writer: its step "keep the release assets" saves them.  It sets cache-mode write, and its if:
+# runs it on a push and on a run by hand alone, on no merge queue branch.  Every other job reads the cache at most.
 # The artifact widens who can read a draft binary, for one day: a draft release
 # is visible only with write access, an artifact to anyone who can read the
 # repository, which for a public repository is anyone signed in to GitHub.
@@ -118,6 +110,9 @@
 # files are the ones the release is to publish; if publishing is refused, they
 # were still readable for that day.
 name: release-check
+# A dispatch's request_id, which `legion gh` sends once cybermonklabs/legion#9592 lands, and finds this run by after a
+# lost answer; a run of any other start keeps GitHub's own title.
+run-name: ${{ inputs.request_id && format('{0} · {1}', github.workflow, inputs.request_id) || '' }}
 on:
   push:
     branches: [main]
@@ -126,9 +121,16 @@ on:
       units:
         description: "PROJECT/HARNESS ... to check instead of every harness with a proof or a finding (not on main: the badge says every one)"
         default: ""
+      request_id:
+        description: The id `legion gh` gives a dispatch, which this run's title carries; leave it empty
+        type: string
+        required: false
+        default: ""
 permissions:
   contents: read
   packages: read   # to pull the pinned checker and runner images from ghcr.io
+# Only check, which sets its own cache-mode, writes the Actions cache; every other job may read it at most.
+cache-mode: read
 concurrency:
   # Each push has a run of its own that nothing cancels, keyed by the branch as well as
   # the commit: a second push to main never cancels the run of the commit a release
@@ -142,95 +144,87 @@ defaults:
     shell: bash
 env:
   PYTHONDONTWRITEBYTECODE: "1"
-  # The commit this one is judged against: main before the push (all zeros when the push made the
-  # branch).  A dispatch has none, and plans every part of every harness with a committed proof or
-  # finding.
+  # Main before the push (all zeros when the push made the branch), which the plan job's step `base` turns into the
+  # commit this one is judged against.  A dispatch has none, and plans every part of every harness with a committed
+  # proof or finding.
   EVENT_BASE: ${{ github.event_name == 'push' && github.event.before || '' }}
+  # pr.yml's STALL_GUARD, the run of lps_pin's step `the stall guard of github.com`: lps_pin has each step of pr.yml's
+  # job, and pr.yml's comment says why the step runs.
+  STALL_GUARD: >-
+    r=$GITHUB_SHA; [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ] || r=main; g=$RUNNER_TEMP/git-guard; why=;
+    api() { curl -sS --connect-timeout 10 -m 10 --retry 3 --retry-all-errors --retry-max-time 12 -w '%{http_code}'
+    -H "authorization: Bearer $GUARD_TOKEN" "$@"; };
+    s=$(api -D "$g.headers" -o "$g.rate" "$GITHUB_API_URL/rate_limit") || s=;
+    if [ "$s" != 200 ]; then why="the read of the API's rate limit answered ${s:-nothing}";
+    elif ! left=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["resources"]["core"]["remaining"])'
+    "$g.rate"); then why="python3 read no count of calls left from the API's rate limit";
+    elif [ "$left" -lt 3000 ]; then why="$left API calls left this hour, under 3000";
+    else s=$(api -H "accept: application/vnd.github.raw" -o "$g.py"
+    "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/contents/.github/workflows/stall-guard.py?ref=$r") || s=;
+    if [ "$s" = 404 ] && [ "$r" = main ]; then why="main does not hold the guard yet";
+    elif [ "$s" != 200 ]; then why="the read of the guard at $r answered ${s:-nothing}";
+    else GUARD_TOKEN= python3 "$g.py" start --api-headers "$g.headers" || why="the guard's start exited $?"; fi; fi;
+    [ -z "$why" ] || echo "::warning::git-guard: not started: $why"
+  # pr.yml's RELEASE_BASE, which the plan job's step `base` runs (pr.yml's comment says what it does;
+  # tools/oft/tests/test_release_base.py holds the texts equal).
+  RELEASE_BASE: >-
+    refuse() { echo "::error::the release rule: $1"; exit 1; };
+    try() { for pause in 5 10 15 30 ''; do timeout -k 2 20 "${@:2}" > "$1" && return;
+    [ -z "$pause" ] || sleep "$pause"; done; return 1; };
+    if [[ "$base" =~ [1-9a-f] ]]; then
+    rule=workflow_steps/release_base.py; from=HEAD;
+    try /dev/null git -C "$TREE" fetch -q --no-tags --depth=1 --filter=blob:none origin "$base" ||
+    refuse "the base $base cannot be fetched";
+    held=$(git -C "$TREE" ls-tree "$base" -- "$rule") || refuse "the tree of the base $base cannot be read";
+    [ -z "$held" ] || from=$base;
+    [ -n "$(git -C "$TREE" ls-tree "$from" -- "$rule")" ] || refuse "$rule cannot be read at $from";
+    try "$RUNNER_TEMP/release_base.py" git -C "$TREE" show "$from:$rule" || refuse "$rule cannot be read at $from";
+    answer=$(python3 -I "$RUNNER_TEMP/release_base.py" --repo "$GITHUB_REPOSITORY" --git "$TREE" --first "$base"
+    --event "$GITHUB_EVENT_NAME" --payload "$GITHUB_EVENT_PATH") || exit 1;
+    base=$(sed -n 's/^base=//p' <<< "$answer"); pin=$(sed -n 's/^pin=//p' <<< "$answer");
+    [[ "$base $pin" =~ ^[0-9a-f]{40}\ (true|false)$ ]] || refuse "$rule at $from answered '$answer'";
+    echo "the release rule, by $rule at $from: the base is $base, and its migration pin counts: $pin"; fi
 
 jobs:
   plan:
+    if: github.repository == 'theorem-labs/oss-verify-proofs'
+    # Not ubuntu-slim: GitHub ends a job there at 15 minutes whatever timeout-minutes says, and this one can need more.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
-      contents: read  # the checkout, and the pushed commits' parents
-      actions: read   # pr.yml's merge queue runs of those commits
+      contents: read   # the checkout, and the moves of a release's branch (the step `base`)
+      pull-requests: read   # the step `base`: the release's pull request
     outputs:
       plan: ${{ steps.drafts.outputs.plan }}
       units: ${{ steps.plan.outputs.units }}
       full: ${{ steps.plan.outputs.full }}
+      # whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local
+      # configuration, buck2/python/image/ or a project's or a harness's own model: the lps_pin job runs, and holds it
+      # to the models and the checker, runner and test images they pin (the lps_pin step); whether it touches theories/,
+      # which that job then compiles; whether images.checker (with its record of a fork build, images.checker_build,
+      # and rocq.version), whether images.runner, and whether tests_image of Buck2's local configuration, differs from
+      # the base's (the step `base`; this commit's parent where there is none), when that job holds the image to this
+      # commit's build definition; tests_image, the image of the test image's package that the pin names by digest, or
+      # none; model_yaml, model_projects and checker_projects, as pr.yml's plan job gives them; and the commit whose
+      # tools' requirements.txt that job installs to read release.yaml, `base`.
+      # pr.yml's plan job gives its own answers the same names; this plan step is its own, and the lps_pin job alone is
+      # one text with pr.yml's
+      lps_pin: ${{ steps.lps_pin.outputs.lps_pin }}
+      theories: ${{ steps.lps_pin.outputs.theories }}
+      checker_repin: ${{ steps.lps_pin.outputs.checker_repin }}
+      runner_repin: ${{ steps.lps_pin.outputs.runner_repin }}
+      tests_repin: ${{ steps.lps_pin.outputs.tests_repin }}
+      tests_image: ${{ steps.lps_pin.outputs.tests_image }}
+      model_yaml: ${{ steps.lps_pin.outputs.model_yaml }}
+      model_projects: ${{ steps.lps_pin.outputs.model_projects }}
+      checker_projects: ${{ steps.lps_pin.outputs.checker_projects }}
+      base: ${{ steps.lps_pin.outputs.base }}
       draft_legs: ${{ steps.drafts.outputs.draft_legs }}
       # true when this push left parts to the publishing gate's run (the plan step says which and why), or, for the
-      # tree main before the push pins with a deferred check, to the check of record that pin names (check_of_record)
+      # tree its base pins with a deferred check, to the check of record that pin names (check_of_record)
       deferred: ${{ steps.plan.outputs.deferred }}
       check_of_record: ${{ steps.plan.outputs.check_of_record }}
-      queue_runs: ${{ steps.plan.outputs.queue_runs }}
     steps:
-      # pr.yml's queue_run step, for a push: whether every commit this push brings passed pr.yml's merge queue run on
-      # its own parent (the header says what the plan does with that).  The text between `# queue chain` and `# end of
-      # queue chain` is pr.yml's queue_run step's (tools/oft/tests/test_lint.py checks it).
-      - name: a merge queue run of pr.yml passed main-gate on each commit this push brings
-        id: queue
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          # queue chain
-          # The commits this push brings, oldest first, each as <commit>:<its one parent>: walked back from the pushed
-          # commit until main before the push.  Empty when the walk does not reach it.
-          chain=()
-          case "$BEFORE" in ''|0000000000000000000000000000000000000000)
-            echo "this push made the branch: no main before it to walk back to, so it is checked by its own change" ;;
-          *)
-            commit="$GITHUB_SHA"
-            while :; do
-              if [ "${#chain[@]}" -ge 20 ]; then
-                echo "20 commits back from $GITHUB_SHA the walk has not reached main before the push, $BEFORE: this push brings more than a merge queue merges at once, or $BEFORE is no ancestor of it (a rewind or a force push), so it is checked by its own change"
-                chain=(); break
-              fi
-              parents="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit" --jq '[.parents[].sha] | join(" ")')" || parents=
-              if ! [[ "$parents" =~ ^[0-9a-f]{40}$ ]]; then
-                echo "$commit has the parents '${parents:-unknown}', not one: this push is not a line of merge queue commits from $BEFORE, so it is checked by its own change"
-                chain=(); break
-              fi
-              chain=("$commit:$parents" "${chain[@]}")
-              [ "$parents" != "$BEFORE" ] || break
-              commit="$parents"
-            done ;;
-          esac
-          # For each, a merge queue run of pr.yml on that commit, made on that parent, that passed main-gate.
-          runs=()
-          for link in "${chain[@]}"; do
-            commit="${link%%:*}"
-            parent="${link##*:}"
-            found=
-            ids="$(COMMIT="$commit" PARENT="$parent" gh api \
-              "repos/$GITHUB_REPOSITORY/actions/workflows/pr.yml/runs?event=merge_group&head_sha=$commit&status=success&per_page=20" \
-              --jq '.workflow_runs[] | select(.head_sha == env.COMMIT and (.head_branch | startswith("gh-readonly-queue/main/pr-") and endswith("-" + env.PARENT))) | .id')" || ids=
-            for id in $ids; do
-              # every page of the run's jobs: with up to 256 fetch-drafts legs and 20 checks, main-gate can be past
-              # the first 100
-              verdict="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
-                --jq '.jobs[] | select(.name == "main-gate") | .conclusion // empty')" || continue
-              verdict="${verdict%%$'\n'*}"
-              if [ "$verdict" = success ]; then found="$id"; break; fi
-            done
-            if [ -z "$found" ]; then
-              echo "no merge queue run of pr.yml passed main-gate on $commit made on its parent $parent: this push is checked by its own change"
-              runs=(); break
-            fi
-            echo "merge queue run $found passed main-gate on $commit, made on its parent $parent"
-            runs+=("$found")
-          done
-          checked=false
-          if [ "${#chain[@]}" -gt 0 ] && [ "${#runs[@]}" -eq "${#chain[@]}" ]; then
-            checked=true
-            echo "every commit of this push from $BEFORE to $GITHUB_SHA passed its own merge queue run: ${runs[*]}"
-            for id in "${runs[@]}"; do echo "run $id (merge queue) checked a commit of this push" >> "$GITHUB_STEP_SUMMARY"; done
-          fi
-          { echo "checked=$checked"; echo "runs=$([ "$checked" = true ] && echo "${runs[*]}" || true)"; } >> "$GITHUB_OUTPUT"
-          # end of queue chain
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           # Every file but the proof libraries, as pr.yml's plan job takes them: proofs/<p>/<h>/lib/ (in the
@@ -247,12 +241,22 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --quiet --require-hashes -r tools/oft/requirements.txt
+      - name: the commit this push is judged against, and whether its migration pin counts
+        id: base
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE: .   # the checkout RELEASE_BASE reads
+        run: |
+          set -euo pipefail
+          base=$EVENT_BASE pin=false
+          eval "$RELEASE_BASE"
+          { echo "base=$base"; echo "pin=$pin"; } >> "$GITHUB_OUTPUT"
       - name: plan
         id: plan
         env:
+          EVENT_BASE: ${{ steps.base.outputs.base }}
+          RELEASE_PIN: ${{ steps.base.outputs.pin }}
           UNITS: ${{ inputs.units }}
-          QUEUE_CHECKED: ${{ steps.queue.outputs.checked }}
-          QUEUE_RUNS: ${{ steps.queue.outputs.runs }}
         run: |
           set -euo pipefail
           # Every harness with a committed proof or finding, as PROJECT/HARNESS: the proof.yaml of a
@@ -278,10 +282,8 @@ jobs:
           fi
           # the harnesses `oft plan --units` reads
           cp -- "$RUNNER_TEMP/every.txt" "$RUNNER_TEMP/units.txt"
-          # The commit this one is judged against: main's tip before this push, which is the commit's
-          # parent for a fast-forward and the tip it replaced for a force-push (whose own run checked
-          # it).  Without one -- a dispatch, or a push that made the branch -- every part is
-          # planned.
+          # The base (tools/oft/README.md, "The base of a pull request's run").  Without one a dispatch plans every
+          # part, and a push, which then made the branch, plans none (tooling, below).
           base="${EVENT_BASE:-}"
           case "$base" in 0000000000000000000000000000000000000000) base= ;; esac
           if [ -n "$base" ]; then
@@ -296,8 +298,9 @@ jobs:
           # the pin names a check of record outside this workflow that checks every part of that tree, so this push plans
           # nothing here.  Only when the base's pin says `check: deferred` and names this very tree (the `tree` of
           # tools/oft/ci/pin-digests.sh, the whole tree but the pin file); a pin without a deferred check, another tree
-          # and a dispatch are planned as below.
-          if [ -n "$base" ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+          # and a dispatch are planned as below.  A pin has no code owner, so it counts for a release alone, whose
+          # branch only the publisher App moves (the step `base`).
+          if [ -n "$base" ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "${RELEASE_PIN:-}" = true ]; then
             # the pin's blob is read only when the base's tree lists it: no file is no pin, and a git that cannot read
             # either fails the step rather than plan this push as if nothing were pinned
             listed=$(git ls-tree "$base" -- tools/oft/migration-pin.yaml) \
@@ -366,11 +369,10 @@ jobs:
             # tools/oft/lint.py alone plans by key, like any other change, and one to check-units.sh or
             # check.py takes the full plan.  A checker id that cannot be computed takes the full plan.
             # .github/workflows/ is NOT here: a change to a workflow plans no proof, since pr.yml's run of the change
-            # (its merge queue run, or its push run) lints the tree and runs the tools' tests, which are what
-            # such a change can break.  tools/oft/keys.py, which defines the checker (NOT_THE_CHECKER),
-            # takes the full plan: this step computes both checker ids with the pushed
-            # commit's keys.py, so a push that narrowed the checker could otherwise judge its own checker
-            # change unchanged.
+            # lints the tree and runs the tools' tests, which are what such a change can break.  tools/oft/keys.py,
+            # which defines the checker (NOT_THE_CHECKER), takes the full plan: this step computes both checker ids
+            # with the pushed commit's keys.py, so a push that narrowed the checker could otherwise judge its own
+            # checker change unchanged.
             # LC_ALL=C: grep reads bytes; under a UTF-8 locale it drops a line that is not valid UTF-8.
             checker() { PYTHONPATH=tools python -c 'import sys; from oft import keys; print(keys.checker(".", sys.argv[1]))' "$1"; }
             if LC_ALL=C grep -qE '^(toolchain/|tools/oft/keys\.py$|\.github/actions/|")|(^|/)\.gitattributes$' "$RUNNER_TEMP/changed.txt"; then
@@ -386,16 +388,26 @@ jobs:
           fi
           # A harness's own files: a path under projects/<p>/<h>/ (its proofs, counterexamples and findings in the
           # per-project layout among them), proofs/<p>/<h>/, counterexamples/<p>/<h>/ or findings/<p>/<h>/, or a file
-          # of its project itself (projects/<p>/project.yaml and its siblings, projects/<p>/unpatched.yaml,
-          # findings/<p>/unpatched.yaml), which is every harness of that project's own.  owns UNIT: whether this push
-          # changes a file of UNIT's own.  A push with no base to compare with owns nothing.
+          # of its project that a content key reads (keys.project_of: projects/<p>/project.yaml, its unpatched.yaml in
+          # either layout, and a dune file in projects/<p>/ or proofs/<p>/, on the build path of each of its
+          # harnesses), which is every harness of that project's own.  A file of a project that no key reads, its
+          # generated README.md or an opam file, owns no harness.  owns UNIT: whether this push changes a file of
+          # UNIT's own.  A push with no base to compare with owns nothing.
           : > "$RUNNER_TEMP/own-harnesses.txt"
           : > "$RUNNER_TEMP/own-projects.txt"
           if [ -f "$RUNNER_TEMP/changed.txt" ]; then
             LC_ALL=C sed -nE 's#^(projects|proofs|counterexamples|findings)/([^/]+)/([^/]+)/.*#\2/\3#p' \
               "$RUNNER_TEMP/changed.txt" | sort -u > "$RUNNER_TEMP/own-harnesses.txt"
-            LC_ALL=C sed -nE 's#^(projects|proofs|counterexamples|findings)/([^/]+)/[^/]+$#\2#p' \
-              "$RUNNER_TEMP/changed.txt" | sort -u > "$RUNNER_TEMP/own-projects.txt"
+            # each changed path as its bytes (surrogateescape), so that no name git lists fails project_of; a failure
+            # of the Python itself fails the step, rather than own no project
+            PYTHONPATH=tools python -c 'import sys
+          from oft import keys
+          for line in sys.stdin.buffer:
+              p = keys.project_of(line.rstrip(b"\n").decode("utf-8", "surrogateescape"))
+              if p is not None:
+                  sys.stdout.buffer.write(p.encode("utf-8", "surrogateescape") + b"\n")' \
+              < "$RUNNER_TEMP/changed.txt" | sort -u > "$RUNNER_TEMP/own-projects.txt" \
+              || { echo "::error::keys.project_of did not read the changed paths"; exit 1; }
           fi
           owns() { grep -qxF -- "$1" "$RUNNER_TEMP/own-harnesses.txt" || grep -qxF -- "${1%%/*}" "$RUNNER_TEMP/own-projects.txt"; }
           # A push that would take the full plan changes shared tooling: it checks here only the harnesses whose own
@@ -407,57 +419,6 @@ jobs:
           if [ "$full" = true ] && [ "$GITHUB_EVENT_NAME" = push ]; then
             tooling=true
             echo "$why: only the harnesses whose own files this push changes are checked here, every part of each; the publishing gate's run on the release commit that contains it checks the whole corpus"
-          fi
-          # A push whose every commit pr.yml's merge queue checked on its own parent (the queue step), that takes no
-          # full plan, and whose tools/ as a plan reads them (planned_tools) are, in this commit, the very ones each of
-          # those runs planned with, its parent's: those runs planned and checked every part this plan would (the
-          # header says why), so it plans none.  Any other push is planned here by key with this commit's tools: the
-          # queue planned with the parents' (pr.yml's plan job), and the planner (plan.PLANNER: __main__.py's cmd_plan,
-          # plan.py, pack.py) is no part of the
-          # checker id, so another planner could have planned fewer parts.  Each commit's tools are compared, not only
-          # this push's diff, since a change and its revert within one push leave the diff without tools/.
-          # planned_tools: a digest of the mode, blob and path of each file of tools/ at a commit but the files
-          # keys.NOT_THE_CHECKER names, which neither a check nor a plan opens (the lint and lint-exceptions.yaml, the
-          # tests, the README, ...), with the planner (plan.PLANNER) kept in, and tools/oft/plan.py kept in by name as
-          # well: PLANNER is read from the commit's own plan.py, so a push that drops plan.py from the list would digest
-          # both sides without it and keep the credit for a plan.py change in the same push.  Measured: a push that
-          # changed lint-exceptions.yaml with the licence lines of 28 harnesses (#679) lost the queue's credit under a
-          # comparison of the whole tools/ tree, and re-checked every part of those harnesses for about 3,600
-          # 16-core minutes (run 41545320386).
-          planned_tools() {
-            PYTHONPATH=tools python -c 'import hashlib, sys
-          from oft import keys, plan
-          rows = sorted("%s %s %s" % (mode, oid, path)
-                        for mode, _kind, oid, path in keys.ls_tree(".", "-r", sys.argv[1], "--", "tools/")
-                        if path == "tools/oft/plan.py" or path in plan.PLANNER or not keys.not_the_checker(path))
-          print(hashlib.sha256("".join(r + "\n" for r in rows).encode()).hexdigest())' "$1"
-          }
-          same_tools() {
-            local n k want got digest
-            n=$(wc -w <<< "$QUEUE_RUNS")
-            # the queue step's line of commits, one parent each: HEAD~1 .. HEAD~n are the runs' parents, HEAD~n main
-            # before the push
-            git fetch --no-tags --filter=blob:none --depth=$((n + 1)) origin "$(git rev-parse HEAD)" 2>/dev/null || return 1
-            [ "$(git rev-parse "HEAD~$n")" = "$base" ] || return 1
-            # a digest that cannot be computed is no credit: each is read on its own, so its failure is seen
-            digest="$(planned_tools HEAD)" && [ -n "$digest" ] || return 1
-            want="$digest $(git rev-parse -q --verify HEAD:.gitattributes || echo -)"
-            for k in $(seq 1 "$n"); do
-              digest="$(planned_tools "HEAD~$k")" && [ -n "$digest" ] || return 1
-              got="$digest $(git rev-parse -q --verify "HEAD~$k:.gitattributes" || echo -)"
-              [ "$got" = "$want" ] || return 1
-            done
-          }
-          if [ "$full" = false ] && [ "${QUEUE_CHECKED:-}" = true ]; then
-            [[ "$QUEUE_RUNS" =~ ^[0-9]+( [0-9]+)*$ ]] || { echo "::error::the queue step named no run ('$QUEUE_RUNS')"; exit 1; }
-            if same_tools; then
-              echo "every commit of this push passed pr.yml's merge queue run on its own parent ($QUEUE_RUNS), with these tools: no part is planned"
-              { echo "plan=[]"; echo "units=0"; echo "full=false"; echo "deferred=false"; echo "queue_runs=$QUEUE_RUNS"; } >> "$GITHUB_OUTPUT"
-              { echo "### no part planned: pr.yml's merge queue checked every commit of this push"
-                for run in $QUEUE_RUNS; do echo "- merge queue run $run"; done; } >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            echo "pr.yml's merge queue checked every commit of this push, but some of them with other tools than this commit's: it is planned here by key"
           fi
           args=(--units "$RUNNER_TEMP/units.txt" --max-jobs 32)
           if [ "$tooling" = true ]; then
@@ -535,6 +496,144 @@ jobs:
               echo "The corpus-wide check of this commit is the publishing gate's run on the release commit that contains it."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      # The models and the checker, runner and test images a commit to release.yaml, toolchain/, theories/,
+      # tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model
+      # is held to, on the push path.  pr.yml's lps_pin job holds a pull request's change to them: the two pins of the
+      # model are one hash, each pinned image carries images.yml's attestation from main and, when its pin moved, was
+      # built from this tree's build definition, and
+      # theories/ compiles in the checker image.  This workflow is the status of main, and a commit can reach main
+      # without a pull request run of this repository (a ruleset bypass, a push, a release cut), so the same job runs
+      # here, and the verdict job fails when it did not pass (Dispatch issue OSSV-440).  Whether the job runs, and
+      # whether theories/ is compiled, are pr.yml's reach step's answers over the paths this push changed.  The plan
+      # step above writes those paths when it has a base to compare with; it leaves that file unwritten where there
+      # is nothing to compare (a dispatch, a push that made the branch, a base the repository no longer has) and
+      # where it stops early, and then every path of the tree counts as changed, as the plan itself reads it.
+      # Unwritten therefore means run the job, never skip it.
+      # Whether images.checker moved, and whether images.runner did, is read against EVENT_BASE, the step `base`'s
+      # answer, and never against a parent that the push itself brought: every commit of a push reaches main by this
+      # run alone, so a repin in any of them is a repin of the image HEAD names.  Where there is no base (a run by
+      # hand, a push that made the branch), the commit's first parent stands for it.  A repin is HEAD's image differing
+      # from that commit's (for the checker, its record of a fork build, images.checker_build, or rocq.version too, as
+      # pr.yml's reach step reads it), or that commit's release.yaml not read, or no such commit at all.  A dispatched
+      # run of main and the push of the same lone commit then agree: after a toolchain/ change merged and before its
+      # repin, both find the image main pinned before it and verify its attestation alone, where a dispatch read as a
+      # repin would hold that image to a Dockerfile it cannot yet have been built from.  The checkout is one commit
+      # deep, so that commit is fetched as the plan step fetches its base, one commit deep, and its release.yaml read
+      # from it.
+      # A project's own model (OSSV-769), and a harness's (OSSV-775): the project.yaml and harness.yaml files the list
+      # names (with no list, the diff from that commit, or with no such commit, every one) are compared with that
+      # commit's by this commit's own tools/oft/ci/model-projects.py, as the plan step runs this commit's tools; a
+      # moved project or harness runs the job.  At the push that brings a new form of that script's output, main's
+      # project-models action before it (the lps_pin job's, the base's) reads the new script's lists: that push names
+      # no model in a facts file, so both lists are [].
+      # `^"?theories/`: git quotes a path holding a '"', a '\' or a control character whatever core.quotePath
+      # says, and a quoted line that did not match would skip the job.  LC_ALL=C, as every other grep of this
+      # file: grep reads bytes, and under a UTF-8 locale it drops a line that is not valid UTF-8, which here
+      # would read as no theories/ change at all.
+      - name: whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model, and moves images.checker, images.runner or tests_image, for the lps_pin job
+        id: lps_pin
+        env:
+          EVENT_BASE: ${{ steps.base.outputs.base }}
+          RELEASE_PIN: ${{ steps.base.outputs.pin }}
+        run: |
+          set -euo pipefail
+          changed="$RUNNER_TEMP/changed.txt"
+          theories=false lps_pin=false checker_repin=false runner_repin=false base=''
+          tests_answers=$'tests_repin=false\ntests_image='
+          model_yaml=false
+          model_projects='[]' checker_projects='[]'
+          if [ ! -f "$changed" ]; then
+            theories=true lps_pin=true model_yaml=true
+            echo "no list of changed paths (nothing to compare with, or the plan stopped early): every path is read as changed"
+          else
+            if LC_ALL=C grep -qE '^"?theories/' "$changed"; then
+              theories=true
+            fi
+            if LC_ALL=C grep -qxF tools/oft/model.yaml "$changed"; then
+              model_yaml=true
+            fi
+            if [ "$theories" = true ] || [ "$model_yaml" = true ] ||
+               LC_ALL=C grep -qE '^"?toolchain/|^release\.yaml$|^[.]buckconfig[.]local$|^"?buck2/python/image/' "$changed"; then
+              lps_pin=true
+            fi
+          fi
+          held=false
+          if [ "$lps_pin" = true ] ||
+             LC_ALL=C grep -qE '^"?projects/[^/]+/([^/]+/harness|project)\.yaml"?$' "$changed"; then
+            before="${EVENT_BASE:-}"
+            case "$before" in 0000000000000000000000000000000000000000) before= ;; esac
+            if [ -n "$before" ]; then
+              against="main before this push, $before"
+              [ "${RELEASE_PIN:-}" != true ] || against="the commit directly below this release, $before"
+            else
+              # the first parent, from the commit itself: a commit names its parents even in a clone one commit deep
+              before=$(git cat-file -p HEAD | sed -n '1,/^$/s/^parent //p' | sed -n 1p)
+              against="this commit's parent, $before (no tip before this run)"
+            fi
+            if [ -z "$before" ]; then
+              against="nothing: no tip before this run, and this commit has no parent"
+            elif { git cat-file -e "$before^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1 origin "$before"; } &&
+                 git cat-file -e "$before^{commit}" 2> /dev/null; then
+              held=true
+            fi
+            # the changed paths, of which model-projects.py compares each project.yaml and harness.yaml and
+            # tests-image.py Buck2's local configuration (below), and the commit to compare them with ("" for none)
+            listed=$changed old=
+            if [ "$held" = true ]; then
+              old=$before
+              if [ ! -f "$changed" ]; then
+                listed="$RUNNER_TEMP/projects-changed.txt"
+                git -c core.quotePath=false diff --no-renames --name-only "$before" HEAD > "$listed"
+              fi
+            elif [ ! -f "$changed" ]; then
+              listed=
+            fi
+            projects=$(python tools/oft/ci/model-projects.py . "$old" "$listed")
+            model_projects=${projects%%$'\n'*} checker_projects=${projects#*$'\n'}
+            echo "projects and harnesses compared with $against: own model or checker moved: $model_projects; checker moved: $checker_projects"
+            [ "$model_projects" = '[]' ] || lps_pin=true
+          fi
+          if [ "$lps_pin" = true ]; then
+            checker_repin=true runner_repin=true
+            # tests_image in [ossv_platforms] of Buck2's local configuration, the test image's one pin: this commit's
+            # own tools/oft/ci/project-models/tests-image.py, given the commit and the changed paths model-projects.py
+            # is given above, answers tests_repin and tests_image as pr.yml's reach step has the base's copy answer
+            # them; its docstring gives what it reads and refuses, each refusal failing this step.
+            tests_answers=$(python tools/oft/ci/project-models/tests-image.py . "$old" "$listed")
+            if [ "$held" = true ] && git show "$before:release.yaml" > "$RUNNER_TEMP/before-release.yaml"; then
+              # whether this commit's images.<$1> is that commit's; for the checker, with images.checker_build and
+              # rocq.version (above)
+              same_image() {
+                python -c 'import sys, yaml
+          def pin(path):
+              y = yaml.safe_load(open(path, encoding="utf-8"))
+              p = [str(y["images"][sys.argv[1]])]
+              if sys.argv[1] == "checker":
+                  p += [y["images"].get("checker_build"), (y.get("rocq") or {}).get("version")]
+              return p
+          sys.exit(int(pin(sys.argv[2]) != pin(sys.argv[3])))' "$1" release.yaml "$RUNNER_TEMP/before-release.yaml"
+              }
+              if same_image checker; then checker_repin=false; fi
+              if same_image runner; then runner_repin=false; fi
+            fi
+            echo "images.checker compared with $against: moved: $checker_repin"
+            echo "images.runner compared with $against: moved: $runner_repin"
+            # The commit whose tools' requirements.txt the lps_pin job installs: the one this commit is compared with
+            # above, fetched one commit deep where the repository does not hold it, and never this commit itself.  A
+            # commit with no parent and no tip before this run, or one that cannot be fetched, leaves `base` empty, and
+            # the lps_pin job then fails rather than read this commit's own requirements (its step says why).
+            if [ "$held" = true ]; then
+              base=$before
+              echo "the lps_pin job reads release.yaml with the requirements of $base"
+            else
+              echo "::warning::no commit before this one to take the lps_pin job's requirements from (compared with $against): that job fails"
+            fi
+          fi
+          { echo "lps_pin=$lps_pin"; echo "theories=$theories"; echo "checker_repin=$checker_repin"
+            echo "runner_repin=$runner_repin"; echo "$tests_answers"
+            echo "model_yaml=$model_yaml"; echo "model_projects=$model_projects"
+            echo "checker_projects=$checker_projects"; echo "base=$base"; } >> "$GITHUB_OUTPUT"
+          echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model changed: $lps_pin; theories/ changed: $theories; images.checker moved: $checker_repin; images.runner moved: $runner_repin; ${tests_answers//$'\n'/; }"
       - name: for each group of the plan, its binaries in a release this read-only token cannot see (a draft)
         id: drafts
         # a local action resolves in the workspace (`./`): the checkout of this workflow's own commit
@@ -568,8 +667,17 @@ jobs:
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.units != '0'
       && (needs.fetch-drafts.result == 'success' || needs.fetch-drafts.result == 'skipped')
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && !startsWith(github.ref, 'refs/heads/gh-readonly-queue/')
+    # The only job that saves a cache entry: the release assets, under release-check-assets-<sha>, in its last step.
+    # cache-mode takes no expression, so the if: above holds the job to the events that may write, a push and a run by
+    # hand, as this workflow's triggers already do, and to a branch that is no merge queue branch.
+    cache-mode: write
     name: check ${{ matrix.job.index }}
-    # the proof runner and its limit: pr.yml's check job says why
+    # the proof runner: pr.yml's check job says why.  Its limit is kept at 360, the value an answered ask of Dispatch
+    # issue OSSV-276 approved (6a05ab68-9fa8-40d9-bd89-7eda9d5b3767): no run of this job finished over the 7 days
+    # 2026-11-27 to 2026-12-03, and a start of it by hand ran 359.12 min (run 44357589201), its longest finished run
+    # over the 30 days before 2026-12-04 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
     runs-on: ubuntu-24.04-16core
     timeout-minutes: 360
     strategy:
@@ -578,12 +686,36 @@ jobs:
       matrix:
         job: ${{ fromJSON(needs.plan.outputs.plan) }}
     steps:
+      # The object store of main (.github/workflows/images.yml, git_objects), restored before the checkout below so
+      # that its fetch asks only for what the store lacks and not for the whole tree (474-575 s cold on this runner,
+      # job 134991036107).  pr.yml's check job does the same, and its lint job's two steps say what the store is and
+      # what a run that finds none does: it checks out as it always did.  The checkout is unchanged, so it still
+      # fetches this run's own commit by name, one commit deep.  The entry's version is a hash of its path, so the
+      # restore names head/.git as images.yml's save does, and the step after it moves the store to work/.git, where
+      # actions/checkout keeps a repository whose origin is this one.  Restore only: images.yml keeps main's one
+      # store, and every run of this workflow (a push to main, or a run by hand) may read main's cache.
+      - id: git_objects
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: head/.git
+          key: git-objects-v1-
+          restore-keys: git-objects-v1-
+      - if: steps.git_objects.outputs.cache-matched-key != ''
+        name: the object store this checkout starts from
+        env:
+          STORE: ${{ steps.git_objects.outputs.cache-matched-key }}
+        run: |
+          set -euo pipefail
+          mkdir work
+          mv head/.git work/.git
+          rmdir head
+          echo "$STORE, $(du -sh work/.git | cut -f1), main at $(git -C work rev-parse refs/ossv-git-cache/base)"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           path: work
       # The job's token, which actions/checkout persisted in work/.git/config as an http extraheader.  No step of this
       # job fetches again, and the check below runs the code of the tree this checkout wrote, so the credential goes
-      # first.  pr.yml's check and lint jobs do the same.
+      # first.  pr.yml's check job does the same.
       - name: the job's token, out of the tree the check runs
         run: git -C work config --unset-all http.https://github.com/.extraheader 2> /dev/null || true
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -645,6 +777,7 @@ jobs:
           TOOLS: ${{ runner.temp }}/tools
           UNITS: ${{ matrix.job.check_units }}
           PROOF_UNITS: ${{ toJSON(matrix.job.proof_units) }}  # JSON: check-units.sh refuses null, a plan without it
+          LEMMA_UNITS: ${{ toJSON(matrix.job.lemma_units) }}  # JSON too: a whole program's top lemmas are checked
           PROJECTS: ${{ matrix.job.projects }}
           CX_UNITS: ${{ matrix.job.counterexamples }}
           FINDINGS: ${{ matrix.job.findings }}
@@ -664,8 +797,43 @@ jobs:
           # a link (search.ts: `followSymbolicLinks: true`, and its filter is `fs.stat`, not `lstat`), so a `*.log` link
           # a failing build leaves would carry the bytes of any file of this runner -- ~/.docker/config.json, which the
           # ghcr.io login step above writes with this job's token, among them -- to everyone who can read the pull
-          # request's artifacts.  Any other call goes to docker as it is.  check-units.sh is not changed for this: it is
-          # the checker (keys.NOT_THE_CHECKER), whose ids are in every unit's key.
+          # request's artifacts.  Any other call goes to docker as it is.
+          # What check-units.sh prints on its standard output and standard error -- its own lines and its containers',
+          # so all that a proof's build and its checks print -- goes to CHECK_LOGS/check-units.log, not to this step's
+          # log: the runner reads a line of a step's output that starts with :: (after white space) as a workflow
+          # command, and a proof decides part of what its build prints.  Once check-units.sh has exited, the step draws
+          # a random token, sends its own standard error to CHECK_LOGS/step-errors.txt, and sets an EXIT trap that
+          # prints, between ::stop-commands:: and that token, the file whole; when the check failed, the notes and the
+          # excerpt of the errors made below, each as far as it was made; then the step's own errors; each with a line
+          # break after it when it ends with none, so that the closing line is a line of its own.  The excerpt's grep,
+          # wc and realpath read folders the build names and can chmod, and an error of theirs names the path, which can
+          # hold a line break and then a line that starts with ::, so from the token on the step writes to its log from
+          # the trap alone.  The trap prints on every exit path, a command that fails under `set -e` among them: it
+          # takes the step's status, turns `set -e` and `set -u` off, points its output at the step's log, and runs
+          # only cat, head, tail, wc, echo, printf and tests of this step's own files and words, so no command stops
+          # it before the closing line.  The step saves its log's descriptor in $log before it moves its own standard
+          # error, and the trap writes to that descriptor.  So it prints to the log also when bash exits inside a block
+          # whose output goes to a file, as the two blocks below that make the notes and the excerpt do: bash runs the
+          # trap with the redirection of such a block still in force.  The step exits with check-units.sh's status on
+          # the normal path, and with the failing command's status under `set -e`.  On a cancel the runner sends bash
+          # SIGINT, then SIGTERM, then kills the process tree (actions/runner, src/Runner.Sdk/ProcessInvoker.cs).  The
+          # trap runs on the SIGINT and on the SIGTERM.  A SIGINT that comes while bash waits for a command can let the
+          # step go on to its own end, with its own status; otherwise bash ends after the trap with status 130 on a
+          # SIGINT and 143 on a SIGTERM, whatever `exit` says.  A SIGTERM that comes while the trap runs ends bash
+          # before the closing line, and the runner then keeps its commands stopped to the end of this step, which
+          # fails safe.  After the kill no trap runs.  A cancel while check-units.sh runs prints nothing here, as the
+          # trap is set only after it exits; its output is in the check-logs-* artifact.  Nothing
+          # check-units.sh printed can hold the token, which did not exist yet.  The file is printed whole, so the log
+          # keeps each line that tools/oft/tests/test_check_logs.py reads; no tool reads its proves lines, its
+          # `oft check:` count line or its FAIL and error lines.  GitHub prints this run text in the job's log too, so
+          # no line of it holds the count text that oft check prints when no step failed, which a reader of that line
+          # would take for its own.
+          # Under the base's digest pin the tools the plan job names are the checked change's own, so check-units.sh is
+          # then itself that change's code, running on this host: the guard holds its standard streams and its
+          # containers', and nothing more (OSSV-832's Design point 8 names that case; OSSV-909, which made this guard,
+          # claims no rule for it).
+          # check-units.sh is not changed for this: it is the checker (keys.NOT_THE_CHECKER), whose ids are in every
+          # unit's key.
           : "${CHECK_LOGS:?}"
           rm -rf -- "$CHECK_LOGS" "$CHECK_LOGS.bin"
           mkdir -p -- "$CHECK_LOGS/tmp" "$CHECK_LOGS.bin"
@@ -692,7 +860,42 @@ jobs:
           EOF
           chmod +x "$CHECK_LOGS.bin/docker"
           rc=0
-          PATH="$CHECK_LOGS.bin:$PATH" bash "$TOOLS/oft/ci/check-units.sh" 2>&1 | tee "$CHECK_LOGS/check-units.log" || rc=$?
+          PATH="$CHECK_LOGS.bin:$PATH" bash "$TOOLS/oft/ci/check-units.sh" > "$CHECK_LOGS/check-units.log" 2>&1 || rc=$?
+          token="$(openssl rand -hex 16)"
+          exec {log}>&1 2> "$CHECK_LOGS/step-errors.txt"
+          # a line break after the text of the file $1 when it ends with none, so that what follows it starts a line
+          # shellcheck disable=SC2329  # only the guard below calls it
+          line_end() {
+            [ ! -s "$1" ] || [ "$(tail -c 1 -- "$1" | wc -l)" -eq 1 ] || printf '\n'
+          }
+          # the guard, on every exit path from here on; the status is taken first, as `set` resets it, and its output
+          # goes to the step's log ($log), whatever redirection was in force where bash exited
+          # shellcheck disable=SC2329  # guard runs from the EXIT trap below, which shellcheck does not follow
+          guard() {
+            status=$?
+            set +eu
+            exec >&"$log"
+            echo "::stop-commands::$token"
+            cat -- "$CHECK_LOGS/check-units.log"
+            line_end "$CHECK_LOGS/check-units.log"
+            if [ "$rc" -ne 0 ]; then
+              [ ! -e "$CHECK_LOGS/notes.txt" ] || cat -- "$CHECK_LOGS/notes.txt"
+              if [ -e "$CHECK_LOGS/errors.txt" ]; then
+                printf '%s\n' "== the first errors of the logs the failures name; the whole logs are this job's artifact check-logs-*"
+                head -c 8000 -- "$CHECK_LOGS/errors.txt"
+                size="$(wc -c < "$CHECK_LOGS/errors.txt")"
+                # the excerpt's cut can fall inside a line: then a line break goes after it
+                [ "$size" -eq 0 ] || [ "$(head -c 8000 -- "$CHECK_LOGS/errors.txt" | tail -c 1 | wc -l)" -eq 1 ] \
+                  || printf '\n'
+                [ "$size" -le 8000 ] || printf '== cut at 8000 of %d bytes\n' "$size"
+              fi
+            fi
+            cat -- "$CHECK_LOGS/step-errors.txt"
+            line_end "$CHECK_LOGS/step-errors.txt"
+            echo "::$token::"
+            exit "$status"
+          }
+          trap guard EXIT
           if [ "$rc" -ne 0 ]; then
             # The Rocq error can sit 140k lines up a 362k-line dune log.  Of each log a failure names (`(see PATH)`), or,
             # when none it names is here, of each log that holds an `Error` line: the first 40 `File ..., line N` and
@@ -709,6 +912,8 @@ jobs:
             # is the TMPDIR of the container the check runs in, so a `*.log` the build leaves there can be a symbolic
             # link to any file of this runner, which `[ -f ]` would follow.  So a path is read only when it resolves to
             # itself: a regular file, under this run's own log folder, reached through no link.
+            # a refusal names a path a build wrote: it goes to notes.txt, which prints inside the guard above
+            {
             # the log paths the failures name
             logs=()
             refused=()
@@ -740,8 +945,19 @@ jobs:
               echo "== refused the log path a failure names, it does not resolve to a regular file of this run's own log folder: $p"
             done
             # end of the log paths the failures name
+            } > "$CHECK_LOGS/notes.txt"
             if [ "${#logs[@]}" -eq 0 ]; then
-              mapfile -t logs < <(grep -rlE --include='*.log' '^Error' -- "$CHECK_LOGS/tmp" | sort || true)
+              # The build names its own folders, and a folder's name can hold a line break: a list split on lines would
+              # read `<folder>\n/any/runner/file.log` as two paths, the second outside this run's log folder.  So the
+              # list is NUL-separated, and each path is read only when it resolves to itself, as a named path above is.
+              found=()
+              mapfile -d '' -t found < <(grep -rlZE --include='*.log' '^Error' -- "$CHECK_LOGS/tmp" | sort -z || true)
+              for held in ${found[@]+"${found[@]}"}; do
+                rel=${held#"$CHECK_LOGS/tmp/"}
+                if [ "$(realpath -e -- "$held" 2> /dev/null || true)" = "$root/$rel" ] && [ -f "$held" ]; then
+                  logs+=("$held")
+                fi
+              done
             fi
             for f in "${logs[@]}"; do
               echo "== the first errors of ${f#"$CHECK_LOGS/tmp/"} ($(wc -l < "$f") lines):"
@@ -751,10 +967,6 @@ jobs:
                 grep -nE -m 40 -C 5 '^File .*, line [0-9]+|^Error' -- "$f" || true
               fi
             done > "$CHECK_LOGS/errors.txt"
-            echo "== the first errors of the logs the failures name; the whole logs are this job's artifact check-logs-*"
-            head -c 8000 -- "$CHECK_LOGS/errors.txt"
-            size="$(wc -c < "$CHECK_LOGS/errors.txt")"
-            [ "$size" -le 8000 ] || printf '\n== cut at 8000 of %d bytes\n' "$size"
           fi
           exit "$rc"
       # The build writes its own logs into /oft-check-logs (CHECK_LOGS/tmp, its TMPDIR), and the upload below follows
@@ -800,11 +1012,326 @@ jobs:
           path: ${{ runner.temp }}/assets
           key: release-check-assets-${{ steps.keys.outputs.assets }}
 
+  lps_pin:
+    # A commit that touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration,
+    # buck2/python/image/ or a project's or a harness's own model against the models and the checker, runner and test
+    # images this repository pins, on the push path, by the steps of pr.yml's job, since a commit can reach
+    # main without a pull request run here (a ruleset bypass, a push, the release cut) and the status of main must say
+    # the same thing as the status of a pull request.  tools/oft/README.md, "lps_pin", says what the pins are, why a
+    # repin is held to this tree's build definition and an unchanged digest is not, and why a theories/ change no job
+    # compiled is a failure (OSSV-440).
+    # tools/oft/tests/test_workflow_verdicts.py holds these steps and pr.yml's to one text, but for the folder of the
+    # scripts they run and the step that fills it, so a change to either is a change to both.  It runs on the public
+    # repository as every other job of this workflow does: the cut ships theories/, release.yaml and toolchain/, and each
+    # published project.yaml and harness.yaml keeps its own model's two blocks while that model's commit is public
+    # (OSSV-798: a fuzz target at a model that is not public keeps its published form or is left out), so each model this
+    # job reads there is public, and each checker image it pins is one that images.yml pushed and the check jobs pull
+    # there with this workflow's `packages: read`.  The images' attestations are not there: each attestation step says so
+    # and reads none.
+    needs: [plan]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.lps_pin == 'true' }}
+    # the runner pr.yml's lps_pin takes, and for the same reason: the checker image beside a checkout needs the
+    # 4-core larger runner's disk
+    runs-on: ubuntu-24.04-4core
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read       # the pinned checker image, and the private test image, from ghcr.io
+      attestations: read   # images.yml's build attestations of the pinned checker, runner and test images
+    steps:
+      - name: the stall guard of github.com (the workflow's env says why)
+        env: {GUARD_TOKEN: '${{ github.token }}'}
+        run: eval "$STALL_GUARD"
+      # theories/ with the dune-project that declares its package, and release.yaml and toolchain/ for the two pins,
+      # and each project.yaml, each harness.yaml (a harness's own model, OSSV-775) and tools/oft/model.yaml as data.
+      # Not the tree: no other dune file takes part in `dune build @theories/default`, and the proof libraries are
+      # gigabytes.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: head
+          persist-credentials: false   # theories/ is the change's own; the attestation step's fetch sends its own header
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dune-project
+            /release.yaml
+            /theories/
+            /toolchain/
+            /projects/*/project.yaml
+            /projects/*/*/harness.yaml
+            /tools/oft/model.yaml
+      # The PyYAML that reads release.yaml, from the tools' requirements.txt of the commit the plan judges this change
+      # against (its `base`), never from the change's own.  This job judges the pins, and what it installs runs on its
+      # runner before it judges anything: the change writes its requirements' hashes itself, a source distribution
+      # among them runs its build hooks as the runner's user, and a wheel can install a .pth file that every later
+      # `python` runs, so the change's requirements could replace what every later step runs (gh, jq, docker, the
+      # Python they import) and the steps would no longer be this workflow's.  --only-binary :all: keeps the base's
+      # named pins to the wheels they list, which run nothing as they install.  The change's own requirements are
+      # installed where its own code runs: the tests and the controls (tools/oft/tests/test_workflow_verdicts.py,
+      # LpsPinVerifierTest).  With no commit before this change to take them from, the job fails (the step below):
+      # actions/checkout given no ref checks out this run's own commit, and there is no other trusted list.  This
+      # checkout also holds the base's resolver and project-models action, which read the change's files as data.
+      - name: the plan named a commit before this change to take the verifier's requirements from (fail closed)
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          set -euo pipefail
+          # pr.yml's plan names the merge commit's first parent, the merge queue group's base or main before the
+          # push, and this very commit for a run with no base to compare with (a push that made the branch, or one
+          # whose base cannot be fetched); release-check.yml's names main before the push, or the parent, and nothing
+          # where the repository holds neither.  For a public release, both name the commit directly below it.
+          [[ "$BASE" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || {
+            echo "::error::the plan named no commit before this change ('$BASE'): there are no requirements but the change's own to read release.yaml with, and this job runs none of the change's code before it judges the pins"
+            exit 1; }
+          head=$(git -C head rev-parse HEAD)
+          [ "$BASE" != "$head" ] || {
+            echo "::error::the plan's base is this run's own commit $head (no base to compare with): its requirements are the change's own, and this job runs none of the change's code before it judges the pins"
+            exit 1; }
+          echo "the verifier's requirements come from $BASE, the commit before this change ($head)"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: verifier
+          ref: ${{ needs.plan.outputs.base }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/oft/requirements.txt
+            /tools/oft/__init__.py
+            /tools/oft/layout.py
+            /tools/oft/model.py
+            /tools/oft/unitmodel.py
+            /tools/oft/yamlio.py
+            /tools/oft/ci/project-models/
+      # the plan's base is a commit id, or the job stops before its checkout below (pr.yml's stream_tools job says why)
+      - name: the plan named a base commit to check out into base/
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
+      # the base's scripts, so that the change's own copy decides nothing
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: base
+          ref: ${{ needs.plan.outputs.base }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /workflow_steps/lps-pin/
+            /.github/scripts/pr/
+      # A base that holds a script in both folders gives the one in .github/scripts/pr/: a release's base is the commit
+      # below the release, and one from before workflow_steps/ joined that commit holds the release's own .github/scripts/
+      # and the workflow_steps/ of the release before.
+      - name: the base's scripts of the steps below, in workflow_steps/lps-pin/ (fail closed)
+        working-directory: base
+        run: |
+          mkdir -p workflow_steps/lps-pin
+          for s in attestation labels manifest no-project-models packages runner-attestation runner-tools theories; do
+            f=lps-pin-$s.sh
+            if [ -f ".github/scripts/pr/$f" ]; then cp ".github/scripts/pr/$f" workflow_steps/lps-pin/; fi
+            [ -f "workflow_steps/lps-pin/$f" ] || {
+              echo "::error::the base holds $f neither in .github/scripts/pr/ nor in workflow_steps/lps-pin/"
+              exit 1; }
+          done
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: the base's tools' dependencies (PyYAML, idna), hash-pinned, wheels only
+        run: python -m pip install --quiet --require-hashes --only-binary ':all:' -r verifier/tools/oft/requirements.txt
+      # The test image that tests_image of Buck2's local configuration pins, as the plan read it (its lps_pin step, with
+      # tools/oft/ci/project-models/tests-image.py, whose docstring gives what that reader refuses), held as the runner
+      # image is, by the same script: images.yml's attestation, and on a move of the pin (the plan's tests_repin) each
+      # attested commit's buck2/python/image/, every input of the image, by git tree id.  A change under
+      # buck2/python/image/ that leaves the pin is no repin: images.yml builds on main alone, so an image of that folder
+      # can be pinned only once the change has landed.  Before the first pin tests_image names no image of the package,
+      # and the step does not run.
+      - name: images.yml built and attested the pinned test image on main, from this change's buck2/python/image/ on a move of its pin
+        if: needs.plan.outputs.tests_image != ''
+        working-directory: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: tests
+          IMAGE: ${{ needs.plan.outputs.tests_image }}
+          REPIN: ${{ needs.plan.outputs.tests_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-runner-attestation.sh"
+      - name: release.yaml's model and toolchain/checker.Dockerfile's LPS_TREE_SHA256 are one pin
+        id: pin
+        working-directory: head
+        run: |
+          set -euo pipefail
+          read -r repo commit < <(python -c 'import yaml; s = yaml.safe_load(open("release.yaml"))["semantics"]; print(s["repository"], s["commit"])')
+          [ "$repo" = https://github.com/theorem-labs/rocq-linux-process-semantics ] ||
+            { echo "::error::release.yaml's semantics.repository is '$repo'"; exit 1; }
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::release.yaml's semantics.commit is '$commit'"; exit 1; }
+          pin=$(sed -n 's/^ARG LPS_TREE_SHA256=\([0-9a-f]\{64\}\)$/\1/p' toolchain/checker.Dockerfile)
+          # The model as the image build takes it: the commit release.yaml names, cut to the pathspecs of
+          # toolchain/lps-core.paths by `git archive` (the `lps` build context, images.yml's step of the same
+          # words), hashed as toolchain/checker.Dockerfile hashes that context before it pins the package.
+          git init -q "$RUNNER_TEMP/lps-repo"
+          git -C "$RUNNER_TEMP/lps-repo" fetch -q --depth=1 "$repo" "$commit"
+          mkdir "$RUNNER_TEMP/lps"
+          grep -v -e '^#' -e '^$' toolchain/lps-core.paths |
+            xargs -d '\n' git -C "$RUNNER_TEMP/lps-repo" archive "$commit" -- | tar -x -C "$RUNNER_TEMP/lps"
+          files=$(find "$RUNNER_TEMP/lps" -type f | wc -l)
+          got=$(cd "$RUNNER_TEMP/lps" && find . -type f -printf '%P\n' | LC_ALL=C sort |
+            xargs -d '\n' -r sha256sum | sha256sum | cut -c1-64)
+          echo "release.yaml's semantics.commit $commit, cut to toolchain/lps-core.paths ($files files), hashes to $got"
+          echo "toolchain/checker.Dockerfile pins LPS_TREE_SHA256 $pin"
+          { echo "### the model this change's theories/ is compiled against"
+            echo "- release.yaml \`semantics.commit\` \`$commit\`, cut to \`toolchain/lps-core.paths\` ($files files), hashes to \`$got\`"
+            echo "- toolchain/checker.Dockerfile \`LPS_TREE_SHA256\`: \`$pin\`"; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$got" = "$pin" ] || {
+            echo "::error::the two pins name different models: release.yaml's semantics.commit $commit hashes to $got, and toolchain/checker.Dockerfile pins LPS_TREE_SHA256 $pin"
+            echo "the two pins name different models: \`$got\` against \`$pin\`" >> "$GITHUB_STEP_SUMMARY"
+            exit 1; }
+          echo "the two pins are one model"
+          echo "pin=$pin" >> "$GITHUB_OUTPUT"
+      - name: the checker image release.yaml pins (fail closed)
+        id: image
+        working-directory: head
+        run: |
+          set -euo pipefail
+          img=$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["images"]["checker"])')
+          echo "image=${img%%$'\n'*}" >> "$GITHUB_OUTPUT"   # one line: a line break would write another output
+      # The image release.yaml names is one images.yml built and attested on main, verified with the command at the
+      # top of images.yml, with images.yml's signer and gh check (its image job's verify step says why each is as it
+      # is).  On a repin, the step names the commits that attestation says images.yml built the image at, and the
+      # rollback rule below holds each to this change's build definition, as it holds a project's or a harness's
+      # moved checker image.  verify-pins in images.yml verifies the same digests daily, after the fact; this step
+      # verifies one before the change that pins it can merge.
+      - name: images.yml built and attested the pinned checker image on main, and the commit it built it at on a repin
+        id: attestation
+        working-directory: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-attestation.sh"
+      - name: the runner image release.yaml pins (fail closed)
+        id: runner_image
+        working-directory: head
+        run: |
+          set -euo pipefail
+          img=$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["images"]["runner"])')
+          echo "image=${img%%$'\n'*}" >> "$GITHUB_OUTPUT"   # one line: a line break would write another output
+      # The runner image release.yaml names, which every counterexample and finding runs in, held as the checker's
+      # attestation step above holds the checker image: images.yml built and attested it on main, verified with the
+      # same command, signer and gh check, whether or not this change moves it.  On a repin (the plan's
+      # runner_repin), the commit that attestation names must hold this change's toolchain/runner.Dockerfile and
+      # tests/toy/, by git object id, one for two files exactly when their bytes are one (a tree id for tests/toy/,
+      # which neither may lack unless both do; the commit is fetched one deep, without blobs, with the token in a
+      # header): an image of an older or another runner definition is refused before the change that pins it can merge.
+      # tests/toy/ is the image's self-test, and is an input of the image although it is mounted and not copied in:
+      # the build runs its make_elf.py as root in the stage it ships, so a script there could rewrite qemu or
+      # anything else the image holds.  The build's arguments are the Dockerfile's own: images.yml's step `build and
+      # self-test` gives the runner build its two build contexts and its labels and no
+      # --build-arg, so DEBIAN_BASE and DEBIAN_SNAPSHOT take the defaults the Dockerfile compared here sets.  That is
+      # images.yml as this change has it; the run that built the image ran images.yml at the commit it names.  The
+      # runner's last input, the `oft-tools` build context, is not compared here: the step after the sign-in says
+      # why, and what it reads instead.
+      - name: images.yml built and attested the pinned runner image on main, from this change's toolchain/runner.Dockerfile and tests/toy/ on a repin
+        working-directory: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: runner
+          IMAGE: ${{ steps.runner_image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.runner_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-runner-attestation.sh"
+      - name: sign in to ghcr.io, where the pinned images are
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      # The runner's `oft-tools` build context: the tools/oft of the public repository's main (images.yml's header),
+      # with the PyYAML its requirements.txt pins installed into /opt/oss-fuzz-theorems/pydeps/.  That input is bound
+      # to the public repository's main, which this repository's release process writes, and not to this change, so
+      # it is not compared here.  CI mounts the checkout's tools over the image's copy, but not over pydeps/, and the
+      # build ran the copy (`oft --help`) in the stage it ships.  images.yml labels each runner
+      # with the git tree of that tools/oft (oss-fuzz-theorems.tools.tree) and the public commit it took it from
+      # (oss-fuzz-theorems.tools.commit).  On a repin this step holds the image to naming a git tree there, so that a
+      # later step can compare it with the tools/oft tree of the public release this change's tree is cut for, or with
+      # the one images.yml's plan finds on the public main.
+      - name: on a runner repin, the runner image names the git tree of the tools/oft it carries
+        env:
+          IMAGE: ${{ steps.runner_image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.runner_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-runner-tools.sh"
+      # The models and checker images projects and harnesses name, and the rollback rule: the base's action, as for
+      # every local one.
+      - name: each model and checker image a project or a harness names, held as release.yaml's are (the base's project-models action)
+        if: hashFiles('verifier/tools/oft/ci/project-models/action.yml') != ''
+        uses: ./verifier/tools/oft/ci/project-models
+        with:
+          theories: ${{ needs.plan.outputs.theories }}
+          model_yaml: ${{ needs.plan.outputs.model_yaml }}
+          model_projects: ${{ needs.plan.outputs.model_projects }}
+          checker_projects: ${{ needs.plan.outputs.checker_projects }}
+          checker_repin: ${{ needs.plan.outputs.checker_repin }}
+          image: ${{ steps.image.outputs.image }}
+          commits: ${{ steps.attestation.outputs.commits }}
+          pin: ${{ steps.pin.outputs.pin }}
+      # A base without the action (the change that brings it) fails closed: a project.yaml or a harness.yaml that names
+      # either block, or a repin off the public repository, fails the job (docs/checking.md, "A project or a harness at
+      # its own model").  A harness.yaml is parsed only when its bytes hold either name, as tools/oft/unitmodel.py
+      # reads it.
+      - name: with no project-models action in the base's tools, nothing this job trusts holds a project's or a harness's model or a repin's rollback rule (fail closed)
+        if: hashFiles('verifier/tools/oft/ci/project-models/action.yml') == ''
+        working-directory: head
+        env:
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-no-project-models.sh"
+      # The step that fills workflow_steps/lps-pin/ fails a base that lacks one of these scripts, so none is missing
+      # here: the step stays because this job is held to pr.yml's, which has no such step.
+      - name: the base holds the scripts of the checker repin steps below, or no checker repin needs them (fail closed)
+        id: scripts
+        env:
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: |
+          set -euo pipefail
+          missing=
+          for s in lps-pin-manifest lps-pin-labels lps-pin-packages; do
+            [ -f "base/workflow_steps/lps-pin/$s.sh" ] || missing+=" $s.sh"
+          done
+          echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
+          [ -n "$missing" ] || exit 0
+          [ "$REPIN" = false ] || [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ] || {
+            echo "::error::release.yaml's images.checker moves, and the base's workflow_steps/lps-pin/ lacks$missing: nothing this job trusts holds that image's manifest, rocq labels and opam packages"
+            exit 1; }
+          echo "the base's workflow_steps/lps-pin/ lacks$missing, and images.checker does not move or this is the public repository: the three steps after this one are skipped"
+      - name: on a checker repin, the image is pinned by the digest of one image manifest, not of an index or a list
+        if: steps.scripts.outputs.missing == ''
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-manifest.sh"
+      - name: on a checker repin, the image's rocq labels name the release the record names
+        if: steps.scripts.outputs.missing == ''
+        working-directory: head
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-labels.sh"
+      - name: on a repin, the checker image holds each opam package toolchain/checker.Dockerfile pins, at its version
+        if: steps.scripts.outputs.missing == ''
+        working-directory: head
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-packages.sh"
+      # The image's model, and this change's theories/ compiled in it, when theories/ changes or the image moves.  A
+      # change that does neither leaves both as the base had them: the image was held to the model when it was
+      # pinned, and theories/ compiled in it then.
+      - name: this change's theories/ compiles against the model the pin names
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          PIN: ${{ steps.pin.outputs.pin }}
+          THEORIES: ${{ needs.plan.outputs.theories }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/workflow_steps/lps-pin/lps-pin-theories.sh"
+
   release-check:
-    needs: [plan, fetch-drafts, check]
-    if: always()
-    runs-on: ubuntu-24.04
+    needs: [plan, fetch-drafts, check, lps_pin]
+    if: always() && github.repository == 'theorem-labs/oss-verify-proofs'
+    runs-on: ubuntu-slim
     timeout-minutes: 5
+    permissions: {}
     steps:
       - name: every job green, and every planned harness checked
         env:
@@ -813,7 +1340,9 @@ jobs:
           DEFERRED: ${{ needs.plan.outputs.deferred }}
           CHECK_OF_RECORD: ${{ needs.plan.outputs.check_of_record }}
           DRAFTS_LISTED: ${{ needs.plan.outputs.draft_legs != '[]' }}
-          QUEUE_RUNS: ${{ needs.plan.outputs.queue_runs }}
+          # whether this commit touches what the lps_pin job holds (the plan's lps_pin), and how that job ended
+          LPS_PIN: ${{ needs.plan.outputs.lps_pin }}
+          LPS_PIN_RESULT: ${{ needs.lps_pin.result }}
           PLAN_RESULT: ${{ needs.plan.result }}
           DRAFTS_RESULT: ${{ needs.fetch-drafts.result }}
           CHECK_RESULT: ${{ needs.check.result }}
@@ -830,15 +1359,29 @@ jobs:
           case "$FULL" in true|false) ;; *) echo "::error::the plan answered full '$FULL', neither true nor false"; exit 1 ;; esac
           case "$DEFERRED" in true|false) ;; *)
             echo "::error::the plan answered deferred '$DEFERRED', neither true nor false"; exit 1 ;; esac
-          # A push that left parts to the publishing gate's run (the plan step): never a full plan, never a
-          # push the merge queue checked
+          case "$LPS_PIN" in true|false) ;; *)
+            echo "::error::the plan answered lps_pin '$LPS_PIN', neither true nor false"; exit 1 ;; esac
+          # The models and the images a commit is held to (lps_pin).  A theories/ change no job compiled is a failure
+          # here as it is on a pull request, never a pass with everything skipped (Dispatch issue OSSV-440): on this
+          # path no lint and no hold can skip the job, so the two answers are the job's own.
+          if [ "$LPS_PIN" = true ]; then
+            [ "$LPS_PIN_RESULT" = success ] || {
+              echo "::error::this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model, and the job that holds it to the pinned models and checker, runner and test images failed or did not run (lps_pin: $LPS_PIN_RESULT)"
+              echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model changed and lps_pin did not pass ($LPS_PIN_RESULT)" >> "$GITHUB_STEP_SUMMARY"
+              exit 1; }
+            echo "release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration, buck2/python/image/ or a project's or a harness's own model changed: lps_pin held the models' pins to their hashes and the checker, runner and test images to their attestations"
+          else
+            [ "$LPS_PIN_RESULT" = skipped ] || {
+              echo "::error::no release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration or buck2/python/image/ file changed, nor a project's or a harness's own model, yet lps_pin ran ($LPS_PIN_RESULT)"; exit 1; }
+            echo "no release.yaml, toolchain/, theories/, tools/oft/model.yaml, Buck2's local configuration or buck2/python/image/ file changed, nor a project's or a harness's own model: the LPS pin check did not run"
+          fi
+          # A push that left parts to the publishing gate's run (the plan step): never a full plan
           if [ "$DEFERRED" = true ]; then
-            [ "$FULL" = false ] && [ -z "$QUEUE_RUNS" ] || {
-              echo "::error::the plan deferred parts with full plan $FULL and merge queue runs '$QUEUE_RUNS'"; exit 1; }
+            [ "$FULL" = false ] || { echo "::error::the plan deferred parts with full plan $FULL"; exit 1; }
             if [ -n "$CHECK_OF_RECORD" ]; then
-              # the tree main before this push pins with a deferred check: no part was planned (the plan step)
+              # the tree this push's base pins with a deferred check: no part was planned (the plan step)
               [ "$UNITS" -eq 0 ] || { echo "::error::the plan deferred the pinned tree and planned $UNITS harness(es)"; exit 1; }
-              echo "this push is the tree main before it pins for a deferred check: no part was checked here; the check of record: $CHECK_OF_RECORD"
+              echo "this push is the tree its base pins for a deferred check: no part was checked here; the check of record: $CHECK_OF_RECORD"
             else
               echo "parts this push changed through shared files were not checked here: the corpus-wide check of this commit is the publishing gate's run on the release commit that contains it (the plan job's summary says what and why)"
             fi
@@ -846,14 +1389,6 @@ jobs:
           # A full plan says every committed proof and finding; a tree that names none is not a release tree.
           if [ "$FULL" = true ] && [ "$UNITS" -eq 0 ]; then
             echo "::error::no harness with a committed proof or finding was checked"; exit 1
-          fi
-          if [ -n "$QUEUE_RUNS" ]; then
-            # pr.yml's merge queue checked every commit of this push (the plan's queue step): nothing is planned here
-            [[ "$QUEUE_RUNS" =~ ^[0-9]+( [0-9]+)*$ ]] && [ "$UNITS" -eq 0 ] && [ "$FULL" = false ] || {
-              echo "::error::the plan named merge queue runs ('$QUEUE_RUNS') with $UNITS harness(es), full plan $FULL"; exit 1; }
-            for run in $QUEUE_RUNS; do
-              echo "merge queue run $run of pr.yml checked a commit of this push: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
-            done
           fi
           if [ "$UNITS" -gt 0 ]; then
             [ "$CHECK_RESULT" = success ] || { echo "::error::a check failed or did not run"; exit 1; }

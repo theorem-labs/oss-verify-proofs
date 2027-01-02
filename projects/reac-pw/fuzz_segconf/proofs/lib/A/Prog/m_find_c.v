@@ -23,7 +23,7 @@
      by sa_addr rd name n. The kit's abcmp_realizes (lib/Reusable/YG0d.v:361-380) asks both ranges addressable and
      apart from its 2 * ESTACK window, and n < 2 ^ 32: n = strlen(name_i) <= 15 on the only path that calls it.
    - where each object lies: the block by sa_heap (calloc(1, 0x2414) at LLVMFuzzerTestOneInput 0x84f94,
-     PREMISES-A.md section 2.3), never by an address bound against the image's end; name by sa_loc (m_file passes
+     a working note, not in this delivery, section 2.3), never by an address bound against the image's end; name by sa_loc (m_file passes
      a pointer into its text block, a heap block; LLVMFuzzerTestOneInput passes its probe buffer, in its class-3
      side-stack frame, and the literal at 0x21040). The real stack window [sp - STK, sp) is apart from all three
      places, so the plain apart premises are not restated (reac_segconf_find_c.v gives the kit facts).
@@ -38,9 +38,9 @@
    IMAGE-INDEPENDENT: no image module is Required; A_m_find, STK_m_find, RLO and RHI are parameters, and the
    shadow-base cells are fields of B.
    The WALK takes these runtime entries as Section hypotheses:
-     RtString.astrlen_realizes, the interceptor lane's interface row 16 (in the accepted v1, 5e0b8a44fdc; at
-     e45889d6935a strlen is DECISION 2, option (b), of provenance/evidence/interceptors/INTERFACE-A-interceptors.md
-     (commit 7068323e2626)), at the strlen trampoline (image A 0x43a0c, interceptor 0x43abc);
+     RtString.astrlen_realizes, the interceptor lane's interface row 16 (in the accepted v1;
+      strlen is DECISION 2, option (b), of provenance/evidence/interceptors/INTERFACE-A-interceptors.md),
+     at the strlen trampoline (image A 0x43a0c, interceptor 0x43abc);
      the kit's abcmp_realizes (the image-A owner's frame; lib/Reusable/YG0d.v:361), at the bcmp trampoline (image A
      0x43a38, interceptor 0x46e80).
    They are NOT premises of this contract: the statement does not mention them. *)

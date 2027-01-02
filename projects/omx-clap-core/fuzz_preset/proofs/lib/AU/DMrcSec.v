@@ -1,6 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSec.v (a working branch 5ad50e61fc6a, file sha256 66092c5b3261) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMrcSec.v (a working branch, file sha256 66092c5b3261) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* Theorem Labs, 2026-10-30 (interface cgif/cgif_file_fuzzer lib/DMwalkIF.v (file sha256 e132437205e6; donor not released)): the SECONDARY arm of
    __asan::QuarantineCallback::Recycle (0x348fc) over the opaque cut relation [ARXr]: the walk to the munmap
    (DMrcSecMun.WALK), the munmap ecall and the walk to the return (YFg8.plumbing's machine part), and the post of
@@ -96,6 +100,8 @@ Hypothesis HE : ck_extent k <= LMAXD.
 Hypothesis Hst : ck_state k = CQuarantined.
 Hypothesis Hni : ~ In (ck_beg k) (map ck_beg (q_items X)).
 Hypothesis Hkin : In k (st_chunks X).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let sp0 : Z := bv_unsigned (getr regs 2).
 Local Notation T := (ly_T ly).
 Local Notation Q := (ly_Q ly).

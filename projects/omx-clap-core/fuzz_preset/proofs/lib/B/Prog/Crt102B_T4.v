@@ -1,6 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 3520 of its 3599 lines of code are new or changed and 435 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; reflexivity is tried before discriminate, which looks at every hypothesis; slow calls of lia and tauto
+   get only the facts that they need; in a choice of cases lia is tried last, not first; an equation of numbers is
+   computed before lia is tried on it; a member of a short list is found by steps along the list, not by intuition or
+   tauto; ten commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* On the Step-1 contract texts (the re-hiding move): every journal of this row is the engine's R form at R := YA0nH.wle'
    SEGS YGcfRehidePost.RZ_cf (the notations AJ / AJW, as Crt102KitB.v) and every segment statement (CRTB_* / CRT4_*,
    T4_GOAL_PJW, t4_goal_pn) concludes YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf (the glue's crt_live_journal and QF are
@@ -9,7 +17,7 @@
    (the engine has no R form of aj_strlen_at_xrom) under YA0nH.SRr_SRr'. THE LENGTH BOUND: the run's
    `(length rp_os <= 4)%nat` is the Section hypothesis HOS4 (pj_write's text and parse_noting's hull ask it). THE HULL:
    parse_noting's hull budget is paid from the run position (PresetHullPay.hull_budget_of_room_pos, the reading's events
-   an infix of round_trip, c4_hull_pn). Contract note: the re-hiding contract (the internal file WLE-CONTRACT.md, not in this tree). *)
+   an infix of round_trip, c4_hull_pn). Contract note: the re-hiding contract (the internal working note, not in this delivery, not in this tree). *)
 (* fuzz_preset, walk of check_round_trip on the #102 pins, IMAGE B' (asan-ubsan
    d663f82d7f488d30, unstripped twin c90d4fa54d43160b), FREE-PIECES-102 Part 7a row T4: the segment
    W, N, O2, FF, X = B' entry + 0x2a4 -> + 0x348 (round_trip_rewrite inlined, fuzz_preset.c new:735-743).
@@ -17,32 +25,32 @@
    proves no function (kind: segment lemma).
 
    INPUTS OF RECORD (taken by path):
-   - base commit 5e7e7aa75c4e (merged; glue Records, the landing cut 7cdbb61b5fa0, Crt102Img / Crt102ImgB split):
+   - base (merged; glue Records, the landing cut, Crt102Img / Crt102ImgB split):
      the glue lib/A/Prog/Crt102Glue.v (crt_side 6 wide;
      crt_pos with the strtod tie and prh_cons_from; CRT_W0_OFF_B; the frozen B' boundaries crt_at_W_B with copy's
      guarded blocks against tblk and depth, crt_at_J_B / crt_at_X_B with r = 0, crt_at_L0_B with copy's and back's
      blocks over Permutation and back's free order (pj_foR .. = fo crt_tc) on the granted arm, crt_bregs_B,
      crt_dregs_B, CRT_SP_*_B, CRT_OWN_LO_B), Crt102Img.v and Crt102ImgB.v, Crt102Model.v, the image-B kit Crt102KitB.v (twelve
      helpers cited), and the contract texts
-     the base carries (commit 3ac20a5c9e30: the ledger with g_most / g_own_ran_out as fields; tpj_write_specX;
+     the base carries (the ledger with g_most / g_own_ran_out as fields; tpj_write_specX;
      tparse_noting_specX in the post-implication form with its outcome clause; tfuzz_alloc_ran_out_specX; fpre with
      frm_zero at entry), consumed unchanged;
      lib/Reusable/YImgTop.v is the base's record blob (IMG_TOP_B = 0x601000), so the segment is stated at PI_prog_B.
-   - the A' twins: Crt102Arms.v 97a937b1e61 (the call / live / chain templates), Crt102Rewrite.v 370f759b180.
+   - the A' twins: Crt102Arms.v (the call / live / chain templates), Crt102Rewrite.v.
    - pins: A' asan 1be0f53d96cb9d6c (twin bff8519bbe3ea0e4), B' asan-ubsan d663f82d7f488d30 (twin c90d4fa54d43160b).
-   - listing: lib/B/Listing_prog.v 8bcc2c9e7809 (commit d42e123915ae). The body was decoded
+   - listing: lib/B/Listing_prog.v 8bcc2c9e7809. The body was decoded
      word by word from the pin itself: a lane record (the internal file decode-T4.txt) (+0x288 ..
      +0x34c, every word equal to the listing's, sha256 faffcb209b9bc977), the internal file decode-L0.txt (+0x470 .. +0x4c0).
    - engine: the s1b set (YCbqG, YCbqGcall, YGcallMx, YGcallMxmn, YC1fPx) as the lane base carries it; the segment
      environment lib/A/Prog/S10Env.v.
-   - build route pins102: the internal file zfb-targets.dc6f8f60073340be.sh, FACTS 8f3e7e1a07f1,
+   - build route pins102: the internal file zfb-targets.dc6f8f60073340be.sh, FACTS,
      PAU pau-preset-102.
    - rule 24: no released ASan proof of check_round_trip by name (the 13:37Z lookup: the released proofs are plain/ubsan
      only; re-checked 2026-10-31 12:14Z by name and by a recipes git grep). The row's address lookups are no evidence
      here (fuzz_preset's released builds carry no symbol table), so none is cited; written new. The census-1
-     cold/* sweep (15:56Z, a lane record (the internal file census-T4.out) sha256 61997a9902375ef2) found no
+     working-branch sweep (15:56Z, a lane record (the internal file census-T4.out) sha256 61997a9902375ef2) found no
      other walk of this segment.
-   - kb round (on the A' head a54cc6d36c2c with the kb Glue): the glue's crt_live
+   - kb round (on the A' head with the kb Glue): the glue's crt_live
      with its budget kb and its journal at a budget WS with wbudget [] kb WS, QF at the text's budget
      prh_wk F_check_round_trip = 66 (Crt102Glue.v G1 - G4: W_B at 64, L0_B / J_B / X_B at 66); Crt102KitB.v at the
      kb glue (cb4_ff / cb4_chain at any budget, cb4_live_call over budgeted journals, cb4_live_mono); the A' twins
@@ -122,7 +130,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Crt102KitB.
    crt_run_to_xw_inv, the runners over a journal at a wild-trace budget, and crt_jw_wild), cited by qualified name *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Crt102Kit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require PresetCfnA.
-(* the model supply lemmas (the base's lib/A/PRH_Supply.v, from commit d7c502629be9 at a508dcbd0df) *)
+(* the model supply lemmas (the base's lib/A/PRH_Supply.v) *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require PRH_Supply.
 (* the re-hiding move's world and step relations (YA0nH), the step lemmas (YSRrG), the zone
    (YGcfRehidePost.RZ_cf); the hull budget (PresetHullBudget, PresetHullPay) and the counts it is paid from *)
@@ -166,7 +174,7 @@ Lemma crt4_kb_pn :
 Proof. cbn. lia. Qed.
 
 (* ======================================================================================================== *)
-(* PART 1, image-free: the freeable-tree facts (Crt102Rewrite.v b96772c578f :37-231, prefix crt102rw_ renamed cb4_).
+(* PART 1, image-free: the freeable-tree facts (Crt102Rewrite.v :39-233, prefix crt102rw_ renamed cb4_).
    cb4_nodeR_fdR: a represented tree is freeable at its depth; cb4_fdR_mono: freeable at d is freeable at every
    d' >= d; cb4_fdR_frame: a freeable tree whose footprint keeps its bytes (and writability) is the same tree. *)
 Section rd.
@@ -500,7 +508,7 @@ Variables (ly : alayout) (S : astate) (Hp : list Z) (W : world SEGS) (regs : bvm
   (CTX0 : list (list Z)) (a_mod_at a_stamp : Z).
 #[local] Notation sp0 := (spZ regs).
 #[local] Notation sp1 := (@CRT_sp1 regs).
-(* crt_live / crt_side carry no room position since 11c39f7e88b7 (so they take no rp_* argument); the position
+(* crt_live / crt_side carry no room position (so they take no rp_* argument); the position
    travels as crt_pos on the r = 0-path boundaries only *)
 #[local] Notation liveB := (crt_live (rc := rc) (PI := prh_img_B) (RL := RL) (SK := SK) (L := B_prog_listing)
   (PA := PA) (B := B) (ARx := ARx) (ly := ly) (S := S) (Hp := Hp) (W := W) (regs := regs) (mem := mem) (md := md)
@@ -534,7 +542,7 @@ Variables (ly : alayout) (S : astate) (Hp : list Z) (W : world SEGS) (regs : bvm
 #[local] Notation atWB := (@crt_at_W_B fx rc prh_img_B RL SK B_prog_listing PA B ARx rp_sm rp_x rp_os rp_i rp_H0
   ly S Hp W regs mem md doc t D Lam peak cnt most).
 
-(* READING THE GLUE RECORDS BY PROJECTION (the Records re-point, the internal file RECORDS-BRIEF.md): each reader poses every field of
+(* READING THE GLUE RECORDS BY PROJECTION (the Records re-point, the internal working note, not in this delivery): each reader poses every field of
    one Record under the names the old intro patterns used; the journal field (kb round) is destructed into its
    budget WS, the journal HJ at WS and the budget bound HBW (wbudget [] kb WS) *)
 Ltac cb4_rd_live HL WS HJ HBW HSD HPL HPB HAP HSV HFRM HSPF HCR HCH HMN :=
@@ -560,7 +568,7 @@ Ltac cb4_rd_dregs HDR R2 R3 R4 R8 R9 R18 R20 R19 R23 R25 R27 R22 :=
   pose proof (crt_dregs_B_s6 HDR) as R22.
 
 (* ======================================================================================================== *)
-(* THE SEGMENT STATEMENTS: each boundary is `the run from this configuration reaches QF` (Crt102Glue.v:244-247),
+(* THE SEGMENT STATEMENTS: each boundary is `the run from this configuration reaches QF` (Crt102Glue.v:247-250),
    over the frozen B' boundaries crt_at_J_B / crt_at_X_B / crt_at_L0_B, at the re-hiding move's
    step relation YA0nH.SRr' SEGS YGcfRehidePost.RZ_cf (the glue's CRT_B_AT_* are there) *)
 Definition CRTB_J : Prop :=
@@ -704,15 +712,15 @@ Hypothesis HWR0 : YCbqGwild.wild_room (as_universe B) [] (prh_wk F_check_round_t
 Hypothesis HOS4 : (length rp_os <= 4)%nat.
 (* SRC-CEIL -> alx_blocks_ceil8 (the walk's owner's ruling at 18:15Z; owner: the allocator engine): a live allocator
    block ends at least 8 below alloc_ceiling. The allocator engine's F21b (Qed at both instances, ARcf and cgif's AR;
-   the allocator engine's notes, the internal file FIELD-BATCH.md:134-137, not in this tree) lands as AR_laws_x's last field in the P''
+   the allocator engine's notes, the internal working note, not in this delivery, not in this tree) lands as AR_laws_x's last field in the P''
    engine landing; this hypothesis is then discharged by citation. It paid tparse_noting_specX's src_rd clause
    `text + |tb| + 8 <= alloc_ceiling` for pj_write's buffer (q - cf_head, cap + cf_head) at +0x2e8. At the landing cut
-   (7cdbb61b5fa0) src_rd asks `text + |tb| <= alloc_ceiling`, which the block bound of alx_blocks already gives, so
+   src_rd asks `text + |tb| <= alloc_ceiling`, which the block bound of alx_blocks already gives, so
    NO lemma of this file uses ALX_CEIL8 any more (reported to the row owner; the hypothesis is not deleted here). *)
 Hypothesis ALX_CEIL8 : forall ly' S' Hp' W' mem' md' p n, ARx ly' S' Hp' W' mem' md' ->
   In (p, n) (ablocks B ly' S') -> p + req_size n + 8 <= YM05.alloc_ceiling.
-(* THE CALLEE TEXTS (owners: the contract texts' owner for the PRH_Fn* texts the base carries, as at the kit tip
-   3ac20a5c9e30; the libc stdio row for the strlen wrapper's xrom statement, as for T5's astrcmp_realizes_xrom), each
+(* THE CALLEE TEXTS (owners: the contract texts' owner for the PRH_Fn* texts the base carries, as at the kit tip;
+   the libc stdio row for the strlen wrapper's xrom statement, as for T5's astrcmp_realizes_xrom), each
    at ANY float state (a callee is entered at the float state the previous one returned in). pj_write's call is taken
    through the named goal T4_GOAL_PJW (below), which t4_goal_pjw proves from PJW. *)
 Hypothesis PN : forall fxk : YK11.FPState,
@@ -834,8 +842,8 @@ refine {| crt_live_journal := ex_intro _ WS (conj HJ' HB'); crt_live_side := _; 
   unfold shadow_addr, SHADOW_OFF in *. pose proof (Z.div_mod F 32 ltac:(lia)).
   assert (F / 8 + 28 <= y / 8) by (apply Z.div_le_lower_bound; lia). lia. }
 { intros s Hs. pose proof (YM05.alloc_ceiling_val).
-  rewrite K; [exact (HCH s Hs) | unfold CRT_OFF_COPY, shadow_addr, SHADOW_OFF in *; lia |].
-  intros [Hw | Hw]; unfold CRT_OFF_COPY, shadow_addr, SHADOW_OFF in *; lia. }
+  rewrite K; [exact (HCH s Hs) | unfold CRT_OFF_COPY, shadow_addr, SHADOW_OFF in *; (clear - Hs2 Hs; lia) |].
+  intros [Hw | Hw]; unfold CRT_OFF_COPY, shadow_addr, SHADOW_OFF in *; (clear - Hs2 Hs Hw Hceil Hs1 H; lia). }
 Qed.
 
 (* the live state with its journal re-stated (the other fields read the same memory; was `conj HJ' (proj2 HL)`
@@ -888,9 +896,9 @@ Qed.
 
 (* ======================================================================================================== *)
 (* SHARED CALL INFRASTRUCTURE of the W walk (every call of T4 is made at sp = s1 = CRT_sp1 with s0 = the entry sp).
-   B' twins of Crt102Arms.v 97a937b1e61 (arms_dregs_pres / _eq). cb4_fregs_trans, cb4_rdword_of_val_mem,
+   B' twins of Crt102Arms.v (arms_dregs_pres / _eq). cb4_fregs_trans, cb4_rdword_of_val_mem,
    cb4_fpchain_keep, cb4_chain and cb4_live_call (the twins of arms_fregs_trans .. arms_chain and of Crt102Rewrite.v
-   370f759b180 crt102rw_live_call) are Crt102KitB.v's. *)
+   crt102rw_live_call) are Crt102KitB.v's. *)
 
 (* the kept registers carry the B' register snapshot across a call (callee-saved) *)
 Lemma cb4_dregs_pres : forall rg rg' F, dregsB rg F -> aregs_preserved rg rg' -> dregsB rg' F.
@@ -941,7 +949,7 @@ Qed.
 #[local] Notation TEB := (TE (L := B_prog_listing) (PA := PA)).
 #[local] Notation te_curB := (te_cur (L := B_prog_listing) (PA := PA)).
 (* ---- the shadow-store segment shape (X's re-poison): one region, the frame's shadow bytes 4 .. 22, no chunks
-   (the shadow speed-up, a Theorem Labs lane's internal file SHADOW-SPEEDUP.md: write window only, the address an atom) ---- *)
+   (the shadow speed-up, a Theorem Labs lane's internal working note, not in this delivery: write window only, the address an atom) ---- *)
 Definition cb4_ssSH (pc : Z) : sstate := mkSS pc cur_atoms
   [YP09.mkRegion (Some (xr 18)) 4 23 4 23 []] None (mkFacts [(xr 18, mkAF SHADOW_OFF (SHADOW_OFF + 2 ^ 44) 0)] [] []).
 Lemma cb4_SH_entry : forall (fxk : YK11.FPState) pc (Wc : world SEGS) memc rg F,
@@ -1028,7 +1036,7 @@ lazymatch goal with |- YA0nH.SRr' _ _ _ {| cfg_ms := mkst _ (Z_to_bv 64 (_ + ?n)
   change n with (CRT_PC_B + CRT_J_OFF_B) end.
 apply (HJmp fxk lyc Sc Hpc Wc (ms_mem ms) _ kj pos Lamc peakc cntc ownc ranc Dc (ms_regs ms) r).
 (* copy's footprint (its node and Dc's blocks) is off the re-poison's writes, so its bytes and their writability are
-   kept: this carries pj_fdR and, on J's r = 0 arm, the named tree pj_nodeR (glue f1c3354d1d8); the tblk equality,
+   kept: this carries pj_fdR and, on J's r = 0 arm, the named tree pj_nodeR (glue); the tblk equality,
    the depth bound and crt_pos read no memory *)
 assert (HAGc : forall y, pj_footR (F + CRT_OFF_COPY) Dc y ->
   mbyte SEGS (mrestrict (w_H Wc) (ms_mem ms)) y = mbyte SEGS (mrestrict (w_H Wc) memc) y /\
@@ -1047,7 +1055,8 @@ refine {| crt_at_J_B_live := HL1; crt_at_J_B_frm_zero := HFZ; crt_at_J_B_fregs :
           crt_at_J_B_count := _ |}.
 { refine {| crt_bregs_B_sp := _; crt_bregs_B_gp := _; crt_bregs_B_tp := _; crt_bregs_B_s0 := _;
             crt_bregs_B_s1 := _; crt_bregs_B_s2 := _; crt_bregs_B_s4 := _; crt_bregs_B_s3 := _; crt_bregs_B_s7 := _;
-            crt_bregs_B_s9 := _; crt_bregs_B_s11 := _ |}; rewrite KR by (cbv; tauto); assumption. }
+            crt_bregs_B_s9 := _; crt_bregs_B_s11 := _ |}; rewrite KR by (cbn; repeat
+            (first [left; reflexivity | right])); assumption. }
 { rewrite KR by (cbv; tauto). exact R21. }
 { apply (cb4_fdR_frame SEGS DOC_D (mrestrict (w_H Wc) memc) (mrestrict (w_H Wc) (ms_mem ms)) (prh_lin Lamc)
     (F + CRT_OFF_COPY) Dc HFD).
@@ -1142,7 +1151,7 @@ intros y Hy. rewrite K; [exact (H7 y Hy) | lia].
 Qed.
 
 (* ---- the document's home keeps its 56 addressable bytes at every state the journal from the entry reaches
-   (Crt102Arms.v 97a937b1e61 arms_home_keep, :476-504, at B') ---- *)
+   (Crt102Arms.v arms_home_keep, :476-504, at B') ---- *)
 Lemma cb4w_home_keep : forall own lyc Sc Hpc Wc memc mdc kj {WS : list (list Z)},
   AJW STKC sp0 [] ly S Hp W mem md own lyc Sc Hpc Wc memc mdc kj WS -> ck_obj_home lyc Sc Wc memc doc.
 Proof.
@@ -1290,7 +1299,7 @@ Qed.
 
 (* ======================================================================================================== *)
 (* THE pj_write CALL OF THIS SEGMENT WITH ITS REFUSAL ARM DEAD, AS ONE NAMED GOAL (`T4_GOAL_PJW`).
-   It is tpj_write_specX (PRH_FnWriter.v:773 at this head) at depth DOC_D, premise for premise and conjunct for
+   It is tpj_write_specX (PRH_FnWriter.v:1142 at this head) at depth DOC_D, premise for premise and conjunct for
    conjunct, read at a run whose strtod model is a binder rsm with the premise rsm = ReaderRes.jr_strtod (the text
    writes ReaderRes.jr_strtod itself): the entry premise prh_cons_from over pj_write's own window and the post
    conjunct prh_granted - the dead refusal arm DEAD-PJWRITE (no grow refused; the chosen failure is still
@@ -1600,7 +1609,7 @@ assert (KSM : forall a, sp1 <= a < 2 ^ 64 -> ~ (sp1 + 56 <= a < sp1 + 64) ->
 assert (KFR : forall a, shadow_addr (frame_addr lyc CRT_CID pos) <= a < shadow_addr (frame_addr lyc CRT_CID pos) + 64 ->
   aview SEGS (w_H W2) mem2 a = aview SEGS (w_H Wc) memc a).
 { intros a Ha. rewrite (KF1 CRT_CID pos a Hin); [| right | apply inFP_nil].
-  - apply K; unfold shadow_addr, SHADOW_OFF in Ha |- *; lia.
+  - apply K; unfold shadow_addr, SHADOW_OFF in Ha |- *; (clear - Fb1 Fb2 C1 Ha Hceil Hs1; lia).
   - unfold in_zr. cbn [fst snd]. rewrite cb4_fb. change (512 / 8) with 64. exact Ha. }
 (* the blocks the walk held before the call are still live *)
 assert (HLam : forall bk, In bk Lamc -> In bk Lam').
@@ -1666,10 +1675,10 @@ assert (HCOM :
   split; [exact (proj2 (proj2 (cb4w_home_keep _ _ _ _ _ _ _ _ HJ2)))|].
   split.
   { apply (range_addressable_agree (aview SEGS (w_H Wc) memc)); [|exact HRAb].
-    intros y Hy. apply KFR. unfold shadow_of_addr, shadow_addr, CRT_OFF_BACK in Hy |- *. lia. }
+    intros y Hy. apply KFR. unfold shadow_of_addr, shadow_addr, CRT_OFF_BACK in Hy |- *. clear - Hy; lia. }
   split.
   { apply (range_addressable_agree (aview SEGS (w_H Wc) memc)); [|exact HRAv].
-    intros y Hy. apply KFR. unfold shadow_of_addr, shadow_addr, CRT_OFF_V in Hy |- *. lia. }
+    intros y Hy. apply KFR. unfold shadow_of_addr, shadow_addr, CRT_OFF_V in Hy |- *. clear - Hy; lia. }
   split; [exact Hcs|]. split; [exact Hmod|].
   split.
   { apply (cb4_nodeR_lblk SEGS tcB _ (prh_lin Lamc)); [exact HND2c|].
@@ -1713,7 +1722,8 @@ destruct HARMS as [(Hs & Hq0 & HnAb & ELam & Epk & HPab2 & Hlen & Hbytes) | (Hf 
       in Hn.
     discriminate. }
   destruct (HPOS2 HGR) as (hist' & HP2).
-  rewrite (PRH_Supply.prhWriter_pjw_evs_granted _ ok (cwB cset) SIZE_MAXZ ltac:(lia) ltac:(unfold SIZE_MAXZ; lia) HGR),
+  rewrite (PRH_Supply.prhWriter_pjw_evs_granted _ ok (cwB cset) SIZE_MAXZ ltac:((clear - Hc0 Hcw; lia))
+  ltac:(unfold SIZE_MAXZ; (clear; lia)) HGR),
     Hpjw0 in HP2.
   refine {| crt_pos_strtod := Esm; crt_pos_ex := _ |}.
   exists (pre ++ PresetReqAt.w_evs (PresetReqAt.copy_set mso) true), hist'. cbv beta.
@@ -2056,7 +2066,8 @@ assert (HKEEP : cb4_kept lyc Sc Wc (ms_mem ms) W2 mem2).
       replace (q * 32) with ((4 * q) * 8) by lia. rewrite Z.div_mul by lia. lia. }
     assert (H55 : (p + 55) / 8 = p / 8 + 6).
     { apply Z.mod_divide in Hp8; [|lia]. destruct Hp8 as [q Hq]. rewrite Hq.
-      replace (q * 8 + 55) with (7 + (q + 6) * 8) by lia. rewrite Z.div_add by lia. rewrite Z.div_mul by lia. cbn. lia. }
+      replace (q * 8 + 55) with (7 + (q + 6) * 8) by lia. rewrite Z.div_add by lia. rewrite Z.div_mul by lia. cbn.
+      clear; lia. }
     assert (Hd : (p + 56) / 8 = p / 8 + 7).
     { apply Z.mod_divide in Hp8; [|lia]. destruct Hp8 as [q Hq]. rewrite Hq.
       replace (q * 8 + 56) with ((q + 7) * 8) by lia. rewrite !Z.div_mul by lia. lia. }
@@ -2176,7 +2187,7 @@ destruct Hoffs as [(-> & ->) | (-> & ->)].
     repeat (destruct Hr as [<- | Hr]; [cb4_keep HS |]). destruct Hr. }
   assert (HDR1 : dregsB (ms_regs ms) (frame_addr lyc CRT_CID pos)).
   { apply (cb4_dregs_eq rg); [exact HDR|]. intros r0 Hr0. apply KR. unfold CB4_DREGS in Hr0. unfold CB4_KEEP.
-    cbn [In] in Hr0 |- *. tauto. }
+    cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
   prreg HS (1%bv : bv 5) Q1.
   assert (X1 : getr (ms_regs ms) 1 = Z_to_bv 64 (BASE + (CRT_PC_B + 720))) by (rewrite Q1; vm_compute; reflexivity).
   clear HFr HG.
@@ -2200,7 +2211,7 @@ destruct Hoffs as [(-> & ->) | (-> & ->)].
     repeat (destruct Hr as [<- | Hr]; [cb4_keep HS |]). destruct Hr. }
   assert (HDR1 : dregsB (ms_regs ms) (frame_addr lyc CRT_CID pos)).
   { apply (cb4_dregs_eq rg); [exact HDR|]. intros r0 Hr0. apply KR. unfold CB4_DREGS in Hr0. unfold CB4_KEEP.
-    cbn [In] in Hr0 |- *. tauto. }
+    cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
   prreg HS (1%bv : bv 5) Q1.
   assert (X1 : getr (ms_regs ms) 1 = Z_to_bv 64 (BASE + (CRT_PC_B + 764))) by (rewrite Q1; vm_compute; reflexivity).
   clear HFr HG.
@@ -2424,7 +2435,7 @@ psrr_branch_tok RUN BR HS SHOK (0, 0).
     by (rewrite (HKR 26%bv ltac:(cbv; tauto)); rewrite K26b; exact R26).
   assert (HDR3 : dregsB rg2 (frame_addr lyc CRT_CID pos)).
   { apply (cb4_dregs_eq (ms_regs ms)); [exact HDR2|]. intros r0 Hr0. apply HKR.
-    unfold CB4_DREGS in Hr0. unfold CB4_KEEP. cbn [In] in Hr0 |- *. tauto. }
+    unfold CB4_DREGS in Hr0. unfold CB4_KEEP. cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
   rename ms into msB.
   psrr_branch_tok RUN BR HS2 SHOK2 (0, 0).
   + (* ran = 1 is refuted: pj_write left g_ran_out = 0 (crt4_at_Wr) *)
@@ -2543,7 +2554,7 @@ pose (BR := YSRrG.paj_branchR (fx := fxk) (rc := rc) (L := B_prog_listing) (PI :
     apply unsigned_lit_small. lia. }
   assert (HDR3 : dregsB rg2 (frame_addr lyc CRT_CID pos)).
   { apply (cb4_dregs_eq rg); [exact HDR|]. intros r0 Hr0. apply HKR.
-    unfold CB4_DREGS in Hr0. unfold CB4_KEEP. cbn [In] in Hr0 |- *. tauto. }
+    unfold CB4_DREGS in Hr0. unfold CB4_KEEP. cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
   assert (K24c : getr rg2 24 = w64 saved) by (rewrite (HKR 24%bv ltac:(cbv; tauto)); exact R24).
   assert (K21c : getr rg2 21 = w64 (if saved =? 0 then 1 else if rcv =? 0 then 0 else 1))
     by (rewrite (HKR 21%bv ltac:(cbv; tauto)); exact R21).
@@ -2776,7 +2787,7 @@ refine {| crt_live_journal := ex_intro _ WS (conj HJ' HB'); crt_live_side := _; 
   set (u := SHADOW_OFF + (F + CRT_OFF_COPY) / 8) in *.
   set (v := SHADOW_OFF + (F + CRT_OFF_COPY + 56 - 1) / 8) in *.
   pose proof (Z.div_mod u 8 ltac:(lia)). pose proof (Z.mod_pos_bound u 8 ltac:(lia)).
-  pose proof (Z.div_mod v 8 ltac:(lia)). pose proof (Z.mod_pos_bound v 8 ltac:(lia)). lia. }
+  pose proof (Z.div_mod v 8 ltac:(lia)). pose proof (Z.mod_pos_bound v 8 ltac:(lia)). clear - Hs G1 G4; lia. }
 Qed.
 
 (* ---- the text block (q, cap) the walk holds: its bounds, the strlen rule's range and shadow premises over its
@@ -3030,7 +3041,7 @@ apply Hsh. unfold SHADOW_OFF in *. lia.
 Qed.
 (* ======================================================================================================== *)
 (* THE parse_noting CALL OF THIS SEGMENT, AS ONE NAMED GOAL (`t4_goal_pn`).
-   It is tparse_noting_specX (PRH_FnCheck.v:586-713 at commit 3ac20a5c9e30, PRH_FnCheck 0844ed8c0608) at this
+   It is tparse_noting_specX (PRH_FnCheck.v:586-713, PRH_FnCheck 0844ed8c0608) at this
    call site's binders - fail = SIZE_MAXZ, ran = 0, own = 0, its post verbatim (the refusal peak prh_refused_peak and
    prh_oks over prh_ev_reqs as the text states them) - read at the site's own position: the goal takes the reading's
    run events at the entry position (`prh_run_at .. ii (parse_evs ..)`), the run hypothesis over that window
@@ -3142,7 +3153,7 @@ apply (PresetHullPay.hull_budget_of_room_pos ReaderRes.jr_strtod rp_x rp_os ii r
 Qed.
 
 (* ======================================================================================================== *)
-(* BACK'S BLOCKS AGAINST tblk crt_tc UP TO PERMUTATION (crt_at_L0_B's Some arm, base eda8876a8e89), from the
+(* BACK'S BLOCKS AGAINST tblk crt_tc UP TO PERMUTATION (crt_at_L0_B's Some arm), from the
    parse_noting post's multiset `Permutation (map snd D) (map Z.of_nat (ReaderRes.lsz tr))`: a Some reading of the
    writer's text wdoc crt_tc true is the all-granted run (PjGrammar.G7_1 / G7_2), whose trace is ttrace crt_tc
    (PjRoundTrip.G9_trace); lsz of a reader trace shifted by HEAD is the live list of its heap events (cb4_lsz_hlive);
@@ -3191,10 +3202,10 @@ rewrite map_map. unfold ReaderRes.lsz. rewrite (cb4_lsz_hlive (PjRoundTrip.ttrac
 exact (PresetReqAtNoMiss.ttrace_blocks tcB).
 Qed.
 
-(* ---- back's FREE ORDER at L0 (crt_at_L0_B's granted arm, base 7281359fe8bc): a Some reading of the writer's text
+(* ---- back's FREE ORDER at L0 (crt_at_L0_B's granted arm): a Some reading of the writer's text
    is the all-granted run (G7_1 / G7_2), its tree is crt_tc (G9), so its depth is copy's (cm_crt_depth_doc), and
    pj_free's reader-side list at the post's grant list is the list at [] (PresetFreeFo.pj_frees_acc,
-   taken by path from commit f8c50a8d2d5: the PRH_FnPj.v:414-416 OWED (d) fact), which is fo crt_tc
+   taken by path: the PRH_FnPj.v:414-416 OWED (d) fact), which is fo crt_tc
    (PresetFreeFo.pj_frees_wdoc_t) ---- *)
 Lemma cb4_back_fo : forall okr tv tr,
   PjGrammar.jr_run ReaderRes.jr_strtod tbB okr = (Some tv, tr) ->
@@ -3356,7 +3367,7 @@ Lemma c4_O2_state : forall fxk lyc Sc Hpc Wc memc mdc kj pos Dc Lamc peakc msv c
   getr rg' 21 = alu64 ALU_SLTU (Z_to_bv 64 0) (getr regs3 10) ->
   exists Lam3 peak3 cnt3,
     crt4_at_O2 fx3 ly3 S3 Hp3 W3 mem3 md' (kj + k1) pos Dc Lam3 peak3 cnt3 rg' msv cset q.
-Proof.
+Proof using HCNT HLED0 HLENX HMN HOS4 HPRE HREAD HTREE HWL0 HWL1 LAWS.
 intros fxk lyc Sc Hpc Wc memc mdc kj pos Dc Lamc peakc msv cset ok q pre fx3 ly3 S3 Hp3 W3 regs3 mem3 md3 k1 md' rg'
   kbg WS3 WS1
   st' HCPc HDPc HFOc Et HFK HOK Hfail0 Hq0 HnIn HL HSPB HSPS HSPP HSPN Hd8 HRAd HRAb HRAv Hcs Hcs0 HCT Hpre Hpos2b Esm
@@ -3382,7 +3393,7 @@ destruct HQ3 as (HRL3 & (histp & HPOSp) & Lam3 & peak3 & cnt3 & fail3 & ran3 & o
 assert (Ef3 : fail3 = SIZE_MAXZ).
 { destruct Hfa3 as (Hf1 & Hf2). unfold SIZE_MAXZ in *.
   destruct (Z_le_dec cntW (2 ^ 64 - 1)); destruct (Z_lt_dec (2 ^ 64 - 1) (cntW + Z.of_nat (PjGrammar.calls tr)));
-    first [apply Hf1; lia | apply Hf2; lia]. }
+    first [apply Hf1; lia | apply Hf2; (clear - n; lia)]. }
 rewrite Ef3 in HLED3.
 pose proof (prh_ledger_bounds B ly3 S3 Hp3 W3 mem3 Lam3 peak3 cnt3 SIZE_MAXZ ran3 _ _ HLED3) as (_ & _ & _ & _ & Hran01).
 (* the blocks the walk holds at the call stay live after it *)
@@ -3406,7 +3417,7 @@ assert (HFPin : forall a, inFP FP1 a -> F + 32 <= a < F + 88).
   exfalso. exact (inFP_nil a Ha). }
 assert (HnFPsh : forall a, SHADOW_OFF <= a < SHADOW_OFF + 2 ^ 44 -> ~ inFP FP1 a).
 { intros a Ha Hf. apply HFPin in Hf.
-  unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, SHADOW_OFF in *. lia. }
+  unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL, SHADOW_OFF in *. clear - Fb3 Ha Hf; lia. }
 (* the document's tree and the copy's tree after the call *)
 pose proof HTREE as (_ & _ & _ & (_ & (cid & pos' & Hfin & Hfa1 & Hfa2) & _)).
 destruct (alx_layout _ _ _ LAWS ly S Hp W mem md lyc cb4_ar0 HLYc) as (_ & Efa0 & _).
@@ -3496,7 +3507,7 @@ assert (HRAd3 : range_addressable (aview SEGS (w_H W3) mem3) SHADOW_OFF doc 56).
   assert (Ed : (doc + 56) / 8 = dd + 7) by (rewrite Hdd; replace (dd * 8 + 56) with ((dd + 7) * 8) by lia; apply Z.div_mul; lia).
   assert (Efa8 : fa / 8 = 4 * g) by (rewrite Hg; replace (g * 32) with (4 * g * 8) by lia; apply Z.div_mul; lia).
   unfold shadow_addr. rewrite Efa8.
-  pose proof (Z.div_mod y 8 ltac:(lia)). pose proof (Z.mod_pos_bound y 8 ltac:(lia)). lia. }
+  pose proof (Z.div_mod y 8 ltac:(lia)). pose proof (Z.mod_pos_bound y 8 ltac:(lia)). clear - Hdd Hfa1 Hy Efs Hm; lia. }
 (* the live state after the call, for each arm's blocks *)
 assert (HFP : forall a, inFP FP1 a -> a < YM05.alloc_ceiling /\ in_app a 1 /\
   ~ (frame_addr lyc CRT_CID pos + 504 <= a < frame_addr lyc CRT_CID pos + 512)).
@@ -3675,7 +3686,7 @@ assert (KR : forall rr : bv 5, In rr [2; 3; 4; 8; 9; 18; 19; 20; 21; 22; 23; 24;
 { intros rr Hr. cbv [In] in Hr. repeat (destruct Hr as [<- | Hr]; [cb4_keep HS |]). destruct Hr. }
 assert (HDR1 : dregsB (ms_regs ms) F).
 { apply (cb4_dregs_eq rg); [exact HDR|]. intros r0 Hr0. apply KR. unfold CB4_DREGS in Hr0.
-  cbn [In] in Hr0 |- *. tauto. }
+  cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
 assert (X24 : getr (ms_regs ms) 24 = w64 q) by (rewrite KR by (cbv; tauto); exact R24).
 
 pmkst HS. rewrite HF.
@@ -3723,7 +3734,7 @@ eapply YCbqGwild.ajournal_xw_unbase0R in HJ2; [|exact Hinc].
 (* ---- the live state at mem2: the call wrote only its own stack window ---- *)
 assert (Hag2 : forall a, 0 <= a < 2 ^ 64 -> ~ (sp1 - 2 * ESTACK <= a < sp1) ->
   aview SEGS (w_H Wc) mem2 a = aview SEGS (w_H Wc) memc a).
-{ intros a Ha Hn. apply Hfr2; [exact Ha|]. lia. }
+{ intros a Ha Hn. apply Hfr2; [exact Ha|]. clear - Hn; lia. }
 pose proof (c4_live_stk lyc Sc Hpc Wc memc mem2 _ _ kj kj pos _ Lamc peakc cntW 0 0 HL HJ2 HB0 Hag2
   (fun H0 => Hmn2 (HMNl H0))) as HL2.
 (* the spill of &back and the registers at the parse_noting call *)
@@ -3828,7 +3839,7 @@ assert (HOUT : ck_out_ok B (@STK_parse_noting prh_img_B) lyc Sc Wc (ms_regs ms0)
   split; [unfold CRT_OFF_BACK; lia|]. split; [unfold CRT_OFF_BACK; lia|].
   split.
   { unfold amem_range. unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in Fb3.
-    rewrite C3, C4, C5. unfold CRT_OFF_BACK, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. lia. }
+    rewrite C3, C4, C5. unfold CRT_OFF_BACK, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. clear - Fb3 H; lia. }
   split; [|split; [exact HRAb2 | intros _; exact HHUb]].
   intros a Ha. split; [|split].
   - apply apresent_writable. apply Hpres2. exact (proj1 (Ffr a ltac:(unfold CRT_OFF_BACK in *; lia))).
@@ -3874,7 +3885,7 @@ destruct (cb4_chain [(CRT_CID, pos)] lyc Sc Hpc Wc (ms_mem ms0) _ kj HJ2 ltac:(r
 pose proof HJ2 as (_ & HLYc & _ & _ & _ & HFRc & _).
 pose proof HLYc as (_ & _ & _ & _ & _ & _ & _ & _ & Etop & Eslo & Eshi & _).
 assert (HRA31 : 0 <= BASE + (CRT_PC_B + CRT_N_OFF_B) < 2 ^ 31)
-  by (split; vm_compute; first [discriminate | reflexivity]).
+  by (split; vm_compute; first [reflexivity | discriminate]).
 (* THE WILD ROOM the text asks at the call (PRH_FnCheck.v:638): the journal from the entry is at WS0 with
    wfresh [] WS0 <= 64, so the entry room 66 (HWR0) leaves 66 - wfresh [] WS0 >= 2 at Sc (YCbqGwild.ajournal_xw_room,
    wild_room_le, crt4_kb_pn) *)
@@ -3903,7 +3914,7 @@ eapply (YSRrG.SRr'_bind SEGS YGcfRehidePost.RZ_cf).
   - exact Y4.
   - exact Y1.
   - apply (ret_ok_codeptr_v (PI := PA));
-      [split; vm_compute; first [discriminate | reflexivity] | vm_compute; reflexivity].
+      [split; vm_compute; first [reflexivity | discriminate] | vm_compute; reflexivity].
   - rewrite unsigned_lit_small by lia. vm_compute. discriminate.
   - rewrite Hs0z. replace (sp0 + (sp1 - sp0)) with sp1 by lia. exact Hch1.
   - intros HPRE1. rewrite HF0 in HPRE1 |- *.
@@ -3922,7 +3933,7 @@ eapply (YSRrG.SRr'_bind SEGS YGcfRehidePost.RZ_cf).
     + lia.
     + pose proof (YM05.alloc_ceiling_val). unfold lenb in *. lia.
     + split; [exact Hbt2|]. split; [lia|]. split; [exact Hq8|].
-      split; [unfold amem_range; unfold YGcallMx.amem_range8 in Hamr; unfold lenb in *; lia|].
+      split; [unfold amem_range; unfold YGcallMx.amem_range8 in Hamr; unfold lenb in *; (clear - Hamr; lia)|].
       split; [exact HRAq2 | exact HHUq2].
     + left. left. exists q, cap. split; [exact HqL | split; unfold lenb in *; lia].
     + exact Hmaxrun.
@@ -3965,7 +3976,7 @@ rewrite HF0 in HJ1. replace (sp0 + (sp1 - sp0)) with sp1 in HJ1 by lia.
 (* the registers after the call *)
 assert (HDR3a : dregsB (ms_regs ms0) F).
 { apply (cb4_dregs_eq regs2); [exact HDR2|]. intros r0 Hr0. apply KR2. unfold CB4_DREGS in Hr0.
-  cbn [In] in Hr0 |- *. tauto. }
+  cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
 assert (HDR3 : dregsB regs3 F) by (apply (cb4_dregs_pres (ms_regs ms0)); [exact HDR3a | exact HP3]).
 assert (R24c : getr regs3 24 = w64 q).
 { rewrite (ts_ap (ms_regs ms0) regs3 24%bv HP3) by ts_cs. rewrite KR2 by (cbv; tauto).
@@ -3993,7 +4004,7 @@ assert (KR3 : forall rr : bv 5, In rr [2; 3; 4; 8; 9; 18; 19; 20; 22; 23; 24; 25
 { intros rr Hr. cbv [In] in Hr. repeat (destruct Hr as [<- | Hr]; [cb4_keep HS3 |]). destruct Hr. }
 assert (HDR4 : dregsB (ms_regs ms1) F).
 { apply (cb4_dregs_eq regs3); [exact HDR3|]. intros r0 Hr0. apply KR3. unfold CB4_DREGS in Hr0.
-  cbn [In] in Hr0 |- *. tauto. }
+  cbn [In] in Hr0 |- *. clear - Hr0; tauto. }
 assert (R24d : getr (ms_regs ms1) 24 = w64 q) by (rewrite KR3 by (cbv; tauto); exact R24c).
 assert (R26d : getr (ms_regs ms1) 26 = w64 (@pi_g_own_ran_out prh_img_B - CRT_OWN_LO_B))
   by (rewrite KR3 by (cbv; tauto); exact R26c).
@@ -4032,9 +4043,9 @@ assert (HFO2 : exists Fc, PRH_PjOrder.pj_foR SEGS (mrestrict (w_H Wc) mem2) (prh
   - exact HFc. }
 destruct (c4_O2_state fxk lyc Sc Hpc Wc mem2 _ kj pos Dc Lamc peakc msv cset ok q pre fx3 ly3 S3 Hp3 W3 regs3 mem3
   md3 k1 _ (ms_regs ms1) HCP HDP HFO2 Et HFK HOK Hfail0 Hq0 HnIn HL2q HSPB2
-  (HSPx2 _ _ HSPS ltac:(unfold CRT_SP_SHN_B; lia) ltac:(unfold CRT_SP_SHN_B; lia))
-  (HSPx2 _ _ HSPP ltac:(unfold CRT_SP_PN_B; lia) ltac:(unfold CRT_SP_PN_B; lia))
-  (HSPx2 _ _ HSPN ltac:(unfold CRT_SP_N_B; lia) ltac:(unfold CRT_SP_N_B; lia))
+  (HSPx2 _ _ HSPS ltac:(unfold CRT_SP_SHN_B; (clear; lia)) ltac:(unfold CRT_SP_SHN_B; (clear; lia)))
+  (HSPx2 _ _ HSPP ltac:(unfold CRT_SP_PN_B; (clear; lia)) ltac:(unfold CRT_SP_PN_B; (clear; lia)))
+  (HSPx2 _ _ HSPN ltac:(unfold CRT_SP_N_B; (clear; lia)) ltac:(unfold CRT_SP_N_B; (clear; lia)))
   Hd8 HRAd2 HRAb2 HRAv2 Hcs Hcs0 HCT2 Hpre Hpos2b Esm HCFb HFZ3 HFK3 HJ3pre HB3 HJ1 HQ3 HMN3 HJ3 HDR4 R24d R26d
   R21d)
   as (Lam3 & peak3 & cnt3 & HO2s).
@@ -4049,8 +4060,8 @@ Qed.
    text's OUTCOME CLAUSE (:673-682) at the site's position, whose run hypothesis prh_cons_from (:677) and strtod tie
    the goal takes from crt_pos, and RQ_pj_parse tb <= most (:632) is the goal's premise, paid at the site from HRQA
    (Crt102Model.cm_rqa_read). The two pkR room counts (:642-645) come from the room position and the run window by
-   PresetRoomCounts.peak_sec_of_room_pos / peak_c24_of_room_pos (taken by path, 5b877a834be4). AT THE LANDING
-   CUT (7cdbb61b5fa0) THE DW PREMISE IS GONE (UNIV-END retired; the closure's clause
+   PresetRoomCounts.peak_sec_of_room_pos / peak_c24_of_room_pos (taken by path). AT THE LANDING
+   CUT THE DW PREMISE IS GONE (UNIV-END retired; the closure's clause
    4b holds the cursor free traces at every word). AT THE kb ROUND the two items the cut left open are the goal's
    own kb form: the text's wild room premise (:638) is t4_goal_pn's premise in the text's place (the call site pays
    it out of the text's entry room HWR0, crt4_lane_S_at), and the text's budgeted post fpostFbm .. (wbudget []
@@ -4103,8 +4114,8 @@ Qed.
    at +0x2e8 through t4_goal_pn (t4_goal_pn_holds, from the text PN; its wild room paid from the text's entry room
    HWR0 in crt4_lane_S_at), the pj_write call at +0x2b8 through T4_GOAL_PJW (t4_goal_pjw, from the callee text
    tpj_write_specX).
-   The r = 1 exit FF -> X (+0x300 .. +0x30c) is UNREACHABLE (crt_at_J_B / crt_at_X_B now carry r = 0, glue
-   80a20e4edde): every way into FF is a refusal (g_ran_out = 1), and each is refuted at its source - a refused
+   The r = 1 exit FF -> X (+0x300 .. +0x30c) is UNREACHABLE (crt_at_J_B / crt_at_X_B now carry r = 0, glue):
+   every way into FF is a refusal (g_ran_out = 1), and each is refuted at its source - a refused
    pj_write by T4_GOAL_PJW (its ranw = 0), a granted pj_write leaving ran = 1 by its own prh_oks (cb4w_granted_ran),
    a refused reading by tparse_noting_specX's outcome clause (t4_goal_pn's ran' = 0). So the walk from W exits at L0
    only, and no J premise is needed. copy's blocks against tblk (under crt_at_W_B's cf_head guard, discharged by
@@ -4124,13 +4135,3 @@ End f.
 End t4.
 
 (* the evidence the row reports: what the closed lemmas rest on (the Section hypotheses are their arguments) *)
-Print Assumptions crtB_T4.
-Print Assumptions crtB_T4_X.
-Print Assumptions crt4_lane_W.
-Print Assumptions crt4_lane_Wr.
-Print Assumptions crt4_lane_S_at.
-Print Assumptions crt4_lane_O2.
-Print Assumptions cb4_back_tblk.
-Print Assumptions cb4_back_fo.
-Print Assumptions t4_goal_pjw.
-Print Assumptions t4_goal_pn_holds.

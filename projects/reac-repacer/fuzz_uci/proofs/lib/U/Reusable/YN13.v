@@ -2,23 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN13.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (ledger_same's new argument, the unchanged kernel record (one more eq_refl); as reac-repacer/fuzz_egress's port). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 14 other modules in place of removed files with the same code; Reusable.YK02 and 30 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02
-YN2b YN2e YN0g YN0d YN0c YN25 YN0a YN0p
-YN2j YN2h YN2n YN2m YN2d YN2i
-YN2k YN0j YN0h YN0i YN1k YN2w YN1d YN31 YN0z.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02 YM06 YK1j YM00 YP0m YP09 YP02 YP0l YP0k YP01 YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15
+  YO10 YO12 YO0d YO0a YO0c YO0b YN01 YN03 YN2b YN2e YN25 YN31 YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP0g YH00 YH03 YH02 YN02
+  YN0g YN0d YN0c YN0a YN0p YN2j YN2h YN2n YN2m YN2d YN2i YN2k YN0j YN0h YN0i YN1k YN2w YN1d YN0z.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -193,7 +189,7 @@ destruct (LOWc x Hx) as [Hlo|Hc]; [lia|]. apply NI. apply (so_ctx_img _ SO). cha
 - intros p x H. discriminate.
 - intros c Hc. destruct (CELLS c Hc) as [[Hc1 HW]|Hm]; [left | right; exact Hm]. split; [exact Hc1|].
 intros k Hk. destruct (In_ctx_cells A1 c Hc1) as (off & El & _). change (ms_ctx B) with CTX. unfold ctx_off in HW. rewrite El in HW |- *. exact (HW k Hk). }
-pose proof (YN2i.ledger_same B L1 A1 md1 (mid_ledger _ _ _ _ _ MID1) (mid_ledgerx _ _ _ _ _ MID1) A2 md1 ER EB eq_refl eq_refl eq_refl) as [LG2 LX2].
+pose proof (YN2i.ledger_same B L1 A1 md1 (mid_ledger _ _ _ _ _ MID1) (mid_ledgerx _ _ _ _ _ MID1) A2 md1 ER EB eq_refl eq_refl eq_refl eq_refl) as [LG2 LX2].
 split.
 - exact SO.
 - exact MR'.

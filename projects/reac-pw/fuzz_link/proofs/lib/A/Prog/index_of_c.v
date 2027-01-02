@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* index_of (fuzz_link.c:112-118) on image A (fuzz_link.asan 0x86784, 264 bytes; listing
    (internal path) (internal record, sha256 3b45a4408bf6)): the index of an interface name in
    the fake kernel's table, or 0. a0 = name. The plain contract is lib/Prog/index_of_c.v; this file states the SAME
@@ -34,7 +38,7 @@
    - the journal, gp/tp, ret_ok (apre): the frame stores +0x04..+0x24 (inside [sp - K, sp)); each strcmp call
      takes the premises of the strcmp wrapper's contract at sp' = sp - 80, which the walk derives from the journal.
      That contract on link is lib/A/Rt/RtString.v `astrcmp_realizes` (the libc port of plugin-hostd/
-     fuzz_command's, on the form branch since f961453c8093; pcap's Reusable/AStrcmpDef.v is the same statement
+     fuzz_command's, on the form branch; pcap's Reusable/AStrcmpDef.v is the same statement
      without the tail clause); no journal lift of it exists yet (pcap's aj_strcmp_at, A/Prog/PcapFuzzFopen.v:109-125,
      is the model); +0xe8 ret.
    - K = 80 + 2 * ESTACK = 8272: the 80-byte frame, then the strcmp wrapper's window [sp' - 2 * ESTACK, sp') (astrcmp_realizes:
@@ -70,7 +74,7 @@
 
    What does NOT carry over from the plain text:
    - `frame_apart_gnl regs 48` (link-a/form/FORM.md (internal record, sha256 13aeff774164) section 1a): on image A the
-     window is on the real stack above alloc_ceiling (the journal's `astk_ok`, YCbq.v:330-332) and g_nl is an image byte.
+     window is on the real stack above alloc_ceiling (the journal's `astk_ok`, YCbq.v:345-347) and g_nl is an image byte.
    Nothing of the plain Post is false of image A: the plain Post is the register result only, and the returning
    path's memory change (the frame) is what `akept` allows.
    Released proofs (rule 24): none of index_of (link-a/index/SUMMARY.md (internal record, sha256 58ab2c29f038): the hits

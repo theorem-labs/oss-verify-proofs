@@ -3,7 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v for fuzz_grant: the plain side is fuzz_grant's proved realization (built as its lib/Prog/AgreeGrant.v and lib/AgreeFrame.v build it, at grant_shape), the halting corollary takes srealizes, module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/AsanTop.v, with its module paths changed; 20 of its 44 lines of code are new or changed and 90 lines of the source are left out. *)
 (* Modified by Theorem Labs: the twin of lib/U/FrameProof.v frame_ubsan_holds (no licence line) for a return value of the fuzz target of 0 or -1 *)
-(* Donor: reac-repacer/fuzz_lock, proofs/reac-repacer/fuzz_lock/lib/U/FrameProof.v at 901d1549395.
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+(* Donor: reac-repacer/fuzz_lock, proofs/reac-repacer/fuzz_lock/lib/U/FrameProof.v.
    Module: OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog.FrameRetOk. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -12,10 +14,8 @@ From OSSVerify.reac_repacer.fuzz_lock Require Statements.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import FrameRet FrameRetD2 FrameRetD3 FrameRetD6.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require
   FrameRetA10 FrameRetA11 FrameRetA12 FrameRetA13 FrameRetA14 FrameRetA15 FrameRetA16 FrameRetA17 FrameRetA18 FrameRetA19.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO0f YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL01 YL0g YL0i YL0k YL0s YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator SlotTopG Contract FrameAPI FrameSlotG FrameProof Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YM05 YO0d YO0f YO09 YP09. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YH02. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YI06 YI14 YI16. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YI5b YI5c. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL01 YL0g YL0i. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL0k YL0s. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YN03 YN2b. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import ZTraceSpec. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import ZComplete ZAllocator SlotTopG. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import FrameAPI FrameSlotG FrameProof Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

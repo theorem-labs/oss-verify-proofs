@@ -1,7 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0M.v (a working branch 29b7505aa27, file sha256 9a42c176f551) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file at 3d44582d342f) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch b85bfdee67c4), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 2 numerals changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGk0M.v (a working branch, file sha256 9a42c176f551) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 4 image addresses moved by code-verified function pairs (4 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc ced0368250cb6538 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 2 numerals changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 14 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 4 comments. *)
+(* Modified by Theorem Labs, 2026-12: 16 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (task MEMNORM, full Allocate): the memnorm-kept twin of AGk0E.sec_arms_e (the SECONDARY
    arms of the frame-generic Allocate walk, n >= 64513).
    rule 24: no function proved (kind: arm twins, frame corollaries).
@@ -13,9 +18,9 @@
    Route (measurement, the internal file secondary-frames.md): each arm ends in an arm-level raw frame relative to the
    entry memory mem0 whose zones are all mn_safe (not read-only, below TASK_SIZE).  No walk is re-run and no callee
    contract is needed beyond AGk0E's:
-   - the grant arms: AGif4.sfin's sf_MEQF (AGif4.v:87-89; outside AGjm.WIN, AGif4.QRz on grow, AGif4.DXz), read in
+   - the grant arms: AGif4.sfin's sf_MEQF (AGif4.v:90-92; outside AGjm.WIN, AGif4.QRz on grow, AGif4.DXz), read in
      TAILg_em's leaf beside AGk0E's errno fact (MemnormSecLoc.memnorm_sfin_win);
-   - the refusal arm: at_RETS's MEQ over AGjn.WINPN (AGjn.v:454), in [refuseS_em] (AGk0.refuseS, AGk0.v:353-388, with
+   - the refusal arm: at_RETS's MEQ over AGjn.WINPN (AGjn.v:456), in [refuseS_em] (AGk0.refuseS, AGk0.v:359-395, with
      the keep; MemnormSecLoc.memnorm_winpn).  Unlike errno, the keep is not vacuous at PNull, so refuseS is copied.
    The leaf is fixed in the statements of TAILg, TAILgB, after_depot, grantS_ne, grantS_eq and sec_arms, so those are
    AGk0E's copied with the leaf replaced; the changed lines are marked (* memnorm *).  Every other lemma is AGk0's,
@@ -60,18 +65,20 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require AGk0E.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require MemnormT.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require MemnormSecLoc.
 Local Unset Lia Cache. Local Unset Nia Cache.
-(* copy of AGk0.v:41-45 *)
+(* copy of AGk0.v:43-47 *)
 Local Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Local Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
-(* copy of AGk0.v:47, 50-52 *)
+(* copy of AGk0.v:49, 52-53 *)
 Local Ltac zlia := first [ lia | ceil; unfold zone3, zone3cases, off_img, in_app, app_addr, in_band_rw, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kNodesBlockSize, kStoreBlockSize, kPrimResvSize, kSpaceSize, kPtrArrayResv, kMaxNumChunks in *; lia ].
 Local Ltac step HR e :=
 eapply SRr_bind; [exact e | clear HR; let W2 := fresh "W" in let c2 := fresh "c" in intros W2 c2 _ HR].
 Local Open Scope am_scope.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* AGk0E.alloc_leaf0_e with the memnorm keep after errno (the order of MemnormT.alloc_leaf_em without its model-path
    clause, as alloc_leaf0_e is ErrnoG.alloc_leaf_e's). *)
 Definition alloc_leaf0_em (B : asyms)
@@ -120,7 +127,7 @@ split; [exact HR|]. split; [exact HL|]. split; [exact HPATH | exact HO].
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* copy of AGk0E.v:101-193: AGk0's section variables and hypotheses, in AGk0's order, and the errno add-on.         *)
+(* copy of AGk0E.v:103-195: AGk0's section variables and hypotheses, in AGk0's order, and the errno add-on.         *)
 Section f.
 Variable B : asyms.
 (* The trace premise (C5): a predicate on the trace and the call's state (cgif: In tr (as_universe B)). *)
@@ -217,7 +224,7 @@ Local Abbreviation MS8_g := (AGk0.MS8_g NMAXW n Nrange HnW).
 Local Abbreviation QLEAF_em := (alloc_leaf0_em B ARX AOX lpost TFIB_OOM inst ly S W regs0 mem0 md0 n).
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The walk at a block base [mb] (copy of AGk0.v:258-309).                                                           *)
+(* The walk at a block base [mb] (copy of AGk0.v:264-315).                                                           *)
 Section g.
 Variable mb : Z.
 Local Abbreviation MSv := (@AGjm.MSv n).
@@ -271,7 +278,7 @@ Local Abbreviation RZ := (@AGjt.RZ ly idx res).
 Local Abbreviation RZF := (@AGjt.RZF ly res).
 Local Abbreviation FQ := (@AGjz.FQ ly regs0 n idx res mb).
 
-(* memnorm: AGk0.refuseS (AGk0.v:353-388) with the keep.  The refusal leaf returns PNull, where the keep is not
+(* memnorm: AGk0.refuseS (AGk0.v:359-395) with the keep.  The refusal leaf returns PNull, where the keep is not
    vacuous: it comes from at_RETS's MEQ (outside AGjn.WINPN) by MemnormSecLoc.memnorm_winpn.  AGk0.at_S_wvb and
    AGk0.segR_ are cited; their section arguments are found by unification and from the context. *)
 Theorem refuseS_em : forall (mat : list word) c',
@@ -281,7 +288,7 @@ Proof.
 intros mat c' HR. change (amreal tfibsegs (KSEC 0) W c' QLEAF_em) with (SRr tfibsegs W c' (QLEAF_em (PNull, S1))).
 eapply AGk0.at_S_wvb in HR. eapply SRr_mono; [eapply AGk0.segR_; try eassumption; exact HR|].
 intros W2 c2 _ (-> & regs' & mem' & mat2 & -> & R10 & RCS & MEQ & PRS & ((HB & VOOM) & (Vunw & Vres & Vnch & Vmtx & PRT & VISI))).
-(* AGk0.INSTv_inst (AGk0.v:207-208) *)
+(* AGk0.INSTv_inst (AGk0.v:239-240) *)
 assert (EI : bv_unsigned (getr regs0 11) = inst).
 { pose proof (AGif0n.if_inst _ _ _ _ _ _ _ _ _ _ _ _ IF inst ly S W mem0 md0 HARX) as (I1 & I2 & _).
   rewrite Hi11. unfold YG0d.w64. apply unsigned_lit_small. lia. }
@@ -322,7 +329,7 @@ Unshelve. all: try exact dpost; try exact S; try exact mem0; try exact md0; try 
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The grant arms, at the granted base [mb] (copy of AGk0.v:500-539).                                                *)
+(* The grant arms, at the granted base [mb] (copy of AGk0.v:502-541).                                                *)
 Section h.
 Hypothesis Hmap : mb mod 4096 = 0 /\ AGjm.mzone mb MSv.
 Hypothesis Hmap_apart :
@@ -334,7 +341,7 @@ Variables (W3 : world tfibsegs) (mat : list word) (ms : machine_state) (E' : env
 Let mdN : Model := with_vm_backing (m_vm_lazy md0) mat md0.
 Let md2 : Model := mmap_model (w64 mb) (w64 MSv) mdN.
 Let ccont : config := mkCfg (mkst (regupd (ms_regs ms) 10%bv (w64 mb)) (v_addi (Z_to_bv 64 (ss_pc S_N)) 4) (zfill (w64 mb) (w64 MSv) (ms_mem ms)) (seg_rom tfibsegs)) md2.
-Hypothesis GOK : grant_ok_na_pin mdN (w64 mb) MSv = true.
+Hypothesis GOK : grant_ok_na_pin (Z_to_bv 64 0) mdN (w64 mb) MSv = true.
 Hypothesis LE3 : wle W W3.
 Hypothesis SUB3 : hsub (w_H W3) (w_H W).
 Hypothesis MON3 : forall x : word, w_H W x = false -> w_H W3 x = false.
@@ -397,7 +404,7 @@ Local Abbreviation finOG0 := (AGk0.finOG0 B U mt ARX AOX rpre nmax lmax lpost dp
 Local Abbreviation NODEV_ := (@AGk0.nodeV_ fx rc dpost NMAXW inst ly S W regs0 mem0 md0 n tr idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 LY IMG Hsp Htrlen Hso Hbp Hinst Nrange Hidx Hres Hidx_def Hres_def regsU SEED mb Hmap Hmap_apart (sptr * astate)).
 
 (* The model's tail after the depot answer, and the leaf through ifs_post_grant and aes_post_grant. *)
-(* copy of AGk0E.v:327-403, the leaf QLEAF_em (memnorm) *)
+(* copy of AGk0E.v:329-405, the leaf QLEAF_em (memnorm) *)
 Lemma TAILg_em : N8D / 8 < 18446744073709551615 -> forall (grow : bool) (Wz : world tfibsegs) (mdz : Model) (RX : (word -> option byte) -> Prop) (Xd : Z -> Prop) z c4 s4,
 (grow = true <-> idx = res) -> rstable RX -> pstable WIN1T RX -> (grow = true -> forall m, RX m -> ZQ Wz m) ->
 (forall a, WIN a -> Xd a) -> (forall a, Xd a -> WIN a \/ (grow = true /\ QR a) \/ DX a) ->
@@ -479,7 +486,7 @@ pose proof Hcf as [C0|C1].
     eapply SRr_mono; [exact (finOG Wz mdz Xd RX grow z Hgrow HXsub HRXQ H8 _ _ HR)|].
     intros W' c' _ HP. exact (LEAF W' c' HP).
 Qed.
-(* copy of AGk0E.v:404-415, the leaf QLEAF_em (memnorm) *)
+(* copy of AGk0E.v:406-417, the leaf QLEAF_em (memnorm) *)
 Lemma TAILgB_em : 18446744073709551615 <= N8D / 8 -> forall (Wz : world tfibsegs) (c4 : config) (s4 : astate),
 amreal tfibsegs (((z' <- askz (KShadowRemap (ck_user (mkChunk (PSec (length (st_secs S1)) kPage) n CAllocated))
 (8 * (ck_n (mkChunk (PSec (length (st_secs S1)) kPage) n CAllocated) / 8))) ;;
@@ -491,7 +498,7 @@ intros Hbig. exfalso. pose proof Nrange as NRs. clear - Hbig NRs. unfold AGjm.N8
 rewrite Z.div_mul in Hbig by (clear; lia).
 pose proof (Z.div_lt_upper_bound n 8 (2 ^ 27) ltac:(clear; lia) ltac:(clear - NRs; lia)) as HH. clear NRs. lia.
 Qed.
-(* copy of AGk0E.v:416-451, the leaf QLEAF_em (memnorm) *)
+(* copy of AGk0E.v:418-453, the leaf QLEAF_em (memnorm) *)
 Lemma after_depot_em : forall (grow : bool) (Wz : world tfibsegs) (mdz : Model) (RX : (word -> option byte) -> Prop) (Xd : Z -> Prop) z c4 s3,
 (grow = true <-> idx = res) -> rstable RX -> pstable WIN1T RX -> (grow = true -> forall m, RX m -> ZQ Wz m) ->
 (forall a, WIN a -> Xd a) -> (forall a, Xd a -> WIN a \/ (grow = true /\ QR a) \/ DX a) ->
@@ -528,7 +535,7 @@ eapply amreal_pure; [reflexivity|]. eapply amreal_pure; [reflexivity|].
 apply TAIL.
 Qed.
 
-(* copy of AGk0E.v:453-504, the leaf QLEAF_em (memnorm) *)
+(* copy of AGk0E.v:455-506, the leaf QLEAF_em (memnorm) *)
 (* The arm where the pointer array still has a reserved slot. *)
 Theorem grantS_ne_em : idx <> res -> amreal tfibsegs (KSEC 1) W3 ccont QLEAF_em.
 Proof.
@@ -581,7 +588,7 @@ apply (after_depot_em false W3 md2 (fun _ => True) (fun a => WIN a \/ DX a) z c4
 unfold AGk0.S1; cbn; reflexivity.
 Qed.
 
-(* copy of AGk0E.v:506-591, the leaf QLEAF_em (memnorm) *)
+(* copy of AGk0E.v:508-593, the leaf QLEAF_em (memnorm) *)
 (* The arm where the pointer array is full: the kernel also commits its next page (AGjt.nodeV). *)
 Theorem grantS_eq_em : idx = res -> amreal tfibsegs (KSEC 1) W3 ccont QLEAF_em.
 Proof.
@@ -612,7 +619,8 @@ pose proof VM2 as (VMa & VMr & VMl & VMb & VMi).
 apply (NODEV_ W3 md2 sV KV QLEAF_em (fun _ => True) c4 EQ HN HAI).
 - clear; intros m m' _ _; exact I.
 - rewrite EcM. exact MWV.
-- rewrite EcM. unfold mdV. rewrite m_vmmaps_wvb, VMr. unfold mdN. rewrite m_vmmaps_wvb. exact LR.
+- rewrite EcM. unfold mdV. rewrite m_vmmaps_wvb, VMr. unfold mdN. rewrite m_vmmaps_wvb.
+  destruct LR as (rx & Hrx & _ & _ & RQ & _). exists rx. split; [exact Hrx | exact RQ].
 - exact LSEG.
 - rewrite EcM. unfold mdV. rewrite m_vmmaps_wvb, VMa. right. unfold mdN. rewrite m_vmmaps_wvb. exact LQ.
 - rewrite EcM. unfold mdV. rewrite eager_used_wvb, m_vmmaps_wvb, VMl. unfold mdN in EG2 |- *. rewrite m_vmmaps_wvb. rewrite eager_used_wvb in EG2.
@@ -670,7 +678,7 @@ Qed.
 End h.
 End g.
 
-(* copy of AGk0E.v:595-644, the leaf alloc_leaf0_em (memnorm) *)
+(* copy of AGk0E.v:597-646, the leaf alloc_leaf0_em (memnorm) *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* The secondary arms from Allocate's entry: the prefix to the mmap ecall at mb := 0, the node, and the arms at the
    granted base.  The leaf is alloc_leaf0_em over regs0; AGioM adds the model path. *)
@@ -701,7 +709,7 @@ assert (EA : a = w64 A) by (unfold w64, A; symmetry; apply Z_to_bv_bv_unsigned).
 rewrite EA in GOK, AI2, MW2, IO2, EG2, VM2. rewrite EA.
 pose proof (AGjm.size_facts n Nrange) as (Z1 & Z2 & Z3 & Z4 & Z5 & Z6 & Z7 & Z8 & Z9 & Z10 & _).
 pose proof MSBW_g as MSBW.
-pose proof (AFia.grant_parts _ (w64 A) _ GOK) as (GP1 & _).
+pose proof (AGk0.grant_parts_sec _ (w64 A) _ (proj1 MSBW) Z9 GOK) as (GP1 & _).
 destruct (IFA inst ly S W mem0 md0 mat1 (AGjm.MSv n) (w64 A) HARX MSBW Z9 GOK) as (GH & GA & _).
 assert (UA : bv_unsigned (w64 A) = A) by (rewrite <- EA; reflexivity). rewrite UA in GP1, GH, GA.
 assert (HmapA : A mod 4096 = 0 /\ AGjm.mzone A (AGjm.MSv n)) by (split; [exact GP1 | exact GH]).

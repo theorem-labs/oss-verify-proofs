@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F, for verbs_receive on the
+(* Modified by Theorem Labs, 2026-10: the closing pattern of a Theorem Labs lane's working note, not in this delivery, section F, for verbs_receive on the
    ASan+UBSan build of plugin-hostd/fuzz_command (image B, entry 0x8ce4c): lib/B/Prog/verbs_receive_top.v's
    tverbs_receive with the per-binary record hypotheses it names discharged at the pinned image -- lib/B/Prog/CmdImg.v's
    instance PB_cmd, whose segments are tfibsegs (lib/B/YB1v.v), and the sink head YE2k.tfib_sink_head -- as A's
@@ -13,6 +13,7 @@
      cmd_astack_free_law and FFL is cmd_frame_flag_law (CmdRecRest.v).
    What remains is the statement's own hypotheses (the 32 callees' contracts and the runtime entries, at every FP
    state), the allocator record HB, and the laws of the meter (MTL, MTFL). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -25,8 +26,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString RtNumber RtAlloc04 RtShadow.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.Rt.RtString B.Rt.RtNumber B.Rt.RtAlloc04 A.Rt.RtShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
@@ -100,7 +101,7 @@ Hypothesis ASTRDUP : forall fx0 : YK11.FPState,
 Hypothesis ASTRNDUP : forall fx0 : YK11.FPState,
   RtAlloc04.astrndup04_rule (fx := fx0) SEGS B MT (SIGMA CS___interceptor_trampoline_strndup) PC_STRNDUP_RA0.
 Hypothesis AFREE : forall fx0 : YK11.FPState, afree04_rule (fx := fx0) SEGS B MT.
-(* the allocator record and the laws of the meter (a Theorem Labs lane's RULING-STMT.md §1) *)
+(* the allocator record and the laws of the meter (a Theorem Labs lane's working note, not in this delivery, §1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Hypothesis MTFL : YC5d.ameter_fs_laws MT.

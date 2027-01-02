@@ -17,7 +17,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Spec Require Import StrFun LockSpec LockSpecExp.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Spec Require Import StrFun LockSpec. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Spec Require Import LockSpecExp.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require Import bcmp_c number_c field.
 Import ListNotations.
 Open Scope Z_scope.

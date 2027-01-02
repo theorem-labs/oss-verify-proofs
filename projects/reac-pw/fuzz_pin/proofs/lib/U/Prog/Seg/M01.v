@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm and 3 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 (* Segment S_M01 of reac-pw/fuzz_pin LLVMFuzzerTestOneInput (UBSan): K12d50 -> K12e24, the middle segment
    [0x12d50, 0x12e24) run as pin_mid_contract's evt on the normalized memory (U/Prog/LLVMFuzzerTestOneInput_c.v), the
    frame rebuilt with b1_fr_hb. Shape of libreac/fuzz_ctrl's released U/Prog/Seg/F02.v (its len <> 0 branch: a
@@ -7,12 +9,19 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Contract Img0 FrameAPI MemNorm KindBGlue.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k
+  YO0o YO09.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL01 YL00.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YI06.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U.Reusable Require Import YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.U Require Import KindBGlue.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.

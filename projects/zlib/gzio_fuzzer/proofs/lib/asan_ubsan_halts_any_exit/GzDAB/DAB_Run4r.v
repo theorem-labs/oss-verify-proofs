@@ -1,0 +1,235 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_slow_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_defl_iface Z_slow_model Z_defl_path Zg_defl_path.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_defl_model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel
+  FlushBlockModel DeflateSafe DeflateOverlay RefDeflFast6 RefDeflSlow6 RefDeflSafeS.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit D_libiface D_clx L_libA I_lift X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit Z_dimgA ZA_env Z_trees_iface Z_defl_iface Z_bkit Zg_defl_ifaceA Z_defl_kitA Zg_defl_kitA
+  Zg_defl_armsA Zg_defl_pendA Zg_defl_blocksA Zg_defl_iface2A Zg_defl_blocks2A Zg_slowA_ledger Zg_fast_fe Zg_deflA Zg_defl2A.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Z_defl_path Zg_defl_path.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzDAA Require Import DAA_Model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzDAB Require Import DAB_HfFe DAB_RlFe DAB_Iface DAB_TrAlign DAB_Bstate DAB_BdAlign DAB_BdStored DAB_BdArm
+  DAB_Disp DAB_HrCut DAB_Run4 DAB_WKit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Fcsr0.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+Local Notation blk_cond := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B.Z_defl_path.blk_cond.
+Local Notation ole := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B.Z_defl_path.ole.
+
+(** The image-free lemmas of GzDAB/DAB_Run4, word for word *)
+Lemma rcf_stored : forall X flush, ds_level X = 0 -> run_compress_func X flush = deflate_stored X flush.
+Proof. intros X flush E. unfold run_compress_func. rewrite E. reflexivity. Qed.
+
+Lemma rcf_huff : forall X flush, ds_level X <> 0 -> ds_strategy X = Z_HUFFMAN_ONLY -> run_compress_func X flush = deflate_huff X flush.
+Proof.
+  intros X flush E S. unfold run_compress_func. replace (ds_level X =? 0) with false by (symmetry; apply Z.eqb_neq; exact E).
+  rewrite S. reflexivity.
+Qed.
+
+Lemma rcf_rle : forall X flush, ds_level X <> 0 -> ds_strategy X = Z_RLE -> run_compress_func X flush = deflate_rle X flush.
+Proof.
+  intros X flush E S. unfold run_compress_func. replace (ds_level X =? 0) with false by (symmetry; apply Z.eqb_neq; exact E).
+  rewrite S. reflexivity.
+Qed.
+
+Lemma rcf_fast : forall X flush, 1 <= ds_level X <= 3 -> ds_strategy X <> Z_HUFFMAN_ONLY -> ds_strategy X <> Z_RLE ->
+  run_compress_func X flush = deflate_fast X flush.
+Proof.
+  intros X flush E S2 S3. unfold run_compress_func. replace (ds_level X =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
+  replace (ds_strategy X =? Z_HUFFMAN_ONLY) with false by (symmetry; apply Z.eqb_neq; exact S2).
+  replace (ds_strategy X =? Z_RLE) with false by (symmetry; apply Z.eqb_neq; exact S3).
+  replace (ds_level X <=? 3) with true by (symmetry; apply Z.leb_le; lia). reflexivity.
+Qed.
+
+Lemma rcf_slow : forall X flush, 4 <= ds_level X -> ds_strategy X <> Z_HUFFMAN_ONLY -> ds_strategy X <> Z_RLE ->
+  run_compress_func X flush = deflate_slow X flush.
+Proof.
+  intros X flush E S2 S3. unfold run_compress_func. replace (ds_level X =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
+  replace (ds_strategy X =? Z_HUFFMAN_ONLY) with false by (symmetry; apply Z.eqb_neq; exact S2).
+  replace (ds_strategy X =? Z_RLE) with false by (symmetry; apply Z.eqb_neq; exact S3).
+  replace (ds_level X <=? 3) with false by (symmetry; apply Z.leb_gt; lia). reflexivity.
+Qed.
+
+Lemma strm_clear_hash : forall s, ds_strm (clear_hash s) = ds_strm s.
+Proof. intros s. reflexivity. Qed.
+Lemma strm_bd_reset : forall s, ds_strm (set_insert (set_block_start (set_strstart s 0) 0) 0) = ds_strm s.
+Proof. intros s. reflexivity. Qed.
+
+Lemma bdone_strm : forall X flush, ds_strm (bdone_st X flush) = ds_strm X.
+Proof.
+  intros X flush. unfold bdone_st.
+  destruct (flush =? Z_PARTIAL_FLUSH); [apply ta_strmB|].
+  destruct (negb (flush =? Z_BLOCK)); [| reflexivity].
+  cbv zeta. destruct (flush =? Z_FULL_FLUSH); [| apply tsb_strm0B].
+  destruct (ds_lookahead (clear_hash (tr_stored_block X None 0 0)) =? 0).
+  - rewrite strm_bd_reset, strm_clear_hash. apply tsb_strm0B.
+  - rewrite strm_clear_hash. apply tsb_strm0B.
+Qed.
+
+Lemma W_GS : forall X Y, GS Y = GS X -> ds_strm Y = ds_strm X -> za_W Y = za_W X.
+Proof. intros X Y E S. unfold GS in E. injection E as E1 E2 E3. apply za_W_same; [exact E2| exact E1| rewrite S; reflexivity| exact E3]. Qed.
+
+Lemma W_tr_align : forall s, za_W (tr_align s) = za_W s.
+Proof.
+  intros s. apply W_GS; [| apply ta_strmB].
+  unfold tr_align, send_code. rewrite (k_bi_flush _ _ _ keeps_GS eq_refl), !(k_send_bits _ _ _ keeps_GS eq_refl). reflexivity.
+Qed.
+
+Lemma W_tsb : forall s buf len last, za_W (tr_stored_block s buf len last) = za_W s.
+Proof.
+  intros s buf len last. apply W_GS; [exact (k_tr_stored_block GS true false keeps_GS eq_refl s buf len last)|].
+  exact (k_tr_stored_block ds_strm true true keeps_strm eq_refl s buf len last).
+Qed.
+
+Lemma W_clear_hash : forall s, za_W (clear_hash s) = za_W s.
+Proof. intros s. apply za_W_same; reflexivity. Qed.
+Lemma W_bd_reset : forall s, za_W (set_insert (set_block_start (set_strstart s 0) 0) 0) = za_W s.
+Proof. intros s. apply za_W_same; reflexivity. Qed.
+
+Lemma W_bdone : forall X flush, za_W (bdone_st X flush) = za_W X.
+Proof.
+  intros X flush. unfold bdone_st.
+  destruct (flush =? Z_PARTIAL_FLUSH); [apply W_tr_align|].
+  destruct (negb (flush =? Z_BLOCK)); [| reflexivity].
+  cbv zeta. destruct (flush =? Z_FULL_FLUSH); [| apply W_tsb].
+  destruct (ds_lookahead (clear_hash (tr_stored_block X None 0 0)) =? 0).
+  - rewrite W_bd_reset, W_clear_hash. apply W_tsb.
+  - rewrite W_clear_hash. apply W_tsb.
+Qed.
+
+Lemma sf_huff : forall X flush, ds_level X <> 0 -> ds_strategy X = Z_HUFFMAN_ONLY -> strat_forced X flush = huff_forced X flush.
+Proof.
+  intros X flush E S. unfold strat_forced. replace (ds_level X =? 0) with false by (symmetry; apply Z.eqb_neq; exact E).
+  rewrite S. reflexivity.
+Qed.
+
+Lemma sf_rle : forall X flush, ds_level X <> 0 -> ds_strategy X = Z_RLE -> strat_forced X flush = rle_forced X flush.
+Proof.
+  intros X flush E S. unfold strat_forced. replace (ds_level X =? 0) with false by (symmetry; apply Z.eqb_neq; exact E).
+  rewrite S. reflexivity.
+Qed.
+
+Local Ltac wexit4 :=
+  rewrite ?W_set_last_flush, ?W_set_status, ?W_set_wrap, ?W_blk2G, ?W_flush_pending, ?W_bdone, ?W_err_return,
+    ?W_set_last_flush, ?W_set_status, ?W_flush_pending; lia.
+
+Section ASMG4.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Hypothesis HFP : flush_pending_cpsA RT.
+Hypothesis HSTO : deflate_stored_cpsA RT.
+Hypothesis HFAST : deflate_fast_cpsG RT.
+Hypothesis HSLOW : deflate_slow_cpsG RT.
+Hypothesis HHUFF : deflate_huff_cpsA RT.
+Hypothesis HRLE : deflate_rle_cpsA RT.
+Hypothesis HTA : tr_align_stmtA RT.
+Hypothesis HTSB : tr_stored_block_cpsAg RT.
+Hypothesis MSET : memset_icontract RT e_asan_memset.
+Variables (Σ0 : rts RT) (PMc : Model -> Prop) (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (me : mem).
+Hypothesis FDO : fdfs_only PMc.
+Hypothesis MST : mat_stable PMc.
+Hypothesis CTX : defl_ctxG RT Σ0 L flush inp rest0 lo r me.
+Variable B : Z.
+Hypothesis CRB : B <= rt_credit RT Σ0.
+Variables (BW FO : Z).
+Hypothesis CB : BW + 49149 * FO <= 16383 * B.
+Hypothesis FO0 : 0 <= FO.
+Variable POST : config -> Prop.
+Local Notation CK' := (CK RT PMc POST).
+
+
+Local Notation cut_fp3G' := (cut_fp3G RT AF HFP Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B CRB POST).
+Local Notation cut_stoG' := (cut_stoG RT AF HSTO Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B CRB POST).
+Local Notation cut_fastG' := (cut_fastG RT AF HFAST Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B CRB POST).
+Local Notation cut_slowG' := (cut_slowG RT AF HSLOW Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B CRB POST).
+Local Notation cut_huffG' := (cut_huffG RT AF HHUFF Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B CRB POST).
+Local Notation cut_rleG' := (cut_rleG RT AF HRLE Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B CRB POST).
+
+Variables (R : deflate_state * Z) (finp : deflate_state -> Prop).
+Hypothesis EXIT : forall Σ c X rc, c <= B -> 16383 * c + 3 * za_W X <= BW + 49149 * FO -> R = (X, rc) ->
+  DKE RT Σ0 L rest0 lo r me Σ c (CK' Σ) (wz rc) X.
+Hypothesis ROOMR : (length (cs_out_rev (ds_strm (fst R))) <= length rest0)%nat.
+Hypothesis FINH : forall Σ c X, c <= B -> 16383 * c + 3 * za_W X <= BW + 49149 * FO -> finp X -> DKF RT Σ0 L flush rest0 lo r me Σ c (CK' Σ) X.
+
+Lemma room_of_ole4 : forall X, ole R X -> Box (length (cs_out_rev (ds_strm X)) <= length rest0)%nat.
+Proof. intros X OL. exact (room_of_ole' R rest0 X ROOMR OL). Qed.
+
+Lemma asmg4_run : forall Σ c X, c <= B -> 16383 * c + 3 * za_W X <= BW -> fc_blocks X flush <= FO -> WN X -> ds_sym_end X = 49149 ->
+  blocks_pathgA4 inp flush R finp X -> blk_cond X flush = true ->
+  forall y10, DKG RT Σ0 L flush rest0 lo r me 0xa05a8 Σ c (CK' Σ) y10 (wz (dl_S L + 32)) (wz (gsh (dl_S L + 32))) X.
+Proof.
+  intros Σ c X HC0 HW FC WNX SYE (OL & RAI & RLA & RST & PT & _) HCN y10.
+  destruct (PT HCN) as (LV & SG & TIE & WS & HS & LBS & RAO & SE & SAFEH & SAFER & SAFEF & SAFES & OL1 & RAO2 & ENM0 & ENM1 & EFS0 & EFS1 & KF & KBD
+                        & BWR & BHU & BRL & BFA & BSL).
+  rewrite (fcbl_true X flush HCN) in FC.
+  assert (LADDER : forall Σ' c', c' <= B -> 16383 * c' + 3 * za_W (fst (run_compress_func X flush)) <= BW + 49149 * FO ->
+    DKSRG RT Σ0 L flush rest0 lo r me Σ' c' (CK' Σ') (fst (run_compress_func X flush)) (snd (run_compress_func X flush))).
+  { intros Σ' c' HC' HW'.
+    assert (BDA : snd (run_compress_func X flush) = block_done ->
+              (flush = 5 -> DKFP3G RT Σ0 L flush rest0 lo r me Σ' c' (CK' Σ') (fst (run_compress_func X flush)))
+              /\ (flush = 1 -> DKTAG RT Σ0 L flush rest0 lo r me Σ' c' (CK' Σ') (fst (run_compress_func X flush)))
+              /\ (flush <> 1 -> flush <> 5 -> DKTSBG RT Σ0 L flush rest0 lo r me Σ' c' (CK' Σ') (fst (run_compress_func X flush)))).
+    { intros Hb. destruct (KBD Hb) as (BOK & FP & LB2 & OLF & RAOF & E0 & E1).
+      apply (defl_bdarmG RT AF HTA HTSB MSET Σ0 PMc L flush inp rest0 lo r me FDO MST CTX B POST Σ' c' _ BOK HC').
+      intros Σ''. apply (cut_fp3G' Σ'' c' _ FP LB2 ltac:(rewrite bdone_strm; exact RAO2) (unbox _ (room_of_ole4 _ OLF)) HC').
+      intros Σ3. apply (defl_bdretG RT AF Σ0 L flush inp rest0 lo r me CTX Σ3 c' (CK' Σ3) _ RAOF).
+      - intros A0. apply (EXIT _ _ _ _ HC'); [wexit4| exact (E0 A0)].
+      - intros AN. apply (FINH Σ3 c' _ HC'); [wexit4| exact (E1 AN)]. }
+    apply (defl_run2G4 RT AF Σ0 L flush inp rest0 lo r me CTX Σ' c' (CK' Σ') _ _ RAO2).
+    - intros Hb A0. apply (EXIT _ _ _ _ HC'); [wexit4|].
+      destruct Hb as [Hb|Hb]; rewrite Hb; unfold blk2G; cbn [block_state_eqb orb]; [exact (ENM0 Hb A0)| exact (EFS0 Hb A0)].
+    - intros Hb AN. apply (EXIT _ _ _ _ HC'); [wexit4|].
+      destruct Hb as [Hb|Hb]; rewrite Hb; unfold blk2G; cbn [block_state_eqb orb]; [exact (ENM1 Hb AN)| exact (EFS1 Hb AN)].
+    - intros Hb. rewrite Hb. unfold blk2G. cbn [block_state_eqb orb]. apply (FINH Σ' c' _ HC'); [wexit4| exact (KF Hb)].
+    - intros Hb F5. exact (proj1 (BDA Hb) F5).
+    - intros Hb F1. exact (proj1 (proj2 (BDA Hb)) F1).
+    - intros Hb N1 N5. exact (proj2 (proj2 (BDA Hb)) N1 N5). }
+  apply (defl_run1G4 RT AF Σ0 L flush inp rest0 lo r me CTX Σ c (CK' Σ) X y10 LV SG).
+  - intros L0. destruct (SE L0) as [SEN PBS].
+    rewrite (rcf_stored X flush L0) in LADDER, OL1.
+    apply (cut_stoG' Σ c X TIE SEN WS LBS PBS (proj2 RAI) RAO (unbox _ (room_of_ole4 _ OL1)) HC0).
+    intros Σ'. apply (LADDER Σ' c HC0). pose proof (W_stored X flush (proj1 RAI)). lia.
+  - intros L1 S2. specialize (SAFEH L1 S2). destruct (BHU L1 S2) as [HFE HBS]. destruct (BWR L1) as [W0 _].
+    rewrite (rcf_huff X flush ltac:(lia) S2) in LADDER, OL1.
+    rewrite (sf_huff X flush ltac:(lia) S2) in FC.
+    assert (PRE : c + ZA_HUFF_COSTG X flush <= B) by exact (pre_fits B BW FO c X _ HW FC CB).
+    apply (cut_huffG' Σ c X TIE SAFEH HFE HBS W0 WS HS LBS SYE (proj1 WNX) (proj2 WNX) RAI RAO (unbox _ (room_of_ole4 _ OL1)) PRE).
+    intros Σ'. apply (LADDER Σ' _); [| exact (post_fits BW FO c X _ _ _ HW FC)].
+    pose proof (Z.le_min_r (za_wpost X (fst (deflate_huff X flush)) (huff_forced X flush)) (ZA_HUFF_COSTG X flush)). lia.
+  - intros L1 S3. specialize (SAFER L1 S3). destruct (BRL L1 S3) as [RFE RBS]. destruct (BWR L1) as [W0 _].
+    rewrite (rcf_rle X flush ltac:(lia) S3) in LADDER, OL1.
+    rewrite (sf_rle X flush ltac:(lia) S3) in FC.
+    assert (PRE : c + ZA_RLE_COSTG X flush <= B) by exact (pre_fits B BW FO c X _ HW FC CB).
+    apply (cut_rleG' Σ c X TIE SAFER RFE RBS W0 WS HS LBS SYE (proj1 WNX) (proj2 WNX) RAI RAO (unbox _ (room_of_ole4 _ OL1)) PRE).
+    intros Σ'. apply (LADDER Σ' _); [| exact (post_fits BW FO c X _ _ _ HW FC)].
+    pose proof (Z.le_min_r (za_wpost X (fst (deflate_rle X flush)) (rle_forced X flush)) (ZA_RLE_COSTG X flush)). lia.
+  - intros L13 N2 N3. specialize (SAFEF L13 N2 N3). destruct (BFA L13 N2 N3) as [FBS FFE]. destruct (BWR ltac:(lia)) as [W0 WR].
+    rewrite (rcf_fast X flush L13 N2 N3) in LADDER, OL1.
+    rewrite (sf_fast X flush L13 N2 N3) in FC.
+    assert (PRE : c + ZA_FAST_COSTG X flush <= B) by exact (pre_fits B BW FO c X _ HW FC CB).
+    apply (cut_fastG' Σ c X TIE SAFEF FBS FFE W0 WS HS LBS SYE (proj1 WNX) (proj2 WNX) RAI RAO (unbox _ (room_of_ole4 _ OL1)) PRE WR).
+    intros Σ'. apply (LADDER Σ' _); [| exact (post_fits BW FO c X _ _ _ HW FC)].
+    pose proof (Z.le_min_r (za_wpost X (fst (deflate_fast X flush)) (fast_forced X flush)) (ZA_FAST_COSTG X flush)). lia.
+  - intros L4 N2 N3. specialize (SAFES L4 N2 N3). destruct (BSL L4 N2 N3) as [SBS SFE]. destruct (BWR ltac:(lia)) as [W0 WR].
+    rewrite (rcf_slow X flush L4 N2 N3) in LADDER, OL1.
+    rewrite (sf_slow X flush L4 N2 N3) in FC.
+    assert (PRE : c + ZA_SLOW_COSTG X flush <= B) by exact (pre_fits B BW FO c X _ HW FC CB).
+    apply (cut_slowG' Σ c X TIE SAFES SBS SFE W0 WS HS LBS SYE (proj1 WNX) (proj2 WNX) RAI RAO (unbox _ (room_of_ole4 _ OL1)) PRE WR).
+    intros Σ'. apply (LADDER Σ' _); [| exact (post_fits BW FO c X _ _ _ HW FC)].
+    pose proof (Z.le_min_r (za_wpost X (fst (deflate_slow X flush)) (slow_forced X flush)) (ZA_SLOW_COSTG X flush)). lia.
+Qed.
+End ASMG4.

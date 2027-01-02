@@ -1,4 +1,4 @@
-(* Ported by a Theorem Labs lane from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/A/BzBridge.v, unchanged. *)
+(* Ported by a Theorem Labs lane from a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/BzBridge.v, unchanged. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step.
@@ -13,12 +13,12 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzE := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Exec.
-Module BzM := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Mem.
+Module BzE := OSSVerify.Common.A.Bz.Lib.Exec.
+Module BzM := OSSVerify.Common.A.Bz.Lib.Mem.
 Module BzI := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.ImageA.
-Module BzS := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.Shadow.
-Module BzCl := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Cells.
-Module BzSt := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Step.
+Module BzS := OSSVerify.Common.A.Bz.A.Shadow.
+Module BzCl := OSSVerify.Common.A.Bz.Lib.Cells.
+Module BzSt := OSSVerify.Common.A.Bz.Lib.Step.
 
 Lemma asegs_rsegs : BzI.asegs = rsegs.
 Proof. reflexivity. Qed.

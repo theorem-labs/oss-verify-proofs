@@ -6,8 +6,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/AFj2.v, with its module paths and module names changed; 633 of its 765 lines of code are new or changed and 280 lines of the source are left out. *)
 (* Malloc PRIMARY hit-g walk under ARU, any UP: threads lib/A/AFik.v (malloc_hitg) over AFj2.v (D1w, tail_inner, hitg_inner), AFix.v (D1W_ok, LEAF_ok), AFj1.v (AR_transport, AR_final, LEAF_final), AFj0.v (SEED_ok), AFiy.v (junk_values, KPRES, SKPRES, PB250, shadow250), AFhy.v (SS0, REG0), AFis.v (zone facts), with lib/A/FSupoison.v, FSupoisonU.v, FSupoisonAllocR.v and FSupoisonAllocMp1.v. *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
-(* The trace premises follow S0 946ad86dc9f: Htr is areq_ok S (KDepot tr) in section e (as AFix / AFj2) and tr_admit (as_universe B) S tr in malloc_hitgU (as AFik); hitg_innerU gets the trace length (tr_admit_len). *)
-(* Modified by Theorem Labs, 2026-10: image-B port (fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d) of lib/A/FSupoisonAllocMp2.v at 5cc58921ee2: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), the kit is lib/B/FSupoisonAllocR / Rf / Rt, every statement is over B's tfibsegs (lib/B/YB1v.v); the entry, return and depot-call pcs are named (PC_WRAP_MALLOC, PC_MALLOC_RA0, RA_DEPOT_PUT). *)
+(* The trace premises follow S0: Htr is areq_ok S (KDepot tr) in section e (as AFix / AFj2) and tr_admit (as_universe B) S tr in malloc_hitgU (as AFik); hitg_innerU gets the trace length (tr_admit_len). *)
+(* Modified by Theorem Labs, 2026-10: image-B port (fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d) of lib/A/FSupoisonAllocMp2.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), the kit is lib/B/FSupoisonAllocR / Rf / Rt, every statement is over B's tfibsegs (lib/B/YB1v.v); the entry, return and depot-call pcs are named (PC_WRAP_MALLOC, PC_MALLOC_RA0, RA_DEPOT_PUT). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -35,7 +39,7 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 (* Constants kept from the A template are image-independent; each is verbatim in a B donor: the thread-object words
-   T + 2784 .. 2816 (lib/B/YFj2.v:224), the frame offsets 2272 (YFj2.v:335), 142 / 264 (YFix.v:433, 429), the shadow
+   T + 2784 .. 2816 (lib/B/YFj2.v:224), the frame offsets 2272 (YFj2.v:335), 142 / 264 (YFix.v:455, 451), the shadow
    bytes 250 / 255 (YFj2.v:138, 118), the class bounds 448 .. 64512 (YFik.v:66-67, 39); 0xf7 is FSupoison's
    user-poison byte (lib/A/FSupoison.v:33). *)
 (* B's addresses by name, each evaluated to its literal so that the terms are the YF donors' own: the code table
@@ -55,6 +59,8 @@ Section a. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
 Ltac zlia := first [ lia | ceil; unfold zone3, zone3cases, in_app, app_addr, in_band_rw, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, ASAN_CEIL in *; lia ].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* Where each region of the hit-g seed (YFhy.v REG0) sits: an absolute literal below the shadow, or one of nine
    symbolic bases (sp, T, C, P, PV, K, SK, SSLOT, U) with these offsets. *)
 Definition reg_lowb (r : YP09.region) : bool :=
@@ -453,8 +459,8 @@ Local Abbreviation SF_chunks := (@YFix.SF_chunks _ W ly regs0 (FSP.unpoison UP m
 Local Abbreviation casek_sizes := (@YFis.casek_sizes n kz Hkz Nrange).
 Local Abbreviation aview_agree := (@YFix.aview_agree W).
 
-(* The leaf of the hit-g walk in ARU form. Port-from: lib/B/YFix.v:490 LEAF_ok; the AR of the new state is the
-   donor's AR_transport (through YFj1.v:1132 AR_final) at the unpoisoned readings of mem0 and mem'; the frame,
+(* The leaf of the hit-g walk in ARU form. Port-from: lib/B/YFix.v:516 LEAF_ok; the AR of the new state is the
+   donor's AR_transport (through YFj1.v:1140 AR_final) at the unpoisoned readings of mem0 and mem'; the frame,
    the registers and the stack presence are the donor's, on the real memory; upoison_ok / upoisoned are
    re-established: malloc keeps every live block, and it writes only the new chunk, which is outside them. *)
 Lemma LEAF_okU : forall odd z W' c', at_RET odd z W' c' -> (odd = true <-> n mod 8 <> 0) -> MPF z ->
@@ -571,7 +577,7 @@ apply (AllocR.acall_postU_intro B ASTACK ly S UP W regs0 mem0 md0 _ ly _ W regs'
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* 6. The depot call. Port-from: lib/B/YFix.v:396 D1W_ok and YFj2.v:332 D1w; only the two AR-consuming inputs of     *)
+(* 6. The depot call. Port-from: lib/B/YFix.v:418 D1W_ok and YFj2.v:332 D1w; only the two AR-consuming inputs of     *)
 (*    tfib_depot_spec (the constant cells and the depot's own cells) are re-derived: AR gives them at the unpoisoned  *)
 (*    reading, and they move to the real memory because the constant cells and the depot zone are off UP.            *)
 (* ---------------------------------------------------------------------------------------------------------------- *)

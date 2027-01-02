@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: a leftover Show command is removed from a proof. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -10,9 +12,9 @@ From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Lib Require Import Tac Arr
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Spec Require Import Prelim SjModel.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.Sj Require Import SjTape SjTapeList SjTapeTile SjPjSer.
 From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.P Require Import Str_tac Sj_h_arith Sj_stage1_kit Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib.A Require Import Layout Shadow RT_iface RT_iface2 RT_iface3 D_defs D_kit D_clx D_rlkit D_libiface I_lkit Sj_rtf Sj_akit Sj_acps Sj_hkit
-     Sj_num_akit Atp_fzwA Atp_activewA Atp_defsA Atp_kitA Pj_rtkA Pj_lftoi1A Pj_defsA Pj_os_defsA El_defsA El_os_defsA El_ins_ifaceA El_esc_ifaceA
-     El_dump_kitA El_dump_body1A El_dump_body2A El_dump_loopA.
+From OSSVerify.Proofs.simdjson.fuzz_dump_raw_tape.lib Require Import A.Layout A.Shadow A.RT_iface A.RT_iface2 A.RT_iface3 A.D_defs A.D_kit A.D_clx A.D_rlkit A.D_libiface A.I_lkit A.Sj_rtf A.Sj_akit A.Sj_acps A.Sj_hkit
+     A.Sj_num_akit A.Atp_fzwA A.Atp_activewA A.Atp_defsA A.Atp_kitA A.Pj_rtkA B.Pj_lftoi1A A.Pj_defsA A.Pj_os_defsA A.El_defsA A.El_os_defsA A.El_ins_ifaceA A.El_esc_ifaceA
+     A.El_dump_kitA A.El_dump_body1A A.El_dump_body2A A.El_dump_loopA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
@@ -49,7 +51,6 @@ Proof.
   do 14 lstep. zstep. zstep.
   rewrite (land_m32 (S1 + -288)) by lia.
   replace (32 * ((S1 + -288) / 32)) with (S1 + -288) by (Z.div_mod_to_equations; lia).
-  Show.
   do 6 zstep. step. rewrite (sx32_small 1) by lia. zstep. zstep. zstep. if_false. zstep. zstep.
 
   lazymatch type of FR with rw_cells _ _ _ (?c0 :: ?rest) =>

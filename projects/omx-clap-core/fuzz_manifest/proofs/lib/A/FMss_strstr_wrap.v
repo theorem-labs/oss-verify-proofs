@@ -1,4 +1,4 @@
-(* lib/A/Prog/strstr_wrap.v (a Theorem Labs lane's port, unchanged from a working branch affce6489c8), re-run over the
+(* lib/A/Prog/strstr_wrap.v (a Theorem Labs lane's port, unchanged from a working branch), re-run over the
    local-shadow statements (FMss_strstr_wrap_c.v, FMss_strstr_c.v and the FMss_* wrappers).  Changed lines: the
    imports and module names; the two range checks (chk_ok_of_loc, the haystack's through shvis_prefix); the inner
    musl strstr's shadow premise (shvis_norm + shvis_kept, where the original used shadow_rw_norm + shadow_rw_kept;
@@ -8,7 +8,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge FMss_shv.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrStr.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrStr.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import strstr_wrap_c wrap_kit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMss_TwAsan FMss_strstr_wrap_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.FMss_strstr_c.

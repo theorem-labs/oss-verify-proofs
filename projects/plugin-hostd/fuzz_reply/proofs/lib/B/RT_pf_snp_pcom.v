@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/B twin of lib/A/RT_pf_snp_pcom.v (sha256 11119c4e75de; internal record) for fuzz_reply.asan-ubsan: module paths lib.A -> lib.B, AB1v -> YB1v; image numerals GLOBALS_TOP 0x5fb000 -> 0x5fc000, GOT word of __stack_chk_guard 0x9e658 -> 0x9ebd8 (SNPSRRB-numerals.tsv sha256 b8c04c0261ed; internal record) *)
 (* Theorem Labs, 2026-10: printf_common's start premise (RT_pf_bz.v pcom_pre) for fuzz_reply's one snprintf format
    "%s %d ", at a store m' reached from the per-call normalized store m0 = FMgxaSeamNorm.cjnormv ly R (w_H W) mem.
@@ -44,11 +45,11 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require RT_IImgA.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import RT_pf_Tbl.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib Require Mem Frame Cells Step Arr.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require MemNorm.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require RT_pf_bz FMgxaSeamBase FMgxaSeamNorm FMgxaSeamNormG
-FMgxaSeamReadyX FRbz_str RT_gxa_calls.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.RT_pf_bz B.FMgxaSeamBase B.FMgxaSeamNorm A.FMgxaSeamNormG
+B.FMgxaSeamReadyX B.FRbz_str B.RT_gxa_calls.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.Lib Require ImageA Mem Cells Step.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require R_m2s I_pcrr I_pchead I_pck I_qck I_pcxgram
-I_pcxlist I_consts F_achk Shadow D_kit.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.Bz.A.R_m2s B.Bz.A.I_pcrr B.Bz.A.I_pchead B.Bz.A.I_pck B.Bz.A.I_qck A.Bz.A.I_pcxgram
+B.Bz.A.I_pcxlist B.Bz.A.I_consts B.Bz.A.F_achk B.Bz.A.Shadow B.Bz.A.D_kit.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.G Require G_pop_arg.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA Require AsanFacts.
 Import ListNotations.
@@ -61,7 +62,7 @@ Module CJMm := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib.Mem.
 Module CJArr := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.Lib.Arr.
 Module SBa := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamBase.
 Module NM := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNorm.
-Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.FMgxaSeamNormG.
 Module MN := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.MemNorm.
 Module SRy := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.FMgxaSeamReadyX.
 Module GAF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.CJ.RL.GXA.AsanFacts.
@@ -74,7 +75,7 @@ Module BzSt := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.Lib.Step.
 Module BzPH := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_pchead.
 Module BzPK := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_pck.
 Module BzQ := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_qck.
-Module BzG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_pcxgram.
+Module BzG := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Bz.A.I_pcxgram.
 Module BzL := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.I_pcxlist.
 Module BzF := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.F_achk.
 Module BzSh := OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A.Shadow.

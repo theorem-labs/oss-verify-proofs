@@ -13,7 +13,7 @@
    STATED OVER THE IMAGE UNIVERSES THEMSELVES, NOT OVER THE INSTANCE RECORDS: each theorem holds for EVERY asyms B
    whose as_universe and as_code are the image's (the fields the closure reads, with the CfImg's
    cf_pc_realloc_ra0), the way tools/satchk ran with --image U. A KNOWN LIMIT, reported by the round-trip stack walker: on univcore +
-   int102, lib/A/AF0m.v:1810 and lib/Reusable/YF0m.v:1812 FAIL, so AD2l / YD2l do not build. So this file does not
+   int102, lib/A/AF0m.v:1810 and lib/Reusable/YF0m.v:1813 FAIL, so AD2l / YD2l do not build. So this file does not
    Require the instance records lib/A/AD2l.v / lib/Reusable/YD2l.v.
    THE WITNESS MENTIONS NO METER AND NO START STATE: it is a statement about the image's universe only. Whether a
    run's depot has ROOM for the wild traces (YG01.admits) is the room COUNT thread (PRH_Base.prh_univ_closure's
@@ -34,7 +34,7 @@
    clause 3. Its consumer is padded on B': c5_padded_trace_B below derives padded's trace over its caller's chain.
    THE NEGATIVE CONTROLS: B', the OLD clause 4 (`In _ (as_universe B)`, list membership, which under P'' is
    membership in the FIXED part through the coercion u_fix) is FALSE for a data word (the S1 owner's
-   B_clause4_In_fails, lib/ZZUnivWild.v on commit 8f07344ff7b7; restated here,
+   B_clause4_In_fails, lib/ZZUnivWild.v; restated here,
    because the kit cannot Require that scratch file). A', a universe with the OLD A' wild part (ACej 0ee7e2bcf2f0:
    Tfib_wild = [[0x53c74; 0x84db0]] only, fixed traces among the 98 that file had) FAILS clause 4b (the S1 owner's
    A_clause4_inU_fails_today, same scratch file; the old file is not carried: the theorem is stated for every
@@ -57,6 +57,8 @@ Local Open Scope Z_scope.
 
 Scheme Equality for prh_fn.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* every program function and every allocator entry, listed *)
 Definition prh_wit_fns : list prh_fn :=
   [F_LLVMFuzzerTestOneInput; F_check_no_overread; F_check_bounded_alloc; F_check_as_written; F_check_reject_clean;
@@ -321,7 +323,7 @@ Proof.
   intros B Hc Hu.
   apply (@prh_univ_closure_of_check PRH_ImgB.prh_img_B B CfImgB.CfImg_B [[0x815c8]] prh_wit_L_B).
   unfold prh_wit_check, prh_wit_c1, prh_wit_c2, prh_wit_c3, prh_wit_c4a, prh_wit_c4b, prh_wit_c5, prh_wit_avoid, prh_pc0.
-  rewrite Hc, Hu. vm_compute. reflexivity.
+  rewrite Hc, Hu. vm_cast_no_check (eq_refl true).
 Qed.
 (* NEGATIVE CONTROL, B': the OLD clause 4, verbatim in its old spelling `In _ (as_universe B)` (membership in the
    FIXED part through the coercion u_fix: PRH_Base.prh_In_univ_is_fixed), at a run-word list holding ONE data word,
@@ -377,7 +379,7 @@ Proof.
   intros B Hc Hu.
   apply (@prh_univ_closure_of_check PRH_Img.prh_img_A B CfImgA.CfImg_A [[0x814dc]] prh_wit_L_A).
   unfold prh_wit_check, prh_wit_c1, prh_wit_c2, prh_wit_c3, prh_wit_c4a, prh_wit_c4b, prh_wit_c5, prh_wit_avoid, prh_pc0.
-  rewrite Hc, Hu. vm_compute. reflexivity.
+  rewrite Hc, Hu. vm_cast_no_check (eq_refl true).
 Qed.
 (* both A' cursor sites, at EVERY word: parse_items' free (0x87764) and parse_string's free (0x87e50) *)
 Corollary prh_wit_A_cursor_sites : forall (B : asyms) (w : Z),
@@ -411,9 +413,9 @@ Qed.
 (* ---- THE ROOM CONJUNCT IS SATISFIABLE AT THE REAL INSTANCES (VERIFY rule 1 for the new premise the wild-budget
    rows add, PRH_Base's BUDGETED TWINS). NOT A REBUILD: the S1 owner proved it, in lib/A/WildRoomInstA.v and lib/AU/WildRoomInstB.v (ONE FILE PER IMAGE since the set's
     23:2xZ split, which killed the wrong-image hazard the driver-contract owner found; the old single lib/A/WildRoomInst.v is deleted) (taken by
-   path from commit d8fc0356da28), at the start state YG00.init_state, whose depot is [] -
-   that is the harness's allocator state at the driver's entry on both images (lib/A/AD1v.v:125,
-   lib/AU/PresetD1preB.v:260). These two corollaries only restate it in the KIT'S OWN SPELLING, the shape the texts
+   path), at the start state YG00.init_state, whose depot is [] -
+   that is the harness's allocator state at the driver's entry on both images (lib/A/AD1v.v:126,
+   lib/AU/PresetD1preB.v:262). These two corollaries only restate it in the KIT'S OWN SPELLING, the shape the texts
    write: `wild_room (as_universe B) [] (prh_wk F) (st_depot S)` under the image's universe equation. The budgets
    are prh_wk's own values, every one of them at most YCbqGwild.K_LLVMF = 140, for which
    WildRoomInstA.wild_room_run_fits_A / _B prove 4 * 140 <= u_wmax (3920 on A', 3926 on B'). The CW form
@@ -434,8 +436,8 @@ Proof.
   exact (YCbqGwild.wild_room_le _ _ _ _ _ Hk WildRoomInstB.wild_room_init_B).
 Qed.
 (* every budget the kit's texts write is within K_LLVMF, so the two above apply to every row. ONE HOME: that fact is
-   the S1 owner's WildBudget.prh_wk_le_K (lib/A/WildBudget.v 9134df4ca2c5, commit
-   9a41ac98d791, beside lib_wild_budget and lib_wild_need = 76), cited here; the kit's own copy
+   the S1 owner's WildBudget.prh_wk_le_K (lib/A/WildBudget.v 9134df4ca2c5,
+    beside lib_wild_budget and lib_wild_need = 76), cited here; the kit's own copy
    prh_wk_le_K_LLVMF was the same statement in a second file and is deleted (2026-10-30). *)
 
 Print Assumptions prh_univ_closure_witness_B.

@@ -90,8 +90,3 @@ hd_parse_specX rsegs B MT PA_WRAP 0 0 (hi_akey headamp_himg_A) (hi_aph headamp_h
 Proof. exact (hd_parse_A 0 0). Qed.
 
 End b.
-
-Print Assumptions hd_parse_result_A.
-Print Assumptions hd_parse_result_A00.
-Print Assumptions hd_parse_A.
-Print Assumptions hd_parse_A00.

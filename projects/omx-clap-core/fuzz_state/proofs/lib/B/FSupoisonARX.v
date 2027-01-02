@@ -1,5 +1,5 @@
-(* The image-B twin of section 3 of lib/A/FSupoisonARX.v (POISON-U lane, a working branch
-   d37bcb51c52): the image premises [inst_low] and [zones_free] discharged for fuzz_state's image B
+(* The image-B twin of section 3 of lib/A/FSupoisonARX.v (POISON-U lane, a working branch):
+   the image premises [inst_low] and [zones_free] discharged for fuzz_state's image B
    (fuzz_state.asan-ubsan, sha256 5ac5ce0954f8...).  The image-independent part of section 3 (inst_ok_window,
    inst_low_window, DZONE_shape, CZONE_shape, owned_ext_free, zones_free_shape) is lib/A/FSupoisonARX.v's own,
    imported, since it names no address of either image.  Only the five lemmas below read an image, and they are
@@ -8,7 +8,7 @@
    - fs_inst_ok / fs_inst_low: B's instance TFIB_INST = 0xa4dd8 (lib/B/YF0m.v:16; A: 0xa48d8);
    - fs_img_end: B's image cover from ALedger.al_img (lib/B/YF0x.v img_cover_of_ledger: TFIB_IMG_END = 0x5fd000);
    - fs_zones_free: the same six inequalities, over B's TFIB_TSD = 0x5fc7d8 (lib/B/YF0m.v:16);
-   - fs_zones_free_ex: B's relocated AGis text (lib/B/YFis.v:226-227) is DZONE_shape 0x17a308 0x5caa90 (A's
+   - fs_zones_free_ex: B's relocated AGis text (lib/B/YFis.v:231-232) is DZONE_shape 0x17a308 0x5caa90 (A's
      0x179e08 0x5ca590, each object + 0x500); the CZONE band [0x7fff8000, 0x80050000) is cgif's AGif0 band, kept
      exactly as A keeps it (any band ending at or below shadow_addr TFIB_IMG_END = 0x800b7a00 is covered by
      [fs_zones_free]).
@@ -60,7 +60,7 @@ apply (zones_free_shape YB1v.tfibsegs B YF0x.TFIB_IMG_END dlo dhi ilo ihi slo sh
   Hd0 Hd1 Hi0 Hi1); [unfold YF0m.TFIB_TSD; lia | unfold YF0m.TFIB_TSD, SHADOW_OFF; lia | exact Hs0 | exact Hs1].
 Qed.
 
-(* The concrete check: B's DZONE (lib/B/YFis.v:226-227) and AGif0.v:54's CZONE read over B's image range and B's
+(* The concrete check: B's DZONE (lib/B/YFis.v:231-232) and AGif0.v:54's CZONE read over B's image range and B's
    TSD, with cgif's shadow band [0x7fff8000, 0x80050000), as lib/A/FSupoisonARX.v's fs_zones_free_ex. *)
 Lemma fs_zones_free_ex : forall B,
 zones_free YB1v.tfibsegs B (DZONE_shape 0x17a308 0x5caa90)

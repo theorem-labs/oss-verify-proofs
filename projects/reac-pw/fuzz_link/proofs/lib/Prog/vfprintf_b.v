@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* reac-pw/fuzz_link, PLAIN build: vfprintf_contract (lib/Prog/vfprintf_c.v) from the CJ walk of vfprintf on
    link's memory FILE.
 
@@ -74,7 +77,7 @@ Qed.
    ========================================================================== *)
 
 Lemma unsigned_wz : forall x, 0 <= x < 2 ^ 64 -> bv_unsigned (wz x) = x.
-Proof. intros x Hx. unfold wz. apply lib.Lib.MState.unsigned_lit. exact Hx. Qed.
+Proof. intros x Hx. unfold wz. apply OSSVerify.Common.Lib.MState.unsigned_lit. exact Hx. Qed.
 
 Lemma res_mkR : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6,
   res (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
@@ -248,7 +251,7 @@ Proof.
     { apply (stk_merge rsegs m' lo0 lo (bv_unsigned sp)); [| exact ST' | unfold VFPRINTF_K in *; lia].
       exact (stk_back m m' lo0 lo (bv_unsigned sp) f ST1 MU WM WRB PL). }
     split.
-    { rewrite res_mkR. rewrite lib.Lib.MState.unsigned_lit by (unfold CJ.Spec.FmtFp.INT_MAX in RR; lia). reflexivity. }
+    { rewrite res_mkR. rewrite OSSVerify.Common.Lib.MState.unsigned_lit by (unfold CJ.Spec.FmtFp.INT_MAX in RR; lia). reflexivity. }
     apply (POST m m' f k fl om wend wpos wbase pos len lo (bv_unsigned sp) pb T jp jc j48 j64 j104 jx bj
              MK DYN LPB RWF MU FLO ltac:(unfold MemFile.MF_BLOCK, VFPRINTF_K in *; lia) WM).
     + rewrite unsigned_wz in RWF' by lia.

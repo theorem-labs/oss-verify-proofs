@@ -2,22 +2,29 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/Reusable/YL0v.v. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/YL0v_cfw.v, with its module paths, module names, addresses and numbers changed. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0v_cfw.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_decode; 9 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YL0v_cfw.v for libdiginet/fuzz_decode; 9 image values moved to fuzz_decode's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the string-tail block top; YN3v.bytes_at_app named where YN3e's section shadows it); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: AgreeLift and 16 other modules in place of removed files with the same code; Reusable.YK0h and 14 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n YP0n.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO05 YO00.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0k YK0n
+  YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03
+  YP0f YP04.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO05 YO00.
 From OSSVerify.libdiginet.fuzz_decode.images Require Import Ubsan.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN3v YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i YN3b.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YO0d YH02 YL0v YK15_cfw YP0n_cfw YP0n2_cfw YN3g_cfw YN3g2_cfw YN35_cfw SymTac_cfw.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YN3v.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH00 YH01 YH03 YN3e YN35 YN3f YN3g YN34 YN3i
+  YN3b.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YH02 YL0v.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Reusable Require Import YK15_cfw YP0n_cfw YP0n2_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Reusable Require Import YN3g_cfw YN3g2_cfw YN35_cfw SymTac_cfw.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib Require Import SlotAgree AgreeLift.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -172,7 +179,7 @@ assert (Hover : forall x,
 bv_unsigned (ew E n) + Z.of_nat (length s) < x <
 bv_unsigned (ew E n) + Z.of_nat (length s) - (bv_unsigned (ew E n) + Z.of_nat (length s)) mod 8 + 8 ->
 rdn src0segs (ms_mem ms) (Z_to_bv 64 x) 1 <> None)
-by (rewrite Hp; refine (bsb_over_read _ _ _ _ (ms_mem ms) a (Z.of_nat (length s)) _ HBb _ _); [assumption| lia| lia]);
+by (rewrite Hp; refine (bsb_over_read _ _ _ _ (ms_mem ms) a (Z.of_nat (length s)) HBb _ _ _); [assumption| lia| lia]);
 pose proof (rom_reads _ _ _ HS ltac:(vm_compute; reflexivity)) as Hrom;
 let Hnul := lazymatch goal with H : ~ In _ s |- _ => H end in
 let Hrd := constr:(fun j (Hj : (j <= length s)%nat) =>
@@ -338,7 +345,7 @@ apply (bytes_at_wbytes_out m (zsp + woff + Z.of_nat (length s)) bs) in HKb;
 [| lia | rewrite Hlen; lia | lia | lia | left; lia ];
 replace d2 with (Z_to_bv 64 (zsp + woff + Z.of_nat (length s))) in * by (f_equal; evalE; lia);
 let HK' := fresh "HK'" in
-pose proof (bytes_at_app _ _ _ _ HKb (bytes_at_wbytes_same m (zsp + woff + Z.of_nat (length s)) bs
+pose proof (YN3v.bytes_at_app _ _ _ _ HKb (bytes_at_wbytes_same m (zsp + woff + Z.of_nat (length s)) bs
 ltac:(lia) ltac:(rewrite Hlen; lia))) as HK';
 clear HKb;
 assert (HK : runs_ok E' (wbytes m (Z_to_bv 64 (zsp + woff + Z.of_nat (length s))) bs)

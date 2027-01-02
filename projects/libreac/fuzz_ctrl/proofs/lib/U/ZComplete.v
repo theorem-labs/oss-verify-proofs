@@ -9,30 +9,31 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import MustExit.
 From OSSVerify.Core Require Import Shapes.
 From OSSVerify.libreac.fuzz_ctrl Require Statements Images.
 From OSSVerify.libreac.fuzz_ctrl.images Require Ubsan.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-  YK11 YK15 YM05 YM02 YM0b YO0i YO0f YO0d YO05 YO09 YO06 YO04
-  YH00 YH02 YI14 YI5b YI5c YL01 YL0g YL0i YL0s YL0j.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+  U.Reusable.YK11 U.Reusable.YK15 U.Reusable.YM05 U.Reusable.YM02 U.Reusable.YM0b A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO05 U.Reusable.YO09 U.Reusable.YO06 U.Reusable.YO04
+  U.Reusable.YH00 U.Reusable.YH02 U.Reusable.YI14 U.Reusable.YI5b U.Reusable.YI5c U.Reusable.YL01 U.Reusable.YL0g U.Reusable.YL0i U.Reusable.YL0s U.Reusable.YL0j.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import
   ZImage TraceHalting TraceHaltingB ZTraceSpec AllocSlots AllocRoom.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import DriverSlots.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require RomStableK.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 #[local] Existing Instance YK11.fx0.
 Definition zlib_runtime_contracts : Prop :=
-  forall rc : RunCeil, exists API : @AllocAPI rc src0_msyms,
+  forall rc : RunCeil, exists API : @AllocAPI rc Cfg.AcfgMode src0_msyms,
     AllocExtra src0_msyms (aa_MR API) /\
     lib_contract_x_all (rc:=rc) (LS:=checksum_shape)
       src0_msyms API LIBPC RA_LIB EMPTY LIB_STACK.
 Definition zlib_runtime_contracts_G (LS : lib_shape) (G R : list (Z * Z)) (GI : nat -> (word -> option byte) -> Prop)
     (f : list byte -> list byte) : Prop :=
-  forall rc : RunCeil, exists API : @AllocAPI rc src0_msyms,
+  forall rc : RunCeil, exists API : @AllocAPI rc Cfg.AcfgMode src0_msyms,
     AllocExtra src0_msyms (aa_MR API) /\
     lib_contract_x_G_all (rc:=rc) (LS:=LS)
       src0_msyms API G R GI f LIBPC RA_LIB EMPTY LIB_STACK.
 Definition zlib_runtime_contracts_R (LS : lib_shape) (RI : list byte -> nat -> list (Z * Z) -> astate -> Prop) (G R : list (Z * Z))
     (GI : nat -> list (Z * Z) -> (word -> option byte) -> Prop) (f : list byte -> list byte) : Prop :=
-  forall rc : RunCeil, exists API : @AllocAPI rc src0_msyms,
+  forall rc : RunCeil, exists API : @AllocAPI rc Cfg.AcfgMode src0_msyms,
     AllocExtra src0_msyms (aa_MR API) /\
     lib_contract_x_R_all (rc:=rc) (LS:=LS)
       src0_msyms API RI G R GI f LIBPC RA_LIB EMPTY LIB_STACK.
@@ -74,19 +75,24 @@ Proof.
   intros LS RI G R GI f HLSP HDRV HG HR GIL GI0 HC. unfold Statements.ubsan_halts, halts_within_budget.
   intros [sp brk0 mbase rnd] inp Hentry Hinput Hbudget.
   apply (valid_entry_sv48 _ _ inp (valid_input_va_size inp Hinput)) in Hentry.
-  destruct Hentry as [Hsp [Hbrk [Hmb Hfits]]].
+  (* LPS 727298f3: [valid_entry_sv48]'s fifth conjunct, which [YL0j.src0_realizes_specX] reads *)
+  destruct Hentry as [Hsp [Hbrk [Hmb [Hfits Hlau]]]].
   set (rc := RunCeilOf (bv_unsigned sp) (valid_sp_window_for_ceil sp Hsp) Budgets.Standard.lim_source).
   destruct (HC rc) as [API [AX LX]].
-  change (must_exit_in_at_cfg forced_only_cfg zsegs zallowed
-    (init_config zsegs Ubsan.M.init_pc Ubsan.M.phdrs
+  (* LPS 08b1429: the run reads [run_segments zsegs ..] from [init_config (run_segments ..) ..]; the
+     walk over zsegs is lifted by [RomStableK.run_init] (zsegs has no vDSO text, by computation). *)
+  change (must_exit_in_at_cfg forced_only_cfg (run_segments zsegs inp sp mbase) zallowed
+    (init_config (run_segments zsegs inp sp mbase) Ubsan.M.init_pc Ubsan.M.phdrs
       sp brk0 mbase rnd Budgets.Standard.lim_source inp)).
   eapply realizes_must_exit_forced_budget with (T:=SPECX (LS:=LS) inp).
-  - apply (src0_realizes_specX (rc:=rc) (LS:=LS) API AX GI RI f
+  - apply (RomStableK.run_init zsegs inp sp mbase Ubsan.M.init_pc Ubsan.M.phdrs brk0 rnd
+      Budgets.Standard.lim_source (SPECX (LS:=LS) inp) ltac:(RomStableK.vdso_none)).
+    apply (src0_realizes_specX (rc:=rc) (LS:=LS) API AX GI RI f
       (G_local_T_mono src0segs G YL0k.src0_G GI HG GIL)
       (fun mem H => GI0 mem (G_img_mono src0segs G YL0k.src0_G mem HG H))
       (lib_contract_x_R_all_mono src0_msyms API RI G YL0k.src0_G R YL0k.src0_R GI f LIBPC RA_LIB EMPTY LIB_STACK HG HR LX)
       driver_obligationsX_proved HDRV sp brk0 mbase rnd
-      Budgets.Standard.lim_source inp Hsp Hbrk Hmb Hfits Hinput).
+      Budgets.Standard.lim_source inp Hsp Hbrk Hmb Hfits Hlau Hinput).
     + apply SRC_LIM_MIN_le_source.
     + unfold rc. apply ceil_of_top_run.
     + unfold rc. reflexivity.

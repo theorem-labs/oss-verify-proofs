@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0l.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed Zify). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,8 +15,8 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0a YO0b YO0c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0u YO15 YO10 YO12 YO14 YO0t YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0h U.Reusable.YO0w U.Reusable.YO0s U.Reusable.YO0u U.Reusable.YO15 U.Reusable.YO10 U.Reusable.YO12 U.Reusable.YO14 U.Reusable.YO0t U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YN03 YN02 YN2b YN25 YN26
 YN2a YN2q YN2o YN0b YN07 YN0a YN08
 YN0t YN2u YN2t YN0k YN0p YN2r YN0u YN0r.
@@ -23,7 +25,10 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable.R Require Import Cfg.
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
+(* The allocation mode: these facts hold for the ledger of either mode. *)
+Context {AM : AllocMode}.
 Definition toMq (q : apath) : apathM :=
 match q with Q1 => MQ1 | Q2 => MQ2 | Q3 => MQ3 | Q4V1 => MQ4V1 | Q4V2 => MQ4V2 | Q5V1 => MQ5V1 | Q5V2 => MQ5V2
 | Q6V1 => MQ6V1 | Q6V2 => MQ6V2 | Q7V1 => MQ7V1 | Q7V2 => MQ7V2 end.

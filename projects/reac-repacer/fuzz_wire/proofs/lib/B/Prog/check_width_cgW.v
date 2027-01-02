@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Spec/StrFun.v; 647 of its 715 lines of code are new or changed and 396 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_width_cgW: wire_check_width_holds : forall fx rc B MT, wire_check_width_holds_stmt.
 
    The code (fuzz_wire.asan-ubsan 0x8057c = wire_sigma WS_check_width; objdump of record sha256 440b9550f4f5):
@@ -317,7 +319,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import check_width_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require LeafCgKit LeafCgFacts LeafCgGlue WirePImg AsanKA.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require rp_frame_channels_cg.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.LeafCgKit.
 Module LRFC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.rp_frame_channels_cg.
 Module AKA := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.AsanKA.

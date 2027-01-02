@@ -1,0 +1,284 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr Bytes RunConst Frame Cells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import A_u16 ShadowA LayoutA RTlsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require Import P_frame_hdr P_tr_U0_pure.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import SASpFrame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ASegKitA A_frame_hdrF SA_tr_J.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ASpKitSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+Definition SA_TR_U0L : Z := (addr! (AddrAS.f_target_run + 0x1480)).    
+Definition SA_TR_U0E : Z := (addr! (AddrAS.f_target_run + 0x14c8)).    
+Definition SA_TR_U0T : Z := (addr! (AddrAS.f_target_run + 0x14e8)).    
+
+Section TrU0.
+  Context {rc : runConstT}.
+
+   
+  Lemma SA_tr_U0_head : forall (RNG : footprint) (Q : machine_state -> Prop) (GP SPE S1 V FB : Z)
+      (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
+      (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x21 x28 x29 x30 x31 : word),
+    ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 (Z_to_bv 64 0) x21
+                                    x28 x29 x30 x31) F (Z_to_bv 64 SA_TR_U0L) fc None m (seg_rom psegsAS)) ->
+    ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x21
+                                    x28 x29 x30 x31) F (Z_to_bv 64 SA_UNREACHED) fc None m (seg_rom psegsAS)).
+  Proof. intros until x31. intros K. unfold lregs0S in *. unfold SA_UNREACHED. zstep. unfold SA_TR_U0L in K. exact K. Qed.
+
+   
+  Lemma SA_tr_U0_end : forall (RNG : footprint) (Q : machine_state -> Prop) (GP SPE S1 V FB : Z) (v1 : vmc)
+      (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
+      (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x21 x28 x29 x30 x31 : word),
+    AddrAS.img_hi <= V -> V + VSIZE <= 2^64 -> VAT psegsAS m V v1 -> vmc_wf v1 -> mem_inv psegsAS m -> rng RNG V VSIZE ->
+    (forall (m' : word -> option byte),
+       VAT psegsAS m' V (set_pc v1 (mv_frame_end v1)) -> munch [(V + 16, V + 24)] m m' -> wmono psegsAS m m' -> mem_inv psegsAS m' ->
+       ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 (Z_to_bv 64 (mv_prog_len v1)) (Z_to_bv 64 (mv_frame_end v1))
+                                       x12 x13 x14 x15 x16 x17 x19 x20 x21 x28 x29 x30 x31)
+                                  F (Z_to_bv 64 (if mv_frame_end v1 <? mv_prog_len v1 then SA_TR_U0L else SA_TR_U0T)) fc None m'
+                                  (seg_rom psegsAS))) ->
+    ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x20 x21 x28 x29 x30 x31)
+                                F (Z_to_bv 64 SA_TR_U0E) fc None m (seg_rom psegsAS)).
+  Proof.
+    intros until x31. intros VI VB V0 WF MI RV K. unfold lregs0S in *. unfold VSIZE in *.
+    pose proof (munch_refl [(V + 16, V + 24)] m) as MU. pose proof (wmono_refl psegsAS m) as WM.
+    pose proof (wf_prog_len v1 WF) as R1. pose proof (wf_frame_end v1 WF) as R2. unfold zu64 in R1, R2.
+    unfold SA_TR_U0E. vat_open V0.
+    zstep. zstep. zstep. zstep.
+    destruct (Z.ltb_spec (mv_frame_end v1) (mv_prog_len v1)) as [LT|GE].
+    - brF_t Br. clear Br.
+      replace (mv_frame_end v1 <? mv_prog_len v1) with true in K by (symmetry; apply Z.ltb_lt; exact LT).
+      unfold SA_TR_U0L in K. eapply K; [vat_close; eassumption| eassumption| eassumption| eassumption].
+    - brF_f Br. clear Br. zstep.
+      replace (mv_frame_end v1 <? mv_prog_len v1) with false in K by (symmetry; apply Z.ltb_ge; exact GE).
+      unfold SA_TR_U0T in K. eapply K; [vat_close; eassumption| eassumption| eassumption| eassumption].
+  Qed.
+
+   
+  Lemma SA_tr_U0_body : forall (RNG : footprint) (Q : machine_state -> Prop) (GP SPE S1 V FB lo n : Z) (v : vmc)
+      (payload : list byte) (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
+      (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x21 x28 x29 x30 x31 : word),
+    VAT psegsAS m V v -> u8ro psegsAS m (mv_prog v) payload -> mem_inv psegsAS m -> fetch_pre V v payload ->
+    stk psegsAS m lo S1 -> lo + 16 <= S1 -> ATOP <= lo -> (V + VSIZE <= lo \/ S1 <= V) -> mv_prog v + mv_prog_len v <= lo ->
+    mv_pc v < mv_prog_len v ->
+    shbase_ok psegsAS m -> shz0 psegsAS m V VSIZE -> shz0 psegsAS m (mv_prog v) (mv_prog_len v) ->
+    amem_rng V VSIZE -> amem_rng (mv_prog v) (mv_prog_len v) -> AddrAS.img_hi <= V ->
+    rng RNG lo (S1 - lo) -> rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) ->
+    rng RNG V VSIZE -> rng RNG (shadow_of V) (Z.of_nat (nshz V VSIZE)) ->
+    rng RNG (mv_prog v) (mv_prog_len v) -> rng RNG (shadow_of (mv_prog v)) (Z.of_nat (nshz (mv_prog v) (mv_prog_len v))) ->
+    0 <= n -> n + 1 < 2^64 ->
+    (forall (m' : word -> option byte) (y1 y5 y6 y10 y11 y12 y13 y14 y15 y16 y17 : word),
+       VAT psegsAS m' V (ubody_vmc v payload) -> u8ro psegsAS m' (mv_prog v) payload -> stk psegsAS m' lo S1 ->
+       munch [(V + 16, V + 40); (S1 - 16, S1)] m m' -> wmono psegsAS m m' -> mem_inv psegsAS m' ->
+       shbase_ok psegsAS m' -> shz0 psegsAS m' V VSIZE -> shz0 psegsAS m' (mv_prog v) (mv_prog_len v) ->
+       ExecF.evtF psegsAS RNG Q
+         (MS (lregs0S GP SPE S1 V FB y1 y5 y6 x7 y10 y11 y12 y13 y14 y15 y16 y17 x19
+                      (Z_to_bv 64 (n + ucnt (mv_prog_len v) payload (mv_pc v))) x21 x28 x29 x30 x31)
+             F (Z_to_bv 64 (if hdr_fe (mv_prog_len v) payload (mv_pc v) <? mv_prog_len v then SA_TR_U0L else SA_TR_U0T)) fc None m'
+             (seg_rom psegsAS))) ->
+    ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 (Z_to_bv 64 n) x21
+                                    x28 x29 x30 x31)
+                                F (Z_to_bv 64 SA_TR_U0L) fc None m (seg_rom psegsAS)).
+  Proof.
+    intros until x31. intros V0 PB MI PRE ST LO LOA VSEP SEPP PCL SHB0 SZV SZP RV RP VIM FSTK FIMG FV FVS FP FPS N0 N1 K.
+    pose proof PRE as (WF & AL8 & VP & VB & PL & PCPL & PP & SEP). unfold VSIZE in VB, FV.
+    pose proof (wf_pc v WF) as R3. pose proof (wf_prog_len v WF) as R4. pose proof (wf_prog v WF) as R5.
+    unfold zu64 in R3, R4, R5.
+    pose proof (frame_hdr_fun_bounds (mv_prog_len v) payload (mv_pc v) ltac:(lia)) as (HB1 & HB2 & HB3).
+    pose proof (hdr_fe_gt (mv_prog_len v) payload (mv_pc v) ltac:(lia)) as HG.
+    pose proof (munch_refl [(V + 16, V + 40); (S1 - 16, S1)] m) as MU. pose proof (wmono_refl psegsAS m) as WM.
+    assert (VPB : V + VSIZE <= 2^47) by (unfold amem_rng, HIGHMEM_LO, SHB in RV; lia).
+    assert (PPB : mv_prog v + mv_prog_len v <= 2^47) by (unfold amem_rng, HIGHMEM_LO, SHB in RP; lia).
+    assert (VPOS : S1 <= V \/ V + VSIZE <= S1 - 16) by lia.
+    unfold lregs0S. unfold SA_TR_U0L.
+     
+    zstep. zstep.
+    call (A_frame_hdrF_spec RNG S1 V v payload lo).
+    all: try (first [eassumption | (unfold VSIZE in *; lia)]).
+    lazymatch goal with |- ExecF.evtF _ _ _ (MS _ _ _ _ _ ?mx _) => rename mx into m1 end.
+    match goal with H : VAT psegsAS m1 V (hdr_post_vmc v payload) |- _ => rename H into V2 end.
+    match goal with H : stk psegsAS m1 lo S1 |- _ => rename H into ST2 end.
+    match goal with H : u8ro psegsAS m1 (mv_prog v) payload |- _ => rename H into PB2 end.
+    match goal with H : mem_inv psegsAS m1 |- _ => rename H into MI2 end.
+    match goal with H : shbase_ok psegsAS m1 |- _ => rename H into SHB2 end.
+    match goal with H : shz0 psegsAS m1 V VSIZE |- _ => rename H into SZV2 end.
+    match goal with H : shz0 psegsAS m1 (mv_prog v) (mv_prog_len v) |- _ => rename H into SZP2 end.
+    match goal with H : munch _ m m1 |- _ => rename H into MU1 end.
+    match goal with H : wmono psegsAS m m1 |- _ => rename H into WM1 end.
+     
+    assert (T98 : forall (c : Z) (y1 y5 y6 y10 y11 y12 y13 y14 y15 y16 y17 : word),
+      c = n + ucnt (mv_prog_len v) payload (mv_pc v) ->
+      ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB y1 y5 y6 x7 y10 y11 y12 y13 y14 y15 y16 y17 x19 (Z_to_bv 64 c) x21
+                                      x28 x29 x30 x31)
+                                  F (Z_to_bv 64 SA_TR_U0E) fc None m1 (seg_rom psegsAS))).
+    { intros c y1 y5 y6 y10 y11 y12 y13 y14 y15 y16 y17 ->.
+      eapply (SA_tr_U0_end RNG Q GP SPE S1 V FB (hdr_post_vmc v payload) m1 F fc);
+        [exact VIM| unfold VSIZE in *; lia| exact V2| apply (hdr_post_wf v payload WF); lia| exact MI2| exact FV|].
+      intros m' V' MUe WMe MIe.
+      assert (DJ : forall A k, (A + k <= V + 16 \/ V + 24 <= A) -> disjoint_from [(V + 16, V + 24)] A k)
+        by (intros A k H; cbn; split; [lia| exact I]).
+      assert (WA : ASpKitSA.win_amem [(V + 16, V + 24)])
+        by (constructor; [cbn [fst snd]; unfold amem_rng, HIGHMEM_LO, SHB, VSIZE in *; lia| constructor]).
+      eapply K.
+      - exact V'.
+      - eapply u8ro_transport; [exact PB2| exact MUe| apply DJ; unfold VSIZE in *; lia].
+      - eapply stk_transport_disjoint; [exact ST2| exact MUe| exact WMe| apply DJ; unfold VSIZE in *; lia].
+      - eapply munch_trans; [exact MU1| eapply munch_weaken; [| exact MUe]]. unfold sub_fp; cbn [outside]; intros; lia.
+      - eapply wmono_trans; [exact WM1| exact WMe].
+      - exact MIe.
+      - destruct SHB2 as [G1 G2]. unfold A_SHGOT, A_SHVAR in *.
+        split; (eapply rw_cells_transport; [eassumption| exact MUe| exact WMe|
+                apply DJ; unfold A_SHGOT, A_SHVAR; cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ]; lia]).
+      - eapply ASpKitSA.shz0_munch_band; [exact SZV2| exact MUe| exact WA| lia| unfold VSIZE; lia| lia].
+      - eapply ASpKitSA.shz0_munch_band; [exact SZP2| exact MUe| exact WA| lia| lia| lia]. }
+    vat_open V2. unfold hdr_post_vmc in V2. vmcbn_in V2.
+    set (raw := hdr_raw (mv_prog_len v) payload (mv_pc v)) in *.
+    set (pc' := hdr_pc (mv_prog_len v) payload (mv_pc v)) in *.
+    set (fe := hdr_fe (mv_prog_len v) payload (mv_pc v)) in *.
+    assert (UC : ucnt (mv_prog_len v) payload (mv_pc v) =
+                 (if raw =? 255 then (if fe =? pc' then 1 else if Z.lor (zbyte_at payload pc') 8 =? 8 then 0 else 1) else 0)).
+    { unfold ucnt. subst raw pc' fe. unfold hdr_raw, hdr_pc, hdr_fe.
+      destruct (frame_hdr_fun (mv_prog_len v) payload (mv_pc v)) as [[a b] c]. reflexivity. }
+     
+    zstep. zstep.
+    destruct (Z.eqb_spec raw 255) as [E255|N255].
+    2:{  
+        brF_t Br. clear Br. apply (T98 n). rewrite UC. lia. }
+    brF_f Br. clear Br.
+     
+    zstep. zstep. zstep.
+    destruct (Z.eqb_spec fe pc') as [EQ|NE].
+    { brF_t Br. clear Br.   zstep.
+      apply (T98 (n + 1)). rewrite UC. lia. }
+    brF_f Br. clear Br.
+     
+    pose proof SZP2 as SZPr. unfold shz0, shadow_of, SHB in SZPr.
+    pose proof FPS as FPSr. unfold shadow_of, SHB in FPSr.
+    set (NP := nshz (mv_prog v) (mv_prog_len v)) in *.
+    assert (NPB : Z.shiftr (mv_prog v + mv_prog_len v - 1) 3 - Z.shiftr (mv_prog v) 3 < Z.of_nat NP).
+    { unfold NP, nshz. rewrite Z2Nat.id; [lia|]. pose proof (shr3_mono (mv_prog v) (mv_prog v + mv_prog_len v - 1) ltac:(lia) ltac:(lia)). lia. }
+    pose proof (shr3_mono (mv_prog v) (mv_prog v + pc') ltac:(lia) ltac:(lia)) as M1.
+    pose proof (shr3_mono (mv_prog v + pc') (mv_prog v + mv_prog_len v - 1) ltac:(lia) ltac:(lia)) as M2.
+    zstep. zstep. zstep. zstep.
+    unfold SHB.    
+    shz_rd SZPr (Z.shiftr (mv_prog v + pc') 3 - Z.shiftr (mv_prog v) 3).
+    zstep. zstep. if_false.
+     
+    destruct (nth_error_in payload pc' ltac:(lia) ltac:(lia)) as (b & NB & ZB).
+    pose proof (u8ro_read psegsAS _ (mv_prog v) payload pc' b (wa (mv_prog v + pc')) PB2 NB ltac:(lia) eq_refl) as RB.
+    pose proof (zbyte_at_range payload pc') as BR.
+    pose proof (lor_lt_pow2 (zbyte_at payload pc') 8 8 ltac:(change (2^8) with 256; lia) ltac:(cbn; lia)) as LR.
+    change (2^8) with 256 in LR.
+    zstep. zstep. zstep. zstep. rewrite <- ZB.
+    destruct (Z.eqb_spec (Z.lor (zbyte_at payload pc') 8) 8) as [B8|NB8].
+    - brF_t Br. clear Br.
+      apply (T98 n). rewrite UC. lia.
+    - brF_f Br. clear Br.   zstep.
+      apply (T98 (n + 1)). rewrite UC. lia.
+  Qed.
+
+   
+  Lemma SA_tr_U0_loop : forall (fuel : nat) (RNG : footprint) (Q : machine_state -> Prop) (GP SPE S1 V FB lo n : Z) (v : vmc)
+      (payload : list byte) (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
+      (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x21 x28 x29 x30 x31 : word),
+    VAT psegsAS m V v -> u8ro psegsAS m (mv_prog v) payload -> mem_inv psegsAS m -> fetch_pre V v payload ->
+    stk psegsAS m lo S1 -> lo + 16 <= S1 -> ATOP <= lo -> (V + VSIZE <= lo \/ S1 <= V) -> mv_prog v + mv_prog_len v <= lo ->
+    mv_pc v < mv_prog_len v ->
+    shbase_ok psegsAS m -> shz0 psegsAS m V VSIZE -> shz0 psegsAS m (mv_prog v) (mv_prog_len v) ->
+    amem_rng V VSIZE -> amem_rng (mv_prog v) (mv_prog_len v) -> AddrAS.img_hi <= V ->
+    rng RNG lo (S1 - lo) -> rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) ->
+    rng RNG V VSIZE -> rng RNG (shadow_of V) (Z.of_nat (nshz V VSIZE)) ->
+    rng RNG (mv_prog v) (mv_prog_len v) -> rng RNG (shadow_of (mv_prog v)) (Z.of_nat (nshz (mv_prog v) (mv_prog_len v))) ->
+    0 <= n -> n + Z.of_nat fuel < 2^63 -> mv_prog_len v - mv_pc v <= Z.of_nat fuel ->
+    (forall (m' : word -> option byte) (y1 y5 y6 y10 y11 y12 y13 y14 y15 y16 y17 : word),
+       let '(n', v') := uloopv fuel v payload n in
+       VAT psegsAS m' V v' -> stk psegsAS m' lo S1 ->
+       munch [(V + 16, V + 40); (S1 - 16, S1)] m m' -> wmono psegsAS m m' -> mem_inv psegsAS m' ->
+       ExecF.evtF psegsAS RNG Q
+         (MS (lregs0S GP SPE S1 V FB y1 y5 y6 x7 y10 y11 y12 y13 y14 y15 y16 y17 x19 (Z_to_bv 64 n') x21 x28 x29 x30 x31)
+             F (Z_to_bv 64 SA_TR_U0T) fc None m' (seg_rom psegsAS))) ->
+    ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 (Z_to_bv 64 n) x21
+                                    x28 x29 x30 x31)
+                                F (Z_to_bv 64 SA_TR_U0L) fc None m (seg_rom psegsAS)).
+  Proof.
+    induction fuel as [|f IH]; intros until x31;
+      intros V0 PB MI PRE ST LO LOA VSEP SEPP PCL SHB0 SZV SZP RV RP VIM FSTK FIMG FV FVS FP FPS N0 NF FU K;
+      [exfalso; cbn in FU; lia|].
+    rewrite Nat2Z.inj_succ in NF, FU.
+    pose proof PRE as (WF & _ & _ & _ & PL & PCPL & PP & SEP).
+    pose proof (wf_pc v WF) as R3. unfold zu64 in R3.
+    pose proof (ucnt_range (mv_prog_len v) payload (mv_pc v)) as C.
+    pose proof (ubody_facts v payload WF ltac:(lia)) as (E1 & E2 & E3 & E4 & E5). rewrite E3 in E5.
+    eapply (SA_tr_U0_body RNG Q GP SPE S1 V FB lo n v payload m F fc);
+      [exact V0| exact PB| exact MI| exact PRE| exact ST| exact LO| exact LOA| exact VSEP| exact SEPP| exact PCL
+      | exact SHB0| exact SZV| exact SZP| exact RV| exact RP| exact VIM| exact FSTK| exact FIMG| exact FV| exact FVS
+      | exact FP| exact FPS| exact N0| lia|].
+    intros m' y1 y5 y6 y10 y11 y12 y13 y14 y15 y16 y17 V' PB' ST' MU' WM' MI' SHB' SZV' SZP'.
+    cbn [uloopv] in K.
+    destruct (Z.ltb_spec (hdr_fe (mv_prog_len v) payload (mv_pc v)) (mv_prog_len v)) as [LT|GE].
+    -  
+      replace (hdr_fe (mv_prog_len v) payload (mv_pc v) <? mv_prog_len v) with true in K |- * by (symmetry; apply Z.ltb_lt; exact LT).
+      cbv beta iota in K |- *.
+      eapply (IH RNG Q GP SPE S1 V FB lo (n + ucnt (mv_prog_len v) payload (mv_pc v)) (ubody_vmc v payload) payload m' F fc);
+        try (rewrite ?E1, ?E2, ?E3); try eassumption; try lia.
+      + destruct PRE as (A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8). split; [apply ubody_wf; [exact A1| lia]|].
+        rewrite E1, E2, E3. repeat split; try assumption; lia.
+      + intros m'' z1 z5 z6 z10 z11 z12 z13 z14 z15 z16 z17.
+        specialize (K m'' z1 z5 z6 z10 z11 z12 z13 z14 z15 z16 z17).
+        destruct (uloopv f (ubody_vmc v payload) payload (n + ucnt (mv_prog_len v) payload (mv_pc v))) as [n' v'] eqn:EU.
+        try rewrite EU in K. cbv beta iota in K.
+        intros V'' ST'' MU'' WM'' MI''.
+        eapply K; [exact V''| exact ST''| | eapply wmono_trans; [exact WM'| exact WM'']| exact MI''].
+        eapply munch_trans; [exact MU'| exact MU''].
+    -  
+      replace (hdr_fe (mv_prog_len v) payload (mv_pc v) <? mv_prog_len v) with false in K |- * by (symmetry; apply Z.ltb_ge; exact GE).
+      cbv beta iota in K |- *. eapply K; [exact V'| exact ST'| exact MU'| exact WM'| exact MI'].
+  Qed.
+
+  
+
+  Lemma SA_tr_U0_tail : forall (RNG : footprint) (Q : machine_state -> Prop) (GP SPE S1 V FB n : Z) (v : vmc)
+      (m : word -> option byte) (F : bvmap 5 word) (fc : bv 32)
+      (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x21 x28 x29 x30 x31 : word),
+    AddrAS.img_hi <= V -> V + VSIZE <= 2^64 -> 0 <= n -> mv_n_chk v + n < 2^64 -> mv_n_fail v + n < 2^64 ->
+    VAT psegsAS m V v -> vmc_wf v -> mem_inv psegsAS m -> rng RNG V VSIZE ->
+    (n = 0 -> ExecF.evtF psegsAS RNG Q
+                (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 (Z_to_bv 64 n) x21 x28 x29 x30 x31)
+                    F (Z_to_bv 64 SA_TD_HEAD) fc None m (seg_rom psegsAS))) ->
+    (forall (m' : word -> option byte), n <> 0 ->
+       VAT psegsAS m' V (utail_vmc v n) -> munch [(V + 120, V + 140)] m m' -> wmono psegsAS m m' -> mem_inv psegsAS m' ->
+       ExecF.evtF psegsAS RNG Q
+         (MS (lregs0S GP SPE S1 V FB (Z_to_bv 64 SA_TD_HEAD) x5 x6 x7 (Z_to_bv 64 V) (Z_to_bv 64 AddrAS.d___str__35)
+                      (Z_to_bv 64 n) (Z_to_bv 64 (mv_step_max v)) x14 x15 x16 x17 x19 (Z_to_bv 64 n) x21 x28 x29 x30 x31)
+             F (Z_to_bv 64 AddrAS.f_dsl_vnote) fc None m' (seg_rom psegsAS))) ->
+    ExecF.evtF psegsAS RNG Q (MS (lregs0S GP SPE S1 V FB x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 (Z_to_bv 64 n) x21
+                                    x28 x29 x30 x31)
+                                F (Z_to_bv 64 SA_TR_U0T) fc None m (seg_rom psegsAS)).
+  Proof.
+    intros until x31. intros VI VB N0 B1 B2 V0 WF MI RV K0 K1. unfold lregs0S in *. unfold VSIZE in *.
+    pose proof (munch_refl [(V + 120, V + 140)] m) as MU. pose proof (wmono_refl psegsAS m) as WM.
+    pose proof (wf_n_chk v WF) as R1. pose proof (wf_n_fail v WF) as R2. pose proof (wf_step_max v WF) as R3.
+    unfold zu64 in R1, R2, R3.
+    unfold SA_TR_U0T.
+     
+    zstep. destruct (Z.eq_dec n 0) as [E0|NE0].
+    { brF_t Br. clear Br. unfold SA_TD_HEAD in K0. apply (K0 E0). }
+    brF_f Br. clear Br.
+    vat_open V0.
+     
+    zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep.
+    unfold SA_TD_HEAD in K1.
+    eapply (K1 _ NE0); [unfold utail_vmc; vat_close; eassumption| eassumption| eassumption| eassumption].
+  Qed.
+End TrU0.

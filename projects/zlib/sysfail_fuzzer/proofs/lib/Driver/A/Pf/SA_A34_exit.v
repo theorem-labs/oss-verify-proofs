@@ -1,0 +1,120 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval Mem Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg SASpFrame ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SA_A34_walk.
+Open Scope Z_scope.
+Local Notation link := (wa (addr! (AddrAS.f_dsl_step + 0x3d54))).
+
+Theorem fd_note_returnSA F FB RNG gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7
+    s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m r :
+  r = 0 \/ r = -1 ->
+  let regs := fun w => arm_regsSA F FB w link gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 in
+  evtF psegsAS RNG (fun ms => ms = MS (regs (wa (if r =? 0 then 0 else 1))) FR (wa SA_DEPI) fc None m (seg_rom psegsAS))
+    (MS (regs (wa r)) FR (ret_pc link) fc None m (seg_rom psegsAS)).
+Proof.
+  intros [->| ->]; cbv beta iota zeta delta [arm_regsSA].
+  all: rewrite (ret_pc_even A34_NOTE) by (vm_compute; repeat split; congruence).
+  all: eapply sa34_finish; [first [left; reflexivity | right; reflexivity] | apply evtF_done; reflexivity].
+Qed.
+From Stdlib Require Import ZArith List Lia.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Cells RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import SASpFrame ShadowA ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ASpPresSA DsFrameSA.
+Open Scope Z_scope.
+
+Lemma fd_note_fake_frame34SA {rc : runConstT} librep hp AI F FB R d s c m m' :
+  actx_okA F -> MemInvAc librep hp AI (arm_ctxA F FB) R d s m' c ->
+  presFA AI (arm_ctxA F FB) (winVA (arm_ctxA F FB)) m m' -> dfkA FB m -> dfkA FB m'.
+Proof.
+  intros OK (LA & LBL & err & _ & _ & _ & _ & _ & HEAP & _) PRES (HD & (bs & LOC) & SH).
+  destruct (DsFrameSA.ds_fk_apartSA AI F FB R _ _ _ HEAP OK) as [_ AP].
+  destruct OK as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & (cl & MEMBER & FIT) & _).
+  specialize (AP _ MEMBER). cbn [ABase.ab_addr ABase.ab_size] in AP.
+  rewrite DsFrameSA.ds_fk_fsizeSA in AP.
+  assert (OUT : forall x, FB <= x < FB + 1024 -> ~ winVA (arm_ctxA F FB) x).
+  { intros x B. change (~ (ac_fr F + SA_V_OFF <= x < ac_fr F + SA_V_OFF + SA_V_SIZE)).
+    unfold SA_V_OFF in *. lia. }
+  assert (BI : In (ds_fkblkA FB) (ac_fk (arm_ctxA F FB))) by (left; reflexivity).
+  assert (BR : forall x, FB <= x < FB + 1024 ->
+      ABase.ab_addr (ds_fkblkA FB) <= x < ABase.ab_addr (ds_fkblkA FB) + ABase.ab_size (ds_fkblkA FB)).
+  { intros x B. exact B. }
+  assert (CL : forall x, FB <= x < FB + 1024 -> aclientA AI (arm_ctxA F FB) (winVA (arm_ctxA F FB)) x).
+  { intros x B. right; right; left. exists (ds_fkblkA FB). exact (conj BI (conj (BR x B) (OUT x B))). }
+  split.
+  - eapply ASpPresSA.rw_cells_presFA; [exact PRES|exact HD|]. intros x B. apply CL.
+    change (FB <= x < FB + 24) in B. lia.
+  - split.
+    + exists bs. eapply ASpPresSA.rw_cells_presFA; [exact PRES|exact LOC|]. intros x B. apply CL.
+      change (FB + 32 <= x < FB + 32 + 832) in B. lia.
+    + eapply ASpPresSA.rw_cells_presFA; [exact PRES|exact SH|]. intros x B.
+      rewrite sa_ds_shcells_size in B. change (shadow_of FB <= x < shadow_of FB + 108) in B.
+      set (k := x - shadow_of FB). assert (BK : 0 <= k < 108) by (unfold k; lia).
+      assert (BY : FB <= FB + k * 8 < FB + 1024) by lia.
+      right; right; right; right. exists (FB + k * 8). split.
+      * right. exists (ds_fkblkA FB). exact (conj BI (BR _ BY)).
+      * split; [exact (OUT _ BY)|]. unfold shadow_of. rewrite Z.shiftr_div_pow2 by lia.
+        change (2 ^ 3) with 8. rewrite Z.div_add by lia.
+        unfold k, shadow_of. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8. lia.
+Qed.
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval Mem Step Frame FP RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState DslMonad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg RTlsA ShadowA SASpFrame ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA RtCellsHeapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_nsiteS ASpPresSA KillKeepSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require S_A34_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ArmSpecSA.
+Open Scope Z_scope.
+
+
+Lemma note_keeps_real34SA F FB lo mid sv m m' :
+  dframeA F FB lo mid sv m ->
+  (forall a, ac_s1 F <= a < 2^64 -> m' (wa a) = m (wa a)) ->
+  wmono psegsAS m m' -> dframeA F FB lo mid sv m'.
+Proof.
+  unfold dframeA. intros H KEEP W.
+  pose proof (rw_cells_bound psegsAS m _ _ H) as B.
+  eapply RtCellsHeapA.rw_cells_keep; [exact H|]. intros x X.
+  split; [unfold mrd; rewrite (KEEP x ltac:(lia)); reflexivity|apply W].
+Qed.
+
+Theorem fd_note_continuation34SA {rc : runConstT} librep hp AI F FB d d1 s' c sv lo mid R0 R m0 m2
+    s6 s7 s8 s9 s10 s11 ms ret fd r e :
+  let FA := arm_ctxA F FB in
+  let line := S_A34_proof.close_lineS fd r e in
+  let code := if r =? 0 then 0 else 1 in
+  actx_okA F -> ArmSpecSA.arm_frame d (A_nsiteS.vnote_dA true line d1) -> (r = 0 \/ r = -1) ->
+  AFpZone.fpk (ac_L F) R0 R -> dframeA F FB lo mid sv m2 -> dfkA FB m2 ->
+  presFA AI FA (winArmSA F FB) m0 m2 ->
+  A_nsiteS.note_postA librep hp AI FA d1 c line m2 (ac_s1 F) link
+    (wa (ac_sp F)) (wa (ac_s1 F)) (wa FB) (wa (shadow_of FB)) (wa (V_A F))
+    (wa r) s6 s7 s8 s9 s10 s11 ret s' R ms ->
+  ImplA.implMDA R (DslMonad.retD code (snd ret)) s'
+    (fun res s'' R' ms' => AFpZone.fpk (ac_L F) R0 R' /\
+      arm_postSA librep hp AI F FB 34%N d m0 sv (wa (ac_gp F)) (wa RATP_A) res s'' R' ms') ms.
+Proof.
+  intros FA line code OK AF RR FK DF DK PF
+    (t0 & t1 & t2 & a0 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & FR & fc & m' & -> & FC & RET & MI & NP & _ & W & HIGH).
+  apply KillKeepSA.implMDA_retDS. eapply evtF_mono.
+  - exact (fd_note_returnSA F FB R (wa (ac_gp F)) (wa RATP_A)
+      t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m' r RR).
+  - intros ms' ->. split; [exact FK|]. unfold arm_postSA.
+    exists link,t0,t1,t2,a0,a1,a2,a3,a4,a5,a6,a7,s6,s7,s8,s9,s10,s11,t3,t4,t5,t6,FR,fc,m',lo,mid.
+    split; [reflexivity|]. split; [exact FC|]. split; [unfold code; destruct (r =? 0); lia|].
+    split; [eexists; exact MI|]. split; [eapply note_keeps_real34SA; eassumption|].
+    split; [eapply fd_note_fake_frame34SA; [exact OK|exact MI|exact NP|exact DK]|].
+    split.
+    + eapply ASpPresSA.presFA_trans; [exact PF|]. eapply ASpPresSA.presFA_weaken; [exact NP|].
+      intros a V. right. exact V.
+    + rewrite RET. exact AF.
+Qed.

@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACf1.v, with its module paths and module names changed; 684 of its 733 lines of code are new or changed and 450 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 (* fuzz_free 0x81a78..0x81b94 (alloc.c:107-116, disown :51-59 inlined), 71 instructions, frame 32. p = 0 returns;
    else __asan_unpoison_memory_region (p - 16, 16) at 0x81aac, the two inline checks of the head's 8-byte load
    (0x81ab0, 0x81ac4: one shadow byte, 0 after the unpoisoning), g_live -= n (0x81b24 / 0x81b38), the epilogue, and the
@@ -30,6 +32,8 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* fuzz_free's code: 0x81a78 .. 0x81b94 (fm-fn-measure.md section 1) *)
 Definition tbl_ff : ctable := Eval vm_compute in build_table tfibsegs A_fuzz_free 71 TEmpty.
 Lemma tbl_ff_eq : tbl_ff = build_table tfibsegs A_fuzz_free 71 TEmpty.

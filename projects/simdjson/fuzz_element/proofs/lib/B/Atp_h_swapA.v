@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/B/Atp_h_swapA.v, lines 236, 322. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -10,8 +12,8 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import Tac Arr Bytes
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim AtpModel.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Sj_stage1_kit Atp_h_defs.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import Layout RT_iface RT_iface2 D_defs D_kit D_clx D_rlkit D_libiface Sj_rtf Sj_akit Sj_acps Sj_hkit Sj_hkit2
-  Sj_new Sj_h_dtor Sj_hkitB Atp_h_defsA Atp_h_vkitA Atp_h_vkit2A.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import B.Layout B.RT_iface B.RT_iface2 B.D_defs B.D_kit B.D_clx B.D_rlkit B.D_libiface B.Sj_rtf B.Sj_akit B.Sj_acps B.Sj_hkit B.Sj_hkit2
+  B.Sj_new B.Sj_h_dtor BA.Sj_hkitB B.Atp_h_defsA B.Atp_h_vkitA B.Atp_h_vkit2A.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
@@ -233,7 +235,7 @@ Lemma swapout_cps :
   ((cap = 0 /\ A = 0) \/ (1 <= cap /\ A mod 16 = 0 /\ 0 < A /\ rw_cells bsegs m A (velts els))) -> cap = zlength els ->
   cap + 1 <= cap' -> 16 * cap' <= 0x20001000 -> 0 < NEW -> NEW + 16 * cap' < USTACK_TOP ->
   ART RT Σ m -> mem_inv bsegs m ->
-  stk bsegs m lo (bv_unsigned sp) -> rt_sp0 RT Σ - STACK_WIN <= lo -> lo + 96 + RT_STACK <= bv_unsigned sp ->
+  stk bsegs m lo (bv_unsigned sp) -> rt_sp0 RT Σ - STACK_SPAN <= lo -> lo + 96 + RT_STACK <= bv_unsigned sp ->
   bv_unsigned sp + 16 <= USTACK_TOP -> bv_unsigned sp mod 16 = 0 -> frm0 fc ->
   cps_f (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
                                          t3 t4 t5 t6 F fc VB_SWAPOUT m)))
@@ -319,7 +321,7 @@ Proof using AF RTF ANN.
         exact (MID Σ1 m2 c2 r u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 F2 fc2 FRM2 LV1 FRS1 SP1 CR1 ART2 MI2 WM2 ST2 PRES2 Hc2'). }
 
   intros Σ1 m2 c2 r u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 F2 fc2 FRM2 LV1 FRS1 SP1 CR1 ART2 MI2 WM2 ST2 PRES2 Hc2.
-  assert (LOW1 : rt_sp0 RT Σ1 - STACK_WIN <= lo) by (rewrite SP1; exact LOW).
+  assert (LOW1 : rt_sp0 RT Σ1 - STACK_SPAN <= lo) by (rewrite SP1; exact LOW).
   assert (INN1 : In (NEW, 16 * cap') (rt_live RT Σ1)) by (rewrite LV1; exact INN).
   pose proof (af_live_range RT AF Σ1 m2 NEW (16 * cap') ART2 INN1) as (_ & N1 & _).
   pose proof (af_frames_range RT AF Σ m f kf ART0 INF) as (_ & _ & _ & FLV). specialize (FLV NEW (16 * cap') INN).

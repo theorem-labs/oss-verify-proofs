@@ -1,8 +1,9 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/DecodeCallocRt.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib/DecodeCallocKit.v to its image-B copy lib/B/DecodeCallocKit.v) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* libreac/fuzz_decode: the runtime-entry contracts the calloc walk consumes, at the addresses measured in this
    unit's two ASan images.  The walk of the calloc chain (the trampoline, ___interceptor_calloc and asan_calloc,
    lib/A/DecodeCallocTbl.v) steps through those three functions only; every function they call is taken as a
-   contract.  Allocate's is c-asan's (lib/Reusable/YGAlloc.v).  This file states the other five, in the SRr leaf
+   contract.  Allocate's is a Theorem Labs lane's (lib/Reusable/YGAlloc.v).  This file states the other five, in the SRr leaf
    form cgif_file_fuzzer states its runtime entries (A/AFl0.v:22-56 tfib_unwind_spec, A/AFeq.v:141-161
    tfib_ialloc_spec), so that the walk takes them as hypotheses and another lane proves them:
 
@@ -48,8 +49,8 @@
    | GOT slot holding &common_flags_dont_use (.got)        | 0x98d30   | 0x992d8   | code ___interceptor_calloc+0xd4/+0xd8; image | 0x9df88 (AB1w.v:568) |
    | __sanitizer::common_flags_dont_use (288 bytes, .bss)  | 0x1328e8  | 0x132e68  | sym; image (the GOT slot's content) | 0x137b28 |
    | builtin_tls (musl, 131280 bytes, .bss)                | 0x5d3c90  | 0x5d4210  | sym; code static_init_tls+0x1a0/+0x1b4 | 0x5d8ec8 |
-   | thread pointer tp of the main thread                  | 0x5d3d58  | 0x5d42d8  | builtin_tls + 200, below | 0x5d8f90 (AF0m.v:12 TFIB_TP) |
-   | __pthread_tsd_main (musl, 1024 bytes, .bss)           | 0x5f5100  | 0x5f5680  | sym; code __pthread_key_create+0x2c/+0x30, + 0x40 | 0x5fa338 (AF0m.v:12 TFIB_TSD) |
+   | thread pointer tp of the main thread                  | 0x5d3d58  | 0x5d42d8  | builtin_tls + 200, below | 0x5d8f90 (AF0m.v:13 TFIB_TP) |
+   | __pthread_tsd_main (musl, 1024 bytes, .bss)           | 0x5f5100  | 0x5f5680  | sym; code __pthread_key_create+0x2c/+0x30, + 0x40 | 0x5fa338 (AF0m.v:13 TFIB_TSD) |
 
    THE THREAD POINTER.  tp is not a cell: start-up code computes it and puts it in register 4.  musl's
    static_init_tls (A 0x88234) takes mem = builtin_tls (A 0x883d4 `auipc a3, 0x54c` + 0x883e8 `addi a0, a3,
@@ -143,7 +144,7 @@ Definition decode_getpc_spec_A : Prop := getpc_specP tfibsegs DEC_A_GetCurrentPc
 (* ============================================================================================================
    The facts the image settles.  [img_cell segs a n v]: the image's own bytes at [a, a + n) are v, little-endian
    ([mbyte] of the empty memory is [seg_rom], the loaded segment's byte).  Each is decided by [vm_compute] against the
-   image module, through YCbq.v:2452 val_mem_of_rdword.  The four cells are the static ones the contracts and the
+   image module, through YCbq.v:2853 val_mem_of_rdword.  The four cells are the static ones the contracts and the
    walk read through: the GOT slot UnwindFast loads PageSizeCached's address from (premise [got_ps] of
    [unwind_specP]), the GOT slot and the variable asan_calloc loads the fill's target from (the pc of
    [zero_fill_specP]), and the GOT slot the interceptor loads common_flags_dont_use's address from (the byte at

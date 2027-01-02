@@ -2,9 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AChf.v, with its module paths, module names and numbers changed; 918 of its 990 lines of code are new or changed and 294 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_resp's walk on the ASan+UBSan build of plugin-hostd/fuzz_command (image fuzz_command.asan-ubsan, entry
-   0x8a188, 132 instructions; the side-stack path walked here), the B twin of the A walk (a working branch
-   3b9b122549f, lib/A/Prog/sup_resp.v) in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AChf.v (flushFrame: a realigned
+   0x8a188, 132 instructions; the side-stack path walked here), the B twin of the A walk (a working branch,
+   lib/A/Prog/sup_resp.v) in the form of proofs/cgif/cgif_file_fuzzer/lib/A/AChf.v (flushFrame: a realigned
    frame, a side-stack frame of the stack-malloc entry, released inline).
 
    B's code is A's up to registers (the shadow address in s6, the frame in s7, s7 saved, sp1's slot at sp1 + 16) and
@@ -31,13 +33,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YG0s YI00.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaLibG PaDenot PaLibF PaLibH.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaSB PaCallRun PaCall PaArt PaArtOwn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaLibG A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibH.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaSB B.Prog.PaCallRun B.Prog.PaCall B.Prog.PaArt B.Prog.PaArtOwn.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecBase CmdRecCells CmdRecRo CmdRecImg PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtAPI RtString RtPFShared RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtFormat B.Rt.RtAPI B.Rt.RtString A.Rt.RtPFShared B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c sup_resp_c sup_resp_s0 sup_resp_s1 sup_resp_s3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require RecBLemmas CmdSnText.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
@@ -135,7 +137,7 @@ Hypothesis ASNPRINTF : forall fx0 : YK11.FPState, @asnprintf_realizes fx0 rc SEG
 Hypothesis ASTRLEN : forall fx0 : YK11.FPState, @astrlen_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strlen).
 Hypothesis AMEMCPY : forall fx0 : YK11.FPState, @aintrin_realizes fx0 rc SEGS B OCpy (SIG CS___asan_memcpy).
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses, a Theorem Labs lane's names (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the walk hypotheses, a Theorem Labs lane's names (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis TL : PALib B.
@@ -146,7 +148,7 @@ Hypothesis MTFL : ameter_fs_laws MT.
 Hypothesis ASF : astack_free_law SEGS B.
 Hypothesis FFL : frame_flag_lawP SEGS B.
 Hypothesis SIGP : cmd_sig_prog.
-(* IMG (a Theorem Labs lane's RULING-STMT.md section 1): the image facts of the record (lib/B/Prog/CmdRecBase.v). The record facts the walk
+(* IMG (a Theorem Labs lane's working note, not in this delivery, section 1): the image facts of the record (lib/B/Prog/CmdRecBase.v). The record facts the walk
    uses are the kit's lemmas, applied by exact: RRO and cmd_ro_ok_of_aro (CmdRecRo.v), cmd_rec_cells
    (CmdRecCells.v), cmd_hull_vis_chk (CmdRecBase.v), and IMG's field cif_prog_img. *)
 Hypothesis IMG : cmd_img_facts SEGS B.
@@ -644,7 +646,7 @@ assert (CONT : forall (fx1 : YK11.FPState) regs3 mem3 md3,
   assert (Hs0U : s0Z (ms_regs msU) = spZ regs) by (unfold s0Z; rewrite U8, (AG 2%nat) by lia; exact Usp).
   assert (HraU : YK0s.ret_ok (getr (ms_regs msU) 1)) by (rewrite U1; apply ret_ok_codeptr_v; [lia | reflexivity]).
   assert (Hra4U : 4096 <= bv_unsigned (getr (ms_regs msU) 1)) by (rewrite U1, unsigned_lit_small by lia; lia).
-  (* xmalloc's frame chain at the call (pass 5; S0-SITES.md class B: s0 is this call's frame pointer sp0): afn_pre's
+  (* xmalloc's frame chain at the call (pass 5; a working note, not in this delivery, class B: s0 is this call's frame pointer sp0): afn_pre's
      chain pushed by the frame record the prologue stored, ra at sp0 - 8 and the entry s0 at sp0 - 16 (achain_push,
      YCbq.v:413), or the empty chain when sp0 is within 16 bytes of the stack top *)
   lazymatch type of HS with st_ok _ ?Ex ?ssx ?msx => pose proof (st_ok_region_nth Ex ssx msx 4 _ HS eq_refl) as HR4 end.
@@ -1007,7 +1009,7 @@ assert (HCK : CMD_SNP_K = 8192) by reflexivity.
 assert (HLOC : (F + 128 <= 0x10000 \/ 0x606000 <= F) /\ F + 128 <= sp1 - 8192 /\ 0x606000 <= sp1 - 8192 /\ sp1 + 8 <= 2 ^ 47)
   by (split; [exact HOI|]; lia).
 change (RO_lit_21d40) with (map (Z_to_bv 8) (RA.RESP_FMT ++ [0])) in HLIT.
-(* the kit's printf step (PASS4-REFIT.md section E): the shared post as art_postF (srr_art_postF_of_pf), the journal
+(* the kit's printf step (a working note, not in this delivery, section E): the shared post as art_postF (srr_art_postF_of_pf), the journal
    step for a destination in sup_resp's own side-stack frame (aj_art_own_atF), and the rest of the walk at the FP
    state fx1 the wrapper returns at (srr_after_artF, CONT) *)
 eapply (srr_after_artF (fx := fx) SEGS W _ (getr (ms_regs ms1) 1)).

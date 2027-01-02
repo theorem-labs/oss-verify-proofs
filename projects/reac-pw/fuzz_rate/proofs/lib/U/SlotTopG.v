@@ -2,10 +2,11 @@ From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.reac_pw.fuzz_rate Require Statements.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO05 YO09 YH00 YH02 YI5b YI5c YL0g YL0i YL0k YL0s DriverSlots.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import ZTraceSpec ZComplete ZAllocator Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YM05 YO0d YO05 YO09 YL0g DriverSlots.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0i YL0k YL0s.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import ZComplete ZAllocator Img0.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Open Scope Z_scope.
 Definition zlib_checksum_contract_G (LS : lib_shape) (G R : list (Z * Z)) (GI : nat -> (word -> option byte) -> Prop)

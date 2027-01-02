@@ -9,7 +9,7 @@
    text + len, or through rows 201 / 204 to row 267 when the byte is outside PjGrammar.numch. Both exits reach row 267
    with s6 = p' + |txt|, txt = fst (vrd_num_tok (rest_atR tb text p')) (at row 266 s6 is set to a2 = text + len =
    p' + |txt|), so the boundary has ONE pc, row 267 (VnumD's offer). The state is stated RELATIVE TO THE DISPATCH
-   STATE: VrdPro.vrd_disp_body (the dispatch state without its pc equation, a working branch 5c2e03a3e34) at the
+   STATE: VrdPro.vrd_disp_body (the dispatch state without its pc equation, a working branch) at the
    number arm with its witnesses named, the journal at the current state with the same allocator state, the memory
    equal to the dispatch memory outside the two places rows 157..266 write (the frame's 8 shadow bytes, row 157; the
    stack slots [sp, sp + 32), row 192), the registers rows 157..266 leave alone (VrdNum.vrd_kept_regs), s5 = -1,
@@ -58,6 +58,8 @@ Variable SK : YI16.sink_head.
 #[local] Notation AJ := (ajournal_x (SK := SK) segs B prh_pst ARx).
 #[local] Notation BASE := (@pa_val _ A_prog_listing PI_prog_A A_TEXT).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- THE BOUNDARY AT ROW 266 / 267 (A 0x86330 / 0x86334) ----
    pc = row 267 (`sub a0, s6, a0`). The witnesses: pos p' k1 ly S Hp regs1 mem1 md1 are the dispatch state's
    (vrd_disp_body), regs mem md k the current state's, txt r the token and the rest after it. Besides the dispatch body
@@ -445,7 +447,7 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM vrd_Bspan0.
               (conj HPRE1 (conj HROD1 (conj _ (conj _ HFZ0)))) HROOM HUNIV HSEC HC24 HHB _ ltac:(lia) ltac:(lia) HLED1
               (fun _ => Hlive)).
     + rewrite HspT. lia.
-    + (* fpre's fourth conjunct (record texts 51daa1e80a99): the return address is the jal's own return pc *)
+    + (* fpre's fourth conjunct (record texts): the return address is the jal's own return pc *)
       pose proof asan_consts as (AC1 & _). unfold raZ. rewrite P1.
       assert (EB : VAL A_TEXT = 529888) by (vm_compute; reflexivity).
       rewrite EB. rewrite unsigned_lit_small by lia. lia.
@@ -605,7 +607,7 @@ intros r Hr H25. unfold acallee_saved in Hr.
 assert (Hc : r = 2 \/ r = 3 \/ r = 4 \/ r = 8 \/ r = 9 \/ r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/
              r = 23 \/ r = 24 \/ r = 26 \/ r = 27) by lia.
 destruct Hc as [->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->|[->| ->]]]]]]]]]]]]];
-  first [left; reflexivity | right; unfold vrd_tk_l; apply in_map; cbn [In]; tauto].
+  first [left; reflexivity | right; unfold vrd_tk_l; apply in_map; cbn [In]; (clear; tauto)].
 Qed.
 Lemma vrd_tk_trans : forall r3 r2 r1, vrd_tk r3 r2 -> vrd_tk r2 r1 -> vrd_tk r3 r1.
 Proof. intros r3 r2 r1 H32 H21 r Hr H25. rewrite (H32 r Hr H25). exact (H21 r Hr H25). Qed.
@@ -1027,7 +1029,7 @@ paj_run_tok_x_inv RUN HS HJ SHOK HPM vrd_Bspan.
 { (* the write premise *)
   intros a (r & Hin & Hr). vrd_rl Hin. repeat (destruct Hin as [<- | Hin]); try contradiction;
   cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U9, ?U19 in Hr;
-  first [ lia | left; unfold awr_byte; left; lia | apply HWN; lia ]. }
+  first [ lia | left; unfold awr_byte; left; lia | apply HWN; (clear - Hr; lia) ]. }
 psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
 - (* row 277 taken: the NULL block *)
   rename Hc into H277.
@@ -1036,7 +1038,7 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
   paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM vrd_Bspan (vrd_row 326).
   { intros a (r & Hin & Hr). vrd_rl Hin. repeat (destruct Hin as [<- | Hin]); try contradiction;
     cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U9, ?U19 in Hr;
-    first [ lia | left; unfold awr_byte; left; lia | apply HWN; lia ]. }
+    first [ lia | left; unfold awr_byte; left; lia | apply HWN; (clear - Hr; lia) ]. }
   pmkst HS.
   lazymatch goal with |- SRr _ _ (mkCfg (mkst ?rq _ ?mq _) ?mdq) _ => apply (HNULL rq mq mdq HJ HPM) end.
   + vrd_tkr HS HAE UO20 UO23 R27 Hqr.
@@ -1057,7 +1059,7 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
   paj_run_tok_x_inv RUN HS HJ SHOK HPM vrd_Bspan.
   { intros a (r & Hin & Hr). vrd_rl Hin. repeat (destruct Hin as [<- | Hin]); try contradiction;
     cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U9, ?U19 in Hr;
-    first [ slia | left; unfold awr_byte; left; slia | apply HWN; slia ]. }
+    first [ slia | left; unfold awr_byte; left; slia | apply HWN; (clear - Hr; slia) ]. }
   (* the state at the call *)
   lazymatch goal with |- SRr _ _ (mkCfg ?msq _) _ =>
     assert (KEEPT : forall a, 0 <= a < 2 ^ 64 -> ~ (v + 16 <= a < v + 24) -> ~ (sp + 8 <= a < sp + 16) ->
@@ -1075,7 +1077,8 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
   assert (UO32 : U E (SOff 32 0) = n)
     by (rewrite U_SOff, E32, Z.add_0_r; unfold w64; rewrite unsigned_lit_small by slia; apply YP0m.zcanon_small; slia).
   assert (UO33 : U E (SOff 33 0) = p')
-    by (rewrite U_SOff, E33, Z.add_0_r; unfold w64; rewrite unsigned_lit_small by slia; apply YP0m.zcanon_small; slia).
+    by (rewrite U_SOff, E33, Z.add_0_r; unfold w64; rewrite unsigned_lit_small by (clear - Hp'; slia); apply
+    YP0m.zcanon_small; (clear - Hp'; slia)).
   assert (UO2 : U E (SOff 2 0) = sp).
   { rewrite U_SOff. rewrite (EL 2%nat 2%bv) by (slia || reflexivity). rewrite R2, Z.add_0_r. unfold w64.
     rewrite unsigned_lit_small by slia. apply YP0m.zcanon_small. slia. }
@@ -1104,8 +1107,10 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
   (* the memory at the call *)
   assert (KS : forall s, SHADOW_OFF <= s < kHighShadowEnd ->
             aview segs (w_H W) (ms_mem msc) s = aview segs (w_H W) mem s).
-  { intros s Hs. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Amv. apply KEEPT; slia. }
-  assert (Hd8 : 0 <= (v + 16) / 8 < 2 ^ 61) by (split; [apply Z.div_pos | apply Z.div_lt_upper_bound]; slia).
+  { intros s Hs. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Amv. apply KEEPT;
+  (clear - C2 HSO Hs Amv C1 HES Hspc; slia). }
+  assert (Hd8 : 0 <= (v + 16) / 8 < 2 ^ 61) by (split; [apply Z.div_pos | apply Z.div_lt_upper_bound];
+  (clear - Hv0 Hv1; slia)).
   assert (VN : val_mem segs (rdW W (ms_mem msc)) (v + 16) 8 res).
   { vrd_valg HS 19%nat 16.
     - cbn [base_val]. rewrite U19. reflexivity.
@@ -1123,24 +1128,30 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
                  range_addressable (aview segs (w_H W) (ms_mem msc)) SHADOW_OFF p' n /\
                  (0 < n -> shadow_hull_vis (aview segs (w_H W) (ms_mem msc)) p' n)).
   { split; [slia|]. split; [slia|]. split.
-    { intros a Ha. rewrite HspT. split; [|slia]. rewrite KEEPT by slia. exact (Vsrc a Ha). }
+    { intros a Ha. rewrite HspT. split; [|slia]. rewrite KEEPT by (clear - Hp' C1 Hpc Ha Dvp HES Hspc; slia). exact
+    (Vsrc a Ha). }
     split; [exact Drp|]. split; [exact Amp|]. split.
-    - apply (vrd_ra_shkeep (w_H W) (w_H W) mem (ms_mem msc)); [slia | slia | exact KS | exact RAp].
-    - intros Hn0. apply (vrd_hull_shkeep (w_H W) (w_H W) mem (ms_mem msc)); [slia | slia | slia | exact KS | exact (HLp Hn0)]. }
+    - apply (vrd_ra_shkeep (w_H W) (w_H W) mem (ms_mem msc));
+    [(clear - Hp'; slia) | (clear - C1 Hpc; slia) | exact KS | exact RAp].
+    - intros Hn0. apply (vrd_hull_shkeep (w_H W) (w_H W) mem (ms_mem msc));
+    [(clear - Hp'; slia) | (clear - Hn0; slia) | (clear - C1 Hpc; slia) | exact KS | exact (HLp Hn0)]. }
   pmkst HS.
   eapply SRr_bind.
   { exact (aj_intrin_at_xm (SK := SK) segs B prh_pst ARx LAWS (@pa_segs_low _ _ PI_prog_A) OCpy
       (pa_sigma AS___asan_memcpy) H_checked_memcpy_xm W (ms_regs msc) (ms_mem msc) (STK_parse_value d + e)
       (spZ regs0 + e) (rd_fp q v) ly0 S0 Hp0 W0 mem0 md0 [(0, pos)] ly S Hp mdc k res p' n
-      (sp - (spZ regs0 + e)) (Z_to_bv 64 (BASE + vrd_row 284)) HJ Q10 Q11 Q12 Hn ltac:(slia) ltac:(slia)
-      ltac:(rewrite HspT; slia) Ho16 ltac:(slia) ltac:(slia) Q3 Q4 Q1
-      ltac:(apply (ret_ok_codeptr_v (PI := PI_prog_A)); [unfold vrd_row; slia | reflexivity])
-      ltac:(intros a Ha; split; [unfold awr_byte; right; right; left; apply Hblk; slia | slia])
-      ltac:(apply (vrd_amem_sub res (n + 1)); [exact Amres | slia | slia | slia])
-      ltac:(apply (vrd_ra_shkeep (w_H W) (w_H W) mem (ms_mem msc)); [slia | slia | exact KS |
-              apply (vrd_ra_sub _ _ res (n + 1)); [exact RAres | slia | slia]])
+      (sp - (spZ regs0 + e)) (Z_to_bv 64 (BASE + vrd_row 284)) HJ Q10 Q11 Q12 Hn ltac:((clear - Hres; slia))
+      ltac:((clear - C1 Hbc; slia))
+      ltac:(rewrite HspT; (clear; slia)) Ho16 ltac:((clear - Hhi; slia)) ltac:((clear - Hbud; slia)) Q3 Q4 Q1
+      ltac:(apply (ret_ok_codeptr_v (PI := PI_prog_A)); [unfold vrd_row; (clear; slia) | reflexivity])
+      ltac:(intros a Ha; split; [unfold awr_byte; right; right; left; apply Hblk; (clear - Ha; slia) |
+      (clear - Hspc Hbc Ha; slia)])
+      ltac:(apply (vrd_amem_sub res (n + 1)); [exact Amres | (clear; slia) | (clear - Hn; slia) | (clear; slia)])
+      ltac:(apply (vrd_ra_shkeep (w_H W) (w_H W) mem (ms_mem msc));
+      [(clear - Hres; slia) | (clear - C1 Hbc; slia) | exact KS |
+              apply (vrd_ra_sub _ _ res (n + 1)); [exact RAres | (clear; slia) | (clear; slia)]])
       ltac:(intros Hn0; apply (vrd_hull_shkeep (w_H W) (w_H W) mem (ms_mem msc));
-              [slia | slia | slia | exact KS | exact (HLres Hn0)])
+              [(clear - Hres; slia) | (clear - Hn0; slia) | (clear - C1 Hbc; slia) | exact KS | exact (HLres Hn0)])
       HSRC). }
   cbv beta. intros W2 c2 _ (-> & regs2 & mem2 & md2 & -> & HJ2 & HP2 & R10b & HCP & HFR2 & HPR2 & HMN).
   pose proof (PCALL _ _ HMN HPM) as HPM2.
@@ -1151,7 +1162,8 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
             aview segs (w_H W) mem2 a = aview segs (w_H W) mem a)
     by (intros a Ha H1 H2 H3 H4; rewrite (HFR2 a Ha H3 H4); exact (KEEPT a Ha H1 H2)).
   assert (KS2 : forall s, SHADOW_OFF <= s < kHighShadowEnd -> aview segs (w_H W) mem2 s = aview segs (w_H W) mem s).
-  { intros s Hs. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Amv, Amres. apply KEEP2; slia. }
+  { intros s Hs. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Amv, Amres. apply KEEP2;
+  (clear - C2 HSO Hs Amv C1 HES Hspc Amres; slia). }
   replace (mkCfg (mkst regs2 (Z_to_bv 64 (BASE + vrd_row 284)) mem2 (seg_rom segs)) md2)
     with (cfg_at segs (BASE + vrd_row 284) regs2 mem2 md2) by (unfold cfg_at, w64; reflexivity).
   apply (HNXT regs2 mem2 md2 HJ2 HPM2).
@@ -1161,14 +1173,15 @@ psrr_branch_tok RUN BR HS SHOK vrd_Bspan.
   + exact R10b.
   + exact KEEP2.
   + apply (vrd_mg_trans _ (rdW W (ms_mem msc))); [exact MGT | apply vrd_mg_of_pres; exact HPR2].
-  + intros i Hi. rewrite (HCP i Hi). apply KEEPT; slia.
-  + eapply val_mem_kept; [|exact VN]. intros kk Hk. apply HFR2; slia.
-  + eapply val_mem_kept; [|exact VS8]. intros kk Hk. apply HFR2; slia.
-  + eapply val_mem_kept; [|exact V16]. intros kk Hk. apply KEEP2; slia.
-  + eapply val_mem_kept; [|exact V24]. intros kk Hk. apply KEEP2; slia.
-  + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [slia | slia | exact KS2 | exact RAv].
-  + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [slia | slia | exact KS2 | exact RAq].
-  + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [slia | slia | exact KS2 | exact RAres].
+  + intros i Hi. rewrite (HCP i Hi). apply KEEPT; (clear - Hp' C1 Hpc Hi Dvp HES Hspc; slia).
+  + eapply val_mem_kept; [|exact VN]. intros kk Hk. apply HFR2; (clear - Hv0 Hv1 Hk Dvr Dsv; slia).
+  + eapply val_mem_kept; [|exact VS8]. intros kk Hk. apply HFR2; (clear - Hsp Hk HES Hspc Hbc; slia).
+  + eapply val_mem_kept; [|exact V16]. intros kk Hk. apply KEEP2; (clear - Hsp Hk Dsv HES Hspc Hbc; slia).
+  + eapply val_mem_kept; [|exact V24]. intros kk Hk. apply KEEP2; (clear - Hsp Hk Dsv HES Hspc Hbc; slia).
+  + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [(clear - Hv0; slia) | (clear - Hv1; slia) | exact KS2 | exact RAv].
+  + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [(clear - Hq0; slia) | (clear - Hq1; slia) | exact KS2 | exact RAq].
+  + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [(clear - Hres; slia) | (clear - C1 Hbc; slia) | exact KS2 | exact
+  RAres].
   + exact H277.
 Qed.
 
@@ -1403,7 +1416,7 @@ split.
   + split; [|split; [exact I | exact I]].
     cbn [vrd_284_facts f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite U9, U19, U23, U32, U33, U34. change (2 ^ 0) with 1. change (2 ^ 5) with 32. rewrite !Z.mod_1_r.
-    repeat split; try lia; try exact I.
+    repeat split; try (clear - Hsp Hal Hv0 Hv1 Hn Hr0 Hr1; lia); try exact I.
 - unfold sh_ok, vrd_SH284. repeat (apply Forall_cons); try apply Forall_nil.
   + apply (shent_ok_of_range segs (w_H W) mem _ vrd_Bx 19 (v + 16) 8 v 16 24 RAv).
     * unfold vrd_Bx. exact UO23.
@@ -1632,9 +1645,10 @@ eapply SRr_bind.
 { exact (vrd_strtod_row B ARx SK LAWS B_tp B_errno B_errno_own W (ms_regs msc) (ms_mem msc)
     (STK_parse_value d + e) (spZ regs0 + e) (rd_fp q v) ly0 S0 Hp0 W0 mem0 md0 [(0, pos)] ly S Hp mdc k
     res (fr + 32) txt (sp - (spZ regs0 + e)) (Z_to_bv 64 (BASE + vrd_row 299)) HJ Q10 Q11
-    ltac:(rewrite HspT; lia) Ho16 ltac:(lia) ltac:(lia) Q3 Q4 Q1
-    ltac:(apply (ret_ok_codeptr_v (PI := PI_prog_A)); [unfold vrd_row; lia | reflexivity])
-    GARR TXT ltac:(lia) ltac:(lia) ltac:(left; lia) HEW ltac:(left; lia) ltac:(lia) FRM SITE). }
+    ltac:(rewrite HspT; (clear; lia)) Ho16 ltac:((clear - Hhi; lia)) ltac:((clear - Hbud; lia)) Q3 Q4 Q1
+    ltac:(apply (ret_ok_codeptr_v (PI := PI_prog_A)); [unfold vrd_row; (clear; lia) | reflexivity])
+    GARR TXT ltac:((clear - Hr0; lia)) ltac:((clear - Hlen Hr1 C1; lia)) ltac:(left; (clear - Hlen Hr1 Hspc; lia)) HEW
+    ltac:(left; (clear - HES; lia)) ltac:((clear - Hlen Der; lia)) FRM SITE). }
 (* the row's post ends with memnorm of the memory after the call (YStrtodRowX's additive last conjunct,
    aj_memnorm mem2, the body of YAkMemnorm.memnorm by conversion): srr_inv_call carries P across the call *)
 cbv beta. intros W2 c2 _ (-> & fx' & regs2 & mem2 & md2 & bits & c & -> & FZ & FK & FA & SC & Hc0 & HJ2 & HP2 & VM
@@ -1646,7 +1660,8 @@ assert (KEEP2 : forall a, 0 <= a < 2 ^ 64 -> ~ (res + n <= a < res + n + 1) -> ~
           aview segs (w_H W) mem2 a = aview segs (w_H W) mem a)
   by (intros a Ha H1 H2 H3 H4; rewrite (HFR2 a Ha ltac:(lia) H3 H4); exact (KEEPT a Ha H1)).
 assert (KS2 : forall s, SHADOW_OFF <= s < kHighShadowEnd -> aview segs (w_H W) mem2 s = aview segs (w_H W) mem s).
-{ intros s Hs. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Amres, Ame. apply KEEP2; slia. }
+{ intros s Hs. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Amres, Ame. apply KEEP2;
+(clear - C2 HSO Hs Hlen Amres Ame C1 Hspc HER; slia). }
 replace (mkCfg (@YK11.mkst fx' regs2 (Z_to_bv 64 (BASE + vrd_row 299)) mem2 (seg_rom segs)) md2)
   with (cfg_at (fx := fx') segs (BASE + vrd_row 299) regs2 mem2 md2) by (unfold cfg_at, w64; reflexivity).
 apply (HNXT fx' regs2 mem2 md2 bits c FZ FK FA SC ltac:(lia) HJ2 HPM2).
@@ -1657,7 +1672,8 @@ apply (HNXT fx' regs2 mem2 md2 bits c FZ FK FA SC ltac:(lia) HJ2 HPM2).
 + apply (vrd_mg_trans _ (rdW W (ms_mem msc))); [exact MGT | apply vrd_mg_of_pres; exact HPR2].
 + exact VM.
 + apply (vrd_garr8_keep (w_H W) (ms_mem msc) mem2); [|exact GARR].
-  intros j Hj. rewrite length_app in Hj. cbn [length] in Hj. apply HFR2; lia.
+  intros j Hj. rewrite length_app in Hj. cbn [length] in Hj.
+  apply HFR2; (clear - Hlen Hr0 Hr1 C1 Hj Der Hspc Hgr HGT HIL HER; lia).
 + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [lia | lia | exact KS2 | exact RAv].
 + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [lia | lia | exact KS2 | exact RAq].
 + apply (vrd_ra_shkeep (w_H W) (w_H W) mem mem2); [lia | lia | exact KS2 | exact RAres].
@@ -1774,7 +1790,7 @@ End t.
 (* rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    vrd_num_tail_P composes this file's three segments (vrd_seg_267_P / vrd_seg_271_P / vrd_seg_284_P) with WalkNumEnd's
    end segment (rows 299..328), named here H_num_end in the exact form of a Theorem Labs lane's vrd_num_end_stmt
-   (lib/A/VrdNumEnd.v, a working branch 4353090b744, blob 2d633b265fff; VrdNumEnd.v Requires this file, so
+   (lib/A/VrdNumEnd.v, a working branch, blob 2d633b265fff; VrdNumEnd.v Requires this file, so
    lib/A/VrdNumA.v discharges it with vrd_num_end), every one at the arm's memory invariant P: P of the memory at row
    267 to P of the memory at the join. The old statement vrd_num_tail (no P) is gone with the every-state memnorm
    hypothesis: its strtod row needs memnorm at the call, which only P gives (srr_inv_mn). After the row-270 malloc the
@@ -1783,7 +1799,7 @@ End t.
    step: the token present, the oracle's first answer false, tr = [EFail (|txt| + 1)], D = [], the ledger moved by
    a Theorem Labs lane's
    VrdLedgerEv.vle_fail_chosen / vle_fail_refused, pj_fdR by VrdNum.vrd_zero_fd, then VrdRefJoinP.vrd_ref_join_P with
-   VrdNum.vrd_pv_post_sh_frame. THE POSITION (post-implication text, kit 3ac20a5c9e30): there is no entry position;
+   VrdNum.vrd_pv_post_sh_frame. THE POSITION (post-implication text, kit): there is no entry position;
    vrd_pv_post's transfer and outcome clauses are proved from fuzz_malloc's own post (its two transfers and its
    OUTCOME clause, which refutes the NULL arm at a consumer HMal with cnt <> fail) and the instance fact
    cf_head = PresetReqAt.HEAD (Section n's HI_head); the row-270 call's sec_cnt / ccnt24 premises come from the
@@ -1797,6 +1813,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PresetRoomPos P
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import VrdFrame VrdIElem VrdIStep VrdLedgerEv
 VrdRefJoinP.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the token, pure ---- *)
 Lemma vnt_span : forall z a r, span numch z = (a, r) -> z = a ++ r /\ Forall (fun c => numch c = true) a.
 Proof.
@@ -1900,7 +1918,7 @@ Hypothesis B_errno_own : forall a, as_errno B <= a < as_errno B + 4 -> ~ Exists 
    - H_HL / H_zsal / H_imgvis / H_pst_ro: IelemE's four (VrdIStep.vrd_node_ra_at / vrd_src_at take them): the head
      bound of AR_laws_x's hshadow law is cf_head, the zero-shadow ranges are granule-aligned, the image's shadow is
      visible, and alloc.c's statics are not read-only
-   - HW: the kit's prh_head_wide (a Theorem Labs lane's preset_head_wide, lib/A/CfParamsPreset.v:95, at the instance)
+   - HW: the kit's prh_head_wide (a Theorem Labs lane's preset_head_wide, lib/A/CfParamsPreset.v:204, at the instance)
    - H_pv_frame: parse_value's frame is at least 176 bytes (PRH_Img.v gives 176 at the instance; the call budgets
      STK_fuzz_malloc / STK_RT_STRTOD + the frame <= STK_parse_value d)
    - PST_ERRNO: alloc.c's statics miss errno (strtod writes errno before the ledger is read again; at A the statics
@@ -1924,7 +1942,7 @@ Hypothesis B_got_const : forall ly, In (z8 (ANum STRTOD_GOT_GUARD) STRTOD_GUARD)
    CfParamsPreset.CfParams_preset (cf_head = 16 = PresetReqAt.HEAD). *)
 Hypothesis HI_head : cf_head = PresetReqAt.HEAD.
 (* WalkNumEnd's end segment (rows 299..328), VERBATIM a Theorem Labs lane's vrd_num_end_stmt (lib/A/VrdNumEnd.v blob
-   2d633b265fff at a working branch 4353090b744). VrdNumEnd.v Requires this file, so the citation is made
+   2d633b265fff at a working branch). VrdNumEnd.v Requires this file, so the citation is made
    in lib/A/VrdNumA.v: H_num_end := vrd_num_end. vrd_num_tail_P uses it at its own P. *)
 Hypothesis H_num_end : forall (P : (word -> option byte) -> Prop), srr_inv_laws segs P ->
   forall ly0 S0 Hp0 W0 regs0 mem0 md0 ch CTX0 CW e q v text len p d tb Lam peak cnt fail ran most own
@@ -2479,9 +2497,9 @@ destruct (vnt_tok _ _ _ Htok) as (Htxt & Hnum & Hn1).
 set (n := Z.of_nat (length txt)).
 assert (Hnr : n <= text + len - p').
 { assert (E1 : length (rest_atR tb text p') = (length txt + length r)%nat) by (rewrite Htxt, length_app; reflexivity).
-  (unfold rest_atR in E1; rewrite length_skipn in E1; unfold n; lia). }
+  (unfold rest_atR in E1; rewrite length_skipn in E1; unfold n; (clear - Hp'e Hlen E1; lia)). }
 assert (Hn30 : n < 2 ^ 30).
-{ (pose proof (vnt_maxrun tb (Z.to_nat (p' - text)) txt r Htxt Hnum); unfold n; lia). }
+{ (pose proof (vnt_maxrun tb (Z.to_nat (p' - text)) txt r Htxt Hnum); unfold n; (clear - Hmr H; lia)). }
 assert (Hgt : prhPv_gtrace d (rest_atR tb text p) = [EAlloc (Datatypes.S (length txt))]).
 { unfold prhPv_gtrace. rewrite (vnt_jv prh_jr_strtod d _ b y txt r [] Esk (eq_sym Harm) Htok').
   cbn [take]. destruct (whole prh_jr_strtod txt); reflexivity. }
@@ -2520,7 +2538,8 @@ assert (HLED267 : prh_ledger B ly S Hp W mem Lam peak cnt fail ran most own).
 { apply (vnt_ledger_keep ly S Hp W mem1 mem mem md Lam peak cnt fail ran most own
     (fun a => (SHADOW_OFF + fr / 8 <= a < SHADOW_OFF + fr / 8 + 8) \/ (sp <= a < sp + 32)) HAR HLED).
   - intros a Ha HX. apply HK; [exact Ha | intros H1; apply HX; left; exact H1 | intros H2; apply HX; right; exact H2].
-  - (intros a [HX | HX] Hi; pose proof (@pa_segs_low _ _ PI_prog_A a Hi) as Hl; unfold kLowMemEnd in Hl; lia).
+  - (intros a [HX | HX] Hi; pose proof (@pa_segs_low _ _ PI_prog_A a Hi) as Hl; unfold kLowMemEnd in Hl;
+  (clear - HSO HF4 HX Hl C1 HSPlo; lia)).
   - intros a0 k0 i Hin Hi.
     destruct (prh_ledger_hblock B _ _ _ _ _ _ _ _ _ _ a0 k0 _ _ HLED Hin) as (Hk0 & Hab & _).
     destruct (alx_blocks segs B ARx LAWS ly S Hp W mem md _ _ HAR Hab) as (_ & H4096 & Hc & Happ & _).
@@ -2531,7 +2550,8 @@ assert (HLED267 : prh_ledger B ly S Hp W mem Lam peak cnt fail ran most own).
 assert (HROD267 : arodata_okP segs pa_relro_lo pa_relro_hi B (aview segs (w_H W) mem)).
 { intros a Hro Hno Her. pose proof (vrd_ro_img _ Hro) as Hi.
   pose proof (@pa_segs_low _ _ PI_prog_A a Hi) as Hl. unfold kLowMemEnd in Hl.
-  rewrite (HK a ltac:(lia) ltac:(lia) ltac:(lia)). exact (HROD a Hro Hno Her). }
+  rewrite (HK a ltac:((clear - Hl; lia)) ltac:((clear - HSO HF4 Hl; lia)) ltac:((clear - C1 HSPlo Hl; lia))).
+  exact (HROD a Hro Hno Her). }
 assert (En : n = Z.of_nat (length txt)) by reflexivity.
 (* lia unfolds a let-bound n in some atoms and not in others (measured: `req_size (n + 1 + cf_head)` failed);
    from here n is an opaque variable linked by En *)
@@ -2752,7 +2772,8 @@ assert (RAq2 : range_addressable (aview segs (w_H W2) mem2) SHADOW_OFF q 8).
   - rewrite Eslo02. clear - Hslo0 Hq0 HSTK; lia.
   - rewrite Eshi02. clear - Hq1 Hetop Etop Htop20; lia. }
 assert (Amq8 : amem_range q 8) by (unfold amem_range; right; clear - N4 C1 C3 C4 Hq1 Hetop Etop Htop20 H470 HP47; lia).
-assert (Amv24 : amem_range v 24) by (apply (vrd_amem_sub v 56); [exact Hamv | lia | lia | lia]).
+assert (Amv24 : amem_range v 24) by (apply (vrd_amem_sub v 56);
+[exact Hamv | (clear; lia) | (clear; lia) | (clear; lia)]).
 assert (RAv24 : range_addressable (aview segs (w_H W2) mem2) SHADOW_OFF v 24)
   by (apply (vrd_ra_sub _ _ v 56); [exact RAv56 | lia | lia]).
 (* the node may be written: it is in a live block, or in a caller's live fake frame *)
@@ -2925,7 +2946,7 @@ destruct (Z.eq_dec res 0) as [Hres0 | Hres0].
         HFo). }
     (* THE OUTCOME OF AN INJECTED READING: the one call is the granted trace's one allocation, so the guard's window
        puts the chosen failure at it (fail = cnt), and its failed outcome is the chosen one *)
-    split; [rewrite Hgt; intros sm x os i H0 hist _ _ _ Hw ii Hii _; cbn in Hii, Hw; lia|].
+    split; [rewrite Hgt; intros sm x os i H0 hist _ _ _ Hw ii Hii _; cbn in Hii, Hw; (clear - Hw Hii; lia)|].
     split; [rewrite Hgt; exact HLM|].
     split; [intros a0 k0 []|].
     split; [rewrite HA; cbn [prhReader_ab map app]; rewrite HAB; apply Permutation_refl|].
@@ -3001,7 +3022,7 @@ destruct (Z.eq_dec res 0) as [Hres0 | Hres0].
     { pose proof HSAV as HS'. unfold vrd_saved in HS' |- *.
       destruct HS' as (V1 & V2 & V3 & V4 & V5 & V6 & V7 & V8 & V9 & V10 & V11 & V12 & V13).
       repeat split; (eapply val_mem_kept; [|eassumption]); intros jj Hk; cbn in Hk; apply KQ3;
-        clear - Hk HSPhi Hshi0 H470 HP47 HP64; lia. }
+        clear - Hshi0 H470 HSPhi Hk; lia. }
     split.
     { rewrite EFA, EFL. destruct HFRAME as (_ & _ & VF56 & _).
       apply (val_mem_kept segs (w_H W) (w_H W2) mem1 mem3 (frame_addr ly 0 pos + 56) 8 _); [|exact VF56].
@@ -3340,7 +3361,7 @@ assert (H299 : vrd_num299_a (fx := fx) B ARx SK ly0 S0 Hp0 W0 regs0 mem0 md0 ch 
   { pose proof HSAV as HS'. unfold vrd_saved in HS' |- *.
     destruct HS' as (V1 & V2 & V3 & V4 & V5 & V6 & V7 & V8 & V9 & V10 & V11 & V12 & V13).
     repeat split; (eapply val_mem_kept; [|eassumption]); intros jj Hk; cbn in Hk; apply KH5;
-      clear - Hk HSPhi Hshi0 H470 HP47 HP64; lia. }
+      clear - Hshi0 H470 HSPhi Hk; lia. }
   split; [exact RAv5|]. split; [exact RAq5|]. split; [rewrite <- En; exact RAr5|].
   split.
   { split; [apply (vnt_vm_move (w_H W) (w_H W2) mem1 mem5 q q 8 p'); [|exact Vq];

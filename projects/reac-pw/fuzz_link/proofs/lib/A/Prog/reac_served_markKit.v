@@ -15,7 +15,7 @@
    lib/A/Prog/reac_served_markKitAt.v.
    Models: lib/A/Prog/LinkWalkSide.v akept_drop_side / apost_side_gen (the frame's bytes), LinkWalkCall.v ajw_mono /
    ajw_frame (copied in proof only while that file waits for the narrowed akb),
-   reac_link_alias_readPost.v (the uniqueness lemmas), libreac/fuzz_boxreg BoxTailVis.v (origin/ossv/recipes).
+   reac_link_alias_readPost.v (the uniqueness lemmas), libreac/fuzz_boxreg BoxTailVis.v (a working branch).
 
    Proves no function (kind: segment lemma). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

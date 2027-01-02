@@ -3,10 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the CALLER-WINDOW call kit over YCbqG.v's journal
    ajournal_x (allocator invariant a parameter ARx, ghost head set Hp after S, program statics PST), generic: no image
-   class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v at 85a188622c5 (statements and proofs taken
+   class, no address, no ledger. Credit: WalkS4, lib/A/Prog/PRW_CallerJ.v (statements and proofs taken
    from there; changes below). Donors there: cj_kept from cgif_file_fuzzer lib/YC20.v:311-325 tlzw_kept and
-   lib/YC8n.v:272-287 tlzw_kept_of_journal (origin/release/pau-projects-recipes), generalised to ajournal_x's keep
-   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, origin/ossv/recipes).
+   lib/YC8n.v:272-287 tlzw_kept_of_journal (a working branch), generalised to ajournal_x's keep
+   clauses; aj_call_xW from YCbqGcall.v aj_call_x (cgif YCbq.v:1845-1883 aj_call, a working branch).
    What a walk of a function in the caller-window form needs:
    - fwin_x / fpostW_x / fpostWF_x: lib/A/PRH_Base.v's fwin / fpostW / fpostWF (K0) restated with the image segs and
      the statics PST as parameters, same bodies: PRH_Base.fpostW B ARx SK STK d FP .. is
@@ -14,12 +14,12 @@
    - START: ajournal_x_init_W, the widened journal (STK + e) (sp + e) at the entry state.
    - CALL of a caller-window callee: aj_call_xW / aj_call_xWF (callee state in mkst form), aj_call_xW_sp /
      aj_call_xWF_sp (the entry form of YCbqGcall.v's aj_call_x_sp: st_ok, ss_resv, the machine state ms).
-     The footprint side condition is YCbqG.v's own fp_sub_x (h-hpreset-7 9052c7a7d74 :688-691), whose fourth
+     The footprint side condition is YCbqG.v's own fp_sub_x (a Theorem Labs lane :688-691), whose fourth
      disjunct `sp0 - STK <= a < sp0` is the caller's window: WalkS4's fp_sub_xW is that predicate, so this file
      no longer states one and ajournal_x_sub_W (the name WalkS4's callers use) is YCbqG's ajournal_x_sub.
-   - vrd_call_W: h-verbs-3's lib/A/VrdArm.v call rule (6d4cddbdff5), premise shape kept, as a corollary of
+   - vrd_call_W: a Theorem Labs lane's lib/A/VrdArm.v call rule, premise shape kept, as a corollary of
      aj_call_xW_sp at e1 := - o.
-   - aj_call_xWF_d: WalkH6's caller-window float call rule (h-walk-identity's S8aCallW.v aj_call_xWF), verbatim: no
+   - aj_call_xWF_d: WalkH6's caller-window float call rule (a Theorem Labs lane's S8aCallW.v aj_call_xWF), verbatim: no
      fwin_x for the callee and no window-kept clause on either side.
    - END: cj_kept (the keep clauses of ajournal_x relative to the entry, the walker's window and its written cells OR
      exempted) across stretches (cj_kept_exec) and calls (cj_kept_of_journal), chained (cj_kept_trans), closed by
@@ -38,10 +38,11 @@
    fpostW_x_R_lift: a plain fpostW_x (journal at wle) is fpostW_xR at every R that contains wle. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YCbqGcallW.v; 1356 of its 1435 lines of code are new or changed and 732 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Tx102Glue.v, with its module paths and module names changed; 76 of its 110 lines of code are new or changed and 1401 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, the IMAGE CHECK of the #102 tx glue's per-instance image bounds, at image B': file TxGlue102ImgCheckB.
    OWNER a Theorem Labs lane (the kit owner / S10's owner). This is the B' half of lib/A/Prog/TxGlue102ImgCheck.v, MOVED, NOT WRITTEN:
    its (2) IMAGE B' and (3) NEGATIVE CONTROL (Section b, lines 108-205) and their read-outs (lines 209, 211-215), byte
-   for byte from blob c0f5f4a5e1b2 at the cut 7cdbb61b5fa0. It was split out so that no
+   for byte from blob c0f5f4a5e1b2 at the cut. It was split out so that no
    A-tree file Requires lib.B (a Theorem Labs lane's shadow audit; a Theorem Labs lane ruled 06:42Z: move the B' checks to the B tree).
    The text under check, the instances, what each part checks and the numerals are as TxGlue102ImgCheck.v's header
    states them. The Requires are TxGlue102ImgCheck.v's own, in its order, less the A'-only modules (lib/A
@@ -109,7 +110,7 @@ Hypothesis HARx : forall ly S Hp W mem md, ARx ly S Hp W mem md -> ARcf SEGSB BB
 Hypothesis LAWS : AR_laws_x SEGSB BB ARx cf_head.
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow BB).
 
-(* img_shadow_vis_x at B': h-mani-a8's B' instance, restated over ARx *)
+(* img_shadow_vis_x at B': a Theorem Labs lane's B' instance, restated over ARx *)
 Lemma img_shadow_vis_x_B : forall ly S Hp W mem md a, ARx ly S Hp W mem md ->
   @cf_img_lo CfImgB.CfImg_B <= a < @cf_img_top CfImgB.CfImg_B -> aview SEGSB (w_H W) mem (shadow_addr a) <> None.
 Proof.

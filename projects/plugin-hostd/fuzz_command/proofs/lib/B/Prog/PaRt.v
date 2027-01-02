@@ -7,6 +7,7 @@
    RtPFCmd's FF_fm-shaped FR_cmd (as in A), the caller's rt_rom_view and the
    boolean fr_lit_ok; a walk moves its symbolic state to another FP state with the kit's
    PaFx.st_ok_pi_restrict_xfx. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The runtime entries of lib/B/Rt whose step through a program walk's journal PaArt.v's aj_art_at does not give.
 
    Each contract of lib/B/Rt speaks of one call in isolation: an ecall_pre or ecall_pre_stk at the entry and, at the
@@ -47,9 +48,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YG0p.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFPf RtPFShared RtPFCmd.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaArt PaRun PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFPf A.Rt.RtPFShared B.Rt.RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaArt A.Prog.PaRun B.Prog.PaFx.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

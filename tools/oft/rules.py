@@ -5,7 +5,7 @@ import os
 import re
 from fractions import Fraction
 
-from . import facts, layout, names, schema, shapes
+from . import dependencies, facts, layout, names, schema, shapes, yamlio
 
 PB = facts.PHRASEBOOK
 PLACEHOLDER = re.compile(r"\{([a-z_0-9]+)\}")
@@ -15,10 +15,21 @@ OSS_FUZZ_REASONS = {("no-harness", "none-at-commit"), ("excluded", "stub-harness
 # the harness reasons that say a fuzz target was not built, which an oss-verify entry (a fuzz target OSS Verify builds)
 # cannot take
 UNBUILT_REASONS = {"not-attempted", "build-system", "harness-framework", "dependency"}
+# theories/ClassifierShapes.v carries the classifier definitions of the linux-process-semantics commit below VERBATIM,
+# between these two lines, until the pinned lps has them (the follow-up in that file's header).  The bytes between the
+# lines must be the text of that commit, whose SHA-256 is pinned here, so that no edit to the copy, and no move of the
+# pin, changes the yes / no / maybe classifier layer unseen.  (The model under that layer comes from the pinned lps, as
+# it does for every shape, so a pin move changes it together with every other statement.)  The copy is the nine
+# sentences of Classifier.v and Measure.v at the commit, each from its `Definition` line to the first line that ends
+# with `.`, joined by one blank line.
+LPS_CLASSIFIER_NAMES_COPY = {"commit": "d588ae8f0b5027c1f9cc303412077139ad3266ec",
+                             "begin": "Module LpsBet618.\n", "end": "End LpsBet618.\n",
+                             "sha256": "9ead5f71df39cfbd5cadf601a584fa5f2a405bef4cd8aed55b83e5013c672b79"}
 
 
 def check(tree):
     _release(tree)
+    _classifier_shapes_copy(tree)
     _own_recipes(tree)
     _records(tree)
     idents = {}
@@ -46,18 +57,38 @@ def check(tree):
 
 
 def symbol_facts(tree):
-    """Each build's symbol fact (facts.Harness.symbol_facts) loads, and no two of its names give one identifier of
-    Symbols.v in one namespace (names.symbol_idents), which oft generate renders from the facts.  Not in check:
-    symbols.py is not the checker (keys.NOT_THE_CHECKER), and `oft check`, which runs check, must never open it; oft
-    generate runs both."""
+    """Each build's symbol fact (facts.Harness.symbol_facts) loads and passes symbol_fact, by which oft generate renders
+    Symbols.v from the facts.  Not in check: symbols.py is not the checker (keys.NOT_THE_CHECKER), and `oft check`,
+    which runs check, must never open it; oft generate runs both, and lint's schema rule (lint.check_binary_facts)
+    runs symbol_fact too."""
     from . import symbols
     for h in tree.harnesses():
         for _b, _rec, rel in h.symbol_facts():
             try:
-                names.symbol_idents(symbols.load(tree.path(rel))[1])
+                symbol_fact(h, symbols.load(tree.path(rel))[1])
             except (ValueError, facts.BoundedFileError) as e:
                 tree.err(rel, str(e))
     return tree.errors
+
+
+def symbol_fact(h, rows):
+    """ValueError, saying why, when rows, a symbol fact of the harness h, cannot give Symbols.v: a fuzz target's whose
+    rows name object files (revision 4, which `oft symbols --map` writes, is a whole program's), a whole program's whose
+    rows name none (revision 1 or 2: R6, a whole program's fact records each function's object file, so that Symbols.v
+    gives each function an identifier), and as names.symbol_idents, for two of its names that give one identifier of
+    one namespace and, in a whole program's, for a function of a name other functions share with no object file, or
+    with the object file of another of them; a function of a unique name may still name none.  symbols is imported
+    here, as in symbol_facts: it is not the checker, and each caller (symbol_facts, lint.check_binary_facts) loaded
+    rows by it."""
+    from . import symbols
+    objects = symbols.object_fact(rows)
+    if not h.whole_program() and objects:
+        raise ValueError("a fuzz target's symbol fact names no object file: revision 4, which names them, is a whole "
+                         "program's (oft symbols --map)")
+    if h.whole_program() and not objects:
+        raise ValueError("a whole program's symbol fact names each function's object file (revision 4), which oft "
+                         "symbols --map writes from the link map, and this one, of revision 1 or 2, names none")
+    names.symbol_idents(rows)
 
 
 def _approvals(tree):
@@ -72,12 +103,17 @@ def _approvals(tree):
     error in it (N3).  No enrollment entry lists a fuzz target whose build record says its proofs came from a package
     (N4): those proofs keep their submission and this-repository entries.  That error stops every oft command that
     checks the facts, oft approvals among them, which keeps each enrollment entry as written: such an entry must be
-    removed from approvals.yaml by hand."""
+    removed from approvals.yaml by hand.  The merge an entry names is of a pull request on the OSS Verify port, or of
+    a pull request on the port's internal copy (schema.INTERNAL_PULL_REQUEST) for a project that may build from that
+    copy only (internal_port_projects: a project that a finding holds back whole, a project whose project.yaml says
+    `release: private`, or a project with a held fuzz target).  Such a project enrolls through that repository, and
+    the merge of its facts pull request approves its proofs.  _held and lint's exemption of the internal copy read the
+    same set, so a project that may build from the internal copy may also name the facts pull request there."""
     if not tree.approvals:
         return
     harnesses = {"%s/%s" % (h.project.name, h.name): h for h in tree.harnesses()}
     held = facts.hold(tree)
-    held_ids = held.ids
+    held_ids, internal = held.ids, internal_port_projects(held)
     seen, where_listed = {}, {}
     for i, e in enumerate(tree.approvals["fuzz_targets"]):
         where = "approvals.yaml: approvals.fuzz_targets[%d]" % i
@@ -122,6 +158,10 @@ def _approvals(tree):
         if ceiling != ("enrollment" in e):
             tree.err(where, "%s: an enrollment entry names the merge that wrote it (enrollment), and only an "
                             "enrollment entry does" % unit)
+        pull = (e.get("enrollment") or {}).get("pull_request")
+        if isinstance(pull, str) and re.fullmatch(schema.INTERNAL_PULL_REQUEST, pull) and p not in internal:
+            tree.err(where, "%s: enrollment.pull_request is a pull request on %s: %s, enrolls through that repository"
+                     % (unit, schema.INTERNAL_PORT_REPOSITORY, INTERNAL_PORT_PROJECTS_TEXT))
 
 
 PACKAGE_ORIGIN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]* \(sha256 [0-9a-f]{64}\)")
@@ -211,7 +251,7 @@ def _release(tree):
         for n in names_:
             if n not in known:
                 tree.err(where, "links %s from the build image, which release.yaml's image_libraries does not list" % n)
-        if h.builds() and names_ and facts.copyleft(tree, h):
+        if h.published_images() and names_ and facts.copyleft(tree, h):
             if not r.get("sources"):
                 tree.err("release.yaml", "%s/%s is copyleft and links libraries from the build image, so release.yaml "
                          "names sources (the toolchain and sysroot source archives)" % (h.project.name, h.name))
@@ -302,6 +342,9 @@ def _project(tree, proj):
     d, where = proj.data, os.path.join(proj.dir, "project.yaml")
     if d["project"] != proj.name:
         tree.err(where, "project is %r but the directory is %r" % (d["project"], proj.name))
+    if proj.name in names.RESERVED_PROJECT_NAMES:
+        tree.err(where, "%r is a reserved name: its opam package would be the shared proof library's, %s"
+                 % (proj.name, names.opam_package(tree.opam_stem, proj.name)))
     if "oss_fuzz" in d and d["oss_fuzz"]["path"] != "projects/" + proj.name:
         tree.err(where, "oss_fuzz.path must be projects/%s" % proj.name)
     if facts.port(proj) and facts.port(proj)["path"] != "projects/" + proj.name:
@@ -376,8 +419,7 @@ def _project(tree, proj):
                      % (n, e["reason"]))
         if n in names.RESERVED_HARNESS_NAMES:
             tree.err(where, "%r is a reserved name" % n)
-        if (n == names.API_DRIVER) != (e.get("origin") == "this-repository"):
-            tree.err(where, "%s: api-driver, and only api-driver, has origin this-repository" % n)
+        _api_driver_entry(tree, where, e)
         if "oss_fuzz" not in d and e.get("origin", "oss-fuzz") == "oss-fuzz":
             tree.err(where, "%s: OSS-Fuzz has no such project (no oss_fuzz), so no fuzz target of it is OSS-Fuzz's file "
                      "(origin oss-fuzz; an entry with no origin is oss-fuzz)" % n)
@@ -454,7 +496,8 @@ def _project(tree, proj):
                  % (pinned["file"], pinned["release"]))
     if "bin" in a and a["bin"]["release"].endswith("-src"):
         tree.err(where, "assets.bin is attached to %s, a release of source assets" % a["bin"]["release"])
-    if any(h.builds() for h in copyleft):
+    # a classifier or an original ships in the archive with the builds, so it counts as a binary here too
+    if any(h.published_images() for h in copyleft):
         if "src" not in a:
             tree.err(where, "a GPL- or LGPL-licensed binary ships only with its source bundle (assets.src)")
         if "src_manifest" not in a:
@@ -469,6 +512,22 @@ def _project(tree, proj):
             tree.err(where, "withheld.source_bundle, but no binary waits for its source bundle")
 
 
+def _api_driver_entry(tree, where, e):
+    """A project.yaml entry and the API driver (names.API_DRIVER). OSS Verify builds the API driver as a DSL fuzz target,
+    so its origin is oss-verify. Origin this-repository is left only on the API driver's held placeholder (status
+    not-included, reason held), the form every project.yaml entry of it had before OSS Verify built it; no other
+    entry, and no harness.yaml (_harness), has that origin. The placeholder is told by its name and its reason: an
+    included entry with a reason is refused already (_project, "an included harness has no reason")."""
+    n, origin = e["name"], e.get("origin", "oss-fuzz")
+    placeholder = n == names.API_DRIVER and e.get("reason") == "held"
+    if origin == "this-repository" and not placeholder:
+        tree.err(where, "%s: origin this-repository is only on the held placeholder of %s (status not-included, reason "
+                        "held); OSS Verify builds the API driver, origin oss-verify" % (n, names.API_DRIVER))
+    if n == names.API_DRIVER and origin not in ("this-repository", "oss-verify"):
+        tree.err(where, "%s: the API driver has origin oss-verify (this-repository only on its held placeholder), not %s"
+                 % (n, origin))
+
+
 def _harness(tree, h):
     d, where = h.data, os.path.join(h.dir, "harness.yaml")
     if d["project"] != h.project.name or d["harness"] != h.name:
@@ -476,14 +535,24 @@ def _harness(tree, h):
     rocq_name = names.rocq_harness(tree.namespace, h.project.name, h.name)
     if d["rocq"] != rocq_name:
         tree.err(where, "rocq must be %s" % rocq_name)
-    if (d["origin"] == "this-repository") != (h.name == names.API_DRIVER):
-        tree.err(where, "api-driver, and only api-driver, has origin this-repository")
+    # the API driver is OSS Verify's DSL fuzz target: origin this-repository is only its held placeholder's, which has
+    # no harness.yaml (_api_driver_entry)
+    if d["origin"] == "this-repository":
+        tree.err(where, "origin this-repository is only on the held placeholder of %s in project.yaml, which has no "
+                        "harness.yaml; OSS Verify builds the API driver, origin oss-verify" % names.API_DRIVER)
+    if h.name == names.API_DRIVER and d.get("entry") != names.DSL_ENTRY:
+        tree.err(where, "the API driver is a DSL fuzz target, so its entry is %s, not %s"
+                 % (names.DSL_ENTRY, d.get("entry")))
+    # entry target_run is a DSL fuzz target's, and OSS Verify builds every DSL fuzz target
+    if d.get("entry") == names.DSL_ENTRY and d["origin"] != "oss-verify":
+        tree.err(where, "entry %s is a DSL fuzz target's, and OSS Verify builds those: origin oss-verify, not %s"
+                 % (names.DSL_ENTRY, d["origin"]))
     entry = [e for e in h.project.entries() if e["name"] == h.name]
     if entry and entry[0].get("origin", "oss-fuzz") != d["origin"]:
         tree.err(where, "origin differs from project.yaml")
     # the port, by its name or by a GitHub URL in any case, with or without .git or a trailing slash. repo_label reads
     # the URL: these rules also run in `oft check` and `oft generate`, which need only PyYAML, and urls.parse needs idna
-    repo = (d["source"].get("from") or {}).get("repository")
+    repo = ((d.get("source") or {}).get("from") or {}).get("repository")   # a whole program has no source
     if repo and facts.repo_label(repo.lower()) == "theorem-labs/oss-verify" and d["origin"] != "oss-verify":
         tree.err(where, "only an oss-verify target may name theorem-labs/oss-verify as source.from.repository")
     # a build record says what built the binaries: recipe/ (in provenance/ of the fuzz target's proofs folder) a build
@@ -495,6 +564,90 @@ def _harness(tree, h):
     if not facts.port(h.project) and os.path.isdir(tree.path(record, "port")):
         tree.err(where, "%s's build record carries a port build (%s/port/), and project.yaml's "
                  "build.oss_verify names no port" % (h.name, record))
+    whole = h.whole_program()
+    if not whole:
+        _sources(tree, h, where)
+    for name, s in (d.get("statements") or {}).items():
+        ex = s.get("exits", "any")
+        # count is a counting-mode allocation count, which can be 78 with no harness that rejects
+        if s["kind"] != "halts" or ex in ("any", "count"):
+            continue
+        if whole and shapes.REJECTED in ex:
+            tree.err(where, "statements.%s: exits include %d, the status the fuzz driver gives for an input the target "
+                            "turns away, and a whole program has no fuzz driver" % (name, shapes.REJECTED))
+        elif not whole and (shapes.REJECTED in ex) != bool(d.get("rejects")):
+            tree.err(where, "statements.%s: exits include %d exactly when the harness lists rejects"
+                     % (name, shapes.REJECTED))
+    if ("commit" in d["library"]) == ("archive_sha256" in d["library"]):
+        tree.err(where, "library names exactly one of commit and archive_sha256")
+    if not whole:
+        # a whole program's file is the program's own name (facts.harness_fields)
+        for problem in facts.build_file_problems(h.name, d["builds"]):
+            tree.err(where, problem)
+    _classifier_images(tree, h, where)
+    for f in d.get("model_gap", []):
+        if f not in PB["features"]:
+            tree.err(where, "unknown model_gap feature %r" % f)
+    for b, rec in d["builds"].items():
+        if not rec.get("withheld") and not all(k in rec for k in ("bytes", "sha256", "segments")):
+            tree.err(where, "builds.%s: a published build has bytes, sha256 and segments" % b)
+        un = rec.get("uninstrumented") or []
+        if un and rec.get("withheld"):
+            tree.err(where, "builds.%s: a withheld build shows no detail, so no uninstrumented list" % b)
+        seen = set()
+        for i, u in enumerate(un):
+            k = (u["name"], u["kind"], u.get("source"), u.get("sha256"))
+            if k in seen:
+                tree.err(where, "builds.%s.uninstrumented[%d]: %s listed twice" % (b, i, u["name"]))
+            seen.add(k)
+            if u["kind"] in ("assembly", "fortran") and "source" not in u:
+                tree.err(where, "builds.%s.uninstrumented[%d]: a library member names its source file" % (b, i))
+    dev = d.get("deviation")
+    if dev is not None:
+        if set(dev["sanitizer"]) != set(d["builds"]):
+            tree.err(where, "deviation.sanitizer names the builds %s, but builds names %s"
+                     % (", ".join(sorted(dev["sanitizer"])), ", ".join(sorted(d["builds"]))))
+        if dev["library_commit"] != d["library"].get("commit"):
+            tree.err(where, "deviation.library_commit is %s, but library.commit is %s"
+                     % (dev["library_commit"], d["library"].get("commit", "absent")))
+    if d.get("debug_additions") and not (dev and (dev["enable_debug"] or dev["unittests"])):
+        tree.err(where, "debug_additions: only a harness whose deviation.enable_debug or deviation.unittests is true "
+                        "lists them")
+    seen = set()
+    for i, sc in enumerate(d.get("excluded_scenarios") or []):
+        if sc["name"] in seen:
+            tree.err(where, "excluded_scenarios[%d]: %s listed twice" % (i, sc["name"]))
+        seen.add(sc["name"])
+    if ("distribution" in d) != os.path.isfile(h.tree.path(h.dir, "Distribution.v")):
+        tree.err(where, "Distribution.v exists exactly when distribution is given")
+    _distribution(tree, h, where)
+    for st in h.statements.values():
+        _statement(tree, h, st, where)
+    if h.project.data["language"] == "go":
+        _go_harness(tree, h, where)
+    else:
+        for i, c in enumerate(d.get("checks") or []):
+            if c["stops_with"] == "fail":
+                tree.err(where, "checks[%d]: stops_with: fail is t.Fatal, t.Error or t.Fail in a Go fuzz test" % i)
+    kinds = {(s.kind, tuple(s.data["builds"])) for s in h.statements.values()}
+    for s in h.statements.values():
+        if s.kind in ("bound", "decidability") and ("agreement", tuple(s.data["builds"])) not in kinds:
+            tree.err(where, "%s: a bound or decidability statement goes with its pair's agreement statement"
+                     % s.name)
+    # A harness that publishes a build has a statement for `oft check` to check, or has withdrawn every one, on purpose
+    # and with a reason: plan leaves such a harness out of every check, so a withheld statement must not be all it has.
+    # A whole program is a part of the plan with no statement too (keys.wanted), so it may hold none.
+    statuses = {s.data.get("status") for s in h.statements.values()}
+    if h.builds() and not whole and not any(s.rendered() for s in h.statements.values()) \
+            and statuses != {"withdrawn"}:
+        tree.err(where, "publishes a build, but every statement is withheld, so Statements.v carries none and no check "
+                        "checks it: withhold the builds too, or withdraw the statements")
+
+
+def _sources(tree, h, where):
+    """A fuzz target's source, its checks and its rejects: what it names of the source of the code its driver calls (a
+    whole program has none of them, facts.harness_fields)."""
+    d = h.data
     # sources: listed files exist, nothing unlisted, pending means none
     src = d["source"]
     held = src.get("pending")
@@ -522,66 +675,22 @@ def _harness(tree, h):
     sites = [("checks[%d]" % i, c) for i, c in enumerate(d["checks"])]
     sites += [("rejects[%d]" % i, r) for i, r in enumerate(d.get("rejects") or [])]
     for label, c in sites:
-        f, _, rng = c["where"].rpartition(":")
+        try:
+            f, _, last = facts.where_range(c["where"])
+        except facts.NoLine as e:
+            tree.err(where, "%s.where's range %s starts at line 0 or after its last line, so it names no line"
+                     % (label, e.range))
+            continue
         if f not in lines and f not in src["files"]:
             tree.err(where, "%s.where names %s, which is not a source file" % (label, f))
-        elif f in lines and int(rng.split("-")[-1]) > lines[f]:
+        elif f in lines and last > lines[f]:
             tree.err(where, "%s.where runs past the end of %s" % (label, f))
     for i, c in enumerate(d["checks"]):
         for k in ("exit_status", "exit_reaches_guard"):
             if (c["stops_with"] == "exit") != (k in c):
                 tree.err(where, "checks[%d]: %s goes with stops_with: exit, and only there" % (i, k))
-    for name, s in d["statements"].items():
-        ex = s.get("exits", "any")
-        if s["kind"] != "halts" or ex == "any":
-            continue
-        if (shapes.REJECTED in ex) != bool(d.get("rejects")):
-            tree.err(where, "statements.%s: exits include %d exactly when the harness lists rejects"
-                     % (name, shapes.REJECTED))
-    if ("commit" in d["library"]) == ("archive_sha256" in d["library"]):
-        tree.err(where, "library names exactly one of commit and archive_sha256")
-    for b, rec in d["builds"].items():
-        if rec["file"] != names.build_file(h.name, b):
-            tree.err(where, "builds.%s.file must be %s" % (b, names.build_file(h.name, b)))
-    for f in d.get("model_gap", []):
-        if f not in PB["features"]:
-            tree.err(where, "unknown model_gap feature %r" % f)
-    for b, rec in d["builds"].items():
-        if not rec.get("withheld") and not all(k in rec for k in ("bytes", "sha256", "segments")):
-            tree.err(where, "builds.%s: a published build has bytes, sha256 and segments" % b)
-        un = rec.get("uninstrumented") or []
-        if un and rec.get("withheld"):
-            tree.err(where, "builds.%s: a withheld build shows no detail, so no uninstrumented list" % b)
-        seen = set()
-        for i, u in enumerate(un):
-            k = (u["name"], u["kind"], u.get("source"), u.get("sha256"))
-            if k in seen:
-                tree.err(where, "builds.%s.uninstrumented[%d]: %s listed twice" % (b, i, u["name"]))
-            seen.add(k)
-            if u["kind"] in ("assembly", "fortran") and "source" not in u:
-                tree.err(where, "builds.%s.uninstrumented[%d]: a library member names its source file" % (b, i))
-    if ("distribution" in d) != os.path.isfile(h.tree.path(h.dir, "Distribution.v")):
-        tree.err(where, "Distribution.v exists exactly when distribution is given")
-    _distribution(tree, h, where)
-    for st in h.statements.values():
-        _statement(tree, h, st, where)
-    if h.project.data["language"] == "go":
-        _go_harness(tree, h, where)
-    else:
-        for i, c in enumerate(d["checks"]):
-            if c["stops_with"] == "fail":
-                tree.err(where, "checks[%d]: stops_with: fail is t.Fatal, t.Error or t.Fail in a Go fuzz test" % i)
-    kinds = {(s.kind, tuple(s.data["builds"])) for s in h.statements.values()}
-    for s in h.statements.values():
-        if s.kind in ("bound", "decidability") and ("agreement", tuple(s.data["builds"])) not in kinds:
-            tree.err(where, "%s: a bound or decidability statement goes with its pair's agreement statement"
-                     % s.name)
-    # A harness that publishes a build has a statement for `oft check` to check, or has withdrawn every one, on purpose
-    # and with a reason: plan leaves such a harness out of every check, so a withheld statement must not be all it has.
-    statuses = {s.data.get("status") for s in h.statements.values()}
-    if h.builds() and not any(s.rendered() for s in h.statements.values()) and statuses != {"withdrawn"}:
-        tree.err(where, "publishes a build, but every statement is withheld, so Statements.v carries none and no check "
-                        "checks it: withhold the builds too, or withdraw the statements")
+        if c["live"] == "code" and c["stops_with"] != "trap":
+            tree.err(where, "checks[%d]: live: code goes with stops_with: trap, and only there" % i)
 
 
 # the stops a Go check can have: a panic, t.Fatal/t.Error/t.Fail, os.Exit, or none (the C, C++ and Python kinds name
@@ -595,17 +704,20 @@ def _go_harness(tree, h, where):
     """A Go fuzz target has only the plain build (Go's -asan needs cgo, which the port's build turns off, and -msan
     does not target riscv64), so its one statement is plain_halts, reading budget, allowing exactly the statuses 0 and
     2: its driver gives no status 3, and every other status it ends with (79, 77, 80, 139) is a failure
-    (docs/building.md, "Go fuzz targets").  It is OSS-Fuzz's or the project's Go fuzz target, never an API driver."""
-    if h.data["origin"] == "this-repository":
-        tree.err(where, "a Go project has no API driver: its driver_api header describes a C driver")
+    (docs/building.md, "Go fuzz targets").  It is OSS-Fuzz's or the project's Go fuzz target, never an API driver: an
+    API driver is a DSL fuzz target (entry target_run), and a Go harness named api-driver is refused already by
+    _harness, whose API driver's entry is target_run."""
+    if h.data.get("entry") == names.DSL_ENTRY:
+        tree.err(where, "a Go project has no API driver (no entry %s): its driver_api header describes a C driver"
+                 % names.DSL_ENTRY)
     for b in sorted(set(h.data["builds"]) - {"plain"}):
         tree.err(where, "builds.%s: a Go fuzz target has only the plain build" % b)
-    for i, c in enumerate(h.data["checks"]):
+    for i, c in enumerate(h.data.get("checks") or []):
         if c["stops_with"] not in GO_STOPS:
             tree.err(where, "checks[%d]: a Go check stops with one of %s, not %s"
                      % (i, ", ".join(GO_STOPS), c["stops_with"]))
     for st in h.statements.values():
-        if st.kind != "halts" or st.data["reading"] != "budget":
+        if st.kind != "halts" or st.data.get("reading") != "budget":
             tree.err(where, "statements.%s: a Go fuzz target's one statement is plain_halts (reading budget), so no "
                             "%s statement" % (st.name, st.name))
         elif st.data.get("exits") == "any" or set(st.data.get("exits") or []) != {0, 2}:
@@ -683,32 +795,188 @@ def _distribution(tree, h, where):
         tree.err(w, "mean_bytes is %d but p = %s gives %d" % (d["payload"]["mean_bytes"], p, round((1 - p) / p)))
 
 
+def _classifier_images(tree, h, where):
+    """The classifiers and the originals of harness `h` (harness.yaml `classifiers`, `originals`): each keyed by a
+    build the harness lists (a classifier by a sanitizer build), named as names.py names it, and published with bytes,
+    sha256 and segments or withheld with none of them; an original is the binary unpatched.yaml pins for the same
+    build, where both are pinned; and each one some statement names."""
+    d = h.data
+    for b, pair in (d.get("classifiers") or {}).items():
+        if b not in schema.SANITIZER_BUILDS or b not in d["builds"]:
+            tree.err(where, "classifiers.%s: a classifier pair is keyed by a sanitizer build the harness lists" % b)
+        if not pair:
+            tree.err(where, "classifiers.%s: a classifier pair lists a, b or both" % b)
+    for role, b, rec in h.classifier_builds(published_only=False):
+        _published_image(tree, where, "classifiers.%s.%s" % (b, role), rec, names.classifier_file(h.name, role, b))
+    # an original and the unpatched binary a finding runs on are one build: where both are pinned, the pins agree
+    pins = ((tree.unpatched.get(h.project.name) or {}).get("harnesses") or {}).get(h.name) or {}
+    for b, rec in h.original_builds(published_only=False):
+        if b not in d["builds"]:
+            tree.err(where, "originals.%s: an original is keyed by a build the harness lists" % b)
+        _published_image(tree, where, "originals.%s" % b, rec, names.original_file(h.name, b))
+        pin = pins.get(b)
+        if pin is not None and "sha256" in rec and pin.get("sha256") != rec["sha256"]:
+            tree.err(where, "originals.%s: its sha256 is not the one unpatched.yaml pins for the same build" % b)
+    named = set()
+    for s in h.statements.values():
+        if s.kind in shapes.CLASSIFIER_KINDS and len(s.data["builds"]) == 2 and s.data.get("classifier") in ("a", "b"):
+            named.update(shapes.classifier_images(s.data))
+    for role, b, _rec in h.classifier_builds(published_only=False):
+        if ("classifier", b, role) not in named:
+            tree.err(where, "classifiers.%s.%s: no statement names this classifier" % (b, role))
+    for b, _rec in h.original_builds(published_only=False):
+        if ("original", b, None) not in named:
+            tree.err(where, "originals.%s: no statement names this original" % b)
+
+
+def _published_image(tree, where, label, rec, want_file):
+    if rec["file"] != want_file:
+        tree.err(where, "%s.file must be %s" % (label, want_file))
+    if rec.get("withheld"):
+        if any(k in rec for k in ("bytes", "sha256", "segments")):
+            tree.err(where, "%s: a withheld image shows no bytes, sha256 or segments" % label)
+    elif not all(k in rec for k in ("bytes", "sha256", "segments")):
+        tree.err(where, "%s: a published image has bytes, sha256 and segments" % label)
+
+
+def _has_no_patches(h):
+    """Whether harness `h` is built with no patch at all: its project applies none to the library (project.yaml
+    library.patch_count 0, which counts every patch, listed or not, and no patches listed) and its own source is the
+    upstream file unmodified.  An absent count is unknown, so not none."""
+    p = h.project.data
+    return ((p.get("library") or {}).get("patch_count") == 0 and not p.get("patches")
+            and (h.data.get("source") or {}).get("modified") is False)
+
+
+def _classifier_statement(tree, h, st, w):
+    """The images classifier statement `st` names (shapes.classifier_images) stand in harness.yaml, and it takes no
+    instance: it has no instance form (shapes.instance_type), so lint.check_instances leaves it out; witness_problems
+    refuses its witness.  Returns the reasons its withheld images are withheld for: _statement holds it to them as to
+    its builds' reasons."""
+    san = st.data["builds"][-1]
+    held = set()
+    for t in shapes.classifier_images(st.data):
+        what, b, role = t
+        rec = h.image(*t)
+        if rec is None and what == "classifier":
+            tree.err(w, "names classifier %s of the %s pair, which harness.yaml's classifiers does not list"
+                     % (role, b))
+        elif rec is None:
+            tree.err(w, "names the original of the %s build, which harness.yaml's originals does not list" % b)
+        elif rec.get("withheld"):
+            held.add(rec["withheld"])
+    if st.data.get("originals") == "published" and not _has_no_patches(h):
+        tree.err(w, "names the published builds as the originals (originals: published), which only a harness "
+                    "without patches may: its project.yaml must give library.patch_count 0 and list no patches, and "
+                    "its source must be unmodified; else name the unpatched builds (originals: unpatched)")
+    # the classifier shapes are the plain (rv64g) forms; lps has the declared rv64gc twins, which this release does not
+    # state: a pair whose builds are stated with the machine rv64gc gets no classifier statement until it does
+    if any(s.data.get("machine") == "rv64gc" and s.data["builds"] == st.data["builds"] for s in h.statements.values()):
+        tree.err(w, "the %s pair is stated with the machine rv64gc, and classifier statements have the plain rv64g "
+                    "forms only" % san)
+    if "instance" in st.data:
+        tree.err(w, "a %s statement has no instance form, so it takes no instance: an instance's lemma proves the "
+                    "premises of a halts, agreement, bound or decidability shape" % st.kind)
+    return held
+
+
+def _classifier_shapes_copy(tree):
+    """The verbatim lps copy in theories/ClassifierShapes.v is the text LPS_CLASSIFIER_NAMES_COPY pins (see there)."""
+    rel = facts.CLASSIFIER_THEORY
+    p = tree.path(rel)
+    if not os.path.isfile(p):
+        return
+    with open(p, "rb") as f:
+        data = f.read()
+    begin, end = LPS_CLASSIFIER_NAMES_COPY["begin"].encode(), LPS_CLASSIFIER_NAMES_COPY["end"].encode()
+    if data.count(begin) != 1 or data.count(end) != 1 or data.index(begin) > data.index(end):
+        return tree.err(rel, "carries no single copy of the lps definitions between %r and %r"
+                        % (LPS_CLASSIFIER_NAMES_COPY["begin"].strip(), LPS_CLASSIFIER_NAMES_COPY["end"].strip()))
+    block = data[data.index(begin) + len(begin):data.index(end)]
+    if hashlib.sha256(block).hexdigest() != LPS_CLASSIFIER_NAMES_COPY["sha256"]:
+        tree.err(rel, "its copy of the lps definitions is not the text of lps %s: the copy must stay byte for byte "
+                 "that text (rules.LPS_CLASSIFIER_NAMES_COPY)" % LPS_CLASSIFIER_NAMES_COPY["commit"][:12])
+
+
+# The words of an until-stopped statement's findings (shapes.UNTIL_STOPPED; OSSV-976's kind doc, section 3), beside
+# shapes.UNTIL_STOPPED_PROPERTY.
+UNTIL_STOPPED_FUZZ_TARGET = (
+    "an until-stopped statement is a whole program's (whole_program: true in harness.yaml), about the model its proof "
+    "library names: a fuzz target has none")
+UNTIL_STOPPED_NO_MODEL = (
+    "an until-stopped statement states a property of the model %s, which the unit's proof library names in %s, and "
+    "this unit names none")
+UNTIL_STOPPED_THEORY = (
+    "property is %s: it names a definition of a module of the model %s, which the unit's dependency file names, so it "
+    "is %s.<module>.<definition>")
+UNTIL_STOPPED_UNDEFINED = "%s names %s, which the unit's %s does not define (Definition %s)"
+# where an until-stopped statement's assumes and also are defined: each a Definition of the unit's shape/<module>.v
+UNTIL_STOPPED_MODULES = (("assumes", "TrustBase"), ("also", "Shape"))
+
+
+def _until_stopped(tree, h, st, w):
+    """An until-stopped statement (shapes.UNTIL_STOPPED) is a whole program's whose proof library names the model,
+    dependencies.MODEL, in its dependency file; its property is a definition of a module of the model's theory; each
+    name of its assumes is a Definition of the unit's shape/TrustBase.v, and each of its also one of shape/Shape.v (the
+    kind doc, sections 3(a), 3(e) and 3(i) item 7).  Its one build and its reading, may-fail, are shapes.term's to
+    refuse.  Each message names the field."""
+    d = st.data
+    if not h.whole_program():
+        return tree.err(w, UNTIL_STOPPED_FUZZ_TARGET)
+    if not dependencies.names_model(h):
+        return tree.err(w, UNTIL_STOPPED_NO_MODEL % (dependencies.MODEL, dependencies.path(h.proof_lib())))
+    theory = dependencies.REGISTRY[dependencies.MODEL]["theory"]
+    segments = d.get("property", "").split(".")
+    if segments[0] != theory or len(segments) < 3:
+        tree.err(w, UNTIL_STOPPED_THEORY % (d.get("property"), dependencies.MODEL, theory))
+    for field, module in UNTIL_STOPPED_MODULES:
+        defined = h.shape_definitions(module) or set()
+        for name in d.get(field, []):
+            if name not in defined:
+                tree.err(w, UNTIL_STOPPED_UNDEFINED % (field, name, h.shape_path(module), name))
+
+
 def _statement(tree, h, st, where):
     d, w = st.data, "%s: statements.%s" % (where, st.name)
     try:
-        expect = names.statement_name(d["kind"], d["builds"], d["reading"])
+        expect = names.statement_name(d["kind"], d["builds"], d.get("reading"), d.get("classifier"), d.get("twin"),
+                                      d.get("property"))
     except (KeyError, IndexError):
         return tree.err(w, "unknown builds %r" % (d["builds"],))
+    except ValueError:
+        if d["kind"] == shapes.UNTIL_STOPPED:
+            return tree.err(w, shapes.UNTIL_STOPPED_PROPERTY)
+        return tree.err(w, "a classifier statement names its classifier, a or b")
+    held = {h.data["builds"].get(b, {}).get("withheld") for b in d["builds"]} - {None}
+    if d["kind"] in shapes.CLASSIFIER_KINDS:
+        held |= _classifier_statement(tree, h, st, w)
+    if d["kind"] == shapes.UNTIL_STOPPED:
+        _until_stopped(tree, h, st, w)
     if st.name != expect:
         tree.err(w, "its fields give the name %s" % expect)
+    if "twin" in d:
+        _twin(tree, h, d, w)
+    if shapes.scripted(d):
+        _scripted(tree, h, d, w)
     for b in d["builds"]:
         if b not in h.data["builds"]:
             tree.err(w, "names build %s, which harness.yaml does not list" % b)
     try:
         try:
-            shapes.term(d, project=h.project.data)
+            st.term()
         except shapes.PairError:
             pass    # reported once, against project.yaml (facts.load); term checks every other field before the pair
-        if "shape" in d and d["shape"] != shapes.shape_name(d):
-            tree.err(w, "shape is %s, but its fields give %s" % (d["shape"], shapes.shape_name(d)))
-        if "env" in d and d["env"] != shapes.READING_ENV[d["reading"]]:
+        if "shape" in d and d["shape"] != st.shape_name():
+            tree.err(w, "shape is %s, but its fields give %s" % (d["shape"], st.shape_name()))
+        if "env" in d and d["env"] != shapes.READING_ENV.get(d.get("reading")):
             tree.err(w, "env is %s, but reading %s gives %s" % (d["env"], d["reading"], shapes.READING_ENV[d["reading"]]))
     except shapes.ShapeError as e:
         tree.err(w, str(e))
     if d["kind"] == "halts" and "exits" not in d:
         tree.err(w, "a halts statement names its exits")
-    if d["kind"] == "bound" and "distribution" not in h.data:
-        tree.err(w, "a bound statement needs the harness's distribution")
+    # the kinds that take a bound whatever the distribution (bound, classifier-bound) bound a probability under it
+    if shapes.takes_bound(d["kind"], False) and "distribution" not in h.data:
+        tree.err(w, "a %s statement needs the harness's distribution" % d["kind"].replace("-", " "))
     if d["kind"] != "halts" and "binds_checks" in d:
         tree.err(w, "binds_checks is for halts statements")
     if "binds_checks" in d:
@@ -733,30 +1001,112 @@ def _statement(tree, h, st, where):
     for f in d.get("gap", []):
         if f not in PB["features"]:
             tree.err(w, "unknown gap feature %r" % f)
-    held = {h.data["builds"].get(b, {}).get("withheld") for b in d["builds"]} - {None}
+    named = "build or image" if d["kind"] in shapes.CLASSIFIER_KINDS else "build"
     if held and status not in ("withheld", "withdrawn"):
-        tree.err(w, "names a withheld build, so it is withheld too")
+        tree.err(w, "names a withheld %s, so it is withheld too" % named)
     if held and status == "withheld" and d.get("withheld") not in held:
-        tree.err(w, "withheld for %s, but its build is withheld for %s" % (d.get("withheld"), ", ".join(sorted(held))))
-    wt = d.get("witness")
-    if wt is not None:
-        if wt["build"] not in d["builds"]:
-            tree.err(w, "the witness ran build %s, which the statement does not name" % wt["build"])
-        elif h.data["builds"].get(wt["build"], {}).get("withheld"):
-            tree.err(w, "the witness ran a withheld build")
-        if ("input_hex" in wt) == ("input" in wt):
-            tree.err(w, "a witness gives exactly one of input_hex and input")
-        if (wt["outcome"] == "exit") != ("exit" in wt):
-            tree.err(w, "a witness gives an exit status exactly when it ends in an exit")
-        if wt["outcome"] == "exit":
-            # an exit refutes a halts statement that does not allow its status; an agreement is about two builds,
-            # which one build's exit cannot show differ
-            if d["kind"] != "halts":
-                tree.err(w, "a witness that ends in an exit refutes only a halts statement")
-            elif d.get("exits") == "any" or wt.get("exit") in (d.get("exits") or []):
-                tree.err(w, "the witness exits with status %s, which the statement allows" % wt.get("exit"))
-            if "after" in wt:
-                tree.err(w, "`after` is for a witness that ends in a signal")
+        tree.err(w, "withheld for %s, but its %s is withheld for %s" % (d.get("withheld"), named, ", ".join(sorted(held))))
+    if d.get("witness") is not None:
+        for problem in witness_problems(d, h.data):
+            tree.err(w, problem)
+
+
+# The kinds of statement that one run can refute: a halts statement (the run does not exit, or exits with a status the
+# statement leaves out) and an agreement statement (the run reaches an error).  A bound is a claim about how often two
+# builds disagree, and a decidability statement says that some classifier exists: one run refutes neither.
+WITNESS_KINDS = ("halts", "agreement")
+# The reading under which the environment may refuse any memory request at any time.  Under `budget` a request is
+# refused only when the process's state forces it, and under `alloc-forced-only` only when the budget is spent or no
+# address range is free; a witness records which request was refused, not why, so it cannot show such a refusal.
+REFUSING_READING = "may-fail"
+
+
+def witness_problems(d, harness):
+    """What is wrong with the witness of statement `d` (its fields) of a harness whose harness.yaml is `harness`: each
+    a sentence, none when the witness is a run that the statement allows and forbids the end of (docs/status.md)."""
+    wt, out = d["witness"], []
+    if wt["build"] not in d["builds"]:
+        out.append("the witness ran build %s, which the statement does not name" % wt["build"])
+    elif harness["builds"].get(wt["build"], {}).get("withheld"):
+        out.append("the witness ran a withheld build")
+    if ("input_hex" in wt) == ("input" in wt):
+        out.append("a witness gives exactly one of input_hex and input")
+    if (wt["outcome"] == "exit") != ("exit" in wt):
+        out.append("a witness gives an exit status exactly when it ends in an exit")
+    if d["kind"] in shapes.CLASSIFIER_KINDS:
+        out.append("a %s statement has no witness form, so it takes no witness: a witness is a run of one build, "
+                   "which shows no classifier's answer" % d["kind"])
+    elif d["kind"] == shapes.UNTIL_STOPPED:
+        out.append("an until-stopped statement has no witness form, so it takes no witness: a witness records how a "
+                   "run ends, and the statement reads the model's events of every first part of a run")
+    elif d["kind"] not in WITNESS_KINDS:
+        out.append("a witness is one run, which refutes no %s statement" % d["kind"])
+    elif wt["outcome"] == "exit":
+        # an exit refutes a halts statement that does not allow its status; an agreement is about two builds,
+        # which one build's exit cannot show differ
+        if d["kind"] != "halts":
+            out.append("a witness that ends in an exit refutes only a halts statement")
+        elif d.get("exits") == "any" or wt.get("exit") in (shapes.exit_codes(d.get("exits") or [])):
+            out.append("the witness exits with status %s, which the statement allows" % wt.get("exit"))
+    if wt["outcome"] == "exit" and "after" in wt:
+        out.append("`after` is for a witness that ends in a signal")
+    # a statement split at the counting bit speaks about one half of the inputs only (facts.in_half): a run on an input
+    # of the other half refutes it neither by its exit nor by a signal, and only the input's bytes say which half it is
+    if shapes.scripted(d):
+        if "input_hex" not in wt:
+            out.append("a witness of a statement split at the counting bit gives its input's bytes (input_hex): the "
+                       "counting bit, bit 7 of the input's second byte, says which half of the split the run is about")
+        else:
+            problem = facts.half_problem(d, bytes.fromhex(wt["input_hex"]), "the witness's input")
+            if problem:
+                out.append(problem)
+    # only classifier-sound of the classifier kinds has a reading (shapes.READING_KINDS)
+    reading = d.get("reading")
+    if "refused" in wt and reading is not None and reading != REFUSING_READING:
+        out.append("the witness refuses a memory request, which a statement read %s lets the environment refuse only "
+                   "when the process's state forces it, and a witness does not record why it was refused" % reading)
+    return out
+
+
+def _twin(tree, h, d, w):
+    """A twin (`twin`, names.TWIN_SUFFIX) is a second statement beside its first, the statement of its harness that
+    the same kind, builds and reading name without a twin, and it differs from its first in the way its twin names:
+    so a harness never has a twin alone, and the two names say how the two statements differ."""
+    twin, kind = d["twin"], names.TWIN_KIND[d["twin"]]
+    if d["kind"] != kind:
+        return tree.err(w, "twin %s is for %s statements" % (twin, kind))
+    first_name = names.statement_name(d["kind"], d["builds"], d.get("reading"))
+    first = h.statements.get(first_name)
+    if first is None:
+        return tree.err(w, "a twin goes with its first statement %s, which harness.yaml does not list" % first_name)
+    f = first.data
+    if twin == "any-exit" and (d.get("exits") != "any" or f.get("exits", "any") == "any"):
+        tree.err(w, "twin any-exit allows any exit status (exits: any), beside its first %s, which allows a finite "
+                    "set" % first_name)
+    if twin == "alloc-forced-only" and (d.get("reading") != "alloc-forced-only" or f.get("reading") != "may-fail"):
+        tree.err(w, "twin alloc-forced-only is read alloc-forced-only, beside its first %s, which is read may-fail"
+                 % first_name)
+    if twin == "counting" and (d.get("exits") != "count"
+                               or shapes.exits_key(f.get("exits", "any")) != shapes.CHECK_FAILED_SET):
+        tree.err(w, "twin counting allows the counting-mode statuses (exits: count), beside its first %s, which "
+                    "allows exactly 0, 2 and 3" % first_name)
+
+
+def _scripted(tree, h, d, w):
+    """A halts statement split at the counting bit (shapes.SPLIT_SHAPES) is a scripted driver's: a DSL fuzz target
+    (entry target_run), which ends with 3 when a check its script states fails and reports an allocation count in
+    counting mode.  The split covers every input only as a pair, so each half goes with the other: [0, 2, 3] with its
+    counting twin (exits: count), and the twin with its first."""
+    if h.data.get("entry") != names.DSL_ENTRY:
+        tree.err(w, "exits %s is a scripted driver's, split at the counting bit: entry %s only"
+                 % (d.get("exits"), names.DSL_ENTRY))
+    if d.get("exits") == "count" and d.get("twin") != "counting":
+        tree.err(w, "exits count is a counting twin's (twin: counting)")
+    if shapes.exits_key(d.get("exits")) == shapes.CHECK_FAILED_SET and "twin" not in d:
+        twin = names.statement_name("halts", d["builds"], d.get("reading"), twin="counting")
+        if twin not in h.statements:
+            tree.err(w, "exits [0, 2, 3] leaves counting mode out, so it goes with its counting twin %s, which "
+                        "harness.yaml does not list" % twin)
 
 
 def _proof(tree, sid, pd):
@@ -764,14 +1114,26 @@ def _proof(tree, sid, pd):
     if st is None:
         return
     y = os.path.join(pd.path, "proof.yaml")
-    if st.kind == "bound" and not pd.refutes and "bound" not in pd.data:
+    bound = st.takes_bound()
+    if bound and not pd.refutes and "bound" not in pd.data:
         tree.err(y, "a bound proof names its bound")
-    if st.kind != "bound" and "bound" in pd.data:
+    elif bound and not pd.refutes and _at_least_one(pd.data["bound"]):
+        tree.err(y, "a %s proof names a bound below 1: %s at b = %s holds of every program, as its Statements.v "
+                 "says" % (st.kind, sid, pd.data["bound"]))
+    if not bound and "bound" in pd.data:
         tree.err(y, "only a bound proof names a bound")
     if st.fingerprint and pd.data["fingerprint"] != st.fingerprint:
         tree.err(y, "fingerprint differs from the statement's current one (%s): re-check the proof; when only the "
                  "fingerprint's version changed, `./oft revisions PREVIOUS --write-pins` sets it (docs/versioning.md)"
                  % st.fingerprint)
+
+
+def _at_least_one(fraction):
+    """True when `fraction`, as the schema's `fraction` type writes it (n or n/d, neither with a leading zero), is 1 or
+    more: n >= d, compared as digit strings, so that no length of either makes an int."""
+    n, _, d = fraction.partition("/")
+    d = d or "1"
+    return (len(n), n) >= (len(d), d)
 
 
 def _counterexample(tree, sid, cx):
@@ -785,10 +1147,19 @@ def _counterexample(tree, sid, cx):
     obs = cx.data["observed"]
     if obs["build"] != st.data["builds"][0]:
         tree.err(y, "observed.build must be the statement's build")
-    ex = st.data.get("exits", "any")
-    if "signal" not in obs and (ex == "any" or obs["exit"] in ex):
+    # a split statement (shapes.scripted) speaks about one half of the inputs: the input must be of that half to refute
+    # it, and the control of that half for its allowed status to say the program runs normally there (facts.in_half);
+    # the loader reports a missing input file
+    if shapes.scripted(st.data):
+        for which in ("input", "control"):
+            problem = facts.half_problem(st.data, facts.input_head(tree.path(cx.path, which + ".bin")),
+                                         "the %s (%s.bin)" % (which, which))
+            if problem:
+                tree.err(y, problem)
+    ex = shapes.exit_codes(st.data.get("exits", "any"))
+    if "signal" not in obs and (ex is None or obs["exit"] in ex):
         tree.err(y, "the observed exit %d is allowed by the statement: this is not a counterexample" % obs["exit"])
-    if ex != "any" and cx.data["control"]["exit"] not in ex:
+    if ex is not None and cx.data["control"]["exit"] not in ex:
         tree.err(y, "the control input must exit with an allowed status")
 
 
@@ -840,16 +1211,25 @@ def _finding(tree, f, patches):
     for which in ("input", "control"):
         for b in sorted(set(d[which]) - named, key=schema.BUILDS.index):
             tree.err(y, "%s runs build %s, which none of its statements names" % (which, b))
+    # the input files' first bytes: a split statement (shapes.scripted) is shown false only by a run on an input of its
+    # half (facts.in_half); the loader reports a missing or unreadable file
+    heads = {which: facts.input_head(tree.path(f.path, which + ".bin")) for which in ("input", "control")}
     for st in sts:
         if any(b not in d["input"] or b not in d["control"] for b in st.data["builds"]):
             continue            # the loader names the missing run
-        false = facts.shows_false(st, d["input"])
+        false = facts.shows_false(st, d["input"], heads["input"])
         if d["state"] == "pruned" and false:
             tree.err(y, "pruned, but its record shows %s false" % st.name)
         elif d["state"] != "pruned" and not false:
-            tree.err(y, "the input does not show %s false" % st.name)
-        if facts.shows_false(st, d["control"]):
+            problem = facts.half_problem(st.data, heads["input"], "the input")
+            tree.err(y, "the input does not show %s false%s" % (st.name, ": " + problem if problem else ""))
+        if facts.shows_false(st, d["control"], heads["control"]):
             tree.err(y, "the control does not behave normally: it shows %s false" % st.name)
+        # a run on an input of the other half of a split statement shows it nothing (facts.in_half), so a control of
+        # that half would pass whatever it did: the control must be of the statement's half, as a counterexample's is
+        problem = facts.half_problem(st.data, heads["control"], "the control")
+        if problem:
+            tree.err(y, "the control is not of %s's half: %s" % (st.name, problem))
 
 
 PATCH_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.patch")
@@ -1006,7 +1386,8 @@ def _port_record(tree, proj, entry_texts, public, unpublished):
         return
     linked = set()
     for h in proj.harnesses.values():
-        record = layout.provenance_dir(proj.name, h.name, tree.unit_layout("%s/%s" % (proj.name, h.name)))
+        lay = tree.unit_layout("%s/%s" % (proj.name, h.name))
+        record = layout.provenance_dir(proj.name, h.name, lay)
         base = os.path.join(record, "port", port["path"])
         parts = base.split(os.sep)
         link = next((rel for rel in (os.path.join(*parts[:n]) for n in range(1, len(parts) + 1))
@@ -1017,7 +1398,9 @@ def _port_record(tree, proj, entry_texts, public, unpublished):
                 linked.add(link)
             continue
         files = _port_files(tree, base)
-        listed = _port_series(tree, proj, base, files, entry_texts, [(f, p) for f, p in public if f.harness == h.name])
+        named = _record_patches(tree, layout.record_path(proj.name, h.name, lay))
+        mine = [(f, p) for f, p in public if f.harness == h.name]
+        listed = _port_series(tree, proj, base, files, entry_texts, mine, named)
         if listed is None:
             continue
         wanted = {os.path.join(base, name) for name in listed}
@@ -1037,10 +1420,26 @@ def _port_files(tree, base):
     return out
 
 
-def _port_series(tree, proj, base, files, entry_texts, public):
+def _record_patches(tree, rel):
+    """{file: sha256} of each entry of port.patches of the build record at rel, the patches the record names as the
+    ones its port's series applies (tools/enroll/facts.py port_patches); {} for a record that cannot be read (the
+    loader reports it) or names none."""
+    try:
+        record = yamlio.load(facts.read_bounded(tree.path(rel), facts.file_cap(rel)).decode("utf-8"), rel)
+    except (facts.BoundedFileError, UnicodeDecodeError, yamlio.YamlError):
+        return {}
+    port = record.get("port") if isinstance(record, dict) else None
+    patches = port.get("patches") if isinstance(port, dict) else None
+    return {x["file"]: x["sha256"] for x in patches if isinstance(x, dict) and isinstance(x.get("file"), str)
+            and isinstance(x.get("sha256"), str)} if isinstance(patches, list) else {}
+
+
+def _port_series(tree, proj, base, files, entry_texts, public, named):
     """The names the series of the port's project directory at base lists, after checking it against the patches
-    entries: each patch it carries has an entry with identical text, and it carries the patch of each of public, the
-    fuzz target's public findings.  files: _port_files of base.  The series and each patch it lists are read within
+    entries and the build record: each patch it carries has an entry with identical text, or is a patch the record's
+    own port.patches names with its SHA-256 (named, {file: sha256}: a build-only patch, which no finding discloses),
+    so the record names every patch that reaches a build; and it carries the patch of each of public, the fuzz
+    target's public findings.  files: _port_files of base.  The series and each patch it lists are read within
     their caps, and one that cannot be read, a symbolic link among them, has one error.  A missing series lists
     nothing.  None when the series cannot be read (its error is recorded)."""
     series = os.path.join(base, "series")
@@ -1070,8 +1469,9 @@ def _port_series(tree, proj, base, files, entry_texts, public):
             tree.err(rel, str(e))
             continue
         carried.append(data)
-        if data not in entry_texts:
-            tree.err(series, "lists %s, and no patches entry of %s has its text" % (name, proj.name))
+        if data not in entry_texts and named.get(name) != hashlib.sha256(data).hexdigest():
+            tree.err(series, "lists %s, and no patches entry of %s has its text, nor does the build record's "
+                     "port.patches name it with its sha256" % (name, proj.name))
     for f, patch in public:
         if patch not in carried:
             tree.err(series, "does not list the patch of public finding %s, so the published build does not "
@@ -1081,23 +1481,40 @@ def _port_series(tree, proj, base, files, entry_texts, public):
 
 # the commit part of an enrollment commit's own draft after its enroll-<project>- (tools/enroll/drafts.py)
 ENROLL_DRAFT = re.compile(r"([0-9a-f]{12})(-src)?")
+# the projects of internal_port_projects in words: the refusals of _approvals and _held both use this one text
+INTERNAL_PORT_PROJECTS_TEXT = ("only a project held back whole (a finding holds it, or it is release: private), or a "
+                               "project with a held fuzz target (private_harnesses)")
+
+
+def internal_port_projects(hold):
+    """The projects that may name the port's internal copy (schema.INTERNAL_PORT_REPOSITORY) as their port, in
+    build.oss_verify of project.yaml and in the port of each build record, by hold (the tree's facts.Hold).  The same
+    projects may name a facts pull request on that copy in approvals.yaml (_approvals).  There are three cases: a
+    project that a finding holds back whole (held), a project whose project.yaml says `release: private` (private),
+    and a project with a held fuzz target (harnesses, from private_harnesses).  The first two are the projects held
+    back whole (hold.whole).  A private project builds from the internal copy with no finding, as a library whose
+    repository is private does (Dispatch issue OSSV-618).  A project of the third kind enrolls through this repository
+    and still publishes its other fuzz targets: the cut writes its port repository as `none`
+    (schema.NO_PORT_REPOSITORY)."""
+    return hold.whole | set(hold.harnesses)
 
 
 def _held(tree):
-    """Only a project a finding holds back whole builds from the port's internal
-    copy, and only it attaches assets to a findings-<project>
-    release, its own: no shipping release names either.  An enrolled project
-    whose findings hold back only some of its statements ships its binaries,
-    so it builds from the public port.  An asset on an enrollment commit's own
-    drafts is on the project's own, enroll-<project>-<c> for the binaries and
-    enroll-<project>-<c>-src for the rest, with one <c> for all of them."""
-    held = facts.hold(tree).held
+    """Only a project held back whole (a finding holds it back whole, or its project.yaml says `release: private`), or
+    a project with a held fuzz target, builds from the port's internal copy (internal_port_projects).  Only a project
+    that a finding holds back whole attaches assets to a findings-<project> release, its own: no shipping release
+    names either.  An enrolled project whose findings hold back only some of its statements ships its binaries, so it
+    builds from the public port unless it has a held fuzz target.  An asset on an enrollment commit's own drafts is
+    on the project's own, enroll-<project>-<c> for the binaries and enroll-<project>-<c>-src for the rest, with one
+    <c> for all of them."""
+    hold = facts.hold(tree)
+    held, internal = hold.held, internal_port_projects(hold)
     for proj in tree.projects.values():
         where = os.path.join(proj.dir, "project.yaml")
         port = facts.port(proj)
-        if port and port["repository"] == schema.INTERNAL_PORT_REPOSITORY and proj.name not in held:
-            tree.err(where, "build.oss_verify.repository is %s: only a project a finding holds back whole builds "
-                            "from %s" % (schema.INTERNAL_PORT_REPOSITORY, schema.INTERNAL_PORT_REPOSITORY))
+        if port and port["repository"] == schema.INTERNAL_PORT_REPOSITORY and proj.name not in internal:
+            tree.err(where, "build.oss_verify.repository is %s: %s, builds from %s"
+                     % (schema.INTERNAL_PORT_REPOSITORY, INTERNAL_PORT_PROJECTS_TEXT, schema.INTERNAL_PORT_REPOSITORY))
         assets = proj.data.get("assets") or {}
         commit = None
         for k in ("bin", "src", "src_manifest", "port"):

@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 30 address literal(s) rewritten, module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: the case split over Tfib_zero_shadow no longer assumes the donor's five ranges (fm has fourteen). *)
+(* Modified by Theorem Labs, 2026-12: five lemmas name the hypotheses of their section that they take, so that their
+   arguments stay the same; one evaluation shows that no constant cell names a secondary region, not a proof step for
+   each cell; slow calls of lia and tauto get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -854,7 +857,7 @@ clear - Ha Hx F3 F6 MP3 PQ PT PNB PSB. numconst. unfold kPtrArrayResv, kHighShad
 unfold WINT, WINI, DZONE in *. decompose [and or] Hx; clear Hx; zlia.
 Qed.
 Lemma Z_ext : forall (i : nat) e a, nth_error (owned_extents ly) i = Some e -> (i = 3 \/ i = 6 \/ i = 7)%nat -> fst e <= a < fst e + snd e -> ~ XC a.
-Proof.
+Proof using DPOST GAPART Hgrow Hidx Hidx_def Hmap Hmap_apart Hres Hsp IMG LY MP Nrange mem0.
 intros i e a He Hi Ha Hx. apply XC_where in Hx. pose proof (lo_app ly LY) as HIG. pose proof (lo_disj ly LY) as HD.
 pose proof (Forall_nth' _ _ i _ HIG He) as IH. cbv beta in IH.
 assert (He2 : nth_error (static_extents ly) i = Some e) by (unfold static_extents; rewrite nth_error_app1 by (cbn; zlia); exact He).
@@ -868,7 +871,8 @@ assert (D : forall j e', nth_error (owned_extents ly) j = Some e' -> (j = 1 \/ j
 assert (HD' : pairwise zdisjoint (owned_extents ly)) by (apply (pairwise_app_inv zdisjoint (owned_extents ly) [_; _]) in HD; tauto).
 destruct (Nat.lt_ge_cases i j) as [L|L].
 - replace j with (i + Datatypes.S (j - i - 1))%nat in He' by zlia. exact (pairwise_ij _ _ _ _ _ _ HD' He He').
-- apply zdisjoint_sym. assert (j <> i) by (intros ->; zlia). replace i with (j + Datatypes.S (i - j - 1))%nat in He by zlia. exact (pairwise_ij _ _ _ _ _ _ HD' He' He). }
+- apply zdisjoint_sym. assert (j <> i) by (intros ->; (clear - Hi Hj; zlia)).
+replace i with (j + Datatypes.S (i - j - 1))%nat in He by zlia. exact (pairwise_ij _ _ _ _ _ _ HD' He' He). }
 pose proof (D 1%nat _ eq_refl ltac:(zlia)) as D1. pose proof (D 2%nat _ eq_refl ltac:(zlia)) as D2.
 pose proof (D 4%nat _ eq_refl ltac:(zlia)) as D4. pose proof (D 5%nat _ eq_refl ltac:(zlia)) as D5.
 unfold zdisjoint in D1, D2, D4, D5. cbn [fst snd] in D1, D2, D4, D5.
@@ -885,9 +889,9 @@ intros e a He Ha Hx. apply XC_where in Hx. pose proof (am_placed _ _ _ _ MA) as 
 assert (D : forall e', In e' (owned_extents ly) -> zdisjoint e e').
 { intros e' He'. exact (pairwise_In zdisjoint _ e e' (sec_extents ly S) (static_extents ly) eq_refl PD He ltac:(unfold static_extents; apply in_app_iff; left; exact He')). }
 pose proof (D (ly_Q ly, kPtrArrayResv) ltac:(unfold owned_extents; cbn; tauto)) as DQ.
-pose proof (D (ly_T ly, kThreadObjSize) ltac:(unfold owned_extents; cbn; tauto)) as DT.
-pose proof (D (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; tauto)) as DNB.
-pose proof (D (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; tauto)) as DSB.
+pose proof (D (ly_T ly, kThreadObjSize) ltac:(unfold owned_extents; cbn; (clear; tauto))) as DT.
+pose proof (D (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; (clear; tauto))) as DNB.
+pose proof (D (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; (clear; tauto))) as DSB.
 assert (DM : zdisjoint (mb, MSv) e).
 { apply (proj1 (Forall_forall _ _) GAPART e). apply in_app_iff. right. apply in_app_iff. right. exact He. }
 pose proof (pairwise_In zdisjoint _ e (ly_img ly) (sec_extents ly S) (static_extents ly) eq_refl PD He ltac:(unfold static_extents; apply in_app_iff; right; cbn; tauto)) as D9.
@@ -927,7 +931,8 @@ pose proof BSLv_range as HB.
 unfold XC in Hx0. destruct Hx0 as [Hw|[Hw|[Hw|[Hw|[Hw|[Hw|Hw]]]]]]; [| | exact (Hs Hw) | | | | exact (Hq Hw)];
 pose proof (zone3_apart_img _ _ a F9) as QI; pose proof (zone3_apart_hsh _ _ a F9) as QH; unfold zone3, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg, kPtrArrayResv in QI, QH;
 clear - Ha Hw QI QH F10 QT MQ QNB QSB SM2 HB MZ; unfold WINT, WINI, DZONE in *;
-numconst; unfold kHighShadowBeg, kHighShadowEnd, kPtrArrayResv, t_unwinding, TFIB_INST, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex in *; try unfold T in *; try unfold Qb in *; zlia.
+numconst; unfold kHighShadowBeg, kHighShadowEnd, kPtrArrayResv, t_unwinding, TFIB_INST, o_sec_reserved, o_sec_sorted,
+o_sec_stats, o_sec_mutex in *; try unfold T in *; try unfold Qb in *; (clear - Ha Hw QT HB QI MQ MZ QH QNB QSB; zlia).
 Qed.
 Lemma Z_band : forall a, in_band_rw a -> ~ (SMv <= a < SMv + MSv / 8) -> ~ XC a.
 Proof.
@@ -1208,7 +1213,7 @@ constructor. { apply val_mem_cell. rewrite EV. cbn [aeval]. exact Vh24. }
 apply Forall_nil.
 Qed.
 Lemma keep_batches : forall bl, incl bl (all_batches S) -> incl (batch_cells bl) (acells B ly S) -> Forall (cell_holds B ly rd') (batch_cells bl).
-Proof.
+Proof using DPOST Hgrow Hidx Hidx_def Hmap Hmap_apart Hres Hsp IMG LY MA MEQF MONf MP Nrange WF.
 induction bl as [|b t IH]; intros Hincl INC; [apply Forall_nil|]. cbn [batch_cells].
 pose proof (wq_batches _ (wf_quarantine _ _ _ _ _ WF)) as BL.
 pose proof (proj1 (Forall_forall _ _) BL b (Hincl b (or_introl eq_refl))) as [L1 L2]. unfold kBatchSlots in L2.
@@ -1216,7 +1221,8 @@ assert (LOC : loc_ok (ly_space ly + b_self b) kBatchBytes).
 { pose proof (wf_classes _ _ _ _ _ WF kBatchClass ltac:(unfold kBatchClass; zlia)) as CL.
 set (x := b_self b - region_off kBatchClass).
 assert (INB : In x (batch_offs S kBatchClass)) by (rewrite batch_offs_24; apply in_map_iff; exists b; split; [reflexivity | apply Hincl; left; reflexivity]).
-pose proof (proj1 (Forall_forall _ _) (wr_elems _ _ _ _ _ _ CL) x ltac:(rewrite !in_app_iff; tauto)) as [X1 X2].
+pose proof (proj1 (Forall_forall _ _) (wr_elems _ _ _ _ _ _ CL) x ltac:(rewrite !in_app_iff; (clear - INB; tauto))) as
+[X1 X2].
 pose proof (wr_alloc _ _ _ _ _ _ CL) as AL. pose proof (mapped_user_bound (as_universe B) 0 0 0 S kBatchClass WF ltac:(unfold kBatchClass; zlia)) as MB.
 pose proof (region_in_prim ly kBatchClass LY ltac:(unfold kBatchClass; zlia)) as (R1 & R2 & R3 & R4 & R5).
 assert (CS : class_size kBatchClass = 8192) by reflexivity. rewrite CS in X2.
@@ -1238,7 +1244,7 @@ intros a Ha. pose proof BSLv_range as HB. apply Z_img; [clear - Ha; unfold TFIB_
 unfold WINI. clear - Ha HB. unfold TFIB_INST, o_quar, o_sec_reserved, o_sec_sorted, o_sec_stats, o_sec_mutex in *. zlia.
 Qed.
 Lemma cells_quar : Forall (cell_holds B ly rd') (quar_cells SF).
-Proof.
+Proof using DPOST Hgrow Hidx Hidx_def Hmap Hmap_apart Hres Hres_def Hsp IMG LY MA MEQF MONf MP Nrange TS WF.
 pose proof SF_parts as (_ & _ & _ & _ & Rqt & Rqg & _).
 replace (quar_cells SF) with (quar_cells S) by (unfold quar_cells; rewrite Rqt, Rqg; reflexivity).
 assert (INC : forall x, In x (quar_cells S) -> In x (acells B ly S)) by (intros x Hx; unfold acells; do 4 (apply in_app_iff; right); apply in_app_iff; left; exact Hx).
@@ -1249,10 +1255,12 @@ unfold quar_cells, qc_cells in *. unfold o_q_cmutex, o_q_rmutex, o_q_size, o_qua
 apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; left; reflexivity | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|].
 apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; right; left; reflexivity | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|].
 apply Forall_app. split.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn; tauto | cbn; unfold T; zlia | cbn; unfold T; zlia]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn;
+(clear; tauto) | cbn; unfold T; (clear; zlia) | cbn; unfold T; (clear; zlia)]|]).
 apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; left; exact Hb|].
 intros y Hy. apply INC. right; right. apply in_app_iff. left. do 4 right. exact Hy.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; right; right; apply in_app_iff; right; cbn; tauto | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; right; right; apply in_app_iff; right; cbn;
+(clear; tauto) | cbn; rewrite EI; (clear; zlia) | cbn; rewrite EI; (clear; zlia)]|]).
 apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; right; exact Hb|].
 intros y Hy. apply INC. right; right. apply in_app_iff. right. do 4 right. exact Hy.
 Qed.
@@ -1361,7 +1369,8 @@ rewrite Vpad by zlia. f_equal. clear. unfold le_byte. rewrite Z.mod_0_l by (appl
 -
 apply (cell_holds_agree3 rd0 rdD); [| exact HOLD | exact HOLDD].
 assert (HmapD : zdisjoint (mb, MSv) (ly_D ly, 4096)).
-{ apply (proj1 (Forall_forall _ _) GAPART). apply in_app_iff. left. unfold static_extents, owned_extents. apply in_app_iff. left. cbn. tauto. }
+{ apply (proj1 (Forall_forall _ _) GAPART). apply in_app_iff. left. unfold static_extents, owned_extents. apply
+in_app_iff. left. cbn. clear; tauto. }
 intros k Hk. pose proof (CZ_untouched HmapD _ (CCZ k Hc Hk)) as (Ra & N1 & N2 & N3 & N4 & N5).
 destruct (zr_dec 0x173c48 0x5c43d0 (aeval B ly (c_at c) + k)) as [D|D].
 + right. apply AGREED; [exact Ra | unfold DZONE; left; exact D].
@@ -1370,8 +1379,16 @@ intros HX. unfold XC in HX. unfold WIN, WINM in N1. unfold DZONE in HX. clear - 
 Qed.
 Lemma CONSTlt : forall nn, Forall (AFib.cell_lt nn) (as_const B ly).
 Proof.
-intros nn. rewrite (ts_const B TS ly). clear. unfold Tfib_const, Tfib_const_sym, Tfib_const_abs, Tfib_const_shadow. cbn [app].
-repeat (apply Forall_cons; [exact (conj I I)|]). apply Forall_nil.
+intros nn. rewrite (ts_const B TS ly). clear.
+(* no cell of the list names a secondary region: one evaluation, not a proof step for each cell with the rest of the
+   list *)
+set (g := fix g (e : aexp) : bool := match e with ASec _ _ => false | ASh e' => g e' | _ => true end).
+assert (G : forall e, g e = true -> asec_lt nn e) by (induction e; cbn; intros H; try exact I;
+[discriminate H | exact (IHe H)]).
+assert (E : forallb (fun c => g (c_at c) && match c_val c with AV e => g e | AVmask _ _ => true end) (Tfib_const ly) =
+true) by (vm_compute; reflexivity).
+apply Forall_forall. intros c Hc. apply (proj1 (forallb_forall _ _) E), andb_prop in Hc. destruct Hc as [H1 H2].
+split; [exact (G _ H1)|]. destruct (c_val c); [exact (G _ H2) | exact I].
 Qed.
 Lemma JUNKlt : forall nn lyx, Forall (fun r => AFib.asec_lt nn (fst r)) (as_junk B lyx).
 Proof. intros nn lyx. apply Forall_forall. intros r Hr. destruct (ts_junk B TS lyx r Hr) as (zz & -> & _). exact I. Qed.
@@ -1394,7 +1411,7 @@ unfold fa_base, region_base, kFreeArrayOffset, kFreeArrayMax in *.
 apply Z_prim; clear - Hk Hi FL FB R1 R2 Hc; zlia.
 Qed.
 Lemma flags_final : fs_flags_ok lyF rd' SF.
-Proof.
+Proof using DPOST GAPART Hgrow Hidx Hidx_def Hmap Hmap_apart Hres Hres_def Hsp IMG LY MA MEQF MONf MP Nrange.
 pose proof SF_parts as (_ & _ & _ & Rfr & _). pose proof lyF_eqs as (_ & _ & _ & _ & _ & E6 & _). intros cid pos Hc Hp.
 rewrite Rfr. unfold flag_addr. rewrite E6. pose proof (flag_off_bounds cid pos Hc Hp) as FB.
 apply AGX; [unfold flag_addr, kFakeFlagsOff in *; eapply own_F_low; [exact MA | zlia] | | exact (am_flags _ _ _ _ MA cid pos Hc Hp)].
@@ -1402,13 +1419,13 @@ apply (Z_ext 3 (ly_F ly, kFakeStackSize)); [reflexivity | zlia | cbn [fst snd]].
 unfold flag_addr, kFakeFlagsOff, kFakeFramesOff, kFakeStackSize in *. zlia.
 Qed.
 Lemma zero_final : Forall (range_zero B lyF rd') (ialloc_zero B).
-Proof.
+Proof using DPOST Hgrow Hidx Hmap Hmap_apart Hres Hsp IMG LY MA MEQF MONf MP Nrange TS.
 pose proof (am_zero _ _ _ _ MA) as Mze. pose proof (am_syms _ _ _ _ MA) as Msy.
 apply Forall_forall. intros r Hr i Hi.
 assert (EV : aeval B lyF (fst r) = aeval B ly (fst r)) by (unfold ialloc_zero in Hr; destruct Hr as [<-|[<-|[]]]; reflexivity). rewrite EV.
 apply AGX.
 - pose proof (aso_ialloc _ Msy) as [I1 I2].
-eapply (own_area B ly S rd0 (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B)); [exact MA | cbn; tauto |].
+eapply (own_area B ly S rd0 (as_ialloc_lo B, as_ialloc_hi B - as_ialloc_lo B)); [exact MA | cbn; (clear; tauto) |].
 unfold ialloc_zero in Hr. cbn [fst snd]. destruct Hr as [<-|[<-|[]]]; cbn [fst snd aeval] in *; zlia.
 - pose proof (ts_ial_lo B TS) as E1. pose proof (ts_ial_hi B TS) as E2'. pose proof (ts_ial_w B TS) as E3.
 apply Z_quar. unfold ialloc_zero in Hr.

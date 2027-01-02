@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset (asan-ubsan image B), a Theorem Labs lane MnPrefix: the named premise
-   H_memnorm_drv_B of the driver loop (lib/AU/PresetD1rB.v:80, the loop's three runner segments vp_run / br_run /
+   H_memnorm_drv_B of the driver loop (lib/AU/PresetD1rB.v:82, the loop's three runner segments vp_run / br_run /
    l2_run with memnorm on the full overlay at both ends), PROVED. Each conjunct is the memnorm twin of the core segment
    (lib/Reusable/YD2mnSeg.v vp_run_mn / br_run_mn / l2_run_mn) at P := YAkMemnorm.memnorm tfibsegs, whose laws are
    YSRrMemnorm.srr_inv_laws_memnorm_k.

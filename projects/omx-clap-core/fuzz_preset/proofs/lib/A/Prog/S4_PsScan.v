@@ -3,13 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 635 of its 665 lines of code are new or changed and 322 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S4_PsRet.v, with its module names changed; 1162 of its 1245 lines of code are new or changed and 582 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the number of a register is given before vm_compute runs, so that no
+   open variable makes it compute the context. *)
 (* fuzz_preset lib/A, slice S4 (parse_string): the stretch PS_SCAN (offset 132) .. PS_DEC (offset 328).
    The scan loop, the fuzz_malloc call at 200 and its three arms. Contract: lib/A/Prog/S4_PsBase.v
    (ps_pre / ps_at_scanP / ps_seg_scanP / ps_at_decP / ps_at_ret0P / ps_postP, and their stable P := True forms); the
    stretch takes the other cuts as Section hypotheses, so it composes by `apply`.
-   KIT: the kit's cut 7cdbb61b5fa0 (earlier the old-pin acceptance kit of record a working branch
-   a941cee76c3f + engine a Theorem Labs lane s1b 459129c18903 + listing v4; S4 working branch
-   322e57164236). Blob ids as the kit's cut 7cdbb61b5fa0 carries them: lib/A/PRH_Base.v ef7c8ca98529,
+   KIT: the kit's cut (earlier the old-pin acceptance kit of record a working branch
+   + engine a Theorem Labs lane s1b + listing v4; S4 working branch).
+   Blob ids as the kit's cut carries them: lib/A/PRH_Base.v ef7c8ca98529,
    lib/A/PRH_FnReader.v f1ae32e3b2cd, lib/A/PRH_FnAlloc.v 4d8aeba047e5, lib/Reusable/YGcfRoomLive.v edc1017de99c;
    this row's S4_PsBase.v and S4_PsSrc.v; the engine set (YCbqG 219748197d6b, YC80x 14f84f225e8f with srr_inv_laws and
    the _inv runner lemmas, YC1fPx 7814b594066f with paj_run_x_inv / paj_run_to_x_inv, YCbqGcall c1fcd07d2537);
@@ -94,6 +98,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- THE MODEL SIDE: PjGrammar.scan over rest_atR. The statements and the arithmetic are the released plain
    proof's (lib/Prog/parse_string_loops.v psl_rest_cons / psl_rest_end / psl_scan_q / psl_seqz / ps_scan_loop);
    those proofs are for a different engine and a different byte type, so only the statements are reused. ---- *)
@@ -355,7 +361,9 @@ split; [|exact REST].
 eapply aos_step_same_io; [exact H4|]. apply same_io_materialized, same_but_materialized_wvb_any.
 Qed.
 (* a register the turn leaves alone, read off the symbolic state *)
-Ltac sc_kr HS := eapply (sc_reg_kept _ _ _ _ _ _ _ _ _ HS); [vm_compute; reflexivity | reflexivity | lia].
+(* the number of the register is given: with an open variable in the goal, vm_compute computes the whole context too *)
+Ltac sc_kr HS := lazymatch goal with |- _ = getr _ ?r => let n := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
+  apply (sc_reg_kept _ _ _ _ _ _ _ _ n HS) end; [vm_compute; reflexivity | reflexivity | clear; lia].
 (* the same at a call: the runner hands the state at the callee's entry as st_ok of the setpc'd state *)
 Lemma sc_reg_kept_ok : forall (H : word -> bool) ss ms regs c w0 w1 (r : bv 5) n,
   st_ok segs (ewset (ewset (SC_E regs c) 512 w0) 513 w1) ss (restrict H ms) ->
@@ -369,7 +377,8 @@ rewrite (sc_ew_reg regs c n r Hn H32). unfold zcanon, M64.
 rewrite Z.mod_small by (pose proof (bv_unsigned_in_range 64 (getr regs r)) as Hb; unfold bv_modulus in Hb; lia).
 apply Z_to_bv_bv_unsigned.
 Qed.
-Ltac sc_kr_ok HS := eapply (sc_reg_kept_ok _ _ _ _ _ _ _ _ _ HS); [vm_compute; reflexivity | reflexivity | lia].
+Ltac sc_kr_ok HS := lazymatch goal with |- _ = getr _ ?r => let n := eval vm_compute in (Z.to_nat (bv_unsigned r)) in
+  apply (sc_reg_kept_ok _ _ _ _ _ _ _ _ n HS) end; [vm_compute; reflexivity | reflexivity | clear; lia].
 (* the request the found path makes: a0 - s4 + 1 = x - p, i.e. Q + 1 *)
 Lemma sc_q1 : forall E x p,
   ew E 10 = w64 x -> ew E 20 = w64 (p + 1) -> 0 <= p -> p + 1 <= x < 2 ^ 47 ->

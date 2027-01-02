@@ -1,0 +1,3 @@
+refutes: toy/ebreak/plain_halts_count
+approach: on lps's demo input with a second argument naming a two-byte file whose counting bit is set, which asks for counting mode, the run is never refused memory and errors at its first instruction, so it never exits
+uses: [lps-checks]

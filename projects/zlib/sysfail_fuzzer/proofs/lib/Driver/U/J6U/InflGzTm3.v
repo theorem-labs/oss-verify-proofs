@@ -1,0 +1,216 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: comments removed. *)
+(* Modified by Theorem Labs, 2026-11: relocate InflGzTm3 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/J6U/InflA_Check3.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+ 
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms Inflate InflateInv InflateInvKit InflateInvRun InflateInvC.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Import Segs6u.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout InflMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import IS6 InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import Callee6c InflGzLib InflGzExl3 InflGzHcrc3 InflGzExt4.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import InflGzCrcB InflGzOs1 InflGzOs2 InflGzOs3 InflGzTmM InflGzTm1 InflGzTm2.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Section ArmTIME.
+  Variable ROM : (word -> option byte) -> Prop.
+  Hypothesis ROMok : forall M, rod6_clear M -> ROM M.
+  Hypothesis CRC : crc32_run6j ROM.
+  Hypothesis CRCN : crc32_null_run6j ROM.
+
+   
+  Lemma tm_init_core : forall v s s1 c r R M1, ictx v ->
+    is_mode s = TIME -> cv_hd v = 0 -> 0 <= is_check s1 < 2 ^ 64 -> 0 <= is_length s1 < 2 ^ 32 ->
+    is_wrap s1 = is_wrap s -> is_wbits s1 = is_wbits s -> is_flags s1 = is_flags s -> is_havedict s1 = is_havedict s ->
+    LMEM v (mkW s1 c r) M1 -> RETC v (mkW s1 c r) M1 -> LX v (mkW s c r) -> OLJE v c r R ->
+    RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    exists R' M' pc',
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x12d0))) M1 s6u_rom) (mkst R' (Z_to_bv 64 pc') M' s6u_rom)
+      /\ arm_post v (mkW s1 c r) M1 (arm_OS (mkW (iset_mode s1 OS) c (irset_bits (irset_hold r 0) 0))) R' M' pc'.
+  Proof.
+    intros v s s1 c r R M1 C Hmode Hhd Hck Hlr Ew Eb Ef Eh HM HRC HX HJ RI CI.
+    pose proof HX as HX0. open_lx HX0.
+    assert (NH : is_mode s <> HEAD) by (rewrite Hmode; cbv; discriminate).
+    assert (NB : is_mode s <> BAD) by (rewrite Hmode; cbv; discriminate).
+    set (r2 := irset_bits (irset_hold r 0) 0).
+    assert (RI2 : RINV (cv_NI v) (cv_NO v) r2).
+    { clear - RI. destruct RI as (Q1 & Q2 & Q3 & Q4 & Q5 & Q6 & Q7 & Q8 & Q9 & Q10 & Q11). subst r2. destruct r; cbn in *.
+      unfold RINV; cbn; repeat split; lia. }
+    set (s2 := iset_mode s1 OS).
+    assert (HX2 : LX v (mkW s2 c r2)).
+    { apply (LX_step0 v s c r s2 c r2 HX NH NB); subst s2;
+        first [ exact Ew | exact Eb | exact Ef | live_mode_tac | reflexivity | exact Xret | exact Xmsg | exact Eh | bk_side ]. }
+    destruct (gz_mode_mem v C s1 c r M1 OS RI HM HRC) as (HM2 & HRC2 & HF2).
+    change (Z_to_le_bytes 4 OS) with (Z_to_le_bytes 4 16183) in HM2, HRC2, HF2.
+    set (M2 := wbytes M1 (zw (cv_S v + 8)) (Z_to_le_bytes 4 16183)) in *.
+    destruct (tm_init v C s1 c r R M1 HM RI HJ) as (R1 & Hms1 & HF1 & HV1).
+    destruct (arm_OS_core0 ROM ROMok CRC CRCN v s2 c r2 R1 M2 C eq_refl Hhd Hck Hlr ltac:(subst r2; cbn; lia) HM2 HRC2 HX2 HF1 HV1 RI2 CI)
+      as (R' & M' & pc' & Hms2 & HP).
+    exists R', M', pc'. split; [eapply msteps_trans; [exact Hms1 | exact Hms2]|].
+    apply (arm_post_chain v (mkW s1 c r) (mkW s2 c r2) M1 M2); [subst s2; apply same_blocks_mode | exact HF2 | exact HP].
+  Qed.
+
+   
+  Lemma tm_tail_core : forall v s c r R M, ictx v ->
+    is_mode s = TIME -> cv_hd v = 0 -> 0 <= is_check s < 2 ^ 64 -> 0 <= is_length s < 2 ^ 32 ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M -> LX v (mkW s c r) -> OLJE v c r R ->
+    RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    exists R' M' pc',
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1228))) M s6u_rom) (mkst R' (Z_to_bv 64 pc') M' s6u_rom)
+      /\ arm_post v (mkW s c r) M (arm_OS (mkW (iset_mode (tm_s1 s (ir_hold r)) OS) c (irset_bits (irset_hold r 0) 0))) R' M' pc'.
+  Proof.
+    intros v s c r R M C Hmode Hhd Hck Hlr HM HRC HX HJ RI CI.
+    pose proof HX as HX0. open_lx HX0.
+    assert (Hwr : 0 <= is_wrap s < 8) by (clear - Xwrap_rng; lia).
+    destruct (hcrc_on s) eqn:Hon.
+    - assert (E1 : tm_s1 s (ir_hold r) = iset_check s (icrc32_upd (is_check s)
+                     [wrap8 (ir_hold r); wrap8 (Z.shiftr (ir_hold r) 8); wrap8 (Z.shiftr (ir_hold r) 16); wrap8 (Z.shiftr (ir_hold r) 24)]))
+        by (unfold tm_s1; rewrite Hon; reflexivity).
+      rewrite E1. clear E1.
+      destruct (tm_tc_call v C s c r R M Hon Hhd Hwr Hck HM RI HJ) as (R1 & Hms1 & HC & HO).
+      open_ictx C. pose proof RI as RI0. open_rinv RI0.
+      set (Mb := wbytes (wbytes (wbytes (wbytes M (zw (cv_sp v - 256 + 148)) (Z_to_le_bytes 1 (ir_hold r)))
+                   (zw (cv_sp v - 256 + 149)) (Z_to_le_bytes 1 (ir_hold r / 2 ^ 8)))
+                   (zw (cv_sp v - 256 + 150)) (Z_to_le_bytes 1 (ir_hold r / 2 ^ 16)))
+                   (zw (cv_sp v - 256 + 151)) (Z_to_le_bytes 1 (ir_hold r / 2 ^ 24))) in *.
+      assert (AGb : agree_out (HOLE v) M Mb).
+      { unfold Mb. apply (hole_wbytes v C); [| lia | cbn; lia]. apply (hole_wbytes v C); [| lia | cbn; lia].
+        apply (hole_wbytes v C); [| lia | cbn; lia]. apply (hole_wbytes v C); [apply agree_out_refl | lia | cbn; lia]. }
+      assert (Gb : forall x, M x <> None -> Mb x <> None)
+        by (intros x Hx; unfold Mb; apply wbytes_grows; apply wbytes_grows; apply wbytes_grows; apply wbytes_grows; exact Hx).
+      assert (D0 : cell s6u_segs Mb (cv_sp v - 256 + 148) 1 (ir_hold r))
+        by (unfold Mb; repeat (apply cell_write_other; [| lia | lia | lia | cbn; lia | cbn; lia]); apply cell_write_same; lia).
+      assert (D1 : cell s6u_segs Mb (cv_sp v - 256 + 148 + 1) 1 (ir_hold r / 2 ^ 8))
+        by (replace (cv_sp v - 256 + 148 + 1) with (cv_sp v - 256 + 149) by lia;
+            unfold Mb; repeat (apply cell_write_other; [| lia | lia | lia | cbn; lia | cbn; lia]); apply cell_write_same; lia).
+      assert (D2 : cell s6u_segs Mb (cv_sp v - 256 + 148 + 2) 1 (ir_hold r / 2 ^ 16))
+        by (replace (cv_sp v - 256 + 148 + 2) with (cv_sp v - 256 + 150) by lia;
+            unfold Mb; repeat (apply cell_write_other; [| lia | lia | lia | cbn; lia | cbn; lia]); apply cell_write_same; lia).
+      assert (D3 : cell s6u_segs Mb (cv_sp v - 256 + 148 + 3) 1 (ir_hold r / 2 ^ 24))
+        by (replace (cv_sp v - 256 + 148 + 3) with (cv_sp v - 256 + 151) by lia; unfold Mb; apply cell_write_same; lia).
+      pose proof (rdn4_cells Mb (cv_sp v - 256 + 148) (ir_hold r) (ir_hold r / 2 ^ 8) (ir_hold r / 2 ^ 16) (ir_hold r / 2 ^ 24)
+                    ltac:(lia) ltac:(lia) D0 D1 D2 D3) as Hrdn.
+      remember (Z_to_le_bytes 1 (ir_hold r) ++ Z_to_le_bytes 1 (ir_hold r / 2 ^ 8) ++ Z_to_le_bytes 1 (ir_hold r / 2 ^ 16)
+                ++ Z_to_le_bytes 1 (ir_hold r / 2 ^ 24)) as d eqn:Ed in Hrdn.
+      assert (Hlen : length d = 4%nat) by (rewrite Ed; reflexivity).
+      assert (Emap : map bv_unsigned d = [wrap8 (ir_hold r); wrap8 (Z.shiftr (ir_hold r) 8); wrap8 (Z.shiftr (ir_hold r) 16); wrap8 (Z.shiftr (ir_hold r) 24)])
+        by (rewrite Ed, bytes4_val, !OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U.InflArmLib6.wrap8_mod, !Z.shiftr_div_pow2 by lia; reflexivity).
+      rewrite <- Hlen in Hrdn.
+      assert (HCC : CCALL v (addr! (AddrUS.f_inflate + 0x12b8)) (is_check s) (Z.of_nat (length d)) R1) by (rewrite Hlen; exact HC).
+      assert (Hret : ret_ok (zw (addr! (AddrUS.f_inflate + 0x12b8)))) by (apply ret_ok_lit; [lia | reflexivity]).
+      destruct (gz_crc_call v C ROM ROMok CRC s c r R1 M Mb d _ (is_check s) Hck ltac:(rewrite Hlen; lia) Hret HM HRC RI AGb Gb Hrdn HCC)
+        as (R2 & mem3 & Hms2 & B10 & B2 & Hfr2 & HM3 & HRC3 & HF3 & HA).
+      rewrite Emap in B10, HA.
+      remember (icrc32_upd (is_check s) [wrap8 (ir_hold r); wrap8 (Z.shiftr (ir_hold r) 8); wrap8 (Z.shiftr (ir_hold r) 16); wrap8 (Z.shiftr (ir_hold r) 24)])
+        as A eqn:EA.
+      assert (HO2 : OCALL v r R2).
+      { destruct HO as (Q27 & Q8 & Q3 & Q4 & Q9 & Q22 & Q24 & Q25). unfold OCALL.
+        rewrite (Hfr2 (8%bv : reg) eq_refl), (Hfr2 (18%bv : reg) eq_refl), (Hfr2 (3%bv : reg) eq_refl), (Hfr2 (4%bv : reg) eq_refl),
+          (Hfr2 (9%bv : reg) eq_refl), (Hfr2 (25%bv : reg) eq_refl), (Hfr2 (23%bv : reg) eq_refl), (Hfr2 (26%bv : reg) eq_refl).
+        repeat split; assumption. }
+      destruct (tm_tc_post v C s c r R2 mem3 A HM3 RI HA B10 B2 HO2) as (R3 & Hms3 & HJ3).
+      destruct (gz_check_mem v C s c r mem3 A RI HM3 HRC3) as (HMc & HRCc & HFc).
+      destruct (tm_init_core v s (iset_check s A) c r R3 _ C Hmode Hhd ltac:(cbn; lia) Hlr
+                  eq_refl eq_refl eq_refl eq_refl HMc HRCc HX HJ3 RI CI)
+        as (R' & M' & pc' & Hms4 & HP).
+      exists R', M', pc'. split.
+      { eapply msteps_trans; [exact Hms1|]. eapply msteps_trans; [exact Hms2|]. eapply msteps_trans; [exact Hms3 | exact Hms4]. }
+      apply (arm_post_chain v (mkW s c r) (mkW (iset_check s A) c r) M (wbytes mem3 (zw (cv_S v + 40)) (Z_to_le_bytes 8 A)));
+        [split; [reflexivity | split; reflexivity] | | exact HP].
+      exact (MFRAME_trans v _ _ _ _ _ _ HF3 HFc).
+    - assert (E1 : tm_s1 s (ir_hold r) = s) by (unfold tm_s1; rewrite Hon; reflexivity).
+      rewrite E1. clear E1.
+      destruct (tm_tail_off v C s c r R M Hon Hhd Hwr HM RI HJ) as (R1 & Hms1 & HJ1).
+      destruct (tm_init_core v s s c r R1 M C Hmode Hhd Hck Hlr eq_refl eq_refl eq_refl eq_refl HM HRC HX HJ1 RI CI)
+        as (R' & M' & pc' & Hms2 & HP).
+      exists R', M', pc'. split; [eapply msteps_trans; [exact Hms1 | exact Hms2] | exact HP].
+  Qed.
+
+   
+  Lemma tm_from_need : forall v s c r R M pc0, ictx v ->
+    is_mode s = TIME -> cv_hd v = 0 -> 0 <= is_check s < 2 ^ 64 -> 0 <= is_length s < 2 ^ 32 ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M -> LX v (mkW s c r) -> RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    match NEEDBITS 32 (mkW s c r) with
+    | ARun _ w1 => exists r1 R1, w1 = mkW s c r1
+        /\ msteps s6u_segs (mkst R (Z_to_bv 64 pc0) M s6u_rom) (mkst R1 (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1228))) M s6u_rom)
+        /\ OLJE v c r1 R1 /\ RINV (cv_NI v) (cv_NO v) r1 /\ same5 r r1 /\ 32 <= ir_bits r1
+    | ALeave w1 => exists r1 R1, w1 = mkW s c r1
+        /\ msteps s6u_segs (mkst R (Z_to_bv 64 pc0) M s6u_rom) (mkst R1 (Z_to_bv 64 pc6_leave) M s6u_rom)
+        /\ LREG_leave v (mkW s c r1) R1 /\ RINV (cv_NI v) (cv_NO v) r1 /\ same5 r r1
+    | ARet _ _ => False
+    end ->
+    exists R' M' pc',
+      msteps s6u_segs (mkst R (Z_to_bv 64 pc0) M s6u_rom) (mkst R' (Z_to_bv 64 pc') M' s6u_rom)
+      /\ arm_post v (mkW s c r) M (arm_TIME (mkW s c r)) R' M' pc'.
+  Proof.
+    intros v s c r R M pc0 C Hmode Hhd Hck Hlr HM HRC HX RI CI HN.
+    pose proof HX as HX0. open_lx HX0.
+    assert (NH : is_mode s <> HEAD) by (rewrite Hmode; cbv; discriminate).
+    assert (NB : is_mode s <> BAD) by (rewrite Hmode; cbv; discriminate).
+    destruct (NEEDBITS 32 (mkW s c r)) as [[] w1 | w1 | rc w1] eqn:EN; [| | destruct HN].
+    - destruct HN as (r1 & R1 & -> & Hms1 & HJE & RI1 & S5 & Hb32).
+      destruct S5 as (Q1 & Q2 & Q3 & Q4 & Q5).
+      rewrite (arm_TIME_run s c r r1 EN).
+      assert (HM1 : LMEM v (mkW s c r1) M) by (apply (LMEM_regs v s c r c r1 M HM); first [exact Q1 | exact Q4 | exact Q2 | reflexivity]).
+      assert (HRC1 : RETC v (mkW s c r1) M) by (eapply RETC_regs; [exact HRC | exact Q5]).
+      assert (HX1 : LX v (mkW s c r1)).
+      { apply (LX_step0 v s c r s c r1 HX NH NB); try reflexivity; [exact Xlive | exact Q3 | rewrite Q5; exact Xret | exact Xmsg | bk_side]. }
+      destruct (tm_tail_core v s c r1 R1 M C Hmode Hhd Hck Hlr HM1 HRC1 HX1 HJE RI1 CI) as (R' & M' & pc' & Hms2 & HP).
+      exists R', M', pc'. split; [eapply msteps_trans; [exact Hms1 | exact Hms2]|].
+      apply (arm_post_rebase v s c r c r1); [symmetry; exact Q1 | exact HP].
+    - destruct HN as (r1 & R1 & -> & Hms1 & HL1 & RI1 & S5).
+      destruct S5 as (Q1 & Q2 & Q3 & Q4 & Q5).
+      rewrite (arm_TIME_leave s c r _ EN).
+      exists R1, M, pc6_leave. split; [exact Hms1|].
+      cbn [arm_post w_r]. split; [reflexivity|]. rewrite Q1. split; [| apply MFRAME_refl].
+      split; [apply (LMEM_regs v s c r c r1 M HM); first [exact Q1 | exact Q4 | exact Q2 | reflexivity]|].
+      split; [| split; [apply same_blocks_refl | exact HL1]].
+      apply (LX_step0 v s c r s c r1 HX NH NB); try reflexivity; [exact Xlive | exact Q3 | rewrite Q5; exact Xret | exact Xmsg | bk_side].
+  Qed.
+
+   
+  Lemma arm_TIME_core0 : forall v s c r R M, ictx v ->
+    is_mode s = TIME -> cv_hd v = 0 -> 0 <= is_check s < 2 ^ 64 -> 0 <= is_length s < 2 ^ 32 -> ir_bits r < 32 ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M -> LX v (mkW s c r) -> TLJ0 v c r R ->
+    RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    exists R' M' pc',
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x11d4))) M s6u_rom) (mkst R' (Z_to_bv 64 pc') M' s6u_rom)
+      /\ arm_post v (mkW s c r) M (arm_TIME (mkW s c r)) R' M' pc'.
+  Proof.
+    intros v s c r R M C Hmode Hhd Hck Hlr Hb HM HRC HX HJ RI CI.
+    exact (tm_from_need v s c r R M _ C Hmode Hhd Hck Hlr HM HRC HX RI CI (tm_need0 v C s c r R M Hb HM HRC HJ RI CI)).
+  Qed.
+
+  Lemma arm_TIME_core : forall v s c r R M, ictx v ->
+    is_mode s = TIME -> cv_hd v = 0 -> 0 <= is_check s < 2 ^ 64 -> 0 <= is_length s < 2 ^ 32 ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M -> LX v (mkW s c r) -> LFIX v R -> LVARS v (mkW s c r) R ->
+    RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    exists R' M' pc',
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x354))) M s6u_rom) (mkst R' (Z_to_bv 64 pc') M' s6u_rom)
+      /\ arm_post v (mkW s c r) M (arm_TIME (mkW s c r)) R' M' pc'.
+  Proof.
+    intros v s c r R M C Hmode Hhd Hck Hlr HM HRC HX HF HV RI CI.
+    exact (tm_from_need v s c r R M _ C Hmode Hhd Hck Hlr HM HRC HX RI CI (tm_need v C s c r R M HM HRC HF HV RI CI)).
+  Qed.
+
+  Theorem arm_TIME_sim : arm_stmt0 TIME.
+  Proof.
+    intros v w R M HD0 C Hmode HE HP. destruct w as [s c r]. cbn [w_s] in Hmode.
+    rewrite dispatch_eq. cbn [w_s]. rewrite Hmode. change (arm_for ivar_16 (cv_flush v) TIME) with arm_TIME.
+    change (arm6_pc TIME) with (addr! (AddrUS.f_inflate + 0x354)).
+    destruct HE as (HM & HRC & HX & (HF & HV & G26)).
+    open_pinv HP.
+    exact (arm_TIME_core v s c r R M C Hmode HD0 (hc_sr_check s SR) (hc_sr_length s SR) HM HRC HX HF HV RI CI).
+  Qed.
+End ArmTIME.
+End FXG.

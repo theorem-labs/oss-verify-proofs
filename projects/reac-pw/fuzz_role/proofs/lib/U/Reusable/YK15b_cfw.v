@@ -1,10 +1,11 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YM06_cf YO0d YK15_cfw.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0i YK0n YK15 YM06 YM06_cf YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK15_cfw.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U Require Import Uniform.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib Require Import Uniform.
 Import ListNotations.
 Open Scope bv_scope.
 Section a. Context {fx : YK11.FPState}.
@@ -28,7 +29,7 @@ Qed.
 Lemma place_uniform_allI : forall c (I : Type) (nx : I -> config) T,
 node_ok segs c I (fun _ => []) nx -> (forall i, crealizes B (nx i) T) -> place_uniform segs c.
 Proof using.
-intros c I nx T [_ Hc] H x8 len _ e1 c1 e2 c2 H1 H2.
+intros c I nx T [_ [Hc _]] H x8 len _ e1 c1 e2 c2 H1 H2.
 destruct (Hc e1 _ H1) as (i & -> & E1). destruct (Hc e2 _ H2) as (j & -> & E2).
 injection E1 as ->. injection E2 as ->. split; [reflexivity|]. intros tr.
 rewrite (realizes_obs_iff segs (nx i) T (crealizes_realizes B _ _ (H i)) (crealizes_cut_free B _ _ (H i)) tr).

@@ -4,7 +4,7 @@
      o3_scale  0x13af8 .. 0x13e20  the scale byte: sb = fuzz_u8(&in) (0x13b04; the short-input path 0x13e14 reads
                                    no byte and takes sb = 0), SCALE[sb & 3] from .rodata at 0x10450 (an image
                                    load, so the walk splits on sb mod 4), the cursor into s3 / s6.
-     o3_begin  0x13e20 .. 0x13e50  op_begin (TCb.v op_begin_m :390-393): memset(&OW, 0, 0x130) at s9 + 0x158,
+     o3_begin  0x13e20 .. 0x13e50  op_begin (TCb.v op_begin_m :340-344): memset(&OW, 0, 0x130) at s9 + 0x158,
                                    memset(&GOT, 0, 0xe0) at s9 + 0x74, lbu g_fail_next, sw -1 into OW.desk_off,
                                    sw it into M.fail. The two memsets are world fills (llvm_mem_after_fill), the
                                    two stores world stores (the kit's hook).

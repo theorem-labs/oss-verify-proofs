@@ -117,7 +117,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -999,7 +999,7 @@ cbv beta. intros W2 c2 _ (-> & regs' & m' & md' & k' & -> & HOUT).
 exact (rr_tail_post cx oi W1 ly1 S1 Hp1 m1 md1 k1 F FL fpos regs' m' md' k' HB HFD0 HOI HJ HFR HOUT).
 Qed.
 
-(* ---- ROUTE R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the TAIL at a world relation R, W_relay_remove_cx.v's Section wR texts
+(* ---- ROUTE R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the TAIL at a world relation R, W_relay_remove_cx.v's Section wR texts
    (rr_tail_stmt_xR; RRU_xR, RHELD_xR, RDONE_xR, RLIVE_xR; the post rPOST_xR = W_contract_xR_relay.rr_post_xR).
    Names X -> X_xR; the strict text above is kept.  Against the strict proofs only the engine changes: the journal
    ajournal_gx_x -> ajournal_gx_xR R (its pack / AR / materialize at R), the step relation SRr SEGS -> SRrG SEGS R

@@ -3,7 +3,10 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFkk.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFkk.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFkk.v at 9f8c843f0e03 (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFkk.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: each goal of two long conjunctions on ranges, and two bounds, get only the few
+   facts that they need. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -692,7 +695,14 @@ pose proof (pairwise_ij _ _ 0 5 _ _ (lo_disj ly LY) eq_refl eq_refl) as PC. unfo
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR SI1 SI2 SI3 SI4 SI5 CT PT PC HcR.
 unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_TP, TFIB_TSD, RSTACK, kThreadObjSize, kPrimResvSize, kHighMemBeg, kHighMemEnd in *. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold Pr, RGv in *. unfold t_cache, kRegionInfoOff in *.
-repeat split; zlia.
+destruct DR as (_ & D2 & _ & D4 & D5 & _ & _ & D8 & _ & _ & _ & _ & _ & _ & _ & _ & D17 & _).
+assert (Pb : ly_prim ly <= ly_space ly + 2 ^ 37 + 128 * c /\ ly_space ly + 2 ^ 37 + 128 * c + 128 <= ly_prim ly +
+137439023104) by (clear - D8 D17 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - SI4 D5; lia | clear - hf1 D2 D4; lia | clear - hf7; lia | clear - Pb SI1 SI2
+SI3 CT PT PC D2 D4; lia | zlia ].
 Qed.
 Lemma SPAN3_disj : all_disjoint E0 (YP09.mkRegion (Some rT) 292 2704 0 0 []) (dropAt 35 REG0R3).
 Proof. clear3.
@@ -709,7 +719,14 @@ pose proof (pairwise_ij _ _ 0 5 _ _ (lo_disj ly LY) eq_refl eq_refl) as PC. unfo
 clear - sp0 T SB S1 S3 T2 T4 T7 hf1 hf2 hf3 hf4 hf5 hf6 hf7 hf8 DR SI1 SI2 SI3 SI4 SI5 CT PT PC HcR.
 unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_TP, TFIB_TSD, RSTACK, kThreadObjSize, kPrimResvSize, kHighMemBeg, kHighMemEnd in *. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd].
 unfold sp0, T, SB in *. unfold Pr, RGv in *. unfold t_cache, kRegionInfoOff in *.
-repeat split; zlia.
+destruct DR as (_ & D2 & _ & D4 & D5 & _ & _ & D8 & _ & _ & _ & _ & _ & _ & _ & _ & D17 & _).
+assert (Pb : ly_prim ly <= ly_space ly + 2 ^ 37 + 128 * c /\ ly_space ly + 2 ^ 37 + 128 * c + 128 <= ly_prim ly +
+137439023104) by (clear - D8 D17 hf5; lia).
+unfold zone3cases, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kHighMemBeg in hf1, hf7.
+(* each goal needs few facts: none (two literals), the ranges, the thread block, the cache block, or that two blocks lie
+   apart *)
+repeat split; first [ clear; lia | clear - SI4 D5; lia | clear - hf1 D2 D4; lia | clear - hf7; lia | clear - Pb SI1 SI2
+SI3 CT PT PC D2 D4; lia | zlia ].
 Qed.
 Lemma FACTSR3_ok : atoms_ok E0 (f_atoms FR3).
 Proof.
@@ -778,7 +795,9 @@ Proof.
 rewrite restrict_mkst_fx. unfold SS0R3, REGS0R, w64. apply (entry_st_ok_full tfibsegs).
 - apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rCL) with (ew E0 36); rewrite EaCL, Ha3; unfold w64; rewrite unsigned_lit_small by zlia; f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; exact Ha2].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR; pose proof high_factsR; numconst; unfold T; zlia); f_equal; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite
+EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR as DR; pose proof high_factsR as HF;
+clear - DR HF; numconst; zlia); f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; zlia); f_equal; unfold T; zlia].
 apply regs_ok_pin; [apply regs_ok_Ereg | intros X; discriminate | cbn [sv_denot]; exact Htp].
 - vm_compute. reflexivity.
@@ -793,7 +812,9 @@ Proof. try clear Hinited. intros HU.
 rewrite restrict_mkst_fx. unfold SS0U3, REGS0R, w64. apply (entry_st_ok_full tfibsegs).
 - apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rCL) with (ew E0 36); rewrite EaCL, Ha3; unfold w64; rewrite unsigned_lit_small by zlia; f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; exact Ha2].
-apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR; pose proof high_factsR; numconst; unfold T; zlia); f_equal; zlia].
+apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rP) with (ew E0 37); rewrite
+EaP, Ha1; unfold w64; rewrite unsigned_lit_small by (pose proof derived_rangesR as DR; pose proof high_factsR as HF;
+clear - DR HF; numconst; zlia); f_equal; zlia].
 apply regs_ok_pin; [| intros X; discriminate | cbn [sv_denot]; change (ew (Ereg regs0 XWR) rT) with (ew E0 32); rewrite EaT, Ha0; unfold w64; rewrite unsigned_lit_small by (pose proof high_factsR; numconst; unfold T; zlia); f_equal; unfold T; zlia].
 apply regs_ok_pin; [apply regs_ok_Ereg | intros X; discriminate | cbn [sv_denot]; exact Htp].
 - vm_compute. reflexivity.

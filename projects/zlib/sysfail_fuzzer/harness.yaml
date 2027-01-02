@@ -1,0 +1,359 @@
+schema: oss-fuzz-theorems/harness/1
+project: zlib
+harness: sysfail_fuzzer
+rocq: OSSVerify.zlib.sysfail_fuzzer
+origin: oss-verify
+summary: >-
+  Runs the API driver’s 28 operations, seven operations for the failure schedule, in-memory file and descriptors,
+  and 24 zlib gz operations. The driver prints return codes and stream-state digests. The script can make zlib’s
+  open, read, write, lseek and close calls fail.
+entry: target_run
+source:
+  files:
+  - source/dsl.c
+  - source/dsl.h
+  - source/emit.h
+  - source/faultalloc.h
+  - source/sys.allow
+  - source/target.h
+  - source/tramp_alloc.c
+  - source/tramp_alloc.h
+  - source/tramp_alloc.redefs
+  - source/tramp_sys.c
+  - source/tramp_sys.h
+  - source/tramp_sys.redefs
+  from:
+    repository: https://github.com/theorem-labs/oss-verify
+    commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
+    path: projects/zlib/sysfail_fuzzer.dsl.c
+  modified: false
+  licence: MIT
+library:
+  repository: https://github.com/madler/zlib
+  commit: 99623ef7097352da7993ba614161fd6a311e046e
+  version: '1.4'
+  licence: Zlib
+modifications:
+- Linked against zlib 1.4 at commit 99623ef7.
+- zlib carries the public inflate fix https://github.com/madler/zlib/pull/1390 in every build.
+- zlib also carries three fixes of its gz layer in every build, those of https://github.com/madler/zlib/pull/1405 (gz_fetch),
+  https://github.com/madler/zlib/pull/1361 (gzseek64) and https://github.com/madler/zlib/pull/1399 (gzwrite).
+- In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only on
+  its input.
+- Every build redirects zlib's open, read, write, lseek, close and fcntl calls to the driver's in-memory file and descriptors.
+  The failure schedule applies to the first five calls. The fcntl wrapper handles descriptor flags and reports invalid
+  descriptors or commands.
+- Every build redirects zlib's allocation calls to the driver's allocation wrappers, which can fail allocations selected
+  by the input mask.
+builds:
+  plain:
+    file: sysfail_fuzzer.plain
+    bytes: 160080
+    sha256: 33d122366e28a7ce393e2560b4a09bba140244290bad960bc63e3630dbb439e2
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+  ubsan:
+    file: sysfail_fuzzer.ubsan
+    bytes: 173696
+    sha256: 156452c3eaef811d339fb3d0295f21739915b0df155f286d19dabb037d8877b7
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+  asan:
+    file: sysfail_fuzzer.asan
+    bytes: 873224
+    sha256: 4d62c1f67a693f277efafabd4c41662b8173ceb3b0d43fc7b9d53ea037aee664
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.asan.a
+      kind: sanitizer-runtime
+      sha256: 078168dea88da7f13cccc6ca7305c6e2df0202f4f0364c7caa23a20a1faa5418
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+    - name: libunwind.a
+      kind: cxx-runtime
+      sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
+  asan-ubsan:
+    file: sysfail_fuzzer.asan-ubsan
+    bytes: 874056
+    sha256: 81d0212ec9e9d768b0fafc2cd352b9208e0287b68f848b4057f9fbe6635311bc
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.asan.a
+      kind: sanitizer-runtime
+      sha256: 078168dea88da7f13cccc6ca7305c6e2df0202f4f0364c7caa23a20a1faa5418
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+    - name: libunwind.a
+      kind: cxx-runtime
+      sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
+licence: NOASSERTION
+checks: []
+statements:
+  ubsan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - ubsan
+    reading: alloc-forced-only
+    budgets: standard
+    status: open
+  asan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - asan
+    reading: alloc-forced-only
+    budgets: asan
+    status: open
+  asan_ubsan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - asan-ubsan
+    reading: alloc-forced-only
+    budgets: asan
+    status: open
+  plain_halts:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  plain_halts_counting:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  ubsan_halts:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  ubsan_halts_counting:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  asan_halts:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  asan_halts_counting:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  asan_ubsan_halts:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  asan_ubsan_halts_counting:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  plain_halts_any_exit:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+  ubsan_halts_any_exit:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+  asan_halts_any_exit:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+  asan_ubsan_halts_any_exit:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+semantics:
+  name: rocq-linux-process-semantics-core
+  version: unreleased
+  repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+  commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+  published: true
+images:
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:751c2517310034b86f4c9d8f1d979dc85bfeda6da330199a5a510286b7533615
+  checker_build:
+    schema: oss-fuzz-theorems/checker-fork-build/1
+    dockerfile: toolchain/checker.Dockerfile
+    rocq:
+      repository: https://github.com/theorem-labs/rocq
+      tag: bet/rocq-9.2-speed-8.0.9-forced-2
+      branch: ossv/release/9.2/2026-12-28-speed-8.0.9-soundness-fixes
+      commit: 8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e
+      archive:
+        url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+        sha256: 69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+      opam_version: 9.2+bet-rocq-9.2-speed-8.0.9-forced-2
+    build_args:
+      OPAM_PACKAGES: conf-g++.1.0 dune.3.23.0 rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9-forced-2 rocq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2
+        coq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2 rocq-stdlib.9.2.0 rocq-stdpp.1.13.0 rocq-stdpp-bitvector.1.13.0
+        coq-flocq.4.2.2 rocq-read-file.0.0.2
+      OPAMJOBS: '16'
+      OPAM_BASE: ocaml/opam:ubuntu-24.04-ocaml-4.14@sha256:6ecfb14609386743ec4356e59e4b24a16a018925de47bc983eba3a4609ac850b
+      ROCQ_OPAM_REPO_SHA: d330865276542eb86269e88d4f3d9d4c974fee2e
+    contexts:
+      lps:
+        repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+        commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+        paths:
+        - dune-project
+        - dune
+        - rocq-linux-process-semantics-core.opam
+        - LICENSE
+        - theories
+        - :(exclude)theories/Examples
+        - tools/elf_snapshot.py
+        - tools/gen_fd_lemmas.py
+        tree_sha256: 832ed3fa2501e5dbc71377b954378d73c06aab58c6a4a9cee998b3ac97dc31d7
+      rocq-opam-released:
+        base:
+          repository: https://github.com/rocq-prover/opam
+          commit: d330865276542eb86269e88d4f3d9d4c974fee2e
+          path: released
+        derived:
+        - path: packages/rocq-runtime/rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/rocq-runtime/rocq-runtime.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: 390e72d1a3411d6738123344e314aed2218c9fb65014c88601d29e2b77dfd487
+        - path: packages/rocq-core/rocq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/rocq-core/rocq-core.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: 80947c0eeeaf6a29f5a4235b7beafb500c4b0e5e41043ceeeb106745c9d96e5d
+        - path: packages/coq-core/coq-core.9.2+bet-rocq-9.2-speed-8.0.9-forced-2/opam
+          from:
+            repository: https://github.com/ocaml/opam-repository
+            commit: fc08333d1ba03c1ffbc960479a92aa94085c5f78
+            path: packages/coq-core/coq-core.9.2.0/opam
+          url: https://github.com/theorem-labs/rocq/archive/8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e.tar.gz
+          checksum: sha256=69eb019811bd10979e62a2acc89555a3aa6ef3c70eeabfd00ef38dd297032bc1
+          sha256: b822c37112995b21d10b78ca3905fd1063c2bc8b5e2223b70bc81971c391650b
+        tree_sha256: a954d08d9ba0f90d88724c6150c7b9c99be1e1e3ebd6c5c938475c4baff6f12c
+    labels:
+      oss-fuzz-theorems.rocq.repository: https://github.com/theorem-labs/rocq
+      oss-fuzz-theorems.rocq.tag: bet/rocq-9.2-speed-8.0.9-forced-2
+      oss-fuzz-theorems.rocq.commit: 8e74a4dbcac8c4fda4c245ca2a3c5cb32fd7930e

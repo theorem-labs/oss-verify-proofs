@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -24,7 +26,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -115,7 +117,7 @@ Context {Clg : Ceiling}.
                  kHighMemBeg <= sb /\ sb + 2^37 <= alloc_ceiling.
   Proof.
     (first [ pose proof ((ref_ri A m md 7000 AI)) as dR_4; dand6 dR_4 as X1 X2 X3 X4 X5 _ | pose proof (ref_ri A m md 7000 AI) as (X1 & X2 & X3 & X4 & X5 & _) ]). (first [ pose proof ((sb_facts A W)) as dR_5; dand5 dR_5 as _ _ HB6 RSB SCE | pose proof (sb_facts A W) as (_ & _ & HB6 & RSB & SCE) ]). pose proof alloc_ceiling_val as CE.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption; kung_all; lia.
+    OSSVerify.Common.Lib.AndN.rsplit; try assumption; kung_all; lia.
   Qed.
   Lemma f24_sep : apart thr 4096 ri 4096 /\ apart ri 4096 sb (2^37) /\ apart ri 4096 (p_ctx (a_pl A)) 0x10000 /\
                   apart ri 4096 (p_nodes0 (a_pl A)) kDepotNodesBlock /\ apart ri 4096 (p_frames0 (a_pl A)) kStackStoreBlockBytes /\
@@ -129,7 +131,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((sb_facts A W)) as dR_8; dand5 dR_8 as _ _ HB6 RSB SCE | pose proof (sb_facts A W) as (_ & _ & HB6 & RSB & SCE) ]).
     assert (B6 : forall i b0 s, i <> 0%nat -> nth_error (big_maps A) i = Some (b0, s) -> apart b0 s sb (2^37)).
     { intros i b0 s Hi Hn. destruct (bm_sep A i 0 _ _ _ _ W Hn E0 Hi); unfold apart, a_sb, a_b6, kSpaceReserve, kSpaceSize in *; lia. }
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try assumption.
+    OSSVerify.Common.Lib.AndN.rsplit; try assumption.
     - exact (B6 4%nat _ _ ltac:(lia) E4).
     - exact (B6 7%nat _ _ ltac:(lia) E7).
     - exact (B6 8%nat _ _ ltac:(lia) E8).
@@ -151,7 +153,7 @@ Context {Clg : Ceiling}.
     (first [ dand16 G as G1 _ _ G4 G5 _ G7 G8 G9 G10 _ _ _ _ G15 G16 | destruct G as (G1 & _ & _ & G4 & G5 & _ & G7 & G8 & G9 & G10 & _ & _ & _ & _ & G15 & G16) ]).
     pose proof (carved_prim_where A v AR _ _ f24_carved) as WB. pose proof alloc_ceiling_val as CE.
     assert (E512 : kb * kQuarantineBatchBytes / kCompactPtrScale = kb * 512) by (symmetry; apply Z.div_unique_exact; unfold kQuarantineBatchBytes, kCompactPtrScale; lia).
-    rewrite E512 in G1, G15. unfold free_array_of, kQuarantineBatchClass in *. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    rewrite E512 in G1, G15. unfold free_array_of, kQuarantineBatchClass in *. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia.
   Qed.
   Lemma f24_BC : exists bj0 bj1 bj2 bj3 : word, rw_cells rsegs v b [C8 bj0; C8 bj1; C8 bj2; C8 bj3].
   Proof.
@@ -176,7 +178,7 @@ Context {Clg : Ceiling}.
     pose proof (carved_apart_thr A v AR _ CKB) as Dt. pose proof (carved_apart_ctx A v AR _ CKB) as Dc.
     pose proof (carved_apart_n0 A v AR _ CKB) as Dn. pose proof (carved_apart_f0 A v AR _ CKB) as Df.
     rewrite L, H in Dt, Dc, Dn, Df. pose proof (carved_prim_where A v AR _ _ CKB) as WB. pose proof f24_ri as (RI & _).
-    unfold apart. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    unfold apart. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia.
   Qed.
 
   (* [comment removed for export] *)

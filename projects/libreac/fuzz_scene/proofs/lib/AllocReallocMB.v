@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YO0t.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO0t.v; 699 of its 745 lines of code are new or changed and 967 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocRealloc.v; 51 of its 65 lines of code are new or changed and 731 lines of the source are left out. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO0i YO0f YO0g YO0s YO0u YO0v YO0x YO0j YO0m.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AllocSI AllocGS AllocMB AllocRealloc.

@@ -3,14 +3,13 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Checks Require Import ExecutableSpecs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require Import Contract TraceHalting AllocSlots AllocRoom.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import
-  YK11 YK0h YK0i YK14 YK1b YK1a YK1i YK15 YK0n YP0n YP0m YP02 YH00 YN3f.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YK0o YK0s YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import Contract TraceHalting AllocSlots AllocRoom.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK1i YK15 YK0n YP0n YP0m YP02. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require Import YH00 YN3f.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YK0o YK0s YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import RomBase.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Reusable Require Import YM05 YL0i.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.
@@ -131,8 +130,8 @@ Proof.
   exact (rz_silent_allI segs c I nx i0 _ Hn (fun i => H i T HK)).
 Qed.
 
-Lemma SRO_cut : forall c out (Q : config -> Prop), budget_refused_at segs c -> SRO c out Q.
-Proof. intros c out Q Hb T _. apply rz_cut. exact Hb. Qed.
+Lemma SRO_cut : forall c out (Q : config -> Prop), budget_refused_at segs c -> sys_rob segs c -> SRO c out Q.
+Proof. intros c out Q Hb Hrb T _. apply rz_cut; assumption. Qed.
 
 Lemma SRO_case : forall (A : Prop) c out (Q : config -> Prop),
   (A \/ ~ A) -> (A -> SRO c out Q) -> (~ A -> SRO c out Q) -> SRO c out Q.

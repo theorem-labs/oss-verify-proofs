@@ -3,13 +3,15 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the release of number's class-0 side-stack frame (0x8e5a0..0x8e618, cgif's exitRA in A/ACam.v) and number's return. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/numberR.v, with its module paths changed; 69 of its 186 lines of code are new or changed and 99 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3...): the release of
    refuse's class-0 side-stack frame and refuse's epilogue and return, image-B pcs 0x89544 .. ret 0x895dc
    (refuse.fuzz_segconf.asan-ubsan.s lines 149-187), from the canonical state ss_rel0 at the cut RB_REL
    (lib/B/Prog/refuse_K.v). A sub-lane (sub-lane of the image-B refuse walk lane, the image-B G3 walk owner), 2026-10-30.
    proves no function (kind: segment lemma of refuse's image-B walk; statement RB_REL_stmt of refuse_K.v).
-   ADAPTED from the image-A G3 walk owner's image-A segment lib/A/Prog/refuse_r.v r_release (commit
-   5fddac45a0b2) and plugin-hostd/fuzz_command lib/B/Prog/numberR.v n_release (origin/ossv/recipes 501c0d516c69),
+   ADAPTED from the image-A G3 walk owner's image-A segment lib/A/Prog/refuse_r.v r_release
+    and plugin-hostd/fuzz_command lib/B/Prog/numberR.v n_release,
    re-derived on image B's code.
 
    The run (31 instructions, one plain run of the executor, aj_flag_store_pi): 0x89544 `lui a0,0x45e03`,
@@ -40,7 +42,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI04
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a YG01 YI16 YM05 YN2j.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegSyms SegList SegPa SegPaLib PaLibF PaLibG PaLibH PaSB PaDenot.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.

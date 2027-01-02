@@ -1,11 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepUnmapcf.v (commit f01d79f3fb5, cf refill round 3; file sha256 e13c9b21af93) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 16 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 16 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair), and 17 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepUnmapcf.v (cf refill round 3; file sha256 e13c9b21af93) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 16 image addresses moved by function pairs the comparison kit cmpkit 86da41d3ef68 calls the same code (strictcmp3 65688e94214a, by funcpair_reply 6963bc4a94fc on the cgif twin ce511d541cda; 16 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the pair, each data one a pc-relative target of both paired functions; 0 code pcs the tool read as sizes, by the pair), and 17 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, the class-full report walk, slice F4 / RepF4Append's callee
    __sanitizer::UnmapOrDie): whole-function SRr specs of UnmapOrDie(void *addr, uptr size, bool raw_report) at
    0x672ac of cgif_file_fuzzer's asan-ubsan image (pin 1c29845fe605).
    rule 24: proves function __sanitizer::UnmapOrDie (reuse search: the `UnmapOrDie: 0 named, 243 by address, 16
-   related, 0 released lemma(s), the delivered package 1 named and 71 name(s) holding it, 0 UNRELEASED cold/* file(s) in the lemma
+   related, 0 released lemma(s), the delivered package 1 named and 71 name(s) holding it, 0 UNRELEASED working-branch file(s) in the lemma
    index, 0 UNRELEASED hit(s) on live working heads` clause of `proof-index UnmapOrDie internal_memset
    internal_memcpy internal_strlen GetNamedMappingFd IncreaseTotalMmap`, 2026-10-30T02:55Z; 0 released lemmas,
    nothing to drop in; no text ported from another file).

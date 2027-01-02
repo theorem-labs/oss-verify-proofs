@@ -4,6 +4,7 @@
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACa2.v:176-177; projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACer.v:140-147, 156-161;
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACev.v:181-184; projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACjv.v:45-48, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac_box_name (fuzz_identity.asan-ubsan 0x82d74, AF_reac_box_name = 0x2600), segment "entry" of the program
    walk: from the first slot to the cut point C1 (0x83000, +0x28c, back from memset #1) and, for the argument checks
    that refuse, to the frame release R (0x834ac, +0x738). Lemma rbn_seg_entry; lib/B/Prog/reac_box_name.v chains it.
@@ -39,7 +40,7 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import PaTable Pa
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.A.Prog Require Import IdentBase IdentRo YC4b YC81.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 IdentBSyms IdentBList IdentBPa IdentBPaLib IdentBProgSig IdentBCJ IdentBFrame YC1g YC1h YC45 YC85.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import sb_ch sb_dec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import reac_box_name_sbm reac_box_name_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require Import disco_box_name_model.

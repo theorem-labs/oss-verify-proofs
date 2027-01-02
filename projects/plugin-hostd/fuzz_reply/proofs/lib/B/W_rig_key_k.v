@@ -2,15 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: IMAGE-B segment KEY of fuzz_reply's relay_instance_gone: the keep lemmas (prefix rkk_: the cut predicates'
    memory facts survive a change of memory in the scratch window only), ported from k3's image-A lib/A/W_rig_key.v
-   (a working branch 8cfff43c147) to B's frame slots.  Proves no function (kind: segment lemma). *)
+   (a working branch) to B's frame slots.  Proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-10: ROUTE (b), STEP 3 (CONVERSION.md (sha256 1015972e02a9; internal record); the image-A twin is
-   a Theorem Labs lane's RIG_x round, commit f4cd818e98d, lib/A/W_rig_key.v's keep block): the keep lemmas over any allocator
+   a Theorem Labs lane's RIG_x round, lib/A/W_rig_key.v's keep block): the keep lemmas over any allocator
    relation ARx, against the cx file's generic Section (copied below).  Every ARx state is read at the empty head set
    (HP0: ARh below, the image-A twin's technique, with Local helpers), so the journal rkk_jar / rkk_gin / rkk_live read
    runs from [] to [] at the kit's RIG_STK_x (= RIG_STK + 128, rig_spec_x's budget); the scratch window is
    [gsp1 cx - DRAIN_STK_x, gsp1 cx) (DRAIN_STK_x = DRAIN_STK + 128, RIG_STK_x = RIG_FRAME + DRAIN_STK_x; the image-A
-   twin's bcc0646e8ae), still above GBASE's ly_stk_lo >= alloc_ceiling; GBASE, GIN and GLIVE take the generic
+   twin), still above GBASE's ly_stk_lo >= alloc_ceiling; GBASE, GIN and GLIVE take the generic
    arguments, and GLIVE's two head sets (gxHp, Hp1) are both [] (rk_gxHp). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -63,7 +64,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -97,7 +98,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -178,7 +179,7 @@ Hypothesis PSTG : forall a,
 
 #[local] Set Default Proof Using "All".
 
-(* ==== the generic relation at the empty head set (the image-A twin's lib/A/W_rig_key.v:236-280; Local here, as every
+(* ==== the generic relation at the empty head set (the image-A twin's lib/A/W_rig_key.v:237-281; Local here, as every
    key file that needs them defines its own) ==== *)
 (* HP0: every ARx state the keep lemmas read has the head set [], so they state their facts at ARh (= ARx at []) and the
    walk's journal from [] to [].  rk_alb is AR_blocks_law's seven conjuncts (alx_blocks' six and BLKN), in the AR
@@ -680,7 +681,7 @@ Proof.
 Qed.
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the journal readers at a world relation R.  The strict lemmas above take every Section
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the journal readers at a world relation R.  The strict lemmas above take every Section
    hypothesis (Default Proof Using "All"), the strict AFREE / DRAIN / GE / ALLOC_TAIL included, so this Section copies
    each of them as X_xR (same statement and proof) under a Default Proof Using that leaves those out.  The lemmas that
    read a journal are lifted: ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the journal lemmas ->
@@ -698,7 +699,7 @@ Hypothesis GE_R : ge_spec_xR B PST ARx R MT RP MMAX RG (BASE + AF_fr_gesture_end
 (* every lemma below takes the Section's hypotheses except the strict AFREE / DRAIN / GE / ALLOC_TAIL and R_refl /
    DRAIN_R (KEY needs none of them), so no route-R statement here carries a strict allocator rule *)
 #[local] Set Default Proof Using "-(AFREE DRAIN GE ALLOC_TAIL R_refl DRAIN_R)".
-(* ==== the generic relation at the empty head set (the image-A twin's lib/A/W_rig_key.v:236-280; Local here, as every
+(* ==== the generic relation at the empty head set (the image-A twin's lib/A/W_rig_key.v:237-281; Local here, as every
    key file that needs them defines its own) ==== *)
 (* HP0: every ARx state the keep lemmas read has the head set [], so they state their facts at ARh (= ARx at []) and the
    walk's journal from [] to [].  rk_alb_xR is AR_blocks_law's seven conjuncts (alx_blocks' six and BLKN), in the AR

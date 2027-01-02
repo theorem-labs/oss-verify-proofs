@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the string read-ahead slack of 9; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DiagArmOpen.v, lines 122, 261-265, 296. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,11 +9,11 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk StreamSim ShapeAlg ShapeLaws SpinAlg Hoare AgentLib Spec AsanAcctShape SymExec2 SymExec2Sound SymRun SymDrive SymDriveX
-  HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 DrvKitA DrvNodesLazyK As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvPiece Eb0DiagLoopK Eb0DrvStdio ErbDrvPrintfK ErbDrvPrintf1 ErbDrvExit
-  Eb0DrvA Eb0DrvG_defs Eb0DrvG ErbDrvE ErbDiagChainK ErbDiagArmRefuse ErbDiagStrK.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require L5Defs L5KnA ArtMem EbrFsInv Eb0RegionPoisoned Eb0AsanMemcpy Eb0DiagStrnlen Eb0DiagKit Eb0DiagGlue Eb0DiagOpenA Eb0DiagOpenB Eb0DiagOpenC.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.StreamSim S8.ShapeAlg S8.ShapeLaws S8.SpinAlg S8.Hoare S8.AgentLib S8.Spec S8.AsanAcctShape S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX
+  S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.DrvKitA S8.DrvNodesLazyK S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvPiece S9.Eb0DiagLoopK S9.Eb0DrvStdio S9.ErbDrvPrintfK S9.ErbDrvPrintf1 S9.ErbDrvExit
+  S9.Eb0DrvA S9.Eb0DrvG_defs S9.Eb0DrvG S9.ErbDrvE S9.ErbDiagChainK S9.ErbDiagArmRefuse S9.ErbDiagStrK.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require S8.L5Defs S8.L5KnA S8.ArtMem S9.EbrFsInv S9.Eb0RegionPoisoned S9.Eb0AsanMemcpy S9.Eb0DiagStrnlen S9.Eb0DiagKit S9.Eb0DiagGlue S9.Eb0DiagOpenA S9.Eb0DiagOpenB S9.Eb0DiagOpenC.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia2.
@@ -113,7 +115,7 @@ Section Arm.
     Hypothesis HW : L5Defs.L5.writable ASEGS MV (S - 5440) 5440.
     Hypothesis HD : L5Defs.L5.defined MV (S - 5440) 5440.
     Hypothesis HIMG : L5Defs.L5.img_clear MV 65536 1306624.
-    Hypothesis Hp : S <= p /\ p + n + 1 + 16 <= 2 ^ 47.
+    Hypothesis Hp : S <= p /\ p + n + 1 + 9 <= 2 ^ 47.
     Hypothesis HSTR : Eb0DiagStrnlen.DSN.cstr MV p bs t8.
     Hypothesis HSH : forall x : word, Eb0RegionPoisoned.SB + p / 8 - 7 <= bv_unsigned x < Z.min (Eb0RegionPoisoned.SB + (p + n) / 8 + 8) (Eb0RegionPoisoned.SB + 2 ^ 44) -> MV x = Some (Z_to_bv 8 0).
     Hypothesis HSTK : L5KnA.L5KA.zeros_at MV (Eb0RegionPoisoned.SB + S / 8 - 680) 688.
@@ -248,11 +250,11 @@ Section Arm.
   Qed.
 
   Record str_atA (A : list (Z * Z)) (p1 : word) (path : list byte) : Prop := STR_ATA {
-    sa_lo : usp <= bv_unsigned p1 /\ bv_unsigned p1 + Z.of_nat (length path) + 1 + 16 <= 2 ^ 47;
+    sa_lo : usp <= bv_unsigned p1 /\ bv_unsigned p1 + Z.of_nat (length path) + 1 + 9 <= 2 ^ 47;
     sa_str : rdn ASEGS M0 p1 (length path + 1) = Some (path ++ [Z_to_bv 8 0]);
     sa_nonul : ~ In (Z_to_bv 8 0) path;
     sa_len : Z.of_nat (length path) <= 131071;
-    sa_def : defined M0 (bv_unsigned p1) (Z.of_nat (length path) + 1 + 16);
+    sa_def : defined M0 (bv_unsigned p1) (Z.of_nat (length path) + 1 + 8);
     sa_sah : shadow_allowed A (ahl_ceil ar) (2 ^ 47 - ahl_ceil ar)
   }.
 
@@ -282,7 +284,7 @@ Section Arm.
     assert (G10 : getr R 10%bv = Z_to_bv 64 1319120) by (regv HR (10%bv : reg); reflexivity).
     assert (G11 : getr R 11%bv = Z_to_bv 64 127601) by (regv HR (11%bv : reg); reflexivity).
     assert (G12 : getr R 12%bv = Z_to_bv 64 (bv_unsigned p1)) by (regv HR (12%bv : reg); cbn [edenot ev ENVA]; rewrite P2; symmetry; apply Z_to_bv_bv_unsigned).
-    assert (Hp : S <= bv_unsigned p1 /\ bv_unsigned p1 + Z.of_nat (length path) + 1 + 16 <= 2 ^ 47) by (unfold S; lia).
+    assert (Hp : S <= bv_unsigned p1 /\ bv_unsigned p1 + Z.of_nat (length path) + 1 + 9 <= 2 ^ 47) by (unfold S; lia).
     destruct (Z_le_gt_dec (Z.of_nat (length path)) 62) as [HnA|HnA'].
     - apply (die_of_chain [Eb0DiagOpenA.DOA.PRE17 ++ path ++ Eb0DiagOpenA.DOA.SUF1] _ vals knOEA LB LK cr A M model fxq R fs S HK OKb P0 D EFS FD2
                ltac:(unfold S; lia) ltac:(unfold S; lia) HS16).

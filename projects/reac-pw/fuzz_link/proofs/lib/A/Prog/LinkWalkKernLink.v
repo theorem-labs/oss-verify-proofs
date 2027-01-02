@@ -36,6 +36,3 @@ pose proof (@LinkWalkKernInst.model_read_aproof_pcapb fy rc link_asink_head PI_l
 rewrite pi_link_segs in H. exact H.
 Qed.
 End inst.
-
-Print Assumptions model_write_aproof_pcapb.
-Print Assumptions model_read_aproof_pcapb.

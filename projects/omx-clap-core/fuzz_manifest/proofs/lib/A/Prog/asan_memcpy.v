@@ -1,11 +1,11 @@
-(* Ported by a Theorem Labs lane from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/asan_memcpy.v, unchanged. *)
+(* Ported by a Theorem Labs lane from a working branch proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/asan_memcpy.v, unchanged. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import asan_memcpy_c.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec.StrFun.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec.StrFun.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.memcpy_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.memcpy.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.memcpy_same.
@@ -19,7 +19,7 @@ Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.A.R_isPoisoned.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec.StrFun.
+Module SF := OSSVerify.Common.Spec.StrFun.
 Module MCc := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.memcpy_c.
 Module MCp := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.memcpy.
 Module MCs := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.memcpy_same.

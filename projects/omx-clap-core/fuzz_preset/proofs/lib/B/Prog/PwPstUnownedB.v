@@ -4,7 +4,7 @@
    pcc102_fuzz_alloc_peak_reset_of_walk): no byte of the seven harness statics of the kit's prh_pst (PRH_Base.v :448-451:
    alloc.c's g_live, g_peak, g_count, g_fail_at, g_ran_out, #102's g_most, and fuzz_preset.c's g_own_ran_out:
    prh_img_B's pi_g_<x> / pi_gz_<x>) is a byte of an owned static area of B.
-   RELOCATED AND RE-FIT 2026-10-29 from the old-pin file (a working branch 5f6a2b85e1b9, blob eb94eafd686c,
+   RELOCATED AND RE-FIT 2026-10-29 from the old-pin file (a working branch, blob eb94eafd686c,
    image f8f98a95, five statics over 91 owned rows): the code is unchanged; prh_pst now has seven cells and YF0m's
    Tfib_owned_static 93 rows, both generated for B' (lib/B/PRH_ImgB.v blob 3216eca68342, lib/Reusable/YF0m.v blob
    f82202ebccdf), and pst_off_owned_B decides the new lists. Section 2 gains the closed #102 record field at TfibB.
@@ -23,7 +23,7 @@
    prh_img_B's seven cells (a Theorem Labs lane's internal file bridgeb-checks.md). THE MARGIN IS ZERO BY CONSTRUCTION, so
    ANY regeneration of YF0m's Tfib_owned_static or of PRH_ImgB's statics MUST re-run pst_off_owned_B's vm_compute:
    there is no slack.
-   THE FINAL INSTANCE: the composition states the #102 callee record (PresetCfnB.v preset_callee_contracts :950-992)
+   THE FINAL INSTANCE: the composition states the #102 callee record (PresetCfnB.v preset_callee_contracts :951-993)
    at B := YD2l.TfibB; YD2l.TfibB_syms (Qed, lib/Reusable/YD2l.v blob 95803a8b9493) is its TfibSyms, so the premise
    is satisfiable (the generic lemma is not vacuous) and the entries close at TfibB with no open hypothesis
    (section 2). The bridge's entries are unchanged: section 2 applies them, each at every run's data words DW.
@@ -97,7 +97,7 @@ Theorem afn_fuzz_alloc_fail_of_walk_TfibB : forall ctx fr bud (DW : list Z),
     (prwB_F_fail YD2l.TfibB ctx fr bud DW).
 Proof. exact (afn_fuzz_alloc_fail_of_walk YD2l.TfibB pst_unowned_TfibB). Qed.
 
-(* the #102 callee record's field pcc_fuzz_alloc_peak_reset (PresetCfnB.v :980-981) at B := TfibB, closed: the
+(* the #102 callee record's field pcc_fuzz_alloc_peak_reset (PresetCfnB.v :981-982) at B := TfibB, closed: the
    composition cites this one; the record's other three accessor fields walked here
    (PRW_AfnBridgeB.pcc102_fuzz_alloc_{live,count,peak}_of_walk) take no PST_unowned *)
 Theorem pcc102_fuzz_alloc_peak_reset_TfibB : forall fy : YK11.FPState,

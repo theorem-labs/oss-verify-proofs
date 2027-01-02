@@ -1,0 +1,314 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState InflateArms InfBack InflateGarbBase.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Import Segs6u.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import InflMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import InflRod6 InflDec6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6B Require Import IbCtx6 IbA_LenSym2 IbA_Dist2.
+Import ListNotations.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.    
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Local Ltac side :=
+  lazymatch goal with
+  | |- @ex _ _ => fail
+  | |- _ =>
+    rewrite ?szwrap64_32_small by lia; rewrite ?szwrap64_small by lia; rewrite ?szwrap32_small by lia;
+    rewrite ?Z.mod_small by lia; first [ sep_solve | lia ]
+  end.
+
+ 
+Lemma code_op4 : forall c, 0 <= c < 2 ^ 32 -> code_op c < 16 -> c mod 2 ^ 4 = code_op c.
+Proof.
+  intros c Hc H. destruct (code_fields c Hc) as (Eop & _ & _ & _).
+  rewrite <- Eop in H |- *. pose proof (Z.mod_pos_bound c (2 ^ 8) ltac:(lia)) as B8.
+  assert (Hdm : c = c mod 2 ^ 8 + (c / 2 ^ 8 * 2 ^ 4) * 2 ^ 4) by (pose proof (Z.div_mod c (2 ^ 8) ltac:(lia)); lia).
+  rewrite Hdm at 1. rewrite Z.mod_add by lia. apply Z.mod_small. lia.
+Qed.
+
+Definition dd_H2 : Z := (addr! (AddrUS.f_inflateBack + 0xeb0)).
+Definition dd_T : Z := (addr! (AddrUS.f_inflateBack + 0xf80)).
+Definition dd_R2 : Z := (addr! (AddrUS.f_inflateBack + 0xee8)).
+Definition ddH2_C : cfg := CFG [] [] [] [(addr! (AddrUS.f_inflateBack + 0xeb0))] [].
+Definition ddT_C : cfg := CFG [] [] [] [(addr! (AddrUS.f_inflateBack + 0xf80))] [].
+Definition ddI2_C : cfg := CFG [] [] [ELit AddrUS.f_ib_in] [AddrUS.f_ib_in] [].
+Definition ddF2_C : cfg := CFG [] [] [] [(addr! (AddrUS.f_inflateBack + 0x115c))] [].
+
+
+
+Lemma dd_link : forall (M : word -> option byte) (R : bvmap 5 word) (A n hold bits c : Z),
+  getr R 12 = zw c -> getr R 27 = zw (code_bits c) -> getr R 11 = zw A -> getr R 13 = zw 1 -> getr R 8 = zw hold ->
+  getr R 25 = zw bits ->
+  0 < A -> A + 4 * n < 2 ^ 63 -> 0 <= c < 2 ^ 32 -> code_op c <= 15 -> code_bits c + code_op c <= 15 ->
+  0 <= hold < 2 ^ 64 -> code_bits c <= bits < 64 -> ls_idx2 c hold < n ->
+  exists R', msteps s6u_segs (mkst R (zw dd_B) M s6u_rom) (mkst R' (zw dd_H2) M s6u_rom)
+    /\ getr R' 13 = zw (ls_idx2 c hold) /\ getr R' 21 = zw (Z.ones (code_bits c + code_op c))
+    /\ getr R' 23 = zw (code_val c) /\ getr R' 25 = zw (bits - code_bits c)
+    /\ (forall q, reg_in q [12; 13; 14; 15; 21; 23; 25]%bv = false -> getr R' q = getr R q).
+Proof.
+  intros M R A n hold bits c H12 H25 H11 H13 H8 H24 HA HAn Hc Hop Hbo Hh Hb Hix.
+  unfold dd_B, dd_H2. symex_pc_lit.
+  pose proof (code_bits_range c). pose proof (code_val_range c). pose proof (code_op_range c).
+  destruct (code_fields c Hc) as (Eop & Eval & Ebits & Ec).
+  pose proof (code_op4 c Hc ltac:(lia)) as Eop4.
+  assert (E57 : Z.land c 57344 = 0) by (rewrite <- Ec at 1; apply land57344_cent; lia).
+  pose proof (ls_idx2_nonneg c hold) as I0.
+  assert (Eix : ((zaluw ALU_SRL (Z.land hold (Z.lxor (zaluw ALU_SLL (-1) (code_bits c + code_op c)) (-1)))
+                   (code_bits c) + code_val c) * 2 ^ 32) mod 2 ^ 64 / 2 ^ 30 = 4 * ls_idx2 c hold)
+    by (unfold ls_idx2; apply idx2_probe; lia).
+  symex s6u_segs ddH2_C 40%nat [false; false; false; false; false] (@nil (option expr))
+    [(12, EVar 32%nat); (27, EVar 33%nat); (11, EVar 34%nat); (13, ELit 1); (8, EVar 35%nat); (25, EVar 36%nat)]
+    [(32%nat, 2^32); (33%nat, 16); (34%nat, 2^63); (35%nat, 2^64); (36%nat, 64)]
+    NoRegions [c; code_bits c; A; hold; bits] NoVals F0 F0'
+    (mkst R (zw (addr! (AddrUS.f_inflateBack + 0xe40))) M s6u_rom) R' HR Hfr Hms.
+  all: rewrite ?Eop, ?Eop4, ?Eval in *.
+  all: rewrite ?Eix.
+  all: try exact E57.
+  all: try side.
+  all: try (match goal with |- Z.lxor 1 (if ?a <? ?b then 1 else 0) <> 0 =>
+              destruct (Z.ltb_spec a b); [lia | vm_compute; lia] end).
+  all: match goal with |- exists (_ : bvmap 5 word), _ => idtac | |- ?G => idtac "LEFT-DLINK" G end.
+  symex_reg HR (13%bv : reg) as Q13. symex_reg HR (21%bv : reg) as Q20.
+  symex_reg HR (23%bv : reg) as Q22. symex_reg HR (25%bv : reg) as Q24.
+  exists R'. split; [exact Hms|].
+  split; [rewrite Q13; f_equal; rewrite ?Eop, ?Eop4, ?Eval; rewrite idx2_probe_w by lia; reflexivity|].
+  split; [rewrite Q20; rewrite ?Eop, ?Eop4; apply mask_reg; lia|].
+  split; [rewrite Q22; rewrite ?Eval; reflexivity|].
+  split; [rewrite Q24; f_equal; rewrite mod16_div8, Ebits by lia; rewrite szwrap32_small by lia; reflexivity|].
+  first [exact Hfr | intros q Hq; apply Hfr; eapply reg_in_sub; [| exact Hq]; reflexivity].
+Qed.
+
+ 
+Lemma dd_term : forall (M : word -> option byte) (R : bvmap 5 word) (hold bits c : Z),
+  getr R 12 = zw c -> getr R 26 = zw (c / 2 ^ 8) -> getr R 8 = zw hold -> getr R 25 = zw bits ->
+  0 <= c < 2 ^ 32 -> 16 <= code_op c -> code_bits c <= 15 -> 0 <= hold < 2 ^ 64 -> code_bits c <= bits < 64 ->
+  exists R', msteps s6u_segs (mkst R (zw dd_B) M s6u_rom) (mkst R' (zw dd_T) M s6u_rom)
+    /\ getr R' 8 = zw (hold / 2 ^ code_bits c) /\ getr R' 25 = zw (bits - code_bits c)
+    /\ getr R' 14 = zw (code_op c) /\ getr R' 11 = zw (Z.land (code_op c) 64) /\ getr R' 12 = zw c
+    /\ (forall q, reg_in q [8; 11; 13; 14; 15; 25]%bv = false -> getr R' q = getr R q).
+Proof.
+  intros M R hold bits c H12 H23 H8 H24 Hc Hop Hb15 Hh Hb.
+  unfold dd_B, dd_T. symex_pc_lit.
+  pose proof (code_bits_range c). pose proof (code_val_range c). pose proof (code_op_range c).
+  destruct (code_fields c Hc) as (Eop & Eval & Ebits & Ec).
+  destruct (code_bits56 c Hc ltac:(lia)) as (E5 & E6).
+  assert (E192 : Z.land (c / 2 ^ 8) 192 = 0) by (rewrite <- Ec at 1; apply land192_cent; lia).
+  symex s6u_segs ddT_C 20%nat [true; false] (@nil (option expr))
+    [(12, EVar 32%nat); (26, EShr (EVar 32%nat) 8); (8, EVar 33%nat); (25, EVar 34%nat)]
+    [(32%nat, 2^32); (33%nat, 2^64); (34%nat, 64)]
+    NoRegions [c; hold; bits] NoVals F0 F0'
+    (mkst R (zw (addr! (AddrUS.f_inflateBack + 0xe40))) M s6u_rom) R' HR Hfr Hms.
+  all: rewrite ?Eop, ?Eval in *.
+  all: try exact E192.
+  all: try side.
+  all: match goal with |- exists (_ : bvmap 5 word), _ => idtac | |- ?G => idtac "LEFT-DTERM" G end.
+  symex_reg HR (8%bv : reg) as Q8. symex_reg HR (25%bv : reg) as Q24. symex_reg HR (14%bv : reg) as Q14.
+  symex_reg HR (11%bv : reg) as Q11. symex_reg HR (12%bv : reg) as Q12.
+  exists R'. split; [exact Hms|].
+  split; [rewrite Q8; f_equal; pose proof (srl_cent hold c ltac:(lia) ltac:(lia)) as X; rewrite Ec in X; exact X|].
+  split; [rewrite Q24; f_equal; rewrite ?E6; rewrite ?szwrap32_small by lia; lia|].
+  split; [rewrite Q14; rewrite ?Eop; reflexivity|].
+  split; [rewrite Q11; rewrite ?Eop; reflexivity|].
+  split; [exact Q12|].
+  first [exact Hfr | intros q Hq; apply Hfr; eapply reg_in_sub; [| exact Hq]; reflexivity].
+Qed.
+
+ 
+Lemma dd_hit2 : forall (M : word -> option byte) (R : bvmap 5 word) (A n hold bits c : Z) (tab : Z -> Z),
+  getr R 13 = zw (ls_idx2 c hold) -> getr R 11 = zw A -> getr R 27 = zw (code_bits c) -> getr R 26 = zw (c / 2 ^ 8) ->
+  getr R 18 = zw bits -> getr R 25 = zw (bits - code_bits c) -> getr R 8 = zw hold ->
+  0 < A -> A + 4 * n < 2 ^ 63 ->
+  0 <= c < 2 ^ 32 -> code_bits c <= 15 -> 0 <= hold < 2 ^ 64 -> code_bits c <= bits < 64 -> ls_idx2 c hold < n ->
+  cells s6u_segs M A 4 4 n tab -> (forall i, 0 <= i < n -> 0 <= tab i < 2 ^ 32) ->
+  code_bits (tab (ls_idx2 c hold)) <= 15 -> code_bits c + code_bits (tab (ls_idx2 c hold)) <= bits ->
+  exists R', msteps s6u_segs (mkst R (zw dd_H2) M s6u_rom) (mkst R' (zw dd_T) M s6u_rom)
+    /\ getr R' 8 = zw (hold / 2 ^ code_bits c / 2 ^ code_bits (tab (ls_idx2 c hold)))
+    /\ getr R' 25 = zw (bits - code_bits c - code_bits (tab (ls_idx2 c hold)))
+    /\ getr R' 14 = zw (code_op (tab (ls_idx2 c hold))) /\ getr R' 11 = zw (Z.land (code_op (tab (ls_idx2 c hold))) 64)
+    /\ getr R' 12 = zw (tab (ls_idx2 c hold))
+    /\ (forall q, reg_in q [8; 11; 12; 13; 14; 25]%bv = false -> getr R' q = getr R q).
+Proof.
+  intros M R A n hold bits c tab H13 H11 H25 H23 H18 H24 H8 HA HAn Hc Hb15 Hh Hb Hix TAB TABr Hb2 Hcb.
+  unfold dd_H2, dd_T. symex_pc_lit.
+  pose proof (code_bits_range c). pose proof (code_val_range c). pose proof (code_op_range c).
+  destruct (code_fields c Hc) as (Eop & Eval & Ebits & Ec). destruct (code_bits56 c Hc ltac:(lia)) as (E5 & E6).
+  pose proof (ls_idx2_nonneg c hold) as I0.
+  set (i2 := ls_idx2 c hold) in *.
+  pose proof (TABr i2 ltac:(lia)) as Ce.
+  destruct (code_fields (tab i2) Ce) as (Eop2 & Eval2 & Ebits2 & Ec2).
+  pose proof (code_val_range (tab i2)) as Rv. pose proof (clo_range (tab i2)) as Rl.
+  pose proof (code_bits_range (tab i2)).
+  assert (E192 : Z.land (tab i2 / 2 ^ 8) 192 = 0) by (rewrite <- Ec2 at 1; apply land192_cent; lia).
+  symex s6u_segs ddT_C 30%nat [true; false] [RVal (EVar 39%nat); RVal (EVar 40%nat)]
+    [(13, EVar 32%nat); (11, EVar 33%nat); (27, EVar 34%nat); (26, EShr (EVar 35%nat) 8); (18, EVar 36%nat);
+     (25, EVar 37%nat); (8, EVar 38%nat)]
+    [(32%nat, 2^63); (33%nat, 2^63); (34%nat, 16); (35%nat, 2^32); (36%nat, 64); (37%nat, 64); (38%nat, 2^64);
+     (39%nat, 65536); (40%nat, 65536)]
+    NoRegions [i2; A; code_bits c; c; bits; bits - code_bits c; hold; code_val (tab i2); clo (tab i2)]
+    NoVals F0 F0'
+    (mkst R (zw (addr! (AddrUS.f_inflateBack + 0xeb0))) M s6u_rom) R' HR Hfr Hms.
+  all: rewrite ?cent_reasm, ?Ec2 in *.
+  all: rewrite ?Eop2, ?Eval2, ?E5, ?E6 in *.
+  all: try exact E192.
+  all: try side.
+  all: try (apply (ctab_read_val s6u_segs _ _ _ _ _ _ TAB); lia).
+  all: try (apply (ctab_read_lo16 s6u_segs _ _ _ _ _ _ TAB); lia).
+  all: match goal with |- exists (_ : bvmap 5 word), _ => idtac | |- ?G => idtac "LEFT-DHIT2" G end.
+  symex_reg HR (8%bv : reg) as Q8. symex_reg HR (25%bv : reg) as Q24.
+  symex_reg HR (14%bv : reg) as Q14. symex_reg HR (11%bv : reg) as Q11. symex_reg HR (12%bv : reg) as Q12.
+  destruct (code_bits56 (tab i2) Ce ltac:(lia)) as (E5b & E6b).
+  assert (P0 : 0 < 2 ^ code_bits c) by (apply Z.pow_pos_nonneg; lia).
+  assert (D : 0 <= hold / 2 ^ code_bits c <= hold) by (split; [apply Z.div_pos; lia | apply Z.div_le_upper_bound; nia]).
+  exists R'. split; [exact Hms|].
+  split; [rewrite Q8; f_equal; rewrite E5, (zalu_srl_small hold (code_bits c)) by lia; rewrite cent_reasm, Ec2;
+          pose proof (srl_cent (hold / 2 ^ code_bits c) (tab i2) ltac:(lia) ltac:(lia)) as X; rewrite Ec2 in X;
+          exact X|].
+  split; [rewrite Q24; f_equal; rewrite cent_reasm, Ec2, E6b; rewrite szwrap32_small by lia; reflexivity|].
+  split; [rewrite Q14; rewrite cent_reasm, Ec2, Eop2; reflexivity|].
+  split; [rewrite Q11; rewrite cent_reasm, Ec2, Eop2; reflexivity|].
+  split; [rewrite Q12; rewrite cent_reasm, Ec2; reflexivity|].
+  first [exact Hfr | intros q Hq; apply Hfr; eapply reg_in_sub; [| exact Hq]; reflexivity].
+Qed.
+
+ 
+Lemma dd_pull2 : forall (M : word -> option byte) (R : bvmap 5 word) (FR S A n hold bits c have nx byte : Z)
+                        (tab : Z -> Z),
+  getr R 2 = zw FR -> getr R 19 = zw S -> getr R 13 = zw (ls_idx2 c hold) -> getr R 11 = zw A ->
+  getr R 27 = zw (code_bits c) -> getr R 18 = zw bits -> getr R 25 = zw (bits - code_bits c) -> getr R 8 = zw hold ->
+  getr R 10 = zw have -> getr R 9 = zw 2 -> getr R 21 = zw (Z.ones (code_bits c + code_op c)) ->
+  getr R 23 = zw (code_val c) ->
+  0 < FR < 2 ^ 63 -> FR mod 16 = 0 -> 0 < S -> S + 7176 < 2 ^ 63 -> S mod 16 = 0 -> 0 < A -> A + 4 * n < 2 ^ 63 ->
+  0 <= c < 2 ^ 32 -> 1 <= code_op c -> code_bits c + code_op c <= 15 ->
+  0 <= hold < 2 ^ bits -> code_bits c <= bits <= 40 ->
+  ls_idx2 c hold < n -> ls_idx2 c (hold + byte * 2 ^ bits) < n ->
+  0 < have < 2 ^ 31 -> 1 <= nx < 2 ^ 63 - 1 -> 0 <= byte < 256 ->
+  (S + 7176 <= FR \/ FR + 256 <= S) -> (nx + 1 <= FR \/ FR + 256 <= nx) ->
+  cell s6u_segs M (S + 128) 8 A -> cells s6u_segs M A 4 4 n tab -> (forall i, 0 <= i < n -> 0 <= tab i < 2 ^ 32) ->
+  cell s6u_segs M (FR + 144) 8 nx -> cell s6u_segs M nx 1 byte ->
+  (forall x : word, FR + 144 <= bv_unsigned x < FR + 152 -> M x <> None) ->
+  bits < code_bits c + code_bits (tab (ls_idx2 c hold)) ->
+  exists R', msteps s6u_segs (mkst R (zw dd_H2) M s6u_rom)
+                (mkst R' (zw dd_H2) (wbytes M (zw (FR + 144)) (Z_to_le_bytes 8 (nx + 1))) s6u_rom)
+    /\ getr R' 8 = zw (hold + byte * 2 ^ bits) /\ getr R' 18 = zw (bits + 8)
+    /\ getr R' 25 = zw (bits + 8 - code_bits c) /\ getr R' 10 = zw (have - 1)
+    /\ getr R' 13 = zw (ls_idx2 c (hold + byte * 2 ^ bits)) /\ getr R' 11 = zw A
+    /\ (forall q, reg_in q [8; 10; 11; 12; 13; 14; 18; 25]%bv = false -> getr R' q = getr R q).
+Proof.
+  intros M R FR S A n hold bits c have nx byte tab H2 H26 H13 H11 H25 H18 H24 H8 H10 H9 H20 H22 HFR HFRa HS HS2 HSa HA
+    HAn Hc Hop Hbo Hh Hb Hix Hix' Hhv Hnx Hby DfS DnF C112 TAB TABr Cnx Cby WN Hcb.
+  unfold dd_H2. symex_pc_lit.
+  pose proof (code_bits_range c). pose proof (code_val_range c). pose proof (code_op_range c).
+  assert (P40 : 2 ^ bits <= 2 ^ 40) by (apply Z.pow_le_mono_r; lia).
+  assert (P0 : 0 < 2 ^ bits) by (apply Z.pow_pos_nonneg; lia).
+  assert (Sll : zalu ALU_SLL byte bits = byte * 2 ^ bits) by (apply zalu_sll_small; nia).
+  assert (Eh : byte * 2 ^ bits + hold = hold + byte * 2 ^ bits) by lia.
+  pose proof (ls_idx2_nonneg c hold) as I0. pose proof (ls_idx2_nonneg c (hold + byte * 2 ^ bits)) as I1.
+  set (i2 := ls_idx2 c hold) in *.
+  pose proof (TABr i2 ltac:(lia)) as Ce.
+  destruct (code_fields (tab i2) Ce) as (Eop2 & Eval2 & Ebits2 & Ec2).
+  pose proof (code_val_range (tab i2)) as Rv. pose proof (clo_range (tab i2)) as Rl.
+  assert (Eix : ((zaluw ALU_SRL (Z.land (hold + byte * 2 ^ bits) (Z.ones (code_bits c + code_op c))) (code_bits c)
+                  + code_val c) * 2 ^ 32) mod 2 ^ 64 / 2 ^ 30 = 4 * ls_idx2 c (hold + byte * 2 ^ bits))
+    by (unfold ls_idx2; apply idx2_core; lia).
+  pose proof (ones_range15 (code_bits c + code_op c) ltac:(lia)) as O15.
+  symex s6u_segs ddH2_C 40%nat [false; true; false; false; false; true]
+    [RVal (EVar 41%nat); RVal (EVar 42%nat); RVal (EVar 44%nat); RVal (EVar 45%nat); RVal (EVar 33%nat)]
+    [(13, EVar 32%nat); (11, EVar 33%nat); (27, EVar 34%nat); (18, EVar 36%nat); (25, EVar 37%nat); (8, EVar 38%nat);
+     (19, EVar 39%nat); (2, EVar 43%nat); (10, EVar 46%nat); (9, ELit 2); (21, EVar 47%nat); (23, EVar 48%nat)]
+    [(32%nat, 2^63); (33%nat, 2^63); (34%nat, 16); (36%nat, 41); (37%nat, 41); (38%nat, 2^40);
+     (39%nat, 2^63); (41%nat, 65536); (42%nat, 65536); (43%nat, 2^63); (44%nat, 2^63); (45%nat, 256); (46%nat, 2^31);
+     (47%nat, 2^15); (48%nat, 65536)]
+    NoRegions [i2; A; code_bits c; 0; bits; bits - code_bits c; hold; S; 0; code_val (tab i2); clo (tab i2); FR; nx;
+               byte; have; Z.ones (code_bits c + code_op c); code_val c]
+    NoVals F0 F0'
+    (mkst R (zw (addr! (AddrUS.f_inflateBack + 0xeb0))) M s6u_rom) R' HR Hfr Hms.
+  all: rewrite ?cent_reasm, ?Ec2 in *.
+  all: rewrite ?Eop2, ?Eval2 in *.
+  all: rewrite ?Sll, ?Eh in *.
+  all: rewrite ?Eix in *.
+  all: try side.
+  all: try (apply (ctab_read_val s6u_segs _ _ _ _ _ _ TAB); lia).
+  all: try (apply (ctab_read_lo16 s6u_segs _ _ _ _ _ _ TAB); lia).
+  all: try (match goal with |- Z.lxor (if ?a <? ?b then 1 else 0) (if ?c <? ?d then 1 else 0) <> 0 =>
+              destruct (Z.ltb_spec a b), (Z.ltb_spec c d); vm_compute; lia end).
+  all: match goal with |- exists (_ : bvmap 5 word), _ => idtac | |- ?G => idtac "LEFT-DPULL2" G end.
+  symex_reg HR (8%bv : reg) as Q8. symex_reg HR (18%bv : reg) as Q18.
+  symex_reg HR (25%bv : reg) as Q24. symex_reg HR (10%bv : reg) as Q10.
+  symex_reg HR (13%bv : reg) as Q13. symex_reg HR (11%bv : reg) as Q11.
+  exists R'. split; [exact Hms|].
+  split; [rewrite Q8, Sll, Eh; reflexivity|].
+  split; [rewrite Q18; reflexivity|].
+  split; [rewrite Q24; f_equal; lia|].
+  split; [rewrite Q10; f_equal; rewrite szwrap32_small by lia; lia|].
+  split; [rewrite Q13, Sll, Eh; f_equal; rewrite idx2_core_w by lia; reflexivity|].
+  split; [exact Q11|].
+  first [exact Hfr | intros q Hq; apply Hfr; eapply reg_in_sub; [| exact Hq]; reflexivity].
+Qed.
+
+ 
+Lemma dd_call2 : forall (M : word -> option byte) (R : bvmap 5 word) (FR CP A n hold bits c : Z) (tab : Z -> Z),
+  getr R 2 = zw FR -> getr R 13 = zw (ls_idx2 c hold) -> getr R 11 = zw A -> getr R 27 = zw (code_bits c) ->
+  getr R 18 = zw bits -> getr R 10 = zw 0 -> getr R 22 = zw AddrUS.f_ib_in ->
+  0 < FR < 2 ^ 63 -> FR mod 16 = 0 -> 0 < CP < 2 ^ 63 -> 0 < A -> A + 4 * n < 2 ^ 63 ->
+  0 <= c < 2 ^ 32 -> code_bits c <= 15 -> 0 <= bits < 64 -> ls_idx2 c hold < n ->
+  cells s6u_segs M A 4 4 n tab -> (forall i, 0 <= i < n -> 0 <= tab i < 2 ^ 32) ->
+  cell s6u_segs M (FR + 136) 8 CP ->
+  bits < code_bits c + code_bits (tab (ls_idx2 c hold)) ->
+  exists R', msteps s6u_segs (mkst R (zw dd_H2) M s6u_rom) (mkst R' (zw AddrUS.f_ib_in) M s6u_rom)
+    /\ getr R' 10 = zw CP /\ getr R' 11 = zw (FR + 144) /\ getr R' 1 = zw dd_R2
+    /\ (forall q, reg_in q [1; 10; 11; 12; 13]%bv = false -> getr R' q = getr R q).
+Proof.
+  intros M R FR CP A n hold bits c tab H2 H13 H11 H25 H18 H10 H21 HFR HFRa HCP HA HAn Hc Hb15 Hb Hix TAB TABr C136
+    Hcb.
+  unfold dd_H2, dd_R2. symex_pc_lit.
+  pose proof (code_bits_range c).
+  pose proof (ls_idx2_nonneg c hold) as I0.
+  set (i2 := ls_idx2 c hold) in *.
+  pose proof (TABr i2 ltac:(lia)) as Ce.
+  destruct (code_fields (tab i2) Ce) as (Eop2 & Eval2 & Ebits2 & Ec2).
+  pose proof (code_val_range (tab i2)) as Rv. pose proof (clo_range (tab i2)) as Rl.
+  symex s6u_segs ddI2_C 30%nat [false; false]
+    [RVal (EVar 37%nat); RVal (EVar 38%nat); RVal (EVar 40%nat)]
+    [(13, EVar 32%nat); (11, EVar 33%nat); (27, EVar 34%nat); (18, EVar 36%nat); (2, EVar 39%nat); (10, ELit 0);
+     (22, ELit AddrUS.f_ib_in)]
+    [(32%nat, 2^63); (33%nat, 2^63); (34%nat, 16); (36%nat, 64); (37%nat, 65536); (38%nat, 65536);
+     (39%nat, 2^63); (40%nat, 2^63)]
+    NoRegions [i2; A; code_bits c; 0; bits; code_val (tab i2); clo (tab i2); FR; CP] NoVals F0 F0'
+    (mkst R (zw (addr! (AddrUS.f_inflateBack + 0xeb0))) M s6u_rom) R' HR Hfr Hms.
+  all: rewrite ?cent_reasm, ?Ec2 in *.
+  all: rewrite ?Eop2, ?Eval2 in *.
+  all: try side.
+  all: try (apply (ctab_read_val s6u_segs _ _ _ _ _ _ TAB); lia).
+  all: try (apply (ctab_read_lo16 s6u_segs _ _ _ _ _ _ TAB); lia).
+  all: match goal with |- exists (_ : bvmap 5 word), _ => idtac | |- ?G => idtac "LEFT-DCALL2" G end.
+  exists R'. split; [exact Hms|].
+  split; [symex_reg HR (10%bv : reg) as Q; rewrite Q; reflexivity|].
+  split; [symex_reg HR (11%bv : reg) as Q; rewrite Q; reflexivity|].
+  split; [symex_reg HR (1%bv : reg) as Q; rewrite Q; reflexivity|].
+  first [exact Hfr | intros q Hq; apply Hfr; eapply reg_in_sub; [| exact Hq]; reflexivity].
+Qed.
+
+Lemma dd_ret2_fail : forall (M : word -> option byte) (R : bvmap 5 word),
+  getr R 10 = zw 0 ->
+  exists R', msteps s6u_segs (mkst R (zw dd_R2) M s6u_rom) (mkst R' (zw (addr! (AddrUS.f_inflateBack + 0x115c))) M s6u_rom)
+    /\ (forall q, getr R' q = getr R q).
+Proof.
+  intros M R H10. unfold dd_R2. symex_pc_lit.
+  symex s6u_segs ddF2_C 5%nat [true] (@nil (option expr)) [(10, ELit 0)] (@nil (nat * Z))
+    NoRegions (@nil Z) NoVals F0 F0' (mkst R (zw (addr! (AddrUS.f_inflateBack + 0xee8))) M s6u_rom) R' HR Hfr Hms.
+  all: try side.
+  exists R'. split; [exact Hms|]. intros q. apply Hfr. destruct q; reflexivity.
+Qed.
+
+Lemma dd_R2_ret : ret_ok (zw dd_R2).
+Proof. unfold dd_R2, ret_ok, v_jalr, jalr_tgtZ; apply bv_eq; vm_compute; reflexivity. Qed.
+End FXG.

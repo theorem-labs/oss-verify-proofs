@@ -4,7 +4,7 @@
    (sha256 62db5cdc9519; internal record), A' pin sha256 1be0f53d96cb9d6c), proves the image facts tp_img by
    computation, discharges the twin's named premise tp_live from the text's OWN iface_room_pos premise, and states
    the function's theorem: the ttx_put_specX.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    tp_live (TxPutCall102.v; this walk's 14:3xZ report): the live-set bounds YGcfRoomLive's realloc keeps need.
    They follow from the text's iface_room_pos by counts_of_room_pos_ok / _rl, since 19:19Z in the
    image-free leaf lib/Spec/PresetRoomCounts.v 8a4dfa84e8be (moved there
@@ -55,7 +55,7 @@ Variable B : asyms.
 Variable SK : YI16.sink_head.
 Variable CTX0 : list (list Z).
 
-(* THE UNIT'S SYMBOL BINDING OF B, which the top supplies (FuzzStrdup.v:248's TB): every image fact of B below is
+(* THE UNIT'S SYMBOL BINDING OF B, which the top supplies (FuzzStrdup.v:259's TB): every image fact of B below is
    proved from it in TxPut102A_Wit.v *)
 Hypothesis TB : TfibSyms B.
 (* __asan_memcpy's callee text with the memnorm keep (YGcallMxmn.aintrin_realizes_xm at OCpy, taken at the listing's

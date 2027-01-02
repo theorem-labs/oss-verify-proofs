@@ -3,8 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: cgif_file_fuzzer lib/A/AE3a.v's walk of musl memchr, generalised to any byte c in a1 and to a window that may hold no c at all (the count runs out); AE3a's fetch/decode lemmas, constants and step tactics are used as AE3a states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/A/Rt/MemchrMusl.v
-   (a working branch 3b8a77d146c, the general memchr), with its module paths changed (it carries no address: the musl memchr body is AE3a.v's fetch/decode lemmas, already at fuzz_reply.asan's 0x963d0). *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/Rt/MemchrMusl.v (a working branch b499e5453f1, a Theorem Labs lane's general memchr relocated per rewalk/INTERCEPTOR-RELOC-RECIPE.md), with its module paths changed, names TfibSyms -> BoxregSyms, and its addresses moved to libreac/fuzz_boxreg's ASan build by code pairing (none: it carries no address). *)
+   (the general memchr), with its module paths changed (it carries no address: the musl memchr body is AE3a.v's fetch/decode lemmas, already at fuzz_reply.asan's 0x963d0). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/Rt/MemchrMusl.v (a Theorem Labs lane's general memchr relocated per rewalk/INTERCEPTOR-RELOC-RECIPE.md), with its module paths changed, names TfibSyms -> BoxregSyms, and its addresses moved to libreac/fuzz_boxreg's ASan build by code pairing (none: it carries no address). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

@@ -1,11 +1,15 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import Tac Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require RegisterBridge Regs6ss.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes check_as_written_c.
@@ -87,45 +91,45 @@ Proof.
   exact (caw_find_ro rsegs 0x10000 0x23000 a caw_rsegs_ro Hout).
 Qed.
 
-Lemma caw_keep : forall a, 0 <= a < 2 ^ 47 -> a < 0x10000 \/ 0x23000 <= a -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false.
+Lemma caw_keep : forall a, 0 <= a < 2 ^ 47 -> a < 0x10000 \/ 0x23000 <= a -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false.
 Proof.
-  intros a Ha Hout. apply OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.cj_drop_false_intro; [apply caw_ro_out; lia|].
+  intros a Ha Hout. apply OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.cj_drop_false_intro; [apply caw_ro_out; lia|].
   right. rewrite unsigned_lit by lia. unfold TASK_SIZE. lia.
 Qed.
 
-Lemma caw_ms_rel_cj : forall s R F pc fc rv m0 ro, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.ms_rel_cj rsegs s (MS R F pc fc rv m0 ro) ->
-  exists m', s = MS R F pc fc rv m' ro /\ OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.mem_rel_cj rsegs m' m0.
+Lemma caw_ms_rel_cj : forall s R F pc fc rv m0 ro, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.ms_rel_cj rsegs s (MS R F pc fc rv m0 ro) ->
+  exists m', s = MS R F pc fc rv m' ro /\ OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.mem_rel_cj rsegs m' m0.
 Proof.
-  intros [r f p sv rv' c mm o] R F pc fc rv m0 ro H. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.ms_rel_cj, MS in H. cbn in H.
+  intros [r f p sv rv' c mm o] R F pc fc rv m0 ro H. unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.ms_rel_cj, MS in H. cbn in H.
   destruct H as (-> & -> & -> & -> & -> & -> & -> & H). exists mm. split; [reflexivity | exact H].
 Qed.
 
-Lemma caw_rw_rel_cj : forall m m0 A cs, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.mem_rel_cj rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
+Lemma caw_rw_rel_cj : forall m m0 A cs, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.mem_rel_cj rsegs m m0 -> rw_cells rsegs m0 A cs -> rw_cells rsegs m A cs.
 Proof.
   intros m m0 A cs HR ((Hwf & Hb) & Hw). split; [split; [exact Hwf|]|].
-  - exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.bytes_at_rel_cj rsegs m m0 A _ HR Hb).
-  - exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.wr_at_rel_cj rsegs m m0 A _ HR Hw).
+  - exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.bytes_at_rel_cj rsegs m m0 A _ HR Hb).
+  - exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.wr_at_rel_cj rsegs m m0 A _ HR Hw).
 Qed.
 
-Lemma caw_rw_norm_cj : forall m A cs, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.ro_agree rsegs m -> rw_cells rsegs m A cs ->
+Lemma caw_rw_norm_cj : forall m A cs, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.ro_agree rsegs m -> rw_cells rsegs m A cs ->
   A + Z.of_nat (cells_size cs) <= TASK_SIZE ->
-  (forall i, 0 <= i < Z.of_nat (cells_size cs) -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.cj_drop rsegs (Z_to_bv 64 (A + i)) = false) ->
-  rw_cells rsegs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.normalize_cj rsegs m) A cs.
+  (forall i, 0 <= i < Z.of_nat (cells_size cs) -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.cj_drop rsegs (Z_to_bv 64 (A + i)) = false) ->
+  rw_cells rsegs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.normalize_cj rsegs m) A cs.
 Proof.
   intros m A cs RO ((Hwf & Hb) & Hw) Ht Hk. split; [split; [exact Hwf|]|].
-  - apply OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.bytes_at_normalize_cj_low; [exact RO | | exact Hb].
+  - apply OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.bytes_at_normalize_cj_low; [exact RO | | exact Hb].
     rewrite cells_bytes_length by exact Hwf. exact Ht.
-  - exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.wr_at_norm_cj rsegs m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.normalize_cj rsegs m) A _
-             (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.mem_rel_cj_normalize rsegs m RO) Hw Hk).
+  - exact (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.wr_at_norm_cj rsegs m (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.normalize_cj rsegs m) A _
+             (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.mem_rel_cj_normalize rsegs m RO) Hw Hk).
 Qed.
 
 Lemma caw_stk_norm_cj : forall m lo hi, stk rsegs m lo hi ->
-  (forall a, lo <= a < hi -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false) ->
-  stk rsegs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.normalize_cj rsegs m) lo hi.
+  (forall a, lo <= a < hi -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.cj_drop rsegs (Z_to_bv 64 a) = false) ->
+  stk rsegs (OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.normalize_cj rsegs m) lo hi.
 Proof.
   intros m lo hi (H1 & H2 & H) Hk. split; [exact H1|]. split; [exact H2|]. intros a Ha.
-  assert (N : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.normalize_cj rsegs m (wa a) = m (wa a))
-    by (unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.MemNorm.normalize_cj, wa; rewrite Hk by exact Ha; reflexivity).
+  assert (N : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.normalize_cj rsegs m (wa a) = m (wa a))
+    by (unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.MemNorm.normalize_cj, wa; rewrite Hk by exact Ha; reflexivity).
   destruct (H a Ha) as [W [b E]]. split.
   - unfold wview in *. rewrite N. exact W.
   - exists b. unfold mrd in *. rewrite N. exact E.
@@ -194,7 +198,7 @@ Lemma caw_errno_stk : forall m, stk rsegs m OSSVerify.Proofs.omx_clap_core.fuzz_
 Proof. intros m. apply caw_img_stk; [vm_compute; reflexivity | unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.strtod_c.STRTOD_ERRNO; lia | unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.strtod_c.STRTOD_ERRNO; lia]. Qed.
 
 Section G.
-Context {fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
+Context {fx : OSSVerify.Common.Reusable.YK11.FPState} {rc : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YM05.RunCeil}.
 Variable B : malloc_syms.
 Variable API : AllocAPI B.
 Let MR := aa_MR API.
@@ -273,7 +277,7 @@ Lemma caw_blocks_sep : forall L A m md x y, MR L A m md -> In x (blocks L A) -> 
 Proof.
   intros L A m md x y HM Hx Hy Hne.
   destruct (caw_pairwise_in _ _ x y (mr_blocks_disjoint _ _ (aa_laws API) L A m md HM) Hx Hy Hne) as [H|H];
-    unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YO0f.ranges_disjoint in H; lia.
+    unfold OSSVerify.Common.Reusable.YO0f.ranges_disjoint in H; lia.
 Qed.
 
 Variables (L0 : layout) (A0 : astate) (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model).

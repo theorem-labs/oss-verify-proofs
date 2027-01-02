@@ -5,12 +5,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names, addresses and numbers changed; 1068 of its 1186 lines of code are new or changed and 1084 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F23.v; 463 of its 632 lines of code are new or changed and 1017 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/F23.v 39b3fcab64e4 (the blob this tree had at release c5e779efe8c) at fdd2ed9f9d7.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/F23.v 39b3fcab64e4 (the blob this tree had at release).
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: f23_evt_of_F re-derives F23.f23_evt at ExecF.RNG_all; f23_evt_of_F_verbatim checks by constr_eq that
    its type is the type of F23.f23_evt. Mechanical re-run, route (a) (lead 22:15Z); input to the ported walk only. *)
 
@@ -35,8 +37,8 @@
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YN2e.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 A.Reusable.YN2e.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm
@@ -44,8 +46,8 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTI
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib asan_memcpy_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memcpy_cF asan_memcpyF.
-(* route (C) (f23_evt_F_on / f23_evt_of_F_on): the copy's region-restricted contracts and proof (a Theorem Labs lane
-   83ab88c3325, taken by path), the form (lib/A/ShadowRwOn.v, ShadowRwOnT.v; a Theorem Labs lane 9ec78006def) and MemMono's
+(* route (C) (f23_evt_F_on / f23_evt_of_F_on): the copy's region-restricted contracts and proof (a Theorem Labs lane,
+   taken by path), the form (lib/A/ShadowRwOn.v, ShadowRwOnT.v; a Theorem Labs lane) and MemMono's
    rd_mono for the two shadow stores *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memcpy_c_on asan_memcpy_cF_on.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnT A.Prog.MemMono.
@@ -57,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
 (* Last: StepF's step / if_true_by (evtF goals) shadow Step's (evt goals); RngBytes for rng_bytes. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import ExecF StepF RngBytes.
 Import ListNotations.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
@@ -227,50 +229,50 @@ Proof.
   eapply ExecF.evtF_cut.
   { eapply MNF.evtF_normalize_ro; [exact RO2|].
     eapply MCPY with (RNG := RNG) (src := F23.ports_c_bytes) (junk := junk) (lo := spv - FN_STACK).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact (F23.f23_src_bytes _ (mem_inv_normalize rsegs m2)).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       rewrite F23.f23_ports_len. reflexivity.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact (F23.f23_rw_cells_rel m2 _ (fr + 128) _ REL2 ltac:(lia) RW2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       unfold F23.PORTSC. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact (F23.f23_addressable_rel m2 _ F23.PORTSC 12 REL2 ADS2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact (F23.f23_addressable_rel m2 _ (fr + 128) 12 REL2 AD2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       unfold end_in_app, app_mem, F23.PORTSC, LOWMEM_END. right. left. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. unfold end_in_app.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. unfold end_in_app.
       right. apply Happ. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       right. split.
       + unfold app_mem, F23.PORTSC, LOWMEM_END. left. lia.
       + apply Happ. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. unfold RT_LO, RT_HI.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. unfold RT_LO, RT_HI.
       lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       unfold F23.PORTSC, HIGHMEM_BEG, AF.SLOT_STACK in *. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact (F23.f23_stk_rel_hi m2 _ (spv - FN_STACK) spv REL2 ltac:(lia) ltac:(lia) ST2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
     - unfold HIGHMEM_BEG, AF.SLOT_STACK in *. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
     - exact (F23.f23_asan_cells_rel m2 _ REL2 AC2).
     - exact (F23.f23_shadow_rw_rel m2 _ REL2 SW2).
     - exact (mem_inv_normalize rsegs m2).
     - exact Rby.
     - exact Rimg.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact Rstk.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RngD.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact Rstk.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RngD.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact RngS.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RngDs.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RngDs.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact RngSs.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RngKs. }
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RngKs. }
   intros ms' PO. destruct PO as (st0 & PO & REL & SAME).
   unfold asan_memcpy_post in PO.
   destruct PO as (u0 & u1 & u2 & b1' & b2' & b3 & b4 & b5 & b6 & b7 & v3 & v4 & v5 & v6 & m3n &
@@ -281,17 +283,17 @@ Proof.
   cbn [ms_regs ms_fregs ms_pc_val ms_svc_pending ms_resv ms_fcsr ms_mem ms_rom MS]
     in ER, EF, EPC, ESV, ERV, EFC, EROM, R8, SAME |- *.
   subst R' F' pc' svc' rv' fc' ro'.
-  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in ST3, RW3, HBS3 by lia.
+  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in ST3, RW3, HBS3 by lia.
   assert (MU3nn : munch [(fr + 128, fr + 140); (spv - 2224, spv)] (normalize rsegs m2) m3n).
   { intros x Hx. apply MU3. cbn [outside] in Hx |- *. destruct Hx as (HO1 & HO2 & _).
-    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
     split; [intros [Q1 Q2]; apply HO1; lia|]. split; [intros [Q1 Q2]; apply HO2; lia | exact I]. }
   assert (MU3n : munch [(fr + 128, fr + 140); (spv - 2224, spv)] m2 m3)
     by (eapply munch_rel; [exact REL2 | exact R8 | exact SAME | exact MU3nn]).
   assert (WM3r : wmono rsegs m2 m3)
     by (eapply wmono_rel; [exact REL2 | exact R8 | exact SAME | exact WM3]).
   replace (ret_pc (Z_to_bv 64 0x825c8)) with (Z_to_bv 64 0x825c8)
-    by (symmetry; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; [lia | reflexivity]).
+    by (symmetry; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; [lia | reflexivity]).
   apply ExecF.evtF_done.
   do 2 eexists. split; [reflexivity|].
   split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
@@ -404,7 +406,7 @@ Qed.
    The third use (`F23.f23_shadow_rw_rel_back m3 m3n R8 SW3`, the post's shadow_rw m') becomes the forall-P post and
    needs no byte. The copy's own stack shadow is a footprint premise (sh_word_rng), not read through shadow_rw by
    asan_memcpy_contract_F_on, so it is not in R. The same region as F23.v's plain twin f23_evt_on (a Theorem Labs lane,
-   F23.v (a version not in this delivery; from a working branch f556cbc34ed) f23_evt_shadow_R), stated here for the footprint twin. Transports: the stores by
+   F23.v (a version not in this delivery; from a working branch) f23_evt_shadow_R), stated here for the footprint twin. Transports: the stores by
    ShadowRwOnT.shadow_rw_on_mem_mono (MemMono.rd_mono_write), normalize by ShadowRwOnT.shadow_rw_on_rel, back by
    ShadowRwOnT.shadow_rw_on_of_rel. *)
 Definition f23_evt_F_shadow_R (fr Sf a : Z) : Prop :=
@@ -558,58 +560,58 @@ Proof.
   eapply ExecF.evtF_cut.
   { eapply MNF.evtF_normalize_ro; [exact RO2|].
     eapply MCPY with (RNG := RNG) (src := F23.ports_c_bytes) (junk := junk) (lo := spv - FN_STACK).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact (F23.f23_src_bytes _ (mem_inv_normalize rsegs m2)).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       rewrite F23.f23_ports_len. reflexivity.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact (F23.f23_rw_cells_rel m2 _ (fr + 128) _ REL2 ltac:(lia) RW2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       unfold F23.PORTSC. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact (F23.f23_addressable_rel m2 _ F23.PORTSC 12 REL2 ADS2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact (F23.f23_addressable_rel m2 _ (fr + 128) 12 REL2 AD2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       unfold end_in_app, app_mem, F23.PORTSC, LOWMEM_END. right. left. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. unfold end_in_app.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. unfold end_in_app.
       right. apply Happ. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       right. split.
       + unfold app_mem, F23.PORTSC, LOWMEM_END. left. lia.
       + apply Happ. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. unfold RT_LO, RT_HI.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. unfold RT_LO, RT_HI.
       lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       unfold F23.PORTSC, HIGHMEM_BEG, AF.SLOT_STACK in *. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact (F23.f23_stk_rel_hi m2 _ (spv - FN_STACK) spv REL2 ltac:(lia) ltac:(lia) ST2).
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
     - unfold HIGHMEM_BEG, AF.SLOT_STACK in *. lia.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. lia.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. lia.
     - exact (F23.f23_asan_cells_rel m2 _ REL2 AC2).
     - (* the copy's region is the second disjunct of f23_evt_F_shadow_R *)
       apply (A.ShadowRwOnT.shadow_rw_on_rel _ m2 _ REL2). apply SW2.
       apply (A.ShadowRwOn.shadow_rw_on_mono (f23_evt_F_shadow_R fr Sf) _ m); [|exact HSW].
       intros x Hx. right. unfold asan_memcpy_shadow_R in Hx |- *.
-      rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in Hx
+      rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in Hx
         by (try unfold F23.PORTSC; lia).
-      rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit
+      rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit
         by (try unfold F23.PORTSC; lia).
       exact Hx.
     - exact (mem_inv_normalize rsegs m2).
     - exact Rby.
     - exact Rimg.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact Rstk.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RngD.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact Rstk.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RngD.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact RngS.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RngDs.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RngDs.
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by (unfold F23.PORTSC; lia).
       exact RngSs.
-    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RngKs. }
+    - rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RngKs. }
   intros ms' PO. destruct PO as (st0 & PO & REL & SAME).
   unfold asan_memcpy_post_on in PO.
   destruct PO as (u0 & u1 & u2 & b1' & b2' & b3 & b4 & b5 & b6 & b7 & v3 & v4 & v5 & v6 & m3n &
@@ -620,17 +622,17 @@ Proof.
   cbn [ms_regs ms_fregs ms_pc_val ms_svc_pending ms_resv ms_fcsr ms_mem ms_rom MS]
     in ER, EF, EPC, ESV, ERV, EFC, EROM, R8, SAME |- *.
   subst R' F' pc' svc' rv' fc' ro'.
-  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in ST3, RW3, HBS3 by lia.
+  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in ST3, RW3, HBS3 by lia.
   assert (MU3nn : munch [(fr + 128, fr + 140); (spv - 2224, spv)] (normalize rsegs m2) m3n).
   { intros x Hx. apply MU3. cbn [outside] in Hx |- *. destruct Hx as (HO1 & HO2 & _).
-    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
     split; [intros [Q1 Q2]; apply HO1; lia|]. split; [intros [Q1 Q2]; apply HO2; lia | exact I]. }
   assert (MU3n : munch [(fr + 128, fr + 140); (spv - 2224, spv)] m2 m3)
     by (eapply munch_rel; [exact REL2 | exact R8 | exact SAME | exact MU3nn]).
   assert (WM3r : wmono rsegs m2 m3)
     by (eapply wmono_rel; [exact REL2 | exact R8 | exact SAME | exact WM3]).
   replace (ret_pc (Z_to_bv 64 0x825c8)) with (Z_to_bv 64 0x825c8)
-    by (symmetry; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.ret_pc_even; [lia | reflexivity]).
+    by (symmetry; apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.ret_pc_even; [lia | reflexivity]).
   apply ExecF.evtF_done.
   do 2 eexists. split; [reflexivity|].
   split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].

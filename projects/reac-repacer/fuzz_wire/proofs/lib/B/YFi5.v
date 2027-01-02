@@ -1,8 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFi5.v at 25e3d17bdb50 into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put, with no new premise: ZI's size step cases on the NB / SB slots, HI states the NB / SB extents as KnBlockExt.nb_ext / sb_ext, and cells_depot and depot_final case on st_depot (depot_ok_pre / depot_ok_post); fuzz_knock derived its lib/AU/YFi5.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFi5.v at 88154566652a (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the tactic numconst and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/B/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/B/YFi5.v at 4f87de75d67. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFi5.v at theorem-labs/oss-verify-proofs@6b32741d849a into libreac/fuzz_knock, with its module paths changed, A/AWalkFw0 imported for A/AB1v and its addresses moved to libreac/fuzz_knock's ASan build; the image bounds cited from lib/Reusable/YImgTop.v; its proofs changed for fuzz_knock's depot model, whose StackDepot blocks are mapped at the first Put, with no new premise: ZI's size step cases on the NB / SB slots, HI states the NB / SB extents as KnBlockExt.nb_ext / sb_ext, and cells_depot and depot_final case on st_depot (depot_ok_pre / depot_ok_post); fuzz_knock derived its lib/AU/YFi5.v from that file, with A -> AU module names and its addresses moved to its ASan+UBSan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/AU/YFi5.v (donor image sha256 f834165f5002), with its module paths changed, B/YB1v imported for AU/AWalkFw0, names TfibSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan+UBSan build; the tactic numconst and the image-bound proof steps, which do not unfold YImgTop.IMG_LO / IMG_TOP (this unit's lib/B/YImgTop.v makes them parsing-only notations for numbers), taken from proofs/libreac/fuzz_grant/lib/B/YFi5.v. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -240,7 +245,7 @@ assert (INC : incl (depot_cells ly S) (acells B ly S)) by (acells_at 6).
 pose proof (ts_depot B TS) as ED. pose proof (ts_store B TS) as ES.
 revert INC. unfold depot_cells. destruct (st_depot S); intros INC;
 repeat (apply Forall_cons; [|]); try apply Forall_nil.
-(* depot_cells: 8 cells before the first Put, 5 after it (YG0n.v:117-118 / :119-120); each cell lies in the depot
+(* depot_cells: 8 cells before the first Put, 5 after it (YG0n.v:122-123 / :124-125); each cell lies in the depot
    object (Z_depot) or in the store object (Z_store). *)
 all: lazymatch goal with |- cell_holds _ _ _ ?cc =>
 first [

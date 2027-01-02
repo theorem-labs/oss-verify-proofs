@@ -1,4 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rauxv_ok_magree re-proved for the new rauxv_ok, whose auxv list comes from the launch's auxv entries, with a length set by the CONFIG_RSEQ flag). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -16,7 +18,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require KStep.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Malloc Require Import F_am_A F_am_K F_am_K2 F_am_C F_am_D F_am_E F_am_F F_am_G F_am_H F_am_P F_alloc_meta.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RMallocRep RMallocTree RMallocKit_B RMallocKit_B2 RMallocKit_B3 RF_mm_syscalls RMallocKit_A2 RF_ntf_A.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RF_am_A RF_am_K RF_am_K2 RF_am_C RF_am_D RF_am_E RF_am_F RF_am_G RF_am_H RF_am_P.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -51,11 +53,11 @@ apply AG; [lia| apply HC; exact Ha]. Qed. Local Ltac2 Set LiaHints.tbl := fun ()
 #[using="Type"] Lemma rauxv_ok_magree C m m' B :
   rauxv_ok m B -> magree C m m' -> (forall a, C a -> a < B /\ ~ (RAUXV_CELL <= a < RAUXV_CELL + 8)) -> rauxv_ok m' B.
 Proof.
-  intros (av & x3 & x4 & x5 & x16 & x6 & x11 & x12 & x23 & rnd & AC & AL & RN & H) AG HC.
-  exists av, x3, x4, x5, x16, x6, x11, x12, x23, rnd. split; [|split; [|split; [|exact H]]].
+  intros (av & rnd & la & ent & uid & gid & hw & efn & AC & AL & RN & H) AG HC.
+  exists av, rnd, la, ent, uid, gid, hw, efn. split; [|split; [|split; [|exact H]]].
   - eapply rrw_cells_magree; [exact AC| exact AG|]. cbn. intros a Ha X. destruct (HC a X) as [_ Y]. apply Y. exact Ha.
   - eapply rbytes_at_magree; [exact AL| exact AG|]. intros a Ha X. destruct (HC a X) as [Y _].
-    unfold rauxv_list in Ha. rewrite u64s_length, map_length in Ha. cbn in Ha. Local Ltac2 Set LiaHints.tbl := fun () => "0010>59323410545.26000008S1H2Ha1Y".
+    rewrite u64s_length, rauxv_list_length in Ha. Local Ltac2 Set LiaHints.tbl := fun () => "0010>59323410545.26000008S1H2Ha1Y".
 lia.
   - eapply rbytes_at_magree; [exact RN| exact AG|]. intros a Ha X. destruct (HC a X) as [Y _]. rewrite length_le8 in Ha. lia.
 Qed. Local Ltac2 Set LiaHints.tbl := fun () => "".

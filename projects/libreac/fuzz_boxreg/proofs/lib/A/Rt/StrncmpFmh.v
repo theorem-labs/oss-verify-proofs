@@ -1,10 +1,10 @@
 (* libreac/fuzz_boxreg, build asan: the boxreg file that carries the same definitions as a Theorem Labs lane's FMH_Base.v, FMH_Rt.v
    and FMspec_str.v for the names a Theorem Labs lane's relocated strncmp proof (lib/A/FMstrncmp.v astrncmp_holds, and the FM*
-   files under it, from a working branch 445e498a469) uses. Those three fm files are NOT relocated: they
+   files under it, from a commit) uses. Those three fm files are NOT relocated: they
    Require fm's program model (lib/Prog/ManifestModel.v, lib/A/Prog/isalnum_c.v, lib/A/Spec/StrStr.v,
    lib/A/Bz/A/I_scasem.v); a Theorem Labs lane's 03:33Z ruling re-points their Requires to boxreg files carrying the same
    definitions. Here:
-   - verbatim from FMH_Base.v at 445e498a469: ecall_pre_k (:156), cstr (:169), cstr_ok (:175), ecall_preU_k (:162),
+   - verbatim from FMH_Base.v: ecall_pre_k (:156), cstr (:169), cstr_ok (:175), ecall_preU_k (:162),
      bytes_at (:183), with FMH_Base's local abbreviation rdW (:138); verbatim from FMH_Rt.v: rt_post_ro (:89),
      rt_post_roU (:97), astrncmp_realizes (:124).
      Why ecall_pre_k / cstr_ok are not aliases of boxreg's frozen lib/A/Rt/StrncmpDef.v fm_ecall_pre_k /
@@ -17,7 +17,7 @@
      STRNCMP_ENTRY (0x413f8), STK_RT_STR, rom_viewN, rom_viewO, strn_eq. StrncmpDef is Required, not Imported, and
      the aliases name it qualified, so no StrncmpDef name is shadowed here or in the files that import this one.
    - FMupoison is -pa's shared, image-free lib/A/Rt/FMupoison.v (relocated whole from a Theorem Labs lane by a Theorem Labs lane,
-     dc99a2ad20d), one text per module; it has no lib/B twin.
+     a commit), one text per module; it has no lib/B twin.
    - the five program-free helpers of FMspec_str.v FMstrncmp uses (nul_last, nul_last_cons, nul_last_tl,
      nth_error_map_nth, u8), verbatim with their proofs.
    No image numeral other than StrncmpDef's entry.

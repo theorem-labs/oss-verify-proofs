@@ -1,15 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43):
    the walk of check_reject_clean (#102 source fuzz_preset.c:538-555, body unchanged; B' 0x8208c, 21 instructions of
    the whole-program listing lib/B/Listing_prog.v c97cc46b3e13, no UBSan check branch) against the text
-   tcheck_reject_clean_specX (lib/A/PRH_FnCheck.v:537, blob 9ecd8eb167c6, the #102 kit tip f97c8b2f046b:
+   tcheck_reject_clean_specX (lib/A/PRH_FnCheck.v:537, blob 9ecd8eb167c6, the #102 kit tip:
    the ledger with `most own`, the five-conjunct fpre (raZ ceiling, frm_zero), the m-form post fpostm), proved VERBATIM at image B'
    (PI := prh_img_B, L := B_prog_listing, PA := PI_prog_B) and preset's CfParams (lib/A/CfParamsPreset.v), for ANY
-   allocator relation ARx with its laws (AR_laws_x, YCbqG.v blob c3b5d0111037). Lane BCrs of h-rw-pre-5; relocated
-   from the old-pin walk (B 0x8211c, donor e63efdd8558c) by lane CrcBp: relocation only (the instruction words
+   allocator relation ARx with its laws (AR_laws_x, YCbqG.v blob c3b5d0111037). Lane BCrs of a Theorem Labs lane; relocated
+   from the old-pin walk (B 0x8211c, donor) by lane CrcBp: relocation only (the instruction words
    are equal on both images, every pc-relative target the same symbol + offset).
-   Modelled on c-omx-alloc's lib/B/Prog/FuzzStrdupB.v (an intrinsic call, a program call, the branches, the return).
+   Modelled on a Theorem Labs lane's lib/B/Prog/FuzzStrdupB.v (an intrinsic call, a program call, the branches, the return).
    The code: the frame (16 bytes: ra, s0); `beqz a0` (rc == 0) to the abort tail; s0 = live; bcmp (doc, &empty, 56)
    through the wrapper (YGcallMxmn.v aj_bcmp_at_xm, the keep form); `bnez a0` to the abort tail; fuzz_alloc_live ()
    through its text (YCbqGcall.v aj_call_x); `bne a0, s0` to the abort tail; the epilogue and ret. Each abort branch
@@ -22,7 +24,7 @@
    entry memory by YC1fPx.v's paj_run_x_inv (YSRrMemnorm.srr_inv_laws_imp), across bcmp by aj_bcmp_at_xm's keep and
    across fuzz_alloc_live by its text's fpostm.
    Numerals: 16 (LENGTH: the frame, `addi sp, sp, -16`); 56 (LENGTH: sizeof (struct pj), `li a2, 56`); 0x10fc0
-   (DERIVED: `empty`'s offset from the listing atom A_OBJ 2, the PAddHi slot of lib/B/Listing_prog.v:645); 52 (DERIVED:
+   (DERIVED: `empty`'s offset from the listing atom A_OBJ 2, the PAddHi slot of lib/B/Listing_prog.v:646); 52 (DERIVED:
    4 * 13, the slot after the jal to fuzz_alloc_live); 8 (LENGTH: a granule); 2 ^ 31, 2 ^ 32, 2 ^ 40, 2 ^ 44, 2 ^ 46,
    2 ^ 47, 2 ^ 63, 2 ^ 64 (DERIVED: int range, slot range, shadow and stack bounds, machine word); 4096 (LENGTH:
    ESTACK / zero page); 64 (LENGTH: GrantRo's hull margin); 8208 / 0 (DERIVED: STK_check_reject_clean /
@@ -74,7 +76,7 @@ Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {RL : Pr
 #[local] Notation RHI := (@pa_relro_hi _ B_prog_listing PA).
 #[local] Notation PST := (prh_pst (PI := prh_img_B)).
 (* image B's own bounds, the generated per-image CfImg fields (lib/AU/CfImgB.v 82495e01f675, cf_img_lo / cf_img_top;
-   h-mani-a8's rule 18:56Z for the image-shadow premise: never YImgTop's IMG_LO / IMG_TOP) *)
+   a Theorem Labs lane's rule 18:56Z for the image-shadow premise: never YImgTop's IMG_LO / IMG_TOP) *)
 #[local] Notation CLO := (@cf_img_lo CfImgB.CfImg_B).
 #[local] Notation CTOP := (@cf_img_top CfImgB.CfImg_B).
 (* the symbolic state at check_reject_clean's entry: its frame of 16 bytes below the entry sp (atom 2), sp in the
@@ -263,8 +265,8 @@ end.
    owned-static and not errno (its guard, lib/A/PRH_Base.v arodata_okP); this is that guard, for those 56 bytes only,
    as an image fact of B'. It replaces the stand-in pal_rom_ok (`forall a, in_rom SEGS a -> ~ owned /\ ~ errno`), which
    is FALSE at the instance: the owned-static redzones of .rodata globals lie in B's read-only segments
-   (CrcBRomRefute.v cr_pal_rom_ok_false_B at B', the same proposition as g-ph-relay's #102 refutation
-   pal_rom_ok_false_B102, cold/g-ph-relay-p102-N9-ROMVIEW-102Bp 0d0f7930f0a3 lib/ZZRomviewProbe102Bp.v:46-49; their
+   (CrcBRomRefute.v cr_pal_rom_ok_false_B at B', the same proposition as a Theorem Labs lane's #102 refutation
+   pal_rom_ok_false_B102, lib/ZZRomviewProbe102Bp.v:46-49; their
    agreement is CrcBRomRefute.v cr_pal_rom_ok_txt_B102). Instance witness: CrcBRomRefute.v cr_empty_ro_B (vm_compute
    at YD2l.TfibB, blob 95803a8b9493). *)
 Definition cr_empty_ro (B : asyms) : Prop :=
@@ -281,22 +283,22 @@ Hypothesis LAWS : AR_laws_x SEGS B ARx HL.
 #[local] Notation AJ := (ajournal_x (SK := SK) SEGS B PST ARx).
 #[local] Notation LEDGER := (prh_ledger (cp := CP) (PI := prh_img_B) (PA := PA) B).
 (* the image's shadow bytes are present in every state, over image B's OWN bounds, the CfImg fields of image B's
-   generated record (CLO / CTOP = @cf_img_lo / @cf_img_top CfImgB.CfImg_B): h-mani-a8's img_shadow_vis_cf text
-   (YGcfAmx2.v:47-49) at ci := CfImg_B with ARcf -> ARx (a8's rule 18:56Z; its B' instance
-   tfib_img_shadow_vis_cf_B, lib/AU/AImgShadowVisCfB.v on cold/h-mani-a8-alloc102, pending) *)
+   generated record (CLO / CTOP = @cf_img_lo / @cf_img_top CfImgB.CfImg_B): a Theorem Labs lane's img_shadow_vis_cf text
+   (YGcfAmx2.v:48-50) at ci := CfImg_B with ARcf -> ARx (a8's rule 18:56Z; its B' instance
+   tfib_img_shadow_vis_cf_B, lib/AU/AImgShadowVisCfB.v on a working branch, pending) *)
 Definition cr_img_shadow_vis_B : Prop :=
   forall ly S Hp (W : world SEGS) mem md a, ARx ly S Hp W mem md -> CLO <= a < CTOP ->
   aview SEGS (w_H W) mem (shadow_addr a) <> None.
-(* callee texts: fuzz_alloc_live's (a Theorem Labs lane, lib/A/PRH_FnAlloc.v:110, blob 740f4d11d144 at kit f97c8b2f046b: the
+(* callee texts: fuzz_alloc_live's (a Theorem Labs lane, lib/A/PRH_FnAlloc.v:110, blob 740f4d11d144 at kit: the
    ledger with `most own`, the m-form post fpostm; owner slice S2, the accessors) and the bcmp wrapper's in the keep form
-   (YGcallMxmn.v:265 abcmp_realizes_xm, blob b47cf7942c3d: YGcallMx.v abcmp_realizes_x plus the memnorm keep; owner
+   (YGcallMxmn.v:266 abcmp_realizes_xm, blob b47cf7942c3d: YGcallMx.v abcmp_realizes_x plus the memnorm keep; owner
    a Theorem Labs lane's bcmp row, po_bcmp_cf pays it) *)
 Hypothesis FLIVE : tfuzz_alloc_live_specX (cp := CP) (PI := prh_img_B) (PA := PA) B ARx SK.
 Hypothesis BCMP : YGcallMxmn.abcmp_realizes_xm SEGS B ARx (SIGMA AS___wrap_bcmp).
 (* IMAGE FACT (owner the image instance; RESTATED from the false pal_rom_ok, see cr_empty_ro): `empty`'s 56 bytes are
    not owned-static and not errno, so fpre's arodata_okP gives their image bytes. Witness at B': cr_empty_ro_B. *)
 Hypothesis EMPTY_RO : cr_empty_ro B.
-(* the image's shadow bytes at B's bounds (owner h-mani-a8: img_shadow_vis_cf at ARcf, a unit-supplied fact) *)
+(* the image's shadow bytes at B's bounds (owner a Theorem Labs lane: img_shadow_vis_cf at ARcf, a unit-supplied fact) *)
 Hypothesis IMGV : cr_img_shadow_vis_B.
 (* IMAGE FACT (the kit's header: `empty` lies in one of B's registered zero-shadow ranges; owner the image instance):
    a granule-aligned range of as_zero_shadow B covers its 56 bytes. Witness at B': CrcBRomRefute.v cr_empty_zs_B. *)
@@ -425,7 +427,7 @@ assert (Usp : bv_unsigned (ew E 2) = spZ regs) by (rewrite E2; reflexivity).
 assert (HAE : env_agree 32 (Ereg regs []) E) by (subst E; split; [intros n Hn; apply Eimg_low; unfold A_TEXT; lia | reflexivity]).
 clear HE EL.
 pose (RUN := paj_run_x (SK := SK) (PL := PL) (PI := PA) B PST ARx LAWS).
-(* the same runner carrying the memnorm keep from the entry memory (h-hpreset-7's carrier, YSRrMemnorm.v:40) *)
+(* the same runner carrying the memnorm keep from the entry memory (a Theorem Labs lane's carrier, YSRrMemnorm.v:40) *)
 pose (RUNM := paj_run_x_inv (SK := SK) (PL := PL) (PI := PA) B PST ARx LAWS
   (fun m => YAkMemnorm.memnorm SEGS mem -> YAkMemnorm.memnorm SEGS m)
   (YSRrMemnorm.srr_inv_laws_imp SEGS (YAkMemnorm.memnorm SEGS) mem (YSRrMemnorm.srr_inv_laws_memnorm_k SEGS))).

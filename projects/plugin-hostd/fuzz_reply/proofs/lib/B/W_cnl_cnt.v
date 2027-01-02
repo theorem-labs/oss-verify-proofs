@@ -1,7 +1,7 @@
-(* Image B's twin of lib/A/W_cnl_cnt.v (a working branch 6d7aa300374; the same file on
-   a working branch 1f58d4146b4), over lib/B's kit: the text below is A's with the lib/A imports read from
+(* Image B's twin of lib/A/W_cnl_cnt.v (a working branch; the same file on
+   a working branch), over lib/B's kit: the text below is A's with the lib/A imports read from
    lib/B (W_rep, W_contract, W_journal_x, W_contract_x, ReplyCnt, ReplyTrPeakW are mkbkit twins with the same names).
-   The room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record) for check_no_loss's _x walk (lib/B/W_check_no_loss.v): the count and
+   The room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record) for check_no_loss's _x walk (lib/B/W_check_no_loss.v): the count and
    budget bookkeeping its loop carries.  Pure lemmas over the plain model, no walk.
    - cnl_spec_x's count premise is cnt_ok_pk RP (cnl_pk E H) (W_contract_x.v cnl_pk): the live counts plus the peak
      of the request trace cnl_tr E H (HarnessTr.check_no_loss_tr over the held list's shape and the expected records)
@@ -21,7 +21,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK11 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require Import HarnessRep ListRep CheckRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require RelayModel RelayRunT ListTr HarnessTr RelayRunF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_rep W_contract W_journal_x W_contract_x.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyCnt ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.ReplyCnt A.ReplyTrPeakW.
 Import ListNotations.
 Local Unset Lia Cache. Local Unset Nia Cache.
 Open Scope Z_scope.

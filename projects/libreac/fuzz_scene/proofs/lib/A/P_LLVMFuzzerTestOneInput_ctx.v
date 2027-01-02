@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the walk context of proofs/cgif/cgif_file_fuzzer/lib/A/ACf5.v (c8557374ad2e) for
+(* Modified by Theorem Labs, 2026-10: the walk context of proofs/cgif/cgif_file_fuzzer/lib/A/ACf5.v (theorem-labs/oss-verify-proofs@6b32741d849a) for
    libreac/fuzz_scene's walk of LLVMFuzzerTestOneInput, module paths changed. STATEMENTS ONLY (rule 24): no function is
    proved here, and the donor's two short lemmas are stated as Props for the walk to prove. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 
 (*   This file names no image value. Every address, offset and frame class is a Section Variable, so the walk of the
    asan build (lib/A/P_LLVMFuzzerTestOneInput.v, which holds the measured numbers) and the asan-ubsan twin (lib/AU)
@@ -87,7 +88,7 @@ Arguments rt_F {segs} fcid cx. Arguments rt_FL {segs} fcid cx. Arguments rt_ch {
 
 (* =================================================================================================================
    SCENE'S OWN ENTRY CONTRACT.  This is cgif_file_fuzzer A/ACfn.v:33-72 (tfib_lib_pre_x / tfib_lib_post_x /
-   tfib_lib_contract_x) with the changes a Theorem Labs lane's review required (ENTRY-REVIEW.md, RC1-RC3, 2026-10-28), and with
+   tfib_lib_contract_x) with the changes a Theorem Labs lane's review required (a working note, not in this delivery, RC1-RC3, 2026-10-28), and with
    every image value a parameter, so lib/A and lib/AU instantiate the same text.  Differences from the donor, line
    by line, for a Theorem Labs lane (its G_Top.v:374 W_LLVMFuzzerTestOneInput concludes this in place of ACfn's
    tfib_lib_contract_x):
@@ -95,7 +96,7 @@ Arguments rt_F {segs} fcid cx. Arguments rt_FL {segs} fcid cx. Arguments rt_ch {
          `scene_sink_none segs SINK_OWNED (rd W mem) md`.  cgif's record tfib_K (A/AE2k.v:9-52) names
          '/tmp/out.gif' at 0x20e00 and ak_threaded 0x5f9221; fuzz_scene.asan holds "fuzz/fuzz_scene." at 0x20e00
          and ends at 0x5f9000, so with tfib_K the pre is FALSE in every state of the image and the contract is
-         vacuous (ENTRY-REVIEW.md item 7a).  Scene's harness opens no file, so the sink is the CLOSED one of the
+         vacuous (a working note, not in this delivery, item 7a).  Scene's harness opens no file, so the sink is the CLOSED one of the
          unit's own released plain proof, lib/Reusable/YI14.v:112-114 (closed_stdio_env + ofl_head = 0 +
          fd_names_path = false), with its cells as the parameter SINK_OWNED: a list of (address, width) that the
          clause asks to read 0.  For fuzz_scene.asan that list is __libc + 1 (0x5f6a29, 1), ofl_lock (0x5f6e88, 4)
@@ -130,8 +131,8 @@ Context {SK : YI16.sink_head} {LS : lib_shape}.
    `sink_path` is cgif's literal "/tmp/out.gif" (YI16.v:12-13), which scene's released trunk carries unchanged: it
    is inert for scene, which never opens it (the string does not occur in the image), so the clause is true and
    is kept identical to the released plain form lib/Reusable/YI14.v:112-114 (a Theorem Labs lane 23:43Z).  No conjunct names a
-   sink string address (path, mode, rwa, trailer): those are the fields knock's deletion removes
-   (at 04aa7c1431f). *)
+   sink string address (path, mode, rwa, trailer): those are the fields knock's deletion removes.
+   *)
 Definition scene_sink_none (segs : list Segment) (SINK_OWNED : list (Z * Z))
 (m : word -> option byte) (md : Model) : Prop :=
 Forall (fun r => val_mem segs m (fst r) (Z.to_nat (snd r)) 0) SINK_OWNED /\

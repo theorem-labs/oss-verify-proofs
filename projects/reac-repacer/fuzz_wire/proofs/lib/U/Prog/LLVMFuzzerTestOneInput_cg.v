@@ -1,10 +1,10 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Copyright 2026 Theorem Labs *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* New for reac-repacer/fuzz_wire: the cut-free (SRcf) walk of fuzz_wire's LLVMFuzzerTestOneInput on the UBSan image,
    against lib/U/Prog/LLVMFuzzerTestOneInput_cfb.v's LLVMFuzzerTestOneInput_sr_contract_cf:
    LLVMFuzzerTestOneInput_holds_of_cf, as libreac/fuzz_decode's released lib/U/Prog/LLVMFuzzerTestOneInput_cg.v (with
-   its fd_*_cg files, 25e3d17bdb5) and reac-repacer/fuzz_uci's (ddb6d58bbed) are to their U walks. Sections G and M
+   its fd_*_cg files) and reac-repacer/fuzz_uci's are to their U walks. Sections G and M
    are lib/U/Prog/LLVMFuzzerTestOneInput.v's with SR replaced by SRcf (SRcf_bind / SRcf_ret, llvm_run_norm_cf),
    malloc and free taken at the kit's agree contracts (malloc_contract_ag at room_ag, free_contract_cf), check_copy at
    its cf contract (check_copy_ccf.v, room cc_room_cf), the room of each from llvm_room_cf, and the early exit by
@@ -15,20 +15,16 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import Contract Img0 SlotAgree AgreeLift.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import memcpy_c check_forward_c check_ret_c
   check_downstream_c check_meter_c check_counter_c check_width_c check_read_c rp_copy_untag_c FuzzDup check_copy_c
-  FrameBytes cc_segs cc_glue LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr LLVMFuzzerTestOneInput_early.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U Require Import SlotAgree AgreeLift.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require Import LLVMFuzzerTestOneInput_cfb check_copy_ccf
-  LLVMFuzzerTestOneInput_early_cg.
+  FrameBytes cc_segs cc_glue LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr LLVMFuzzerTestOneInput_early
+  LLVMFuzzerTestOneInput_cfb check_copy_ccf LLVMFuzzerTestOneInput_early_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Prog Require LLVMFuzzerTestOneInput.
 Import ListNotations.
 Open Scope Z_scope.

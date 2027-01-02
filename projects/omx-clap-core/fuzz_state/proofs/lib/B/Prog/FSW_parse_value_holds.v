@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the IMAGE B (fs.asan-ubsan, UBSan trap mode) walk of parse_value against
-   lib/B/FSH_Fn_reader.v parse_value_spec (CTX-free; the text of a working branch 035561e0fd4 = a working branch
-   311139dc663: skip_ws_spec's post keeps [sp, ot) but [q, q + 8), parse_value_spec's k = 0 arm
+   lib/B/FSH_Fn_reader.v parse_value_spec (CTX-free; the text of a working branch = a working branch:
+   skip_ws_spec's post keeps [sp, ot) but [q, q + 8), parse_value_spec's k = 0 arm
    `q = spZ regs + 8 /\ raZ regs <= q`; both rulings a Theorem Labs lane and after the k = 0 gap report): the
    COMPOSITION, parse_value_holds : parse_value_spec tfibsegs B k (stages: FSW_parse_value.v; decode table:
    FSW_parse_value_tbl.v).
@@ -16,14 +16,17 @@
        working heads
      proof-index: 0x82fcc: 0 named, 0 by address, 0 related, 0 released lemma(s), 0 by file name, an earlier delivery 0 named and
        0 name(s) holding it, 0 UNRELEASED working-branch file(s) in the lemma index, 105 UNRELEASED hit(s) on live working heads
-   Port source (Lookup result): ported from a working branch 75e39a1f41d:proofs/omx-clap-core/fuzz_state/lib/
+   Port source (Lookup result): ported from a working branch:proofs/omx-clap-core/fuzz_state/lib/
    B/Prog/{parse_value_disp,PvStr,PvItems,PvJoin,PvStep,PvHolds,ParseUnit}.v (COMPLETE old-form image-B walk of
    parse_value: entry/fake frame/skip_ws call pv_pro + pv_disp, parse_string arm pv_str_ok, parse_items arm pv_items_ok,
    epilogue pv_join + pvs_none, composition parse_value_step / parse_value_holds_b; all Qed, no admit), restated against
    parse_value_spec's frame lemma by lemma, NOT Required, NOT bridged; new-frame shape from image A's walk
-   a working branch (ebb53c68f7d .. 00c6d1886e6: lib/A/FSH_parse_value.v pv_grant / pv_resume_sm /
+   a working branch (..: lib/A/FSH_parse_value.v pv_grant / pv_resume_sm /
    pv_seg0 / pv_sm / pv_epi / pv_strcall, lib/A/FSW_parse_value_calls.v pvc_objcall), copied and re-measured for B. *)
-(* the IMAGE B (fs.asan-ubsan, UBSan trap mode) walk of parse_value against lib/B/FSH_Fn_reader.v parse_value_spec (CTX-free; the text of a working branch 035561e0fd4 = a working branch 311139dc663: skip_ws_spec's post keeps [sp, ot) but [q, q + 8), parse_value_spec's k = 0 arm `q = spZ regs + 8 /\ raZ regs <= q`; both rulings a Theorem Labs lane, 09:09Z and after the k = 0 gap report): the COMPOSITION, parse_value_holds : parse_value_spec tfibsegs B k (stages: FSW_parse_value.v; decode table: FSW_parse_value_tbl.v).   What is ported from the old B walk is its CONTENT on B's code: pv_pro's prologue / class-0 grant / frame setup
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the lemmas that do not need them, lia gets no equations of quotients and
+   remainders; slow calls of lia get only the facts that they need; one command that only wrote text is taken out. *)
+(* the IMAGE B (fs.asan-ubsan, UBSan trap mode) walk of parse_value against lib/B/FSH_Fn_reader.v parse_value_spec (CTX-free; the text of a working branch = a working branch: skip_ws_spec's post keeps [sp, ot) but [q, q + 8), parse_value_spec's k = 0 arm `q = spZ regs + 8 /\ raZ regs <= q`; both rulings a Theorem Labs lane, 09:09Z and after the k = 0 gap report): the COMPOSITION, parse_value_holds : parse_value_spec tfibsegs B k (stages: FSW_parse_value.v; decode table: FSW_parse_value_tbl.v).   What is ported from the old B walk is its CONTENT on B's code: pv_pro's prologue / class-0 grant / frame setup
    (here pv_seg0, pv_sm, pv_seg1), the skip_ws call (pv_wscall), pv_disp's dispatch (q's alignment and shadow checks,
    in->p < in->end, in->p <> 0, the byte's shadow check, the byte tests; here FSW_parse_value.pv_disp), pv_str_ok (v's
    UBSan checks, v->type := 4, parse_string, v->str; here pv_disp + pv_strcall + pv_str1), pv_items_ok (a2 := 1,
@@ -126,6 +129,8 @@ Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 
 (* ================= the text and the trace of the two arms (pure) ================= *)
 Section F.
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma pv_spr_plain : forall bs run, plain_bytes bs -> concat (WriterSpec.spieces_run run bs) = run ++ bs.
 Proof.
 induction bs as [|c bs IH]; intros run Hp.
@@ -248,6 +253,8 @@ split.
 Qed.
 End F.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* ================= memory transport: pointwise agreement of the restricted memory ================= *)
 Definition pv_eqon (M M' : word -> option byte) (lo hi : Z) : Prop :=
   forall a, lo <= a < hi -> M' (Z_to_bv 64 a) = M (Z_to_bv 64 a).
@@ -390,7 +397,7 @@ Ltac pv_wr0_tac :=
   exfalso; exact (pv_wrange_nil _ _ Ha).
 
 (* ================= the three program calls through their callee hypotheses =================
-   Ported from image A's walk (a working branch c778809c93e: lib/A/FSH_parse_value.v pv_strcall,
+   Ported from image A's walk (a working branch: lib/A/FSH_parse_value.v pv_strcall,
    lib/A/FSW_parse_value_calls.v pvc_objcall), with any journal start (W0 mem0 md0) and B's return addresses; skip_ws is
    B's own call (A inlines the loop). The callee's fpreU at its entry is FSW_ret.fsw_fpreU_atFP from the caller's
    journal; the callee's window [sp1 - STK_callee, ot) lies inside the caller's [ot - STK, ot), so the journals
@@ -795,7 +802,7 @@ destruct (G 7 ltac:(lia)) as (z7 & E7 & P7). rewrite E7.
 eexists. split; [reflexivity | lia].
 Qed.
 (* the live blocks' request sum (blocks_bytes) is rd_sum of ablocks (copied from the accepted B grow walk,
-   a working branch 8c301ffdfdb lib/B/Prog/FSW_grow_holds.v grow_bb) *)
+   a working branch lib/B/Prog/FSW_grow_holds.v grow_bb) *)
 Lemma pv_bb : forall B ly S, blocks_bytes S = rd_sum (ablocks B ly S).
 Proof.
 intros B ly S. unfold blocks_bytes, rd_sum, ablocks, blocks.
@@ -893,7 +900,9 @@ split.
     * exact (achain_ly_top ly lyc rdc sq q chq' Etop (achain_lower ly rdc sp sq q chq' Hc' Hsq2)).
     * rewrite Etop. exact (pv_forall_bad_x (ly_top ly) q chq chq' (pv_achain_fps ly rd0 sp q chq Hchq Hsp) Hfa HF).
 Qed.
-(* one byte read off a memory as a val_mem of width 1 (image A's walk, a working branch 00c6d1886e6
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
+(* one byte read off a memory as a val_mem of width 1 (image A's walk, a working branch
    lib/A/FSH_parse_value.v pv_val1) *)
 Lemma pv_val1 : forall (m : word -> option byte) a (b : byte), mbyte tfibsegs m a = Some b ->
   val_mem tfibsegs m a 1 (bv_unsigned b).
@@ -903,6 +912,8 @@ pose proof (bv_unsigned_in_range 8 b) as Hr. change (bv_modulus 8) with 256 in H
 unfold YO0f.le_byte. cbn -[Z.modulo Z.shiftr Z.pow]. rewrite ?Z.shiftr_0_r, ?Z.mod_small by lia.
 symmetry. apply bv_eq. rewrite Z_to_bv_unsigned. apply bv_wrap_small. exact Hr.
 Qed.
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* the text byte at x, read off pj_in_ok's `bytes_at text tb` *)
 Lemma pv_byte_tb : forall (m : word -> option byte) q text len p0 d (tb : list byte) x b,
   PjIn.pj_in_ok tfibsegs m q text len p0 d tb -> text <= x -> nth_error tb (Z.to_nat (x - text)) = Some b ->
@@ -952,6 +963,8 @@ Let HPST_ERRNO : forall a, inFP FS_PSTAT_FP a -> ~ (as_errno B <= a < as_errno B
 Let HPST_OWN : forall a, inFP FS_PSTAT_FP a -> ~ Exists (in_zr a) (as_owned_static B) :=
   fs_pstat_not_owned tfibsegs B _ _ _ _ _ _ _ IMG.
 
+(* these equations again: the next lemma needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 (* ---- stage A: the entry -> the grant -> segment 1 -> the skip_ws entry, with the data the callees read carried to
    the call: the prologue's run writes [sp0 - 160, sp0) only, the grant keeps what acall_kept keeps, segment 1 writes
    F, F's shadow, the save area and the slot ---- *)
@@ -1066,7 +1079,7 @@ assert (GF : forall cid pos' a, In (cid, pos') (frames S) ->
   destruct (frames_bounds tfibsegs B LAWS ly S W (unpoison U mem) md cid pos' HAR0 Hf) as (Fb1 & Fb2 & Fapp).
   apply (pv_M_of_aviewU B ly S U W (ms_mem ms1) _ ly S2 U W mem2 md2 a HARU1 HARU2); [lia | | |].
   - exact (frm_img tfibsegs B LAWS ly S W (unpoison U mem) md cid pos' a HAR0 Hf Ha).
-  - unfold in_app, kLowShadowBeg, ASAN_CEIL, kHighMemBeg in Fapp. unfold SHADOW_OFF. lia.
+  - unfold in_app, kLowShadowBeg, ASAN_CEIL, kHighMemBeg in Fapp. unfold SHADOW_OFF. clear - Ha Fapp; lia.
   - apply (K4 cid pos' a Hf); [left; unfold in_zr, frame_rng; cbn [fst snd]; lia | tauto]. }
 (* F is apart from the blocks and from the frames of frames S *)
 assert (FB : forall b m, In (b, m) (ablocks B ly S) ->
@@ -1092,16 +1105,18 @@ apply (K S2 pos msh _ Hmsh HJ3 HARU3 Hfrs Hnin Eab Hnev Hbb S1 S10 S2r); try ass
   intros a Ha. apply AG; [lia | lia | |].
   + pose proof (FB _ _ HinT) as D. rewrite RqT in D.
     pose proof (fsw_ablock_off_shadow B ly S W (unpoison U mem) md _ _ HAR0 HinT a ltac:(rewrite RqT; unfold HEAD in *; lia)) as NS.
-    unfold pv_wr1. unfold HEAD in *. unfold SHADOW_OFF in *. lia.
+    unfold pv_wr1. unfold HEAD in *. unfold SHADOW_OFF in *. clear - Hceil FSk C1 Tb2 RqT HF4096 HFc Ha D NS; lia.
   + apply (GB (text - HEAD) (tcap + HEAD) a HinT). rewrite RqT. unfold HEAD in *. lia.
 - (* v *)
   intros a Ha.
   assert (NS : ~ (SHADOW_OFF <= a < SHADOW_OFF + 2 ^ 44))
     by exact (fsw_pobj_off_shadow B ly S W (unpoison U mem) md mem v HAR0 HPO a Ha).
   destruct HPO as [[((cid & pos' & Hf & _ & _ & H1 & H2) & _)|((b & m & Hb & H1 & H2) & _)] _].
-  + apply AG; [lia | lia | pose proof (FF cid pos' Hf); unfold pv_wr1; unfold SHADOW_OFF in *; lia |].
+  + apply AG; [(clear - C1 Hv1 Hv2 Ha; lia) | (clear - Hceil FSk Hv2 Ha; lia) | pose proof (FF cid pos' Hf); unfold
+  pv_wr1; unfold SHADOW_OFF in *; (clear - H1 H2 Hceil FSk C1 Hv2 HF4096 HFc Ha NS H; lia) |].
     apply (GF cid pos' a Hf). lia.
-  + apply AG; [lia | lia | pose proof (FB b m Hb); unfold pv_wr1; unfold HEAD, SHADOW_OFF in *; lia |].
+  + apply AG; [(clear - C1 Hv1 Hv2 Ha; lia) | (clear - Hceil FSk Hv2 Ha; lia) | pose proof (FB b m Hb); unfold pv_wr1;
+  unfold HEAD, SHADOW_OFF in *; (clear - H1 H2 Hceil FSk C1 Hv2 HF4096 HFc Ha NS H; lia) |].
     apply (GB b m a Hb). unfold HEAD in *. lia.
 - (* the statics: image bytes, not written by the two runs; the grant keeps them (IMG: not runtime-owned, not errno) *)
   assert (KI1 : forall a, in_img tfibsegs a -> mrestrict (w_H W) (ms_mem ms1) (Z_to_bv 64 a) = mrestrict (w_H W) mem (Z_to_bv 64 a)).
@@ -1131,6 +1146,8 @@ apply (K S2 pos msh _ Hmsh HJ3 HARU3 Hfrs Hnin Eab Hnev Hbb S1 S10 S2r); try ass
   rewrite (aview_eq_of tfibsegs _ _ _ a KI1). exact (HRO a Ha Ho He).
 Qed.
 
+(* from here on: lia without the equations of quotients and remainders *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 (* ---- where v lies at any point of the walk: in a live block that stays live (its head is off the footprint, which
    holds v's 56 bytes and the statics only) or in a frame of the entry frames; its shadow is addressable ---- *)
 Lemma pv_frames_free : forall S6 pos (l : list (Z * Z)), frames S6 = (0, pos) :: l ->
@@ -1614,9 +1631,13 @@ unfold YG0d.cfg_at, w64.
 refine (pv_disp (fx := fx) (rc := rc) B (STK_parse_value (2 - k) + (ot - spZ regs)) ot ([(v, v + 56)] ++ FS_PSTAT_FP) ly S W
   (unpoison U mem) md
   [(0, pos)] ly2 S3 U W2 (mkst regs2 (Z_to_bv 64 0x830d4) mem2 (seg_rom tfibsegs)) md2 0 v q p' (text + len) 34 _
-  eq_refl R19 R20 R23 Hv1 ltac:(lia) Hv8 Hvsh ltac:(lia) Bq8 ltac:(lia) ltac:(rewrite EL4; lia) ltac:(rewrite EH4; lia)
-  ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia)
-  ltac:(unfold HEAD in *; lia) Hcsh (or_introl eq_refl) Vq0 Vq8 Vc RAc RAv HVW2
+  eq_refl R19 R20 R23 Hv1 ltac:((clear - Hv2; lia)) Hv8 Hvsh ltac:((clear - C1 Hceil FSk Hw1 Hw2 Hw4 H47b Htop2; lia))
+  Bq8 ltac:((clear - Hceil FSk Hw1; lia)) ltac:(rewrite EL4; (clear - FSk Hw1 Hslo2; lia))
+  ltac:(rewrite EH4; (clear - Hw2 Hw4 Htop2; lia))
+  ltac:(unfold HEAD in *; (clear - Tb1 Hp'1; lia)) ltac:(unfold HEAD in *; (clear - Hplt; lia))
+  ltac:(unfold HEAD in *; (clear - C1 Htc Tb2 RqT; lia)) ltac:(unfold HEAD in *;
+  (clear - Hceil FSk Hw1 Htc Tb2 RqT; lia))
+  ltac:(unfold HEAD in *; (clear - Hvtx Htc Hplt Hp'1; lia)) Hcsh (or_introl eq_refl) Vq0 Vq8 Vc RAc RAv HVW2
   (fun a0 Ha0 => pv_v_awr _ _ ly S U W mem md _ ly2 S3 W2 _ md2 _ v _ _ a0 HJ4 HARU0 HPO Ha0) HJ4 HARU4 _ _).
 2: { intros E. discriminate E. }
 intros _ ms' mdx' Hms' C10r C1r CK Vty HJd HARUd KEEPd Wvd.
@@ -1690,7 +1711,7 @@ assert (HTXC : rd_text tfibsegs B ly2 S3 W2 memC text len tcap).
 { pose proof QTX2 as (T1 & (T2 & T3 & T4 & T5) & T6). split; [exact T1|]. split; [|exact T6].
   split; [exact T2|]. split; [exact T3|]. split; [exact T4|].
   apply (pv_val_mb (mrestrict (w_H W2) mem2)); [|exact T5]. intros i Hi. cbn in Hi. apply pv_mb_of_mr.
-  apply KC; unfold HEAD in *; lia. }
+  apply KC; unfold HEAD in *; (clear - C1 Tb2 RqT Hplt Hp'1 T1 T6 Hi Hvtx; lia). }
 assert (HGC : fs_glob tfibsegs W2 memC live peak cnt fail).
 { apply (pv_glob_eqon W2 W2 mem2 memC); [|exact QG2]. intros a0 Ha0. pose proof (pv_pstat_img a0 Ha0) as Hi.
   pose proof (fs_segs_img a0 Hi) as Hlo. apply KC; [unfold FS_IMG_END in Hlo; lia|].
@@ -1705,10 +1726,12 @@ destruct (HCHq (sp1 - FRAME_parse_string) ltac:(unfold FRAME_parse_string; lia) 
 rewrite Hms'.
 refine (pv_strcall B parse_string_holds (STK_parse_value (2 - k) + (ot - spZ regs)) ot ([(v, v + 56)] ++ FS_PSTAT_FP)
   ly S U W mem md ly2 S3 W2 regsC memC mdx' pos q sp1 text len p' (Z.of_nat k) tb tcap Qn live peak cnt fail _
-  Csp C10r C1r C3' C4' Hsp16 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(rewrite Es0C; exact HCH0)
+  Csp C10r C1r C3' C4' Hsp16 ltac:((clear - SR2 Fsp1; lia)) ltac:((clear - Hw1 Hw2 Fsp1; lia))
+  ltac:((clear - Hw1 Fsp1; lia)) ltac:(rewrite Es0C; exact HCH0)
   (ex_intro _ chq5 HCHq5)
-  HROC FH4 QINC HWINC HTXC Hplt Hquote HPR HGC Hquiet ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia)
-  ltac:(unfold HEAD in *; lia) ltac:(rewrite Ebb; unfold HEAD in *; lia) HJd HARUd
+  HROC FH4 QINC HWINC HTXC Hplt Hquote HPR HGC Hquiet ltac:(unfold HEAD in *; (clear - Hsz1; lia))
+  ltac:(unfold HEAD in *; (clear - Hlive; lia))
+  ltac:(unfold HEAD in *; (clear - Hnev Hnev4; lia)) ltac:(rewrite Ebb; unfold HEAD in *; (clear - Hbb; lia)) HJd HARUd
   (fun a0 Ha0 => match Ha0 with ex_intro _ r (conj Hr Har) => ex_intro _ r (conj (in_or_app _ _ _ (or_intror Hr)) Har) end)
   _).
 intros ly3 S6 W3 regs3 mem3 md3 a HJ5 HARU5 HJc5 OK5 PO5 HP5 Q10 Q4096 Qab QRB Qcb QIN3 QWK3 QTX3 QGL3.
@@ -1747,7 +1770,7 @@ assert (R23' : YK11.getr regs3 23%bv = Z_to_bv 64 SHADOW_OFF)
 unfold YG0d.cfg_at, w64.
 refine (pv_str1 (fx := fx) (rc := rc) B (STK_parse_value (2 - k) + (ot - spZ regs)) ot ([(v, v + 56)] ++ FS_PSTAT_FP)
   ly S W (unpoison U mem) md [(0, pos)] ly3 S6 (U ++ [(a - HEAD, HEAD)]) W3 regs3 mem3 md3 EV_fuzz_malloc v a _
-  R19' R23' Q10 Hv1 ltac:(lia) Hv8 ltac:(unfold HEAD in *; lia) Hvsh
+  R19' R23' Q10 Hv1 ltac:((clear - C1 Hv2; lia)) Hv8 ltac:(unfold HEAD in *; (clear - C1 Q4096 Ra2; lia)) Hvsh
   (pv_ra_v _ _ ly S U W mem md _ ly3 S6 _ W3 mem3 md3 _ v HJ5 HARU0 HARU5 FH FH5 HPO) HVW3
   (fun a0 Ha0 => pv_v_awr _ _ ly S U W mem md _ ly3 S6 W3 _ md3 _ v _ _ a0 HJ5 HARU0 HPO Ha0) HJ5 HARU5 _).
 intros ms4 mdx4 Hms4 R21 PK Vstr HJ6 HARU6 KEEP6 Wv6.
@@ -1764,12 +1787,13 @@ assert (Hin06 : In (0, pos) (frames S6)) by (rewrite Hfrs6; left; reflexivity).
 assert (SV4 : pv_saved_ok (mrestrict (w_H W3) mem4) (spZ regs) regs).
 { apply (pv_saved_mb (mrestrict (w_H W3) mem3)).
   - intros a0 Ha0. apply pv_mb_of_mr. apply K6; lia.
-  - apply (pv_saved_mb (mrestrict (w_H W2) memC)); [|exact SVC]. intros a0 Ha0. exact (proj1 (QWK3 a0 ltac:(lia) ltac:(lia))). }
+  - apply (pv_saved_mb (mrestrict (w_H W2) memC)); [|exact SVC]. intros a0 Ha0.
+  exact (proj1 (QWK3 a0 ltac:((clear - Hw1 Hw2 Fsp1 Ha0; lia)) ltac:((clear - Hw1 Ha0; lia)))). }
 assert (FL4 : val_mem tfibsegs (mrestrict (w_H W3) mem4) (frame_addr ly3 0 pos + 56) 8 (flag_addr ly3 0 pos)).
 { rewrite EF6, EFL6. apply (pv_val_mb (mrestrict (w_H W2) mem2)); [|exact FL2].
   intros i Hi. cbn in Hi. apply pv_mb_of_mr.
   assert (Hx : ~ (v <= frame_addr ly 0 pos + 56 + i < v + 56)) by (intros Hx; exact (VF _ Hx ltac:(lia))).
-  rewrite (K6 (frame_addr ly 0 pos + 56 + i) ltac:(lia) ltac:(lia)).
+  rewrite (K6 (frame_addr ly 0 pos + 56 + i) ltac:((clear - C1 HF4096 HFc Hi; lia)) ltac:((clear - Hx; lia))).
   assert (HFi : frame_addr ly2 0 pos <= frame_addr ly 0 pos + 56 + i < frame_addr ly2 0 pos + fs_frame_bytes 0)
     by (rewrite EF4; change (fs_frame_bytes 0) with 64; lia).
   rewrite (proj2 (fsw_journal_kept_byte B _ _ _ ly2 S3 U W2 memC mdx' ly3 S6 _ W3 mem3 md3 _ _ HJc5 HARUd OK5 PO5
@@ -1781,7 +1805,8 @@ eapply SRr_mono.
     ([(v, v + 56)] ++ FS_PSTAT_FP) ly S U W mem md ly3 S6 (U ++ [(a - HEAD, HEAD)]) W3 regs regs4 mem4 mdx4 pos (spZ regs) 0
     EV_fuzz_malloc 0x8329c 21%bv []
     (pv_postQ ly S W regs mem q ot v text len p tb tcap u pr ws live peak cnt fail [(a, Qn + 1)])
-    (or_introl (conj eq_refl eq_refl)) Hin06 _ _ _ _ R21 _ _ eq_refl Hret ltac:(lia) Hal16 ltac:(lia) ltac:(lia) SV4 FL4 HJ6
+    (or_introl (conj eq_refl eq_refl)) Hin06 _ _ _ _ R21 _ _ eq_refl Hret ltac:((clear - C1 Hceil H47 FSk; lia)) Hal16
+    ltac:((clear - Hceil FSk; lia)) ltac:((clear; lia)) SV4 FL4 HJ6
     HARU6 _).
   - rewrite (PK 8%bv ltac:(pv_inK)), (fsw_pres _ _ 8%bv HP5 ltac:(pv_cs)), (CK 8%bv ltac:(pv_inK)). exact R8.
   - rewrite EF6, (PK 18%bv ltac:(pv_inK)), (fsw_pres _ _ 18%bv HP5 ltac:(pv_cs)), (CK 18%bv ltac:(pv_inK)). exact R18.
@@ -1805,7 +1830,7 @@ eapply SRr_mono.
     { intros x Hx. destruct (pv_v_place _ _ ly S U W mem md _ ly3 S6 W3 _ mdx4 _ v HJ6 HARU0 HPO)
         as [(b & m & Hb & Hb6 & H1 & H2)|(cid & pos' & Hf & Hc & EF & H8 & H1 & H2)].
       - exact (PEblk b m x Hb6 ltac:(unfold HEAD in H1; lia)).
-      - exact (PEfrm cid pos' x Hf ltac:(rewrite EF; lia)). }
+      - exact (PEfrm cid pos' x Hf ltac:(rewrite EF; (clear - Hx H1 H2; lia))). }
     assert (NBV : forall x, a - HEAD <= x < a + Qn + 1 -> ~ (v <= x < v + 56)).
     { intros x Hx Hv. destruct (pv_v_place _ _ ly S U W mem md _ ly3 S6 W3 _ mdx4 _ v HJ6 HARU0 HPO)
         as [(b & m & Hb & Hb6 & H1 & H2)|(cid & pos' & Hf & Hc & EF & H8 & H1 & H2)].
@@ -1820,17 +1845,19 @@ eapply SRr_mono.
         unfold zdisjoint in D. cbn [fst snd] in D. rewrite RqN, EF in D. clear - D H1 H2 Hx Hv. unfold HEAD in *. lia. }
     assert (VB4 : forall x, v <= x < v + 56 -> ~ (v <= x < v + 4) -> ~ (v + 16 <= x < v + 24) ->
       mrestrict (w_H W3) mem4 (Z_to_bv 64 x) = mrestrict (w_H W) mem (Z_to_bv 64 x)).
-    { intros x Hx H1 H2. rewrite (K6 x ltac:(lia) H2), (VJ5 x Hx), (KC x ltac:(lia) H1). exact (VK x Hx). }
+    { intros x Hx H1 H2. rewrite (K6 x ltac:((clear - C1 Hv1 Hv2 Hx; lia)) H2), (VJ5 x Hx),
+    (KC x ltac:((clear - C1 Hv1 Hv2 Hx; lia)) H1). exact (VK x Hx). }
     assert (VTY4 : val_mem tfibsegs (mrestrict (w_H W3) mem4) v 4 4).
     { apply (pv_val_mb (mrestrict (w_H W2) memC)); [|exact Vty]. intros i Hi. cbn in Hi. apply pv_mb_of_mr.
-      rewrite (K6 (v + i) ltac:(lia) ltac:(lia)). exact (VJ5 (v + i) ltac:(lia)). }
+      rewrite (K6 (v + i) ltac:((clear - C1 Hv1 Hv2 Hi; lia)) ltac:((clear - Hi; lia))). exact (VJ5 (v + i) ltac:(lia)).
+      }
     pose proof HZ as ((HZ8 & (HZ0 & HZ1 & HZS)) & HZB).
     assert (ZU : forall off, off = 8 \/ off = 24 \/ off = 32 \/ off = 40 \/ off = 48 ->
       PjStruct.pj_u64 tfibsegs (mrestrict (w_H W3) mem4) (v + off) 0).
     { intros off Hoff. assert (Hoff' : 0 <= off <= 48) by (destruct Hoff as [->|[->|[->|[->| ->]]]]; lia).
       pose proof (PjStruct.pj_zero_u64 tfibsegs _ v off HZB Hoff') as (Hr & Hb). split; [exact Hr|].
       apply (pv_eqon_bytes (mrestrict (w_H W) mem)); [|exact Hb]. rewrite Mem.length_le8.
-      intros x Hx. destruct Hoff as [->|[->|[->|[->| ->]]]]; apply VB4; lia. }
+      intros x Hx. destruct Hoff as [->|[->|[->|[->| ->]]]]; apply VB4; (clear - Hx; lia). }
     assert (HDR4 : PjStruct.pj_hdr tfibsegs (mrestrict (w_H W3) mem4) v 4 0 a 0 0 0 0).
     { split.
       { split; [exact Hv8|]. split; [lia|]. split; [lia|]. intros a0 Ha0. split.
@@ -1856,7 +1883,8 @@ eapply SRr_mono.
       by exact (pv_ra_v _ _ ly S U W mem md _ ly3 S6 _ W3 mem4 mdx4 _ v HJ6 HARU0 HARU6 FH FH5 HPO).
     assert (RAf : range_addressable (aview tfibsegs (w_H W3) memf) SHADOW_OFF v 56).
     { apply (pv_eqon_RA (w_H W3) (w_H W3) mem4 memf v 56); [|exact RA4]. intros a0 Ha0.
-      apply KF; [unfold shadow_of_addr, SHADOW_OFF; Z.div_mod_to_equations; lia | exact (proj2 (VPE a0 Ha0))]. }
+      apply KF; [unfold shadow_of_addr, SHADOW_OFF; Z.div_mod_to_equations; (clear - C1 Hv1 Hv2 Ha0 H H0; lia) | exact
+      (proj2 (VPE a0 Ha0))]. }
     assert (Ewt : concat (WriterValue.wvpieces u pr (Z.of_nat k)) = 34 :: s ++ [34])
       by exact (pv_wt_str s pr (Z.of_nat k) Hplain).
     unfold pv_postQ. rewrite Ewt.
@@ -1873,7 +1901,8 @@ eapply SRr_mono.
     split.
     { intros a0 Ha0 Hq.
       assert (E4 : mrestrict (w_H W3) memf (Z_to_bv 64 a0) = mrestrict (w_H W3) mem3 (Z_to_bv 64 a0))
-        by (rewrite (KF a0 ltac:(lia) (PEhi a0 ltac:(lia))); apply K6; lia).
+        by (rewrite (KF a0 ltac:((clear - C1 Hceil FSk Hw4 H47b Htop2 Ha0; lia))
+        (PEhi a0 ltac:((clear - Hceil FSk Ha0; lia)))); apply K6; (clear - C1 Hceil FSk Hw4 H47b Htop2 Ha0 Hv2; lia)).
       destruct (QWK3 a0 ltac:(lia) Hq) as (M3 & Wr3).
       destruct (SKS a0 ltac:(lia) ltac:(lia)) as (M2 & Wr2).
       assert (EC : mrestrict (w_H W2) memC (Z_to_bv 64 a0) = mrestrict (w_H W2) mem2 (Z_to_bv 64 a0)) by (apply KC; lia).
@@ -1924,8 +1953,9 @@ eapply SRr_mono.
     { pose proof QTX3 as (T1 & (T2 & T3 & T4 & T5) & T6). split; [exact T1|]. split; [|exact T6].
       split; [rewrite pv_ablocks_free; exact T2|]. split; [exact T3|]. split; [exact T4|].
       apply (pv_val_mb (mrestrict (w_H W3) mem3)); [|exact T5]. intros i Hi. cbn in Hi. apply pv_mb_of_mr.
-      rewrite (KF (text - HEAD + i) ltac:(unfold HEAD in *; lia)
-        (proj1 (PEblk _ _ (text - HEAD + i) HinT6 ltac:(rewrite RqT; unfold HEAD in *; lia)))). apply K6; [unfold HEAD in *; lia|].
+      rewrite (KF (text - HEAD + i) ltac:(unfold HEAD in *; (clear - C1 Tb2 RqT Hplt Hp'1 T1 T6 Hi; lia))
+        (proj1 (PEblk _ _ (text - HEAD + i) HinT6 ltac:(rewrite RqT; unfold HEAD in *; (clear - Bp T6 Hi; lia))))).
+        apply K6; [unfold HEAD in *; lia|].
       unfold HEAD in *. lia. }
     exists (Z.max peak (live + Qn + 1)). split; [lia|].
     rewrite Htr. cbn [PjGrammar.held PjGrammar.held_ev length Z.of_nat].
@@ -2056,7 +2086,7 @@ assert (VF : forall x, v <= x < v + 56 -> ~ (frame_addr ly 0 pos <= x < frame_ad
     pose proof (sep_frames_pos tfibsegs B LAWS ly2 S3 W2 (unpoison U mem2) md2 (0, pos) (cid, pos') [] l1 l2 HAR4
       ltac:(rewrite Hfrs4, El; reflexivity)) as D.
     unfold zdisjoint, frame_rng in D. cbn [fst snd] in D. change (fs_frame_bytes 0) with 64 in D. rewrite EF4, EF in D.
-    lia. }
+    clear - Hx H1 H2 D; lia. }
 (* the dispatch's reads at 0x830d4 *)
 assert (Hp'1 : text <= p') by lia.
 pose proof (pv_byte_tb _ q text len p' (Z.of_nat k) tb p' b0 QIN2 Hp'1 Hb0) as Vc. rewrite Eb0 in Vc.
@@ -2075,9 +2105,13 @@ unfold YG0d.cfg_at, w64.
 refine (pv_disp (fx := fx) (rc := rc) B (STK_parse_value (2 - k) + (ot - spZ regs)) ot ([(v, v + 56)] ++ FS_PSTAT_FP) ly S W
   (unpoison U mem) md
   [(0, pos)] ly2 S3 U W2 (mkst regs2 (Z_to_bv 64 0x830d4) mem2 (seg_rom tfibsegs)) md2 0 v q p' (text + len) 123 _
-  eq_refl R19 R20 R23 Hv1 ltac:(lia) Hv8 Hvsh ltac:(lia) Bq8 ltac:(lia) ltac:(rewrite EL4; lia) ltac:(rewrite EH4; lia)
-  ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia) ltac:(unfold HEAD in *; lia)
-  ltac:(unfold HEAD in *; lia) Hcsh (or_intror eq_refl) Vq0 Vq8 Vc RAc RAv HVW2
+  eq_refl R19 R20 R23 Hv1 ltac:((clear - Hv2; lia)) Hv8 Hvsh ltac:((clear - C1 Hceil FSk Hw1 Hw2 Hw4 H47b Htop2; lia))
+  Bq8 ltac:((clear - Hceil FSk Hw1; lia)) ltac:(rewrite EL4; (clear - FSk Hw1 Hslo2; lia))
+  ltac:(rewrite EH4; (clear - Hw2 Hw4 Htop2; lia))
+  ltac:(unfold HEAD in *; (clear - Tb1 Hp'1; lia)) ltac:(unfold HEAD in *; (clear - Hplt; lia))
+  ltac:(unfold HEAD in *; (clear - C1 Htc Tb2 RqT; lia)) ltac:(unfold HEAD in *;
+  (clear - Hceil FSk Hw1 Htc Tb2 RqT; lia))
+  ltac:(unfold HEAD in *; (clear - Hvtx Htc Hplt Hp'1; lia)) Hcsh (or_intror eq_refl) Vq0 Vq8 Vc RAc RAv HVW2
   (fun a0 Ha0 => pv_v_awr _ _ ly S U W mem md _ ly2 S3 W2 _ md2 _ v _ _ a0 HJ4 HARU0 HPO Ha0) HJ4 HARU4 _ _).
 { intros E. discriminate E. }
 intros _ ms' mdx' Hms' C10r C11r C12r C1r CK HJd HARUd KEEPd.
@@ -2167,9 +2201,12 @@ assert (HZC : PjStruct.pj_zero tfibsegs (mrestrict (w_H W2) memC) v).
 rewrite Hms'.
 refine (pv_objcall B k (parse_items_holds Hk1) (STK_parse_value (2 - k) + (ot - spZ regs)) ot ([(v, v + 56)] ++ FS_PSTAT_FP)
   ly S U W mem md ly2 S S3 W2 regsC memC mdx' pos q sp1 v text len p' tb tcap ms pr rest live peak cnt fail _
-  Hk1 Csp C10r C11r C12r C1r C3' C4' Hsp16 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(rewrite Es0C; exact HCH0)
-  (HCHq sp1 ltac:(lia) ltac:(lia)) HROC FH4 Hfrs4 HFRL QINC HWINC HTXC Hrest' Hvals Hstrs Hwf Hdep HPOC HZC
-  ltac:(left; lia) Hvtx HGC Hquiet Hsz Hlive ltac:(change (PjTree.JObj ms) with u; lia) ltac:(rewrite Ebb; exact Hbb)
+  Hk1 Csp C10r C11r C12r C1r C3' C4' Hsp16 ltac:((clear - SR3 Fsp1; lia)) ltac:((clear - Hw1 Hw2 Fsp1; lia))
+  ltac:((clear - Hw1 Fsp1; lia)) ltac:(rewrite Es0C; exact HCH0)
+  (HCHq sp1 ltac:((clear - Hw1 Fsp1; lia)) ltac:((clear - Fsp1; lia))) HROC FH4 Hfrs4 HFRL QINC HWINC HTXC Hrest' Hvals
+  Hstrs Hwf Hdep HPOC HZC
+  ltac:(left; (clear - Hceil SR3 Hv2 Fsp1; lia)) Hvtx HGC Hquiet Hsz Hlive
+  ltac:(change (PjTree.JObj ms) with u; (clear - Hnev Hnev4; lia)) ltac:(rewrite Ebb; exact Hbb)
   HJd HARUd _
   (fun a0 Ha0 => match Ha0 with ex_intro _ r0 (conj Hr Har) => ex_intro _ r0 (conj (in_or_app _ _ _ (or_intror Hr)) Har) end)
   _).
@@ -2177,7 +2214,8 @@ refine (pv_objcall B k (parse_items_holds Hk1) (STK_parse_value (2 - k) + (ot - 
   destruct (pv_v_place _ _ ly S U W mem md _ ly2 S3 W2 _ mdx' _ v HJd HARU0 HPO)
     as [(b & m & Hb & Hbc & H1 & H2)|(cid & pos' & Hf & Hc & EF & H8 & H1 & H2)].
   - left. split; [exact HFP|]. exists b, m. split; [exact Hbc | unfold HEAD in H1; lia].
-  - right. split; [exact HFP|]. exists cid, pos'. split; [exact Hf|]. unfold in_zr, frame_rng. cbn [fst snd]. lia. }
+  - right. split; [exact HFP|]. exists cid, pos'. split; [exact Hf|]. unfold in_zr, frame_rng. cbn [fst snd].
+  clear - Ha0 H1 H2; lia. }
 intros ly3 S6 W3 regs3 mem3 md3 D Da HDa HJ5 HARU5 HJc5 OK5 PO5 HP5 Q10 QIN3 QWK3 QPERM QT QSUM QLEN QPO QTX QGL.
 clear Hvtx.
 pose proof HJ5 as (_ & Hly5 & _ & _ & _ & Hfrs5 & _). cbn [app] in Hfrs5.
@@ -2206,7 +2244,8 @@ eapply SRr_mono.
     ([(v, v + 56)] ++ FS_PSTAT_FP) ly S U W mem md ly3 S6 (U ++ rd_heads Da) W3 regs regs3 mem3 md3 pos (spZ regs) 0
     (rd_ev (PjRoundTrip.ttrace u)) 0x8327c 10%bv []
     (pv_postQ ly S W regs mem q ot v text len p tb tcap u pr ws live peak cnt fail D)
-    (or_intror (conj eq_refl eq_refl)) Hin05 _ _ _ _ R10' _ _ eq_refl Hret ltac:(lia) Hal16 ltac:(lia) ltac:(lia) SV3 FL3
+    (or_intror (conj eq_refl eq_refl)) Hin05 _ _ _ _ R10' _ _ eq_refl Hret ltac:((clear - C1 Hceil H47 FSk; lia)) Hal16
+    ltac:((clear - Hceil FSk; lia)) ltac:((clear; lia)) SV3 FL3
     HJ5 HARU5 _).
   - rewrite (fsw_pres _ _ 8%bv HP5 ltac:(pv_cs)), (CK 8%bv ltac:(pv_inK)). exact R8.
   - rewrite EF5, (fsw_pres _ _ 18%bv HP5 ltac:(pv_cs)), (CK 18%bv ltac:(pv_inK)). exact R18.
@@ -2225,7 +2264,7 @@ eapply SRr_mono.
     { intros x Hx. destruct (pv_v_place _ _ ly S U W mem md _ ly3 S6 W3 _ md3 _ v HJ5 HARU0 HPO)
         as [(b & m & Hb & Hb6 & H1 & H2)|(cid & pos' & Hf & Hc & EF & H8 & H1 & H2)].
       - exact (PEblk b m x Hb6 ltac:(unfold HEAD in H1; lia)).
-      - exact (PEfrm cid pos' x Hf ltac:(rewrite EF; lia)). }
+      - exact (PEfrm cid pos' x Hf ltac:(rewrite EF; (clear - Hx H1 H2; lia))). }
     pose proof QT as (QTn & QTb & QTi).
     assert (DPE : forall a0 k0 x, In (a0, k0) D -> a0 - HEAD <= x < a0 + k0 ->
       ~ pe_wr (frame_addr ly3 0 pos) (flag_addr ly3 0 pos) x).
@@ -2271,7 +2310,8 @@ eapply SRr_mono.
         by (destruct QPO as [[(_ & _ & R)|(_ & _ & R)] _]; exact R).
       assert (RAf : range_addressable (aview tfibsegs (w_H W3) memf) SHADOW_OFF v 56).
       { apply (pv_eqon_RA (w_H W3) (w_H W3) mem3 memf v 56); [|exact RA3]. intros a0 Ha0.
-        apply KF; [unfold shadow_of_addr, SHADOW_OFF; Z.div_mod_to_equations; lia | exact (proj2 (VPE a0 Ha0))]. }
+        apply KF; [unfold shadow_of_addr, SHADOW_OFF; Z.div_mod_to_equations; (clear - C1 Hv1 Hv2 Ha0 H H0; lia) | exact
+        (proj2 (VPE a0 Ha0))]. }
       split.
       - destruct (pv_v_place _ _ ly S U W mem md _ ly3 S6 W3 _ md3 _ v HJ5 HARU0 HPO)
           as [(b & m & Hb & Hb6 & H1 & H2)|(cid & pos' & Hf & Hc & EF & H8 & H1 & H2)].
@@ -2344,4 +2384,3 @@ Check (@parse_value_holds : forall (fx : YK11.FPState) (rc : YM05.RunCeil) (SK :
   api_env tfibsegs B -> model_laws (as_universe B) -> stack_malloc_progressP B -> astack_free_law tfibsegs B ->
   frame_flag_lawP tfibsegs B ->
   @parse_value_spec fx rc SK tfibsegs B k).
-Print Assumptions parse_value_holds.

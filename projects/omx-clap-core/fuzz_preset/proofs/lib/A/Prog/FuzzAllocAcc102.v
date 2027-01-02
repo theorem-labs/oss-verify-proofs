@@ -1,11 +1,11 @@
 (* fuzz_preset image A' (asan, #102 pin 1be0f53d96cb): the walks of alloc.c's flag accessors fuzz_alloc_ran_out
-   (:154-157) and fuzz_alloc_ran_out_reset (:159-162) against the texts at the kit of record
-   decff67d721f, lib/A/PRH_FnAlloc.v (blob 83fe93bc86e2): tfuzz_alloc_ran_out_specX (:127) and
+   (:154-157) and fuzz_alloc_ran_out_reset (:159-162) against the texts at the kit of record,
+   lib/A/PRH_FnAlloc.v (blob 83fe93bc86e2): tfuzz_alloc_ran_out_specX (:127) and
    tfuzz_alloc_ran_out_reset_specX (:138), at the AL rows' instance (cp := CfParams_preset) (PI := prh_img_A)
    (RL := prh_room_live_a8) (L := A_prog_listing) (PA := PI_prog_A) B ARcfx SK. Every conclusion is SRr (YA0n.v).
    This file also holds the IMAGE-PARAMETRIC part of all seven accessor walks (sections 1-3: the byte runs as machine
    behaviour, the posts, and the seven cores, each a lemma `run -> the text` over {PI : PrhImg} {PA : PAImg L});
-   lib/B/Prog/FuzzAllocAccB102.v instantiates the seven at image B'. Image A's five other accessors are h-w6rep-2's
+   lib/B/Prog/FuzzAllocAccB102.v instantiates the seven at image B'. Image A's five other accessors are a Theorem Labs lane's
    (lib/A/Prog/PwAllocSurf.v); none of its names is used here.
    Listings (lib/A/Listing_prog.v, #102, by symbol: A_prog_sigma / A_prog_slot of PAImg_prog.v):
      fuzz_alloc_ran_out        slot 4615: auipc a0 ; lbu a0 <- A_OBJ 11 (g_ran_out, SZ1 unsigned) ; ret   (3 words)
@@ -14,8 +14,8 @@
    reader loads a static, the writer stores into a static, which is PST (PRH_Base.v prh_pst); neither makes an
    instrumented access or a call. g_ran_out is ONE byte (pi_gz_ran_out = 1, the asan_globals width): the reader's
    lbu zero-extends it, and the ledger's `ran = 0 \/ ran = 1` (prh_glob) keeps the value below 256.
-   Donors (copied and adapted, not Required): h-w6rep-2's #102 relocation origin/cold/h-w6rep-2-p102-allocsurf
-   8a019eaaef99, lib/A/Prog/PwAllocSurf.v 428e59506566 (sections 1-3 and the A' run tactics, prefix pas_ renamed
+   Donors (copied and adapted, not Required): a Theorem Labs lane's #102 relocation,
+   lib/A/Prog/PwAllocSurf.v 428e59506566 (sections 1-3 and the A' run tactics, prefix pas_ renamed
    acc_), and
    its old-pin walks lib/A/Prog/PwRanOut.v 77105584e9ac / PwRanOutReset.v 5ff92c55a30c (the lbu read, zext8_small,
    the sb's chunk), with PwBase.v's cell regions (pw_rcell / pw_wcell and their region_ok lemmas) made generic in
@@ -287,7 +287,7 @@ destruct (Z_lt_le_dec (k + c) (2 ^ 64)) as [Hn|Hw].
   rewrite acc_lor_ones by lia. rewrite (proj2 (Z.ltb_ge k (2 ^ 64 - 1 - c))) by lia. reflexivity.
 Qed.
 
-(* image facts of a PrhImg's seven statics, by computation on concrete segments (S1ImgA.v:26-55's checkers, as
+(* image facts of a PrhImg's seven statics, by computation on concrete segments (S1ImgCheck.v's checkers, as
    PwAllocSurf.v copies them; neither file is Required) *)
 Definition acc_wv_b (segs : list Segment) (a : Z) : bool :=
   match wview segs (fun _ => None) (Z_to_bv 64 a) with Some _ => true | None => false end.
@@ -767,7 +767,7 @@ apply HQ.
 Qed.
 End A.
 
-(* ---- the two TEXTS (a Theorem Labs lane, lib/A/PRH_FnAlloc.v:127, :138 at decff67d721f) at image A' (#102), at the AL rows' instance:
+(* ---- the two TEXTS (a Theorem Labs lane, lib/A/PRH_FnAlloc.v:127, :138) at image A' (#102), at the AL rows' instance:
    PA := PI_prog_A, PI := prh_img_A, preset's CfParams, the room-live instance of a Theorem Labs lane, and the allocator relation
    ARcfx (ARcf with the error-buffer extents placed). Each is its core (section 3) with the byte run of section 4. ---- *)
 Section T. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg}.
@@ -777,9 +777,9 @@ Context {SK : YI16.sink_head}.
 #[local] Abbreviation SEGS := (@pa_segs _ A_prog_listing PA).
 #[local] Abbreviation PIA := prh_img_A.
 Variable B : asyms.
-(* the allocator relation: h-mani-a8's ARcf with the error-buffer extents placed (S1KitAlloc's YGcallcf.v ARλ') *)
+(* the allocator relation: a Theorem Labs lane's ARcf with the error-buffer extents placed (S1KitAlloc's YGcallcf.v ARλ') *)
 #[local] Abbreviation ARcfx := (fun ly S Hp W mem md => ARcf (cp := CP) SEGS B ly S Hp W mem md /\ xs_placed_cf ly S).
-(* the allocator's laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
+(* the allocator's laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
 Let LAWS_cf : AR_laws_cf (cp := CP) SEGS B := AR_laws_ok_cf (cp := CP) SEGS B.
 Let LAWS : AR_laws_x SEGS B ARcfx (@cf_head CP) := AR_laws_x_xs (cp := CP) SEGS B LAWS_cf.
 (* STAND-IN for the unit's image binding of B (TfibSyms analogue; owner a Theorem Labs lane): swap by citation (proved once by the final

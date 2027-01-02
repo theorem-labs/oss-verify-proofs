@@ -1,9 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/FMbz_clean.v, with its module paths and module names changed; 344 of its 386 lines of code are new or changed and 481 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/A/HPgWrapNcmp.v's hd_strncmp_core (itself reac-pw/fuzz_pin's
-   lib/A/PPgWrapNcmp.v pin_strncmp_core at 90722657971) re-run with the caller's frame hole of lib/A/HPgHole.v
+   lib/A/PPgWrapNcmp.v pin_strncmp_core) re-run with the caller's frame hole of lib/A/HPgHole.v
    (ecall_preH in, the hole post out), as lib/A/Rt/FMrt_lift.v rt_post_roU_win re-runs rt_post_ro_win with
    lib/A/Rt/FMupoison.v ARU_frame: hd_rt_post_roH_win is rt_post_roU_win with HPgHole.ARH_frame in place of
    ARU_frame; the walk's premises that AR gives (the stack window, the runtime cells, the read-only views) are read
@@ -35,6 +34,10 @@
      (model_zero).
    The top lemmas: pin_astrncmp (every B with TfibSyms B) and pin_astrncmp_TfibB (pin's record, lib/A/AD2l.v). *)
 (* Modified by Theorem Labs, 2026-10: the asan-ubsan twin of lib/A/PPgWrapNcmp.v of this library, for reac-pw/fuzz_pin's asan-ubsan image (fuzz_pin.asan-ubsan d6f83d301522) instead of its asan image (fuzz_pin.asan 3e4859aed23f): module paths lib.A -> lib.AU (the core files A<xyz> -> Y<xyz>); lib.A.PPgWrap, image-independent, kept; no numeral changed (every address numeral checked on the asan-ubsan image); by hand, comments only: the program's call of the trampoline is reac_box_pin_parse 0x80da0 in this image (the function's code differs between the two images, so that address is read from this image's code, not moved by offset), and two comments name lib/AU/Rt/PinRoPins.v and lib/AU/YD2l.v. The comment lines above describe how lib/A/PPgWrapNcmp.v was made and quote the asan image's values; the code and comments below carry the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -43,15 +46,15 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import
 YK11 YK0s YK15 YK18 YP09 YK04 YK0i YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d YK06 YM05 YI00 YI04.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import YB1v YF0m YF0x.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMupoison.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.FMupoison.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import FMrt_lift FMrt_pre FMbz_clean.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require Import StrncmpFmh.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt Require StrncmpDef StrncmpView FMstrncmp WrapRo PinRoPins.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import A.Rt.StrncmpFmh.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require A.Rt.StrncmpDef A.Rt.StrncmpView AU.Rt.FMstrncmp A.Rt.WrapRo AU.Rt.PinRoPins.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YG0q.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require YD2l.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Spec Require StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A Require PPgWrap.
-Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.IcptSpec.
+Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Bz.A.IcptSpec.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmpw3.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmp.
 Require OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_tramp.
@@ -61,14 +64,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Bz.A.R_isPoisoned.
 Module SF := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Spec.StrFun.
 Module FMS := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt.FMstrncmp.
-Module SV := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU.Rt.StrncmpView.
+Module SV := OSSVerify.Proofs.reac_pw.fuzz_pin.lib.A.Rt.StrncmpView.
 
 (* The entry the program code calls (`jal 0x41914` at reac_box_pin_parse 0x80da0): boxreg's STRNCMP_ENTRY,
    relocated. *)

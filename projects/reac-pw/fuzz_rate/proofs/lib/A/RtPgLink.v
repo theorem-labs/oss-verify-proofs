@@ -6,13 +6,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC.v, with its module names changed; 1538 of its 1613 lines of code are new or changed and 509 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segC2.v, with its module paths changed; 237 of its 289 lines of code are new or changed and 1561 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/FSW_check_no_overread_ret.v, with its module paths and module names changed; 148 of its 183 lines of code are new or changed and 254 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/A/ACfi.v at origin/ossv/recipes (lines 25-41
+(* Modified by Theorem Labs, 2026-10: proofs/cgif/cgif_file_fuzzer/lib/A/ACfi.v at a working branch (lines 25-41
    TfibB_libS's errno facts, 72-101 link_ML / link_SMP / link_FFL / link_AMEMSET / link_AMEMCPY, 128-141 the _all form)
    for reac-pw/fuzz_rate image A: the contract is lib/A/RtPgLib.v's rate_lib_x_all_stmt, proved from lib/A/RtPgTopA.v's
    rate_lib_x_A_close at the relocated frame's symbols (AD2l.TfibB), segments (AB1v.tfibsegs), sink (AE2k.tfib_K,
    tfib_sink_head) and constants (ACfn); the frame-flag law reads the image cover of lib/A/AF0x.v; the stack frames of
    classes 1 and 3, the strlen / strcmp / snprintf wrappers and __asan_set_shadow_f5 are the frame's and the runtime
    lanes' walks; the allocation traces and the code entries are checked on TfibB by computation. *)
+(* Modified by Theorem Labs, 2026-12: the Print Assumptions sentence is taken out. *)
 (* reac-pw/fuzz_rate image A (fuzz_rate.asan, pinned sha256
    22bc8613d780c9a99353dc86368f9401311ef5c8358882651217836298529b6a; addresses from the unstripped twin
    0d508f2c65c249840b6c8fe3c1960824f2548b175c23583632f06bb7956458c3): THE ENTRY FUNCTION'S PROGRAM CONTRACT,
@@ -246,5 +247,3 @@ all: first
   | (split; apply Z.ltb_lt; vm_compute; reflexivity) ].
 Qed.
 End l.
-
-Print Assumptions rate_lib_x_all.

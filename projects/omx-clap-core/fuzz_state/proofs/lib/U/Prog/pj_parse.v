@@ -1,3 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 3 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia gets no equations of quotients and remainders; the
+   symbolic step is the faster one of StepFast.v. *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -7,8 +13,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require Import PjIn PjSt
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import memset_c ReaderRes ReaderKB.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require skip_ws_c.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition pp_pro_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (m : word -> option byte) (text len out : Z) : machine_state -> Prop :=
   fun ms' => exists (t0' t1' t2' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word) (m' : word -> option byte) (j : list byte),
@@ -250,13 +264,13 @@ Qed.
 
 From LinuxProcessSemantics.LinuxProcessSem Require Import StackLayout Fs Monad Specs.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require YK14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Contract.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require MemNorm.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YK14.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import Regs6ss RegisterBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjTree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require PjRoundTrip.
@@ -264,7 +278,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require Import Ledger 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require strtod_c.
 Module YK11 := YK11.
 Module YM05 := YM05.
-Module MemNorm := U.MemNorm.
+Module MemNorm := MemNorm.
 Module strtod_c := U.Prog.strtod_c.
 Local Open Scope Z_scope.
 
@@ -667,7 +681,7 @@ Proof.
     split.
     { destruct RDC2 as (RO2 & RG2 & (g & RD2)). split; [|split].
       - apply (MemNorm.ro_agree_same _ mem2 mem2' RO2). intros w Hw. apply MUs. cbn [outside]. split; [|exact I].
-        revert Hw. unfold OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib.Mem.ro_addr.
+        revert Hw. unfold OSSVerify.Common.Lib.Mem.ro_addr.
         match goal with |- context [find_segment ?sg ?ad ?nn] => destruct (find_segment sg ad nn) as [s|] eqn:E end;
           intros Hw; [|discriminate Hw].
         rewrite ?SEG in E. destruct (rk_fs_some _ _ _ _ E) as (Hin & Hs1 & Hs2). pose proof (rk_seg_top s Hin). lia.

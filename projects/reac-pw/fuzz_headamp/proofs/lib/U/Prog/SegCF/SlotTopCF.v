@@ -2,7 +2,7 @@
    cut-free copy of the slot proof (U/Prog/SlotInvCF.v, SegCF/*.v) under the agreement frame's facts
    (SlotInvCF.frame_facts_cf: U/FrameAPI.frame_facts_ubsan with the cut-free allocator and the agreement room
    128 <= sb_cap <= CAP_AG). Model: reac-pw/fuzz_role's U/Prog/SegCF/SlotTopCF.v (itself reac-pw/fuzz_pin's and libreac/fuzz_ctrl's released U/Prog/SegCF/SlotTopCF.v with its
-   SegCF/Segs.v, origin/ossv/recipes 25e3d17bdb50), for headamp's six segments:
+   SegCF/Segs.v), for headamp's six segments:
    - segs_cf_of_evts: the cut-free segment lemmas (StmtsCF.seg_lemmas) for every instance with frame_facts_cf, from
      SegCF/E01.v (malloc inside frame_facts_cf), SegCF/M01.v (headamp_build_contract), SegCF/M02.v
      (headamp_dup_pod_contract), SegCF/M03.v (headamp_check_contract), SegCF/M04.v (headamp_dup_first_contract,
@@ -19,7 +19,8 @@
    the cut-free segment lemmas with the cut-free slot). *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YL0i YI14 YL01.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Contract Img0 FrameAPI SlotAgree.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import LLVMFuzzerTestOneInput_c SlotInvCF.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require headamp_build headamp_dup_pod headamp_dup_first

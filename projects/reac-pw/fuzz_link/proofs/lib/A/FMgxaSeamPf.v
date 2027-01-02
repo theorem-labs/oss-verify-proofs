@@ -1,15 +1,15 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPf.v (a working branch 0ddf65fd8cc); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamPf.table). *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPf.v (a working branch); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamPf.table). *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: MODEL AGREEMENT.
 
    The shared snprintf contract (FMsnprintfShared.v, RtPrintf.Param) states what a run prints with
    lib/A/FMsnprintfPf.v's parser and renderer (pf_parse / pf_text over pf_piece / pf_arg), copied
    from fuzz_disco lib/Rt/PfFacts.v.  GXA's musl vfprintf statement
-   (lib/CJ/RL/GXA/G_vfprintf_snf.v:206) asks instead for
+   (lib/CJ/RL/GXA/G_vfprintf_snf.v:208) asks instead for
      printf_model (OUT_snf OM) OUTFP_snf fmt args [] = ITree.Ret (Ok (r, o)).
 
    The released GXA tree already proves the agreement for ITS OWN copy of the parser and renderer:
    lib/CJ/RL/GX/Printf_text.v declares pf_piece / pf_arg / pf_parse / pf_text with the same
-   constructors and the same bodies, and printf_text_ok (Printf_text.v:869) closes
+   constructors and the same bodies, and printf_text_ok (Printf_text.v:873) closes
    printf_model = Ret (Ok (zlength T, T)) together with pass1_ok and the byte range.  Both copies
    descend from fuzz_disco's printf_facts_c.v, so nothing here is a new printf proof: this file is
    the type isomorphism between the two copies, plus the covered-piece side conditions.

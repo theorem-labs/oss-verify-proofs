@@ -3,12 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 823 of its 864 lines of code are new or changed and 970 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/F3.v 7267394c6d6f (the blob this tree had at release c5e779efe8c) at fdd2ed9f9d7.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/F3.v 7267394c6d6f (the blob this tree had at release).
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: each <r>_of_F re-derives F3.<r> at ExecF.RNG_all; <r>_of_F_verbatim checks by constr_eq that its type is
    the type of F3.<r> (for the two call lemmas, after replacing the callee contract by its _F form, which is the
    only difference). Mechanical re-run, route (a) (lead 22:15Z); input to the ported walk only. *)
@@ -28,8 +30,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -40,7 +42,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_identity_fragment_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs F1 F2 F3.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Tac Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Tac B.Tk.UL.Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require MemNormF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn A.ShadowRwOnT.
 (* Last but YK11: StepF's step / finish (evtF goals) shadow the evt engine's; RngBytes for rng_bytes. *)
@@ -105,7 +107,7 @@ Proof.
     Fr fc m fr phi Hfr0 HSfr0 Hphi HSfrhi Wsh Rsh.
   (* the same region as Rsh, in the address form the code computes it (sb zero,22(s3) .. sb a0,26(s3)) *)
   assert (Rsh' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 (Sfr fr)) + 22) 5)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact Rsh).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact Rsh).
   (* 0x81dd0 addi s9,s7,18 *)
   step.
   (* 0x81dd4 sb zero,22(s3) .. 0x81de0 sb zero,25(s3) *)
@@ -205,7 +207,7 @@ Proof.
     R248 RB RI RW RWs RF RFs RO ROs RBC RBCs RFS RFW RTLS.
   (* the same region as R248, in the address form the code computes it (ld a2,248(s1)) *)
   assert (R248' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 A) + 248) 8)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact R248).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact R248).
   (* 0x81dec mv a0,s7 ; 0x81df0 mv a1,s2 ; 0x81df4 ld a2,248(s1) ; 0x81df8 jal reac_ctrl_parse *)
   step. step. step. step.
   pose proof HPARSEF as HP. unfold reac_ctrl_parse_contract_F, REAC_CTRL_PARSE in HP.
@@ -351,8 +353,8 @@ Lemma f3_st_of_F :
          ms = MS (mkR ra0 sp gp tp t0 t1 t2 s0 s1 a0' a1i a2i a3 a4 a5 a6 a7 s2i
                       (Z_to_bv 64 (Sfr fr)) s4 s5 s6 (Z_to_bv 64 phi) s8 (Z_to_bv 64 (phi + 18)) s10 s11 t3 t4 t5 t6)
                  Fr (Z_to_bv 64 0x81dec) fc None m2 (seg_rom rsegs) /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.munch (f3_Wsh fr) m m2 /\
-         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.wmono rsegs m m2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.munch (f3_Wsh fr) m m2 /\
+         OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.wmono rsegs m m2 /\
          (forall lo hi, stk rsegs m lo hi -> stk rsegs m2 lo hi) /\
          bytes_at rsegs m2 (Sfr fr + 22) [Z_to_bv 8 0; Z_to_bv 8 0; Z_to_bv 8 0; Z_to_bv 8 0; Z_to_bv 8 4])
       (MS (mkR ra0 sp gp tp t0 t1 t2 s0 s1 a0i a1i a2i a3 a4 a5 a6 a7 s2i
@@ -539,7 +541,7 @@ End S.
 
 (* ---- Route (C) (a Theorem Labs lane 09:20Z; wave lead a Theorem Labs lane, ASSIGN.md (a working note, not in this delivery)): the _on twins. The runs above take
    the callee contract, so they stay as they are, with their own proofs; the twins are new. The callee enters through
-   reac_ctrl_parse_contract_F_on (lib/A/Prog/reac_ctrl_parse_c.v, a Theorem Labs lane 1af1d87305a), cited as a hypothesis, the
+   reac_ctrl_parse_contract_F_on (lib/A/Prog/reac_ctrl_parse_c.v, a Theorem Labs lane), cited as a hypothesis, the
    Section Hypothesis HPARSEF_on. R = reac_ctrl_parse_shadow_R f N o S FS: the callee's own region at this call's
    arguments. The segment's own steps (0x81dec mv, mv, ld a2,248(s1), jal) read and store no shadow byte. The post
    `shadow_rw m'` becomes the form's `forall P, shadow_rw_on P m -> shadow_rw_on P m'`. The memory transports
@@ -617,7 +619,7 @@ Proof.
     R248 RB RI RW RWs RF RFs RO ROs RBC RBCs RFS RFW RTLS.
   (* the same region as R248, in the address form the code computes it (ld a2,248(s1)) *)
   assert (R248' : ExecF.rng RNG (bv_unsigned (Z_to_bv 64 A) + 248) 8)
-    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia; exact R248).
+    by (rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia; exact R248).
   (* 0x81dec mv a0,s7 ; 0x81df0 mv a1,s2 ; 0x81df4 ld a2,248(s1) ; 0x81df8 jal reac_ctrl_parse *)
   step. step. step. step.
   pose proof HPARSEF_on as HP. unfold reac_ctrl_parse_contract_F_on, REAC_CTRL_PARSE in HP.

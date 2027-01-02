@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -15,7 +16,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg RtCells
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import AU_kit AU_iface AHarnessU_iface AU_client_kit AU_fuzz_kit AU_parts_iface AU_steptac.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import StepF.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import ShadowTac APC_kit APC_kit2 APC_kit3 APC_docdtor APC_impldtor.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import AsanW.ShadowTac BothW.APC_kit BothW.APC_kit2 BothW.APC_kit3 BothW.APC_docdtor BothW.APC_impldtor.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import APC_bkit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -2,11 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AChf.v, with its module paths, module names and addresses changed; 154 of its 220 lines of code are new or changed and 300 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment lemma cs_S0 of check_step's asan-ubsan walk (a Theorem Labs lane, 2026-10-29), proved against the cut statement of
    lib/AU/P_check_step_cut.v. Rule 24 is met: this file proves one segment of the walk, not the function.
 
    Segment S0 of the ASan walk of check_step in fuzz_scene.asan-ubsan (sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f): 0x83294 .. 0x833f4.
-   prologue, UAR-flag and shadow-base loads, fake-frame decision (the real-stack arm excluded by the UAR flag = 1 from al_const and by SMP with the frames bound), __asan_stack_malloc_2(224) through aj_stack_malloc_atS (AU/Prog/YC85.v:293), frame setup by P_check_step_frame.frame_setup at class 2, frame header, frame poison. Donor: cgif_file_fuzzer A/ACk1.v:111-283 (ng_mainX, class 1).
+   prologue, UAR-flag and shadow-base loads, fake-frame decision (the real-stack arm excluded by the UAR flag = 1 from al_const and by SMP with the frames bound), __asan_stack_malloc_2(224) through aj_stack_malloc_atS (AU/Prog/YC85.v:294), frame setup by P_check_step_frame.frame_setup at class 2, frame header, frame poison. Donor: cgif_file_fuzzer A/ACk1.v:111-283 (ng_mainX, class 1).
    Pre: the cut state at its first pc; post: cs_st1 at the next cut pc
    (P_check_step_cut.v).
    The proof is a Theorem Labs lane's lib/A proof to the cut, over lib.AU.Prog (the S0 block text is the asan text
@@ -23,16 +25,16 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0s YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.  (* image-specific: lib.AU (gate 6o) *)
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.  (* image-specific: lib.AU (gate 6o) *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s YG0q.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList ScenePa.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase SceneRo SceneFrame YC1h YC85.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame AU.Prog.YC1h AU.Prog.YC85.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock RcModel RcParse.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import P_reac_ctrl_checksum_verify P_reac_ctrl_parse.

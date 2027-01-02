@@ -1,9 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocPackFit.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocPackFit.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0g YO0s YO0d YO0j.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocPack AllocPackRoom AllocPackGSF.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0g YO0s YO0d YO0j.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib Require Import AllocPack AllocPackRoom.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import AllocPackGSF.
 Import ListNotations.
 Local Open Scope Z_scope.
 

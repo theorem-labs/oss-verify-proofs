@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -52,7 +54,7 @@ Ltac apart_guided x y :=
       first [ constr_eq bx ba; constr_eq bz bc | constr_eq bx bc; constr_eq bz ba ];
       unfold apart in H; lia
   end.
-Ltac slia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+Ltac slia ::= OSSVerify.Common.Lib.AndN.and_splits;
   first [ exact I
         | lazymatch goal with
           | |- ?x + _ <= ?y \/ _ <= _ => apart_guided x y
@@ -118,7 +120,7 @@ Ltac xdepot DR MUc :=
     [| intros a Ha; apply (MUc (Z_to_bv 64 a));
        unfold depot_foot in Ha; cbn [al_stackStore al_depot_nodes_map1 AL_pasan] in Ha; unfold kDepotNodesL1, kDepotNodesBlock, kStackStoreBlockBytes in Ha;
        destruct Ha as [Ha|[Ha|Ha]]; rewrite unsigned_lit by lia; cbn [outside];
-       OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits;
+       OSSVerify.Common.Lib.AndN.and_splits;
        first [ exact I
              | (* [comment removed for export] *)
                lazymatch goal with |- ~ (?lo <= _ < _) => lazymatch type of Ha with ?blk <= _ < _ =>
@@ -132,11 +134,11 @@ Ltac xdepot DR MUc :=
   end end.
 (* [comment removed for export] *)
 Ltac tcells E := unfold thread_cells; rewrite E; change (6194136 - 88) with 6194048;
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; first [assumption | faobj | kung; lia].
+  OSSVerify.Common.Lib.AndN.and_splits; first [assumption | faobj | kung; lia].
 (* [comment removed for export] *)
 Ltac fside E :=
   lazymatch goal with
-  | |- poison_consts _ => unfold poison_consts; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; eassumption
+  | |- poison_consts _ => unfold poison_consts; OSSVerify.Common.Lib.AndN.and_splits; eassumption
   | |- aobj _ _ => lazymatch goal with |- ?g => tryif has_evar g then try eassumption else faobj end
   | |- aobjK _ _ => apply aobjK_i; faobj
   | |- pz_in _ _ => lazymatch goal with |- ?g => tryif has_evar g then try eassumption else fpz end
@@ -192,7 +194,7 @@ Lemma fdep_cells : forall (m : word -> option byte) top bot fp (ra : word) jb1,
   rw_cells rsegs m (fp + -2128 + 16) [C8 (wz 0x58ab4); CB 8 (dep_b16 top bot fp ra jb1)].
 Proof.
   intros m top bot fp ra jb1 DEP. unfold dep_w8, dep_b16. destruct (unwind_depth2 top bot fp); destruct DEP as [D8 D16]; split; try assumption.
-  apply (rwc_rebytes _ _ _ [C8 (wz 0x58ab4); CB 8 (le8 ra)]) in D16; [exact D16| cbn -[le8]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; apply length_le8| reflexivity].
+  apply (rwc_rebytes _ _ _ [C8 (wz 0x58ab4); CB 8 (le8 ra)]) in D16; [exact D16| cbn -[le8]; OSSVerify.Common.Lib.AndN.rsplit; apply length_le8| reflexivity].
 Qed.
 (* [comment removed for export] *)
 
@@ -255,7 +257,7 @@ Proof.
   exists (le_bytes_to_word (firstn 8 junk)), (le_bytes_to_word (firstn 8 (skipn 2040 (skipn 8 (skipn 8 junk))))),
          (firstn 8 (skipn 8 junk)), (firstn 2040 (skipn 8 (skipn 8 junk))).
   eapply rwc_rebytes; [| | exact H].
-  - cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [exact L1 | exact L2 | exact I].
+  - cbn. OSSVerify.Common.Lib.AndN.rsplit; first [exact L1 | exact L2 | exact I].
   - cbn [cells_bytes cbytes app]. rewrite (le8_of_bytes8 _ L0), (le8_of_bytes8 _ L3). reflexivity.
 Qed.
 

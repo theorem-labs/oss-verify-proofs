@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected and 1 taken out. *)
 (* kernel (fuzz_link.c:256-282, with msg_build :174-254 and netlink.h's writers :225-335 inlined) on image A (fuzz_link.asan
    0x83d30, 9888 bytes; listing (internal path) (internal record, sha256 7bc02d6772b3)): the
    fake kernel of one operation, as the input spells it. a0 = in, the input cursor (struct fuzz_in: p at [a0], n at
@@ -74,7 +79,8 @@
      +0x668 +0x960 +0x974 +0x9d8 +0x9ec +0x117c +0x1f4c +0x1f5c +0x1f9c +0x1ff8 +0x2030 (23).
    - [a0, a0 + 8) (cursor p, the same kind): +0x260 +0x2a8 +0x35c +0x454 +0x54c +0x5e4 +0x680 +0x98c +0xa04 +0x1194
      +0x1f70 +0x1fb0 +0x201c (13). Premise for both: `range_addressable (ard m) SHADOW_OFF a0 16`: each 8-byte range
-     holds the last byte of the granule its shadow byte covers, where saddr_ok (Reusable/YG0v.v:29) leaves only s = 0.
+     holds the last byte of the granule its shadow byte covers, where saddr_ok (common/Reusable/YG0v.v) leaves only s =
+     0.
    - the input byte at p (1 byte; `lb`; s = 0 passes, else (p & 7) < s passes, else errpath_load1): +0x280 +0x2c8
      +0x37c +0x474 +0x56c +0x604 +0x6a0 +0x9ac +0xa24 +0x11b0 +0x1f8c +0x1fc8 (12). Premise: `range_addressable (ard m)
      SHADOW_OFF wp wn` (each p read is in [wp, wp + wn), the cursor only advances inside it).
@@ -87,7 +93,7 @@
    - the 2- and 4-byte stores into w2 (first and last byte of each; slow paths +0xf88..+0x1068, +0x1b90..+0x1e78):
      +0x718 .. +0x1b00 (78 loads), every one inside [w2, w2 + 4096). They pass with no premise: frame_alloc_8 zeroes
      the shadow of the 0x2240 bytes asked (class 8 is size-premised: A/AStackApi.v:10-16 astack_malloc_sz_realizes,
-     Reusable/AsStackSz.v:41), which hold w1 and w2; kernel poisons only its redzones and w1 / w2, and unpoisons w2
+     Reusable/AsStackSz.v:42), which hold w1 and w2; kernel poisons only its redzones and w1 / w2, and unpoisons w2
      (meta_fill_00 +0x5b0, +0x1e88) before any of them.
 
    WHICH INSTRUCTION NEEDS WHICH PREMISE:
@@ -96,7 +102,7 @@
      every own callee at s1 with its K, all inside [sp - K, sp); AR's const law fixes the switch cell at 1 (+0x58: the
      `beqz` +0x64 falls through) and the shadow base (+0x5c); +0x21b0 ret.
    - `aside_room Sc KERNEL_SIDE`: frame_alloc_8 at +0x70 hands out F (count_cid 8 < fs_frames 8 = 64), F >= 4096 (frames_bounds,
-     YCbq.v:447-450), so `bnez s3` +0x84 is taken and the real-stack arm (whose shadow stores AR's zshadow_ok forbids,
+     YCbq.v:462-465), so `bnez s3` +0x84 is taken and the real-stack arm (whose shadow stores AR's zshadow_ok forbids,
      link-a/form/FORM.md (internal record, sha256 13aeff774164) section 4.2) is not; the same room for nl_error's frame_alloc_1.
    - apre's `ajw` on the write set: g_nl's [NK_CHUNK, NK_OPEN) (the stores +0x40c..+0x418, +0x1ef4, +0x20c8, +0x1f18,
      +0x20ec, and checked_memcpy's destinations +0x1ee4, +0x20b8, i <= 2), long_alias (checked_memset +0xaf8), all
@@ -152,7 +158,7 @@
      errno: frame_alloc_8 (+0x70) keeps only bytes that are not runtime-owned (astack_malloc_realizes, YG0d.v:305-306),
      attr_text and nl_error keep image bytes only outside as_owned_static, errno and their write set (akept,
      link_amem.v), and nl_error takes a class-1 frame inside. `akb` puts each byte where every such call keeps it,
-     and outside every fresh side frame (AR_client_img_law YG0d.v:497-502, sep_block_frame YCbq.v:426, frames_bounds),
+     and outside every fresh side frame (AR_client_img_law YG0d.v:497-502, sep_block_frame YCbq.v:441, frames_bounds),
      so no frame_alloc hands it out. It holds: the cursor (16 bytes); the input [wp, wp + wn) (read through the cursor
      after frame_alloc_8 and the callees); g_nl (its queue fields are read back after attr_text / nl_error, and the
      Post keeps the rest); nl_errno.e, msg_build.codes, the texts table (fixed image objects read after frame_alloc_8);
@@ -163,11 +169,11 @@
      (the slot entry comparer, by computation over AF0m.v's Tfib_owned_static: (0x62fe6d, 0x53), (0x20fc1, 0x1f),
      (0x210c2, 0x1e), (0x2110f, 0x11)), and no value of theirs enters a Post: the strlen wrapper needs them only
      visible (`atail_vis`), which holds at every state at the image, not by a read set: mbyte falls back to seg_rom
-     (YP09.v:18-22), seg_rom is Some on all of [0x10000, 0x654000) (AB13.v:148 tfib_rom_all), and image bytes are
-     never hidden (YK04.v:38 H_off_segments). (No callee contract keeps an owned-static byte: frame_alloc_8's
-     Reusable/AsStackSz.v:44-45 and the A posts' akept do not.) A length known only from memory (the input's wn, a
-     string's |s|) is the unique value the Pre's views fix: the ranges are stated (au64_at with 0 <= v < 2 ^ 64;
-     acstr_at's abytes bounds p and p + |s| + 1).
+     (YP09.v), seg_rom is Some on all of [0x10000, 0x654000) (AB13.v:149 tfib_rom_all), and image bytes are
+     never hidden (H_off_segments of common/Reusable/YK04.v). (No callee contract keeps an owned-static byte:
+     frame_alloc_8's Reusable/AsStackSz.v:45-46 and the A posts' akept do not.) A length known only from memory (the
+     input's wn, a string's |s|) is the unique value the Pre's views fix: the ranges are stated (au64_at with 0 <= v < 2
+     ^ 64; acstr_at's abytes bounds p and p + |s| + 1).
    EV = 0: no allocator event (stack_malloc / stack_free change only st_fs, YG00.v:576-589).
    SIDE = [(8, 1); (1, 1)]: kernel's class-8 frame and nl_error's class-1 frame (nl_error_c.v); attr_text and the
    runtime callees take none, and nl_error is called with kernel's frame live, so at most one of each.

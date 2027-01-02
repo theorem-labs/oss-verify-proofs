@@ -36,8 +36,8 @@ def words(b):
         else: out.append((i, lo, 2)); i += 2
     return out
 
-# ---- insnflow block begin. The same bytes as insnflow a36c2b82eb44 (tools/insnflow/a36c2b82eb44/insnflow.py, tool
-# registry commit 797e8971d27d) apart from comments. symreloc.py and elfdis.py CARRY this block instead of importing it, so that a tool's sha fixes its
+# ---- insnflow block begin. The same bytes as insnflow a36c2b82eb44 (tools/insnflow/a36c2b82eb44/insnflow.py)
+# apart from comments. symreloc.py and elfdis.py CARRY this block instead of importing it, so that a tool's sha fixes its
 # behaviour and a tool copied alone still runs. From bytecmp 475ff6314d3c (`words`, `auipc_states`) so the comparers
 # agree; changed: WRITES_RD (AMO, OP-FP to an integer rd), an auipc to x0 binds nothing, and a word that only an indirect
 # jump reaches is a block entry with every register UNKNOWN (flow_states) instead of a word with no state.

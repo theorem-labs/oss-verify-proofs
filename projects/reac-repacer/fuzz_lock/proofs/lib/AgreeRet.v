@@ -2,7 +2,7 @@
    function, the twin of Prog/FrameRet.v's frame_ret_hyp on the halting side.
 
    AgreeFrame.v ubsan_agrees_of_slots asks for the plain build's lib_contract_g (Contract.v) and the UBSan
-   build's lib_contract_cg (U/SlotAgree.v); the leaf of each carries lib_post_g, which fixes the return register
+   build's lib_contract_cg (SlotAgree.v); the leaf of each carries lib_post_g, which fixes the return register
    and ll_ret l at 0. fuzz_lock's LLVMFuzzerTestOneInput returns -1 on an empty name and on a name byte that is
    NUL, LF or a separator (fuzz_lock.c:191-197), so neither build meets those contracts; each meets the contract
    for the return function lock_ret: Prog/FrameRet.v's lib_contract_gr ret on the plain side and
@@ -28,7 +28,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require Import
   ZImage ZTraceSpec AllocSlots AllocRoom ZComplete ZAllocator Contract FrameAPI FrameSlotG
   Agree AgreeTop AgreeZlib AgreeFrame.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.Prog Require Import FrameRet.
-From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require AgreeZlib SlotAgree ZAllocator FrameAPI.
+From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require AgreeZlib. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib Require SlotAgree. From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U Require ZAllocator FrameAPI.
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Prog Require AgreeRet.
 Import ListNotations.
 Open Scope Z_scope.
@@ -45,9 +45,9 @@ Definition agree_ret_hyp : Prop :=
      @lib_contract_gr fx rc LS src0_msyms (@zlib_API rc) src0_sink_head src0_sink
        ret G frame_RELRO GI j ENTRY RA_LIB EMPTY SLOT_STACK) ->
   (forall data, @room_calls LS (payload_len data) (calls data) U.AgreeZlib.SBD_AG) ->
-  (forall a, U.Reusable.YL0g.in_globals Gu a -> U.Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
-  U.Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
-  (forall mem, U.Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
+  (forall a, Reusable.YL0g.in_globals Gu a -> Reusable.YL0g.in_globals U.FrameAPI.frame_G a) ->
+  Contract.G_local_c U.Reusable.YH02.src0_msyms Gu GIu ->
+  (forall mem, Contract.G_img_c U.Reusable.YH02.src0_msyms Gu mem -> GIu 0%nat mem) ->
   (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
      @U.Prog.AgreeRet.lib_contract_cgr fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
        U.Reusable.YI5b.src0_sink_head U.Reusable.YI5c.src0_sink
@@ -80,7 +80,7 @@ Lemma agree_ret_ubsan_call_0_iff : forall (LS : lib_shape) (Gu : list (Z * Z))
        (fun _ => 0) Gu U.FrameAPI.frame_RELRO GIu j U.FrameAPI.ENTRY U.Reusable.YL0s.RA_LIB U.Reusable.YL0s.EMPTY
        U.FrameAPI.SLOT_STACK) <->
   (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
-     @U.SlotAgree.lib_contract_cg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
+     @SlotAgree.lib_contract_cg fx rc LS U.Reusable.YH02.src0_msyms (@U.ZAllocator.zlib_API rc)
        U.Reusable.YI5b.src0_sink_head U.Reusable.YI5c.src0_sink
        Gu U.FrameAPI.frame_RELRO GIu j U.FrameAPI.ENTRY U.Reusable.YL0s.RA_LIB U.Reusable.YL0s.EMPTY
        U.FrameAPI.SLOT_STACK).

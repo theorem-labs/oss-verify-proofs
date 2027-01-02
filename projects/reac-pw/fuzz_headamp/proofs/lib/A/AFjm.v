@@ -3,7 +3,11 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjm.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFjm.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFjm.v at 9f8c843f0e03 (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/reac-pw/fuzz_role/lib/A/AFjm.v (image sha256 614cffc0864c), with its module paths changed and its addresses moved to reac-pw/fuzz_headamp's ASan build (image sha256 f3e0669d2819) by alreloc a5c53bb2bed4; comments kept as the source has them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in three places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -252,6 +256,8 @@ repeat split; try assumption; clear M1 M2 M3 M4 M5; nia.
 Qed.
 Lemma tr_length : (1 <= length tr <= 30)%nat.
 Proof. unfold tr, call_trace. destruct (frame0_ok ly regs0); [apply unwind_of_chain_length | cbn; lia]. Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma high_facts :
 zone3 T kThreadObjSize /\ T + kThreadObjSize <= ASAN_CEIL /\ kHighMemBeg <= ly_prim ly /\ ly_prim ly <= SB /\
 SB + kSpaceSize + 4096 <= ly_prim ly + kPrimResvSize /\ ly_prim ly + kPrimResvSize <= ASAN_CEIL /\
@@ -354,6 +360,8 @@ Lemma WINP_WIN : forall a, WINP a -> WIN a.
 Proof. intros a H. unfold WIN. unfold WINP in H. destruct H as [H|[H|H]]; [left | right; left | right; right; left]; exact H. Qed.
 Definition WIN1P (a : Z) : Prop := (sp0 - ASTACK <= a < sp0 - IFRAME) \/ (sp0 - 64 <= a < sp0) \/ WINT a \/ WINI a.
 Definition WIN1 (a : Z) : Prop := WIN1P a \/ WINM a.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma WIN1P_WINP : forall a, WIN1P a -> WINP a.
 Proof. intros a H. unfold WIN1P, WINP, IFRAME, ASTACK in *. destruct H as [H|[H|H]]; [left; lia | left; lia | right; exact H]. Qed.
 Lemma WIN1_WIN : forall a, WIN1 a -> WIN a.
@@ -394,6 +402,7 @@ destruct bt as [x|], bu as [y|]; cbn in H1; try discriminate.
 Qed.
 Definition in_win (E : env) (a : Z) (t : option nat * Z * Z) : Prop :=
 base_val E (fst (fst t)) + snd (fst t) <= a < base_val E (fst (fst t)) + snd t.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma WSKELP_WINP : forall (E : env) a t,
 (forall k, (k < sHAV)%nat -> ew E k = ew E0 k) -> In t WSKELP -> in_win E a t -> WINP a.
 Proof. try clear Hmap_apart; try clear Hmap.
@@ -507,6 +516,8 @@ Hypothesis U1 : tfib_unwind_spec.
 Lemma all_disjoint_of_forall : forall (E : env) r rs,
 (forall r', In r' rs -> extent_disjoint E r r') -> all_disjoint E r rs.
 Proof. intros E r rs H. induction rs as [|r' rs IH]; cbn; [exact I|]. split; [apply H; left; reflexivity | apply IH; intros x Hx; apply H; right; exact Hx]. Qed.
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma img_rw_writable : forall (m : word -> option byte) a, 0x9b000 <= a < 0x5fa000 -> writable_at tfibsegs m a.
 Proof. intros m a Ha. unfold writable_at. apply AB13.tfib_rw_window. rewrite unsigned_lit_small by lia. exact Ha. Qed.
 Lemma kept_of_frame : forall (E : env) (m m1 : word -> option byte) (X : Z -> Prop) r,
@@ -561,6 +572,7 @@ first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply of
 Definition DZONE (a : Z) : Prop :=
 (0x176c88 <= a < 0x5c7410) \/ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) \/ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
 Variable DPOST : Z -> (word -> option byte) -> Prop.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma DZONE_disj : forall a, DZONE a -> ~ WIN a /\ ~ (sp0 - ASTACK <= a < sp0).
 Proof.
 intros a Ha. pose proof high_facts as (F1 & _ & _ & _ & _ & _ & _ & _ & F9 & _).
@@ -764,6 +776,8 @@ Definition stack_shaped (ss : sstate) : bool :=
 (existsb (win_eqb (Some 2%nat, - ASTACK, - IFRAME)) (windows (ss_mem ss))
 || (existsb (win_eqb (Some 2%nat, - ASTACK, - 2272)) (windows (ss_mem ss)) && existsb (win_eqb (Some 2%nat, - 2272, - IFRAME)) (windows (ss_mem ss))))
 && existsb (win_eqb (Some 2%nat, -64, 0)) (windows (ss_mem ss)).
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma window_present : forall (Hh : word -> bool) (E' : env) rs (m : word -> option byte) b wlo whi a,
 mem_ok tfibsegs E' (mrestrict Hh m) rs -> In (b, wlo, whi) (windows rs) ->
 base_val E' b + wlo <= a < base_val E' b + whi -> TFIB_IMG_END <= a < 2 ^ 64 -> apresent Hh m a.

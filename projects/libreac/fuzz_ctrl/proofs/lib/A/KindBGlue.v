@@ -2,11 +2,11 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 A.Reusable.YM06 B.Reusable.YP09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YO0i YO0f YO0d YO05
 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YK14.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YM05 A.Reusable.YL0i.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Reusable.YK14.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import PContract.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Mem Frame Exec Regs6ss RegisterBridge Bytes.
 Import ListNotations.
@@ -592,8 +592,10 @@ Lemma kb_auxv : forall sec lo mem mem' W L A md, MR L A mem md -> auxv_pre B sec
   (forall x, 0 <= x < alloc_ceiling -> owned B L A x -> Frame.outside W x) ->
   auxv_pre B sec lo mem'.
 Proof.
-  intros sec lo mem mem' W L A md HM (av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) Hm Hhi Hlo.
-  exists av, ar. pose proof alloc_ceiling_lt as Hc.
+  intros sec lo mem mem' W L A md HM (rs & av & ar & H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8 & H9 & H10) Hm Hhi Hlo.
+  exists rs, av, ar. pose proof alloc_ceiling_lt as Hc.
+  assert (HRK : Z.of_nat AUXV_RAND_K = 24) by reflexivity.
+  pose proof (auxv_types_len_ge rs) as HLge. rewrite HRK in H3 |- *.
   assert (Hst : forall k, 0 <= k < 8 -> 0 <= ms_libc B + 8 + k < alloc_ceiling /\ owned B L A (ms_libc B + 8 + k)).
   { intros k Hk. assert (Ho : owned B L A (ms_libc B + 8 + k)) by (right; unfold static_owned; right; right; left; lia).
     split; [exact (mr_owned_low _ _ (aa_laws API) _ _ _ _ _ HM Ho) | exact Ho]. }
@@ -602,7 +604,8 @@ Proof.
     split; [lia | apply Hlo; [lia | exact Ho]]. }
   split.
   { intros k Hk. apply (kb_word_munch segs mem mem' W); [exact (H2 k Hk) | exact Hm |]. intros j Hj.
-    assert (Z.of_nat k < 10) by lia. split; [lia | apply Hhi; lia]. }
+    assert (16 * Z.of_nat k + 8 <= 16 * Z.of_nat (length (auxv_types rs))) by lia.
+    split; [lia | apply Hhi; lia]. }
   split.
   { apply (kb_word_munch segs mem mem' W); [exact H3 | exact Hm |]. intros j Hj. split; [lia | apply Hhi; lia]. }
   split.

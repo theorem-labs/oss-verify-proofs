@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamNorm.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 17 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: RT_IImgA, FMgxa_bridge -> lib.B; FMgxaSeamBase, FMgxaSeamCall, FMgxaSeamGuard, FMgxaSeamPf, FMgxaSeamNormG -> lib.B.Rt; FMsnprintfShared, FMsnprintfPf, FMupoison -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamNorm.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 17 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: RT_IImgA, FMgxa_bridge -> lib.B; FMgxaSeamBase, FMgxaSeamCall, FMgxaSeamGuard, FMgxaSeamPf, FMgxaSeamNormG -> lib.B.Rt; FMsnprintfShared, FMsnprintfPf, FMupoison -> lib.A.Rt. *)
 (* The NORMALIZATION layer of the GXA seam at musl vfprintf.
 
    GXA's statement (lib/CJ/RL/GXA/VfprintfCall.v:22 vfprintf_guarded_stmt) asks `mem_inv img_segs m`
@@ -59,7 +59,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import FMgxaSeamBase.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMsnprintfShared.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require FMgxaSeamCall FMgxaSeamGuard.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMsnprintfPf.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require FMgxaSeamPf FMgxaSeamNormG.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require A.Rt.FMgxaSeamPf A.Rt.FMgxaSeamNormG.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMupoison.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -89,10 +89,10 @@ Module AF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.AsanFacts.
 Module GC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
 Module GS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_printf_snfsink.
 Module GV := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.RL.GXA.G_vfprintf_snf.
-Module NG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamNormG.
+Module NG := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMgxaSeamNormG.
 Module SPF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMsnprintfPf.
 Module SSH := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMsnprintfShared.
-Module GPF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt.FMgxaSeamPf.
+Module GPF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt.FMgxaSeamPf.
 
 #[local] Existing Instance A_img.
 

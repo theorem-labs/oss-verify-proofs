@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field since b29a52d6b76b / 379ec9e4a7d5. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value's FRAME HEADER stretch: the symbolic run from the return site of `jal frame_alloc_1` (B_prog_sigma
    AS_ex_value + 116, listing slot 1973) through the `jal ex_ws` (slot 2014, `PCall AS_ex_ws`) to ex_ws's entry
@@ -12,7 +13,7 @@
    shadow_addr frame; the twelve shadow bytes f1 f1 f1 f1 f8 f2 f2 f2 f8 f3 f3 f3 at s10 + 0 .. 11; `mv a0, s3`;
    `jal ex_ws`. The run stops at the call with ra = B_prog_sigma AS_ex_value + 284 (the C1 cut).
    Engine: YC1fPx's paj_run_x over YCbqG's ajournal_x at L := B_prog_listing, PL := PL_prog_B, PI := PI_prog_B
-   (template: lib/A/Prog/S8aEntry.v, origin/cold/h-hpreset-7-walk-S8a, the same stretch on image A).
+   (template: lib/A/Prog/S8aEntry.v, a working branch, the same stretch on image A).
    Every write is awr_byte's: 176(s1) is in the caller window [sp0 - STK, sp0) (first disjunct); the header and the
    shadow bytes are the class-1 frame (1, pos) of own and its shadow (in_frames, fourth disjunct).
    No released plain or UBSan file is Required and no lemma of one is cited.
@@ -116,7 +117,7 @@ Variable ARx : alayout -> astate -> list Z -> world rsegs -> (word -> option byt
 Hypothesis LAWS : AR_laws_x rsegs B ARx cf_head.
 
 (* Pm is a memory invariant the run carries (YC80x.srr_inv_laws; ex_value takes Pm m := memnorm (e_mem E) -> memnorm m,
-   the m-form keep of kit 4f18c75d4900); YC1fPx's _inv runner moves it across the run *)
+   the m-form keep of kit); YC1fPx's _inv runner moves it across the run *)
 Lemma exve_run2 : forall (W : world rsegs) (regs : bvmap 5 word) memc mdc
     STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc k (spe q v pos : Z) (Q : world rsegs -> config -> Prop)
     (Pm : (word -> option byte) -> Prop),

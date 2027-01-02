@@ -1,16 +1,16 @@
 (* fuzz_state realloc thin: the IMAGE-FREE part of the instance of a Theorem Labs lane's realloc composition (lib/Reusable/RGtop.v,
-   c5: a working branch 2bd8ae006ef): the universe [FS_Un], the trace premises [FS_U] (Allocate's / Deallocate's)
+   c5: a working branch): the universe [FS_Un], the trace premises [FS_U] (Allocate's / Deallocate's)
    and [FS_rU] (realloc's entry), the premises [FS_rpre] / [FS_rpreA] / [FS_rpreD], and the model obligation
    [fs_rmodel_ok] (cgif_rgb YG0f.v:23-28, 113-140 ported to fs's kit).  Moved out of lib/A/FSRealloc_inst.v (a Theorem Labs lane
    L13-RtB, 2026-10-29) so that image B's instance lib/B/FSRealloc_inst.v and image A's lib/A/FSRealloc_inst.v share one
    text.
 
-   The trace premises (a Theorem Labs lane decision (B), 2026-10-29; FSupoisonRealloc.v @ fda61055856):
+   The trace premises (a Theorem Labs lane decision (B), 2026-10-29; FSupoisonRealloc.v):
    - [FS_U tr S] = `In tr Un \/ st_nev S < EV_MAX`, fs's standard C5 form (YG0d.amalloc_realizes, FSupoisonU's
      amalloc_realizesU / afree_realizesU), taken by the Allocate call at S1 (one event after realloc's entry) and the
      Deallocate call at S2 (two events after it);
    - [FS_rU tr S] = `In tr Un \/ (length tr <= kUnwindMax /\ st_nev S + 2 < EV_MAX)`: realloc's entry premise; the
-     length is call_trace_len's (YG0d.v:226), so FSupoisonRealloc.arealloc_realizesU's premise
+     length is call_trace_len's (YG0d.v:227), so FSupoisonRealloc.arealloc_realizesU's premise
      `In (call_trace ..) Un \/ st_nev S + 2 < EV_MAX` gives it ([fs_rU_call]).
    [fs_rmodel_ok] transports [FS_rU] at S to [FS_U] at S1 and S2 and to malloc_gen's tr_admit (YG01.v:148) at S1.
 
@@ -39,7 +39,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.

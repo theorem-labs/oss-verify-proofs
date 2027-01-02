@@ -8,6 +8,7 @@
    allocator relation ARx (route (b), step 3; CONVERSION.md (sha256 1015972e02a9; internal record)) as pb_gestures_end_x : gse_spec_x, with the
    cut points' generic forms GSE_LOOP_X / GSE_TAIL_X; pb_gestures_end, the AR statement, is re-derived from it at ARi0
    (Section cAR). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -114,7 +115,7 @@ Let RUNTO := paj_run_to_x_x B PST ARx LAWS (G_SL B RG) HG 0 [].
 Let BR := paj_branch (PI := PI).
 Let RET := paj_ret_at (PL := PL_fr) (PI := PI).
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the journal helpers below at a world relation R.  ajournal_gx_x SEGS B PST ARx ->
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the journal helpers below at a world relation R.  ajournal_gx_x SEGS B PST ARx ->
    ajournal_gx_xR SEGS B PST ARx R, SRr SEGS -> SRrG SEGS R, the kit's journal lemmas -> their _xR twins (the call
    step is W_journal_x.v gx_callS_xR's text with this file's K).  The strict helpers below are these at wle. ---- *)
 Section wR.
@@ -284,7 +285,7 @@ Proof.
 intros ly S Hp W mem md a HAR Hi Ho Hown. apply Ho.
 exact (proj1 (alx_owned_image _ _ _ LAWS ly S Hp W mem md a HAR Hi) Hown).
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): free (hp) at a world relation R, over the R free rules (W_journal_x.v Section hc:
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): free (hp) at a world relation R, over the R free rules (W_journal_x.v Section hc:
    afree_cf_rule_c_xR / afree_null_cf_rule_c_xR .. RO CTX_AFREE R), whose call-boundary premise RO comes from the
    journal's ARx at the call state (RO_ARx; part 3c took memnorm out of the free rules).  The strict gse_free_x below
    is it at wle. ---- *)
@@ -728,7 +729,7 @@ stack_region got_regionP bcell_regionP gse_ent] in Hr;
 rewrite ?Usp in Hr; unfold GSE_FRAME in *; lia | ]);
 destruct Hin.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R.  gse_spec_x -> W_contract_xR.gse_spec_xR
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R.  gse_spec_x -> W_contract_xR.gse_spec_xR
    (R right after ARx), the two cut points -> W_gse_cut.gse_loop_at_xR / gse_tail_at_xR (GSE_LOOP_XR / GSE_TAIL_XR),
    the runs and the branch -> their SRrG forms (W_journal_x.v paj_run_to_x_xG, W_kit.v paj_branch_xR).
    pb_gestures_end_x below is it at wle. ---- *)
@@ -977,7 +978,7 @@ End c.
 
 (* ---- THE AR JOURNAL HELPERS, kept under their AR names for the files that cite them (W_rig_top.v: gse_callS /
    gse_keep_img / gse_pres / gse_keep_high / gse_nodup at `B LAWS` / `B`).  The ARx conversion above proves their _x
-   twins (gse_callS_x ..); these five are the AR statements and proofs of commit b4343cabfa9's W_gestures_end.v
+   twins (gse_callS_x ..); these five are the AR statements and proofs of a commit's W_gestures_end.v
    (:97-139, :153-181, :202-214), word for word, over the AR journal and AR_laws. ---- *)
 Section ark.
 Variable B : asyms.

@@ -29,7 +29,7 @@
    outside the write set and outside the runtime's statics (`PcapSyms B`). The byte lemmas um_lb_inj, um_vm_unique,
    um_abytes_move, um_acstr_move, um_acstr_range, um_aiftab_keep follow the exit piece
    (lib/A/Prog/reac_link_alias_writeExit.v, the aw_ lemmas), the run tactic and the state construction follow it and
-   libreac/fuzz_pcap's lib/A/Prog/PcapSourceOpenB.v `opb_epi` and PcapFrame.v (origin/ossv/recipes).
+   libreac/fuzz_pcap's lib/A/Prog/PcapSourceOpenB.v `opb_epi` and PcapFrame.v (a working branch).
 
    Proves no function (kind: segment lemma). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

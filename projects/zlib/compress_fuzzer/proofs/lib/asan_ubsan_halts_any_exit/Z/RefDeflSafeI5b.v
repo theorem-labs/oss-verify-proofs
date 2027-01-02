@@ -1,0 +1,402 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflSafeI5b.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
+
+From Stdlib Require Import ZArith.
+From Stdlib Require Import List.
+From Stdlib Require Import Lia.
+From Stdlib Require Import Bool.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import LmatchModel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import FillWinModel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import TreeModel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZProg.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateState.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateLz.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Trees.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Deflate.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateSafe.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateOverlay.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflateRel.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflateInitLib.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeG.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeL1.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeFBT.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflSafeI1.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RefDeflSafeI5b () := "C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1ZARefDeflateInitLib?pow2_range_9_15I47Corelib4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK47Corelib7Numbers7BinNums1Z02K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive03C56Stdlib6ZArith6BinInt1Z3powC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1ZARefDeflateInitLib?pow2_range_8_16C56Stdlib6ZArith6BinInt1Z3addK47Corelib7Numbers7BinNums8positive01C56Stdlib6ZArith6BinInt1Z>pow_pos_nonnegC56Stdlib6ZArith6BinInt1Z2ltK47Corelib7Numbers7BinNums1Z01I47Corelib4Init5Logic4True00C56Stdlib6ZArith6BinInt1Z:pow_nonnegI47Corelib7Numbers7BinNums1Z00K47Corelib4Init9Datatypes4list01I46Stdlib9micromega:ZMicromega;ZArithProof00I47Corelib4Init9Datatypes4list00K46Stdlib9micromega6VarMap1t02I46Stdlib9micromega6VarMap1t00K46Stdlib9micromega5Tauto8GFormula08I46Stdlib9micromega=RingMicromega7Formula00C46Stdlib9micromega5Tauto5eKindI47Corelib4Init9Datatypes4unit00K46Stdlib9micromega5Tauto4kind01K46Stdlib9micromega5Tauto8GFormula05K46Stdlib9micromega5Tauto8GFormula04K46Stdlib9micromega=RingMicromega7Formula01K46Stdlib9micromega7EnvRing5PExpr01K46Stdlib9micromega=RingMicromega3Op203K46Stdlib9micromega7EnvRing5PExpr02K47Corelib4Init9Datatypes4unit01K47Corelib4Init9Datatypes6option02K46Stdlib9micromega7EnvRing5PExpr03C46Stdlib9micromega5Tauto8BFormulaC46Stdlib9micromega:ZMicromegaCZTautoChecker_soundK47Corelib4Init5Logic2eq01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01I47Corelib4Init5Logic2eq00C46Stdlib9micromega:ZMicromega=ZTautoCheckerC46Stdlib9micromega6VarMap4findC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1ZARefDeflateInitLib?pow2_range_7_15C:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z>RefDeflSafeI5b9InitState9dFg_head0C56Stdlib6ZArith6BinInt1Z6shiftlC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_getC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7ds_headC:9OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z>RefDeflSafeI5b9InitState3dFgK99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z=RefDeflateRel3dwf01C47Corelib4Init5Logic6eq_indC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface8arr_fillC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_setC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z7Deflate7blk_ushC56Stdlib6ZArith6BinInt1Z3subC56Stdlib6ZArith6BinInt1Z3eqbC47Corelib4Init9Datatypes4negbC47Corelib4Init9Datatypes3orbC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:GZIP_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:INIT_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;EXTRA_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:NAME_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=COMMENT_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:HCRC_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:BUSY_STATEC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<FINISH_STATEK47Corelib4Init9Datatypes4bool02C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_statusC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z7DeflateAdeflateStateCheckI47Corelib4Init9Datatypes6option00C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z5ZProg3blkK47Corelib4Init9Datatypes6option01I47Corelib4Init5Logic5False00K47Corelib4Init5Logic4True01C47Corelib4Init5Logic9False_indC47Corelib4Init5Logic3notC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=ds_window_blkC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_prev_blkC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_head_blkC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateStateBds_pending_buf_blkC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_w_bitsC47Corelib4Init5Logic8eq_ind_rK46Stdlib9micromega=RingMicromega3Op201C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_w_sizeK46Stdlib9micromega7EnvRing5PExpr04C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_w_maskC56Stdlib6ZArith6BinInt1Z3mulK46Stdlib9micromega7EnvRing5PExpr05C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>ds_window_sizeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<ds_hash_bitsC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<ds_hash_sizeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<ds_hash_maskC46Stdlib9micromega9SatDivModCZ_div_nonneg_nonnegC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9MIN_MATCHC56Stdlib6ZArith6BinInt1Z3divC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=ds_hash_shiftC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>ds_lit_bufsizeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateStateCds_pending_buf_sizeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:ds_sym_endC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7arr_lenC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z7Deflate9blk_bytesC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_windowC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7ds_prevC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface8arr_initC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface8init_u16C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface<arr_len_initC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface;arr_len_setC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface<arr_len_fillC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>ds_pending_bufC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:arr_u16_ofC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7L_CODESC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7D_CODESC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState8BL_CODESC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:arr_s32_ofC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9arr_u8_ofC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7swrap32C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface8init_u32C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7init_u8K46Stdlib9micromega6VarMap1t01C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9END_BLOCKC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface6wrap16C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState?ds_dyn_ltree_fcC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState?ds_dyn_ltree_dlC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState?ds_dyn_dtree_fcC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState?ds_dyn_dtree_dlC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=ds_bl_tree_fcC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=ds_bl_tree_dlC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_bl_countC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7ds_heapC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState8ds_depthC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z9TreeModel9tree_lensC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_gzheadC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface5wrap8C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface:Z_DEFLATEDC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_methodC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState8ds_levelC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface7Z_FIXEDC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_strategyK47Corelib7Numbers7BinNums1Z03C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState7ds_wrapK46Stdlib9micromega=RingMicromega3Op205K46Stdlib9micromega7EnvRing5PExpr07K47Corelib7Numbers7BinNums1N02C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_strstartC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_insertI47Corelib4Init9Datatypes:comparison00C56Stdlib6ZArith6BinInt1Z7compareK47Corelib4Init9Datatypes:comparison03C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState<ds_lookaheadK47Corelib4Init9Datatypes4list02K46Stdlib9micromega:ZMicromega;ZArithProof03K46Stdlib9micromega=RingMicromega5Psatz02K47Corelib4Init9Datatypes3nat01K46Stdlib9micromega:ZMicromega;ZArithProof02K46Stdlib9micromega=RingMicromega5Psatz06K47Corelib4Init9Datatypes3nat02K46Stdlib9micromega:ZMicromega;ZArithProof01K46Stdlib9micromega6VarMap1t03K46Stdlib9micromega5Tauto8GFormula03C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z>RefDeflSafeI5b>init_u32_rangeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>ds_match_startC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState8ds_ins_hC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=ds_high_waterC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z>RefDeflSafeI5b=init_u8_rangeC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface<arr_get_initC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z>RefDeflSafeI5b>init_u16_rangeI47Corelib4Init5Logic2or00K46Stdlib9micromega5Tauto8GFormula06C99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=ds_last_flushC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState>ds_pending_outC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState:ds_pendingC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState;ds_bi_validC99OSSVerify6Proofs4zlib?compress_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState9ds_bi_buf".
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+
+Lemma wrap8_range' : forall z, 0 <= wrap8 z < 256.
+Proof. intros z. pose proof (wrap8_range z). change (2 ^ 8) with 256 in H. lia. Qed.
+Lemma init_u8_range : forall g b i, 0 <= init_u8 g b i < 256.
+Proof. intros. unfold init_u8. apply wrap8_range'. Qed.
+Lemma init_u16_range : forall g b i, 0 <= init_u16 g b i < 65536.
+Proof. intros. unfold init_u16. pose proof (wrap8_range' (g (b + 2 * i))). pose proof (wrap8_range' (g (b + 2 * i + 1))). lia. Qed.
+Lemma init_u32_range : forall g b i, 0 <= init_u32 g b i < 2 ^ 32.
+Proof. intros. unfold init_u32. pose proof (init_u16_range g b (2 * i)). pose proof (init_u16_range g b (2 * i + 1)). lia. Qed.
+
+Lemma cleared_get : forall (a : arr) n h, arr_len a = n -> 0 <= h < n ->
+  arr_get (arr_fill (arr_set a (n - 1) NIL) 0 (n - 1) 0) h = 0.
+Proof.
+  intros a n h Hl Hh. rewrite arr_get_fill. unfold arr_inb. rewrite arr_len_set, Hl.
+  destruct (Z_lt_le_dec h (n - 1)).
+  - replace ((0 <=? h) && (h <? 0 + Z.max 0 (n - 1)) && ((0 <=? h) && (h <? n))) with true
+      by (symmetry; rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt; lia). reflexivity.
+  - replace ((0 <=? h) && (h <? 0 + Z.max 0 (n - 1)) && ((0 <=? h) && (h <? n))) with false
+      by (symmetry; apply andb_false_iff; left; apply andb_false_iff; right; apply Z.ltb_ge; lia).
+    replace h with (n - 1) by lia. rewrite arr_get_set_same by (rewrite Hl; lia). reflexivity.
+Qed.
+
+Section InitState.
+  Variable b0 : blk.
+Variable bw : blk.
+Variable bp : blk.
+Variable bh : blk.
+Variable bb : blk.
+Variable g0 : Z -> Z.
+Variable gw : Z -> Z.
+Variable gp : Z -> Z.
+Variable gh : Z -> Z.
+Variable gb : Z -> Z.
+Variable cs : cstrm.
+Variable wrap : Z.
+Variable wb9 : Z.
+Variable meml : Z.
+Variable lv : Z.
+Variable strat : Z.
+Variable method : Z.
+
+  Definition S5g : deflate_state :=
+    s_pb (s_lbs (s_hd (s_prv (s_win (s_setup g0 b0 cs wrap wb9 meml) (Some (bw, gw))) (Some (bp, gp))) (Some (bh, gh))) meml) (Some (bb, gb)).
+
+  Definition dFg : deflate_state :=
+   {| ds_status := if wrap =? 2 then GZIP_STATE else INIT_STATE;
+      ds_pending_buf := blk_bytes gb (Z.shiftl 1 (meml + 6) * 4);
+      ds_pending_buf_size := Z.shiftl 1 (meml + 6) * 4;
+      ds_pending_out := 0;
+      ds_pending := 0;
+      ds_wrap := wrap;
+      ds_gzhead := 0;
+      ds_gzindex := init_u64 g0 64 0;
+      ds_method := wrap8 method;
+      ds_last_flush := -2;
+      ds_w_size := Z.shiftl 1 wb9;
+      ds_w_bits := wb9;
+      ds_w_mask := Z.shiftl 1 wb9 - 1;
+      ds_window := blk_bytes gw (2 * Z.shiftl 1 wb9);
+      ds_window_size := 2 * Z.shiftl 1 wb9;
+      ds_prev := blk_ush gp (Z.shiftl 1 wb9);
+      ds_head := arr_fill (arr_set (blk_ush gh (Z.shiftl 1 (meml + 7))) (Z.shiftl 1 (meml + 7) - 1) 0) 0 (Z.shiftl 1 (meml + 7) - 1) 0;
+      ds_ins_h := 0;
+      ds_hash_size := Z.shiftl 1 (meml + 7);
+      ds_hash_bits := meml + 7;
+      ds_hash_mask := Z.shiftl 1 (meml + 7) - 1;
+      ds_hash_shift := (meml + 7 + MIN_MATCH - 1) / MIN_MATCH;
+      ds_block_start := 0;
+      ds_match_length := MIN_MATCH - 1;
+      ds_prev_match := init_u32 g0 164 0;
+      ds_match_available := 0;
+      ds_strstart := 0;
+      ds_match_start := init_u32 g0 176 0;
+      ds_lookahead := 0;
+      ds_prev_length := MIN_MATCH - 1;
+      ds_max_chain_length := cfg_chain lv;
+      ds_max_lazy_match := cfg_lazy lv;
+      ds_level := lv;
+      ds_strategy := strat;
+      ds_good_match := cfg_good lv;
+      ds_nice_match := cfg_nice lv;
+      ds_dyn_ltree_fc := arr_set (arr_fill (arr_u16_of g0 212 4 573) 0 L_CODES 0) END_BLOCK (wrap16 1);
+      ds_dyn_ltree_dl := arr_u16_of g0 214 4 573;
+      ds_dyn_dtree_fc := arr_fill (arr_u16_of g0 2504 4 61) 0 D_CODES 0;
+      ds_dyn_dtree_dl := arr_u16_of g0 2506 4 61;
+      ds_bl_tree_fc := arr_fill (arr_u16_of g0 2748 4 39) 0 BL_CODES 0;
+      ds_bl_tree_dl := arr_u16_of g0 2750 4 39;
+      ds_l_max_code := swrap32 (init_u32 g0 2912 0);
+      ds_d_max_code := swrap32 (init_u32 g0 2936 0);
+      ds_bl_max_code := swrap32 (init_u32 g0 2960 0);
+      ds_bl_count := arr_u16_of g0 2976 2 16;
+      ds_heap := arr_s32_of g0 3008 4 573;
+      ds_heap_len := swrap32 (init_u32 g0 5300 0);
+      ds_heap_max := swrap32 (init_u32 g0 5304 0);
+      ds_depth := arr_u8_of g0 5308 1 573;
+      ds_lit_bufsize := Z.shiftl 1 (meml + 6);
+      ds_sym_next := 0;
+      ds_sym_end := (Z.shiftl 1 (meml + 6) - 1) * 3;
+      ds_opt_len := 0;
+      ds_static_len := 0;
+      ds_matches := 0;
+      ds_insert := 0;
+      ds_bi_buf := 0;
+      ds_bi_valid := 0;
+      ds_high_water := 0;
+      ds_self_blk := b0;
+      ds_window_blk := Some bw;
+      ds_prev_blk := Some bp;
+      ds_head_blk := Some bh;
+      ds_pending_buf_blk := Some bb;
+      ds_strm := cset_adler (cset_data_type (cset_msg (cset_total_out (cset_total_in cs 0) 0) MSG_NULL) Z_UNKNOWN)
+                            (if wrap =? 2 then crc32_init else adler32_init) |}.
+
+  Lemma dFg_eq : LM (tr_init (RK0 (s_fin S5g lv strat method))) = dFg.
+  Proof. reflexivity. Qed.
+
+  Lemma reset_S5g : 0 <= wrap -> deflateReset (s_fin S5g lv strat method) = (dFg, Z_OK).
+  Proof.
+    intros Hw. rewrite deflateReset_eq; [| reflexivity | exact Hw].
+    rewrite dFg_eq. reflexivity.
+  Qed.
+
+  Hypothesis H1 : 9 <= wb9 <= 15.
+  Hypothesis H2 : 5 <= meml <= 9.
+  Hypothesis H3 : 0 <= lv <= 9.
+  Hypothesis H4 : 0 <= strat <= 4.
+  Hypothesis H5 : 0 <= wrap <= 2.
+  Hypothesis H6 : method = 8.
+
+  Let Ews : Z.shiftl 1 wb9 = 2 ^ wb9 := Z.shiftl_1_l wb9.
+  Let Ehs : Z.shiftl 1 (meml + 7) = 2 ^ (meml + 7) := Z.shiftl_1_l (meml + 7).
+  Let Elbs : Z.shiftl 1 (meml + 6) = 2 ^ (meml + 6) := Z.shiftl_1_l (meml + 6).
+
+  Lemma dFg_head0 : forall h, 0 <= h < Z.shiftl 1 (meml + 7) -> arr_get (ds_head dFg) h = 0.
+  Proof.
+    intros h Hh. cbn [ds_head dFg]. apply (cleared_get (blk_ush gh (Z.shiftl 1 (meml + 7)))); [| exact Hh].
+    unfold blk_ush. rewrite arr_len_init. reflexivity.
+  Qed.
+
+  Lemma dFg_dwf : dwf dFg.
+  Proof.
+    ltac2:(KReplay.run1 (kr_t_RefDeflSafeI5b ()) [] "p%1p%2p%3p%4p%5p%6p'2g0000p,3wb9p,2H1O2g001ZS10g0025S11g002QS12g002oS13Q13Q13Q13Q13Q13Q13Q13Q13g003TS14O1O1S15O1S16O1S17O1S18O1S19O1S1:O1S1;O1S1<O1S1=g0049S1>Q12Q13Q14O1O1S1?p,3wb9O2S1@O2Q11Q1@Q12Q13Q13Q13Q13Q13Q13Q1<O1O1O1O1O1O1S1AO1S1BO2S1CO2g004Vg006@S1Dp,4memlQ12g006]S1EQ1EQ14O1O1S1FO1S1GO2S1Hg007BS1IQ1?p,3wb9O2S1Jg007jS1Kg008FS1LQ1?O2S1MQ11Q1Lp,3wb9O2Q1KQ1LQ1@O2pB1000pB1000S1NQ11Q1LQ1?O2S1Og008dS1Pg009@S1QQ1?p,3wb9f1O3pB0000i202HapB0120S1RQ1OQ1PQ11Q1LQ1@O2pB1000pB1120S1SQ1IQ1?Q1Dp,4memlQ12Q13Q1EQ14O1O1S1TO1S1UO2S1VO2S1WQ1MQ11Q1LQ1VO2Q1KQ1LQ1>Q1?Q1VO2S1XO2pB1000pB1000S1YQ1OQ1PQ1QQ1?Q1Vf1O3pB0000pB0120S1ZQ1OQ1PQ11Q1LQ1XO2pB1000pB1120S1[Q1IQ1?Q1HO2S1\Q1MQ11Q1LQ1HO2Q1KQ1LQ1>Q1?Q1HO2S1]O2pB1000pB1000S1^Q1OQ1PQ1QQ1?Q1Hf1O3pB0000pB0120S1_Q1OQ1PQ11Q1LQ1]O2pB1000pB1120S1`g009dS1ag00:BS1bg00:bS1cO1g00;NS1dQ1cO1g00;nS1eQ1af1O2S1fg00<LS1gQ1aO1g00<jS1hg00=NS1iQ1aO1g00>9S1jg00>XS1kQ1kg00?8S1lg00?XS1mQ1iQ1aO1Q1jQ1kQ1kQ1lg00@<S1nQ1iQ1aO1Q1jQ1kQ1kQ1lg00@`S1oQ1ag00AKS1pQ1aQ12Q1EQ13Q14O1O1S1qO1S1rO2S1sg00AnS1tg00BUS1uQ1aQ14O2S1vO4g00C8S1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1vQ1tQ1pQ1aQ12Q1EQ15O1S1xO1S1yO2S1zO4Q1wO7S1{O7S1|g00CXS1}Q1kO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ12Q16O1S1~O2Q1tg00D:S20Q1aQ1vQ1pQ1aQ1GO2S21O3S22O4Q1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ22Q1tQ1pQ1aQ12Q17O1S23O2S24O4Q1wO7S25O7O8g00D]Q1iQ1aO1Q1lO2S26g00E?f0f2g00F1S27g00FKS28g00FkS29O2g00GKS2:Q28g00Gef0f2O2Q29O3dg00HQQ1aQ1Lf1O3O4S2;i214__ffpB2121i228__varmappB2122i235__witpB2123i244__x1pB0124Q1aQ10Q11Q1rf0O2Q11f0Q1yO2S2<O2S2=Q10Q11Q1~Q1Df1Q1GO2S2>O2Q11Q2>Q23O2S2?O2pB1000pB1124f0p,4memlp,2H2O2S2@i257__arithpB2125i267__sat10pB2126i277__sat11pB2127i287__sat12pB2128i297__sat13pB2129i2:7__sat14pB212:i2;7__sat15pB212;O2Q10Q11Q12Q1;O1S2AQ1]O2Q11Q1]Q12Q13Q1AO1O1S2BO2O2g00I0Q1VQ1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1|Q1}Q1kO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ21Q1tQ20Q1aQ1vQ1pQ1aQ1UO2O3S2CO4Q1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ2CQ1tQ1pQ1aQ12Q1EQ1FO1S2DO1S2EO2S2FO4Q1wO7O7O8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ2=Q10Q11Q1GQ1Df1Q1UO2S2GO2Q11Q2GQ2EO2O2pB1000pB1124Q2@pB2125pB2126pB2127pB2128pB2129pB212:pB212;O2Q10Q11Q12Q1:O1S2HQ1XO2Q11Q1XQ1BO2S2IO2g00JZQ1aQ10Q11Q1Lf0O2S2JQ1Kf0g00LES2KQ12Q14O1Q1HO2S2LO2O2Q2:Q1ag00LeS2MQ1ag00N<S2Ng00OYS2OO1f1O3S2PQ1LO3pB1000i2<1hpB112<g00Q>Q2Og00RZS2QQ1aQ2LQ1aQ1aQ10Q2JQ1Kf0f1O2O2S2RQ2:Q1aQ2MQ1ag00S6S2SQ1ag00TNS2TQ1ag00UeS2Up,2ghf2O2g00W=S2Vf2Q12Q14O1O2S2WQ1LO4Q1LQ2WQ1LO5f1O3S2XQ1LO3pB1000pB112<i2=1zpB012=f0Q1]p,3EhsO6S2YQ1aQ10Q2JQ1Kf0Q1]O2O2S2ZQ2:Q1aQ2MQ1aQ2SQ1aQ2TQ1aQ2Up,2ghQ1]O2S2[Q2VQ1]Q12Q14O1O2S2\Q1LO4S2]Q1LQ2\Q1LO5S2^f1O3S2_Q1LO3pB1000pB112<S2`g00WZS2ap,4wrapQ1?O2S2bQ28Q28Q2:Q28g00X7S2cg00XUS2dQ2dQ2dQ2dQ2dQ2dQ2dQ2aQ28Q1af0g00Y2S2eg00ZRS2fn0100000020000S2gQ2fO2Q2aQ2gQ2eO2O2Q2aQ2gg00\2S2hO2O2Q2aQ2gg00]SS2iO2O2Q2aQ2gg00_3S2jO2O2Q2aQ2gg00`VS2kO2O2Q2aQ2gg00b6S2lO2O2Q2aQ2gg00cVS2mO2O2O1g00e8S2nO3f0Q27Q28Q2nO2S2oQ2oi2>1bn0112>01020000pB212>Q2:Q28Q2cQ2dQ2dQ2dQ2dQ2dQ2dQ2dQ2ag00eXS2pQ2OO1Q2fO2Q2aQ2pQ2OO1Q2eO2O2Q2aQ2pQ2OO1Q2hO2O2Q2aQ2pQ2OO1Q2iO2O2Q2aQ2pQ2OO1Q2jO2O2Q2aQ2pQ2OO1Q2kO2O2Q2aQ2pQ2OO1Q2lO2O2Q2aQ2pQ2OO1Q2mO2O2O1Q2nO3eQ2:Q28g00g7Q2OO1Q2nO3S2qei2?3Hh0pB212?Q2qeQ2YQ2`Q2:g00hYS2rg00i;S2sO1g00jMS2tQ2sp,2bwO2S2uQ1}Q2sO1O3S2vQ2QQ2rQ2sO1Q2uQ2rQ2sO1Q2rQ2sp-0f0Q1Pg00joS2wi2@1on10112@00021000000i2A1epB012AS2xg00kLS2yQ1}Q2sO1f0O6Q2wg00khQ2wf0O2S2zi2B2H0pB212Bi2C1HpB012Cg00lGS2{Q2vO1epB212?Q2{Q2:Q2rQ2sO1g00l`Q2OO1Q1}Q2sO1O3O1eQ2YQ2`Q2:Q2rQ2sO1Q2tQ2sp,2bpO2S2|Q1}Q2sO1O3S2}Q2QQ2rQ2sO1Q2|Q2xQ2yQ1}Q2sO1f0O6Q2wQ2zpB212BpB012CQ2{Q2}O1epB212?Q2{Q2:Q2rQ2sO1g00nCQ2OO1Q1}Q2sO1O3O1eQ2YQ2`Q2:Q2rQ2sO1Q2tQ2sp,2bhO2S2~Q1}Q2sO1O3S30Q2QQ2rQ2sO1Q2~Q2xQ2yQ1}Q2sO1f0O6Q2wQ2zpB212BpB012CQ2{Q30O1epB212?Q2{Q2:Q2rQ2sO1g00odQ2OO1Q1}Q2sO1O3O1eQ2YQ2`Q2:Q2rQ2sO1Q2tQ2sp,2bbO2S31Q1}Q2sO1O3S32Q2QQ2rQ2sO1Q31Q2xQ2yQ1}Q2sO1f0O6Q2wQ2zpB212BpB012CQ2{Q32O1epB212?Q2{Q2:Q2rQ2sO1g011EQ2OO1Q1}Q2sO1O3O1eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1zQ1tQ1vO4Q1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1vQ1tQ2FO4Q1wO7O7S33Q1}Q1kO1Q33O8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ10Q11Q1yf0O2Q11f0Q2EO2O2Q10Q11Q1yf1O2Q11f1Q2EO2O2pB1000pB1124f0p,3wb9p,2H1O2pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q10Q11Q1yg012mS34Q2OO1O2Q11Q34Q2OO1Q2EO2O2eg014LS35Q1aQ1@Q1aQ2:Q1af0Q1@O3pB012=Q2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1vg014jS36Q1vO4Q1wO7Q26Q2;pB2121pB2122pB2123pB0124S37Q1aQ2:Q1af0f0O3pB1124S38f0Q1@O1S39pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q2KQ12Q14O1p,3wb9O2S3:p,3EwsO6Q2:Q1ag015QS3;Q2OO1Q1>Q1?Q34Q2OO1O2O3eQ35Q1aQ1@Q1aQ2:Q1aQ2Vf0Q12Q14O1O2S3<Q3<O3S3=pB012=S3>Q2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1ag0170S3?Q1aQ1vQ1pQ1aQ12Q14O1O2S3@O3S3AQ36Q3AO4Q1wO7Q26Q2;pB2121pB2122pB2123pB0124S3BQ1aQ3=pB1124S3CQ39pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q3:p,3EwsO6Q2:Q1ag017SQ2OO1Q2VQ3;Q2OO1Q12Q14O1O2O3eQ35Q1aQ1@Q1aQ2:Q1ag0192S3DQ1?f0O2S3EQ3EO3S3FpB012=Q2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1ag019OS3GQ1aQ1pQ1aQ1?O2S3HQ1vO3S3IQ36Q3IO4Q1wO7Q26Q2;pB2121pB2122pB2123pB0124Q1aQ3FpB1124Q39pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q3:p,3EwsO6Q2:Q1ag01:2Q2OO1Q3DQ1?Q3;Q2OO1O2S3JO3eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1|Q1}Q1kO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ12Q13Q1TO1O1S3KO2Q1tQ22O4Q1wO7Q25O7O8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ2=Q10Q11Q3KQ2>O2Q2?O2pB1000pB1124Q2@pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q10Q11Q3Kg01;VS3LQ2OO1O2Q11Q3LQ2OO1Q23O2O2eQ35Q1aQ1]Q1aQ2:Q1af0Q1]O3pB012=S3MQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q37Q38f0Q1]O1S3NpB2125pB2126pB2127pB2128pB2129pB212:pB212;S3OpB212?Q2Lp,3EhsO6Q2:Q1ag01=8S3PQ2OO1Q1>Q1?Q3LQ2OO1O2O3eQ35Q1aQ1]Q3>Q2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q3BQ3CQ3NpB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q2Lp,3EhsO6Q2:Q1ag01>ZQ2OO1Q2VQ3PQ2OO1Q12Q14O1O2O3eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`g01@<Q2VQ1DQ1Hg01@mS3QO2Q12Q14O1O2S3RQ3QO2Q11Q1LQ3RO2Q11Q1LQ3QO2Q11Q1Lg01BLS3SQ3RQ3QO2S3TO2pB1000pB1000Q37Q38f0Q3TO1pB2125pB2126pB2127pB2128pB2129pB212:pB212;i2D7__sat16pB212DpB212?Q2:Q1ag01BiQ2OO1Q3SQ2VQ1DQ3LQ2OO1Q3QO2Q12Q14O1O2Q3QO2O3eQ2YQ2`Q35Q1aQ1XQ1aQ2:Q1af0Q1>Q1?Q2VQ1HQ12Q14O1O2S3UO2O3pB012=Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ2CQ36Q3?Q1aQ22Q3@O3O4Q1wO7Q26Q2;pB2121pB2122pB2123pB0124Q1aQ2:Q1aQ1Df0Q1UO2Q2VQ1Df0Q1GO2Q12Q14O1O2O3pB1124f0p,4memlO1pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q2:Q1aQ1VQ3UO3Q2QQ1aQ1VQ1aQ2:Q1aQ1XQ1>Q1?f0O2O3pB012=Q27Q1aQ1XO2Q3Uf0O6pB212CQ2KQ12Q14O1Q1VO2S3Vp,4ElbsO6pB212?Q2:Q1ag01DLS3WQ2OO1Q1>Q1?Q2VQ3LQ2OO1Q12Q14O1O2O2O3eQ2YQ2`Q35Q1aQ1XQ1aQ2:Q1aQ3Df0Q12Q15O1S3XO2S3YQ3YO3S3ZpB012=Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ3GQ1aQ1vQ1pQ1aQ3XO2S3[O3S3\Q36Q3\O4Q1wO7Q26Q2;pB2121pB2122pB2123pB0124Q1aQ3ZpB1124f0Q1XO1S3]pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q3Vp,4ElbsO6pB212?Q2:Q1ag01F0Q2OO1Q3DQ3WQ2OO1Q3XO2S3^O3eQ2YQ2`Q35Q1aQ1XQ1aQ2:Q1aQ3DQ3<Q12Q1EQ14O1O1S3_O2S3`Q3`O3S3apB012=Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ3GQ1aQ3AQ1pQ1aQ3_O2O3S3bQ36Q3bO4Q1wO7Q26Q2;pB2121pB2122pB2123pB0124Q1aQ3apB1124Q3]pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q3Vp,4ElbsO6pB212?Q2:Q1ag01GYQ2OO1Q3DQ2VQ3WQ2OO1Q12Q14O1O2Q3_O2O3eQ35Q1aQ1@Q1aQ2:Q1ag01I9S3cQ1ag01JPS3dp,2gwQ3EO2O2Q3EO3pB012=Q2YQ2`Q2bQ28Q28Q2:Q1aQ3cQ1aQ3dp,2gwQ3DQ1?Q1@O2S3eO2S3fO2Q3eO3S3gf0Q27Q1aQ3eO2S3hQ3hn0112>00020000pB212>Q3geQ3gepB212?Q3:p,3EwsO6Q2:Q1aQ3cQ1ag01KjS3iQ2OO1O2Q3JO3eQ35Q1aQ1@Q1aQ2:Q1aQ3cQ1aQ2Up,2gpf0O2O2f0O3pB012=Q2YQ2`Q2bQ28Q28Q2:Q1aQ3cQ1aQ2Up,2gpQ1@O2S3jO2Q1@O3S3kf0Q27Q1aQ1@O2S3lQ3ln0112>00020000pB212>Q3keQ3kepB212?Q3:p,3EwsO6Q2:Q1aQ3cQ1ag01MIS3mQ2OO1O2Q3;Q2OO1O3eQ35Q1aQ1]Q1aQ2:Q1aQ3cQ1aQ2SQ1aQ2TQ1aQ2Up,2ghf0O2Q3<Q1LO4Q1LQ3<Q1LO5O2f0O3pB012=Q2YQ2`Q35Q1aQ3cQ1aQ2]O2S3nQ3MQ35Q1aQ3cQ1aQ2[O2S3oQ3MQ35Q1aQ1]Q3MQ3OQ3cQ1ag01NfS3pQ1aQ1]Q1ag01P>S3qp,2ghQ1Lf0O3i2E1ipB012ES3rO3O2g01QVS3sQ1aQ1]Q3rO3O6Q2:Q1aQ3oQ1]O3eQ3ng01S2S3tQ1aQ2[Q2\Q1LO4O6Q3cQ1aQ2^O2g01TMS3uQ1aQ2]Q1LQ2\Q1LO5O6pB212?Q2Lp,3EhsO6Q2:Q1aQ3cQ1aQ2NQ2OO1O2Q3PQ2OO1O3eQ2YQ2`Q35Q1aQ1XQ1aQ2:Q1aQ3cQ1aQ3dp,2gbQ3YO2O2Q3YO3pB012=Q2bQ28Q28Q2:Q1aQ3cQ1aQ3dp,2gbQ3DQ1XQ3XO2S3vO2S3wO2Q3vO3S3xf0Q27Q1aQ3vO2S3yQ3yn0112>00020000pB212>Q3xeQ3xeQ3Vp,4ElbsO6pB212?Q2:Q1aQ3cQ1ag01UiS3zQ2OO1O2Q3^O3eQ2YQ2`Q35Q1aQ3cQ1aQ2SQ1ag01WMS3{p,2g0Q12Q13Q13Q1EQ13Q1EQ1TO1O1O1S3|O1O1O1S3}Q3XQ12Q1EQ13Q1EQ1EQ1EQ1EQ16O1O1O1O1O1O1O1S3~O4S40Q1Lg01XmS41Q1LO5S42O2S43Q1aQ10Q2:Q1af0Q3~O3S44Q10Q2:Q1aQ3cQ1aQ3{p,2g0Q12Q13Q1EQ3|O1O1O1S45Q3XQ3~O4O2Q3~O3S46Q10Q2:Q1aQ3cQ1aQ2SQ1aQ3{p,2g0Q12Q13Q13Q13Q1EQ13Q13Q1EQ1EQ1xO1O1S47O1O1O1O1S48O1O1O1S49Q3XQ12Q1EQ13Q2DO1O1O1S4:O4S4;Q1Lg01ZJS4<Q1LO5O2S4=Q4:O3Q10Q2:Q1aQ3cQ1aQ3{p,2g0Q12Q13Q1EQ48O1O1O1S4>Q3XQ4:O4O2Q4:O3S4?Q10Q2:Q1aQ3cQ1aQ2SQ1aQ3{p,2g0Q12Q13Q13Q1EQ1EQ1EQ1EQ13Q1EQ13Q1qO1S4@O1O1S4AO1O1O1O1S4BO1O1O1S4CQ3XQ12Q47O1S4DO4S4EQ1Lg01[gS4FQ1LO5O2S4GQ4DO3Q10Q2:Q1aQ3cQ1aQ3{p,2g0Q12Q13Q1EQ4BO1O1O1S4HQ3XQ4DO4O2Q4DO3Q10Q2:Q1aQ3cQ1aQ3{p,2g0Q12Q13Q13Q13Q13Q13Q1EQ13Q1EQ1EQ1qO1S4IO1S4JO1O1O1O1O1O1O1O1S4KQ1?Q23O4O2Q23O3Q10Q2:Q1aQ3cQ1ag01]Ep,2g0Q12Q13Q13Q13Q13Q13Q13Q1EQ4JO1O1O1O1O1O1O1O1S4LQ3XQ3~O4O2Q3~O3Q2:Q1aQ3cQ1ag01^ep,2g0Q12Q13Q13Q1EQ1EQ1EQ1EQ13Q1EQ13Q4@O1O1S4MO1O1O1O1O1O1O1O1S4NQ12Q14O1Q3~O4O2Q3~O3O2O2O2S4OO2O2S4PO2O2O2pB012=S4QQ35Q1aQ3cQ1aQ40O2S4RQ4QQ35Q1aQ3cQ1aQ4;O2S4SQ1aQ10Q2:Q1aQ4RQ3~O3S4TQ10Q46Q10Q2:Q1af0Q4:O3S4UQ4PO2O2O2pB012=Q35Q1aQ3cQ1aQ4EO2S4VQ1aQ10Q4TQ10Q46Q10Q2:Q1aQ4SQ4:O3S4WQ10Q4?Q10Q2:Q1af0Q4DO3S4XQ4OO2O2O2O2O2pB012=Q35Q1aQ3~Q1aQ10Q44Q10Q2:Q1aQ3cQ1aQ3pQ1aQ3~Q1aQ3qp,2g0Q1DQ45Q3DQ3Xf0O2S4YO2Q1LO3pB012ES4ZO3O2S4[Q3~O3Q10Q2:Q1aQ3cQ1aQ3pQ1aQ4:Q1aQ3qp,2g0Q1DQ49Q4YO2Q1LO3pB012ES4\O3O2S4]Q4:O3Q10Q2:Q1aQ3cQ1aQ3pQ1aQ4:Q1aQ3qp,2g0Q1DQ4>Q4YO2Q1LO3pB012ES4^O3O2S4_Q4:O3Q10Q2:Q1aQ3cQ1aQ3pQ1aQ4DQ1aQ3qp,2g0Q1DQ4CQ4YO2Q1LO3pB012ES4`O3O2S4aQ4DO3Q10Q2:Q1aQ3cQ1aQ3pQ1aQ4DQ1aQ3qp,2g0Q1DQ4HQ4YO2Q1LO3pB012ES4bO3O2S4cQ4DO3Q10Q2:Q1aQ3cQ1aQ3pQ1aQ23Q1aQ3qp,2g0Q1DQ4KQ3EO2Q1LO3pB012ES4dO3O2S4eQ23O3Q10Q2:Q1aQ3cQ1aQ3pQ1aQ3~Q1ag01`Dg01a[S4fp,2g0Q1DQ4LQ4YO2Q1LO3O1pB012ES4gO3O2S4hQ3~O3Q2:Q1aQ3cQ1aQ3pQ1aQ3~Q1ag01c3S4ip,2g0Q1DQ4NQ3DQ12Q14O1f0O2O2Q1LO3pB012ES4jO3O2S4kQ3~O3S4lO2S4mO2S4nO2S4oO2S4pO2S4qO2S4rO2O2pB012=Q35Q1aQ3~Q1aQ10Q2:Q1aQ3~Q3~O3S4sQ10Q44Q4rO2O2pB012=Q35Q1aQ4:Q1aQ10Q4sQ10Q4sQ10Q4UQ4qO2O2O2pB012=Q35Q1aQ4:Q1aQ10Q4sQ10Q4sQ10Q2:Q1aQ4:Q4:O3S4tQ10Q4UQ4pO2O2O2O2pB012=Q35Q1aQ4DQ1aQ10Q4sQ10Q4sQ10Q4tQ10Q4tQ10Q4XQ4oO2O2O2O2O2pB012=Q35Q1aQ4DQ1aQ10Q4sQ10Q4sQ10Q4tQ10Q4tQ10Q2:Q1aQ4DQ4DO3S4uQ10Q4XQ4nO2O2O2O2O2O2pB012=Q35Q1aQ23Q1aQ10Q4sQ10Q4sQ10Q4tQ10Q4tQ10Q4uQ10Q4uQ10Q2:Q1af0Q23O3Q4mO2O2O2O2O2O2O2pB012=Q35Q1aQ3~Q1aQ10Q4sQ10Q4sQ10Q4tQ10Q4tQ10Q4uQ10Q4uQ10Q2:Q1aQ23Q23O3S4vQ10Q44Q4lO2O2O2O2O2O2O2O2pB012=Q35Q1aQ3~Q1aQ10Q4sQ10Q4sQ10Q4tQ10Q4tQ10Q4uQ10Q4uQ10Q4vQ10Q4sQ44O2O2O2O2O2O2O2O2pB012=Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1g01dJS4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ3~O2S4xQ36Q4xO4Q1wO7S4yQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ4yQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ4:O2S4zQ36Q4zO4Q1wO7S4{Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ4{Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ4DO2S4|Q36Q4|O4Q1wO7S4}Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ4}Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ24Q36Q24O4Q1wO7Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ4yQ4yO7O7O7O7O7O7O7O7Q26Q2;pB2121pB2122pB2123Q10Q4sQ10Q4sQ10Q4tQ10Q4tQ10Q4uQ10Q4uQ10Q4vQ10Q4sQ4sO2O2O2O2O2O2O2O2S4~f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q4~eQ4kQ3sQ1aQ3~Q4jO3O6Q4hQ3sQ1aQ3~Q4gO3O6Q4eQ3sQ1aQ23Q4dO3O6Q4cQ3sQ1aQ4DQ4bO3O6Q4aQ3sQ1aQ4DQ4`O3O6Q4_Q3sQ1aQ4:Q4^O3O6Q4]Q3sQ1aQ4:Q4\O3O6Q4[Q3sQ1aQ3~Q4ZO3O6Q3cQ1aQ3pQ1aQ3~Q1aQ3qp,2g0Q1DQ3}Q4YO2Q1LO3pB012ES50O3O2Q3sQ1aQ3~Q50O3O6Q10Q4TQ10Q46Q10Q4WQ10Q4?Q10Q2:Q1aQ4VQ4DO3Q4OO2O2O2O2O2eQ4GQ3uQ1aQ4EQ1LQ4FQ1LO5O6Q4=Q3uQ1aQ4;Q1LQ4<Q1LO5O6Q43Q3uQ1aQ40Q1LQ41Q1LO5O6Q3cQ1aQ2TQ1aQ42g01dhS51g01fGQ12Q14O1O1S52O4O2Q3tQ1aQ42Q51Q52O4O6Q10Q2:Q1aQ3cQ1ag01g]Q2OO1O2Q3~O3Q10Q2:Q1aQ3cQ1ag01iBQ2OO1O2Q3~O3Q10Q2:Q1aQ3cQ1ag01jgQ2OO1O2Q4:O3Q10Q2:Q1aQ3cQ1ag01lLQ2OO1O2Q4:O3Q10Q2:Q1aQ3cQ1ag01n1Q2OO1O2Q4DO3Q10Q2:Q1aQ3cQ1ag01oTQ2OO1O2Q4DO3Q10Q2:Q1aQ3cQ1ag0217Q2OO1O2Q23O3Q10Q2:Q1aQ3cQ1ag022XQ2OO1O2Q3~O3Q2:Q1aQ3cQ1ag0245Q2OO1O2Q3~O3O2O2O2O2O2O2O2O2eg025SS53Q2OO1epB212?Q53Q2OO1eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ1LO2S54Q36Q54O4Q1wO7Q26Q2;pB2121pB2122pB2123Q2:Q1aQ1LQ1LO3f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q2:Q1ag026oQ2OO1Q1LO3eQ2YQ2`Q35Q1aQ1~Q1aQ2:Q1ag028Nf0O1g029cS55O3i2F6methodpB012FQ27Q1aQ55O2p,6methodp,2H6O6pB212?Q2:Q1ag02;=Q2OO1Q55O3eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54Q1tQ1vO4Q1wO7S56Q1{O7S57Q1}Q1kO1Q57O8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ10Q2JQ2<O2Q10Q11Q1Lf1O2S58Q11f1Q1yO2O2pB1000pB1124f0p,2lvp,2H3O2pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q10Q11Q1Lg02<\S59Q2OO1O2Q11Q59Q2OO1Q1yO2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ56Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1vQ1tQ3[O4Q1wO7O7S5:Q1}Q1kO1Q5:O8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ10Q2JQ11f0Q3XO2O2Q10Q58Q11f1Q3XO2O2pB1000pB1124f0p,5stratp,2H4O2pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q10Q11Q1Lp,5stratO2Q11p,5stratg02>:S5;O2O2epB212?Q10Q11Q1Lg02?QS5<Q2OO1O2Q11Q5<Q2OO1Q5;O2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ56Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1vQ1tQ3HO4Q1wO7S5=O7Q1}Q1kO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1ag02A2Q13Q14O1O1S5>O2S5?Q1tQ1vO4Q1wO7Q5=O7O8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ10Q2JQ11f0Q1?O2O2Q10Q11Q5>f1O2Q11f1Q1?O2O2pB1000pB1124f0p,4wrapp,2H5O2pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q10Q11Q5>g02APS5@Q2OO1O2Q11Q5@Q2OO1Q1?O2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1IQ1?Q12Q18O1S5AO2S5BQ1MQ11Q1LQ5AO2Q1KQ1LQ1>Q1?Q5AO2S5CO2S5DpB1000pB1000S5EQ1OQ1PQ1QQ1?Q5Af1O3pB0000pB0120S5FQ1OQ1PQ11Q1LQ5CO2pB1000pB1120S5GQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54Q1tQ54O4Q1wO7S5HQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54g02BmS5Ig02CTS5JQ1aQ3Hg02D7S5KQ18O1O3S5LO4Q1wO7O7Q26Q2;pB2121pB2122pB2123Q10Q11Q1LQ1LO2S5MQ5DO2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212Di2G7__sat17pB212GpB212?S5NQ10Q11Q1Lg02DUS5OQ2OO1O2Q1KQ5OQ2OO1Q5CO2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ5HO7Q26Q2;pB2121pB2122pB2123Q10Q5MQ5MO2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q10Q11Q1Lg02F6S5PQ2OO1O2Q11Q5PQ2OO1Q5OQ2OO1O2O2eQ2YQ2`Q2:g02GUS5Qg02H;Q1LQ1LO2S5Rg02H\S5SO3Q2QQ5QQ5RQ5QQ5Qp-0f0Q1PQ2wQ2wi2H1cn0112H0003000000pB012AQ2yQ5Sf0O6Q2wQ2zpB212BpB012CQ5MepB212?Q11Q1Lg02IBS5TQ2OO1O2eQ35Q1aQ1@Q1aQ11Q1DQ1LQ1LO2S5UQ3EO2pB012=Q2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`p-0p-0p-0Q1aQ1aQ1ag02JdQ1cg02KDg02L0S5VQ1ag02LYS5WO2S5Xg02M8g02MdQ1aQ5XQ5VQ1ag02NMS5YQ5YQ5YQ5YQ5WO1O1O1O1O2O3g02NlO2O2Q1bQ1cO1O3S5ZQ1dQ1cO1g02OXQ1aQ1eQ1af2O2f1Q1eQ1af3O2O4S5[Q1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ1=O2Q1tQ1vO4Q1wO7g02P6S5\Q1iQ1aO1Q1jQ1kQ1kQ1lf5O6S5]O7Q1}Q1kO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1sQ1tQ1uQ1aQ1EQ14O1O2O4Q1wO7Q5\Q1iQ1aO1Q1jQ1kQ1kQ1lf6O6O7S5^Q1}Q1kO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1zQ1tQ1uQ1aQ13Q14O1O2O4Q1wO7Q5\Q1iQ1aO1Q1jQ1kQ1kQ1lf7O6O7S5_Q1}Q1kO1Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ20Q1aQ54Q54O3S5`Q1tQ3IO4Q1wO7O8O8O8Q26Q2;pB2121pB2122pB2123pB0124i2I4__x2pB012Ii2J4__x3pB012Ji2K4__p1pB012Ki2L4__p2pB012Li2M4__p3pB012Mp-0p-0p-0Q1aQ1aQ1aQ10Q11Q1=f0O2f3O2Q10Q11Q1rf3O2f5O2S5aQ10Q11Q1yf3O2f7O2S5bQ11Q5UQ3DQ1?f3O2O2pB1000pB1000pB1000pB1124pB112IpB112JpB112KpB112LpB112Mf0Q11p,3wb9Q2EO2S5cQ11p,4memlQ1yO2S5dQ1Cp,4memlp,3wb9Q1@f;p,2H2p,2H1O9pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q3:p,3EwsO6Q11Q1DQ5OQ2OO1Q5TQ2OO1O2Q3JO2eQ2YQ2`g02PZp,2g0Q12Q13Q13Q13Q13Q4IO1O1O1O1O1S5eQ1LO3Q10Q11Q1LQ4fp,2g0Q5eQ1LO3S5fO2Q1KQ5fQ5CO2O2Q1JQ1NQ1RQ1SQ5BQ5EQ5FQ5GQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1aQ1bQ1cO1Q1dQ1cO1Q1fQ1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ56Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1vQ5IQ5LO4Q1wO7O7S5gQ1}Q1kO1Q5gO8Q26Q2;pB2121pB2122pB2123pB0124Q1aQ10Q2JQ1Kf0Q5CO2O2Q10Q58Q1Kf1Q5CO2O2pB1000pB1124f0Q5ff9O2pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212DpB212GpB212CpB212?Q10Q11Q1Lg02R@S5hQ2OO1O2Q1KQ5hQ2OO1Q5CO2O2eQ5NQ10Q11Q1Lg02SdS5iQ2OO1O2Q1KQ5iQ2OO1Q5CO2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1IQ1?Q12Q19O1S5jO2Q1MQ11Q1LQ5jO2Q1KQ1LQ1>Q1?Q5jO2S5kO2S5lpB1000pB1000Q1OQ1PQ1QQ1?Q5jf1O3pB0000pB0120Q1OQ1PQ11Q1LQ5kO2pB1000pB1120Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54Q5IQ5JQ1aQ3HQ5KQ19O1O3O4Q1wO7O7Q26Q2;pB2121pB2122pB2123Q10Q5MQ5lO2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212DpB212GpB212?Q10Q11Q1Lg02UBS5mQ2OO1O2Q1KQ5mQ2OO1Q5kO2O2eQ35Q1aQ1@Q1aQ1aQ10Q2JQ1Kf0Q3DQ1?f1O2O2O2Q10Q11Q1LQ2MQ1aQ3dp,2gwQ3DQ1?f2O2O2f1O3S5nO2Q1KQ5nQ2AO2O2pB1000pB112EpB012=Q2YQ2`Q1aQ10Q2JQ1Kf0Q3eO2O2Q35Q1aQ4ip,2gwQ1Lf1O3Q1aQ10Q2JQ1Kf0Q2AO2O2pB012=S5og02VeS5pp,2gwQ1Lf1O3Q2MQ1aQ3pQ1aQ3eQ1aQ4ip,2gwQ1Lf0O3pB012ES5qO3f1O3g02XJS5rQ1aQ3eQ5qf1O4O6Q10Q11Q1LQ2MQ1aQ3ff1O3S5sO2Q1KQ5sQ2AO2O2ei2N2HipB012NpB012EpB212?Q3:p,3EwsO6Q1aQ10Q2JQ1Kf0Q3JO2O2Q10Q11Q1LQ2MQ1aQ3iQ2OO1f1O3S5tO2Q1KQ5tQ2AO2O2pB1000pB112EeQ35Q1aQ1@Q1aQ1aQ2RQ10Q11Q1LQ2MQ1aQ2Up,2gpf2O2f1O3S5uO2Q1KQ5uQ2BO2O2pB1000pB112EpB012=Q2YQ2`Q1aQ10Q2JQ1Kf0Q1@O2O2Q35Q1aQ3qp,2gpQ1Lf1O3Q1aQ10Q2JQ1Kf0Q2BO2O2pB012=S5vg02Yfp,2gpQ1Lf1O3Q2MQ1aQ3pQ1aQ1@Q1aQ3qp,2gpQ1Lf0O3pB012ES5wO3f1O3Q5rQ1aQ1@Q5wf1O4O6Q10Q11Q1LQ2MQ1aQ3jf1O3S5xO2Q1KQ5xQ2BO2O2epB012NpB012EpB212?Q3:p,3EwsO6Q1aQ10Q2JQ1Kf0Q3;Q2OO1O2O2Q10Q11Q1LQ2MQ1aQ3mQ2OO1f1O3S5yO2Q1KQ5yQ2BO2O2pB1000pB112EeQ35Q1aQ1]Q1aQ1aQ2RQ10Q11Q1LQ2XO2Q1KQ2XQ2BO2O2pB1000pB112EpB012=Q2YQ2`Q1aQ2ZQ35Q1aQ1LQ5vQ1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54Q5IQ1pQ1aQ2BO2O4Q1wO7O7Q26Q2;pB2121pB2122pB2123Q10Q5MQ1KQ1LQ2BO2O2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q2_f2f1f0O2O6pB012NpB012EpB212?Q2Lp,3EhsO6Q1aQ10Q2JQ1Kf0Q3PQ2OO1O2O2Q10Q11Q1LQ2PO2Q1KQ2PQ2BO2O2pB1000pB112EeQ2YQ2`Q35Q1aQ1XQ1aQ1aQ10Q2JQ1Kf0Q3Df1Q3XO2O2O2Q10Q11Q1LQ2MQ1aQ3dp,2gbQ3Df2Q3XO2O2f1O3S5zO2Q1KQ5zQ2AO2O2pB1000pB112EpB012=Q1aQ10Q2JQ1Kf0Q3vO2O2Q35Q1aQ4ip,2gbQ1Lf1O3Q5oQ5pp,2gbQ1Lf1O3Q2MQ1aQ3pQ1aQ3vQ1aQ4ip,2gbQ1Lf0O3pB012ES5{O3f1O3Q5rQ1aQ3vQ5{f1O4O6Q10Q11Q1LQ2MQ1aQ3wf1O3S5|O2Q1KQ5|Q2AO2O2epB012NpB012EQ3Vp,4ElbsO6pB212?Q1aQ10Q2JQ1Kf0Q3^O2O2Q10Q11Q1LQ2MQ1aQ3zQ2OO1f1O3S5}O2Q1KQ5}Q2AO2O2pB1000pB112EeQ2YQ2`Q2bQ28Q28g02[LS5~Q2:Q1aQ28Q1af0Q12Q1EQ13Q13Q1FO1O1S60O1O1S61Q12Q4AO1S62n0100000020000S63Q62O3Q5~Q2:Q1aQ63Q61O3Q5~Q2:Q1aQ63Q12Q1EQ13Q60O1O1O1S64O3Q2:Q1aQ63Q12Q13Q1EQ13Q1EQ4MO1O1O1O1O1S65O3O2O2O2f0Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1g02[fS66Q1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ61O2S67Q36Q1pQ1aQ62O2S68O4Q1wO7Q66Q1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ67Q36Q67O4Q1wO7Q66Q1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ67Q36Q1pQ1aQ64O2S69O4Q1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ67Q36Q1pQ1aQ65O2S6:O4Q1wO7O7O7O7Q26Q2;pB2121pB2122pB2123Q5~Q2:Q1aQ61Q62O3Q5~Q2:Q1aQ61Q61O3Q5~Q2:Q1aQ61Q64O3Q2:Q1aQ61Q65O3O2O2O2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q66Q1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ68Q36Q68O4Q1wO7Q66Q1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ68Q36Q67O4Q1wO7Q66Q1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ68Q36Q69O4Q1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ68Q36Q6:O4Q1wO7O7O7O7Q26Q2;pB2121pB2122pB2123Q5~Q2:Q1aQ62Q62O3Q5~Q2:Q1aQ62Q61O3Q5~Q2:Q1aQ62Q64O3Q2:Q1aQ62Q65O3O2O2O2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;n0112>01020101pB212>Q5~Q2:Q1aQ28Q1aQ2bQ2eQ2fn0100000020000S6;Q62O3Q5~Q2:Q1aQ6;Q61O3Q5~Q2:Q1aQ6;Q64O3Q2:Q1aQ6;Q65O3O2O2O2epB212?Q5~Q2:Q1aQ2pQ2OO1Q62O3Q5~Q2:Q1aQ2pQ2OO1Q61O3Q5~Q2:Q1aQ2pQ2OO1Q64O3Q2:Q1aQ2pQ2OO1Q65O3O2O2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ5?Q1tQ5?O4Q1wO7Q1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ5?Q1tQ1sO4Q1wO7O7Q26Q2;pB2121pB2122pB2123Q10Q11Q5>Q5>O2Q11Q5>Q1rO2O2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212?Q10Q11Q5>g02\JS6<Q2OO1O2Q11Q6<Q2OO1Q1rO2O2eQ2YQ2`Q35Q1aQ1XQ1aQ10Q5MQ10Q5MQ11Q5UQ3YO2O2O2pB012=Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`p-0p-0p-0Q1aQ1aQ1aQ5ZQ1dQ1cO1Q5[Q1gQ1aO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ1pQ1aQ2HO2Q1tQ1vO4Q1wO7Q5]O7Q1}Q1kO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ5^Q1}Q1kO1Q1hQ1iQ1aO1Q1jQ1kQ1kQ1lQ5_Q1}Q1kO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ5`Q1tQ3\O4Q1wO7O7O7O8O8O8Q26Q2;pB2121pB2122pB2123pB0124pB012IpB012JpB012KpB012LpB012Mp-0p-0p-0Q1aQ1aQ1aQ10Q11Q2Hf0O2f3O2Q5aQ5bQ10Q5MQ10Q5MQ11Q5UQ3Df3Q3XO2O2O2O2pB1000pB1000pB1000pB1124pB112IpB112JpB112KpB112LpB112Mf0Q5cQ5dQ2Ip,4memlp,3wb9Q1Xf9p,2H2p,2H1O9pB2125pB2126pB2127pB2128pB2129pB212:pB212;Q3Vp,4ElbsO6pB212?Q10Q11Q1Lg02]mS6=Q2OO1O2Q10Q11Q1Lg02_QS6>Q2OO1O2Q11Q1DQ6=Q2OO1Q6>Q2OO1O2Q3^O2O2O2eQ2YQ2`Q1JQ1NQ1RQ1SQ1WQ1YQ1ZQ1[Q1\Q1^Q1_Q1`Q1IQ1?Q23O2Q1MQ11Q1LQ23O2S6?Q1KQ1LQ1>Q1?Q23O2S6@O2S6ApB1000pB1000Q1OQ1PQ1QQ1?Q23f1O3pB0000pB0120Q1OQ1PQ11Q1LQ6@O2pB1000pB1120Q1bQ1cO1Q1dQ1cO1Q4wQ1aO1Q1gQ1aO1Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54Q1tQ24O4Q1wO7O7Q1mQ1iQ1aO1Q1jQ1kQ1kQ1lQ5HQ1nQ1iQ1aO1Q1jQ1kQ1kQ1lQ1oQ1aQ54Q5IQ5JQ1aQ3HQ5KQ17O1O3O4Q1wO7O7O7Q26Q2;pB2121pB2122pB2123Q10Q10Q5MQ6?O2Q10Q5MQ6AO2O2f0pB2125pB2126pB2127pB2128pB2129pB212:pB212;pB212DpB212GpB212?Q10Q10Q11Q1Lg02a1S6BQ2OO1O2Q11Q6BQ2OO1Q23O2O2Q10Q11Q1Lg02bRS6CQ2OO1O2Q1KQ6CQ2OO1Q6@O2O2O2eOZpB212?i2O2R3pB212Oi2P2R2pB212Pi2Q2R1pB212Qo").
+Qed.
+
+  Lemma dFg_BQ : BQ dFg /\ nsym dFg = 0.
+  Proof.
+    apply BQ_fresh; cbn [ds_sym_next ds_dyn_ltree_fc ds_dyn_dtree_fc ds_bl_tree_fc dFg].
+    - reflexivity.
+    - intros c Hc. unfold L_CODES, LITERALS, LENGTH_CODES in *. rewrite arr_get_set. unfold arr_inb. rewrite arr_len_fill. unfold arr_u16_of. rewrite arr_len_init.
+      unfold END_BLOCK. destruct (Z.eqb_spec 256 c) as [<-|Hne].
+      + replace ((256 =? 256) && ((0 <=? 256) && (256 <? 573))) with true by reflexivity. reflexivity.
+      + replace (256 =? c) with false by (symmetry; apply Z.eqb_neq; exact Hne). cbn [andb].
+        rewrite arr_get_fill. unfold arr_inb. rewrite arr_len_init.
+        replace ((0 <=? c) && (c <? 0 + Z.max 0 286) && ((0 <=? c) && (c <? 573))) with true
+          by (symmetry; rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt; lia).
+        try replace (c =? 256) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity.
+    - intros d Hd. unfold D_CODES in *. rewrite arr_get_fill. unfold arr_inb, arr_u16_of. rewrite arr_len_init.
+      replace ((0 <=? d) && (d <? 0 + Z.max 0 30) && ((0 <=? d) && (d <? 61))) with true
+        by (symmetry; rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt; lia). reflexivity.
+    - intros b Hb. unfold BL_CODES in *. rewrite arr_get_fill. unfold arr_inb, arr_u16_of. rewrite arr_len_init.
+      replace ((0 <=? b) && (b <? 0 + Z.max 0 19) && ((0 <=? b) && (b <? 39))) with true
+        by (symmetry; rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt; lia). reflexivity.
+  Qed.
+
+  Lemma u16_cells : forall g off st n i, 0 <= arr_get (arr_u16_of g off st n) i < 65536.
+  Proof. intros. unfold arr_u16_of. rewrite arr_get_init. apply init_u16_range. Qed.
+
+  Lemma fill_cells : forall (a : arr) ofs n i, (forall j, 0 <= arr_get a j < 65536) -> 0 <= arr_get (arr_fill a ofs n 0) i < 65536.
+  Proof. intros a ofs n i Ha. rewrite arr_get_fill. destruct (_ && _); [lia | apply Ha]. Qed.
+
+  Lemma dFg_DX : DX dFg.
+  Proof.
+    pose proof (pow2_range_9_15 wb9 H1) as R1. pose proof (pow2_range_8_16 (meml + 7) ltac:(lia)) as R2. pose proof (pow2_range_7_15 (meml + 6) ltac:(lia)) as R3.
+    destruct dFg_BQ as [(Q1 & Q2 & Q3 & Q4) Qn].
+    assert (Hm : 0 <= dmode dFg <= 4) by (apply dmode_range).
+    constructor; rewrite ?Qn;
+      cbn [ds_good_match ds_max_lazy_match ds_nice_match ds_max_chain_length ds_level ds_ins_h ds_insert ds_w_size ds_match_length ds_prev_length
+           ds_match_available ds_prev_match ds_matches ds_high_water ds_window_size ds_lookahead ds_strstart ds_match_start ds_block_start
+           ds_sym_next ds_wrap ds_status ds_lit_bufsize ds_opt_len ds_static_len ds_depth ds_bl_count ds_pending ds_pending_out ds_bi_valid dFg];
+      rewrite ?Ews, ?Ehs, ?Elbs in *; unfold MIN_MATCH, MAX_MATCH; try lia.
+    - symmetry. apply cfg_eta.
+    - pose proof (init_u32_range g0 164 0). lia.
+    - exact Q4.
+    - intros t i. destruct t; cbn [tree_fc ds_dyn_ltree_fc ds_dyn_dtree_fc ds_bl_tree_fc dFg].
+      + rewrite arr_get_set. destruct (_ && _); [pose proof (wrap16_range 1) as W; change (2 ^ 16) with 65536 in W; lia | apply fill_cells; intros j; apply u16_cells].
+      + apply fill_cells; intros j; apply u16_cells.
+      + apply fill_cells; intros j; apply u16_cells.
+    - intros t i. destruct t; cbn [tree_dl ds_dyn_ltree_dl ds_dyn_dtree_dl ds_bl_tree_dl dFg]; apply u16_cells.
+    - intros i. unfold arr_u8_of. rewrite arr_get_init. apply init_u8_range.
+    - intros i Hi. apply u16_cells.
+    - intros _. apply CHAIN_heads0. cbn [ds_hash_size dFg]. exact dFg_head0.
+  Qed.
+
+  Lemma dFg_DD : DD dFg.
+  Proof. split; [exact dFg_dwf | exact dFg_DX]. Qed.
+End InitState.
+
+Definition ohd (chs : DCH) : option (blk * (Z -> Z)) := match chs with [] => None | c :: _ => c end.
+Definition otl (chs : DCH) : DCH := match chs with [] => [] | _ :: t => t end.
+
+Lemma dhooks_zalloc : forall a b chs, zalloc dhooks a b chs = MRet (ohd chs, otl chs).
+Proof. intros a b [|c t]; reflexivity. Qed.
+
+Definition dend_rc (s : deflate_state) : Z := if ds_status s =? BUSY_STATE then Z_DATA_ERROR else Z_OK.
+Lemma dhooks_end : forall s chs, deflateEnd_core dhooks s chs = MRet (dend_rc s, chs).
+Proof.
+  intros s chs. unfold deflateEnd_core, try_free.
+  destruct (ds_pending_buf_blk s), (ds_head_blk s), (ds_prev_blk s), (ds_window_blk s); reflexivity.
+Qed.
+
+Lemma dpure_sbind' : forall A B (m : SM DCH A) (f : A -> SM DCH B) chs a chs',
+  m chs = MRet (a, chs') -> dpure (sbind m f) chs = dpure (f a) chs'.
+Proof. intros A B m f chs a chs' H. unfold dpure, sbind. rewrite H. reflexivity. Qed.
+
+Ltac dpeel' name :=
+  lazymatch goal with
+  | |- dpure (let x := ?v in @?b x) ?c = ?r => set (name := v); change (dpure (b name) c = r); cbv beta
+  end.
+
+Definition S5og (b0 : blk) (g0 : Z -> Z) (cs : cstrm) (wrap wb9 meml : Z) (rw rp rh rb : option (blk * (Z -> Z))) : deflate_state :=
+  s_pb (s_lbs (s_hd (s_prv (s_win (s_setup g0 b0 cs wrap wb9 meml) rw) rp) rh) meml) rb.
+
+Lemma S5og_proj : forall b0 g0 cs wrap wb9 meml rw rp rh rb,
+  let s := S5og b0 g0 cs wrap wb9 meml rw rp rh rb in
+  ds_window_blk s = option_map fst rw /\ ds_prev_blk s = option_map fst rp /\ ds_head_blk s = option_map fst rh
+  /\ ds_pending_buf_blk s = option_map fst rb.
+Proof.
+  intros. subst s. unfold S5og.
+  split; [apply s5_window_blk|]. split; [apply s5_prev_blk|]. split; [apply s5_head_blk | apply s5_pending_buf_blk].
+Qed.
+
+Lemma some_pair_fst : forall {A B} (a : A * B) (x : A) (y : B), Some a = Some (x, y) -> fst a = x.
+Proof. intros A B a x y H. injection H as H'. subst a. reflexivity. Qed.
+Lemma some_pair_inj1 : forall {A B} (x1 x2 : A) (y1 y2 : B), Some (x1, y1) = Some (x2, y2) -> x1 = x2.
+Proof. intros A B x1 x2 y1 y2 H. injection H as H1 H2. exact H1. Qed.
+
+Section Run.
+  Variable zc : ZCall.
+Variable level : Z.
+Variable method : Z.
+Variable wb : Z.
+Variable meml : Z.
+Variable strategy : Z.
+  Hypothesis HML5 : 5 <= meml.
+
+  Definition dinit_body (s5 : deflate_state) : option deflate_state * ZRet :=
+    if all_some s5
+    then (Some (fst (deflateReset (s_fin s5 (di_level level) strategy method))),
+          zret_of_cs (ds_strm (fst (deflateReset (s_fin s5 (di_level level) strategy method))))
+                     (snd (deflateReset (s_fin s5 (di_level level) strategy method))))
+    else (None, zret_of_cs (ds_strm (s_fail s5)) Z_MEM_ERROR).
+
+  Lemma dinit_run_bad : forall chs, di_bad level method wb meml strategy = true ->
+    dpure (deflateInit2_m dhooks zc level method wb meml strategy) chs = Some (None, zret_of_cs (cs_init zc) Z_STREAM_ERROR).
+  Proof.
+    intros chs Hbad. unfold di_bad in Hbad.
+    cbv delta [deflateInit2_m]. cbv beta.
+    dpeel' csX. dpeel' lvX. rewrite di_triple. cbv beta iota.
+    lazymatch goal with |- dpure (if _ then _ else if ?c then _ else _) _ = _ => replace c with (di_chk level method wb meml strategy) by reflexivity end.
+    apply Bool.orb_true_iff in Hbad. destruct ((wb <? 0) && (wb <? -15)) eqn:Hb0.
+    - cbv beta iota delta [dpure sret fst]. subst csX. reflexivity.
+    - destruct Hbad as [Hbad|Hbad]; [discriminate Hbad|]. rewrite Hbad. cbv beta iota delta [dpure sret fst]. subst csX. reflexivity.
+  Qed.
+
+  Lemma dinit_run : forall chs, di_bad level method wb meml strategy = false ->
+    dpure (deflateInit2_m dhooks zc level method wb meml strategy) chs =
+    Some (match ohd chs with
+          | None => (None, zret_of_cs (cs_init zc) Z_MEM_ERROR)
+          | Some (b0, g0) =>
+            dinit_body (S5og b0 g0 (cs_init zc) (di_wrap wb) (di_wb9 wb) meml
+                          (ohd (otl chs)) (ohd (otl (otl chs))) (ohd (otl (otl (otl chs)))) (ohd (otl (otl (otl (otl chs))))))
+          end).
+  Proof.
+    intros chs Hbad. unfold di_bad in Hbad. apply Bool.orb_false_iff in Hbad as [Hb0 Hchk].
+    cbv delta [deflateInit2_m]. cbv beta.
+    dpeel' csX. dpeel' lvX. rewrite di_triple. cbv beta iota. rewrite Hb0.
+    lazymatch goal with |- dpure (if ?c then _ else _) _ = _ => replace c with (di_chk level method wb meml strategy) by reflexivity end.
+    rewrite Hchk. dpeel' wb9X.
+
+    erewrite dpure_sbind' by apply dhooks_zalloc.
+    destruct (ohd chs) as [[b0 g0]|].
+    2: { cbv beta iota delta [dpure sret fst]. subst csX. reflexivity. }
+    cbv beta iota.
+
+    dpeel' s0'. dpeel' s1'. dpeel' s2'. dpeel' s3'. dpeel' s4'. dpeel' s5'. dpeel' s6'. dpeel' s7'. dpeel' s8'. dpeel' s9'. dpeel' s10'.
+    replace s10' with (s_setup g0 b0 csX (di_wrap wb) wb9X meml) by reflexivity. clear s10' s9' s8' s7' s6' s5' s4' s3' s2' s1' s0'.
+
+    erewrite dpure_sbind' by apply dhooks_zalloc. cbv beta. dpeel' s11'.
+    replace s11' with (s_win (s_setup g0 b0 csX (di_wrap wb) wb9X meml) (ohd (otl chs))) by reflexivity. clear s11'.
+
+    erewrite dpure_sbind' by apply dhooks_zalloc. cbv beta. dpeel' s12'.
+    replace s12' with (s_prv (s_win (s_setup g0 b0 csX (di_wrap wb) wb9X meml) (ohd (otl chs))) (ohd (otl (otl chs)))) by reflexivity. clear s12'.
+
+    erewrite dpure_sbind' by apply dhooks_zalloc. cbv beta. dpeel' s13'. dpeel' s14'. dpeel' s15'.
+    replace s15' with (s_lbs (s_hd (s_prv (s_win (s_setup g0 b0 csX (di_wrap wb) wb9X meml) (ohd (otl chs))) (ohd (otl (otl chs)))) (ohd (otl (otl (otl chs))))) meml) by reflexivity.
+    clear s15' s14' s13'.
+
+    erewrite dpure_sbind' by apply dhooks_zalloc. cbv beta. dpeel' s16'. dpeel' s17'.
+    replace s17' with (S5og b0 g0 csX (di_wrap wb) wb9X meml (ohd (otl chs)) (ohd (otl (otl chs))) (ohd (otl (otl (otl chs)))) (ohd (otl (otl (otl (otl chs)))))) by reflexivity.
+    clear s17' s16'.
+    subst csX lvX wb9X. change (cset_msg (cstrm_of_call zc) MSG_NULL) with (cs_init zc).
+    change (if level =? Z_DEFAULT_COMPRESSION then 6 else level) with (di_level level).
+    change (if di_wb wb =? 8 then 9 else di_wb wb) with (di_wb9 wb).
+
+    remember (S5og b0 g0 (cs_init zc) (di_wrap wb) (di_wb9 wb) meml (ohd (otl chs)) (ohd (otl (otl chs))) (ohd (otl (otl (otl chs)))) (ohd (otl (otl (otl (otl chs)))))) as S5 eqn:ES5.
+    pose proof (S5og_proj b0 g0 (cs_init zc) (di_wrap wb) (di_wb9 wb) meml (ohd (otl chs)) (ohd (otl (otl chs))) (ohd (otl (otl (otl chs)))) (ohd (otl (otl (otl (otl chs)))))) as PJ.
+    cbv zeta in PJ. rewrite <- ES5 in PJ. destruct PJ as (Ew & Ep & Eh & Eb).
+    unfold dinit_body, all_some. rewrite Ew, Ep, Eh, Eb.
+    destruct (ohd (otl chs)) as [[bw gw]|]; [destruct (ohd (otl (otl chs))) as [[bp gp]|]; [destruct (ohd (otl (otl (otl chs)))) as [[bh gh]|];
+      [destruct (ohd (otl (otl (otl (otl chs))))) as [[bb gb]|]|]|]|]; cbv beta iota delta [option_map].
+    1: { change (set_method (set_strategy (set_level (set_sym_end S5 ((ds_lit_bufsize S5 - 1) * 3)) (di_level level)) strategy) (wrap8 method))
+           with (s_fin S5 (di_level level) strategy method).
+         destruct (deflateReset (s_fin S5 (di_level level) strategy method)) as [s' rc'].
+         cbv beta iota delta [dpure sret fst snd]. reflexivity. }
+    all: change (set_strm (set_status S5 FINISH_STATE) (cset_msg (ds_strm (set_status S5 FINISH_STATE)) (MSG_ERR Z_MEM_ERROR))) with (s_fail S5);
+         erewrite dpure_sbind' by apply dhooks_end; cbv beta iota delta [dpure sret fst]; reflexivity.
+  Qed.
+
+  Lemma dinit_some : forall chs s zr,
+    dpure (deflateInit2_m dhooks zc level method wb meml strategy) chs = Some (Some s, zr) ->
+    di_bad level method wb meml strategy = false
+    /\ exists b0 g0 bw gw bp gp bh gh bb gb,
+         s = fst (deflateReset (s_fin (S5g b0 bw bp bh bb g0 gw gp gh gb (cs_init zc) (di_wrap wb) (di_wb9 wb) meml) (di_level level) strategy method)).
+  Proof.
+    intros chs s zr H.
+    destruct (di_bad level method wb meml strategy) eqn:Hbad.
+    { rewrite (dinit_run_bad chs Hbad) in H. exfalso. apply some_pair_fst in H. cbn [fst] in H. discriminate H. }
+    split; [reflexivity|].
+    rewrite (dinit_run chs Hbad) in H.
+    destruct (ohd chs) as [[b0 g0]|]; [| exfalso; apply some_pair_fst in H; cbn [fst] in H; discriminate H].
+    cbv beta iota in H.
+    remember (S5og b0 g0 (cs_init zc) (di_wrap wb) (di_wb9 wb) meml (ohd (otl chs)) (ohd (otl (otl chs))) (ohd (otl (otl (otl chs)))) (ohd (otl (otl (otl (otl chs)))))) as S5 eqn:ES5.
+    pose proof (S5og_proj b0 g0 (cs_init zc) (di_wrap wb) (di_wb9 wb) meml (ohd (otl chs)) (ohd (otl (otl chs))) (ohd (otl (otl (otl chs)))) (ohd (otl (otl (otl (otl chs)))))) as PJ.
+    cbv zeta in PJ. rewrite <- ES5 in PJ. destruct PJ as (Ew & Ep & Eh & Eb).
+    unfold dinit_body, all_some in H. rewrite Ew, Ep, Eh, Eb in H.
+    destruct (ohd (otl chs)) as [[bw gw]|]; [destruct (ohd (otl (otl chs))) as [[bp gp]|]; [destruct (ohd (otl (otl (otl chs)))) as [[bh gh]|];
+      [destruct (ohd (otl (otl (otl (otl chs))))) as [[bb gb]|]|]|]|]; cbv beta iota delta [option_map] in H.
+    1: { apply some_pair_inj1 in H. injection H as H1.
+         exists b0, g0, bw, gw, bp, gp, bh, gh, bb, gb.
+         change (S5g b0 bw bp bh bb g0 gw gp gh gb (cs_init zc) (di_wrap wb) (di_wb9 wb) meml)
+           with (S5og b0 g0 (cs_init zc) (di_wrap wb) (di_wb9 wb) meml (Some (bw, gw)) (Some (bp, gp)) (Some (bh, gh)) (Some (bb, gb))).
+         rewrite <- ES5. symmetry. exact H1. }
+    all: exfalso; apply some_pair_inj1 in H; discriminate H.
+  Qed.
+
+  Theorem dinit_DD : forall chs s zr,
+    dpure (deflateInit2_m dhooks zc level method wb meml strategy) chs = Some (Some s, zr) -> DD s.
+  Proof.
+    intros chs s zr H. destruct (dinit_some chs s zr H) as [Hbad (b0 & g0 & bw & gw & bp & gp & bh & gh & bb & gb & Es)].
+
+    unfold di_bad in Hbad. apply Bool.orb_false_iff in Hbad as [Hb0 Hc].
+    unfold di_chk, MAX_MEM_LEVEL, Z_DEFLATED, Z_FIXED in Hc.
+    apply Bool.orb_false_iff in Hc as [Hc C10].
+    apply Bool.orb_false_iff in Hc as [Hc C9]. apply Z.ltb_ge in C9.
+    apply Bool.orb_false_iff in Hc as [Hc C8]. apply Z.ltb_ge in C8.
+    apply Bool.orb_false_iff in Hc as [Hc C7]. apply Z.ltb_ge in C7.
+    apply Bool.orb_false_iff in Hc as [Hc C6]. apply Z.ltb_ge in C6.
+    apply Bool.orb_false_iff in Hc as [Hc C5]. apply Z.ltb_ge in C5.
+    apply Bool.orb_false_iff in Hc as [Hc C4]. apply Z.ltb_ge in C4.
+    apply Bool.orb_false_iff in Hc as [Hc C3]. apply Bool.negb_false_iff in C3. apply Z.eqb_eq in C3.
+    apply Bool.orb_false_iff in Hc as [C1 C2]. apply Z.ltb_ge in C1. apply Z.ltb_ge in C2.
+    pose proof (di_wrap_range wb) as Hwr.
+    assert (H9 : 9 <= di_wb9 wb <= 15).
+    { unfold di_wb9. destruct (Z.eqb_spec (di_wb wb) 8) as [E8|N8]; lia. }
+    rewrite (reset_S5g b0 bw bp bh bb g0 gw gp gh gb (cs_init zc) (di_wrap wb) (di_wb9 wb) meml (di_level level) strategy method (proj1 Hwr)) in Es.
+    cbn [fst] in Es. subst s.
+    apply dFg_DD; try assumption; lia.
+  Qed.
+End Run.

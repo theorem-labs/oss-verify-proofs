@@ -1,0 +1,94 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU Require AddrU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
+Import -(notations) DslZlib.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio PState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU Require Import DUImg RMallocRep RMallocTree RMalloc_iface StdioFiles.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU Require ExitKitU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Import Keeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRep ArmSpec SpinePure.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import BudDef.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Tr2 Require Import ArmStmtP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import BlkLift.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Export BudLift.    
+Import ListNotations.
+Import ITree.Exc.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Open Scope Z_scope.
+
+Notation mem := (word -> option byte).
+#[local] Abbreviation DS := (dstate bptr zt zobj).
+
+ 
+Lemma tall_mbind : forall {St A B} (m : Monad.M St A) (f : A -> Monad.M St B) (P : A * St -> Prop) (Q : B * St -> Prop) s,
+  tall P (m s) -> (forall a s', P (a, s') -> tall Q (f a s')) -> tall Q (Monad.mbind m f s).
+Proof. intros St A B m f P Q s Hm Hf. unfold Monad.mbind. eapply tall_ebind; [exact Hm|]. intros [a s'] H. apply Hf. exact H. Qed.
+
+Lemma tall_mret : forall {St A} (a : A) (Q : A * St -> Prop) (s : St), Q (a, s) -> tall Q (Monad.mret a s).
+Proof. intros St A a Q s H. exact H. Qed.
+
+Section ArmBud_r2.
+  Context {rc : runConstT}.
+  Variable zstepD : N -> MD PState bptr zt zobj Z.
+  Variable zkill_def : zstrm -> deflate_state -> MD PState bptr zt zobj unit.
+  Variable zkill_inf : zstrm -> inflate_state -> MD PState bptr zt zobj unit.
+  Variable zser_def : zt -> Z -> zstrm -> deflate_state -> list Z.
+  Variable zser_inf : zt -> Z -> zstrm -> inflate_state -> list Z.
+  Variable librep : mem -> DS -> list Z -> list block -> list block -> Prop.
+  Variable hp : option zobj -> Z -> Prop.
+  #[local] Abbreviation ASTX := (arm_stmtPx zstepD zkill_def zkill_inf zser_def zser_inf librep hp).
+  #[local] Abbreviation ASTB := (arm_stmtPxB zstepD zkill_def zkill_inf zser_def zser_inf librep hp).
+  #[local] Abbreviation BK := (bud_keep zstepD zkill_def zkill_inf zser_def zser_inf).
+  #[local] Abbreviation BKK := (blk_keep zstepD zkill_def zkill_inf zser_def zser_inf).
+
+   
+  Lemma account_fun_h_steps : forall opn rc0 (d : DS),
+    d_h (account_fun opn rc0 d) = d_h d /\ d_steps (account_fun opn rc0 d) = d_steps d.
+  Proof.
+    intros opn rc0 d. unfold account_fun.
+    destruct (norm_rc rc0 =? DSL_OK); [| destruct (norm_rc rc0 =? DSL_LIBERR)]; split; reflexivity.
+  Qed.
+
+  Theorem arm_stmtPxB_of : forall (PS : DS -> Prop) k,
+    (forall F d s m, MemInvP librep hp F d s m -> PS d) -> ASTX k -> BK PS k -> BKK PS k -> ASTB k.
+  Proof.
+    intros PS k MPS AX BKk BKKk. unfold arm_stmtPxB.
+    intros F d s ra gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s5 s10 t3 t4 t5 t6 FR fc m
+      AOK MI SC DI AR NOK NLE NSK NB Egp Etp Es5 FC XK BPRE.
+    pose proof BPRE as [S1 [BP KP]].
+    eapply implM_mono.
+    - eapply (implM_tall_and psegs _ _ _
+                (fun p : (unit * DS) * PState => dbud (BUD_W * (d_steps d - 1) + BUD_F + BUD_W) (snd (fst p))
+                                                 /\ dblk (snd (fst p)))).
+      + eapply AX; eassumption.
+      +  
+        unfold bindD. eapply tall_mbind.
+        * eapply tall_and2.
+          -- apply (BKk d s (BUD_W * (d_steps d - 1) + BUD_F)); [unfold BUD_W, BUD_F; lia| exact DI| exact (MPS F d s m MI)| exact BP].
+          -- apply (BKKk d s (BUD_W * (d_steps d - 1) + BUD_F)); [unfold BUD_W, BUD_F; lia| exact DI| exact (MPS F d s m MI)| exact BP| exact KP].
+        * intros [r d1] st1 [H1 K1]. cbn [fst snd] in H1, K1 |- *. rewrite accountD_eq.
+          unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec.DslPrimD.modify, modifyD. apply tall_mret. cbn [fst snd].
+          split; [eapply dbud_eqh; [exact H1| exact (proj1 (account_fun_h_steps _ _ _))]
+                 | exact (dblk_eqh _ _ K1 (proj1 (account_fun_h_steps _ _ _)))].
+    - intros [u d'] s' ms' [PO [BD KD]]. split; [exact PO|]. cbn [fst snd] in BD, KD |- *.
+      unfold arm_postP in PO.
+      destruct PO as (ra' & t0' & t1' & t2' & s0' & s1' & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & s2' & s5' & s10'
+                      & t3' & t4' & t5' & t6' & FR' & fc' & m' & _ & _ & _ & _ & _ & FL).
+      destruct FL as (rc1 & d4 & _ & _ & AF & ->).
+      unfold bud_post. split; [| exact KD]. eapply dbud_mono; [exact BD|].
+      rewrite (proj2 (account_fun_h_steps _ _ _)). pose proof (af_steps _ _ AF) as ES. lia.
+  Qed.
+
+  Theorem arm_stmtPxB_of0 : forall k, ASTX k -> BK (fun _ => True) k -> BKK (fun _ => True) k -> ASTB k.
+  Proof. intros k AX BKk BKKk. exact (arm_stmtPxB_of (fun _ => True) k (fun _ _ _ _ _ => I) AX BKk BKKk). Qed.
+End ArmBud_r2.

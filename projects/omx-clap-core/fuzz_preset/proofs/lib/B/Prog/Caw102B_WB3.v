@@ -2,10 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/ExvB_Disp_word.v, with its module paths and module names changed; 116 of its 154 lines of code are new or changed and 465 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_Kit.v, with its module names changed; 674 of its 759 lines of code are new or changed and 69 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset, image B' (#102): check_as_written's segment WB3 (B' 0x82000 `addi a0, sp, 8` -> jal ex_ws 0x82004 ->
    the three loads -> jal __wrap_free 0x82014 -> beq s1, s2 0x82018 -> {0x82074 lw s2 -> 0x82020 = cut_oB,
    0x8201c = cut_oA}) from cut_ws, in the continuation form of Caw102B.v. Lane CawB102.CawB102WB3; re-proved on the
-   caw_pst base by CawA102R.CawRWB3; re-proved on the decff67d721f ledger base by CawA102R.CawDWB3; re-fitted to the
+   caw_pst base by CawA102R.CawRWB3; re-proved ledger base by CawA102R.CawDWB3; re-fitted to the
    f97c re-keyed base by CawA102R.CawGWB3; re-fitted to the batch-prep base by CawA102R.KWB34 (now INT102-READY).
    rule 24: no function proved. rule 24: proves no function (kind: segment lemma).
    BASE OF RECORD: the kit's cut, this row's lib/B/Prog/Caw102B.v (its
@@ -27,7 +29,7 @@
    - caw_pre IS READ BY NAME: caw_pre is the text's 27 premises now (the two room counts after room_live_cf, then the hull budget and HPOS; ck_frm0
      moved by four), so a positional destruct would mis-bind; caw_WB3 and w3_scr_not_hp take each premise by the base's
      projection (caw_pre_fpre, caw_pre_src, caw_pre_ledger, ...) under its old name.
-   - THE ROOM COUNTS are entry premises of the text (:862-863), and caw_cnt C is their conjunction (Caw102B.v
+   - THE ROOM COUNTS are entry premises of the text (:863-864), and caw_cnt C is their conjunction (Caw102B.v
      caw_pre_cnt, by conversion): caw_WB3 keeps its premise `caw_cnt C` after caw_pre, the top supplies caw_pre_cnt; no
      named argument CAW_CNT remains.
    STATEMENT CHANGE (part 3c, the free under the re-hide): caw_WB3 states the continuations' R forms at wle', the
@@ -60,7 +62,7 @@
    tex_ws_specX); AFREE (the free row under the re-hide with the memnorm keep at the leaf,
    YGcfMallocComposeKeep.afree_realizes_cf_rh_keep); PAL, Hpst, Hpst_img, Hpst_rw, Hfree2, PAB (image
    facts of B', carried by the B' top Caw102B_Top.v with the same spelling and discharged at PI_prog_B: S1ImgB.v
-   pst_in_img_B / pst_not_ro_B, pal_pst_ok, the generated pi_ret_caw_free2, PjGetB.v pgb_PAB; owner h-mani-a2's
+   pst_in_img_B / pst_not_ro_B, pal_pst_ok, the generated pi_ret_caw_free2, PjGetB.v pgb_PAB; owner a Theorem Labs lane's
    IMG_TOP_B, PAImg_prog.v); Hrelro_seg / Herrno_relro / Hrelro_top / Hrelro_eq / Hro_reads_nw (the cf layer's relro
    rows at the image, the cno B' base's cnbi_relro_* rows; at the image by lib/AU/CfAroPresetB.v relro_seg_preset_AU /
    errno_relro_preset_AU / relro_top_preset_AU / ro_reads_nw_preset_AU and the range equation by computation).
@@ -69,7 +71,7 @@
    row AFREE through YGcallMxmnKeep.aj_free_x_ct_m_rh_keep (the free under the re-hide, with the memnorm keep); P across each
    call by srr_inv_call. The room after the free by YGcfRoomLive.RL_free_step at L24 + DRV + 1 (above); the run
    position after the free by PresetRoomPosKeep.room_pos_keep_free at the HFr event of the run (above). Structure: H2CawF.v
-   (h-hpreset-7-walk-H2H5, old caw A: the free, the compare) and PjGetB.v (a K0 call, a fresh seat after it); the seat
+   (a Theorem Labs lane, old caw A: the free, the compare) and PjGetB.v (a K0 call, a fresh seat after it); the seat
    is Caw102A_Kit.v's (atom 2 = the entry sp, sp = SOff 2 (-80)) at B; the text's window home is PvB_A_Home.v's.
    Numerals: 8 / 40 / 48 / 64 / 72 (LENGTH: the struct ex cells off the entry sp, Caw102B.v's frame layout), 80
    (LENGTH: the frame, the ex_ws window), 136 / 144 / 160 / 164 / 168 (DERIVED: 4 * the slot inside the function:
@@ -261,7 +263,7 @@ End bld.
 
 (* ---- the live class-24 count after one new block: the entry's count plus at most 1 (the scratch's malloc adds one
    block to ablocks, which keeps every request size; YGcfRoomLive.ccnt24 counts the class-24 request sizes). The A'
-   twin's caw_ccnt24_app (Caw102A_WA3.v at bef23d2b454f), statement and proof unchanged ---- *)
+   twin's caw_ccnt24_app (Caw102A_WA3.v), statement and proof unchanged ---- *)
 Lemma w3_ccnt24_app : forall (B : asyms) ly S ly' S' (x : Z * Z),
   ablocks B ly' S' = ablocks B ly S ++ [x] -> YGcfRoomLive.ccnt24 S' <= YGcfRoomLive.ccnt24 S + 1.
 Proof.

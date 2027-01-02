@@ -1,11 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseL.v at afaa3cb55c1 (the engine plumbing
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseL.v (the engine plumbing
    of a segment of a parse walk: entry state, run / branch / exit tactics, the frame temporaries as region chunks), for
    reac_headamp_prop_parse_result's pair loop on reac-pw/fuzz_headamp's ASan + UBSan image B, its two segments WALK
    and ADV of lib/AU/HPgParseCut.v; the arithmetic both images share is lib/A/HPgParseGWalk.v's; the entry states,
    the inner cuts WLB / WRET, the exits, the strncmp call inside the frame hole and the walks below are new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_headamp/lib/AU/HPgParseW.v, with its module names and numbers changed; 1577 of its 1791 lines of code are new or changed and 1129 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_headamp_prop_parse_result 0x849ac of reac-pw/fuzz_headamp's ASan + UBSan image B (fuzz_headamp.asan-ubsan,
    pinned sha256 53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94): segment KEY of its walk, from the
    cut KEY 0x84db0 (strncmp said the key at ck has the prefix) to ADV 0x84edc (a refusal) or VAL 0x84f0c (the key
@@ -293,6 +296,8 @@ Local Notation pctx := (@hp_ctx rsegs).
 
 (* strtol(k + 13, sp + 96, 10) at B_TRAMP_STRTOL, from the cut's journal and the pod's bytes, shadow and hull at the
    call's memory and the image's bytes as at the parse's call *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pbK_strtol_call : forall (x : pctx) r cc n ck cl keys rf F fc regsT memT mdT (Q : world rsegs -> config -> Prop),
 call_ok B x -> hp_m_key x r cc n ck cl keys rf ->
 hjournal rsegs B (hx_STK x) (hx_sp0 x) (hx_FP x) (hx_ly x) (hx_S x) (hx_W0 x) (hx_mem0 x) (hx_md0 x) (hx_own x)
@@ -796,6 +801,7 @@ Ltac pbK_io := let rec kio := first [apply same_io_refl | assumption |
   eapply same_io_trans; [| apply pbK_same_io_wvb]; kio] in kio.
 
 (* 0x84ebc .. 0x84edc: the hole's byte 4 back to f8, rf' = rf ? rf : t0 into [sp + 32], s8 = 0, s9 = keys + 1 *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pbK_REF : forall (x : pctx) r cc n ck cl keys rf, call_ok B x ->
 (forall rf', ADV_ok B MT x r cc n None cl (keys + 1) rf') -> pbK_REF_ok B MT x r cc n ck cl keys rf.
 Proof.
@@ -1363,6 +1369,7 @@ Qed.
    ([spa + 16]; keys + 1; rf; P + r + 16; shadow (P + cc)) at slots 47 .. 51. *)
 Definition pbK_ssR (pc : Z) : sstate := mkSS pc sr_atoms [hk_saves; hk_temps pbK_csC] None (mkFacts (hk_atoms ++ []) [] []).
 
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pbK_RT : forall (x : pctx) r cc n ck cl keys rf i, call_ok B x ->
 (forall rf', ADV_ok B MT x r cc n None cl (keys + 1) rf') -> (forall ch p, VAL_ok B MT x r cc n ch p cl keys rf) ->
 ((i < 2)%nat -> pbK_SC_ok B MT x r cc n ck cl keys rf (S i)) ->

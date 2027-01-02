@@ -13,8 +13,8 @@
    unstripped twin 80e82127e8ca; entry 0x87b70, 292 bytes, 73 instructions, a 48-byte frame, no side-stack frame):
    ieq_contract of lib/B/Prog/ieq_c.v at image B's numbers, in plugin-hostd/fuzz_command's lib/A/Prog form (afn_pre
    at the entry, SRr of apost_base at the return, over `Context {PI : PAImg seg_listing}` of image B's listing
-   lib/B/Prog/SegPa.v). Adapted from the image-A m_file-family lane's image-A walk lib/A/Prog/ieqA.v (commit
-   056d4583918f: all 58 of A's instructions recur in order in B; B adds 15) and the segconf porter's UBSan walk
+   lib/B/Prog/SegPa.v). Adapted from the image-A m_file-family lane's image-A walk lib/A/Prog/ieqA.v (
+   all 58 of A's instructions recur in order in B; B adds 15) and the segconf porter's UBSan walk
    lib/U/Prog/ieq.v (which fact kills each trap).
 
    The code (the neutral listing of ieq in image B):
@@ -56,6 +56,11 @@
    of lib/B/Prog/SegList.v / SegAddr.v); STK_ieq (= 48 + ESTACK: the frame of 48 and the ESTACK window row 16
    asks), RLO_A and RHI_A from lib/B/Prog/SegInstB.v (image B's values under SegInstA's names). The contract's
    argument `word` is named wd here: `word` is also the machine-word type these lemmas use. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -63,10 +68,10 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI04.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
@@ -75,7 +80,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d Y
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0p YC5d YG0q YG0d_tail.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaRun PaShadow PaJournal SegSyms SegList SegPa SegPaLib.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaDenot PaSB PaLibG PaLibH PaLibF PaCallRun PaCall.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
@@ -440,6 +445,8 @@ rewrite restrict_mkst_fx. unfold ie_ss_epi. apply pa_entry_st_ok_full.
 - split; [|split; exact I]. cbn [f_atoms atoms_ok]. split; [|exact I]. unfold afact_ok, ie_spF. cbn [af_lo af_hi af_al2]. rewrite Usp.
   change (2 ^ 4) with 16. split; [lia|]. split; [|lia]. rewrite Zminus_mod, Hal16. reflexivity.
 Qed.
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ie_epi : forall regs1 mem1 md1, ie_cut regs1 mem1 md1 -> getr regs1 10 = w64 ie_RES ->
   SRr SEGS W (mkCfg (mkst regs1 (Z_to_bv 64 (BASE + IE_EPI)) mem1 (seg_rom SEGS)) md1) ie_Q.
 Proof.
@@ -810,6 +817,8 @@ induction dd as [|dd IH]; intros i Hd r m d HLP.
 Qed.
 
 (* ---------- the entry: 0x87b70 .. 0x87bc8 ---------- *)
+(* the lia of YM05.v again, so that the next lemma takes the same hypotheses of the section as before *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma ie_stack_field : forall E H mem' cs off k v,
   region_ok SEGS E (mrestrict H mem') (YP09.mkRegion (Some 2%nat) (-48) 0 (-48) 0 cs) -> bv_unsigned (ew E 2) = spZ regs ->
   In (YP09.mkChunk off (CVal 8 (SOff k 0))) cs -> ew E k = w64 v -> 0 <= v < 2 ^ 64 ->
@@ -879,6 +888,7 @@ rewrite restrict_mkst_fx. unfold ie_ss_entry. apply pa_entry_st_ok_full.
   rewrite !Z.pow_0_r, !Z.mod_1_r.
   repeat split; try lia; exact Hal16.
 Qed.
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ie_entry_gen :
   (forall r m d, ie_LP 0 r m d -> SRr SEGS W (mkCfg (mkst r (Z_to_bv 64 (BASE + IE_LOOP)) m (seg_rom SEGS)) d) ie_Q) ->
   SRr SEGS W (cfg_at SEGS (BASE + AF_ieq) regs mem md) ie_Q.
@@ -1071,6 +1081,7 @@ Qed.
 End w.
 
 (* ---------- the contract ---------- *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem ieq_walkB : ieq_contract SEGS B (BASE + AF_ieq) SegInstB.STK_ieq SegInstB.RLO_A SegInstB.RHI_A.
 Proof.
 unfold ieq_contract.

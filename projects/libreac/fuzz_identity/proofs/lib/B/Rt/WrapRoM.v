@@ -14,7 +14,7 @@ Require Import
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YB1v
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YF0m
   OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB.YE39.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".

@@ -1,15 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B, ex_value, segment CL piece A2 (the key path): the straight runs of the
    piece over B_prog_tbl between its calls (ExvB_Loop_A2_ss.v's symbolic states), each seated from EXBs and the
    piece's state facts, and the exits to the cuts LR (ExvB_Loop_Stmt.v CUT_LR) and CX (ExvB_Stmt.v CUT_CX).
-   Old-pin kit 4f18c75d4900 rebind: every run is ExvB_Loop_exw.v's SRr_run_to_tok_AJx_inv at P := exvl_P (e_mem E)
+   Old-pin kit rebind: every run is ExvB_Loop_exw.v's SRr_run_to_tok_AJx_inv at P := exvl_P (e_mem E)
    (EXB's exv_rm keep), so a run's post a2_runpost carries the keep at its end memory, for KIT_RUNs.
    Rule 24: proves no function (kind: segment lemma).
    Numerals: 8, 16, 24, 32, 40, 56 (LENGTH: struct ex / node fields), 72, 80, 120, 128, 136, 144, 152 (LENGTH: B's
    spill slots, ExvB_Stmt.v CUT_CL), 34, 58, 123 (WORD: ASCII the code compares), 2, 9, 10, 18, 19, 20, 21, 22, 23,
    24, 25, 27, 32 .. 37 (WORD / DERIVED: register numbers and the symbolic atoms of ExvB_Loop_A2_ss.v), 4096, 2 ^ 46,
    2 ^ 47, 2 ^ 63, 2 ^ 64 (LENGTH: address-space bounds). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; lia is not tried on goals of one form that it never proves here. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -44,6 +47,10 @@ Open Scope Z_scope.
 
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- exv_spill _ _ _ _ _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ---- pure ---- *)
 Lemma a2_skip_suffix : forall l, exists k, PjGrammar.skip l = skipn k l.
 Proof.

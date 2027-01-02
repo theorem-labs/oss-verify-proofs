@@ -7,7 +7,7 @@
    the kit's aj_art_at (PaArt.v), socket_send through its statement and the call rule (PaNoChain.v cl_callS_wide),
    and the tail jump into the free wrapper through cgif's afree04_rule (PaCall.v afree04_sub). reply has no inline
    check, no loop, no side-stack frame and no UBSan trap site (gen/traps.B.summary row `reply 0`).
-   The B twin of lib/A/Prog/reply.v (a working branch 094fb7cf5be): B's 18 listing slots
+   The B twin of lib/A/Prog/reply.v (a working branch): B's 18 listing slots
    (lib/B/Prog/CmdList.v, AF_reply = 0x7494) are A's (AF_reply = 0x7a30) word for word except the pc-relative fields
    of the three calls; B pc = A pc - 0x550 (0x8df14 + k is 0x8d9c4 + k). The return address of the socket_send call
    is BASE + 0x74c4 (A BASE + 0x7a60). B's numbers: REPLY_STK = 32 + SOCKET_SEND_STK = 16480 (SOCKET_SEND_STK =
@@ -18,10 +18,12 @@
    (also over IMG : cmd_img_facts SEGS B). HB, TL, MTL and SIGP stay record hypotheses, as in A: no base lemma
    proves PALib, cmd_sig_prog of an abstract instance (CmdRecRest's cmd_palib / cmd_sig_prog_PB are at PB_cmd),
    or ameter_laws of an abstract meter.
-   Re-fitted 2026-10-29 to the B wave a working branch f490061c104 (pass 5, a Theorem Labs lane's PASS4-REFIT.md): reply's
+   Re-fitted 2026-10-29 to the B wave a working branch (pass 5, a Theorem Labs lane's working note, not in this delivery): reply's
    post stays apost_base and socket_send's post is apost_base, so no call changes the FP state and the old closing
-   stands (PASS4-REFIT.md A.3 step 4, first case); astack_pres is gone (section B): socket_send's chain at s0 = the
+   stands (a working note, not in this delivery, A.3 step 4, first case); astack_pres is gone (section B): socket_send's chain at s0 = the
    text (a heap block) is achain_low, the free wrapper's chain_pre is achain_chain_pre on afn_pre's chain. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -29,9 +31,9 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI00 YI04 YI08 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
@@ -41,8 +43,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtString.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdObj CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaDenot PaLibG PaLibF PaLibH PaCall PaCallRun PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib A.Prog.PaDenot B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c socket_send_c reply_c reply_s1.
@@ -69,15 +71,15 @@ Variable MT : ameter_ops.
 Hypothesis SOCKET_SEND : forall fx0 : YK11.FPState, @tsocket_send_spec fx0 rc SK PI B MT.
 Hypothesis STRLEN : forall fx0 : YK11.FPState, @RtString.astrlen_realizes fx0 rc SEGS B (SIGMA CS___interceptor_trampoline_strlen).
 Hypothesis AFREE : forall fx0 : YK11.FPState, @afree04_rule fx0 rc SK SEGS B MT.
-(* the per-binary record hypotheses, with a Theorem Labs lane's names (a Theorem Labs lane's RULING-STMT.md §1); the record facts are the
-   base lemmas of CmdRecImg / CmdRecRo over them (RULING-STMT.md §2.1) *)
+(* the per-binary record hypotheses, with a Theorem Labs lane's names (a Theorem Labs lane's working note, not in this delivery, §1); the record facts are the
+   base lemmas of CmdRecImg / CmdRecRo over them (a working note, not in this delivery, §2.1) *)
 Hypothesis HB : YF0m.CmdBSyms B.
 Hypothesis TL : PALib B.
 Hypothesis MTL : ameter_laws MT.
-(* SIGP (RULING-STMT.md §1): every program function's call target against the listing's base, CmdObj.v's
+(* SIGP (a working note, not in this delivery, §1): every program function's call target against the listing's base, CmdObj.v's
    cmd_sig_prog (a Definition, lib/B/Prog/CmdObj.v:44); the walk is parametric in PI, so it stays a premise *)
 Hypothesis SIGP : cmd_sig_prog (PI := PI).
-(* IMG (RULING-STMT.md §1): the image facts over the walk's abstract SEGS; the pinned image gives them
+(* IMG (a working note, not in this delivery, §1): the image facts over the walk's abstract SEGS; the pinned image gives them
    (lib/B/Prog/CmdRecImg.v cmd_img_facts_tfib) *)
 Hypothesis IMG : CmdRecBase.cmd_img_facts SEGS B.
 (* the interceptors' ROM premise (a Theorem Labs lane's rt_rom_view, lib/B/Rt/RtDefs.v) is the in-segment half of arodata_okP *)

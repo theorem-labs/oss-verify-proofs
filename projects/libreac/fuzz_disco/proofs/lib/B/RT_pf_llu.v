@@ -1,4 +1,4 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_llu.v (a working branch 0ddf65fd8cc); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 1 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AF0x->YF0x; YImgTop zify_pre_hook added after the last Require. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_llu.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 1 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AF0x->YF0x; YImgTop zify_pre_hook added after the last Require. *)
 (* Row R-llu of the printf seam widening R-1: the %llu conversion (Pllu) at ASan's printf_common.
    - THE ARM pcom_pcx_arm Pllu (RT_pf_sh.v): printf_common's scan reads "%llu" (FMpfStep.v pf_code Pllu) in one step
      as no flag, width or precision, the length "ll" and the conversion 'u' (I_pcxgram.v pcx_conv true 117 = PK_long),
@@ -10,7 +10,7 @@
      word 2^64 - 1, at a concrete reader, is inside FF_pcomK PK (RT_pf_sh.v), its argument fits (FMpfStep.v
      pf_arg_fit), and the scan accepts it with RT_pf_sh.pc_cinK as its coverage. Every part is closed by
      computation; nothing in the witness is abstract. *)
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YG0d YG0f YG0n YG0v.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YF0x.

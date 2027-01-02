@@ -1,0 +1,236 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Drv_facts.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and addresses changed; 5 of its 222 lines of code are new or changed and 2 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
+From Stdlib Require Import ZArith List Lia Bool Permutation.
+From stdpp Require Import gmap.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.World Require Import Tgt_gzio_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim STree Malloc MallocCtrl KInv Monad Prog
+  MI_Tree MI_Inv MI_Kit MI_Geom MI_WSlot MI_Sim MI_Contracts.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocRep MallocBlocks MallocTree MallocHINV Malloc_iface MallocFacts_inv.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.MallocU Require Import RMallocRep RMallocTree RMalloc_iface.
+Import ListNotations.
+Import ITree.Exc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Drv_facts () := KReplay.lz_vm "##MQI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3C!tY@Dbv_unsigned_in_rangeI!s~+4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2le!uH>Z01!tVA;!tV-!t2>t!slA:bv_modulus!sk<3ad!t0=3mul!sC=pow!uZ@!wWH1I!si?!y,-!wB-2ex!s^/!s@0q00!s@29Datatypes4list00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit3Lib3Mem3le4K!t7A2!sFB!xrB7Z_to_bvC!u_78eq_ind_r!sjBbv_wrapC4ELinuxProcessSemantics?!s<26BvBase=!tI$le_bytes!u=<3na!u\?!sE$1!yV<>pow_pos_nonneg!x>84True!|u>:pow!sf+!sJ&9micromega:ZM!s1';!s_%!x\$00K!sRM3!sR6=Ring!sU+5Psatz06!sOK2!tLN2!s{K5!sOK7!tLN1!sR66VarMap1t!v88!sD,2!sD@1I!sD?!wf75Tauto8GFormula08I!ugC7!sQ'0C!su;5eKind!#36<uni!t\?4kind!vD8!t|35!sJF4K!uHL!tA77EnvRing5PExpr!sI8!st13Op2!x38!sp2!#4u=!v>$!t8J5!t8E7!t8<6option!yl8!sk2!uHF5!y#<8B!w%&!sH6!|4-CZ!sT$Checker_sound!#:H9q!#:H3!v^-bool!#;&3!sF31!tZA=!tZ0!sR6!|f&4fin!#>$<6modulo!sF<4of_N!sD<9mod_small!#:K76!#:K$!tK=shiftr!#?P<div!#>e=N00!#;L@5bv_eq!t,<7div_mod!u283not!s`<=mod_pos_bou!uV>!sM$neg!sM25!we$8PreOmega1Z;div_0_r_ext!sL>mod!sL'!}1D!#8D%4!{{>3Pol01!#CP?3!#4mE7!~eI!#C>85False!x6C@!#AH%!#GA'K!|$@!#:j/!uxD2!sGC!u{G3!xr<?!{J%_div_pow2!yC=!sO&!s,%".
+Open Scope Z_scope.
+Open Scope mspec_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+Notation usegs := Image.usegs.
+Notation mem := (word -> option byte).
+
+
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac std_lia__ := lia.
+Local Ltac lia := first [std_lia__ | try (pose proof alloc_ceiling_range as CEIL_RANGE__); std_lia__].
+Local Ltac std_nia__ := nia.
+Local Ltac nia := first [std_nia__ | try (pose proof alloc_ceiling_range as CEIL_RANGE__); std_nia__].
+Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
+Fixpoint tleaf {R} (t : itree node R) (r : R) : Prop :=
+  match t with
+  | ITree.Ret r' => r' = r
+  | ITree.Vis n k => exists rsp, tleaf (k rsp) r
+  | ITree.Pick k => exists bs, tleaf (k bs) r
+  end.
+
+Definition mleaf {A} (c : M PState A) (s : PState) (a : A) (s' : PState) : Prop := tleaf (c s) (Ok (a, s')).
+
+Lemma impl_leaves : forall {R} (t : itree node R) (Q : R -> machine_state -> Prop) ms,
+  impl usegs (at_node usegs) t Q ms -> impl usegs (at_node usegs) t (fun r ms' => Q r ms' /\ tleaf t r) ms.
+Proof.
+  induction t as [r|n k IH|k IH]; intros Q ms H; cbn in *.
+  - eapply evt_mono; [exact H|]. intros ms' HQ. split; [exact HQ| reflexivity].
+  - eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|]. intros rsp.
+    eapply impl_mono; [apply IH; apply Hk|]. intros r ms' [HQ HL]. split; [exact HQ|]. exists rsp. exact HL.
+  - destruct H as [bs H]. exists bs. eapply impl_mono; [apply IH; exact H|]. intros r ms' [HQ HL]. split; [exact HQ|]. exists bs. exact HL.
+Qed.
+
+Lemma implM_leaves : forall {A} (c : M PState A) s (Q : A -> PState -> machine_state -> Prop) ms,
+  implM usegs c s Q ms -> implM usegs c s (fun a s' ms' => Q a s' ms' /\ mleaf c s a s') ms.
+Proof.
+  intros A c s Q ms H. unfold implM, mleaf in *. eapply impl_mono; [apply impl_leaves; exact H|].
+  intros [|[a s']] ms' [HQ HL]; cbn in *; [exact HQ|]. split; assumption.
+Qed.
+
+
+Definition rfree_keeps_ptr_stmt : Prop :=
+  forall (s s' : PState) (LB : list block) (m : mem) (p : bptr) (A n : Z) (b : block),
+    RHEAP s LB m -> In (p, A, n) LB -> mleaf (raw_free p) s tt s' ->
+    In b (lb_remove p LB) -> ptr_addr s' (blk_id b) = ptr_addr s (blk_id b).
+
+
+Lemma tleaf_bind {A B} (t : itree node A) (f : A -> itree node B) r :
+  tleaf (ITree.bind _ t f) r -> exists x, tleaf t x /\ tleaf (f x) r.
+Proof.
+  induction t as [a|n k IH|k IH]; cbn; intros H.
+  - exists a. split; [reflexivity| exact H].
+  - destruct H as [rsp H]. destruct (IH rsp H) as (x & Hx & Hf). exists x. split; [exists rsp; exact Hx| exact Hf].
+  - destruct H as [bs H]. destruct (IH bs H) as (x & Hx & Hf). exists x. split; [exists bs; exact Hx| exact Hf].
+Qed.
+
+Lemma tleaf_ebind {A B} (t : itree node (exc A)) (f : A -> itree node (exc B)) r :
+  tleaf (ebind t f) (Ok r) -> exists a, tleaf t (Ok a) /\ tleaf (f a) (Ok r).
+Proof.
+  unfold ebind. intros H. destruct (tleaf_bind _ _ _ H) as (x & Hx & Hf).
+  destruct x as [|a]; [cbn in Hf; discriminate Hf|]. exists a. split; assumption.
+Qed.
+
+Lemma mleaf_bind {A B} (c : Monad.M PState A) (f : A -> Monad.M PState B) s b s' :
+  mleaf (mbind c f) s b s' -> exists a s1, mleaf c s a s1 /\ mleaf (f a) s1 b s'.
+Proof.
+  unfold mleaf, mbind. intros H. destruct (tleaf_ebind _ _ _ H) as ([a s1] & H1 & H2). exists a, s1. split; assumption.
+Qed.
+
+Lemma mleaf_ret {A} (a : A) s b s' : mleaf (mret a) s b s' -> b = a /\ s' = s.
+Proof. unfold mleaf, mret. cbn. intros H. inversion H. auto. Qed.
+
+Lemma mleaf_msys {A} n (dec : resp -> option A) s a s' : mleaf (msys n dec) s a s' -> s' = s.
+Proof.
+  unfold mleaf, msys, enode. cbn. intros [rsp H]. destruct (dec rsp); cbn in H; [| discriminate H]. inversion H. reflexivity.
+Qed.
+
+Lemma ev_step_leaf e s z s1 : mleaf (ev_step e) s z s1 ->
+  ps_m s1 = ps_m s /\ match e with EPeek _ _ _ | EUndef _ => False | _ => True end.
+Proof.
+  destruct e as [rq|a len prot flags|a len|a len prot|p c h|w]; cbn [ev_step]; intros H.
+  - destruct (rq =? 0).
+    + apply mleaf_bind in H as (r & s2 & H1 & H2). apply mleaf_msys in H1. subst s2.
+      apply mleaf_bind in H2 as (u & s3 & H2 & H3). unfold mleaf, mupd in H2. cbn in H2. inversion H2. subst.
+      apply mleaf_ret in H3 as [_ ->]. split; [reflexivity| exact I].
+    + apply mleaf_bind in H as (s0 & s2 & H1 & H2). unfold mleaf, mget in H1. cbn in H1. inversion H1. subst.
+      apply mleaf_bind in H2 as (aa & s3 & H2 & H3). apply mleaf_msys in H2. subst s3.
+      destruct aa.
+      * apply mleaf_bind in H3 as (u & s4 & H3 & H4). unfold mleaf, mupd in H3. cbn in H3. inversion H3. subst.
+        apply mleaf_ret in H4 as [_ ->]. split; [reflexivity| exact I].
+      * apply mleaf_ret in H3 as [_ ->]. split; [reflexivity| exact I].
+  - destruct (negb (Z.land flags MAP_FIXED_Z =? 0)); [| destruct (prot =? 0)].
+    all: apply mleaf_bind in H as (aa & s2 & H1 & H2); apply mleaf_msys in H1; subst s2; apply mleaf_ret in H2 as [_ ->]; split; [reflexivity| exact I].
+  - apply mleaf_bind in H as (aa & s2 & H1 & H2); apply mleaf_msys in H1; subst s2; apply mleaf_ret in H2 as [_ ->]; split; [reflexivity| exact I].
+  - apply mleaf_bind in H as (aa & s2 & H1 & H2); apply mleaf_msys in H1; subst s2; apply mleaf_ret in H2 as [_ ->]; split; [reflexivity| exact I].
+  - unfold mleaf, munr in H. cbn in H. discriminate H.
+  - unfold mleaf, munr in H. cbn in H. discriminate H.
+Qed.
+
+Lemma membed_leaf {R} (t : stree ev Z R) : forall s r s',
+  mleaf (membed t) s r s' -> ps_m s' = ps_m s /\ exists ans, follow t ans = Some r.
+Proof.
+  induction t as [r0|e k IH]; intros s r s' H; cbn [membed] in H.
+  - apply mleaf_ret in H as [-> ->]. split; [reflexivity|]. exists []. reflexivity.
+  - apply mleaf_bind in H as (z & s1 & H1 & H2). destruct (ev_step_leaf e s z s1 H1) as [E1 NE].
+    destruct (IH z s1 r s' H2) as [E2 [ans Hf]]. split; [rewrite E2; exact E1|].
+    exists (z :: ans). destruct e; try exact Hf; destruct NE.
+Qed.
+
+Lemma raw_free_leaf p s s' : mleaf (raw_free p) s tt s' ->
+  exists ans, follow (cfree (ps_m s) (Some (fst p))) ans = Some (ps_m s').
+Proof.
+  unfold raw_free. intros H.
+  apply mleaf_bind in H as (s0 & s1 & H1 & H2). unfold mleaf, mget in H1. cbn in H1. inversion H1. subst s0 s1.
+  apply mleaf_bind in H2 as (cs' & s2 & H2 & H3). destruct (membed_leaf _ _ _ _ H2) as [E [ans Hf]].
+  unfold mleaf, mupd in H3. cbn in H3. inversion H3. subst s'. exists ans. cbn. exact Hf.
+Qed.
+
+
+Lemma conc_strip_eq st q : conc (strip st) q = conc st q.
+Proof. reflexivity. Qed.
+
+Theorem rfree_keeps_ptr_proof : rfree_keeps_ptr_stmt.
+Proof.
+  intros s s' LB m p A n b (st & LB0 & PERM & STRIP & MREP & [_ AR]) Hp FL Hb.
+  destruct (areach_inv _ st LB0 AR) as (L & LS & BL & INV & LIVE & _ & _ & CR).
+  assert (Hp0 : In (p, A, n) LB0) by (eapply Permutation_in; [apply Permutation_sym; exact PERM| exact Hp]).
+  unfold lb_remove in Hb. apply list_elem_of_In in Hb. apply list_elem_of_filter in Hb as [NEQ Hb]. apply list_elem_of_In in Hb.
+  assert (Hb0 : In b LB0) by (eapply Permutation_in; [apply Permutation_sym; exact PERM| exact Hb]).
+  destruct (Forall2_In_l _ _ _ _ CR Hp0) as (k & Hk & (C1 & C2 & C3)). cbn [blk_slot blk_size blk_addr fst snd] in C1, C2, C3.
+  destruct k as [[c off] nn]. cbn [bslot boff bsize fst snd] in C1, C2, C3, Hk. subst nn.
+  destruct (Forall2_In_l _ _ _ _ CR Hb0) as (kk & Hkk & (D1 & D2 & D3)).
+  assert (NE : bslot kk <> c).
+  { intros E.
+    assert (EM : map blk_slot LB0 = map bslot BL) by (apply (Forall2_map_eq _ _ _ _ _ CR); intros ? ? (X1 & _); exact X1).
+    pose proof (is_nodup _ _ _ (proj1 (proj2 (proj2 (proj2 (proj2 (proj2 INV))))))) as ND. rewrite <- EM in ND. apply NoDup_ListNoDup in ND.
+    assert (SS : blk_slot b = blk_slot (p, A, n)) by (rewrite D1, E, C1; reflexivity).
+    assert (EQ : forall l (x y : block), List.NoDup (map blk_slot l) -> In x l -> In y l -> blk_slot x = blk_slot y -> x = y).
+    { clear. induction l as [|z l IH]; intros x y ND Hx Hy Es; [destruct Hx|]. cbn in ND. inversion ND; subst.
+      destruct Hx as [<-|Hx]; destruct Hy as [<-|Hy].
+      - reflexivity.
+      - exfalso. apply H1. rewrite Es. apply in_map. exact Hy.
+      - exfalso. apply H1. rewrite <- Es. apply in_map. exact Hx.
+      - exact (IH x y ltac:(assumption) Hx Hy Es). }
+    pose proof (EQ LB0 b (p, A, n) ND Hb0 Hp0 SS) as Eb. subst b.
+    unfold bptr_eqb in NEQ. cbn [blk_id fst snd] in NEQ. rewrite aptr_eqb_refl, Z.eqb_refl in NEQ. exact NEQ. }
+  destruct (raw_free_leaf p s s' FL) as [ans Hf]. rewrite <- STRIP in Hf. change (fst p) with (blk_slot (p, A, n)) in Hf. rewrite C1 in Hf.
+  pose proof (strel_follow (free_control pans0 pupd0 st (aadd c (UNIT * off)) c tt (INVL_hdr_ok pans0 pupd0 st L BL LS c off n INV Hk)) ans) as SF.
+  rewrite Hf in SF.
+  destruct (follow (prun pans0 pupd0 tt (free st (Some (aadd c (UNIT * off))))) ans) as [[o1 st1]|] eqn:FF; [| destruct SF].
+  unfold FREL in SF. cbn [snd] in SF.
+  destruct (free_leaf_facts pans0 pupd0 st L BL LS c off n tt ans o1 st1 INV Hk FF) as [SUB _].
+  destruct (free_sim pans0 pupd0 pans0_range st L BL LS c off n tt ans o1 st1 INV Hk FF) as (_ & _ & _ & LS1 & INV1).
+  assert (Hk2 : In kk (bl_remove c BL)).
+  { rewrite (bl_remove_filter c BL (is_nodup _ _ _ (proj1 (proj2 (proj2 (proj2 (proj2 (proj2 INV)))))))).
+    apply list_elem_of_In. apply list_elem_of_filter. split; [| apply list_elem_of_In; exact Hkk].
+    rewrite (MI_Kit.aptr_eqb_neq _ _ NE). exact I. }
+  destruct (blk_region _ _ _ _ _ kk INV1 Hk2) as (r1 & Hr1 & _).
+  unfold ptr_addr. change (fst (blk_id b)) with (blk_slot b). rewrite D1, <- SF, <- STRIP, !conc_strip_eq.
+  rewrite (conc_same st st1 (bslot kk)); [reflexivity|]. exists r1. split; [exact (SUB _ _ Hr1)| exact Hr1].
+Qed.
+
+
+
+Lemma le4_of_bytes : forall b0 b1 b2 b3 : byte, exists w : word, le4 w = [b0; b1; b2; b3].
+Proof.
+  ltac2:(KReplay.run1z (kr_t_Drv_facts ()) [] "#%o}p%1p%2p%3p%4p%5p%6p'2p'3g0000S10g000SS11g0011S12Q!s%$g001VS13O1O1S14O1S15O1S16O1S17Q!s%'g002;Q16f3O2S18g002nS19g003IS1:g003eS1;g004CS1<!sP+=O2g004mS1>Q1=g005IQ16O1O2O2S1?Q18Q!s+1g0062S1@Q!s%&!sq$7O2S1Ag006OS1Bg006lS1Cg007IS1D!u?$!u7&EQ1DQ!u8%FO2S1G!sh&6O2S1HO2O2Q1BQ1CQ!sP&2!sS&IO1S1JO2S1K!sX&5O2!sU8!vS&7gS1L!tE+M!s,%NO1S1OO2S1P!sl&4!sl%g008LS1Qg008jQ10Q11!ss'!tH$RO1S1SO1S1TO1S1UQ1Ug009DS1Vg009^S1WQ17O1S1Xg00:>S1Yf0O1g00;GS1ZQ17f9Q!s-%8!s-&7!s-&6g00;gS1[!sg&\O3!s$%S1]O3i201wpB0120g00<GS1^Q1Tf0O2S1_g00<mS1`Q!u/$=KS1a!sC&Q1QQ1VQ!t\$>1S1bg00>nS1cQ!s%'g00?MS1d!v7%eO1S1fO1S1g!t&%hQ!tL%11z!tL$1g00?lS1i!w0$!x%$jQ1>Q1;Q1EO2S1kQ1:!s4$!sB$l!sB'GO2S1mpB1000!s+%S1n!sQ'!s_$og00@TS1pg00A0S1q!t0%f1O3pB0000i222Ha!tT$2S1rQ1oQ1p!si'GO2!t'+!sF$sQ!tr&DQ!w|%tO2S1uQ!to,tO2!tl'!yN%!sH$v!so-!tt$w!t7'!t_%t!t_,!tY'x!tY1v!tY3y!tY'!zv$z!tQ-J!tQ,KO2S1{!tI1|!tI1J!tI5}!tI1K!tI3~!tI'OO2S20!tI-O!tI,PO2S21!tI022!tI1O!tI423!tI1P!tI224!z:$!s%+Zg00ATS25g00B@S26g00BlS27!zs%CUS28!sO$eO2S29Q!s4&dO2S2:O3g00D>S2;Q!sW$Q2:Q!s`'DjS2<!s1%ESS2=!s]$!~a,!s%:SO1S2>O1S2?O1!s$'S2@!s,%AO1S2BO1S2CO2S2D!t\'c!s%1gO1S2EO1S2FO1S2GO1S2HO1S2IO2S2JO3!t|'<!s+$!ti'2?O1S2KO2S2L!t$&2GO2S2MO3!s6'EO2S2NO3S2OO3!uu$F<S2P!#5@$ZQ25Q!v&,!t+1!ui;2B!u_,!ug,QO2S2RQ!tI%!su/DQ2N!s:3!t|'1fO2S2S!sE,!v<+dO1O2S2TQ2:!#4m&Q2PO2Q1[Q25O1!s7$1W!s2$g00FhS2U!sh$U!x0%GFS2VQ1Qf4O2S2Wf2g00GdS2XQ1QO1O4f1Q!sF%3O2O4g00HBS2Y!sC$g00H`S2Zg00IDS2[!s;'IoS2\g00JNS2]Q2]g00JnS2^g00KNS2_Q!sQ&Q2\Q!sG$Q!sB$L2S2`!sB;VS2a!u#%MAS2b!ut$;O2S2cg00MdS2dg00NKS2e!sA$!uC$f!t~$NnS2gO7Q!t&9Q!s}$Q2fg00ONS2hg00P5S2i!s<$!t6%!y0$jQ16O3S2kO4Q2gO7O7S2lg00PXS2mQ2]O1Q2Z!t09!ug8!t^BcQ2dQ!uC&!#<;%2S2n!tK&!scBnQ2hQ!tx0oQ!ts~!ts$2!ts+p!tF&S2q!sfBp!tv4r!tv~!tv%3O2S2s!tq+t!saBs!tq4u!tq,!tZ[g00Q:S2v!s7$!s+/sg00Q]S2w!s4$kQ2pO3S2xO3Q!s9&!zU%jQ11Q1IO1O3S2yQ2n!~T%!sI5N!sI%zQ2fO3O3S2{!yWI{!ul$!sp/R!sp%|!v#+O8!s$%g00R@!sr,^O2S2}g00Rbf0f2g00STS2~g00SnS30g00TNS31O2Q1VQ!s6%nf0f2O2Q31O3dg00UZ!wo$;f1O3O4S32i234__ffpB2123i248__varmap!s8$4i255__wit!s5$5i264__x1pB0126i274__x2!s4$7i284__x3!s4$8i294__x4!s4$9!tD$!s%+9!#<U$f3O2Q1>f3Q1GO2O2S33Q!s%+!sK'!#H`&@f4Q1BQ1Gf5O2S34O2S35!s8$Kf6!sd%6!s5$Pf7O2S3!s'$8!#>U$38Q1vO2!#AB0!s+2126!s+$7!s+$8!s+$9f0!#Gw%>O2S39!s3&?O2S3:!s3&@O2S3;!s3&AO2S3<f:f;f<f=O8i2:7__arith!v^$:i2;6__sat4!s6$;i2<!s6%5!s6$<i2=!s6%6!s6$=i2>!s6%7!s6$>i2?!s6%8!s6$?i2@!s6%9!s6$@i2A7!s6$10!s7$Ai2B!s7&1!s7$B!wD,0!wD%0!v:&S3=Q1`Q1Qf1!wk$VQ1Qf2f0O!x?%1Q2~!sC$O2g00V9S3>f1!#EB$g00VYS3?Q1TO1O2S3@!sJ$W7f1Q3@!s^%Q!#Mr19O2S3A!x@%!s9&8O2S3B!#Ll'KQ1A!s3+PQ!#M]$S3C!{E%!tu$3CO3S3DeQ3DQ1jQ1nQ1rQ1sQ1uQ1wQ1xQ!#F'+D!#A[$3EO2!#De+!s4%!#G[,3EO2S3F!y?1!#Dj/3E!#Dj2!#Dg/!sb0!sC$zQ1|Q1}Q1~Q20Q22Q23Q!#D|%!#?'$!#?#&!#>I%1O2Q!#>B%!#7NR!#6nH!#3m+!#6kC!swI!#4y'TO3!#4q,Q2}Q32!#3^$!#3R$!#3I$!#3A$Q1QQ3=!zK,!yN$GQ1>f1!vc$!ve06f0f=f<O!st%:!|I%!|?%!|5%!|'%!{y%!{o%!{d%!{Y%i2C!{j&!sg%Ci2D!s7&!th%Di2E5heq_v!s5$EQ19Q!t[+@O2O2eO3O6!z6+!#QG$1O2O3S3HeQ3Hg00WZ!|?$!|J'XQ1h!#Rj%;!s-&:Q!#S:3!#Ru+3I!|w+!#RY&X6S3Jf2!|C$F!#Q9$3KO2S3L!t3-ZQ17Q1^!#XI&3M!s9/Q3Jf3!s`$O2S3N!sT00O2S3O!sT30!sT&!ti-Q!ti3Q!td'3K!td&PO2S3Q!td3!tZ+!tH1!tc%3K!tc%R!sJ'O!tA$S3S!tD:g00XVS3Tf2!#T-$3U!t>=!uM'!t++!tG/P!uV+S3V!uY<!t6$!~s%!w:$WO2!t><!t+&T!#:h,!sJ+OQ!t3I!va$Y!t3>3X!t<53W!uB$!vR6g00Y3S3ZQ10f0O1Q10f1O1!|~$VQ10f2O1f1f0O3!{;%Q1<f3f!v6$<f3!{A'[!#5W&!sI'2f1!sI%2f0O2!sc&0f3O1!sA$3!#Sv%3\Q3[!sB&4O1!t$$!sB&g00YQf2!tJ%f0n20010!s#$12!s-%0i2F2b!#?:$Fi2G2b!#?T$Gi2H1n!s1$HS3]Q!uR43\pB112F!s+$G!s+$HS3^f0!vM$Mf;!w<&1a!|;+_!w4'Q!#>$'<O2S3`!ve'S3ag00Z5S3b!#:`2;O2S3c!#:`/:O2S3d!#:`,3!#:`-!#:z&GO2g00ZVS3e!vx'GQ1;O3S3fO1S3g!s<'!t>'3`!t4&3c!t&/d!t&/!t7$S3h!sY$!sS%TQ3h!zN&Q3>!s3,!wQ-ZoS3i!s@'Q1m!#BT+3>!uf3=O2S3j!t''`!tX/c!tX/!te$S3k!}\&l!#<Q$3l!tL&!tJ+[VS3mQ!sN&Q1>!u|&2S3n!tU$!s7$!tU/39!tK'j!tK/`!tK/!tX$S3o!tK&pO2Q1:Q3p!t$$!tK-\=S3qQ!sN&Q3f!w9&3T!t=-:!t='9!t=/j!t=/!tJ$S3r!u:&;!vy-\cS3sQ!sA'!t0,!uG/;!t0':!t0/9!t0/!t=$S3t!sm&t!t0'!xM$!s<%S3u!t$4<!t$';!t$/:!t$/!t5$S3v!sj&w!z1$!#A{:!#@T=!s%2!#Zl$6!#]g']IS3x!s1%^2S3y!s1&SS3z!#R4&3{Q!#Yu$:O3!#[O3L!s=$S3|!s='N!#ZE0gO2S3}!sg$O!#Z>&O2!tV2Q2S!t+2!sv,!#]8$FO2S3~!sC'x!s+${Q3}O3Q29!t%2!#[C4Q!#[>,Q2Wf2!#CS%6O2S40!#[/$!sB%!s=$5O2S41f3Q!#[P'O4!#C{CZ!#RoX!#Sh,S42!#Cy+uO8S43!#UiC!s=8g00_1S44!t`Vkg00_US45Q2c!#D[&6S46!tW,!se@!#U,4pQ!#U$+!#TZ/yQ2fO3S47!s9,z!#[<,!#qs'48O2S49O3S4:O3Q45!t$'!s}+!sZ%MO2S4;O3S4<Q2s!#Fi+8!vbDr!uSJs!tK$!#[%'4=!#U\$!#Go@!s+$7!s+$8!s+$9i2I4__x!sF%Ii2J4__x!sN%JQ!}h6m!#Fm-!#7K-S4>Q3fg00`<S4?!s:'@!#:=1f3!#3r$!#s{$!#3q$!#tu$!#3p$!{k%AO!#FF$!sP$7O2f!#:#,Q3!#?l%f3f4!s;'!s+2!#TM7!s+$I!s+$Jf0f!#TA&HO2S4B!s3&IO2S4C!s3&JO2S4D!s3&KO2S4Ef9f>f?fGO9!#J{ZK1r!s1$Ki2L1q!s1$Li2M2H!wt%Mi2N2H!x-%Ni2O2H!#T8$Oi2P2H!#TU$Pi2Q1H!s1$Q!#8w'f3!#DJ&?!#z[%S4FO2Q3cO!#>x'3_!s5'<!#@t$O2g00`YS4G!#@s%O6O4!t#-!#It&2O2S4Hf:O3Q3]Q!#A\&!#E1'4!#8d$4!v\$J!#Aq0Q!s<%KQ3aQ3b!#>|'!#@F'3kQ!#?k/k!#?k'l!xb/i!#>:+!#?^-pO!#>n$p!zI0Q3m!#=D+!#>^0!#<Q%S4L!#>'$4L!#>'/Q3q!#<t5u!#=C,Q3s!#<9&!sH-wQ3v!#<[/!#;o$Q!#<X1!ya%BO2S4M!uj'<!#<b-;!#<b-:O!w>$N!sq,b!}&&S4O!v`+f!|9,Q3UO2Q3>!#Lc%!v^,S4PQ3i!#Lz&4Q!#CC1!#KP%S4R!vm%4R!~82SQ3m!sK+T!vr2!xm+U!vq&U!vq0S4VQ3q!sK+W!#Av-f5!uR&!v}+S4XQ3s!s>&S4Y!#AB-f6!s<$f6!sS,ZQ3T!s=&S4[!sM&7!s6&\!zC$!#@3d!#@95Q!#><'2N!#>1%!sB$:!#?',J!#>^22MO3S4]!#?d%!sP-:!#sR3cQ2IO1S4^O1S4_O2S4`!s]/!t5/!sZ'4_O1S4aO2S4b!tH4!sK$4^O2S4cO3Q3~!tP5T!t&5!u[,!#xQ7cQ4aO1S4dO1S4eO1S4fO1S4gO1S4hO1S4iO2S4j!t[:gO2S4kO3S4lQ4`!#Ak&!uS74hO2S4m!sn:fO2S4nO3S4o!sn&!uN1S!vR>1cQ4iO1S4pO1S4qO2S4r!t534jO3S4s!t='eO2S4t!t543}O3S4u!t8'!#z>7tO2!#E-%!sB%SQ!so'P!}c$!s$@!#Ez3M!v-4NO3!x5$!yr8!sM,J!sM1!t|5D!tt0!#H#&4b!s:6`!s:,J!v{02HO2S4vQ!#}Y$O3!u^2!#G=D!#G#,8O2f4!#F|+S4wf2Q!#GO/!#GE$!sS$7O2S4x!#GJF!#FNZQ!#EVJ4;!#DN<5O2O3!#DH0S4y!t_[2!#u`d!#Fk,!$8A'4zO2S4!#tX&S4|!ufB{!#wI1!#FlE!w$a!#IX5nQ2xO3Q47O3Q!#Hq04<Q4{!#HXY!sH:!#}c+4=O8S4}!#w2&!#HVT!#HN$!#HF$i2R4__x!sF%Ri2S4__x!sN%SQ!#:?:4>Q!#H<&f7!#Gd+9O2S4~!#Gg/!#>;,f9O2Q1>f9!#>//Q!#I,46Q34!#H~'7O2S50!#I%'8!~0%@Q4~f:!t6/!t3'5!t3%!#=k$O2!s?,7!s?%!#=G$O2S51!u7&6f7!#IQ9!#IcU!s+$R!s+$Sf0f:f@fA!#Bi%PO2S52!s3&QO2S53!s3&SO2S54!s3&RO2S55!#Is%EfFfNfOO!#I[$:!#I[4!s+$C!s+$Di2T!#mS%!xn%Ti2U!s7&!#wk$Ui2V!s7&!#wl$Vi2W2r!#I`$Wi2X2q!s2%Xi2Y2H!#wp$Yi2Z2H!#x4$Zi2[2H!sb%[i2\2H!t#%\i2]2H!tD%]!s+$K!s+$L!s+$M!s+$N!s+$O!s+$P!s+$!#Jo+Q4IQ!#J`34K!#J`/4JO2Q4G!#I]&!#J\33X!#JR;5!$=M$56O2S57!#JR1!s<%8!#JR&k!sR$Q!#d0+K!#d0$59O1S5:!u%'o!{\'KQ3T!s5$K!z,$3>!s3,!#Jp/!s;%Q1{!#cP/3r!ti&;!#G4$5!$>[$!#J{/!sI%Q1>!tZ&2S5<!#G:&K!sk$t!sk&=!#G;$5=!#K-4!sI%Q59!#G6'Q3v!t#&!#K60v!sP3>Q4N!s:%4N!#K>-!s<'1!#K>6CO2S5>!#JI%4MO!#K>,!#KK+P!#KK%S5?!sq+4OQ4PQ4QQ4SQ4TQ4VQ4WQ4XQ4YQ4ZQ!#HF$!#H<$!#io-4E!t9'D!t9-4C!t9-4!#i[+Q!#i@4!u+%LO2S5!#LO&4E!sq/D!sq/!s~$S5A!#L|,TQ5A!#3z&3>!s3,!xs/!s;&!#iEAMO2S5B!s~&5@!tS/E!tS/!t`$S5C!#KH$5D!yX&D!#6]03mQ!sI&Q!#i5:!tE%NO2S5!ve'5!$$|-!tR-P!tR&S5F!tE&!uF$:Q5G!z24!sI&!#i:8!tB%OO2S5H!tB'!w6/!tO-P!tO&S5I!v]&!zo0!s<'!#i?752!t''H!t'/!vf/!t8%S5J!sm%5J!{J/!s<'!s}3!#\H%Q52!s}/H!s}/!vF&K!sg+!#P+k!#P26!#G9'4]!#H?,!#JC+!sN'!#LI'4kQ2N!#Lv79!sH-!s/%n!#MK5!t%5!#Nw44qO1S5LO1S5MO1S5NO1S5!xb$P!#JH3!sc$5!{b$Q!#I_'4mQ4k!tH-!t615OO1S5RO2S5S!sv:!{;$TO3S5U!#No4T!s/':Q4n!v%74c!s/&5U!#NQ&dO2S5V!#L?=!$J['@O1!#NB19!sP:>!sP$3~O3Q4c!#L,3!s$;!xp34t!t{'V!#U|9!xj,o!uW-J!v~4:!v?-M!y98!sH'4n!y[:!yR+!#R9+tO3Q4v!sS%!$P,2!#Ot,!ws$W!s=1LQ4r!ve+!sx&y!s+$zQ2?O1O2S5X!#SC$5Y!sa35VO3S5Z!{%+!v}<!#P6C4wf2!#P;/:O2f6!#p9-f1!#Pa59O2f5!sL,f3Q!#PB$S5[!#piY!#NBn2Q48!v`%\!#N:&5]!sfA5\!#N:~!#N:L!#RE'!$E}$5^!#po,p!x4$4:O3S5_!#Ry<LQ14!ut%`O3Q5\!#NqM!#U%D!#Sj[!#v9Fy!wt+a!x{C!#SRIy!x>f!#vwVyQ!#vr15b!y+I!xG6yQ4;O3!#T&sl!#T&+}O8S5c!#T&+!#T-b!#S~$!#Sv$i2^4__x!sF%^i2_5__x1!$Bl$!$2/$!s%>!#So,:O2S5dQ1>f:!#RL'e!#@c%!#Su1!$K0'3O2O2Q!#ud0:O2f;!#T{03!#j,&5f!#UY+9!sY,;O2f4!#l{,5g!#La-f;O2S5hQ1>f!#LW159Q!#wo'5i!#Uh28Q4~O2S5jQ!#Ua,!$+b%!#NE%!tH$<!t{-51Q5eQ5!#O-%f9f:!#U<K!#UNa!s+$^!s+$_f0f9f:fAfGfH!#Fs%XO2S5k!s3&ZO!#Uh&[!s0+YO2S5lf@!#UX'LfMfUfVfWO!#U@$!#U^$T!s+$U!s+$Vi2`!#U0%!#TX$`i2a!s7&!#Tu$ai2b!s7&!#yF$bi2c!s7%2!#UK$ci2d!s7&!#xV$di2e2r!s2%ei2f2q!s2%fi2g3H!$E8%gi2h3H!$EV%hi2i3H!$NO%ii2j3H!$Nm%ji2k2H!tH%k!s+$W!s+$X!s+$Y!s+$Z!s+$[!s+$\!s+$!#VJW56!#VJ458!#VJ/57!#VJ'56!#z$:!#yd%!zd$!#VY;6!$k]$5mO2S5n!#VY2!s<$o!#VY&o!sR$!#VY,P!#VY%pO!#\z%Q3r!{7'PQ3T!s5$!$1Q$!#V&%!#@E$!#VV-!s;%Q21!#VV0t!tf&qO!#O|$q!sb&!s`'m!sI'Q1>!tW&2!#P+&P!sh$v!sh&rO!#OG$r!#VS4!sI%Q5p!#OG+4N!s|&!#Nb/!s<'!sP,>Q5?!s:&?!#N//!s<&1!#VS6DO!#O5'>O!#Ru,!#V]+P!#V]'!sk&!#VMO5A!#XJ%!#[,&5C!#3f'!tk$C!#[,,!s3+!#U8/C!#[,75F!#Z@%s!wU&s!#[,3!sI&Q!#Zz15I!s`&t!wM&t!#Sn4I!#Zz45J!#Zz6!s<'!#Zz-5K!s:&K!wM0K!#Zz755!wF'3!wF-!#Rc,P!#Rc'!sd'!#ZC,5!$]~%Q55!sd/3!sd/!sq&!#ZC>TO2S5u!sq'!$1R,!s~/P!s~&S5v!x1'!#ZC$v!#ZC-v!#ZC6v!#ZCFUO2S5w!tS'u!tS/4!tS/!t`$S5x!#X|%y!xn&y!#ZC4x!#ZCFVO2S5z!tE'w!tE/u!tE/!tR$S5{!tE&|O!yS%|!yS5{!#ZCCWO2S5}!tB'z!tB/w!tB/!tO$S5~!#ZC7~!#ZC>k!t''}!t'/z!t'/!t8$S60!sm%60!zk/!s<'!s}3l!s}'k!s}/}!s}/!t2&!#Z@Xp-0Q!#BsA!#TQ1!$$-&4l!#ZC5g00aHS61g00b4S6!t`%5g00bUS63Q!#RS'2KO2S64Q13!#Rd+!$>6%!s%8L!s%,4z!$yH'65!$y]56!%2h$4!#Ue-5Q!#Ty3!#T;+4nQ4tO3S67!#VB:!${;1!tU$65O1S68O1S69O1O2S6:Q29!s{+!#Tr16:Q4cO3!$G],N!#Tx-6Q2:Q61Q!vO%4zQ!vJ0CO2!vG,1DQ!uX8!#\+&!#],'4rQ4s!t/';!uJC!w<7!uO$!s$12!$-v%!sj%9!vt1!x7'68!sP$!#^B$!t61!sA&!#ZO&!#Wn,!w>-!#^Z'R!sS%!x$15PO!$~J04pO2S6;Q4j!ud<!#Z'+N!uv1LQ5T!w]/5Q!tg4O3!s+$2!wf6!{#/1D!$MG%!z8:!#`[%L!uG+4mQ4o!u$F!w'15XQ6;!y|,Z!u1,!$3j$!vt<4kQ67!xy?L!#]N$6<!sW'r!t8$!v$1!v&'!~s3`!s/'c!#`F0!{:<Q!{:/!~[%2A!yy%!v_14n!uv03{Q5VO3!#d7'!uD4!u6+6;!~L-m!v64!#cy1R!#cl/T!sC1DQ4kO!%,v4!%0C,M!#a4,S!wN5!#>]%!#`&5!#^~[!#Y%D!#^AI!#Y%e!#X;J!#^;-!#^$-4!yI&!$On'pO3O3S6=!#Xj5!#]{~!#]{wz!tw&!#]xiz!#]x~!#]x=z!#]x1!x`I!x16z!#]uV!#gH[6=!wE+!tvB!$v|:!t`Qqg00c6!sB7f<O6!s~]!u`E49!u`H49!#io1!t`+!#aH2!#aLn!#aD$!#a;$i2l4__p!$mN$l!#EWE{Q19Q!#aB'!#_X/!#_L,!%,7'!#6k%!#_:&:O2S6>!#a:/5fQ5g!#Vm%!#`X'!#VY-5p!#`X'!#N~/5jQ6>O2Q37O2S6?!t3'P!#`G3!#N4'6?O2Q1>Q6?!%'O%!#a~+8O2fA!s7/<!sQ$f<!#cv&6@Q!s%%!#a4$;f<!#a4]!#a@g!s+$lf0Q1>!#Mo%`O2S6!$+A$f@fAfHfNfO!sB&aO!#aD&b!s0+cO2Q6AfG!#aJ'SfTfZf\f]f^f_OF!yu$!#aR$b!s+$c!s+$di2m!#`f%!zL%mi2n!s7&!zW%ni2o!s7&!zb%oi2p!s7&!$7G$pi2q!s7&!$7d$qi2r2r!sv%ri2s2q!s2%si2t3H!#bR%ti2u3H!#bp%ui2v3H!$9/%vi2w3H!$9M%wi2x3H!$9k%x!s+$e!s+$!%6z$g!s+$!%3,$i!s+$j!s+$!#a}~3>Q5m!#a}5o!#a}0n!#a}+m!#a}>5!|1&f:O3Q1`Q17f>!sG$!${U+f0!${K2!$?P&!s>5!${c%!s>5Y!s>%\O3S6BO3S6C!#Ag$!t/$?!s-&>!s-&=!s-&<!%'3-6DO3i2y1bpB012y!t{&=!t{3!sr'0Q!t1&6DO3!sY0<!sY;>!sa,B!#Cn%!sc4;!scC=!vS,!%'T+!sm-2~!sb,!uf6Z!t3&!sb+O2Q5nf0O!#fX0!#fy$1!s<+4[O2f2!s5'f6O2f3O6i2z2E!|W%zi2{2E!{p%{i2|2E!#j%$|i2}2E!#j$$}Q3Qg00cZS6Ef2Q3P!%8U23d!#W^%!$|R,KQ!%8N,P!%8N%S6FO!%8A&2Q6FO3S6GeS6HQ6G!$34T!%6r2!$$>$!#H0+!#<4D!#}6/!%L3$FO2S6IQ6IO3S6J!s-$!#<X'!#;d8!#_X&PO2f!vO%!$i/S!s+$EO3O6Q3LQ!w+%KQ!v5~!v5A6J!uiJK!uiiJf2!w?&K!us%1F!us~!usCI!usDl!ukaS6L!%9y'!%2g&4H!s/&!}n%6K!#6+2L!s73QO!%8#/!#3$$!%:55!s-$7!#60/MO3eQ3JQ3L!w=$g00dCS6N!z4%1FQ6LO4!w^$Q6!%8d$Q!sC$1F!sC-!u3&bQ1gf2O2Q!s{%!%<<$2O2f0O!#;~$Qi2~2HV!s2$~Q1<Q1TQ1_!#9|%Tf0O2!ss,YQ1_O1!u15!s-$6!s-&5!#5[-3eO4i301vpB2130i312R!ws$31i322R!x,$32i332R1!s2$3i342R!x-$34i352b3pB013!#Fc$F!s+$Gi362b0!s>$6o").
+Qed.
+
+Lemma libc_head_byte : forall (m : mem) (a : Z), 0x623f8 <= a < 0x62400 ->
+  exists b : byte, mrd usegs m (wa a) = Some b /\ wview usegs m (wa a) <> None.
+Proof.
+  intros m a Ha.
+  assert (IMG : exists b0, seg_rom usegs (wa a) = Some b0 /\ wview usegs (fun _ => None) (wa a) <> None).
+  { assert (E : a = 0x623f8 \/ a = 0x623f9 \/ a = 0x623fa \/ a = 0x623fb \/ a = 0x623fc \/ a = 0x623fd \/ a = 0x623fe \/ a = 0x623ff) by lia.
+    destruct E as [->|[->|[->|[->|[->|[->|[->| ->]]]]]]]; (eexists; split; [vm_compute; reflexivity| vm_compute; discriminate]). }
+  destruct IMG as (b0 & SR & WV).
+  destruct (m (wa a)) as [b|] eqn:E.
+  - exists b. split; [unfold mrd; rewrite E; reflexivity|]. unfold wview. rewrite E. discriminate.
+  - exists b0. split; [unfold mrd; rewrite E; exact SR|]. unfold wview in *. rewrite E. exact WV.
+Qed.
+
+Lemma RHEAP_libc_head : forall s LB m, RHEAP s LB m ->
+  exists (cdt thr sec : byte) (tm1 : word),
+    rw_cells usegs m 0x623f8 [C1 cdt; C1 thr; C1 sec; C1 (Z_to_bv 8 0); C4 tm1].
+Proof.
+  intros s LB m (st & LB0 & _ & _ & MREP & _).
+  destruct MREP as (_ & _ & (_ & NL & _) & _).
+  destruct (libc_head_byte m 0x623f8 ltac:(lia)) as (b0 & R0 & W0).
+  destruct (libc_head_byte m 0x623f9 ltac:(lia)) as (b1 & R1 & W1).
+  destruct (libc_head_byte m 0x623fa ltac:(lia)) as (b2 & R2 & W2).
+  destruct (libc_head_byte m 0x623fc ltac:(lia)) as (b4 & R4 & W4).
+  destruct (libc_head_byte m 0x623fd ltac:(lia)) as (b5 & R5 & W5).
+  destruct (libc_head_byte m 0x623fe ltac:(lia)) as (b6 & R6 & W6).
+  destruct (libc_head_byte m 0x623ff ltac:(lia)) as (b7 & R7 & W7).
+  destruct (le4_of_bytes b4 b5 b6 b7) as [tm1 Htm].
+  destruct NL as [[_ NLB] NLW]. unfold RNEED_LOCKS in NLB, NLW.
+  pose proof (proj2 (proj2 NLB) 0%nat ltac:(cbn; lia)) as R3. cbn [cells_bytes cbytes app nth_error b8 MallocRep.b8] in R3.
+  pose proof (proj2 (proj2 NLW) 0 ltac:(cbn; lia)) as W3.
+  exists b0, b1, b2, tm1. split; [split|].
+  - cbn. repeat split; exact I.
+  - cbn [cells_bytes cbytes app]. rewrite Htm. cbn [app]. split; [lia|]. split; [cbn; lia|].
+    intros i Hi. cbn [length] in Hi.
+    destruct i as [|[|[|[|[|[|[|[|i]]]]]]]]; cbn [nth_error Z.of_nat Pos.of_succ_nat Pos.succ]; try lia.
+    + exact R0. + exact R1. + exact R2.
+    + replace (0x623f8 + 3) with (0x623fb + Z.of_nat 0) by lia. exact R3.
+    + exact R4. + exact R5. + exact R6. + exact R7.
+  - cbn [cells_size csize Nat.add]. split; [lia|]. split; [lia|].
+    intros i Hi.
+    assert (E : i = 0 \/ i = 1 \/ i = 2 \/ i = 3 \/ i = 4 \/ i = 5 \/ i = 6 \/ i = 7) by lia.
+    destruct E as [->|[->|[->|[->|[->|[->|[->| ->]]]]]]]; cbn [Z.add].
+    + exact W0. + exact W1. + exact W2.
+    + replace (0x623f8 + 3) with (0x623fb + 0) by lia. exact W3.
+    + exact W4. + exact W5. + exact W6. + exact W7.
+Qed.
+End WithCeiling0.

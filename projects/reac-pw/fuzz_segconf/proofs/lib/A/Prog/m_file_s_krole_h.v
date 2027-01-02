@@ -3,13 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: the walk of reac_box_catalogue on fuzz_segconf.asan-ubsan (image B, pin sha256
    c3796c0b38f3, twin 80e82127e8ca; entry 0x8a8a0, 84 bytes, 21 instructions, a 16-byte frame, no side-stack
    frame): reac_box_catalogue_contract of lib/B/Prog/reac_box_catalogue_c.v (image B's copy of the image-A owner's FINAL
-   text at 6f783602b5e3) at image B's numbers, in plugin-hostd/fuzz_command's lib/A/Prog form (afn_pre at the
+   text) at image B's numbers, in plugin-hostd/fuzz_command's lib/A/Prog form (afn_pre at the
    entry, SRr of apost_base at the return, over `Context {PI : PAImg seg_listing}` of image B's listing,
    lib/B/Prog/SegPa.v).
-   ADAPTATION (relocation + one trap) of lib/A/Prog/reac_box_catalogueA.v (the image-A m_file-family lane, commit
-   434ade288123, both arms): the same entry seeds, token runs and return steps over image B's listing modules and
+   ADAPTATION (relocation + one trap) of lib/A/Prog/reac_box_catalogueA.v (the image-A m_file-family lane,
+    both arms): the same entry seeds, token runs and return steps over image B's listing modules and
    B's kit copies. The UBSan alignment check is read from proofs/libreac/fuzz_identity/lib/B/Prog/reac_box_catalogue.v
-   at origin/ossv/recipes 3abc3740de97 (the same image-B code but 4 pc-relative words; caller-journal form, not
+   (the same image-B code but 4 pc-relative words; caller-journal form, not
    copied), whose token run decides it the same way.
    Image B's code differs from image A's by two instructions: `andi a1,a0,7` (0x8a8ac) and `bnez a1,0x8a8ec`
    (0x8a8b0) to `unimp` (0x8a8ec), the UBSan alignment check of the 8-byte store through c.
@@ -37,6 +37,7 @@
    definitions (SegInstA's names at image B): SegInstB.STK_reac_box_catalogue and SegInstB.catA, tied to this walk
    by the lemmas STK_reac_box_catalogue_B (the value 16) and catA_B (listing object 77 of B's seg_objs). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/reac_box_catalogue.v, with its module paths and module names changed; 526 of its 573 lines of code are new or changed and 406 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* m_file on fuzz_segconf.asan (image A, 0x85ebc), segment S_MF_KROLE, piece kr_s_hit: the hit path of the role key,
    KR_HIT 0x868b8 (lib/A/Prog/m_file_s_krole_m.v) to KDONE 0x86cd0. The KROLE segment lane of the G2 walk owner's G2, sub-lane
    the KROLE hit sub-lane. proves no function (kind: segment lemma of m_file's walk, S_MF_KROLE piece kr_s_hit).
@@ -58,7 +59,7 @@
    mf_snp_field_call): the block then holds m_upd mcc gi (ms_with_role i (mc_reading mcc))
    (m_file_s_krole_enc.v kr_mconf_role), the cut facts are carried by m_file_k.v's mf_keep / mf_keep_cells /
    mf_loop_keep, the next line by mf_loop_next, and KDONE is applied at the FP state snprintf returns.
-   Section hypotheses: VOBJS, SSP, RELRO, ASNPRINTF (KROLE-PIECES.md section 2; RELRO for m_file_sn.v's call of
+   Section hypotheses: VOBJS, SSP, RELRO, ASNPRINTF (a working note, not in this delivery, section 2; RELRO for m_file_sn.v's call of
    m_file_k.v mf_rod_now_j). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -527,7 +528,7 @@ Context {PI : PAImg seg_listing}.
 #[local] Notation rdW W mem := (aview SEGS (w_H W) mem).
 Section e2.
 Variable B : asyms.
-(* the shared Section hypotheses this piece uses (KROLE-PIECES.md section 2) *)
+(* the shared Section hypotheses this piece uses (a working note, not in this delivery, section 2) *)
 Let LAWS : AR_laws SEGS B := YG0q.AR_laws_ok SEGS B.
 Hypothesis VOBJS : seg_val_objs.
 Hypothesis SSP : forall ly S (W : world SEGS) mem md, AR SEGS B ly S W mem md ->

@@ -433,7 +433,7 @@ Proof.
       exfalso. rewrite branch_eq_U, (U_atom E 29 _ E29), U_lit in Hc by lia. apply Z.eqb_neq in Hc. lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP0 over the cut journal at a world relation R (cut_x's INV_A_xR, the base's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP0 over the cut journal at a world relation R (cut_x's INV_A_xR, the base's
    GJN_xR).  The phase is straight-line code (no call), so it stays strict SRr over the R journal: its token runs are
    W_journal_x's paj_run_x_xR / paj_run_to_x_xR, its journal reads the _xR twins (ajournal_gx_AR_xR, gn_nums_xR); the
    proofs are the strict ones above with those names.  At R := wle each text is the strict one. *)

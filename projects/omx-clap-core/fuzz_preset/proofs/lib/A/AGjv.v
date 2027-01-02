@@ -1,8 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjv.v (a working branch 84ee52cd012, file sha256 0a1cfb3c0c1e) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 15 image addresses moved by code-verified function pairs (16 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); 1 hand maps (the internal file agreloc-resolve-A.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file at d1f93c50c87) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch 83209f9d9cd8), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 12 numerals changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjv.v (a working branch, file sha256 0a1cfb3c0c1e) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 15 image addresses moved by code-verified function pairs (16 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); 1 hand maps (the internal file agreloc-resolve-A.tsv, each with its evidence: pinned image bytes, YImgTop, the unit AF twin); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 12 numerals changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs; slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -206,7 +209,9 @@ Local Abbreviation off_NB := (@AGjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AGjm.off_shadow ly regs0 tr idx res mb Htrlen Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AGjm.DZONE ly).
@@ -426,7 +431,7 @@ Proof. clean2.
 intros e len a Hin Ha Hhi.
 assert (RV : range_vis B ly rd0 (e, len)).
 { destruct Hin as [Hin|Hin]; [exact (proj1 (Forall_forall _ _) (am_junk B ly S rd0 HARm) _ Hin) | exact (proj1 (Forall_forall _ _) (am_areas B ly S rd0 HARm) _ Hin)]. }
-destruct (range_vis_mbyte B ly (w_H W) mem0 e len (a - aeval B ly e) RV ltac:(zlia)) as [b Hb].
+destruct (range_vis_mbyte B ly (w_H W) mem0 e len (a - aeval B ly e) RV ltac:((clear - Ha; zlia))) as [b Hb].
 replace (aeval B ly e + (a - aeval B ly e)) with a in Hb by zlia. exact (mbyte_off_apresent (w_H W) mem0 a b Hhi Hb).
 Qed.
 Lemma in_thread_junk : forall r, In r thread_junk -> In r (ajunk B ly S).
@@ -439,14 +444,15 @@ Lemma junk_word : forall a, T + t_cache_stats <= a -> a + 8 <= T + t_unwinding -
 Proof. clean2.
 intros a H1 H2. pose proof high_facts as (F1 & F2 & _).
 assert (BY : forall k, (k < 8)%nat -> exists b, mbyte tfibsegs (mrestrict (w_H W) mem0) (a + Z.of_nat k) = Some b).
-{ intros k Hk. set (i := Z.of_nat k). assert (Hi : 0 <= i < 8) by zlia. clearbody i. destruct (Z_lt_le_dec (a + i) (T + t_stats)).
+{ intros k Hk. set (i := Z.of_nat k). assert (Hi : 0 <= i < 8) by (clear - Hk; zlia). clearbody i. destruct
+(Z_lt_le_dec (a + i) (T + t_stats)).
 - destruct (range_vis_mbyte B ly (w_H W) mem0 (AT t_cache_stats) (t_stats - t_cache_stats) (a + i - (T + t_cache_stats))
 (proj1 (Forall_forall _ _) (am_junk B ly S rd0 HARm) (AT t_cache_stats, t_stats - t_cache_stats) (in_thread_junk _ (or_intror (or_introl eq_refl))))
-ltac:(unfold t_cache_stats, t_stats, t_unwinding in *; cbn; zlia)) as [b Hb].
+ltac:(unfold t_cache_stats, t_stats, t_unwinding in *; cbn; (clear - H1 Hi l; zlia))) as [b Hb].
 exists b. cbn [aeval] in Hb. replace (ly_T ly + t_cache_stats + (a + i - (T + t_cache_stats))) with (a + i) in Hb by (unfold T; zlia). exact Hb.
 - destruct (range_vis_mbyte B ly (w_H W) mem0 (AT t_stats) (t_unwinding - t_stats) (a + i - (T + t_stats))
 (proj1 (Forall_forall _ _) (am_junk B ly S rd0 HARm) (AT t_stats, t_unwinding - t_stats) (in_thread_junk _ (or_intror (or_intror (or_introl eq_refl)))))
-ltac:(unfold t_cache_stats, t_stats, t_unwinding in *; cbn; zlia)) as [b Hb].
+ltac:(unfold t_cache_stats, t_stats, t_unwinding in *; cbn; (clear - H2 Hi l; zlia))) as [b Hb].
 exists b. cbn [aeval] in Hb. replace (ly_T ly + t_stats + (a + i - (T + t_stats))) with (a + i) in Hb by (unfold T; zlia). exact Hb. }
 destruct (BY 0%nat ltac:(zlia)) as [b0 B0]. destruct (BY 1%nat ltac:(zlia)) as [b1 B1]. destruct (BY 2%nat ltac:(zlia)) as [b2 B2]. destruct (BY 3%nat ltac:(zlia)) as [b3 B3].
 destruct (BY 4%nat ltac:(zlia)) as [b4 B4]. destruct (BY 5%nat ltac:(zlia)) as [b5 B5]. destruct (BY 6%nat ltac:(zlia)) as [b6 B6]. destruct (BY 7%nat ltac:(zlia)) as [b7 B7].
@@ -465,17 +471,46 @@ assert (GOAL : forall (bk : byte) kk, mbyte tfibsegs (mrestrict (w_H W) mem0) (a
 mbyte tfibsegs (mrestrict (w_H W) mem0) (a + Z.of_nat kk) = Some (Z_to_bv 8 (YO0f.le_byte WW 8 kk))).
 { intros bk kk Hm Hl. rewrite Hm, <- le_byte_eq, Hl, Z_to_bv_bv_unsigned. reflexivity. }
 intros k Hk.
-destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [..|zlia];
+destruct k as [|[|[|[|[|[|[|[|k]]]]]]]]; [..|(clear - Hk; zlia)];
 [ apply (GOAL b0 0%nat B0) | apply (GOAL b1 1%nat B1) | apply (GOAL b2 2%nat B2) | apply (GOAL b3 3%nat B3)
 | apply (GOAL b4 4%nat B4) | apply (GOAL b5 5%nat B5) | apply (GOAL b6 6%nat B6) | apply (GOAL b7 7%nat B7) ]; subst WW.
-- apply (LB _ ((bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7))))))) _ 0%nat (0)); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 0)) with 1; zlia | change (2 ^ (8 * Z.of_nat 0)) with 1; zlia | zlia].
-- apply (LB _ ((bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7)))))) _ 1%nat (bv_unsigned b0)); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 1)) with 256; zlia | change (2 ^ (8 * Z.of_nat 1)) with 256; zlia | zlia].
-- apply (LB _ ((bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7))))) _ 2%nat ((bv_unsigned b0 + 256 * bv_unsigned b1))); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 2)) with 65536; zlia | change (2 ^ (8 * Z.of_nat 2)) with 65536; zlia | zlia].
-- apply (LB _ ((bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7)))) _ 3%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * bv_unsigned b2)))); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 3)) with 16777216; zlia | change (2 ^ (8 * Z.of_nat 3)) with 16777216; zlia | zlia].
-- apply (LB _ ((bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7))) _ 4%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * bv_unsigned b3))))); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 4)) with 4294967296; zlia | change (2 ^ (8 * Z.of_nat 4)) with 4294967296; zlia | zlia].
-- apply (LB _ ((bv_unsigned b6 + 256 * bv_unsigned b7)) _ 5%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * bv_unsigned b4)))))); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 5)) with 1099511627776; zlia | change (2 ^ (8 * Z.of_nat 5)) with 1099511627776; zlia | zlia].
-- apply (LB _ (bv_unsigned b7) _ 6%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * bv_unsigned b5))))))); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 6)) with 281474976710656; zlia | change (2 ^ (8 * Z.of_nat 6)) with 281474976710656; zlia | zlia].
-- apply (LB _ (0) _ 7%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * bv_unsigned b6)))))))); [zlia | zlia | zlia | change (2 ^ (8 * Z.of_nat 7)) with 72057594037927936; zlia | change (2 ^ (8 * Z.of_nat 7)) with 72057594037927936; zlia | zlia].
+- apply (LB _ ((bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 *
+(bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7))))))) _
+0%nat (0)); [(clear; zlia) | (clear - R0; zlia) | (clear - R1 R2 R3 R4 R5 R6 R7; zlia) | change (2 ^ (8 * Z.of_nat 0))
+with 1; (clear; zlia) | change (2 ^ (8 * Z.of_nat 0)) with 1; (clear; zlia) | (clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ ((bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 *
+(bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7)))))) _ 1%nat (bv_unsigned b0));
+[(clear; zlia) | (clear - R1; zlia) | (clear - R2 R3 R4 R5 R6 R7; zlia) | change (2 ^ (8 * Z.of_nat 1)) with 256;
+(clear - R0; zlia) | change (2 ^ (8 * Z.of_nat 1)) with 256; (clear; zlia) | (clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ ((bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 *
+(bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7))))) _ 2%nat ((bv_unsigned b0 + 256 * bv_unsigned b1)));
+[(clear; zlia) | (clear - R2; zlia) | (clear - R3 R4 R5 R6 R7; zlia) | change (2 ^ (8 * Z.of_nat 2)) with 65536;
+(clear - R0 R1; zlia) | change (2 ^ (8 * Z.of_nat 2)) with 65536; (clear; zlia) |
+(clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ ((bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7)))) _ 3%nat
+((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * bv_unsigned b2)))); [(clear; zlia) | (clear - R3; zlia) |
+(clear - R4 R5 R6 R7; zlia) | change (2 ^ (8 * Z.of_nat 3)) with 16777216; (clear - R0 R1 R2; zlia) | change
+(2 ^ (8 * Z.of_nat 3)) with 16777216; (clear; zlia) | (clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ ((bv_unsigned b5 + 256 * (bv_unsigned b6 + 256 * bv_unsigned b7))) _ 4%nat
+((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * bv_unsigned b3))))); [(clear; zlia) |
+(clear - R4; zlia) | (clear - R5 R6 R7; zlia) | change (2 ^ (8 * Z.of_nat 4)) with 4294967296;
+(clear - R0 R1 R2 R3; zlia) | change (2 ^ (8 * Z.of_nat 4)) with 4294967296; (clear; zlia) |
+(clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ ((bv_unsigned b6 + 256 * bv_unsigned b7)) _ 5%nat
+((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * bv_unsigned b4))))));
+[(clear; zlia) | (clear - R5; zlia) | (clear - R6 R7; zlia) | change (2 ^ (8 * Z.of_nat 5)) with 1099511627776;
+(clear - R0 R1 R2 R3 R4; zlia) | change (2 ^ (8 * Z.of_nat 5)) with 1099511627776; (clear; zlia) |
+(clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ (bv_unsigned b7) _ 6%nat ((bv_unsigned b0 + 256 *
+(bv_unsigned b1 + 256 * (bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * bv_unsigned b5)))))));
+[(clear; zlia) | (clear - R6; zlia) | (clear - R7; zlia) | change (2 ^ (8 * Z.of_nat 6)) with 281474976710656;
+(clear - R0 R1 R2 R3 R4 R5; zlia) | change (2 ^ (8 * Z.of_nat 6)) with 281474976710656; (clear; zlia) |
+(clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
+- apply (LB _ (0) _ 7%nat ((bv_unsigned b0 + 256 * (bv_unsigned b1 + 256 *
+(bv_unsigned b2 + 256 * (bv_unsigned b3 + 256 * (bv_unsigned b4 + 256 * (bv_unsigned b5 + 256 * bv_unsigned b6))))))));
+[(clear; zlia) | (clear - R7; zlia) | (clear; zlia) | change (2 ^ (8 * Z.of_nat 7)) with 72057594037927936;
+(clear - R0 R1 R2 R3 R4 R5 R6; zlia) | change (2 ^ (8 * Z.of_nat 7)) with 72057594037927936; (clear; zlia) |
+(clear - R0 R1 R2 R3 R4 R5 R6 R7; zlia)].
 Qed.
 Let m0 := mrestrict (w_H W) mem0.
 Lemma cell_sym : forall e (w : nat) e', cell_lookup (Tfib_const ly) e = Some (ACell e w (AV e')) -> val_mem tfibsegs m0 (aeval B ly e) w (aeval B ly e').

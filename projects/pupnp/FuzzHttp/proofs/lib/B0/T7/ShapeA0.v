@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require Import Realize Bridge TSim 
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require AssembleP0.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.P0 Require Segs RDriver_kit.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.ClfIx Require Import PathX.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7 Require Import TSimS MSimS DriverSimS A0Prog.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import A0.T7.TSimS A0.T7.MSimS A0.T7.DriverSimS B0.T7.A0Prog.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

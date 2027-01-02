@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the new launch (process input, auxv, group id, exec file name); taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DrvE.v, lines 107, 130, 319, 430. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -7,11 +9,11 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import AsanAcct.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk StreamSim ShapeAlg SpinAlg Hoare AsanAcctShape FileSim SymExec2 SymExec2Sound SymRun SymDrive SymDriveX SymDriveH4
-  RefNodes RefPrintfLib HeapIface HeapIfaceA HeapIfaceAEx IcptIfaceAB0 LibIface LibIfaceAB DrvKitA DrvNodesLazyK As0DrvKitA Eb0DrvEntry Eb0Drv_defs Eb0DrvLib Eb0DrvRead Eb0DrvA
-  Eb0DrvG_defs Eb0DrvG Eb0DrvC_defs Eb0DrvC Eb0DrvD_defs Eb0DrvLibL Eb0DrvD Eb0DrvE_defs Eb0DrvStdio ErbDrvPrintfK ErbDrvPrintf1 ErbDrvExit ErbDrvExitB Eb0ExitCells HeapIfaceANull Eb0DrvFreeNull.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ShapeLaws AgentLib Spec.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.AsanAcct.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.StreamSim S8.ShapeAlg S8.SpinAlg S8.Hoare S8.AsanAcctShape S8.FileSim S8.SymExec2 S8.SymExec2Sound S8.SymRun S8.SymDrive S8.SymDriveX S8.SymDriveH4
+  S8.RefNodes S8.RefPrintfLib S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx S9.IcptIfaceAB0 S8.LibIface S8.LibIfaceAB S8.DrvKitA S8.DrvNodesLazyK S8.As0DrvKitA S9.Eb0DrvEntry S9.Eb0Drv_defs S9.Eb0DrvLib S9.Eb0DrvRead S9.Eb0DrvA
+  S9.Eb0DrvG_defs S9.Eb0DrvG S9.Eb0DrvC_defs S9.Eb0DrvC S9.Eb0DrvD_defs S9.Eb0DrvLibL S9.Eb0DrvD S9.Eb0DrvE_defs S9.Eb0DrvStdio S9.ErbDrvPrintfK S9.ErbDrvPrintf1 S9.ErbDrvExit S9.ErbDrvExitB S9.Eb0ExitCells S8.HeapIfaceANull S9.Eb0DrvFreeNull.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ShapeLaws S8.AgentLib S8.Spec.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLia. Require OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.L5FastLiaT. Local Ltac lia := L5FastLiaT.plia2.
@@ -106,7 +108,7 @@ Section DrvE.
   Hypothesis DL : drv_layoutA L ar IL sp0.
   Variable fs0 : Fs.Fs.
   Variable fdata : list byte.
-  Variables p0 p1 can : word.
+  Variables auxvp p1 can : word.
   Variable M0 : word -> option byte.
   Hypothesis M0_def : defined M0 (bv_unsigned sp0) (ar_stack_top ar - bv_unsigned sp0).
   Variable A0 : list (Z * Z).
@@ -130,7 +132,7 @@ Section DrvE.
   #[local] Notation blk_factsA := (Eb0DrvD.blk_factsA L ar fdata CAP).
 
   Definition e_valsA (n : nat) (vals : list word) (A1 PTR OWN k : Z) : Prop :=
-    length vals = n /\ hdr_valsA sp0 p0 p1 can vals
+    length vals = n /\ hdr_valsA sp0 auxvp p1 can vals
     /\ vals_ev vals 48 = Z_to_bv 64 A1 /\ vals_ev vals 70 = Z_to_bv 64 LEN
     /\ vals_ev vals 73 = Z_to_bv 64 CFG /\ vals_ev vals 79 = Z_to_bv 64 PL
     /\ vals_ev vals 81 = Z_to_bv 64 k /\ vals_ev vals 82 = Z_to_bv 64 PTR /\ vals_ev vals 83 = Z_to_bv 64 OWN.
@@ -360,7 +362,7 @@ Section DrvE.
   Proof. vm_compute. reflexivity. Qed.
 
   #[using="L C IL HIok ICok Hsp Hal DL CAP HCAP ILY Hex LEN CFG PL"] Lemma tail_FA : forall (fx' : PropExec.FPState) (j : nat) (ax : axv) vals R M (model : Model) A LK cr,
-    length vals = 230%nat -> hdr_valsA sp0 p0 p1 can vals -> (j <= 3)%nat ->
+    length vals = 230%nat -> hdr_valsA sp0 auxvp p1 can vals -> (j <= 3)%nat ->
     regs_ok (ENVG vals) srF2A R -> know_ok ASEGS (ENVG vals) (mrestrict (ahid A model) M) knF2A ->
     dinvA [] LK cr A M model -> m_fds model = fds0 -> m_fs model = fs0 ->
     stdoutA (Z.of_nat j) (mrestrict (ahid A model) M) -> stdoutXA (mrestrict (ahid A model) M) -> atexit_cellsA M ax ->
@@ -495,7 +497,7 @@ Section DrvE.
   #[using="sp0 Hsp CAP HCAP"] Lemma in_lib_2x : exists w2, In (w2, 0x69b638) IMG_LIB_A /\ w2 <= 0x69a9a0.  Proof. exists 0x69a3f0. split; [unfold IMG_LIB_A; cbn [In]; tauto | apply Z.leb_le; reflexivity]. Qed.
 
   #[using="L C IL HIok ICok Hsp Hal DL M0_def HCAP ILY Hex LEN CFG PL"] Lemma tail_MA : forall (fx' : PropExec.FPState) (j : nat) (ax : axv) vals R M (model : Model) A (A1 : Z) LK cr,
-    length vals = 198%nat -> hdr_valsA sp0 p0 p1 can vals -> vals_ev vals 48 = Z_to_bv 64 A1 -> (j <= 3)%nat ->
+    length vals = 198%nat -> hdr_valsA sp0 auxvp p1 can vals -> vals_ev vals 48 = Z_to_bv 64 A1 -> (j <= 3)%nat ->
     regs_ok (ENVG vals) srF1A R -> know_ok ASEGS (ENVG vals) (mrestrict (ahid A model) M) knF1A ->
     dinvA [(A1, CAP)] LK cr A M model -> m_fds model = fds0 -> m_fs model = fs0 ->
     stdoutA (Z.of_nat j) (mrestrict (ahid A model) M) -> stdoutXA (mrestrict (ahid A model) M) -> atexit_cellsA M ax ->

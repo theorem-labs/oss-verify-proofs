@@ -2,8 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YM05.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: three tactics are added, with a comment: lf_lia_nodiv and lf_lia_fast, which try
+   lia without the equations of quotients and remainders, and lf_lia_div, this library's own lia under a name. *)
+(* Modified by Theorem Labs, 2026-12: lia is set to lf_lia_div; the second text of the same tactic is removed; 1 comment
+   reworded. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
-From Stdlib Require Import ZArith Lia.
+From Stdlib Require Import ZArith Lia Zify.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM03.
 Unset Lia Cache. Unset Nia Cache.
@@ -60,16 +64,39 @@ Ltac rc_inst :=
 repeat match goal with
 | |- context [@alloc_ceiling ?e] => is_evar e; let i := constr:(_ : RunCeil) in unify e i
 end.
-Ltac Lia.lia ::=
+Ltac lf_lia_div :=
 rc_inst;
-tryif lf_arith_goal
-then first [ solve [lf_prune0; lf_lia_orig] | solve [lf_prune1; lf_lia_orig] | lf_lia_orig ]
-else first [ solve [lf_prune0; lf_lia_orig] | lf_lia_orig ].
+tryif YM03.lf_arith_goal
+then first [ solve [YM03.lf_prune0; YM03.lf_lia_orig] | solve [YM03.lf_prune1; YM03.lf_lia_orig] | YM03.lf_lia_orig ]
+else first [ solve [YM03.lf_prune0; YM03.lf_lia_orig] | YM03.lf_lia_orig ].
+Ltac Lia.lia ::= lf_lia_div.
 Ltac Lia.nia ::=
 rc_inst;
 tryif lf_arith_goal
 then first [ solve [lf_prune0; lf_nia_orig] | solve [lf_prune1; lf_nia_orig] | lf_nia_orig ]
 else first [ solve [lf_prune0; lf_nia_orig] | lf_nia_orig ].
+(* Three forms of lia for proofs with a long context.
+   lia first turns the goal and every hypothesis into equations and comparisons of integers; the standard library calls
+   this zify. One step of zify adds, for every quotient and every remainder that stands anywhere in the context, the
+   equations and bounds that define it. With a hundred facts in the context, many of them with terms such as x / 8 or
+   x mod 16, this step takes most of lia's time, and few goals need what it adds.
+   - lf_lia_nodiv is lia without that step. Only lf_lia_fast uses it.
+   - lf_lia_fast tries without that step first and calls the whole lia when this fails. A file takes it with
+     Local Ltac Lia.lia ::= YM05.lf_lia_fast.  It is not the lia of all files: it can use other hypotheses, so a lemma
+     of a section could lose or gain an argument.
+   - lf_lia_div is this library's own lia. A file goes back to it with  Local Ltac Lia.lia ::= YM05.lf_lia_div.
+     before a lemma that must keep its hypotheses.
+   lf_lia_nodiv, and so lf_lia_fast too, names inner steps of the standard library's zify (zify_elim_let, zify_op,
+   zify_iter_specs, zify_saturate). A new Rocq version can rename them; then these names must change as well.
+   common/Reusable/YM05_fast.v has the same three tactics. They cannot serve here: they work with the class RunCeil of
+   common/Reusable/YM05.v, and this file has a RunCeil of its own. *)
+Ltac lf_lia_nodiv := intros; Zify.zify_pre_hook; zify_elim_let; zify_op; zify_iter_specs; zify_saturate;
+Zify.zify_post_hook; xlia zchecker.
+Ltac lf_lia_fast :=
+first [ solve [ rc_inst;
+                first [ solve [YM03.lf_prune0; lf_lia_nodiv] | solve [YM03.lf_prune1; lf_lia_nodiv] | lf_lia_nodiv
+                      | solve [YM03.lf_prune1; YM03.lf_lia_orig] | YM03.lf_lia_orig ] ]
+      | (match goal with |- context [@alloc_ceiling ?e] => is_evar e end); YM03.lf_lia_orig ].
 From Ltac2 Require Ltac2.
 Module BvWfFast.
 Import Ltac2.

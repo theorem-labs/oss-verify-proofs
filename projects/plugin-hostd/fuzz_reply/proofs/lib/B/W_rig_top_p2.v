@@ -4,16 +4,17 @@
    (fuzz_reply.asan-ubsan), its second half: top_p2, the walk from the mid cut PD (0x82e6c, after entry i's drain
    step) through snprintf (0x82eb8) and strlen (0x82ec0) to RGI i 0 r (0x82f08) or RGE i (0x830c4), over the
    lemma-track statements of lib/B/W_rig_top_defs.v as premises.  Ported from k3's image-A top_p2
-   (a working branch 80fffa8e840, lib/A/W_rig_top.v:880-1289) to image B's code
+   (a working branch 80fffa8e840, lib/A/W_rig_top.v:881-1290) to image B's code
    (fuzz_reply.objdump.txt (sha256 17f5c434bf57; internal record) 86246-86284, lib/B/W_listing.v slots 754-792): the g_src reload at 0x82e6c and its
    checks (the pointer-overflow trap 0x82e80 by W_traps.v trap_ptr_bltu; the others decided by the seat's facts,
    W_traps.v SEAT RECIPE R1 / R2), the store of i at 80(sp), F's shadow bytes 4 .. 9, the call arguments from the
    loop's frame slots, and the shadow check of s->nheld (0x82ed8-0x82ee4, fast path) by a shadow entry.
-   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v top_p2, commit f4cd818e98d): over
+   ROUTE (b), STEP 3 (the image-A twin: a Theorem Labs lane's RIG_x round of lib/A/W_rig_top.v top_p2): over
    ARx at W_relay_instance_gone_cx.v's generic Section.  The fake frame is only 32-aligned in a generic state
    (alx_frames), so F's shadow address is 4-aligned: tp2_facts2 seats atom 20 at alignment 2 and tp2_seat2 reads
    `sh mod 4 = 0` (Hsh4).
    Proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -134,7 +135,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -169,7 +170,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -244,7 +245,7 @@ Hypothesis PSTG : forall a,
 ~ Exists (in_zr a) PST.
 
 (* ======================================================================================================
-   Helpers (k3's image-A top_p2 helpers, lib/A/W_rig_top.v:416-878, renamed tp2_ and relocated to image B).
+   Helpers (k3's image-A top_p2 helpers, lib/A/W_rig_top.v:417-879, renamed tp2_ and relocated to image B).
    ====================================================================================================== *)
 (* an image byte (seg_rom) is visible in every state: mbyte falls back to seg_rom where the memory has none *)
 Lemma tp2_aview_rom : forall H (mem : word -> option byte) a,
@@ -1058,7 +1059,7 @@ eapply (LSC W1 (ms_regs ms1) (ms_mem ms1) (gsp0 cx) (gFP cx) (gxly cx) (gxS cx) 
       split; [exact V80F|]. split; [exact HGL6|]. split; [exact HLS6 | exact HGIN].
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): TOP's second half at a world relation R.  Each X_xR is X above with the journal
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): TOP's second half at a world relation R.  Each X_xR is X above with the journal
    ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the cx file's carriers (GLIVE, RGO, RGI, RGE, gPOST)
    and W_rig_top_defs.v's journal statements -> their R twins, the runs and the branch -> their SRrG forms, the binds -> SRrG_bind SEGS R R_trans, the calls -> W_rig_top_calls.v's R twins.  Every other token is X's.  The hypothesis list is
    the cx file's Section wR, verbatim. ---- *)

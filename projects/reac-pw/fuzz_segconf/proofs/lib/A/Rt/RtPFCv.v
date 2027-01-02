@@ -46,7 +46,7 @@ Qed.
 Lemma cmd_cr_errno_b : forallb (fun r => (fst r + snd r <=? TFIB_ERRNO) || (TFIB_ERRNO + 4 <=? fst r)) CMD_CR = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* membership in a list of ranges is decidable (fuzz_manifest's FMsnprintfCr.v:69-78) *)
+(* membership in a list of ranges is decidable (fuzz_manifest's FMsnprintfCr.v:72-81) *)
 Lemma in_zr_list_dec : forall a (l : list (Z * Z)), Exists (in_zr a) l \/ ~ Exists (in_zr a) l.
 Proof.
 intros a l. induction l as [|r l IH]; [right; intros X; inversion X|].

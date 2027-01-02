@@ -1,13 +1,14 @@
 (* This file states or restates instruction words of the task's compiled program (third-party object code: the upstream library at its pinned commit, the C library, the sanitizer runtime and the task authors' wrapper) for use in the proofs - see NOTICE. No Anthropic licence header is applied to this file. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB1o.v, with its module paths changed. *)
-(* Image-independent in libreac/fuzz_knock (placement ruling of h-small-a9, 2026-10-29 06:09Z): both runs of words below are byte-identical,
+(* Image-independent in libreac/fuzz_knock (placement ruling of a Theorem Labs lane, 2026-10-29 06:09Z): both runs of words below are byte-identical,
    at the same addresses, in BOTH pins: asan fuzz_knock sha256 61768cf4739b7641c99c825dde45eddafc55b601d41109555be0272fc7ca4118 and
    asan-ubsan fuzz_knock sha256 f834165f5002e65398e68d514ab2a5a5b10e53144f0b41b93ebbc6f895290e82. The 28-word run (cgif W_e29c0..W_e2a2c) is at
    0x627d4 in both (= A/AB12 x_istrncpy); the 87-word run (cgif W_c96ec..W_c9844) is at 0x50354 in both. Read by
    `python3 yb1o_find.py` (sha256 07b47f19b9a5..), which matches each whole run of words
    against the two pinned fuzz_knock binaries (asan, asan-ubsan) and maps the hit through the PT_LOAD headers.
    The W_<addr> NAMES are cgif's addresses, kept as names only; no knock address is stated in this file. *)
-(* Modified by Theorem Labs, 2026-10: copied for reac-pw/fuzz_qdisc from proofs/libreac/fuzz_knock/lib/Reusable/YB1o.v at origin/ossv/recipes 6ebe35ba632, module paths changed. Image-independent in reac-pw/fuzz_qdisc too: the file states no address, and both runs of words are present in both qdisc pins (measured by h-small-a3's A3 lane QdA3Reloc): the 28-word run at 0x61f90 (asan 980e2b845852, = internal_strncpy) / 0x61f98 (asan-ubsan eb657d77bd4b), the 87-word run at 0x4fd50 / 0x4fd58. A/AB16.v Requires it. *)
+(* Modified by Theorem Labs, 2026-10: copied for reac-pw/fuzz_qdisc from proofs/libreac/fuzz_knock/lib/Reusable/YB1o.v, module paths changed. Image-independent in reac-pw/fuzz_qdisc too: the file states no address, and both runs of words are present in both qdisc pins (measured by a Theorem Labs lane's A3 lane QdA3Reloc): the 28-word run at 0x61f90 (asan 980e2b845852, = internal_strncpy) / 0x61f98 (asan-ubsan eb657d77bd4b), the 87-word run at 0x4fd50 / 0x4fd58. A/AB16.v Requires it. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.

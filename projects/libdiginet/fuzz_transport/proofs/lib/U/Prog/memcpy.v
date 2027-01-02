@@ -6,14 +6,18 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/memcpy.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_transport; 24 image values moved to fuzz_transport's binaries by symbol and offset (provenance/evidence/kit-relocation/values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/memcpy.v for libdiginet/fuzz_transport; 24 image values moved to fuzz_transport's binaries by symbol and offset (provenance/evidence/kit-relocation/values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun and 1 other module in place of removed files with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Spec Require Import StrFun.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Strw Require Import STRW_tac.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Strw Require Import STRW_tac.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Img0.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import memcpy_c.
 (* [comment removed for export] *)
@@ -29,7 +33,7 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Tac.destruct_ands 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require WeqGuard.
-Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.word_eq_tac ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.WeqGuard.word_eq_guarded.
+Local Ltac OSSVerify.Common.Lib.ZBridge.word_eq_tac ::= OSSVerify.Common.Lib.WeqGuard.word_eq_guarded.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Stor0fe.
@@ -38,7 +42,7 @@ Local Ltac OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Step.mem_after_sto
 (* [comment removed for export] *)
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Dieta54.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require AndN.   (* [comment removed for export] *)
-Local Ltac lia ::= OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
@@ -123,7 +127,7 @@ Section Proofs.
   Ltac open_inv H := destruct H as (SRC & DST & CP & MI & MU & WM).
   Ltac inv_tac :=
     lazymatch goal with
-    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.AndN.rsplit; eassumption ]]];
+    | |- INV _ _ _ => split; [eassumption | split; [eassumption | split; [ | OSSVerify.Common.Lib.AndN.rsplit; eassumption ]]];
         lazymatch goal with CP : copied _ _ (Z.to_nat ?P) |- copied _ _ (Z.to_nat ?P') =>
           first [ exact CP | replace (Z.to_nat P') with (Z.to_nat P) by lia; exact CP ] end
     end.

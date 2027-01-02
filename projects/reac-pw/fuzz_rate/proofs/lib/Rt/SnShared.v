@@ -4,27 +4,28 @@
    journal at a reflexive and transitive world relation R (binders first; the call keeps the world, so no law of R is
    read); aj_snprintf_at_xrom keeps its statement and is the instance at wle. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSnp.v, with its module paths and module names changed; 366 of its 437 lines of code are new or changed and 191 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/Rt/SnShared.v at 2d2ff01bb6f2; module paths changed. *)
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfShared.v (origin/cold/port-fm-rtprintf-param 3e35620c52e), with its module paths changed. *)
-(* The snprintf contracts every Pau target shares (statements): h-rw-dis-5's lib/Rt/SnprintfDef.v and VsnprintfDef.v
-   (origin/cold/h-rw-dis-5-s4printf 4a8b5df89c3) restated over fm's library, with pieces, parser and renderer in
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/Rt/SnShared.v; module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfShared.v, with its module paths changed. *)
+(* The snprintf contracts every Pau target shares (statements): a Theorem Labs lane's lib/Rt/SnprintfDef.v and VsnprintfDef.v
+   restated over fm's library, with pieces, parser and renderer in
    FMsnprintfPf.v. Kept as there: the arguments (va_words: a3..a7 then the caller's stack slots at sp; words_at ap for
    the v* entries), the read-only constants a run reads (consts_view cr), the stack-protector cells gc -> gv -> cval,
    the disjointness lists (no alloc_ceiling: the destination and the strings may lie on the machine stack outside the
    callee's window), 1 <= n < 2^31, a0 = |T| (the untruncated length).
    Changed:
    - the format family is a parameter FF rd rs f ws T: "the format at f, with the argument words ws, reads only bytes
-     disjoint from the regions rs and renders T". pf_family PK is h-rw-dis-5's family (fmt_at, pf_parse, pf_args_asan,
+     disjoint from the regions rs and renders T". pf_family PK is a Theorem Labs lane's family (fmt_at, pf_parse, pf_args_asan,
      pf_text) for the conversions PK covers, with every %.*s precision >= 1 (pf_prec_pos, true for a PK without Pps):
-     h-rw-dis-5: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
-   - the stack windows (h-rw-dis-5's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
+     a Theorem Labs lane: pf_family pf_disco_piece, fm: pf_family pf_fm_piece; other units define their own FF;
+   - the stack windows (a Theorem Labs lane's SNPRINTF_STK, VSNPRINTF_ICPT_STK, VSNPRINTF_STK, VFPRINTF_ICPT_STK) are a parameter K
      of each contract (fm's chain needs 3 * ESTACK at the snprintf entry);
-   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, origin/ossv/recipes):
+   - the truncating post is GXA's form (fuzz_reply lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_post, a working branch):
      sn_bytes N T = firstn N T ++ [0] at d, N = n - 1 (the cookie's count), nothing else written outside the window;
    - every destination premise (the disjointness lists, dest_ok, amem_range, the shadow) is over the written part
      w = sn_len (n - 1) T = min (|T|, n - 1) + 1 only (GXA's dn; ASan's WRITE_RANGE (str, min (size, res + 1)));
    - each contract is stated over Poison's user-poisoned ranges U (FMupoison.v: ecall_preU, ARU in the post; fm calls
-     snprintf inside a poison window); h-rw-dis-5's form (ecall_pre, AR) is its U = [] instance (sh_*_of_U).
+     snprintf inside a poison window); a Theorem Labs lane's form (ecall_pre, AR) is its U = [] instance (sh_*_of_U).
    The entries are separate contracts: snprintf, the vsnprintf interceptor, musl vsnprintf, the vfprintf interceptor
    on musl vsnprintf's FILE (musl vfprintf: the same interface), and ASan's printf_common (RtPrintf.Pcommon's text).
    ff_stable / ff_mono are what a family gives the format-generic chain. *)
@@ -42,7 +43,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Rt Require Import PfFacts.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* ---- as in h-rw-dis-5's SnprintfDef.v ---- *)
+(* ---- as in a Theorem Labs lane's SnprintfDef.v ---- *)
 Definition words_at (rd : reader) (p : Z) (ws : list Z) : Prop :=
 forall i, (i < length ws)%nat -> rdword rd (p + 8 * Z.of_nat i) = Some (nth i ws 0).
 Definition va_words (regs : bvmap 5 word) (rd : reader) (sp : Z) (xs ws : list Z) : Prop :=
@@ -79,7 +80,7 @@ Definition snp_out (K sp d n : Z) : list (Z * Z) := [(sp - K, K); (d, n)].
 Definition sn_file (snw bp cp : Z) : list Z :=
 [0; 0; 0; 0; 0; 0; 0; 0; 0; snw; 0; bp; 0; 0; 0; 0; 0; 0xffffffff00000000; 0xffffffff; cp;
 0; 0; 0; 0; 0; 0; 0; 0; 0].
-(* (h-rw-dis-5: (s0, n0 + 1); here the written part w) *)
+(* (a Theorem Labs lane: (s0, n0 + 1); here the written part w) *)
 Definition vfp_out (K sp s0 w fp cp : Z) : list (Z * Z) := [(sp - K, K); (s0, w); (fp, 232); (cp, 16)].
 
 (* ---- format families ---- *)
@@ -98,7 +99,7 @@ match ps, args with
 | _ :: ps', _ :: a' => pf_prec_pos ps' a'
 | _ :: _, [] => True
 end.
-(* h-rw-dis-5's family for the conversions PK covers *)
+(* A Theorem Labs lane's family for the conversions PK covers *)
 Definition pf_family (PK : pf_piece -> Prop) : fmt_fam := fun rd rs f ws T =>
 exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
 fmt_at rd rs f fmt /\ pf_parse fmt = Some ps /\ Forall PK ps /\ pf_args_asan rd rs ws args /\
@@ -148,7 +149,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -160,7 +161,7 @@ getr regs' 10 = w64 (Z.of_nat (length T)) /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < d + sn_len (n - 1) T) ->
 ~ (spZ regs - K <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
-(* h-rw-dis-5's form: no user-poisoned range *)
+(* A Theorem Labs lane's form: no user-poisoned range *)
 Definition sh_asnprintf_realizes (FF : fmt_fam) (K gc gv img_lo img_hi : Z) (cr : list (Z * Z)) (pc : Z) : Prop :=
 forall ly S W regs mem md d n f (xs ws T : list Z) cval,
 ecall_pre segs B ly S W regs mem md ->
@@ -183,7 +184,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -219,7 +220,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -253,7 +254,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -289,7 +290,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -323,7 +324,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -363,7 +364,7 @@ dest_ok segs B ly S W regs mem s0 (sn_len n0 T) -> amem_range s0 (sn_len n0 T) -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF s0 (sn_len n0 T) ->
 shadow_hull_vis (aview segs (w_H W) mem) s0 (sn_len n0 T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (s0, sn_len n0 T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -401,7 +402,7 @@ dest_ok segs B ly S W regs mem s0 (sn_len n0 T) -> amem_range s0 (sn_len n0 T) -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF s0 (sn_len n0 T) ->
 shadow_hull_vis (aview segs (w_H W) mem) s0 (sn_len n0 T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (s0, sn_len n0 T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:37) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -486,7 +487,7 @@ Proof. intros. repeat split; reflexivity. Qed.
 
 End s.
 
-(* h-rw-dis-5's conversions satisfy pf_prec_pos (they have no %.*s) *)
+(* A Theorem Labs lane's conversions satisfy pf_prec_pos (they have no %.*s) *)
 Lemma pf_prec_pos_nopps : forall ps args, Forall (fun p => p <> Pps) ps -> pf_prec_pos ps args.
 Proof.
 intros ps. induction ps as [|p ps IH]; intros args Hp; [exact I|].

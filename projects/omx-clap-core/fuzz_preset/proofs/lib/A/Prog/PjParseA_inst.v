@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/pj_parse_inst.v, with its module paths and module names changed; 102 of its 147 lines of code are new or changed and 16 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: the INSTANCE facts of pj_parse's image-A' walk: B := AD2l.TfibB (A', the generated image
    binding, TfibB_syms), ARx := ARcf with the error-buffer extents placed (YGcallcf.v's ARxs, the ARcfx of the walk
    segments), PA := PI_prog_A at the A' listing, cp := CfParamsPreset.CfParams_preset. PORTED from the image-B'
@@ -95,7 +96,7 @@ End i.
 (* ---- the image premises of the S6 A' pj_free walk at the instance: lib/A/Prog/S6ImgWit.v's s6w_ent_pj_free / s6w_obj
    / s6w_pab / s6w_pst_img / s6w_pst_ro / s6w_ret_free / s6w_aim, restated here with the same proofs. S6ImgWit itself
    is not Required: it also Requires S6PjString / S6PjGet / S6PjGetStr, and the cut's S6PjString.v (blob 6d3473b40a23)
-   does not compile on the cut (:88, `prh_univ_closure B CTX0` applied to DW); its green version is
+   does not compile on the cut (:90, `prh_univ_closure B CTX0` applied to DW); its green version is
    S6PjString.v (sha256 e4f382e2591f; internal record), outside this walk's closure ---- *)
 Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Lemma pjp_w_ent_pj_free :

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.openssl.pem.lib.Common Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.openssl.pem.lib.Lib Require Import Tac ImageA RzCPS NodesA SysStep.
 From OSSVerify.Proofs.openssl.pem.lib.Lib Require Import StoreFast.
 From OSSVerify.Proofs.openssl.pem.lib.A Require Import Shadow.
-From OSSVerify.Proofs.openssl.pem.lib.B Require Import Layout RT_iface D_defs D_kit D_agree D_clx R_cache_defs PLayout I_ut RT_iface_pem I_lkit Fz_kit Fz_chk Fz_fkit Fz_M_malloc Fz_env Fz_mkit Fz_ukit.
+From OSSVerify.Proofs.openssl.pem.lib Require Import B.Layout B.RT_iface B.D_defs B.D_kit B.D_agree B.D_clx B.R_cache_defs B.PLayout B.I_ut B.RT_iface_pem B.I_lkit B.Fz_kit B.Fz_chk B.Fz_fkit B.Fz_M_malloc B.Fz_env B.Fz_mkit A.Fz_ukit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Import ListNotations.

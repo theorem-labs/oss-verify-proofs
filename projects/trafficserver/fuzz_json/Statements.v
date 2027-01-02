@@ -18,10 +18,18 @@
     harness.  Every statement quantifies over all of these cases and over every
     other process input (see Vocabulary in OSSVerify.Core.Shapes).
 
-    WHAT THE HARNESS CHECKS.  No summary of this harness is recorded yet; its
-    checks, if any, are listed below.  The harness makes no check of its own
-    beyond not crashing, so a statement about it says only that the code it
-    calls never crashes, hangs or trips a sanitizer.
+    WHAT THE HARNESS CHECKS.  Copies the input (size_data from 5 to 1024 bytes)
+    into a string and passes it as a JSON-RPC 2.0 message to
+    rpc::JsonRPCManager::handle_call, with a default-constructed rpc::Context,
+    on a new manager to which the harness adds no handlers (only the manager's
+    own show_registered_handlers and get_service_descriptor methods are
+    registered), and drops the response. Before the call it installs a new Diags
+    object with DiagsPtr::set, and it deletes that object after. It returns -1
+    for an input with size_data below 5 or above 1024.  The harness makes no
+    check of its own beyond not crashing.  Its halts statements say only that
+    the code it calls never crashes, hangs or trips a sanitizer.  Its agreement
+    statements say only that the code never crashes or trips a sanitizer, and
+    allow a run that never ends.
 
     Whether each statement is open, proved or known false is recorded in the
     harness README, not here: this file changes only when a statement does. *)
@@ -72,10 +80,10 @@ Definition asan_ubsan_halts : Prop :=
     the two write the same bytes and exit with the same status.  An ASan report
     aborts, so a proof shows that ASan reports nothing on any such input: no
     memory error that this build's ASan detects happens in the code it
-    instruments (the harness, trafficserver and the driver, less the code the
-    harness README lists as uninstrumented).  Stated with abort() read as death
-    by SIGABRT rather than as a step the model does not cover; the statement
-    still forbids it.
+    instruments (the harness and trafficserver, less the code the harness README
+    lists as uninstrumented).  Stated with abort() read as death by SIGABRT
+    rather than as a step the model does not cover; the statement still forbids
+    it.
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -94,10 +102,9 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, trafficserver and the driver, less the code the harness README
-    lists as uninstrumented).  Stated with abort() read as death by SIGABRT
-    rather than as a step the model does not cover; the statement still forbids
-    it. *)
+    harness and trafficserver, less the code the harness README lists as
+    uninstrumented).  Stated with abort() read as death by SIGABRT rather than
+    as a step the model does not cover; the statement still forbids it. *)
 Definition asan_ubsan_agrees : Prop :=
   agrees_in_abort_modelled Env.alloc_forced_only Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.
 

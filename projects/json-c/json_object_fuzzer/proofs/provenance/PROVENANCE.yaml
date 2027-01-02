@@ -208,6 +208,10 @@ proofs:
     licence lines of the Anthropic-licensed file each was made from, in this fuzz target or another (docs/adding-a-proof.md,
     requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file and says how the file was changed
     from it
+  sources:
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/) and coturn/FuzzStunClient
+    (projects/coturn/FuzzStunClient/proofs/)'
   written_here:
   - ubsan_agrees
 flags:

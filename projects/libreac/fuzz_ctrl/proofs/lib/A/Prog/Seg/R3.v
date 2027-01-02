@@ -4,9 +4,11 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 1137 of its 1175 lines of code are new or changed and 210 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_model_block.v; 1090 of its 1202 lines of code are new or changed and 1063 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P5.v, with its module paths, module names, addresses and numbers changed; 866 of its 1005 lines of code are new or changed and 1063 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R3 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): [0x8152c, 0x81574], Inv_A8152c -> Inv_A81578.
    rule 24: no function proved (a slot segment).  With s3 = S(fr) the code marks round-trip frame variables usable in
-   the frame shadow (plan-asan FP.4): out[]'s last granule (S(fr) + 254 = 04, 0x81544), id at fr + 2176
+   the frame shadow (a working note, not in this delivery, FP.4): out[]'s last granule (S(fr) + 254 = 04, 0x81544), id at fr + 2176
    (S(fr) + 272 .. 276 = 00 00 00 00 06) and frag at fr + 2256 (S(fr) + 282 .. 290 = 00 x 9); then it calls
    reac_identity_init(s5 = fr + 2176) (INIT@0x81574), which zeroes the 38 id bytes.  r3_evt is the Lib-level run of
    the 19 instructions plus the call by its contract; seg_R3 lifts it to the cuts.  The write set of the segment is
@@ -482,15 +484,15 @@ Qed.
    RT_meta_write, the S-anchored window by r3_stk_tr), the heap invariant by a_laws_store (real arm: every written
    byte is a_store_ok) or Tac_fs.a_fs_ok_store_AH (side arm: the frame and its shadow are in the FakeStack and its
    shadow), and the model by sl_fra_move. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs RcPro.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 
 Module ACw := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.
 Module AFw := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
@@ -569,7 +571,7 @@ Variables ra empty : Z.
 Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 Hypothesis INIT : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_identity_init_c.reac_identity_init_contract.
 
-(* The cuts are SlotInv.v's own (push 8, e2cbb53991f): Inv_A8152c is R2's exit, Inv_A81578 is R4's entry.  Entry:
+(* The cuts are SlotInv.v's own (push 8): Inv_A8152c is R2's exit, Inv_A81578 is R4's entry.  Entry:
    CUR g 7 (s6 = p + 7, s9 = n - 7, untouched here), the spill [A + 48] = fr + 2256, and out[]'s first 1488 bytes
    addressable (the 0x81528 fill), which with the store S(fr) + 254 = 04 at 0x81544 makes all 1492 bytes of out[]
    addressable.  Both cuts carry the spills [A + 128] = fr + 544, [A + 168] = fr + 2624, [A + 152] = S(fr) + 68,

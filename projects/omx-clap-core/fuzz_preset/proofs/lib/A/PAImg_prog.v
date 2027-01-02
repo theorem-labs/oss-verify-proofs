@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: PAListing and PAImg instances (YC4aP) of A_prog_listing (Listing_prog.v).  Image A (asan, sha256 1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44), target range [0x815e0, 0x88760) (LLVMFuzzerTestOneInput .. end of __wrap_getpid, measured from the symbol table of the unstripped twin), 7264 slots.  Generated from mklisting.py (sha256 f9c5f7b1) at d9b9f6ff0d8 by emit_yc4ap2.py (sha256 6461551b) with pin the internal file pins102.json (sha256 cde4501c); checked by checkprog.py (sha256 a7013998) and by the hub checker checklisting.py (sha256 f605204c) through check_official.py (sha256 7ae3f356): 0 slot failures, 0 failing pairs, 0 objects outside a PT_LOAD. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Theorem Labs, 2026-10: PAListing and PAImg instances (YC4aP) of A_prog_listing (Listing_prog.v).  Image A (asan, sha256 1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44), target range [0x815e0, 0x88760) (LLVMFuzzerTestOneInput .. end of __wrap_getpid, measured from the symbol table of the unstripped twin), 7264 slots.  Generated from mklisting.py (sha256 f9c5f7b1) by emit_yc4ap2.py (sha256 6461551b) with pin the internal file pins102.json (sha256 cde4501c); checked by checkprog.py (sha256 a7013998) and by the hub checker checklisting.py (sha256 f605204c) through check_official.py (sha256 7ae3f356): 0 slot failures, 0 failing pairs, 0 objects outside a PT_LOAD. *)
+(* Modified by Theorem Labs, 2026-12: bounds on closed numbers are computed, not given to lia. *)
 
 
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
@@ -392,7 +394,8 @@ Qed.
 Lemma A_prog_cert : pi_check asym (clookup A_prog_tbl) A_prog_val A_prog_sigma A_prog_listing = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma A_prog_obj_img : forall i, (i < 39)%nat -> IMG_LO <= A_prog_val (A_OBJ i) /\ A_prog_val (A_OBJ i) + 8 <= IMG_TOP.
-Proof. intros i Hi. unfold IMG_LO, IMG_TOP. do 39 (destruct i as [|i]; [unfold A_prog_val, A_prog_obj, A_OBJ, A_TEXT, A_HI; cbn; lia|]). exfalso; lia.
+Proof. intros i Hi. unfold IMG_LO, IMG_TOP. do 39 (destruct i as [|i]; [vm_compute; split; discriminate|]).
+exfalso; lia.
 Qed.
 Lemma A_prog_obj0 : A_prog_val (A_OBJ 0) = 0xa2010.
 Proof. vm_compute. reflexivity. Qed.

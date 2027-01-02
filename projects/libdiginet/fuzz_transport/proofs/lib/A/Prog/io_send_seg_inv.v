@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* io_send_seg_inv: the command-length invariant of lib/A/Prog/io_send_cg.v (its premise
    `forall s, 0 <= s < g_ncmd Bw -> Cmd_st Bw s = PENDING -> Cmd_len Bw s <= SPEC_CMD_MAX`) at the world
    check_latest_sent is handed on io_send's DATA path:
@@ -6,7 +9,7 @@
    0xfdc8 (g_fail_next, 1 byte), 0x54 .. 0x57 (M.host_counter) and 0xfdd0 .. 0xfdd3 (g_last_counter); the invariant
    reads g_ncmd (0xfdd8 .. 0xfddb) and, for each command s >= 0, the 4 bytes of Cmd_st at 0x4dc8 + 40 s and the byte
    of Cmd_len at 0x4dc8 + 40 s + 36, none of which is a written offset for any integer s (ios_B5_u_at's side
-   conditions, decided by lia). This is io_send_cg.v's header argument at lines 56-64, proved. *)
+   conditions, decided by lia). This is io_send_cg.v's header argument at lines 61-69, proved. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TCb.

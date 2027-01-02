@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -20,10 +23,10 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GX Require G_printf_co
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GX.G_printf_core_common.G_printf_iface.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.GX Require Import G_printf_core_common.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require StoreCache.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.StoreCache.StoreFast.
+Import OSSVerify.Common.CJ.Lib.StoreCache.StoreFast.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require Import StoreCache.   (* [comment removed for export] *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require RProgAt.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.
+Import OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G Require ProgAt3.
 Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.G.ProgAt3.Prog_printf_core.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -34,24 +37,24 @@ Import ListNotations.
 Import ITree.Exc.
 
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_load ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.solve_cond ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.step ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.   (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.stepz_fast ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step2_with rp rpm vh ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_with rp rpm vh.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.step_ecall ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep_ecall.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_load ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_load.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.solve_cond ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asolve_cond.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.step ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.   (* [comment removed for export] *)
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.stepz_fast ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.astep2_fast.
+Local Ltac OSSVerify.Common.CJ.Lib.SysStep.sys_nret ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.asys_nret.
+Local Ltac OSSVerify.Common.CJ.Lib.Tac.post_call segs m ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.apost_call segs m.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.simp_regs ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RegFold.simp_regs_f.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.simp_regs ::= OSSVerify.Common.CJ.RL.Reloc.RegFold.simp_regs_f.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
+Local Ltac OSSVerify.Common.CJ.RL.Reloc.RProgAt.RTac.find_t_eval k t ::= OSSVerify.Common.CJ.RL.Reloc.RProgAt.find_t_eval_at k t.
 (* [comment removed for export] *)
-Local Ltac OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
-  OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
+Local Ltac OSSVerify.Common.CJ.Lib.Step.split_for_access H segs m A cs kn n ::=
+  OSSVerify.Common.CJ.RL.Reloc.JunkAbs.split_for_access_abs H segs m A cs kn n.
 Section Img.
   Context {IMG : RImg}.
   Context {CODE_printf_core_conv : CodeAtT img_segs (sym 0x18704) (printf_core_prog_at IMG)}.
@@ -288,12 +291,12 @@ Section PrintfCore.
   Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_cached segs m m' MU WM.
   Local Ltac lia ::= lia3.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require StoreCache.
-Import OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib.StoreCache.LiaClosure.
+Import OSSVerify.Common.CJ.Lib.StoreCache.LiaClosure.
 
 (* [comment removed for export] *)
 From Stdlib Require Import Zify Lia.
 (* [comment removed for export] *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require RPre. Local Ltac Zify.zify_pre_hook ::= OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc.RPre.rl_zify_pre_hook.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.RL.Reloc Require RPre. Local Ltac Zify.zify_pre_hook ::= OSSVerify.Common.CJ.RL.Reloc.RPre.rl_zify_pre_hook.
 Local Ltac gonly_lia := let HI := fresh "HI" in pose proof I as HI; clear - HI; Zify.zify; xlia zchecker.
 Local Ltac gonly_refute := lazymatch goal with |- ?G => assert (~ G) by gonly_lia end.
 Local Ltac tslia ::= first [ exact I | gonly_lia | gonly_refute; fail 1 | tlia | split; [ tlia | exact I ] ].
@@ -390,7 +393,8 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
       assert (PS : ty_ps (d_ty d) = 2%Z \/ ty_ps (d_ty d) = 6%Z) by (destruct TY as [E|E]; rewrite E; [left|right]; reflexivity).
       destruct PS as [PS|PS]; rewrite PS.
       all: ienter; zs; br10 K; zs; zs; zs; zs.
-      all: callx (eapply pop_arg_x_callq; [lia | exact APC | exact VAA | exact NTH | lia | exact ARGC | exact ST | exact MI | exact TY]).
+      all: callx (eapply pop_arg_x_callq; [(clear; lia) | exact APC | exact VAA | exact NTH | (clear - Hk; lia) | exact
+      ARGC | exact ST | exact MI | exact TY]).
       all: match goal with H : rw_cells _ _ (q + -544 + 112)%Z _ |- _ => rename H into ARGC' end.
       all: match goal with H : Fokd ?F1 ?F2, G : Fok ?F1 |- _ => pose proof (Fok_trans _ _ G H) as FOK2 end.
       all: zs.
@@ -399,9 +403,10 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
       all: zsto (sym 0x18704 + 1284)%Z.
       all: lazymatch goal with |- context [Z.land (Z.b2z (0 <? ?P)) ?X] =>
              replace (Z.land (Z.b2z (0 <? P)) X) with 0%Z by (rewrite ?T117; vm_compute; reflexivity) end.
-      all: zs; br01 K2a; zsto (sym 0x18704 + 1304)%Z; rewrite (nzmask_eq (d_fl d)) by lia; zs; brf K2;
+      all: zs; br01 K2a; zsto (sym 0x18704 + 1304)%Z; rewrite (nzmask_eq (d_fl d)) by (clear - Hfl; lia); zs; brf K2;
         [ apply (proj1 (fl_shl50 _ Hfl)) in K2; rewrite (proj2 (Z.eqb_eq _ _) K2); rewrite ?ift
-        | assert (K2' : Z.land (d_fl d) 8192 <> 0%Z) by (intros E; apply (proj2 (fl_shl50 _ Hfl)) in E; lia);
+        | assert (K2' : Z.land (d_fl d) 8192 <> 0%Z) by (intros E; apply (proj2 (fl_shl50 _ Hfl)) in E;
+        (clear - K2 E; lia));
           rewrite (proj2 (Z.eqb_neq _ _) K2'); rewrite ?iff; zs ].
       all: zsto (sym 0x18704 + 1320)%Z; zs; br10 K3; zsto (sym 0x18704 + 1340)%Z.
       all: replace (Z.shiftl (d_t d + -65) 2 + (sym 0x10884))%Z with ((sym 0x10884) + 4 * (d_t d - 65))%Z by (rewrite Z.shiftl_mul_pow2; lia).
@@ -413,8 +418,10 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
            pose proof (lo_join _ _ _ _ _ _ _ _ _ _ LOW14 ARGC' J128) as LOW';
            stmt (HS_CV_U fuel HH) as NX;
            jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (xp := d_xp d) (u := lv));
-           [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | exact FPC | exact FRM | exact FOK2
-           | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | rewrite <- AOK1; lia ]. }
+           [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | exact FPC | exact FRM |
+           exact FOK2
+           | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+           exact XP | rewrite <- AOK1; (clear - RS; lia) ]. }
     all: assert (CT' : conv_type (d_t d) = Some (d_ty d))
            by (destruct CT as [CT | (_ & E)]; [exact CT | exfalso; destruct E as [E|E]; rewrite E in ETY; unfold T_ULLONG, T_SIZET, T_PTR, T_INT, T_UINT, T_DBL in ETY; lia]).
     all: clear CT; rename CT' into CT.
@@ -431,19 +438,23 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
          [ rewrite (proj2 (Z.eqb_eq _ _) T117) | replace (d_t d =? 117)%Z with false by (symmetry; apply Z.eqb_neq; lia) ].
     (* [comment removed for export] *)
     all: ienter; zs; br10 K; zs; zs; zs; zs.
-    all: callx (eapply pop_arg_callq; [lia | exact APC | exact VAA | exact NTH | lia | exact ARGC | exact ST | exact MI | rewrite ETY; unfold T_PTR, T_INT, T_UINT, T_DBL; lia]).
+    all: callx (eapply pop_arg_callq; [(clear; lia) | exact APC | exact VAA | exact NTH | (clear - Hk; lia) | exact ARGC
+    | exact ST | exact MI | rewrite ETY; unfold T_PTR, T_INT, T_UINT, T_DBL; (clear; lia)]).
     all: idtac. (* [comment removed for export] *)
     all: match goal with H : rw_cells _ _ (q + -544 + 112)%Z _ |- _ => rename H into ARGC'; rewrite ETY in ARGC'; cbn [pop_arg_lo pop_arg_hi G_pop_arg.T_PTR G_pop_arg.T_INT G_pop_arg.T_UINT G_pop_arg.T_DBL T_PTR T_INT T_UINT T_DBL Z.eqb Pos.eqb] in ARGC' end.
     all: match goal with H : Fokd ?F1 ?F2, G : Fok ?F1 |- _ => pose proof (Fok_trans _ _ G H) as FOK2 end.
     all: zs.
     all: match goal with H : SINK ?mm _ |- evt _ _ (MS _ _ _ _ _ ?mm _) => (nelim (SFL _ _ H) 3%nat; intros fb FLC FB) end; zs; zs; zs; br10 K1; clear FLC.
     all: rd_fmt (i4 - 1)%Z; zs; fix_u8 (i4 - 1)%Z; rewrite Ht.
-    all: zsto (sym 0x18704 + 1284)%Z; change (Z.b2z (0 <? 0)) with 0%Z; rewrite Z.land_0_l; zs; br01 K2a; zsto (sym 0x18704 + 1304)%Z; rewrite (nzmask_eq (d_fl d)) by lia; zs; brf K2;
+    all: zsto (sym 0x18704 + 1284)%Z; change (Z.b2z (0 <? 0)) with 0%Z; rewrite Z.land_0_l; zs; br01 K2a; zsto
+    (sym 0x18704 + 1304)%Z; rewrite (nzmask_eq (d_fl d)) by (clear - Hfl; lia); zs; brf K2;
       [ apply (proj1 (fl_shl50 _ Hfl)) in K2; rewrite (proj2 (Z.eqb_eq _ _) K2); rewrite ?ift
-      | assert (K2' : Z.land (d_fl d) 8192 <> 0%Z) by (intros E; apply (proj2 (fl_shl50 _ Hfl)) in E; lia);
+      | assert (K2' : Z.land (d_fl d) 8192 <> 0%Z) by (intros E; apply (proj2 (fl_shl50 _ Hfl)) in E;
+      (clear - K2 E; lia));
         rewrite (proj2 (Z.eqb_neq _ _) K2'); rewrite ?iff; zs ].
     all: zsto (sym 0x18704 + 1320)%Z; zs; br10 K3; zsto (sym 0x18704 + 1340)%Z.
-    all: replace (Z.shiftl (d_t d + -65) 2 + (sym 0x10884))%Z with ((sym 0x10884) + 4 * (d_t d - 65))%Z by (rewrite Z.shiftl_mul_pow2; lia).
+    all: replace (Z.shiftl (d_t d + -65) 2 + (sym 0x10884))%Z with ((sym 0x10884) + 4 * (d_t d - 65))%Z by
+    (rewrite Z.shiftl_mul_pow2; (clear; lia)).
     all: first [ the_mi ltac:(fun M => pose proof (jt1_read_s _ _ M T115) as RD1)
                | the_mi ltac:(fun M => pose proof (jt1_read_d _ _ M TDI) as RD1)
                | the_mi ltac:(fun M => pose proof (jt1_read_c _ _ M T99) as RD1)
@@ -464,8 +475,11 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
           stmt (HS_CV_S fuel HH) as NX;
           jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (fl10 := Z.land (d_fl d) (Z.lnot 65536))
                                  (xp := d_xp d) (P := bv_unsigned slot) (s := sv) (slack := slack));
-          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | exact FPC | exact FRM | exact FOK2
-          | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | exact STR | exact SRNG | exact SPAD | exact P0 | exact SD1 | exact SD2 | exact SD3 | exact SD3c | exact SD3e
+          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | exact FPC | exact FRM | exact
+          FOK2
+          | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+          exact XP | exact STR | exact SRNG | exact SPAD | exact P0 | exact SD1 | exact SD2 | exact SD3 | exact SD3c |
+          exact SD3e
           | subst fl'; rewrite ?land_land_same; reflexivity ]
       | (sym 0x18704 + 1432)%Z => (* [comment removed for export] *)
           destruct AOK1 as [Hiv Emod];
@@ -473,8 +487,10 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
           pose proof (lo_join _ _ _ _ _ _ _ _ _ _ LOW14 ARGC' J128) as LOW';
           stmt (HS_CV_D fuel HH) as NX;
           jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (xp := d_xp d) (i := iv));
-          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | exact FPC | exact FRM | exact FOK2
-          | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | exact Hiv ]
+          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | exact FPC | exact FRM | exact
+          FOK2
+          | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+          exact XP | exact Hiv ]
       | (sym 0x18704 + 1800)%Z =>
           destruct AOK1 as [Hiv Emod];
           rewrite (sx32_int slot iv Hiv Emod) in ARGC';
@@ -482,8 +498,10 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
           stmt (HS_CV_C fuel HH) as NX;
           jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (fl10 := Z.land (d_fl d) (Z.lnot 65536))
                                  (xp := d_xp d) (i := iv));
-          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | exact FPC | exact FRM | exact FOK2
-          | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | exact Hiv
+          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | exact FPC | exact FRM | exact
+          FOK2
+          | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+          exact XP | exact Hiv
           | subst fl'; rewrite ?land_land_same; reflexivity ]
       | (sym 0x18704 + 1744)%Z => (* [comment removed for export] *)
           destruct AOK1 as [Huv Emod];
@@ -491,16 +509,20 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
           pose proof (lo_join _ _ _ _ _ _ _ _ _ _ LOW14 ARGC' J128) as LOW';
           stmt (HS_CV_U fuel HH) as NX;
           jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (xp := d_xp d) (u := uv));
-          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | exact FPC | exact FRM | exact FOK2
-          | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | lia ]
+          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | exact FPC | exact FRM | exact
+          FOK2
+          | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+          exact XP | (clear - Huv; lia) ]
       | (sym 0x18704 + 1864)%Z => (* [comment removed for export] *)
           destruct AOK1 as [Huv Emod];
           rewrite (zx32_uint slot uv Emod) in ARGC';
           pose proof (lo_join _ _ _ _ _ _ _ _ _ _ LOW14 ARGC' J128) as LOW';
           stmt (HS_CV_X fuel HH) as NX;
           jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (xp := d_xp d) (u := uv) (t := d_t d));
-          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | exact FPC | exact FRM | exact FOK2
-          | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | exact Huv | exact TX ]
+          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | exact FPC | exact FRM | exact
+          FOK2
+          | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+          exact XP | exact Huv | exact TX ]
       | (sym 0x18704 + 1352)%Z => (* [comment removed for export] *)
           cbn [arg_ok] in AOK1; rewrite AOK1 in ARGC';
           pose proof (lo_join _ _ _ _ _ _ _ _ _ _ LOW14 ARGC' J128) as LOW';
@@ -508,8 +530,10 @@ Local Ltac flia ::= first [ assumption | slim; lia ].   (* [comment removed for 
           first [ rewrite (proj2 (Z.eqb_eq _ _) K2) in FPC1 | rewrite (proj2 (Z.eqb_neq _ _) K2') in FPC1 ]; rewrite ?ift, ?iff in FPC1;
           stmt (HS_CV_FP fuel HH) as NX;
           jumpM (eapply NX with (i4 := i4) (k := (k + 1)%Z) (c := c) (args := args) (fl := fl') (w := d_w d) (p := d_p d) (xp := d_xp d) (y := f128_of_d dd) (t := d_t d));
-          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | lia | exact AOK | subst fl'; exact FPC1 | exact FPC | exact FRM | exact FOK2
-          | zl | exact Hfl' | unfold INT_MAX; lia | unfold INT_MAX; lia | exact XP | apply f128_of_d_range | exact TFP ]
+          [ mk_finv | exact LOW' | hyp | hyp | hyp | hyp | (clear - Hk; lia) | exact AOK | subst fl'; exact FPC1 | exact
+          FPC | exact FRM | exact FOK2
+          | (clear - Hi4; zl) | exact Hfl' | unfold INT_MAX; (clear - Hw; lia) | unfold INT_MAX; (clear - Hc; lia) |
+          exact XP | apply f128_of_d_range | exact TFP ]
       end end.
   Qed.
 End PrintfCore.

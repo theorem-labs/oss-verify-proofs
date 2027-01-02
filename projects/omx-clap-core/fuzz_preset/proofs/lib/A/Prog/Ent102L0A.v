@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Ent102L0A.v, with its module paths changed; 517 of its 1128 lines of code are new or changed and 23 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia and tauto get only the facts that they need; two
+   commands that only wrote text are taken out. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, PIN sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44): segments L0a and L0b of the walk of
    LLVMFuzzerTestOneInput (A' 0x815e0, 201 instructions).
@@ -11,8 +15,8 @@
    sync to the kit of record (lib/A/PRH_Base.v, below), statements = CUT STABLE: THE EXACT ROOM POSITION record (section 6, ec_inv),
    prh_ledger's arity in lib/A/PRH_Base.v, the run's data words e_dw, since dropped): seg_L0a_stmt / seg_L0b_stmt,
    now each over `ec_hyps` (no data words); the count / live budgets of cut_frame / cut_s1 / cut_exit come from the record laws
-   ech_ccut_ok / ech_lcut_ok (bound at 0, antitone in the cut index). RE-FIT on it from this file's proof on
-   9a4f89c34639 (66a3e722272f); the re-fit follows the shapes of the B' twin lib/AU/Prog/Ent102L0B.v
+   ech_ccut_ok / ech_lcut_ok (bound at 0, antitone in the cut index). RE-FIT on it from this file's proof;
+   the re-fit follows the shapes of the B' twin lib/AU/Prog/Ent102L0B.v
    (blob 7c480089ab0e, green on the CUT STABLE statements; A' and B' differ only in pc-relative
    words, which the engine runs symbolically), which is not imported. ec_pre / ec_inv are read BY NAME (section 2':
    lib/A/Prog/Ent102CallA.v's projections, blob aefcab75548d, where it has one, else the l0_pre_* / l0_inv_*
@@ -34,7 +38,7 @@
    discharged from ec_pre's frames S = []. The three conditional branches of L0 (the option test `beqz a2` at
    +0x068 and `bnez s2` at +0x084 inside the runs, the size guard `bltu a0, s3` at +0x120 by psrr_branch_tok) are
    symbolic-run steps of the engine; no listing-slot branch lemma is used.
-   Image-free arithmetic ported BY PATH from a working branch d63027f077c5 lib/A/H6_Base.v
+   Image-free arithmetic ported BY PATH from a working branch lib/A/H6_Base.v
    (h6_land_m32 / h6_and_m32 / h6_val_mem_of_rd32 as l0_land_m32 / l0_and_m32 / l0_val_mem_of_rd32; h6_alias_U
    as l1_alias_U).
    rule 24: proves function LLVMFuzzerTestOneInput, segments L0a / L0b (reuse search
@@ -82,8 +86,10 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---------------------------------------------------------------------- *)
-(* 1. Image-free arithmetic the prologue needs (ported BY PATH from a working branch d63027f077c5,
+(* 1. Image-free arithmetic the prologue needs (ported BY PATH from a working branch,
       lib/A/H6_Base.v:66-98 h6_land_m32 / h6_and_m32 / h6_add0, and :41-47 h6_val_mem_of_rd32; the old image's
       numbers are not carried, only these pure lemmas). *)
 Lemma l0_land_m32 : forall x, 0 <= x < 2 ^ 64 -> Z.land x (2 ^ 64 - 32) = x / 32 * 32.
@@ -108,7 +114,7 @@ intros x Hx. unfold alu64, alu. cbn. apply bv_eq. rewrite bv_and_unsigned, !Z_to
 unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 64) with (2 ^ 64). rewrite (Z.mod_small x) by lia.
 replace ((-32) mod 2 ^ 64) with (2 ^ 64 - 32) by reflexivity. rewrite l0_land_m32 by exact Hx.
 pose proof (Z.div_pos x 32 ltac:(lia) ltac:(lia)). pose proof (Z.mul_div_le x 32 ltac:(lia)).
-rewrite Z.mod_small by lia. reflexivity.
+rewrite Z.mod_small by (clear - Hx H0; lia). reflexivity.
 Qed.
 (* the prologue's `andi sp, sp, -32` as the statement writes it (ec_A = Z.land (sp0 - 128) (-32)) *)
 Lemma l0_land_neg32 : forall x, 0 <= x -> Z.land x (-32) = x / 32 * 32.
@@ -497,7 +503,7 @@ intros H m m' a v Hag Hr k Hk. rewrite (Hag (Z.of_nat k) ltac:(lia)). exact (Hr 
 Qed.
 
 (* The kit's ledger cells are PST: a memory change that keeps the view on PST keeps prh_glob. The proof reads prh_glob's
-   cells by shape (every val_mem conjunct is one PST cell, g_most / g_own_ran_out's included since the kit decff67d721f),
+   cells by shape (every val_mem conjunct is one PST cell, g_most / g_own_ran_out's included since the kit),
    not by position, so a cell the kit owner adds is carried too. *)
 Lemma l0_glob_keep : forall (W0 : world SEGS) (m m' : word -> option byte) live peak cnt fail ran most own,
   (forall a, Exists (in_zr a) PST -> aview SEGS (w_H W0) m' a = aview SEGS (w_H W0) m a) ->
@@ -615,7 +621,7 @@ assert (HS1 : st_ok_pi SEGS VAL (l0_E1 (ms_regs ms)) l0_ss1
     cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
     rewrite U12'. split; [lia|]. split; [lia|]. split; [intros o Ho; lia|].
     apply Forall_cons; [|apply Forall_nil].
-    apply (l0_chunk4 _ _ (SLit 1) (as_uar_cell B) 1); [vm_compute; reflexivity | lia | exact HU].
+    apply (l0_chunk4 _ _ (SLit 1) (as_uar_cell B) 1); [vm_compute; reflexivity | (clear; lia) | exact HU].
   - cbn [pairwise_disjoint all_disjoint]. tauto.
   - unfold facts_ok. cbn [f_atoms f_conds f_alias atoms_ok conds_ok alias_ok].
     split; [exact I|]. split; exact I. }
@@ -766,9 +772,10 @@ assert (KEEPI : forall a, in_img SEGS a -> ~ Exists (in_zr a) (as_owned_static B
   ~ (as_errno B <= a < as_errno B + 4) ->
   aview SEGS (w_H (e_W E)) mem2 a = aview SEGS (w_H (e_W E)) (e_mem E) a).
 { intros a Him Hos Her. pose proof (pa_segs_low a Him) as Hlow.
-  rewrite (KC a Him Hos Her), (KEEP2 a ltac:(unfold kLowMemEnd in *; lia)),
-    (KEEP1 a ltac:(unfold kLowMemEnd in *; lia)),
-    (KEEP0 a ltac:(unfold kLowMemEnd in *; lia) ltac:(unfold EC_SAVE, LLVMF_STK, kLowMemEnd in *; lia)).
+  rewrite (KC a Him Hos Her), (KEEP2 a ltac:(unfold kLowMemEnd in *; (clear - Hlow; lia))),
+    (KEEP1 a ltac:(unfold kLowMemEnd in *; (clear - Hlow; lia))),
+    (KEEP0 a ltac:(unfold kLowMemEnd in *; (clear - Hlow; lia))
+    ltac:(unfold EC_SAVE, LLVMF_STK, kLowMemEnd in *; (clear - C1 Hspb Hlow; lia))).
   reflexivity. }
 (* the frame's own facts *)
 assert (HFB : fs_frame_bytes LLVMF_FS_CLASS = EC_FRAME_BYTES) by (vm_compute; reflexivity).
@@ -845,7 +852,7 @@ split.
     YP09.mkChunk (-24) (CVal 8 (SOff 9 0)); YP09.mkChunk (-16) (CVal 8 (SOff 8 0));
     YP09.mkChunk (-8) (CVal 8 (SOff 1 0))] ->
     YP09.chunk_ok SEGS EV (ms_mem (restrict (w_H (e_W E)) ms)) (spZ (e_regs E)) c).
-  { intros c Hc. apply HCA. cbn [In] in Hc |- *. tauto. }
+  { intros c Hc. apply HCA. cbn [In] in Hc |- *. clear - Hc; tauto. }
   repeat split.
   - apply (SK8 8 1%nat 1%bv); [unfold EC_SAVE; lia | apply INC; cbn [In]; repeat (first [left; reflexivity | right]) | lia | reflexivity].
   - apply (SK8 16 8%nat 8%bv); [unfold EC_SAVE; lia | apply INC; cbn [In]; repeat (first [left; reflexivity | right]) | lia | reflexivity].
@@ -1013,7 +1020,8 @@ assert (HS0 : st_ok_pi SEGS VAL EV l1_ss0
   - split; [|split].
     + cbn [f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
       rewrite U9, U10, U32. change (2 ^ 5) with 32. change (2 ^ 0) with 1.
-      rewrite Z.mod_1_r. unfold shadow_addr. repeat split; lia.
+      rewrite Z.mod_1_r. unfold shadow_addr. repeat split; (clear - Hstk0 Hceil Hslo C1 HAlo1 Hshi H47 HAmod G1 G2 Fal
+      HSO Hsh8; lia).
     + exact I.
     + cbn [f_alias alias_ok]. split; [|exact I]. apply bv_eq. fold (U EV l1_alias). fold (U EV (SOff 32 0)).
       apply (l1_alias_U EV fk).
@@ -1145,7 +1153,7 @@ psrr_branch_tok RUN BR HS0 SHOK L0_Bspan.
     rewrite T27, (EWr 10%nat 10%bv ltac:(lia) eq_refl); exact R10. }
   { unfold ec_frame.
     split; [unfold ec_saved in *; destruct Hsav as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11 & S12 & S13);
-            repeat split; (apply KS; [lia | lia | assumption])|].
+            repeat split; (apply KS; [(clear; lia) | (clear; lia) | assumption])|].
     split; [|exact Fal].
     assert (SHB : forall off v t,
       YP09.chunk_ok SEGS EV (ms_mem (restrict (w_H W) ms0)) (shadow_addr fk) (YP09.mkChunk off (CVal 1 (SLit v))) ->
@@ -1154,8 +1162,8 @@ psrr_branch_tok RUN BR HS0 SHOK L0_Bspan.
     unfold garr8. intros j Hj. unfold ec_frame_shadow in Hj |- *. cbn [length repeat app] in Hj.
     do 16 (destruct j as [|j];
       [ cbn [nth repeat app Z.of_nat]; split;
-        [ eapply SHB; [ apply HCA3; cbn [In]; repeat (first [left; reflexivity | right]) | lia | reflexivity ]
-        | lia ]
+        [ eapply SHB; [ apply HCA3; cbn [In]; repeat (first [left; reflexivity | right]) | (clear; lia) | reflexivity ]
+        | (clear; lia) ]
       | ]).
     lia. }
 - (* the guard is not taken: n <= PRESET_FILE_MAX_BYTES, fall through to +0x124 *)
@@ -1242,7 +1250,7 @@ psrr_branch_tok RUN BR HS0 SHOK L0_Bspan.
   split; [|exact HNB].
   { unfold ec_frame.
     split; [unfold ec_saved in *; destruct Hsav as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11 & S12 & S13);
-            repeat split; (apply KS; [lia | lia | assumption])|].
+            repeat split; (apply KS; [(clear; lia) | (clear; lia) | assumption])|].
     split; [|exact Fal].
     assert (SHB : forall off v t,
       YP09.chunk_ok SEGS EV (ms_mem (restrict (w_H W) ms0)) (shadow_addr fk) (YP09.mkChunk off (CVal 1 (SLit v))) ->
@@ -1251,16 +1259,14 @@ psrr_branch_tok RUN BR HS0 SHOK L0_Bspan.
     unfold garr8. intros j Hj. unfold ec_frame_shadow in Hj |- *. cbn [length repeat app] in Hj.
     do 16 (destruct j as [|j];
       [ cbn [nth repeat app Z.of_nat]; split;
-        [ eapply SHB; [ apply HCA3; cbn [In]; repeat (first [left; reflexivity | right]) | lia | reflexivity ]
-        | lia ]
+        [ eapply SHB; [ apply HCA3; cbn [In]; repeat (first [left; reflexivity | right]) | (clear; lia) | reflexivity ]
+        | (clear; lia) ]
       | ]).
     lia. }
 Qed.
 
 End D.
 
-Print Assumptions seg_L0a_A.
-Print Assumptions seg_L0b_A.
 (* the ELABORATED statements (every class-implicit instance shown) *)
 Local Set Printing Implicit.
 About seg_L0a_A.

@@ -240,6 +240,10 @@ proofs:
     licence lines of the Anthropic-licensed file each was made from, in this fuzz target or another (docs/adding-a-proof.md,
     requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file and says how the file was changed
     from it
+  sources:
+  - 'lib/K5/AS/AsanCheckSplit.v: lib/asan_agrees_alloc_forced_only/AS/AsanCheckSplit.v of zlib/example_large_fuzzer,
+    projects/zlib/example_large_fuzzer/proofs/, with the module names changed, with check without its CONFIG_RSEQ
+    argument, and with leaf_ok_fast, the leaf test on check_fast2, added'
   written_here:
   - ubsan_agrees
 flags:

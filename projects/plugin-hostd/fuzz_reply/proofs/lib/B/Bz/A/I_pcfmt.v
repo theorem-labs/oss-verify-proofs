@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -34,7 +36,7 @@ Proof.
 Qed.
 Ltac img_tac := apply img_bytes; [assumption | lia | cbn; lia | vm_compute; reflexivity].
 
-(* pcom_post: the definition of lib/A/Bz/K/I_vprintfw.v:58-64 (the same text as ct I_pcfmt.v:37-43), imported above. *)
+(* pcom_post: the definition of lib/A/Bz/K/I_vprintfw.v:59-65 (the same text as ct I_pcfmt.v:38-44), imported above. *)
 
 Lemma txt_ok_bytes : forall l, txt_ok l = true -> forallb (fun c => (0 <? c) && (c <? 256)) l = true.
 Proof.

@@ -3,6 +3,7 @@
 (* Written by Theorem Labs, 2026-10 (a Theorem Labs lane), for libreac/fuzz_pcap's v1.9.0 asan-ubsan build: the twin of
    lib/A/Rt/Memmove.v (the same proof; its addresses moved from the asan build to the asan-ubsan build by function pairing). *)
 (* Modified by Theorem Labs, 2026-10: relocated to reac-repacer/fuzz_wire's asan-ubsan build: addresses and numbers moved by symbol to its asan-ubsan image; module paths changed; its comments name that build; the image-B kernel files Required from lib/B; the symbol record PcapSyms renamed WireSyms. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* __asan_memmove (0x510b0) of reac-repacer/fuzz_wire's asan-ubsan build meets the contract
    Rt/MemmoveDef.v states: the two phases of Rt/MemmovePaths.v joined at 0x51144, in the form
    proofs/cgif/cgif_file_fuzzer/lib/YE2q.v joins the phases of __asan_memcpy. *)
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK04 YA
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import YB1v YE34 YF0l YF0m YF0x YE2y.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Rt Require Import MemmoveDef MemmoveIm MemmoveK MemmovePaths.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib Require Import A.Rt.MemmoveDef B.Rt.MemmoveIm B.Rt.MemmoveK B.Rt.MemmovePaths.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

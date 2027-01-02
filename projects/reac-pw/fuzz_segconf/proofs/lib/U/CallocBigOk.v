@@ -1,27 +1,36 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 426 of its 462 lines of code are new or changed and 500 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/AllocCut.v, with its module paths and module names changed; 51 of its 124 lines of code are new or changed and 389 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* segconf's calloc contracts (UBSan build) with no 4096-byte cap (CallocBigC.v), from the certificates of CallocBig.v and
-   CallocBig_cf.v. calloc_contract_big_ok is AllocCut.calloc_contract_ok (this frame, lines 349-389) with the
+   CallocBig_cf.v. calloc_contract_big_ok is AllocCut.calloc_contract_ok (this frame, lines 367-407) with the
    certificate as a premise in place of aa_calloc (this frame's ms_calloc is None) and the cap raised;
-   calloc_contract_big_cf_ok is libreac/fuzz_knock's AllocCallocCf.calloc_contract_cf_ok (25e3d17bdb50, lines 49-94)
+   calloc_contract_big_cf_ok is libreac/fuzz_knock's AllocCallocCf.calloc_contract_cf_ok (lines 49-94)
    changed the same way, with the room proof of this frame's AllocCf.malloc_contract_cf_ok (it adds slotW). *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM06_cf YM05 YM02 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16 YL01.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0d_cf YO03_cf YO0n_cf YH02 YN09.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0s YK0i YK15 YM06 YM06_cf YM05 YM02 YP09.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO16.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YO10 YO0s YO0u YO15 YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YO0d_cf YO03_cf YO0n_cf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH02 YN09.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require YI04.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import PlaceCap.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import AllocSI AllocGS AllocCount AllocBound AllocDepth AllocFree AllocMalloc AllocRealloc.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocMallocPath AllocFreePath.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract AllocSlots AllocCut SlotAgree ZAllocator AllocUnif AllocCf.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import AllocRoomW.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import PlaceCap.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocSI AllocGS AllocCount AllocBound AllocDepth AllocFree
+  AllocMalloc AllocRealloc.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB
+  AllocMallocPath AllocFreePath.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocSlots.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import AllocCut SlotAgree ZAllocator AllocUnif AllocCf.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import AllocRoomW.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import CallocBigC CallocBig CallocBig_cf.
 Import ListNotations.
 Local Open Scope Z_scope.

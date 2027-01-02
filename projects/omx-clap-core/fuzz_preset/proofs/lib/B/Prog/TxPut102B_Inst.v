@@ -5,7 +5,7 @@
    buildable on IMG_TOP_B (lib/Reusable/YImgTop.v
    blob d2a97d3111ce; no tx_put file cites YImgTop's bounds), with CfImg_B (lib/AU/CfImgB.v (sha256 de1ed50dae9d; internal record),
    core class, YGcfNames.v (sha256 352348a043fb; internal record)), and proves HHI and tp_img's image fields by computation.
-   rule 24: proves function tx_put (reuse search: the internal file REWALK-102-PLAN.md section T3)
+   rule 24: proves function tx_put (reuse search: the internal working note, not in this delivery, section T3)
    THE IMAGE BINDING OF B: ONE `TB : TfibSyms B` (owner 17:1xZ: switch once the code record matches), from the B' YF0m.v
    (sha256 b9ab0e46c6c4; internal record) over the #102 YF0l 4a405a3dba65 / YImgCellsB f1cc7493a79d (17:14Z); tpi_pal,
    tpi_pst_owned / tpi_pst_errno and tpi_img_shvis are DERIVED from it by TxPut102B_Wit.v (tp_pal_of_tfib_B,
@@ -119,8 +119,8 @@ constructor.
   exact CfAroPresetB.ro_reads_nw_preset_AU.
 Qed.
 
-(* ---- THE FUNCTION'S THEOREM at the instance: the kit's ttx_put_specX (PRH_FnTx.v 88468bf162d8, the batch kit
-   c23331281d07), every row by its Qed lemma (TxPut102B_All.tx_put_holds_B_rows; no NULL row: the batch kit's text has no
+(* ---- THE FUNCTION'S THEOREM at the instance: the kit's ttx_put_specX (PRH_FnTx.v 88468bf162d8, the batch kit),
+   every row by its Qed lemma (TxPut102B_All.tx_put_holds_B_rows; no NULL row: the batch kit's text has no
    refused path) ---- *)
 Theorem tx_put_holds_B_inst : ttx_put_specX (PA := PA) B (ARcfx (PA := PA) B) SK CTX0.
 Proof. exact (tx_put_holds_B_rows (PA := PA) B SK CTX0 tp_hhi_B tp_img_B AREAL AREALN tp_arx_depot_B AI). Qed.

@@ -5,12 +5,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/ctrl_lay_block.v, with its module paths and module names changed; 371 of its 396 lines of code are new or changed and 3828 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/P2.v, with its module paths and module names changed; 785 of its 828 lines of code are new or changed and 353 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/A3.v; 154 of its 243 lines of code are new or changed and 739 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/A3.v 0d4714ea12bd (the blob this tree had at release c5e779efe8c) at 6a74d5929d2.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/A3.v 0d4714ea12bd (the blob this tree had at release).
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: a3_evt_of_F re-derives A3.a3_evt at ExecF.RNG_all; a3_evt_of_F_verbatim checks by constr_eq that its
    type is the type of A3.a3_evt after the callee premise. Mechanical re-run, route (a) (lead 22:15Z); input to the
    ported walk only. *)
@@ -24,10 +26,10 @@
      reads must be a lib.Lib one. A3.a3_evt states its four write regions as lib.A.Tk.UL cells
      (US.rw_cells ... [UCl.CB n junk]); a3_evt_F states them UNCHANGED and converts them in the first four lines
      of the proof by lib/A/Tk/UL/CellBridge.v's rw_cells_ul_lib (that file is a Theorem Labs lane's image-B bridge, blob
-     7761521b3b52 at a working branch 7cfcf43257e, with the module paths changed to lib.A.Tk.UL).
+     7761521b3b52 at a working branch, with the module paths changed to lib.A.Tk.UL).
      The two cell inductives have the same five constructors, so the conversion is total.
    - The callee is taken through asan_set_shadow_cF.v's asan_set_shadow_f8_contract_F (PROVED by
-     asan_set_shadowF.v asan_set_shadow_f8_holds_F, both taken by path from a Theorem Labs lane 71a8e88cc7e), in the place
+     asan_set_shadowF.v asan_set_shadow_f8_holds_F, both taken by path from a Theorem Labs lane), in the place
      where A3.a3_evt takes the plain asan_set_shadow_f8_contract: the first premise, the R2F / R19F shape.
    - f8_callF is the evtF twin of A3.f8_call, used only inside a3_evt_F. A3.f8_call is the contract application
      itself: its start state IS the callee entry 0x55008 and its continuation is a universal hypothesis, so it is
@@ -56,19 +58,19 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Fpu Sem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge Exec Step Cells.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Exec Step Tac Cells.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require CellBridge.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Tac B.Tk.UL.Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.CellBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Contract FrameAPI BzBridge MemNormF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require YN01.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib asan_set_shadow_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c asan_set_shadow_cF ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.Prog.asan_stack_malloc_c A.Prog.asan_set_shadow_cF B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_fs A3.
 (* Last but YK11: StepF's step / if_false / finish (evtF goals) shadow the UL engine's (evt goals), and StepF
    re-exports lib.Lib's PropExec / MState / Mem / Cells / Exec / Step / Frame / Tac, so every bare engine name
@@ -78,13 +80,13 @@ Import ListNotations.
 (* Restore YK11.getr / YK11.FPState (A3.a3_evt's fp_regs and fp_csr are YK11's) as the default. By the FULL path,
    as A3.v:33 does: lib/Reusable/YK11.v and lib/B/Reusable/YK11.v carry the same short name, and the require
    closure of MemNormF / RngBytes brings lib/Reusable into scope. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
-Module CBr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.CellBridge.
+Module CBr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.CellBridge.
 Module SSC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_set_shadow_c.
 Module SSHF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_set_shadow_cF.
-Module IMGB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IMGB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module RBY := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.RngBytes.
 Module MNF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormF.
 
@@ -117,9 +119,9 @@ Proof.
     junk Ha Hn Han HIS HRW HAC HRO K RBYT RIMG RSP RDST.
   pose proof (mem_rel_normalize rsegs m HRO) as HREL.
   assert (Ua : bv_unsigned (Z_to_bv 64 a) = a) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.MState.unsigned_lit; lia).
   assert (Un : bv_unsigned (Z_to_bv 64 n) = n) by
-    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.MState.unsigned_lit; lia).
+    (apply OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.MState.unsigned_lit; lia).
   unfold SSHF.asan_set_shadow_f8_contract_F, SSHF.asan_set_shadow_contract_F, SSC.ASAN_SET_SHADOW_F8 in HC.
   eapply ExecF.evtF_cut.
   - eapply (MNF.evtF_normalize_ro RNG _ _ F _ fc None m (seg_rom rsegs) HRO).
@@ -165,7 +167,7 @@ Lemma evt_lib_ul : forall (P : machine_state -> Prop) ms, LEx.evt rsegs P ms -> 
 Proof. intros P ms H. apply (A3.lib_evt_cut P P ms H). intros ms' HP. apply UE.evt_done. exact HP. Qed.
 
 Section RunF.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 
 (* A3.a3_evt with (RNG : ExecF.footprint) bound FIRST, the same binders and premises in the same order, the
    footprint premises appended, and ExecF.evtF in the place of the UL engine's evt. The post is A3.KA, unchanged. *)
@@ -187,10 +189,10 @@ Lemma a3_evt_F : SSHF.asan_set_shadow_f8_contract_F ->
   ExecF.rng RNG (bv_unsigned (reg_get regs 2) - SSHF.ASAN_SET_SHADOW_K) SSHF.ASAN_SET_SHADOW_K ->
   ExecF.evtF rsegs RNG
     (fun ms => exists R pc' mem',
-       ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
+       ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
          (seg_rom rsegs) /\
                  A3.KA regs mem A fr S3 R pc' mem')
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
        (Z_to_bv 64 0x80f88) fp_csr None mem (seg_rom rsegs)).
 Proof.
   intros HC RNG regs mem A fr S3 j1 j2 j3 j4 H9 H22 H26 C1u C2u C3u C4u D1 D2 D3 G1 G2 G3 Hfr HS3 HIS HAC HRO
@@ -211,7 +213,7 @@ Proof.
   pose proof (wmono_refl rsegs mem) as WM.
   do 15 step.
   replace (Z_to_bv 64 (Z.shiftr (bv_unsigned (Z_to_bv 64 fr)) 3 + ASAN_K)) with (Z_to_bv 64 S3)
-    by (f_equal; rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.MState.unsigned_lit by lia;
+    by (f_equal; rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.MState.unsigned_lit by lia;
       rewrite Z.shiftr_div_pow2 by lia; exact HS3).
   do 68 step.
   do 4 step.
@@ -285,10 +287,10 @@ Lemma a3_evt_of_F : SSHF.asan_set_shadow_f8_contract_F ->
   (forall i, 0 <= i < 187 -> in_shadow (S3 + 68 + i)) ->
   asan_cells mem -> ro_agree rsegs mem ->
   UE.evt rsegs (fun ms => exists R pc' mem',
-       ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
+       ms = OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS R fp_regs pc' fp_csr None mem'
          (seg_rom rsegs) /\
                    A3.KA regs mem A fr S3 R pc' mem')
-    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
+    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.MS (Regs6ss.mkR_of regs) fp_regs
        (Z_to_bv 64 0x80f88) fp_csr None mem (seg_rom rsegs)).
 Proof.
   intros HC regs mem A fr S3 j1 j2 j3 j4 H9 H22 H26 C1 C2 C3 C4 D1 D2 D3 G1 G2 G3 Hfr HS3 HIS HAC HRO.

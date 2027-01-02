@@ -1,0 +1,93 @@
+(*         (J2-M1, 2026-11-03): deflate_run from an open state, class SF0, at Z_NO_FLUSH or Z_FINISH. The dispatch
+   is deflate_fast (levels 1-3) or deflate_slow (4-9); its need_more return is open again (M1After), a final block
+   with no room is closing, and a final block with room runs the trailer to fin (M1Close). A Z_NO_FLUSH call with no
+   input and no lookahead skips the dispatch and changes nothing. *)
+From Stdlib Require Import ZArith List Lia Bool Arith.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.Spec.PngModel Require Import
+  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
+  StreamPos CresChain CbFold DeflateParams.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit Require Import
+  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwStep SwDrain
+  G3DynA G3DynB G3Event G5Body ZREmitShell ZREmitBody ZREmitBytes Gap7Strict ZRStrictSupply
+  ZRTreeState ZREvSnap DfArm RtSession.
+From OSSVerify.Proofs.zlib.minigzip_fuzzer.lib.ubsan_halts_any_exit.J2M1 Require Import
+  M1Session M1Fold M1Frame M1Trail M1Close M1After M1SlowNF M1Calls M1Status M1Status2.
+Import ListNotations.
+Import SymbolIdDeclIface.
+Unset Lia Cache.
+Unset Nia Cache.
+Unset Nra Cache.
+
+Local Open Scope Z_scope.
+
+Lemma cfg_not_stored : forall l, 1 <= l -> cfg_func l <> DfStored.
+Proof.
+  intros l Hl E. unfold cfg_func in E.
+  destruct (Z.eqb_spec l 0) as [E0|E0]; [lia|].
+  destruct (Z.leb l 3); discriminate E.
+Qed.
+
+Lemma dispatch_sf : forall flush s, m1_cfg_ok (d_cfg s) ->
+  dispatch flush s = match cfg_func (dg_level (d_cfg s)) with
+                     | DfFast => deflate_fast flush s
+                     | _ => deflate_slow flush s
+                     end.
+Proof.
+  intros flush s (_ & Hlv & Hst & _). unfold dispatch. cbv zeta.
+  (* r6: any strategy of m1_strat_ok: neither Huffman-only nor RLE *)
+  destruct (m1_strat_ok_not_hr _ Hst) as [Hh Hr].
+  replace (Z.eqb (dg_level (d_cfg s)) 0) with false by (symmetry; apply Z.eqb_neq; lia).
+  rewrite (proj2 (Z.eqb_neq _ _) Hh), (proj2 (Z.eqb_neq _ _) Hr). cbv iota.
+  destruct (cfg_func (dg_level (d_cfg s))) eqn:E;
+    [exfalso; exact (cfg_not_stored (dg_level (d_cfg s)) ltac:(lia) E) | reflexivity..].
+Qed.
+
+Lemma ok_not_end : Z_OK <> Z_STREAM_END.
+Proof. intros E. vm_compute in E. discriminate E. Qed.
+
+Lemma m1_closing_lastflush : forall wbits t fed f, m1_closing wbits t fed -> m1_closing wbits (setD_lastflush f t) fed.
+Proof. intros wbits t fed f (hdr & evs0 & evf & H). exists hdr, evs0, evf. exact H. Qed.
+
+(** ** 1. The three exits *)
+
+Lemma run_needmore : forall wbits s' fed c t1, (wbits = 15 \/ wbits = 31) -> m1_open wbits s' fed ->
+  DfRet Z_OK (if Z.eqb (zs_availout (d_strm s')) 0 then setD_lastflush (-1) s' else s') = DfRet c t1 ->
+  m1_inv wbits t1 fed /\ (c = Z_STREAM_END -> m1_ended wbits t1 fed).
+Proof.
+  intros wbits s' fed c t1 Hw Ho H. injection H as <- <-.
+  split; [| intros E; exfalso; exact (ok_not_end E)].
+  split; [exact Hw|]. right; left.
+  destruct (Z.eqb (zs_availout (d_strm s')) 0); [apply m1_open_lastflush|]; exact Ho.
+Qed.
+
+Lemma run_finstarted : forall wbits s' fed c t1, (wbits = 15 \/ wbits = 31) ->
+  m1_closing wbits (setD_status FINISH_STATE s') fed ->
+  DfRet Z_OK (if Z.eqb (zs_availout (d_strm (setD_status FINISH_STATE s'))) 0
+              then setD_lastflush (-1) (setD_status FINISH_STATE s') else setD_status FINISH_STATE s')
+    = DfRet c t1 ->
+  m1_inv wbits t1 fed /\ (c = Z_STREAM_END -> m1_ended wbits t1 fed).
+Proof.
+  intros wbits s' fed c t1 Hw Hc H. injection H as <- <-.
+  split; [| intros E; exfalso; exact (ok_not_end E)].
+  split; [exact Hw|]. right; right; left.
+  match goal with |- context [if ?c then _ else _] => destruct c end;
+    [apply (m1_closing_lastflush wbits (setD_status FINISH_STATE s') fed (-1))|]; exact Hc.
+Qed.
+
+Lemma run_findone : forall wbits s' fed c t1, (wbits = 15 \/ wbits = 31) ->
+  m1_closing wbits (setD_status FINISH_STATE s') fed ->
+  (if negb (Z.eqb Z_FINISH Z_FINISH) then DfRet Z_OK (setD_status FINISH_STATE s')
+   else if Z.leb (d_wrap (setD_status FINISH_STATE s')) 0 then DfRet Z_STREAM_END (setD_status FINISH_STATE s')
+   else deflate_trailer (setD_status FINISH_STATE s')) = DfRet c t1 ->
+  m1_inv wbits t1 fed /\ (c = Z_STREAM_END -> m1_ended wbits t1 fed).
+Proof.
+  intros wbits s' fed c t1 Hw Hc H.
+  change (Z.eqb Z_FINISH Z_FINISH) with true in H. cbv iota in H.
+  pose proof Hc as (hdr & evs0 & evf & _ & _ & Hwr & _).
+  rewrite Hwr in H.
+  replace (Z.leb (m1_wrap wbits) 0) with false in H
+    by (destruct Hw as [-> | ->]; reflexivity).
+  cbv iota in H.
+  destruct (m1_trailer_fin wbits _ fed c t1 Hw Hc H) as (Hf & He).
+  split; [split; [exact Hw | right; right; right; left; exact Hf] | exact He].
+Qed.

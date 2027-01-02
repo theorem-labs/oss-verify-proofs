@@ -1,16 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: the closing file of pins_clear's ASan+UBSan walk (a Theorem Labs lane's PASS4-REFIT.md
+(* Modified by Theorem Labs, 2026-10: the closing file of pins_clear's ASan+UBSan walk (a Theorem Labs lane's working note, not in this delivery
    section F): tpins_clear_closed proves the same tpins_clear_spec B MT as the walk's tpins_clear_holds
    (lib/B/Prog/pins_clear.v), at the pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are B's
    tfibsegs, and the sink head YE2k.tfib_sink_head), with the per-binary hypotheses the walk names discharged by
-   exact, as a Theorem Labs lane's RecBClosed.v (a working branch f349bdaedba lib/A/Prog/RecBClosed.v:163-191)
-   and SupRemoveAllRefitClosed.v (a working branch e84227c9553 lib/A/Prog/SupRemoveAllRefitClosed.v:50-60) do on
+   exact, as a Theorem Labs lane's RecBClosed.v (a working branch lib/A/Prog/RecBClosed.v:163-191)
+   and SupRemoveAllRefitClosed.v (a working branch lib/A/Prog/SupRemoveAllRefitClosed.v:50-60) do on
    image A: cmd_img_facts_tfib is CmdRecImg.cmd_img_facts_tfib, cmd_sig_prog_PB and VOBJS are CmdRecRest's
    cmd_sig_prog_PB and cmd_val_objs_PB, and PRW is CmdRecRest's cmd_prw_tfib (the program's statics lie in B's
    read-write window, lib/B/YB13.v's tfib_rw_window). What remains is the callees' contracts at every FP state (the
    statement's TRECORD, TARG_S, TMIX_CALL, TANSWER_CODE), HB and MTL. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/PinsClearClosed.v, with its module names changed; 15 of its 44 lines of code are new or changed and 20 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* sup_remove's ASan+UBSan walk closed at the pinned B image (the common closing pattern, the B twin of
    lib/A/Prog/SupRemoveAllRefitClosed.v): tsup_remove_closed proves tsup_remove_spec B MT at the instance PB_cmd
    (lib/B/Prog/CmdImg.v, segments tfibsegs) and the sink head YE2k.tfib_sink_head, from the statement's callee and
@@ -28,7 +30,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib CmdRecFacts.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest PaLibF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtFormat.

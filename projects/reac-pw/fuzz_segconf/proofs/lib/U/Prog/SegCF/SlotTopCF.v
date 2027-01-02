@@ -1,7 +1,7 @@
 (* The cut-free (agreement) slot of reac-pw/fuzz_segconf's UBSan build: lib_contract_cg for every j < 4 at the
    frame's concrete instance (src0_msyms, zlib_API, src0_sink_head, src0_sink, RA_LIB, EMPTY) and any shape LS with
    SlotInvCF.frame_facts_cf, from the cut-free copy of the slot proof (U/Prog/SlotInvCF.v, SegCF/*.v), in the form
-   of reac-pw/fuzz_pin's U/Prog/SegCF/SlotTopCF.v (commit a2a7540da98), for segconf's eight
+   of reac-pw/fuzz_pin's U/Prog/SegCF/SlotTopCF.v, for segconf's eight
    segments:
    - the CF segment statements of the five allocator-step segments, each as its CF walk file states it once its
      Section closes (SlotInvCF.frame_facts_cf, then the contracts the segment consumes: E01 calloc_contract_cfg at
@@ -21,9 +21,10 @@
    the cut-free segment lemmas with the cut-free slot). *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YH02 YI5b YI5c YL0s YN2b.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract Img0 FrameAPI ZAllocator ZTraceSpec SlotAgree.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YI16 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL0i YI14 YL01 YH02 YI5b YI5c YL0s.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract Img0 FrameAPI ZAllocator SlotAgree.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import ZTraceSpec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require CallocBigC.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import SlotFR SlotInv SegEvt SlotInvCF.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require SegSlot.

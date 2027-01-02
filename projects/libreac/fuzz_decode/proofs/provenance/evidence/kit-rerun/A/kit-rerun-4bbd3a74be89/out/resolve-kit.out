@@ -1,7 +1,7 @@
 # kit cmpkit-4bbd3a74be89 strictcmp2 16982e3ef42b
 # C DONOR_TWIN ce511d541cda
 # A DECODE_A_TWIN 4cb0a852e826
-# headers 47 at 88154566652a
+# headers 47
 numerals listed by those headers (numdiff rows of those files): 532 {'comment': 37, 'code': 375, 'data': 96, 'extent': 16, 'non-address': 8}
 (a) used by a proof term and RIGHT: 495
 (b) used by a proof term and WRONG: 0

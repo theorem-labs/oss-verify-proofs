@@ -4,7 +4,7 @@
    lemmas (taken by path on the glue base) and a Theorem Labs lane's ProgBridge / MemNormTr; the memory a stretch runs on is
    MemNorm.normalize of a world memory.  Written by a Theorem Labs lane (glue lane).  rule 24: proof-index
    reac_ctrl_parse (2026-10-28 21:05Z, exit 0): 12 named files, plain / ubsan builds of other units;
-   checker a Theorem Labs lane: CONFIRM. At ossv/recipes c5e779efe8c (2026-10-31), released ASan walks of reac_ctrl_parse exist in fuzz_grant, fuzz_disco and fuzz_scene.
+   checker a Theorem Labs lane: CONFIRM. At (2026-10-31), released ASan walks of reac_ctrl_parse exist in fuzz_grant, fuzz_disco and fuzz_scene.
    Twin families: every name of a doubled family is reached through a full-path Module alias below (lib.Reusable, lib.Lib,
    lib.A.MemNorm and friends), never bare. *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -18,7 +18,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldVisWin ProgWorldV
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge MemNorm MemNormF MemNormTr AF0m AB1v AsanRT Img0.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c RcAsanFP RcAsanFPLib rng_asan.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_parse_c CtrlBase.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame ExecF MState Regs6ss.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -50,7 +50,7 @@ Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Module MN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 Module MNT := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormTr.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
 Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
 Module LF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.

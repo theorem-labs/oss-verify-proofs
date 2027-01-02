@@ -254,7 +254,7 @@ Lemma psg2_shF_band : forall F, 0 <= F -> F + 64 <= 2 ^ 47 ->
 Proof. intros F H1 H2. unfold shadow_addr. Z.div_mod_to_equations. lia. Qed.
 
 (* a cell of the scan (ZZpsloop.psl_cell) carried to a memory that agrees at its byte and its shadow byte: the text
-   of ZZpsloop.v's psl_cell_eq (a Theorem Labs lane, :209-227) with that pointwise premise *)
+   of ZZpsloop.v's psl_cell_eq (a Theorem Labs lane, :211-229) with that pointwise premise *)
 Lemma psg2_cell_mv : forall (W : world tfibsegs) (m m' : word -> option byte) shF a v,
   m' (Z_to_bv 64 a) = m (Z_to_bv 64 a) ->
   m' (Z_to_bv 64 (SHADOW_OFF + a / 8)) = m (Z_to_bv 64 (SHADOW_OFF + a / 8)) ->

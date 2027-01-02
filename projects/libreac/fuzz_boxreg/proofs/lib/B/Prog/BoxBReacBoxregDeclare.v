@@ -30,8 +30,8 @@
    need is 8160 bytes, more than one ESTACK, so the stack below the call's sp is 2 * ESTACK and
    REAC_BOXREG_DECLARE_STKB = own frame 80 + max (LOWEST_FREE_BASE_STKB, RANGE_TAKEN_STKB, 2 * ESTACK);
    __asan_memset needs only ESTACK. The snprintf post lets f10 and fcsr change (a Theorem Labs lane's
-   A/Prog/vsnprintf_wrap_c.v 88-100, and a Theorem Labs lane's shared post 401616133a7 FMsnprintfShared.v:142-145), so since
-   82db7cf8c7c absnprintf_realizes returns at some fx' and this function's post is apost_baseF's: f registers equal
+   A/Prog/vsnprintf_wrap_c.v 88-100, and a Theorem Labs lane's shared post FMsnprintfShared.v:142-145), so since
+   a commit absnprintf_realizes returns at some fx' and this function's post is apost_baseF's: f registers equal
    except f10, fcsr the entry's or rounding mode 0.
    Format strings (.rodata): 0x20d40 "%s" (bytes 25 73 00) is the listing's A_OBJ 10, built by the auipc/addi
    pair at 0x81c60 / 0x81c64 (AB_declare_fmtP). 0x20d60 (A_OBJ 11) is "" (one 00 byte), reac_boxreg_set_name's
@@ -165,7 +165,7 @@ Hypothesis ASNPRINTF : absnprintf_realizes SEGS B (SIGMA BB___interceptor_trampo
 Hypothesis TRT : tbrange_taken_spec B.
 Hypothesis TLFB : tblowest_free_base_spec B.
 (* a Theorem Labs lane's continuation lemma for the FP-existential snprintf post, relocated to boxreg as lib/A/Rt/FMsnprintfSx.v
-   srr_fx_continue (ad235a56db0 proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSx.v:53-77): the caller binds the
+   srr_fx_continue (proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSx.v:53-77): the caller binds the
    FP state fx' the callee returns at and continues at @cfg_at fx'. Required, not imported: the walk names it fully. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMsnprintfSx.
 (* R2: amem8_of_block (lib/A/Rt/SnprintfAmem.v), the snprintf contract's string bound amem_range x (|s| + 8) for a

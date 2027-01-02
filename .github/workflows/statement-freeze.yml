@@ -1,0 +1,222 @@
+# Copyright 2026 Theorem Labs, PBC
+# SPDX-License-Identifier: Apache-2.0
+name: statement-freeze
+# WHAT THIS IS FOR. This repository publishes every theorem OSS Verify claims, and the table that
+# says which of them are proved. A change to either is a change to what we assert. The owner of
+# this work put it plainly on 2026-11-07: he does not want top-level theorem statements changing
+# (in Dispatch, OSSV-286/comment/c9fadcb6-ad6b-49e3-89c1-584b2d215975).
+#
+# WHAT IT WATCHES
+#   **/Statements.v        the text of the theorem statements themselves
+#   index/statements.tsv   the kind, builds, reading, exits and status of a row
+#
+# WHAT IT NEVER WATCHES: any proof body, anywhere. "It is correct that the proof body needs no
+# Human Reviewer" -- the owner of this repository, 2026-11-07 (in Dispatch,
+# OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29). The kernel is the reviewer for a
+# proof. If this check ever fires on a proof file that is a defect in it, not caution, and the
+# scanner's self-test holds it to that with fixtures that change a proof and must pass.
+#
+# The guard names the changes and, on a pull request, requires an effective approval of the head
+# by a user named anywhere in CODEOWNERS; if CODEOWNERS names a team anywhere, any reviewer counts.
+# The guard does not read team membership. GitHub's code-owner rule holds a watched path only where
+# CODEOWNERS gives that path an owner, and only there checks that a reviewer is in an owner team.
+#
+# index/statements.tsv is long; the guard prints one line per changed assertion with its statement
+# id, column, old value and new value. A ruleset bypass can merge without this check blocking; the
+# job still runs and names what moved.
+#
+# GitHub runs the pull request's own copy of this workflow, so a pull request that edits this file
+# controls its own runs. This workflow is not an owned path in public main's CODEOWNERS.
+#
+# pull_request_review triggers a new run when an approval arrives or is dismissed, so the check
+# can update without another push.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
+  merge_group:
+  workflow_dispatch:
+
+permissions: {}
+# No job reads or writes the Actions cache, so that no run of a pull request or of a merge group saves an entry that a
+# later run restores.
+cache-mode: none
+
+concurrency:
+  group: statement-freeze-${{ github.event.pull_request.number || github.event.merge_group.head_sha || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  statement-freeze:
+    # This file lives in BOTH repositories and runs in one. Each release goes through platform-release.yml,
+    # which makes public main the tree that `oft release-tree` cuts from the internal tree, so a
+    # workflow that existed only on public main would be DELETED by the next release. So it lands
+    # internally too, and this condition keeps it inert there, as pr.yml's own
+    # `github.repository ==` steps do.
+    if: github.repository == 'theorem-labs/oss-verify-proofs'
+    # A static name, the same as the workflow's `name:`, so it does not change with the event.
+    name: statement-freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # the base branch, the CODEOWNERS file, and the lazy blob fetches of the blobless checkout
+      contents: read
+      # the reviews of this pull request, to check approval of this head, and the pull request's
+      # base branch as it is now, which the base step reads
+      pull-requests: read
+    steps:
+      - name: the base's copy of the guard, and of CODEOWNERS
+        # The base's copy on purpose: a change must not supply the rule that judges it, nor the
+        # file that says who owns what.
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          # The TRUSTED commit, named rather than left to a default. On a merge group `github.sha`
+          # is the GROUP's commit, which CONTAINS the candidate change, so leaving it there checked
+          # out the candidate's own copy of the guard and ran it; a cross-model audit demonstrated
+          # exactly that. `merge_group.base_sha` is the base the group was built on. On a pull
+          # request, and on a review of one, `github.sha` is the merge commit GitHub built, which
+          # holds the change too, and the next step moves to its first parent, the base, before any
+          # step runs a file. The base is not read from the event: a pull request reopened right
+          # after its base moved is sent the old base.
+          ref: ${{ github.event.merge_group.base_sha || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            .github/guards
+            .github/CODEOWNERS
+          sparse-checkout-cone-mode: false
+      - name: the base of a pull request, the first parent of its merge commit
+        # As pr.yml's plan job takes the base of a pull request (its step `base`), but for a release, whose base here is
+        # main all the same. This step runs no file of the checkout, and it moves the checkout to the base before any
+        # step does.
+        id: base
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_review' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # The merge commit's first parent is the base, and its second parent is the head. A
+          # commit names its parents in a blobless clone too.
+          read -r -a parents <<< "$(git cat-file -p HEAD | sed -n 's/^parent //p' | tr '\n' ' ')"
+          [ "${#parents[@]}" = 2 ] || {
+            echo "::error::HEAD has ${#parents[@]} parent(s): not the merge commit GitHub builds for a pull request"; exit 1; }
+          base="${parents[0]}"
+          # The base's files, and nothing of the change, before any step runs a file.
+          git checkout -q --detach "$base"
+          # The base must be in the history of the base branch the pull request names now, as the
+          # API gives it. After the base branch of a pull request is changed, GitHub can keep for a
+          # while a merge commit built on the old base branch, and a re-run checks the same commit.
+          # For a pull request of a stack, GitHub builds the merge commit on the merge commit of
+          # the pull request below: the base branch merged into the branch below it. The compare
+          # then says the base branch is behind, and that merge's first parent must pass the same
+          # rule against the base branch of the pull request below, and so on down the stack.
+          # Python reads each answer of the API, as the reviews step does. -I: it imports nothing from the work tree.
+          api() { gh api "repos/$GITHUB_REPOSITORY/$1" | python3 -I -c "import json, sys; a = json.load(sys.stdin); print($2)"; }
+          BASE_REF="$(api "pulls/$PR" 'a["base"]["ref"]')"
+          [ -n "$BASE_REF" ] || { echo "::error::the API named no base branch for pull request $PR"; exit 1; }
+          commit="$base" ref="$BASE_REF"
+          while :; do
+            on="$(api "compare/$commit...$ref" 'a["status"], a["merge_base_commit"]["sha"]')"
+            case "$on" in
+              "identical $commit" | "ahead $commit") break ;;
+              "behind "*)
+                tip="${on#behind }"
+                # the commit whole into a variable first, then its parents from it: sed quits at the end of its
+                # headers, and a git still writing into sed's pipe then (a message past the pipe's 64 KiB) would
+                # fail the step with SIGPIPE (141) under pipefail
+                object="$(git cat-file -p "$commit")"
+                below="$(sed -n '/^$/q; s/^parent //p' <<< "$object" | tr '\n' ' ')"
+                read -r -a below <<< "$below"
+                [ "${#below[@]}" = 2 ] && [ "${below[1]}" = "$tip" ] || {
+                  echo "::error::this run's merge commit was built on $base, whose commit $commit holds $ref's tip $tip but is not the merge commit of the pull request below (its parents: ${below[*]}): GitHub had not rebuilt it for the pull request's base when this run started, and a re-run checks the same commit; push, or close and reopen the pull request"
+                  exit 1; }
+                down="$(api "pulls?head=${GITHUB_REPOSITORY%%/*}:$ref&state=open" 'a[0]["base"]["ref"] if a else ""')"
+                [ -n "$down" ] || {
+                  echo "::error::this run's merge commit was built on $base, which holds $ref's tip $tip as a merge, but no open pull request has $ref as its head: push, or close and reopen the pull request"
+                  exit 1; }
+                commit="${below[0]}" ref="$down" ;;
+              *)
+                echo "::error::this run's merge commit was built on $base, which is not on $ref (at $commit: $on): GitHub had not rebuilt it for the pull request's base when this run started, and a re-run checks the same commit; push, or close and reopen the pull request"
+                exit 1 ;;
+            esac
+          done
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "The base is $base, the first parent of the merge commit GitHub built for this run."
+      - name: the commits to read
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          # the base step's commit
+          PR_BASE: ${{ steps.base.outputs.base }}
+          MG_BASE: ${{ github.event.merge_group.base_sha }}
+          MG_HEAD: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request|pull_request_review)
+              # refs/pull/<n>/head is this repository's own mirror of the head, fork or not, so no
+              # remote of a contributor's is added and nothing of theirs is checked out.
+              git fetch --no-tags --filter=blob:none origin \
+                "refs/pull/$PR/head:refs/statement-freeze/head" "$PR_BASE"
+              head=$(git rev-parse refs/statement-freeze/head)
+              # The merge base, not the base tip: what the base moved by is already published, and
+              # another pull request's statement change is not this one's to answer for.
+              base=$(git merge-base "$PR_BASE" "$head")
+              ;;
+            merge_group)
+              git fetch --no-tags --filter=blob:none origin "$MG_BASE" "$MG_HEAD"
+              base=$MG_BASE; head=$MG_HEAD
+              ;;
+            *)
+              head=$(git rev-parse HEAD)
+              base=$(git merge-base origin/main "$head" 2>/dev/null || git rev-parse "$head^")
+              ;;
+          esac
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "Reading what $base..$head asserts differently."
+      - name: the reviews of this pull request
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_review' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # Every page: an approval on page two is an approval. A read that fails stops the job
+          # rather than leaving an empty list, which would read as "nobody approved". gh refuses
+          # --slurp together with --jq, so Python makes the pages into one list.
+          gh api --paginate --slurp "repos/$REPO/pulls/$PR/reviews?per_page=100" > "$RUNNER_TEMP/pages.json"
+          python3 - <<'PY'
+          import json, os
+          temp = os.environ["RUNNER_TEMP"]
+          with open(os.path.join(temp, "pages.json")) as f:
+              pages = json.load(f)
+          if not isinstance(pages, list) or not all(isinstance(page, list) for page in pages):
+              raise SystemExit("the reviews did not come back as a list of pages")
+          reviews = [{"state": r.get("state"), "commit_id": r.get("commit_id"),
+                      "user": {"login": (r.get("user") or {}).get("login")}}
+                     for page in pages for r in page]
+          with open(os.path.join(temp, "reviews.json"), "w") as f:
+              json.dump(reviews, f)
+          print("Read %d review(s)." % len(reviews))
+          PY
+      - name: name assertion changes and check pull request approval
+        env:
+          BASE: ${{ steps.range.outputs.base }}
+          HEAD: ${{ steps.range.outputs.head }}
+          # A merge group has no pull request reviews to read, so the job names what moved without
+          # checking approvals again.
+          REPORT_ONLY: ${{ github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE" --head "$HEAD" --owners .github/CODEOWNERS)
+          [ "$REPORT_ONLY" = true ] && args+=(--report-only) || args+=(--approvals "$RUNNER_TEMP/reviews.json")
+          python3 .github/guards/statement_freeze.py "${args[@]}"

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCtA.
@@ -12,8 +13,8 @@ From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Tac Image ZBridge SysSte
 From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlocks Malloc_iface.
 From OSSVerify.Proofs.openssl.ct.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.ct.lib.CtA Require Import Layout RT_iface RT_client_kit R_cache_defs R_prim_defs R_sec_defs D_defs D_cs.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs.
-From OSSVerify.Proofs.openssl.ct.lib.BnP Require Import BnKit BnKit2.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit BnP.BnKit2.
 From OSSVerify.Proofs.openssl.ct.lib.BnW Require Import BnTac BnMem.
 From OSSVerify.Proofs.openssl.ct.lib.BnAsan Require Import AsKit AsLoop.
 From OSSVerify.Proofs.openssl.ct.lib.CtKitA Require Import RT_iface2 LibKitA ARun BnHeapA BnRepDefs BnRepA ImplA AsStruct RtCallA.
@@ -21,7 +22,7 @@ From OSSVerify.Proofs.openssl.ct.lib.CtRepU Require Import ApUTac.
 From OSSVerify.Proofs.openssl.ct.lib.CtRepA Require Import ApATac ApBImg ApWalkTac ApRep W_get_objectA.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctDefs.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require W_sct_list_free SctRep.
-From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncPure.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtEncU.EncPure.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctA Require Import SctRepA.
 From OSSVerify.Proofs.openssl.ct.lib.CtEncA Require Import EncStmtA W_sct_completeA.
 From OSSVerify.Proofs.openssl.ct.lib.CtTimeA Require Import BTacX.                (* [comment removed for export] *)

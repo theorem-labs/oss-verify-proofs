@@ -205,6 +205,10 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/) and
+    jsoncons/fuzz_json_cursor (projects/jsoncons/fuzz_json_cursor/proofs/)'
   written_here:
   - ubsan_agrees
 flags:

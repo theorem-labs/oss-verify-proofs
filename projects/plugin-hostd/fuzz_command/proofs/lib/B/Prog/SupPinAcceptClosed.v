@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the closing corollary of sup_quarantine_clear's ASan+UBSan walk
-   (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan), in the pattern of a Theorem Labs lane's PASS4-REFIT.md section F
+   (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan), in the pattern of a Theorem Labs lane's working note, not in this delivery, section F
    (lib/A/Prog/SupRemoveAllRefitClosed.v; a Theorem Labs lane's RecBClosed.v): the walk's theorem
    (lib/B/Prog/sup_quarantine_clear.v, tsup_quarantine_clear_holds) at the pinned image (lib/B/Prog/CmdImg.v's
    instance PB_cmd, whose segments are B's tfibsegs, and B's sink head YE2k.tfib_sink_head), with the facts a Theorem Labs lane
@@ -10,11 +10,13 @@
    (lib/B/Prog/CmdRecRest.v), the image facts cmd_img_facts_tfib (lib/B/Prog/CmdRecImg.v). What remains is the
    statement's callee contracts (each at every FP state), the allocator record HB and the meter's laws MTL. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/SupQuarantineClearClosed.v, with its module names changed; 7 of its 37 lines of code are new or changed and 18 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The closing corollary of sup_pin_accept's ASan+UBSan walk (lib/B/Prog/sup_pin_accept.v, tsup_pin_accept_holds),
-   in the pattern of a Theorem Labs lane's PASS4-REFIT.md section F: the walk's per-binary hypotheses discharged at the pinned
+   in the pattern of a Theorem Labs lane's working note, not in this delivery, section F: the walk's per-binary hypotheses discharged at the pinned
    image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink head YE2k.tfib_sink_head),
-   as a Theorem Labs lane's RecBClosed.v (a working branch f349bdaedba, lib/A/Prog/RecBClosed.v:163-191) and
-   the worked example lib/A/Prog/SupRemoveAllRefitClosed.v:50-60 (a working branch e84227c9553) do on image A:
+   as a Theorem Labs lane's RecBClosed.v (a working branch, lib/A/Prog/RecBClosed.v:163-191) and
+   the worked example lib/A/Prog/SupRemoveAllRefitClosed.v:50-60 (a working branch) do on image A:
    - cmd_img_facts_tfib is a Theorem Labs lane's CmdRecImg.cmd_img_facts_tfib (lib/B/Prog/CmdRecImg.v:68);
    - cmd_sig_prog_PB is CmdRecRest.cmd_sig_prog_PB, and the statement's VOBJS is CmdRecRest.cmd_val_objs_PB
      (lib/B/Prog/CmdRecRest.v:169, :173);
@@ -31,7 +33,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YI16 YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m YB1v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YE2k.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdImg CmdBase CmdObj.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdImg A.Prog.CmdBase B.Prog.CmdObj.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecBase CmdRecImg CmdRecRest.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require
 record_c arg_s_c rec_shape_of_c answer_c sup_pin_accept_c.
@@ -45,7 +47,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Existing Instance CmdImg.PB_cmd | 0.
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record and the meter's laws (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record and the meter's laws (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Hypothesis MTL : YC5d.ameter_laws MT.
 Theorem tsup_pin_accept_closed

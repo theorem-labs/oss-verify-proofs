@@ -3,6 +3,12 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Import Img0.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
 Definition WRITE_VALUE : Z := 0x14d8c.
@@ -120,7 +126,7 @@ Proof.
   pose proof ST as (Hlo & _ & _).
   destruct C16 as [[j ->]|[w ->]];
   (do 14 zstep;
-   replace (bv_unsigned sp - 128 + 128) with (bv_unsigned sp) by lia;
+   replace (bv_unsigned sp - 128 + 128) with (bv_unsigned sp) by (clear; lia);
    rewrite Z_to_bv_bv_unsigned;
    release_frame FR ST (bv_unsigned sp); zstep;
    apply evt_done; do 16 eexists; split; [reflexivity|];
@@ -146,7 +152,7 @@ Proof.
   pose proof ST as (Hlo & _ & _).
   destruct C16 as [[j ->]|[w ->]];
   (do 14 zstep;
-   replace (bv_unsigned sp - 128 + 128) with (bv_unsigned sp) by lia;
+   replace (bv_unsigned sp - 128 + 128) with (bv_unsigned sp) by (clear; lia);
    rewrite Z_to_bv_bv_unsigned;
    release_frame FR ST (bv_unsigned sp); zstep;
    apply evt_done; do 16 eexists; split; [reflexivity|];
@@ -171,7 +177,7 @@ Proof.
   pose proof ST as (Hlo & _ & _).
   destruct C16 as [[j ->]|[w ->]];
   (do 14 zstep;
-   replace (bv_unsigned sp - 128 + 128) with (bv_unsigned sp) by lia;
+   replace (bv_unsigned sp - 128 + 128) with (bv_unsigned sp) by (clear; lia);
    rewrite Z_to_bv_bv_unsigned;
    release_frame FR ST (bv_unsigned sp); zstep;
    apply evt_done; do 16 eexists; split; [reflexivity|];

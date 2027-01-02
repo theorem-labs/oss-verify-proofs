@@ -16,6 +16,45 @@ from oft import keys, layout, paths
 from oft.tests import stale_base
 from oft.tests.helpers import REPO
 
+TEST_DATA = (
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_PATHS = {"/tools": "tools.paths"}
+TEST_NAMED = (
+    "/.gitattributes",
+    "/.github/actions/plan-drafts/action.yml",
+    "/.github/review/skills/ce-noslop/SKILL.md",
+    "/.gitignore",
+    "/AGENTS.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+    "/LICENSES/anthropic-proofs-LICENSE",
+    "/LICENSES/anthropic-proofs-LICENSE-MIT",
+    "/LICENSES/anthropic-proofs-NOTICE",
+    "/LICENSES/coq-community-huffman-LICENSE",
+    "/NOTICE",
+    "/SECURITY.md",
+    "/analyses/failure-handlers/README.md",
+    "/analyses/failure-handlers/failure_handlers.tsv",
+    "/analyses/harness-checks/README.md",
+    "/common/dune",
+    "/dev/licence/made_from.py",
+    "/docs/checking.md",
+    "/dune-project",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tests/check.sh",
+    "/theorem",
+    "/theories/dune",
+    "/toolchain/allowed-axioms.txt",
+    "/toolchain/checker.Dockerfile",
+    "/workflow_steps/main_gate.py",
+)
+
 TOOLS = os.path.join(REPO, "tools")
 REPO_NAME = "acme/proofs"
 BASE_REF = "main"
@@ -215,6 +254,16 @@ class BaseMovedWithoutTheChecks(Case):
         rc, out, _ = self.script(repo)
         self.assertEqual(rc, 0, out)
 
+    def test_a_base_moved_under_lean_proofs_outside_the_integrity_tool_passes(self):
+        """lean/libreac's proofs folder outside its integrity tool (ci/integrity/, which the row of FEEDS_THE_CHECKS
+        names) is no input of this run's checks."""
+        repo = self.make([{"lean-proofs/Proofs/Libreac/Grant.lean": "theorem t : True := trivial\n",
+                           "lean-proofs/ci/README.md": "the lean checks\n"}])
+        rc, out, summary = self.script(repo)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("no check of this run reads any of those paths", out)
+        self.assertEqual(summary, "")
+
 
 class BaseMovedUnderTheChecks(Case):
     def fails(self, moves, path, what, kind=None, brings=None, whole_tree=False):
@@ -232,12 +281,26 @@ class BaseMovedUnderTheChecks(Case):
         self.assertIn("move 0", out)
         self.assertIn(repo.tip[:7], summary)
 
+    def test_a_base_moved_by_the_licence_record_generator_fails(self):
+        self.fails([{"dev/licence/made_from.py": "made_from\n"}], "dev/licence/made_from.py", "the tools")
+
+    def test_a_base_moved_by_the_shared_proof_library_fails(self):
+        """Another change's common/ is a file a change brings, but the build key of every unit that opts
+        in to it holds it, and a path does not say which units those are, so it is under this run's checks."""
+        self.fails([{"common/Lemmas.v": "Definition one := 1.\n"}], "common/Lemmas.v", "the shared proof library")
+
     def test_a_base_moved_by_the_workflow_fails(self):
         self.fails([{".github/workflows/pr.yml": "name: pr\non: push\n"}], ".github/workflows/pr.yml",
                    "the workflows")
 
     def test_a_base_moved_by_the_toolchain_fails(self):
         self.fails([{"toolchain/allowed-axioms.txt": "classic\n"}], "toolchain/allowed-axioms.txt", "the toolchain")
+
+    def test_a_base_moved_by_lean_libreac_s_integrity_tool_fails(self):
+        """The row lean/libreac's own copy holds (Dispatch issue OSSV-847, R5), which main keeps for that branch's
+        next port of main's tools/."""
+        self.fails([{"lean-proofs/ci/integrity/integrity_check.py": "check, changed\n"}],
+                   "lean-proofs/ci/integrity/integrity_check.py", "lean/libreac's integrity tool")
 
     def test_a_base_moved_by_this_change_s_own_statements_fails(self):
         self.fails([{"projects/zlib/checksum_fuzzer/Statements.v": "Theorem u.\n"}],
@@ -256,8 +319,8 @@ class BaseMovedUnderTheChecks(Case):
         self.assertEqual(summary, "")
 
     def test_another_fuzz_target_s_statements_fail_a_run_that_read_the_whole_tree(self):
-        """With the tools' tests, and the whole-tree lint with them, a change anywhere in the base's facts can
-        change what this run found (pr.yml's reach step: repository_lint and tests)."""
+        """With the tools' tests run, the whole-tree lint among them where the whole_tree_lint job started, a change
+        anywhere in the base's facts can change what this run found (pr.yml's reach step: repository_lint and tests)."""
         self.fails([{"projects/json/fuzzer/Statements.v": "Theorem v.\n"}],
                    "projects/json/fuzzer/Statements.v", "the statements", whole_tree=True)
 
@@ -444,8 +507,11 @@ class TheRule(unittest.TestCase):
                 ("tools/oft/check.py", "the tools"),
                 ("tools/oft/ci/check-units.sh", "the tools"),
                 ("dev/enroll/check.sh", "the tools"),
+                ("dev/licence/made_from.py", "the tools"),
                 (".github/workflows/pr.yml", "the workflows"),
                 (".github/actions/plan-drafts/action.yml", "the workflows"),
+                (".github/review/skills/ce-noslop/SKILL.md", "the workflows"),
+                ("workflow_steps/main_gate.py", "the tools"),
                 (".claude/skills/review-facts/SKILL.md", "the tools"),
                 ("toolchain/checker.Dockerfile", "the toolchain"),
                 ("toolchain/allowed-axioms.txt", "the toolchain"),
@@ -455,9 +521,15 @@ class TheRule(unittest.TestCase):
                 ("dune-project", "the statements"),
                 ("theories/dune", "the statements"),
                 (".gitattributes", "the checkout attributes"),
-                ("proofs/.gitattributes", "the checkout attributes")):
+                ("proofs/.gitattributes", "the checkout attributes"),
+                # a file a change brings (layout.is_change) that the build key of every unit that opts
+                # in to it reads, so another change's move of it is read by this run's checks
+                ("common/Lemmas.v", "the shared proof library"),
+                ("common/A/B.v", "the shared proof library"),
+                ("common/dune", "the shared proof library")):
             with self.subTest(path=path):
                 self.assertEqual(stale_base.feeds_the_checks(path), what)
+                self.assertEqual(stale_base.feeds_the_checks(path, whole_tree=True), what)
 
     # The facts of one fuzz target and the files of one project: read by that fuzz target's check alone, so a move
     # of the base in them is read only by a run that touches them itself or that read the whole tree.
@@ -523,8 +595,7 @@ class TheRule(unittest.TestCase):
         self.assertGreater(passed, 20)
 
     def test_every_shared_generated_file_is_passed_over(self):
-        """paths.SHARED: .github/workflows/index.yml renders them after each merge and no key holds them
-        (test_keys.test_the_shared_generated_files_are_in_no_key)."""
+        """paths.SHARED: no pull request carries them, and no key holds them."""
         for pattern in paths.SHARED:
             rel = pattern.replace("{project}", "zlib").replace("*", "x")
             with self.subTest(pattern=pattern):
@@ -534,13 +605,19 @@ class TheRule(unittest.TestCase):
     def test_every_file_of_the_checker_is_read_from_the_base(self):
         """keys.checker hashes every file of tools/ but the files keys.NOT_THE_CHECKER names; a check
         job runs all of tools/ from the base, so every one of them is read from it."""
-        for root, _dirs, files in os.walk(os.path.join(REPO, "tools")):
-            for name in files:
-                rel = os.path.relpath(os.path.join(root, name), REPO).replace(os.sep, "/")
-                if "/__pycache__/" in rel:
-                    continue
-                with self.subTest(path=rel):
-                    self.assertEqual(stale_base.feeds_the_checks(rel), "the tools")
+        if os.environ.get("OSSV_TEST_ACTION"):
+            # a test action lays its own inputs alone: the list of TEST_PATHS, which the exports of the tree give,
+            # stands for tools/
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), TEST_PATHS["/tools"])) as f:
+                rels = f.read().splitlines()
+        else:
+            rels = [os.path.relpath(os.path.join(root, name), REPO).replace(os.sep, "/")
+                    for root, _dirs, files in os.walk(TOOLS) for name in files]
+        for rel in rels:
+            if "/__pycache__/" in rel:
+                continue
+            with self.subTest(path=rel):
+                self.assertEqual(stale_base.feeds_the_checks(rel), "the tools")
 
     def test_this_runner_is_in_no_key(self):
         """It lives under tools/oft/tests/ because keys.NOT_THE_CHECKER names oft/tests/: a file anywhere else under
@@ -655,6 +732,8 @@ class TheRule(unittest.TestCase):
         "approvals.yaml",
         # the change ledgers (oft change-ledger): no job of a run opens them, and `oft release-tree` removes changes/
         "changes/*/*",
+        # the fuzz targets' ledgers (oft change-ledger --target), under changes/ for the same reason
+        "changes/targets/*/*/*",
         # the shared generated files and the pages a merge renders (paths.SHARED, and no check opens a README.md
         # under projects/: test_keys.Checker)
         "README.md", "index/STATUS.md", "index/PROOFS.md", "index/*.tsv", "analyses/harness-checks/checks.tsv",
@@ -663,7 +742,7 @@ class TheRule(unittest.TestCase):
         "projects/{project}/README.md", "projects/{project}/{harness}/README.md",
         # what an agent reads before it works here, and the licences a release ships: no job of a run opens either
         "AGENTS.md", "LICENSES/anthropic-proofs-LICENSE", "LICENSES/anthropic-proofs-LICENSE-MIT",
-        "LICENSES/anthropic-proofs-NOTICE",
+        "LICENSES/anthropic-proofs-NOTICE", "LICENSES/coq-community-huffman-LICENSE",
         # the OSS Verify stream's operational tools: no job reads them from the base.  Without pull request 496,
         # which adds the directory, no job of a run opens dev/stream/ at all; 496 adds a stream_tools job, and that
         # job checks out the head alone and runs the head's own checker over it, on the lines the change wrote

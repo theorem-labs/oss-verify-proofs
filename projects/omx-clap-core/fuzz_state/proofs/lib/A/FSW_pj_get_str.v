@@ -1,10 +1,14 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* pj_get_str (A 0x83868, pf.c:364-369) on fs.asan (sha256 64b53ff86172...), 32 words: its ASan contract
    FSH_Fn_reader.v pj_get_str_spec, proved by a symbolic walk of the machine code over fs's walk kit, in the per-function
    form of the released donor cgif_file_fuzzer as ported by a Theorem Labs lane.
    rule 24: pj_get_str is CONFIRMED to have no released ASan-image proof
    (internal path, ossv proof index v5 built
-   2026-10-28T21:58:24Z, ossv/recipes@566eb6ffa5df): this file proves the function's NEW ASan contract; its released
-   plain proof is lib/Prog/pj_get_str.v (c8557374ad2e), the template for the functional part.
+   2026-10-28T21:58:24Z, a working branch): this file proves the function's NEW ASan contract; its released
+   plain proof is lib/Prog/pj_get_str.v, the template for the functional part.
    The code (MEASURED, (internal path) fuzz_state.objdump.txt): `addi sp,sp,-16; sd ra,8(sp); sd s0,0(sp)`, the shadow base
    into s0 through the GOT (0x9f6f0 -> 0xa7f38 -> SHADOW_OFF), `jal pj_get` (0x83880 -> 0x83884), `beqz a0, 0x838c4`;
    the inline ASan check of the 4-byte load at a0 (lb of a0's shadow byte, `bnez` to the slow check 0x838d4 /
@@ -28,7 +32,7 @@
    The resume uses FSW_K.fsw_after_callU (stack frame only) plus YI0n.st_ok_add_region' for the kid, not
    FSW_ret.fsw_after_callU_args: the latter also keeps the two shadow-base image cells, whose disjointness from a heap
    kid would need the image law; pj_get_str does not reload the shadow base after the call (s0 keeps it).
-   The needle k: cstr_ok and cstr_kept (S0 eb1060daa3c, R1) go to pj_get at the same layout and state (cstr_kept reads
+   The needle k: cstr_ok and cstr_kept (S0, R1) go to pj_get at the same layout and state (cstr_kept reads
    no memory) and come back from pj_get's post.
    Local lemmas (no kit copy): the PjStruct transport below alloc_ceiling (pgs_u64_below, pgs_cstr_below), the kid
    addressability (pgs_body_addressable), same_below from a run's write windows (pgs_same_below_wr, the
@@ -150,11 +154,11 @@ Section W. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 (* image A's sink head (FSH_Fn_FORM.md: never inferred from a plain-side instance); every spec below names it *)
 #[local] Existing Instance AE2k.tfib_sink_head.
 Variable B : asyms.
-(* the image facts of the reader Section (FSH_Fn_reader.v:186, owner S0 / the final TfibB instance); unused by this walk *)
+(* the image facts of the reader Section (FSH_Fn_reader.v:191, owner S0 / the final TfibB instance); unused by this walk *)
 Hypothesis IMG : fs_img_facts tfibsegs B.
 (* owner RELOC: S0's FsShadowSyms (FSH_Base.v), discharged by A/ACeg.v's TfibLib tl_got_shadow / tl_shadow_cell *)
 Hypothesis HSS : FsShadowSyms B.
-(* owner READER (a Theorem Labs lane, pj_get walk): pj_get's ASan contract, FSH_Fn_reader.v:561 *)
+(* owner READER (a Theorem Labs lane, pj_get walk): pj_get's ASan contract, FSH_Fn_reader.v:567 *)
 Hypothesis PJGET : @pj_get_spec fx rc AE2k.tfib_sink_head tfibsegs B.
 
 Theorem pj_get_str_holds : @pj_get_str_spec fx rc AE2k.tfib_sink_head tfibsegs B.

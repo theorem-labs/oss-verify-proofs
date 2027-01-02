@@ -4,16 +4,18 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YP0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YP0n.v, with its module paths and module names changed; 1214 of its 1315 lines of code are new or changed and 1889 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Cno102A_Base.v, with its module names changed; 1363 of its 1481 lines of code are new or changed and 1197 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 (* fuzz_preset, image A' (#102 pins: asan sha256 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4): the three
    parse_noting CALL STEPS of the re-walk of check_no_overread (CA6 / CA7 / CA8 of the internal file PLAN-cno-caw-102.md 5.1):
    cn_pn1_step (CN_PN1 0x81c10 -> CN_READ2), cn_pn2_step (CN_PN2 0x81ce4 -> CN_READ3), cn_pn3_step (CN_PN3 0x81d14 ->
    CN_CMP), each an instance of the one generic step cn_pn_call. First written on
-   a working branch ad7ca7b5a3be and finished after the 15:4xZ restart; re-fitted to the kit Batch 2,
+   a working branch and finished after the 15:4xZ restart; re-fitted to the kit Batch 2,
    to the #102 kit and then to the kit's CUT preset-tree-at-2026-10-30T04-57-22Z.tsv (sha256 652fe98064b9; internal record).
    rule 24: no function proved
    rule 24: proves no function (kind: segment lemma)
    INPUTS (by path, blobs at this commit's parent): CONTRACT lib/A/Prog/Cno102A_Base.v at
-   a working branch 4b59cadb07a1, blob ba76a7bc31c9 (cn_at_pn1 / pn2 / pn3 -> cn_ex_read2 / read3 /
+   a working branch, blob ba76a7bc31c9 (cn_at_pn1 / pn2 / pn3 -> cn_ex_read2 / read3 /
    cmp; cn_pre without DW, read by name (the cn_pre_ projections); cn_base at the wild budget wk (cn_J: exists WS,
    ajournal_xw .. WS /\ wbudget [] wk WS), wk = 0 / 2 / 4 at the three starts and 2 / 4 / 6 at the exits; cn_room_pn;
    the free-order tie cn_fo of each struct a reading filled, carried to the exits), in its forms for the re-hiding
@@ -21,7 +23,7 @@
    (cn_at_read2R / cn_ex_read2R, cn_at_pn2R / pn3R, cn_at_read3R / cn_ex_read3R, cn_at_cmpR / cn_ex_cmpR) at wle',
    each cut's hull conjunct LAST (cn_hrest_copies / rd1 / rd2 / rd0) and the split lemmas cn_hrest_rd1_split / rd2_split /
    rd0_split. The text tparse_noting_specX
-   (lib/A/PRH_FnCheck.v blob c40cf3fdcd2a :596-730, the cut 7cdbb61b5fa0: no DW; the new premises RQ_pj_parse tb <= most
+   (lib/A/PRH_FnCheck.v blob c40cf3fdcd2a :596-730, the cut: no DW; the new premises RQ_pj_parse tb <= most
    and the wild room wild_room (as_universe B) [] (prh_wk F_parse_noting) (st_depot S); the post under fpostFbm ..
    (wbudget [] (prh_wk F_parse_noting)); prh_oks keyed on prh_ev_reqs tr against most; the refusal peak; the
    consumer-reading outcome clause; on the Some arm rd_blocks, the free order pj_foR .. = pj_frees jr_strtod ok tb
@@ -1256,7 +1258,8 @@ assert (KSH : forall a, shadow_addr (cn_F D) <= a < shadow_addr (cn_F D) + 64 ->
 { intros a Ha. apply (G4 CN_CID (ci_fpos D) a Hin3).
   - right. unfold in_zr. cbn [fst snd]. rewrite EFa, Efb. change (512 / 8) with 64. lia.
   - intros Hf. apply HnFP in Hf. unfold shadow_addr, SHADOW_OFF in Ha.
-    pose proof (Z.div_mod (cn_F D) 8 ltac:(lia)). pose proof (Z.mod_pos_bound (cn_F D) 8 ltac:(lia)). lia. }
+    pose proof (Z.div_mod (cn_F D) 8 ltac:(lia)). pose proof (Z.mod_pos_bound (cn_F D) 8 ltac:(lia)).
+    clear - HFapp Hdd Ha Hf H; lia. }
 assert (KST : forall a, cn_S1 D <= a < cn_sp0 D -> aview SEGS (w_H W2) mem2 a = aview SEGS (w_H W) mem a)
   by (intros a Ha; apply G1; lia).
 assert (KBL : forall p n i, In (p, n) (ablocks B ly S) -> In (p, n) (ablocks B ly2 S2) -> 0 <= i < req_size n ->
@@ -1345,10 +1348,10 @@ assert (HCP : forall r0, cn_copy B D ly S Hp W mem r0 -> cn_copy B D ly2 S2 Hp2 
         apply (Permutation_in _ (Permutation_sym Hh1)). apply in_map_iff. exists (a, kk). split; [exact Ea | exact Hak].
     - pose proof (sep_blocks_x SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 (a - cf_head) (kk + cf_head) r0 (cn_size D + 16)
         HAR2 Hab2 Hb2 ltac:(intros Eq0; injection Eq0 as _ E2; exact (Ek E2))) as Hz.
-      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. lia.
+      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. clear - Hnc Hnc0 Hq1 Ea Hz; lia.
     - pose proof (sep_blocks_x SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 (a - cf_head) (kk + cf_head) r0 (cn_size D + 16)
         HAR2 Hab2 Hb2 ltac:(intros Eq0; injection Eq0 as E1 _; exact (Ea E1))) as Hz.
-      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. lia. }
+      unfold zdisjoint in Hz. cbn [fst snd] in Hz. rewrite Hrq in Hz, Hhr. clear - Eh Hhr Hq1 Hz; lia. }
   split; [exact Hb2|]. split; [intros Hh; apply (Hnoh r0 Hh); rewrite Hrq; lia|].
   destruct Hsrc as (Hby & H4 & Hc & Ham & Hra & Hhv).
   destruct (alx_shadow SEGS B ARx LAWS ly2 S2 Hp2 W2 mem2 md2 r0 (cn_size D + 16) HAR2 Hb2 Hnoh) as (Hbs & Hhv2).
@@ -1371,7 +1374,7 @@ assert (HAGR : forall d0 D1, cn_F D + 32 <= d0 -> d0 + 56 <= cn_F D + 280 -> (d0
   incl D1 Lam -> pj_agreeR SEGS (rdW W mem) (rdW W2 mem2) (pj_footR d0 D1)).
 { intros d0 D1 Hd01 Hd02 Hdis Hinc x Hx.
   destruct Hx as [Hx|((a & kk) & Hbk & Hx)].
-  - split; [apply (mbyte_of_aview SEGS); apply KFR; lia|].
+  - split; [apply (mbyte_of_aview SEGS); apply KFR; (clear - Hd01 Hd02 Hx Hdis; lia)|].
     intros _. apply (apresent_writable SEGS). exact (proj1 (HFb2 x ltac:(lia))).
   - unfold pj_holdsR in Hx. cbn [fst snd] in Hx.
     pose proof (Hinc _ Hbk) as HbL.
@@ -1431,7 +1434,8 @@ split.
       apply (proj1 (HFs2 (a - shadow_addr (cn_F D)) ltac:(change (512 / 8) with 64; lia))). }
   split.
   { unfold cn_saved in *.
-    refine (cn_Forall_and (fun p : Z * bv 5 => 88 <= fst p <= 184) _ _ _ _ HSAV _); [repeat constructor; cbn [fst]; lia |].
+    refine (cn_Forall_and (fun p : Z * bv 5 => 88 <= fst p <= 184) _ _ _ _ HSAV _);
+    [repeat constructor; cbn [fst]; (clear; lia) |].
     intros [o rr] Ho Hv. cbn [fst snd] in *. rewrite <- Hv. apply cn_rdword_agree. intros i Hi. apply KST. lia. }
   split; [rewrite (cn_pres regs regs2 3%bv HP2) by (vm_compute; lia); exact HG3|].
   split; [rewrite (cn_pres regs regs2 4%bv HP2) by (vm_compute; lia); exact HG4|].
@@ -1446,7 +1450,8 @@ split.
 split; [exact HP2|]. split; [exact H10'|].
 split.
 { unfold cn_slots in *.
-  refine (cn_Forall_and (fun p : Z * Z => 24 <= fst p <= 80) _ _ _ _ HSL _); [repeat constructor; cbn [fst]; lia |].
+  refine (cn_Forall_and (fun p : Z * Z => 24 <= fst p <= 80) _ _ _ _ HSL _);
+  [repeat constructor; cbn [fst]; (clear; lia) |].
   intros [o v] Ho Hv. cbn [fst snd] in *. rewrite <- Hv. apply cn_rdword_agree. intros i Hi. apply KST. lia. }
 split.
 { (* the events: this reading's under the grant og, the text's exact live set and position *)
@@ -1474,17 +1479,20 @@ split.
   { destruct (Z.eqb (d) (cn_d1 D)) eqn:E1b in HU1.
     - apply Z.eqb_eq in E1b. destruct HU1 as (_ & ->). rewrite <- E1b. exact HSTdoc.
     - apply Z.eqb_neq in E1b. rewrite HU1.
-      apply HDOC; [lia | lia | lia | intros x Hx; apply HinL; apply in_or_app; left; exact Hx | exact HD1]. }
+      apply HDOC; [(clear - Hd123; lia) | (clear - Hd123; lia) | (clear - Hd E1b Hd123; lia) | intros x Hx; apply HinL;
+      apply in_or_app; left; exact Hx | exact HD1]. }
   split.
   { destruct (Z.eqb (d) (cn_d2 D)) eqn:E1b in HU2.
     - apply Z.eqb_eq in E1b. destruct HU2 as (_ & ->). rewrite <- E1b. exact HSTdoc.
     - apply Z.eqb_neq in E1b. rewrite HU2.
-      apply HDOC; [lia | lia | lia | intros x Hx; apply HinL; apply in_or_app; right; apply in_or_app; left; exact Hx | exact HD2]. }
+      apply HDOC; [(clear - Hd123; lia) | (clear - Hd123; lia) | (clear - Hd E1b Hd123; lia) | intros x Hx; apply HinL;
+      apply in_or_app; right; apply in_or_app; left; exact Hx | exact HD2]. }
   split.
   { destruct (Z.eqb (d) (cn_d3 D)) eqn:E1b in HU3.
     - apply Z.eqb_eq in E1b. destruct HU3 as (_ & ->). rewrite <- E1b. exact HSTdoc.
     - apply Z.eqb_neq in E1b. rewrite HU3.
-      apply HDOC; [lia | lia | lia | intros x Hx; apply HinL; apply in_or_app; right; apply in_or_app; right; exact Hx | exact HD3]. }
+      apply HDOC; [(clear - Hd123; lia) | (clear - Hd123; lia) | (clear - Hd E1b Hd123; lia) | intros x Hx; apply HinL;
+      apply in_or_app; right; apply in_or_app; right; exact Hx | exact HD3]. }
   split; [exact (cn_perm_lam _ _ _ _ _ _ _ _ _ _ HSTL2 HPL HUp)|].
   split; [exact (cn_perm_blocks _ _ _ _ _ _ _ _ _ _ _ HSTAB2 HPB HUp)|].
   intros a kk Hak. apply (Permutation_in _ HUp) in Hak. apply in_app_or in Hak as [Hak|Hak].

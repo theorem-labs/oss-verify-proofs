@@ -1,7 +1,7 @@
 (* crtA_cuts: the cut points of the cgif-form walk of check_round_trip (image A), as Props, so that the walk can
    be proved in four independent pieces that fit together without being re-stated.
 
-   The walk runs backwards, in cgif's own style (origin/ossv/recipes proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270
+   The walk runs backwards, in cgif's own style (a working branch proofs/cgif/cgif_file_fuzzer/lib/A/ACey.v:270
    RFC_I_stmt .. :317 RFC_C1_stmt, composed in ACet.v:36-43): the piece that starts at a cut point takes the next
    cut point's Prop as a hypothesis, and every piece ends in the SAME post, the statement's dec_crt_post.
    crtA_pre carries, besides the contract's premises, the trace facts the cuts cannot name CTX for: the first
@@ -43,7 +43,7 @@ Module DFE := OSSVerify.Proofs.libreac.fuzz_decode.lib.Prog.FloatExact.
 (* The pcm sample values the convert loop reads, read at the entry state (pcm lies in a caller block, which the walk
    never writes), and the float each becomes: s24 of three little-endian bytes (`lbu`, `lbu`, `lb`, combined at
    +0x168 .. +0x188), converted (`fcvt.s.w` at +0x18c) and scaled by fa5 = F2M23 = 2^-23 (`fmul.s` at +0x190).
-   Same shape as image B's crtB_pb / crtB_s24 / crtB_cv (a working branch 8d59e829a9a,
+   Same shape as image B's crtB_pb / crtB_s24 / crtB_cv (a working branch,
    lib/B/Prog/crtB_cuts.v). *)
 Definition crtA_pb (rd : reader) (pcm i : Z) : Z := match rd (pcm + i) with Some v => v | None => 0 end.
 Definition crtA_s24 (b0 b1 b2 : Z) : Z := b0 + 256 * b1 + 65536 * b2 - (if 128 <=? b2 then 16777216 else 0).

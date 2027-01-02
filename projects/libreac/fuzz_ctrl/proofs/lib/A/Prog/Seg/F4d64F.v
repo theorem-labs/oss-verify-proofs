@@ -3,12 +3,14 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 755 of its 803 lines of code are new or changed and 963 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/F4.v 2d4003b98bbc (the blob this tree had at release c5e779efe8c) (seg_F4_d64, F4.v:3246-3611).
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/F4.v 2d4003b98bbc (the blob this tree had at release) (seg_F4_d64, F4.v:3246-3611).
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    There is NO constr_eq pin of a run against F4.v, because F4.v states NO run lemma for the entry cut 0x81dfc: its
    three runs are the evt argument of Tac_slot.sl_run inside the one Hat proof seg_F4_d64 (the short arm at
    F4.v:3318-3336, the byte-12 = 136 arm at :3395-3467, the byte-12 <> 136 arm at :3536-3575), so there is no
@@ -56,8 +58,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -68,7 +70,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require RcIdentModel.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Tac Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Tac B.Tk.UL.Bytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import F4.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require ExecF StepF.
 Import ListNotations.
@@ -80,18 +82,18 @@ Module LM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Module LFr := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module LPE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.PropExec.
 Module LMem := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Mem.
-Module ULE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
-Module ULMemF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
-Module ULFrF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.
+Module ULE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
+Module ULMemF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
+Module ULFrF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.
 
 (* F4.v:211 f4_subst_slot (a Section-local Ltac there, so not exported): the same body. *)
 Ltac f4_subst_slot H :=
   let HH := fresh in pose proof H as HH; unfold rg in HH; rewrite HH; clear HH.
 
 Section RunUL.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 (* F4.v:3139-3141: the UL engine, imported for this Section as F4.v imports it for the rest of its Section S. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Bytes.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Bytes.
 Import YK11.
 Open Scope Z_scope.
 
@@ -271,7 +273,7 @@ Qed.
 End RunUL.
 
 Section RunF.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 (* Last but YK11: StepF's step / if_false / finish (evtF goals) shadow the evt engines'. *)
 Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.ExecF OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.StepF.
 Import YK11.
@@ -478,9 +480,9 @@ Qed.
 End RunF.
 
 Section RunOf.
-Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.FPState}.
+Context {fx : OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.FPState}.
 (* The extracted statements' environment again (F4.v:3139-3141), so each corollary reads as its extracted run. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Bytes.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Bytes.
 Import YK11.
 Open Scope Z_scope.
 
@@ -647,7 +649,7 @@ Hypothesis FF : frame_facts B APIf LS SH SK ra empty.
 (* The callee contract (lib/A/Prog/reac_ctrl_parse_c.v), a Section Hypothesis. *)
 Hypothesis HPARSE : reac_ctrl_parse_contract.
 
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Bytes.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Tac OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Bytes.
 Import YK11.
 Open Scope Z_scope.
 

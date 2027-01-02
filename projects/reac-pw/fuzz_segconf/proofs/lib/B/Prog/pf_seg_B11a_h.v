@@ -24,6 +24,8 @@
    (pass 5b) the stack from len - 16 present, from the statement's astack_pres kept by astack_pres_journal. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/check_round_trip.v, with its module paths and module names changed; 583 of its 656 lines of code are new or changed and 4980 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/B/Prog/pf_seg_B11b_a.v, with its module paths and module names changed; 483 of its 554 lines of code are new or changed and 585 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3): the RBT cut of segment B11a of
    reac_segconf_parse_file's walk, b11_rbt_ok : (RS1 at every FP state) -> HA_MISS n -> B11_RBT_stmt n
    (lib/B/Prog/pf_seg_B11a_k.v, lib/B/Prog/pf_pieces.v); the B11a segment lane of the image-B G3 walk owner (a piece sub-lane), 2026-10-30.
@@ -57,10 +59,10 @@
    A_OBJ 35).
 
    ADAPTED from a working branch + U piece walks; templates lib/B/Prog/pf_seg_B3_p1.v (the B3 segment lane,
-   a lane branch f5fd160e1686: the seed with slot chunks on s1, paj_run_tok to a snprintf call, the call through
-   the journal and the state after it), lib/B/Prog/pf_seg_B11a_m.v (the B11a segment lane, a lane branch db5280e50cc6:
+   a lane branch: the seed with slot chunks on s1, paj_run_tok to a snprintf call, the call through
+   the journal and the state after it), lib/B/Prog/pf_seg_B11a_m.v (the B11a segment lane, a lane branch:
    the registers kept by a run, b11_move with the keep lemmas, the next cut rebuilt), the released fuzz_command
-   check_reply_s4.v (origin/ossv/recipes 501c0d516c69: the snprintf call and the FP-state lift). *)
+   check_reply_s4.v (the snprintf call and the FP-state lift). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -81,14 +83,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YC5d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pf_pieces_spec pfA_facts.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal
-SegSyms SegList SegAddr SegPa SegObj SegGlob.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal
+B.Prog.SegSyms B.Prog.SegList B.Prog.SegAddr B.Prog.SegPa B.Prog.SegObj B.Prog.SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPaLib PaDenot PaLibG PaLibF PaLibH PaCall
 PaCallRun PaSB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import refuse_c reac_segconf_parse_file_c SegInstB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFPf RtPFShared RtPFSx RtPFCmd RtFormat.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Rt.RtPFPf B.Rt.RtPFShared B.Rt.RtPFSx B.Rt.RtPFCmd B.Rt.RtFormat.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaArt PaFx.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import pf_pieces pf_seg_B11a_k pf_seg_B11a_g
   pf_seg_B11a_f.

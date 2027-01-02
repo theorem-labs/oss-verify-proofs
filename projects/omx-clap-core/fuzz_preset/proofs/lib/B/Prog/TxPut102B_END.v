@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/Caw102A_Kit.v, with its module paths and module names changed; 228 of its 306 lines of code are new or changed and 76 lines of the source are left out. *)
 (* fuzz_preset lib/B, the #102 re-walk of tx_put on image B' (asan-ubsan build): segment S_END (row
    TPB-END), the epilogue and the return, from the cut TP_PC_END (+400) to the text's caller-window post.
-   rule 24: proves function tx_put (kind: segment lemma of the ASan B' walk; reuse search: the internal file REWALK-102-PLAN.md
+   rule 24: proves function tx_put (kind: segment lemma of the ASan B' walk; reuse search: the internal working note, not in this delivery
    section T3, proof-index CONFIRM: no released ASan walk of tx_put).
    PROVES tp_seg_END_ok : forall P, srr_inv_laws segs P -> tp_seg_END B SK CTX0 P (TxPut102B_Base.v :428-431,
    blob c4c364d5da35). P is never unfolded: the one engine run goes through the runner twin paj_run_x_inv (YC1fPx.v)

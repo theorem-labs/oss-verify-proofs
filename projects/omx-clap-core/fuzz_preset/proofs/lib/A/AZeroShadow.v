@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: written for omx-clap-core/fuzz_preset's ASan build from the zero-shadow lemmas of proofs/cgif/cgif_file_fuzzer/lib/A/AD1k.v (rodata_zero_shadow, rodata_hull_zero, rodata_shadow_facts) and AD1o.v (bss_zero_shadow, bss_shadow_facts), generalised from cgif's ranges, written as literals, to the ranges of the generated Tfib_zero_shadow (A/AF0m.v). AD1k and AD1o keep those names as instances of the lemmas here. This file imports no walk file, so it builds on the generated tables alone. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -62,7 +63,7 @@ split.
 - intros x Hx. apply (zero_shadow_range rd SHADOW_OFF lo len Ha1 Ha2 HZ x). lia.
 - intros s Hs. unfold shadow_addr in Hs.
 replace s with (shadow_of_addr SHADOW_OFF lo + (s - shadow_of_addr SHADOW_OFF lo)) by ring.
-apply (HZ (s - shadow_of_addr SHADOW_OFF lo)). unfold shadow_of_addr. lia.
+apply (HZ (s - shadow_of_addr SHADOW_OFF lo)). unfold shadow_of_addr. clear - Ha1 Ha2 H1 H2 Dlo Dlen Dll Bll Hs; lia.
 Qed.
 Section w.
 Variable B : asyms.

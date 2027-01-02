@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -72,13 +74,13 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr Require Import AFreeRW2.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
 (* [comment removed for export] *)
 Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Step.solve_load ::= first [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yd.DA_Tac.solve_load_guarded | OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.solve_load_image].
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import ExN ExW.   (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
 Open Scope bv_scope.
@@ -334,7 +336,7 @@ Context {Clg : Ceiling}.
     (* [comment removed for export] *)
     assert (FEE : fe = fac_ + mfa) by (unfold fe, fac_, free_array_of, region_beg, sb; kung_all; lia).
     assert (RANGE : a_sb A <= fe /\ fe + len <= a_sb A + kSpaceSize + 4096 /\ fe mod 4096 = 0 /\ len mod 4096 = 0 /\ 0 < len).
-    { unfold fe, len. fold sb. clear -Gcr SBAL RGF3 RGF4 NM4 NM1 NOFIT LENF. unfold len in LENF. kung_all. unfold kFreeArrayMapSize in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    { unfold fe, len. fold sb. clear -Gcr SBAL RGF3 RGF4 NM4 NM1 NOFIT LENF. unfold len in LENF. kung_all. unfold kFreeArrayMapSize in *. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     assert (QB1 : q_bytes (a_qlimbo A) <= kLimboMax) by (unfold kLimboMax; exact QB).
     pose proof (wfr_budget_room A W EXTRA QB1) as ROOM0. unfold ABudget.kBudgetRoom in ROOM0.
     assert (BR : pa_eager A + len + hull_bytes (pa_lhull A) <= p_tlim (a_pl A)).   (* [comment removed for export] *)
@@ -367,9 +369,9 @@ Context {Clg : Ceiling}.
     set (W1 := [(dsp - 688, dsp); (pp, pp + 8); (mh, mh + 4); (sh (mh + 16), sh (mh + 16) + round_up (user_size n) 8 / 8);
                 (thr + 2840, thr + 2856); (thr + 208 + 80 * c, thr + 208 + 80 * c + 4); (Ra, Ra + 8)]) in *.
     assert (DJ1img : forall a l, 0x10000 <= a -> a + l <= 0x60a000 -> disjoint_from W1 a l).
-    { intros a l A1 A2. unfold W1. cbn [disjoint_from]. unfold Ra. clear -A1 A2 PTF PPB SBLO SHCH Gcr RLO CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    { intros a l A1 A2. unfold W1. cbn [disjoint_from]. unfold Ra. clear -A1 A2 PTF PPB SBLO SHCH Gcr RLO CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     assert (DJ1ctx : disjoint_from W1 (p_ctx (a_pl A) + 152) 8).
-    { unfold W1. cbn [disjoint_from]. unfold Ra, apart in *. fold sb in SP6. clear -PCF PCC PPB SHCH SP3 SP5 SP6 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    { unfold W1. cbn [disjoint_from]. unfold Ra, apart in *. fold sb in SP6. clear -PCF PCC PPB SHCH SP3 SP5 SP6 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     pose proof (thread_cells_munch W1 v m1 _ _ _ _ TC MUN1 eq_refl ltac:(unfold pa_tsd; clear; lia) DJ1img DJ1ctx) as TC1.
     pose proof (poison_consts_munch W1 v m1 PCo MUN1 DJ1img) as PCo1.
     assert (CGCF1 : ro_cells rsegs m1 0xa9180 [C8 (wz CF)]) by (eapply ro_cells_transport; [exact CGCF| exact MUN1| apply DJ1img; cbn; lia]).
@@ -382,9 +384,9 @@ Context {Clg : Ceiling}.
     assert (CITV1 : ro_cells rsegs m1 0xb1d80 [C4 (wz 4294967295)]) by (eapply ro_cells_transport; [exact CITV| exact MUN1| apply DJ1img; cbn; lia]).
     assert (RMU1 : ro_cells rsegs m1 (Ra + 48) [C8 (wz (rg_mapped_user (a_reg A c)))]).
     { eapply ro_cells_transport; [exact RMU| exact MUN1|]. unfold W1. cbn [disjoint_from cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ]. unfold Ra, apart in *. fold sb in SP2, SP4.
-      clear -PTF PPB SHCH SP1 SP2 Gcr RLO RHI RI0 CEIL LOW CE SPR. fold sb in RI0. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+      clear -PTF PPB SHCH SP1 SP2 Gcr RLO RHI RI0 CEIL LOW CE SPR. fold sb in RI0. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     eapply (srz_mmap_fixed_rw_contained_nf rsegs ms1 md1 (wz 222) (wz 50) TS HH1 eq_refl eq_refl).
-    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity].
+    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Common.Lib.AndN.rsplit; reflexivity].
       intros E. apply (f_equal bv_unsigned) in E. rewrite LENU, unsigned_lit in E by lia. clear -E LENF. lia.
     - exact fixed_rw_shape_plain.
     - rewrite PRU, A0E. exact GATE.
@@ -542,7 +544,7 @@ Context {Clg : Ceiling}.
       { intros a H0 H1. apply (wmono_NNR _ _ a WM1); [exact H1| exact H0]. }
       assert (MM1 : rw_cells rsegs m1 (thr + 2872) [C8 mm72; C8 mm80]).
       { eapply rw_cells_transport; [exact MMv| exact MUN1| exact WM1|]. unfold W1. cbn [disjoint_from cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ].
-        unfold Ra, apart in *. fold sb in SP4. clear -PTF PTC PPB SHCH SP1 SP4 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+        unfold Ra, apart in *. fold sb in SP4. clear -PTF PTC PPB SHCH SP1 SP4 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
       pose proof MM1 as MM2. eapply rw_cells_transport in MM2; [| exact MU12| exact WM12| apply DJthr; cbn; clear; lia].
       (* [comment removed for export] *)
       assert (FAB : fac_ = region_beg (a_sb A) c + kFreeArrayOffset) by (unfold fac_, free_array_of, region_beg, sb; kung_all; lia).
@@ -685,7 +687,7 @@ Context {Clg : Ceiling}.
       assert (MU : forall a, 0 <= a < 2^64 -> ~ rp_foot A c k reg' Wn SHP a -> m3 (wz a) = v (wz a)).
       { intros a Ha NF. unfold rp_foot in NF. rewrite RGC, reg_return_mapped_fa in NF. subst Wn SHP. cbv beta in NF.
         fold pp thr sb ri in NF. fold Ra fac_ nf mfa in NF.
-        apply (AG3 a Ha); unfold W1, Wg, W2; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros Xa; apply NF.
+        apply (AG3 a Ha); unfold W1, Wg, W2; cbn [outside]; OSSVerify.Common.Lib.AndN.rsplit; intros Xa; apply NF.
         - left. exact Xa.
         - right; left. clear -Xa Gcsr. lia.
         - right; left. clear -Xa PPB. unfold mh in *. lia.
@@ -733,7 +735,7 @@ Context {Clg : Ceiling}.
         { destruct Ha as [Ha|[Ha|[Ha|Ha]]]; [left| left| right; left| right; right]; clear -Ha Hl K0 K1 Gcr; try unfold Ra in *; lia. }
         specialize (THRD ZONE). clear ZONE.
         (first [ dand6 PPB as PB1 PB2 PB3 PB4 PB5 PB6 | destruct PPB as (PB1 & PB2 & PB3 & PB4 & PB5 & PB6) ]).
-        destruct Ha as [Ha|[Ha|[Ha|Ha]]]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit;
+        destruct Ha as [Ha|[Ha|[Ha|Ha]]]; OSSVerify.Common.Lib.AndN.rsplit;
           first [ clear -Ha Hl K0 K1 K2 PB3 PB4 PB5 PB6 Gcr; try unfold Ra in *; kung_all; lia
                 | clear -Ha Hl THRD Gcr; lia ]. }
       assert (OUT : forall a, (Ra + 32 <= a < Ra + 80 \/ Ra + 96 <= a < Ra + 128 \/ fac_ <= a < fac_ + 4 * nf \/ T <= a < uspd) -> outside Wall a).
@@ -794,7 +796,7 @@ Context {Clg : Ceiling}.
     assert (MFA8 : rg_mapped_fa (a_reg A c) mod 8 = 0) by (apply (mod0_down _ kFreeArrayMapSize 8); [exists (2^15); reflexivity| exact RGF4]).
     assert (R'E : rg_mapped_user (reg' c) = rg_mapped_user (a_reg A c) /\ rg_allocated_user (reg' c) = rg_allocated_user (a_reg A c) /\
                   rg_mapped_fa (a_reg A c) <= rg_mapped_fa (reg' c) /\ rg_mapped_fa (reg' c) <= kFreeArraySize /\ rg_mapped_fa (reg' c) mod 8 = 0).
-    { rewrite RGC, reg_return_mapped_user, reg_return_allocated, reg_return_mapped_fa. fold mfa. clear -NM1 NM3 NM4 NOFIT. unfold kFreeArraySize, kFaMap in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity; lia. }
+    { rewrite RGC, reg_return_mapped_user, reg_return_allocated, reg_return_mapped_fa. fold mfa. clear -NM1 NM3 NM4 NOFIT. unfold kFreeArraySize, kFaMap in *. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity; lia. }
     assert (VSH : bytes_at rsegs m3 (sh pp) (pshadow_free c)).
     { apply (vsh_entry A v m3 [] c k reg' AR Wn WNH SHP CVe R'E MU n WE LE).
       - intros a. subst SHP. cbv beta. unfold pp, sb. split; intros X; exact X.
@@ -922,7 +924,7 @@ Context {Clg : Ceiling}.
           pose proof (primary_in_b6T A a (proj1 AR) INSP) as XB6.
           unfold a_fs, a_b6 in *. clear -Z1 D XB6. unfold kFakeStackBytes, kFakeFramesOffset in *. lia. }
       assert (RS : rstep (pa_owned A) (pa_owned A') lo uspd v m3).
-      { unfold rstep. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+      { unfold rstep. OSSVerify.Common.Lib.AndN.and_splits.
         - intros a Ha NO NO' NW. apply MU; [exact Ha|]. intros Fa.
           destruct (foot_owned A v [] c k reg' AR Wn SHP SHPW CVe (ev_ne_live A v [] c k n _ _ _ AR W L') R'E a Fa) as [X|[X|[X|X]]].
           + apply NW. subst Wn. cbv beta in X. clear -X LOW CEIL. lia.
@@ -982,17 +984,17 @@ End AFreeRI2.
 Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.AFreeRW2 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yr.AFreeRI3.AFreeRI2.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Dieta54.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Dieta54.dlia.
+Local Ltac lia ::= OSSVerify.Common.Lib.Dieta54.dlia.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import ExN ExW.   (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
-#[local] Ltac2 Set OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
+#[local] Ltac2 Set OSSVerify.Common.Lib.DietDL3.DL.projn := Ltac2.Init.true.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -1208,7 +1210,7 @@ Context {Clg : Ceiling}.
     (* [comment removed for export] *)
     assert (FEE : fe = fac_ + mfa) by (unfold fe, fac_, free_array_of, region_beg, sb; kung_all; lia).
     assert (RANGE : a_sb A <= fe /\ fe + len <= a_sb A + kSpaceSize + 4096 /\ fe mod 4096 = 0 /\ len mod 4096 = 0 /\ 0 < len).
-    { unfold fe, len. fold sb. clear -Gcr SBAL RGF3 RGF4 NM4 NM1 NOFIT LENF. unfold len in LENF. kung_all. unfold kFreeArrayMapSize in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    { unfold fe, len. fold sb. clear -Gcr SBAL RGF3 RGF4 NM4 NM1 NOFIT LENF. unfold len in LENF. kung_all. unfold kFreeArrayMapSize in *. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     assert (QB1 : q_bytes (a_qlimbo A) <= kLimboMax) by (unfold kLimboMax; exact QB).
     pose proof (wfr_budget_room A W EXTRA QB1) as ROOM0. unfold ABudget.kBudgetRoom in ROOM0.
     assert (BR : pa_eager A + len + hull_bytes (pa_lhull A) <= p_tlim (a_pl A)).   (* [comment removed for export] *)
@@ -1229,9 +1231,9 @@ Context {Clg : Ceiling}.
     pose proof (aobj_facts _ _ PT) as PTF. pose proof (aobj_facts _ _ PC) as PCF.
     set (W1 := [(dsp - 688, dsp); (thr + 208 + 80 * c, thr + 208 + 80 * c + 4); (Ra, Ra + 8)]) in *.
     assert (DJ1img : forall a l, 0x10000 <= a -> a + l <= 0x60a000 -> disjoint_from W1 a l).
-    { intros a l A1 A2. unfold W1. cbn [disjoint_from]. unfold Ra. clear -A1 A2 PTF Gcr RLO CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    { intros a l A1 A2. unfold W1. cbn [disjoint_from]. unfold Ra. clear -A1 A2 PTF Gcr RLO CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     assert (DJ1ctx : disjoint_from W1 (p_ctx (a_pl A) + 152) 8).
-    { unfold W1. cbn [disjoint_from]. unfold Ra, apart in *. clear -PCF PCC SP3 SP5 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+    { unfold W1. cbn [disjoint_from]. unfold Ra, apart in *. clear -PCF PCC SP3 SP5 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     pose proof (thread_cells_munch W1 v m1 _ _ _ _ TC MUN1 eq_refl ltac:(unfold pa_tsd; clear; lia) DJ1img DJ1ctx) as TC1.
     pose proof (poison_consts_munch W1 v m1 PCo MUN1 DJ1img) as PCo1.
     assert (CGCF1 : ro_cells rsegs m1 0xa9180 [C8 (wz CF)]) by (eapply ro_cells_transport; [exact CGCF| exact MUN1| apply DJ1img; cbn; lia]).
@@ -1244,9 +1246,9 @@ Context {Clg : Ceiling}.
     assert (CITV1 : ro_cells rsegs m1 0xb1d80 [C4 (wz 4294967295)]) by (eapply ro_cells_transport; [exact CITV| exact MUN1| apply DJ1img; cbn; lia]).
     assert (RMU1 : ro_cells rsegs m1 (Ra + 48) [C8 (wz (rg_mapped_user (a_reg A c)))]).
     { eapply ro_cells_transport; [exact RMU| exact MUN1|]. unfold W1. cbn [disjoint_from cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ]. unfold Ra, apart in *. fold sb in SP2, SP4.
-      clear -PTF SP1 Gcr RLO RHI CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+      clear -PTF SP1 Gcr RLO RHI CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
     eapply (srz_mmap_fixed_rw_contained_nf rsegs ms1 md1 (wz 222) (wz 50) TS HH1 eq_refl eq_refl).
-    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity].
+    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Common.Lib.AndN.rsplit; reflexivity].
       intros E. apply (f_equal bv_unsigned) in E. rewrite LENU, unsigned_lit in E by lia. clear -E LENF. lia.
     - exact fixed_rw_shape_plain.
     - rewrite PRU, A0E. exact GATE.
@@ -1384,7 +1386,7 @@ Context {Clg : Ceiling}.
       { intros a H0 H1. apply (wmono_NNR _ _ a WM1); [exact H1| exact H0]. }
       assert (MM1 : rw_cells rsegs m1 (thr + 2872) [C8 mm72; C8 mm80]).
       { eapply rw_cells_transport; [exact MMv| exact MUN1| exact WM1|]. unfold W1. cbn [disjoint_from cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ].
-        unfold Ra, apart in *. clear -PTF PTC SP1 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+        unfold Ra, apart in *. clear -PTF PTC SP1 Gcr CEIL LOW CE SPR. kung_all. OSSVerify.Common.Lib.AndN.rsplit; lia. }
       pose proof MM1 as MM2. eapply rw_cells_transport in MM2; [| exact MU12| exact WM12| apply DJthr; cbn; clear; lia].
       (* [comment removed for export] *)
       assert (FAB : fac_ = region_beg (a_sb A) c + kFreeArrayOffset) by (unfold fac_, free_array_of, region_beg, sb; kung_all; lia).
@@ -1517,7 +1519,7 @@ Context {Clg : Ceiling}.
       assert (MU : forall a, 0 <= a < 2^64 -> ~ rp_foot A c k reg' Wn SHP a -> m3 (wz a) = v (wz a)).
       { intros a Ha NF. unfold rp_foot in NF. rewrite RGC, reg_return_mapped_fa in NF. subst Wn SHP. cbv beta in NF.
         fold thr sb ri in NF. fold Ra fac_ nf mfa in NF.
-        apply (AG3 a Ha); unfold W1, Wg, W2; cbn [outside]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; intros Xa; apply NF.
+        apply (AG3 a Ha); unfold W1, Wg, W2; cbn [outside]; OSSVerify.Common.Lib.AndN.rsplit; intros Xa; apply NF.
         - left. exact Xa.
         - do 3 right; left. clear -Xa. lia.
         - do 5 right; left. exact Xa.
@@ -1562,7 +1564,7 @@ Context {Clg : Ceiling}.
         assert (ZONE : (ri <= a /\ a + l <= ri + 4096) \/ (sb <= a /\ a + l <= sb + kSpaceSize) \/ alloc_ceiling <= a).
         { destruct Ha as [Ha|[Ha|[Ha|Ha]]]; [left| left| right; left| right; right]; clear -Ha Hl KS0 K1 Gcr; try unfold Ra in *; lia. }
         specialize (THRD ZONE). clear ZONE.
-        destruct Ha as [Ha|[Ha|[Ha|Ha]]]; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit;
+        destruct Ha as [Ha|[Ha|[Ha|Ha]]]; OSSVerify.Common.Lib.AndN.rsplit;
           first [ clear -Ha Hl KS0 K1 K2 Gcr; try unfold Ra in *; kung_all; lia
                 | clear -Ha Hl THRD Gcr; lia ]. }
       assert (OUT : forall a, (Ra + 32 <= a < Ra + 80 \/ Ra + 96 <= a < Ra + 128 \/ fac_ <= a < fac_ + 4 * nf \/ T <= a < uspd) -> outside Wall a).
@@ -1625,7 +1627,7 @@ Context {Clg : Ceiling}.
     assert (MFA8 : rg_mapped_fa (a_reg A c) mod 8 = 0) by (apply (mod0_down _ kFreeArrayMapSize 8); [exists (2^15); reflexivity| exact RGF4]).
     assert (R'E : rg_mapped_user (reg' c) = rg_mapped_user (a_reg A c) /\ rg_allocated_user (reg' c) = rg_allocated_user (a_reg A c) /\
                   rg_mapped_fa (a_reg A c) <= rg_mapped_fa (reg' c) /\ rg_mapped_fa (reg' c) <= kFreeArraySize /\ rg_mapped_fa (reg' c) mod 8 = 0).
-    { rewrite RGC, reg_return_mapped_user, reg_return_allocated, reg_return_mapped_fa. fold mfa. clear -NM1 NM3 NM4 NOFIT. unfold kFreeArraySize, kFaMap in *. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity; lia. }
+    { rewrite RGC, reg_return_mapped_user, reg_return_allocated, reg_return_mapped_fa. fold mfa. clear -NM1 NM3 NM4 NOFIT. unfold kFreeArraySize, kFaMap in *. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity; lia. }
     (first [ pose proof ((chunk_shadow A v [] AR c k Gcr Gk)) as dR_37; dand4 dR_37 as CS1 CS2 CS3 CS4 | pose proof (chunk_shadow A v [] AR c k Gcr Gk) as (CS1 & CS2 & CS3 & CS4) ]). fold sb in CS1, CS2, CS3, CS4.
     change (chunk_addr sb c k) with b in CS1, CS2, CS3, CS4.
     assert (AGSH : forall z, sh b <= z < sh b + class_size c / 8 -> m3 (wz z) = v (wz z)).
@@ -1752,7 +1754,7 @@ Context {Clg : Ceiling}.
           pose proof (primary_in_b6T A a (proj1 AR) INSP) as XB6.
           unfold a_fs, a_b6 in *. clear -Z1 D XB6. unfold kFakeStackBytes, kFakeFramesOffset in *. lia. }
       assert (RS : rstep (pa_owned A) (pa_owned A') lo uspd v m3).
-      { unfold rstep. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+      { unfold rstep. OSSVerify.Common.Lib.AndN.and_splits.
         - intros a Ha NO NO' NW. apply MU; [exact Ha|]. intros Fa.
           destruct (foot_owned A v [] c k reg' AR Wn SHP SHPW CVe NE_live R'E a Fa) as [X|[X|[X|X]]].
           + apply NW. subst Wn. cbv beta in X. clear -X LOW CEIL. lia.

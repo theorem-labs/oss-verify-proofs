@@ -2,27 +2,20 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1f.v, with its module paths changed. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN1f.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN1f.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v
-YO0q YO0u YO15 YO10 YO12 YO0y YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02
-YN2b YN31 YN2e YN0g YN0d YN0c YN25 YN0b YN07 YN0a
-YN26 YN08 YN0k YN2u YN2t YN2o YN0p YN0q
-YN2j YN2h YN2n YN2m YN2d
-YN2k YN0j YN0h YN0i YN1k YN2w YN1d
-YN1y YN1g YN1e YN2y YN1h YN1i YN1j YN2x.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO0y YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02 YN2b YN31 YN2e. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN0g YN0d YN0c. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN25. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN0b YN07 YN0a. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN26. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN08 YN0k. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN2u YN2t YN2o. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN0p YN0q. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN2j YN2h YN2n YN2m YN2d YN2k. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN0j YN0h YN0i YN1k. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN2w. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN1d YN1y YN1g YN1e. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN2y. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN1h YN1i YN1j. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YN2x.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.

@@ -2,16 +2,25 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL03.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 6 other modules in place of removed files with the same code; Reusable.YK0s and 12 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import
-YK11 YK0o YK0s YK15 YM06 YM02 YP0m YP0e YP09 YP0l YP0k YP06 YP03 YP08 YN3v.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YO0i YO0f YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YN03 YL07 YL01 YL0d YL0g YL05 YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YM02 YP0m YP0e YP09 YP0l
+  YP0k.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YP06 YP03.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YP08.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YN3v.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YO0i YO0f YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YN03.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YL07 YL01 YL0d.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YL0g.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YL05 YI06.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YI16.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Reusable Require Import YI14.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Open Scope Z_scope.

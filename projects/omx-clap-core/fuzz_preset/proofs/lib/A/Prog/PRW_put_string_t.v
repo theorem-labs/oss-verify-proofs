@@ -9,14 +9,14 @@
 (* Modified by Theorem Labs, 2026-10: cgif's frame-area call rule aj_stack_malloc_at (proofs/cgif/cgif_file_fuzzer/lib/
    YCbq.v:1749-1809, this tree's copy lib/Reusable/YCbq.v:1749) restated over YCbqG.v's journal ajournal_x (allocator
    invariant a parameter ARx, ghost head set Hp after S / Hpc after Sc, program statics PST), for the frame-area
-   contract astack_malloc_realizes_x of the frozen lib/Reusable/FCiface.v (frameclass d9a884240c6e, sha256
+   contract astack_malloc_realizes_x of the frozen lib/Reusable/FCiface.v (frameclass, sha256
    673aac5ee2f6ed86). Generic: no image
    class, no address, no allocator instance.
    Differences from the donor, each minimal:
    (a) cgif read the model's progress and post from model_laws (stack_malloc_progressP, ml_stack_malloc through
        am_wf); here they are ONE hypothesis in ARx form, SMX, which an instance discharges from its own model laws
        (the cf instance: YG05cf.v stack_malloc_progress_cf and stack_malloc_ok_cf with Wf_cf from ARcf);
-   (b) the call's own journal is call_effect_journal_x (YGcallx.v:251) at PST = [], lifted by ajournal_x_nil_pst, and
+   (b) the call's own journal is call_effect_journal_x (YGcallx.v:252) at PST = [], lifted by ajournal_x_nil_pst, and
        composed by ajournal_x_sub (YCbqG.v, footprint FP1 = []); Hp is threaded unchanged (FCiface: a frame-area call
        neither poisons nor unpoisons a head);
    (c) the frame's presence (FCiface's post) is also returned, which a caller writing its new frame needs;
@@ -27,13 +27,17 @@
    (ASFX = YG0dcf.v astack_free_law_cf; FFLX = the two conjuncts of cgif's frame_flag_lawP the rule reads, over ARx;
    SFX = YG05cf.v stack_free_ok_cf).
    THIRD RULE, aj_set_shadow_at_x: cgif's frame-area set_shadow call rule (cgif_rgb_fuzzer lib/YC05.v:206) over
-   ajournal_x for FCiface's aset_shadow_realizes_x, taken from WalkH6's set-shadow-v2.patch (cold/h-hpreset-7-walk-H6
-   321efcb143d) unchanged but for its comment.
+   ajournal_x for FCiface's aset_shadow_realizes_x, taken from WalkH6's set-shadow-v2.patch
+    unchanged but for its comment.
    Rule 24: no ajournal_x port of aj_stack_malloc_at or aj_flag_store existed on any branch read (WalkS8a confirmed,
-   2026-10-28 ~23:40Z; h-hpreset-7 stopped c-omx-alloc's lane for both); cgif's released YCbq.v is the source ported.
+   2026-10-28 ~23:40Z; a Theorem Labs lane stopped a Theorem Labs lane for both); cgif's released YCbq.v is the source ported.
    Numerals: 0, 10 (cgif's class range), 16 (stack alignment), 64 (the smallest frame), 4096 (= ESTACK, YG0d.v),
    2 ^ 40, 2 ^ 64: LENGTH / DERIVED. No ADDRESS. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSx.v, with its module names changed; 817 of its 892 lines of code are new or changed and 286 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; two commands that only wrote text are taken out. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset image A, slice S7b (WalkS7b.S7bPutString.PsTail): put_string's walk, the TAIL (A 0x8860c .. 0x886cc):
    from the tail join ps_tail (AF + 672) the closing put of the pending run (A 0x88618), the closing-quote put
    (A 0x8862c), the fake frame's release (magic, f5 shadow, flag byte cleared: A 0x88630 .. 0x88668), the epilogue and
@@ -46,7 +50,7 @@
    Added Section hypotheses: ASFX / FFLX / SFX (YGcallSx.v's, verbatim; owner a Theorem Labs lane). The flag-cell presence at
    the release (formerly the stand-in FPRX) is AR_laws_x field 23 alx_flag (YCbqG.v 219748197d6b at the cut, ARx_flag_law's first
    conjunct), cited in pst_tail_end.
-   Over the base of the kit's cut 7cdbb61b5fa0 (re-fitted on the batch kit's tip 44123abafeb7; PRH_FnWriter.v d89d3c67b78c): the ledger's
+   Over the base of the kit's cut (re-fitted on the batch kit's tip; PRH_FnWriter.v d89d3c67b78c): the ledger's
    most / own, fpre's frm_zero, and the FLOAT post: ps_Qfin is fpostWFR at wle' SEGS RZ_cf relative to the entry float
    state x_fx; the walk returns at the CURRENT float state, whose rounding mode is 0 and whose fs0-fs11 are the entry's
    (ps_commonR's ps_float). One image-fact hypothesis HPAB (pa_lo / pa_hi are image A's; WalkS7bR's ruling).
@@ -93,6 +97,8 @@ Open Scope Z_scope.
 (* image A's generated numbers (PRH_Img.v) are the PrhImg the texts read *)
 #[local] Existing Instance prh_img_A.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the release stretch's seated state (A 0x88630 = AF + 708): closed, so the engine runs on it at top level.
    Atoms 32 / 33 / 34: the fake frame F, its flag cell FL, F's shadow SHF; atoms 35 .. 47: the entry's s11 .. s2, s1,
    s0, ra (PRW_put_string_base.v's ps_saved_list order), the values the epilogue restores. s5 and s8 hold F, s6 holds
@@ -143,7 +149,7 @@ Hypothesis Hobj : forall i, 0 <= i < 8 ->
   in_img SEGS (VAL (A_OBJ 0) + i) /\ in_img SEGS (VAL (A_OBJ 12) + i) /\ in_img SEGS (VAL (A_OBJ 1) + i).
 Hypothesis HOBJ : ps_objs_disj.
 Hypothesis HUARC : ps_uar_ok B.
-(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner c-omx-alloc) *)
+(* the engine's / instance's side conditions of the frame-area step (YGcallSx.v Section x, owner a Theorem Labs lane) *)
 Hypothesis segs_low : forall a, in_img SEGS a -> 0 <= a < kLowMemEnd.
 Hypothesis errno_low : api_env SEGS B.
 Hypothesis OWNLOW : ARx_owned_low_law SEGS B ARx.
@@ -171,7 +177,7 @@ Hypothesis HPAB : pa_lo = IMG_LO /\ pa_hi = IMG_TOP.
 Hypothesis PST_ok : forall a, Exists (in_zr a) (@prh_pst prh_img_A) ->
   in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B) /\ ~ (as_errno B <= a < as_errno B + 4).
 Hypothesis HPSTRO : forall a, in_roP SEGS pa_relro_lo pa_relro_hi a -> ~ Exists (in_zr a) (@prh_pst prh_img_A).
-(* the generic memory invariant (h-hpreset-7's 12:18Z ruling) and its laws; the walk crosses calls *)
+(* the generic memory invariant (a Theorem Labs lane's 12:18Z ruling) and its laws; the walk crosses calls *)
 Variable Pm : (word -> option byte) -> Prop.
 Hypothesis PLAW : srr_inv_laws SEGS Pm.
 Hypothesis PCALL : srr_inv_call SEGS Pm.
@@ -219,7 +225,7 @@ Local Notation blk_src_disj := (blk_src_disj B ARx LAWS).
 Local Notation hblock_shadow := (hblock_shadow B ARx LAWS).
 
 (* ---- this file's own Section hypotheses (beyond the header copied from PRW_put_string_a.v) ---- *)
-(* YGcallSx.v's three laws of the inline release (aj_flag_store_x's Section x, owner c-omx-alloc; cf discharges:
+(* YGcallSx.v's three laws of the inline release (aj_flag_store_x's Section x, owner a Theorem Labs lane; cf discharges:
    YGcallScf.v astack_free_x_xs / frame_flag_x_xs / stack_free_x_any), verbatim at this section's segs, B and ARx *)
 Hypothesis ASFX : forall ly S Hp (W : world SEGS) mem md mem' md' cid pos,
   ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
@@ -338,7 +344,7 @@ apply (Hk ws (unrestrict (w_H W) (ms_mem ms) msr') (m_vm_materialized model') Hl
   + etransitivity; [exact E2 | symmetry; exact E1].
   + pose proof (ajxR_qt HJ) as HQT.
     apply (qtight_ext Sc); [reflexivity | reflexivity | reflexivity | exact HQT].
-  + (* the cut's ajournal_x_after_write (YCbqG.v 219748197d6b :734): the wild depot is kept *)
+  + (* the cut's ajournal_x_after_write (YCbqG.v 219748197d6b :735): the wild depot is kept *)
     reflexivity.
 - exact HPm'.
 - cbn [unrestrict ms_mem]. apply frame_of_unrestrict. exact Hfr.
@@ -1023,7 +1029,5 @@ End h.
 End f.
 End d.
 
-Print Assumptions ps_tail_run.
 Set Printing All.
-Print ps_tail_run.
 Unset Printing All.

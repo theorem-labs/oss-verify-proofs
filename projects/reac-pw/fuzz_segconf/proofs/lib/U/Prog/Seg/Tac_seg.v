@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* The evt body of a segment of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan) and its lift to the slot:
    - seg_W g Wb: a body's write set, the stack window below the saved registers [S - 65536, S - 104), longl's written
      bytes [LONGL, LONGL + LONGL_W) and the blocks Wb of hb (each as [a, a + n));
@@ -5,7 +8,7 @@
      block list, the cut predicate Pre) at an FP state with frm = 0 (the cut's: CUTST carries it) the run on the
      normalized memory reaches pc' at some FP state with frm = 0,
      writes only seg_W g Wb, keeps writability, keeps sp, gp, tp, and every state related to its end state satisfies
-     Pst (libreac/fuzz_ctrl's sl_seg_fp premise, origin/ossv/recipes 25e3d17bdb50 Prog/Seg/Tac_slot.v, with the
+     Pst (libreac/fuzz_ctrl's sl_seg_fp premise, Prog/Seg/Tac_slot.v, with the
      written blocks and longl in the write set);
    - b1_seg_hb: such a run closes the cut at pc' with the same hb (FR across it by Tac_b1.b1_fr_hb), so H(cut at pc')
      gives H of the start state. This is reac-pw/fuzz_role's Tac_slot.sl_seg_fp with b1_fr_hb in place of sl_fr_run;
@@ -17,11 +20,9 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Contract Img0 FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Regs6ss RegisterBridge.

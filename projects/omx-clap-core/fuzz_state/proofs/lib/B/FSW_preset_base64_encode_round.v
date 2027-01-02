@@ -37,11 +37,11 @@
      slow path or __asan_report_* edge is taken.
 
    rule 24: proves function preset_base64_encode (part round; reuse search: proof-index preset_base64_encode,
-   ported from a working branch 402eb5565fc + donor a working branch b96980d72d1)
-   Ported from: lib/A/FSW_preset_base64_encode.v (a working branch 402eb5565fc, encR_round_step lines 1571-2009
+   ported from a working branch + donor a working branch)
+   Ported from: lib/A/FSW_preset_base64_encode.v (a working branch, encR_round_step lines 1571-2009
    with the branch and the two hand-offs as a Theorem Labs lane's worktree text of 09:52Z, lines 1571-2229 there, and encR_kept_reg
    1571-1580 there); image-B step order and UBSan / ASan deciders from the old-B donor a working branch
-   b96980d72d1 lib/B/Prog/preset_base64_encode_blocks.v:374-379 (BL, the loop's register file), 401-456 (enc_B_r1 /
+   lib/B/Prog/preset_base64_encode_blocks.v:374-379 (BL, the loop's register file), 401-456 (enc_B_r1 /
    enc_B_r2: 0x84784 -> 0x84814), 470-633 (enc_B_o0 .. enc_B_o3: 0x84814 -> 0x84910), 658-784 (enc_iter / enc_loop:
    the branch `bltu a5,s0` at 0x84910 and the exit 0x84914). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
@@ -171,6 +171,10 @@ Local Notation encR_round_env := (ltac:(encI (@FSW_preset_base64_encode_loop.enc
 Local Notation encR_seat_ok := (ltac:(encI (@FSW_preset_base64_encode_loop.encR_seat_ok))) (only parsing).
 Local Notation encR_sh0 := (ltac:(encI (@FSW_preset_base64_encode_loop.encR_sh0))) (only parsing).
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* fail: goals that it never proves here; clear: without hypotheses *)
+  | |- S _ <> S _ => clear; YM05.lf_lia_div | |- Zpos _ <= 0 => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* a callee-saved register the round never touched (A's encR_kept_reg) *)
 Lemma encR_kept_reg : forall (E : env) ss msx (regsX : bvmap 5 word) (rr : bv 5),
   st_ok tfibsegs E ss (restrict (w_H Wc) msx) ->
@@ -185,20 +189,20 @@ Qed.
 (* the round's shent list at a state whose env reads the round's registers (A11 / A12 / A31 / A18 in context) *)
 Local Ltac enc_shbase memx HAx rr HrA HrB HARUx A11x A12x A31x A18x :=
   apply (encR_sh0 memx _ _ rr HAx HrA HrB HARUx); apply encR_U_of_bv;
-  first [ solve [repeat (rewrite ew_ewset_other by lia); rewrite A18x; apply unsigned_lit_small;
+  first [ solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18x; apply unsigned_lit_small;
                  unfold SHADOW_OFF; lia]
-        | solve [repeat (rewrite ew_ewset_other by lia); rewrite A12x; apply unsigned_lit_small; lia]
-        | solve [repeat (rewrite ew_ewset_other by lia); rewrite A31x; apply unsigned_lit_small;
+        | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12x; apply unsigned_lit_small; lia]
+        | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A31x; apply unsigned_lit_small;
                  unfold enc_size in *; lia]
-        | solve [repeat (rewrite ew_ewset_other by lia); rewrite A11x; apply unsigned_lit_small;
+        | solve [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A11x; apply unsigned_lit_small;
                  unfold enc_size in *; lia]
         | solve [unfold SHADOW_OFF; lia] | solve [unfold enc_size in *; lia] | solve [lia] ].
 (* a table seat's shent at a state whose env reads the shadow base s2 (A18x) and holds the seat on atom n *)
 Local Ltac enc_shseat memx HAx n idx A18x :=
   apply (encR_shent_seat memx _ n idx HAx);
-  first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite A18x;
+  first [ solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18x;
                    apply unsigned_lit_small; unfold SHADOW_OFF; lia | unfold SHADOW_OFF; lia]]
-        | solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same;
+        | solve [apply encR_U_of_bv; [repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same;
                    apply unsigned_lit_small; unfold G_B64; lia | unfold G_B64; lia]]
         | solve [lia] ].
 (* the write-window obligation of a round run: read-only regions, then the output quad on atom 31 inside the
@@ -286,14 +290,15 @@ assert (RA1 : getr (ms_regs ms0) 12 = w64 (G_B64 + b0 / 4)).
 { rewrite (st_ok_restrict_reg tfibsegs (w_H Wc) _ _ ms0 12%bv HS).
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply FSW_preset_base64_encode_W.enc_denot_of_U. apply (FSW_preset_base64_encode_W.enc_U_addG _ 14 _ (b0 / 4)).
-  - repeat (rewrite ew_ewset_other by lia). exact A14.
-  - apply (FSW_preset_base64_encode_W.enc_U_t0 _ 36 b0); [repeat (rewrite ew_ewset_other by lia); exact A36 | lia].
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A14.
+  - apply (FSW_preset_base64_encode_W.enc_U_t0 _ 36 b0); [repeat (rewrite ew_ewset_other by (clear; lia)); exact A36 |
+  lia].
   - lia. }
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E12u0 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia);
   assert (E31u0 : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 pose proof (encR_seat_ok ms0 _ _ 12%bv 100%nat (b0 / 4) r _ [] HA0 HARU Hr Hr3 ltac:(lia) HS
   ltac:(vm_compute; reflexivity) ltac:(vm_compute; discriminate) ltac:(lia) RA1 E12u0 E31u0
@@ -307,7 +312,7 @@ end.
 clear HS SHOK. rename HS1 into HS. rename SHOK1 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E31B : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 (* segment B: 0x84800 -> 0x84850, the seat's byte and the first output byte (checks 0x84810, 0x84824; UBSan
    0x84840 0x84848), the second index (a2 = g_b64 + idx1) *)
@@ -325,16 +330,16 @@ assert (RA2 : getr (ms_regs ms1) 12 = w64 (G_B64 + ((b0 mod 4) * 16 + b1 / 16)))
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply FSW_preset_base64_encode_W.enc_denot_of_U.
   apply (FSW_preset_base64_encode_W.enc_U_addG _ 14 _ ((b0 mod 4) * 16 + b1 / 16)).
-  - repeat (rewrite ew_ewset_other by lia). exact A14.
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A14.
   - apply (FSW_preset_base64_encode_W.enc_U_t1 _ 36 37 b0 b1);
-      [repeat (rewrite ew_ewset_other by lia); exact A36
-      | repeat (rewrite ew_ewset_other by lia); exact A37 | lia | lia].
+      [repeat (rewrite ew_ewset_other by (clear; lia)); exact A36
+      | repeat (rewrite ew_ewset_other by (clear; lia)); exact A37 | lia | lia].
   - lia. }
 lazymatch type of HSd1 with st_ok _ ?EE _ _ =>
   assert (E12u1 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia);
   assert (E31u1 : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 pose proof (encR_seat_ok ms1 _ _ 12%bv 200%nat ((b0 mod 4) * 16 + b1 / 16) r _
   [YP09.mkChunk 0 (CVal 1 (SOff 101 0))] HA1 HARU Hr Hr3 ltac:(lia) HSd1
@@ -352,7 +357,7 @@ end.
 clear HS SHOK HSd1. rename HS2 into HS. rename SHOK2 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E31C : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 (* segment C: 0x84850 -> 0x84898, the second output byte (checks 0x8485c, 0x84874; UBSan 0x84888 0x84890) *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x84898.
@@ -368,16 +373,16 @@ assert (RA3 : getr (ms_regs ms2) 12 = w64 (G_B64 + ((b1 mod 16) * 4 + b2 / 64)))
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply FSW_preset_base64_encode_W.enc_denot_of_U.
   apply (FSW_preset_base64_encode_W.enc_U_addG _ 14 _ ((b1 mod 16) * 4 + b2 / 64)).
-  - repeat (rewrite ew_ewset_other by lia). exact A14.
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A14.
   - apply (FSW_preset_base64_encode_W.enc_U_t2 _ 37 38 b1 b2);
-      [repeat (rewrite ew_ewset_other by lia); exact A37
-      | repeat (rewrite ew_ewset_other by lia); exact A38 | lia | lia].
+      [repeat (rewrite ew_ewset_other by (clear; lia)); exact A37
+      | repeat (rewrite ew_ewset_other by (clear; lia)); exact A38 | lia | lia].
   - lia. }
 lazymatch type of HSd2 with st_ok _ ?EE _ _ =>
   assert (E12u2 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia);
   assert (E31u2 : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 pose proof (encR_seat_ok ms2 _ _ 12%bv 300%nat ((b1 mod 16) * 4 + b2 / 64) r _
   [YP09.mkChunk 1 (CVal 1 (SOff 201 0)); YP09.mkChunk 0 (CVal 1 (SOff 101 0))]
@@ -399,7 +404,7 @@ end.
 clear HS SHOK HSd2. rename HS3 into HS. rename SHOK3 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E31D : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 (* segment D: 0x84898 -> 0x848d8, the third output byte (checks 0x848a4, 0x848bc; UBSan 0x848c8 0x848d0) *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x848d8.
@@ -415,14 +420,15 @@ assert (RA4 : getr (ms_regs ms3) 12 = w64 (G_B64 + b2 mod 64)).
   lazymatch goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end.
   apply FSW_preset_base64_encode_W.enc_denot_of_U.
   apply (FSW_preset_base64_encode_W.enc_U_addG _ 14 _ (b2 mod 64)).
-  - repeat (rewrite ew_ewset_other by lia). exact A14.
-  - apply (FSW_preset_base64_encode_W.enc_U_t3 _ 38 b2); [repeat (rewrite ew_ewset_other by lia); exact A38 | lia].
+  - repeat (rewrite ew_ewset_other by (clear; lia)). exact A14.
+  - apply (FSW_preset_base64_encode_W.enc_U_t3 _ 38 b2); [repeat (rewrite ew_ewset_other by (clear; lia)); exact A38 |
+  lia].
   - lia. }
 lazymatch type of HSd3 with st_ok _ ?EE _ _ =>
   assert (E12u3 : bv_unsigned (ew EE 12) = data + 3 * r + 2)
-    by (repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia);
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia);
   assert (E31u3 : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 pose proof (encR_seat_ok ms3 _ _ 12%bv 400%nat (b2 mod 64) r _
   [YP09.mkChunk 2 (CVal 1 (SOff 301 0)); YP09.mkChunk 1 (CVal 1 (SOff 201 0));
@@ -447,7 +453,7 @@ end.
 clear HS SHOK HSd3. rename HS4 into HS. rename SHOK4 into SHOK.
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E31E : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 (* segment E: 0x848d8 -> 0x84910, the fourth output byte (checks 0x848e4, 0x848fc) and the three counters *)
 fsw_aj_run_to_tokU fsw_wr_tbl_ok HS HJ HARU SHOK fs_Bspan 0x84910.
@@ -474,7 +480,7 @@ assert (KEEPR : forall a, 0 <= a < 2 ^ 64 -> ~ (q + 4 * r <= a < q + 4 * r + 4) 
 (* the four output bytes of the round, read off the output region's chunks *)
 lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (E31F : bv_unsigned (ew EE 31) = q + 4 * r)
-    by (repeat (rewrite ew_ewset_other by lia); exact E31u)
+    by (repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u)
 end.
 pose proof (fsw_region_nth _ _ (restrict (w_H Wc) ms4) 2
   (YP09.mkRegion (Some 31%nat) 0 4 0 4
@@ -496,22 +502,22 @@ end.
 assert (VO0 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 0) 1
   (WriterSpec.b64c (b0 / 4)))
   by (apply (VQ 0 101%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
       | pose proof (b64c_range (b0 / 4) ltac:(lia)); lia]).
 assert (VO1 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 1) 1
   (WriterSpec.b64c ((b0 mod 4) * 16 + b1 / 16)))
   by (apply (VQ 1 201%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
       | pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) ltac:(lia)); lia]).
 assert (VO2 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 2) 1
   (WriterSpec.b64c ((b1 mod 16) * 4 + b2 / 64)))
   by (apply (VQ 2 301%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
       | pose proof (b64c_range ((b1 mod 16) * 4 + b2 / 64) ltac:(lia)); lia]).
 assert (VO3 : val_mem tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) (q + 4 * r + 3) 1
   (WriterSpec.b64c (b2 mod 64)))
   by (apply (VQ 3 401%nat); [cbn; tauto
-      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by lia); rewrite ew_ewset_same; reflexivity
+      | rewrite fsw_SOff0; repeat (rewrite ew_ewset_other by (clear; lia)); rewrite ew_ewset_same; reflexivity
       | pose proof (b64c_range (b2 mod 64) ltac:(lia)); lia]).
 (* the base64 text written so far gains this round's four letters *)
 destruct (encR_prefix_step r b0 b1 b2 Hr Hr3 N0 N1 N2) as (HMODEL & HLEN4).
@@ -519,11 +525,17 @@ assert (HPRE' : garr8 tfibsegs (mrestrict (w_H Wc) (ms_mem ms4)) q
   (WriterSpec.b64_enc (firstn (Z.to_nat (3 * (r + 1))) bs))).
 { rewrite HMODEL.
   apply (encR_garr8_app4 _ _ _ _ _ _ q (4 * r));
-    first [ solve [apply (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
+    first [ solve [lazymatch goal with |- garr8 _ _ _ _ => idtac end; apply
+    (encR_garr8_keep (mrestrict (w_H Wc) (ms_mem ms)) _ q _
                      (fun x => q + 4 * r <= x < q + 4 * r + 4) KEEPR ltac:(lia)
                      ltac:(rewrite HLEN4; unfold enc_size in *; lia)
                      ltac:(intros i Hi; rewrite HLEN4 in Hi; lia) HPRE)]
-          | solve [exact HLEN4] | solve [lia] | solve [unfold enc_size in *; lia]
+          | solve [exact HLEN4]
+          | lazymatch goal with |- val_mem _ _ _ _ _ => first [exact VO0 | exact VO1 | exact VO2 | exact VO3]
+              | |- _ <= WriterSpec.b64c ?v < _ =>
+                  let Hb := fresh in pose proof (b64c_range v ltac:(first [assumption | clear - X0 X1 X2; lia])) as Hb;
+                  clear - Hb; lia end
+          | solve [lia] | solve [unfold enc_size in *; lia]
           | solve [exact VO0] | solve [exact VO1] | solve [exact VO2] | solve [exact VO3]
           | solve [pose proof (b64c_range (b0 / 4) ltac:(lia)); lia]
           | solve [pose proof (b64c_range ((b0 mod 4) * 16 + b1 / 16) ltac:(lia)); lia]
@@ -544,9 +556,9 @@ lazymatch type of HS with st_ok _ ?EE _ _ =>
   assert (U15F : U EE (SOff 15 3) = 3 * r + 5)
     by (replace (3 * r + 5) with (3 * r + 2 + 3) by lia;
         apply (U_atom_off _ 15 (3 * r + 2) 3);
-        [repeat (rewrite ew_ewset_other by lia); exact A15 | lia | lia]);
+        [repeat (rewrite ew_ewset_other by (clear; lia)); exact A15 | lia | lia]);
   assert (U8F : U EE (SOff 8 0) = len)
-    by (apply (U_atom _ 8 len); [repeat (rewrite ew_ewset_other by lia); exact A8 | lia])
+    by (apply (U_atom _ 8 len); [repeat (rewrite ew_ewset_other by (clear; lia)); exact A8 | lia])
 end.
 (* a callee-saved register other than sp, s0, s1, s2, s3, s4 is the entry's: the round's runs never write it *)
 assert (KEPTF : forall msx ssx (EX : env),
@@ -596,47 +608,47 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 15 3) (b := SOff 8 0);
     * exact (fsw_reg_lit _ _ _ _ 6%bv 18446744073709416351 HS ltac:(vm_compute; reflexivity) ltac:(lia)).
     * exact (fsw_reg_lit _ _ _ _ 7%bv 18446744073709551615 HS ltac:(vm_compute; reflexivity) ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 8%bv 8 len HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A8; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A8; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 9%bv 9 data HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A9; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A9; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 10%bv 10 q HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A10; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A10; apply unsigned_lit_small;
                      unfold enc_size in *; lia) ltac:(unfold enc_size in *; lia)).
     * replace (q + 4 * (r + 1)) with (q + 4 * r + 4) by lia.
       exact (FSW_preset_base64_encode_W.enc_reg_val _ _ _ _ 11%bv 11 4 (q + 4 * r) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A11; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A11; apply unsigned_lit_small;
                      unfold enc_size in *; lia) ltac:(unfold enc_size in *; lia)).
     * (* 0x84784 `add a2,s1,a5`: the alias s1 + a5 -> a2 gives atom 12 + 3 *)
       replace (data + 3 * (r + 1) + 2) with (data + 3 * r + 2 + 3) by lia.
       exact (FSW_preset_base64_encode_W.enc_reg_val _ _ _ _ 12%bv 12 3 (data + 3 * r + 2) HS
                ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A12; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A12; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 14%bv 14 G_B64 HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A14; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A14; apply unsigned_lit_small;
                      unfold G_B64; lia) ltac:(unfold G_B64; lia)).
     * replace (3 * (r + 1) + 2) with (3 * r + 2 + 3) by lia.
       exact (FSW_preset_base64_encode_W.enc_reg_val _ _ _ _ 15%bv 15 3 (3 * r + 2) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A15; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A15; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 16%bv 16 (18446744073709551615 - data) HS
                ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A16; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A16; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 17%bv 17 (data + 1) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A17; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A17; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 18%bv 18 SHADOW_OFF HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A18; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18; apply unsigned_lit_small;
                      unfold SHADOW_OFF; lia) ltac:(unfold SHADOW_OFF; lia)).
     * replace (q + 4 * (r + 1)) with (q + 4 * r + 4) by lia.
       exact (FSW_preset_base64_encode_W.enc_reg_val _ _ _ _ 31%bv 31 4 (q + 4 * r) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); exact E31u) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u) ltac:(unfold enc_size in *; lia)).
     * unfold spZ. rewrite (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 2%bv 2 (spZ (ms_regs ms)) HS
         ltac:(vm_compute; reflexivity)
-        ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A2; reflexivity)
+        ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A2; reflexivity)
         ltac:(unfold spZ; pose proof (u64_range (getr (ms_regs ms) 2)); lia)).
       unfold w64. rewrite Z_to_bv_unsigned, bv_wrap_small;
         [exact Rsp | change (bv_modulus 64) with (2 ^ 64); unfold spZ;
@@ -678,30 +690,30 @@ eapply SRr_sym_branch with (c := BC_LTU) (a := SOff 15 3) (b := SOff 8 0);
       destruct Hrin.
   + split; [|split; [|split; [|split; [|split; [|split; [|split; [|split]]]]]]].
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 8%bv 8 len HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A8; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A8; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 9%bv 9 data HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A9; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A9; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 10%bv 10 q HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A10; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A10; apply unsigned_lit_small;
                      unfold enc_size in *; lia) ltac:(unfold enc_size in *; lia)).
     * replace (q + 4 * (r + 1)) with (q + 4 * r + 4) by lia.
       exact (FSW_preset_base64_encode_W.enc_reg_val _ _ _ _ 11%bv 31 4 (q + 4 * r) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); exact E31u) ltac:(unfold enc_size in *; lia)).
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); exact E31u) ltac:(unfold enc_size in *; lia)).
     * replace (3 * (r + 1)) with (3 * r + 2 + 1) by lia.
       exact (FSW_preset_base64_encode_W.enc_reg_val _ _ _ _ 13%bv 15 1 (3 * r + 2) HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A15; apply unsigned_lit_small; lia)
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A15; apply unsigned_lit_small; lia)
                ltac:(lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 14%bv 14 G_B64 HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A14; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A14; apply unsigned_lit_small;
                      unfold G_B64; lia) ltac:(unfold G_B64; lia)).
     * exact (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 18%bv 18 SHADOW_OFF HS ltac:(vm_compute; reflexivity)
-               ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A18; apply unsigned_lit_small;
+               ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A18; apply unsigned_lit_small;
                      unfold SHADOW_OFF; lia) ltac:(unfold SHADOW_OFF; lia)).
     * unfold spZ. rewrite (FSW_preset_base64_encode_W.enc_reg_val0 _ _ _ _ 2%bv 2 (spZ (ms_regs ms)) HS
         ltac:(vm_compute; reflexivity)
-        ltac:(repeat (rewrite ew_ewset_other by lia); rewrite A2; reflexivity)
+        ltac:(repeat (rewrite ew_ewset_other by (clear; lia)); rewrite A2; reflexivity)
         ltac:(unfold spZ; pose proof (u64_range (getr (ms_regs ms) 2)); lia)).
       unfold w64. rewrite Z_to_bv_unsigned, bv_wrap_small;
         [exact Rsp | change (bv_modulus 64) with (2 ^ 64); unfold spZ;

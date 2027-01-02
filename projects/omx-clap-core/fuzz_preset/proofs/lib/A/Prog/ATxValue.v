@@ -1,6 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/ExwA.v, with its module paths and module names changed; 4742 of its 4867 lines of code are new or changed and 1119 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; nine lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; the constant shadow cell of a literal's granule is found by its place in the list, which vm_compute gives, not
+   by a search; the places of thirteen saved registers are compared without the context; slow calls of lia get only the
+   facts that they need; lia and tauto get no hypothesis where they need none; one command that only wrote text is taken
+   out. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* tx_value at fuzz_preset IMAGE A' (asan, #102 pin 1be0f53d96cb; tx_value at 0x84f04, 252 instructions, slot 3657 of
    the whole-range listing lib/A/Listing_prog.v, instance PI_prog_A) against the text ttx_value_specX
    (lib/A/PRH_FnTx.v), at PI := prh_img_A: tx_value_A_holds (every depth bound, by induction on the bound; the
@@ -59,7 +67,7 @@
    lib/U/Prog/CF/tx_value_c.v, none a walk; proof-index tx_value (index v6 built 10:50:20Z, cold-heads index
    12:04:23Z): 0 released lemmas at image A', its released hits the plain / UBSan walks of other images, its unreleased
    hits image files, the B' walk lib/B/Prog/BTxValue.v and ttx_value_specX texts / premises, none a walk of tx_value at
-   A' 1be0f53d96cb; git grep -F -l over origin/ossv/recipes and origin/main, scoped to fuzz_preset's proofs: 0 files
+   A' 1be0f53d96cb; git grep -F -l over a working branch and origin/main, scoped to fuzz_preset's proofs: 0 files
    for tx_value_A_holds and ATxValue). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -108,6 +116,8 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Local Open Scope Z_scope.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image A: tx_value's entry, as a byte offset from the listing's base (DERIVED: 4 * the listing slot) ---- *)
 Definition TV_PC_A : Z := 4 * Z.of_nat (A_prog_slot AS_tx_value).
 (* tx_value's own frame at A: 176 bytes below the entry sp (LENGTH, the listing's `addi sp,sp,-176`) *)
@@ -542,9 +552,14 @@ destruct E as (i & Hi & ->).
 do 28 (destruct i as [|i]; [vm_compute; reflexivity|]). lia.
 Qed.
 (* one literal byte at TfibB with its granule's const-shadow cell v (ATxLine.v tl_lit_byte_TfibB) *)
+(* the cell for the granule of address a, by its place in the list *)
+Local Ltac tv_in_const := lazymatch goal with |- In (z1 (ANum (shadow_addr ?a)) _) ?l =>
+  let n := eval vm_compute in ((fix at_ (q : list acell) (k : nat) := match q with [] => k | y :: r =>
+    if match c_at y with ANum x => x =? shadow_addr a | _ => false end then k else at_ r (S k) end) l 0%nat) in
+  apply (nth_error_In l n); vm_compute; reflexivity end.
 Local Ltac tv_lit_one v :=
   apply (ATxLine.tl_lit_byte_TfibB _ v); [lia | vm_compute; reflexivity | vm_compute; reflexivity |
-    unfold AF0m.TFIB_ERRNO; lia | vm_compute; repeat (first [left; reflexivity | right]) | right; split; vm_compute; reflexivity].
+    unfold AF0m.TFIB_ERRNO; lia | tv_in_const | right; split; vm_compute; reflexivity].
 (* WITNESS of tv_lit_img: the ten literals tx_value hands tx_put, each byte read-only, not owned, not errno, its
    granule's const-shadow cell (5 for "true" / "null", 6 for "false", 2 for each one-byte literal: the number of
    addressable bytes of the granule, string + NUL) in AF0m.Tfib_const_shadow; the bounds are the instance's pa_lo /
@@ -926,7 +941,7 @@ split.
     rewrite (VB (A_OBJ 12) (VAL (A_OBJ 12)) Eo12) by lia.
     cbn [base_val]. rewrite Usp, Hu2.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj, TV_FRAME_A. cbn [fst snd].
-    unfold TV_JT_OFF_A in *. repeat split; lia.
+    unfold TV_JT_OFF_A in *. repeat split; (clear - HSTK Hceil Hslo C1 L0' L12' Hvc Eo2v HgcD D0 DJ0 D12 DJ12 DJ; lia).
   + split; [|split; [exact Hcs | exact I]].
     cbn [tv_facts f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite Usp, E11, E32, !unsigned_lit_small by (unfold SHADOW_OFF; lia).
@@ -1014,7 +1029,7 @@ all: lazymatch goal with
   let ao := eval vm_compute in (VAL (A_OBJ 2) + ent - BASE) in
   eapply (SRr_jr_pi (PL := PL) (PI := PA) W Ej ssj msj mdj _ wj (11%bv : bv 5) (BASE + ao) HS0 eq_refl);
   [ vm_compute; reflexivity | vm_refl_bv
-  | rewrite R, (HEI 243%nat ltac:(unfold A_TEXT, A_LIM; lia)); change 243%nat with (A_OBJ 2);
+  | rewrite R, (HEI 243%nat ltac:(unfold A_TEXT, A_LIM; (clear; lia))); change 243%nat with (A_OBJ 2);
     f_equal; vm_compute; reflexivity
   | split; [vm_compute; discriminate | vm_compute; reflexivity]
   | vm_compute; reflexivity | ];
@@ -1453,7 +1468,7 @@ all: lazymatch goal with
   let ao := eval vm_compute in (VAL (A_OBJ 2) + ent - BASE) in
   eapply (SRr_jr_pi (PL := PL) (PI := PA) W Ej ssj msj mdj _ wj (11%bv : bv 5) (BASE + ao) HS0 eq_refl);
   [ vm_compute; reflexivity | vm_refl_bv
-  | rewrite R, (HEI 243%nat ltac:(unfold A_TEXT, A_LIM; lia)); change 243%nat with (A_OBJ 2);
+  | rewrite R, (HEI 243%nat ltac:(unfold A_TEXT, A_LIM; (clear; lia))); change 243%nat with (A_OBJ 2);
     f_equal; vm_compute; reflexivity
   | split; [vm_compute; discriminate | vm_compute; reflexivity]
   | vm_compute; reflexivity | ];
@@ -1480,27 +1495,29 @@ all: lazymatch goal with HS0 : st_ok _ ?Ex ?ssx (restrict _ ?msx), HJ0 : ajourna
   |- SRr _ _ (mkCfg ?msx ?mdx) _ =>
   apply (HK Ex ssx msx mdx _ HS0 ltac:(vm_compute; reflexivity) ltac:(reflexivity) Usp HJ0);
   [ rewrite (st_ok_restrict_mkst SEGS (w_H W) _ _ _ HS2 eq_refl) at 1; reflexivity
-  | unfold spZ at 1; rewrite Q2, Usp; rewrite unsigned_lit_small by lia; unfold TV_FRAME_A; lia
+  | unfold spZ at 1; rewrite Q2, Usp; rewrite unsigned_lit_small by (clear - Hsp176; lia); unfold TV_FRAME_A;
+  (clear; lia)
   | rewrite Q1; unfold TV_RET_OPEN_A; first [reflexivity | f_equal; vm_compute; reflexivity]
   | rewrite Q3, E3; reflexivity
   | rewrite Q4, E4; reflexivity
   | rewrite Q8, E10; reflexivity
   | rewrite Q9, E11; reflexivity
   | rewrite Q10, E10; reflexivity
-  | rewrite Q11, (HEI 243%nat ltac:(unfold A_TEXT, A_LIM; lia)); reflexivity
+  | rewrite Q11, (HEI 243%nat ltac:(unfold A_TEXT, A_LIM; (clear; lia))); reflexivity
   | rewrite Q12; reflexivity
   | rewrite Q27; apply (tv_shadow_word _ _ v);
-    [ rewrite E11; apply unsigned_lit_small; lia
-    | rewrite E32; apply unsigned_lit_small; unfold SHADOW_OFF; lia | lia ]
+    [ rewrite E11; apply unsigned_lit_small; (clear - Hv0 Hvc C1; lia)
+    | rewrite E32; apply unsigned_lit_small; unfold SHADOW_OFF; (clear; lia) | (clear - Hv0 Hvc C1; lia) ]
   | rewrite Q19, E12; reflexivity
-  | rewrite Q22, (EG 13%nat (13%bv : bv 5) eq_refl ltac:(lia)); reflexivity
+  | rewrite Q22, (EG 13%nat (13%bv : bv 5) eq_refl ltac:((clear; lia))); reflexivity
   | unfold tv_slots_A;
     let V := fresh "V" in
     pose proof (ts_field (L := A_prog_listing) (PA := PI_prog_A) _ _ _ _ _ _ _ _ _ (-112) 8%N (SOff 32 0) HR0 Usp
-      ltac:(cbn [In]; repeat first [left; reflexivity | right]) ltac:(cbn; lia)) as V;
+      ltac:(cbn [In]; repeat first [left; reflexivity | right]) ltac:(cbn; (clear; lia))) as V;
     cbn [N.to_nat] in V; change (8 * Z.of_N 8) with 64 in V; rewrite ts_U_atom_mod, E32 in V;
-    rewrite unsigned_lit_small in V by (unfold SHADOW_OFF; lia);
-    lazymatch goal with |- val_mem _ _ ?a _ _ => replace a with (spZ regs + -112) by (unfold TV_FRAME_A; lia) end;
+    rewrite unsigned_lit_small in V by (unfold SHADOW_OFF; (clear; lia));
+    lazymatch goal with |- val_mem _ _ ?a _ _ => replace a with (spZ regs + -112) by (unfold TV_FRAME_A; (clear; lia))
+    end;
     exact V
   | unfold tv_saves_A; repeat split;
     [ tv_savef HR0 Usp EG (spZ regs) (-8) 1%nat (1%bv : bv 5)
@@ -2454,7 +2471,9 @@ Lemma tv_main_lit : forall ty ao ent lo ln src str kids keys n, tv_lit_case_A ty
   (forall j, (j < length src)%nat -> option_map (fun bb : byte => bv_unsigned bb)
      (seg_rom SEGS (Z_to_bv 64 (VAL (A_OBJ 2) + lo + Z.of_nat j))) = Some (nth j src 0)) ->
   SRW W (cfg_at SEGS (SIGMA AS_tx_value) regs mem md) QF.
-Proof.
+Proof using H10 H11 HAPT HBV HBcell HBgot HCLO HCONS HDEP HDLAM HEVS HFRM HFWIN HHI HHOME HINV HLED HLEN HLIVE HMAX
+  HNODE HPLACE HPOS HPR HPRE HRA HRAC HREC HROD HROOM HROOMW HRP4 HTRACE HdD RUNI TXPUT img_shadow_vis_x tv_img_cf_box
+  tv_jt_own tv_lit_img zs_aligned.
 intros ty ao ent lo ln src str kids keys n Hcase Vty Hs0 Vs Hk0 Vk Hy0 Vy Hn0 Vn Hln EKS EADD Hrom.
 pose proof HPRE as (HAR & _ & _ & _ & _ & Hstk & _).
 pose proof Hstk as (_ & Hstk0 & Hceil & Hslo & _).
@@ -2462,7 +2481,7 @@ pose proof tv_stk_facts as (SK0 & SK1 & _). pose proof (tv_stkv nn) as ESK.
 destruct tv_node_facts as (Hv0 & Hv8 & Hvc & Hvapp & Hvimg).
 assert (Hin : In (lo, Z.of_nat (length src)) [(69472, 4); (69504, 5); (69536, 4); (70144, 1); (70176, 1); (70208, 1);
     (70240, 1); (70272, 1); (70304, 1); (70336, 1)]).
-{ rewrite Hln. destruct Hcase as [Hc|[Hc|Hc]]; injection Hc as _ _ _ <- <-; cbn; tauto. }
+{ rewrite Hln. destruct Hcase as [Hc|[Hc|Hc]]; injection Hc as _ _ _ <- <-; cbn; (clear; tauto). }
 apply tv_srr_then.
 apply (tv_run_lit_A ty ao ent lo ln STKV dw ly S Hp W regs mem md ch v str kids keys n FP0 _ Hcase HPRE
   ltac:(unfold TV_FRAME_A; lia) HFWIN H11 Hv0 Hv8 Hvc Hvapp Hvimg Vty Hs0 Vs Hk0 Vk Hy0 Vy Hn0 Vn HRA HROD).
@@ -3149,6 +3168,8 @@ change (bv_unsigned (sv_denot E (SOff n k))) with (U E (SOff n k)).
 rewrite U_SOff, HF. unfold zcanon, M64. apply Z.mod_small. lia.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would add one *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma tvo_P_state : forall (Wc : world SEGS) regsc memc ty kids keys nv cs,
   spZ regsc = sp0 - 176 ->
   getr regsc 9 = w64 v -> getr regsc 27 = w64 (shadow_addr v) -> getr regsc 22 = getr regs 13 ->
@@ -3234,7 +3255,8 @@ split.
     rewrite ?Usp, ?Uv, ?Usp', ?Uv', ?Ub.
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite ?Z.pow_0_r, ?Z.mod_1_r.
     assert (Hspm : (sp0 - 176) mod 16 = 0) by (rewrite Zminus_mod, Hal16; reflexivity).
-    repeat match goal with |- _ /\ _ => split end; try lia; try exact I.
+    repeat match goal with |- _ /\ _ => split end; try (clear - Hstk0 Hceil Hslo C1 HHI H47 Hspm Hv0 Hvc Hv8; lia); try
+    exact I.
 - unfold sh_ok, tvo_SH_A. constructor; [|constructor].
   apply (shent_ok_of_range SEGS (w_H Wc) memc (TE regs regsc more) TVO_BX_A (xr 9) v 56 v 0 56).
   + exact HRAc.
@@ -3245,6 +3267,8 @@ split.
   + intros x Hx. unfold in_app, SHADOW_OFF, kLowShadowBeg, kHighMemBeg in *. lia.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ==== THE OPEN ARM's LOOP STATES at image A, from concrete facts (A's frame layout and registers) ==== *)
 Lemma tv_regs_ok_set : forall E sr rg (r : bv 5) e, regs_ok E sr rg -> bv_eqb r 0 = false ->
   getr rg r = sv_denot E e -> regs_ok E (sr_set sr r e) rg.
@@ -3433,7 +3457,8 @@ destruct obj.
       unfold tvo_matoms_A, tvo_atoms_A. cbn [app f_atoms atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
       rewrite X2, X9, X64, X65, X67, X57.
       change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite ?Z.pow_0_r, ?Z.mod_1_r.
-      unfold SHADOW_OFF. repeat split; try lia. all: rewrite Zminus_mod, Hal16; reflexivity.
+      unfold SHADOW_OFF. repeat split; try (clear - Hstk0 Hceil Hslo C1 HHI H47 Hal16 Hv0 Hvc Hv8 Hkd Hn Hi; lia).
+      all: rewrite Zminus_mod, Hal16; reflexivity.
   + unfold sh_ok, tvo_SH_A. constructor; [exact SHV | constructor].
 Qed.
 
@@ -3460,6 +3485,8 @@ rewrite (tv_ap rg rg' HP 26%bv) by ts_cs.
 repeat split; assumption.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would add one *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 (* ---- THE LOOP SET-UP, from the opening bracket's return to the loop head: 0x84fbc .. 0x84fc8 computes s4 = v + 40
    and s2 = the shadow of the count field, 0x84fcc checks it (covered by the node's entry), 0x84fd4 loads n, `beqz a0`
    0x84fd8 is NOT taken (n <> 0); then s5 = s8 = s9 = 0 (8 i, 56 i, i), 0x84fe8 stores the depth s6 = d at 16(sp) and
@@ -3567,12 +3594,12 @@ lazymatch type of HFr with
   by (intros a Ha Hn; apply (tv_aview_of_frame Wc Ex rsx mA mB a HFr); [|exact Ha];
       intros (r & Hin & Hr); vm_compute in Hin;
       repeat (destruct Hin as [Hin | Hin]; [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; lia|]); destruct Hin);
+        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; (clear - Hn Hr; lia)|]); destruct Hin);
   assert (KR : forall x : word, (bv_unsigned x < sp0 - 168 \/ sp0 - 104 <= bv_unsigned x) ->
     mrestrict (w_H Wc) mB x = mrestrict (w_H Wc) mA x)
   by (intros x Hx; apply HFr; intros (r & Hin & Hr); vm_compute in Hin;
       repeat (destruct Hin as [Hin | Hin]; [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; lia|]); destruct Hin)
+        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; (clear - Hx Hr; lia)|]); destruct Hin)
 end.
 clear HFr.
 prreg HS (1%bv : bv 5) P1; prreg HS (2%bv : bv 5) P2; prreg HS (3%bv : bv 5) P3; prreg HS (4%bv : bv 5) P4.
@@ -3753,12 +3780,12 @@ lazymatch type of HFr with
   by (intros a Ha Hn; apply (tv_aview_of_frame Wc Ex rsx mA mB a HFr); [|exact Ha];
       intros (r & Hin & Hr); vm_compute in Hin;
       repeat (destruct Hin as [Hin | Hin]; [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; lia|]); destruct Hin);
+        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; (clear - Hn Hr; lia)|]); destruct Hin);
   assert (KR : forall x : word, (bv_unsigned x < sp0 - 168 \/ sp0 - 104 <= bv_unsigned x) ->
     mrestrict (w_H Wc) mB x = mrestrict (w_H Wc) mA x)
   by (intros x Hx; apply HFr; intros (r & Hin & Hr); vm_compute in Hin;
       repeat (destruct Hin as [Hin | Hin]; [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; lia|]); destruct Hin)
+        rewrite ?Usp, ?Usp34, ?Uv, ?Uv41 in Hr; (clear - Hx Hr; lia)|]); destruct Hin)
 end.
 clear HFr.
 prreg HS (1%bv : bv 5) P1; prreg HS (2%bv : bv 5) P2; prreg HS (3%bv : bv 5) P3; prreg HS (4%bv : bv 5) P4.
@@ -3796,6 +3823,8 @@ Qed.
 
 
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ==== THE CLOSING TAIL CALL and the live-state helpers (tv_post_trans, tv_apresent_av, tv_apresent_of_aview,
    tv_live_present, tv_achain_re, tv_tail_close, tv_live_same, tv_lit_src_at, tv_fields_now) at frame 176 ==== *)
 (* ==== THE CLOSING TAIL CALL from a live state ==== *)
@@ -4140,10 +4169,11 @@ assert (HFR : Forall (YP09.chunk_ok SEGS E (rdW Wc memc) (sp0 - 176)) (tvo_head_
       apply (ts_chunk E _ _ off 8 (SOff k 0) (bv_unsigned (getr regs r)));
       [ apply bv_eq; rewrite denot_SOff, (XE r k) by reflexivity; rewrite ?Z.add_0_r, ?Z_to_bv_bv_unsigned;
         apply YP0m.zcanon_small; exact (bv_unsigned_in_range 64 (getr regs r))
-      | pose proof (bv_unsigned_in_range 64 (getr regs r)) as BR; change (bv_modulus 64) with (2 ^ 64) in BR; cbn; lia
-      | cbn; lia
-      | pose proof (HSV j ltac:(vm_compute; lia)) as V;
-        replace (sp0 - 8 * (Z.of_nat j + 1)) with (sp0 - 176 + off) in V by (cbn; lia); exact V ]
+      | pose proof (bv_unsigned_in_range 64 (getr regs r)) as BR; change (bv_modulus 64) with (2 ^ 64) in BR; cbn;
+      (clear - BR; lia)
+      | cbn; (clear; lia)
+      | pose proof (HSV j ltac:(vm_compute; (clear; lia))) as V;
+        replace (sp0 - 8 * (Z.of_nat j + 1)) with (sp0 - 176 + off) in V by (cbn; (clear; lia)); exact V ]
     end.
   apply (ts_chunk E _ _ 64 8 TVO_BX_A SHADOW_OFF); [apply (tv_den_atom E 64 SHADOW_OFF X64); unfold SHADOW_OFF; lia
     | unfold SHADOW_OFF; cbn; lia | cbn; lia |].
@@ -4527,7 +4557,8 @@ Ltac tv_ewc := repeat match goal with |- context [ew (TE ?r0 ?rc ?mo) ?n] =>
 Lemma tvo_seg_X : forall lyc Sc Hpc Wc memc mdc kj b rg,
   tv_liveR WR lyc Sc Hpc Wc memc mdc kj b (tvo_Pl NIT ++ tv_close its PP d) -> tv_bregs_A rg ->
   SRW Wc (mkCfg (mkst rg (Z_to_bv 64 (BASE + TV_X_OFF_A)) memc (seg_rom SEGS)) mdc) QF.
-Proof.
+Proof using EPC HAPT HBV HCLO HCONS HDEP HDLAM HEVS HFRM HFWIN HHDR HHI HHOME HINV HKB HKEY HLED HLEN HLIVE HMAX HNODE
+  HPLACE HPR HPRE HRA HRAC HROOMW HRP4 HdD RUNIR TXPUT img_shadow_vis_x tv_img_cf_box tv_lit_img zs_aligned.
 intros lyc Sc Hpc Wc memc mdc kj b rg HL HLR.
 pose proof HLR as (R2 & R9 & R27 & R3 & R4 & R8).
 destruct (tv_fields_now lyc Sc Hpc Wc memc mdc kj b _ _ _ _ _ _ _ _ HL HHDR)
@@ -4564,18 +4595,21 @@ all: lazymatch goal with HS0 : st_ok _ ?Ex ?ssx (restrict _ ?msx) |- SRrG _ _ _ 
   lazymatch type of Q11 with _ = Z_to_bv 64 (bv_unsigned (ew _ 243) + ?off) =>
   lazymatch type of EP with _ ++ [[?c]] = _ =>
   destruct (tv_lit_src_at lyc Sc Hpc Wc (ms_mem msx) mdx off [c] HARf HRO2
-    ltac:(cbn; tauto) ltac:(cbn; lia) ltac:(intros j Hj; destruct j as [|j]; [vm_compute; reflexivity | cbn in Hj; lia]))
+    ltac:(cbn; (clear; tauto)) ltac:(cbn; (clear; lia)) ltac:(intros j Hj; destruct j as [|j];
+    [vm_compute; reflexivity | cbn in Hj; (clear - Hj; lia)]))
     as (HSRC & HKEPT & HDISJ);
   refine (tv_tail_close Wc Ex ssx msx mdx lyc Sc Hpc _ b _ (VAL (A_OBJ 2) + off) [c] HS0
     ltac:(vm_compute; reflexivity) _ HL2 _ _ _ _ _ _ _ _ HSRC HKEPT HDISJ EP)
   end end end.
 all: try (rewrite (st_ok_restrict_mkst SEGS (w_H Wc) _ _ _ HS eq_refl) at 1; reflexivity).
 all: try (unfold spZ at 1; rewrite Q2; tv_ewc; rewrite R2; unfold w64;
-  replace (bv_unsigned (Z_to_bv 64 (sp0 - 176))) with (sp0 - 176) by (rewrite unsigned_lit_small; lia);
-  rewrite unsigned_lit_small by lia; lia).
+  replace (bv_unsigned (Z_to_bv 64 (sp0 - 176))) with (sp0 - 176) by
+  (rewrite unsigned_lit_small; (clear - HHI Hstk0 Hceil Hslo H47 C1; lia));
+  rewrite unsigned_lit_small by (clear - HHI Hstk0 Hceil Hslo H47 C1; lia); (clear; lia)).
 all: try (apply tv_aregs13; [ apply bv_eq; rewrite Q2; tv_ewc; rewrite R2; unfold w64;
-    replace (bv_unsigned (Z_to_bv 64 (sp0 - 176))) with (sp0 - 176) by (rewrite unsigned_lit_small; lia);
-    rewrite unsigned_lit_small by lia; unfold spZ; lia
+    replace (bv_unsigned (Z_to_bv 64 (sp0 - 176))) with (sp0 - 176) by
+    (rewrite unsigned_lit_small; (clear - HHI Hstk0 Hceil Hslo H47 C1; lia));
+    rewrite unsigned_lit_small by (clear - HHI Hstk0 Hceil Hslo H47 C1; lia); unfold spZ; (clear; lia)
   | rewrite Q3; tv_ewc; rewrite ?Z.add_0_r, ?Z_to_bv_bv_unsigned; exact R3
   | rewrite Q4; tv_ewc; rewrite ?Z.add_0_r, ?Z_to_bv_bv_unsigned; exact R4
   | .. ];
@@ -4734,7 +4768,7 @@ split.
   (destruct (Z_le_gt_dec (keys + 8 * Z.of_nat i + 8) v) as [h|h]; [left; exact h|]);
   (destruct (Z_le_gt_dec (v + 56) (keys + 8 * Z.of_nat i)) as [h'|h']; [right; exact h'|]);
   exfalso; apply (HAp (keys, 8 * cap) (Z.max v (keys + 8 * Z.of_nat i)) HYD);
-  unfold PRH_Reader.pj_holdsR; cbn [fst snd]; lia. }
+  unfold PRH_Reader.pj_holdsR; cbn [fst snd]; (clear - Hncap Hi h h'; lia). }
 split; [exact Hx|].
 split.
 { intros j Hj. rewrite FK; [exact (Vx j Hj)|]. right. exists (keys, 8 * cap). split; [exact HYD|].
@@ -4799,7 +4833,8 @@ Ltac tvo_after lyc Sc Hpc Wc memc mdc kj b rg ms HL HJ HFr HF HG HS HLR HSP i :=
    ',', band offset 70208, the spill 56(sp)), returning to C1 (0x85058, offset 14968) ---- *)
 Lemma tvo_seg_L : forall i, (i < NIT)%nat ->
   tvo_SEG (tvo_Pl i ++ WriterValue.wcomma i) 14968 (Z.of_nat i) -> tvo_SEG (tvo_Pl i) TVO_LH_A (Z.of_nat i).
-Proof.
+Proof using EPC H13 HAPT HCLO HCONS HDEP HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME HKB HKEY HLED HLEN HLIVE HMAX HNODE
+  HPLACE HPR HPRE HROOMW HRP4 Hd0 HdD Hncap RUNIR RUNTOIR TXPUT img_shadow_vis_x tv_img_cf_box tv_lit_img zs_aligned.
 intros i Hi HNEXT. tvo_open.
 destruct (tvo_cnt_facts ltac:(lia)) as (Hk4 & Hkc & Hcap1 & Hn42 & _).
 destruct (tv_M_entry_A TVO_LH_A TV_TY false rg Wc memc kids keys (Z.of_nat NIT) (Z.of_nat i) 0 [] HMR HSV HSP
@@ -4821,7 +4856,7 @@ unfold TV_TY in *. destruct ob.
 all: psrr_branch_tok (RUNIR mem) BR HS SHOK TV_SPAN.
 all: rewrite branch_eq_U, U_SLit in Hc; change (zcanon 0) with 0 in Hc.
 all: rewrite (U_atom _ 57 (Z.of_nat i)) in Hc by (first [tv_ewc; exact R26 | lia]).
-1,3: apply Z.eqb_eq in Hc; assert (Hi0 : i = 0%nat) by lia;
+1,3: apply Z.eqb_eq in Hc; assert (Hi0 : i = 0%nat) by (clear - Hc; lia);
   paj_run_to_tok_x_inv (RUNTOIR mem) HS HJ SHOK HMN TV_SPAN 14968; [tv_awr_ro|];
   tvo_after lyc Sc Hpc Wc memc mdc kj b rg ms HL HJ HFr HF HG HS HLR HSP (Z.of_nat i);
   pmkst HS; exact (HN0 Hi0 _ _ _ _ _ _ _ _ _ HL2 HSPc HLRc).
@@ -4831,7 +4866,8 @@ all: tvo_after lyc Sc Hpc Wc memc mdc kj b rg ms HL HJ HFr HF HG HS HLR HSP (Z.o
 all: prreg HS (1%bv : bv 5) Q1; prreg HS (11%bv : bv 5) Q11; prreg HS (12%bv : bv 5) Q12.
 all: pose proof HL2 as (HJ2 & _ & _ & HRO2 & _).
 all: destruct (tv_lit_src_at lyc Sc Hpc Wc (ms_mem ms) _ 70208 [44] (proj1 HJ2) HRO2
-  ltac:(cbn; tauto) ltac:(cbn; lia) ltac:(intros j Hj; destruct j as [|j]; [vm_compute; reflexivity | cbn in Hj; lia]))
+  ltac:(cbn; (clear; tauto)) ltac:(cbn; (clear; lia)) ltac:(intros j Hj; destruct j as [|j];
+  [vm_compute; reflexivity | cbn in Hj; (clear - Hj; lia)]))
   as (HSRC & HKEPT & HDISJ).
 all: lazymatch type of HL2 with tv_liveR _ _ _ _ _ _ ?mdx ?kjx _ ?Px =>
   apply (tv_put_call Wc _ _ ms mdx lyc Sc Hpc kjx b Px (VAL (A_OBJ 2) + 70208) [44] HS
@@ -4979,7 +5015,8 @@ Lemma tvo_seg_K : forall i nm, (i < NIT)%nat -> fst (nth i its (None, PjTree.JNu
   tvo_SEG (tvo_Pl i ++ (WriterValue.wcomma i ++ WriterValue.wind PP (d + 1) ++ (TxModel.strp nm ++ [[58]]))) 15076
     (Z.of_nat i) ->
   tvo_SEG (tvo_Pl i ++ (WriterValue.wcomma i ++ WriterValue.wind PP (d + 1) ++ TxModel.strp nm)) 15060 (Z.of_nat i).
-Proof.
+Proof using EPC H13 HAPT HCLO HCONS HDEP HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME HKB HKEY HLED HLEN HLIVE HMAX HNODE
+  HPLACE HPR HPRE HROOMW HRP4 Hd0 HdD Hncap RUNIR TXPUT img_shadow_vis_x tv_img_cf_box tv_lit_img zs_aligned.
 intros i nm Hi Hko HNEXT.
 destruct (nth i its (None, PjTree.JNull)) as [ko xv] eqn:Enth. cbn [fst] in Hko. subst ko.
 assert (HLENq : exists R, (tvo_Pl i ++ (WriterValue.wcomma i ++ WriterValue.wind PP (d + 1) ++ TxModel.strp nm)) ++
@@ -5000,7 +5037,8 @@ all: tvo_after lyc Sc Hpc Wc memc mdc kj b rg ms HL HJ HFr HF HG HS HLR HSP (Z.o
 all: prreg HS (1%bv : bv 5) Q1; prreg HS (11%bv : bv 5) Q11; prreg HS (12%bv : bv 5) Q12.
 all: pose proof HL2 as (HJ2 & _ & _ & HRO2 & _).
 all: destruct (tv_lit_src_at lyc Sc Hpc Wc (ms_mem ms) _ 70240 [58] (proj1 HJ2) HRO2
-  ltac:(cbn; tauto) ltac:(cbn; lia) ltac:(intros j Hj; destruct j as [|j]; [vm_compute; reflexivity | cbn in Hj; lia]))
+  ltac:(cbn; (clear; tauto)) ltac:(cbn; (clear; lia)) ltac:(intros j Hj; destruct j as [|j];
+  [vm_compute; reflexivity | cbn in Hj; (clear - Hj; lia)]))
   as (HSRC & HKEPT & HDISJ).
 all: lazymatch type of HL2 with tv_liveR _ _ _ _ _ _ ?mdx ?kjx _ ?Px =>
   apply (tv_put_call Wc _ _ ms mdx lyc Sc Hpc kjx b Px (VAL (A_OBJ 2) + 70240) [58] HS
@@ -5023,7 +5061,9 @@ Lemma tvo_seg_Co : forall i nm, (i < NIT)%nat -> fst (nth i its (None, PjTree.JN
   tvo_SEG (tvo_Pl i ++ (WriterValue.wcomma i ++ WriterValue.wind PP (d + 1) ++ tvI_key PP (Some nm))) 15096 (Z.of_nat i) ->
   tvo_SEG (tvo_Pl i ++ (WriterValue.wcomma i ++ WriterValue.wind PP (d + 1) ++ (TxModel.strp nm ++ [[58]]))) 15076
     (Z.of_nat i).
-Proof.
+Proof using EPC H12 H13 HAPT HCLO HCONS HDEP HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME HKB HKEY HLED HLEN HLIVE HMAX
+  HNODE HPLACE HPR HPRE HROOMW HRP4 Hd0 HdD Hncap RUNIR RUNTOIR TXPUT img_shadow_vis_x tv_img_cf_box tv_lit_img
+  zs_aligned.
 intros i nm Hi Hko HNEXT.
 destruct (nth i its (None, PjTree.JNull)) as [ko xv] eqn:Enth. cbn [fst] in Hko. subst ko.
 assert (HLENq : pretty <> 0 -> exists R,
@@ -5059,7 +5099,8 @@ all: tvo_after lyc Sc Hpc Wc memc mdc kj b rg ms HL HJ HFr HF HG HS HLR HSP (Z.o
 all: prreg HS (1%bv : bv 5) Q1; prreg HS (11%bv : bv 5) Q11; prreg HS (12%bv : bv 5) Q12.
 all: pose proof HL2 as (HJ2 & _ & _ & HRO2 & _).
 all: destruct (tv_lit_src_at lyc Sc Hpc Wc (ms_mem ms) _ 70272 [32] (proj1 HJ2) HRO2
-  ltac:(cbn; tauto) ltac:(cbn; lia) ltac:(intros j Hj; destruct j as [|j]; [vm_compute; reflexivity | cbn in Hj; lia]))
+  ltac:(cbn; (clear; tauto)) ltac:(cbn; (clear; lia)) ltac:(intros j Hj; destruct j as [|j];
+  [vm_compute; reflexivity | cbn in Hj; (clear - Hj; lia)]))
   as (HSRC & HKEPT & HDISJ).
 all: lazymatch type of HL2 with tv_liveR _ _ _ _ _ _ ?mdx ?kjx _ ?Px =>
   apply (tv_put_call Wc _ _ ms mdx lyc Sc Hpc kjx b Px (VAL (A_OBJ 2) + 70272) [32] HS
@@ -5136,7 +5177,8 @@ Qed.
 Lemma tvo_seg_I : forall i, (i < NIT)%nat ->
   ((Datatypes.S i < NIT)%nat -> tvo_SEG (tvo_Pl (Datatypes.S i)) TVO_LH_A (Z.of_nat (Datatypes.S i))) ->
   tvo_SEG (tvo_Pl (Datatypes.S i)) 15128 (Z.of_nat i).
-Proof.
+Proof using EPC H12 H13 HAPT HBV HCLO HCONS HDEP HDK HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME HINV HITEM HKB HKEY
+  HLED HLEN HLIVE HMAX HNODE HPLACE HPR HPRE HRA HRAC HROOMW HRP4 Hd0 HdD Hncap RUNIR RUNTOIR TXLINE tv_lit_img.
 intros i Hi HLH.
 assert (HCC : tv_close its PP d = WriterValue.wind PP d) by (apply tvo_close_eq; lia).
 pose proof tvo_len_close as HLC. rewrite HCC in HLC.
@@ -5160,7 +5202,7 @@ all: tv_ewc_in Hc; rewrite R26 in Hc; unfold w64 in Hc; rewrite unsigned_lit_sma
 all: rewrite YP0m.zcanon_small in Hc by (unfold M64; lia).
 all: rename ms into msA.
 (* back to the head with i + 1 *)
-1,3: apply Z.ltb_lt in Hc; assert (Hlt : (Datatypes.S i < NIT)%nat) by lia;
+1,3: apply Z.ltb_lt in Hc; assert (Hlt : (Datatypes.S i < NIT)%nat) by (clear - Hc; lia);
   paj_run_to_tok_x_inv (RUNTOIR mem) HS HJ SHOK HMN TV_SPAN TVO_LH_A; [tv_awr_ro|];
   tv_same HFr Hm2;
   pose proof (tv_live_same _ _ _ _ _ _ _ _ _ _ _ _ HL1 HJ Hm2 HMN) as HL2;
@@ -5171,13 +5213,14 @@ all: rename ms into msA.
   clear HF HG HFr;
   prreg HS (21%bv : bv 5) Q21; prreg HS (24%bv : bv 5) Q24; prreg HS (25%bv : bv 5) Q25;
   assert (N25 : getr (ms_regs ms) 25 = w64 (Z.of_nat i + 1))
-    by (apply (tv_reg_off _ _ _ 57 1 (Z.of_nat i) Q25); [tv_ewc; exact R26 | lia]);
+    by (apply (tv_reg_off _ _ _ 57 1 (Z.of_nat i) Q25); [tv_ewc; exact R26 | (clear - Hncap C1 Hk4 Hkc Hlt; lia)]);
   assert (N24 : getr (ms_regs ms) 24 = w64 (56 * (Z.of_nat i + 1)))
-    by (replace (56 * (Z.of_nat i + 1)) with (56 * Z.of_nat i + 56) by lia;
-        apply (tv_reg_off _ _ _ 56 56 (56 * Z.of_nat i) Q24); [tv_ewc; exact R24 | lia]);
+    by (replace (56 * (Z.of_nat i + 1)) with (56 * Z.of_nat i + 56) by (clear; lia);
+        apply (tv_reg_off _ _ _ 56 56 (56 * Z.of_nat i) Q24);
+        [tv_ewc; exact R24 | (clear - Hncap C1 Hk4 Hkc Hlt; lia)]);
   assert (N21 : getr (ms_regs ms) 21 = w64 (8 * (Z.of_nat i + 1)))
-    by (replace (8 * (Z.of_nat i + 1)) with (8 * Z.of_nat i + 8) by lia;
-        apply (tv_reg_off _ _ _ 53 8 (8 * Z.of_nat i) Q21); [tv_ewc; exact R21 | lia]);
+    by (replace (8 * (Z.of_nat i + 1)) with (8 * Z.of_nat i + 8) by (clear; lia);
+        apply (tv_reg_off _ _ _ 53 8 (8 * Z.of_nat i) Q21); [tv_ewc; exact R21 | (clear - Hncap C1 Hk4 Hkc Hlt; lia)]);
   pose proof (tvo_lregs_step _ false kids keys (Z.of_nat NIT) (Z.of_nat i) 0 _ ms rg (Z.of_nat i) HS
     ltac:(vm_compute; reflexivity) HLR N21 N24 N25) as HLRn;
   rewrite <- (Nat2Z.inj_succ i : Z.of_nat (Datatypes.S i) = Z.of_nat i + 1) in HLRn;
@@ -5233,7 +5276,9 @@ Qed.
 
 (* ==== THE LOOP, by induction on the items left ==== *)
 Lemma tvo_loop : forall k i, (i < NIT)%nat -> (NIT - i)%nat = k -> tvo_SEG (tvo_Pl i) TVO_LH_A (Z.of_nat i).
-Proof.
+Proof using EPC H12 H13 HAPT HBV HCLO HCONS HDEP HDK HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME HINV HITEM HKB HKEY
+  HLED HLEN HLIVE HMAX HNODE HPLACE HPR HPRE HRA HRAC HROOMW HRP4 Hd0 HdD Hncap IHV RUNIR RUNTOIR TXLINE TXSTR
+  tv_lit_img.
 induction k as [|k IH]; intros i Hi Hk; [lia|].
 assert (HI : tvo_SEG (tvo_Pl (Datatypes.S i)) 15128 (Z.of_nat i))
   by (apply (tvo_seg_I i Hi); intros Hlt; apply (IH (Datatypes.S i) Hlt); rewrite Nat.sub_succ_r, Hk; reflexivity).
@@ -5249,7 +5294,9 @@ Qed.
 Lemma tvo_seg_P : forall lyc Sc Hpc Wc memc mdc kj b rg,
   tv_liveR WR lyc Sc Hpc Wc memc mdc kj b (tvo_Pl 0) -> tv_bregs_A rg -> getr rg 19 = getr regs 12 -> getr rg 22 = w64 d ->
   SRW Wc (mkCfg (mkst rg (Z_to_bv 64 (BASE + TV_RET_OPEN_A)) memc (seg_rom SEGS)) mdc) QF.
-Proof.
+Proof using EPC H12 H13 HAPT HBV HCLO HCONS HDEP HDK HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME HINV HITEM HKB HKEY
+  HLED HLEN HLIVE HMAX HNODE HPLACE HPR HPRE HRA HRAC HROOMW HRP4 Hd0 HdD Hncap IHV RUNIR RUNTOIR TXLINE TXSTR
+  tv_lit_img.
 intros lyc Sc Hpc Wc memc mdc kj b rg HL HBR R19 R22.
 destruct (tv_fields_now lyc Sc Hpc Wc memc mdc kj b _ _ _ _ _ _ _ _ HL HHDR)
   as ((Hty & Vty) & (Hkd & Vkd) & (Hky & Vky) & (Hn & Vn)).
@@ -5296,7 +5343,9 @@ Qed.
    tv_srr_then: no free before the opening call), the opening `jal tx_put` (tv_put_call, nothing appended yet, the live
    state lifted from wle to WR by tv_liveR_mono), then P ==== *)
 Lemma tvo_main : SRW W (cfg_at SEGS (SIGMA AS_tx_value) regs mem md) QF.
-Proof.
+Proof using EPC H10 H11 H12 H13 HAPT HBV HBcell HBgot HCLO HCONS HDEP HDK HDLAM HEVS HFR0 HFRM HFWIN HHDR HHI HHOME
+  HINV HITEM HKB HKEY HLED HLEN HLIVE HMAX HNODE HPLACE HPOS HPR HPRE HRA HRAC HREC HROD HROOM HROOMW HRP4 HTRACE Hd0
+  HdD Hncap IHV RUNI RUNIR RUNTOIR TXLINE TXSTR tv_jt_own tv_lit_img.
 pose proof HPRE as (HAR0 & Hra & Hra4 & Hgp & Htp & Hstk & _).
 pose proof Hstk as (Hal16 & Hstk0 & Hceil & Hslo & Hshi & H47 & Hbot & Htop & Htop2).
 pose proof asan_consts as (C1 & C2 & C3 & C4 & C5). pose proof alloc_ceiling_lt as Hc47.
@@ -5317,13 +5366,19 @@ assert (HSV : tv_saved W (ms_mem ms')).
   split.
   - intros j Hj. do 13 (destruct j as [|j]; [cbn [nth TV_SAVED];
       lazymatch goal with |- val_mem _ _ ?a _ _ =>
-        first [ replace a with (sp0 - 176 + 168) by lia; exact S1 | replace a with (sp0 - 176 + 160) by lia; exact S8
-              | replace a with (sp0 - 176 + 152) by lia; exact S9 | replace a with (sp0 - 176 + 144) by lia; exact S18
-              | replace a with (sp0 - 176 + 136) by lia; exact S19 | replace a with (sp0 - 176 + 128) by lia; exact S20
-              | replace a with (sp0 - 176 + 120) by lia; exact S21 | replace a with (sp0 - 176 + 112) by lia; exact S22
-              | replace a with (sp0 - 176 + 104) by lia; exact S23 | replace a with (sp0 - 176 + 96) by lia; exact S24
-              | replace a with (sp0 - 176 + 88) by lia; exact S25 | replace a with (sp0 - 176 + 80) by lia; exact S26
-              | replace a with (sp0 - 176 + 72) by lia; exact S27 ] end|]).
+        first [ replace a with (sp0 - 176 + 168) by (clear; lia); exact S1 | replace a with (sp0 - 176 + 160) by
+        (clear; lia); exact S8
+              | replace a with (sp0 - 176 + 152) by (clear; lia); exact S9 | replace a with (sp0 - 176 + 144) by
+              (clear; lia); exact S18
+              | replace a with (sp0 - 176 + 136) by (clear; lia); exact S19 | replace a with (sp0 - 176 + 128) by
+              (clear; lia); exact S20
+              | replace a with (sp0 - 176 + 120) by (clear; lia); exact S21 | replace a with (sp0 - 176 + 112) by
+              (clear; lia); exact S22
+              | replace a with (sp0 - 176 + 104) by (clear; lia); exact S23 | replace a with (sp0 - 176 + 96) by
+              (clear; lia); exact S24
+              | replace a with (sp0 - 176 + 88) by (clear; lia); exact S25 | replace a with (sp0 - 176 + 80) by
+              (clear; lia); exact S26
+              | replace a with (sp0 - 176 + 72) by (clear; lia); exact S27 ] end|]).
     lia.
   - replace (sp0 - 112) with (sp0 - 176 + 64) by lia. exact HSL. }
 assert (KA' : forall a, 0 <= a < 2 ^ 64 -> ~ (sp0 - 176 <= a < sp0) ->
@@ -5331,7 +5386,7 @@ assert (KA' : forall a, 0 <= a < 2 ^ 64 -> ~ (sp0 - 176 <= a < sp0) ->
 pose proof (tv_liveR_mono _ _ _ _ _ _ _ _ _ (tv_live_init (ms_mem ms') mdc kj HJ KA' HSV HMN)) as HL0.
 destruct (tv_facts_at (ms_mem ms') mdc 176 (proj1 HJ) ltac:(lia) ltac:(lia) KA') as (HRODc & _).
 assert (Hin : In (TV_OPOFF, Z.of_nat (length [TV_OPEN])) [(69472, 4); (69504, 5); (69536, 4); (70144, 1); (70176, 1);
-  (70208, 1); (70240, 1); (70272, 1); (70304, 1); (70336, 1)]) by (unfold TV_OPOFF; destruct ob; cbn; tauto).
+  (70208, 1); (70240, 1); (70272, 1); (70304, 1); (70336, 1)]) by (unfold TV_OPOFF; destruct ob; cbn; (clear; tauto)).
 destruct (tv_lit_src_at ly S Hp W (ms_mem ms') mdc TV_OPOFF [TV_OPEN] (proj1 HJ) HRODc Hin ltac:(cbn; lia)
   ltac:(intros j Hj; destruct j as [|j]; [unfold TV_OPOFF, TV_OPEN; destruct ob; vm_compute; reflexivity | cbn in Hj; lia]))
   as (HSRC & HKEPT & HDISJ).
@@ -5493,10 +5548,9 @@ Qed.
 End f.
 End d.
 
-(* ---- the audit read-outs (the reporting rule): the top lemma's assumptions and statement, and the elaborated bodies of
+(* ---- the audit read-outs (the reporting rule): the top lemma's statement, and the elaborated bodies of
    every definition this re-fit changed (QT, QF, tv_tx, tv_live) and of the two the record also printed (tv_cf,
    tv_kont), with every implicit argument shown (the Print implicit check) ---- *)
-Print Assumptions tx_value_A_holds.
 Set Printing Implicit. Unset Printing Notations.
 About tx_value_A_holds.
 Print QT.

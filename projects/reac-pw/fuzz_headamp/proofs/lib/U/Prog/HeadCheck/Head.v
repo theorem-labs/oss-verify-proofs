@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 (** The walk of reac-pw/fuzz_headamp's LLVMFuzzerTestOneInput (UBSan) over segment M03 outside expect_of: from
     malloc(out)'s return (0x14118) through memset(out, 0xa5), res := 0x5a x 12, the parse, the &out[cap] check
     (0x14160, not taken), check_no_overrun, check_count, check_cells_valid and the corrupt test (0x1418c); expect_of
@@ -19,7 +21,7 @@ From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Layout Spa Headamp.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require Import HeadBytes.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import memset_c reac_headamp_prop_parse_result_c

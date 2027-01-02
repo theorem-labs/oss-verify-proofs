@@ -2,7 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: generated for omx-clap-core/fuzz_preset's ASan image (ELF sha256 c90d4fa54d43160b) by startb2/gen/gen_geom.py (sha256 51e8d4cb9a869e2c) from proofs/cgif/cgif_file_fuzzer/lib/YB1h.v: every image number is computed from that ELF (program headers, symbols, asan_globals), module paths changed. *)
-(* Modified by Theorem Labs, 2026-10-29: image B' of the harness fix #102 (oss-verify 5f067f673c44, facts 8f3e7e1a07f1). Read from the unstripped twin bound-fix/9e1283d1/unstripped/fuzz_preset/fuzz_preset.asan-ubsan sha256 c90d4fa54d43160baf62e5aa387211a798dddbad13d2619d85acbf37aee0c175; pin of record bound-fix/a3b65bd4/bin/fuzz_preset/fuzz_preset.asan-ubsan sha256 d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994. CONTROL: the same generator on the OLD-pin twin 3b5e1a099b535acf reproduces lib/Reusable/YB1h.v of origin/cold/h-mani-a4-preset-relocB BYTE FOR BYTE except this header's generator path and sha256. *)
+(* Modified by Theorem Labs, 2026-10-29: image B' of the harness fix #102 (oss-verify 5f067f673c44, facts). Read from the unstripped twin bound-fix/9e1283d1/unstripped/fuzz_preset/fuzz_preset.asan-ubsan sha256 c90d4fa54d43160baf62e5aa387211a798dddbad13d2619d85acbf37aee0c175; pin of record bound-fix/a3b65bd4/bin/fuzz_preset/fuzz_preset.asan-ubsan sha256 d663f82d7f488d30f8e8d7496cb814e595a2f3cbbf16bde81a65cb3ea9af0994. CONTROL: the same generator on the OLD-pin twin 3b5e1a099b535acf reproduces lib/Reusable/YB1h.v of a working branch BYTE FOR BYTE except this header's generator path and sha256. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: tfib_hex3 is the lemma of YB13.v, not a second scan of the same bytes. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -11,6 +13,7 @@ From OSSVerify.omx_clap_core.fuzz_preset.images Require Import AsanUbsan.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK1a YK00 YK04 YK07 YP02 YB1v.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK0c YK09 YA01 YA0c YA0e YA0f YA02.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YB12.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YB13.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.
 Import AX2. Import APC. Import APG.
@@ -74,7 +77,7 @@ Qed.
 Lemma tfib_hex2 : scanN AsanUbsan_seg_bytes_002 64 0 8192 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_hex3 : scanN AsanUbsan_seg_bytes_003 64 0 5623808 = true.
-Proof. native_compute. reflexivity. Qed.
+Proof. exact YB13.tfib_hex3. Qed.
 Lemma tfib_len2 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_002) / 2) = 8192%N.
 Proof. vm_compute. reflexivity. Qed.
 Lemma tfib_len3 : Z.to_N (Uint63.to_Z (PrimString.length AsanUbsan_seg_bytes_003) / 2) = 5623808%N.

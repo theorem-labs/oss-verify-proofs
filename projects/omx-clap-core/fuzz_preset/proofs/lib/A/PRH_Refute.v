@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PRH_Refute.v, with its module paths and module names changed; 1 of its 248 lines of code is new or changed. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10 (#102, the K1-batch walk-kit lead's dead-arm sweep): THE REFUTATION FAMILY of the ENTRY-KEYED texts' refusal arms
    (the kit owner's order to the rtt102 walk: one mechanism; no rtt lane had started it, per the rtt102 walk, 2026-10-29). NOT A KIT
    TEXT: it Requires lib/A/PresetCfnA.v (P8 at the instance, preset_no_refusal), so it is built in the consumer tree
    and no kit text Requires it (nor does PRH_NamesCheck.v, which is in the kit's closure).
    WHAT IS REFUTED, AND WHERE. A REAL refusal is a NULL of the allocator on a path the engine realizes: amreal
-   (lib/Reusable/YG0d.v:68-87) follows only grant answers, so every allocator result a walk holds comes with
+   (lib/Reusable/YG0d.v:73-92) follows only grant answers, so every allocator result a walk holds comes with
    `apath t trc r /\ YG0d.gflag trc = true` (malloc_cf directly; a realloc's NULL as ReallocP.mt_refused, both steps
    granted). That pair is THE MACHINE-LEVEL REFUSAL OUTCOME (prh_granted_null below). At a CONSUMER allocation of the
    run (PRH_Base.prh_cons_from over PresetRun.hcons) and the run position iface_room_pos at the call's own state, it is
@@ -21,7 +23,7 @@
    alone: no post carries the granted path, and without it the refusal is consistent with every other fact a post
    states - an ENVIRONMENT refusal at a state with room (YGcfRoom.room_of_cf reads the blocks, the quarantine items and
    the batch count, not the class-exhausted flag that malloc_cf_null_post sets). And no walk can assume the run
-   hypothesis inside its body (lib/Reusable/YA0n.v:35-38: SRr is a continuation over trace sets with no forall
+   hypothesis inside its body (lib/Reusable/YA0n.v:39-42: SRr is a continuation over trace sets with no forall
    introduction), so the exclusion is made where the path is held, at the allocator call, and carried out of the call
    by the TEXT: an ENTRY-KEYED text takes prh_cons_from at entry and states the arm dead (tpj_string_specX
    DEAD-PJSTRING, tpj_set_specX DEAD-PJSET, tpj_write_specX DEAD-PJWRITE and its callees' DEAD-PUT /

@@ -1,7 +1,7 @@
 # S11 dry run: the 19 src/ walks of libdiginet/fuzz_frame and libdiginet/fuzz_decode relocated onto fuzz_transport's ASan images
 
 proves no function (kind: measurement). A dry run: no proof is written, patched or built here, and no relocated file
-enters lib/. Design: the integration owner's design ASAN-WALKS.md (sha256 22663f22d53c, internal record) sections 1.2-1.4, 2 and 3; the walker brief's "Relocated rows"
+enters lib/. Design: the integration owner's design working note, not in this delivery (sha256 22663f22d53c, internal record) sections 1.2-1.4, 2 and 3; the walker brief's "Relocated rows"
 paragraph says how a walker uses this output. Step 2 (the integration owner's decisions of 2026-10-31 04:08Z) re-ran the relocation
 on the base with the image-A kit (S06 + S10 A) and added the trans_src_ok mapping and frame_build's G lift.
 
@@ -9,9 +9,9 @@ on the base with the image-A kit (S06 + S10 A) and added the trans_src_ok mappin
 
 | what | id |
 |---|---|
-| frame source | `02fe409d4ae` (`02fe409d4aedd004fa028b5815c9f0fa8868ced5`), proofs/libdiginet/fuzz_frame/lib/{A,B}/Prog/ |
-| decode source | `7b6185922a1` (`7b6185922a15c0a042393f270448dd8af24a7ce4`), proofs/libdiginet/fuzz_decode/lib/{A,B}/Prog/ |
-| target base | `66fa526ea390` (the ASan integration branch: c8ebc3afb25 + S06 + S10 A, KitA 31331854be3d and 68912113c990), merged into this branch; the listing files DgnTransport{Syms,Addr,List}.v / DgnTransportB{Syms,Addr,List}.v are c8ebc3afb25's, unchanged. The first run (f3bc3d17832) used c8ebc3afb25 |
+| frame source |, proofs/libdiginet/fuzz_frame/lib/{A,B}/Prog/ |
+| decode source |, proofs/libdiginet/fuzz_decode/lib/{A,B}/Prog/ |
+| target base | (the ASan integration branch: + S06 + S10 A, KitA), merged into this branch; the listing files DgnTransport{Syms,Addr,List}.v / DgnTransportB{Syms,Addr,List}.v are, unchanged. The first run used |
 | fuzz_frame.asan | pin `34f028d3dec4`, unstripped twin `67d7e481d74e` |
 | fuzz_frame.asan-ubsan | pin `2574b26fc98e`, unstripped twin `ee3ea72a063b` |
 | fuzz_decode.asan | pin `47bd808e8cb9`, unstripped twin `a7133a6c74e5` |
@@ -32,7 +32,7 @@ gives the sha256 of each source file and of each relocated file, so a rerun is c
 ## Result per function and image
 
 Every function RELOCATES: no numeral stopped. bycmp = strictcmp3 `cmp` of the source twin against the target twin by
-the function's .symtab name (bycmp_<f>_<image>.txt). Names pending = names of the relocated code that base 66fa526ea390
+the function's .symtab name (bycmp_<f>_<image>.txt). Names pending = names of the relocated code that base
 does not define yet, by the piece that brings them (names-A.tsv / names-B.tsv). comments = image numerals left in
 comments (kreloc.py's rule).
 
@@ -63,7 +63,7 @@ unmeasured 0, target-differ 0. The two diginet_body_check records carry one C-st
 frame description "2 32 32 4 c:49 96 40 4 m:50" (decode 0x16e3d, transport A 0x16f72, B 0x16f4c), as in arel's record.
 Every mapped code numeral points at an instruction whose word is equal in both images (no pc-relative row was needed).
 **Image A: nothing is pending** (names-A.tsv is empty: every module and name the 54 relocated image-A files use is
-defined on 66fa526ea390). Image B: everything pending is S07 (kit B), S10 B (DgnTransportBCg.v) or TCB's core B.
+defined). Image B: everything pending is S07 (kit B), S10 B (DgnTransportBCg.v) or TCB's core B.
 
 ## The exact file lists
 
@@ -107,13 +107,13 @@ The map (namemap-A.tsv / namemap-B.tsv: every rename with its rule and count) is
   (decode_cg_post, decode_twr_ok, decode_rd_ok, decode_off_win, decode_in_block, decode_in_fake, ...). A frame_ kit name
   that decode's kit defines under the same name is kept (frame_zone: decode's DgnDecodeCJ.v:113 / DgnDecodeBCJ.v:114, so
   transport's DgnTransportCJ.v:113); a frame_ / FRAME_ kit name the base defines under the same name is kept
-  (FRAME_F_SIZE, frame_f_cells, frame_f_bytes: DgnTransportCg.v on 66fa526ea390). Listing-prefix kit names (PI_dgndec,
+  (FRAME_F_SIZE, frame_f_cells, frame_f_bytes: DgnTransportCg.v). Listing-prefix kit names (PI_dgndec,
   dgndec_tpi, frameb_segs_low, ...) go dgndec -> transport, dgndecb -> transportb.
 - own names: a frame_ / decode_ name that a relocated file of the same image defines -> transport_ (statements
   transport_diginet_<f>_cg / _cg_holds_stmt, design 1.2). Uppercase own constants (FRAME_FP_STK, ...) stay, as arel left
   them.
 
-**Names pending (names-A.tsv, names-B.tsv: only what base 66fa526ea390 does not define yet).** A name counts as a
+**Names pending (names-A.tsv, names-B.tsv: only what base does not define yet).** A name counts as a
 reference only if a file the walk file Requires (transitively, in the source tree) defines it, so a local binder that
 shares a global's name does not count. Image A: none. Image B, over the 11 walks:
 
@@ -157,7 +157,7 @@ its bound 18 / 19 -> 95 / 97) are moved by symbol.
 
 ## Where transport's callers put the input bytes (read from the base's listing files, both images)
 
-The design asked S11 to confirm frame_build's dmac / smac from the listing (ASAN-WALKS.md section 3). Decoded from
+The design asked S11 to confirm frame_build's dmac / smac from the listing (a working note, not in this delivery, section 3). Decoded from
 lib/A/Prog/DgnTransportList.v and lib/B/Prog/DgnTransportBList.v (instruction words; offsets from AF_<caller>):
 
 | call | image A | image B | a0 out | a2 dst (dmac) | a3 src (smac) | a4 hp | a5 body, a6 len |
@@ -182,28 +182,28 @@ s = the caller's a0 (send_control +0x6c / send_data +0x70: `addi s3,a0,0`), and 
   body argument (frame_build +0xa4); the design names LLVMFuzzerTestOneInput's local c and tick's body[] for these.
   No heap block in transport; a frame (side-stack, or the machine stack when the stack_malloc call returns 0).
 
-## The input premises: trans_src_ok case and lemma per use site (step 2, base 66fa526ea390)
+## The input premises: trans_src_ok case and lemma per use site (step 2)
 
 Not patched here. Each relocated input premise `frame_in_block B lyc Sc q n` / `decode_in_block B lyc Sc q n` becomes
-`trans_src_ok B STK sp0 lyc Sc W memc q n` (lib/A/Prog/DgnTransportCg.v:337-342 on 66fa526ea390: HEAP, or with
+`trans_src_ok B STK sp0 lyc Sc W memc q n` (lib/A/Prog/DgnTransportCg.v:337-342: HEAP, or with
 decode_rd_ok one of FAKE, G (per byte: `forall a, q <= a < q + n -> inG G_HARNESS a`, the range form), WIN, RO).
 `trans_src_ok_G_range` (:345-352) BUILDS the G case from a range inside one payload; the walks need the other
 direction, from the premise to each fact a site uses: the "Lemmas needed" below are those, with exact statements, all
 for lib/A/Prog/DgnTransportCg.v (one writer: not written here) or TransportGCg.v. Every use site of step 1 is listed
 with the cases the transport callers supply (the listing table above) and the lemma that serves each case. Line
-numbers in columns 1-6 are the source files' (the relocation keeps every line); base citations are file:line at
-66fa526ea390 under proofs/libdiginet/fuzz_transport/lib/. The mapping was traced by a read-only subagent and spot-checked here (DgnTransportCg.v:291, :337; TransportGCg.v:291, :472, :506; YCbq.v:335, :451,
+numbers in columns 1-6 are the source files' (the relocation keeps every line); base citations are file:line
+ under proofs/libdiginet/fuzz_transport/lib/. The mapping was traced by a read-only subagent and spot-checked here (DgnTransportCg.v:291, :337; TransportGCg.v:291, :472, :506; YCbq.v:335, :451,
 :1947, :2014, :2689; YG0d.v:427: all as cited).
 
 ### Tags of step 1 (the `uses` and `replacement` columns)
-Step 1 = the first S11 run (f3bc3d17832). These codes name what a use site derives from the block fact.
+Step 1 = the first S11 run. These codes name what a use site derives from the block fact.
 
 
 Block facts (kit): `frame_in_block` frame A DgnFrameCg.v:261-262, B :265-266; `decode_in_block` decode A
 DgnDecodeCg.v:259-260, B DgnDecodeBCg.v:262-263. Read facts: `frame_rd_ok` A :251-254, B :255-258; `decode_rd_ok` A
 :249-252, B :252-255.
 
-Target premise (ASAN-WALKS.md:265-266): `trans_src_ok STK sp0 B lyc Sc W memc q n := decode_in_block B lyc Sc q n \/
+Target premise (a working note, not in this delivery): `trans_src_ok STK sp0 B lyc Sc W memc q n := decode_in_block B lyc Sc q n \/
 ((decode_in_fake lyc Sc q n \/ inG G_T q n \/ (sp0 - STK <= q /\ q + n <= sp0)) /\ decode_rd_ok W memc q n)`.
 Its non-heap branch = a location L (frame / G / window) and `decode_rd_ok`, whose six conjuncts are named here:
 
@@ -220,7 +220,7 @@ Codes for a use that decode_rd_ok does not replace:
 
 | code | what the use needs that the non-heap branch does not state |
 |---|---|
-| OFF | the range is outside this call's stack window (or a callee's window below it). The block gave it by q + n <= alloc_ceiling < sp - FSTK (journal: alloc_ceiling + FSTK <= sp). Needs `decode_off_win regs FSTK q n`, which the design's table puts beside trans_src_ok (ASAN-WALKS.md:258, :268) but which no relocated statement has for these ranges today. |
+| OFF | the range is outside this call's stack window (or a callee's window below it). The block gave it by q + n <= alloc_ceiling < sp - FSTK (journal: alloc_ceiling + FSTK <= sp). Needs `decode_off_win regs FSTK q n`, which the design's table puts beside trans_src_ok (a working note, not in this delivery) but which no relocated statement has for these ranges today. |
 | POS | 0 < q. R5 gives 0 <= q; the statement's `q <> 0` premise gives the rest, where the statement has one. |
 | LO | 4096 <= q. Not in decode_rd_ok; per location: frames_bounds (frame), the G range's own bounds (G) [INFERENCE: S02/S03 ranges], alloc_ceiling <= q (window). |
 | HI | q + n <= alloc_ceiling, or a constant at the ceiling's top (bcs_PTRHI = 0x7fffff800000). Not in decode_rd_ok; FALSE for the window branch (the journal window lies above alloc_ceiling). |
@@ -271,10 +271,10 @@ case-free), MWRD (msg_next's mw_blk -> mw_rd), SUB (a sub-range), STMTG (frame_b
 body_check call in the G form), EMPTY (frame_build's empty unaligned body), HEAPW (the block witness), POSM (`0 < body`
 without a `body <> 0` premise), AS (as another row), OUT / OUTONLY (frame_build's out, Task 4).
 
-Status used in the counts: E = an existing lemma or definition at 66fa526ea390 serves the case; M = it needs a MISSING
+Status used in the counts: E = an existing lemma or definition serves the case; M = it needs a MISSING
 lemma below (L1-L14, G1-G5); X = the case FAILS as stated (a statement or design change is needed, named in the cell).
 
-Image B: there is no lib/B/Prog/DgnTransportBCg.v (S10 B) and no image-B kit (S07) on 66fa526ea390
+Image B: there is no lib/B/Prog/DgnTransportBCg.v (S10 B) and no image-B kit (S07)
 (`git ls-tree` of B/Prog lists DgnTransportBAddr / BList / BSyms, TImgB, TWorldB, TransportGRwB). Every B row cites the
 image-A lemma; its B twin is pending S07 / S10 B (G twins: G_HARNESS_B B/TransportGB.v:19-39, G_HARNESS_B_in_hull
 :44-45, G_HARNESS_B_rw B/Prog/TransportGRwB.v:13). Reusable/YCe5.v holds a second copy of the YCbq lemmas at other lines
@@ -853,7 +853,7 @@ Target: the statement premises become `ajournal_gx tfibsegs B G_HARNESS 0 [] STK
 
 ### Image B (frame B: _cg _cgW _cuts _iface _seg_a _seg_b _seg_h1 _seg_h2a _seg_h2b _w_bc _w_entry _w_epi _w_h2 _w_hdr _w_tail)
 
-Image-A S08 lemmas cited (TransportGCg.v is image-free and B Requires it, ASAN-WALKS.md:293); the B kit twins of the decode_leafb_* / TransportFevt lemmas are pending S07.
+Image-A S08 lemmas cited (TransportGCg.v is image-free and B Requires it, a working note, not in this delivery); the B kit twins of the decode_leafb_* / TransportFevt lemmas are pending S07.
 
 | file | line | lemma / proof | out fact used | replacement (S08 / W_journalG file:line) or MISSING |
 |---|---|---|---|---|
@@ -973,21 +973,21 @@ decode_cg_post (DgnTransportCg.v:360-372) and dcg_post (TransportGCg.v:213-226) 
 ## Open items of step 1 (for the record; step 2 answers 2-5 above)
 
 
-1. **decode_off_win is missing from the relocated statements.** Every input range's `OFF` use needs `decode_off_win regs FSTK q n`. The sibling statements carry it for the out-struct side-stack ranges (c, m, f, hp + 4, ap) but NOT for the block inputs (buf, body, dst, src) — the block gave `q + n <= alloc_ceiling < sp - FSTK` for free. The design's translation table pairs trans_src_ok with decode_off_win (ASAN-WALKS.md:258, :268), so each `*_in_block q n` premise must become `trans_src_ok ... q n` AND `decode_off_win regs FSTK q n`.
-2. **diginet_frame_build's `out` is a written heap block, not covered by "out structs stay".** In the siblings out is `frame_in_block` (a heap block the function writes); the design's rule (ASAN-WALKS.md:364-366) only keeps out-struct *side-stack frames* (frame_in_fake + twr_ok). In transport send_control / send_data pass a local of their own frame (send_control.md:43; ASAN text takes a stack_malloc frame, ASAN-WALKS.md:551-552) [INFERENCE: out is that side-stack frame]. If so, out's premise becomes frame_in_fake + twr_ok, the inner journal's footprint and awr_byte branch change from the block case to the frame case, and `fbwp_fp_ok` (B w_epi.v:68-101) — which needs each out byte to be a caller-block byte in the footprint for `ajournal_sub` — must be reproved for a frame range. This is a structural change, not a trans_src_ok substitution. A writer must confirm from the transport listing what out is.
+1. **decode_off_win is missing from the relocated statements.** Every input range's `OFF` use needs `decode_off_win regs FSTK q n`. The sibling statements carry it for the out-struct side-stack ranges (c, m, f, hp + 4, ap) but NOT for the block inputs (buf, body, dst, src) — the block gave `q + n <= alloc_ceiling < sp - FSTK` for free. The design's translation table pairs trans_src_ok with decode_off_win (a working note, not in this delivery), so each `*_in_block q n` premise must become `trans_src_ok ... q n` AND `decode_off_win regs FSTK q n`.
+2. **diginet_frame_build's `out` is a written heap block, not covered by "out structs stay".** In the siblings out is `frame_in_block` (a heap block the function writes); the design's rule (a working note, not in this delivery) only keeps out-struct *side-stack frames* (frame_in_fake + twr_ok). In transport send_control / send_data pass a local of their own frame (send_control.md:43; ASAN text takes a stack_malloc frame, a working note, not in this delivery) [INFERENCE: out is that side-stack frame]. If so, out's premise becomes frame_in_fake + twr_ok, the inner journal's footprint and awr_byte branch change from the block case to the frame case, and `fbwp_fp_ok` (B w_epi.v:68-101) — which needs each out byte to be a caller-block byte in the footprint for `ajournal_sub` — must be reproved for a frame range. This is a structural change, not a trans_src_ok substitution. A writer must confirm from the transport listing what out is.
 3. **KEEPSH for the window and G branches.** The block re-derives range_addressable / shadow_hull at any state from AR_shadow_law. For the non-heap branch, decode_rd_ok holds only at memc; a frame's shadow is kept by the journal/acall_kept frame clause, but NO ajournal or acall_kept clause keeps the shadow bytes of a harness-global (inG) range or a caller-machine-frame (window) range (they lie below alloc_ceiling, outside the image, in no block or frame). G may be covered by AR_zshadow_law if its range is a zero_shadow_range [INFERENCE, design S09/S10]; the window branch has no such fact. Affects fp_at_ret2 / fp_memcpy_call (buf at a later m), body_check scan/loop-test (body at mem2/mem3 after the msg_next call), frame_build fb_rfacts/fbwh_sum/fbwt_write_step (dst/src/body source shadow at m1).
 4. **HI is false for the window branch.** body_check's scan and loop-test need `body + len <= bcs_PTRHI = 0x7fffff800000` (DgnBcScan.v:390, DgnBcLoopTest.v:prem), and frame_build w_hdr needs `app_addr` (`< ASAN_CEIL`). The block gave these from `q + n <= alloc_ceiling`. A window range lies ABOVE alloc_ceiling (`alloc_ceiling + FSTK <= sp`), so these bounds fail for it: the window disjunct of trans_src_ok is only sound for a callee that does not do the pointer-arithmetic the scan/hdr does. For these walks the input must land in the heap, frame (in_fake), or G branch, not the window branch. [INFERENCE] Needs a writer to confirm the body / buf of transport's body_check / frame_parse is never a caller machine frame.
 5. **CALLEE: the window disjunct does not carry to an inner journal.** body_check (bl_call) and frame_build (fb_bc_call) re-establish `*_in_block body` for the diginet_msg_next / diginet_body_check callee at an INNER journal (STK = FRAME_BC_STK / FRAME_FB_STK, sp = spZ regs). trans_src_ok's window disjunct `sp0 - STK <= q /\ q + n <= sp0` is relative to the OUTER (STK, sp0); a range in the outer window need not sit in the inner window. So a window-branch input cannot be relayed as a window-branch premise to the callee; it must be re-derived as decode_rd_ok at the inner state (R1-R6 carry, since memc is shared) plus an inner location.
 6. **frame_build empty-body shadow byte.** B/A w fb_body_run (walk.v:461-480) reads the shadow byte of body's granule when `length bb = 0`, taken from the byte before body inside the block. decode_rd_ok of an empty range states nothing; a new premise (the shadow byte of body's granule visible) is needed for the non-heap branch when the body can be empty.
 7. **msg_next `0 < body`.** image B's mn_entry_F needs `0 < body` (UBSan, decode B msg_next_segs.v:100-101); the statement has no `body <> 0`, and mw_blk supplies it from `4096 <= body` (B1). The non-heap branch gives only `0 <= body` (R5), so for the frame/G/window branch a `body <> 0` premise (or the `0 < body` the heap case derives from 4096) must be added. image A's mn_entry_F does not need it.
 
-## Step 3: image B's rule table (base 41cf46de4c30)
+## Step 3: image B's rule table
 
 The image-B walks of 10 rows were written on the image-B kit (S07, S10 B), and a few names were patched by hand that
 no rule of step 2 mapped. Step 3 puts those name edits into the tool's rule table (s11_reloc.py: CORE_B, MOD_HOME_B,
-LEAFB_B and the dgn_leafb_ rule; the docstring's item 2 lists them), moves BASE_REV to 41cf46de4c30 (the image-B
+LEAFB_B and the dgn_leafb_ rule; the docstring's item 2 lists them), moves BASE_REV to (the image-B
 ASan integration branch: the image-B kit, S10 B, the image-B statements and the ASan line with image A's S11 walks;
-the listing files are c8ebc3afb25's, unchanged) and re-runs the tool. The rules, image B only:
+the listing files are, unchanged) and re-runs the tool. The rules, image B only:
 
 | rule | source | target | where |
 |---|---|---|---|

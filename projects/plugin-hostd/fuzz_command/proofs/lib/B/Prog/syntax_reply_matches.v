@@ -1,21 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported from proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v (the leaf walk: the seed at
-   the entry, the run, the return) and lib/A/AC8b.v (loops by fuel induction) at c8557374ad2e: the walk of
+   the entry, the run, the return) and lib/A/AC8b.v (loops by fuel induction): the walk of
    syntax_reply_matches on fuzz_command.asan. This file: the prologue (0x8857c to the item loop at 0x885e8), the entry
    facts the statement's premises give, and the theorem. The segments are in syntax_reply_matches_s1.v .. _s7.v. *)
-(* Modified by Theorem Labs, 2026-10: re-walked from lib/A/Prog/syntax_reply_matches.v (a working branch
-   db7d4effe38) for fuzz_command.asan-ubsan: the prologue 0x88898 to the item loop at 0x8890c with the UBSan null check
+(* Modified by Theorem Labs, 2026-10: re-walked from lib/A/Prog/syntax_reply_matches.v (a working branch)
+   for fuzz_command.asan-ubsan: the prologue 0x88898 to the item loop at 0x8890c with the UBSan null check
    of the shape (0x888d0, decided by ps >= 4096), the B constants, the shadow-base GOT word 0xa5f50 and cell 0xb0c38,
    the strcspn set .str.5 at 0x21160, and B's astr_argA (its read-only arm gives the shape's shadow facts). *)
-(* Modified by Theorem Labs, 2026-10: onto a working branch 917ca7ac6b1 (lib/B/Prog/CmdChk.v, the regenerated CmdRo.v):
+(* Modified by Theorem Labs, 2026-10: onto a working branch (lib/B/Prog/CmdChk.v, the regenerated CmdRo.v):
    astr_argA's read-only arm now gives cmd_addr_b / cmd_hull_b, which cmd_aread_ok_chk turns into the shape's shadow
    facts; the set .str.5 takes the same two facts and cmd_tail_vis_at (0x21161 is among B's cmd_ro_ends). *)
-(* Modified by Theorem Labs, 2026-10: onto a working branch 6830f0bf032 (lib/B/Prog/CmdRecFacts.v): the record facts
+(* Modified by Theorem Labs, 2026-10: onto a working branch (lib/B/Prog/CmdRecFacts.v): the record facts
    cmd_aread_ok_chk, cmd_tail_vis_at and cmd_rec_cells are the kit's lemmas, over the ruling's HB and IMG; the
    read-only span is the kit's cmd_ro_low. *)
-(* Modified by Theorem Labs, 2026-10: onto a working branch 713692f1e0c (statement pass 4b): ASTRCSPN and ABCMP hold at
+(* Modified by Theorem Labs, 2026-10: onto a working branch (statement pass 4b): ASTRCSPN and ABCMP hold at
    every FP state, as the statement has them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -23,9 +25,9 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI00.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
@@ -36,8 +38,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa
-  CmdPaLib PaSB PaDenot CmdBase CmdRep CmdObj CmdRo PaArt PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa
+  B.Prog.CmdPaLib A.Prog.PaSB A.Prog.PaDenot A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import syntax_reply_matches_c syntax_reply_matches_s1
   syntax_reply_matches_s2 syntax_reply_matches_s3 syntax_reply_matches_s4 syntax_reply_matches_s5 syntax_reply_matches_s6
   syntax_reply_matches_s7.
@@ -84,12 +86,12 @@ Variable MT : ameter_ops.
 (* the callee rules, with the statement's names (syntax_reply_matches_c.v:79-80) *)
 Hypothesis ASTRCSPN : forall fx0 : YK11.FPState, @astrcspn_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_strcspn) A_SSP_GOT A_SSP_GUARD.
 Hypothesis ABCMP : forall fx0 : YK11.FPState, @abcmp_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_bcmp).
-(* the per-binary facts, with the names of a Theorem Labs lane's ruling (a Theorem Labs lane's RULING-STMT.md section 1): the allocator laws and
+(* the per-binary facts, with the names of a Theorem Labs lane's ruling (a Theorem Labs lane's working note, not in this delivery, section 1): the allocator laws and
    the shadow-base symbols *)
 Hypothesis LAWS : AR_laws SEGS B.
 Hypothesis TL : PALib B.
 (* the record's facts (lib/B/Prog/CmdRecFacts.v) take the allocator record and the image facts, with the names of
-   RULING-STMT section 2.1: cmd_aread_ok_chk (CmdRecBase.v; at the shape's read-only arm and at the strcspn set " ",
+   a working note, not in this delivery, section 2.1: cmd_aread_ok_chk (CmdRecBase.v; at the shape's read-only arm and at the strcspn set " ",
    .str.5, a = 0x21160, n = 2), cmd_tail_vis_at (CmdRecRo.v; at 0x21161, the set's end), cmd_rec_cells (CmdRecCells.v;
    the stack-protector GOT word and guard cell, A_SSP_GOT = 0xa6bf8, A_SSP_GUARD = 0x604158) and cmd_ro_low
    (CmdRecRo.v; the read-only bytes lie in the image's span) *)

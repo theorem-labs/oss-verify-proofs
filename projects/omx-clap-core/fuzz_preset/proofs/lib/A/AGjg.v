@@ -1,8 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjg.v (a working branch 84ee52cd012, file sha256 22d2c96188af) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file at d1f93c50c87) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch 83209f9d9cd8), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 3 numerals changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjg.v (a working branch, file sha256 22d2c96188af) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 f0d2e8d40c7e; pin d83eb25dbf0d); module paths changed; its 3 image addresses moved by code-verified function pairs (3 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by the internal file funcpair.py; 0 code pcs the tool read as sizes, by the internal file funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: relocated from the old pin A (pinned fuzz_preset.asan d83eb25dbf0d, twin f0d2e8d40c7e; this file) to A' (#102 pin 1be0f53d96cb, twin bff8519bbe3e) by the relocation route of record, frozen alreloc 0474699fc83547e0 (a working branch), --assume-source, --resolve the internal file resolve-102.txt (0 lines name this file); 3 numerals changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; the six cases are proved together, and each goal gets only the few facts that it needs. *)
+(* Modified by Theorem Labs, 2026-12: tactics that no goal uses removed, with a comment corrected. *)
 (* The hit-k walk of the frame-generic Allocate contract (0 <= n <= 48, redzone 16): the k twin of AGj2.
    Ported from proofs/cgif/cgif_file_fuzzer/lib/AFhy.v..YFjg.v (cgif_file's released malloc walk, same image): the same
    segment scripts with the caller's frame made abstract.  The walk reads the machine only through the hypotheses of
@@ -274,39 +279,15 @@ regs_preserved regs regs' /\
 DPOST z mem').
 (* DPOST answers the model's depot query (AGif0n.if_dpost_aok). *)
 Hypothesis HDAOK : forall z m, DPOST z m -> aok S (KDepot tr) z.
-(* Speed (CZONE_untouched): lia's cost grows with the disjunctions and the size of its context.  The proof clears the
-   facts the address arithmetic does not use, keeps only the linear part of the zone3 facts, turns each apart fact
-   [P -> ~ Q] into [~ Q] or [~ P] at the case's range, keeps the disjunctive facts in a bag [Hide _] out of lia's sight,
-   splits [~ WIN] into its windows, and gives each goal to lia with no disjunctive fact, then with each one alone, then
-   with all of them. *)
-Local Ltac zlia2 := ceil; unfold zone3, zone3cases, in_app, app_addr, in_band_rw, TFIB_IMG_LO, TFIB_IMG_END, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, ASAN_CEIL in *; lia.
-Local Ltac apart Ha := repeat match goal with H : ?P -> ~ ?Q |- _ =>
-  first [ specialize (H ltac:(clear - Ha; zlia2))
-        | assert (~ P) by (let Hp := fresh "Hp" in intros Hp; apply (H Hp); clear - Ha; zlia2); clear H ] end.
-Local Definition Hide (P : Prop) : Prop := P.
-Local Ltac bag_add H := match goal with HB : Hide ?R |- _ => lazymatch type of H with ?P =>
-  let B' := fresh "HBAG" in assert (B' : Hide (P /\ R)) by exact (conj H HB); clear H HB end end.
-Local Ltac bag_up :=
-  let B0 := fresh "HBAG" in assert (B0 : Hide True) by exact I;
-  repeat match goal with
-  | H : ~ _ |- _ => bag_add H
-  | H : _ \/ _ |- _ => bag_add H
-  | H : ?P |- _ => lazymatch P with Hide _ => fail | forall _ : _, _ => fail | context [_ \/ _] => bag_add H end
-  end.
-Local Ltac try_each B tac :=
-  lazymatch type of B with
-  | Hide (?P /\ ?R) => first [ let H := fresh "Hd" in assert (H : P) by exact (proj1 B); tac
-                             | let B' := fresh "HB" in assert (B' : Hide R) by exact (proj2 B); try_each B' tac ]
-  end.
-Local Ltac unbag := match goal with HB : Hide ?R |- _ => let H := fresh "Hd" in assert (H : R) by exact HB; clear HB end;
-  repeat match goal with H : _ /\ _ |- _ => destruct H end.
-Local Ltac solve1 := first [ zlia2 | match goal with HB : Hide _ |- _ => try_each HB zlia2 end | unbag; zlia2 ].
-Local Ltac split_neg := lazymatch goal with |- ~ _ => let Hw := fresh "Hw" in intros Hw; repeat match type of Hw with _ \/ _ => destruct Hw as [Hw|Hw] end | _ => idtac end.
-(* The walk's writes avoid the constant cells' zone (AGix.CZONE_untouched of the released route). *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* The walk's writes avoid the constant cells' zone (AGix.CZONE_untouched of the released route).
+   Speed: lia's cost grows with the disjunctions and the size of its context.  So the proof keeps only the linear part
+   of the zone3 facts, splits [~ WIN] into its windows, and gives each goal to lia with the few facts that it needs. *)
 Lemma CZONE_untouched : forall odd a, CZONE ly a ->
 0 <= a < 2 ^ 64 /\ ~ WIN odd a /\ ~ (Kv + RZ <= a < Kv + RZ + NPv) /\ ~ (SUv <= a < SUv + N8D / 8) /\
 ~ (sp0 - 128 - DEP_STK <= a < sp0 - 128) /\ ~ (ly_NB ly <= a < ly_NB ly + kNodesBlockSize) /\ ~ (ly_SB ly <= a < ly_SB ly + kStoreBlockSize).
-Proof.
+Proof using DPOST Hbp Hcl Hcnt Hso Hsp Htrlen Hv Hv2 IMG LY Nrange mem0.
 try clear Hcf. try clear HPB250. try clear HDEP. try clear HDAOK. try clear SEED. try clear PBUF0. try clear HKpres. try clear HSKpres. try clear Hpres0. try clear Hj0. try clear Hj1. try clear Hj2. try clear Hj3. try clear Hj4. try clear Hjb_def. try clear Hcache. try clear Hcnt_def. try clear Hcl_def. try clear Hcl_class. try clear Hgp. try clear Htp. try clear Hn. try clear Hra. try clear Hra4096. try clear TS. try clear HTSD. try clear Hmat0.
 intros odd a Ha. pose proof derived_ranges as DR. pose proof high_facts as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8 & _).
 pose proof Kv_range as HKR. pose proof stack_ivs as (SI1 & SI2 & SI3). pose proof blocks_facts as (NBhi & SBhi & TNB & TSB & _ & _ & _ & _ & PT).
@@ -322,13 +303,24 @@ pose proof (zone3_apart_img _ _ a NBhi) as NI. pose proof (zone3_apart_hsh _ _ a
 pose proof (zone3_apart_img _ _ a SBhi) as BI. pose proof (zone3_apart_hsh _ _ a SBhi) as BH.
 unfold zone3 in F1, F7, NBhi, SBhi. destruct F1 as (F1a & F1b & _). destruct F7 as (F7a & F7b & _). destruct NBhi as (NBa & NBb & _). destruct SBhi as (SBa & SBb & _).
 unfold CZONE, WIN, WINT, PBW, TFIB_TSD in *. numconst. unfold T, sp0 in *.
-destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]].
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. apart Ha. bag_up. repeat split; split_neg; solve1.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI. apart Ha. bag_up. repeat split; split_neg; solve1.
-- clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH. apart Ha. bag_up. repeat split; split_neg; solve1.
-- clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH. apart Ha. bag_up. repeat split; split_neg; solve1.
-- clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH. apart Ha. bag_up. repeat split; split_neg; solve1.
-- clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH. apart Ha. bag_up. repeat split; split_neg; solve1.
+destruct DR as (D1 & _ & _ & _ & _ & D6 & D7 & _ & D9 & D10 & D11 & D12 & D13 & D14 & _ & _ & _ & _ & _ & _ & D21 & D22
+& D23 & _).
+assert (Ub : Kv + 16 <= Uv <= Kv + 1024) by (clear - D22 RZN; lia).
+assert (Pb : ly_prim ly <= Kv /\ Kv + 2 ^ 16 <= ly_prim ly + 137439023104) by (clear - HKR F4 F5; lia).
+destruct Ha as [Ha|[Ha|[Ha|[Ha|[Ha|Ha]]]]];
+[ clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TI CI NI BI
+| clear SI2 SI3 CNB CSB CP CT DT DP DNB DSB DSTK DH TI CI CH NI NH BI BH
+| clear SI1 SI2 TNB TSB PT DT DP DNB DSB DSTK DH TI TH CI NI NH BI BH
+| clear SI1 SI2 SI3 TNB TSB CNB CSB CP CT PT DT DP DNB DSB DSTK DH TH CH NH BH
+| clear SI2 TNB TSB CNB CSB CP CT PT TI TH CI CH NI NH BI BH ];
+repeat split; try (intros [X|[[X|[X|[X|X]]]|[[X|X]|[_ X]]]]; revert X);
+(* each goal needs the place of a and one more fact: a range, or that two blocks lie apart *)
+first [ clear - Ha S1 T7 D1 Ub RZN D6 D23; lia
+| match goal with H : _ \/ _ |- _ => clear - Ha H S1 S3 D9 D10 D11 D12 D13 D14 Pb Ub RZN; lia end
+| match goal with H : _ -> ~ _ |- _ => clear - Ha H D6 D7 D9 D10 D11 D12 D13 D14 D21 D23; lia end
+| match goal with H : 4096 <= _ /\ _ |- _ => clear - Ha H CR D6 D7 D21 D23; lia end
+| clear - Ha F1a F1b F7a F7b CR; lia ].
 Qed.
 (* The depot call as the segment files use it (the released D1w), from HDEP. *)
 Lemma D1w : forall (regs : bvmap 5 word) (mem : word -> option byte) (md : Model),

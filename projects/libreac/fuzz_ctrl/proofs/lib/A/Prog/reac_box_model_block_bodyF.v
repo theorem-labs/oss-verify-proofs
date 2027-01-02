@@ -2,10 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v, with its module paths and module names changed; 461 of its 476 lines of code are new or changed and 233 lines of the source are left out. *)
-(* Footprint (_F) re-run of reac_box_model_block_body.v at a working branch d69f7c708f6 (proved v1.9 run
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires reac_box_model_block_binv.v, reac_box_model_block_binv2.v, reac_box_model_block_body.v and the reac_box_model_block_cases*.v files without F, which it did not use. The comments below cite reac_box_model_block_body.v and reac_box_model_block_binv.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has. *)
+(* Footprint (_F) re-run of reac_box_model_block_body.v at a working branch (proved v1.9 run
    of record) over lib/Lib/StepF: addr_keep_app, bv_init and upd0z by the same proof script, out_wf and dj_wf with `hide_sec.` moved first, body_none_F and body_F with changed steps (the epi obligation through bmb_KR, KB's extra ra').
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
-   78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd. FACTS ed6b6b7b0ab.
+   78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd. FACTS.
    Const cells checked against the v1.9.0 image bytes: the jump table at 0x219f4, 28 bytes (file offset 0x119f4 from
    the LOAD vaddr 0x10000 off 0x0 of fuzz_ctrl.debug):
      94 42 06 00 | f8 44 06 00 | b8 44 06 00 | c4 44 06 00 | 2c 44 06 00 | 10 45 06 00 | a4 45 06 00
@@ -19,7 +21,7 @@
       new proof obligation.
    2. The _F output feeds ONLY the ported cgif-form walk.  No W_cutfree_ok, no cut-free twin, no LSCPS join, no
       top-level claim.
-   3. The source runs are on ctrl's v1.9 record (FACTS ed6b6b7b0ab), with no stale AsanRT / off_img literal /
+   3. The source runs are on ctrl's v1.9 record (FACTS), with no stale AsanRT / off_img literal /
       wrong-image cell.  The re-run's const cells are checked against fuzz_ctrl's v1.9.0 image bytes.
    4. Every _F carries provenance in its header (image root, ELF sha256, tool version, which compare) and goes to
       the auditor a Theorem Labs lane, who signs it against its proved run before it counts.
@@ -28,7 +30,7 @@
    The two runs of reac_box_model_block_body.v (body_none, body) are S2 runs: in the original they conclude the
    fixed ret-post Q0 through `epi`.  Here the post is the section variable Q and the epi obligation is the section
    hypothesis HKR : bmb_KR Q (reac_box_model_block_epiF.v), so the stretch can stop at the flag release 0x864f8.
-   reac_box_model_block_body.v's code is unchanged since release c5e779efe8c (comments edited); it keeps every code line of the source above and adds 11; its pure section facts (addr_keep_app, out_wf, dj_wf, bv_init, upd0z)
+   reac_box_model_block_body.v's code is unchanged since release (comments edited); it keeps every code line of the source above and adds 11; its pure section facts (addr_keep_app, out_wf, dj_wf, bv_init, upd0z)
    are re-proved below by their own script, not re-imported by inst_exact. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -40,7 +42,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2 reac_box_model_block_cases reac_box_model_block_cases0a reac_box_model_block_cases0b reac_box_model_block_cases0c reac_box_model_block_cases0 reac_box_model_block_cases2 reac_box_model_block_body.
+  reac_box_model_block_base reac_box_model_block_epi.
 (* The footprint twins this file chains: the callee contracts (a Theorem Labs lane's shared text) and the F files of the
    originals above. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF asan_memcpy_cF
@@ -49,7 +51,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF
   reac_box_model_block_cases0bF reac_box_model_block_cases0cF reac_box_model_block_cases0F
   reac_box_model_block_cases2aF reac_box_model_block_cases2bF.
 (* Route (C): the narrowed shadow premise, the region it names, and the callees' `_on` contracts (a Theorem Labs lane's
-   text, carried by a Theorem Labs lane from a working branch f4423e55886 and a working branch). *)
+   text, carried by a Theorem Labs lane from a working branch and a working branch). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import rng_asan sh_word_on asan_memset_c_on
   asan_memset_cF_on asan_memcpy_c_on asan_memcpy_cF_on reac_box_model_block_c_on.
@@ -64,15 +66,6 @@ Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
 Module BEPI := reac_box_model_block_epi.
-Module BINV := reac_box_model_block_binv.
-Module BINV2 := reac_box_model_block_binv2.
-Module BCASES := reac_box_model_block_cases.
-Module BCASES0A := reac_box_model_block_cases0a.
-Module BCASES0B := reac_box_model_block_cases0b.
-Module BCASES0C := reac_box_model_block_cases0c.
-Module BCASES0 := reac_box_model_block_cases0.
-Module BCASES2 := reac_box_model_block_cases2.
-Module BBODY := reac_box_model_block_body.
 Module SRON := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ShadowRwOn.
 Module C_ON := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.reac_box_model_block_c_on.
 
@@ -239,7 +232,7 @@ Section MainF.
      the region transport `forall P, shadow_rw_on P m -> shadow_rw_on P m'`; under the narrowed SR0 the universal
      `shadow_rw m'` of B.Q0 is not provable (a Theorem Labs lane). *)
   Notation Q0 := (C_ON.reac_box_model_block_post_on ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m p b o FS row nb).
-  (* The box invariant in its narrowed form: BINV.BV with the `shadow_rw mc` conjunct of JX replaced by
+  (* The box invariant in its narrowed form: reac_box_model_block_binv.v's BV with the `shadow_rw mc` conjunct of JX replaced by
      shadow_rw_on over the audited region (route (C), reac_box_model_block_binvF.v's BV_F). *)
   Let BV := ltac2:(inst_exact @BinvF.BV_F).
   Let RB := ltac2:(inst_exact @BinvF.RB_F).
@@ -287,7 +280,7 @@ Section MainF.
   (* --- the pure facts of reac_box_model_block_body.v, by its own script (see the note above) --- *)
 
   (* A store into application memory keeps every addressable range (it writes no shadow byte).
-     reac_box_model_block_body.v:360-379, verbatim. *)
+     reac_box_model_block_body.v:377-396, verbatim. *)
   Lemma addr_keep_app : forall (mm : word -> option byte) (a : Z) (bs : list byte) (R nR : Z),
     addressable mm R nR -> 0 <= a -> a + Z.of_nat (length bs) <= 2 ^ 64 -> Z.of_nat (length bs) <= 4096 ->
     (forall i, 0 <= i < Z.of_nat (length bs) -> app_mem (a + i)) ->
@@ -310,7 +303,7 @@ Section MainF.
   Qed.
 
   (* An application byte apart from the window, from the class-0 side-stack bytes and from the frame is outside
-     the frame footprint Wf.  reac_box_model_block_body.v:386-421, verbatim. *)
+     the frame footprint Wf.  reac_box_model_block_body.v:403-438, verbatim. *)
   Lemma out_wf : forall fr f spc j n w56 x, FK fr f spc j n w56 -> app_mem x ->
     (x < bv_unsigned sp - 4272 \/ bv_unsigned sp <= x) -> outside (fp_w [0%nat] FS) x ->
     ~ (fr <= x < fr + 64) -> outside (Wf fr j n) x.
@@ -351,7 +344,7 @@ Section MainF.
   Qed.
 
   (* A range of application memory apart from the window, the side-stack header ranges and the frame is apart
-     from the frame footprint Wf.  reac_box_model_block_body.v:425-452, verbatim. *)
+     from the frame footprint Wf.  reac_box_model_block_body.v:442-469, verbatim. *)
   Lemma dj_wf : forall fr f spc j n w56 (R nR : Z), FK fr f spc j n w56 -> 0 < nR -> nR <= 4096 ->
     (R + nR <= bv_unsigned sp - 4272 \/ bv_unsigned sp <= R) ->
     (forall x, R <= x < R + nR -> app_mem x) ->
@@ -384,7 +377,7 @@ Section MainF.
   Qed.
 
   (* The box cell, the row and the name bytes at a memory the frame set-up reached.
-     reac_box_model_block_body.v:455-545, verbatim. *)
+     reac_box_model_block_body.v:472-562, verbatim. *)
   Lemma bv_init : forall fr f spc j n w56 mc, FK fr f spc j n w56 -> p <> 0 -> o <> 0 ->
     BI (Wf fr j n) fr w56 mc -> exists J, BV fr j n w56 mc ob J.
   Proof.
@@ -477,7 +470,7 @@ Section MainF.
         * pose proof (DJn B5 H1 H2) as DN. clear -DN Hx; lia.
   Qed.
 
-  (* reac_box_model_block_body.v:550-554, verbatim. *)
+  (* reac_box_model_block_body.v:567-571, verbatim. *)
   Lemma upd0z : forall (X : list byte), length X = 32%nat -> upd_bytes X 0 (repeat (Z_to_bv 8 0) 32) = zeros 32.
   Proof.
     intros X L. unfold upd_bytes. cbn [firstn]. rewrite skipn_all2 by (rewrite repeat_length; lia).

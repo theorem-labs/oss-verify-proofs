@@ -1,9 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_leafb.v (origin/ossv/recipes 88154566652a) for reac-repacer/fuzz_uci's image A: module paths and names changed, the cell rows are this unit's AsanCells rows, and the read-only-image helper is dropped. *)
+(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_leafb.v for reac-repacer/fuzz_uci's image A: module paths and names changed, the cell rows are this unit's AsanCells rows, and the read-only-image helper is dropped. *)
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 277 of its 440 lines of code are new or changed and 358 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/B/Prog/TransportFevt.v, with its module paths and module names changed; 1614 of its 1700 lines of code are new or changed and 354 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the equations of quotients and
+   remainders first; before one lemma it is the lia of YM05.v, so that its statement stays the same. *)
+(* Modified by Theorem Labs, 2026-12: the comments on the lemmas that keep section hypotheses say why: callers pass
+   them, and the faster lia would drop some. *)
 (* diginet_frame_build_walk: the image-B walk of diginet_frame_build (fuzz_transport.asan-ubsan 0x8b818 =
    transportb_sigma TB_diginet_frame_build), in the G form of lib/B/Prog/diginet_frame_build_cg.v, after image A's
    walk lib/A/Prog/diginet_frame_build_walk.v.
@@ -54,8 +60,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require LeafCgKit Lea
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require diginet_body_check_cg diginet_sum16_cg diginet_sum16_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require diginet_frame_build_iface.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module PBuild := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_frame_build_c.
 Module PBuildW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_frame_build_w_c.
@@ -858,6 +865,8 @@ Qed.
 Lemma fb_o16 : (spZ regs - 96 - sp0) mod 16 = 0.
 Proof. pose proof fb_sp as (_ & _ & H0). Z.div_mod_to_equations. fb_lia. Qed.
 
+(* up to the next such line: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* __asan_memcpy(out + kk, x, n), x a range the function reads, apart from out's range: TransportGCg.v gx_intrin_at
    from the caller's G journal, the destination's write right from the premise (fb_out_wr). *)
 Lemma fb_memcpy : forall ly1 S1 W1 rg m1 md1 (l : list byte) kk (w : list byte) x raw Q,
@@ -986,6 +995,8 @@ Qed.
 
 (* ---- the return ---- *)
 
+(* the lia of YM05.v: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_div.
 (* At FB_EPI with s8 = v = build_code_w bb cap mode and the cap bytes at out = build_out_w: fb_epi, the return,
    the post (TransportGCg.v transport_cg_post, with the state's keep facts). *)
 Lemma fb_at_epi : forall ly2 S2 W2 rg m2 md2 v,
@@ -1152,6 +1163,8 @@ Proof.
       rewrite fbk_put_nil; [exact HO|]. destruct HO as (HOl & _). rewrite HOl. fb_lia.
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* At FB_TAIL: fb_seg4Z (empty body), or fb_seg4 and __asan_memcpy(out + 30, body, body_len). *)
 Lemma fb_at_tail : forall ly1 S1 W1 rg m1 md1, fb_stR ly1 S1 W1 m1 md1 -> fb_sregs (out + 14) (out + 16) rg -> fb_outv W1 m1 fb_L5 ->
   SRr segs W1 (@cfg_at fx segs FBI.FB_TAIL rg m1 md1) POST.
@@ -1622,6 +1635,8 @@ Proof.
         exact (fb_at_retc1 Hbl Hge Hsys ly2 S2 W2 regs2 m2' md2' HS2 (fb_sregs_pres src dst R' regs2 HR' HP2) HO2).
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* The call of diginet_body_check (body, body_len) at FB_BC, from the state after the prologue: a donor-form callee,
    lifted into the caller's G journal by TransportGCg.v gx_call_cg. Its post keeps every byte at or above
    alloc_ceiling outside its window, the caller's blocks, the image outside the owned statics and errno, the frames
@@ -1775,6 +1790,8 @@ Proof.
       * intros s Hs'. apply Kv; fb_lia.
 Qed.
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 (* At the entry: fb_seg1M (mode not 0 or 1), fb_seg1L (body_len > 1484) to fb_at_epi, or fb_seg1 to
    diginet_body_check. *)
 Lemma fb_entry : SRr segs W (@cfg_at fx segs (transportb_sigma TB_diginet_frame_build) regs memc mdc) POST.

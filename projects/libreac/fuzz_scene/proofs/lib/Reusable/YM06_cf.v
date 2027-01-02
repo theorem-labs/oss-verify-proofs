@@ -1,8 +1,15 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YM06.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed SR_cut). *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YM06.v; 276 of its 295 lines of code are new or changed and 78 lines of the source are left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool Classical_Prop.
 From Stdlib Require Import Wellfounded.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK0n YK0i YK15 YM06.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import RomBase.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Section d. Context {fx : YK11.FPState}.
@@ -78,7 +85,7 @@ Lemma avoid_node : forall c (I : Type) (nx : I -> config) Q,
   node_ok segs c I (fun _ => []) nx -> ~ budget_refused_at segs c ->
   (forall i, avoid (nx i) Q) -> avoid c Q.
 Proof using.
-  intros c I nx Q [_ Hc] Hb H c' Hr. inversion Hr as [c0 HQ E1 E2 | c0 e c1 c2 HQ Hs Hr' E1 E2]; subst.
+  intros c I nx Q [_ [Hc _]] Hb H c' Hr. inversion Hr as [c0 HQ E1 E2 | c0 e c1 c2 HQ Hs Hr' E1 E2]; subst.
   - exact Hb.
   - destruct (Hc e (SNext c1) Hs) as (i & _ & E). injection E as ->. exact (H i c' Hr').
 Qed.
@@ -235,7 +242,7 @@ Lemma avoidv_node : forall c (I : Type) (nx : I -> config) Q,
   (forall i, vml (nx i) = vml c) ->
   (forall i, avoidv (nx i) Q) -> avoidv c Q.
 Proof using.
-  intros c I nx Q [_ Hc] Hb HV H c' Hr. inversion Hr as [c0 HQ E1 E2 | c0 e c1 c2 HQ Hs Hr' E1 E2]; subst.
+  intros c I nx Q [_ [Hc _]] Hb HV H c' Hr. inversion Hr as [c0 HQ E1 E2 | c0 e c1 c2 HQ Hs Hr' E1 E2]; subst.
   - split; [exact Hb|]. split; [reflexivity|].
     intros e c'' Hs. destruct (Hc e (SNext c'') Hs) as (i & _ & E). injection E as ->. apply HV.
   - destruct (Hc e (SNext c1) Hs) as (i & _ & E). injection E as ->.

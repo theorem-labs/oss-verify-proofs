@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: the plan is fuzz_qdisc.asan-ubsan's own: cgif_file_fuzzer's start-up plan (YB05.v at c8557374ad2e) relocated to this image by remap.py (asan-kit) with port_core 0e4e065eab9f's elfmap map, its itab ranges from itabranges.py --rule text (the .text whole: (0x2f9ec, 103007)), and each registration arm's tail measured by plantail.py probef on this image (all 50 arms [XMemset; XMemset; main], no PMmap: one asan global, no ODR indicator) and written by plantail.py insert --replace-tail --from-probe; the donor checker accepts the start-up with it (Cert: cgif's startup_shape) (h-small-q1). *)
+(* Modified by Theorem Labs, 2026-10: the plan is fuzz_qdisc.asan-ubsan's own: cgif_file_fuzzer's start-up plan (YB05.v at theorem-labs/oss-verify-proofs@6b32741d849a) relocated to this image by remap.py (asan-kit) with port_core 0e4e065eab9f's elfmap map, its itab ranges from itabranges.py --rule text (the .text whole: (0x2f9ec, 103007)), and each registration arm's tail measured by plantail.py probef on this image (all 50 arms [XMemset; XMemset; main], no PMmap: one asan global, no ODR indicator) and written by plantail.py insert --replace-tail --from-probe; the donor checker accepts the start-up with it (Cert: cgif's startup_shape) (a Theorem Labs lane). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges], the range of the whole text, is taken out, because the
+   start-up run reads the table of YB01rb.v now. *)
 (* Read from: fuzz_qdisc.asan-ubsan (reac-pw/fuzz_qdisc asan-ubsan) sha256 eb657d77bd4b27038d93f75626dcc6b37a48be09c889fda664b4f451c6602062; unstripped twin sha256 a8f38ed20eaa71da2be09efbc294ab6854786e94e1564acbf2a11cdbdf8585f1 *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
@@ -2042,4 +2045,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x2f9ec, 103007%nat)]%Z.

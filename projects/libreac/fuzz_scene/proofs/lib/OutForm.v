@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN3f.v, with its module paths, addresses and numbers changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed rz_writev_dep). *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YN3f.v, with its module names changed; 373 of its 429 lines of code are new or changed and 1069 lines of the source are left out. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -7,6 +13,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Contract TraceHaltin
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
   YK11 YK0h YK0i YK14 YK1b YK1a YK1i YK15 YK0n YP0n YP0m YP02 YH00 YN3f.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK0o YK0s YM06 YP09.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import RomBase.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO0i YO0f YO0d YO05
   YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
@@ -131,8 +138,8 @@ Proof.
   exact (rz_silent_allI segs c I nx i0 _ Hn (fun i => H i T HK)).
 Qed.
 
-Lemma SRO_cut : forall c out (Q : config -> Prop), budget_refused_at segs c -> SRO c out Q.
-Proof. intros c out Q Hb T _. apply rz_cut. exact Hb. Qed.
+Lemma SRO_cut : forall c out (Q : config -> Prop), budget_refused_at segs c -> sys_rob segs c -> SRO c out Q.
+Proof. intros c out Q Hb Hrb T _. apply rz_cut; assumption. Qed.
 
 Lemma SRO_case : forall (A : Prop) c out (Q : config -> Prop),
   (A \/ ~ A) -> (A -> SRO c out Q) -> (~ A -> SRO c out Q) -> SRO c out Q.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan walk of fuzz_reply's op_add, in the form of the cgif walks of
    proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites) and lib/A/ACbk.v (entry and return). *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* op_add () at 0x84f10 (fuzz_reply.c:573-594).  It scans g_s[0..3] for the first source whose open flag is 0;
    if there is none it returns with nothing changed.  Otherwise, for that slot i it calls source_reset (the slot
    is already closed, so the callee's o is None), bumps the global g_nfd, stores the new descriptor
@@ -186,13 +187,13 @@ rom_view SEGS W mem ->
 blocks_bytes S + APARTIAL + ATABLE <= LIVE_MAX ->
 mo_ok MT S oa_cost ->
 SRr SEGS W (cfg_at SEGS pc regs mem md) (oa_post regs ly S W mem md os n0 T es).
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): op_add's allocator calls counted by W_contract_x.MT_rk (source_reset
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): op_add's allocator calls counted by W_contract_x.MT_rk (source_reset
    on no slot, the slot's malloc, relay_add's realloc), and its peak net growth of live P-requests (the table, the
    slot's APARTIAL block) *)
 Definition oa_rk : nat := Z.to_nat (sr_cost MT_rk None + mo_malloc MT_rk APARTIAL + mo_malloc MT_rk ATABLE + mo_free MT_rk).
 Definition oa_peak : (Z -> bool) -> nat := fun P => ((if P ATABLE then 1 else 0) + (if P APARTIAL then 1 else 0))%nat.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): oa_post_x / oa_spec_x (Section x below) at a world relation R.  Each <name>_xR is
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): oa_post_x / oa_spec_x (Section x below) at a world relation R.  Each <name>_xR is
    <name> with the journal ajournal_gx_x -> ajournal_gx_xR .. R and SRr SEGS -> SRrG SEGS R; every other token is the
    strict text's.  R comes right after ARx (NAMES.md sha256 4a0eb3e6fe06; internal record), so these texts sit in their own Section before
    Section x: oa_spec_xR B MT G PST ARx R RP pc.  At R := wle they are the strict texts (oa_post_x_wle / oa_spec_x_wle,
@@ -334,7 +335,7 @@ Hypothesis HP0 : forall ly S Hp W mem md, ARx ly S Hp W mem md -> Hp = [].
 Hypothesis HPST : forall a, in_img SEGS a -> ~ Exists (in_zr a) PST.
 Hypothesis TL : PALib B.
 Hypothesis MLAW : ameter_laws MT.
-(* the room round: the room's budget monotonicity (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) section 0.4, RMM; true at the instance,
+(* the room round: the room's budget monotonicity (a working note, not in this delivery (sha256 767baa12f13c; internal record) section 0.4, RMM; true at the instance,
    whose RM ignores the budget).  op_add's arm with no free slot and its arm with a table (T <> 0) spend less than
    oa_rk *)
 Hypothesis RMM : forall S k k', (k <= k')%nat -> rp_RM RP S k' -> rp_RM RP S k.
@@ -1939,7 +1940,7 @@ psrr_branch_tok RUN BR HS SHOK Bspan.
          intros j Hj. apply KEEP; [lia|].
          intros [HA1 HB1]. unfold OA_FRAME in *. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): op_add's walk at a world relation R.  Each <name>_xR below is <name> above with
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): op_add's walk at a world relation R.  Each <name>_xR below is <name> above with
    the journal `ajournal_gx_x SEGS B PST ARx` -> `ajournal_gx_xR SEGS B PST ARx R`, `SRr SEGS` -> `SRrG SEGS R`, the
    journal lemmas -> their _xR twins (W_journal_x.v), the runs -> the Section g runs paj_run_x_xG / paj_run_to_x_xG
    (W_journal_x.v, concluding SRrG) with the run tactics paj_run_tok_xR / paj_run_to_tok_xR (W_kit_x.v), the branch ->

@@ -1,10 +1,12 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code; comments name the kept files. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import strlen_c strncmp_c check_address_c.
 Import ListNotations.
@@ -14,7 +16,7 @@ Open Scope Z_scope.
     no UBSan check: the function has no trap branch, and the `unimp` at 0x14c98 only
     follows the `jal abort`), from strlen_contract (U/Prog/strlen_c.v, 0x1f5cc) and strncmp_contract
     (U/Prog/strncmp_c.v, 0x1f720), walked with Lib/Tac.v and Lib/Step.v. The same instructions as the plain walk
-    (Prog/check_address.v); the pure lemmas are restated here over U/Spec/StrFun.v's strncmp_model.
+    (Prog/check_address.v); the pure lemmas are restated here over Spec/StrFun.v's strncmp_model.
     The prologue carves the 32-byte frame and saves ra, s0, s1 in it; s0 = want, s1 = got. strlen(want) is called
     with want's bytes, its NUL and the slack up to the next 8-byte boundary (cstr_at), cut to exactly that slack so
     the frame stores cannot touch it; it returns length ws. strncmp(got, want, length ws) is called with got's bytes

@@ -2,23 +2,30 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN06.v, with its module paths, addresses and numbers changed. *)
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the allocator ledger's new fields). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 16 other modules in place of removed files with the same code; Reusable.YK0h and 34 other modules in place of removed files that only loaded them. *)
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06 YK0s YM02 YK1j YK0v YK1a.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0a YO0b YO0c.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM06 YK0s YM02 YK1j YK0v YK1a.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YP06 YP03 YP04 YP0g_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0a YO0b YO0c.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO14 YO0t YO0x YO0e YO0d.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YO0z YO0v YO0q.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN03 YN02_cf YN2b YN31 YN25_cf YN26_cf YN29_cf YN28_cf YN2a_cf YN27 YN0b_cf YN07_cf YN09 YN0a_cf YN08_cf YV00.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO14
+  YO0t YO0x YO0e YO0d.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YO0z YO0v YO0q.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YN03.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN02_cf.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YN2b YN31 YN25_cf YN26_cf YN29_cf YN28_cf
+  YN2a_cf YN27.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.U.Reusable Require Import YN0b_cf YN07_cf YN09 YN0a_cf YN08_cf YV00.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
@@ -673,6 +680,10 @@ split; rewrite ?ER, ?EL, ?EN; try apply LG.
 - intros k rg0 off Hk0. rewrite ER in Hk0. exact (lg_noaccess _ _ _ _ LG k rg0 off Hk0).
 - rewrite K2. exact (lg_brk _ _ _ _ LG).
 - intros k rg0 Hk0. rewrite ER in Hk0. exact (lg_placed _ _ _ _ LG k rg0 Hk0).
+(* 08b1429: the two fields [ledger_ok] gained.  [lg_vdso] speaks only of [md], which this
+   step does not change, so [try apply LG] above already closes it; [lg_rfree] quantifies
+   over regions and takes [ER] like [lg_maps]. *)
+- intros k rg0 Hk0. rewrite ER in Hk0. exact (lg_rfree _ _ _ _ LG k rg0 Hk0).
 Qed.
 Lemma ledger_f : ledger_ok B1 L Af mdf /\ ledger_x L Af mdf /\
 m_halted mdf = None /\ m_vm_lazy mdf = [] /\ m_vm_materialized mdf = [] /\ (exists vm', mdf = with_vmmaps vm' md).

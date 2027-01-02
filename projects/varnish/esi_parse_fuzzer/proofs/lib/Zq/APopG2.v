@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the committed range is free of the reserved ledger by the ledger's own space-reserve fact, since the ledger now also holds the launch's vDSO pair). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -22,7 +25,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -39,12 +42,12 @@ Ltac kung_all := unfold kHighMemBeg, kDepotNodesBlock, kStackStoreBlockBytes, kS
 (* [comment removed for export] *)
 Definition vm5_same (h h' : VmMaps) : Prop :=
   vm_maps h' = vm_maps h /\ vm_reserved h' = vm_reserved h /\ vm_limit h' = vm_limit h /\ vm_init_sp h' = vm_init_sp h /\ vm_mmap_base h' = vm_mmap_base h.
-Lemma vm5_same_refl : forall h, vm5_same h h. Proof. intros h. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Lemma vm5_same_refl : forall h, vm5_same h h. Proof. intros h. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma vm5_same_trans : forall h1 h2 h3, vm5_same h1 h2 -> vm5_same h2 h3 -> vm5_same h1 h3.
-Proof. (intros h1 h2 h3; (first [ intro dR_11; dand5 dR_11 as A1 A2 A3 A4 A5 | intros (A1 & A2 & A3 & A4 & A5) ]); (first [ intro dR_12; dand5 dR_12 as B1 B2 B3 B4 B5 | intros (B1 & B2 & B3 & B4 & B5) ])). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence. Qed.
+Proof. (intros h1 h2 h3; (first [ intro dR_11; dand5 dR_11 as A1 A2 A3 A4 A5 | intros (A1 & A2 & A3 & A4 & A5) ]); (first [ intro dR_12; dand5 dR_12 as B1 B2 B3 B4 B5 | intros (B1 & B2 & B3 & B4 & B5) ])). OSSVerify.Common.Lib.AndN.rsplit; congruence. Qed.
 (* [comment removed for export] *)
 Lemma vm5_same_commit : forall flags addr n md, vm5_same (m_vmmaps md) (m_vmmaps (commit_model flags addr n false md)).
-Proof. intros. rewrite commit_model_vmmaps. unfold commit_vmmaps. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. intros. rewrite commit_model_vmmaps. unfold commit_vmmaps. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Section Commit.
 Context {Clg : Ceiling}.
@@ -82,9 +85,11 @@ Context {Clg : Ceiling}.
   Lemma c_contained : region_free (vm_reserved (m_vmmaps md3)) begw lenw = true /\ map_contains (vm_maps (m_vmmaps md3)) begw lenw = true.
   Proof.
     destruct V3 as (E1 & E2 & _). rewrite E1, E2. pose proof SBF as (S1 & S2 & S3 & S4 & S5). pose proof RANGE as (R1 & R2 & R3 & R4 & R5).
-    destruct (ai_ledger _ _ _ _ _ _ _ AI) as (L1 & _).
+    destruct (ai_ledger _ _ _ _ _ _ _ AI) as (L1 & L2 & _).
     split.
-    - apply (pa_cover_reserved_free A m md beg len AI); kung_all; lia.
+    - (* LPS 727298f3: the ledger holds the launch's vDSO pair too; the range is inside the space
+         reserve, which the ledger keeps free of every reservation *)
+      apply (region_free_sub _ (wz (a_b6 A)) (wz kSpaceReserve) _ _ L2); rewrite ?BEGW, ?LENW, !unsigned_lit by (kung_all; lia); kung_all; lia.
     - unfold map_contains. apply existsb_exists. exists (wz (a_b6 A), wz kSpaceReserve). split.
       + apply L1. unfold big_maps_. cbn. left. reflexivity.
       + cbn [fst snd]. rewrite BEGW, LENW, !unsigned_lit by (kung_all; lia). apply andb_true_iff. split; apply Z.leb_le; kung_all; lia.
@@ -152,7 +157,7 @@ Context {Clg : Ceiling}.
     (first [ pose proof ((commit_model_nonvm (wz 50) begw lenw false md3)) as dR_8; dand6 dR_8 as B1 B2 B3 B4 B5 B6 | pose proof (commit_model_nonvm (wz 50) begw lenw false md3) as (B1 & B2 & B3 & B4 & B5 & B6) ]).
     unfold amd_frame in *. rewrite C2, C3, C4, C5, B1, B2, B3, B4, B5, B6.
     destruct V3 as (V1 & V2 & V4 & V5 & V6). rewrite V2, V4, V5, V6 in F3.
-    decompose [and] F3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    decompose [and] F3. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
 
   (* [comment removed for export] *)
@@ -184,7 +189,7 @@ Context {Clg : Ceiling}.
     split.
     - (first [ pose proof ((same_but_materialized_frame _ _ SB5)) as dR_10; dand18 dR_10 as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 Xr | pose proof (same_but_materialized_frame _ _ SB5) as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14 & X15 & X16 & X17 & Xr) ]).
       unfold amd_frame in *. rewrite X1, X2, X4, X5, X6, X7, X8, X17.
-      decompose [and] F3. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+      decompose [and] F3. OSSVerify.Common.Lib.AndN.rsplit; assumption.
     - rewrite (same_but_materialized_halted _ _ SB5). exact HH3.
   Qed.
 End Sbm.
@@ -196,5 +201,5 @@ Lemma entry_model {Clg : Ceiling} {DR : DepotRep} : forall A m md, pa_ainv A m m
 Proof.
   intros A m md AI. split; [apply vm5_same_refl|]. split; [exact (ai_ledger _ _ _ _ _ _ _ AI)|]. split; [exact (ai_cover _ _ _ _ _ _ _ AI)|].
   split; [exact (ai_ceil _ _ _ _ _ _ _ AI)|]. split; [| exact (ai_halted _ _ _ _ _ _ _ AI)].
-  unfold amd_frame. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try reflexivity. exact (ai_halted _ _ _ _ _ _ _ AI).
+  unfold amd_frame. OSSVerify.Common.Lib.AndN.rsplit; try reflexivity. exact (ai_halted _ _ _ _ _ _ _ AI).
 Qed.

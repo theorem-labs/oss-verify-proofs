@@ -1,16 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/PSstrlen.v, with its module paths changed; 142 of its 194 lines of code are new or changed and 691 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg: module paths changed, no other change. *)
+(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch) to libreac/fuzz_boxreg: module paths changed, no other change. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/RT_mem_bz.v, with its module paths and module names changed; 204 of its 281 lines of code are new or changed and 117 lines of the source are left out. *)
-(* Ported by RtStr from cold/c-asan-rt-fmio-n affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/asan_memcpy.v, unchanged. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
+(* Ported by RtStr from proofs/omx-clap-core/fuzz_manifest/lib/A/Prog/asan_memcpy.v, unchanged. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf Require Import lib.MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import asan_memcpy_c.
-Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec.StrFun.
+Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec.StrFun.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcpy_c.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcpy.
 Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcpy_same.
@@ -24,7 +27,7 @@ Require OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Bz.A.R_isPoisoned.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec.StrFun.
+Module SF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec.StrFun.
 Module MCc := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcpy_c.
 Module MCp := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcpy.
 Module MCs := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog.memcpy_same.
@@ -68,7 +71,7 @@ Proof.
   - rewrite (proj2 (nth_error_None bs i) Hi), (proj2 (nth_error_None bs' i) ltac:(lia)). reflexivity.
 Qed.
 
-(* The plain copy routine at 0x925a4 in the moved tree's words: c-libc's memcpy and memcpy_same proofs. *)
+(* The plain copy routine at 0x925a4 in the moved tree's words: a Theorem Labs lane's memcpy and memcpy_same proofs. *)
 
 Lemma mc_post : forall ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (F : bvmap 5 word) fc (a0 a1 a2 : word) src m st,
   BzM.mem_inv BzI.asegs m -> bv_unsigned a0 + bv_unsigned a2 <= 2^47 ->

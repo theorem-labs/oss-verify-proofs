@@ -4,9 +4,9 @@
 
    Three facts make it one short file:
    - the two trees name the same image: `asegs = tfibsegs` by reflexivity (FMbz_str.v:26);
-   - the two step relations are the same relation: Bz `mstep` (lib/A/Bz/Lib/Exec.v:16) is
+   - the two step relations are the same relation: Bz `mstep` (common/A/Bz/Lib/Exec.v) is
      `ms_svc_pending ms = None /\ RiscvSemantics.step segs ms = MachineOk ms'`, which is what each
-     step of the donor's `msteps` (lib/Reusable/YK0i.v:284-290) asks;
+     step of the donor's `msteps` (common/Reusable/YK0i.v) asks;
    - the donor already lifts its own `msteps` into `SRr` (`SRr_msteps`, lib/Reusable/YA0n.v:148),
      and the donor's own walks of library code use it that way (cgif_file A/AE6x.v:190).
 

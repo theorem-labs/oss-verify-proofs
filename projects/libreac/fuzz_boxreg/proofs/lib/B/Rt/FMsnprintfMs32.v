@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: ARU form (Poison's FMupoison.v): ecall_preU over any U for ecall_pre; imports the ARU copies FMsnprintfMs79, FMsnprintfMs7a, FMsnprintfMs7b in place of A/AE79.v, A/AE7a.v, A/AE7b.v; the theorem is stated as aintrin_realizesU (lib/A/FMsnprintfI.v) with the argument order of A/AD1o.v oset_of_icpt, and oset_of_icptU (A/AD1o.v oset_of_icpt with ARU) is added. *)
 (* Modified by Theorem Labs, 2026-10: relocated to omx-clap-core fuzz_manifest.asan. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfMs32.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 16 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); name TfibSyms -> BoxregSyms (3x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison -> lib.A.Rt; FMsnprintfMs79, FMsnprintfMs7a, FMsnprintfMs7b, FMsnprintfImg -> lib.B.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfMs32.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 16 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); name TfibSyms -> BoxregSyms (3x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison -> lib.A.Rt; FMsnprintfMs79, FMsnprintfMs7a, FMsnprintfMs7b, FMsnprintfImg -> lib.B.Rt. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import FMupoison.
 From Stdlib Require Import ZArith NArith List Lia Bool.

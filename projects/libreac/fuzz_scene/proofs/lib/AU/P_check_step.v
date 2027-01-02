@@ -2,12 +2,12 @@
    segment lemmas cs_S0 .. cs_S4 of lib/AU/P_check_step_S0.v .. S4.v, EVERY ONE OF THEM PROVED, and frame_setup and
    afobj_of_own (lib/AU/P_check_step_frame.v) are proved too; `Print Assumptions pb_check_stepX` leaves only the
    primitive-integer / -string axioms and Stdlib's functional_extensionality_dep (toolchain/allowed-axioms.txt:94).
-   Evidence, from fresh worktrees of the integration branch at bfcf9aa68da6 and e03c203366b8: for this image
+   Evidence, from fresh worktrees of the integration branch: for this image
    build-20261029T014523Z.log (sha256 d855378b10ce; internal record): rc=0, 87 files; for the asan twin
    build-20261029T005135Z.log (sha256 ba74856c8e19; internal record): rc=0, 83 files.
 
-   The asan-ubsan twin of lib/A/P_check_step.v: the SAME statement text over the asan-ubsan kit (lib.AU.Prog,
-   at 82cb6676c06). The cut states differ only where the code does (P_check_step_cut.v).
+   The asan-ubsan twin of lib/A/P_check_step.v: the SAME statement text over the asan-ubsan kit (lib.AU.Prog).
+   The cut states differ only where the code does (P_check_step_cut.v).
 
    Image: fuzz_scene.asan-ubsan, sha256 e98b1ed286c1aa5c3d558cb2069011d2413d58b2122f741531364382a528833f; symbols from
    the unstripped twin (same loaded bytes). Every number is measured (a Theorem Labs lane's TWINMAP.md sections 2, 4.1, 5;
@@ -26,7 +26,7 @@
      - read-only window .data.rel.ro + .got = 0x9b4e0..0x9c740 (pa_relro_lo/hi); image range 0x10000..0x5f9000.
    The 12 UBSan trap branches (to `unimp` 0x83864) are decided on the no-trap edge inside the segments; none needs a
    premise the asan statement does not have.
-   LAYOUT (gate 6o, a Theorem Labs lane 22:5xZ, as the asan-ubsan kit at ae48bfd851f): the image-specific YCbq (and YC5d) are Required from
+   LAYOUT (gate 6o, a Theorem Labs lane 22:5xZ, as the asan-ubsan kit): the image-specific YCbq (and YC5d) are Required from
    lib.AU; every other module from lib.Reusable, as in lib/A. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -37,19 +37,19 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI0s YI00 YI16.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq.  (* image-specific: lib.AU (gate 6o) *)
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq.  (* image-specific: lib.AU (gate 6o) *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0s YG0q.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaRun PaShadow SceneSyms SceneList ScenePa.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import PaJournal ScenePaLib SceneBase SceneRo SceneFrame YC1h YC85.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.PaRun A.Prog.PaShadow AU.Prog.SceneSyms AU.Prog.SceneList AU.Prog.ScenePa.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import AU.Prog.PaJournal AU.Prog.ScenePaLib AU.Prog.SceneBase A.Prog.SceneRo AU.Prog.SceneFrame AU.Prog.YC1h AU.Prog.YC85.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Prog Require Import SceneBlock RcModel RcParse.
-(* reac_ctrl_parse (a Theorem Labs lane 8cd86323565, TPARSE_STK = 8352) and reac_ctrl_checksum_verify (a Theorem Labs lane 33d26845cd2,
+(* reac_ctrl_parse (a Theorem Labs lane, TPARSE_STK = 8352) and reac_ctrl_checksum_verify (a Theorem Labs lane,
    TCKV_STK = 16): a Theorem Labs lane's asan-ubsan statements, Required by name. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import P_reac_ctrl_checksum_verify P_reac_ctrl_parse.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import P_check_step_frame.
@@ -126,7 +126,7 @@ Hypothesis ASM2 : astack_malloc_realizes SEGS B CS_CID.
 Hypothesis AMEMCPY : aintrin_realizes SEGS B OCpy (SIGMA SS___asan_memcpy).
 Hypothesis ABCMP : abcmp_realizes SEGS B (SIGMA SS___interceptor_trampoline_bcmp).
 (* -- the static shadow of check_step's two read-only globals, as named facts of scene's B (an internal review,
-   CHECKSTEP-REVIEW.md R2, 22:40Z): scene's start-up (asan_globals descriptors asan 0x9ffd0 / asan-ubsan 0xa0300;
+   a working note, not in this delivery, R2, 22:40Z): scene's start-up (asan_globals descriptors asan 0x9ffd0 / asan-ubsan 0xa0300;
    __asan_register_globals: f9 redzone 0x416ac-0x416ec, partial granule 0x417f8-0x4181c) leaves 0x7fffc1b0 = 00,
    c1b1 = 04, c1b2-b3 = f9, c1b4-b9 = 00, c1ba = 02, c1bb-bf = f9. Static facts of B, decided by vm_compute on scene's
    B; the same addresses in both images. The walk derives range_addressable and shadow_hull_vis for [0x20d80, +12)
@@ -145,8 +145,8 @@ Hypothesis HB_ADDR : A_CS_TRAILER = 0x20d80 /\ A_CS_CFRAME = 0x20da0.
 (* the image bytes of the two globals (arodata_okP gives them in every state). *)
 Hypothesis HRO_TR : ro_bytes SEGS pa_relro_lo pa_relro_hi B A_CS_TRAILER scene_trailer.
 Hypothesis HRO_CF : ro_bytes SEGS pa_relro_lo pa_relro_hi B A_CS_CFRAME cs_frame_init.
-(* -- the program's callees: reac_ctrl_parse (a Theorem Labs lane 8cd86323565) and reac_ctrl_checksum_verify
-   (a Theorem Labs lane 33d26845cd2), lib.AU.Prog -- *)
+(* -- the program's callees: reac_ctrl_parse (a Theorem Labs lane) and reac_ctrl_checksum_verify
+   (a Theorem Labs lane), lib.AU.Prog -- *)
 Hypothesis PARSE : tctrl_parse_spec (SK := SK) B.
 Hypothesis CKV : tctrl_checksum_verify_spec (SK := SK) B.
 Theorem pb_check_stepX : tcheck_step_specX.

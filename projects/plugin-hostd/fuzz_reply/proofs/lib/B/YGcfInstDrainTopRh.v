@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstDrainTop.v, with its module paths and module names changed; 33 of its 69 lines of code are new or changed and 27 lines of the source are left out. *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b): the lib/B twin of lib/A/YGcfInstDrainTopRh.v by path (a working branch 67deba317dfb), with lib.A -> lib.B in the Require lines and image B's names (the rows _reply_B, YGcfInstCdeallocB; CfParams_reply stays lib/A/CfParamsReply's, the one record the B files use). *)
-(* Theorem Labs, 2026-10-30 (lane F2b, CfF2b; drain-rh split row (c), route P): the seam's PRIMED drain field at reply's
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane): the lib/B twin of lib/A/YGcfInstDrainTopRh.v by path (a working branch), with lib.A -> lib.B in the Require lines and image B's names (the rows _reply_B, YGcfInstCdeallocB; CfParams_reply stays lib/A/CfParamsReply's, the one record the B files use). *)
+(* Theorem Labs, 2026-10-30 (lane F2b, a Theorem Labs lane; drain-rh split row (c), route P): the seam's PRIMED drain field at reply's
    image B - DIfaceRh.de_drain_m_rh_t at the cf instance (ARX := ARX_cf, ARXr := ARXr_cf, AOX := aowned,
    L24 := L24MAX_cf, QB := QB_cf kQuarantineMax, DRq := DRq_cf kQuarantineMax, RMAXD := RMAXD_cf), as ONE application
    of the primed drain top DMdrainTopRh.drain_m_cf_rh.  The field is over amreal' (= amrealG tfibsegs (wle' tfibsegs
@@ -28,8 +30,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG01cf YG00cf YG0ncf YGcfTok YG03cf YG03dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface MnRecycle DMwalkIF.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.MnRecycle B.DMwalkIF.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfBatch YGcfImgRows.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfInstBase YGcfInstDrainR YGcfInstDrainX YGcfInstDrainQ.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DIfaceRh DMwalkIFRh DMdrainTopRh DMrecFRh.

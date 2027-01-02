@@ -15,14 +15,20 @@
    dr_top_of composes the two halves: the tail's EINTR continuation at dclr sg is dr_top_stmt's at
    dclr (dgrow s1), because ds_eintr (dgrow s1) reduces to ds_eintr s1. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/B/W_drain_tophead.v, with its module paths and module names changed; 2374 of its 2506 lines of code are new or changed and 4077 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; lia is not tried on goals of one form that it never proves here; a
+   member of a short list is found by steps along the list, not by intuition or tauto; facts on numbers alone are proved
+   without the context; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed. *)
 (* omx-clap-core/fuzz_preset, read_members on the #102 pins, image A' (asan, bin/fuzz_preset/fuzz_preset.asan
    sha256 1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, the #102 pin A' of the pau-preset-102
    SHA256SUMS): the walk of read_members (entry
    pa_sigma AS_read_members, 158 slots of lib/A/Listing_prog.v) against the text tread_members_specX
-   (lib/A/PRH_FnCheck.v of the #102 kit of record decff67d721f).
-   PIN SHAS: proof base ed6e9a1a2e98 (the kit tip at the brief); kit of record decff67d721f; listing v3
-   lib/A/Listing_prog.v 7ed1529926bd and lib/A/PAImg_prog.v 505a51ff7d08 (commit
-   74dcda1eda12); the text blob lib/A/PRH_FnCheck.v 4cb899514e6c; callee texts lib/A/PRH_FnPj.v a21e5a5cb897.
+   (lib/A/PRH_FnCheck.v of the #102 kit of record).
+   PIN SHAS: proof base (the kit tip at the brief); kit of record; listing v3
+   lib/A/Listing_prog.v 7ed1529926bd and lib/A/PAImg_prog.v 505a51ff7d08;
+   the text blob lib/A/PRH_FnCheck.v 4cb899514e6c; callee texts lib/A/PRH_FnPj.v a21e5a5cb897.
    PARAMETRIC over {PA : PAImg A_prog_listing} (owner's rule, 12:48Z): at the concrete PI_prog_A the kernel's
    Qed of even the entry seat does not finish (it re-checks conversions against the 7264-slot table); the image
    facts are the Section's Hent / Hobj_lo / PAB / PAH / Hlits / Htop_ptr / Hpst_ro, each decided at PI_prog_A by
@@ -71,6 +77,9 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+Local Ltac lia_here := lazymatch goal with (* goals that it never proves here *)
+  | |- Z.of_nat _ = bv_unsigned _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 Section k. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {PI : PrhImg} {RL : PrhRoomLive}.
 Context {L : ptable asym} {PA : PAImg L}.
 Local Notation segs := pa_segs.
@@ -85,6 +94,8 @@ Definition rm_keys : list (Z * Z) :=
      (0x11100, 5); (0x11120, 6); (0x11140, 6); (0x11160, 5); (0x11180, 8); (0x111a0, 5)].
 End k.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lia_here.
 (* read_members' offset in the listing (DERIVED: its slot times 4, PAImg_prog A_entry_read_members) *)
 Definition AF_rm : Z := 4 * Z.of_nat (A_prog_slot AS_read_members).
 (* the shadow base atom (an extra env slot, 32) and the span the token engine checks it against *)
@@ -163,7 +174,7 @@ Variable SK : YI16.sink_head.
    field 14 (alx_hshadow) is a harness block's user-bytes shadow, field 22 (alx_hhead) its head poison *)
 Hypothesis LAWS : AR_laws_x SEGS B ARx cf_head.
 Hypothesis TL : PALib (PI := PA) B.
-(* the callee texts, K0's kit of record origin/cold/h-hpreset-7-walkkit-next decff67d721f (PRH_FnPj.v a21e5a5cb897) *)
+(* the callee texts, K0's kit of record (PRH_FnPj.v a21e5a5cb897) *)
 Hypothesis PJ_GET : PRH_FnPj.tpj_get_specX (PI := prh_img_A) (PA := PA) B ARx SK.
 Hypothesis PJ_GET_STR : PRH_FnPj.tpj_get_str_specX (PI := prh_img_A) (PA := PA) B ARx SK.
 Hypothesis RM_IMG : (forall k n, In (k, n) (rm_keys (PA := PA)) -> kept_img (PA := PA) B k (n + 1) /\
@@ -820,7 +831,7 @@ Proof.
 intros regsF H r Hr. apply H. unfold rm_allB. apply in_map. unfold acallee_saved in Hr.
 destruct Hr as [-> | [-> | [-> | [-> | [-> | Hr]]]]]; [cbn; tauto .. |].
 assert (r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/ r = 23 \/ r = 24 \/ r = 25 \/ r = 26 \/ r = 27) by lia.
-repeat (destruct H0 as [-> | H0]; [cbn; tauto|]). subst r. cbn; tauto.
+repeat (destruct H0 as [-> | H0]; [cbn; repeat (first [left; reflexivity | right])|]). subst r. cbn; tauto.
 Qed.
 (* a member is NULL or below alloc_ceiling *)
 Lemma rm_res_low : forall z, rm_res z -> 0 <= z /\ z + 56 <= YM05.alloc_ceiling.
@@ -2641,7 +2652,7 @@ assert (HFR9 : Forall (fun sr => val_mem SEGS (mrestrict (w_H W3) (ms_mem ms1)) 
         [ cbn [In]; repeat first [left; reflexivity | right]
         | rewrite (gs_denot_off E2 q (bv_unsigned (getr regs r)) 0);
           [ rewrite Z.add_0_r; reflexivity
-          | rewrite (EE q r) by (lia || reflexivity); symmetry; apply Z_to_bv_bv_unsigned ]
+          | rewrite (EE q r) by (clear; (lia || reflexivity)); symmetry; apply Z_to_bv_bv_unsigned ]
         | apply bv_unsigned_in_range ] end |]).
   destruct Hsr. }
 assert (Hsv9 : val_mem SEGS (mrestrict (w_H W3) (ms_mem ms1)) (spZ regs - 112) 8 0).
@@ -2699,4 +2710,3 @@ End w.
 Set Printing Implicit.
 Check read_members_holds.
 Unset Printing Implicit.
-Print Assumptions read_members_holds.

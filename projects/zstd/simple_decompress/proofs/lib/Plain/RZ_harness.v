@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RF_fse_ifa
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RZ_frame_iface RZ_block_iface RZ_dframe_iface RZ_dctx_iface RZ_dctx_iface_m RZ_prod_iface RZ_harness_kit.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require RMalloc_ifaceP.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import Prelim Monad Stdio Malloc Harness Prog.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

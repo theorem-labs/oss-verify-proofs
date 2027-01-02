@@ -2,4 +2,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.libdiginet.fuzz_decode.ubsan_agrees)
  (package rocq-oss-verify-libdiginet-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.libdiginet.fuzz_decode OSSVerify.Proofs.libdiginet.fuzz_decode.lib))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.libdiginet.fuzz_decode OSSVerify.Proofs.libdiginet.fuzz_decode.lib))

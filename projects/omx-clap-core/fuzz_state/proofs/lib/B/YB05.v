@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YB05.v, with its module paths changed and its addresses moved to omx-clap-core/fuzz_state's ASan+UBSan build (fuzz_state.asan-ubsan). *)
 (* Modified by Theorem Labs, 2026-10: startup_plan_tfib_ranges recomputed by a Theorem Labs lane's itabranges.py over fuzz_state.asan-ubsan, and the plan's 50 tails extended by 31 PX XMemset / PRun [] pairs each (plantail.py insert --count 31: the tail probe on all 50 collected hand-off states measured 31 stops at fs-B memset 0x99340 before main 0x80aec), so every hand-off arrives at main. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges] is taken out, because the start-up run reads the
+   table of YB01rb.v now. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.Riscv Require Import Instr.
@@ -5342,4 +5344,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x30d20, 845%nat); (0x32c20, 2064%nat); (0x36c20, 2064%nat); (0x3cc20, 6255%nat); (0x46d9c, 8842%nat); (0x51784, 4322%nat); (0x58acc, 25616%nat); (0x72acc, 2064%nat); (0x79acc, 2064%nat); (0x7cacc, 1040%nat); (0x7facc, 3043%nat); (0x8b6f4, 4159%nat); (0x90998, 1946%nat); (0x98990, 4153%nat)]%Z.

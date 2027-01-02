@@ -37,9 +37,9 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Local Open Scope Z_scope.
 
-Module CJM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Mem.
-Module CJC := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Cells.
-Module CJS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Step.
+Module CJM := OSSVerify.Common.CJ.Lib.Mem.
+Module CJC := OSSVerify.Common.CJ.Lib.Cells.
+Module CJS := OSSVerify.Common.CJ.Lib.Step.
 Module MFS := OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog.mf_sink_c.
 
 (* ===================================================================================== *)

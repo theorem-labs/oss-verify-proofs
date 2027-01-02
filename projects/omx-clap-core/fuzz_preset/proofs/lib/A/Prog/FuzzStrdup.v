@@ -3,15 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: the contract and walk of reac_ctrl_identity_poll_block on fuzz_grant.asan, written for libreac/fuzz_grant with proof steps adapted from proofs/cgif/cgif_file_fuzzer/lib/A/AC8a.v, proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/CtrlIdentityPollBlock.v, with its module paths, module names and numbers changed; 695 of its 772 lines of code are new or changed and 346 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* fuzz_preset, S1 ALLOC-HEAP, image A' (asan, #102 pin 1be0f53d): the walk of fuzz_strdup (alloc.c :108-116; 23 slots
    of the whole-program listing lib/A/Listing_prog.v / PAImg_prog.v, instances PL_prog_A / PI_prog_A) against the
    batch-cut text tfuzz_strdup_specX (lib/A/PRH_FnAlloc.v:1102: THE OUTCOME conjunct, the LIVE premise guarded by cnt <> fail, the hull_budget
    premise :1108 and the hull_used conjunct :1122; the cut preset-tree-at-2026-10-30T04-57-22Z.tsv (sha256 652fe98064b9; internal record) pinned
    blob 4d8aeba047e5 with PRH_Base.v ef7c8ca98529, without the hull parts), at preset's CfParams (lib/A/CfParamsPreset.v) and the allocator relation
    ARcfx := ARcf pa_segs B /\ xs_placed_cf (YG0ncf.v, YGcallcf.v), in cgif's per-function form
-   (proofs/cgif/cgif_file_fuzzer/lib/A/AC9k.v; fuzz_grant's CtrlIdentityPollBlock.v on origin/cold/pg-prog): the runner
+   (proofs/cgif/cgif_file_fuzzer/lib/A/AC9k.v; fuzz_grant's CtrlIdentityPollBlock.v on a working branch): the runner
    is YC80x / YC1fPx over YCbqG's ajournal_x; the strlen wrapper goes through YGcallMxmn.v's aj_strlen_at_xrom (the
-   read-only premise in the arodata_okP form fpre gives; the text PROVED by c-libc-stdio's lib/A/PSstrRo.v),
+   read-only premise in the arodata_okP form fpre gives; the text PROVED by a Theorem Labs lane's lib/A/PSstrRo.v),
    __asan_memcpy through YGcallMxmn.v's aj_intrin_at_xm, fuzz_malloc through its text by YCbqGcall.v's aj_call_x.
    The theorem at the instance: fuzz_strdup_holds_TfibB, B := lib/A/AD2l.v TfibB, its TfibSyms by TfibB_syms.
    ON THE CUT: the guarded LIVE premise is fuzz_malloc's own at n = len + 1, so it goes to fuzz_malloc's text as it
@@ -237,7 +238,7 @@ rewrite ?ew_ewset_other in Hr by lia; rewrite ?ew_havoc_old in Hr by (cbv; lia);
 rewrite HU in Hr; lia)
 end.
 (* the top-level conjuncts of a hypothesis (a syntactic `_ /\ _` only), then the goal BY ITS TYPE: the kit's ec_conj_split /
-   ec_conj_pick (lib/A/Prog/Ent102CallA.v of the kit's batch d6318e886fd9; the cut does not carry that file). fuzz_malloc's
+   ec_conj_pick (lib/A/Prog/Ent102CallA.v of the kit's batch; the cut does not carry that file). fuzz_malloc's
    post is read through it, so a conjunct the kit adds to that post (the kit's outcome conjunct) cannot shift the others. *)
 Ltac sd_conj_split H :=
   lazymatch type of H with
@@ -247,7 +248,7 @@ Ltac sd_conj_split H :=
   end.
 Ltac sd_conj_pick H := sd_conj_split H; assumption.
 
-(* the strlen wrapper's entry: the listing's __wrap_strlen is CfImg_A's cf_pc_strlen, the pc of c-libc-stdio's row *)
+(* the strlen wrapper's entry: the listing's __wrap_strlen is CfImg_A's cf_pc_strlen, the pc of a Theorem Labs lane's row *)
 Lemma sd_pc_strlen : SIGMA AS___wrap_strlen = @cf_pc_strlen CfImgA.CfImg_A.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -262,7 +263,7 @@ Hypothesis TB : AF0m.TfibSyms B.
 #[local] Notation AJ := (ajournal_x (SK := SK) SEGS B PST ARc).
 #[local] Notation PAP := (prh_alloc_post (cp := CP) (PI := prh_img_A) (PA := PA) B).
 #[local] Notation LEDGER := (prh_ledger (cp := CP) (PI := prh_img_A) (PA := PA) B).
-(* the allocator's laws at ARcf: h-mani-a8's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
+(* the allocator's laws at ARcf: a Theorem Labs lane's AR_laws_ok_cf (YG0lawscf.v), and AR_laws_x from them (YGcallcf.v) *)
 Let LAWS_cf : AR_laws_cf (cp := CP) SEGS B := AR_laws_ok_cf (cp := CP) SEGS B.
 Let LAWS : AR_laws_x SEGS B ARc (@cf_head CP) := AR_laws_x_xs (cp := CP) SEGS B LAWS_cf.
 (* callee texts: fuzz_malloc's (the batch-cut text tfuzz_malloc_specX, PRH_FnAlloc.v:288: the room invariant room_live_cf at
@@ -274,7 +275,7 @@ Hypothesis AI : YGcallMxmn.aintrin_realizes_xm SEGS B AR0 OCpy (SIGMA AS___asan_
 (* the memcpy text lifted to ARcfx (YGcallMxmn.v's _conj lift at P := xs_placed_cf) *)
 Let AIx := YGcallMxmn.aintrin_realizes_xm_conj SEGS B AR0 (fun ly S => xs_placed_cf ly S) OCpy (SIGMA AS___asan_memcpy) AI.
 (* the strlen wrapper's text in the read-only-premise form with the keep (YGcallMxmn.v family 1b, astrlen_realizes_xrom
-   at ARcfx and image A's relro range), PROVED under TB: c-libc-stdio's lib/A/PSstrRo.v ps_strlen_xrom_xs_A (on this
+   at ARcfx and image A's relro range), PROVED under TB: a Theorem Labs lane's lib/A/PSstrRo.v ps_strlen_xrom_xs_A (on this
    #102 line A' blob 4de202368a14). It derives its row's rom_view from arodata_okP: every owned byte in image
    A's read-only segments is one of AF0m's const cells holding its image byte (romA_check), so ARcf's amc_const keeps
    it. The row is lib/A/PSstrlen.v ps_strlen_realizes_cfm_closed. *)
@@ -599,7 +600,7 @@ assert (Usp : bv_unsigned (ew E 2) = spZ regs) by (rewrite E2; reflexivity).
 assert (HAE : env_agree 32 (Ereg regs []) E) by (subst E; split; [intros n Hn; apply Eimg_low; unfold A_TEXT; lia | reflexivity]).
 clear HE EL.
 pose (RUN := paj_run_x (SK := SK) (PL := PL) (PI := PA) B PST ARc LAWS).
-(* the same runner carrying the memnorm keep from the entry memory (h-hpreset-7's carrier, YSRrMemnorm.v:40) *)
+(* the same runner carrying the memnorm keep from the entry memory (a Theorem Labs lane's carrier, YSRrMemnorm.v:40) *)
 pose (RUNM := paj_run_x_inv (SK := SK) (PL := PL) (PI := PA) B PST ARc LAWS
   (fun m => YAkMemnorm.memnorm SEGS mem -> YAkMemnorm.memnorm SEGS m)
   (YSRrMemnorm.srr_inv_laws_imp SEGS (YAkMemnorm.memnorm SEGS) mem (YSRrMemnorm.srr_inv_laws_memnorm_k SEGS))).

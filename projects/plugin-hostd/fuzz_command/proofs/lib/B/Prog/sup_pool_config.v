@@ -3,21 +3,21 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk of sup_pool_config (plugin-hostd/fuzz_command, image
    fuzz_command.asan-ubsan, entry BASE + AF_sup_pool_config = 0x8bed0, 127 instructions): it proves a Theorem Labs lane's
-   `tsup_pool_config_spec` (lib/B/Prog/sup_pool_config_c.v, a working branch 707acd856cb; the same text as at
-   f490061c104) in the form of
+   `tsup_pool_config_spec` (lib/B/Prog/sup_pool_config_c.v, a working branch; the same text as)
+   in the form of
    cgif_file_fuzzer's per-function walks: afn_pre at the entry, the symbolic executor over the position-abstract
    listing up to each call, the runtime's rules at the runtime calls (__asan_stack_malloc_0, the snprintf wrapper,
    the frame's release by its flag byte), the callee contracts record_c, arg_s_c, rec_shape_of_c and answer_c at the
    program calls (through cl_callS_wide / cl_callS_na), the return through paj_ret_at, and apost_base at the end.
 
-   It is the B re-walk of the A walk lib/A/Prog/sup_pool_config.v (a working branch c4f188792bb),
+   It is the B re-walk of the A walk lib/A/Prog/sup_pool_config.v (a working branch),
    whose B code differs: B calls record() and arg_s() where A inlined record() and called xstrdup, and B inlines
    arg_i, so this function owns arg_i's class-0 side-stack frame (64 bytes, b = frame + 32) and its snprintf. The
    frame code (prologue, realignment `andi sp,sp,-32`, __asan_stack_malloc_0, header and shadow f1 f1 f1 f1 | f8 f8 |
    f3 f3, b unpoisoned around the snprintf and the second arg_s, the release through the flag byte) is arg_i's ASan
-   walk's (lib/A/Prog/arg_i.v, a working branch 12dc52bfe84) and answer_code's ASan walk's
-   (lib/A/Prog/answer_code.v, a working branch 2ba4488ce71); the B kit usage is socket_send's B walk
-   (lib/B/Prog/socket_send.v, a working branch a470f91dbfb).
+   walk's (lib/A/Prog/arg_i.v, a working branch) and answer_code's ASan walk's
+   (lib/A/Prog/answer_code.v, a working branch); the B kit usage is socket_send's B walk
+   (lib/B/Prog/socket_send.v, a working branch).
 
    Report and trap edges: none. The function has no `jal __asan_report_*`, no `unimp`, no UBSan handler call
    (capstone over the pin's .symtab, gen/traps.B.summary row `sup_pool_config 0`). Its branches: 0x8bf30 `beqz a2`
@@ -26,6 +26,8 @@
    0x8c040 `beqz s2` on the side-stack frame (nonzero, __asan_stack_malloc_0's post; decided by the frame atom's
    fact), so the real-stack fallback 0x8bf50-0x8bf68 with its page probe and the real-stack release 0x8c074-0x8c090
    are not reached. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -39,12 +41,12 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v YI0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG05 YG0q YCbq YC5d YM05.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-CmdSyms CmdList CmdAddr CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB PaArt PaNoChain.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdChk CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaArt B.Prog.PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdChk B.Prog.CmdZsh.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtAPI RtPFShared RtPFSx RtPFCmd.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtFormat B.Rt.RtAPI A.Rt.RtPFShared A.Rt.RtPFSx B.Rt.RtPFCmd.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 rec_calls_free_c xmalloc_c record_c arg_s_c rec_shape_of_c mix_call_c hand_back_c answer_c sup_pool_config_c.
@@ -341,7 +343,7 @@ Variable B : asyms.
 Variable MT : ameter_ops.
 #[local] Notation RLO := CMD_RLO.
 #[local] Notation RHI := CMD_RHI.
-(* the statement's Section hypotheses (sup_pool_config_c.v, a Theorem Labs lane 707acd856cb), word for word *)
+(* the statement's Section hypotheses (sup_pool_config_c.v, a Theorem Labs lane), word for word *)
 Hypothesis TRECORD : forall fx0 : YK11.FPState, @trecord_spec fx0 rc SK PI B MT.
 Hypothesis TARG_S : forall fx0 : YK11.FPState, @targ_s_spec fx0 rc SK PI B MT.
 Hypothesis TREC_SHAPE_OF : forall fx0 : YK11.FPState, @trec_shape_of_spec fx0 rc SK PI B MT.
@@ -352,11 +354,11 @@ Hypothesis ASNPRINTF : forall fx0 : YK11.FPState,
   @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) 0xa6bf8 0x604158.
 Hypothesis VOBJS : cmd_val_objs.
 (* the walk's hypotheses (a Theorem Labs lane's naming rule: a fact a Theorem Labs lane states only at PI := PB_cmd is taken at this walk's
-   abstract PAImg under the lemma's name; RECB-NAMED-HYPS.md for the others): HB, the per-binary
+   abstract PAImg under the lemma's name; a working note, not in this delivery for the others): HB, the per-binary
    allocator record (lib/B/YF0m.v CmdBSyms); MTL and MTLF, the meter's laws and their side-stack form (YC5d.v);
    cmd_sig_prog_PB, the program functions' call targets; cmd_palib, the trampolines' pcs and the shadow cells;
    cmd_palibf, the side-stack entries' pcs and the use-after-return cells; cmd_frame_flag_law, a live side-stack
-   frame's flag byte (all four of a Theorem Labs lane's CmdRecRest.v lemmas at PB_cmd, a working branch 707acd856cb);
+   frame's flag byte (all four of a Theorem Labs lane's CmdRecRest.v lemmas at PB_cmd, a working branch);
    cmd_img_facts_tfib, the image facts (a Theorem Labs lane's CmdRecImg.v). The model laws and the side-stack progress are a Theorem Labs lane's
    CmdRecRest.cmd_model_laws / cmd_stack_malloc_progress, which hold at any image, and the program statics' apartness
    is RecBLemmas.recb_prog_unowned_m. *)
@@ -406,7 +408,7 @@ Let RUNTOP := SRr_run_to_pi_AJ (L := cmd_listing) (PL := PL_cmd) (PI := PI) B LA
 Let RUNC := SRr_run_pi_AJ_call (L := cmd_listing) (PL := PL_cmd) (PI := PI) B LAWS.
 
 (* ---------- the recorder's blocks, the footprint and what a journal keeps: sup_reset's B walk helpers
-   (a working branch c79a9f2daf7 lib/B/Prog/sup_reset.v:339-636, srb_ renamed spr_) ---------- *)
+   (a working branch lib/B/Prog/sup_reset.v:340-637, srb_ renamed spr_) ---------- *)
 (* ---------- the allocator's blocks ---------- *)
 
 Lemma spr_O_in : forall ly S rd R O, rec_repA B ly S rd R O -> forall pn, In pn O -> In pn (ablocks B ly S).
@@ -532,7 +534,7 @@ intros STK1 sp1 FP1 lyc Sc Wc memc mdc own ly2 S2 W2 mem2 md2 k1 b m i HJ H1 H2 
 pose proof HJ as (_ & _ & _ & _ & _ & _ & _ & _ & _ & F2 & _). exact (F2 b m i H1 H2 Hi Hn).
 Qed.
 
-(* the frame chain of s0 = the entry sp at a call of the walk (PASS4-REFIT.md section B, class B): afn_pre's chain
+(* the frame chain of s0 = the entry sp at a call of the walk (a working note, not in this delivery, section B, class B): afn_pre's chain
    at the entry sp with the prologue's ra and caller's s0 words on top (achain_push), moved to the call's layout *)
 Lemma spcb_chain : forall STK sp0 FP ly S (W : world SEGS) mem md own lyc Sc (Wc : world SEGS) memc mdc k v ch ra sp',
 ajournal SEGS B STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k ->

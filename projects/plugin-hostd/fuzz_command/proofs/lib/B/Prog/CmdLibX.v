@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACfj.v (tfib_lib_x_body, tfib_lib_x) and lib/A/ACfi.v (XL0, tfib_lib_x_closed, tfib_lib_x_all) for plugin-hostd/fuzz_command: the program interface lib/A/ACfn.v (tfib_lib_contract_x at the library shape cmd_shape) is derived from the contract of the program's entry function, lib/A/Prog/LLVMFuzzerTestOneInput_c.v's tLLVMFuzzerTestOneInput_spec at the pinned image PB_cmd, instead of from cgif's segment walk; the entry's journal over the program's statics is widened to the interface's footprint (the statics and the sink token), and the sink, the meta cell, the file descriptors and the file system are kept by that journal (YE01.v's asink_none_kept and ameta_inv_kept, YCbq.v's aos_step_closed); the event bound of one call is lib/A/Prog/HarnessArgsEv.v's ev_ltoi_lib. *)
 (* Modified by Theorem Labs, 2026-10: twin of an earlier version of lib/A/Prog/CmdLibX.v for the ASan+UBSan build fuzz_command.asan-ubsan: module paths A -> B, image Asan -> AsanUbsan, core files AB1v / AF0m / AE2k / ACfn / AD1u / AD2l -> YB1v / YF0m / YE2k / YCfn / YD1u / YD2l (the image-B twins, same identifiers); the library shape is written as its definition (AgreeShape.ag_shape ZTraceSpec.checksum_shape, the body of lib/A/CmdShape.v's cmd_shape) so that no lib/B file Requires lib/A; B's interface pre (lib/B/YCfn.v) and entry contract (lib/B/Prog/LLVMFuzzerTestOneInput_c.v) carry no astack_pres conjunct (A's pass 5b is A-only), so the pre has one conjunct fewer and the contract one premise fewer. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -16,8 +17,8 @@ From OSSVerify.plugin_hostd.fuzz_command.images Require Import AsanUbsan.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m YE2k YCfn.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YD1u YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require ZTraceSpec AgreeShape.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdAddr CmdPa CmdImg
-  CmdBase CmdGlob CmdObj CmdRo.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa B.Prog.CmdImg
+  A.Prog.CmdBase B.Prog.CmdGlob B.Prog.CmdObj B.Prog.CmdRo.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecImg CmdRecRo CmdRecRest HarnessArgsEv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import LLVMFuzzerTestOneInput_c.
 Import ListNotations.

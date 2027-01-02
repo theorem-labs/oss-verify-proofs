@@ -6,6 +6,7 @@
    lib/Reusable/AsStackSz.v (cgif_rgb_fuzzer lib/YG0e.v:17). The composition is PROVED here; the four segment
    statements are Props that the four proof lanes discharge, one lane each. No Axiom, no Admitted,
    no admit. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 
 (*   This is the asan-ubsan TWIN of lib/A/Rt/StackMalloc8Cuts.v: the same text, with ONLY the module paths changed
    (lib.A.Rt -> lib.AU.Rt, lib.A.AB1v -> lib.AU.YB1v). The segment list keeps the name `tfibsegs` on both sides,
@@ -13,11 +14,11 @@
 
    This file holds NO literal address: every address and class constant is a name of lib/AU/Rt/StackMalloc8Tbl.v,
    which also re-exports the two image-free callee summaries of lib/Reusable/AsStackLeaf.v. Same Tbl / walk split
-   as a Theorem Labs lane's lib/A/Rt/StackMalloc4Tbl.v + StackMalloc4.v (libreac/fuzz_grant at 798447a1772) and a Theorem Labs lane's
+   as a Theorem Labs lane's lib/A/Rt/StackMalloc4Tbl.v + StackMalloc4.v (libreac/fuzz_grant) and a Theorem Labs lane's
    class 3. These cuts are tied to the ASAN-UBSAN image: every Prop is stated over `tfibsegs` (lib/AU/YB1v.v, the
    asan-ubsan segment list) and over this asan-ubsan Tbl's pcs.
 
-   The cut boundaries (CLASS8-DESIGN.md section 5, DELTA-7to8.md):
+   The cut boundaries (a working note, not in this delivery, section 5, DELTA-7to8.md):
      Seg A  PC_STACK_MALLOC_8 -> PC_SM8_LOOP: the prologue, the TLS fake-stack load, and the tests the premises
             refute (the GC call at entry +0x48 by AR's z1 (AF 96) 0, the `blez a2` at entry +0x5c by AR's
             z8 (AF 88) 20, i.e. kStackSizeLog = 20, and the null fake stack at entry +0x30 by [TP] = F).
@@ -146,7 +147,7 @@ same_but_materialized md md2.
      [flag_addr ly 8 pos] := 1                    (PC_SM8_FOUND + 0x10, one byte)
      [frame + 0x18] := s0                         (PC_SM8_FOUND + 0x34)
      [frame + fs_frame_bytes 8 - 8] := flag addr  (PC_SM8_FOUND + 0x3c)
-   so AR holds for S' here (astack_malloc_law_ok; AR puts no value on a fake frame's shadow, CLASS8-DESIGN.md
+   so AR holds for S' here (astack_malloc_law_ok; AR puts no value on a fake frame's shadow, a working note, not in this delivery
    section 2). MemToShadow writes nothing. The registers at the call:
      ra = PC_SM8_MSRET   a0 = frame   a1 = n   a2 = 0   s2 = frame   sp = sp0 - SM8_FRAME   s0 = sp0   s1 = n *)
 Definition sm8_midCD (ly : alayout) (S S' : astate) (W : world tfibsegs) (regs : bvmap 5 word)

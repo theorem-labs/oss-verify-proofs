@@ -5,7 +5,7 @@
    sources, every pc walked and every report site). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/Prog/FSW_parse_value.v, with its module names and numbers changed; 1163 of its 1272 lines of code are new or changed and 1247 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/B (fs.asan-ubsan, image B) twin of lib/A/FSW_put_string.v at
-   a working branch ca67007c8c2 (a Theorem Labs lane), and another Theorem Labs lane: same lemma names and statement shapes;
+   a working branch (a Theorem Labs lane), and another Theorem Labs lane: same lemma names and statement shapes;
    imports point at lib/B's image files and walk kit (YB1v, YB1w, FSH_Base, FSH_Rt, FSPstat, FSH_Fn_writer,
    FSW_K, FSW_K3, FSW_ret, FSW_frame, FSW_frame3, FSW_rd, FSW_strkit and lib/B's put_string files); the
    image-agnostic FSupoison, FSupoisonU, FSupoisonStack, FSH_YC20, FSH_Gen and FSW_writer_model stay lib/A's.
@@ -14,13 +14,17 @@
    rule 24: proves no function (kind: segment lemma). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/FSW_put_string.v; 649 of its 718 lines of code are new or changed and 1203 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/B (fs.asan-ubsan, image B) twin of lib/A/ZZpsloop.v at
-   a working branch ca67007c8c2 (a Theorem Labs lane), and another Theorem Labs lane: same lemma names and statement shapes;
+   a working branch (a Theorem Labs lane), and another Theorem Labs lane: same lemma names and statement shapes;
    imports point at lib/B's image files and walk kit (YB1v, YB1w, FSH_Base, FSH_Rt, FSPstat, FSH_Fn_writer,
    FSW_K, FSW_K3, FSW_ret, FSW_frame, FSW_frame3, FSW_rd, FSW_strkit and lib/B's put_string files); the
    image-agnostic FSupoison, FSupoisonU, FSupoisonStack, FSH_YC20, FSH_Gen and FSW_writer_model stay lib/A's.
    Every address, cut, branch, offset and register of put_string's own code is RE-MEASURED on image B
    (A_put_string 0x85fc8, 928 bytes; the neutral excerpt put_string.fuzz_state.asan-ubsan.s), never copied.
    rule 24: proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one hypothesis is compared with its goal once, in the kernel, not
+   twice. *)
 (* put_string's SCAN LOOP, image B (fs.asan-ubsan): psl_iter (one plain byte), psl_last (the terminating zero) and
    psl_scan (the induction). Image B holds the byte c in s9 = x25 and the run start r in s2 = x18; after one
    iteration the scratch registers are x10 / x11 / x12 / x25 / x26 (image A: c in x18, r in x26, scratch
@@ -52,6 +56,8 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the loop's shared data and helpers (the PSL and psl names) are FSW_put_string's; these four are this part's ---- *)
 Lemma psl_bd_bytereg : forall c q esc shF r lo hi,
   psl_bd c q esc shF r lo hi -> q + 1 <= 2 ^ 47 - 8 -> 0 <= q + 1 /\ q + 1 + 2 <= 2 ^ 64.
@@ -414,7 +420,7 @@ assert (HSC : st_ok tfibsegs E3 (psl_ssC lo hi 1 255) (restrict (w_H W) ms2)).
   pose proof (HX2 HROK I) as HX3.
   pose proof (st_ok_add_fact tfibsegs E3 _ (restrict (w_H W) ms2) 33%nat (mkAF 1 255 0) HX3
     (psl_afact E3 33%nat d 1 255 ltac:(rewrite E3_33; apply wz; lia) Hd)) as HX4.
-  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact HX4. }
+  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact_no_check HX4. }
 (* ---- phase D: from the cut back to the loop head ---- *)
 eapply (fsw_run_to_AJU B fsw_ps_tbl fsw_ps_tbl_ok W FUEL PSL_HEAD E3 (psl_ssC lo hi 1 255)
           (psl_ssD lo hi 1 255) RS_running ms2 STK sp0 FP ly S W0 mem0 md0 own lyc Sc U _ k Q);
@@ -643,7 +649,7 @@ assert (HSC : st_ok tfibsegs E3 (psl_ssC lo hi 0 0) (restrict (w_H W) ms2)).
   pose proof (st_ok_add_fact tfibsegs E3 _ (restrict (w_H W) ms2) 33%nat (mkAF 0 0 0) HX3
     (psl_afact E3 33%nat 0 0 0 ltac:(rewrite E3_33; exact (wz 0 psl_z0))
        (conj (Z.le_refl 0) (Z.le_refl 0)))) as HX4.
-  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact HX4. }
+  unfold psl_ssC. rewrite HPCB, HFB, HVB in HX4. exact_no_check HX4. }
 (* the zero byte decides the EQ test: seat it as a condition *)
 assert (HSCL : st_ok tfibsegs E3 (psl_ssCL lo hi) (restrict (w_H W) ms2)).
 { unfold psl_ssCL. apply (st_ok_add_cond tfibsegs E3 _ _ BC_EQ (SOff 33 0) (SLit 0) HSC).

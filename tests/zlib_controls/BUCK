@@ -1,0 +1,32 @@
+# tests/zlib/check.sh's checks of a fuzz target's proof library: its run of check_contracts.py, as a check action, and
+# its three template compiles, the Controls theory, each a compile action of buck2/rules/rocq on the checker of the
+# fuzz target. check.sh's replay of ZChecksum stays a run of check.sh by hand, since the compile rule's launcher refuses
+# its -require.
+
+load("//buck2/python:defs.bzl", "ossv_py_paths")
+
+
+# Begin: written by buck2/python/gen.py
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)
+# End: written by buck2/python/gen.py

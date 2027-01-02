@@ -2,11 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/openssl/ct/lib/CtColA/W_set0A.v, with its module paths and module names changed; 552 of its 576 lines of code are new or changed and 120 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/U/Prog/diginet_sysex_encode.v, with its addresses changed; 621 of its 734 lines of code are new or changed and 463 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Spec Require StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Spec Require Import DgnSpec DgnLib.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Prog Require Import codec_owe.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.U.Prog Require Import codec_cells

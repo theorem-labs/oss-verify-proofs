@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatSim StoreOk HeapIface HeapIfaceA HeapIfaceAEx.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatSim S8.StoreOk S8.HeapIface S8.HeapIfaceA S8.HeapIfaceAEx.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import As0Tables.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import ArtMem EbtLeaf EbtRzLog EbtPoison EbtAllocA EbtAllocG ArtRunsMem EbtInitCache EbtPopulate1 ArtRuns EbtCls EbtFp EbtClsRep EbtClsGfa2 EbtClsRefill EbtCARSpec EbtAlloc3Pure EbtByteCell EbtCellEx EbtDepotA EbtDepot EbtAllocate3 ArtBridge EbrInv EbtInvMallocPure EbrInvMalloc EbrFsInvLaws EbtFxQ EbtFxBatch2 EbtFxBatch3 EbrFreeTop3 EbrInvFreePure EbrInvFree.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import HeapIfaceAEx ShadowRLawsB.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.ArtMem S9.EbtLeaf S9.EbtRzLog S9.EbtPoison S9.EbtAllocA S9.EbtAllocG S8.ArtRunsMem S9.EbtInitCache S9.EbtPopulate1 S8.ArtRuns S9.EbtCls S9.EbtFp S9.EbtClsRep S9.EbtClsGfa2 S9.EbtClsRefill S9.EbtCARSpec S9.EbtAlloc3Pure S9.EbtByteCell S9.EbtCellEx S9.EbtDepotA S9.EbtDepot S9.EbtAllocate3 S8.ArtBridge S9.EbrInv S9.EbtInvMallocPure S9.EbrInvMalloc S9.EbrFsInvLaws S9.EbtFxQ S9.EbtFxBatch2 S9.EbtFxBatch3 S9.EbrFreeTop3 S9.EbrInvFreePure S9.EbrInvFree.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.HeapIfaceAEx S8.ShadowRLawsB.
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import EbtSecAllocPost EbtRecycle1 EbtRecycle2C EbtRecycle4S EbrInvRecycleA EbrInvRecycleC EbrInvRecycleD EbrFxPutP EbrFreeTop3P EbrTopFree3 EbrDep.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

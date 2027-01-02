@@ -12,7 +12,7 @@ import os, re, sys, json, subprocess, functools
 SRCPFX = 'OssFuzzTheorems.Proofs.omx_clap_core.fuzz_manifest.'
 DSTPFX = 'OssFuzzTheorems.Proofs.libreac.fuzz_disco.'
 HUB = os.environ.get('HUB') or sys.exit('reloc.py: set HUB to a git repository that holds the fm commits')
-SRC_REF = '3e35620c52e'
+SRC_REF = 'internal'
 SRC_LIB = 'proofs/omx-clap-core/fuzz_manifest/lib'
 DST_UNIT = 'proofs/libreac/fuzz_disco'
 
@@ -23,8 +23,8 @@ COMMON = {
     'FMsnprintfSx':     'lib.Rt.SnSx',         # landed
     'FMupoison':        'lib.Rt.SnUpoison',    # landed
     'FMsnprintfPf':     'lib.Rt.PfFacts',      # landed
-    'FMgxaSeamDef':     'lib.Rt.SnFF',         # commit 46a3286d296
-    'FMgxaSeamFF':      'lib.Rt.SnFF',         # commit 46a3286d296
+    'FMgxaSeamDef':     'lib.Rt.SnFF',
+    'FMgxaSeamFF':      'lib.Rt.SnFF',
 }
 # class (a) route files: no numeral, no core name, no record.  One copy at lib/A serves both images.
 NEUTRAL = {'Bz.A.I_pcxgram', 'Bz.A.IcptSpec', 'FMgxaSeamNormG', 'FMgxaSeamPf', 'FMsnprintfVa'}

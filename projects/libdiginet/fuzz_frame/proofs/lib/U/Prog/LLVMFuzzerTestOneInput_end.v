@@ -1,12 +1,12 @@
-(* ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/LLVMFuzzerTestOneInput_end.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_frame; the sink words of fuzz_frame.ubsan (ofl_head 0x4f250, ofl_lock 0x4f248, libc.threaded 0x4ee21) lie in [__libc, __libc + 0x438) = [0x4ee20, 0x4f258), inside the data segment; llvm_contract takes the SR contract of LLVMFuzzerTestOneInput (U/Prog/Statement.v slot_sr_all) as a hypothesis in place of decode's lib/U/Prog/LLVMFuzzerTestOneInput_link.v, the walk of the harness; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
+(* ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Prog/LLVMFuzzerTestOneInput_end.v for libdiginet/fuzz_frame; the sink words of fuzz_frame.ubsan (ofl_head 0x4f250, ofl_lock 0x4f248, libc.threaded 0x4ee21) lie in [__libc, __libc + 0x438) = [0x4ee20, 0x4f258), inside the data segment; llvm_contract takes the SR contract of LLVMFuzzerTestOneInput (U/Prog/Statement.v slot_sr_all) as a hypothesis in place of decode's lib/U/Prog/LLVMFuzzerTestOneInput_link.v, the walk of the harness; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import
 LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_fr LLVMFuzzerTestOneInput_g Statement.
 Import ListNotations.

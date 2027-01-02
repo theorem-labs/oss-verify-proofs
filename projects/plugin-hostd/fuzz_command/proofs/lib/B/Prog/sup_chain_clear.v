@@ -4,17 +4,19 @@
 (* Modified by Theorem Labs, 2026-10: the walk of sup_chain_clear on plugin-hostd/fuzz_command's ASan+UBSan build
    (fuzz_command.asan-ubsan, entry 0x8c570, 122 instructions to the `ret` at 0x8c754), proving a Theorem Labs lane's
    tsup_chain_clear_spec (lib/B/Prog/sup_chain_clear_c.v). A B re-walk of lib/A/Prog/sup_chain_clear.v and its _s1,
-   _s2 (a working branch abd8a14a6b8): B calls record (A inlines it) and inlines arg_i (A calls it), so the
-   frame, snprintf and release steps follow lib/A/Prog/answer_code.v (a working branch 2ba4488ce71). The B
+   _s2 (a working branch): B calls record (A inlines it) and inlines arg_i (A calls it), so the
+   frame, snprintf and release steps follow lib/A/Prog/answer_code.v (a working branch). The B
    code: a 96-byte frame realigned by `andi sp,sp,-32`; a class-0 side-stack frame from __asan_stack_malloc_0
    (0x8c5d0, the use-after-return flag read through the record's const cell) with its header and shadow; record(18)
    at 0x8c668; snprintf(b, 16, "%d", id) at 0x8c68c into the frame's buffer b = F + 32, in pass 4b's art form
-   (PASS4-REFIT.md E, the `+ 8` destination band of E.0 from the frame's room); arg_s(slot, b) at 0x8c698;
+   (a working note, not in this delivery E, the `+ 8` destination band of E.0 from the frame's room); arg_s(slot, b) at 0x8c698;
    rec_shape_of("chain_clear", 11) at 0x8c6b0; answer(slot, shape, 1) at 0x8c6c0 by PaFx.callS_wideF; the frame's
    release (magic, shadow f5, the flag byte through F + 56) and the epilogue. No __asan_report call and no UBSan trap
    site lies in [0x8c570, 0x8c758). Every call's frame chain is afn_pre's chain pushed at the frame pointer
    (achain_push, scc_chain_call). After the snprintf and answer, whose posts are at a new FP state, the walk goes on
-   at that state (scc_st_ok_fx, PASS4-REFIT.md A.5's second way). *)
+   at that state (scc_st_ok_fx, a working note, not in this delivery, A.5's second way). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -27,16 +29,16 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d YM05 YG05 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdList CmdPa CmdPaLib PaCall PaCallRun PaDenot PaLibF PaLibG PaLibH PaSB PaNoChain.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall B.Prog.PaCallRun A.Prog.PaDenot B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB B.Prog.PaNoChain.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo CmdZsh CmdChk.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh B.Prog.CmdChk.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c rec_calls_free_c hand_back_c mix_call_c record_c arg_s_c rec_shape_of_c answer_c sup_chain_clear_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdRecRest.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFShared RtPFCmd RtPFSx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFShared B.Rt.RtPFCmd A.Rt.RtPFSx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_chain_clear_rec sup_chain_clear_aux.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require arg_i.
 Import ListNotations.
@@ -58,7 +60,7 @@ lazymatch type of HS with
 end.
 
 (* a register's symbolic value in a symbolic state, without normalising the denotation (CmdPaLib's prreg
-   normalises it); answer_code.v's preg (a working branch 2ba4488ce71) *)
+   normalises it); answer_code.v's preg (a working branch) *)
 Ltac preg HS r Hr :=
 lazymatch type of HS with
 | st_ok_pi ?segs ?val ?E ?ss (restrict ?H ?ms) =>
@@ -115,7 +117,7 @@ eapply (awr_ok_cons_stack_off _ _) with (n := 2%nat) (d := 0); [reflexivity | re
 eapply (awr_ok_cons_stack_off _ _) with (n := 34%nat) (d := sp1 - spZ regs); [reflexivity | rewrite V34; lia | cbn; rewrite FS; lia | cbn; lia |];
 apply (awr_ok_nil _ _).
 (* --- the text snprintf writes for "%d" (.str 0x21f40) and the record's constant-shadow cells of that format:
-   lib/B/Prog/sup_after_reply_aux.v's sar_* helpers (a working branch 8c121344905), themselves ported
+   lib/B/Prog/sup_after_reply_aux.v's sar_* helpers (a working branch), themselves ported
    from the ASan arg_i walk -------------------------------------------------------------------------------------- *)
 Lemma scc_dec_len : forall v, -2^31 <= v < 2^31 -> length (PF.pf_dec v) = length (dec v).
 Proof. intros v Hv. rewrite <- (PAI.ai_pf_dec v Hv). unfold PF.pf_bytes. rewrite length_map. reflexivity. Qed.
@@ -176,7 +178,7 @@ Context {PI : PAImg cmd_listing}.
 #[local] Notation BASE := (@pa_val _ cmd_listing PI A_TEXT).
 #[local] Notation SIG s := (@pa_sigma _ cmd_listing PI s).
 #[local] Notation rdW W mem := (aview SEGS (w_H W) mem).
-(* answer_code.v's region_kept_hi / region_kept_hi2 / aview_frame_pt (a working branch 2ba4488ce71) *)
+(* answer_code.v's region_kept_hi / region_kept_hi2 / aview_frame_pt (a working branch) *)
 Lemma region_kept_hi : forall E H (m m2 : word -> option byte) n b lo hi wlo whi cs,
 bv_unsigned (ew E n) = b ->
 (forall a, b + lo <= a < b + hi -> aview SEGS H m2 a = aview SEGS H m a) ->
@@ -334,7 +336,7 @@ destruct Hr as [<- | [<- | Hr]]; cbn [fst snd] in Ha.
 - unfold ablocks_fp in Hr. apply in_map_iff in Hr as ([p n] & <- & Hin). cbn [fst snd] in Ha.
   destruct (al_blocks _ _ LAWS ly S W mem md p n HAR (HOS _ Hin)) as (_ & _ & Hc & _). lia.
 Qed.
-(* the frame chain a callee's afn_pre asks of s0 = the entry sp (the frame pointer, class B of a Theorem Labs lane's S0-SITES.md):
+(* the frame chain a callee's afn_pre asks of s0 = the entry sp (the frame pointer, class B of a Theorem Labs lane's working note, not in this delivery):
    afn_pre's chain pushed at the frame pointer (achain_push), with the ra and the caller's s0 the prologue saved at
    sp0 - 8 and sp0 - 16; the journal keeps every byte above sp0 (the footprint lies below it). When sp0 is within
    16 bytes of the stack top the chain is achain's empty case. *)
@@ -481,7 +483,7 @@ Lemma scc_cr_low : Forall (fun r => 0x10000 <= fst r /\ fst r + snd r <= 0x60600
 Proof. unfold RtPFCmd.CMD_SNP_CR. repeat (apply Forall_cons; [cbn [fst snd]; lia|]). apply Forall_nil. Qed.
 (* A symbolic state says nothing about the FP registers: the machine state takes them from the instance, so a state
    that holds at one FP state holds at another, of the machine state rebuilt there. This is how a walk goes on after
-   a call whose post is at a new FP state (PASS4-REFIT.md A.5's second way). *)
+   a call whose post is at a new FP state (a working note, not in this delivery, A.5's second way). *)
 Lemma scc_st_ok_fx : forall (fx0 fx1 : YK11.FPState) E ss ms, ss_resv ss = None ->
 st_ok (fx := fx0) SEGS E ss ms ->
 st_ok (fx := fx1) SEGS E ss (@mkst fx1 (ms_regs ms) (ms_pc_val ms) (ms_mem ms) (ms_rom ms)).
@@ -1060,7 +1062,7 @@ change (64 / 8) with 8 in HFSpres5.
 assert (HROD5 : arodata_okP SEGS RLO RHI B (rdW W4 (ms_mem ms5)))
 by exact (arodata_ok_journalP SEGS RLO RHI scc_relro_img (RO := scc_rob) B _ _ (scc_FP O) ly S W mem md _ ly4 S4 W4 (ms_mem ms5) _ _ HJ4
    (scc_ro_off ly S W mem md O HAR HOS) HROD).
-(* the snprintf(b, 16, "%d", id) at 0x8c68c, through pass 4b's contract in art form (PASS4-REFIT.md section E):
+(* the snprintf(b, 16, "%d", id) at 0x8c68c, through pass 4b's contract in art form (a working note, not in this delivery, section E):
    the contract, srr_art_postF_of_pf, aj_art_own_atF (b lies in this call's own side-stack frame) *)
 pose proof (scc_sn_len id Hid) as EL5. pose proof (dec_length id Hid) as HDL.
 pose proof (scc_ro_of_aro ly4 S4 W4 (ms_mem ms5) _ HAR5 HROD5) as HRO5.

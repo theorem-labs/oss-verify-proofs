@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the heap interface's stack-bottom premise hiA_bot <= lo: OBL_FREE_NN and OBL_MALLOC_N6 take it after alloc_ceiling <= lo (QZsi.hiA_bot of H6 for the n6 form), and their calls discharge it). *)
+(* Modified by Theorem Labs, 2026-12: the nia that bounds one call by the remaining budget keeps only the four facts that it uses; no statement changed. *)
 
 From Stdlib Require ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require BvBase RiscvSemantics MemImageType State Monad Fs Specs Run.
@@ -77,7 +79,7 @@ Hypothesis OBL_MALLOC_N6 : forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 
 (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (md : config) (T : TSet)
 (A : ASA A4L HIx) (LB LM : list blk) (FR : list frame) (B : bud6) (n lo : Z) (errv : word) (u : uwd),
 HEAPA6 A LB LM FR B m md ->
-stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
+stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> QZsi.hiA_bot A4L H6 <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
 bv_unsigned sp mod 16 = 0 -> bv_unsigned sp < hiA_top A4L HIx + 64 ->
 rw_cells asegs m (hl_tp A4H - 164) [C4 errv] ->
 tp = Z_to_bv 64 (hl_tp A4H) ->
@@ -101,7 +103,7 @@ Hypothesis OBL_FREE_NN : forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6
 (A : ASA A4L HIx) (LB LM : list blk) (FR : list frame) (B : bud) (p lo : Z) (errv : word) (u : uwd),
 HEAPAx A LB LM FR B m md ->
 (p = 0 \/ exists n, In (p, n) LB) ->
-stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
+stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> hiA_bot A4L HIx <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
 bv_unsigned sp mod 16 = 0 -> bv_unsigned sp < hiA_top A4L HIx + 64 ->
 rw_cells asegs m (hl_tp A4H - 164) [C4 errv] ->
 tp = Z_to_bv 64 (hl_tp A4H) ->
@@ -625,7 +627,7 @@ destruct AL as [(A1 & A2 & A3)|(A1 & A2)].
 subst ow. unfold OWN in HP. replace (pl =? 0) with true in HP by (symmetry; apply Z.eqb_eq; lia). cbn [app] in HP.
 eapply (OBL_FREE_NN _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m md _ A ((buf, cap) :: LK) LM0 [] B 0 LO errv UWptr HP);
 [ left; reflexivity
-| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
+| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | first [assumption | lia] | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
 | rewrite unsigned_lit by lia; lia | rewrite unsigned_lit by lia; lia
 | exact ERR | reflexivity | reflexivity
 | split; [cbn [uw_pre]; rewrite !unsigned_lit by lia; left; lia
@@ -638,7 +640,7 @@ eapply POST; [exact RS | exact VM | exact ST' | exact PRES | exact ERR' | exact 
 subst ow. unfold OWN in HP. replace (pl =? 0) with false in HP by (symmetry; apply Z.eqb_neq; lia). cbn [app] in HP.
 eapply (OBL_FREE_NN _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m md _ A ((al, pl) :: (buf, cap) :: LK) LM0 [] B al LO errv UWptr HP);
 [ right; exists pl; left; reflexivity
-| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
+| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | first [assumption | lia] | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
 | rewrite unsigned_lit by lia; lia | rewrite unsigned_lit by lia; lia
 | exact ERR | reflexivity | reflexivity
 | split; [cbn [uw_pre]; rewrite !unsigned_lit by lia; left; lia
@@ -708,7 +710,7 @@ assert (OUT1 : match i with O => STDOUT0_A mx | S _ => STDOUTW_A mx i end);
 end.
 unfold ADAPTER_FLAG.
 assert (BB1 : TGT_BB_A <= bB B /\ TGT_BD_A <= bD B).
-{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. nia. }
+{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. clear - HB1 HB2 X TGTB. nia. }
 eapply (TGT (Z_to_bv 64 TCALL_RET_A) (Z_to_bv 64 TSP) gp (Z_to_bv 64 A_TP) t0 t1 t2
 (Z_to_bv 64 pl) (Z_to_bv 64 al) (Z_to_bv 64 al) (Z_to_bv 64 pl) a2 a3 a4 a5 a6 a7
 (Z_to_bv 64 ow) s3 (Z_to_bv 64 ADAPTER_FLAG) (Z_to_bv 64 (Z.of_nat j)) (Z_to_bv 64 0) (Z_to_bv 64 (-2)) x8 x9 x10 x11 t3 t4 t5 t6
@@ -920,7 +922,7 @@ assert (ACP : acostA pl <= 3 * 67108864 + 45101) by (unfold acostA; destruct (Z.
 d5_enter.
 unfold TALLOC_A. step. step. evt_done5.
 eapply (OBL_MALLOC_N6 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m1 md _ A [(buf, cap)] LM0 [] B pl LO errv UWptr HP6);
-[ rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
+[ rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | first [assumption | lia] | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
 | rewrite unsigned_lit by lia; lia | rewrite unsigned_lit by lia; lia
 | exact ERR | reflexivity | reflexivity | lia
 | cbn [uw_pre]; rewrite !unsigned_lit by lia; left; lia
@@ -1263,7 +1265,7 @@ Hypothesis OBL_MALLOC_N6 : forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 
 (F : bvmap 5 word) (fc : bv 32) (m : word -> option byte) (md : config) (T : TSet)
 (A : ASA A4L HIx) (LB LM : list blk) (FR : list frame) (B : bud6) (n lo : Z) (errv : word) (u : uwd),
 HEAPA6 A LB LM FR B m md ->
-stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
+stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> QZsi.hiA_bot A4L H6 <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
 bv_unsigned sp mod 16 = 0 -> bv_unsigned sp < hiA_top A4L HIx + 64 ->
 rw_cells asegs m (hl_tp A4H - 164) [C4 errv] ->
 tp = Z_to_bv 64 (hl_tp A4H) ->
@@ -1287,7 +1289,7 @@ Hypothesis OBL_FREE_NN : forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6
 (A : ASA A4L HIx) (LB LM : list blk) (FR : list frame) (B : bud) (p lo : Z) (errv : word) (u : uwd),
 HEAPAx A LB LM FR B m md ->
 (p = 0 \/ exists n, In (p, n) LB) ->
-stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
+stk asegs m lo (bv_unsigned sp) -> alloc_ceiling <= lo -> hiA_bot A4L HIx <= lo -> lo <= bv_unsigned sp - hl_stack_A A4L ->
 bv_unsigned sp mod 16 = 0 -> bv_unsigned sp < hiA_top A4L HIx + 64 ->
 rw_cells asegs m (hl_tp A4H - 164) [C4 errv] ->
 tp = Z_to_bv 64 (hl_tp A4H) ->
@@ -1811,7 +1813,7 @@ destruct AL as [(A1 & A2 & A3)|(A1 & A2)].
 subst ow. unfold OWN in HP. replace (pl =? 0) with true in HP by (symmetry; apply Z.eqb_eq; lia). cbn [app] in HP.
 eapply (OBL_FREE_NN _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m md _ A ((buf, cap) :: LK) LM0 [] B 0 LO errv UWptr HP);
 [ left; reflexivity
-| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
+| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | first [assumption | lia] | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
 | rewrite unsigned_lit by lia; lia | rewrite unsigned_lit by lia; lia
 | exact ERR | reflexivity | reflexivity
 | split; [cbn [uw_pre]; rewrite !unsigned_lit by lia; left; lia
@@ -1824,7 +1826,7 @@ eapply POST; [exact RS | exact VM | exact ST' | exact PRES | exact ERR' | exact 
 subst ow. unfold OWN in HP. replace (pl =? 0) with false in HP by (symmetry; apply Z.eqb_neq; lia). cbn [app] in HP.
 eapply (OBL_FREE_NN _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m md _ A ((al, pl) :: (buf, cap) :: LK) LM0 [] B al LO errv UWptr HP);
 [ right; exists pl; left; reflexivity
-| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
+| rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | first [assumption | lia] | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
 | rewrite unsigned_lit by lia; lia | rewrite unsigned_lit by lia; lia
 | exact ERR | reflexivity | reflexivity
 | split; [cbn [uw_pre]; rewrite !unsigned_lit by lia; left; lia
@@ -1894,7 +1896,7 @@ assert (OUT1 : match i with O => STDOUT0_A mx | S _ => STDOUTW_A mx i end);
 end.
 unfold ADAPTER_FLAG.
 assert (BB1 : TGT_BB_A <= bB B /\ TGT_BD_A <= bD B).
-{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. nia. }
+{ destruct HBUD as [HB1 HB2]. assert (X : 1 <= Z.of_nat (calls_of data - i)) by lia. clear - HB1 HB2 X TGTB. nia. }
 eapply (TGT (Z_to_bv 64 TCALL_RET_A) (Z_to_bv 64 TSP) gp (Z_to_bv 64 A_TP) t0 t1 t2
 (Z_to_bv 64 pl) (Z_to_bv 64 al) (Z_to_bv 64 al) (Z_to_bv 64 pl) a2 a3 a4 a5 a6 a7
 (Z_to_bv 64 ow) s3 (Z_to_bv 64 ADAPTER_FLAG) (Z_to_bv 64 (Z.of_nat j)) (Z_to_bv 64 0) (Z_to_bv 64 (-2)) x8 x9 x10 x11 t3 t4 t5 t6
@@ -2106,7 +2108,7 @@ assert (ACP : acostA pl <= 3 * 67108864 + 45101) by (unfold acostA; destruct (Z.
 d5_enter.
 unfold TALLOC_A. step. step. evt_done5.
 eapply (OBL_MALLOC_N6 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m1 md _ A [(buf, cap)] LM0 [] B pl LO errv UWptr HP6);
-[ rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
+[ rewrite unsigned_lit by lia; exact ST | unfold alloc_ceiling; lia | first [assumption | lia] | cbn [hl_stack_A A4L]; rewrite unsigned_lit by lia; lia
 | rewrite unsigned_lit by lia; lia | rewrite unsigned_lit by lia; lia
 | exact ERR | reflexivity | reflexivity | lia
 | cbn [uw_pre]; rewrite !unsigned_lit by lia; left; lia

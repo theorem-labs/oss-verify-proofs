@@ -1,4 +1,4 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_sh.v (a working branch 0ddf65fd8cc); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AF0x->YF0x; YImgTop zify_pre_hook added after the last Require. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_pf_sh.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AF0x->YF0x; YImgTop zify_pre_hook added after the last Require. *)
 (* ASan's printf_common at fuzz_manifest.asan (RT_pf_Tbl.v PF_PRINTF_COMMON) in the shared contracts' form:
    sh_apcommon_realizesUz (FMsnprintfSx.v) for fm's format family FF_fm, from the relocated Bz walk (RT_pf_bz.v
    pcom_call, lib/A/Bz/A/I_pcxlist.v pcom_genx_spec).
@@ -8,7 +8,7 @@
    - the memory: the walk runs on the cleaned store (FMbz_clean.v), so every read-only byte must read as the image:
      the non-owned ones from the contract's consts_view over PCM_CR, the owned ones from AR (FMInst.fmi_rom_viewO);
    - the post: the walk changes only [sp - PCOM_DEPTH, sp), inside the contract's window [sp - K, sp). *)
-From OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_disco.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A Require Import I_pcxgram.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require Import YG0d YG0f YG0n.

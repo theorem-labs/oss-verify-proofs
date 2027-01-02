@@ -1,11 +1,11 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_bz.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_bz.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset). *)
 (* printf_common's call contract at fuzz_manifest.asan, in the Bz vocabulary: the same statements as a Theorem Labs lane's
-   lib/A/RT_pf_bz.v (a working branch 970f7d733a4) pcom_pre and pcom_call, at fm's printf_common
+   lib/A/RT_pf_bz.v pcom_pre and pcom_call, at fm's printf_common
    (RT_pf_Tbl.v PF_PRINTF_COMMON); the interceptor cells (a Theorem Labs lane's sni_cells / vfi_cells) are not here, they belong
    to the interceptor chain.
 
    This file proves no new function. `pcom_call` is a Theorem Labs lane's printf_common walk (lib/A/Bz/A/I_pcxlist.v
-   pcom_genx_spec, relocated onto fuzz_manifest from fuzz_state 840c4afa7e2) with its section hypothesis rip_stmt
+   pcom_genx_spec, relocated onto fuzz_manifest from fuzz_state) with its section hypothesis rip_stmt
    discharged by R_isPoisoned.v rip_proof; what it adds is the stack bookkeeping that lets a caller with a deeper floor
    lo call it: pcom_genx_spec is used at the floor sp - PCOM_DEPTH (its own window), and the part of the caller's stack
    below that floor is carried across the call untouched (stk_split / stk_merge).
@@ -13,18 +13,18 @@
    pcom_pre is pcom_genx_spec's premises over the memory, bundled at that floor. Its argument list (Bz's
    I_pcxgram.parg) and its format check (pcomx_ok, printf_common's own grammar) are the caller's to compute; for a
    fixed format both are closed computations. *)
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import Tac ImageA SysStep.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Spec Require Import StrFun.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib Require Import StoreFast.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.P Require Import Str_tac Startup_glue.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import Shadow.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA A.Bz.Lib.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Spec.StrFun.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.Lib.StoreFast.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.P.Str_tac A.Bz.P.Startup_glue.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.Shadow.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import R_small R_m2s R_thread I_consts I_qck X_atexit D_kit I_ikit.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import I_pck I_pcbits I_pchead.
-From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A Require Import I_pcxgram I_pcxlist R_isPoisoned.
+From OSSVerify.Proofs.libreac.fuzz_boxreg.lib Require Import A.Bz.A.I_pcxgram B.Bz.A.I_pcxlist B.Bz.A.R_isPoisoned.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.K Require Import I_vprintfw.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import RT_pf_Tbl.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

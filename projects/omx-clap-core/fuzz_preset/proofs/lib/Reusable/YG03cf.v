@@ -21,7 +21,10 @@
    enqueue_ok_cf take `ck_n kq <= kQuarantineMax` (free_cf's enqueue arm supplies it). *)
 (* Modified by a Theorem Labs lane (DeallocNmaxA), 2026-10-30: free_with_cf takes Quarantine::Put's size test (as YG00cf.free_cf), and
    free_gen_cf proves its recycle side from recycle_chunk_okx_cf; statements unchanged. A change request to a Theorem Labs lane. *)
-(* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG03cf.v at commit fec7cbb6287c (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
+(* Modified by Theorem Labs, 2026-10-30: taken by path from proofs/cgif/cgif_file_fuzzer/lib/YG03cf.v (the cf layer of record, field rounds 1 + 2), module paths changed; the preset-side hunks kept on top are listed in the round6f report. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of nia get only the facts that they need; other line numbers in 3
+   comments. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From Stdlib Require Import Sorting.Permutation.
@@ -53,7 +56,7 @@ atok ns (md s) (fun ns' res => WfP_cf U pp cc bb (snd res) /\ fframe_cf s (snd r
 qc_bytes (st_qthread (snd res)) <= kQuarantineCacheMax /\
 qc_bytes (st_qglobal (snd res)) <= Z.max (qc_bytes (st_qglobal s)) kQuarantineMax /\ unq_cf (snd res) = unq_cf s).
 
-(* cgif's free_post (YG01.v:457-461) with Wf -> Wf_cf. *)
+(* cgif's free_post (YG01.v:458-462) with Wf -> Wf_cf. *)
 Definition free_post_ycf (U : Univ) (s : astate) (p : sptr) (n : Z) (ns : bool) (r : unit * astate) : Prop :=
 let s' := snd r in
 Wf_cf U s' /\ st_nev s' = st_nev s + 1 /\ secs_ext s s' /\ frames s' = frames s /\
@@ -185,7 +188,7 @@ pose proof (WfR_of_WfP_cf _ _ _ _ _ W) as W'. wfr_fields_y3 W'. constructor; wfr
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* The class record, cls_ok_cf: the lemmas of YG02.v:225-251 and YG06.v:95-269.  *)
+(* The class record, cls_ok_cf: the lemmas of YG02.v:225-251 and YG06.v:96-270.  *)
 Lemma Forall_del_hole_cf : forall (P : Z * Z -> Prop) off l, Forall P l -> Forall P (del_hole off l).
 Proof.
 intros P off l H. unfold del_hole. apply Forall_forall. intros h Hh. apply filter_In in Hh as [Hh _].
@@ -310,7 +313,7 @@ apply multiples_bound; [exact Hsz | pose proof (wrc_alloc _ _ _ _ _ _ C); lia | 
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* The setters, YG02.v:173-224, YG02.v:272-293, YG06.v:487-524 over WfR_cf.       *)
+(* The setters, YG02.v:173-224, YG02.v:272-293, YG06.v:488-525 over WfR_cf.       *)
 Lemma WfR_set_region_y3 : forall U pp cc bb s c r' pp',
 WfR_cf U pp cc bb s -> 1 <= c <= 31 ->
 cls_ok_cf c r' (cache s c) (st_cache_inited s) (chunk_offs s c) (batch_offs s c) ->
@@ -388,7 +391,7 @@ rewrite prim_user_mapped_set_region; [| lia | exact Hlen]. exact Hbound.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)
-(* The free-array push and the batch-class allocation, YG06.v:145-801 over       *)
+(* The free-array push and the batch-class allocation, YG06.v:146-802 over       *)
 (* WfR_cf. ensure_free_array keeps both arms: a grant grows rg_mapped_fa and      *)
 (* keeps wrc_fa_len; a refusal is a spin (ns = false) when sof = true.           *)
 Definition ensure_post_y3 (U : Univ) (pp cc bb : Z) (s : astate) (c need : Z) (sof : bool) (ns : bool) (res : bool * astate) : Prop :=
@@ -526,7 +529,7 @@ eapply atok_mono; [|apply (ensure_free_array_ok_y3 U (pp - 1) cc bb (upd_reg c r
 2:{ rewrite reg_upd_reg by (lia || exact HL). pose proof (wrc_fa_len _ _ _ _ _ _ C1) as FL. rewrite F1 in FL. unfold kUserMapSize, kFreeArrayMapSize in *. lia. }
 2:{ assert (H32a : 32 * fa_len (rg_free (reg s c)) <= class_size c * fa_len (rg_free (reg s c)))
 by (apply Z.mul_le_mono_nonneg_r; [|lia]; pose proof (fa_len_nonneg _ (wrc_runs _ _ _ _ _ _ C1)); rewrite F1 in *; lia).
-assert (H32b : 32 * cnt <= cnt * class_size c) by nia.
+assert (H32b : 32 * cnt <= cnt * class_size c) by (clear - Hneed K32' Hcnt1; nia).
 pose proof (wrc_mapped_bound _ _ _ _ _ _ C1) as MB. pose proof (wrc_alloc _ _ _ _ _ _ C1).
 unfold kFreeArrayMax, kFreeArrayOffset in *. lia. }
 intros ns2 [ok2 s2] (r2 & -> & W2 & M2 & A2 & F2 & FA2 & OK2 & NS2). cbn [fst snd]. rewrite upd_reg_upd_reg in *.
@@ -788,7 +791,7 @@ assert (D : (boff - region_off c - x) mod class_size c = 0).
 { rewrite Zminus_mod, G6, Hxa. cbn. first [reflexivity | apply Z.mod_0_l; lia]. }
 apply Z.mod_divide in D as [q Hq]; [|lia].
 assert (Hq0 : q <> 0) by (intros ->; lia).
-assert (Habs : class_size c <= Z.abs (boff - region_off c - x)) by nia. lia.
+assert (Habs : class_size c <= Z.abs (boff - region_off c - x)) by (clear - Hq Hq0; nia). lia.
 Qed.
 
 (* ---------------------------------------------------------------------------- *)

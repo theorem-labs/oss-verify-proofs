@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* fuzz_state image A, realloc segment S1 (a Theorem Labs lane, 2026-10-29).
    segA: the machine walk from __wrap_realloc 0x53078 to Allocator::Allocate's entry 0x31ef4 under free_hyps.
-   Port of cgif_rgb_fuzzer lib/YF6t.v (released donor of the realloc prefix; ovpi checkout 102d6008296,
+   Port of cgif_rgb_fuzzer lib/YF6t.v (released donor of the realloc prefix; ovpi checkout,
    byte-equal to (internal path)), translated by a Theorem Labs lane's translate_rgb_to_fs.py:
    module names mapped to fs's (the map checked on cgif_rgb YF2w / YF2i / YF1y against fs's A/AFh1 / AFgn / AFg3),
    img_* tactics to plain ones, (addr + D_xxx) to fs.asan addresses (realloc-thin/fs-addr-map.tsv; 0x534b8 = return pc
@@ -19,6 +19,9 @@
    symbolic run from free_hyps.
    Changed against the donor: at_PA and the last run stop at 0x31ef4 (one `jal` after the donor's 0x32990) *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -41,7 +44,7 @@ Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (pro
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 Set Printing Depth 100. Set Printing Width 200.
 Ltac numconst := ceil; unfold IFRAMER, zone3, TFIB_IMG_LO, kLowShadowBeg, kHighMemBeg, kHighMemEnd, ASAN_CEIL, kThreadObjSize, kSpaceSize, kPrimResvSize, kNodesBlockSize, kStoreBlockSize, t_qc, t_cache, t_unwinding, t_stats, ASTACK, TFIB_IMG_END, UNW_STK, BST_SIZE, DEP_STK, IAL_STK, IFRAMER, SHADOW_OFF, TFIB_IAL_LO, TFIB_IAL_HI, TFIB_IAL_W, TFIB_IAL_FLAG, TFIB_TP, TFIB_TSD in *.

@@ -64,10 +64,11 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import send_c
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require Import CanKit SendctlBCut.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require TWorld TWorldLemmas TCb TImg TSess0 TSess.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
 Module TW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorld.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
@@ -359,6 +360,8 @@ Qed.
 (* 3. The piece                                                         *)
 (* ------------------------------------------------------------------ *)
 
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma sendctl_fb : @sendctl_fb_stmt fx rc B MT.
 Proof.
 unfold sendctl_fb_stmt. intros KEEP SEND REL.

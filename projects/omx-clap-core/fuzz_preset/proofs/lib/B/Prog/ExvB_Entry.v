@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field since b29a52d6b76b / 379ec9e4a7d5. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value (B 0x8352c): the ENTRY segment C0 of its walk, i.e. ExvB_Top.v's Section hypothesis `seg_entry`
      forall n, (forall fx, CUT_C1 B ARx SK n) -> forall fx, CUT_C0 B ARx SK n
@@ -88,7 +89,7 @@ Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world rsegs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
 Hypothesis HYP : EXV_HYP B ARx SK.
-(* every live fake frame has one of the fake stack's classes: EXV_HYP's eh_frames_cid (h-rw-pre-7 agreed the field
+(* every live fake frame has one of the fake stack's classes: EXV_HYP's eh_frames_cid (a Theorem Labs lane agreed the field
    on this lane's ask). The entry needs it where the expected tree's ROOT lies in a live fake frame (prhex_home's
    second arm): the root's shadow bytes are inside that frame's own 16, which is what the kept package keeps, and
    placing them there needs 8 | fs_frame_bytes cid, i.e. 0 <= cid. *)
@@ -694,7 +695,7 @@ eapply SRr_bind.
       (exv_sp E + e_d E - exv_s1 E) (e_x E) (e_Lam E) (e_peak E) (e_cnt E) (e_fail E) (e_ran E) (e_most E) (e_own E)).
     + split; [exact HFNc | split; [exact HROD3 | split]].
       * rewrite HspT3. unfold exv_s1, exv_sp in *. lia.
-      * (* fpre's return-address bound: ra = the C1 cut, a listing literal; and (kit f97c8b2f046b, FRM0-ENTRY)
+      * (* fpre's return-address bound: ra = the C1 cut, a listing literal; and (kit, FRM0-ENTRY)
            the rounding mode 0 at the call: ex_value's entry one, no float instruction ran (EXV_PRE) *)
         split.
         -- unfold raZ. rewrite P2ra.

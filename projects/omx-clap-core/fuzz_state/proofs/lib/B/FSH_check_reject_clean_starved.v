@@ -1,14 +1,14 @@
 (* check_reject_clean_starved 0x82670 (fs.c:206-226), fs.asan-ubsan (image B), 548 bytes = 137 words (136 instructions
    and a trailing `unimp`): the walk of lib/B/FSH_Fn_checks.v check_reject_clean_starved_spec, closed by
    check_reject_clean_starved_proof (end of file) with every callee a named Section hypothesis (Section W). The B
-   RE-WALK of lib/A/FSH_check_reject_clean_starved.v (a working branch 43764928304, CTX-drop form):
+   RE-WALK of lib/A/FSH_check_reject_clean_starved.v (a working branch, CTX-drop form):
    same segments, invariants, state shapes and lemma names, over lib/B's image (YB1v tfibsegs = AsanUbsan) and lib/B's
    kit twins. The instruction table is lib/B/FSW_check_reject_clean_starved_tbl.v; the fake frame is FSW_frame.v's
    fsw_stack_malloc_atU / fsw_flag_storeU, the s8 re-seat FSW_K's fsw_reseat_atom, each program call FSW_K's
    fsw_after_callU_s0_own (crcs_call); the two `beqz` / `bnez` / `bne` data tests are branch conditions added to the
    after-call state (YP06.add_cond).
    Ported from: lib/A/FSH_check_reject_clean_starved.v (above; itself from a Theorem Labs lane's FMW_check_reject_clean.v and fs's
-   released plain walk lib/Prog/check_reject_clean_starved.v:663); donor fake-frame steps cgif lib/A/ACez.v:33-40,
+   released plain walk lib/Prog/check_reject_clean_starved.v:672); donor fake-frame steps cgif lib/A/ACez.v:33-40,
    134-222, lib/YCbq.v:1747, :2361.
    rule 24: proves function check_reject_clean_starved (image B entry 0x82670 = lib/B/FSH_Base.v
    A_check_reject_clean_starved; reuse search and CONFIRM: (internal path)).
@@ -22,7 +22,7 @@
    - 0x82670-0x826ac: frame 0x80, ra/s0..s10 saved, s0 := entry sp, sp re-aligned down to 32 (andi), s1 := sp;
    - 0x826bc-0x826d0: a2 := *(u32 * )*(0x9fc68) (__asan_option_detect_stack_use_after_return, 0xa8440), s8 :=
      *(u64 * )*(0x9fc10) (__asan_shadow_memory_dynamic_address, 0xa8438): under TL : TfibLib B and AR_const_law
-     (YG0d.v:460-466) a2 = 1 and s8 = SHADOW_OFF, so `beqz a2` (0x826d8) is not taken;
+     (YG0d.v:469-475) a2 = 1 and s8 = SHADOW_OFF, so `beqz a2` (0x826d8) is not taken;
    - 0x826e0 jal __asan_stack_malloc_0 (a0 = 64): granted (count_cid 0 (frames S) < fs_frames 0, crcs_grant below),
      so s2 = s9 = the fake frame and `bnez s2` (0x826f4) skips the real-stack fallback 0x826f8-0x82710;
    - 0x82714-0x82770: s9 kept at 0x18(s1); frame header (magic, descriptor, pc) at s9 + 0/8/16; s7 := s9 + 32 (n);
@@ -71,6 +71,10 @@ Ltac crcs_reg HS r :=
   lazymatch type of HS with st_ok _ _ ?ss _ =>
     let v := eval vm_compute in (sr_get (ss_regs ss) r) in change (sr_get (ss_regs ss) r) with v end.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- val_mem _ _ _ _ _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ---- the fake frame is granted: at most FRL_CHECK = 1 frame is live at the call (the arithmetic of FSH_Fn_entry.v
    fs_fake_granted, restated here: FSH_Fn_entry.v imports the raw cgif ACfn.v, which does not build over RELOC's core) *)
 Lemma crcs_count_le : forall cid (l : list (Z * Z)), count_cid cid l <= Z.of_nat (length l).
@@ -431,7 +435,7 @@ End H.
 Section W. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}.
 Variable B : asyms.
 (* ---- the Section hypotheses (owners in brackets): every callee is its own spec, and the image / runtime facts are
-   named exactly as the kit takes them (lib/B/FSW_frame.v:49-50, FSW_K fsw_uar_regions_ok, lib/B/FSH_Base.v
+   named exactly as the kit takes them (lib/B/FSW_frame.v:51-52, FSW_K fsw_uar_regions_ok, lib/B/FSH_Base.v
    FsShadowSyms); RELOC-B's TfibLib (lib/B/YCeg.v:27-38) is the owner that discharges errno_low (tl_env), ML
    (tl_universe) and the two cell pairs (tl_got_shadow / tl_shadow_cell, tl_got_uar / tl_uar_cell). No CTX. Every
    sink-dependent name in a statement of this file (the six specs, fpostU, ajournal; MEASURED by `About` over every
@@ -441,8 +445,8 @@ Hypothesis IMG : @fs_img_facts rc tfibsegs B.                 (* [S0] lib/B/FSH_
 Hypothesis HSS : FsShadowSyms B.                              (* [S0 / RELOC-B] lib/B/FSH_Base.v: GOT 0x9fc10, cell 0xa8438 *)
 Hypothesis HGUAR : as_got_uar B = fs_D_GOT_uar.               (* [RELOC-B] TfibLib tl_got_uar (GOT 0x9fc68) *)
 Hypothesis HUCELL : as_uar_cell B = fs_D_uar_cell.            (* [RELOC-B] TfibLib tl_uar_cell (0xa8440) *)
-Hypothesis errno_low : api_env tfibsegs B.                    (* [RELOC-B] TfibLib tl_env; lib/B/FSW_frame.v:49 *)
-Hypothesis ML : model_laws (as_universe B).                   (* [RELOC-B] TfibLib tl_universe; lib/B/FSW_frame.v:50 *)
+Hypothesis errno_low : api_env tfibsegs B.                    (* [RELOC-B] TfibLib tl_env; lib/B/FSW_frame.v:51 *)
+Hypothesis ML : model_laws (as_universe B).                   (* [RELOC-B] TfibLib tl_universe; lib/B/FSW_frame.v:52 *)
 (* [RUNTIME / S0] lib/B/FSH_Rt.v: FsRt's fr_stack_malloc_0 by its field type, the only FsRt field the walk uses *)
 Hypothesis RTsm0 :
   pc_stack_malloc (as_code B) 0 = PC_stack_malloc_0 /\ @FSupoisonU.astack_malloc_realizesU fx rc tfibsegs B 0.
@@ -461,7 +465,7 @@ Lemma crcs_SMP : stack_malloc_progressP B.
 Proof. intros s cid Hw Hc Hn. exact (stack_malloc_progress (as_universe B) s cid Hw Hc Hn). Qed.
 Lemma crcs_ASF : astack_free_law tfibsegs B.
 Proof. exact (astack_free_law_ok tfibsegs B). Qed.
-(* the donor's link_FFL (cgif lib/A/ACfi.v:76-87) over S0's image cover (YF0x.img_cover_of_ledger, as FSW_rd.v:99) *)
+(* the donor's link_FFL (cgif lib/A/ACfi.v:76-87) over S0's image cover (YF0x.img_cover_of_ledger, as FSW_rd.v:100) *)
 Lemma crcs_FFL : frame_flag_lawP tfibsegs B.
 Proof.
 intros ly S W mem md cid pos HAR Hin.
@@ -2011,7 +2015,7 @@ destruct (Z.eqb_spec bd 0) as [Hbd0 | Hbd0].
     (restrict (w_H W7) (mkst regs7 (Z_to_bv 64 0x827b8) mem7 (seg_rom tfibsegs)))).
   { apply (st_ok_add_cond tfibsegs _ _ _ BC_NE (SOff 20 0) (SLit 0) HSf7).
     rewrite branch_ne_U, (U_atom (Ereg regs7 ext) 20 bd ltac:(rewrite (ew_Ereg_nat regs7 ext 20 20%bv eq_refl); exact RG20)
-      ltac:(lia)), U_SLit.
+      ltac:((clear - C1 Hlen Hbd4096 Hbdc; lia))), U_SLit.
     change (zcanon 0) with 0. apply Bool.negb_true_iff. apply Z.eqb_neq. exact Hbd0. }
   (* ---- 0x827b8 .. 0x827c0: a0 := 0; jal fuzz_alloc_fail (0) (fs.c:219) ---- *)
   let res := eval vm_compute in (sym_run_toN tfibsegs crcs_tbl FUEL A_fuzz_alloc_fail
@@ -2109,7 +2113,7 @@ destruct (Z.eqb_spec bd 0) as [Hbd0 | Hbd0].
   pose proof HARUI as (HARI & OKI & POI).
   pose proof HJI as (_ & _ & _ & _ & _ & _ & HnevI & _).
   destruct (crcs_rblock_keep _ sp0 ly S U W mem md [(0, pos)] ly8 S8 W8 (ms_mem msI) mdI _ bd m bs HJI HARU0 HARUI Eab8 Hrb
-    ltac:(lia) Hz) as (HrbI & HzI).
+    ltac:((clear - Hlen Hlm; lia)) Hz) as (HrbI & HzI).
   assert (VI32 : val_mem tfibsegs (mrestrict (w_H W8) (ms_mem msI)) (F + 32) 8 (2 ^ 64 - 1)).
   { eapply (crcs_val_at (Ereg regs8 ext) _ (w_H W8) msI 0 _ _ _ _ _ _ 32 8%N (SLit (2 ^ 64 - 1)) (2 ^ 64 - 1) F);
       [exact HSI | reflexivity | cbn; repeat (first [left; reflexivity | right]) | | | |].

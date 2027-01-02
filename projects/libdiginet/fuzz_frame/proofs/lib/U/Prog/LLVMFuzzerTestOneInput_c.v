@@ -1,10 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
-(* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v at bc49657c087a; module path, this image's values, LLVM_K from check_inject. *)
+(* Modified by Theorem Labs: ported from reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput_c.v; module path, this image's values, LLVM_K from check_inject. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/LLVMFuzzerTestOneInput_c.v, with its module paths, module names, addresses and numbers changed; 10 of its 70 lines of code are new or changed and 7 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 (* Contract of fuzz_frame's LLVMFuzzerTestOneInput (fuzz_frame.c:265-284) in fuzz_frame.ubsan, 0x12d48 (712 bytes),
-   in the form of libreac/fuzz_decode's lib/U/Prog/LLVMFuzzerTestOneInput_c.v (bf7779f81ed7). The function returns
+   in the form of libreac/fuzz_decode's lib/U/Prog/LLVMFuzzerTestOneInput_c.v. The function returns
    0 on every path that returns (fuzz_frame.c:271 and 283; 0x12fdc: mv a0, zero, then ret at 0x12ff4), so the leaf of
    the driver's shape is decode's LL 0. An input of 2 ^ 26 bytes or more (FUZZ_INPUT_MAX, fuzz.h) returns at once
    (0x12d60: srli a1, a1, 0x1a; bnez). Its UBSan checks of pointer arithmetic trap at 0x1300c (unimp).
@@ -24,7 +26,7 @@
    They are the values U/FrameAPI.v frame_ubsan binds (ENTRY, ms_malloc, ms_free, ms_guard, ms_got_guard).
 
    Stack: LLVM_K is LLVM_FRAME plus the deepest stack of a function LLVMFuzzerTestOneInput calls:
-     malloc, free          ALLOC_STACK (U/Reusable/YO0d.v, the stack of call_pre)
+     malloc, free          ALLOC_STACK (Reusable/YO0d.v, the stack of call_pre)
      memcpy, memset        none: U/Prog/memcpy_c.v and memset_c.v let them write only their destination
      diginet_frame_parse   LLVM_PARSE_STACK, 48: addi sp, sp, -0x30 at 0x13a18; its callees memcpy, rd32 (0x13c00)
                            and diginet_sum16 (0x13944) use no stack
@@ -35,11 +37,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0 FrameAPI.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import CheckStackU.
 Import ListNotations.
 Local Open Scope Z_scope.

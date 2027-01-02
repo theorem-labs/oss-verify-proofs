@@ -14,6 +14,8 @@
    far), s6 = x22 = list, s7 = x23 = "%d" 0x21f40, s9 = x25 = 1 (ids 4-aligned and non-null), s10 = x26 = k,
    s11 = x27 = n. Stack words (sp1-relative): +8 the slot, +16 the frame F, +24 F's shadow SB + F / 8, +32 F (the
    stack-malloc result), +40 " %d" 0x21f20, +48 ids, +56 SB, +80 F. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import String ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -26,8 +28,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo PaSB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdObj B.Prog.CmdRo A.Prog.PaSB.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import record_c xmalloc_c arg_s_c rec_shape_of_c answer_c sup_chain_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import sup_chain_aux.
 Import ListNotations.
@@ -48,7 +50,7 @@ Definition scb_m (v : Z) : Z := Z.of_nat (length (dec v)) + 1.
 (* the journal count at the loop: record()'s frees, xmalloc's malloc, the two arg_s mallocs *)
 Definition scb_kL (R : rstate) : Z := EV_RECORD R + EV_XMALLOC + EV_ARG_S + EV_ARG_S.
 
-(* the FP state (a Theorem Labs lane pass 4b, f490061c104): the printf wrappers return at SOME fx' whose rounding mode is 0 and whose
+(* the FP state (a Theorem Labs lane pass 4b): the printf wrappers return at SOME fx' whose rounding mode is 0 and whose
    f registers equal the caller's except f10 (lib/B/Rt/RtPFCmd.v:187-190); the statement's post apost_baseF asks the
    same of the return against the entry's f registers fr0 and fcsr csr0 (lib/B/Prog/CmdBase.v apost_baseF). A
    segment of the walk starts at any FP state with rounding mode 0 that is `scb_fxok fr0 csr0` and hands the next

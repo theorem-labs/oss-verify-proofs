@@ -1,6 +1,6 @@
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3): the program side, composed at the
-   pinned image (the role of plugin-hostd/fuzz_command's lib/B/Prog/CmdProgClosed.v, origin/ossv/recipes
-   501c0d516c69; the twin of image A's lib/A/Prog/SegProgClosed.v, commit 6f7a1561a103): the contract `<F>_contract`
+   pinned image (the role of plugin-hostd/fuzz_command's lib/B/Prog/CmdProgClosed.v,;
+   the twin of image A's lib/A/Prog/SegProgClosed.v): the contract `<F>_contract`
    (lib/B/Prog/<F>_c.v) of each of image B's 36 program functions at image B's instance SegImg.PB_seg (segments
    tfibsegs), the sink head YE2k.tfib_sink_head and an allocator record B with image B's symbol record
    (YF0m.SegBSyms B), at every run ceiling and FP state, from each function's walk (its group's theorem, applied to
@@ -42,8 +42,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YF0p.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q YG0t YF0m YF0q YF0w YE2k YCbp SegInstPB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaTable SegSyms SegList SegPa SegPaLib PaLibF SegObj SegGlob SegImg SegInstB.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.PaLibF B.Prog.SegObj B.Prog.SegGlob B.Prog.SegImg B.Prog.SegInstB.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require
 SegRecBase SegRecRest SegRecRo SegRecCells SegRecImg SegRecLtoi m_file_memchr reac_segconf_declared_d.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require
@@ -542,6 +542,8 @@ eapply (@LLVMFuzzerTestOneInput.pb_LLVMFuzzerTestOneInput fx0 rc YE2k.tfib_sink_
 Qed.
 
 (* ---- the entry, at SegInstB's A_LLVMFuzzerTestOneInput_A (SegTopB.v's HLTOI) ------------------------------- *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem seg_ltoi_all : forall fx0 : YK11.FPState,
   @LLVMFuzzerTestOneInput_c.LLVMFuzzerTestOneInput_contract fx0 rc YE2k.tfib_sink_head tfibsegs B YCbp.ameter_triv
     A_LLVMFuzzerTestOneInput_A STK_LLVMFuzzerTestOneInput emptyA RLO_A RHI_A longlA mod40A catA wordsA rolesA gotwA
@@ -551,4 +553,3 @@ End closed.
 
 (* the open parts are seg_ltoi_all's arguments after B (its Section hypotheses), not axioms *)
 About seg_ltoi_all.
-Print Assumptions seg_ltoi_all.

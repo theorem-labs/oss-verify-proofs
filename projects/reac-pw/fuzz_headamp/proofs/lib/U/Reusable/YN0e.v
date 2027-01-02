@@ -2,25 +2,22 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0e.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YM00 and 10 other modules in place of removed files with the same code; Reusable.R.Cfg and 28 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0x YO0z YO0y YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YP0n YM06 YM02 YM00.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN03 YN02 YN2b YN2e YN04 YN0g.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO0s YO0u YO0v YO10.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN2c YN2f YN2g YN2d YN0d YN0c.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YO0i YO0f YO0g YO0x YO0z YO0y YO0d YK11 YK0s YK0h
+  YK0i YK14 YK1b YK1a YK15 YK0n YK0v YK02 YM06 YM02 YM00 YP0m YP09 YP02 YP0l YP0k YP01 YO0a YO0b YO0c YN03 YN2b YN2e
+  YO0s YO0u YO0v YO10.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP0g YH00 YH03 YH02 YN02
+  YN04 YN0g YN2c YN2f YN2g YN2d YN0d YN0c.
 From Stdlib Require Import List.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -28,6 +25,10 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Section f. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {AM : AllocMode}.
+(* 08b1429: [YN0c.none_tail] carries `@amf AM = false ->` because [YN02.knode_munmap] does (215 joined
+   [alloc_mark_sysnos]); assumed here, discharged where AM is pinned (YN33, [Cfg.AcfgMode]), as
+   reac-pw/fuzz_pin's YN0e. *)
+Hypothesis AMF : @amf AM = false.
 Section h.
 Hypothesis AMH : alloc_meta_hyp B.
 Ltac bvlit := split; apply Z.leb_le; vm_compute; reflexivity.
@@ -539,7 +540,7 @@ fold sp; try assumption.
 -
 destruct AMP as [HI3 EU3].
 rewrite (dm_k_none n A A3). rewrite K1.
-apply (none_tail L A regs mem md n a L3 A3 regs6 mem6 md3 PRE Hn Hrange GR MID3 LE3 FR3 UB3 HI3 EU3 BND3 AMA3 VM3);
+apply (none_tail AMF L A regs mem md n a L3 A3 regs6 mem6 md3 PRE Hn Hrange GR MID3 LE3 FR3 UB3 HI3 EU3 BND3 AMA3 VM3);
 fold sp; try assumption.
 + rewrite (PR 2%bv ltac:(creg)). exact K2.
 + rewrite (PR 3%bv ltac:(creg)). exact K3.
@@ -555,7 +556,7 @@ Theorem malloc_direct_mreal : forall L A regs mem md n,
 call_pre B (MRx B) L A regs mem md -> getr regs 10 = Z_to_bv 64 n -> MMAP_THRESHOLD <= n < 2 ^ 62 ->
 mreal src0segs (mkCfg (mkst regs (Z_to_bv 64 src0_A_malloc) mem (seg_rom src0segs)) md) (malloc n A)
 (malloc_leaf B (MRx B) L A regs mem md n).
-Proof using AMH.
+Proof using AMF AMH.
 intros L A regs mem md n PRE Hn Hrange.
 pose proof PRE as (MX & HW & HB & Hret & Hal & Hceil & Hsp63 & Hstk & Htp & Herr & Hauxv).
 pose proof (MRx_MRc _ _ _ _ _ MX) as M. destruct (mc_md _ _ _ _ _ M) as (Hh & Hlz & Hmat).
@@ -592,6 +593,8 @@ eapply (knode_mmap_rw src0segs regs2 _ mem2 (seg_rom src0segs) md A (n + IB + UN
 - rewrite (Hregs2 13%bv). vm_compute. reflexivity.
 - rewrite (Hregs2 14%bv). eval_sr_get. cbn [sv_denot]. apply bv_eq. vm_compute. reflexivity.
 - rewrite (Hregs2 15%bv). vm_compute. reflexivity.
+(* #146's decline premise; this walk pins a0 to the literal 0. *)
+- rewrite (Hregs2 10%bv). eval_sr_get. cbn [sv_denot]. apply place_declined_b_null.
 -
 intros e He. destruct He as [<- | []].
 match goal with |- mreal _ _ ?t _ => change t with (@IRet astate (option sptr * astate) (None, A)) end.

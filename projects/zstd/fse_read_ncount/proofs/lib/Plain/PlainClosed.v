@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
@@ -9,7 +10,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import PImg Harness_iface RF_fse_h_final PlainMain_asm.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import PState Monad Stdio Driver Prog.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import TopLevel.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

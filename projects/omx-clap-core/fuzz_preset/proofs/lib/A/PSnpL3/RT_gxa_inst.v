@@ -1,10 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: moved from image A (fuzz_preset.asan d83eb25d), origin/cold/c-libc-str-p102-l3v1 3244f5c71f6, to the #102 pin A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b): no numeral changed (every numeral is a GXA key or a function size, and the keys are image-free); the image values come from lib/CJ/RL/I/IImgA.v at #102. *)
-(* Modified by Theorem Labs, 2026-10: copied onto omx-clap-core/fuzz_preset.asan (image A, d83eb25d) from origin/cold/port-fm-rtprintf-param 3e35620c52e proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_inst.v: module paths only (lib/A/RT_gxa_inst -> lib/A/PSnpL3/RT_gxa_inst; lib/A/RT_IImgA's A_img / A_img_vsn -> lib/CJ/RL/I/IImgA's N_img_asan / N_img_vsn). Every numeral is a GXA KEY or a function size (equal in both images), so none moves: the instance maps the keys, and each lemma checks that mapping against the pinned image. *)
+(* Modified by Theorem Labs, 2026-10: moved from image A (fuzz_preset.asan d83eb25d), to the #102 pin A' (fuzz_preset.asan 1be0f53d, unstripped bff8519b): no numeral changed (every numeral is a GXA key or a function size, and the keys are image-free); the image values come from lib/CJ/RL/I/IImgA.v at #102. *)
+(* Modified by Theorem Labs, 2026-10: copied onto omx-clap-core/fuzz_preset.asan (image A, d83eb25d) from proofs/omx-clap-core/fuzz_manifest/lib/A/RT_gxa_inst.v: module paths only (lib/A/RT_gxa_inst -> lib/A/PSnpL3/RT_gxa_inst; lib/A/RT_IImgA's A_img / A_img_vsn -> lib/CJ/RL/I/IImgA's N_img_asan / N_img_vsn). Every numeral is a GXA KEY or a function size (equal in both images), so none moves: the instance maps the keys, and each lemma checks that mapping against the pinned image. *)
 (* GXA's two top theorems, instantiated on the pinned fuzz_manifest.asan.
 
    lib/CJ/RL/GXA holds the format-general ASan printf core, proved and Qed over an abstract image
-   record: printf_core_a_proof (G_printf_core.v:1028), vfprintf_snf_a_closed and
-   vfprintf_snf_a_guarded_closed (G_vfprintf_snf_closed.v:109, :118) and vsnprintf_x_proof
+   record: printf_core_a_proof (G_printf_core.v:1033), vfprintf_snf_a_closed and
+   vfprintf_snf_a_guarded_closed (G_vfprintf_snf_closed.v:112, :121) and vsnprintf_x_proof
    (G_vsnprintf.v).  Every image fact they take is discharged for this harness in RT_IImgA_ok.v at
    RT_IImgA.v's instance N_img (and N_img_vsn for musl vsnprintf, whose call to vfprintf lands on
    the link-time wrapper, not on musl vfprintf's body).  This file joins the two: it carries the
@@ -19,7 +19,7 @@
    RT_IImgA_ok.v closes their contracts (fr_pop_arg_contract, fr_pop_arg_x_contract).
 
    The image facts are carried by instance resolution, and the call contracts by name.  Do not
-   close these with `unshelve eapply ...; all: first [<long exact list>]`: measured on port-reply's
+   close these with `unshelve eapply ...; all: first [<long exact list>]`: measured on a Theorem Labs lane's
    b4, that backtracks over the guarded theorem's evars and ran 45 minutes without finishing. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

@@ -6,12 +6,20 @@
    projects/cgif/cgif_rgb_fuzzer/proofs/lib/YC05.v:208-214, 227-233 [Apache-2.0 OR MIT], for libreac/fuzz_identity's ASan
    build (lib/A). The [Apache-2.0 OR MIT] text is used under Apache-2.0. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg10.v, with its module paths and module names changed; 2634 of its 2686 lines of code are new or changed and 608 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia is not tried on
+   goals of one form that it never proves here; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 2 line numbers in comments corrected. *)
 (* parse_value 0x82f9c (pf.c:283-298) on fs.asan, 373 instructions: the walk of FSH_Fn_reader.v parse_value_spec k
    (level-indexed, narrow success form) against S0's statements. STAGE FORM: every machine stage below is proved; the
    composition into parse_value_spec k is FSW_parse_value_holds.parse_value_holds (front: FSW_parse_value_front.v,
    string arm and the frame chains: FSW_parse_value_str.v, object arm: FSW_parse_value_obj.v).
    rule 24 CONFIRM (a Theorem Labs lane 04:0xZ): no released ASan proof of the function, so the walk is new; the released
-   plain parse_value_c.v / Pv*.v and bump's parse_value_disp.v / PvJoin.v (a working branch 64ac962a8d2) are
+   plain parse_value_c.v / Pv*.v and bump's parse_value_disp.v / PvJoin.v (a working branch) are
    control-flow templates only (read, not imported: bump states SR over reader_env, a different framework).
    The decode table is FSW_parse_value_tbl.v. Control flow (MEASURED, capstone 5.0.7 on the pinned fs.asan sha256
    64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0):
@@ -50,7 +58,7 @@
      pq_ok, pv_str1         the string arm after the call 0x831d0 -> 0x83318 (v->str := the block, s5 := 0)
      pv_obj1                the object arm after the call 0x832f8 -> 0x83318 (s5 := the callee's 0); the object arm
                             up to and through the parse_items call is FSW_parse_value_calls.v (pvc_obj0, pvc_objcall,
-                            a Theorem Labs lane's, taken by path from a working branch 23c6ed08f60)
+                            a Theorem Labs lane's, taken by path from a working branch)
      pe_ok, pv_epi          the epilogue 0x83318 -> `ret` 0x833b8 (F's magic, F's shadow := f5 x 8, the flag byte := 0
                             releasing the frame through FSW_frame.fsw_flag_storeU) and the return through FSW_ret.fsw_retU
                             into fpostU, from any journal start / count, with the memory kept outside pe_wr
@@ -66,7 +74,7 @@
    parse_value_holds takes.
    pv_str0's write window is v's type word [v, v + 4) (its keep covers v's other 52 bytes, which the string node needs);
    pv_str1 carries gp / tp to the epilogue.
-   JOURNAL k (step 5 of the brief, checked against S0's event-sensitive rd_ev, FSH_Fn_reader.v:135): the string arm
+   JOURNAL k (step 5 of the brief, checked against S0's event-sensitive rd_ev, FSH_Fn_reader.v:141): the string arm
    composes parse_string's EV_fuzz_malloc = 1 with this function's own 0 (the class-0 grant and the release count 0)
    and rd_ev (ttrace (JStr s)) = rd_ev [EAlloc _] = EV_fuzz_malloc = 1; the object arm passes parse_items' rd_ev
    (ttrace (JObj ms)) through unchanged. Both fit; no definition was loosened.
@@ -80,8 +88,8 @@
    journal top is pj_parse's RAISED ot while its s0 is its own entry sp s, with s < ot, so neither applies; pv_resume_sm
    here is crcs_resume_sm's text with the two separated (`s` bases the s0 region, `sp0` bounds the window:
    sp0 - STK <= sp1 + slo, s <= sp0, s mod 16 = 0).
-   BASE: S0 a working branch 4bed8e9c8ff with a working branch 67a8947cd73 (the left arm's s0 = q,
-   lib/A/FSH_Fn_reader.v from 81b380a2d74, and the parse_items lane's re-proof). *)
+   BASE: S0 a working branch with a working branch (the left arm's s0 = q,
+   lib/A/FSH_Fn_reader.v, and the parse_items lane's re-proof). *)
 
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -115,6 +123,10 @@ Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 Ltac pv_cs := unfold acallee_saved; lazymatch goal with |- context [bv_unsigned ?q] =>
   let z := eval vm_compute in (bv_unsigned q) in change (bv_unsigned q) with z end; lia.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- val_mem _ _ _ _ _ => fail
+  | |- _ => YM05.lf_lia_fast end.
 (* ================= pure facts ================= *)
 (* the class-0 fake frame is granted: at most FRL_parse_value k = 2 + k <= 4 frames are live at the call *)
 Lemma pv_grant : forall (k : nat) (l : list (Z * Z)), (k <= 2)%nat ->
@@ -134,8 +146,8 @@ Definition pv_ss1 : sstate := Eval vm_compute in fst (sym_run_toN tfibsegs pv_tb
    pj_parse's struct pj_in above their own sp): the saved words at the s0 atom 8, window [lo, hi) with chunks cs; one
    stack slot region at atom nsl (the register holding the re-aligned sp), window [slo, shi); the granted frame at atom
    nF, [0, fs_frame_bytes cid), its flag word at fs_frame_bytes cid - 8 holding eflag.
-   Ported from: a Theorem Labs lane's crcs_resume_sm (a working branch c4bfd3bc057,
-   lib/A/FSH_check_reject_clean_starved.v:201-289, marked there as to move into FSW_frame.v as fsw_resume_after_stack_mallocU), with the
+   Ported from: a Theorem Labs lane's crcs_resume_sm (a working branch,
+   lib/A/FSH_check_reject_clean_starved.v:202-290, marked there as to move into FSW_frame.v as fsw_resume_after_stack_mallocU), with the
    journal top sp0 and the s0 value s separated (crcs has s = sp0): the s0 region is read at s, the window bound is
    sp0 - STK <= sp1 + slo, and s <= sp0. Same proof otherwise. ---- *)
 Definition pv_resume_regions (lo hi : Z) (cs : list YP09.chunk) (nsl : nat) (slo shi : Z) (nF : nat) (eflag : sv)
@@ -947,8 +959,9 @@ rewrite fsw_SOff0, E9 in H9. rewrite fsw_SOff0, E10 in H18.
 rewrite fsw_SOff0, (EA 19%bv 19%nat v eq_refl R19) in H19. rewrite fsw_SOff0, E47 in H24.
 rewrite fsw_SOff0, E48 in H10, H11. rewrite fsw_SOff0, E49 in H12. rewrite fsw_SOff0, E23 in H23.
 rewrite fsw_SOff0, (EA 8%bv 8%nat s eq_refl R8) in H8. rewrite fsw_SOff0, E20 in H20. rewrite fsw_SOff0, E10 in H26.
-rewrite (pv_shadow_denot E 20 23 q SHADOW_OFF E20 ltac:(lia) E23 ltac:(unfold SHADOW_OFF; lia)
-  ltac:(unfold SHADOW_OFF; pose proof (Z.div_le_mono q (2 ^ 47) 8 ltac:(lia) ltac:(lia)); lia)) in H27.
+rewrite (pv_shadow_denot E 20 23 q SHADOW_OFF E20 ltac:((clear - Hq; lia)) E23 ltac:(unfold SHADOW_OFF; (clear; lia))
+  ltac:(unfold SHADOW_OFF; pose proof (Z.div_le_mono q (2 ^ 47) 8 ltac:((clear; lia)) ltac:((clear - Hq; lia)));
+  (clear - Hq; lia))) in H27.
 clear H13 H14.
 pose proof (fsw_reg_lit _ E _ ms1 13%bv 32 HS ltac:(vm_compute; reflexivity) ltac:(lia)) as H13.
 pose proof (fsw_reg_lit _ E _ ms1 14%bv pv_mask HS ltac:(vm_compute; reflexivity) ltac:(unfold pv_mask; lia)) as H14.
@@ -978,7 +991,8 @@ assert (HH : st_ok tfibsegs (Ereg (ms_regs ms1) (pv_extra0 regs FL ++ pv_xs (SHA
   - intros o Ho. destruct RQ as (_ & _ & Hw & _). cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hw.
     rewrite B20 in Hw. apply Hw. lia.
   - apply (pv_val_keep (mrestrict (w_H W) mem2) _ (pv_wr F q s sp1) p 1 c0 KEEP); [lia | cbn; lia | | exact Vc0].
-    intros k Hk. cbn in Hk. unfold pv_wr. unfold in_app, kLowShadowBeg, ASAN_CEIL in HFapp. unfold SHADOW_OFF in *. lia.
+    intros k Hk. cbn in Hk. unfold pv_wr. unfold in_app, kLowShadowBeg, ASAN_CEIL in HFapp. unfold SHADOW_OFF in *.
+    clear - Hceil1 Hsps Hsq Hpc Hpf Hpapp C1 HFc HF8 Hk; lia.
   - exact (pv_saved_of_region regs2 regs FL _ _ s _ _ _ _ RS0 B8).
   - exact (fsw_field _ _ 10 F _ 0 64 0 64 56 8 (SOff 46 0) FL RFR B10 ltac:(right; right; right; left; reflexivity)
       ltac:(rewrite fsw_SOff0, <- B46; symmetry; apply Z_to_bv_bv_unsigned) ltac:(cbn; unfold in_app in HFLa; lia) ltac:(cbn; lia)). }
@@ -1252,11 +1266,14 @@ rewrite fsw_SOff0, FG2 in HSP.
 assert (F48 : ew E3 48 = Z_to_bv 64 cur) by (subst E3; pv_ewo; exact E48).
 assert (F49 : ew E3 49 = Z_to_bv 64 endv) by (subst E3; pv_ewo; exact E49).
 assert (G20 : bv_unsigned (ew E3 20) = q) by (rewrite F20; apply unsigned_lit_small; lia).
-rewrite (pv_denot_off E3 48 cur 1 F48 ltac:(lia) ltac:(lia)) in H10, H11.
-rewrite (pv_denot_off E3 49 endv 0 F49 ltac:(lia) ltac:(lia)), Z.add_0_r in H12.
+rewrite (pv_denot_off E3 48 cur 1 F48 ltac:((clear - Hcur Hend Hend47; lia)) ltac:((clear - Hcur Hend Hend47; lia))) in
+H10, H11.
+rewrite (pv_denot_off E3 49 endv 0 F49 ltac:((clear - Hcur Hend Hend47; lia)) ltac:((clear - Hcur Hend Hend47; lia))),
+Z.add_0_r in H12.
 rewrite fsw_SOff0, F8 in H8. rewrite fsw_SOff0, F20 in H20. rewrite fsw_SOff0, F23 in H23. rewrite fsw_SOff0, F26 in H26.
-rewrite (pv_shadow_denot E3 20 23 q SHADOW_OFF F20 ltac:(lia) F23 ltac:(unfold SHADOW_OFF; lia)
-  ltac:(unfold SHADOW_OFF; pose proof (Z.div_le_mono q (2 ^ 47) 8 ltac:(lia) ltac:(lia)); lia)) in H27.
+rewrite (pv_shadow_denot E3 20 23 q SHADOW_OFF F20 ltac:((clear - Hq; lia)) F23 ltac:(unfold SHADOW_OFF; (clear; lia))
+  ltac:(unfold SHADOW_OFF; pose proof (Z.div_le_mono q (2 ^ 47) 8 ltac:((clear; lia)) ltac:((clear - Hq; lia)));
+  (clear - Hq; lia))) in H27.
 pose proof (fsw_reg_lit _ E3 _ ms3 13%bv 32 HS ltac:(vm_compute; reflexivity) ltac:(lia)) as H13.
 pose proof (fsw_reg_lit _ E3 _ ms3 14%bv pv_mask HS ltac:(vm_compute; reflexivity) ltac:(unfold pv_mask; lia)) as H14.
 (* the memory at 0x830e0 *)
@@ -2876,10 +2893,10 @@ split; [|split; [|split; [|split]]].
     destruct (Z_lt_le_dec i 8) as [Hi8 | Hi8].
     - pose proof (WQ i ltac:(lia)) as Hw. unfold writable_at in Hw. exact Hw.
     - pose proof Hwr as (_ & _ & Hw0). pose proof (Hw0 i Hi) as Hw.
-      assert (Epw : mrestrict (w_H W) ma (lib.Lib.Mem.wa (q + i)) = mrestrict (w_H W) mem (lib.Lib.Mem.wa (q + i)))
-        by (exact (STK (q + 8) (q + 24) ltac:(lia) ltac:(lia) ltac:(left; lia) (lib.Lib.Mem.wa (q + i))
-              ltac:(unfold lib.Lib.Mem.wa; rewrite wz; lia))).
-      rewrite (pv_wv_eq _ _ (lib.Lib.Mem.wa (q + i)) Epw). exact Hw. }
+      assert (Epw : mrestrict (w_H W) ma (OSSVerify.Common.Lib.Mem.wa (q + i)) = mrestrict (w_H W) mem (OSSVerify.Common.Lib.Mem.wa (q + i)))
+        by (exact (STK (q + 8) (q + 24) ltac:(lia) ltac:(lia) ltac:(left; lia) (OSSVerify.Common.Lib.Mem.wa (q + i))
+              ltac:(unfold OSSVerify.Common.Lib.Mem.wa; rewrite wz; lia))).
+      rewrite (pv_wv_eq _ _ (OSSVerify.Common.Lib.Mem.wa (q + i)) Epw). exact Hw. }
   split; [exact Hq8'|]. split; [exact Ht0'|]. split; [exact Hend'|]. split; [exact Hcur|]. split; [exact Hlen'|].
   split.
   { apply (PjStruct.pj_bytes_eq tfibsegs (mrestrict (w_H W) mem) (mrestrict (w_H W) ma) text tb Btx).

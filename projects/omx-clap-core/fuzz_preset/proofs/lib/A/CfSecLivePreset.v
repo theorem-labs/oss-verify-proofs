@@ -1,26 +1,30 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 16 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's LIVE-SECONDARY CALL PREMISE at its cf instance, STATE FORM (row SEC-COUNT-102,
-   h-pre-b2). The premise is YG0dcf.v:60, acall_pre_cf's conjunct
+   a Theorem Labs lane). The premise is YG0dcf.v:62, acall_pre_cf's conjunct
      Z.of_nat (length (st_sec_arr S)) < cf_sec_live_max
-   which every allocator call carries (amalloc_realizes_cf :159-166, afree_realizes_cf :188-196, YGcfRealloc.v's
-   arealloc_realizes_cf :93-95; all take acall_pre_cf). Here it is DERIVED, at CfParams_preset (cf_sec_live_max =
+   which every allocator call carries (amalloc_realizes_cf :161-168, afree_realizes_cf :190-198, YGcfRealloc.v's
+   arealloc_realizes_cf :95-97; all take acall_pre_cf). Here it is DERIVED, at CfParams_preset (cf_sec_live_max =
    16,000), from three facts a walk has at the call:
-     Wf_cf U S                                  (ARcf's amc_wf, YG0ncf.v:90: the pre's first conjunct, YG0dcf.v:50);
-     qtight S                                   (qmeter_cf S, YG0dcf.v:56, YG0ncf.v:156: qmeter_cf S := qtight S /\
-                                                 mroom_cf S, qmeter_cf_tight YG0ncf.v:203);
+     Wf_cf U S                                  (ARcf's amc_wf, YG0ncf.v:91: the pre's first conjunct, YG0dcf.v:52);
+     qtight S                                   (qmeter_cf S, YG0dcf.v:58, YG0ncf.v:445: qmeter_cf S := qtight S /\
+                                                 mroom_cf S, qmeter_cf_tight YG0ncf.v:525);
      YGcfRoomLive.sec_cnt S <= LSEC + DRV        (the live secondary requests: the texts' position-free entry premise,
                                                  PRH_FnAlloc.v:264 / :368, PRH_FnCheck.v:837, Caw102A_Base.v's caw_cnt
-                                                 :247-249; at a model position it is PresetRoomCounts.counts_of_room_pos_rl,
+                                                 :249-251; at a model position it is PresetRoomCounts.counts_of_room_pos_rl,
                                                  from PresetLiveSec.live_sec_state).
-   HOW. st_sec_arr holds the live AND the quarantined secondaries (YG01cf.v:153-165: an entry leaves it only at the
+   HOW. st_sec_arr holds the live AND the quarantined secondaries (YG01cf.v:156-168: an entry leaves it only at the
    quarantine recycle). The engine bounds it by the state alone, YGcfSecBound.sec_arr_bound_cf (lib/Reusable/
-   YGcfSecBound.v:119-130): length st_sec_arr <= live_sec_blocks S + QSEC_MAX, under WfP_cf and qtight.
-     LIVE part: live_sec_blocks S = sec_cnt S under Wf_cf (YGcfRoomLive.live_sec_blocks_req :1172), <= LSEC + DRV.
+   YGcfSecBound.v:120-131): length st_sec_arr <= live_sec_blocks S + QSEC_MAX, under WfP_cf and qtight.
+     LIVE part: live_sec_blocks S = sec_cnt S under Wf_cf (YGcfRoomLive.live_sec_blocks_req :1189), <= LSEC + DRV.
      QUARANTINED part: QSEC_MAX = (kQuarantineMax + kQuarantineCacheMax) / 64,513 = 4,177 (QSEC_MAX_value). Its
-       source is the ENGINE'S quarantine byte cap qtight (YG01.v:230-231: thread cache <= kQuarantineCacheMax = 2 ^ 20,
-       global <= kQuarantineMax = 2 ^ 28, quar_n <= queued_n), which the call pre carries as qmeter_cf (YG0dcf.v:56).
-       YGcfSecBound.qsec_bytes (:85-113) turns it into 64,513 * #(quarantined PSec chunks) <= 2 ^ 28 + 2 ^ 20 through
+       source is the ENGINE'S quarantine byte cap qtight (YG01.v:339-340: thread cache <= kQuarantineCacheMax = 2 ^ 20,
+       global <= kQuarantineMax = 2 ^ 28, quar_n <= queued_n), which the call pre carries as qmeter_cf (YG0dcf.v:58).
+       YGcfSecBound.qsec_bytes (:86-114) turns it into 64,513 * #(quarantined PSec chunks) <= 2 ^ 28 + 2 ^ 20 through
        YGcfRoom.quar_bytes_ok_cf; 64,513 is the least secondary request (sec_req_min / sec_req_min_exact). CITED, not
        assumed: no new engine fact is needed.
      SIDE: LSEC + DRV + QSEC_MAX = 9,521 + 3 + 4,177 = 13,701 < 16,000 (sec_live_margin; PresetLiveSec.LSEC_side is
@@ -52,7 +56,7 @@ Proof.
   change (@cf_sec_live_max CfParams_preset) with 16000. lia.
 Qed.
 
-(* THE STATE BRIDGE: YG0dcf.v:60 at CfParams_preset, from Wf_cf, the quarantine cap qtight and the live count. *)
+(* THE STATE BRIDGE: YG0dcf.v:62 at CfParams_preset, from Wf_cf, the quarantine cap qtight and the live count. *)
 Theorem sec_live_of_cnt : forall U S, Wf_cf (cp := CfParams_preset) U S -> qtight S ->
   YGcfRoomLive.sec_cnt S <= PresetLiveBounds.LSEC + PresetLiveBounds.DRV ->
   Z.of_nat (length (st_sec_arr S)) < @cf_sec_live_max CfParams_preset.

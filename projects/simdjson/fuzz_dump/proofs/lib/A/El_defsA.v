@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -9,8 +11,8 @@ From OSSVerify.Proofs.simdjson.fuzz_dump.lib.AS Require Import ShapeAlg AsanAcct
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Lib Require Import Tac Arr Bytes ImageA RzCPS StoreFast FP SysStep.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Spec Require Import Prelim SjModel.
 From OSSVerify.Proofs.simdjson.fuzz_dump.lib.Sj Require Import SjTape SjTapeList SjTapeTile.
-From OSSVerify.Proofs.simdjson.fuzz_dump.lib.A Require Import Layout Shadow RT_iface RT_iface2 RT_iface3 RT_iface5 D_defs D_kit D_clx D_libiface D_auxv Sj_akit Sj_acps Sj_hkit Sj_num_akit
-     Atp_fzwA Atp_activewA Atp_defsA Pj_lftoi1A Pj_defsA Pj_os_defsA.
+From OSSVerify.Proofs.simdjson.fuzz_dump.lib Require Import A.Layout A.Shadow A.RT_iface A.RT_iface2 A.RT_iface3 A.RT_iface5 A.D_defs A.D_kit A.D_clx A.D_libiface A.D_auxv A.Sj_akit A.Sj_acps A.Sj_hkit A.Sj_num_akit
+     A.Atp_fzwA A.Atp_activewA A.Atp_defsA B.Pj_lftoi1A A.Pj_defsA A.Pj_os_defsA.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
@@ -234,7 +236,7 @@ Definition osdtor_cpsA : Prop :=
   fdfs_only PMc -> mat_stable PMc ->
   In (fO, kO) (rt_frames RT Σ) -> fO <= OS -> OS + 288 <= fO + fs_size kO - 8 -> OS mod 16 = 0 ->
   OSDUMPA m OS -> bytes_at asegs m (shad OS) (repeat z8 36) -> pj_locA m -> libc_nl m -> lockwA m ->
-  ART RT Σ m -> mem_inv asegs m -> stk asegs m lo q -> rt_sp0 RT Σ - STACK_WIN <= lo -> lo + EL_OSDTOR_STACK_A <= q ->
+  ART RT Σ m -> mem_inv asegs m -> stk asegs m lo q -> rt_sp0 RT Σ - STACK_SPAN <= lo -> lo + EL_OSDTOR_STACK_A <= q ->
   q + 16 <= USTACK_TOP -> q mod 16 = 0 ->
   (forall t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' F' m',
      ART RT Σ m' -> mem_inv asegs m' -> stk asegs m' lo q -> (exists jos, rw_cells asegs m' OS [CB 288 jos]) -> pj_locA m' ->

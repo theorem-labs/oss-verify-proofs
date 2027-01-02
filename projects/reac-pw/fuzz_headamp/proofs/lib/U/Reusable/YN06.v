@@ -2,29 +2,32 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN06.v, with its module paths, addresses and numbers changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (munmap's ENOMEM refusal arm; the allocator ledger's new fields; the lg_rfree bullet of ledger_ok_A'). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 15 other modules in place of removed files with the same code; Reusable.R.Cfg and 33 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YK11 YK0h YK0i YK14 YK1b YK15 YK0n YP0n YM06 YK0s YM02 YK1j YK0v YK1a.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO0a YO0b YO0c.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO14 YO0t YO0x YO0e YO0d.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YO0z YO0v YO0q.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YN03 YN02 YN2b YN31 YN25 YN26 YN29 YN28 YN2a YN27 YN0b YN07 YN09 YN0a YN08 YV00.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK15 YK0n YM06 YK0s YM02
+  YK1j YK0v YK1a YP0m YP0e YP09 YP02 YP0l YP0k YO0a YO0b YO0c YO0i YO0f YO0g YO0w YO0s YO0u YO15 YO10 YO14 YO0t YO0x
+  YO0e YO0d YO0z YO0v YO0q YN03 YN2b YN31 YN25 YN26 YN29 YN28 YN2a YN27 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YP0n YP06 YP03 YP04 YP0g YH00 YH03 YH02 YN02
+  YN0b YN07 YN09 YN0a YN08 YV00.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {AM : AllocMode}.
+(* 08b1429: 215 joined [alloc_mark_sysnos], so [YN02.knode_munmap] now opens with
+   `@amf AM = false ->`: under a may-fail mode munmap may answer an errno of [munmap_errnos] and the
+   single-child node is an incomplete account.  This Section binds AM abstractly, so the fact is a
+   Section Hypothesis here, discharged where AM is pinned ([Cfg.AcfgMode]); only the lemmas that use it
+   gain the argument (as reac-pw/fuzz_pin's YN06). *)
+Hypothesis AMF : @amf AM = false.
 Lemma resume_ss_mem : forall ss rv rs G, ss_mem (resume ss rv rs G) = rs.
 Proof. reflexivity. Qed.
 Lemma chunk_ok_bytes xv m base off (w : N) e v :
@@ -674,6 +677,9 @@ split; rewrite ?ER, ?EL, ?EN; try apply LG.
 - intros k rg0 off Hk0. rewrite ER in Hk0. exact (lg_noaccess _ _ _ _ LG k rg0 off Hk0).
 - rewrite K2. exact (lg_brk _ _ _ _ LG).
 - intros k rg0 Hk0. rewrite ER in Hk0. exact (lg_placed _ _ _ _ LG k rg0 Hk0).
+(* lg_rfree also quantifies over region_of A', so it needs the same bullet as lg_maps;
+   the other four new fields are closed by the `try apply LG` above. *)
+- intros k rg0 Hk0. rewrite ER in Hk0. exact (lg_rfree _ _ _ _ LG k rg0 Hk0).
 Qed.
 Lemma ledger_f : ledger_ok B1 L Af mdf /\ ledger_x L Af mdf /\
 m_halted mdf = None /\ m_vm_lazy mdf = [] /\ m_vm_materialized mdf = [] /\ (exists vm', mdf = with_vmmaps vm' md).
@@ -938,7 +944,7 @@ eapply (knode_munmap src0segs regs3 (Z_to_bv 64 MUNMAP_ECALL) mem3 (seg_rom src0
 [exact Hh | exact Hlz | exact E17 | rewrite E10, Ebase; unfold page_size; exact B7
 | rewrite E11; intros E0; apply (f_equal bv_unsigned) in E0; rewrite Elen' in E0; change (bv_unsigned (Z_to_bv 64 0)) with 0 in E0; lia
 | rewrite E10, E11, Ebase, Elen', EPRZ; unfold TASK_SIZE; pose proof (proj1 alloc_ceiling_val); lia
-| rewrite E10, E11, EPR; apply map_has_In; exact B8 |].
+| rewrite E10, E11, EPR; apply map_has_In; exact B8 | exact AMF |].
 unfold munmap_nx. rewrite E10, E11, EPR. cbn beta.
 change (munmap_model (w64 (ly_reg L k)) (w64 (rg_len rgk)) md) with (md_kill L md k rgk).
 assert (Emdf' : mdf = md_kill L md k rgk) by (rewrite Emdf, EPR; reflexivity). rewrite <- Emdf'.

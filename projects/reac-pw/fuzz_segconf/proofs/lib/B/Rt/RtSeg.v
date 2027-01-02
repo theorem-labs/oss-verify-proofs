@@ -3,11 +3,13 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the contracts of the string entries that plugin-hostd/fuzz_command calls and cgif_file_fuzzer does not (strlen, strcmp, strncmp, strspn, strcspn, strcat and musl's strtok_r), in the form cgif_file_fuzzer's lib/YG0d.v states its memcmp, bcmp, memchr and strnlen contracts; the value each one returns is the one fuzz_command's own plain proof states for the same entry. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Rt/RtString.v, with its module paths, module names and numbers changed; 93 of its 155 lines of code are new or changed and 119 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name. *)
 (* The NEW interceptor contracts of reac-pw/fuzz_segconf's ASan+UBSan image B (fuzz_segconf.asan-ubsan): the image-B
-   twin of lib/A/Rt/RtSeg.v (commit 80d098bd1905, sha256 ce2e38d10fc0, rows 3 and 6-12 of
-   proofs/reac-pw/fuzz_segconf/provenance/evidence/interceptors/INTERFACE-A-interceptors.md (commit 7068323e2626)), in the form
-   fuzz_command states its string and number entries (lib/A/Rt/RtString.v, lib/A/Rt/RtNumber.v at
-   origin/ossv/recipes 501c0d516c69): the premises are RtDefs.v's parts (ecall_pre_stk, aread_ok, awrite_ok,
+   twin of lib/A/Rt/RtSeg.v (sha256 ce2e38d10fc0, rows 3 and 6-12 of
+   proofs/reac-pw/fuzz_segconf/provenance/evidence/interceptors/INTERFACE-A-interceptors.md), in the form
+   fuzz_command states its string and number entries (lib/A/Rt/RtString.v, lib/A/Rt/RtNumber.v):
+   the premises are RtDefs.v's parts (ecall_pre_stk, aread_ok, awrite_ok,
    astr_at, atail_vis, rt_rom_view, aguard_ok) and the conclusion is RtDefs.v's art_post. Statements only; no walk,
    no proof.
 
@@ -89,7 +91,7 @@ PRE (2 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 x -> getr regs 11 = w64 c -> 0 < c < 256 -> 0 < x ->
 STR W mem x s ->
 RD (2 * ESTACK) W regs mem x (astr_len s + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len s + 8) ->
 atail_vis segs W mem (x + astr_len s) ->
 rt_rom_view segs B W mem ->
@@ -109,10 +111,10 @@ PRE (2 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 x -> getr regs 11 = w64 y -> getr regs 12 = w64 n -> 0 <= n < 2 ^ 32 -> 0 < x -> 0 < y ->
 STR W mem x sx -> STR W mem y sy ->
 RD (2 * ESTACK) W regs mem x (Z.min n (astr_len sx + 1)) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len sx + 8) ->
 RD (2 * ESTACK) W regs mem y (Z.min n (astr_len sy + 1)) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range y (astr_len sy + 8) ->
 atail_vis segs W mem (x + astr_len sx) -> atail_vis segs W mem (y + astr_len sy) ->
 rt_rom_view segs B W mem ->
@@ -135,10 +137,10 @@ PRE (2 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 x -> getr regs 11 = w64 y -> 0 < x -> 0 < y ->
 STR W mem x st -> STR W mem y sw ->
 RD (2 * ESTACK) W regs mem x (astr_len st + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len st + 8) ->
 RD (2 * ESTACK) W regs mem y (astr_len sw + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range y (astr_len sw + 8) ->
 atail_vis segs W mem (x + astr_len st) -> atail_vis segs W mem (y + astr_len sw) ->
 rt_rom_view segs B W mem ->
@@ -169,10 +171,10 @@ PRE (2 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 x -> getr regs 11 = w64 y -> 0 < x -> 0 < y ->
 STR W mem x sx -> STR W mem y sy ->
 RD (2 * ESTACK) W regs mem x (astr_len sx + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len sx + 8) ->
 RD (2 * ESTACK) W regs mem y (astr_len sy + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range y (astr_len sy + 8) ->
 atail_vis segs W mem (x + astr_len sx) -> atail_vis segs W mem (y + astr_len sy) ->
 rt_rom_view segs B W mem ->
@@ -190,7 +192,7 @@ PRE (2 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 x -> getr regs 11 = w64 c -> 0 < c < 256 -> 0 < x ->
 STR W mem x s ->
 RD (2 * ESTACK) W regs mem x (astr_len s + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len s + 8) ->
 atail_vis segs W mem (x + astr_len s) ->
 rt_rom_view segs B W mem ->
@@ -214,10 +216,10 @@ PRE (2 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 d -> getr regs 11 = w64 x -> getr regs 12 = w64 n -> 0 <= n < 2 ^ 32 -> 0 < d -> 0 < x ->
 STR W mem x s ->
 RD (2 * ESTACK) W regs mem x (Z.min n (astr_len s + 1)) ->
-(* 8 bytes of band room past the source string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the source string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len s + 8) ->
 WR (2 * ESTACK) ly S W regs mem d n ->
-(* 8 bytes of band room past the written range: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the written range: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range d (n + 8) ->
 (* the written range holds no read-only image byte (as for strcpy, RtString.v:225-226) *)
 (forall a, d <= a < d + n -> a < kLowMemEnd -> ~ in_rom segs a) ->
@@ -244,7 +246,7 @@ PRE (3 * ESTACK) ly S W regs mem md ->
 getr regs 10 = w64 x -> getr regs 11 = w64 0 -> getr regs 12 = w64 10 -> 0 < x ->
 STR W mem x str -> x + astr_len str + 1 < 2 ^ 64 ->
 RD (3 * ESTACK) W regs mem x (astr_len str + 1) ->
-(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:20-21) *)
+(* 8 bytes of band room past the string: the kit's chk_ok needs region_in_mem p 8 (lib/A/Bz/A/I_consts.v:24-25) *)
 amem_range x (astr_len str + 8) ->
 atail_vis segs W mem (x + astr_len str) ->
 (* the string does not hold the errno cell (as RtNumber.v:103-104) *)

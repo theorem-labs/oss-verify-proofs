@@ -1,4 +1,4 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_pre.v (a working branch 3e35620c52e); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v, AF0m->YF0m, AF0x->YF0x; hand checks: Bz.A.I_strncmpw STOP: no twin: strncmp / strncasecmp are absent from both disco images (P0 README; FMrt_pre drops its use). *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMrt_pre.v (a working branch); relocated to libreac/fuzz_disco.asan-ubsan by reloc.py (target disco-Y): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan-ubsan, symbol + offset; table: this file's rows in provenance/evidence/g9-gxa/g9tool/g9-table-disco-Y.tsv); names: A-core -> Y-core (lib.Reusable): AB1v->YB1v, AF0m->YF0m, AF0x->YF0x; hand checks: Bz.A.I_strncmpw STOP: no twin: strncmp / strncasecmp are absent from both disco images (P0 README; FMrt_pre drops its use). *)
 (* fm's runtime contracts in the donor's form, the pre side (a Theorem Labs lane): from the premises of a contract of
    lib/A/FMH_Rt.v (ecall_pre_k, store_clean, cstr_ok / bytes_at, AR) to the premises of a Bz body walk
    (lib/A/Bz: Mem.bytes_at, Frame.stk, I_qck.chk_ok, mem_inv, the runtime's fixed cells), and what a Bz post
@@ -32,15 +32,15 @@ From OSSVerify.Proofs.libreac.fuzz_disco.lib.Rt Require Import SnUpoison.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require Import FMH_Base.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.Reusable Require YO0f.
 From OSSVerify.Proofs.libreac.fuzz_disco.lib.B Require FMbz_str FMbz_bridge FMrt_lift FMbz_clean.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_m2s.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_consts.
 Require OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_qck.
@@ -50,15 +50,15 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module BPE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Common.PropExec.
+Module BPE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Common.PropExec.
 Module BI := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.ImageA.
-Module BMS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.MState.
-Module BE := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Exec.
-Module BM := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Mem.
-Module BF := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Frame.
-Module BC := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.Lib.Step.
-Module BSh := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.Shadow.
+Module BMS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.MState.
+Module BE := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Exec.
+Module BM := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Mem.
+Module BF := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Frame.
+Module BC := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.Lib.Step.
+Module BSh := OSSVerify.Proofs.libreac.fuzz_disco.lib.A.Bz.A.Shadow.
 Module BR := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.R_m2s.
 Module BK := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_consts.
 Module BQ := OSSVerify.Proofs.libreac.fuzz_disco.lib.B.Bz.A.I_qck.

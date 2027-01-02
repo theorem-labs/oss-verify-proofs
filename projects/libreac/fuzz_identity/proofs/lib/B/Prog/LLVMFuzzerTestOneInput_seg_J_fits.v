@@ -4,6 +4,8 @@
    [Apache-2.0 OR MIT], for libreac/fuzz_identity's asan-ubsan build (lib/B). The same text also appears in
    projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACes.v:251-253 [Apache-2.0]. The [Apache-2.0 OR MIT] text is used under
    Apache-2.0. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* +0x1910 .. +0x1988 (0x82084 .. 0x820fc) of LLVMFuzzerTestOneInput's build-B walk (fuzz_identity.asan-ubsan):
    the last piece of segment J, j_fits_stmt of lib/B/Prog/LLVMFuzzerTestOneInput_seg_J_pre.v. x19 = the
    display's length (0x82084), the two UBSan bound tests (0x8208c, 0x82090), the NUL of exp_dp (0x82098), the
@@ -35,10 +37,10 @@ From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import
 LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv LLVMFuzzerTestOneInput_seg_J_loops_stmt.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require LLVMFuzzerTestOneInput_seg_J_model.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require put_dec.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef MemchrDef SetShadowDef.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef B.Rt.MemchrDef A.Rt.SetShadowDef.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import LLVMFuzzerTestOneInput_seg_J_pre.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import A.Rt.WrapRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -196,7 +198,7 @@ asink_syms_T KS asink_none ameta_inv arodata_okS).
 asink_syms_T KS asink_none ameta_inv arodata_okS).
 Variable G : list (Z * Z).
 Context {RO : ro_below_ofl SEGS pa_relro_lo pa_relro_hi}.
-(* The contract's HRO (lib/B/Prog/LLVMFuzzerTestOneInput.v:189): memchr's read-only premise at 0x820b0. *)
+(* The contract's HRO (lib/B/Prog/LLVMFuzzerTestOneInput.v:190): memchr's read-only premise at 0x820b0. *)
 Hypothesis HRO : forall rdr, arodata_okS SEGS B RLO RHI rdr -> arodata_okP SEGS pa_relro_lo pa_relro_hi B rdr.
 
 (* The memchr wrapper (lib/B/Rt/MemchrDef.v amemchr_realizes) at a slot of a journal: the journal goes on

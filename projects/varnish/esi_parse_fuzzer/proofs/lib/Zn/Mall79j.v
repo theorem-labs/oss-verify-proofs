@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -49,7 +51,7 @@ Lemma data_of_eq r r' :
    /\ m_freeable r = m_freeable r' /\ m_sizeclass r = m_sizeclass r' /\ m_maplen r = m_maplen r').
 Proof.
   destruct r, r'; unfold data_of; msimp; split.
-  - intros H. inversion H. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - intros H. inversion H. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - ((first [ intro dR_54; dand7 dR_54 as -> -> -> -> -> -> -> | intros (-> & -> & -> & -> & -> & -> & ->) ])). reflexivity.
 Qed.
 
@@ -99,7 +101,7 @@ Lemma KINV_of_CINV st LB : CINV st LB -> KINV st LB 0.
 Proof.
   intros C. (first [ pose proof ((ci_cx _ _ C)) as dR_3; dand5 dR_3 as S1 S2 S3 S4 S5 | pose proof (ci_cx _ _ C) as (S1 & S2 & S3 & S4 & S5) ]).
   constructor; try (destruct C; assumption).
-  - unfold kctx. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; try apply S1; try apply S2; try apply S3; try apply S5.
+  - unfold kctx. OSSVerify.Common.Lib.AndN.rsplit; try apply S1; try apply S2; try apply S3; try apply S5.
   - intros sc _. apply S4.
 Qed.
 
@@ -189,7 +191,7 @@ Proof.
   { intros E. apply (proj1 (NN nx)) in E. rewrite E in P1. discriminate. }
   destruct (m_prev (get_meta_rec st g)) as [pv|] eqn:PV.
   2:{ apply (proj2 (NN g)) in PV. rewrite PV in NX. discriminate. }
-  destruct (P g pv PV) as [N2 S2]. exists pv. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto.
+  destruct (P g pv PV) as [N2 S2]. exists pv. OSSVerify.Common.Lib.AndN.rsplit; auto.
   intros NE ->. rewrite N2 in NX. inversion NX. subst. apply NE. reflexivity.
 Qed.
 
@@ -224,7 +226,7 @@ Lemma kinv_fm_facts_raw st LB c g : KINV st LB c -> m_next (get_meta_rec st g) =
     h <> g /\ meta_slot st h /\ exists pv, m_prev (get_meta_rec st h) = Some pv /\ pv <> g /\ meta_slot st pv.
 Proof.
   intros K GN h HF. (first [ pose proof ((kinv_free_head st LB c h K HF)) as dR_5; dand7 dR_5 as S1 N1 _ pv P1 S2 N2 | destruct (kinv_free_head st LB c h K HF) as (S1 & N1 & _ & pv & P1 & S2 & N2) ]).
-  split; [congruence|]. split; [exact S1|]. exists pv. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. congruence.
+  split; [congruence|]. split; [exact S1|]. exists pv. OSSVerify.Common.Lib.AndN.rsplit; auto. congruence.
 Qed.
 
 End CEIL2.
@@ -536,7 +538,7 @@ Lemma seq_shape X sc : let st' := record_seq sc (step_seq X) in
   s_regions st' = s_regions X /\ s_shadow st' = s_shadow X /\ s_groups st' = s_groups X /\ s_slots st' = s_slots X
   /\ s_areas st' = s_areas X /\ s_metas st' = s_metas X /\ c_brk (ctx st') = c_brk (ctx X) /\ c_free_meta_head (ctx st') = c_free_meta_head (ctx X).
 Proof.
-  unfold record_seq, step_seq. destruct (c_seq (ctx X) =? 255); destruct (sc_in_seq_range sc); cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  unfold record_seq, step_seq. destruct (c_seq (ctx X) =? 255); destruct (sc_in_seq_range sc); cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 Lemma fm_shape X g : let st' := fm_st X g in
@@ -545,7 +547,7 @@ Lemma fm_shape X g : let st' := fm_st X g in
 Proof.
   pose proof (sbl_queue (put_meta g meta0 X) LFree g) as S. unfold fm_st. cbn zeta.
   rewrite (sbl_regions _ _ S), (sbl_shadow _ _ S), (sbl_groups _ _ S), (sbl_slots _ _ S), (sbl_areas _ _ S), (sbl_brk _ _ S).
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
 Qed.
 
 (* [comment removed for export] *)
@@ -684,9 +686,9 @@ Definition geom_eq (r r' : meta) : Prop :=
   m_mem r' = m_mem r /\ m_last_idx r' = m_last_idx r /\ m_freeable r' = m_freeable r
   /\ m_sizeclass r' = m_sizeclass r /\ m_maplen r' = m_maplen r.
 
-Lemma geom_eq_refl r : geom_eq r r. Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Lemma geom_eq_refl r : geom_eq r r. Proof. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma geom_of_data r r' : data_of r' = data_of r -> geom_eq r r'.
-Proof. intros H. apply data_of_eq in H. (first [ dand7 H as A1 _ _ A4 A5 A6 A7 | destruct H as (A1 & _ & _ & A4 & A5 & A6 & A7) ]). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto. Qed.
+Proof. intros H. apply data_of_eq in H. (first [ dand7 H as A1 _ _ A4 A5 A6 A7 | destruct H as (A1 & _ & _ & A4 & A5 & A6 & A7) ]). OSSVerify.Common.Lib.AndN.rsplit; auto. Qed.
 Lemma get_stride_geom r r' : geom_eq r r' -> get_stride r' = get_stride r.
 Proof. ((first [ intro dR_55; dand5 dR_55 as A1 A2 A3 A4 A5 | intros (A1 & A2 & A3 & A4 & A5) ])). unfold get_stride. rewrite A2, A4, A5. reflexivity. Qed.
 Lemma slot_start'_geom r r' i : geom_eq r r' -> slot_start' r' i = slot_start' r i.
@@ -746,7 +748,7 @@ Proof.
   - intros i Hi. rewrite M2. exact (BITS i Hi).
   - rewrite M1. exact (go_mem _ _ _ GO).
   - (first [ pose proof ((go_region _ _ _ GO)) as dR_10; dex1 dR_10 as r; dand6 dR_10 as Hr Kr S0 S16 SP TOP | pose proof ((go_region _ _ _ GO)) as dR_10; dand7 dR_10 as r Hr Kr S0 S16 SP TOP | destruct (go_region _ _ _ GO) as (r & Hr & Kr & S0 & S16 & SP & TOP) ]). exists r.
-    rewrite ER, (sstart_of_geom _ _ _ Gg), M2, M5. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; auto; apply TOP; auto.
+    rewrite ER, (sstart_of_geom _ _ _ Gg), M2, M5. OSSVerify.Common.Lib.AndN.rsplit; auto; apply TOP; auto.
   - rewrite (get_stride_geom _ _ Gg). exact (go_stride _ _ _ GO).
   - intros ML. rewrite M5 in ML. (first [ pose proof ((go_nest _ _ _ GO ML)) as dR_11; dex3 dR_11 as g1 i1 b1; dand8 dR_11 as SL HB1 FB EQB I1 NF1 LT HK | pose proof ((go_nest _ _ _ GO ML)) as dR_11; dand11 dR_11 as g1 i1 b1 SL HB1 FB EQB I1 NF1 LT HK | destruct (go_nest _ _ _ GO ML) as (g1 & i1 & b1 & SL & HB1 & FB & EQB & I1 & NF1 & LT & HK) ]).
     pose proof (GEO g1 (ex_intro _ b1 HB1)) as G1. (first [ pose proof (G1) as dR_12; dand5 dR_12 as N1 N2 N3 N4 N5 | pose proof G1 as (N1 & N2 & N3 & N4 & N5) ]).
@@ -1051,7 +1053,7 @@ Proof.
             if aptr_eqb q g then m_set_freed (Z.lor (m_freed (get_meta_rec st g)) (bit i)) (get_meta_rec st g) else get_meta_rec st q).
   { intros q. unfold aor_st. rewrite rec_upd. reflexivity. }
   apply (KINV_xfer st (aor_st st g i) LB) with (c := c); try reflexivity.
-  - intros q _. rewrite RQ. case_ptr q g; [| apply geom_eq_refl]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - intros q _. rewrite RQ. case_ptr q g; [| apply geom_eq_refl]. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - intros q b HB. pose proof (ki_gmetas _ _ _ K b q HB) as GQ. rewrite RQ. case_ptr q g.
     + cbn [m_avail m_freed m_set_freed].
       split; [exact (go_avail _ _ _ GQ)|].
@@ -1083,7 +1085,7 @@ Proof.
             if aptr_eqb q a then m_set_avail (Z.land (m_freed (get_meta_rec st a)) act) (m_set_freed (Z.ldiff (m_freed (get_meta_rec st a)) act) (get_meta_rec st a)) else get_meta_rec st q).
   { intros q. unfold act_st. rewrite rec_upd. reflexivity. }
   apply (KINV_xfer st (act_st st a act) LB) with (c := c); try reflexivity.
-  - intros q _. rewrite RQ. case_ptr q a; [| apply geom_eq_refl]. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - intros q _. rewrite RQ. case_ptr q a; [| apply geom_eq_refl]. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - intros q b' HB'. pose proof (ki_gmetas _ _ _ K b' q HB') as GQ. rewrite RQ. case_ptr q a.
     + cbn [m_avail m_freed m_set_freed m_set_avail].
       split; [apply (land_range 32); [exact (go_freed _ _ _ GQ)| exact Hact]|].

@@ -1,5 +1,5 @@
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0d YO03 YO0m YO0n YO0o PlaceCap.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO03 U.Reusable.YO0m U.Reusable.YO0n U.Reusable.YO0o U.Reusable.PlaceCap.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import AllocSI AllocGS AllocMB.
 Import ListNotations.
 Local Open Scope Z_scope.

@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Reusable/DGif0.v, with its module paths and module names changed; 671 of its 717 lines of code are new or changed and 218 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
 (* The AR -> ARU transfer of a Theorem Labs lane's frozen Deallocate interface record DGif0.DIface (a Theorem Labs lane;
    rule 24: no function proved, kind "statement transfer of an interface record").
 
@@ -32,12 +36,12 @@
    | [zones_free im_segs B dg_dzone (fun ly a => dg_czone ly a /\ ~ dg_izone a)]                                       |
    |                             | lib/A|B/FSupoisonARX.fs_zones_free / zones_free_shape (zones_free is monotone in    |
    |                             | the CZONE argument, so the conjunct [~ dg_izone] only shrinks it)                  |
-   | [izone_low]                 | fs's dg_izone = AFgi.IZONE (AFgi.v:486; B: YFgi.v:484) = [TFIB_IAL_LO, TFIB_IAL_HI) |
+   | [izone_low]                 | fs's dg_izone = AFgi.IZONE (AFgi.v:490; B: YFgi.v:488) = [TFIB_IAL_LO, TFIB_IAL_HI) |
    |                             | \/ [TFIB_IAL_FLAG, +4): 0xa9140, 0x12a170, 0x1379c8 (AF0m.v:18-19), all below       |
    |                             | SHADOW_OFF = 0x7fff8000                                                              |
-   | [ial_local]                 | fs's dg_ial_post = AFgi.IAL_POST (AFgi.v:562-566; B: YFgi.v:560) reads only          |
+   | [ial_local]                 | fs's dg_ial_post = AFgi.IAL_POST (AFgi.v:566-570; B: YFgi.v:564) reads only          |
    |                             | TFIB_IAL_FLAG, +1, TFIB_IAL_W .. +16 and [TFIB_IAL_LO, TFIB_IAL_HI): IZONE cells     |
-   |                             | (the argument of AFgi.MEQI_frame, AFgi.v:574)                                        |
+   |                             | (the argument of AFgi.MEQI_frame, AFgi.v:578)                                        |
 
    DIfaceR (lib/Reusable/DIfaceR.v): every field is a callee contract (kind 5), so it has no generic transfer; see the
    note at the end of the file.
@@ -67,7 +71,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -341,7 +345,7 @@ End aux.
 Section defs. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {IM : AImg} {DI : DImg}.
 Local Open Scope am_scope.
 
-(* DGif0.v's di_enqueue field (DGif0.v:302-325), word for word, over its parameters: QuarantineCache::Enqueue's
+(* DGif0.v's di_enqueue field (DGif0.v:303-326), word for word, over its parameters: QuarantineCache::Enqueue's
    contract at Put's call.  A callee contract (kind 5): the ARU record takes it as a premise. *)
 Definition di_enqueue_t (B : asyms) (U : list Z -> astate -> Prop)
 (ARX : Z -> alayout -> astate -> world im_segs -> (word -> option byte) -> Model -> Prop)
@@ -374,11 +378,11 @@ Definition di_enqueue_t (B : asyms) (U : list Z -> astate -> Prop)
         (qc_bytes (st_qthread (snd r)) <= kQuarantineCacheMax -> lpost (snd r)) /\
         (kQuarantineCacheMax < qc_bytes (st_qthread (snd r)) -> QB (snd r) /\ Z.of_nat (length (all_batches (snd r))) <= L24)).
 
-(* The internal allocator's zone lies below the shadow (fs: AFgi.IZONE, AFgi.v:486 / YFgi.v:484: [TFIB_IAL_LO,
+(* The internal allocator's zone lies below the shadow (fs: AFgi.IZONE, AFgi.v:490 / YFgi.v:488: [TFIB_IAL_LO,
    TFIB_IAL_HI) \/ [TFIB_IAL_FLAG, +4), AF0m.v:18-19, all below 0x7fff8000). *)
 Definition izone_low : Prop := forall a, dg_izone a -> 0 <= a < SHADOW_OFF.
 
-(* "The internal allocator is initialized" reads only cells of its zone (fs: AFgi.IAL_POST, AFgi.v:562-566 / YFgi.v:560,
+(* "The internal allocator is initialized" reads only cells of its zone (fs: AFgi.IAL_POST, AFgi.v:566-570 / YFgi.v:564,
    reads TFIB_IAL_FLAG, +1, TFIB_IAL_W .. +16 and [TFIB_IAL_LO, TFIB_IAL_HI), all IZONE; AFgi.MEQI_frame's argument). *)
 Definition ial_local : Prop :=
 forall (W : world im_segs) (m1 m2 : word -> option byte),

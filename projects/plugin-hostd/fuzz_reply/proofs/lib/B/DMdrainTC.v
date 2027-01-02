@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainTC.v (commit 9259077395a9, Quarantine::Drain walk set; file sha256 dda2e1e2be97) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainTC.v at commit 257c1d78b5c, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
-(* Theorem Labs, 2026-10-30 (lane B1, WalkB1): DMiface.dmem_q IN FULL (DMiface.v:118-127) at the transferred
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/DMdrainTC.v (Quarantine::Drain walk set; file sha256 dda2e1e2be97) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/DMdrainTC.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), taken by path: no numeral of it names an image address that differs in fuzz_reply.asan-ubsan. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane B1, WalkB1): DMiface.dmem_q IN FULL (DMiface.v:119-128) at the transferred
    state, assembling the four clauses: the frame (DMdrainT2.dmem_frame), the cells (DMdrainTB.cut_cells), the
    presence kept off the quarantine's header, and the two bytes after the mutex word.  This is the whole machine
    side of the drain's cut; with DMiface.di_requar_x it gives ARX at the transferred state, and with
@@ -26,8 +28,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFey YFgj YFhf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DMwalkIF DMdrainK DMdrainM DMdrainP DMdrainQ DMdrainG1 DMdrainT2 DMdrainT7 DMdrainTA DMdrainTB.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DMwalkIF B.DMdrainK B.DMdrainM B.DMdrainP B.DMdrainQ B.DMdrainG1 B.DMdrainT2 B.DMdrainT7 B.DMdrainTA B.DMdrainTB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).
@@ -73,7 +75,7 @@ Hypothesis BADDR : forall b, In b (all_batches X) ->
 Hypothesis Hglast : forall lastb initr, rev G = lastb :: initr ->
   YFgj.GLv ly (st_qglobal X) = ly_space ly + b_self lastb /\ In lastb (all_batches X).
 (* presence on the quarantine's header is NOT needed: dmem_q's presence clause is stated for 0 <= a < 2^64 only, so
-   it never asks for a header word (DMiface.v:122-126) *)
+   it never asks for a header word (DMiface.v:123-127) *)
 
 (* decidable tests for the two windows *)
 Definition qhdrb (a : Z) : bool :=

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/ACeg.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; lib_const_addr is False (its two cgif ranges are cgif program cells, as A/ACeh.v); the image bounds are YImgTop.IMG_LO / IMG_TOP (TFIB_IMG_LO / TFIB_IMG_END moved before tfib_img_range and the proofs unfold them where cgif's had the literals, as A/ACeh.v). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/A/ACeg.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/ACeg.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_qdisc's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/ACeg.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-11: the comment on lib_const_addr now says that its measurement and GOT cells are fuzz_knock's, of fuzz_knock's asan image, gives this file's asan-ubsan A_GOT_shadow and A_GOT_uar and what lib_const_addr is in this file, where the carried line above that calls it False describes the file made for fuzz_knock's image and gives that file's values, not lib/A/ACeg.v's as the derive_y line says; it names AU/YCeh.v's comment in place of a file A/YCeh.v and a line number, no longer says that this file carries an asan-ubsan measurement, and a Theorem Labs lane stands for internal lane names; the 2026-10 line that names fuzz_knock's A/ACeg.v as its source describes how lib/A/ACeg.v was made and does not name every change from that file, among them lib_const_addr, which is two ranges in lib/A/ACeg.v and here where it is False there, and TFIB_IMG_LO and TFIB_IMG_END, which in both are the numerals 0x10000 and 0x5f3000, the values of this unit's YImgTop.IMG_LO and YImgTop.IMG_TOP, where in that file, as the carried line before it says, they are those two names; fuzz_knock's file at the copy had this file's timeout 30 arm in shok_auto_with, which its file at main no longer has. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -27,16 +28,18 @@ Definition SB : Z := 0x7fff8000.
 Lemma SB_SHADOW_OFF : SB = SHADOW_OFF. Proof. reflexivity. Qed.
 (* cgif: (0x103b0 <= a < 0x103b8) \/ (0x9ec10 <= a < 0x9ec28). Both are cgif program cells with no knock counterpart:
    0x103b0 is the 8-byte .rodata constant 2 1 1 1 1 1 1 1, which knock's .rodata does not hold; the .got slots
-   0x9ec10/0x9ec18/0x9ec20 hold cgif library code pointers 0x81404, 0x84178, 0x84894 (as A/YCeh.v, line 25).
+   0x9ec10/0x9ec18/0x9ec20 hold cgif library code pointers 0x81404, 0x84178, 0x84894 (as the comment above AU/YCeh.v's lib_const_addr says).
    MEASUREMENT for knock (fuzz_knock.asan sha256 61768cf4739b..., symbols of the unstripped twin fff563b30957...; the
    four functions' bytes are equal in pin and twin): every pc-relative reference (auipc + addi / load / store) of
    knock's four program functions LLVMFuzzerTestOneInput 0x7eed0, reac_knock_init 0x7f44c, reac_knock_heard 0x7f4e8,
-   reac_knock_step 0x7f570 was decoded with capstone: none loads from .rodata; the only data they read are the runtime
-   GOT cells 0x965d0 (shadow base) and 0x96628 (uar flag). The one .rodata address they form, 0x1e6a5 (ASan's frame
-   descriptor string `1 32 40 4 k:56`, auipc 0x7ef80 + addi 0x7ef98), is only stored to the ASan frame header (sd at
-   0x7efa4) and never loaded by them. Measured by h-small-a9 (CoreReloc) 2026-10-29 and, independently, by h-rw-kno-6
-   for WalkFw's A/YCeh.v (1:2xZ); the stored 0x1e6a5 by h-rw-ide-5 and h-small-a9, 2026-10-29 (lib/AU/YCeg.v carries
-   the asan-ubsan image's measurement). So knock has no program constant cell and the set is empty. *)
+   reac_knock_step 0x7f570 was decoded with capstone: none loads from .rodata; the only data they read are that
+   image's runtime GOT cells 0x965d0 (shadow base) and 0x96628 (uar flag). The one .rodata address they form, 0x1e6a5
+   (ASan's frame descriptor string `1 32 40 4 k:56`, auipc 0x7ef80 + addi 0x7ef98), is only stored to the ASan frame
+   header (sd at 0x7efa4) and never loaded by them. This was measured on 2026-10-29 by a Theorem Labs lane and,
+   independently, by a second one for fuzz_knock's A/ACeh.v (1:2xZ); the stored 0x1e6a5 was also measured twice on
+   2026-10-29. So fuzz_knock has no program constant cell and its set is empty. In this file
+   A_GOT_shadow and A_GOT_uar are 0x95900 and 0x95958, and lib_const_addr is not empty: it is the union of the two
+   ranges [0x10350, 0x10358) and [0x20c80, 0x20c98) below. *)
 Definition lib_const_addr (a : Z) : Prop := (0x10350 <= a < 0x10358) \/ (0x20c80 <= a < 0x20c98).
 Record TfibLib (B : asyms) : Prop := {
 tl_code : as_code B = Tfib_code;

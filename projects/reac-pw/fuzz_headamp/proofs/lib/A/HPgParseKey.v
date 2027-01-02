@@ -1,17 +1,21 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: the run plumbing of proofs/reac-pw/fuzz_role/lib/A/RPgCfgChanges.v at 964efd2f474 (cfg_keep, cfg_kwr_ro and the same_io chain of cfg_leaf, as l_keep, l_kwr and l_post) and of proofs/reac-pw/fuzz_qdisc/lib/A/QPgCheck.v at b0f706c04a1 (awr_stk, as l_awr: the writable window is the frame [F, F + 0x60) at atom 2), for a segment of reac_role_prop_parse's walk that starts and ends at the cuts of lib/A/RPgParseBase.v; the entry states, exits, string lemmas and the walk below are new. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseL.v at afaa3cb55c1d; for reac-pw/fuzz_rate's reac_rate_prop_parse at image A: module paths and the rl_ / Role names changed to rate's (rt_cstr, rt_fxk, Rate.harness_parse, Rate.RATE_KEY, RtPgStrcmp's rt_cstr_args and cstr_at_of_rt_cstr; kept_run and same_io_wvb from RtPgParseBase), the pcs and image constants are fuzz_rate.asan's (key 0x21720, strcmp wrapper 0x4219c), and on the three next-child paths the foreach back edge 0x84728 beqz is the taken side to L2 (its fall-through 0x8472c j 0x84554 is the impossible one). *)
+(* Modified by Theorem Labs, 2026-10: the run plumbing of proofs/reac-pw/fuzz_role/lib/A/RPgCfgChanges.v (cfg_keep, cfg_kwr_ro and the same_io chain of cfg_leaf, as l_keep, l_kwr and l_post) and of proofs/reac-pw/fuzz_qdisc/lib/A/QPgCheck.v (awr_stk, as l_awr: the writable window is the frame [F, F + 0x60) at atom 2), for a segment of reac_role_prop_parse's walk that starts and ends at the cuts of lib/A/RPgParseBase.v; the entry states, exits, string lemmas and the walk below are new. *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseL.v; for reac-pw/fuzz_rate's reac_rate_prop_parse at image A: module paths and the rl_ / Role names changed to rate's (rt_cstr, rt_fxk, Rate.harness_parse, Rate.RATE_KEY, RtPgStrcmp's rt_cstr_args and cstr_at_of_rt_cstr; kept_run and same_io_wvb from RtPgParseBase), the pcs and image constants are fuzz_rate.asan's (key 0x21720, strcmp wrapper 0x4219c), and on the three next-child paths the foreach back edge 0x84728 beqz is the taken side to L2 (its fall-through 0x8472c j 0x84554 is the impossible one). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_rate/lib/A/RtPgParseL.v; 499 of its 567 lines of code are new or changed and 845 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseF.v at afaa3cb55c1d for reac-pw/fuzz_rate's
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseF.v for reac-pw/fuzz_rate's
    reac_rate_prop_parse: module paths and the rl_ / Role names changed to rate's; the pcs are image A's of
    fuzz_rate.asan; the find loop's back edge is 0x845cc beqz -> L1 (taken: the next pass) with 0x845d0 j 0x84554
    (not taken: impossible, r' = 0 mod 4). *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgParseF.v at f7246d55e8c3 for image B
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgParseF.v for image B
    (fuzz_rate.asan-ubsan); the image is lib/AU/Img0.v's and the cut vocabulary lib/AU/RtPgParseBaseB.v's; the pcs are
    image B's; P + 8 is in a1 (atom 11) at L1, image A's a0; the ret 0 leaves go through 0x84804 li a0,0; the trap
    branch 0x848ac is new and image A's alignment branch 0x84638 is gone. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_rate/lib/AU/RtPgParseFB.v, with its module paths and module names changed; 1569 of its 1626 lines of code are new or changed and 510 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one sentence of the form `pose proof .. as _` keeps the arguments of a lemma as
+   they were; the new tactic keep_cmp drops all facts but comparisons before three slow calls of lia. *)
 (* reac_headamp_prop_parse_result 0x845b4 of reac-pw/fuzz_headamp's ASan image A (fuzz_headamp.asan, pinned sha256
    f3e0669d2819724922df0556b11c2dcd22d1e16fe7e0fe1535ce784b34436c47; unstripped twin
    b5f352154c54a97c66fd92dfa228e8a854498f6cd313dba0107900546b043f9a, the same loaded bytes except .note.gnu.build-id), segment KEY: from the cut
@@ -78,6 +82,10 @@ Local Set Warnings "-abstract-large-number".
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Open Scope bv_scope.
 Open Scope Z_scope.
+(* lia reads the whole context: for the calls below that have over 100 facts and no use for equations, first keep only
+   the comparisons *)
+Local Ltac keep_cmp := repeat match goal with H : ?T |- _ => lazymatch type of T with Prop => lazymatch T with
+| _ <= _ => fail | _ < _ => fail | _ /\ _ => fail | _ \/ _ => fail | _ => clear H end end end.
 
 Local Abbreviation pctx := (@hp_ctx rsegs).
 
@@ -351,6 +359,8 @@ destruct (Nat.lt_ge_cases i (length (pky_rest x ck))) as [Hl|Hl].
 Qed.
 
 (* ======================================= the strtol call ======================================= *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pky_strtol_call : forall x r cc n ck cl keys rf F fc (regsT : bvmap 5 word) memT mdT
   (Q : world rsegs -> config -> Prop),
 call_ok x -> hp_m_key x r cc n ck cl keys rf ->
@@ -1220,6 +1230,7 @@ st_ok (fx := mkFP F fc) rsegs (hk_env x regs (pky_L1 x r cc ck keys rf)) pky_ss1
   (restrict (w_H (hx_W x)) (mkst (fx := mkFP F fc) regs (Z_to_bv 64 PK_RA_STRTOL) mem (seg_rom rsegs))) /\
 sh_ok rsegs hk_Bx pky_sh1 (hk_env x regs (pky_L1 x r cc ck keys rf)) (mrestrict (w_H (hx_W x)) mem).
 Proof.
+pose proof HBerrno as _. (* so that the lemma keeps the arguments that it had *)
 intros x r cc n ck cl keys rf F fc regs mem md Hc HT.
 pose proof HT as (HC & HFX & HM & (R20 & R21 & R22 & V16 & V32 & V40) & R23 & R25 & R10 & V24 & V48 & V96).
 pose proof HM as (Hnull & Hst & Hc1 & Hc8 & Hin & Hn & HKok & (Hcl & Hk0 & Hrf) & HP & HW).
@@ -1280,16 +1291,16 @@ split.
     assert (D2 : pky_xr x ck + pky_en x ck + 1 <= hx_spa x \/ hx_spa x + 128 <= pky_xr x ck + pky_en x ck).
     { unfold T_parse_STK, T_PARSE_FRAME, ESTACK in *. lia. }
     assert (D3 : pky_xr x ck + pky_en x ck + 1 <= hx_shf x \/ hx_shf x + 8 <= pky_xr x ck + pky_en x ck).
-    { unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, kHighShadowEnd, SHADOW_OFF in *. lia. }
+    { unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd, kHighShadowEnd, SHADOW_OFF in *. keep_cmp. lia. }
     apply pairwise_disjoint_of_extents. unfold extent_of_region.
     cbn [map YP09.r_base YP09.r_lo YP09.r_hi base_val hk_temps pky_hole_ro pky_podb].
     rewrite B2, B26, B52.
     cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-    repeat split; try exact I; lia.
+    keep_cmp. repeat split; try exact I; lia.
   + split; [|split; [exact I | exact I]]. cbn [f_atoms].
     apply (hk_atoms_ok B x regs _ _ Hc HCR). cbn [atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2].
     rewrite B52, B53. change (2 ^ 0) with 1. rewrite !Z.mod_1_r.
-    unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. repeat split; try exact I; lia.
+    unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in *. keep_cmp. repeat split; try exact I; lia.
 - unfold sh_ok, pky_sh1. constructor; [|constructor].
   apply (hk_shent_pod B x (w_H (hx_W x)) mem _ 52 (ck + 21 + pky_en x ck) 0 1 Hc Hnull).
   + rewrite (hk_env_reg x regs L 27 27%bv eq_refl), R27. reflexivity.

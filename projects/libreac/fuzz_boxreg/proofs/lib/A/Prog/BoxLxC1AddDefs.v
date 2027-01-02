@@ -3,8 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: a phase of the entry function LLVMFuzzerTestOneInput on fuzz_grant.asan (GrantEntryAdmit), written for libreac/fuzz_grant with proof steps adapted from proofs/cgif/cgif_file_fuzzer/lib/A/AC8a.v, proofs/cgif/cgif_file_fuzzer/lib/A/ACjo.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_grant/lib/A/Prog/GrantEntryAdmit.v, with its module paths and module names changed; 873 of its 913 lines of code are new or changed and 619 lines of the source are left out. *)
-(* The definitions and helper lemmas of case 1's add piece (0x807e8 .. 0x80ab4), split off BoxLxC1Add.v at
-   a working branch 0ed2a7658c0 so that each segment of the piece can live in its own file:
+(* The definitions and helper lemmas of case 1's add piece (0x807e8 .. 0x80ab4), split off BoxLxC1Add.v
+   so that each segment of the piece can live in its own file:
    the engine's state at a cut (ca_ss, ca_E, ca_seat), the cuts CA_R1 / CA_R2 / CA_P, the call lemmas ca_find_at /
    ca_add_at / ca_bcmp_at, the branch-condition lemmas and the landing ca_land. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.

@@ -5,10 +5,12 @@
    [ff04_leaf]) copied from proofs/cgif/cgif_file_fuzzer/lib/YG0u.v:13-205, with its module paths changed; that file
    is not relocated to this unit's lib/Reusable.  Everything after them is new. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_decode/lib/YGCallocModel.v (donor image sha256 5973b76807d8), with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* The allocator-model side of calloc's contract (lib/Reusable/YGCalloc.v).
 
-   calloc(nm, sz) in its in-range arm is the allocator's malloc tree at n = nm * sz (YG00.v:411 [malloc]); c-asan's
-   Allocate statement (lib/Reusable/YGAlloc.v:106-117 [alloc_leaf]) hands its caller the reached result [r] together
+   calloc(nm, sz) in its in-range arm is the allocator's malloc tree at n = nm * sz (YG00.v:411 [malloc]); a Theorem Labs lane's
+   Allocate statement (lib/Reusable/YGAlloc.v:107-118 [alloc_leaf]) hands its caller the reached result [r] together
    with [exists trc, apath (mt n tr S) trc r /\ gflag trc = true]: [r] is the end of a path of the model tree on
    which every kernel answer was granted.  This file proves what the allocator model says about such an [r], at
    n = nm * sz.  No machine code is involved.
@@ -21,7 +23,7 @@
      statement's [rpre] at the unit's instantiation (YGCalloc.v:302 rpre_cgif); a call rule that carries
      [st_nev S < EV_MAX] instead gets it from YG01.v:205 aregime_small.
    - [0 <= nm], [0 <= sz], [nm * sz < MALLOC_MAX], [blocks_bytes S + nm * sz <= LIVE_MAX]: the room premises of
-     YGCalloc.v:193 acalloc_realizesP and :233 acalloc04_rule.
+     YGCalloc.v:193 acalloc_realizesP and :234 acalloc04_rule.
    - [In tr U]: the trace premise of the Allocate statement (YGAlloc.v:92).
 
    cgif refutes a NULL result of a granted malloc path from the model law record (YCbq.v:1587-1605: YG0d.v:527

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -10,9 +11,9 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.LibA Require Import ExecF ITreeA StepF SysStepF.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.BothW Require Import BImg AProto ABase ABytes AQConst AKitQ AMalloc_iface ADepot_iface ARep ARepQ ARepQP ALayout AHeapP ARepKit ARepFrame
-     AKit AKit2 AModelFacts ASecFacts ASec AFreeModel AFreeRep AFreeGeo AFreeRead F_apoison APoisonR_iface F_aalloc_s F_aalloc1 F_afree_iseg F_afree_front F_afree_icpt
-     F_apoisonz F_asecdealloc F_arecsec F_aputrec AFrameD ARepFrameD AHolesD ASecRecycle ASF_kit F_afree_arep.
+From OSSVerify.Proofs.simdjson.fuzz_utf8.lib Require Import BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AQConst BothW.AKitQ BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame
+     BothW.AKit BothW.AKit2 AsanW.AModelFacts BothW.ASecFacts BothW.ASec AsanW.AFreeModel BothW.AFreeRep BothW.AFreeGeo BothW.AFreeRead BothW.F_apoison BothW.APoisonR_iface BothW.F_aalloc_s BothW.F_aalloc1 BothW.F_afree_iseg BothW.F_afree_front BothW.F_afree_icpt
+     BothW.F_apoisonz BothW.F_asecdealloc BothW.F_arecsec BothW.F_aputrec BothW.AFrameD BothW.ARepFrameD BothW.AHolesD BothW.ASecRecycle BothW.ASF_kit BothW.F_afree_arep.
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Common Require Import RunDraw.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_utf8.lib.Lib Require Import LiaTier0U.

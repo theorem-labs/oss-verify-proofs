@@ -21,16 +21,14 @@
    passes it through; whoever applies the slot contract discharges it from U/FrameAPI.v frame_ubsan: the symbol
    values, AllocExtra, errno_addr B + 4 <= alloc_ceiling (a clause of the frame; ms_tp + ms_errno_off lies far below
    CEIL_MIN), and its world clause by U/Prog/T/GI.v frame_G_clause (frame_G_world: in_globals frame_G is
-   h_world), and its RELRO clause from the frame's frame_RELRO clause (U/FrameAPI.v:46-48, :75-77: TContract.v's
+   h_world), and its RELRO clause from the frame's frame_RELRO clause (U/FrameAPI.v:51-53, :80-82: TContract.v's
    [RELRO_BASE, RELRO_BASE + RELRO_LEN) lies inside frame_RELRO's first block). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 SlotAgree.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TImg TWorldMem TCb TOps.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TSim Require Import Agree.

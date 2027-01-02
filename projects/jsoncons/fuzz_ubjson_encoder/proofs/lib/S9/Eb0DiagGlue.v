@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the string read-ahead slack of 9; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/Bo0DiagGlue.v, line 40. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require BvWfKernel.
 
@@ -8,8 +10,8 @@ From stdpp.bitvector Require Import definitions.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.jsoncons.fuzz_ubjson_encoder.images Require Import AsanUbsan.
-From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib.S9 Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare RefMemcpyLib L5Defs L5Kn L5KnA
-     Eb0RegionPoisoned Eb0AsanMemcpy Eb0DiagWritev Eb0DiagKit Eb0DiagChk Eb0DiagMemcpy Eb0DiagStrnlen.
+From OSSVerify.Proofs.jsoncons.fuzz_ubjson_encoder.lib Require Import S8.PropExec S8.CatExec S8.CatSim S8.SeqExec S8.StoreOk S8.Hoare S8.RefMemcpyLib S8.L5Defs S8.L5Kn S8.L5KnA
+     S9.Eb0RegionPoisoned S9.Eb0AsanMemcpy S9.Eb0DiagWritev S9.Eb0DiagKit S9.Eb0DiagChk S9.Eb0DiagMemcpy S9.Eb0DiagStrnlen.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -36,7 +38,7 @@ Proof.
   intros [A _ _]. rewrite (SeqExec.rdn_firstn RSEGS M _ _ _ (length bs + 1) A) by lia. f_equal.
   rewrite firstn_app. rewrite firstn_all2 by lia. replace (length bs + 1 - length bs)%nat with 1%nat by lia. reflexivity.
 Qed.
-Lemma chk_pre_intro (M : word -> option byte) p n s : 0 <= n <= 131071 -> 140735332552704 <= p -> p + n + 1 + 16 <= 2 ^ 47 ->
+Lemma chk_pre_intro (M : word -> option byte) p n s : 0 <= n <= 131071 -> 140735332552704 <= p -> p + n + 1 + 9 <= 2 ^ 47 ->
   140735332552704 <= s - 72 -> s <= 2 ^ 47 -> L5.writable RSEGS M (s - 72) 72 -> rt_layout_globs M ->
   (forall x : word, SB + p / 8 - 7 <= bv_unsigned x < Z.min (SB + (p + n) / 8 + 8) (SB + 2 ^ 44) -> M x = Some (Z_to_bv 8 0)) -> chk_pre M p (n + 1) s.
 Proof.

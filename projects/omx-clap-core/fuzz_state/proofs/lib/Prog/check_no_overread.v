@@ -19,6 +19,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog Require WriterSpecFacts 
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition xin (E : list (Z * Z)) (y : Z * Z) : bool :=
   existsb (fun e => (fst e =? fst y) && (snd e =? snd y)) E.
 
@@ -1844,8 +1846,8 @@ End C.
 (* Every block the function makes is given back: the bound returns. *)
 Lemma cno_nor_rb : forall b n ok, hs_rb b (nor_ops n ok) = b.
 Proof.
-  intros [l y c] n [|]; unfold nor_ops, dec_ops, dec_free_ops; cbn [app hs_rb];
-    unfold sb_malloc, sb_free; cbn [sb_live sb_bytes sb_cap]; f_equal; lia.
+  intros [l y c] n [|]; cbv beta iota zeta delta [nor_ops dec_ops dec_free_ops app hs_rb sb_malloc sb_free sb_live
+    sb_bytes sb_cap]; f_equal; lia.
 Qed.
 
 Section T.

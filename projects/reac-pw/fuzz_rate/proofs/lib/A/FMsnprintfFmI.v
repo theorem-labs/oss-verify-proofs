@@ -1,10 +1,10 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfFmI.v (cold/port-fm-rtprintf-param 0ddf65fd8cc); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 5 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMsnprintfFmI.table); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf; YImgTop zify_pre_hook added after the last Require. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMsnprintfFmI.v at 2d2ff01bb6f2 relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv); the zify hook that unfolds YImgTop.IMG_TOP / IMG_LO dropped (rate's YImgTop states both as notations, which lia reads as they are). *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfFmI.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 5 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMsnprintfFmI.table); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf; YImgTop zify_pre_hook added after the last Require. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMsnprintfFmI.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv); the zify hook that unfolds YImgTop.IMG_TOP / IMG_LO dropped (rate's YImgTop states both as notations, which lia reads as they are). *)
 (* fm.asan's snprintf over the shared contract, closed on the GXA route: FMsnprintfFm.fm_snprintf_shared instantiated at
    fm's format family FF_fm, the read-only image fm_cr (FMsnprintfCr.v), printf_common from RtPrintf.Pcommon
    (RT_pf_shU.pcom_shz), the FILE memset (FMsnprintfMs32.memset_icpt_realizesU) and musl vfprintf from RtPrintf.GxSeam's
    seam (FMsnprintfSeamI.fm_seam_inst). New file. *)
-(* Modified by RtPrintf.GxSeam on cold/port-fm-gxseam: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by RtPrintf.GxSeam on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified by RtPrintf.Param: fm_snprintf_gxa_r / _r_AR renamed fm_snprintf_gxa / fm_snprintf_gxa_AR (no premise beyond AR_laws, TfibSyms). *)
 (* Modified by RtPrintf (R-1 W0-inst): FF_fmP PK and fm_snprintf_gxaP for any covered-piece predicate PK with its four arms;
    FF_fm and fm_snprintf_gxa are their instances at fm's pieces, statements unchanged. *)

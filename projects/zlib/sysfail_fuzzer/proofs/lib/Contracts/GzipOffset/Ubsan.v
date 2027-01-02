@@ -1,0 +1,101 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst PropExec Mem Cells Step Frame Exec SysStep.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzqLeaf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg GzqStmtSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require GzHandleSU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Import Spatial Leaf.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.Framework Require Write Handle Factor Operation Continuation.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Contracts.GzipOffset Require Import Spec ABI.
+Import ListNotations.
+Open Scope Z_scope.
+
+Section Adapter.
+Context {rc : runConstT}.
+#[local] Abbreviation entry := (site unit).
+#[local] Abbreviation depth := GZOFF_DEPTH.
+#[local] Abbreviation base := AddrUS.d_fabsent.
+#[local] Abbreviation top := (TrampSysStmt.SYS_END base).
+#[local] Abbreviation bottom := (TrampSysStmt.PLAN_TAB base).
+
+Definition pre (t : entry) :=
+  let p := file t in let m := mem (regs t) in let x := sp t in let e := ep t in
+  mem_inv psegsUS m /\
+  (p = 0 \/ (gzoffset_cells psegsUS m p (kind t) (descriptor t) (avail t)
+    /\ GzHandleSU.gz_ptrU p
+  )) /\
+  TrampSysStmt.sys_cells psegsUS base m (state t) /\ rw_cells psegsUS m e [C4 (err t)] /\
+  stk psegsUS m (low t) x /\ low t <= x - depth /\
+  164 <= bv_unsigned (x4 (regs t)) /\
+  (e + 4 <= x - depth \/ x <= e) /\ (top <= x - depth \/ x <= bottom) /\
+  (top <= e \/ e + 4 <= bottom) /\
+  (p = 0 \/ ((p + 248 <= x - depth \/ x <= p) /\
+    (p + 248 <= bottom \/ top <= p) /\ (p + 248 <= e \/ e + 4 <= p))).
+
+Definition execute (t : entry) :=
+  Continuation.step (evt psegsUS)
+    (at_pc (seg_rom psegsUS) (regs t) (Z_to_bv 64 AddrUS.f_gzoffset) (Z_to_bv 64 (file t))).
+
+Definition machine : Operation.layout request result.
+Proof.
+  refine {| Operation.context := entry; Operation.argument := argument; Operation.memory := fun t => mem (regs t);
+    Operation.scratch := fun t => writes t base depth; Operation.valid := pre; Operation.run := execute;
+    Operation.returns := fun t => post t psegsUS base depth 16 |}.
+  - intros t P Q. unfold execute. apply Continuation.mono.
+  - intros t v ms. apply preserve. discriminate.
+Defined.
+
+Definition image : layout.
+Proof.
+  refine (Write.bind _ _ machine
+    (fun t => Handle.present (file t) (owned psegsUS t) emp)
+    (fun _ _ => emp) _ _ _).
+  - intro t. Handle.expose (pre t). unfold pre. cbv zeta.
+    unfold gzoffset_cells.
+    let body := eval cbn [owned] in (owned psegsUS t) in
+    Handle.extract (file t) body (mem (regs t)) True.
+  - intros. exact I.
+  - intros t v x H. contradiction.
+Defined.
+
+Theorem lift : gzoffset_stmtSU -> contract image.
+Proof.
+  intro Run. apply Write.lift.
+  intros t (Inv & File & Sys & Cell & St & Room & Tp & Sep1 & Sep2 & Sep3 & Sep4).
+  change (execute t (post t psegsUS base depth 16 (model (argument t)))).
+  intros Q K.
+  eapply (Run Q _ (kind t) (descriptor t) (avail t) _ _ _ (state t) (err t) (low t));
+    [exact Inv|exact File|exact Sys|exact Cell|exact St|exact Room|
+     exact Tp|exact Sep1|exact Sep2|exact Sep3|exact Sep4| |].
+  - intros n d e D M W I S. apply K. rewrite (skip t D).
+    exists n. refine (conj W (conj I (conj S (conj M _)))). exists d, e. reflexivity.
+  - intros n a b c d e f g h i j k l m o D.
+    destruct (SysState.sys_lseek (state t) (bv_unsigned (err t)) (descriptor t) 0 1) as [[r z] next] eqn:E.
+    intros M W I S Y C. apply K. rewrite (sought t r z next D E).
+    exists n. refine (conj W (conj I (conj S (conj M (conj Y (conj C _)))))).
+    exists a,b,c,d,e,f,g,h,i,j,k,l,m,o. reflexivity.
+Qed.
+
+Theorem lower : contract image -> gzoffset_stmtSU.
+Proof.
+  intros H. intros until x31.
+  intros Inv File Sys Cell St Room.
+  intros Tp Sep1 Sep2 Sep3 Sep4 Skip Seek.
+  Leaf.with_registers ltac:(fun r tag k => pose (t := pack r p mode fd avail s errv lo tt)).
+  assert (V : pre t).
+  { refine (conj Inv (conj File (conj Sys (conj Cell (conj St (conj Room _)))))).
+    exact (conj Tp (conj Sep1 (conj Sep2 (conj Sep3 Sep4)))). }
+  refine (Write.lower _ _ H t V Q _).
+  intros ms (n & W & I & S & Facts).
+  destruct (calls t) eqn:D.
+  - destruct (SysState.sys_lseek s (bv_unsigned errv) fd 0 1) as [[r z] next] eqn:E.
+    rewrite (sought t r z next D E) in Facts.
+    destruct Facts as (M & Y & C & a & b & c & d & e & f & g & h & i & j & k & l & u & o & ->).
+    exact (Seek n a b c d e f g h i j k l u o D M W I S Y C).
+  - rewrite (skip t D) in Facts. destruct Facts as (M & d & e & ->). exact (Skip n d e D M W I S).
+Qed.
+End Adapter.

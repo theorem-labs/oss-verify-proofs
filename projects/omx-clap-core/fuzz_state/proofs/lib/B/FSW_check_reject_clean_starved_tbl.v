@@ -1,7 +1,7 @@
 (* fs program part, lane CHECKS, image B (fs.asan-ubsan): the decode table of check_reject_clean_starved's own text
    (fs.asan-ubsan 0x82670 = lib/B/FSH_Base.v A_check_reject_clean_starved, symbol size 548 bytes), for the walk's symbolic
    runs (lib/B/FSW_K.v fsw_run_AJU / fsw_run_to_AJU take `table_ok tfibsegs tbl`).
-   build_table steps pc + 4 (Reusable/YP02.v:19-22), so the count is in 32-bit words: 137. MEASURED on the pinned
+   build_table steps pc + 4 (common/Reusable/YP02.v), so the count is in 32-bit words: 137. MEASURED on the pinned
    fs.asan-ubsan (sha256 5ac5ce0954f8..., capstone 5.0.7, RISCV64 + C; the unstripped twin b1566a1ca816... has the same
    548 bytes): the body decodes to 137 four-byte words, no compressed instruction; the last word 0x82890 is an `unimp`
    after the noreturn `jal abort` at 0x8288c, never executed; the calls leave the range.

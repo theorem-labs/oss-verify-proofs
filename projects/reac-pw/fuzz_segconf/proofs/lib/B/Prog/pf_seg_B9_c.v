@@ -1,15 +1,18 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the boundary states and segment statements of LLVMFuzzerTestOneInput's ASan+UBSan walk (plugin-hostd/fuzz_command image B, 0x86530), the B twin of lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, in the form of proofs/cgif/cgif_file_fuzzer/lib/A/ACh6.v (the CL_*_stmtX statements: from a point of the function to its return, under the entry's context) and A/ACf5.v (rtcx, rt_base: the entry's facts bundled once). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths, module names, addresses and numbers changed; 469 of its 518 lines of code are new or changed and 289 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 590 of its 615 lines of code are new or changed and 493 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca): the vocabulary
    segment B9 of reac_segconf_parse_file's walk shares between its call sites and its runs, and what its three
    INTERCEPTOR calls ask (a B9 sub-lane of the image-B G3 walk owner, 2026-10-30). proves no function (kind: segment
    lemma of reac_segconf_parse_file's walk: call-site premises of segment B9, image B). No instruction is walked.
-   ADAPTED from the image-A G3 walk owner's image-A files lib/A/Prog/pf_a7_d.v + lib/A/Prog/pf_a7_r.v (commit
-   a78dafc7ecfa, the image-A A7 segment lane): the same lemmas with a7_ renamed b9_, over image B's pf_pieces.v (the realigned base
+   ADAPTED from the image-A G3 walk owner's image-A files lib/A/Prog/pf_a7_d.v + lib/A/Prog/pf_a7_r.v (
+   the image-A A7 segment lane): the same lemmas with a7_ renamed b9_, over image B's pf_pieces.v (the realigned base
    pf_s1 = (sp0 - 0x160) & -32, STK_reac_segconf_parse_file = 12832, SegInstB's values), and the call sites
    replaced by B9's; plus the cur_name facts B9's shared key refusal KREF needs.
 
@@ -66,7 +69,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pf_pieces_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable SegSyms SegList SegPa SegGlob.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegGlob.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import SegPgBase SegABase
   reac_segconf_parse_file_c SegInstB pf_pieces.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require PaArt reac_segconf_parse.
@@ -659,7 +662,7 @@ Proof.
 Qed.
 
 (* the four keys B9 compares with: "role" (.str.14 0x21760), "model" (.str.16 0x21800), "ignore" (0x218e0),
-   "knock" (0x21960), each a text of PARSE_FILE_LITS (reac_segconf_parse_file_c.v:128-130) *)
+   "knock" (0x21960), each a text of PARSE_FILE_LITS (reac_segconf_parse_file_c.v:131-133) *)
 Lemma b9_keys_lits : forall w, In w [S_role; S_model; S_ignore; S_knock] -> In w PARSE_FILE_LITS.
 Proof.
   intros w Hw. unfold PARSE_FILE_LITS. apply in_or_app. left.

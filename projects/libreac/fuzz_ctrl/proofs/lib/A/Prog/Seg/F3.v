@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 2065 of its 2181 lines of code are new or changed and 895 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment F3 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, patched image A): 0x81dd0-0x81df8 and the reac_ctrl_parse
    call, to its return point 0x81dfc (F4's first entry).
      81dd0 addi s9,s7,18 (s9 = Phi + 18); 81dd4 .. 81de0 sb zero,22(s3) .. sb zero,25(s3); 81de4 li a0,4;
@@ -16,14 +18,14 @@
    the block's placement from b5_C / the block's AH. Its post gives a0 = fst (ctrlparse len (t_g j)) = t_k j and
    the 36 output cells at fr + 176, whose first four bytes are the u32 kind (C7, f3_c7).
    Cuts: entry Seg/F2.v's Inv_A81dd0_c5_at (the b5_CUT shell at 0x81dd0), exit the official Inv_A81dfc_at. The
-   machinery of the five shadow stores and of the call is a Theorem Labs lane's F4.v 0x81e54 path (a working branch
-   f291edd614b: f4_fr_ah, f4_fra_sh, f4_dbc_call(n), f4_fr_run, f4_fra_call), renamed f3_ and taken at the record
+   machinery of the five shadow stores and of the call is a Theorem Labs lane's F4.v 0x81e54 path (a working branch:
+   f4_fr_ah, f4_fra_sh, f4_dbc_call(n), f4_fr_run, f4_fra_call), renamed f3_ and taken at the record
    length len instead of 0. rule 24: no function proved. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift KindBGlue.
@@ -34,7 +36,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import memcmp_c bcmp_
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel SlotInv RcAsanFPLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require reac_ctrl_identity_fragment_c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_b5 Tac_fs F1 F2.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Tac Bytes.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Tac B.Tk.UL.Bytes.
 Import YK11.
 Open Scope Z_scope.
 
@@ -43,7 +45,7 @@ Module AF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.FrameAPI.
 Module LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
 Module FP := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.RcAsanFP.
 Module SMC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.asan_stack_malloc_c.
-Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SFA := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 
 Section S.
 Context {fx : YK11.FPState} {LS : lib_shape} {rc : RunCeil}.

@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -8,7 +9,7 @@ From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Spec Require Import STree AsanCtr
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.LibA Require Import ExecF Shadow.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import BImg ABase RtCells ABytes AProto AMalloc_iface AProg_kit AHarness_iface
 AFake5_iface AKit FsKit AH_fse_kit AH_fse_calls AH_fse_Eiface.
-From OSSVerify.Proofs.zstd.fse_read_ncount.lib.BothW Require Import ShadowTac.
+From OSSVerify.Proofs.zstd.fse_read_ncount.lib Require Import AsanW.ShadowTac.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import RunDraw.
 From OSSVerify.Proofs.zstd.fse_read_ncount.lib.Common Require Import FseWalkKitF.
 Import ListNotations.

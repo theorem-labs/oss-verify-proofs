@@ -3,7 +3,7 @@
    interface every segment file lib/A/PPgMain0 .. PPgMain5.v proves against. rule 24 (reuse): no function is
    proved here; this file states the five cut states and their invariants.
 
-   The cuts (capstone 5.0.7 over the pinned image bytes; provenance/P4-WALKPLAN.md section 5):
+   The cuts (capstone 5.0.7 over the pinned image bytes; a working note, not in this delivery, section 5):
      ss_H 0x807d0  after the prologue, the class-1 frame and the size test (S0 -> S1);
      ss_Q 0x8082c  after malloc returned a block (S1 -> S2);
      ss_C 0x80868  the ':' scan starts, the string is not empty (S2 -> S3);

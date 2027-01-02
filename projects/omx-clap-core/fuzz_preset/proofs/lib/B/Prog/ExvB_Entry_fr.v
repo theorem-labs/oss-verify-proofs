@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field since b29a52d6b76b / 379ec9e4a7d5. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Does not rest on tex_word_specX or memnorm: EXV_HYP has neither field. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (asan-ubsan, rebuilt pin f8f98a95bc52, unstripped twin 3b5e1a099b53),
    ex_value (B 0x8352c), ENTRY segment C0: ONE leg of the segment's kept package (ExvB_Entry.v's `exve_kept`), for a
    stretch that writes INSIDE ex_value's own class-1 fake frame (1, pos) - the frame header at f + 0 / 8 / 16, i.e.
@@ -11,7 +12,7 @@
    `exvf_frm_low` restate ExvB_Entry.v's `exve_blk_low` / `exve_frm_low` (a live block, a live frame lie below the
    allocation ceiling and in the application range; from alx_blocks / frames_bounds_x), at any ARx state rather than
    at the entry's, with the frame's alignment and size granularity added.
-   The argument (S8aEntry.v KEEPhi / KEEPblk / KEEPimg / KEEPfrm, origin/cold/h-hpreset-7-walk-S8a): the frame and its
+   The argument (S8aEntry.v KEEPhi / KEEPblk / KEEPimg / KEEPfrm, a working branch): the frame and its
    shadow lie below the ceiling (frames_bounds_x, alloc_ceiling_val); a live block is apart from the frame
    (sep_block_frame_x) and, being in the application range (alx_blocks' in_app), from every shadow byte; an image
    byte is not a frame byte (frm_img_x) and lies below SHADOW_OFF (B_prog_segs_low); another live frame's bytes are

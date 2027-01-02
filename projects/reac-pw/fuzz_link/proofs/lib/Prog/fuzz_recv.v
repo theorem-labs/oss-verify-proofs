@@ -3,6 +3,8 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/varnish/esi_parse_fuzzer/lib/Lib/Step.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_transport/lib/Lib/Step.v; 706 of its 733 lines of code are new or changed and 666 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* fuzz_recv (netlink.h:107-137), PLAIN build: the walk of its contract (lib/Prog/fuzz_recv_c.v) on the plain
    image, 0x13610-0x13777 (90 instructions, an 80-byte frame), with its calls of memcpy (memcpy_holds), memset
    (memset_holds, twice) and the three instructions of ___errno_location (0x16e04: `mv a0, tp;
@@ -265,7 +267,7 @@ Ltac rcv_post_call segs m :=
 
 (* A byte store of a whole register (`sb s4, 0(s2)`) leaves `le1 v`, and one of the zero register leaves
    `Z_to_le_bytes 1 _`: both are one byte, a C1 cell. *)
-Local Ltac OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib.Step.cell_of_bytes bs ::=
+Local Ltac OSSVerify.Common.Lib.Step.cell_of_bytes bs ::=
   lazymatch bs with
   | le8 ?v => constr:(C8 v)
   | le4 ?v => constr:(C4 v)

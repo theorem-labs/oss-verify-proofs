@@ -4,7 +4,7 @@
    ly, len = min (req_size n_old) n, the old header's UsedSize) and [K2_fs].
 
    Rule 24 (released-proof lookup): a Theorem Labs lane (internal path; ossv proof
-   index v5, 2026-10-28T21:58:24Z, ossv/recipes@566eb6ffa5df) answered CONFIRM for fuzz_state's ASan realloc chain:
+   index v5, 2026-10-28T21:58:24Z, a working branch) answered CONFIRM for fuzz_state's ASan realloc chain:
    no released ASan-image proof of any fuzz_state function.  The released DONOR of this segment is cgif_rgb's
    lib/YF78.v:179-280 (pa2 / blkP / blkQ / blkDISJ / hdr_facts / mid_regs / c1_at_mid) over YF67.v:156-261
    (c1_copy); fs's Reallocate is byte-identical to cgif_rgb's modulo pc-relative fields, so the machine walk is
@@ -50,7 +50,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* SINK GUARD (a Theorem Labs lane 02:29Z): a SUCCESS here (the build errors naming this line) means a WRONG sink instance resolved. *)
-Fail Definition probe_SK : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI16.sink_head := _.
+Fail Definition probe_SK : OSSVerify.Common.Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable.YI14.sink_syms := _.
 
 Module FSP := OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.A.FSupoison.
@@ -64,6 +64,8 @@ Variable Up : list (Z * Z).
 (* ---------------------------------------------------------------------------------------------------------------- *)
 (* Small helpers.                                                                                                    *)
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma map_eq_In_loc : forall {X Y : Type} (f g : X -> Y) (l : list X) x,
   map f l = map g l -> In x l -> f x = g x.
 Proof.
@@ -96,8 +98,8 @@ apply (AF0x.val_mem_ext (mrestrict H m) (mrestrict H' m') a w v); [|exact HV].
 intros k Hk. apply mbyte_eq_of_aview. apply HE. lia.
 Qed.
 
-(* AFex.v:18 / AFfl.v:19 pairwise_nth, inlined: lib/A/AFex.v does not compile in this tree
-   (batch_geom, AFex.v:244), so it must not be a dependency of this file. *)
+(* AFex.v:19 / AFfl.v:25 pairwise_nth, inlined: lib/A/AFex.v does not compile in this tree
+   (batch_geom, AFex.v:247), so it must not be a dependency of this file. *)
 Lemma pairwise_nth_loc {X} (R : X -> X -> Prop) : forall (l : list X) i j x y,
   pairwise R l -> nth_error l i = Some x -> nth_error l j = Some y -> (i < j)%nat -> R x y.
 Proof.

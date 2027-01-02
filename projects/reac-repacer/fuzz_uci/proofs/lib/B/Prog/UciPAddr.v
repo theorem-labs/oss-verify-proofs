@@ -1,11 +1,12 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The addresses fuzz_uci.asan-ubsan gives the listing's names, objects and auipc values.
    The PAImg instance of this image checks them against the image. The objects
    past the ones the slots build are the cells the walks read through a GOT
    word: __asan_shadow_memory_dynamic_address (the shadow base) and
    __asan_option_detect_stack_use_after_return. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.A.Prog Require Import PaTable.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms.
 From Stdlib Require Import ZArith List.
 Import ListNotations.
 Open Scope Z_scope.

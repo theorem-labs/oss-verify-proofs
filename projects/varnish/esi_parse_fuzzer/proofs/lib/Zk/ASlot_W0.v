@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -57,14 +59,14 @@ Record ta_rel (sc : Z) (st st1 : mstate) : Prop := mkTR {
 }.
 
 Lemma ctx_ta_same_refl c : ctx_ta_same c c.
-Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 Lemma geom_same_refl r : geom_same r r.
-Proof. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity. Qed.
+Proof. OSSVerify.Common.Lib.AndN.rsplit; reflexivity. Qed.
 
 Ltac ta_auto :=
   first [ reflexivity
         | apply ctx_ta_same_refl
-        | (cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity)
+        | (cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity)
         | (intros; apply geom_same_refl)
         | (intros ? ? ? Hb__; exact Hb__)
         | (intros ? Ha__ Hf__; split; [exact Ha__| exact Hf__])
@@ -81,10 +83,10 @@ Proof.
   destruct B as [R2 S2 N2 A2 L2 T2 E2 V2 C2 AC2 B2 G2 BI2 MR2 GR2 GM2].
   constructor; try congruence.
   - unfold ctx_ta_same in *. destruct C1 as (?&?&?&?&?&?&?&?&?&?&?&?&?&?&?). destruct C2 as (?&?&?&?&?&?&?&?&?&?&?&?&?&?&?).
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence.
+    OSSVerify.Common.Lib.AndN.rsplit; congruence.
   - intros c Hc. rewrite AC2 by exact Hc. apply AC1. exact Hc.
   - intros i Hi. pose proof (B1 i Hi). pose proof (B2 i ltac:(lia)). lia.
-  - intros q. destruct (G1 q) as (?&?&?&?&?). destruct (G2 q) as (?&?&?&?&?). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; congruence.
+  - intros q. destruct (G1 q) as (?&?&?&?&?). destruct (G2 q) as (?&?&?&?&?). OSSVerify.Common.Lib.AndN.rsplit; congruence.
   - intros q i Hi Hb. apply (BI1 q i Hi). apply (BI2 q i Hi). exact Hb.
   - intros q Ha Hf. destruct (MR1 q Ha Hf) as [Ha1 Hf1]. exact (MR2 q Ha1 Hf1).
   - intros b. rewrite GR2. apply GR1.
@@ -117,13 +119,13 @@ Qed.
 (* [comment removed for export] *)
 Lemma ta_rel_put_links sc st g p n :
   ta_rel sc st (put_meta g (m_set_prev p (m_set_next n (get_meta_rec st g))) st).
-Proof. apply ta_rel_put_meta; [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity| cbn; auto| cbn; auto]. Qed.
+Proof. apply ta_rel_put_meta; [OSSVerify.Common.Lib.AndN.rsplit; reflexivity| cbn; auto| cbn; auto]. Qed.
 Lemma ta_rel_put_next sc st g n :
   ta_rel sc st (put_meta g (m_set_next n (get_meta_rec st g)) st).
-Proof. apply ta_rel_put_meta; [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity| cbn; auto| cbn; auto]. Qed.
+Proof. apply ta_rel_put_meta; [OSSVerify.Common.Lib.AndN.rsplit; reflexivity| cbn; auto| cbn; auto]. Qed.
 Lemma ta_rel_put_prev sc st g p :
   ta_rel sc st (put_meta g (m_set_prev p (get_meta_rec st g)) st).
-Proof. apply ta_rel_put_meta; [OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity| cbn; auto| cbn; auto]. Qed.
+Proof. apply ta_rel_put_meta; [OSSVerify.Common.Lib.AndN.rsplit; reflexivity| cbn; auto| cbn; auto]. Qed.
 
 Lemma ta_rel_set_bounce sc st i v : 0 <= v <= bounces st i -> ta_rel sc st (set_bounce i v st).
 Proof.

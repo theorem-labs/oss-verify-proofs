@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: fuzz_preset, THE ROOM COUNT OF THE TRACE CARRIER P'' (a Theorem Labs lane's ruling 22:03Z, item 5;
-   design: a Theorem Labs lane's internal file WILD-COUNT.md). rule 24: no function proved. rule 24: proves no function (kind:
+   design: a Theorem Labs lane's internal working note, not in this delivery). rule 24: no function proved. rule 24: proves no function (kind:
    engine statements and laws over YG01.v's wild_part / admits and YCbqG.v's journal budget).
 
    WHAT BOUNDS THE WILD TRACES. The journal's last conjunct (YCbqG.v ajournal_xw) says that the wild traces stored at
@@ -253,7 +253,7 @@ intros t Ht. apply wild_part_In in Ht as [Ht Hm]. destruct (Hd t Ht) as [E|E]; [
 exfalso. apply mem_trace_In in E. congruence.
 Qed.
 (* THE IMAGE-FREE PART OF THE INSTANCE WITNESSES (lib/A/WildRoomInstA.v, lib/AU/WildRoomInstB.v): the room of one
-   LLVMFuzzerTestOneInput call (the internal file WILD-COUNT.md section 7, LIB_WILD_BUDGET), the start state's depot (YG00.v
+   LLVMFuzzerTestOneInput call (the internal working note, not in this delivery, section 7, LIB_WILD_BUDGET), the start state's depot (YG00.v
    init_state is the driver's allocator state at entry on both images), and the cursor set of a pj_parse call built
    from an image's first two wild prefixes (Tfib_wild: parse_items' free, then parse_string's) and the two words the
    unwinder reads. *)

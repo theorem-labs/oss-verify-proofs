@@ -21,7 +21,7 @@
    carried beside it. Call-site discharges: YC85.v amalloc04_sub (malloc), crt1's c1e_memset_call (memset),
    leafb's dec_leafb_upstream_decode (the three leaf calls). Templates: a Theorem Labs lane's Pa walks
    (a working branch CtrlIdentityPollBlock.v, GrantBuildSweepWalk.v) and cgif's ASan walk of
-   LLVMFuzzerTestOneInput (origin/ossv/recipes lib/A/ACf0.v, ACf2.v). *)
+   LLVMFuzzerTestOneInput (a working branch lib/A/ACf0.v, ACf2.v). *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

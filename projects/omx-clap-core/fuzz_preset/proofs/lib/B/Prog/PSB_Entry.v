@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PItems_entry.v, with its module paths and module names changed; 2668 of its 2786 lines of code are new or changed and 1447 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S7a_put.v, with its module paths and module names changed; 494 of its 580 lines of code are new or changed and 2700 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; the first region of a state is found by reflexivity alone, without
+   vm_compute; four commands that only wrote text are taken out. *)
 (* fuzz_preset lib/B, parse_string on image B (asan-ubsan): the ENTRY stretch of the walk, offsets 0..147 of
    parse_string (DERIVED), from the entry to the scan loop head PSB_SCAN (148) or the NULL return PSB_RET0 (1256).
    rule 24: no function proved
@@ -11,9 +15,9 @@
    as the premises of its theorem psb_entry_holdsP, over a GENERIC memory invariant P (a Theorem Labs lane 12:18Z / 12:22Z:
    an SRr post is OPAQUE once Qed, so an end-state invariant must be in the segment's statement). The old statement
    psb_entry_holds is its corollary at P := fun _ => True (psb_seg_*_of_True, srr_inv_laws_True); it did not move.
-   The kit's text is tparse_string_specX (lib/A/PRH_FnReader.v f1ae32e3b2cd at the kit's cut 7cdbb61b5fa0) at image B's instances
-   (prh_img_B, B_prog_listing, PL_prog_B, PI_prog_B), through this row's PS_Gen.v / PSB_Base.v (generic-P from base
-   3d53a181c75, a working branch).
+   The kit's text is tparse_string_specX (lib/A/PRH_FnReader.v f1ae32e3b2cd at the kit's cut) at image B's instances
+   (prh_img_B, B_prog_listing, PL_prog_B, PI_prog_B), through this row's PS_Gen.v / PSB_Base.v (generic-P from base,
+   a working branch).
    THE INVARIANT: P stays ABSTRACT here (the top instantiates it once as ps_mn D). The stretch makes no call, so it
    takes srr_inv_laws segs P only (no srr_inv_call): HPM : P (pi_mem D) is psb_seg_entryP's premise, then each of the
    two straight-line runs is YC1fPx.v's invariant twin (paj_run_x_m_inv / paj_run_to_x_m_inv at P with PLAW,
@@ -22,7 +26,7 @@
    conjunct.
    FILE SET: every non-lane file as the kit's cut carries it (YCbqG.v 219748197d6b, B Listing_prog.v c97cc46b3e13,
    PRW_StepKit.v 0df3991c13f4, YSRrMemnorm.v 5ffa8525936b, YAkMemnorm.v 96c72061b4d4); earlier engine and YCbqG.v from
-   a working branch 63997a07aa6, listing a working branch 7c8ffeba5035, PRW_StepKit walk-S7B b77dc99e0b5, YSRrMemnorm.v
+   a working branch, listing a working branch, PRW_StepKit walk-S7B, YSRrMemnorm.v
    a1c1ece77b14. Reading aid: WalkS4's image-A entry stretch (a working branch, lib/A/Prog/S4_PsEntry.v),
    same logic over image A's registers; nothing is Required from it.
    THE INSTRUCTIONS (the neutral listing of the rebuilt image B,
@@ -91,6 +95,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the entry symbolic state. Atom indices are the engine's numbering (DERIVED): 0..31 the registers, 32 = the
    shadow base SHADOW_OFF, 33 = p, 34 = text + len; A_OBJ 0 the GOT slot, A_OBJ 12 the shadow-base cell. ---- *)
 Definition PSE_Bx : sv := SOff 32 0.
@@ -125,7 +131,7 @@ Section pse. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : 
 Variable B : asyms.
 Variable ARx : alayout -> astate -> list Z -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable SK : YI16.sink_head.
-(* ---- the Section hypotheses of the brief (the internal file STRETCH-BRIEF.md), verbatim; the stretch makes no call ---- *)
+(* ---- the Section hypotheses of the brief (the internal working note, not in this delivery), verbatim; the stretch makes no call ---- *)
 Hypothesis LAWS : AR_laws_x segs B ARx cf_head.
 Hypothesis TL : PALib (L := B_prog_listing) (PI := PI_prog_B) B.
 Hypothesis PST_ok : forall a, Exists (in_zr a) prh_pst -> in_img segs a /\ ~ Exists (in_zr a) (as_owned_static B).
@@ -611,7 +617,7 @@ psrr_branch_tok RUN BR HS SHOK PSE_Bspan.
   paj_run_to_tok_x_inv RUNTO HS HJ SHOK HPM PSE_Bspan (PSB_OFF + PSB_RET0); [pse_wr Usp HSTK He0|].
   pse_kept D Usp HAR HSEGLOW KA1 HFr1 HFr HG KA KJ.
   prreg HS (2%bv : bv 5) R2. prreg HS (3%bv : bv 5) R3. prreg HS (4%bv : bv 5) R4.
-  pose proof (st_ok_region_nth segs (PSE_E D) _ _ 0%nat _ HS ltac:(vm_compute; reflexivity)) as HREG.
+  pose proof (st_ok_region_nth segs (PSE_E D) _ _ 0%nat _ HS ltac:(reflexivity)) as HREG.
   cbn [ms_mem restrict] in HREG.
   lazymatch goal with |- SRr _ _ (mkCfg ?mF _) _ => rename mF into msF end.
   pmkst HS.
@@ -649,7 +655,7 @@ psrr_branch_tok RUN BR HS SHOK PSE_Bspan.
   prreg HS (8%bv : bv 5) R8. prreg HS (9%bv : bv 5) R9. prreg HS (10%bv : bv 5) R10.
   prreg HS (11%bv : bv 5) R11. prreg HS (12%bv : bv 5) R12. prreg HS (20%bv : bv 5) R20.
   prreg HS (22%bv : bv 5) R22. prreg HS (23%bv : bv 5) R23. prreg HS (24%bv : bv 5) R24.
-  pose proof (st_ok_region_nth segs (PSE_E D) _ _ 0%nat _ HS ltac:(vm_compute; reflexivity)) as HREG.
+  pose proof (st_ok_region_nth segs (PSE_E D) _ _ 0%nat _ HS ltac:(reflexivity)) as HREG.
   cbn [ms_mem restrict] in HREG.
   lazymatch goal with |- SRr _ _ (mkCfg ?mF _) _ => rename mF into msF end.
   pmkst HS.
@@ -699,12 +705,8 @@ apply (psb_entry_holdsP CTX CW (fun _ => True) (srr_inv_laws_True (L := B_prog_l
 - exact (proj2 (psb_seg_ret0_of_True B ARx SK CTX CW) HRET0).
 Qed.
 (* the audit: inside the Section, the hypotheses the proofs use; after it, the closed statements and their axioms *)
-Print Assumptions psb_entry_holdsP.
-Print Assumptions psb_entry_holds.
 
 End pse.
 
 Check psb_entry_holdsP.
-Print Assumptions psb_entry_holdsP.
 Check psb_entry_holds.
-Print Assumptions psb_entry_holds.

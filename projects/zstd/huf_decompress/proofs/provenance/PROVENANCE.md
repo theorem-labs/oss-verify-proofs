@@ -47,6 +47,7 @@ Where the library comes from:
 
 - `lib/UbsanMain.v`: copied from `lib/UbsanMain.v` of the `zstd/zstd_frame_info` proof of this repository (`projects/zstd/zstd_frame_info/proofs/lib/UbsanMain.v`), with its module paths changed.
 - `lib/BothW/AF_huf_z4f_fi4.v` and `lib/BothW/AF_huf_z4f_fi5.v` are made from `lib/BothW/AF_huf_z4f_fi2.v`, and `lib/Ubsan/RF_huf_y4s1d.v` from `lib/Ubsan/RF_huf_y4s1b.v`. Both sources are files of this same fuzz target, `zstd/huf_decompress`, which their headers name by its old-layout path `proofs/zstd/huf_decompress/`, so no proof of another fuzz target is their source.
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of the fuzz target `zstd/simple_decompress` (`projects/zstd/simple_decompress/proofs/`). Files of `lib/` whose licence lines name a file of the fuzz target `libreac/fuzz_boxreg` (`projects/libreac/fuzz_boxreg/proofs/`) in some other way than that.
 
 ## Compiler and linker flags
 

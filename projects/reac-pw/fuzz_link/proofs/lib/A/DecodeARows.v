@@ -2,7 +2,7 @@
    lib/A/DecodeClose.v, the facts about the ASan runtime around calloc.  Each lemma below has the type of the
    DecodeClose.v hypothesis it names, at the composition's free symbol record B; a row that reads the image's
    start-up cells takes [PcapSyms B] (lib/A/AF0m.v) as the one named premise HA_TFIBSYMS.  The image-B twin is
-   lib/B/DecodeBRows.v (dec_b_*, a working branch 0c5218b14d0).
+   lib/B/DecodeBRows.v (dec_b_*, a working branch).
 
      dec_a_rt_unw    : H_CALLOC_RT_UNW    bridge from lib/A/AFl4.v tfib_unwind_ok
      dec_a_img_cover : H_CALLOC_IMG_COVER acall_pre -> AR -> ALedger -> lib/A/AF0x.v img_cover_of_ledger
@@ -34,7 +34,7 @@ Open Scope Z_scope.
 
 Local Abbreviation segs := tfibsegs.
 
-(* The two image-cover predicates agree (YImgTop.v:26-29 against AF0x.v:29-31, :43-45). *)
+(* The two image-cover predicates agree (YImgTop.v:27-30 against AF0x.v:29-31, :43-45). *)
 Lemma dec_img_cover_iff : forall ly, dec_img_cover ly <-> img_cover ly.
 Proof.
 intros ly. unfold dec_img_cover, img_cover. change TFIB_IMG_LO with YImgTop.IMG_LO. change TFIB_IMG_END with YImgTop.IMG_TOP. tauto.
@@ -56,7 +56,7 @@ Qed.
 Section rows.
 (* The composition's symbol record (DecodeClose.v:117 Variable B). *)
 Variable B : asyms.
-(* The relocated core's symbol facts for B (lib/A/AF0m.v:399 PcapSyms). *)
+(* The relocated core's symbol facts for B (lib/A/AF0m.v:10051 PcapSyms). *)
 Hypothesis HA_TFIBSYMS : PcapSyms B.
 
 (* ===================================================================================================== *)
@@ -77,7 +77,7 @@ Qed.
    - the thread cells are rows of Tfib_const_sym: c8 (ATp (-88)) (ATsd 0), c8 (ATsd 0) (AC 0), c8 (AC 152) (AT 0),
      z1 (AT 40) 0, c8 (AT 8) (ATop 0), c8 (AT 16) (ATop (- kStackSpan)), with as_tp B = TFIB_TP (ts_tp) and
      ly_tsd ly = as_tsd B = TFIB_TSD (am_tsd, ts_tsd);
-   - the unwinding flag is YG0n.v:114 thread_cells, one of acells (am_cells), and the byte is off the image
+   - the unwinding flag is YG0n.v:115 thread_cells, one of acells (am_cells), and the byte is off the image
      (the thread object lies in zone3, AF0x.v:74 zone3_intro), so a present byte. *)
 Lemma dec_a_cells : forall (fx : YK11.FPState) (rc : YM05.RunCeil),
   forall ly S W regs mem md ch, acall_pre segs B ly S W regs mem md ch -> dec_cells_A ly W mem.

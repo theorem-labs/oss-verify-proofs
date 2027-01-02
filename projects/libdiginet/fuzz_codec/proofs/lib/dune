@@ -4,4 +4,4 @@
 (rocq.theory
  (name OSSVerify.Proofs.libdiginet.fuzz_codec.lib)
  (package rocq-oss-verify-libdiginet-proofs)
- (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.libdiginet.fuzz_codec))
+ (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 OSSVerify.Common OSSVerify.libdiginet.fuzz_codec))

@@ -2,26 +2,35 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN17.v, with its module paths changed. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN17_cf.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/Reusable/YN17_cf.v for libdiginet/fuzz_transport; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_transport.lib. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the Checks.Placement imports and the ledger-preservation obligations); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 15 other modules in place of removed files with the same code; Reusable.YK02 and 33 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: both sides are unfolded before the last reflexivity. *)
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YP0m YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP0n.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06 YK1j YM00.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP0m YP09 YP02 YP0l YP0k.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YP06 YP03 YP04 YP0g_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YP01.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0r YO0d.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
-YN2b YN2e YN0g_cf YN0d_cf YN0c_cf YN25_cf YN0a_cf YN0p_cf
-YN2j_cf YN2h YN2n YN2m_cf YN2d_cf YN2i
-YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN1l_cf YN1m_cf
-YN2w YN1d_cf YN0z_cf YN13_cf YN14_cf YN15_cf YN16_cf.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14
+  YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0r YO0d.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN02_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN2b YN2e.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN0g_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YN25_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YN0a_cf YN0p_cf YN2j_cf YN2h YN2n YN2m_cf
+  YN2d_cf YN2i YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN1l_cf YN1m_cf YN2w YN1d_cf YN0z_cf YN13_cf YN14_cf YN15_cf
+  YN16_cf.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -64,7 +73,7 @@ rewrite Hhd.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
 rewrite mlookup_mupdate_same.
 cbn - [ones class_size Z.sub Z.add Z.div Z.mul Z.ltb Z.land Z.pow zset usage_of Z.to_nat repeat aidx_of UNIT].
-reflexivity.
+unfold inst_st, upd_meta, am_inst, am_inst0, aidx_of; cbv zeta. reflexivity.
 Qed.
 Lemma mupdate_mupdate : forall l p x y, mupdate (mupdate l p x) p y = mupdate l p y.
 Proof.
@@ -150,6 +159,7 @@ split.
 - split; rewrite ?VM, ?VN, ?VR, ?VL, ?VS, ?VB'.
 + exact (lg_reserved _ _ _ _ LG).
 + exact (lg_limit _ _ _ _ LG).
++ exact (lg_rclim _ _ _ _ LG).
 + intros k rg Hk Hl Hkind. rewrite RO in Hk. destruct (Nat.ltb_spec k N).
 * right. rewrite (Lset_lt L A _ k H). exact (lg_maps _ _ _ _ LG k rg Hk Hl Hkind).
 * destruct (Nat.eqb_spec k N); [|discriminate]. injection Hk as <-. subst k. left. unfold w64. rewrite Lset_new, w64_u64. reflexivity.
@@ -173,6 +183,13 @@ split; [exact Hceil|]. intros x Hx Himg. exact (FI x Himg Hx).
 pose proof (vm_backing_used_le_maps (mmap_model a (Z_to_bv 64 n) md) ltac:(rewrite mmap_model_lazy; exact ML) MM) as VB.
 rewrite VM in VB. cbn [State.live_bytes] in VB. rewrite NU in VB. pose proof (lx_lb _ _ _ LX). lia.
 +   exact (lg_ceil _ _ _ _ LG).
++ exact (lg_vdso _ _ _ _ LG).
++ intros k rg Hk Hl Hkind. rewrite RO in Hk. destruct (Nat.ltb_spec k N).
+* rewrite (Lset_lt L A _ k H). exact (lg_rfree _ _ _ _ LG k rg Hk Hl Hkind).
+* destruct (Nat.eqb_spec k N); [|discriminate]. injection Hk as <-. subst k.
+  unfold w64. rewrite Lset_new, Z_to_bv_bv_unsigned. cbn [rg_len]. exact (rfree_app_l _ _ _ _ RF).
++ exact (lg_vdso_lo _ _ _ _ LG).
++ exact (lg_brk0_hi _ _ _ _ LG).
 - split; rewrite ?VM.
 + intros k rg x Hk Hl Hx. rewrite RO in Hk. destruct (Nat.ltb_spec k N).
 * rewrite (Lset_lt L A _ k H) in Hx. destruct (lx_cov _ _ _ LX k rg x Hk Hl Hx) as (e & He & Hex). exists e. split; [right; exact He | exact Hex].

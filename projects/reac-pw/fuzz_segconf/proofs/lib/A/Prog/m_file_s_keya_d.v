@@ -6,7 +6,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/LLVMFuzzerTestOneInput_defs.v, with its module paths and module names changed; 101 of its 126 lines of code are new or changed and 493 lines of the source are left out. *)
 (* m_file on fuzz_segconf.asan (image A), segment S_MF_KEYA (KEY 0x8633c -> KDISP 0x86684 or TAIL): the points
    inside the segment and their statements, in the form of m_file_m.v's MF_<cut>_stmt (the m_file cut-statement lane). The
-   segment's code (guide/MF-CUTS-A.md section 4, S_MF_KEYA; listing dis/m_file.fuzz_segconf.asan.s):
+   segment's code (a working note, not in this delivery, section 4, S_MF_KEYA; listing dis/m_file.fuzz_segconf.asan.s):
      0x8633c  li a1,61; mv a0,s11; jal memchr (s, '=', e - s)       KEY: s11 = s = p + i, s7 = e = p + j, a2 = j - i
      0x86348  ld a1,136(s1); beqz a1 -> 0x863a4; beqz a0 -> 0x863a4  cur = NULL or no '=': m_refuse(c, line + 1) 0x863ac,
                                                                     `j 0x86bdc` (`ld a7,144(s1)`, TAIL)

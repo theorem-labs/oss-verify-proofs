@@ -9,12 +9,12 @@
      pal_pst_ro (S6PjFreeKeep.v)                                      s6w_pst_ro (S1ImgA.v pst_not_ro_A)
      pal_ret_free (pj_free's segment files)                           s6w_ret_free
      pal_lit (S6PjString.v)                                           S6PalLitRefute.v pal_lit_A
-     AIM (S6PjFreeTail.v, S6PjFreeTop.v, S6PjString.v; the A' memset row)  s6w_aim, by citation of c-libc-stdio's
+     AIM (S6PjFreeTail.v, S6PjFreeTop.v, S6PjString.v; the A' memset row)  s6w_aim, by citation of a Theorem Labs lane's
                                                                       PRowSet.v prow_asan_memset_xm_A_lit (lib/A/PRow*
-                                                                      set from origin/cold/c-libc-stdio-rows102
-                                                                      599a4cefc740), under that lemma's own premises
+                                                                      set),
+                                                                      under that lemma's own premises
    Not here, other hands' witnesses: TL : PALib B (lib/A/PALibA.v palib_A), LAWS (palib_laws_A, same file; 88c72c8175cf
-   on the kit's cut 7cdbb61b5fa0). Not image facts (no witness asked): the callee texts (ASCR, STRDUP, FREE), the allocator facts VISF and
+   on the kit's cut). Not image facts (no witness asked): the callee texts (ASCR, STRDUP, FREE), the allocator facts VISF and
    pal_lit_sh (STATE claims on every allocator state).
    Every goal is closed: vm_compute only after the instance projections are reduced (no Section variable, no abstract
    model term). rule 24: proves no function (kind: image-premise witnesses). *)
@@ -54,7 +54,7 @@ Local Open Scope Z_scope.
 
 Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* GUARD (h-rw-pre-5 18:3xZ, CrcBp's wrong-image trap: a short `Img0.rsegs` resolves to the PLAIN image's lib/Img0.v in a
+(* GUARD (a Theorem Labs lane 18:3xZ, CrcBp's wrong-image trap: a short `Img0.rsegs` resolves to the PLAIN image's lib/Img0.v in a
    closure that loads it): the segments this file computes over are written fully qualified, and they are the ones the
    walks use at the instance (PI_prog_A's pa_segs), by reflexivity *)
 Lemma s6w_segs_A : @pa_segs _ A_prog_listing PI_prog_A = OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Img0.rsegs.
@@ -112,7 +112,7 @@ assert (Hb : forallb (fun off => existsb (Z.eqb (A_prog_val A_TEXT + S6PjFree.AF
 intros off Hoff. rewrite forallb_forall in Hb. specialize (Hb off Hoff).
 apply existsb_exists in Hb as (x & Hx & E). apply Z.eqb_eq in E. rewrite E. exact Hx.
 Qed.
-(* AIM, the A' memset row: the walks' premise at the instance is c-libc-stdio's row for __asan_memset (the segments of
+(* AIM, the A' memset row: the walks' premise at the instance is a Theorem Labs lane's row for __asan_memset (the segments of
    PI_prog_A are AB1v.tfibsegs by delta: both are Asan.M.loaded_segments; the listing's pc of __asan_memset is the
    row's, checked by vm_compute on the closed term) *)
 Lemma s6w_aim : forall (B : asyms)

@@ -1,4 +1,4 @@
-(* The reply B twin of the cf layer's DGmpcf.v (field round 3 part 3; a working branch f02099425ace,
+(* The reply B twin of the cf layer's DGmpcf.v (field round 3 part 3; a working branch,
    proofs/cgif/cgif_file_fuzzer/lib/DGmpcf.v). rule 24: no function proved (kind: frame corollaries over the Deallocate
    walks' dmem_m frame).
 
@@ -21,7 +21,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YB1q YF0l YF0m YF0x YFl0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DGbase DGgi DGgm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0 DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0 B.DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YGcfNames YG01cf YG00cf YG0ncf YG0dcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT MemnormDmid.

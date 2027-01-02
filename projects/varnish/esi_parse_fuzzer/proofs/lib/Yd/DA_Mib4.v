@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the main-entry view reads the launch's argument layout and keeps 8 bytes of slack after each argument string. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -19,7 +22,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -143,7 +146,7 @@ Lemma img_atexit_fin : image_bytes rsegs ATEXIT 1 <> None. Proof. vm_compute. di
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section S.
-  Context {Clg : Ceiling} {AI : AsanAlloc LPA}.   (* [comment removed for export] *)
+  Context {Clg : Ceiling} {AI : AsanAlloc LPA} {LAY : ArgLayout}.   (* [comment removed for export] *)
   Variable usp : Z.
   Variables argv envp : list (list byte).
   Variable fs : Fs.
@@ -170,11 +173,11 @@ Section S.
     mv_argv1p : 2 <= argc -> bytes_at rsegs (aview A0 m) (usp + 16) (le8 (wz p1a));
     mv_argv0 : bytes_at rsegs (aview A0 m) p0a (nth 0 argv [] ++ [Z_to_bv 8 0]);
     mv_argv1 : 2 <= argc -> bytes_at rsegs (aview A0 m) p1a (nth 1 argv [] ++ [Z_to_bv 8 0]);
-    mv_str0  : usp + 24 <= p0a /\ p0a + e_L0 argv + 1 + 16 <= usp + span;
-    mv_str1  : 2 <= argc -> p1a + e_L1 argv + 1 + 16 <= usp + span;
+    mv_str0  : usp + 24 <= p0a /\ p0a + e_L0 argv + 1 + 8 <= usp + span;
+    mv_str1  : 2 <= argc -> p1a + e_L1 argv + 1 + 8 <= usp + span;
     (* [comment removed for export] *)
-    mv_slack0 : exists sl, length sl = 16%nat /\ bytes_at rsegs (aview A0 m) (p0a + e_L0 argv + 1) sl;
-    mv_slack1 : 2 <= argc -> exists sl, length sl = 16%nat /\ bytes_at rsegs (aview A0 m) (p1a + e_L1 argv + 1) sl;
+    mv_slack0 : exists sl, length sl = 8%nat /\ bytes_at rsegs (aview A0 m) (p0a + e_L0 argv + 1) sl;
+    mv_slack1 : 2 <= argc -> exists sl, length sl = 8%nat /\ bytes_at rsegs (aview A0 m) (p1a + e_L1 argv + 1) sl;
     (* [comment removed for export] *)
     mv_A0    : entry_A0 usp span A0
   }.
@@ -226,10 +229,10 @@ Section S.
   Ltac mcell i :=
     lazymatch goal with
     | |- ro_cells _ _ ?a ?cs =>
-        eapply (ro_cells_of_bytes v0 a cs); [eapply (main_cell i); [reflexivity| addr_lia| addr_lia] | cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity
+        eapply (ro_cells_of_bytes v0 a cs); [eapply (main_cell i); [reflexivity| addr_lia| addr_lia] | cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity
                                             | apply bytes_eq_of_unsigned; vm_compute; reflexivity]
     | |- rw_cells _ _ ?a ?cs =>
-        eapply (rw_cells_of_bytes v0 wimg_view a cs); [eapply (main_cell i); [reflexivity| addr_lia| addr_lia] | cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity
+        eapply (rw_cells_of_bytes v0 wimg_view a cs); [eapply (main_cell i); [reflexivity| addr_lia| addr_lia] | cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity
                                             | apply bytes_eq_of_unsigned; vm_compute; reflexivity | addr_lia | addr_lia]
     end.
 
@@ -279,22 +282,22 @@ Section S.
     - (* [comment removed for export] *)
       unfold file_at. pose proof MAIN_CELLS_stderr as E.
       eapply (rw_cells_of_bytes v0 wimg_view STDERR_F (file_cells stderr0) (cells_bytes (file_cells stderr0))).
-      + apply (main_cell 0); [| addr_lia| unfold STDERR_F; rewrite cells_bytes_length by (cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity); addr_lia].
+      + apply (main_cell 0); [| addr_lia| unfold STDERR_F; rewrite cells_bytes_length by (cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity); addr_lia].
         rewrite <- E. reflexivity.
-      + cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+      + cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
       + reflexivity.
       + addr_lia.
-      + rewrite cells_bytes_length by (cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity). unfold STDERR_F; addr_lia.
+      + rewrite cells_bytes_length by (cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity). unfold STDERR_F; addr_lia.
     - (* [comment removed for export] *)
       cbn [stdout_at]. split.
       + unfold file_at. pose proof MAIN_CELLS_stdout as E.
         eapply (rw_cells_of_bytes v0 wimg_view STDOUT_F (file_cells stdout0) (cells_bytes (file_cells stdout0))).
-        * apply (main_cell 2); [| addr_lia| unfold STDOUT_F; rewrite cells_bytes_length by (cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity); addr_lia].
+        * apply (main_cell 2); [| addr_lia| unfold STDOUT_F; rewrite cells_bytes_length by (cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity); addr_lia].
           rewrite <- E. reflexivity.
-        * cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+        * cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
         * reflexivity.
         * addr_lia.
-        * rewrite cells_bytes_length by (cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity). unfold STDOUT_F; addr_lia.
+        * rewrite cells_bytes_length by (cbn; OSSVerify.Common.Lib.AndN.rsplit; reflexivity). unfold STDOUT_F; addr_lia.
       + apply (junk_rw_cells v0 wimg_view STDOUT_BUF 1024 img_stdout_buf); addr_lia.
     - (* [comment removed for export] *)
       split; [left; reflexivity|]. split; [mcell 16%nat|]. split; [mcell 20%nat|]. split; [mcell 9%nat|]. split; [mcell 18%nat| mcell 19%nat].
@@ -324,7 +327,7 @@ Section S.
       + unfold wview. rewrite V. destruct (FULL (wz a)); [discriminate|]. rewrite NS. exact P.
       + unfold mrd. rewrite V. destruct (FULL (wz a)) as [b|]; [exists b; reflexivity| exfalso; apply P; reflexivity].
     - (* [comment removed for export] *) intros a Ha. rewrite (view_stksh a Ha). apply (er_stkshadow _ _ _ _ _ _ _ ER). exact Ha.
-    - unfold sp_window_lo, e_span. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+    - unfold sp_window_lo, e_span. OSSVerify.Common.Lib.AndN.rsplit; lia.
     - exact main_cells_view.
     - apply ro_C8_of_bytes. apply (consts_lookup v0 _ _ (as_consts LPA A0 FULL md AINV)). vm_compute. reflexivity.
     - (* [comment removed for export] *) exact (rw_errno_any v0).

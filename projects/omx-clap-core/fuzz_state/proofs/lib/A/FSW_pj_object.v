@@ -3,12 +3,17 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 1540 of its 1601 lines of code are new or changed and 390 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_pj_string.v, with its module paths, module names and addresses changed; 438 of its 566 lines of code are new or changed and 1473 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* pj_object 0x83c9c (preset_file.c pf.c:433-437) on fs.asan (sha256 64b53ff86172...), 27 words: the ASan walk of the
-   READER lane's pj_object_spec (lib/A/FSH_Fn_reader.v:629, Section c, statement unchanged).
+   READER lane's pj_object_spec (lib/A/FSH_Fn_reader.v:684, Section c, statement unchanged).
    rule 24: no released ASan-image proof of pj_object exists (second-agent check a Theorem Labs lane,
    (internal path) `pj_object: CONFIRM`, over the ossv proof
-   index v5 built 2026-10-28T21:58:24Z, ossv/recipes@566eb6ffa5df); the released plain proof is lib/Prog/pj_object.v
-   (c8557374ad2e), whose control flow this walk follows.
+   index v5 built 2026-10-28T21:58:24Z, a working branch); the released plain proof is lib/Prog/pj_object.v,
+   whose control flow this walk follows.
 
    The code: `addi sp,sp,-32; sd ra,24(sp); sd s0,16(sp); sd s1,8(sp); auipc a1; ld a1,-1468(a1); ld s1,0(a1)` (s1 :=
    the shadow base through the .got slot 0x9f6f0), `mv s0,a0; li a2,56; li a1,0; jal __asan_memset` (0x83cc4), then
@@ -30,7 +35,7 @@
 
    THE WRITE RULE. pj_object's callers (check_round_trip 0x82120 / 0x82128) pass v in check_round_trip's class-3 fake
    frame (pobj's fs_afobj arm); parse_items / pj_set pass a kid inside a heap block (pobj's block arm). Both arms go
-   through the core's own awr_byte (YCbq.v:465-467, RELOC a Theorem Labs lane) at FP = [(v, v + 56)] and fr0 = frames S: the block
+   through the core's own awr_byte (YCbq.v:471-473, RELOC a Theorem Labs lane) at FP = [(v, v + 56)] and fr0 = frames S: the block
    arm through awr_byte0's FP-and-block case, the fake-frame arm through awr_byte's third case (a frame of fr0). No
    write-rule hypothesis and no widened copy of a kit lemma: the memset call is FSW_K.fsw_intrin_atU and the two runs
    are FSW_K's fsw_aj_run_toU / fsw_run_tok_AJU, over a working branch (kit notes
@@ -41,7 +46,7 @@
                                                                      tl_got_shadow / tl_shadow_cell)
    - fs_memset_realizesU : aintrin_realizesU tfibsegs B OSet PC_memset   (POISON-U, lib/A/FSupoisonU.v:244)
    Ported from: a Theorem Labs lane's proofs/omx-clap-core/fuzz_manifest/lib/A/FMW_check_reject_clean.v (a working branch) and
-   the fs walks FSH_check_reject_clean.v (bab265ebece), FSW_caw_tail.v (a working branch: token run).
+   the fs walks FSH_check_reject_clean.v, FSW_caw_tail.v (a working branch: token run).
    The frame's shadow hull is the donor's A/ACem.v:201-224 shadow_hull_vis_of_frame, imported (A/ACem.v builds here
    since the RELOC core merge). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
@@ -193,7 +198,7 @@ Variable B : asyms.
 (* S0 lib/A/FSH_Base.v FsShadowSyms; owner RELOC: TfibLib tl_got_shadow / tl_shadow_cell (donor A/ACeg.v:28-29) *)
 Hypothesis HSS : FsShadowSyms B.
 (* owner POISON-U (a Theorem Labs lane, lib/A/FSupoisonU.v:244, the ARU form of the donor's __asan_memset contract; named in
-   FSH_Fn_reader.v:54-56) *)
+   FSH_Fn_reader.v:58-60) *)
 Hypothesis fs_memset_realizesU : aintrin_realizesU tfibsegs B OSet PC_memset.
 (* ---- where a pobj lies ---- *)
 (* a pobj's bytes: present and not owned at any AR memory of its layout and state, outside the image, application

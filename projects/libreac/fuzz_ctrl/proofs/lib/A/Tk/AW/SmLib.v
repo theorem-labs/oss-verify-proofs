@@ -6,8 +6,8 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.MState.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_stack_malloc_c.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Import Tac Image ZBridge Arr SysStep.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AK Require Import StepFast StoreFast LiaFix.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.UL.Tac B.Tk.UL.Image B.Tk.UL.ZBridge B.Tk.UL.Arr B.Tk.UL.SysStep.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Tk.AK.StepFast B.Tk.AK.StoreFast B.Tk.AK.LiaFix.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLeaf.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require A.ShadowRwOn.
 Local Unset Lia Cache. Local Unset Nia Cache. Local Unset Nra Cache.

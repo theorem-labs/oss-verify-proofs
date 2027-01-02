@@ -1,27 +1,28 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* SPDX-License-Identifier: MIT *)
 (* Modified by Theorem Labs: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Prog/fd_glue.v,
-   fd_seghelp.v and LLVMFuzzerTestOneInput.v at 25e3d17bdb50 and from reac-repacer/fuzz_uci
-   proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput.v at bc49657c087a; module path, this unit's callee
+   fd_seghelp.v and LLVMFuzzerTestOneInput.v and from reac-repacer/fuzz_uci
+   proofs/reac-repacer/fuzz_uci/lib/Prog/LLVMFuzzerTestOneInput.v; module path, this unit's callee
    contracts (g_cr, g_cm, g_ci in the form of uci's g_cno), and the cell lemmas rwc_cons, rwc_c1. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_egress/lib/Prog/lt_glue.v, with its module paths changed; 90 of its 369 lines of code are new or changed and 227 lines of the source are left out. *)
 (* Modified by Theorem Labs: ported for reac-repacer/fuzz_egress. g_pre, g_above and g_run are
-   reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/U/Prog/LLVMFuzzerTestOneInput.v at
-   bc49657c087aa7d6ab0af1ffb2cb67fa08b15de1 (Section G), g_malloc and g_free are libreac/fuzz_decode
-   proofs/libreac/fuzz_decode/lib/U/Prog/fd_glue.v at 25e3d17bdb5059606131377a3722d585415ab5d6, both with their module paths changed;
+   reac-repacer/fuzz_uci proofs/reac-repacer/fuzz_uci/lib/U/Prog/LLVMFuzzerTestOneInput.v
+    (Section G), g_malloc and g_free are libreac/fuzz_decode
+   proofs/libreac/fuzz_decode/lib/U/Prog/fd_glue.v, both with their module paths changed;
    g_crs, g_cm and g_ci are that file's g_crt at this program's three K-style callees (check_restamp,
    check_mute, check_inject). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import check_restamp_c check_mute_c

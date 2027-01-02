@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the call to impl_realizes discharges its new channel-reader premise, m_channel_reader, from the frame invariant). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -9,9 +11,9 @@ From OSSVerify.Proofs.openssl.bndiv.lib.AS Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.openssl.bndiv.lib.Lib Require Import Tac ITree Nodes Decode SysStep ImageA RzCPS NodesA.
 From OSSVerify.Proofs.openssl.bndiv.lib.Spec Require Import Prelim Monad Stdio Canon PrintfModel PrintfFormats ProgDetDriver.
 From OSSVerify.Proofs.openssl.bndiv.lib.P Require Import Printf_pieces Printf_bridge.
-From OSSVerify.Proofs.openssl.bndiv.lib.A Require Import Layout Shadow R_small R_m2s I_consts I_qck RT_iface D_iface D_defs D_kit D_clx
-  X_bridge X_bridge2 I_iodefs I_lift F_achk F_printf_iface Printf_stdio_iface F_stdio_write F_fwritex_stderr F_stdio_flush F_fprintf
-  I_pck I_pcbits I_pchead I_pcfmt I_vprintfw I_fprintfw I_fpbridge I_vprintf F_fwrite FX_lib F_pop_arg F_pkit X_open I_read.
+From OSSVerify.Proofs.openssl.bndiv.lib Require Import A.Layout A.Shadow A.R_small A.R_m2s A.I_consts A.I_qck A.RT_iface A.D_iface A.D_defs A.D_kit A.D_clx
+  A.X_bridge B.X_bridge2 A.I_iodefs A.I_lift A.F_achk A.F_printf_iface A.Printf_stdio_iface A.F_stdio_write A.F_fwritex_stderr A.F_stdio_flush A.F_fprintf
+  A.I_pck A.I_pcbits A.I_pchead A.I_pcfmt A.I_vprintfw A.I_fprintfw A.I_fpbridge A.I_vprintf A.F_fwrite A.FX_lib A.F_pop_arg A.F_pkit A.X_open A.I_read.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -527,8 +529,9 @@ Proof using AF RIP AF_SHW AF_PF.
              Qfin (fun _ => t_emit [] T)
              (entry_st ra (Z_to_bv 64 usp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 STDERR_FILE) (Z_to_bv 64 (fp_fmt c))
                 (Z_to_bv 64 (fp_arg c)) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc e_fprintf m) c'
-             (ASTA_PM_mat_stable RT AF Σ F0 fs0)); [| exact TOK| exact Hc| exact IMPL|].
+             (ASTA_PM_mat_stable RT AF Σ F0 fs0)); [| | exact TOK| exact Hc| exact IMPL|].
     - intros mo fd (HAR & HF & _) Hin. cbn in Hin. destruct Hin as [<-|[]]. rewrite HF. exact HFD.
+    - intros mo (_ & _ & _ & HRD). exact HRD.
     - intros x ms' c2 HQ Hc2.
       assert (R : realizes asegs c2 T).
       { apply Hk. eapply ASTA_conseq; [exact Hc2|]. intros ms <-.

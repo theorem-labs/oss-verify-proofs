@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/B/Prog/LLVMFuzzerTestOneInput_segX_exit_td.v, with its module paths, module names and numbers changed; 1190 of its 1221 lines of code are new or changed and 321 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* nl_talk on image A (fuzz_link.asan 0x88974; listing (internal path)
    (internal record, sha256 628c2741aace)): the EXIT phase of the walk (lib/A/Prog/nl_talk_defs.v fixes its two boundaries).
 
@@ -462,6 +464,8 @@ Proof.
 Qed.
 
 (* a byte of one of the two buffers (pointer not NULL): a write-set byte, apart from errno, g_nl and the frame *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma ne_buf_byte : forall cx, nt_base SK B cx ->
   forall p n a, (p = n_kind cx /\ n = n_kindn cx \/ p = n_alias cx /\ n = n_aliasn cx) ->
   p <> 0 -> p <= a < p + n ->

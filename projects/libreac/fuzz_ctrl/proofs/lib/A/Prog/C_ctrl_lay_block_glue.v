@@ -19,15 +19,15 @@
    memory is carried back to the real memory by MemNormF.evtF_normalize_ro; the four region files
    ctrl_lay_block_F_R{1..4}.v add the boundary steps and the exact write sets the journal steps need.
    The lift pattern (SRr_fevt_hid on the normalized memory, the journal step after it, the allocator event through
-   cgif's astack_malloc_realizes) is a Theorem Labs lane's, reac_box_model_block_glue.v (a working branch
-   3ba915a90d1) SRr_evtF_norm :144-166 and bmb_to_ret :600-723; the same shape here keeps the two glues one audit.
+   cgif's astack_malloc_realizes) is a Theorem Labs lane's, reac_box_model_block_glue.v (a working branch)
+   SRr_evtF_norm :144-166 and bmb_to_ret :600-723; the same shape here keeps the two glues one audit.
 
    CLOSURE (glue closure rule, a Theorem Labs lane 23:38Z, accepted by a Theorem Labs lane): the `_F` files and their closure are Required
    QUALIFIED, never Imported or Exported; no lib/AZ/AsanW (not in this delivery), no W6, no SegCF / *_cfw / Cf* file; the statement of
    pb_ctrl_lay_block names only C_ctrl_lay_block's contract.  The lib.Lib family is Required from its own directory
    and named lib.Lib.X (a Theorem Labs lane 05:20Z).
 
-   OVERLAP WITH fuzz_grant's proved walk (a working branch 5aae1e8a0ce,
+   OVERLAP WITH fuzz_grant's proved walk (a working branch,
    proofs/libreac/fuzz_grant/lib/A/Prog/CtrlLayBlock.v): cited at each shared stretch below (prologue, the
    fake-stack frame at 0x85668, the memset, the epilogue and the class-1 release); nothing of fuzz_grant is
    Required. *)
@@ -61,19 +61,19 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgBridge ProgWorld ProgW
 (* route (C): the cut facts ctl_rt_C (a Theorem Labs lane's form, A.ACtlRtC) from AR by a Theorem Labs lane's A.ProgWorldCtlRtC.ctl_rt_C_of_AR
    (no VIS0, no OWNED_RO), and the region form A.ShadowRwOn.shadow_rw_on with its normalize transport.  Loaded BEFORE
    ctrl_lay_block: ShadowRwOnT loads MemMono, whose `Ltac footprint_after_store ::=` (MemMono.v:207) is not Local and
-   would replace ctrl_lay_block.v:215's if it loaded after it (a Theorem Labs lane's files keep the same order). *)
+   would replace ctrl_lay_block.v:216's if it loaded after it (a Theorem Labs lane's files keep the same order). *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ShadowRwOn ShadowRwOnT ACtlRtC ProgWorldCtlRtC.
-(* ProgWorld statements proved by a Theorem Labs lane (a working branch 87fcd8d0b28): fp_tls_apart_stmt,
+(* ProgWorld statements proved by a Theorem Labs lane (a working branch): fp_tls_apart_stmt,
    ctl_block_apart_fs_stmt *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require ProgWorldTlsApart ProgWorldBlkApart.
 (* the _F closure, QUALIFIED only *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require PropExec ExecF MState Mem Frame Step Cells Regs6ss
   RngBytes.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 AsanRT.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require asan_stack_malloc_c ctrl_lay_block_c ctrl_lay_block
   ctrl_lay_block_F_R1.
-(* route (C) twins of the region runs (a working branch 5a39ad33995) and a Theorem Labs lane's
+(* route (C) twins of the region runs (a working branch) and a Theorem Labs lane's
    route (C) footprint contracts they take *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ctrl_lay_block_F_R2_on ctrl_lay_block_F_R3_on
   ctrl_lay_block_F_R4_on asan_memset_cF_on asan_memcpy_cF_on asan_stack_malloc_c_on sh_word_on rng_asan.
@@ -95,7 +95,7 @@ Local Notation rmkst := lib.Reusable.YK11.mkst.
    1. The lift of one stretch (lib.Lib level): a footprint run on the normalized memory is a silent prefix of a world
    walk from the real memory, for a footprint that avoids the world's hidden bytes; the continuation gets the run,
    the post carried back through ms_rel, and the hidden bytes kept.  a Theorem Labs lane's SRr_evtF_norm
-   (reac_box_model_block_glue.v:144-166), same proof.
+   (reac_box_model_block_glue.v:145-167), same proof.
    ================================================================================================================ *)
 Section Lift.
 Context {fx : lib.Reusable.YK11.FPState}.
@@ -133,7 +133,7 @@ Qed.
 End Lift.
 
 (* Byte-level glue between the core's view and ctrl's raw-memory facts: a Theorem Labs lane's lemmas
-   (reac_box_model_block_glue.v:486-535), same proofs; the lib.Lib layer is Imported inside this module only. *)
+   (reac_box_model_block_glue.v:487-536), same proofs; the lib.Lib layer is Imported inside this module only. *)
 Module LayLib.
 Import lib.Lib.PropExec lib.Lib.MState lib.Lib.Mem lib.Lib.Frame lib.Lib.Cells lib.Lib.Step.
 
@@ -193,7 +193,7 @@ End LayLib.
 (* ================================================================================================================
    The Section facts of a stretch at the normalized memory of a cut, from the cut's world (AR).  rt_facts_C, win_facts,
    asan_tls_cells_normalize and fp_normalize are a Theorem Labs lane's (reac_box_model_block_glue.v at
-   a working branch cc9af1fcb2e, :733-795), same proofs; lay_fp0_facts is a Theorem Labs lane's fp0_facts (:801-883)
+   a working branch, :733-795), same proofs; lay_fp0_facts is a Theorem Labs lane's fp0_facts (:801-883)
    for ctrl_lay_block's class set [0; 1] and its write / data ranges; lay_tls0_facts takes ProgWorld's
    fp_tls_apart_stmt (owner a Theorem Labs lane; proved: A.ProgWorldTlsApart.fp_tls_apart).
    ================================================================================================================ *)
@@ -416,7 +416,7 @@ Hypothesis HWX : wx_segs_nowrap SEGS.
 Hypothesis stack_malloc_classes : A.ProgWorld.stack_malloc_classes B.
 
 (* ---- the class-1 release law over the generic SK is a theorem: A.ProgWorldAstack.ctl_release_of_free_law
-   (lib/A/ProgWorldAstack.v:333, Section Fs with {SK} at :158; a working branch 170335f992e). ---- *)
+   (lib/A/ProgWorldAstack.v:333, Section Fs with {SK} at :158; a working branch). ---- *)
 
 (* ---- the callee (a Theorem Labs lane), exactly its type ---- *)
 Hypothesis TMB : treac_box_model_block_spec (SK := SK) B GLOBS (BASE + AF_reac_box_model_block) RLO RHI.
@@ -429,16 +429,16 @@ Hypothesis MEMCF : asan_memcpy_cF_on.asan_memcpy_contract_F_on.
 (* the registered globals' shadow encoding (CtrlRo.v:116), as a Theorem Labs lane's TMB contract takes it *)
 Hypothesis HGM : globs_marked SEGS B GLOBS.
 (* ProgWorld's thread-cell apartness and heap-block apartness are theorems (A.ProgWorldTlsApart.fp_tls_apart,
-   A.ProgWorldBlkApart.ctl_block_apart_fs; a working branch 87fcd8d0b28). *)
+   A.ProgWorldBlkApart.ctl_block_apart_fs; a working branch). *)
 (* CTRL_FRAMES (object 21, 11 rows of 24 bytes) and BOX_CATALOGUE (object 17, 11 rows of 296 bytes): registered
    globals, in the image, read-only (in_roP: PT_GNU_RELRO), not owned, not errno; the rows' bytes are the image's. *)
 Hypothesis HFR_glob : In (VAL (A_OBJ A_FRAMES), 11 * ROW_BYTES) GLOBS.
 Hypothesis HCAT_glob : In (VAL (A_OBJ A_CAT), 11 * CAT_BYTES) GLOBS.
-Hypothesis HFR_rng : A.Prog.ImgBounds.IMG_LO <= VAL (A_OBJ A_FRAMES) /\
-  VAL (A_OBJ A_FRAMES) + 11 * ROW_BYTES <= A.Prog.ImgBounds.IMG_HI /\ VAL (A_OBJ A_FRAMES) mod 8 = 0.
-(* the catalogue's rows lie 64 bytes inside the image on both sides (TMB's row premise, C_reac_box_model_block.v:152) *)
-Hypothesis HCAT_rng : A.Prog.ImgBounds.IMG_LO + 64 <= VAL (A_OBJ A_CAT) /\
-  VAL (A_OBJ A_CAT) + 11 * CAT_BYTES + 64 <= A.Prog.ImgBounds.IMG_HI /\ VAL (A_OBJ A_CAT) mod 8 = 0.
+Hypothesis HFR_rng : B.Prog.ImgBounds.IMG_LO <= VAL (A_OBJ A_FRAMES) /\
+  VAL (A_OBJ A_FRAMES) + 11 * ROW_BYTES <= B.Prog.ImgBounds.IMG_HI /\ VAL (A_OBJ A_FRAMES) mod 8 = 0.
+(* the catalogue's rows lie 64 bytes inside the image on both sides (TMB's row premise, C_reac_box_model_block.v:153) *)
+Hypothesis HCAT_rng : B.Prog.ImgBounds.IMG_LO + 64 <= VAL (A_OBJ A_CAT) /\
+  VAL (A_OBJ A_CAT) + 11 * CAT_BYTES + 64 <= B.Prog.ImgBounds.IMG_HI /\ VAL (A_OBJ A_CAT) mod 8 = 0.
 Hypothesis HFR_ro : forall x, VAL (A_OBJ A_FRAMES) <= x < VAL (A_OBJ A_FRAMES) + 11 * ROW_BYTES ->
   in_roP SEGS RLO RHI x /\ ~ Exists (in_zr x) (as_owned_static B) /\ ~ (as_errno B <= x < as_errno B + 4).
 Hypothesis HCAT_ro : forall x, VAL (A_OBJ A_CAT) <= x < VAL (A_OBJ A_CAT) + 11 * CAT_BYTES ->
@@ -461,7 +461,7 @@ Proof. rewrite <- (palf_sm1 B TLF). vm_compute. reflexivity. Qed.
 (* ================================================================================================================
    Image and view helpers: the read-only window carried across the run, the registered globals' bytes and shadow.
    ================================================================================================================ *)
-Lemma lay_img_below : forall a, in_img SEGS a -> a < A.Prog.ImgBounds.IMG_HI.
+Lemma lay_img_below : forall a, in_img SEGS a -> a < B.Prog.ImgBounds.IMG_HI.
 Proof.
   intros a (sg & Hin & Hb). pose proof A.MemNormTr.rsegs_below_img as H.
   unfold A.MemNormTr.seg_ends_below in H. rewrite forallb_forall in H. specialize (H sg Hin).
@@ -484,7 +484,7 @@ Qed.
 (* A view kept across a write set that lies above the image. *)
 Lemma lay_view_img_munch : forall (W : world SEGS) m m' (WR : list lib.Lib.Frame.ivl),
   lib.Lib.Frame.munch WR m m' ->
-  (forall a, a < A.Prog.ImgBounds.IMG_HI -> lib.Lib.Frame.outside WR a) ->
+  (forall a, a < B.Prog.ImgBounds.IMG_HI -> lib.Lib.Frame.outside WR a) ->
   forall a, in_img SEGS a -> aview SEGS (w_H W) m' a = aview SEGS (w_H W) m a.
 Proof.
   intros W m m' WR HM HO a Ha. pose proof (lay_img_below a Ha) as Hb. pose proof (A.ProgWorld.pws_segs_low a Ha) as Hl.
@@ -544,7 +544,7 @@ Lemma lay_row_bytes : forall (W : world SEGS) m r fr,
   lib.Lib.Mem.bytes_at A.Img0.rsegs m (VAL (A_OBJ A_FRAMES) + ROW_BYTES * r) fr.
 Proof.
   intros W m r fr HRO Hr Hl Hb. destruct HFR_rng as (R1 & R2 & R3). unfold ROW_BYTES in *.
-  unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI in R1, R2.
+  unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI in R1, R2.
   apply (A.ProgWorld_Fs.pw_bytes_of_view W m); [lia | rewrite Hl; lia |].
   intros i Hi. rewrite Hl in Hi. destruct (Hb i Hi) as (b & E & Hs). exists b. split; [exact E|].
   assert (Hi' : 0 <= Z.of_nat i < 24) by (split; [apply Nat2Z.is_nonneg | apply Nat2Z.inj_lt in Hi; exact Hi]).
@@ -603,7 +603,7 @@ Qed.
    call, AR at the new state, the realizes post's frame condition (YG0d.v:298-299) and the window presence
    (YG0d.v:300).
    fuzz_grant overlap: the fake-stack frame at 0x85668 is the twin of grant's CtrlLayBlock.v class-1 frame
-   (a working branch 5aae1e8a0ce).
+   (a working branch).
    ================================================================================================================ *)
 Lemma lay_stack_malloc_atS : forall cid, astack_malloc_realizes SEGS B cid -> 0 <= cid <= 10 ->
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k (o : Z) raw,
@@ -689,12 +689,12 @@ Qed.
    0x8566c.  lay_F_R1_run (ctrl_lay_block_F_R1.v: stretch k = 1 + the jal) on the normalized entry memory, the
    journal step with its write set [(S - K, S)] (all window bytes), then the allocator (section 3) and
    A.ProgWorldAstack.ctl_fs_of_astack for the class-1 frame's bytes.  a Theorem Labs lane's bmb_to_ret
-   (reac_box_model_block_glue.v:983-1121) takes the first three of these steps for class 0 (the run on the normalized entry memory, the journal step with write set [(S - 4272, S)], the allocator); in place of ctl_fs_of_astack it hands the allocator's zero_shadow and flag facts to its continuation, and bmb_frame_facts (:1394) derives the class-0 frame facts.
-   fuzz_grant overlap: grant's proved prologue (CtrlLayBlock.v at a working branch 5aae1e8a0ce) is the twin of
+   (reac_box_model_block_glue.v:984-1122) takes the first three of these steps for class 0 (the run on the normalized entry memory, the journal step with write set [(S - 4272, S)], the allocator); in place of ctl_fs_of_astack it hands the allocator's zero_shadow and flag facts to its continuation, and bmb_frame_facts (:1394) derives the class-0 frame facts.
+   fuzz_grant overlap: grant's proved prologue (CtrlLayBlock.v at a working branch) is the twin of
    stretch k = 1 (same listing offsets).
    ================================================================================================================ *)
 (* What a call keeps (acall_kept), after a stretch that wrote only a window of the machine stack: a Theorem Labs lane's
-   acall_kept_after_munch (reac_box_model_block_glue.v:551-585), same proof. *)
+   acall_kept_after_munch (reac_box_model_block_glue.v:552-586), same proof. *)
 Lemma lay_acall_kept_after_munch : forall lyc Sc (W : world SEGS) (memc mem1 mem2 : word -> option byte)
     md (lo hi lo1 hi1 lo2 hi2 : Z) (E : Z -> Prop),
   AR SEGS B lyc Sc W memc md ->
@@ -803,12 +803,12 @@ Proof.
   assert (ST0 : lib.Lib.Frame.stk A.Img0.rsegs (A.MemNorm.normalize A.Img0.rsegs memc)
                   (spZ regs - ctrl_lay_block_c.CTRL_LAY_BLOCK_K) (spZ regs)).
   { rewrite lay_K_val. apply A.MemNormTr.stk_normalize_ro; [exact Hro | | exact STKc].
-    unfold A.Prog.ImgBounds.IMG_HI. lia. }
+    unfold B.Prog.ImgBounds.IMG_HI. lia. }
   assert (HHM : A.AsanRT.HIGHMEM_BEG <= spZ regs - ctrl_lay_block_c.CTRL_LAY_BLOCK_K)
     by (unfold A.AsanRT.HIGHMEM_BEG; rewrite lay_K_val; lia).
   assert (HAE : spZ regs <= A.AsanRT.APPMEM_END) by (unfold A.AsanRT.APPMEM_END; lia).
   pose proof (A.ProgBridge.img_vis_W W) as VIMG.
-  assert (RIMG : forall lo len, A.Prog.ImgBounds.IMG_LO <= lo -> 0 <= len -> lo + len <= A.Prog.ImgBounds.IMG_HI ->
+  assert (RIMG : forall lo len, B.Prog.ImgBounds.IMG_LO <= lo -> 0 <= len -> lo + len <= B.Prog.ImgBounds.IMG_HI ->
                    lib.Lib.ExecF.rng (A.ProgBridge.RNG_W (w_H W)) lo len).
   { intros lo len H1 H2 H3. apply A.ProgBridge.rng_of_visible.
     apply (A.ProgBridge.range_visible_sub _ _ _ _ _ VIMG); lia. }
@@ -835,10 +835,10 @@ Proof.
              (A.MemNorm.normalize A.Img0.rsegs memc) p f md 0
              ST0 (A.MemNorm.mem_inv_normalize A.Img0.rsegs memc) AC0 HHM HAE).
     - exact RWIN.
-    - apply RIMG; unfold A.AsanRT.GOT_CELL_K, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia.
-    - apply RIMG; unfold A.AsanRT.CELL_K, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia.
-    - apply RIMG; unfold A.AsanRT.GOT_UAR, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia.
-    - apply RIMG; unfold A.AsanRT.UAR, A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; lia. }
+    - apply RIMG; unfold A.AsanRT.GOT_CELL_K, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia.
+    - apply RIMG; unfold A.AsanRT.CELL_K, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia.
+    - apply RIMG; unfold A.AsanRT.GOT_UAR, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia.
+    - apply RIMG; unfold A.AsanRT.UAR, B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; lia. }
   intros ms1 model1 Hrun1 (s1' & HP1 & HREL1 & HROS1) Hhid1 Hsame1.
   destruct HP1 as (t0' & t1' & t2' & a1' & a2' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & mg & Es1 & MU & WM & RM
     & MI & FR).
@@ -932,7 +932,7 @@ Qed.
    the journal step with k2's exact write set (window, the class-1 frame's first 24 bytes and 12 of its
    shadow bytes, the 32-byte block: all awr), then the continuation at the callee entry.
    fuzz_grant overlap: the memset at 0x856f4 in k2 is the twin of grant's proved memset in CtrlLayBlock.v
-   (a working branch 5aae1e8a0ce).
+   (a working branch).
    ================================================================================================================ *)
 
 (* Route (C): the shadow region the region runs R2 / R3 take (a Theorem Labs lane's lay_F_R2_shadow_R = lay_F_R3_shadow_R: the
@@ -1099,7 +1099,7 @@ Proof.
     split; [right; exact Hin | split; [exact Hc | exact Hh]]. }
   destruct (lay_blk_range lyc S2 W mem2 md2 p HAR2 HHU2) as (HGT & HFtop & HB1 & HB2 & HBF).
   destruct HFR_rng as (FR1 & FR2 & FR3). destruct HCAT_rng as (CA1 & CA2 & CA3).
-  unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, ROW_BYTES, CAT_BYTES in *.
+  unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, ROW_BYTES, CAT_BYTES in *.
   unfold asan_stack_malloc_c.ASAN_GT in HGT. unfold kFakeFramesOff, kFakeStackSize in HB1, HB2, HFtop.
   (* route (C): the region R2 takes is in the cut's shadow (FA disjunct), so its shadow facts come from ctl_rt_C *)
   assert (HFal : ly_F lyc mod 4096 = 0)
@@ -1137,7 +1137,7 @@ Proof.
     destruct (Hrn (RcSynth.rname mb) ltac:(lia)) as (Y1 & _).
     destruct (Hrn (RcSynth.rname mb + Z.of_nat (length nb) - 1) ltac:(lia)) as (Y2 & _).
     pose proof (lay_img_below _ (Hinro _ Y2)) as Yb. pose proof (A.ProgWorld.pws_segs_low _ (Hinro _ Y1)) as Ya.
-    unfold A.Prog.ImgBounds.IMG_HI in Yb.
+    unfold B.Prog.ImgBounds.IMG_HI in Yb.
     split; [exact Hok|]. split.
     - apply (lay_view_kept_bytes W W memc mem2 _ nb); [lia | lia | exact Hg |].
       intros j Hj.
@@ -1308,7 +1308,7 @@ Proof.
       split; [refine (A.MemNormTr.rw_cells_normalize mem2 _ _ Hro2 _ HSV);
               intros i Hi; apply A.MemNormTr.ro_addr_above_img;
               cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize Nat.add ctrl_lay_block.SAVES] in Hi;
-              unfold A.Prog.ImgBounds.IMG_HI; lia|].
+              unfold B.Prog.ImgBounds.IMG_HI; lia|].
       split; [intros _; apply (A.MemNorm.bytes_at_normalize A.Img0.rsegs mem2 _ _ Hro2);
               replace (frb + 120) with (frb + 128 - 8) by lia;
               exact HFL8|].
@@ -1347,7 +1347,7 @@ Proof.
         as [V0 | V3]; [left; exact V0 | right; exact (A.ProgBridge.rng_of_visible _ _ _ V3)].
     - apply A.ProgBridge.rng_of_visible.
       apply (A.ProgBridge.range_visible_sub _ _ _ _ _ (A.ProgBridge.img_vis_W W));
-        unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI; subst f; lia.
+        unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI; subst f; lia.
     - apply A.ProgBridge.rng_of_visible.
       apply (lay_glob_shvis lyc S2 W mem2 md2 (VAL (A_OBJ A_FRAMES)) (11 * 24) f 3 HAR2 HFR_glob);
         [subst f; lia | subst f; lia | exact F8 | lia | subst f; lia | unfold A.AsanRT.LOWMEM_END; subst f; lia].
@@ -1520,7 +1520,7 @@ Proof.
   pose proof (@lib.Reusable.YM05.alloc_ceiling_value rc) as [[Hc0 Hc1] _].
   pose proof HACK as (_ & _ & HK3 & _).
   destruct HCAT_rng as (CA1 & CA2 & CA3).
-  unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, ROW_BYTES, CAT_BYTES in *.
+  unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, ROW_BYTES, CAT_BYTES in *.
   unfold asan_stack_malloc_c.ASAN_GT, asan_stack_malloc_c.FS_SIZE in *.
   pose proof (A.ProgWorld_Fs.pw_F_above B lyc S2 W (ms_mem ms3) md3 HAR3) as HGT. unfold asan_stack_malloc_c.ASAN_GT in HGT.
   pose proof HAR3 as (M3 & _). pose proof (am_layout _ _ _ _ M3) as LO.
@@ -1547,7 +1547,7 @@ Proof.
   assert (HV3 : forall a, in_img SEGS a -> ~ Exists (in_zr a) (as_owned_static B) -> ~ (as_errno B <= a < as_errno B + 4) ->
                   aview SEGS (w_H W) mem3 a = aview SEGS (w_H W) memc a).
   { intros a Ha Ho He. rewrite (lay_view_img_munch W mem2 mem3 _ HMU3); [exact (HK3 a Ha Ho He) | | exact Ha].
-    intros x Hx. cbn [lib.Lib.Frame.outside]. unfold A.AsanRT.ASAN_K. unfold A.Prog.ImgBounds.IMG_HI in Hx.
+    intros x Hx. cbn [lib.Lib.Frame.outside]. unfold A.AsanRT.ASAN_K. unfold B.Prog.ImgBounds.IMG_HI in Hx.
     repeat split; try exact I; clear - Hx HFGT HPB Hc0 Hceil Hslo Hlo Hhi; Z.div_mod_to_equations; lia. }
   assert (HRO3 : YE01.arodata_okS SEGS B RLO RHI (aview SEGS (w_H W) mem3)) by exact (lay_arodata_kept _ _ HROc HV3).
   (* the call state as cfg_at *)
@@ -1601,7 +1601,7 @@ Proof.
       pose proof Hok as ((L1 & L2) & _).
       assert (Hlen : 1 <= Z.of_nat (length nb)) by (apply (Nat2Z.inj_le 1) in L1; exact L1).
       destruct (Hrn (RcSynth.rname mb + Z.of_nat (length nb) - 1) ltac:(lia)) as (Y2 & _).
-      pose proof (lay_img_below _ (Hinro _ Y2)) as Yb. unfold A.Prog.ImgBounds.IMG_HI in Yb.
+      pose proof (lay_img_below _ (Hinro _ Y2)) as Yb. unfold B.Prog.ImgBounds.IMG_HI in Yb.
       split; [exact Hok|]. split.
       { apply (lay_garr8_kept (w_H W) (w_H W) memc mem3 _ (bmb_z nb) Hg). intros j Hj.
         unfold bmb_z in Hj. rewrite length_map in Hj.
@@ -1612,7 +1612,7 @@ Proof.
     - intros _. split.
       { left. exists 1, pos. split; [exact Hin1|]. split; [lia|]. intros x Hx. unfold in_zr, frame_rng.
         cbn [fst snd]. rewrite Efa, E128. lia. }
-      split; [intros x Hx Hi; pose proof (lay_img_below x Hi) as Hb; unfold A.Prog.ImgBounds.IMG_HI in Hb; lia|].
+      split; [intros x Hx Hi; pose proof (lay_img_below x Hi) as Hb; unfold B.Prog.ImgBounds.IMG_HI in Hb; lia|].
       split.
       { intros a Ha. split.
         - right. right. right. exists 1, pos. split; [left; reflexivity|]. left. unfold in_zr. cbn [fst snd].
@@ -1664,7 +1664,7 @@ Qed.
    memory after the callee, its shadow region lay_F_R3_shadow_R from ctl_rt_C at the callee's return (lay_on_R_cut),
    then the journal step over the release (A.ProgWorldAstack.ctl_release_of_free_law at class 1).
    fuzz_grant overlap: the epilogue's class-1 release (0x858ec / 0x858f0) is the twin of grant's proved release
-   in CtrlLayBlock.v (a working branch 5aae1e8a0ce).
+   in CtrlLayBlock.v (a working branch).
    ================================================================================================================ *)
 Lemma lay_raw_of_aview2 : forall (W W' : world SEGS) (mem mem' : word -> option byte) (a : Z),
   0 <= a < 2 ^ 64 -> w_H W (Z_to_bv 64 a) = false -> w_H W' (Z_to_bv 64 a) = false -> ~ in_img SEGS a ->
@@ -1821,7 +1821,7 @@ Proof.
                   aview SEGS (w_H W4) mem4 a = aview SEGS (w_H W) memc a).
   { intros a Ha Ho He. transitivity (aview SEGS (w_H W) mem3 a); [exact (HQ3 a Ha Ho He)|].
     rewrite (lay_view_img_munch W mem2 mem3 _ HMU3); [exact (HK3 a Ha Ho He) | | exact Ha].
-    intros x Hx. cbn [lib.Lib.Frame.outside]. unfold A.AsanRT.ASAN_K. unfold A.Prog.ImgBounds.IMG_HI in Hx.
+    intros x Hx. cbn [lib.Lib.Frame.outside]. unfold A.AsanRT.ASAN_K. unfold B.Prog.ImgBounds.IMG_HI in Hx.
     repeat split; try exact I; clear - Hx HFGT HPB Hc0 Hceil Hslo Hlo Hhi; Z.div_mod_to_equations; lia. }
   assert (HRO4 : YE01.arodata_okS SEGS B RLO RHI (aview SEGS (w_H W4) mem4)) by exact (lay_arodata_kept _ _ HROc HV4).
   destruct (LayBase.rt_facts_C B LAWS CTS RLO RHI ly4 S4 W4 mem4 md4 HAR4
@@ -1837,7 +1837,7 @@ Proof.
   destruct (lay_blk_range ly4 S4 W4 mem4 md4 p HAR4 HHU4) as (HGT & HFtop & HB1 & HB2 & HBF).
   rewrite EF4 in HGT, HFtop, HB1, HB2.
   destruct HFR_rng as (FR1 & FR2 & FR3). destruct HCAT_rng as (CA1 & CA2 & CA3).
-  unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, ROW_BYTES, CAT_BYTES in *.
+  unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, ROW_BYTES, CAT_BYTES in *.
   unfold asan_stack_malloc_c.ASAN_GT in HGT. unfold kFakeFramesOff, kFakeStackSize in HB1, HB2, HFtop.
   (* route (C): the region R3 takes is in the cut's shadow at the box call's return (FA disjunct, state S4) *)
   assert (HFal4 : ly_F ly4 mod 4096 = 0)
@@ -1873,7 +1873,7 @@ Proof.
     destruct (Hrn (RcSynth.rname mb) ltac:(lia)) as (Y1 & _).
     destruct (Hrn (RcSynth.rname mb + Z.of_nat (length nb) - 1) ltac:(lia)) as (Y2 & _).
     pose proof (lay_img_below _ (Hinro _ Y2)) as Yb. pose proof (A.ProgWorld.pws_segs_low _ (Hinro _ Y1)) as Ya.
-    unfold A.Prog.ImgBounds.IMG_HI in Yb.
+    unfold B.Prog.ImgBounds.IMG_HI in Yb.
     split; [exact Hok|]. split.
     - apply (lay_view_kept_bytes W W4 memc mem4 _ nb); [lia | lia | exact Hg |].
       intros j Hj.
@@ -1895,9 +1895,9 @@ Proof.
             aview SEGS (w_H W4) mem4 a = aview SEGS (w_H W) mem3 a -> mem4 (Z_to_bv 64 a) = mem3 (Z_to_bv 64 a)).
   { intros a Ha (Hh & _) Hni E. apply (lay_raw_of_aview2 W W4 mem3 mem4 a Ha Hh); [| exact Hni | exact E].
     destruct (w_H W4 (Z_to_bv 64 a)) eqn:E4; [|reflexivity]. rewrite (Hwle _ E4) in Hh. discriminate Hh. }
-  assert (NIMG : forall a, A.Prog.ImgBounds.IMG_HI <= a -> ~ in_img SEGS a).
+  assert (NIMG : forall a, B.Prog.ImgBounds.IMG_HI <= a -> ~ in_img SEGS a).
   { intros a Ha Hi. pose proof (lay_img_below a Hi). lia. }
-  unfold A.Prog.ImgBounds.IMG_HI in NIMG.
+  unfold B.Prog.ImgBounds.IMG_HI in NIMG.
   destruct (al_frames _ _ LAWS lyc S2 W mem3 md3 1 pos HAR3 Hin1) as (_ & _ & HFRb3 & HFRs3).
   rewrite Efa, E128 in HFRb3, HFRs3. change (128 / 8) with 16 in HFRs3.
   destruct HHU as (cid & pos' & HinB & HcB & HhB1 & HhB2).
@@ -2127,14 +2127,14 @@ Proof.
       split; [refine (A.MemNormTr.rw_cells_normalize mem4 _ _ Hro4 _ RW1'); intros i Hi;
               apply A.MemNormTr.ro_addr_above_img;
               cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize Nat.add ctrl_lay_block.SAVES] in Hi;
-              unfold A.Prog.ImgBounds.IMG_HI; lia|].
+              unfold B.Prog.ImgBounds.IMG_HI; lia|].
       split; [destruct (lib.Lib.Frame.stk_split A.Img0.rsegs nm _ (spZ regs + -128) _ ST0'
                 ltac:(rewrite lay_K_val; lia)) as [ST1 _]; exact ST1|].
       split; [apply lib.Lib.Frame.munch_refl|]. split; [apply lib.Lib.Frame.wmono_refl|].
       split; [apply A.MemNorm.mem_inv_normalize|].
       split; [refine (A.MemNormTr.rw_cells_normalize mem4 _ _ Hro4 _ RW2'); intros i Hi;
               apply A.MemNormTr.ro_addr_above_img; cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize] in Hi;
-              unfold A.Prog.ImgBounds.IMG_HI; lia|].
+              unfold B.Prog.ImgBounds.IMG_HI; lia|].
       exact FB.
     - exact (A.MemNormTr.addressable_normalize mem4 _ _ Hro4 AD4).
     - exact Hrr.
@@ -2246,14 +2246,14 @@ Proof.
     - right. rewrite Efl4. lia. }
   (* R4's base facts at ms_mem ms5 *)
   assert (HBlh : p + 50 <= 0x7fff8000 \/ 0x10007fff8000 <= p + 18) by lia.
-  assert (HOUT : forall x, 0 <= x < 2 ^ 64 -> (x < A.Prog.ImgBounds.IMG_HI \/ spZ regs - 128 <= x < spZ regs) ->
+  assert (HOUT : forall x, 0 <= x < 2 ^ 64 -> (x < B.Prog.ImgBounds.IMG_HI \/ spZ regs - 128 <= x < spZ regs) ->
             lib.Lib.Frame.outside WR5 x).
   { intros x Hx0 Hx. subst WR5. cbn [lib.Lib.Frame.outside]. unfold A.AsanRT.shadow_addr, A.AsanRT.ASAN_K.
-    unfold A.Prog.ImgBounds.IMG_HI in Hx.
+    unfold B.Prog.ImgBounds.IMG_HI in Hx.
     repeat split; try exact I;
       clear - Hx HPB HFGT HFlo HFfl HFcls HFhi HFtop HGT HB1 HB2 HFlh HBlh Hc0 Hceil' HA1 Hlo Hspr Hfrb47;
       Z.div_mod_to_equations; lia. }
-  assert (HMUx : forall x, 0 <= x < 2 ^ 64 -> (x < A.Prog.ImgBounds.IMG_HI \/ spZ regs - 128 <= x < spZ regs) ->
+  assert (HMUx : forall x, 0 <= x < 2 ^ 64 -> (x < B.Prog.ImgBounds.IMG_HI \/ spZ regs - 128 <= x < spZ regs) ->
             ms_mem ms5 (Z_to_bv 64 x) = mem4 (Z_to_bv 64 x)).
   { intros x Hx0 Hx. apply HMU5. rewrite Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 64) with (2 ^ 64).
     rewrite Z.mod_small by lia. exact (HOUT x Hx0 Hx). }
@@ -2287,7 +2287,7 @@ Qed.
 (* ================================================================================================================
    8. Region R4 (0x858f4 -> ret) and the glue theorem.
    fuzz_grant overlap: the epilogue (stretch k = 8) is the twin of grant's proved epilogue in CtrlLayBlock.v
-   (a working branch 5aae1e8a0ce).
+   (a working branch).
    ================================================================================================================ *)
 Lemma lay_mod2_land : forall x, (x mod 2 ^ 64) mod 2 = x mod 2.
 Proof.
@@ -2415,7 +2415,7 @@ Proof.
     unfold frame_addr in Hh |- *. rewrite EF4. split; [exact Hin | split; [exact Hc | exact Hh]]. }
   destruct (lay_blk_range ly4 Sf W4 mem5 md5 p HAR5 HHU5) as (_ & _ & _ & _ & HBF5).
   destruct HFR_rng as (FR1 & FR2 & FR3).
-  unfold A.Prog.ImgBounds.IMG_LO, A.Prog.ImgBounds.IMG_HI, ROW_BYTES in FR1, FR2.
+  unfold B.Prog.ImgBounds.IMG_LO, B.Prog.ImgBounds.IMG_HI, ROW_BYTES in FR1, FR2.
   assert (Hf0 : 0 <= f) by (subst f; unfold ROW_BYTES; lia).
   assert (Hf1 : f + 24 <= asan_stack_malloc_c.ASAN_GT) by (subst f; unfold asan_stack_malloc_c.ASAN_GT, ROW_BYTES; lia).
   pose proof (LayBase.lay_fp0_facts B LAWS CTS ly4 Sf W4 mem5 md5 (spZ regs) p f HAR5 Hro5 ltac:(lia) HAE5 Hf0 Hf1 HBF5)
@@ -2449,14 +2449,14 @@ Proof.
     - refine (A.MemNormTr.rw_cells_normalize mem5 _ _ Hro5 _ SV5). intros ii Hii.
       apply A.MemNormTr.ro_addr_above_img.
       cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize Nat.add ctrl_lay_block.SAVES] in Hii.
-      unfold A.Prog.ImgBounds.IMG_HI. lia.
+      unfold B.Prog.ImgBounds.IMG_HI. lia.
     - apply lib.Lib.Frame.munch_refl.
     - apply lib.Lib.Frame.wmono_refl.
     - apply A.MemNorm.mem_inv_normalize.
     - rewrite lay_K_val. exact ST5.
     - refine (A.MemNormTr.rw_cells_normalize mem5 _ _ Hro5 _ HBK5). intros ii Hii.
       apply A.MemNormTr.ro_addr_above_img. cbn [lib.Lib.Cells.cells_size lib.Lib.Cells.csize] in Hii.
-      unfold A.Prog.ImgBounds.IMG_HI. unfold asan_stack_malloc_c.ASAN_GT in HPB. lia.
+      unfold B.Prog.ImgBounds.IMG_HI. unfold asan_stack_malloc_c.ASAN_GT in HPB. lia.
     - exact AC5.
     - rewrite lay_K_val. replace 4512 with (spZ regs - (spZ regs - 4512)) at 2 by lia. exact AW5.
     - rewrite Etp, lay_K_val. exact FP5.

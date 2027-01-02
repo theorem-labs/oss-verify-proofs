@@ -1,13 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: skip_ws of fuzz_preset's asan-ubsan image (B' = the #102 pin d663f82d7f48, unstripped twin c90d4fa54d43; skip_ws at 0x86948) KEEPS memnorm, proved from its run. One added property of lib/B/Prog/skip_ws_x.v's skip_ws_x_holds; no new walk.
-   #102 BASE: branch cold/h-verbs-1-skipws-102 from origin/cold/h-verbs-1-leaves102 6240a87c3eb7 (int102 911184e64317 + the #102 leaf listings lib/B/Listing_leaves.v a5b1100728d4 / PAImg_leaves.v 6b3656ad1a67), then MERGED with int102 2dfa8b73a537, whose K0 kit is the kit of record f97c8b2f046b's (lib/A/PRH_FnReader.v c30f1da6a2d1, PRH_Base.v fdb45545469b; tskip_ws_specX's text is the same as at decff67d721f) and whose engine files are s1b 8a01e111a410's (YAjMemnorm 4372e77e66c5, YAkMemnorm 96c72061b4d4, YAkMemnormJ f6dbdc03064b, YC80x 14f84f225e8f, YSRrMemnormJ caf72f711a64, YCbqG c3b5d0111037). RELOCATED from the old-pin file (origin/cold/h-verbs-1-skip-union ad1c5072e3e7, blob bac31d88bfc3) by alreloc c4338d099cfb8025 (comment addresses only; the walk names the listing). Changes beyond relocation: (1) the q-off-image premise states image B's bounds, off_img_at IMG_LO_B IMG_TOP_B (as skip_ws_x.v); (2) skip_ws_holds is K1's text: tskip_ws_specX binds most own and prh_ledger carries them (prh_glob's cells g_most / g_own_ran_out), kept here like the five alloc.c cells, each bounded by the image top IMG_TOP_B, no numeral. fpre's later conjuncts (the relro view, the caller-frame bound, the ra ceiling, f97c's frm_zero (fp_csr fx)) are entry facts this leaf does not use: skip_ws calls nothing, so no fpre is rebuilt here.
+   #102 BASE: a working branch (int102 + the #102 leaf listings lib/B/Listing_leaves.v a5b1100728d4 / PAImg_leaves.v 6b3656ad1a67), then MERGED with int102, whose K0 kit is the kit of record's (lib/A/PRH_FnReader.v c30f1da6a2d1, PRH_Base.v fdb45545469b; tskip_ws_specX's text is the same as) and whose engine files are s1b's (YAjMemnorm 4372e77e66c5, YAkMemnorm 96c72061b4d4, YAkMemnormJ f6dbdc03064b, YC80x 14f84f225e8f, YSRrMemnormJ caf72f711a64, YCbqG c3b5d0111037). RELOCATED from the old-pin file (blob bac31d88bfc3) by alreloc c4338d099cfb8025 (comment addresses only; the walk names the listing). Changes beyond relocation: (1) the q-off-image premise states image B's bounds, off_img_at IMG_LO_B IMG_TOP_B (as skip_ws_x.v); (2) skip_ws_holds is K1's text: tskip_ws_specX binds most own and prh_ledger carries them (prh_glob's cells g_most / g_own_ran_out), kept here like the five alloc.c cells, each bounded by the image top IMG_TOP_B, no numeral. fpre's later conjuncts (the relro view, the caller-frame bound, the ra ceiling, f97c's frm_zero (fp_csr fx)) are entry facts this leaf does not use: skip_ws calls nothing, so no fpre is rebuilt here.
    rule 24: proves function skip_ws (reuse search: `proof-index skip_ws hex4 put_utf8 literal`, 2026-10-28T21:1xZ, exit 0; CONFIRM R24ReaderLeaf 2026-10-28T21:15Z). Named hits are fuzz_preset / fuzz_state released PLAIN + UBSAN proofs, none on an asan build; this file relocates my own old-pin walk (the #102 code of skip_ws is the old code at new addresses).
-   memnorm: the m-form keep (lib/A/PRH_Base.v fQmn mem Q := Q .. /\ (YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem'), fpostWm := fpostW .. (fQmn mem Q)). YAjMemnorm.memnorm segs m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m (lib/Reusable/YAjMemnorm.v:41), the same body as YAkMemnorm.memnorm (YAkMemnorm.v:41; YAkMemnormJ.memnorm_kit_j).
-   WHAT: skip_ws_x_holds_mn (tskip_ws_leafXmn): tskip_ws_leafX with the premise YAjMemnorm.memnorm segs memc right after the journal premise and the conjunct YAjMemnorm.memnorm segs mem' right after the post's journal conjunct (the post has one arm). skip_ws_holds: the tskip_ws_specX (lib/A/PRH_FnReader.v at f97c8b2f046b, blob c30f1da6a2d1: fpostWm post, S' = S, no memnorm premise) at (PI := prh_img_B) (PA := PI_prog_B), from skip_ws_x_holds_mnI; the keep by YAkMemnormJ.memnorm_kit_j, S' = S by reflexivity.
+   memnorm: the m-form keep (lib/A/PRH_Base.v fQmn mem Q := Q .. /\ (YAkMemnorm.memnorm segs mem -> YAkMemnorm.memnorm segs mem'), fpostWm := fpostW .. (fQmn mem Q)). YAjMemnorm.memnorm segs m := Lib.Mem.mem_inv segs m /\ MemNorm.task_mem segs m (lib/Reusable/YAjMemnorm.v:42), the same body as YAkMemnorm.memnorm (YAkMemnorm.v:41; YAkMemnormJ.memnorm_kit_j).
+   WHAT: skip_ws_x_holds_mn (tskip_ws_leafXmn): tskip_ws_leafX with the premise YAjMemnorm.memnorm segs memc right after the journal premise and the conjunct YAjMemnorm.memnorm segs mem' right after the post's journal conjunct (the post has one arm). skip_ws_holds: the tskip_ws_specX (lib/A/PRH_FnReader.v, blob c30f1da6a2d1: fpostWm post, S' = S, no memnorm premise) at (PI := prh_img_B) (PA := PI_prog_B), from skip_ws_x_holds_mnI; the keep by YAkMemnormJ.memnorm_kit_j, S' = S by reflexivity.
    skip_ws_x_holds_mnI (tskip_ws_leafXmnI): tskip_ws_leafX with NO entry premise and ONE conjunct appended LAST to the post, the keep (YAkMemnorm.memnorm segs memc -> YAkMemnorm.memnorm segs mem'). Proof: skwP_main at the invariant (fun m => YAkMemnorm.memnorm rsegs memc -> YAkMemnorm.memnorm rsegs m), true of memc, whose srr_inv_laws come from YAkMemnorm's memnorm_mrestrict / memnorm_msteps / memnorm_munrestrict (srr_inv_laws_memnormK) through srr_inv_laws_imp.
    HOW: skw_loop / skw_main of skip_ws_x.v, re-run with an invariant Pinv of the full overlay, over the hypothesis msteps_keeps segs Pinv (the statement of YC80x.SRr_msteps_inv). Each runner segment is SRr_chain_tok_AJxP (YCbqG.SRr_chain_tok_AJx with SRr_msteps replaced by msteps_keeps: Pinv of the start memory gives Pinv of the merged end memory); a branch (YA0o.SRr_sym_branch) does not change the state; the return (YA0o.SRr_ret_at) leaves the memory as it is. The instance is msteps_keeps := YC80x.SRr_msteps_inv rsegs img_wx (YAjMemnorm.memnorm rsegs) (YSRrMemnormJ.srr_inv_laws_memnorm rsegs), whose msteps law is YAkMemnorm.memnorm_msteps. The proof uses no fact about where skip_ws stores: memnorm_msteps holds of every LPS run, because LPS makes a store only under store_ok.
    ORDER: the walk proofs come before `Require YAjMemnorm YAkMemnorm YAkMemnormJ YC80x YSRrMemnormJ` (YAjMemnorm loads lib/Lib/LiaTwx2.v, which redefines lia), so they run under the lia skip_ws_x.v was proved with; the bridge part comes after the lib/A Requires, which load LiaTwx2.v as skip_ws_bridge.v does. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; 1 line number in comments corrected.
+   *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -235,6 +240,8 @@ Hypothesis LAWS : AR_laws_x rsegs B ARx HL.
 Hypothesis TL : PALibCore (PI := PAImg_leaves.PI_skip_ws) B.
 Variable Pinv : (word -> option byte) -> Prop.
 Hypothesis MSI : msteps_keeps rsegs Pinv.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Let RUN := SRr_run_tok_AJxP SK rsegs B PST ARx LAWS PAImg_leaves.img_segs_low SKW_TBL PAImg_leaves.skip_ws_tbl_ok Pinv MSI.
 Let RUNTO := SRr_run_to_tok_AJxP SK rsegs B PST ARx LAWS PAImg_leaves.img_segs_low SKW_TBL PAImg_leaves.skip_ws_tbl_ok Pinv MSI.
 Lemma skwP_loop : forall (n : nat) W (regs : bvmap 5 word) memc mdc STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc k q text len P (txt : list Z),
@@ -275,7 +282,7 @@ destruct (skipn (Z.to_nat (P - text)) txt) as [|c rest] eqn:SKP.
 { exfalso. pose proof (length_skipn (Z.to_nat (P - text)) txt) as L. rewrite SKP in L. cbn in L. lia. }
 pose proof (length_skipn (Z.to_nat (P - text)) txt) as LS. rewrite SKP in LS. cbn [length] in LS.
 assert (Vc : val_mem rsegs (mrestrict (w_H W) memc) (P + 0) 1 c /\ 0 <= c < 256).
-{ destruct (GT (Z.to_nat (P - text)) ltac:(lia)) as [V R].
+{ destruct (GT (Z.to_nat (P - text)) ltac:((clear - HP Hlen; lia))) as [V R].
 rewrite (skw_nth_skipn txt _ c rest SKP) in V, R. replace (P + 0) with (text + Z.of_nat (Z.to_nat (P - text))) by lia. auto. }
 destruct Vc as [Vc Hc8].
 assert (Hend : text + len <= 2 ^ 47 - 1) by (unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam; lia).
@@ -426,7 +433,7 @@ rewrite Z.add_0_r in VQ.
 pmkst HS.
 eapply SRr_mono.
 { eapply (IH W _ _ _ STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc k q text len (P + 1) txt);
-[ lia | lia | exact HJ | exact HPM
+[ (clear - Hn; lia) | (clear - HP Hc; lia) | exact HJ | exact HPM
 | cbn [ms_regs]; rewrite R1, E1; exact Hra
 | cbn [ms_regs]; rewrite R10, E10; reflexivity
 | cbn [ms_regs]; rewrite R11, U15; reflexivity
@@ -444,12 +451,14 @@ eapply SRr_mono.
 | exact Hq4 | exact Hq8 | exact Hqam
 | intros x Hx; split; [exact (proj1 (Hqw x Hx)) | apply GALL; exact (proj2 (Hqw x Hx))]
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Hqra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Hq4 Hqend Hx Hqam; lia)
 | exact VQ | exact Ht4 | exact Htam
-| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL; lia
+| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL; (clear - Ht4 Hlen Hend Hx Hdqt; lia)
 | exact Hlen
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Htra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Ht4 Hend Hx Hqam; lia)
 | exact Hdqt
 | cbn [ms_regs]; rewrite SP4; exact Hdsq
 | cbn [ms_regs]; rewrite SP4; exact Hdst ]. }
@@ -607,7 +616,7 @@ rewrite Z.add_0_r in VQ.
 pmkst HS.
 eapply SRr_mono.
 { eapply (skwP_loop (Z.to_nat (text + len - p)) W _ _ _ STK sp0 FP ly S Hp W0 mem0 md0 own lyc Sc Hpc k q text len p txt);
-[ lia | lia | exact HJ | exact HPM
+[ (clear - Hpe; lia) | (clear - Hpr Hpe; lia) | exact HJ | exact HPM
 | cbn [ms_regs]; rewrite R1, E1; exact Hra
 | cbn [ms_regs]; rewrite R10, E10; reflexivity
 | cbn [ms_regs]; rewrite R11, E33; reflexivity
@@ -618,22 +627,25 @@ eapply SRr_mono.
 | cbn [ms_regs]; rewrite R16; reflexivity
 | cbn [ms_regs]; rewrite R17; reflexivity
 | cbn [ms_regs]; rewrite R5; reflexivity
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs ms_mem]; rewrite SP1, R1, E1; replace (spZ regs - 16 + 8) with (spZ regs + -8) by lia; exact VS
+| cbn [ms_regs]; rewrite SP1; (clear - Hal; lia)
+| cbn [ms_regs]; rewrite SP1; (clear - Hstk1 C1 Hceil Hslo; lia)
+| cbn [ms_regs]; rewrite SP1; (clear - Hstk2 Hshi H47; lia)
+| cbn [ms_regs ms_mem]; rewrite SP1, R1, E1; replace (spZ regs - 16 + 8) with (spZ regs + -8) by (clear; lia); exact VS
 | exact Hq4 | exact Hq8 | exact Hqam
 | intros x Hx; split; [exact (proj1 (Hqw x Hx)) | apply GALL; exact (proj2 (Hqw x Hx))]
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Hqra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Hq4 Hqend Hx Hstk1 Hqam C1 Hceil Hslo; lia)
 | exact VQ | exact Ht4 | exact Htam
-| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL; lia
+| apply (skw_garr8_kept rsegs (w_H W) memc); [|exact GT]; intros x Hx; apply KALL;
+(clear - Ht4 Hlen Hend Hx Hdqt Hdst; lia)
 | exact Hlen
 | apply (skw_ra_kept rsegs (w_H W) memc); [|exact Htra]; intros x Hx; apply KALL;
-unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam; lia
+unfold shadow_of_addr, SHADOW_OFF; unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Htam, Hqam;
+(clear - Ht4 Hend Hx Hstk1 Hqam C1 Hceil Hslo; lia)
 | exact Hdqt
-| cbn [ms_regs]; rewrite SP1; lia
-| cbn [ms_regs]; rewrite SP1; lia ]. }
+| cbn [ms_regs]; rewrite SP1; (clear - Hdsq; lia)
+| cbn [ms_regs]; rewrite SP1; (clear - Hdst; lia) ]. }
 cbv beta. intros W5 c5 _ (-> & regs5 & mem5 & md5 & -> & HJ5 & HPM5 & HK5 & Hsp5 & Hkp5 & V5).
 split; [reflexivity|]. exists regs5, mem5, md5.
 split; [cbn [ms_regs]; rewrite R1, E1; reflexivity|].
@@ -785,6 +797,9 @@ Import ListNotations.
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Close Scope bv_scope.
 Open Scope Z_scope.
+
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Section bmn. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams} {RL : PrhRoomLive}.
 Variable SK : YI16.sink_head.
 Variable B : asyms.
@@ -880,7 +895,7 @@ split; [reflexivity|].
 split.
 { destruct HLED as (HG & HND & HFA & HPM).
   split; [| split; [exact HND | split; [| exact HPM]]].
-  { (* prh_glob's seven cells (K1 decff67d721f: alloc.c's five, then #102's g_most / g_own_ran_out as prh_most /
+  { (* prh_glob's seven cells (K1: alloc.c's five, then #102's g_most / g_own_ran_out as prh_most /
        prh_own), each below the B' image top and so below alloc_ceiling, are kept by KLOW *)
     destruct HG as (G1 & G2 & G3 & G4 & G5 & (G6 & G6r) & (G7 & G7r) & Grest).
     assert (GB : 0 <= @pi_g_live prh_img_B /\ @pi_g_live prh_img_B + Z.of_nat (@pi_gz_live prh_img_B) <= IMG_TOP_B

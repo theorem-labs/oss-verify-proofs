@@ -1,0 +1,242 @@
+(** * J6B/IbFfokBk — FFOK_BK: inflateBack's LEN fast call is safe and stays in the window's free room (g-residue,
+              ;           's        piece, the inflateBack twin of                     )
+
+    - [trip_ok_ob]: InffastSafe's trip check never reads the output buffer's bytes;
+    - [loop_rel]: IfBkRun's back-mode loop check [loop_ok_bk] is InffastSafe's [loop_ok] on the same call with any
+      window ([xwin]) and any output bytes (InfBackFast's [fast_trip_rel]);
+    - [loop_okN2]: InffastFfOk's [loop_okN] with the output limit [x_end <= NO - 257] (the window can be larger
+      than [wsize]) and the measure [x_end - o];
+    - [ffok_bk]:           's statement, with two premises more (both are [bk_finv] conjuncts): the input bytes are
+      bytes, and [wnext <= wsize].  The second conjunct is InfBackFuelFastB's [back_fast_mu]. *)
+
+From Stdlib Require Import ZArith List Bool Lia.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState Inftrees InflateFast InflateInv
+  InfBack.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import InflateInvDec InflateInvTab InflateInvFastA InflateInvFastB
+  InflateInvFastC InflateGarbBase InflateGarbFast InfBackFast InfBackFuelFastB.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.J6S Require Import InffastSafe InffastFfOk.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.J6S Require InffastCtx.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.J6B Require Import IfBkRun. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.J6B Require Import IbFastShift. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.J6B Require Import IbA_LenFast1. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.J6B Require Import IfBkNowin.
+Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_IbFfokBk () := KReplay.lz_vm "##`2I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8ZlibSpec6zmodel;InflateFast3ffx00!s|g<!s|&State=i!s3%_state00!um,7Numbers7BinNums1Z!tMi!uK2s00C!s|f6ZIface3arr!x$25Logic2eq!uS/!w{24bool00C9!tWU3J6S;InffastSafe9dodist_okC!vKr7fset_obK!uV;1K!zr@1C!s_78eq_ind_r!t}s5fdropC!zos9code_bits!}9<4andbC56Stdlib6ZArith6BinInt1Z3leb!ubs6f!t`Bneg!t`>eq!sC=4land!vdt7!vd$opK!~M?2!sD=8positive!sKI3!t6@1!wr>t!wrt9!|U$dist!vtt8!vt$val!v2G!ul>add!uls4f_inK!#5V@1!~aupull!|{v!x+k!#9+%6wrap32!twvhol!x9t5zmas!#9Ts5f_len!s|vout!{P=su!~>t5x_beg!#<ksx_whave!y:tx_sane!#?`gwindow!#?`|p!tt[:!tt&Ctx8ctab!z$k!#6{/;is!~v$code!#;vya!#3{W4D17b3J6B8IbFfokBk<!wp+_o!{flBack!#:~$!u}$!t$v8f_len!u%ybits!t$yhold!v'you!w+w7f_i!w'w:!}{&!v&xdr!t#x<!#C2'!t'Z!}255if!srl9fpull_ob!#N8A2!#8,f8do!}4$!#8+s8!w'$len!tthpull2!ttv!w2%2_if!t$s7x_d!#B0j!#9'/:is_len!#:/Z!#9-5!#VZ'!{%l;!wv'!sxl=!wo+_ob1!~ps;!zk'_ob".
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (*     (G06):         's step 1 *)
+Local Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache.
+
+(* ------------------------------------------------------------------------ *)
+(** ** the trip check never reads the output bytes *)
+(* ------------------------------------------------------------------------ *)
+
+Lemma pull2_ok_ob : forall IN f ob, pull2_ok IN (fset_ob f ob) = pull2_ok IN f. Proof. reflexivity. Qed.
+Lemma window_ok_ob : forall x ON WN f ob, window_ok x ON WN (fset_ob f ob) = window_ok x ON WN f.
+Proof. reflexivity. Qed.
+Lemma fpull_ob1 : forall x f ob, fpull x (fset_ob f ob) = fset_ob (fpull x f) ob. Proof. intros x [] ob; reflexivity. Qed.
+Lemma fpull2_if_ob1 : forall x f ob, fpull2_if x (fset_ob f ob) = fset_ob (fpull2_if x f) ob.
+Proof. intros x [] ob. unfold fpull2_if. cbn. destruct (_ <? 15); reflexivity. Qed.
+Lemma if_ob : forall (c : bool) A B ob, (if c then fset_ob A ob else fset_ob B ob) = fset_ob (if c then A else B) ob.
+Proof. intros [] A B ob; reflexivity. Qed.
+
+Ltac ob_rw := repeat first [ rewrite OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel.InfBackFast.fdrop_ob | rewrite fset_len_ob | rewrite fset_dist_ob | rewrite fset_op_ob
+  | rewrite fpull_ob1 | rewrite fpull2_if_ob1 | rewrite if_ob | rewrite f_in_ob | rewrite f_out_ob | rewrite f_hold_ob
+  | rewrite f_bits_ob | rewrite f_len_ob | rewrite f_dist_ob | rewrite f_op_ob | rewrite window_ok_ob
+  | rewrite pull2_ok_ob ].
+(*     (G06): the same rewrites, each pass rewriting every instance of each lemma once (fewer failed matches over the
+   unfolded term than [repeat first [rewrite ..]]) *)
+Ltac ob_rw2 := repeat progress (rewrite ?OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel.InfBackFast.fdrop_ob, ?fset_len_ob,
+  ?fset_dist_ob, ?fset_op_ob, ?fpull_ob1, ?fpull2_if_ob1, ?if_ob, ?f_in_ob, ?f_out_ob, ?f_hold_ob, ?f_bits_ob, ?f_len_ob,
+  ?f_dist_ob, ?f_op_ob, ?window_ok_ob, ?pull2_ok_ob).
+
+Lemma dodist_ok_ob : forall k x s IN ON WN here f ob,
+  dodist_ok x s IN ON WN k here (fset_ob f ob) = dodist_ok x s IN ON WN k here f.
+Proof.
+  ltac2:(KReplay.run1z (kr_t_IbFfokBk ()) [] "#$^]p%1p%2p%3p%4p'2g0000S10g000OQ!s-$10S11g002FS12g003gS13Q!s%'g004ES14g005[S15g006jS16g007DS17g007dS18f7f6f5f4f3f8f2g0092S19f1f0O2S1:O8Q!sJ3f1O8O3i202obpB1120i211f!s1$1i224here!s4$2i232WN!s2$3i242O!s2%4i252I!s2%5i261s!s1$6i271x!s1$7S1;i281kpB0128Q11Q12Q!uU-Q14Q!uK$:JS1<Q17!tu0g00:d!tx&2!si$0!s+$1!s+$!s8%3!s+$4!s+$5!s+$6!s+$7Q10Q1;!tA>;CS1=!s4$9g00;aS1>f1g00=7S1?f2O1O2S1@!v_%A!sN$6Q!w7$>RS1Bg00?0S1CQ1?f3O1g00?MS1DQ19!u#$!se&E!uI$7g00@dS1Fg00ABS1Gg00A_S1Hg00B=S1I!sh&CVS1Jg00D4S1KQ!s%'g00DYS1LO1O1O1S1MO1S1NO1S1OO2g00E>S1PO2O1S1QQ1B!t@+E\S1RQ1Dg00F9S1Sf0g00GSS1Tf3!tl%UO1S1VQ1HQ!tQ%Q!tL$HmS1WQ!s%&!tD&O1S1XO2S1YO2S1Z!t5$Cg00IRS1[g00IoS1\Q!sw%]Q1J!s_%2f6O2!t^%Q1RQ1[Q1V!sC$!u9$^O2Q1YO2Q1C!sA$!s^%K!tB&S1_!sf%g00KDS1`n010!s#$20000O2Q!s90100!tc%Q1YQ1D!t@$4Q1Z!s/'!v#&KdS1af8Q1UO2S1bO1!tP&!s:$bO2Q1b!t61Q1U!s71S1cO1O2!t;$B!tA'!uf%g00M:S1dQ1>Q1SQ1cg00NQS1e!uU$dQ1cO1!w3$eg00OcS1f!s9$!s_$Q:S1gQ1YO1S1hO2!yV%!tk$S1iO1S1j!vG&J!w],S1kg00RPS1lQ!sK%mO2!vn'g00SfS1n!s@&oQ1mO2f5!sG%!wX+eg00U<S1pQ1og00UYS1qf8O!z~$S1rQ!tE%!sU%BQ1Rg00VoS1sf8O1Q1eQ1pQ1jQ1r!sV%tO2Q1FQ!{F$XGS1u!sM%!z[&v!wz$g00Y^S1wf8f5f4g00ZlS1xQ1iQ1tO2O4!w401!xS4!v9$!ta+G!zz0!|@'N!zp'yO2!tL$S1z!u5%!sR+OO2S1{!s;'[Q!{z%!st$ff0O1Q1g!sR&O1S1|O2O2S1}g00\DS1~g00]PS20f7!sF$2!wq$8f!#4h+:g00^mS22f7Q!sM%Q1}O3f0O8!u5%!uL2!s40!yt'!#3a&Q1D!#4<%23!uo'!~G,!{A%!z-$>f2!sY&O2S24Q!~G+25O1S26!ye%27!t+'[Q1\Q!sB%8!}j1S29!}m026Q!}e328Q!}X'S2:Q!}VFS2;!}Y627!}Y/!}@%25O2S2<!}T&S2=!s=&<O2S2>Q2<!}Z225!t83?!}Z;Q!}U+2?Q!}P+2?!}P'Q1f!s4$O1Q!}>32@O1S2A!ux&kQ1lQ!s9%B!}+,Q1n!s;&CQ2B!}#7Q1pQ2CQ!|u-2DQ!s|%!|u,Q!|p02AQ2D!sQ%EO2Q!|W&Q!|R'Q1xQ2@Q2E!|MT!{|%!{m:Q24O1Q!{b&2FQ2!y`$G!{O2Q!{J/2FO3S2HQ24!{NJS2IO!#=W$1Q!#<z&!{1$@Q1T!{['Jf0O2S2K!#<q'!t~$E!{q;!}u%!ww$L!{P/!s>%!#:8<!s_&!#:42!s^&!{Q&!{ND0!#9~72L!{K4!uK%MO!#9x-2MO2Q2M!su1f0!#9w12N!{CFN!{C-N!{C0N!{C9OO1S2P!{C0!s9$Q!{C2!s;$RQ2Q!{C<R!{C0SQ!s|%!{C<PQ2S!sQ%T!{C;OQ2T!{Cr19Q24f!yv$U!{M-VQ!#7s5!{J1VO3Q2U!{G:S2W!#7r3!{J8af7Q2JO2S2X!xx%Y!{EJ!u0$5!u0%ZO1S2[!x/&\!{S/Q!sB%!#Bi>2[!{S,S2^!#7}&]!{RM!uf$_!{U7\!{^,2M!{#3Q2Z!{83`!{8F`!{8-`!{80`!{89aO1S2b!{80!s9$c!{82!s;$dQ2c!{8<d!{80eQ!s|%!{8<bQ2e!sQ%f!{8;aQ2f!{8M!ykPXO2S2g!yk%h!yk?!x%A!z',<!z'%i!#6U'jf0Q2i!xCDk!xCFk!xC-k!xC0k!xC9lO1S2m!xC0!s9$n!xC2!s;$oQ2n!xC<o!xC0pQ!s|%!xC<mQ2p!sQ%q!xC;lQ2q!xCu!wT-2YO1S2r!#Fs%2O1Q1!x\$sO2S2tQ2gQ2Xi291cn01129!wQ,u!x}%v!x}Vf!xI7w!xIFw!xI-w!xI0w!xI9xO1S2y!xI0!s9$z!xI2!s;${Q2z!xI<{!xI0|Q!s|%!xI<yQ2|!sQ%}!xI;xQ2}!xI~DQ2KO1S2~Q!x:$30Q2uQ2J!x5-100S3!#Zl$32!x5Mf0!wpDf0!wo+!#@y$!wn&!sa$!wm533O1S34!wm/!s9%5!wm1!s;%6Q35!wm;36!wm/37Q!s|%!wm;34Q37!sQ%8!wm:33Q38!wmuSQ31!{3,32!{3/3!t_$9O1Q1gQ2sO1S3:!vO%S3;O2S3<!wz%=!}1O!y1'!#<6+jQ!#Lf&!~6/3>!#Li$!y;0?f1O2S3@O!s,$A!xj=f0!x@&BO1S3C!x@0!s9$D!x@2!s;$EQ3D!x@<E!x@0FQ!s|%!x@<CQ3F!sQ%G!x@;BQ3G!x@u>Q3<!|y&H!wf%I!wfE!vj<!|s'!v\&!s5%!vX-!|e%!s>&!vX9!sK'!v\-J!t$-!v`;!}i&3J!sY%K!vd9f0Q3K!vc40!#Cf5!vcPxQ3H!tV+Q3I!td,n!s4$S3LQ1qf7!uG%!tp%MO2f0O2!w3^!x-&1SQ3!#To,3@O1S3N!}N-@!#4l8O!|+%PO1S3Q!{Y0!s9$RO2O2S3S!{\-!s>$TQ3R!x&'S3U!{_4T!x%0VQ3QO2S3W!{b>QQ3V!sT%X!w|&S3Y!x#/f0!wwA!{\O3Q1\Q2JO1S3Z!s4$!#K-?!#Ji,f0!#J`7!#JM&f0!#JLO!xG,!va+!vB+!us1!yw'OQ3XO!#jn$!~aai2:1z!v0$:!v0'nQ3HO1!v,K!#^P'2^Q!#^-I3[!{00!yl'f0!yc-Q!y`1f0!y_0\!y_$Q!y\@\!sQ%]!~Z8!vd+]!vdh!v_1fQ31!v_A!ux2!~&F!}z'!#5e$!}t3^!}t%_O1S3`!}t0!s9$a!#6u/Q3^O1S3bQ3a!#:O;b!w50cQ!s|%!w5<`Q3c!sQ%d!w5>^Q3d!w5x1@O1S3e!w8y!x>$!#d$83f!w>%gO1S3h!w>0!s9$i!w>2fO1S3jQ3i!w><j!w>0kQ!s|%!w><hQ3k!sQ%l!w>>fQ3l!w>PS3m!tC'!#[t<f0!#[d&3n!#[dC3n!#[d>!xSFDf!|a4!#lv&!#<#$!xZ'!u18!#eu5H!#]C=3o!t`G!#9/%p!td0!#nI9!#E&'qQ!#62-!vq$f0!#e4,!#6AH!uv'!#G=03qQ!#Fx7r!zd%s!zw%!{fCr!#>|,sO!#II-r!{k9t!t,%uO1S3v!{k0!s9$w!{k2tO1S3xQ3w!{k<x!{k0yQ!s|%!{k<vQ3y!sQ%z!{k>tQ3z!#4'P!xtJ1!#Qd&3p!#Ga%{!#Q\8|!{#2!yA2!#rd,!{8%!woB1!#s,&!xb8}!x4,19Q3}!$&Y$!x;-}!x;9~!x;$40O1S41!x;/!s9%2!x;2~O1S43Q42!x;;43!x;/44Q!s|%!x;;41Q44!sQ%5!x;>~Q45!x;x2XO1S46!wnJ!#wT53q!#QH6!wg1000S47!}DH47!x6047!x63!sn$!x6548!x6%9O1S4:!x60!s9$;!x6148O1S4<Q4;!x6<<!x60=Q!s|%!x6<:Q4=!sQ%>!x6=48Q4>!x6vl!|103{!s/&1RQ46!}Z%4?!#aL$!wm3!}k34@!wF1@f0!uL%A!wI-!#Mi$3:O2S4B!wL&!t4%C!~QL!ya62=!yaE!tr$DO!xZ$E!ydED!uD1D!yd4D!yd+S4F!yg0G!sR%S4H!yd'!v%$!y[/GO1S4If0!yZ<I!yZ0JQ!sr%!yZ<HQ4!#To$4K!yZ>GQ4K!yZvdQ!x+I!w=9!#7h$!}&+!v8$L!vM-4IQ4L!vF54J!#@[-!v14f0!v0+M!v0AM!v0y@O1S4N!v3[Q!#i{'!zG'f0Q!y}2OO1S4!#|]/!s9%!#|]1!s;%RQ4!#|];4!#|]/4SQ4!#|]?4PQ4!#|]$4T!vy>OQ4T!vys7Q1wf7f4f3Q1x!v?'!#3~&4NQ!#3Z1U!u$&1dQ4UO!#\J,!s4%!#\G/O2S4VO4!t2$!wwh!tD$DO1!w}3WO1S4X!w}0!s9$Y!w}2!s;$ZQ4Y!#[{'4[!x$4Z!x$0\Q4XO2S4]!x'>XQ4!#UE$4^!x'&S4_Q1`!#|Q3!wkQi2;1b!wp$;!wp'!$Ic-9Q22f6Q20f6O1!#M2%!#6M%3e!$;0%2O1!u?$2S4`O3S4aQ1@O8S4b!wZK!v>+!uw+!uP$!#g4/4WQ4^!zQM!t9&!#M6/!#7s&!#KB1!zz=;Q!$Jv%!#NH&!up$Df!ue$!t1'F!$?1+!sE$OO!$>w$O1!s^$!sK$3{!sj'[Q3Z!#_=,5!~30[Q3p!#M>$2s!yi+3Z!#_N$5O2!#MMM2s!#<\+!#>['!#>P,!sk-!#>P$!si-S4!$E};!|<-c!|<-!$Es'Q1f!s4$!#>j%!~30dO1S4e!|N0!s9$f!|N2!s;$gQ4fO2f4!#5M7g!~a-S4hQ!s|%!|H17!|H,eQ4h!sQ%iO!$E;%Q1u!sH%P!~A'`!#4P/4dQ4i!z+T!xv0!$Do&!ta'!y5/!s8$4`Q1~!|h&!tR$4b!z^5!#V85O2!}Y34aQ1AO!#US-3!s:$@f0O8O6!uP-9Q4V!{m$4g00`F!s=&!s:$5O6Q4Ag00aYS4j!#D5&6!#A~&Cf0O2S4kO1Q4j!s5&O6!x4$kO1g00c3!s<,2rg00dLS4lQ!$4R$O6!#Tt%3|!#E4$Q4l!s2'6Q2~Q4lQ!$=C$!sP&:!sI$!$W&$O6Q1fQ1A!t5$efS4m!uQ%2O6Q39Q4mQ3!sN'3Lg00g@Q!#r9$O6Q1\Q2K!s_$hY!t0-xQ3IQ3MO2g00j1!sU$Q3MO3O6Q1>Q3=!zq$g00kLS4nQ3<f0Q2s!sE%SQ32Q3;!sE$leS4o!tL$Q3;!sE%!}$%0Q2vQ2K!#FD0g00nBS4pQ!#}z&f0O4!sZ+2tQ2hQ2Y!#G114pQ!$'e&!sU'af7Q2Y!tO$oNS4qf7!sC%3!sC+KO2Q!s>%J!s>'SQ1A!$AO'Q4o!va$!s7'!un&1:!#5;%O2Q4nf1f0!s6'!sG$!tx%!$YZ/10^S4rf9O1f2Q!$[q3Q!sA'!$[v$epB!$Y}Pi2<2IH!s2$<!s+$8f0O!sN%8o").
+Qed.
+
+Lemma dolen_ok_ob : forall k x s IN ON WN here f ob,
+  dolen_ok x s IN ON WN k here (fset_ob f ob) = dolen_ok x s IN ON WN k here f.
+Proof.
+  ltac2:(KReplay.run1z (kr_t_IbFfokBk ()) [] "#$5Wp%1p%2p%3p'2g0000S10g000OQ!s-$10S11g002FS12g003gS13Q!s%'g004ES14g005[S15g006jS16g007DS17g011=S18f7f6f5f4f3f8f2g0092S19f1f0O2S1:O8Q!sJ3f1O8O3i202obpB1120i211f!s1$1i224here!s4$2i232WN!s2$3i242O!s2%4i252I!s2%5i261s!s1$6i271x!s1$7S1;i281kpB0128Q11Q12Q!uU-Q14Q!uK$:JS1<Q17!tu0g00:dS1=!t{&2!sl$0!s+$1!s+$!s8%3!s+$4!s+$5!s+$6!s+$7Q10Q1;!tD>;CS1>!s4$9g00;aS1?f1g00=7S1@f2O1O2S1A!vb%B!sN$6Q17g00>RS1Cg00?0S1DQ1@f3O1g00?MS1EQ19!u#$!se&F!uL$7g00ABS1Gg00B=S1H!sX&E>S1IO2S1Jg00E\S1Kg00SfS1Lf0O1f5O2!se+@dS1MQ!sh$A_S1NQ!sk+CVS1Og00D4S1PQ!s%'g00DYS1QO1O1O1S1RO1S1SO1S1TO2Q1IO2O1S1UQ1C!t1%Q!t+$Q!t#+Q!sz$HmS1VQ!s%&!sr&O1S1WO2S1X!sm+Y!sj'KQ1Eg012JS1Zf0g00GSS1[f3!v'%\O1S1]Q1XO2S1^!tI$Dg00IRS1_g00IoS1`Q1\!tK$!t=%2f6O2Q1DQ1XQ1_Q1]!s@$!uB$aO2O2O2g00KDS1bn010!s#$20000Q!s70100Q1Cg013cS1cf6!ty$4Q1YQ1?Q1Z!s5'^g00KdS1df8Q1\O2Q1\!s|1S1eg00NQS1fQ!u$$RPS1gQ1eO1!vW$fg00OcS1h!s9$!wc$Q:S1iQ1XO1S1j!u$$1O2!ux$!t+1100S1kO2!v3$K!st$hg0150S1lf8Q1kO2S1mO1g016JS1nf8!vq%og00\DS1pg00]PS1qf7!wh%r!v9$7dS1sf!|c+g010^S1tQ!s%,=!xC,ug00^mS1vf7Q!so%Q1oO3Q1mO8!w3%!xU'!y>1!z2'S!so'w!yx&S1x!uF'!sR&TO2S1y!s;'_Q!y2%!ue%f0O1Q1i!sR&O1S1zO2O2S1{Q1pg017bS1|!uU'}O2Q18!uP,f:Q!u-%!sH$Q1{O3f0!u,%!xz4!s401!xQ01!wH&!~4'Q1E!~g'~!us'J!u2$LQ1?f2!sM&O2S2!}g&S21!sO'!|k/!|00Q1ZQ20Q!|#+22O1S23!|#%24!tP'_Q1`Q22!{u3S25!{x,23Q!{p'Q!{kDS26!t&$!{i<24Q!{d$22O2S27Q22!{g228Q!{b$Q1gQ28!{]'Q1h!s4$O1Q!{K3!sh0!tQ$9!{K1Q!{F$29O2S2:O1Q!{A+2;Q1rO2Q!z~/Q1uQ!z]/2;O3Q2:!z]3!z4%!y}:Q2!y~$!yr%2<Q1}O2S2=!yd?2<O3S2>Q2!yh;S2?!ykAS2@O!#:G$1Q!#9j&!w=$AQ1[!yx&2!#9a$2!#9a+!u7$F!z649Q20f!sX$C!z2'D!z2D!|l%!yw$E!yw/!s>%!#6m9!s\&!ywL!ytBE!yt$f0O2f0!yo3F!yo-F!yo0F!yo7!sg0!wH$G!yn8GO2S2H!yn0I!ynFIO3Q2H!ynRC!yn-JQ!#4QB2JO3Q2C!yh<K!#4UA!yh8df7Q2AO2S2L!yc%M!yc<!yJF!z%$2!z%%NO1S2O!yX&P!#4Q0N!yY=2O!yU&S2Q!u]6!un6R!y[BPf0Q2N!yU3S!yU-S!yU0S!#4F8N!tF3T!yV8TO2S2U!yV0V!yVFVO3Q2U!yV+!x;Y!uu%!wO$2BO1S2W!#<e%2O1Q1WO2S2!wT$YQ2LQ2Ai291cn01129!v6,Z!xu%[!xuK!wE<f0!w$+!~s%!w#&f0!v~E!tX$\!v~8\O2S2]!v~0^!v~F^O3Q2]!v~bZQ2Z!yM-[O1S2_!yP-!s7$`O1Q1iQ2XO1S2!#5_$1S2bO2S2c!vz%d!vzaf0!vP;e!vP8eO2S2f!vP0g!vPFgO3Q2f!vPb?Q2cQ!z3%h!us%i!us^!~#8j!uk8jO2S2k!uk0l!ukFlO3Q2k!}=hMQ1GQ2!#La'2mQ2hQ2A!|~-100S2n!v5%o!v5Uf0!up6!st%p!uo0q!uoFqO3Q2p!uoblf7Q2nO2!th%!xUU!vZ+!#7h2Q!#E1&!#4Y/r!}B,19Q2r!#9n$sO1S2t!}L-s!#E><!wP0uf1!#9n$v!vt/!#4j$!vj+w!vjFw!#Ji+!viV3Q1`Q2AO1S2x!s4$!#<zT!#<],f0!#<W1!#<D4!#Bv:!u~1!xO&8Q2uO!#=x%y!v80z!v8FzO3Q2y!v9%S2{!v<Ki2:1z!vA$:!vA'LQ1!vA$|!vA<1Kf0!#X_+!vG?25Q!#?RJ}Q!u+M!u#1hQ2ZO1S2~!xB=!#On02}!|#>!{b+!{P'!ze%!{JC30!{J%!xG830!xG&31!xG/32!xGE32O3Q31!{ZV!v>-1lf!uu%4Q2m!u^'!#<^&!#<V'2~O1Q!#<F&O2Q2!u_$!#6U1O2S33O1!w1y!x:$r!#3[H34!#3[%35!w:+f0!v{-6!v{F6O3!wk,4O2S37!wn%8!w7bAO1S39!vDQ!u?-Q1hQ37!yB0:!uEF:O3Q!u1,S3;!t4'!#MD<f0!#M>&3<!#M>C3<!#M>>!vFTEf1!y`3!#[3&!#;-$!vM7!uK8!#V242>!#O7=3=!tzU!#9/$3>!t~1~!xB<1!#5f01K!#E3%S3?!u$$!#\#+f0!#U,W!#=i93?!#=i73@!#=i/3@!#j6$!}-,3@!}-JA!#5?6!|O$AO2S3B!zt0C!ztFC!};%3B!t#$!}-'!wjVg!v0'KQ3>!#GB$3D!#NO$!v+3EO1S3F!x:K!#`:-!#B$:4!w=9G!w=%f0!w0-G!w0+S3H!w3AI!w3<IO2S3J!w30K!w3FK!w3&J!w3`7Q1cf5!uq'!#9I&3E!yz&3F!ud-E!ud$!#9NBS3L!~P&!wVKf0!v45!wa2!wD'Q1g!w<$Q!w5CMO2S3N!vs0O!vs$S3P!vvAO!vv&N!vv'S3Q!vyMi2;1b!v~$;!v~'!#4{+3f9Q1vf6Q1|f6O1!#7e%!}s&39!#kn%2O1O!#;W%RO3S3SQ1AO8S3T!vsP!{K%!u~%UQ!u9&1!#6n5f0!#4^7!y]K!u]+s!u],!vr&6Q1q!u^%!xF'7Q3LO2S3V!w_%7!u^$3S3WQ3VO8!uVQ3!s2$3P!u6%O2Q!#gUB!u&0<!t5'DQ!#z5$!#:c%O!#qE-!#[[%IO2Q1KQ2|f4!sE,!#x#,!sK$!#xO+Q!#9&'2m!s/&3D!t:'_Q2x!#K4,5O2Q1DQ2X!|{$>!#95T!}q4!s5%!#6+,!sk-S3X!|U-X!#9'/X!~;=!tD-S3Y!#4r47Q3YO2S3Z!xD-S3[Q1p!xo&!vu%!y7>3[O3Q3ZO!#gA1!w#0!#uV&!tL'!w>/!s8$3R!t@$|!t@+3TO!#@lT!tx63W!~o$V!z$$8g019>Q1u!sJ-!z~$f0O9O6!~M33SQ1BO!#@`-3!s:$Af0O8O6!x1&9Q3L!{-%g01:Qf5!s6%3O6!#=|&E!sE$1g00c3!s4'6Q2Wg00dLS3\Q!#oO$O6Q1EQ1:O1Q3\!$-%$O6!wm$B!sc$efS3]!tL%!s?'9Q33!t'%Q3]!s2'6Q2`Q3]Q!#cq$O6Q1L!si'g@!sf-`Q2!s<%hY!tP-lf7Q2o!uC$;cf7Q2n!uC'!zj'2iQ2B!#7Z0g00nBS3^Q!#[L&f0O4O6Q1?Q2d!zL$g00kLS3_Q2cf0Q2X!sy%ZQ2[Q2b!t<$=7S3`!u'$Q2b!t@/YQ2M!t@1000Q3^Q!#ff&!t;'df7Q2B!t:$oNf7!s@%!t6&1B!#s^'Q3`!u|$!s7'!sH$?Q1:!#3T%O2Q3_f1f0!s6'!sG$!t]%!xy/1tf9O1f2Q!$2n3!sA+!$2s$epB!$0wPi2<2IH!s2$<!s+$8f0O!sN%8o").
+Qed.
+
+Lemma trip_ok_ob : forall x s IN ON WN f ob, trip_ok x s IN ON WN (fset_ob f ob) = trip_ok x s IN ON WN f.
+Proof. intros. rewrite !trip_ok_eq. cbv zeta. ob_rw. rewrite dolen_ok_ob. reflexivity. Qed.
+
+(* ------------------------------------------------------------------------ *)
+(** ** the back-mode loop check is inflate's on the same call, any window, any output bytes *)
+(* ------------------------------------------------------------------------ *)
+
+Lemma fE_fields2 : forall a b, fE a = fE b -> f_in a = f_in b /\ f_out a = f_out b /\ f_bits a = f_bits b.
+Proof.
+  intros a b E. split; [| split].
+  - change (f_in (fE a) = f_in (fE b)). rewrite E. reflexivity.
+  - change (f_out (fE a) = f_out (fE b)). rewrite E. reflexivity.
+  - change (f_bits (fE a) = f_bits (fE b)). rewrite E. reflexivity.
+Qed.
+
+Lemma loop_rel : forall fuel x z s IN ON f g, fE f = fE g ->
+  loop_ok_bk x s IN ON fuel f = loop_ok (xwin x z) s IN ON ON fuel g.
+Proof.
+  intros fuel x z s IN ON f g E. unfold loop_ok_bk, loop_ok. rewrite !iterZ_nat.
+  generalize (Z.to_nat fuel) as n. intros n. revert f g E.
+  induction n as [|n IH]; intros f g E; cbn [iterK_nat]; [reflexivity|].
+  cbv beta.
+  rewrite (trip_ok_agree x (xwin x z) s s IN ON ON g).
+  2:{ unfold xagree. repeat split; reflexivity. }
+  2:{ unfold sagree. split; [reflexivity|]. split; [reflexivity|]. intros; reflexivity. }
+  rewrite (fE_eq_ob f g E), trip_ok_ob.
+  destruct (trip_ok x s IN ON ON f); [| reflexivity].
+  pose proof (OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel.InfBackFast.fast_trip_rel x z s f (fset_ob f (f_ob g)) (eq_sym (fE_ob f (f_ob g)))) as SRx.
+  destruct (fast_trip_bk x s f) as [f1|f1 m1 g1]; destruct (fast_trip (xwin x z) s (fset_ob f (f_ob g))) as [f2|f2 m2 g2];
+    cbn [SR] in SRx; try contradiction.
+  - destruct (fE_fields2 f1 f2 SRx) as (Ei & Eo & Eb). cbn [x_last x_end xwin]. rewrite Ei, Eo.
+    destruct ((f_in f2 <? x_last x) && (f_out f2 <? x_end x)); [exact (IH f1 f2 SRx) |].
+    unfold exit_ok. rewrite Ei, Eb. reflexivity.
+  - destruct SRx as (SRf & _ & _). destruct (fE_fields2 f1 f2 SRf) as (Ei & Eo & Eb).
+    unfold exit_ok. rewrite Ei, Eb. reflexivity.
+Qed.
+
+(* ------------------------------------------------------------------------ *)
+(** ** InffastFfOk's loop_okN with the output limit below the buffer's end *)
+(* ------------------------------------------------------------------------ *)
+
+Lemma loop_okN2 : forall (x : ffx) (s : inflate_state) (NI NO WN : Z)
+  (NO32 : 0 <= NO < 2 ^ 32) (Xinb : forall i, 0 <= i < NI -> 0 <= arr_get (x_input x) i < 256)
+  (Xwinb : forall i, 0 <= i < arr_len (x_window x) -> 0 <= arr_get (x_window x) i < 256)
+  (Xbeg : x_beg x = 0) (Xsane : x_sane x <> 0) (Xwh : 0 <= x_whave x <= x_wsize x)
+  (Xwn : 0 <= x_wnext x <= x_wsize x) (Xwlen : x_wsize x <> 0 -> arr_len (x_window x) = x_wsize x)
+  (XWN : x_wsize x <> 0 -> x_wsize x <= WN) (Xws32 : x_wsize x < 2 ^ 32)
+  (Xlmask : x_lmask x = Z.ones (is_lenbits s)) (Xdmask : x_dmask x = Z.ones (is_distbits s)) (extL extD : Z)
+  (TL : tab_ok LENS (fun i => code_at s (is_lencode s) i) (is_lenbits s) extL = true)
+  (TD : tab_ok DISTS (fun i => code_at s (is_distcode s) i) (is_distbits s) extD = true)
+  (HextL : extL <= InffastCtx.ctab_len (is_lencode s)) (HextD : extD <= InffastCtx.ctab_len (is_distcode s))
+  (Xlast : x_last x = NI - 5) (Xend : x_end x <= NO - 257),
+  forall n i o h b l d op fr ob,
+  0 <= b < 64 -> 0 <= h < 2 ^ b -> obytes NO ob -> 0 <= i -> i + 6 <= NI -> 0 <= o -> o < x_end x ->
+  (forall h1, 0 <= h1 -> h1 mod 2 ^ b = h -> 1 <= lcons s h1 -> 8 * i - b + lcons s h1 >= -7) ->
+  x_end x - o < Z.of_nat n ->
+  eres (iterK_nat n (estep x s NI NO WN) (mkF i o h b l d op fr ob)) = true.
+Proof.
+  intros x s NI NO WN NO32 Xinb Xwinb Xbeg Xsane Xwh Xwn Xwlen XWN Xws32 Xlmask Xdmask extL extD TL TD HextL HextD
+    Xlast Xend.
+  induction n as [|n IH]; intros i o h b l d op fr ob Bb Hh OB Hi0 Hi6 Ho0 HoE HD M; [exfalso; cbn in M; lia|].
+  assert (Ho258 : o + 258 <= NO) by lia.
+  cbn [iterK_nat]. unfold estep at 1.
+  rewrite (trip_ok_spec x s NI NO WN NO32 Xinb Xbeg Xsane Xwh Xwn XWN Xlmask Xdmask extL extD TL TD HextL HextD
+             i o h b l d op fr ob Bb Hh Hi0 Hi6 Ho0 Ho258).
+  destruct (trip_spec x s NI NO NO32 Xinb Xwinb Xbeg Xsane Xwh Xwn Xwlen Xws32 Xlmask Xdmask extL extD TL TD
+              i o h b l d op fr ob Bb Hh OB Hi0 Hi6 Ho0 Ho258) as (h1 & H1 & M1 & L1 & _ & P).
+  specialize (HD h1 H1 M1 L1).
+  destruct (fast_trip x s (mkF i o h b l d op fr ob)) as [f'|f' md msg].
+  - unfold TPOST in P. cbn [fsf] in P. destruct P as (B' & OB' & O' & I' & C' & CO). unfold FB in B'.
+    rewrite Xlast.
+    destruct (Z.ltb_spec (f_in f') (NI - 5)) as [CI|CI]; destruct (Z.ltb_spec (f_out f') (x_end x)) as [CO'|CO'];
+      cbn [andb eres].
+    + destruct f' as [i' o' h' b' l' d' op' fr' ob']. cbn [f_in f_out f_hold f_bits f_ob] in *.
+      apply IH; [lia | lia | exact OB' | lia | lia | lia | lia | intros; lia |
+                 replace (Z.of_nat (S n)) with (Z.of_nat n + 1) in M by lia; lia].
+    + apply exit_ok_of; lia.
+    + apply exit_ok_of; lia.
+    + apply exit_ok_of; lia.
+  - cbn [eres]. unfold TPOST in P. cbn [fsf] in P. destruct P as (B' & OB' & O' & I' & C' & _). unfold FB in B'.
+    apply exit_ok_of; lia.
+Qed.
+
+(* ------------------------------------------------------------------------ *)
+(** ** FFOK_BK *)
+(* ------------------------------------------------------------------------ *)
+
+(**           's        statement with two premises more (both [bk_finv] conjuncts): the input bytes are bytes, and
+    [wnext <= wsize] (in place of [wnext < 2 ^ 31]); and [sane <> 0] in place of [sane = 1] (                 ) *)
+Definition ffok_bk_stmt2 : Prop := forall (w : iw) (WN : Z),
+  (exists extL, tab_ok LENS (fun i => cat (is_codes (w_s w)) (is_lencode (w_s w)) i) (is_lenbits (w_s w)) extL = true
+                /\ extL <= cext (is_lencode (w_s w))) ->
+  (exists extD, tab_ok DISTS (fun i => cat (is_codes (w_s w)) (is_distcode (w_s w)) i) (is_distbits (w_s w)) extD = true
+                /\ extD <= cext (is_distcode (w_s w))) ->
+  0 <= ir_bits (w_r w) < 8 -> 0 <= ir_hold (w_r w) < 2 ^ ir_bits (w_r w) ->
+  arr_len (ic_input (w_c w)) = ir_next (w_r w) + ir_have (w_r w) -> 0 <= ir_next (w_r w) ->
+  (forall j, 0 <= j < ir_next (w_r w) + ir_have (w_r w) -> 0 <= arr_get (ic_input (w_c w)) j < 256) ->
+  6 <= ir_have (w_r w) < 2 ^ 31 -> 258 <= ir_left (w_r w) ->
+  arr_len (is_window (w_s w)) = WN -> WN < 2 ^ 31 ->
+  0 <= ir_put (w_r w) -> ir_put (w_r w) + ir_left (w_r w) = is_wsize (w_s w) -> is_wsize (w_s w) <= WN ->
+  0 <= is_whave (w_s w) <= is_wsize (w_s w) -> 0 <= is_wnext (w_s w) <= is_wsize (w_s w) -> is_sane (w_s w) <> 0 ->
+  ff_ok_bk (lf_s w) (ib_normc (lf_c w)) (lf_r w) = true /\ ir_put (w_r (back_fast w)) <= is_wsize (w_s w).
+
+Theorem ffok_bk : ffok_bk_stmt2.
+Proof.
+  intros [s c r] WN (extL & TL & HL) (extD & TD & HD) Hbt Hhd Hlen Hnx Hin Hhv Hlf Hwl HWN Hpt Hpl Hws Hwh Hwn Hsn.
+  cbn [w_s w_c w_r] in *.
+  destruct (tab_ok_root _ _ _ _ TL) as (RL & _). destruct (tab_ok_root _ _ _ _ TD) as (RD & _).
+  assert (TL' : tab_ok LENS (fun i => code_at s (is_lencode s) i) (is_lenbits s) extL = true)
+    by (apply (tab_ok_ext LENS (cat (is_codes s) (is_lencode s))); [intros i _; apply code_at_cat | exact TL]).
+  assert (TD' : tab_ok DISTS (fun i => code_at s (is_distcode s) i) (is_distbits s) extD = true)
+    by (apply (tab_ok_ext DISTS (cat (is_codes s) (is_distcode s))); [intros i _; apply code_at_cat | exact TD]).
+  assert (P3132 : 2 ^ 31 < 2 ^ 32) by (apply Z.pow_lt_mono_r; lia).
+  split.
+  2:{ pose proof (back_fast_mu s c r ltac:(lia) Hlf Hnx Hpt Hpl ltac:(lia) Hwh Hwn ltac:(lia) Hbt Hhd Hin
+                    ltac:(lia) ltac:(lia) (ex_intro _ extL TL') (ex_intro _ extD TD')) as BF.
+      cbv zeta in BF. destruct BF as (_ & _ & _ & _ & _ & _ & M7 & M8 & M9 & _). lia. }
+  (* the call's records *)
+  set (S1 := lf_s (mkW s c r)). set (C1 := ib_normc (lf_c (mkW s c r))). set (R1 := lf_r (mkW s c r)).
+  assert (TL1 : tab_ok LENS (fun i => code_at S1 (is_lencode S1) i) (is_lenbits S1) extL = true)
+    by (unfold S1, lf_s; cbn [w_s w_r]; exact TL').   (*                    lf_s has no whave test at 1.4 *)
+  assert (TD1 : tab_ok DISTS (fun i => code_at S1 (is_distcode S1) i) (is_distbits S1) extD = true)
+    by (unfold S1, lf_s; cbn [w_s w_r]; exact TD').
+  assert (ES : is_wsize S1 = is_wsize s /\ is_wnext S1 = is_wnext s /\ is_sane S1 = is_sane s
+               /\ is_lenbits S1 = is_lenbits s /\ is_distbits S1 = is_distbits s /\ is_lencode S1 = is_lencode s
+               /\ is_distcode S1 = is_distcode s /\ is_window S1 = is_window s /\ is_hold S1 = ir_hold r
+               /\ is_bits S1 = ir_bits r /\ 0 <= is_whave S1 <= is_wsize s).
+  { unfold S1, lf_s. cbn [w_s w_r].
+    cbn [is_wsize is_wnext is_sane is_lenbits is_distbits is_lencode is_distcode is_window is_hold is_bits is_whave
+           iset_whave iset_bits iset_hold] in *; repeat split; try reflexivity; lia. }
+  destruct ES as (E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 & E9 & E10 & E11).
+  assert (EC : ic_next_in C1 = 0 /\ ic_avail_in C1 = ir_have r /\ ic_next_out C1 = ir_put r
+               /\ ic_avail_out C1 = ir_left r /\ arr_len (ic_input C1) = ir_have r /\ ic_outbuf C1 = is_window S1
+               /\ (forall j, arr_get (ic_input C1) j = arr_get (ic_input c) (j + ir_next r))).
+  { unfold C1, ib_normc, lf_c. cbn [w_s w_c w_r ic_next_in ic_avail_in ic_next_out ic_avail_out ic_input ic_outbuf
+                                     icset_next_in icset_input icset_avail_out icset_next_out icset_outbuf icset_avail_in
+                                     ir_next ir_have ir_put ir_left].
+    split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+    split; [rewrite arr_len_init; lia|]. split; [reflexivity|]. intros j. rewrite arr_get_init. reflexivity. }
+  destruct EC as (C1a & C1b & C1c & C1d & C1e & C1f & C1g).
+  assert (ER : ir_out R1 = is_wsize s) by (unfold R1, lf_r; cbn [irset_out ir_out]; exact E1).
+  clearbody S1 C1 R1.
+  unfold ff_ok_bk.
+  rewrite (loop_rel _ _ (arr_make (is_wsize s) 0) _ _ _ _ (fset_ob (InffastCtx.ff0_of S1 C1) (arr_make WN 0))
+             (eq_sym (fE_ob _ _))).
+  rewrite loop_ok_eq.
+  rewrite C1f, E8, Hwl, C1e.
+  change (fset_ob (InffastCtx.ff0_of S1 C1) (arr_make WN 0))
+    with (mkF (ic_next_in C1) (ic_next_out C1) (is_hold S1) (is_bits S1) 0 0 0 (FOut 0) (arr_make WN 0)).
+  rewrite C1a, C1b, C1c, C1d, E9, E10.
+  set (X := xwin (InffastCtx.ffx_of S1 C1 R1) (arr_make (is_wsize s) 0)).
+  assert (EX : x_input X = ic_input C1 /\ x_last X = 0 + wrap32 (ir_have r - 5)
+               /\ x_beg X = ir_put r - wrap32 (is_wsize s - ir_left r) /\ x_end X = ir_put r + wrap32 (ir_left r - 257)
+               /\ x_wsize X = is_wsize s /\ x_whave X = is_whave S1 /\ x_wnext X = is_wnext s
+               /\ x_window X = arr_make (is_wsize s) 0 /\ x_lmask X = zmask (is_lenbits s)
+               /\ x_dmask X = zmask (is_distbits s) /\ x_sane X = is_sane s).
+  { unfold X, xwin, InffastCtx.ffx_of. cbn [x_input x_last x_beg x_end x_wsize x_whave x_wnext x_window x_lmask x_dmask x_sane].
+    rewrite C1a, C1b, C1c, C1d, ER, E1, E2, E3, E4, E5. repeat split; reflexivity. }
+  destruct EX as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11).
+  rewrite (wrap32_id (ir_have r - 5)) in X2 by lia. rewrite (wrap32_id (ir_left r - 257)) in X4 by lia.
+  replace (is_wsize s - ir_left r) with (ir_put r) in X3 by lia. rewrite (wrap32_id (ir_put r)) in X3 by lia.
+  clearbody X.
+  apply (loop_okN2 X S1 (ir_have r) WN WN ltac:(lia)
+           ltac:(intros i Hi; rewrite X1, C1g; apply Hin; lia)
+           ltac:(intros i _; rewrite X8, arr_get_make; lia)
+           ltac:(rewrite X3; lia) ltac:(rewrite X11; lia) ltac:(rewrite X6, X5; lia) ltac:(rewrite X7, X5; lia)
+           ltac:(intros _; rewrite X8, X5; apply arr_len_make) ltac:(intros _; rewrite X5; lia) ltac:(rewrite X5; lia)
+           ltac:(rewrite X9, E4, zmask_ones by lia; f_equal; lia) ltac:(rewrite X10, E5, zmask_ones by lia; f_equal; lia)
+           extL extD TL1 TD1
+           ltac:(rewrite ctab_len_cext, E6; exact HL) ltac:(rewrite ctab_len_cext, E7; exact HD)
+           ltac:(rewrite X2; lia) ltac:(rewrite X4; lia)).
+  - lia.
+  - exact Hhd.
+  - split; [apply arr_len_make | intros i _; rewrite arr_get_make; lia].
+  - lia.
+  - lia.
+  - exact Hpt.
+  - rewrite X4. lia.
+  - intros h1 _ _ L1. lia.
+  - rewrite Z2Nat.id by lia. rewrite X4. lia.
+Qed.

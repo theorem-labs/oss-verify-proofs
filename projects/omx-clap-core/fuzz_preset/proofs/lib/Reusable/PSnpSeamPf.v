@@ -3,12 +3,12 @@
    The shared snprintf contract (FMsnprintfShared.v, RtPrintf.Param) states what a run prints with
    lib/A/FMsnprintfPf.v's parser and renderer (pf_parse / pf_text over pf_piece / pf_arg), copied
    from fuzz_disco lib/Rt/PfFacts.v.  GXA's musl vfprintf statement
-   (lib/CJ/RL/GXA/G_vfprintf_snf.v:206) asks instead for
+   (lib/CJ/RL/GXA/G_vfprintf_snf.v:208) asks instead for
      printf_model (OUT_snf OM) OUTFP_snf fmt args [] = ITree.Ret (Ok (r, o)).
 
    The released GXA tree already proves the agreement for ITS OWN copy of the parser and renderer:
    lib/CJ/RL/GX/Printf_text.v declares pf_piece / pf_arg / pf_parse / pf_text with the same
-   constructors and the same bodies, and printf_text_ok (Printf_text.v:869) closes
+   constructors and the same bodies, and printf_text_ok (Printf_text.v:873) closes
    printf_model = Ret (Ok (zlength T, T)) together with pass1_ok and the byte range.  Both copies
    descend from fuzz_disco's printf_facts_c.v, so nothing here is a new printf proof: this file is
    the type isomorphism between the two copies, plus the covered-piece side conditions.
@@ -21,7 +21,7 @@
        each an induction over the digit fuel);
      - the piece's argument shape: pt_pargs_eq's case and fm_args_kind's case.
    Nothing else in this file moves, and printf_text_ok already covers every conversion. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's copy for fuzz_preset (L3-V2, the GXA seam over ARx; parent c-libc-stdio 14:3xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPf.v at origin/cold/port-fm-rtprintf-param 3e35620c52e: module paths fuzz_manifest -> fuzz_preset, lib/A/FMsnprintfPf -> lib/Reusable/FMsnprintfPf (h-mani-a8's copy, the same text); the covered pieces WIDENED from PLit | Ps | Pps to PLit | Pc | Px04 | Ps | Pps (preset's put_string pieces are PLit | Pc | Px04), at the cost the header above names: the Px04 arm needs PT.pf_hex4 = pf_hex4 (pt_hexs_eq, an induction over the digit fuel), and %04x's argument is the UNSIGNED int the model pops (Printf_text.v pf_pargs: PA_u (v mod 2^32)), so the argument list GXA receives is the piece-aware pt_pargs ps args, related to the arguments by Forall2 pt_parg_rel (pt_pargs_rel), instead of map pt_parg args; fm_model_agree concludes at pt_pargs ps args. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's copy for fuzz_preset (L3-V2, the GXA seam over ARx; parent a Theorem Labs lane 14:3xZ) of proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPf.v: module paths fuzz_manifest -> fuzz_preset, lib/A/FMsnprintfPf -> lib/Reusable/FMsnprintfPf (a Theorem Labs lane's copy, the same text); the covered pieces WIDENED from PLit | Ps | Pps to PLit | Pc | Px04 | Ps | Pps (preset's put_string pieces are PLit | Pc | Px04), at the cost the header above names: the Px04 arm needs PT.pf_hex4 = pf_hex4 (pt_hexs_eq, an induction over the digit fuel), and %04x's argument is the UNSIGNED int the model pops (Printf_text.v pf_pargs: PA_u (v mod 2^32)), so the argument list GXA receives is the piece-aware pt_pargs ps args, related to the arguments by Forall2 pt_parg_rel (pt_pargs_rel), instead of map pt_parg args; fm_model_agree concludes at pt_pargs ps args. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Lib Require Import ITree.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.CJ.Spec Require Import Prelim Monad FmtFp.

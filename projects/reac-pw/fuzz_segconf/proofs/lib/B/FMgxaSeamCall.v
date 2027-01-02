@@ -1,5 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCall.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* The GXA side of the seam, packaged: the three ASan interceptor call contracts the released
    theorem leaves open, the readiness predicates its guard asks for, and musl vfprintf's walk at
    fm.asan instantiated on them.
@@ -44,9 +47,9 @@ Hypothesis SPEC_strnlen : @strnlen_stack_contract A_img strn_ready.
 Definition SEAM_INV : (word -> option byte) -> Prop := fun _ => True.
 
 (* musl vfprintf at fm.asan 0x8ede0, in CJ's evt form, under those three contracts, through the
-   UNGUARDED released statement (G_vfprintf_snf.v:194): the guard's pieces are separate premises and
+   UNGUARDED released statement (G_vfprintf_snf.v:196): the guard's pieces are separate premises and
    the stack window is VFA_DEPTH = 368 + PC_DEPTH = 5552 below musl vfprintf's entry sp, 48 bytes
-   less than the guarded statement's 48 + VF_DEPTH (VfprintfCall.v:36), so the seam's window is
+   less than the guarded statement's 48 + VF_DEPTH (VfprintfCall.v:37), so the seam's window is
    exactly the VF_DEPTH = 5552 that the vfprintf-interceptor walk calls it at. *)
 Definition seam_vfprintf_a :
   @vfprintf_snf_a_stmt A_img (snf_out_ready copy_ready) set_ready strn_ready copy_ready SEAM_INV

@@ -1,0 +1,480 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfA_cld2.v, SHA-256
+   3c310bfb6415a3ef8c8a95bb4a0ca28c07d41887c38501212a3af1955e915cf9 and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfA_cld3.v, SHA-256
+   fb3cf12470fb863fe28cb9c6e73bcd920cac0984a9ba09a151693f34c6f0680d and
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfA_lenlensL.v, SHA-256
+   27ed45eac6aab8d561d0eef4b17501f9f506cf616df0a1ef99811882741a9958; 3 files joined in one, each a module with its old
+   name; loads name the new library's files; tactic settings that came from other files are Local lines; names the
+   joined files without a walk for the modules that stand there now; comments added or reworded. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/InfA_lenlensLAnd2More.v, SHA-256
+   894d5741174d85d10a713c2c5416de712d82a4143613fb4fbbb272b7d88f6cc6; 3 modules of that file joined in this one; repeated
+   notations left out; loads and names of other files brought up to date. *)
+(* Modified by Theorem Labs, 2026-12: made from
+   projects/zlib/zlib_uncompress2_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/U2A/Inf_lenlensLAnd2More.v, SHA-256
+   0cfbb28c63410891bbbe798fab28265213da4fa50a01c15ff3fdd2be68ad02fe; with the module paths and addresses of this target.
+   *)
+(* 3 modules, each named after the file that it was; other files name them Inf_lenlensLAnd2More.<module>: InfA_cld2,
+   InfA_cld3, InfA_lenlensL. *)
+From Stdlib Require ZArith.ZArith NArith.NArith Lists.List micromega.Lia Bool.Bool.
+From stdpp Require gmap.
+From LinuxProcessSemantics Require LinuxProcessSem.BvBase LinuxProcessSem.RiscvSemantics LinuxProcessSem.MemImageType
+  LinuxProcessSem.State LinuxProcessSem.Run Riscv.Prelude Riscv.Instr Riscv.Decode Riscv.DecodeC Riscv.Sem Riscv.Fpu.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib Require Arr MemAnd3More
+  MachineStepsAndNumberGoals Tac InitMem StoreFast LiaTuning ZifyLit MachineSteps_FastStepsAndStepDiet.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Spec Require AsanCtrl.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.LibA Require Shadow
+  StepFAndExecF.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW Require AImg
+  Stdio_kitAndRtCells ABase ABytes AsanStatementsAndWalkKit.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.ck Require C7_Iface.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.zshared Require KitCore_general
+  AsanMemset_code_generalAndC8_2_general2.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.zspec.zmodel Require ZIface
+  InflateState InflateInvTabAndInflateInv.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.IK Require IDefs.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A Require U2AShadow U2AKit
+  U2AArrAnd3More U2ABlobAndU2AStore InfAGlue InfPure_entryAnd3More InfPure_type InfPure_w7 InfPure_table
+  InfPure_cldAnd2More ItAPureAndItBridgeA U2AObj U2GlueAndU2Client U2IfaceAnd2More InfABase InfAKit Inf_uwAnd6More
+  InfA_w7pull U2Iface_fit2AndIt_glue InfA_itcall InfA_garmcAndInfA_garmv InfA_clregAndInfA_cld1 InfGlueEAnd3More
+  InfPure_codelensAnd2More InfA_w6kit InfA_llcall InfA_llfill InfA_lenlens.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Common Require
+  STRW_memsetAndRunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun Require ZArithSel.
+
+Module InfA_cld2.
+Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
+Import stdpp.gmap.
+Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics
+  LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State
+  LinuxProcessSemantics.LinuxProcessSem.Run.
+Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode
+  LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
+Import Arr MemAnd3More.Bytes.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib.Tac InitMem
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib.StoreFast.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Spec.AsanCtrl.
+Import Shadow.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells.
+Import C7_Iface.RtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.ABase.
+
+Import C7_Iface.ABase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.ABytes.
+Import KitCore_general.ABase AsanStatementsAndWalkKit.AMalloc_iface.
+Import AsanStatementsAndWalkKit.AUri_kit.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
+Import IDefs.
+Import U2AShadow U2AKit U2AArrAnd3More.U2AArr U2ABlobAndU2AStore.U2AStore
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfAGlue
+  InfPure_entryAnd3More.InfPure
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfPure_type InfPure_w7
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfPure_table
+  InfPure_cldAnd2More.InfPure_itab InfPure_cldAnd2More.InfPure_cld U2AArrAnd3More.InfAGlue_w7
+  ItAPureAndItBridgeA.ItAPure.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.U2AObj
+  U2GlueAndU2Client.U2AClient U2IfaceAnd2More.U2AIface InfABase InfAKit Inf_uwAnd6More.InfA_w7base
+  Inf_uwAnd6More.InfA_w6base InfA_w7pull U2Iface_fit2AndIt_glue.U2AIface_fit2 InfA_itcall
+  InfA_garmcAndInfA_garmv.InfA_garmc InfA_clregAndInfA_cld1.InfA_cld1.
+Import StepFAndExecF.StepF.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this module had from the files that it loads *)
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Local Ltac solve_load ::= first [ solve_load_sh0 | solve_load_shlit | solve_load_base | solve_load_image ].
+Local Ltac acc_hint ::= acc_hint_sh.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= farr_store_extra m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= farr_call_extra segs W m m' MU WM.
+
+Section CANSEC1. Context {rc : runConstT}.
+Section S.
+  Variable AI : AMallocIface.
+  Variable rng_fs : alayout -> footprint -> Prop.
+  Variables (L : alayout) (RNG : footprint) (stA : astate) (LB : list ablock).
+  Variables (gp tp : word) (FR : bvmap 5 word) (fc : bv 32) (POST : machine_state -> Prop).
+  Variables (LBc : list ablock) (m0 : amem) (payload : list Z) (fw : Z -> Z) (saved fk fksh : list cell).
+
+  Notation KALLB cx ly B := (KALL cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh B).
+  Notation VIS cx ly st lf cf wf fo v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m :=
+    (inf_vis cx ly st lf cf wf fo payload v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m).
+  Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
+
+  Notation GARMC cx ly Lb X := (garmc_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
+
+  (* the LENS return at 1.4. rv = 0: distcode := next, distbits := 6, shadow checks through s6 = (S+160)sh, slot 504 =
+     (S+148)sh and s10 = (S+152)sh; nlen by lwu; then the DISTS call -> cld_post2. rv <> 0: ret := rv, msg := .str.12,
+     reload a0 ra t5 t4 t3 t6 t2 -> BADMODE. VIS as CLDONE leaves it: slot 112 = left, slot 504 = (S+148)sh, slot 496 =
+     next; slot 488 = (S+108)>>3 (never written by the codelens arm). *)
+  Lemma cld_post1 : forall (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z) (v0 v240 j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
+      (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x23 x28 x29 x30 x31 : word) (m : amem) (rv B : Z) (r2 : Z * arr * Z * Z * arr),
+    itcall_env AI rng_fs L RNG LB tp ly -> GARMC cx ly 0x9094c LEN_ ->
+    inf_ctx cx ly AI RNG LB -> Forall (fun c => 0 <= c < 256) payload -> Z.of_nat (length payload) = c_n cx ->
+    t_mode st = CODELENS -> IDefs.RNG cx st lf cf -> inf_arr_ok cx wf fo -> t_nlen st <= 286 -> t_ndist st <= 30 ->
+    VIS cx ly st lf cf wf fo v0 (Z_to_bv 64 (c_osz cx - t_cout st)) (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) v240 (Z_to_bv 64 (Z.shiftr (c_p cx + 148) 3 + 2147450880)) (Z_to_bv 64 (c_q cx + t_cin st)) j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m ->
+    HIDm cx ly m -> KALLB cx ly B ->
+    (rv = 0 \/ rv = 1 \/ rv = -1) ->
+    (rv <> 0 -> sinv cx (bad_of (st_ret st (rv mod 18446744073709551616))) lf cf /\ meas cx (bad_of (st_ret st (rv mod 18446744073709551616))) < B) ->
+    (rv = 0 -> itc DISTS lf (t_nlen st) (t_ndist st) (t_nx st) 6 cf wf /\ r2 = resA DISTS lf (t_nlen st) (t_ndist st) (t_nx st) 6 cf wf
+               /\ IDefs.RNG cx (st_itab (st_pre2 st) true (it_bits r2) (it_table r2)) lf (arr_get (it_tbl r2))
+               /\ (forall i, 0 <= i < 288 -> 0 <= arr_get (it_work r2) i < 65536)
+               /\ (it_ret r2 = 0 -> sinv cx (st_len_ (st_itab (st_pre2 st) true (it_bits r2) (it_table r2))) lf (arr_get (it_tbl r2))
+                                    /\ meas cx (st_len_ (st_itab (st_pre2 st) true (it_bits r2) (it_table r2))) <= B)
+               /\ (it_ret r2 <> 0 -> sinv cx (st_badr (st_itab (st_pre2 st) true (it_bits r2) (it_table r2)) (it_ret r2 mod 18446744073709551616)) lf (arr_get (it_tbl r2))
+                                     /\ meas cx (st_badr (st_itab (st_pre2 st) true (it_bits r2) (it_table r2)) (it_ret r2 mod 18446744073709551616)) < B)) ->
+    evtF asegs RNG POST (CLD_RET gp tp FR fc cx ly st 0x8f6e0 rv x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x23 x28 x29 x30 x31 m).
+  Proof.
+    intros until r2. intros ENV HLEN_ CTX PAYR PLEN MODE RN0 ARR NL286 ND30 VIS HID KA RET HBAD HOK.
+    pose proof KA as (KD & KB & KL & KLV).
+    unfold CLD_RET.
+    revert HOK. inf_arm_open_rn. intros HOK. subst mode.
+    destruct RET as [E|[E|E]]; subst rv.
+    -
+      destruct (HOK eq_refl) as (ITC2 & ER2 & RN2 & RW2 & HOK2 & HBAD2). clear HOK HBAD.
+      zrunb [0x9589c].
+      eapply (inf_itcall AI rng_fs L RNG stA LB LBc m0 payload POST (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (IST CODELENS last flags cin cout hold bits out ret len offset extra lc (CDyn nx) lb 6 ncode nlen ndist shave nx whave wnext) lf cf wf fo fw)
+        with (isd := true) (ty := InflateState.DISTS) (lens_ofs := nlen) (codes := ndist) (bits := 6) (RA := 0x8fd88) (r := r2);
+        [exact ENV| exact CTX0| inf_vis_close| inf_hid_close| exact PLEN| reflexivity| exact ITC2| exact ER2| reflexivity| lia| reflexivity| reflexivity
+        | reflexivity| icx_cbn; rewrite (zx32_small nlen) by (clear - R21; lia); rewrite unsigned_lit by (clear - R21; lia);
+          f_equal; rewrite Z.shiftl_mul_pow2 by lia; lia| reflexivity| reflexivity| reflexivity| reflexivity| ].
+      intros t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' m' VIS' HID' RET2.
+      eapply (cld_post2 AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (st_itab (IST CODELENS last flags cin cout hold bits out ret len offset extra lc (CDyn nx) lb 6 ncode nlen ndist shave nx whave wnext) true (it_bits r2) (it_table r2))
+                lf (arr_get (it_tbl r2)) (arr_get (it_work r2)) fo);
+        [exact HLEN_| exact CTX0| exact PAYR| exact PLEN| reflexivity| exact RN2| split; [exact RW2| exact (proj2 ARR)]| exact VIS'| exact HID'
+        | split; [exact KD| split; [exact KB| split; [exact KL| exact KLV]]]| exact RET2| exact HOK2| exact HBAD2].
+    -
+      destruct (HBAD ltac:(lia)) as (SI' & ME'). change (1 mod 18446744073709551616) with 1 in SI', ME'. unfold st_ret, bad_of in SI', ME'. icx_cbn.
+      zrunb [0x915bc].
+      eapply (KB (IST CODELENS last flags cin cout hold bits out 1 len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
+        [exact SI'| exact ME'| exact ARR| change CODELENS with 16198; inf_vis_close| inf_hid_close].
+    -
+      destruct (HBAD ltac:(lia)) as (SI' & ME'). change ((-1) mod 18446744073709551616) with 18446744073709551615 in SI', ME'. unfold st_ret, bad_of in SI', ME'. icx_cbn.
+      replace (Z_to_bv 64 (-1)) with (Z_to_bv 64 18446744073709551615) by (apply bv_eq; reflexivity).
+      zrunb [0x915bc].
+      eapply (KB (IST CODELENS last flags cin cout hold bits out 18446744073709551615 len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
+        [exact SI'| exact ME'| exact ARR| change CODELENS with 16198; inf_vis_close| inf_hid_close].
+    Unshelve. all: try exact (Z_to_bv 64 0).   (* the v240 vestige binders (KB's, KD's) *)
+  Qed.
+End S.
+End CANSEC1.
+End InfA_cld2.
+
+Module InfA_cld3.
+(* inflate_state arrays at their 1.4 offsets (lens 168, work 808, codes 1384, sane 7160; 1.3.1: 152, 792, 1368, 7144) *)
+Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
+Import stdpp.gmap.
+Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics
+  LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State
+  LinuxProcessSemantics.LinuxProcessSem.Run.
+Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode
+  LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
+Import Arr MemAnd3More.Bytes.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib.Tac InitMem
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib.StoreFast.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Spec.AsanCtrl.
+Import Shadow.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells.
+Import C7_Iface.RtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.ABase.
+
+Import C7_Iface.ABase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.ABytes.
+Import KitCore_general.ABase AsanStatementsAndWalkKit.AMalloc_iface.
+Import AsanStatementsAndWalkKit.AUri_kit.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
+Import IDefs.
+Import U2AShadow U2AKit U2AArrAnd3More.U2AArr U2ABlobAndU2AStore.U2AStore
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfAGlue
+  InfPure_entryAnd3More.InfPure
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfPure_type InfPure_w7
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfPure_table
+  InfPure_cldAnd2More.InfPure_itab InfPure_cldAnd2More.InfPure_cld U2AArrAnd3More.InfAGlue_w7
+  ItAPureAndItBridgeA.ItAPure.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.U2AObj
+  U2GlueAndU2Client.U2AClient U2IfaceAnd2More.U2AIface InfABase InfAKit Inf_uwAnd6More.InfA_w7base
+  Inf_uwAnd6More.InfA_w6base InfA_w7pull U2Iface_fit2AndIt_glue.U2AIface_fit2 InfA_itcall
+  InfGlueEAnd3More.InfA_cldone_base InfA_garmcAndInfA_garmv.InfA_garmc InfA_clregAndInfA_cld1.InfA_cld1 InfA_cld2.
+Import StepFAndExecF.StepF.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this module had from the files that it loads *)
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Local Ltac solve_load_hyp :=
+  match goal with
+  | |- context [ov_read_bytes ?segs ?m ?a ?n] => match goal with HR : ov_read_bytes segs m a n = Some _ |- _ => rewrite HR end
+  end; load_post.
+Local Ltac solve_load ::= first [ solve_load_hyp | solve_load_sh0 | solve_load_shlit | solve_load_base | solve_load_image ].
+Local Ltac acc_hint_hyp := lazymatch goal with |- acc_in ?R ?x => match goal with HA : acc_in R x |- _ => exact HA end end.
+Local Ltac acc_hint ::= first [ acc_hint_hyp | acc_hint_sh ].
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= farr_store_extra m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= farr_call_extra segs W m m' MU WM.
+
+Section CANSEC1. Context {rc : runConstT}.
+Section S.
+  Variable AI : AMallocIface.
+  Variable rng_fs : alayout -> footprint -> Prop.
+  Variables (L : alayout) (RNG : footprint) (stA : astate) (LB : list ablock).
+  Variables (gp tp : word) (FR : bvmap 5 word) (fc : bv 32) (POST : machine_state -> Prop).
+  Variables (LBc : list ablock) (m0 : amem) (payload : list Z) (fw : Z -> Z) (saved fk fksh : list cell).
+
+  Notation VIS cx ly st lf cf wf fo v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m :=
+    (inf_vis cx ly st lf cf wf fo payload v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m).
+
+  Notation GARMC cx ly Lb X := (garmc_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
+
+  (* the 1.4 DONE block: mode is not BAD (reload t4 t3 t2), then lhu lens[256] -> beqz: = 0 -> msg := .str.11, BADMODE;
+     <> 0 -> next := lencode := codes, lenbits := 9, the LENS call -> cld_post1. Needs CLDONE with t6 = S+108 and slot
+     488 = (S+108)>>3 (InfA_cldone_base). *)
+  Theorem cldone_thm : forall cx ly, itcall_env AI rng_fs L RNG LB tp ly -> GARMC cx ly 0x9094c LEN_ ->
+    cldone_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh.
+  Proof.
+    intros cx ly ENV HLEN_. unfold cldone_stmtA, CLDONE_MS. intros until m. intros CTX PAYR PLEN MODE SHV SI ARR VIS HID KA.
+    pose proof KA as (KD & KB & KL & KLV).
+    destruct (ex_intro (fun r0 => r0 = resA InflateState.LENS lf 0 (t_nlen st) 0 9 cf wf) _ eq_refl) as [r1 ER1].
+    destruct (ex_intro (fun r0 => r0 = resA DISTS lf (t_nlen st) (t_ndist st) (it_table r1) 6 (arr_get (it_tbl r1)) (arr_get (it_work r1))) _ eq_refl) as [r2 ER2].
+    pose proof (cl_exits cx st lf cf wf r1 r2 SI MODE SHV (proj1 ARR) ER1 ER2) as EX. cbv zeta in EX.
+    destruct EX as (ITC1 & RN1 & RW1 & NL & ND & HBAD1 & HOK1).
+    pose proof (sinv_bad_ofP _ _ lf cf SI) as SIB. pose proof (meas_bad_ofP cx st) as MEB. rewrite MODE in MEB. change (rank CODELENS) with 20 in MEB.
+    revert ITC1 RN1 RW1 HBAD1 HOK1 ER1 ER2 SIB MEB.
+    inf_arm_open. intros ITC1 RN1 RW1 HBAD1 HOK1 ER1 ER2 SIB MEB. subst mode.
+    change CODELENS with 16198 in SSC.
+    zrunb [0x8f66c].
+    pose proof (f16arr_read asegs _ (S + 168) 320 lf 256 (Z_to_bv 64 (S + 680)) LENS ltac:(clear; lia) ltac:(unfold wa; f_equal; clear; lia)) as RD256.
+    pose proof (rng_acc_litZ RNG S 7176 (S + 680) 2%nat 2 RS eq_refl ltac:(clear; lia) ltac:(clear; lia)) as AC256.
+    pose proof (R30 256 ltac:(unfold N_LENS; clear; lia)) as LF256.
+    zs. cbv beta. rewrite (zx16_small (lf 256)) by (clear - LF256; lia).
+    zs. zbr0 K256.
+    -
+      zrunb [0x915bc].
+      unfold bad_ofP in SIB, MEB. st_norm SIB. st_norm MEB.
+      eapply (KB (IST CODELENS last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
+        [exact SIB| unfold bad_of; icx_cbn; clear - MEB; lia| exact ARR| change CODELENS with 16198; inf_vis_close| inf_hid_close].
+    -
+      zrunb [0x9589c].
+      replace (S + 1384) with (S + 1384 + 4 * 0) in SSC by (clear; lia).
+      eapply (inf_itcall AI rng_fs L RNG stA LB LBc m0 payload POST (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (IST CODELENS last flags cin cout hold bits out ret len offset extra (CDyn 0) dc 9 db ncode nlen ndist shave 0 whave wnext) lf cf wf fo fw)
+        with (isd := false) (ty := InflateState.LENS) (lens_ofs := 0) (codes := nlen) (bits := 9) (RA := 0x8f6e0) (r := r1);
+        [exact ENV| exact CTX0| change CODELENS with 16198; inf_vis_close| inf_hid_close| exact PLEN| reflexivity| exact ITC1| exact ER1| reflexivity| lia| reflexivity| reflexivity
+        | reflexivity| icx_cbn; f_equal; lia| reflexivity| reflexivity| reflexivity| reflexivity| ].
+      intros t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' m' VIS' HID' RET1.
+      eapply (cld_post1 AI rng_fs L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (st_itab (IST CODELENS last flags cin cout hold bits out ret len offset extra (CDyn 0) dc 9 db ncode nlen ndist shave 0 whave wnext) false (it_bits r1) (it_table r1))
+                lf (arr_get (it_tbl r1)) (arr_get (it_work r1)) fo) with (B := meas (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (IST CODELENS last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext)) (r2 := r2);
+        [exact ENV| exact HLEN_| exact CTX0| exact PAYR| exact PLEN| reflexivity| exact RN1| split; [exact RW1| exact (proj2 ARR)]| exact NL| exact ND| exact VIS'| exact HID'
+        | split; [exact KD| split; [exact KB| split; [exact KL| exact KLV]]]| exact RET1| exact HBAD1| ].
+      intros E0. destruct (HOK1 E0) as (ITC2 & RN2 & RW2 & HOK2 & HBAD2).
+      split; [exact ITC2|]. split; [exact ER2|]. split; [exact RN2|]. split; [exact RW2|]. split; [exact HOK2| exact HBAD2].
+    Unshelve. all: try exact (Z_to_bv 64 0).   (* the v240 vestige binders *)
+  Qed.
+End S.
+End CANSEC1.
+End InfA_cld3.
+
+Module InfA_lenlensL.
+Import Stdlib.ZArith.ZArith Stdlib.NArith.NArith Stdlib.Lists.List Stdlib.micromega.Lia Stdlib.Bool.Bool.
+Import stdpp.gmap.
+Import LinuxProcessSemantics.LinuxProcessSem.BvBase LinuxProcessSemantics.LinuxProcessSem.RiscvSemantics
+  LinuxProcessSemantics.LinuxProcessSem.MemImageType LinuxProcessSemantics.LinuxProcessSem.State
+  LinuxProcessSemantics.LinuxProcessSem.Run.
+Import LinuxProcessSemantics.Riscv.Prelude LinuxProcessSemantics.Riscv.Instr LinuxProcessSemantics.Riscv.Decode
+  LinuxProcessSemantics.Riscv.DecodeC LinuxProcessSemantics.Riscv.Sem LinuxProcessSemantics.Riscv.Fpu.
+Import Arr MemAnd3More.Bytes.
+Import MachineStepsAndNumberGoals.ZBridge.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib.Tac InitMem
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Lib.StoreFast.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.Spec.AsanCtrl.
+Import Shadow.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.AImg
+  Stdio_kitAndRtCells.RtCells.
+Import C7_Iface.RtCells.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.ABase.
+
+Import C7_Iface.ABase.
+Import OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.AsanW.ABytes.
+Import KitCore_general.ABase AsanStatementsAndWalkKit.AMalloc_iface.
+Import AsanStatementsAndWalkKit.AUri_kit.
+Import ZIface InflateState InflateInvTabAndInflateInv.InflateInv.
+Import IDefs.
+Import AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.InfPure_type.
+Import U2AShadow U2AKit U2AArrAnd3More.U2AArr
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.U2AObj
+  U2GlueAndU2Client.U2AClient U2ABlobAndU2AStore.U2AStore U2IfaceAnd2More.U2AIface InfABase InfAKit
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfAGlue
+  InfPure_entryAnd3More.InfPure
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfPure_type InfPure_w7
+  Inf_uwAnd6More.InfA_w7base
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfPure_table
+  InfPure_cldAnd2More.InfPure_itab InfPure_codelensAnd2More.InfPure_lenlens Inf_uwAnd6More.InfA_w6base
+  OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.PerFun.asan_agrees_alloc_forced_only.U2A.InfA_w6kit
+  ItAPureAndItBridgeA.ItAPure U2Iface_fit2AndIt_glue.U2AIface_fit2 InfA_itcall InfA_llcall InfA_llfill InfA_lenlens.
+Import StepFAndExecF.StepF.
+Import STRW_memsetAndRunDraw.RunDraw.
+(* the settings that this module had from the files that it loads *)
+Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= LiaTuning.zify_fast_euclid.
+Local Ltac Zify.zify_pre_hook ::= ZifyLit.zify_lit_hook.
+Local Ltac PreOmega.Z.euclidean_division_equations_cleanup ::= LiaTuning.zify_cheap_cleanup.
+Local Ltac Lia.lia ::= ZArithSel.gdisp ltac:(LiaTuning.lia_tuned).
+Local Ltac MachineStepsAndNumberGoals.Step.is_concrete_map R ::= Tac.is_concrete_map_of_tac R.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_get ::= Tac.map_cbv_get_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.map_cbv_set ::= Tac.map_cbv_set_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store ::= Tac.mem_after_store_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.mem_after_store_opt ::= Tac.mem_after_store_opt_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.solve_load ::= Tac.solve_load_of_tac.
+Local Ltac MachineStepsAndNumberGoals.Step.step_core segs R F pc fc rv m ro ::=
+  MachineSteps_FastStepsAndStepDiet.StepFast.step_core_of_stepfast segs R F pc fc rv m ro.
+Local Ltac MachineStepsAndNumberGoals.Step.zstep ::= MachineSteps_FastStepsAndStepDiet.StepFast.zstep_of_stepfast.
+Local Ltac StepFAndExecF.StepF.step_core segs RNG R F pc fc rv m ro ::= StepFAndExecF.StepF.step_core_of_stepf segs RNG
+  R F pc fc rv m ro.
+Local Ltac StepFAndExecF.StepF.zstep ::= StepFAndExecF.StepF.zstep_of_stepf.
+Local Ltac ZifyLit.zify_pre_extra ::= RunDraw.atop_facts.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Local Ltac solve_load_hyp :=
+  match goal with
+  | |- context [ov_read_bytes ?segs ?m ?a ?n] => match goal with HR : ov_read_bytes segs m a n = Some _ |- _ => rewrite HR end
+  end; load_post.
+Local Ltac solve_load ::= first [ solve_load_hyp | solve_load_sh0 | solve_load_shlit | solve_load_base | solve_load_image ].
+Local Ltac acc_hint ::= acc_hint_sh.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= farr_store_extra m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= farr_call_extra segs W m m' MU WM.
+
+Section CANSEC1. Context {rc : runConstT}.
+Section S.
+  Variable AI : AMallocIface.
+  Variable rng_fs : alayout -> footprint -> Prop.
+  Variables (L : alayout) (RNG : footprint) (stA : astate) (LB : list ablock).
+  Variables (gp tp : word) (FR : bvmap 5 word) (fc : bv 32) (POST : machine_state -> Prop).
+  Variables (LBc : list ablock) (m0 : amem) (payload : list Z) (fw : Z -> Z) (saved fk fksh : list cell).
+
+  Notation VIS cx ly st lf cf wf fo v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m :=
+    (inf_vis cx ly st lf cf wf fo payload v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m).
+  Notation GARM2 cx ly Lb X := (garm2_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
+
+  Notation GARM cx ly Lb X := (garm_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
+  Notation LLH N cx ly := (LLHEAD AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh N cx ly).
+
+  Lemma zx32_small' : forall e, 0 <= e < 4294967296 -> zx32 (Z_to_bv 64 e) = Z_to_bv 64 e.
+  Proof. intros e H. unfold zx32. rewrite unsigned_lit by lia. change (2 ^ 32) with 4294967296. rewrite Z.mod_small by lia. reflexivity. Qed.
+
+  Lemma ll_loop : forall (N : nat) (cx : ictx) (ly : ilay),
+    itcall_env AI rng_fs L RNG LB tp ly -> GARM2 cx ly 0x8f16c CODELENS -> LLH N cx ly.
+  Proof.
+    induction N as [|N IH]; intros cx ly ENV HCL; unfold LLHEAD; intros until m; intros HN HJN CTX PAYR PLEN MODE SI ARR VIS HID KA; [lia|].
+    pose proof KA as (KD & KB & KL & KLV).
+    pose proof (IH cx ly ENV HCL) as HEAD.
+    inf_arm_open.
+    pose proof (AsanMemset_code_generalAndC8_2_general2.AsanMemset_code_general.InfPure_type.pow2_le_40 bits ltac:(lia))
+      as P40.
+    zs. zs. zbr0 KB3.
+    -
+      eapply (ll_body AI rng_fs L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh N (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo
+                _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cin hold bits);
+        [exact HEAD| exact HN| exact HJN| exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| exact VISf| exact HID| exact KA| | | | | ]; icx_cbn; lia.
+    - zs. zbr0 KAV.
+      2: {
+        zrunb [0x9266c].
+        eapply (KLV (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) ret lf cf wf fo);
+          [exact SI| exact ARR| exact VISf| exact HID]. }
+      destruct (unp_check_mu asegs _ _ _ _ _ (D + cin) 1 UNP MU DJP ltac:(lia) ltac:(lia) ltac:(lia) (mod8_room1 _)) as (b & RDB & CK).
+      zs. zs. zs. rewrite sxb_sval.   (* 1.4 pulls through s10, no `ld t0,496(s1)` *)
+      ck_branchJ 17 0x8e828 CK.
+      pose proof (pay_read asegs _ D payload cin PAYB ltac:(lia)) as RDP. fold (bz payload cin) in RDP.
+      pose proof (bz_range payload cin PAYR) as BZR.
+      zs. cbv beta. rewrite (bz_val payload cin PAYR).
+      zs. zs. zs. rewrite (lor8_small bits) by lia.
+      zs. zs. setreg 20 (Z_to_bv 64 (hold + bz payload cin * 2 ^ bits)) ltac:(rewrite pull_hold by lia; reflexivity).
+        (* hold is s4 *)
+      pose proof (pullbyte_bound hold bits (bz payload cin) ltac:(lia) ltac:(lia) BZR) as PB.
+      try (replace (D + cin + 1) with (D + (cin + 1)) by lia). replace (n - cin + -1) with (n - (cin + 1)) by lia.
+      eapply (ll_body AI rng_fs L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh N (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo
+                _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (cin + 1) (hold + bz payload cin * 2 ^ bits) (bits + 8));
+        [exact HEAD| exact HN| exact HJN| exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close| inf_hid_close| exact KA| | | | | ]; icx_cbn; lia.
+    Unshelve. all: try exact (Z_to_bv 64 0).   (* the v240 vestige binders *)
+  Qed.
+  Theorem lenlens_garm : forall cx ly, itcall_env AI rng_fs L RNG LB tp ly -> GARM2 cx ly 0x8f16c CODELENS -> GARM cx ly 0x8e7ac LENLENS.
+  Proof.
+    intros cx ly ENV HCL. unfold garm_stmtA, GARM_MS. intros until m. intros CTX PAYR PLEN MODE SI ARR VIS HID KA.
+    destruct (ll_mode_facts _ _ _ _ SI MODE) as (NC1 & NC2 & SH0 & SH1 & L7 & RLF).
+    inf_arm_open.
+    zrunb [0x8e7e8].
+    rewrite (zx32_small' ncode), (zx32_small' shave) by lia.
+    zs. zbr0 KHN.
+    -
+      eapply (ll_fill AI rng_fs L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
+                (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
+        [exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close| inf_hid_close| exact KA].
+    - zs. setreg 14 (Z_to_bv 64 (2 * shave)) ltac:(rewrite shl1_2x; reflexivity).
+      zs. zs. zs. setreg 14 (Z_to_bv 64 (141376 + 2 * shave)) ltac:(f_equal; lia).
+      zs. zs. zs.
+      eapply (ll_loop (Z.to_nat (ncode - shave)) (ICX u S D n 6335680 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) ENV HCL
+                (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
+        [icx_cbn; lia| icx_cbn; lia| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close| inf_hid_close| exact KA].
+    Unshelve. all: try exact (Z_to_bv 64 0).   (* the v240 vestige binders *)
+  Qed.
+End S.
+End CANSEC1.
+End InfA_lenlensL.

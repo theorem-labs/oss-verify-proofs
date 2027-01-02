@@ -16,13 +16,15 @@
      0x89fb4 and 0x89fec (a + 56i < a, b + 56i < b unsigned) and 0x8a064, 0x8a068 (~(a[i].args) < 8k, ~(b[i].args) < 8k)
      are refuted at the branch from the values of their operands. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/B/Prog/rec_calls_equal.v, with its module paths, module names and numbers changed; 527 of its 679 lines of code are new or changed and 1440 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* The walk of reac_segconf_find on fuzz_segconf image B (fuzz_segconf.asan-ubsan, entry BASE +
    AF_reac_segconf_find = 0x89a84, 61 instructions, a 64-byte frame) against reac_segconf_find_contract
    (lib/B/Prog/reac_segconf_find_c.v, image B's copy of the FINAL contract text).
-   ADAPTED: the image-B port of lib/A/Prog/reac_segconf_find.v (commit 561c4bddbbdf, which
+   ADAPTED: the image-B port of lib/A/Prog/reac_segconf_find.v (which
    carries that walk's step plan plan-reac_segconf_find.md (image A's walk record), not its Rocq text); the loop's cut, the
-   UBSan trap branches and the wrapper call follow plugin-hostd/fuzz_command's image-B lib/B/Prog/rec_calls_equal.v
-   (origin/ossv/recipes 501c0d516c69). Step plan: the unit record's Bwalks-G45-plans/plan-reac_segconf_find.md.
+   UBSan trap branches and the wrapper call follow plugin-hostd/fuzz_command's image-B lib/B/Prog/rec_calls_equal.v.
+   Step plan: the unit record's Bwalks-G45-plans/plan-reac_segconf_find.md.
 
    The symbolic executor runs over the position-abstract listing (lib/B/Prog/SegList.v). The one instrumented
    check (the 4-byte load of c->n at c + 0x2c80, 0x89ad8 .. 0x89ae4) is discharged as the run's shadow obligation
@@ -42,10 +44,10 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import
 YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YN3v YI04 YI00.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0s.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK04 YA0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG0v.
@@ -53,8 +55,8 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YG00 YG0a
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require Import YG0f YG0n YG0d YCbq.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YI16 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B Require YG0q.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Prog Require Import
-PaRun PaShadow PaJournal SegSyms SegList SegPa SegPaLib SegObj SegGlob PaDenot PaSB PaCall PaLibG PaLibH.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import
+A.Prog.PaRun A.Prog.PaShadow B.Prog.PaJournal B.Prog.SegSyms B.Prog.SegList B.Prog.SegPa B.Prog.SegPaLib B.Prog.SegObj B.Prog.SegGlob B.Prog.PaDenot B.Prog.PaSB B.Prog.PaCall B.Prog.PaLibG B.Prog.PaLibH.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtDefs RtString.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require seg_spec seg_query_facts.

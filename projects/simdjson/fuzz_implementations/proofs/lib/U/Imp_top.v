@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.MallocU Require Import R
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.Spec Require Import Prelim STree Malloc Monad Stdio SjModel PjModel ImpModel Target Prog ImpImpl.
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.P Require Import Sj_h_arith.
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.U Require Import Layout Exit Printf_wfile Pj_loc_defs Sj_iface Sj_kit Sj_new Sj_h_kit Sj_h_active Sj_h_pid_front.
-From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.U Require Import Sj_stage2_iface Printf_mlib Imp_defs Imp_kit Imp_iface Imp_lftoi1 Imp_lftoi2 Imp_lftoi3.
+From OSSVerify.Proofs.simdjson.fuzz_implementations.lib Require Import U.Sj_stage2_iface P.Printf_mlib U.Imp_defs U.Imp_kit U.Imp_iface U.Imp_lftoi1 U.Imp_lftoi2 U.Imp_lftoi3.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

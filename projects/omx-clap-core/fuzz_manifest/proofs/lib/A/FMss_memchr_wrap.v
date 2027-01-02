@@ -1,4 +1,4 @@
-(* lib/A/Prog/memchr_wrap.v (a Theorem Labs lane's port, unchanged from a working branch affce6489c8), re-run against the
+(* lib/A/Prog/memchr_wrap.v (a Theorem Labs lane's port, unchanged from a working branch), re-run against the
    local-shadow statement FMss_memchr_wrap_c.v: the range check comes from chk_ok_of_loc (FMss_shv.v) and the post's
    shadow fact from shvis_kept; every other line is the original's. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -6,7 +6,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Arr Bytes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge FMss_shv.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Spec Require Import StrFun.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog Require Import memchr_wrap_c wrap_kit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A Require Import FMss_memchr_wrap_c.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Prog.asan_region_is_poisoned.

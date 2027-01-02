@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: the ROOM round (an internal work row), A's re-fit git diff f6bfd4d6ab5 f6038f3d481
-   of lib/A/W_gesture_model.v applied by three-way merge onto lane W4's ARx text (a working branch
-   0d0105eaf4d) at B's names: pb_gesture_model_x states gm_spec_x at RP (gm_rm_down drops the unused budget on the
+(* Modified by Theorem Labs, 2026-10-30: the ROOM round (an internal work row), A's re-fit git diff
+   of lib/A/W_gesture_model.v applied by three-way merge onto lane W4's ARx text (a working branch)
+   at B's names: pb_gesture_model_x states gm_spec_x at RP (gm_rm_down drops the unused budget on the
    early-return arms) and passes the room premises to GMSCAN_X. The AR statements (Section r) are W4's, unchanged. *)
 (* Modified by Theorem Labs, 2026-10: the IMAGE B (asan-ubsan) walk of fuzz_reply's gesture_model at 0x86048, lane
    W4: the entry and the composition, in the form of lib/A/W_gesture_model.v (A's proved composition, 0x85b9c) and the
    cgif walks of proofs/cgif/cgif_file_fuzzer/lib/A/AC8h.v (call sites) and lib/A/ACbk.v (entry and return). *)
-(* Modified by Theorem Labs, 2026-10: the meter at the KF-COUNT kit's gm_cost H ln (the trace's charge), A's re-fit of
+(* Modified by Theorem Labs, 2026-10: the meter at the Theorem Labs lane kit's gm_cost H ln (the trace's charge), A's re-fit of
    lib/A/W_gesture_model.v at B's names: GMSCAN_X's meter and room texts take the line; the three early returns name no
    gesture and are charged 0 (gmm_cost_none). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* gesture_model(s, line, len) is the harness's reference reading of one relayed line as PHD_EVENTS declares
    param_gesture (fuzz_reply.c:377-401).  It returns at once unless len >= 14, the first 13 bytes are "param_gesture"
    (bcmp) and byte 13 is a space; it then scans back from the end for the last space (lib/B/W_gm_cut.v gm_scan_at),
@@ -895,7 +896,7 @@ HGROW HCAP32 HROOM MOK kr HRM HCNT HFK HSP).
 -- lia.
 -- intros t Ht. exfalso. lia.
 Qed.
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R; the image-B twin of lib/A/W_gesture_model.v's
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the entry walk at a world relation R; the image-B twin of lib/A/W_gesture_model.v's
    Section wR.  ajournal_gx_x -> ajournal_gx_xR R, SRr SEGS -> SRrG SEGS R, the kit's journal lemmas -> their _xR twins,
    the runs and the branch -> their SRrG forms (W_journal_x.v paj_run_x_xG / paj_run_to_x_xG, W_kit.v paj_branch_xR),
    the returns -> the strict step lifted by SRr_SRrG (WLE_R), bcmp's call -> W_sites_x.v aj_bcmp_gx_at_xR (the

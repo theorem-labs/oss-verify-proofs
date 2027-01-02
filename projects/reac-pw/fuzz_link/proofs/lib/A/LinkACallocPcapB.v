@@ -8,7 +8,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.A Require Import AB1v AD2l PcapBFact
 Open Scope Z_scope.
 
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}
-  {SK : OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable.YI16.sink_head}.
+  {SK : OSSVerify.Common.Reusable.YI16.sink_head}.
 (* The realizes form at PcapB. *)
 Theorem PcapB_calloc_realizes : decode_acalloc_A PcapB.
 Proof. exact (link_calloc_realizes PcapB PcapB_syms PcapB_lib (fun _ => eq_refl)). Qed.

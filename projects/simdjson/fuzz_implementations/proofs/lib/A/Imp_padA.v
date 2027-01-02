@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -9,9 +11,9 @@ From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.AS Require Import ShapeA
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.Lib Require Import Tac Arr Bytes ImageA RzCPS StoreFast FP SysStep ZBridge.
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.Spec Require Import Prelim SjModel PjModel ImpModel.
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.P Require Import Str_tac Startup_glue Sj_stage1_kit Pj_loc_kit Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.A Require Import Layout Shadow RT_iface RT_iface2 RT_iface3 IcptSpec D_defs D_kit D_clx D_rlkit D_libiface I_lkit Sj_rtf Sj_akit Sj_acps
-     Sj_hkit Sj_new Sj_num_akit Sj_num_amem Sj_num_aframe Atp_fzwA Pj_lftoi1A Pj_rtkA Pj_defsA Pj_cpsA Pj_os_defsA Pj_os_put1A Pj_os_put2A
-     Imp_hdefsA Imp_oss_defsA Imp_pad1A.
+From OSSVerify.Proofs.simdjson.fuzz_implementations.lib Require Import A.Layout A.Shadow A.RT_iface A.RT_iface2 A.RT_iface3 A.IcptSpec A.D_defs A.D_kit A.D_clx A.D_rlkit A.D_libiface A.I_lkit A.Sj_rtf A.Sj_akit A.Sj_acps
+     A.Sj_hkit A.Sj_new A.Sj_num_akit A.Sj_num_amem A.Sj_num_aframe A.Atp_fzwA B.Pj_lftoi1A A.Pj_rtkA A.Pj_defsA A.Pj_cpsA A.Pj_os_defsA A.Pj_os_put1A A.Pj_os_put2A
+     A.Imp_hdefsA A.Imp_oss_defsA A.Imp_pad1A.
 From OSSVerify.Proofs.simdjson.fuzz_implementations.lib.Lib Require Import StoreFast.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -35,7 +37,7 @@ Definition padI_cps : Prop :=
   rw_cells asegs m BUF [CB (Z.to_nat CAP) bs] -> 0 <= N <= CAP -> 0 < BUF -> BUF + CAP <= lo -> acc asegs m BUF N ->
   ((exists p k, In (p, k) L /\ p <= BUF /\ BUF + CAP <= p + k) \/ (fO <= BUF /\ BUF + CAP <= fO + fs_size kO - 8)) -> (BUF + CAP <= O \/ O + 264 <= BUF) ->
   0 <= FILL < 256 -> oa_w st + N <= PJ_OUTMAX len ->
-  ART RT Σ m -> mem_inv asegs m -> stk asegs m lo S -> rt_sp0 RT Σ - STACK_WIN <= lo -> lo + IMP_PAD_STACK_A <= S ->
+  ART RT Σ m -> mem_inv asegs m -> stk asegs m lo S -> rt_sp0 RT Σ - STACK_SPAN <= lo -> lo + IMP_PAD_STACK_A <= S ->
   S + 16 <= USTACK_TOP -> S mod 32 = 0 ->
   (length (rt_frames RT Σ) + 1 <= FRAMES_MAX2)%nat -> rt_frames RT Σ <> [] ->
   Z.of_nat (length L) + 2 <= LIVE_MAX -> 1 + os_psi len st <= rt_credit RT Σ ->

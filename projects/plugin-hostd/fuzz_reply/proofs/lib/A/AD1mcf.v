@@ -14,12 +14,13 @@
    - the per-call invariant fr_LI, rom_view, the non-primary room NP and the readable stack above sp are passed
      through from the caller to the interface and back;
    - the journal's footprint is sink_token :: fr_FP (the interface's), not the donor's [sink_token];
-   - KF-COUNT #7: the meter's room MT_PRE asks the run count to leave this call's step, NS S + XNMAX <= NRUN (at
+   - a Theorem Labs lane #7: the meter's room MT_PRE asks the run count to leave this call's step, NS S + XNMAX <= NRUN (at
      MT_sec, NS is a Theorem Labs lane's nsec_cf and NRUN := cf_kmax), which the caller passes in; the post's `mo_le MT S S' (XN_LIB n)`
      gives the caller back the count's step NS S' <= NS S + XNMAX (NS_MO, XN_BND).  The room is asked for THIS call only
      (not `NS S <= NRUN`): at MT_sec, mo_ok MT S (XM_LIB n) is nsec S + XM_LIB n <= KMAX, so `NS S <= NRUN` would force
      NRUN + XM_LIB n <= KMAX on top of NS_START's NRUN >= 12 + 4 * XNMAX, i.e. 5 * SEC_CALL + 12 <= cf_kmax, false at
      reply's 2 ^ 23 (a Theorem Labs lane's measurement; a Theorem Labs lane's ruling 2026-10-30 15:16Z). *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -58,7 +59,7 @@ Definition CF_LIB_FR : Z := 2 ^ 33.
 Definition LIBROOM_fr {cp : CfParams} (S : astate) : Prop := LIB_ROOM abudget_cf CF_LIB_FR S.
 
 (* preset's lib_room_of_wf (PresetCfnA.v): the room holds before every call from the state invariant and, since field
-   round 3, the call's hull admission cf_hull_ok (Reusable/YG08cf.v:312 abudget_room_cf). *)
+   round 3, the call's hull admission cf_hull_ok (Reusable/YG08cf.v:313 abudget_room_cf). *)
 Lemma lib_room_fr_of_wf : forall (cp : CfParams) U pp cc bb s, @WfP_cf cp U pp cc bb s -> qloose s ->
   @cf_hull_ok cp s -> @LIBROOM_fr cp s.
 Proof.
@@ -79,7 +80,7 @@ Variable NP : astate -> Prop.
 Variable NS : astate -> Z.
 Variable NRUN : Z.
 Variable XNMAX : Z.
-(* route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
+(* route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the world relation of the call's step. The library run can free, so cut_x's
    contract at R (fr_lib_contract_cf_xR) gives the continuation only R W W' and its journal is ajournal_xR at R; the
    cf instance takes R := wle' tfibsegs RZ_cf (A/AD1pcf.v). The three laws in the route-R crew's order and names. *)
 Variable R : world tfibsegs -> world tfibsegs -> Prop.

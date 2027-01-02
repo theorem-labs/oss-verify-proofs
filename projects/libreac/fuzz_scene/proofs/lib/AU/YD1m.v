@@ -8,6 +8,8 @@
    footprint is []: tfib_lib_site_x keeps lib_site_x's statement and rebuilds FINV after the call from FINV before it
    and the journal (AU/YE01.v ameta_inv_kept, astdio_env_kept), and weakens the journal to [sink_token]
    (AU/YCbq.v ajournal_init, ajournal_sub). *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -15,7 +17,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK11 YK00 YK0s YK15 YK18 YM02 YP0m YP09 YI00 YI16 YK04 YA0i YA0n
 YG00 YG0a YG01 YG0f YG0v YG0n YG0d.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YB1v YF0m YCeg YD1t YD20 YD1v YD2h YD2f YD1w.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YCbq YE01 YE2k YC5d YCfn YD1u. From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YE00.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import Reusable.YCbq Reusable.YE01 AU.YE2k AU.YC5d AU.YCfn AU.YD1u. From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YE00.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YO09.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require P_LLVMFuzzerTestOneInput_ctx.
@@ -24,7 +26,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 (* The closed sink's cells of the asan-ubsan image, as the glue passes them (AU/G_Top.v:136 g_SINK_OWNED; a Theorem Labs lane's
-   AU/P_LLVMFuzzerTestOneInput.v:154 SCENE_SINK_OWNED): __libc.threaded, ofl_lock and ofl_head (AU/YE2k.v:25-27). *)
+   AU/P_LLVMFuzzerTestOneInput.v:155 SCENE_SINK_OWNED): __libc.threaded, ofl_lock and ofl_head (AU/YE2k.v:25-27). *)
 Definition SINK_OWNED_tfa : list (Z * Z) := [(0x5f6d29, 1); (0x5f7188, 4); (0x5f7190, 8)].
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section c.

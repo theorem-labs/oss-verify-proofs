@@ -2,26 +2,37 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN1a.v, with its module paths changed. *)
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YK1j and 35 other modules in place of removed files with the same code; Reusable.YK02 and 34 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v YK02 YP0n YM06 YK1j YM00.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g_cf YP01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0s YK0h YK0i YK14 YK1b YK1a YK15 YK0v
+  YK02 YP0n YM06 YK1j YM00.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04
+  YP0g_cf YP01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14 YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf
-YN2b YN2e YN0g_cf YN0d_cf YN0c_cf YN25_cf YN0a_cf YN0p_cf
-YN2j_cf YN2h YN2n YN2m_cf YN2d_cf YN2i
-YN2k YN0j_cf YN0h_cf YN0i_cf YN1k_cf YN2w YN1d_cf YN31 YN0z_cf
-YN13_cf YN1m_cf YN15_cf YN16_cf YN17_cf YN18_cf YN12_cf YN1n_cf YN1b_cf
-YN26_cf YN2a_cf YN2u_cf YN2p_cf YN30_cf YN2v YN04 YN1o YN1c_cf YN19_cf.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0g YO0h YO0w YO0s YO0x YO0z YO14
+  YO0v YO0q YO0u YO15 YO10 YO12 YO11 YO0d.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0a YO0c YO0b YN01 YN03 YN02_cf YN2b YN2e.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN0g_cf YN0d_cf YN0c_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YN25_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN0a_cf YN0p_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YN2j_cf YN2h YN2n YN2m_cf YN2d_cf YN2i YN2k.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN0j_cf YN0h_cf YN0i_cf YN1k_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YN2w.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN1d_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YN31.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN0z_cf YN13_cf YN1m_cf YN15_cf YN16_cf
+  YN17_cf YN18_cf YN12_cf YN1n_cf YN1b_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YN26_cf YN2a_cf YN2u_cf YN2p_cf YN30_cf
+  YN2v.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YN04 YN1o YN1c_cf YN19_cf.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM06_cf YO0d_cf YN2b_cf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -290,7 +301,8 @@ assert (Hne : (LMem a, PGSZ) <> (LMem (SP kr 0), rg_len rg)).
 { intros EE. injection EE as E1 _. rewrite Ear in E1. injection E1 as -> _. rewrite Hr in Hra. injection Hra as <-. rewrite Hrk in Hknd. exact Hknd. }
 assert (Hina : In (LMem a, PGSZ) (footprint sq)) by (right; apply in_app_iff; left; apply in_map_iff; eexists; split; [reflexivity | exact Ha]).
 pose proof (mid_layout _ _ _ _ _ MID') as (_ & _ & PW & _).
-assert (PG : ptr_addr L' a <= x < ptr_addr L' a + PGSZ) by (rewrite Eq in Hx; unfold slot_of in Hx; rewrite ptr_addr_padd in Hx; unfold AREA_HDR, META_SIZE, METAS_PER_AREA, PGSZ in *; lia).
+assert (PG : ptr_addr L' a <= x < ptr_addr L' a + PGSZ) by (rewrite Eq in Hx; unfold slot_of in Hx; rewrite
+ptr_addr_padd in Hx; unfold AREA_HDR, META_SIZE, METAS_PER_AREA, PGSZ in *; (clear - Hx Hka; lia)).
 destruct (pairwise_map_In ranges_disjoint (crange L') (footprint sq) _ _ PW Hina InR Hne) as [D|D];
 unfold ranges_disjoint, crange in D; cbn [fst snd loc_addr] in D; unfold ptr_addr in PG; rewrite Ear in PG, D; cbn [loc_addr] in PG; clear - D PG HG; lia. }
 split; [destruct (RBg G ltac:(unfold META_SIZE; lia)) as (_ & _ & R0); lia|].
@@ -332,13 +344,16 @@ set (Mb := ptr_addr L' (am_mem am)). set (cls := znth j size_classes). set (c64 
 assert (Ecls : class_size j = cls * 16) by (unfold class_size, UNIT; subst cls; lia).
 assert (M1F : YN04.mapped1 (am_last am) (am_maplen am) = false).
 { unfold YN04.mapped1. pose proof (inv_groups HIq hg am Uhg) as (_ & _ & _ & Gcl & _).
-destruct Gcl as [(C63 & _) | (_ & _ & C26 & _)]; [lia|]. destruct (C26 ltac:(lia)) as [C|C]; [rewrite C; reflexivity|].
+destruct Gcl as [(C63 & _) | (_ & _ & C26 & _)]; [(clear - Hscj J3 C63; lia)|].
+destruct (C26 ltac:((clear - Hscj J3; lia))) as [C|C]; [rewrite C; reflexivity|].
 destruct (am_maplen am =? 0); [reflexivity|]. cbn [negb andb]. apply Z.eqb_neq. exact C. }
 assert (STE : YN04.stride (am_last am) (am_maplen am) cls = ST) by (unfold YN04.stride; rewrite M1F, Hstr; lia).
 assert (STA : YN04.start Mb idx (am_last am) (am_maplen am) cls = P0) by (unfold YN04.start; rewrite STE, EP0; subst Mb; rewrite Emem; unfold ptr_addr; cbn [loc_addr]; lia).
 assert (Hml52 : am_maplen am < 2 ^ 52).
 { pose proof (inv_groups HIq hg am Uhg) as (_ & _ & _ & _ & Gmp & _). destruct (Z_lt_dec 0 (am_maplen am)) as [Hpos|]; [|lia].
-destruct (Gmp Hpos) as (r & rg2 & Em' & Hr2 & _ & Hl2 & Hlen2 & _). destruct (lg_placed _ _ _ _ (mid_ledger _ _ _ _ _ MID') _ _ Hr2 Hl2) as (_ & A1 & A2 & _). unfold PGSZ in Hlen2. lia. }
+destruct (Gmp Hpos) as (r & rg2 & Em' & Hr2 & _ & Hl2 & Hlen2 & _).
+destruct (lg_placed _ _ _ _ (mid_ledger _ _ _ _ _ MID') _ _ Hr2 Hl2) as (_ & A1 & A2 & _). unfold PGSZ in Hlen2.
+clear - AC Hlen2 A1 A2; lia. }
 assert (LOWEQ : forall x, x < alloc_ceiling -> 0 <= x -> ~ (ptr_addr L1 m <= x < ptr_addr L1 m + 40) -> mm1 (Z_to_bv 64 x) = mem' (Z_to_bv 64 x)).
 { intros x Hx H0 Hm. apply F1; [clear - Hx H0 AC; lia | exact (WD0_low x Hx Hm)]. }
 pose proof (YN0i_cf.keys_apart (m :: X) (Some (hg, idx)) U L' sq regs mem' md' HIq MID' m hg Kmq Khg ltac:(intros EE; rewrite EE in NXhg; cbn in NXhg; rewrite sptr_eqb_refl in NXhg; discriminate)) as APm. rewrite Eqm in APm. unfold META_SIZE in APm.
@@ -581,8 +596,8 @@ destruct (Z_lt_le_dec (P0 - 3) l);
 | |- P0 + 9 <= ?l \/ ?h <= P0 + -3 =>
 destruct (Z_le_dec (P0 + 9) l); [left; lia|]; destruct (Z_le_dec h (P0 - 3)); [right; lia|]; exfalso;
 destruct (Z_lt_le_dec (P0 - 3) l);
-[apply (IMGp l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]
-| apply (IMGp (P0 - 3)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]]
+[apply (IMGp l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; (clear; lia)] | lia]
+| apply (IMGp (P0 - 3)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | (clear; lia)]]
 end.
 all: try match goal with
 | |- ?h <= ptr_addr L1 m + 0 \/ ptr_addr L1 m + 40 <= ?l =>
@@ -594,7 +609,7 @@ destruct (Z_lt_le_dec (ptr_addr L1 m) l);
 destruct (Z_le_dec (ptr_addr L1 m + 40) l); [left; lia|]; destruct (Z_le_dec h (ptr_addr L1 m)); [right; lia|]; exfalso;
 destruct (Z_lt_le_dec (ptr_addr L1 m) l);
 [apply (IMGm l); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]
-| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | lia]]
+| apply (IMGm (ptr_addr L1 m)); [first [apply src0_rwseg_img; lia | apply src0_tabs_img; lits; lia] | (clear; lia)]]
 end.
 all: fold sp; clear - MR P3 P4 Hstk AC; try lia.
 left. destruct (MR (ptr_addr L1 m + 39) ltac:(lia)) as [_ R]. lia. }
@@ -995,7 +1010,8 @@ assert (U40 : bv_unsigned (ew En 40) = ptr_addr L1 m) by (rewrite En40; destruct
 assert (D40 : sv_denot En (SOff 40 0) = Z_to_bv 64 (ptr_addr L1 m)) by (exact (den_off0 En 40 _ En40)).
 split; [rewrite <- U33; apply (word_of_chunk_at En ss_nE ms5 0 _ 33 472 _ _ HS R0 eq_refl ltac:(left; reflexivity)); exact (usageN_val En _ _ En97 En61 BUs HK1)|].
 split; [rewrite <- U33; apply (word_of_chunk_at En ss_nE ms5 1 _ 33 88 _ _ HS R1 eq_refl ltac:(left; reflexivity)); exact D40|].
-split; [replace P0 with (bv_unsigned (ew En 82) + 0) by lia; apply (word_of_chunk_at En ss_nE ms5 2 _ 82 0 _ _ HS R2 eq_refl ltac:(right; left; reflexivity)); exact D40|].
+split; [replace P0 with (bv_unsigned (ew En 82) + 0) by (clear - U82; lia); apply
+(word_of_chunk_at En ss_nE ms5 2 _ 82 0 _ _ HS R2 eq_refl ltac:(right; left; reflexivity)); exact D40|].
 split.
 { destruct (aidxN_byte En K En61 HK1 En95) as (AB & ABr & ABm).
 pose proof (chunk_bytes_cval src0segs En (ms_mem ms5) (bv_unsigned (ew En 82)) 8 1 _ (Z.lor (Z.land (bv_unsigned (ew En 95)) 224) (K - 1)) (st_ok_chunk src0segs En ss_nE ms5 2 _ _ HS R2 ltac:(left; reflexivity))
@@ -1009,7 +1025,7 @@ rewrite U82 in T. cbn [Z.of_nat] in T. rewrite Z.add_0_r in T. replace (P0 + -3)
 unfold le_byte. rewrite Z.shiftr_0_r. change (2 ^ (8 * Z.of_nat (N.to_nat 1))) with 256. pose proof (G_facts X U sq m hg am idx sc K j HIq Uhg Hscj Hsc HK1 H26q ARM HidxB Ejq) as (Glast & _).
 rewrite !(Z.mod_small (idx + 192) 256) by (clear - HidxB Glast; lia). reflexivity. }
 split.
-{ intros kk Hkk. replace (P0 - 2 + Z.of_nat kk) with (bv_unsigned (ew En 82) + -2 + Z.of_nat kk) by lia.
+{ intros kk Hkk. replace (P0 - 2 + Z.of_nat kk) with (bv_unsigned (ew En 82) + -2 + Z.of_nat kk) by (clear - U82; lia).
 apply (chunk_bytes_cval src0segs En (ms_mem ms5) (bv_unsigned (ew En 82)) (-2) 2 (SOff 94 0) (ST * idx / 16) (st_ok_chunk src0segs En ss_nE ms5 2 _ _ HS R2 ltac:(right; right; right; left; reflexivity))); [| exact Hkk].
 rewrite (den_off0 En 94 _ En94).
 assert (LT : 0 <= ST * idx / 16 < 65536) by (split; [apply Z.div_pos; clear - P1'; lia | apply Z.div_lt_upper_bound; [lia|]; clear - Gext' P1' P2' Sp; nia]). rewrite lit64_small by (clear - LT; lia). reflexivity. }
@@ -1071,7 +1087,8 @@ assert (Hne : (LMem a, PGSZ) <> (LMem (SP kk 0), rg_len rg)).
 { intros EE. injection EE as E1 _. rewrite Ear in E1. injection E1 as -> _. rewrite Hk in Hra. injection Hra as <-. rewrite Hkd in Hknd. exact Hknd. }
 assert (Hina : In (LMem a, PGSZ) (footprint sq)) by (right; apply in_app_iff; left; apply in_map_iff; eexists; split; [reflexivity | exact Ha]).
 pose proof (mid_layout _ _ _ _ _ MID') as (_ & _ & PW & _).
-assert (PG : ptr_addr L' a <= x < ptr_addr L' a + PGSZ) by (rewrite Eq in Hx; unfold slot_of in Hx; rewrite ptr_addr_padd in Hx; unfold AREA_HDR, META_SIZE, METAS_PER_AREA, PGSZ in *; lia).
+assert (PG : ptr_addr L' a <= x < ptr_addr L' a + PGSZ) by (rewrite Eq in Hx; unfold slot_of in Hx; rewrite
+ptr_addr_padd in Hx; unfold AREA_HDR, META_SIZE, METAS_PER_AREA, PGSZ in *; (clear - Hx Hka; lia)).
 destruct (pairwise_map_In ranges_disjoint (crange L') (footprint sq) _ _ PW Hina InR Hne) as [D|D];
 unfold ranges_disjoint, crange in D; cbn [fst snd loc_addr] in D; unfold ptr_addr in PG; rewrite Ear in PG, D; cbn [loc_addr] in PG; clear - D PG HG; lia.
 Qed.
@@ -1237,7 +1254,7 @@ destruct (In_footprint_inv sq e He) as [-> | [(ar & Har & ->) | (kk & rg2 & Hrg2
 - intros x Hx. destruct (areas_off_img B (m :: X) (Some (hg, idx)) U L' sq mem' md' HIq MID' ar x Har Hx) as [NI Rx]. apply PRES; [exact (FO x Hx) | clear - Rx AC; lia | exact NI].
 - intros x Hx. pose proof (lg_placed _ _ _ _ (mid_ledger _ _ _ _ _ MID') _ rg2 Hrg2 Hlv2) as (_ & B1 & B2 & Bimg). cbn [loc_addr] in Hx.
 apply PRES; [exact (FO x Hx) | clear - Hx B1 B2 AC; lia | exact (Bimg x ltac:(clear - Hx; lia))]. }
-destruct (ledger_same B L' sq md' (mid_ledger _ _ _ _ _ MID') (mid_ledgerx _ _ _ _ _ MID') sNq md' Qr Qb eq_refl eq_refl eq_refl) as [LG5 LX5].
+destruct (ledger_same B L' sq md' (mid_ledger _ _ _ _ _ MID') (mid_ledgerx _ _ _ _ _ MID') sNq md' Qr Qb eq_refl eq_refl eq_refl eq_refl) as [LG5 LX5].
 split.
 - exact SO.
 - split; [apply Forall_forall; exact IMG | split; [apply Forall_forall; exact TAIL | exact FOOT]].
@@ -1336,7 +1353,7 @@ cbn [mc_loc mc_w]. rewrite LP. unfold totalN, UNIT, IB. rewrite (proj2 (proj2 (p
 exists L', (ms_regs ms5), (ms_mem ms5), md'. cbn [fst snd].
 split; [rewrite E1; reflexivity|]. split; [exact MIDN|]. split; [exact AMAN|]. split; [exact BNDN|]. split; [exact RSVN|]. split; [exact SPOKN|]. split.
 { destruct LE1 as (Y1 & Y2 & Y3 & Y4). destruct LE' as (Z1 & Z2 & Z3 & Z4). split; [congruence|]. split; [congruence|]. split; [congruence|].
-intros r0 Hr0. rewrite (Z4 r0) by lia. exact (Y4 r0 Hr0). }
+intros r0 Hr0. rewrite (Z4 r0) by (clear - facts_N' Hr0; lia). exact (Y4 r0 Hr0). }
 split; [exact PRS|]. split; [exact VM'|]. split.
 { intros x Hx Nc No No' Nn Ns. unfold call_scratch, spZ in Ns. change (errno_addr B) with ERRNO in Ns. fold sp in Ns. change (ms_ctx B) with CTX in Nc.
 assert (No2 : ~ owned B L' sq x) by (intros Ho; apply No'; apply (proj2 (OWe x)); exact Ho).
@@ -1359,7 +1376,8 @@ rewrite (LOLD x Hl) by (intros i Hi Ei; apply HL; exists i; exact (conj Hi Ei)).
 - rewrite (OLD x Hx NW3); [exact COMMON | | exact Hl]. intros Hp. exact (No' (WOWN x (or_intror (or_intror (or_introl Hp))))). }
 split.
 { intros a0 Ha0. unfold call_scratch, spZ in Ha0. change (errno_addr B) with ERRNO in Ha0. fold sp in Ha0.
-destruct (Z_lt_le_dec a0 (sp - ASF)) as [Hlo|Hhi]; [| destruct Ha0 as [Ha0|Ha0]; [| lits; lia]].
+destruct (Z_lt_le_dec a0 (sp - ASF)) as [Hlo|Hhi]; [| destruct Ha0 as [Ha0|Ha0];
+[| lits; (clear - Hstk AC P3 Ha0 Hhi; lia)]].
 - assert (NW3 : ~ WD3 a0).
 { unfold WD3, WD2, WD0, WS. intros [[[Hw|Hw]|Hw]|[Hw|Hw]]; [clear - Hw Hlo; lia | | | |].
 + destruct (RBm a0 Hw) as (_ & _ & R). destruct Ha0 as [Ha0|Ha0]; [clear - R Ha0 P3 Hstk EASF; lia | apply (proj1 (proj2 (RBm a0 Hw))); apply src0_rwseg_img; lits; clear - Ha0; lia].

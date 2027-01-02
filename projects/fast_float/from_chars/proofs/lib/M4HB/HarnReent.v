@@ -1,13 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
 From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import FxLin FxCore FxSound FxMem FxRgs FxFacts FxStep FxSubst FxEnt FxDrv FxCall FxGenA FxLoop.
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxChain FxChDen FxChEntM FxChSubst FxChMain.
 From OSSVerify.Proofs.fast_float.from_chars.lib.HXH Require Import HxBaseH.
-From OSSVerify.Proofs.fast_float.from_chars.lib.M4HB Require Import HarnHintTbl HarnHint HxPChk HarnLoop HarnSite HarnBudget HarnJoin HarnJoinN HarnJoinM.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require Import M4HB.HarnHintTbl M4HB.HarnHint M4H.HxPChk M4HB.HarnLoop M4HB.HarnSite M4HB.HarnBudget M4HB.HarnJoin M4HB.HarnJoinN M4HB.HarnJoinM.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

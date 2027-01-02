@@ -66,12 +66,5 @@ Proof. pose proof link_afseeko0_ok. apply link_arewind_mf_ok; rw_close. Qed.
 End I.
 
 About link_arewind_ok.
-Print Assumptions link_arewind_ok.
 About amwrite_mf_ok.
-Print Assumptions amwrite_mf_ok.
 About amwrite_mf_flush_ok.
-Print Assumptions amwrite_mf_flush_ok.
-Print Assumptions link_afseeko0_ok.
-Print Assumptions link_amseek_ok.
-Print Assumptions link_arewind_musl_ok.
-Print Assumptions link_arewind_icpt_ok.

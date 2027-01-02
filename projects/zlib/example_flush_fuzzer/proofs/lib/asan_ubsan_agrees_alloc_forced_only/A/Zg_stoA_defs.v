@@ -1,0 +1,73 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas sto_c72 and stoA_wclient, which no proof uses, are taken out;
+   comments that say nothing about the proof are taken out. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac ImageA Arr RzCPS.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import Layout Shadow RT_iface D_defs Zlib_iface ZG_dview ZG_drep ZA_kit ZA_env Z_dimgA Z_defl_iface Zg_defl_ifaceA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+
+Notation gsh a := (Z.shiftr a 3 + SHB).
+
+Definition STA_HEAD : Z := 0x8b4a8.
+Definition STA_LATCH : Z := 0x8b4a0.
+Definition STA_TSB1_RA : Z := 0x8b5e0.
+Definition STA_FB1_RA : Z := 0x8b6f4.
+Definition STA_MC1_RA : Z := 0x8b778.
+Definition STA_DISP : Z := 0x8b818. (* the left dispatch `bne s2,s7` (1.3.1's DISP 0x8b494 is its left test too) *)
+Definition STA_MC2_RA : Z := 0x8b8d0.
+Definition STA_RDO : Z := 0x8b954.
+Definition STA_MC3_RA : Z := 0x8b9e4.
+Definition STA_AD1_RA : Z := 0x8ba50.
+Definition STA_BRK0 : Z := 0x8bc4c.
+Definition STA_BRK : Z := 0x8bc50.
+Definition STA_MC4_RA : Z := 0x8bd20.
+Definition STA_APP : Z := 0x8bd88.
+Definition STA_MC5_RA : Z := 0x8bde0.
+Definition STA_SUPP : Z := 0x8be3c.
+Definition STA_MC6_RA : Z := 0x8be88.
+Definition STA_USEDJ : Z := 0x8bec4.
+Definition STA_LASTT : Z := 0x8beec.
+Definition STA_RET1 : Z := 0x8bf78.
+Definition STA_RET3 : Z := 0x8bf80.
+Definition STA_FILL : Z := 0x8bf9c.
+Definition STA_MC7_RA : Z := 0x8c060.
+Definition STA_FILLJ : Z := 0x8c0dc.
+Definition STA_MC8_RA : Z := 0x8c174.
+Definition STA_AD2_RA : Z := 0x8c1d8.
+Definition STA_HW2 : Z := 0x8c2b4.
+Definition STA_FIN : Z := 0x8c2ec.
+Definition STA_BLK : Z := 0x8c3bc.
+Definition STA_TSB2_RA : Z := 0x8c42c.
+Definition STA_FB2_RA : Z := 0x8c470.
+Definition STA_MC9_RA : Z := 0x8c4e8.
+(* 1.4: a returning last block (finish_done at RET3, finish_started at 0x8c57c) stores bi_used = 8 at EPIBU. *)
+Definition STA_EPIBU : Z := 0x8c598.
+Definition STA_RETL : Z := 0x8c5a4.
+Definition STA_EPI : Z := 0x8c5a8.
+
+Definition stoA_slots (L : dlay) (flush used0 : Z) (j168 j192 j200 : word) : list cell :=
+  let s := dl_As L in
+  [C8 (wz (Z.land (s + 5940) 7 + 3)); C8 (wz (Z.land (s + 172) 7 + 3)); C8 (wz (gsh (s + 24))); C8 (wz (s + 24));
+   C8 (wz used0); C8 (wz (s + 80)); C8 (wz (gsh (s + 80))); C8 (wz s); C8 (wz (s + 40)); C8 (wz (s + 16));
+   C8 (wz (s + 5928)); C8 (wz (gsh s)); C8 (wz 65534); C8 (wz 32768); C8 (wz (gsh (s + 5940)));
+   C8 (wz (s + 5940)); C8 (wz (s + 96)); C8 (wz 65535); C8 (wz flush); C8 (wz (s + 172)); C8 (wz (gsh (s + 172)));
+   C8 j168; C8 (wz (s + 152)); C8 (wz (gsh (s + 152))); C8 j192; C8 j200; C8 (wz SHB)].
+
+Definition stoA_saved (s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra : word) : list cell :=
+  [C8 s11; C8 s10; C8 s9; C8 s8; C8 s7; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra].
+
+Definition stoRA (L : dlay) (sp : Z) (gp tp : word) (x1 x5 x6 x7 x8 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x24 x28 x29 x30 x31 : word) : bvmap 5 word :=
+  let s := dl_As L in
+  mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 x8 (wz (s + 96)) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x24 (wz (gsh s)) (wz 65535) (wz SHB) (wz (s + 5928)) (wz s)
+      x28 x29 x30 x31.

@@ -1,5 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
 (* omx-clap-core/fuzz_preset, image A' (asan, harness fix #102, PIN sha256
    1be0f53d96cb9d6c2d5c92820c254e9db28e4830054a02631390e27c9547dc44, unstripped twin bff8519bbe3ea0e4):
    SEGMENT L5c of LLVMFuzzerTestOneInput (entry 0x815e0), check_round_trip's result tested and the starved check on
@@ -27,8 +30,8 @@
              call's fake frame, the blocks of D in Lam).
    (A' 0x818e8 -> 0x81900; B' 0x819d4 -> 0x819ec.)
    STATEMENT: lib/A/Ent102CutsA.v, read at blob eef90bf355e6
-   (commit b1ed4e6c944d = 8422ba84f257 on the batch kit's pre-merge tip d607d12e4b0f + the
-   CallA / CallB fix 3ea93d01b97c + the row helpers, which leave the statements unchanged; no DW, ec_pjf in
+   (= on the batch kit's pre-merge tip + the
+   CallA / CallB fix + the row helpers, which leave the statements unchanged; no DW, ec_pjf in
    cut_pno .. cut_free, ec_inv's journal at a wild budget wk: `exists WS, ajournal_xw .. WS /\ wbudget [] wk WS`,
    ec_wk_crt at cut_crt, ec_wk_crs1 at cut_crs1): seg_L5c_stmt, cut_crt, cut_free, cut_crs1, ec_room_at,
    ec_wk_values, ec_hyps (by its part names), ec_pre's
@@ -63,7 +66,7 @@
    branch step are lib/A/Prog/Ent102CallA.v's; the window's use and the room counts follow lib/A/Prog/Ent102L4A.v's
    (l4_peaks).
    rule 24: proves function LLVMFuzzerTestOneInput, segment L5c (reuse search: proof-index LLVMFuzzerTestOneInput
-   check_round_trip check_reject_clean_starved on main / ossv/recipes / ossv/candidates / release/pau-projects-recipes,
+   check_round_trip check_reject_clean_starved on main / working branches,
    exit=0, + 364 cold refs by name and by every cut address, checker CONFIRM; NEW walk on the #102 pins).
    NUMERALS: 0x308 .. 0x320 and 0x1bc are this lane's slot offsets (DERIVED: EC_AR_CRT - EC_BASE, +4 each, and
    EC_FREE - EC_BASE); 128 / 120 / 104 / 88 / 56 / 32 / 16 / 8 are LENGTHs; 144 is EC_SAVE + 16; 32768 is LLVMF_STK;
@@ -133,6 +136,8 @@ Variables ec_ccut ec_lcut : @ecx rc A_prog_listing PA -> nat -> Z.
 (* one conjunct of ec_pre by its TYPE (Ent102CallA.v ec_conj_pick), so this row does not depend on ec_pre's order *)
 Local Ltac l5c_pre H := clear - H; unfold ec_pre in H; ec_conj_pick H.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* THE ROOM COUNTS of the batch kit's entry-keyed text (decision (A), owner 22:35Z): tcheck_reject_clean_starved_specX takes the
    two pkR bounds of the starved reading; they are PresetRoomCounts.peak_sec_after_rt / peak_c24_after_rt at cut_crt's
    position (the accepted arm, after round_trip t; the batch kit's text names this supply). The same lemmas as
@@ -695,5 +700,4 @@ Qed.
 
 End L5C.
 
-Print Assumptions seg_L5c_A.
 About seg_L5c_A.

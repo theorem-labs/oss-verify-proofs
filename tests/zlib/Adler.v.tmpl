@@ -1,0 +1,124 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics.
+From @LIBRARY@.Contracts.Framework Require Resource ShadowBytes.
+From @LIBRARY@.Contracts.Checksum Require Access.
+From @LIBRARY@.Contracts.Framework Require Import Spatial.
+From @LIBRARY@.Contracts.Adler Require Import Spec.
+From @LIBRARY@.Model.spec.zmodel Require InflateState InflAdlerCk.
+
+Open Scope Z_scope.
+
+(* The calls share a seed and byte sequence. Each owns its own input
+   address, machine state, scratch space and untouched frame. *)
+Record site (L : Access.layout) (a : Z) (bs : list Z) := {
+  initial : Access.context L;
+  address : Z;
+  live : Resource.resource;
+  arguments := Build_input a address bs;
+  input_block := Access.block L initial arguments;
+  resources := Resource.footprint (Resource.sep input_block live);
+  can_call : Access.setup L initial arguments;
+  separated : apart (Access.writes L initial) (support (Resource.footprint input_block));
+  safe : apart (Access.writes L initial) (support (Resource.footprint live));
+  owns : holds resources (Access.memory L initial)
+}.
+Arguments initial {_ _ _} _.
+Arguments resources {_ _ _} _.
+
+Definition finishes {L a bs} (s : site L a bs) (value : Z) :=
+  exists n, Access.result L (initial s) value n /\ holds (resources s) n.
+
+Theorem update L (verified : contract (Access.abi L)) a bs (s : site L a bs) :
+  0 <= a -> finishes s (InflateState.iadler32_upd a bs).
+Proof.
+  intros A. destruct s as [entry ptr F args block res Ready D Safe H].
+  destruct (Access.call L checksum verified entry args F Ready D Safe H)
+    as (n & Run & _ & Returned).
+  pose proof (proj1 (proj2 (proj1 (Resource.combine _ _ _) Returned))) as Buffer.
+  pose proof (Resource.bytes (Access.interpret L entry) ptr bs n Buffer) as Range.
+  rewrite <- InflAdlerCk.adler32_z_model_exact by assumption.
+  exists n. exact (conj Run Returned).
+Qed.
+
+Theorem same_update M N (left : contract (Access.abi M)) (right : contract (Access.abi N))
+    a bs (s : site M a bs) (t : site N a bs) :
+  0 <= a ->
+  exists value, value = InflateState.iadler32_upd a bs /\
+    finishes s value /\ finishes t value.
+Proof.
+  intros A. eexists. split; [reflexivity|].
+  exact (conj (update M left a bs s A) (update N right a bs t A)).
+Qed.
+
+Example relocate a p q bs :
+  checksum (Build_input a p bs) = checksum (Build_input a q bs).
+Proof. reflexivity. Qed.
+
+Example reject_overlap (m : heap) P x :
+  support P x -> ~ holds (star P P) m.
+Proof. intros H [D _]. exact (D x H H). Qed.
+
+Import ListNotations.
+
+Example shared_granule I m :
+  holds (Resource.footprint (Resource.points_to I 8 [0])) m ->
+  holds (Resource.footprint (Resource.points_to I 9 [1])) m ->
+  holds (Resource.footprint (Resource.sep
+    (Resource.points_to I 8 [0]) (Resource.points_to I 9 [1]))) m.
+Proof.
+  intros P Q. apply Resource.combine. split; [|exact (conj P Q)].
+  intros x A B. change (8 <= bv_unsigned x < 8 + 1) in A.
+  change (9 <= bv_unsigned x < 9 + 1) in B. lia.
+Qed.
+
+Example same_monitor_byte :
+  let x := Z_to_bv 64 (2147450880 + 1) in
+  ShadowBytes.granules 8 9 x /\ ShadowBytes.granules 9 10 x.
+Proof. vm_compute. repeat split; discriminate. Qed.
+
+Example missing_shadow segs R (m : heap) :
+  m (Z_to_bv 64 (2147450880 + 1)) = None ->
+  ~ holds (Resource.footprint
+      (Resource.points_to (ShadowBytes.interpret segs R) 8 [0])) m.
+Proof.
+  intros Missing H.
+  destruct (ShadowBytes.required _ _ _ _ _ H) as (_ & _ & All).
+  change (8 + Z.of_nat (length [0])) with 9 in All.
+  destruct (All 1 ltac:(lia) ltac:(lia) ltac:(lia)) as (b & Read & _).
+  change (m (Z_to_bv 64 (2147450880 + 1)) = Some b) in Read.
+  rewrite Missing in Read. discriminate.
+Qed.
+
+From @LIBRARY@.Model Require Import PropExec.
+From @LIBRARY@.Contracts.Checksum Require Direct Shadow.
+From @LIBRARY@.Contracts.Adler Require Plain Ubsan Asan Combined.
+
+Inductive build := P | U | A | AU.
+
+Section Links.
+Context {fx : FPState}.
+
+Definition image b :=
+  match b with
+  | P => Direct.reader Plain.image Narrow false
+  | U => Direct.reader Ubsan.image Narrow false
+  | A => Shadow.reader Asan.image Narrow
+  | AU => Shadow.reader Combined.image Narrow
+  end.
+
+Definition linked : forall b, contract (Access.abi (image b)).
+Proof.
+  intros []. exact Plain.verified. exact Ubsan.verified.
+  exact Asan.verified. exact Combined.verified.
+Qed.
+
+Definition compare_calls b c := same_update _ _ (linked b) (linked c).
+
+Definition swap (replacement : contract (Access.abi (image P))) b :=
+  same_update _ _ replacement (linked b).
+
+Definition shifted := Direct.Build_layout (Direct.segments Plain.image)
+  (Direct.entry Plain.image) (Direct.depth Plain.image + 32) (Direct.constants Plain.image).
+Fail Definition stale : contract (Direct.abi shifted) := Plain.verified.
+End Links.

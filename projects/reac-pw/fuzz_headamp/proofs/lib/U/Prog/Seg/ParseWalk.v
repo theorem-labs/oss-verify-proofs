@@ -1,3 +1,7 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (** The walk segment of reac_headamp_prop_parse_result (UBSan image): [S_WALK] of U/Prog/Seg/ParseCut.v, the head of
     SPA_POD_STRUCT_FOREACH at 0x14e18 .. 0x14ed0, from the statements of the cuts it reaches ([S_EXIT] at 0x15150,
     [S_KEY] at 0x14ed4) and strncmp_contract (U/Prog/strncmp_c.v). The plain file (lib/Prog/Seg/ParseWalk.v) with the
@@ -24,7 +28,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MStat
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Accessors Spa SpaBool Headamp.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require Import HeadBytes.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec Require StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import reac_headamp_prop_parse_result_c ParseSites.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import strncmp_c.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog.Seg Require Import ParseCut.
@@ -41,20 +45,20 @@ Proof. intros b H E. apply H. apply bv_eq. rewrite E. reflexivity. Qed.
 (** strncmp_walk on two NUL-terminated strings without inner NUL, r of k + 1 bytes: some byte difference, 0 exactly
     when the first k + 1 bytes of l are r. *)
 Lemma pw_cmp_walk : forall l r k, ~ In NUL l -> ~ In NUL r -> length r = S k ->
-  exists v, U.Spec.StrFun.strncmp_walk (l ++ [NUL]) (r ++ [NUL]) k = Some v /\ -256 < v < 256 /\
+  exists v, OSSVerify.Common.Spec.StrFun.strncmp_walk (l ++ [NUL]) (r ++ [NUL]) k = Some v /\ -256 < v < 256 /\
             (v = 0 <-> bytes_eqb (firstn (S k) l) r = true).
 Proof.
   induction l as [|a l IH]; intros r k Hl Hr Lr; (destruct r as [|b r]; [discriminate Lr|]).
   - assert (Hb : bv_unsigned b <> 0) by (apply pw_ne_nul; intros E; apply Hr; left; exact E).
     pose proof (byte_range b) as Rb.
-    exists (0 - bv_unsigned b). cbn [app U.Spec.StrFun.strncmp_walk]. rewrite pw_nul_u. cbn [Z.eqb orb].
+    exists (0 - bv_unsigned b). cbn [app OSSVerify.Common.Spec.StrFun.strncmp_walk]. rewrite pw_nul_u. cbn [Z.eqb orb].
     split; [reflexivity|]. split; [lia|]. cbn [firstn bytes_eqb]. split; [lia | intros E; discriminate E].
   - assert (Ha : bv_unsigned a <> 0) by (apply pw_ne_nul; intros E; apply Hl; left; exact E).
     assert (Hb : bv_unsigned b <> 0) by (apply pw_ne_nul; intros E; apply Hr; left; exact E).
     assert (Hl' : ~ In NUL l) by (intros H; apply Hl; right; exact H).
     assert (Hr' : ~ In NUL r) by (intros H; apply Hr; right; exact H).
     pose proof (byte_range a) as Ra. pose proof (byte_range b) as Rb.
-    cbn [app U.Spec.StrFun.strncmp_walk].
+    cbn [app OSSVerify.Common.Spec.StrFun.strncmp_walk].
     rewrite (proj2 (Z.eqb_neq _ _) Ha), (proj2 (Z.eqb_neq _ _) Hb). cbn [orb].
     destruct (Z.eqb_spec (bv_unsigned a) (bv_unsigned b)) as [E|E].
     + destruct k as [|k].
@@ -86,12 +90,12 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** The value of strncmp(key, "reac.headamp.", 13) (0x14ea0) on the C string k: 0 exactly when k has the prefix. *)
 Lemma pw_strncmp_prefix : forall k, ~ In NUL k ->
-  exists v, U.Spec.StrFun.strncmp_model (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 13 = Some v /\ -256 < v < 256 /\
+  exists v, OSSVerify.Common.Spec.StrFun.strncmp_model (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 13 = Some v /\ -256 < v < 256 /\
             (v = 0 <-> ha_prefix k = true).
 Proof.
   intros k Hk. unfold ha_prefix. rewrite pw_prefix_len.
-  change (U.Spec.StrFun.strncmp_model (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 13) with
-    (U.Spec.StrFun.strncmp_walk (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 12).
+  change (OSSVerify.Common.Spec.StrFun.strncmp_model (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 13) with
+    (OSSVerify.Common.Spec.StrFun.strncmp_walk (k ++ [NUL]) (HA_PREFIX ++ [NUL]) 12).
   exact (pw_cmp_walk k HA_PREFIX 12 Hk pw_prefix_nonul pw_prefix_len).
 Qed.
 

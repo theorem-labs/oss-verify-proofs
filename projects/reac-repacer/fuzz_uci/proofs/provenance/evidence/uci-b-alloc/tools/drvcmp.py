@@ -7,7 +7,7 @@ jtcheck_strict2.py take from the kit, with NO lax target pass (the kit exports n
     STT_TLS, tlss / tlsz / tls(off), rd zero-filling past p_filesz up to p_memsz;
   - sx / targets / w_off: lines 209-231 of the same file (text identical to repin_check 9cbc3553c09e lines 188-209 and
     its w_off; sha256 checked below), over
-  - bytecmp 1480ca2faea0 (tool registry commit 797e8971d27d, tools/bytecmp/1480ca2faea0; this file beside is that copy
+  - bytecmp 1480ca2faea0 (tools/bytecmp/1480ca2faea0; this file beside is that copy
     with its comments scrubbed, code above `base = {` identical; file sha256 checked below), everything above that line.
 Exports: Img, _g = {'targets', 'sx', 'w_off', 'Img', ...}, _bc (the bytecmp namespace: words, cmp, auipc_states,
 flow_states, WRITES_RD, CALLER_SAVED, ...), bc_words, bc_cmp, bc_states, sha(path), twins(a, b).
@@ -18,7 +18,7 @@ from elftools.elf.elffile import ELFFile
 HERE = os.path.dirname(os.path.abspath(__file__))
 RC = next(p for p in (os.path.join(HERE, 'repin_check.py'), os.path.join(HERE, 'repin_check-4c05cadaeba3.py')) if os.path.exists(p))
 BC = os.path.join(HERE, 'bytecmp-1480ca2faea0.py')
-BC_SHA = '0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de'
+BC_SHA = '4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a'
 CLASS_SHA = 'dd1087bf7ccc629ccf40be74816135397fda58bae2b33688d1ab08a52e0d5215'      # lines 31-80, newline-terminated
 TARGETS_SHA = 'ffd62b28434a53eda148a644c25f6028a4006e94cc140f41049e53f3d20cce20'    # lines 209-231, newline-terminated
 

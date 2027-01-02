@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: relocated from cgif_file_fuzzer.asan to omx-clap-core fuzz_manifest.asan: 16 address literal(s) rewritten, module paths changed; the depot-frames bound in TOT_range is the model's count 127008 = 31 + 1 + 31 * 4096 (an earlier relocation had moved it as a .rodata address, to 127070). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; one lemma names the hypotheses of its section that it takes, so that its arguments
+   stay the same; two members of the list of constant cells are found by their place in the list; slow calls of lia get
+   only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -143,6 +147,8 @@ Lemma hashes_u64 : forall id, 0 <= hashes id < 2 ^ 64.
 Proof. intros id. unfold hashes. rewrite HDH. apply tfib_dhash_u64. Qed.
 Lemma hashes_mod : forall id, hashes id mod 2 ^ 64 = hashes id.
 Proof. intros id. apply Z.mod_small. apply hashes_u64. Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma blocks_facts :
 4096 <= NB /\ NB + kNodesBlockSize <= 140737479966720 /\ 4096 <= SB /\ SB + kStoreBlockSize <= 140737479966720 /\
 NB mod 4096 = 0 /\ SB mod 4096 = 0 /\
@@ -389,7 +395,7 @@ rewrite E2, EaS2, EaNDN, EaSLOT. rewrite !unsigned_lit_small by (unfold S2, NDN,
 zoneNS.
 unfold S2, NDN, SLOT. clear - Z1 Z2 Z3 Z4 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z19 SR NZ SZ'.
 numconst. cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-repeat split; lia.
+repeat split; (clear - Z1 Z3 Z19 Z4 Z14 Z16 Z15 Z17 NZ SZ' Z13; lia).
 Qed.
 Lemma AFo : forall E k X lo hi al, ew E k = Z_to_bv 64 X -> 0 <= X < 2 ^ 64 -> lo <= X <= hi -> X mod 2 ^ al = 0 -> 0 <= al <= 64 -> afact_ok E k (mkAF lo hi al).
 Proof. intros E k X lo hi al HE HX HBd HM HA. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite HE. rewrite unsigned_lit_small by exact HX. repeat split; lia. Qed.
@@ -620,7 +626,8 @@ intros E i HE Hi HP. zone. pose proof sp_range as SR. fixu HE.
 apply all_disjoint_of_extents. unfold DFIX', DFIX, D_consts, D_cf, R_W, R_DS', R_MAP1, R_NUNIQ, R_TAB, R_TOT, R_SBC, R_STD, R_NODE, R_SLOT, lit8, cell8, cell8r, cell4, extent_of_region.
 cbn [map app YP09.r_base YP09.r_lo YP09.r_hi base_val]. unfold dP, aS2, aNDN, aSLOT in *. rewrite HP, V2, V37, V40, V41.
 unfold S2, NDN, SLOT. zoneNS. clear - Z1 Z2 Z3 Z4 Z5 Z6 Z7 Z8 Z9 Z10 Z11 Z12 Z13 Z14 Z15 Z16 Z17 Z19 SR Hi NZ SZ'.
-numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split; lia.
+numconst. cbn [zall_disjoint]. unfold zdisj. cbn [fst snd]. repeat split;
+(clear - Hi Z7 Z8 Z1 Z5 Z19 Z6 Z14 Z16 Z15 Z17; lia).
 Qed.
 Lemma reabs_H : forall E ss ms i,
 st_ok tfibsegs E ss (restrict Hd ms) -> envD E -> ss_pc ss = A_HLOOP ->
@@ -1047,11 +1054,18 @@ Lemma rd_unchanged_mod : forall m a, INV m -> ~ WIN (a mod 2 ^ 64) -> aview tfib
 Proof. intros m a [IF _] Hw. apply (aview_same Hd). apply IF. rewrite Z_to_bv_unsigned. exact Hw. Qed.
 Lemma le_byte_mod64 : forall v k, YG0f.le_byte v 8 k = YG0f.le_byte (v mod 2 ^ 64) 8 k.
 Proof. intros v k. unfold YG0f.le_byte. change (2 ^ (8 * Z.of_nat 8)) with (2 ^ 64). rewrite Z.mod_mod by lia. reflexivity. Qed.
+(* the cell whose address has property f, by its place in the list of constant cells *)
+Local Ltac const_cell f := lazymatch goal with |- In _ ?l => let n := eval vm_compute in
+((fix at_ (q : list acell) (k : nat) :=
+  match q with [] => k | y :: r => if f (c_at y) then k else at_ r (Datatypes.S k) end) l 0%nat) in apply (nth_error_In
+  l n); vm_compute; reflexivity end.
 Lemma tsd_val : ly_tsd ly mod 2 ^ 64 = TFIB_TSD.
-Proof.
+Proof using HB HCONST Hbuf_sp.
 pose proof HCONST as HC. rewrite (ts_const B HB) in HC.
-pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0)) ltac:(unfold Tfib_const, Tfib_const_sym; cbn; tauto)) as A.
-pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5d4d18) 0x5f6118) ltac:(apply in_app_iff; right; apply in_app_iff; left; unfold Tfib_const_abs; cbn; tauto)) as Bc.
+pose proof (proj1 (Forall_forall _ _) HC (c8 (ATp (-88)) (ATsd 0))
+ltac:(const_cell (fun e => match e with ATp x => x =? -88 | _ => false end))) as A.
+pose proof (proj1 (Forall_forall _ _) HC (z8 (ANum 0x5d4d18) 0x5f6118)
+  ltac:(const_cell (fun e => match e with ANum x => x =? 0x5d4d18 | _ => false end))) as Bc.
 cbn [cell_holds c_at c_w c_val c8 z8 aeval] in A, Bc. rewrite (ts_tp B HB) in A. change (TFIB_TP + -88) with 6114584 in A. rewrite Z.add_0_r in A.
 assert (E8 : forall k, (k < 8)%nat -> YG0f.le_byte (ly_tsd ly mod 2 ^ 64) 8 k = YG0f.le_byte 6250776 8 k).
 { intros k Hk. rewrite <- le_byte_mod64. specialize (A k Hk). specialize (Bc k Hk). rewrite A in Bc. injection Bc as E. exact E. }
@@ -1442,7 +1456,8 @@ assert (NV : forall k, (k <= 2)%nat -> U E (SOff aNDN 0) = U E (Nat.iter k (fun 
 rewrite U_SOff. unfold aNDN. rewrite V40. unfold zcanon, NDN. rewrite Z.add_0_r. apply Z.mod_small. clear - Z9 Z10 Z16; numconst; lia. }
 apply (st_ok_pin_regU E _ _ 10%bv (SOff aNDN 0)) in HS; [| intros X; discriminate | red_sr; exact (NV 1%nat ltac:(lia))].
 apply (st_ok_pin_regU E _ _ 8%bv (SOff aNDN 0)) in HS; [| intros X; discriminate | red_sr; exact (NV 2%nat ltac:(lia))].
-apply (st_ok_pin_regU E _ _ 9%bv (SOff aNDN 0)) in HS; [| intros X; discriminate | red_sr; exact (NV 0%nat ltac:(lia))].
+apply (st_ok_pin_regU E _ _ 9%bv (SOff aNDN 0)) in HS; [| intros X; discriminate | red_sr; exact
+(NV 0%nat ltac:((clear; lia)))].
 srr_run_shG tfibtbl_rtD_ok HS. inv_stepD INV2 HE INV3.
 apply (st_ok_pin_regU E _ _ 21%bv (SLit 0)) in HS; [| intros X; discriminate | red_sr; apply (pin_tag0 E _ V11); clear - Z8; lia].
 apply (st_ok_pin_regU E _ _ 11%bv (SOff 11%nat 0)) in HS; [| intros X; discriminate | red_sr; apply (or_tag_val E _ V11); clear - Z8; lia].

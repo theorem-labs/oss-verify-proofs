@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/B/Atp_h_findA.v, line 320. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -10,8 +12,8 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import Tac Arr Bytes
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim StrFun Stdio AtpModel.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Sj_stage1_kit Atp_h_defs Atp_h_find.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow IcptSpec.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.B Require Import Layout RT_iface RT_iface2 D_defs D_kit D_clx D_rlkit D_libiface Sj_rtf Sj_akit Sj_acps Sj_hkit Sj_hkit2
-  Sj_new Sj_h_dtor Sj_hkitB Atp_h_defsA Atp_h_vkitA Atp_h_vkit2A.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import B.Layout B.RT_iface B.RT_iface2 B.D_defs B.D_kit B.D_clx B.D_rlkit B.D_libiface B.Sj_rtf B.Sj_akit B.Sj_acps B.Sj_hkit B.Sj_hkit2
+  B.Sj_new B.Sj_h_dtor BA.Sj_hkitB B.Atp_h_defsA B.Atp_h_vkitA B.Atp_h_vkit2A.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
@@ -317,7 +319,7 @@ Lemma find_loop : forall (k : nat) (Σ : rts RT) PMc (T : TSet) (usp lo P pk nk 
   fdfs_only PMc -> mat_stable PMc -> tp = Z_to_bv 64 0x6b6ea8 ->
   Forall (fun c => 0 <= c < 256) l -> 4 <= zlength l < 2^26 -> 0 < P ->
   In (pk, nk) (rt_live RT Σ) -> pk <= P -> P + zlength l <= pk + nk ->
-  rt_sp0 RT Σ - STACK_WIN <= lo -> lo + ATPA_FIND_STACK <= usp -> usp + 16 <= USTACK_TOP -> usp mod 16 = 0 -> ART RT Σ m0 ->
+  rt_sp0 RT Σ - STACK_SPAN <= lo -> lo + ATPA_FIND_STACK <= usp -> usp + 16 <= USTACK_TOP -> usp mod 16 = 0 -> ART RT Σ m0 ->
   (forall c', ASTA RT Σ PMc (fun ms => exists m', ret_st rac (Z_to_bv 64 usp) gp tp s0c s1c s2c s3c s4c s5c s6c s7c s8 s9 s10 s11 (Z_to_bv 64 (find_resA l)) m' ms
                   /\ rt_after_f RT Σ usp lo m0 m' /\ rt_pres_fp (rt_live RT Σ) (rt_frames RT Σ) usp [] m0 m') c' /\ cfrm0 c' -> realizes bsegs c' T) ->
   forall (j : Z) (t0 t1 t2 a2 a3 a4 a5 a6 a7 s3 t3 t4 t5 t6 rax : word) F fc (m1 : mem) (c1 : config),

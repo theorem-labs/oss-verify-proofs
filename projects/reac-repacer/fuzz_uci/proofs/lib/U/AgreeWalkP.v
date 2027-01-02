@@ -3,19 +3,17 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei Open.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO0e YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO06 YO04.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0o YK0h YK0i YK14 YK1b YK1a YK15 YK0n
+  YM06 YM02 YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO0e YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09
+  YO06 YO04 YK0p.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01
+  YH03 YH02 YN3e.
 From OSSVerify.reac_repacer.fuzz_uci.images Require Import Ubsan.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d YL0e YL0k YL0p YL0q YL0n YL0g YL0m YL0s YL0y YL0w YL0x.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YI06 YI16 YI14 YI5b YI5c YL0i YL06 YL03 YL0l YL0t YL0z.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YM05 YM0b YL0j DriverSlots.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YO0d_cf YO04_cfw YK15_cfw YL0i_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YN3e_cfw YL0p_cfw YL0q_cfw YL0w_cfw YL0x_cfw YL0y_cfw.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0n_cfw YL0l_cfw YL0z_cfwi.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL0j_cfwi.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YN03 YL0e YL0g YI16 YM05 YM0b DriverSlots
+  YO0d_cf YO04_cfw.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U.Reusable Require Import YL07 YL01 YL08 YL0d YL0k YL0p YL0q YL0n YL0m
+  YL0s YL0y YL0w YL0x YI06 YI14 YI5b YI5c YL0i YL06 YL03 YL0l YL0t YL0z YL0j YK15_cfw YL0i_cfw YN3e_cfw YL0p_cfw
+  YL0q_cfw YL0w_cfw YL0x_cfw YL0y_cfw YL0n_cfw YL0l_cfw YL0z_cfwi YL0j_cfwi.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.U Require Import Contract SlotAgree SlotAgreeI ZAllocator FrameSlotG
   AllocCf AllocCfI SlotPack SlotAgreeV AgreeZlib DriverRIPc.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Mem.
@@ -49,8 +47,10 @@ Hypothesis LIMLAW : forall L A mem md, aa_MR API L A mem md -> SRC_LIM_MIN <= vm
 Theorem pack_walk_crealizes : forall sp brk mbase rnd lim inp,
   valid_sp sp -> valid_brk src0segs brk -> valid_mmap_base mbase ->
   entry_stack_fits sp (in_argv inp) (in_envp inp) ->
+  entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp ->
   valid_input inp -> SRC_LIM_MIN <= lim ->
   YM05.ceil_of_top (bv_unsigned sp - stack_max_size) ->
+  YM05.rc_lim = lim ->
   crealizes src0_msyms (init_config src0segs Ubsan_init_pc Ubsan_phdrs sp brk mbase rnd lim inp) (SPECX inp).
 Proof using AX HCS GIL GI0 LIBXc DOB TBL MRC FRC LIMLAW.
   exact (YL0j_cfwi.src0_realizes_specX_cf API AX GI (RI_Pc CS) OUT GIL GI0 LIBXc DOB (driver_RI_Pc CS HCS)
@@ -68,8 +68,10 @@ Theorem zlib_pack_walk_crealizes : forall (rc : RunCeil) (LS : lib_shape) (CS : 
   forall sp brk mbase rnd lim inp,
   valid_sp sp -> valid_brk src0segs brk -> valid_mmap_base mbase ->
   entry_stack_fits sp (in_argv inp) (in_envp inp) ->
+  entry_launch_ok_va Sv48 (mkEntry sp brk mbase rnd) inp ->
   valid_input inp -> SRC_LIM_MIN <= lim ->
   YM05.ceil_of_top (bv_unsigned sp - stack_max_size) ->
+  @YM05.rc_lim rc = lim ->
   crealizes src0_msyms (init_config src0segs Ubsan_init_pc Ubsan_phdrs sp brk mbase rnd lim inp) (SPECX (LS:=LS) inp).
 Proof.
   intros rc LS CS GI OUT HCS GIL GI0 LIBXc.

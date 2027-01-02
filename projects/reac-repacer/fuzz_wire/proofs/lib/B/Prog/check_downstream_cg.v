@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* check_downstream_cg: the ASan walk contract of check_downstream (fuzz_wire.asan-ubsan 0x7ffe8 = wire_sigma
    WS_check_downstream), as STATEMENTS only (no proof).
    The C (fuzz_wire.c:86-98): `want = n >= 18 && (w_is_reac(f, 12) || (w_is_tag(f) && w_is_reac(f, 16)))`, then
@@ -39,7 +42,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require Import WirePSyms
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require rp_ds_accept_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LDA := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.rp_ds_accept_cg.
 #[global] Remove Hints OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI5c.src0_sink

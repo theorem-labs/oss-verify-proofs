@@ -2,6 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* [comment removed for export] *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (base_ok over the entry draw, and md_ok's channel-reader field for the stdout writes and the pending flush at exit), as bzip2/bzip2_compress_target's main phase was. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -15,7 +18,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Dest4xs.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comment removed for export] *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
-Local Ltac mem_side := cbn; first [ (let E := fresh "E" in intros E; discriminate E) | solve [ OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; first [ exact I | reflexivity ] ] | solve [ repeat first [ left; reflexivity | right ] ] | tauto ].
+Local Ltac mem_side := cbn; first [ (let E := fresh "E" in intros E; discriminate E) | solve [ OSSVerify.Common.Lib.AndN.rsplit; first [ exact I | reflexivity ] ] | solve [ repeat first [ left; reflexivity | right ] ] | tauto ].
 Local Ltac mem_hyp Hr := cbn in Hr; first [ solve [ repeat (destruct Hr as [Hr|Hr]; [discriminate Hr|]); first [ discriminate Hr | destruct Hr ] ] | intuition discriminate ].
 (* [comment removed for export] *)
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -43,7 +46,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib Require DU_Twyu DU_Tr7g LibIf
 Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Amb OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.PropExec OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.WallSim.CatExec OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.CatSim OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.WallSim.SeqExec OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.StoreOk OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SimInv OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.ShapeAlg OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Shapi1s OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Nodes OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.MmapSim OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.AgentLib OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Frame OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymExec OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymExec2 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymRun.SymEo0r OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymRun OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymDrive OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymDe08 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.SymAux OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.LibK2dm OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.RefMocc OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.D_Kn21w OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.D_Knp98 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Spec OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.RelSpec.Speco6o OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_M1ef OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Mz0p.DU_MainA OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Tails.DU_Ogma OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Abp7 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Tails.DU_Dgah OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.D_Wamxh OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Stts OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Erh2 OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Fo4k OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Fo4k.DU_Psxb OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Fo4k.DU_Pbje OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_T8mv OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Tr7g.DU_TrLib OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Shm0.DU_T9tr OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Twyu OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Tr7g OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.LibIface OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.V_AKit OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.LibTail OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.DU_Ssji.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Mem Cells Step Frame.
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Import Ceiling.
@@ -79,7 +82,8 @@ Record md_ok (fs0 : Fs) (md : Model) : Prop := MDOK_ {
   mk_fd1 : fd_lookup (m_fds md) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1));
   mk_fd2 : fd_lookup (m_fds md) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2));
   mk_h   : m_halted md = None;
-  mk_lz  : m_vm_lazy md = [] }.
+  mk_lz  : m_vm_lazy md = [];
+  mk_rdr : m_channel_reader md = true }.   (* LPS 727298f3: the stdout writes need a reading far end. *)
 
 Lemma zero_lines_length : forall n, length (zero_lines n) = (2 * n)%nat.
 Proof. induction n; cbn; [reflexivity|]. rewrite IHn. lia. Qed.
@@ -122,7 +126,7 @@ Section Loop.
 
   Record lp_st (first : bool) (j nb : nat) (vals : list word) (R : bvmap 5 word) (M : word -> option byte)
          (md : Model) (A : AS) : Prop := LPST {
-    p_base : base_ok sp0 a0s path envv tid vals;
+    p_base : base_ok sp0 a0s path envv rdraw tid vals;
     p_v6   : vals_ev vals 6 = v6;
     p_v20  : vals_ev vals 20 = Z_to_bv 64 b;
     p_v23  : vals_ev vals 23 = Z_to_bv 64 owned;
@@ -169,7 +173,7 @@ Section Loop.
   (* [comment removed for export] *)
   (* [comment removed for export] *)
   Lemma knL_dw : nth_error knL knL_dwi = Some (KWr (SA (ELit 0) 0x31000) 0x33000). Proof. vm_compute. reflexivity. Qed.
-  Lemma incb_sok : forall vals M, base_ok sp0 a0s path envv tid vals -> know_ok RSEGS (ENV a0s path rdraw vals) M knL ->
+  Lemma incb_sok : forall vals M, base_ok sp0 a0s path envv rdraw tid vals -> know_ok RSEGS (ENV a0s path rdraw vals) M knL ->
     store_ok RSEGS M (Z_to_bv 64 0x41ba4) 1%nat = true.
   Proof.
     intros vals M HB HK.
@@ -206,7 +210,7 @@ Section Loop.
     exists R1. split; [replace (Z_to_bv 64 0x17f20) with (0x17f20 : word) by (apply bv_eq; reflexivity); exact MS|].
     destruct (drv_client sp0 A M (wbytes M (Z_to_bv 64 0x41ba4) [Z_to_bv 8 1]) md SPlo ltac:(lia) AI0 MI
                 ltac:(intros x _ N2 _; apply incb_agree; lia) (wbytes_grows _ _ _)) as [AI1 MI1].
-    split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [rewrite A10; exact P9 | rewrite A11; exact P8 | exact A1]].
+    split; [| OSSVerify.Common.Lib.AndN.rsplit; [rewrite A10; exact P9 | rewrite A11; exact P8 | exact A1]].
     split; try (rewrite KEEP by (intros E; discriminate E)); try assumption.
     - apply (know_knL_byte vals _ M). exact HK.
     - destruct OWN as [P0|[LVo BY]]; [left; exact P0| right]. split; [exact LVo|]. intros i Hi.
@@ -229,11 +233,11 @@ Section Loop.
     intros first j nb vals R0 M0 md A T ST0 K.
     (* [comment removed for export] *)
     destruct (call_prep first j nb vals R0 M0 md A ST0) as (R1 & MS & ST & A10 & A11 & A1).
-    pose proof ST0 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MD0 _ _ _ _]. pose proof MD0 as [_ _ _ Mh0 Mlz0].
+    pose proof ST0 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MD0 _ _ _ _]. pose proof MD0 as [_ _ _ Mh0 Mlz0 _].
     eapply rz_msteps; [exact Mh0 | exact Mlz0 | exact MS |]. clear MS ST0 MD0 Mh0 Mlz0.
     set (M := wbytes M0 (Z_to_bv 64 0x41ba4) [Z_to_bv 8 1]) in *.
     pose proof ST as [HB V6 V20 V23 HK P2 P3 P4 P8 P9 P18 P20 P21 P22 P23 AI0 MI MD LIVEB OWN OUT BUD].
-    (first [ pose proof (HB) as dR_2; dand5 dR_2 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz].
+    (first [ pose proof (HB) as dR_2; dand5 dR_2 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz Mrdr].
     pose proof (proj1 Hvsp) as SPlo. pose proof (proj1 (proj2 Hvsp)) as SPhi. pose proof (proj2 (proj2 Hvsp)) as SPal.
     unfold sp_window_lo, sp_window_hi in *. pose proof (u64_range sp0) as Hsp.
     replace (0x1807c : word) with (Z_to_bv 64 0x1807c) by (apply bv_eq; reflexivity).
@@ -291,12 +295,13 @@ Section Loop.
       + rewrite CSR by mem_side. exact P23.
       + exact AI'.
       + exact MI'.
-      + (first [ dand12 MDF as FD _ FS _ _ _ _ _ _ _ LZ' HH | destruct MDF as (FD & _ & FS & _ & _ & _ & _ & _ & _ & _ & LZ' & HH) ]). split.   (* [comment removed for export] *)
+      + (first [ dand12 MDF as FD _ FS PR _ _ _ _ _ _ LZ' HH | destruct MDF as (FD & _ & FS & PR & _ & _ & _ & _ & _ & _ & LZ' & HH) ]). split.   (* [comment removed for export] *)
         * unfold m_fs. rewrite FS. exact Mfs.
         * unfold m_fds. rewrite FD. exact Mfd1.
         * unfold m_fds. rewrite FD. exact Mfd2.
         * exact HH.
         * exact LZ'.
+        * unfold m_channel_reader. rewrite PR. exact Mrdr.
       + apply LV. exact LIVEB.
       + destruct OWN as [P0|[LVo BY]]; [left; exact P0| right]. split; [apply LV; exact LVo|].
         intros i Hi. rewrite (LVB owned plen i LVo Hi). apply BY. exact Hi.
@@ -389,11 +394,11 @@ Section Loop.
     intros j nb vals R0 M0 md A T ST0 A0 Tnil K.
     (* [comment removed for export] *)
     destruct (pf_prep true j nb vals R0 M0 md A ST0 A0) as (R2 & MS & ST & A19 & A11 & A1 & INCB).
-    pose proof ST0 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MD0 _ _ _ _]. pose proof MD0 as [_ _ _ Mh0 Mlz0].
+    pose proof ST0 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MD0 _ _ _ _]. pose proof MD0 as [_ _ _ Mh0 Mlz0 _].
     eapply rz_msteps; [exact Mh0 | exact Mlz0 | exact MS |]. clear MS ST0 MD0 Mh0 Mlz0.
     set (M := wbytes M0 (Z_to_bv 64 0x41ba4) [Z_to_bv 8 0]) in *.
     pose proof ST as [HB V6 V20 V23 HK P2 P3 P4 P8 P9 P18 P20 P21 P22 P23 AI0 MI MD LIVEB OWN OUT BUD].
-    (first [ pose proof (HB) as dR_7; dand5 dR_7 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz].
+    (first [ pose proof (HB) as dR_7; dand5 dR_7 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz Mrdr].
     pose proof (proj1 Hvsp) as SPlo. pose proof (proj1 (proj2 Hvsp)) as SPhi. pose proof (proj2 (proj2 Hvsp)) as SPal.
     unfold sp_window_lo, sp_window_hi in *. pose proof (u64_range sp0) as Hsp.
     replace (0x17ff0 : word) with (Z_to_bv 64 0x17ff0) by (apply bv_eq; reflexivity).
@@ -408,7 +413,7 @@ Section Loop.
       - rewrite Z_to_bv_bv_unsigned. apply (knL_can vals M HK).
       - apply u64_range. }
     Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
-    apply (first_printf R2 M md (Z_to_bv 64 (bv_unsigned sp0 - 208)) (bv_unsigned CANW) PH A1 P2 A11 Mfd1 Mh Mlz T Tnil).
+    apply (first_printf R2 M md (Z_to_bv 64 (bv_unsigned sp0 - 208)) (bv_unsigned CANW) PH A1 P2 A11 Mfd1 Mrdr Mh Mlz T Tnil).
     intros R' M' CS PP. destruct PP as [AG G F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12].
     unfold FP1_FR, STDOUT_F, STDOUT_BUF in AG. rewrite u64 in AG by lia.
     assert (CSR : forall r : reg, In r callee_saved -> r <> 1 -> r <> 19 -> getr R' r = getr R2 r).
@@ -464,11 +469,11 @@ Section Loop.
     intros j nb vals R0 M0 md A T ST0 A0 Hnb K.
     (* [comment removed for export] *)
     destruct (pf_prep false j nb vals R0 M0 md A ST0 A0) as (R2 & MS & ST & A19 & A11 & A1 & INCB).
-    pose proof ST0 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MD0 _ _ _ _]. pose proof MD0 as [_ _ _ Mh0 Mlz0].
+    pose proof ST0 as [_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ MD0 _ _ _ _]. pose proof MD0 as [_ _ _ Mh0 Mlz0 _].
     eapply rz_msteps; [exact Mh0 | exact Mlz0 | exact MS |]. clear MS ST0 MD0 Mh0 Mlz0.
     set (M := wbytes M0 (Z_to_bv 64 0x41ba4) [Z_to_bv 8 0]) in *.
     pose proof ST as [HB V6 V20 V23 HK P2 P3 P4 P8 P9 P18 P20 P21 P22 P23 AI0 MI MD LIVEB OWN OUT BUD].
-    (first [ pose proof (HB) as dR_10; dand5 dR_10 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz].
+    (first [ pose proof (HB) as dR_10; dand5 dR_10 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz Mrdr].
     pose proof OUT as [F0 F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 F13].
     pose proof (proj1 Hvsp) as SPlo. pose proof (proj1 (proj2 Hvsp)) as SPhi. pose proof (proj2 (proj2 Hvsp)) as SPal.
     unfold sp_window_lo, sp_window_hi in *. pose proof (u64_range sp0) as Hsp.
@@ -500,7 +505,7 @@ Section Loop.
               ~ (0x31a38 <= bv_unsigned x < 0x31a3c)%Z -> ~ (0x31a60 <= bv_unsigned x < 0x31a68)%Z ->
               ~ (w <= bv_unsigned x < w + 2)%Z -> M' x = M x).
     { intros x N1 N2 N3 N4. apply AGo. unfold outside, in_rng. rewrite (u64 (bv_unsigned sp0 - 208)) by lia.
-      rewrite !u64 by (subst w; lia). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia. }
+      rewrite !u64 by (subst w; lia). OSSVerify.Common.Lib.AndN.rsplit; lia. }
     assert (CSR : forall r : reg, In r callee_saved -> r <> 1 -> r <> 19 -> getr R' r = getr R2 r).
     { intros r Hr H1 H19. exact (CS r Hr). }
     assert (OUTp : forall x : word, ~ (bv_unsigned sp0 - 8388608 <= bv_unsigned x < bv_unsigned sp0)%Z ->
@@ -573,7 +578,7 @@ Section Loop.
     realizes RSEGS (mkCfg (mkst R (Z_to_bv 64 0x17f44) M (seg_rom RSEGS)) md) T.
   Proof.
     intros f j nb vals R M md A T ST H19 Hj K.
-    pose proof ST as [HB V6 V20 V23 HK P2 P3 P4 P8 P9 P18 P20 P21 P22 P23 AI0 MI MD LIVEB OWN OUT]. pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz].
+    pose proof ST as [HB V6 V20 V23 HK P2 P3 P4 P8 P9 P18 P20 P21 P22 P23 AI0 MI MD LIVEB OWN OUT]. pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz Mrdr].
     destruct (tr_dec R M (seg_rom RSEGS) j P21 Hj H19 P23) as (R' & MS & S5 & KEEP).
     replace (Z_to_bv 64 0x17f44) with (0x17f44 : word) by (apply bv_eq; reflexivity).
     eapply rz_msteps; [exact Mh | exact Mlz | exact MS |].
@@ -678,7 +683,7 @@ Section Loop.
   Proof.
     intros nb vals R M md A cnt ST INCB Hnb Hcnt.
     pose proof ST as [HB V6 V20 V23 HK0 P2 P3 P4 P8 P9 P18 P20 P21 P22 P23 AI0 MI MD LIVEB OWN OUT].
-    (first [ pose proof (HB) as dR_15; dand5 dR_15 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz].
+    (first [ pose proof (HB) as dR_15; dand5 dR_15 as HL V0 V1 V2 V5 | pose proof HB as (HL & V0 & V1 & V2 & V5) ]). pose proof MD as [Mfs Mfd1 Mfd2 Mh Mlz Mrdr].
     pose proof (proj1 Hvsp) as SPlo. pose proof (proj1 (proj2 Hvsp)) as SPhi. pose proof (proj2 (proj2 Hvsp)) as SPal.
     unfold sp_window_lo, sp_window_hi in *. pose proof (u64_range sp0) as Hsp.
     set (valsE := rebase vals 23 (Z_to_bv 64 owned) R).
@@ -687,7 +692,7 @@ Section Loop.
     assert (AGE : forall j, (j < NB)%nat -> vals_ev valsE j = vals_ev vals j).
     { intros j Hj. destruct (Nat.eq_dec j 23) as [->|Hne]; subst valsE; [rewrite rebase_at by (assumption || (unfold NB; lia)); symmetry; exact V23|].
       apply rebase_lt; [exact HLv| unfold NB; lia| exact Hj| exact Hne]. }
-    assert (HBE : base_ok sp0 a0s path envv tid valsE) by (split; [exact HLE|]; rewrite !AGE by (unfold NB; lia); OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption).
+    assert (HBE : base_ok sp0 a0s path envv rdraw tid valsE) by (split; [exact HLE|]; rewrite !AGE by (unfold NB; lia); OSSVerify.Common.Lib.AndN.rsplit; assumption).
     assert (HR : regs_ok (ENV a0s path rdraw valsE) sr_le R).
     { apply (sr_le_ok valsE R HLE); rewrite ?AGE by (unfold NB; lia); try assumption.
       - subst valsE. apply rebase_junk; [exact HLv| unfold NB; lia].
@@ -731,14 +736,16 @@ Section Loop.
       - (first [ pose proof ((as_live_ok A M md owned capk AI0 LIVEB)) as dR_16; dand4 dR_16 as _ _ P1 _ | destruct (as_live_ok A M md owned capk AI0 LIVEB) as (_ & _ & P1 & _) ]). lia.
       - rewrite LIVEB in LV. injection LV. lia. }
     assert (LIVEB1 : a_live A1 b = Some capk) by (rewrite (OTHER1 b Hbo); exact LIVEB).
-    assert (FC2 : file_clean M1 0x31948 (Z_to_bv 64 0) (Z_to_bv 64 0)) by (unfold file_clean; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; krd_solve HK).
+    assert (FC2 : file_clean M1 0x31948 (Z_to_bv 64 0) (Z_to_bv 64 0)) by (unfold file_clean; OSSVerify.Common.Lib.AndN.rsplit; krd_solve HK).
     (* [comment removed for export] *)
     assert (ATX : atexit_st M1 true).
-    { unfold atexit_st. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; [krd_solve HK| krd_solve HK| krd_solve HK| krd_solve HK| krd_solve HK|].
+    { unfold atexit_st. OSSVerify.Common.Lib.AndN.rsplit; [krd_solve HK| krd_solve HK| krd_solve HK| krd_solve HK| krd_solve HK|].
       rewrite (rdn_zone M M1 0x10000 0x42454 0x41ba4 1 ltac:(intros x Hx; apply DZ; unfold dzone; lia)) by lia. exact INCB. }
     assert (SSP : ssp_cells M1 CANW) by (unfold CANW; split; krd_solve HK).
     assert (FD1 : fd_lookup (m_fds md1) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1))).
     { destruct MF1 as (FD & _). unfold m_fds. rewrite FD. exact Mfd1. }
+    assert (RD1 : m_channel_reader md1 = true).
+    { destruct MF1 as (_ & _ & _ & PR & _). unfold m_channel_reader. rewrite PR. exact Mrdr. }
     replace fs0 with (m_fs md1).
     2:{ (first [ dand4 MF1 as _ _ FS _ | destruct MF1 as (_ & _ & FS & _) ]). unfold m_fs. rewrite FS. exact Mfs. }
     assert (TAIL : forall R2 sr, regs_ok (ENV a0s path rdraw vals1) sr R2 ->
@@ -752,7 +759,7 @@ Section Loop.
       assert (AGX : forall j, (j < NB)%nat -> j <> 24%nat -> vals_ev valsX j = vals_ev valsE j).
       { intros j Hj Hne. subst valsX. rewrite rebase_lt by (assumption || (unfold NB; lia)). apply AG1. unfold NB in Hj. lia. }
       apply (tail_exit sp0 a0s path envv rdraw tid Hvsp HCEIL valsX R2 M1 md1 A1 b capk 0 (Z_to_bv 64 0) (Z_to_bv 64 0) (zero_lines nb) true).
-      - split; [apply rebase_length; [exact HLX| unfold NB; lia]|]. rewrite !AGX, !AGE by (unfold NB; lia). OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+      - split; [apply rebase_length; [exact HLX| unfold NB; lia]|]. rewrite !AGX, !AGE by (unfold NB; lia). OSSVerify.Common.Lib.AndN.rsplit; assumption.
       - apply rebase_junk; [exact HLX| unfold NB; lia].
       - rewrite (HR2 (2%bv : reg)), G2. rewrite edenot_add_lit. unfold adenot, v_addi. cbn [a_base a_off edenot ev ENV]. rewrite AG1, AGE, V0 by (unfold NB; lia). f_equal; lia.
       - rewrite (HR2 (3%bv : reg)), G3. reflexivity.
@@ -775,9 +782,9 @@ Section Loop.
         destruct nb as [|n].
         + left. split; [reflexivity|]. exists (Z_to_bv 64 0x62bf8), (Z_to_bv 64 0). unfold file_clean.
           change (0x62bf8 + 2 * Z.of_nat 0)%Z with 0x62bf8%Z in F5.
-          OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+          OSSVerify.Common.Lib.AndN.rsplit; assumption.
         + right. exists 0x62bf8%Z, (0x62bf8 + 2 * Z.of_nat (S n))%Z, (Z_to_bv 64 0x62bf8), (Z_to_bv 64 1024), (Z_to_bv 64 0), CANW.
-          split; [|split; [lia| exact FD1]].
+          split; [|split; [lia| split; [exact FD1 | exact RD1]]].
           split; try assumption.
           * lia.
           * rewrite zero_lines_length. lia.

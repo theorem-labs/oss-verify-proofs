@@ -1,4 +1,4 @@
-Template for projects/<project>/<harness>/Symbols.v, rendered for a fuzz target with a symbol fact (symbols/<build>.tsv).
+Template for projects/<project>/<harness>/Symbols.v, rendered for a unit with a symbol fact (symbols/<build>.tsv).
 
 @@ file
 (** * $project / $harness: the functions, data objects and sections of $count build$s
@@ -8,7 +8,16 @@ From Stdlib Require Import ZArith.
 
 $modules
 @@ header
-Each module below names the functions and data objects of one build of this fuzz target, as the build's symbol fact [symbols/<build>.tsv] lists them: [s_<name>] is the address of the function or object <name> and [Size.s_<name>] its size in bytes, with each character of <name> other than a letter, a digit or [_] written [_].  Its module [Sec] names each allocated section of the build in the same way, less the leading [.] of the section's name: [Sec.s_got] is the address of .got and [Sec.Size.s_got] its size, so that data no symbol names, such as a GOT slot, is a section's address and an offset.  [oft symbols] reads the fact from the build's unstripped twin and from the binary that harness.yaml pins by SHA-256, and refuses any other binary.  A contract names a function, an object or a section as [Symbols.<Build>.s_<name>] or [Symbols.<Build>.Sec.s_<name>], never by its address, so that a rebuild that moves it changes this file and not the contract.  A name that two or more functions or objects, or two or more sections, of a build share has no identifier in that build's module.
+Each module below names the functions and data objects of one build of this $what, as the build's symbol fact [symbols/<build>.tsv] lists them: [s_<name>] is the address of the function or object <name> and [Size.s_<name>] its size in bytes, with each character of <name> other than a letter, a digit or [_] written [_].  Its module [Sec] names each allocated section of the build in the same way, less the leading [.] of the section's name: [Sec.s_got] is the address of .got and [Sec.Size.s_got] its size, so that data no symbol names, such as a GOT slot, is a section's address and an offset.  [oft symbols] reads the fact from the build's unstripped twin and from the binary that harness.yaml pins by SHA-256, and refuses any other binary.  A contract names a function, an object or a section as [Symbols.<Build>.s_<name>] or [Symbols.<Build>.Sec.s_<name>], never by its address, so that a rebuild that moves it changes this file and not the contract.  $shared that two or more functions or objects, or two or more sections, of a build share has no identifier in that build's module.
+
+@@ what
+fuzz target
+@@ what_program
+whole program
+@@ shared
+A name
+@@ shared_program
+A function whose name other functions of the build share is named by its name and the object file the link map gives it, [s_<name>__<object>], <object> written in the same way: [s_mem_free__libcrypto_a_libcrypto_lib_bss_mem_o_] is mem_free of the archive member libcrypto.a(libcrypto-lib-bss_mem.o).  A function whose name only data objects share keeps [s_<name>], and a data object whose name a function shares has no identifier.  Any other name
 
 @@ module
 Module $module.
@@ -33,6 +42,14 @@ End Sec.
 Two or more $what of this build are named $names, so this module defines no identifier for it.
 @@ left_out_many
 Two or more $what of this build have each of the names $names, so this module defines no identifier for them.
+@@ object_left_out_one
+The data object named $name shares its name with $functions, so this module defines no identifier for the object.
+@@ object_left_out_many
+The data objects named $name share their name with $functions, so this module defines no identifier for them.
+@@ object_function_one
+the function $idents
+@@ object_function_many
+the functions $idents
 @@ address
 Definition $ident : Z := $address.
 @@ size

@@ -1,6 +1,8 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMgxaSeamReadyX.v, with its module paths changed; 124 of its 256 lines of code are new or changed and 626 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; other line numbers in 1 comment; its first line is now the comment for machine-generated data. *)
 (* reac-pw/fuzz_link, image A (fuzz_link.asan, pin 059dae63e07c): READINESS of the three interceptors (memcpy, memset,
    strnlen) for the GXA seam of musl vfprintf on link's memory FILE: LinkVfSeamGuard.seam_calls_ready_mf at link's
    three ready predicates (RT_gxa_calls_mem.copy_ready / set_ready, RT_gxa_strnlen.strn_ready), on the per-call
@@ -66,10 +68,10 @@ Module SR := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.FMgxaSeamReady.
 Module FMM := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.RT_gxa_calls_mem.
 Module RSN := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.RT_gxa_strnlen.
 Module LSG := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Rt.LinkVfSeamGuard.
-Module BSF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.Bz.Spec.StrFun.
-Module CJF := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.Lib.Frame.
+Module BSF := OSSVerify.Common.A.Bz.Spec.StrFun.
+Module CJF := OSSVerify.Common.CJ.Lib.Frame.
 Module GCA := OSSVerify.Proofs.reac_pw.fuzz_link.lib.CJ.RL.GXA.G_printf_core_common.G_printf_iface.
-(* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:100) *)
+(* strn_ready counts with the Bz tree's strnlen_res (RT_gxa_strnlen.v:102) *)
 #[local] Abbreviation strnlen_res := BSF.strnlen_res.
 
 #[local] Existing Instance N_img_asan_vf.

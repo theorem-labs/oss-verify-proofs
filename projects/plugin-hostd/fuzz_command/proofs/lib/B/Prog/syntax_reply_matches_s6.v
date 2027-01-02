@@ -1,16 +1,18 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported from proofs/cgif/cgif_file_fuzzer/lib/A/AC8b.v (a loop by fuel induction,
-   tcbb_loopX) and lib/A/AChd.v at c8557374ad2e: the walk of syntax_reply_matches on fuzz_command.asan, the scan of one
+   tcbb_loopX) and lib/A/AChd.v: the walk of syntax_reply_matches on fuzz_command.asan, the scan of one
    item of the shape (the plain scan_loop, lib/Prog/syntax_reply_matches.v): L2 (0x88634, the end test at depth 0),
    L2D (0x8863c, the depth update) and L2T (0x88664, check C2 and the next byte). *)
-(* Modified by Theorem Labs, 2026-10: re-walked from lib/A/Prog/syntax_reply_matches_s6.v (a working branch
-   db7d4effe38) for fuzz_command.asan-ubsan: L2 0x8895c (the ' ' test first, then the depth), L2D 0x88964 with the
+(* Modified by Theorem Labs, 2026-10: re-walked from lib/A/Prog/syntax_reply_matches_s6.v (a working branch)
+   for fuzz_command.asan-ubsan: L2 0x8895c (the ' ' test first, then the depth), L2D 0x88964 with the
    UBSan check of `depth++` (0x88980: depth + 1 < depth, excluded since depth < 2^31 - 1), L2T 0x88994 with the
    UBSan check of `p++` (0x88994: s2 = -1, decided by s2 <= CEIL_HI); '[' = 91 is in a6, ']' = 93 in s1, 'Z' = 90
    in s10, '<' = 60 in s9. *)
-(* Modified by Theorem Labs, 2026-10: onto a working branch 713692f1e0c (statement pass 4b): ABCMP and ASTRCSPN hold at
+(* Modified by Theorem Labs, 2026-10: onto a working branch (statement pass 4b): ABCMP and ASTRCSPN hold at
    every FP state, as the statement has them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -18,9 +20,9 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g YP01 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI04 YI09 YI08 YI00.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
@@ -29,8 +31,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YM05
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv CommandModel.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa
-  CmdPaLib PaSB PaDenot CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa
+  B.Prog.CmdPaLib A.Prog.PaSB A.Prog.PaDenot A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import syntax_reply_matches_c syntax_reply_matches_s1
   syntax_reply_matches_s2 syntax_reply_matches_s3 syntax_reply_matches_s4 syntax_reply_matches_s5.
 Import ListNotations.
@@ -121,7 +123,7 @@ Let BR := paj_branch (PI := PI).
 
 (* The scan loop's head L2 (0x8895c): s2 = P + k' + q, a2 = the shape's byte there, a4 = the depth d, a0 = s2 + 1,
    s3 = s4 = P + k' (the item's start). L = ilen 0 (skipn k' shape) is the item's length (lib/Prog/
-   syntax_reply_matches.v:76), so that L = q + ilen d (skipn (k' + q) shape) on the way; the facts the strcspn call
+   syntax_reply_matches.v:77), so that L = q + ilen d (skipn (k' + q) shape) on the way; the facts the strcspn call
    needs (CALL1, syntax_reply_matches_s5.v) are carried as they are. *)
 Definition L2_stmt (x : srm_ctx) (n t : nat) : Prop :=
   forall regs m md k' q d j f'', INV x regs m md ->

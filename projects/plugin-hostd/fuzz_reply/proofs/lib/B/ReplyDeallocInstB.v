@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, for lane W of a Theorem Labs lane's cf layer at plugin-hostd/fuzz_reply): reply's
    DEALLOCATE INSTANCE at image B (fuzz_reply.asan-ubsan, pin 10ffb5f9202a), the twin of lib/A/ReplyDeallocInst.v, in the PRIMED form (row (a) of the primed-free
    plan: a secondary free re-hides the dead map's shadow, so reply's free contract is the primed
@@ -10,7 +11,7 @@
    Export: afree_realizes_cf_rh_replyB_all : forall fx rc,
    @YG0dcfR.afree_realizes_cf_rh fx rc CfImg_B CfParams_reply tfibsegs TfibB (the conclusion is lib/B/YG0dcfR.v; free(NULL)
    is the same contract, p = PNull).  Route:
-   - YGcfMallocComposeRh.afree_realizes_cf_rh_of_parts_m (row (b), RealSegA) at B := TfibB, atpD := atp_cf,
+   - YGcfMallocComposeRh.afree_realizes_cf_rh_of_parts_m (row (b), a Theorem Labs lane) at B := TfibB, atpD := atp_cf,
      ARX := ARXq_cf TfibB IOK_reply, with YGcfInstBase.ARXq_cf_ARcf, a Theorem Labs lane's rows ReplyRelroGeoB.relro_seg_reply_B /
      errno_relro_reply_B, and a Theorem Labs lane's primed free walk WrapFreeReplyB.wrap_free_walk_rh_reply_B at its K_reply;
    - its Deallocate premise from the layer's primed top YGcfInstFreeTopRh.adealloc_realizes_raw_cf_em_m_rh_cf (row (c),
@@ -25,7 +26,7 @@
    - its DIfaceExtRh premise (YGcfInstFree.DIfaceExtRh at the choices, every ghost set): a Theorem Labs lane's
      YGcfInstFreeExtB.diface_ext_rh_reply_B at IOK_reply.
    - its WalkSigDrh premise (reply's Deallocate arms under the re-hide): a Theorem Labs lane's ReplyWalkSigDrh.walksigdrh_reply
-     (walksigdrh_reply_B below), its hypotheses plugged with the rows above and CfF1's Enqueue arms
+     (walksigdrh_reply_B below), its hypotheses plugged with the rows above and a Theorem Labs lane's Enqueue arms
      YGcfInstEnqMissreply.enq_arms_cf_reply (ENQA_reply, over B3LeafCf's refill spec).
    - its big arm's DIfaceExtRh premise (EXTB, at DRq_cf TfibB NMAXD_big_cf): a Theorem Labs lane's
      YGcfInstFreeExtB.diface_ext_rh_reply_B_big at IOK_reply.
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase YGcfBatch.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1v YF0m YF0x CfImgB YD2l.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import CfParamsReply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DeallocG ImgBaseDG DMspec DMiface DGif0.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import B.DeallocG A.ImgBaseDG A.DMspec A.DMiface B.DGif0.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import AGif2reply DGif0reply.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocCompose YGcfMallocComposeE.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YGcfMallocComposeERh YGcfMallocComposeRh.
@@ -74,7 +75,7 @@ Proof. intros i H. exact H. Qed.
 
 Section r. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* The unit's three Enqueue arms at the cf relation: CfF1's closed form at reply B (lib/B/YGcfInstEnqMissreply.v:368 over
+(* The unit's three Enqueue arms at the cf relation: a Theorem Labs lane's closed form at reply B (lib/B/YGcfInstEnqMissreply.v:368 over
    B3LeafCf's refill spec, the class-full arm by the relocated report). *)
 Lemma ENQA_reply : forall Hp, YGcfInstEnq.EnqArmsCf TfibB (ARX_cf TfibB IOK_reply Hp).
 Proof.

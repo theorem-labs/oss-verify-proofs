@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the main phase's stack floor ALO is one page above the 0x5D0000-byte stack span the start guarantees mapped below sp (the model's zero-filled window), not 8 MiB below it. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
@@ -11,7 +13,7 @@ From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Lib Require Import Tac Image ZBri
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import DrvAgree Keeps FmtFp F_fmt_fp_lib Printf_fmts.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Spec Require Import Prelim STree Monad Stdio Driver Adapter AsanCtrl AsanEmbed HarnessP ProgA AsanProgDeps.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import ExecF ITreeA SysStepF Shadow.
-From OSSVerify.Proofs.simdjson.fuzz_parser.lib.BothW Require Import BImg ABase RtCells AProto AMalloc_iface AU_kit AU_iface AHarnessU_iface F_syscalls StdioFiles Stdio_kit Stdio_iface F_printf_iface MonadF AExit F_module_dtor_pre ADriver_iface AD_kit AU_fuzz_kit AAtexit_iface AIos_iface AExitU2.
+From OSSVerify.Proofs.simdjson.fuzz_parser.lib Require Import BothW.BImg BothW.ABase BothW.RtCells BothW.AProto BothW.AMalloc_iface BothW.AU_kit BothW.AU_iface BothW.AHarnessU_iface BothW.F_syscalls BothW.StdioFiles BothW.Stdio_kit BothW.Stdio_iface BothW.F_printf_iface BothW.MonadF BothW.AExit BothW.F_module_dtor_pre BothW.ADriver_iface BothW.AD_kit BothW.AU_fuzz_kit BothW.AAtexit_iface AsanW.AIos_iface BothW.AExitU2.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.LibA Require Import StepF.
 From OSSVerify.Proofs.simdjson.fuzz_parser.lib.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -41,7 +43,10 @@ Section CTX.
   (* [comment removed for export] *)
   Variables (S0 S1 S2 S3 S4 S5 S6 S7 : word) (J8 : list byte).
 
-  Definition ALO : Z := usp - 8388608 + 4096.
+  (* LPS 727298f3: the main phase's stack floor is one page above the stack span the start
+     guarantees mapped below sp (MainEntryBoth.STACK_SPAN = 0x5D0000, below the model's 6144513-byte
+     window); the allocator ceiling ATOP = usp - 8 MiB is unchanged. *)
+  Definition ALO : Z := usp - 6094848 + 4096.
 
   Definition AMFRAME (mm : amem) : Prop :=
     rw_cells bsegs mm (usp + -128) [CB 8 J8; C8 S7; C8 S6; C8 S5; C8 S4; C8 S3; C8 S2; C8 S1; C8 S0; C8 (Z_to_bv 64 ASTAGE2_RET)].
@@ -160,7 +165,7 @@ Section CTX.
     /\ (exists errv, rw_cells bsegs mm (errno_addr (Z_to_bv 64 ATP)) [C4 errv])
     /\ stdout_file mm so.
 
-  Lemma geo : ATOP <= ALO /\ ALO + 8388608 - 4096 = usp /\ KHIGH <= ALO /\ usp + 24 <= 2^47 /\ usp mod 16 = 0.
+  Lemma geo : ATOP <= ALO /\ ALO + 6094848 - 4096 = usp /\ KHIGH <= ALO /\ usp + 24 <= 2^47 /\ usp mod 16 = 0.
   Proof. unfold ALO, KHIGH in *. repeat split; lia. Qed.
 
   Lemma errno_addr_ATP : errno_addr (Z_to_bv 64 ATP) = 0x64e94c.
@@ -507,7 +512,7 @@ Section CTX.
     pose proof (mdtor_pre_of_stat _ RT XG MS) as MDP.
     destruct CS as [CLN _].
     assert (ARM : aps_cl s = None) by (exact CLN).   (* [comment removed for export] *)
-    unfold aat_exit, aat_exitU2. do 33 eexists. exists m, (usp - 8388608 + 4096), TID, cdt, thr, sec, tm1, dso, canary, tbl, L, LB, RSTK.
+    unfold aat_exit, aat_exitU2. do 33 eexists. exists m, (usp - 6094848 + 4096), TID, cdt, thr, sec, tm1, dso, canary, tbl, L, LB, RSTK.
     split; [reflexivity|]. rewrite !unsigned_lit by lia.
     repeat match goal with |- _ /\ _ => split end;
       first [ assumption | reflexivity | lia | exact ARM | unfold AEXITU2_STACK; lia

@@ -1,8 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/EnqGbase.v (commit 9910d964c1cb, B2's final arms, taken by path at F1; file sha256 21597ef008ab) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/EnqGbase.v at commit f303438be5b, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
-(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs lane walk lanes; integrator ReallocPrimary).
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/EnqGbase.v (B2's final arms, taken by path at F1; file sha256 21597ef008ab) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; its 0 image addresses moved by code-verified function pairs (0 port_addr_check e55e1b52a8a0 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py), and 1 pcs named in comments; no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_reply/lib/A/EnqGbase.v, with its module paths changed (lib.A to lib.B; the image twins A<r> to Y<r>), and its fuzz_reply.asan-ubsan addresses relocated from fuzz_reply.asan (1 numerals; per-numeral report). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+(* Theorem Labs, 2026-10-30 (lane B2 of the Theorem Labs lane walk lanes; a Theorem Labs lane).
    rule 24: proves function __sanitizer::QuarantineCache<__asan::QuarantineCallback>::Enqueue (the room / hit / miss
    arms as called from QuarantineChunk), frame-generic, at cgif_file_fuzzer's asan-ubsan image (Enqueue 0x360ec).
    Reuse search: `proof-index Enqueue QuarantineBatch QuarantineCache Put` 2026-10-29T23:07:48Z, exit 3,
@@ -18,7 +20,7 @@
    - the image side: the segment list [segs], Enqueue's entry [A_ENQ], and, per arm, the walk's post [ARET*] and
      the walk's window [WIN*].
    So this file and the three arms name NO image and NO model.  An instance proves each field once: cgif_file's is
-   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (CfF1's YGcfInstEnq.v), and a
+   EnqGcgif.v (from the released lemmas), the shared cf instance's is the layer's (a Theorem Labs lane's YGcfInstEnq.v), and a
    unit that relocates the walk gives its own [ARET*] / [WIN*] without touching the arms.
 
    What stays here, and is therefore proved ONCE for every instance and every image:
@@ -34,13 +36,13 @@
    file or in the arms.  Two Section Variables carry them:
    - [NMAXD], the block-size bound of the Deallocate side.  USED ONLY in [ir_nmax] / [ih_nmax] and in the premise
      of [ir_walk] / [ih_walk].  cgif_file's instance takes NMAXD := 2 ^ 28 (the released walk's own bound,
-     YFgp.v:97 fh_Hnn and the reg-35 atom :73; YFgq.v:125 / :99).  The cf instance takes NMAXD := cf_malloc_max,
+     YFgp.v:98 fh_Hnn and the reg-35 atom :73; YFgq.v:126 / :100).  The cf instance takes NMAXD := cf_malloc_max,
      whose walk is the widened one (route A or B of DEALLOC-NMAX): it plugs into the SAME field, with no change to
      this file or to the arms.
    - [RMAXD], the class-24 region's mapped-user bound, from which the walk's batch-byte bound is derived.  USED
      ONLY in [ih_rmax] and in the premise of [ih_walk].  cgif_file takes RMAXD := 2 ^ 31 (YFf2.nb_geom's fifth
-     conjunct, through YFgq.v:134 fh_hit and the reg-41 atom :104); the cf instance takes RMAXD := kFreeArrayOffset,
-     which its [batch_room_cf] premise (YG00cf.v:361-362) gives at once.
+     conjunct, through YFgq.v:135 fh_hit and the reg-41 atom :104); the cf instance takes RMAXD := kFreeArrayOffset,
+     which its [batch_room_cf] premise (YG00cf.v:362-363) gives at once.
 
    EVENT-TERM GATE (Main 22:59Z): the room comes from BYTES.  No field of this file names [st_nev], [EV_A],
    [EV_MAX], [EV_BIG], [mtr_ok], [aregime] or a non-cf [abudget]; the event count enters only through the opaque
@@ -56,7 +58,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YN3v Y
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YK04 YA0i YA0n YA0o YA0p YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG00 YG0a YG01 YG04 YG02 YG06 YG07 YG03 YG0f YG0v YG0n YG0d YG0s YG0q YG0l YG0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YFfp.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require CLenq.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.CLenq.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05.
 Import ListNotations.
@@ -83,7 +85,7 @@ Variable B : asyms.
 
 (* ---- The model. ---- *)
 (* [EPRE] is opaque: the cf instance's premise drops cgif's budget, [refill_reg] and the [rroom] half of
-   [qloosem] (CfF1, 2026-10-29 23:5xZ), and no arm below reads them. *)
+   [qloosem] (a Theorem Labs lane, 2026-10-29 23:5xZ), and no arm below reads them. *)
 Variable ARX : Z -> alayout -> astate -> world segs -> (word -> option byte) -> Model -> Prop.
 Variable AOX : alayout -> astate -> Z -> Prop.
 Variable EPRE : Z -> alayout -> astate -> world segs -> bvmap 5 word -> (word -> option byte) -> Model -> chunk -> Prop.
@@ -95,7 +97,7 @@ Variables (NMAXD RMAXD : Z).
 (* The post of an arm.                                                                                               *)
 
 (* The call post MINUS the raw-memory clause: what an instance's AR transport delivers.  Clause by clause this is
-   CLenq.acall_post_x (CLenq.v:52-62) without its clause 7, over [ARX] / [AOX]. *)
+   CLenq.acall_post_x (CLenq.v:53-63) without its clause 7, over [ARX] / [AOX]. *)
 Definition acall_post_g0 (inst stk : Z) (ly : alayout) (S : astate) (W : world segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (E : Z -> Prop)
 (ly' : alayout) (S' : astate) (W' : world segs) (regs' : bvmap 5 word)
@@ -106,7 +108,7 @@ aregs_preserved regs regs' /\ same_io md md' /\
 aview segs (w_H W') mem' a = aview segs (w_H W) mem a) /\
 (forall a, spZ regs - stk <= a < spZ regs -> apresent (w_H W') mem' a).
 
-(* CLenq.enq_leaf_x (CLenq.v:82-91) with [acall_post_g0] in place of [acall_post_x]. *)
+(* CLenq.enq_leaf_x (CLenq.v:83-92) with [acall_post_g0] in place of [acall_post_x]. *)
 Definition enq_leaf_g0 (inst : Z) (ly : alayout) (X : astate) (W : world segs) (regs : bvmap 5 word)
 (mem : word -> option byte) (md : Model) (k : chunk)
 (r : unit * astate) (W' : world segs) (c' : config) : Prop :=
@@ -191,7 +193,7 @@ Variable Shit : astate -> chunk -> list Z -> astate.
 
 Record EnqIfaceHit : Prop := {
   ih_nmax : forall inst ly X W regs mem md k, EPRE inst ly X W regs mem md k -> 1 <= ck_n k < NMAXD;
-  (* RMAXD's window, in B1's form (DMwalkIF.v:307 rmaxd_ok at 3e29c198d40; B1's RevIF2 measured that an upper
+  (* RMAXD's window, in B1's form (DMwalkIF.v:308 rmaxd_ok; B1's RevIF2 measured that an upper
      bound of 2 ^ 32 is FALSE at the frame: the class's free array sits at region_off c + kFreeArrayOffset while
      [puser] covers region_base .. + rg_alloc_user, so an allocated part above kFreeArrayOffset would put the
      free-array stores inside puser, YFgk.v:153 fh_Hoff).  It is an interface FIELD, not a Section hypothesis,
@@ -200,7 +202,7 @@ Record EnqIfaceHit : Prop := {
   ih_rmaxd_ok : 2 ^ 31 <= RMAXD <= kFreeArrayOffset;
   (* the class-24 region's mapped-user bound of this instance (RMAXD; no literal here).  cgif_file takes
      RMAXD := 2 ^ 31 (YFf2.nb_geom's fifth conjunct); the cf instance takes RMAXD := kFreeArrayOffset, which
-     [batch_room_cf] (YG00cf.v:361-362, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) gives at once. *)
+     [batch_room_cf] (YG00cf.v:362-363, `rg_mapped_user + kUserMapSize <= kFreeArrayOffset`) gives at once. *)
   ih_rmax : forall inst ly X W regs mem md k l, EPRE inst ly X W regs mem md k ->
     need_new_batch (st_qthread X) = true -> pc_chunks (cache X kBatchClass) = l -> l <> [] ->
     rg_mapped_user (reg X kBatchClass) <= RMAXD;

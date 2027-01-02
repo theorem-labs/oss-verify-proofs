@@ -1,0 +1,351 @@
+(* SPDX-License-Identifier: MIT *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr MemRel SymAux.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame Cells Mem Step.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateCarDef InflateCarrier InflateIeq.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Stdio AsanCtrl.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA StackA LayoutA ShadowWrA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZRepA FrameFlagA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA LibRepAP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require ZiRepA A_irwStmt A_infwStmt A_infwEntry A_infwJRe.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_ientM A_ientX.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zc Require ZcHkStmtA UncompressInflateStmtA ZcInfWEA ZcInfJReHA ZcInfSEHA ZcIentCA ZcIentFA ZcIentKA ZcIentMA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflatePadOk.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AFake_iface AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ShadowE1 FrameA Callee6a CalleeF6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require ISLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Ck6aStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.ZIBA Require IbE3aA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflCtx6a InflMem6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require InflA_En5a InflA_CallH.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ArmStmtSA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState.
+ 
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require LiaFastL.
+#[local] Ltac Stdlib.micromega.Lia.lia ::= LiaFastL.lia_fast.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+#[local] Abbreviation mem := (word -> option byte).
+#[local] Abbreviation ablock := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock.
+#[local] Abbreviation ablk3 := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr * Z * Z)%type.
+Local Notation FKBo0 F := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.mkABlock
+                             (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ABFake 0) F
+                             (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFake_iface.fk_fsize 0)).
+
+
+
+Definition hidP (P : Prop) : Prop := P.
+Ltac hide_propP := repeat match goal with
+  | H : ?A \/ ?B |- _ => change (hidP (A \/ B)) in H
+  | H : ?A <-> ?B |- _ => change (hidP (A <-> B)) in H
+  | H : ?A -> ?B |- _ => change (hidP (A -> B)) in H
+  end.
+
+ 
+Lemma apart_strmP : forall (BM : N -> option ablk3) pv ist lo (sp : word), A_irwStmt.zi_apartA BM pv ist lo sp ->
+  pv >= bv_unsigned sp \/ pv + 112 <= lo.
+Proof. intros BM pv ist lo sp H. unfold A_irwStmt.zi_apartA, A_irwStmt.strm_ivlsIA in H. exact (Forall_inv H). Qed.
+
+Lemma apart_blkP : forall (BM : N -> option ablk3) pv ist lo (sp : word) b blk,
+  A_irwStmt.zi_apartA BM pv ist lo sp -> In b (LibRepA.inf_blksA ist) -> BM b = Some blk ->
+  ArmStmtSA.ab3_addr blk >= bv_unsigned sp \/ ArmStmtSA.ab3_addr blk + ArmStmtSA.ab3_size blk <= lo.
+Proof.
+  intros BM pv ist lo sp b blk H Hb E. unfold A_irwStmt.zi_apartA, A_irwStmt.strm_ivlsIA in H.
+  rewrite Forall_forall in H. apply (H (ArmStmtSA.ab3_addr blk, ArmStmtSA.ab3_addr blk + ArmStmtSA.ab3_size blk)).
+  right. unfold A_irwStmt.blk_ivlsIA. apply in_flat_map. exists b. split; [exact Hb|]. rewrite E. left. reflexivity.
+Qed.
+
+ 
+Lemma fp_selfP : forall (BM : N -> option ablk3) ist bs a, BM (is_self_blk ist) = Some bs ->
+  ArmStmtSA.ab3_addr bs <= a < ArmStmtSA.ab3_addr bs + ArmStmtSA.ab3_size bs ->
+  LibRepA.fp_blksA BM (LibRepA.inf_blksA ist) a.
+Proof. intros BM ist bs a E H. exists (is_self_blk ist), bs. split; [left; reflexivity|]. split; [exact E | exact H]. Qed.
+
+Lemma fp_winP : forall (BM : N -> option ablk3) ist b bw a, is_window_blk ist = Some b -> BM b = Some bw ->
+  ArmStmtSA.ab3_addr bw <= a < ArmStmtSA.ab3_addr bw + ArmStmtSA.ab3_size bw ->
+  LibRepA.fp_blksA BM (LibRepA.inf_blksA ist) a.
+Proof.
+  intros BM ist b bw a Ew E H. exists b, bw. split; [| split; [exact E | exact H]].
+  unfold LibRepA.inf_blksA, LibRepA.oblkA. rewrite Ew. right. left. reflexivity.
+Qed.
+
+ 
+Lemma sep_ofP : forall A n B k, 0 < n -> 0 < k -> (forall a, A <= a < A + n -> ~ (B <= a < B + k)) -> sep A n B k.
+Proof.
+  intros A n B k Hn Hk H. unfold sep. destruct (Z_le_gt_dec (A + n) B) as [X|X]; [left; exact X|].
+  destruct (Z_le_gt_dec (B + k) A) as [Y|Y]; [right; exact Y|].
+  exfalso. destruct (Z_le_gt_dec A B) as [Z|Z]; [apply (H B) | apply (H A)]; lia.
+Qed.
+
+ 
+Lemma win_caseP : forall ist sT W, InflateCarDef.CAR ist -> InflateIeq.SEQ ist sT -> ZiRepA.isk_rangesA sT ->
+  is_head sT = 0 -> (W = 0 <-> is_window_blk sT = None) ->
+  (W = 0 /\ arr_len (is_window sT) = 0)
+  \/ (W <> 0 /\ (exists b, is_window_blk sT = Some b) /\ 8 <= is_wbits sT <= 15
+      /\ arr_len (is_window sT) = 2 ^ is_wbits sT).
+Proof.
+  intros ist sT W CI SQ RG H0 WZ.
+  pose proof (A_ientX.car_twinX ist sT CI SQ RG) as CT.
+  destruct (proj1 (InflateCarrier.CAR_UIc sT) CT) as (UT & WT & W15 & _ & LX).
+  rewrite (A_ientX.iset_head0X sT H0) in UT.
+  pose proof UT as ((_ & _ & WS) & _).
+  destruct (Z.eq_dec W 0) as [W0 | W0].
+  - left. split; [exact W0|]. pose proof (proj1 WZ W0) as EN. rewrite EN in WS. exact (proj1 WS).
+  - right. split; [exact W0|]. destruct (is_window_blk sT) as [b|] eqn:EB.
+    + destruct WS as (EL & _). split; [exists b; reflexivity|]. split; [| exact EL].
+      destruct LX as (_ & LW & _). destruct LW as [(Wz & _) | Wr]; [| lia].
+      exfalso. destruct (WT Wz) as (_ & _ & EN). rewrite EB in EN. discriminate.
+    + exfalso. exact (W0 (proj2 WZ eq_refl)).
+Qed.
+
+Section EntP.
+  Context {rc : runConstT}.
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AMallocIface.
+  Variable RESV : list (Z * Z).
+  Local Notation AHEAPa := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI).
+  Hypothesis FFA : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.FrameFlagA.fake_flag_a AI.
+
+   
+  Lemma frame_apartP : forall L RNG st (LB3 : list ablk3) (FK : list ablock) (M : mem) F b P n,
+    AHEAPa L RNG st (FKBo0 F :: map ArmStmtSA.to_ablock LB3 ++ FK) M -> In b LB3 ->
+    ArmStmtSA.ab3_addr b <= P -> P + n <= ArmStmtSA.ab3_addr b + ArmStmtSA.ab3_size b -> 0 <= n ->
+    P + n <= F \/ F + 64 <= P.
+  Proof.
+    intros L RNG st LB3 FK M F b P n HM Hb B1 B2 Hn.
+    assert (Hb' : In (ArmStmtSA.to_ablock b) (FKBo0 F :: map ArmStmtSA.to_ablock LB3 ++ FK))
+      by (right; apply in_or_app; left; apply in_map; exact Hb).
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_blocks_disjoint AI L RNG st _ M
+                  (FKBo0 F) (ArmStmtSA.to_ablock b) HM (or_introl eq_refl) Hb'
+                  ltac:(unfold ArmStmtSA.to_ablock; discriminate)) as D.
+    cbn [ABase.ab_addr ABase.ab_size ArmStmtSA.to_ablock] in D. change (AFake_iface.fk_fsize 0) with 64 in D.
+    unfold ArmStmtSA.ab3_addr, ArmStmtSA.ab3_size in B1, B2. lia.
+  Qed.
+
+  Theorem infw_entrySZHA_ok : ZcInfSEHA.infw_entrySZHA AI RESV.
+  Proof.
+    intros L RNG d s LB LBL FK HA m ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4
+      t5 t6 FR fc lo pv flush inp outp out_cap inb z ist junk sT S W ans pd.
+    intros PRE SP47 _ _ _ _ _ _ _ _ _ _ AFR FKA _ PV8 PVB ZAP ZFP CI H0i CUR INB _ N31 PB PBA POK II IA IIB IL
+      ISL ISEP.
+    intros OUT OC OP0 OI OL _ OAM OPOS OSEP OZ FL TLF TDF TOR CKT SQ NS SRT _.
+    intros m' F AGo FKK GR MI RT _ SZM FOK HM _ SWF FRC.
+    intros v c flagp.
+    subst flagp.
+    destruct PRE as (HMm & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & ST & AL & HL & LS & SPT & SPm & SZ0 & _ & RAm & _
+                     & RS & RSS & RI & RIS).
+    pose proof (@ATOP_lo rc) as ALo. pose proof (@ATOP_hi rc) as AHi.
+    pose proof (fa_ofA_bounds (bv_unsigned sp)) as (Fa1 & Fa2). unfold IA_SAVE in Fa1.
+    pose proof LS as LS'. unfold UncompressInflateStmtA.INFZ_STACK_A, A_infwStmt.INFW_STACK_A in LS'.
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_layout AI _ _ _ _ _ HMm)
+      as (_ & ATm & _ & _ & _ & _ & _ & _).
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_layout AI _ _ _ _ _ HM)
+      as (_ & _ & _ & _ & _ & _ & _ & AF2).
+    assert (SP47' : bv_unsigned sp <= 2 ^ 47) by lia.
+    assert (ZI0 : 0 <= zlength inb) by (unfold zlength; lia).
+    pose proof FOK as (F0 & F64 & FB & FF & FT).
+    assert (FI : AddrAS.img_hi <= F) by (unfold ABase.ablk, ABase.AIMG_HI, ABase.KLS in FB; lia).
+     
+    assert (BMI : forall b blk, LibRepA.bmapA (DState.d_blocks d) LBL b = Some blk -> In blk (LB ++ LBL))
+      by (intros b blk E; apply in_or_app; right; exact (LibRepAP.bmapA_In _ _ _ _ E)).
+     
+    pose proof SQ as (EC & _). unfold InflateIeq.icoreq in EC.
+    injection EC as Emode Elast Ewrap Ehd Eflags Edmax Etot Ehead Ewbits Ewsize Ewhave Ewnext Ewblk Ehold Ebits Elc Edc
+      Enext Esane Eback Eself.
+     
+    pose proof SRT as (ZS & GZ & _ & _ & _ & _ & _ & RG & (GS & GW) & _ & (APs & APw) & IV & _).
+    destruct IV as (Sm & SI & _ & SAM & PVI & PVA & WZ & WP & _).
+    unfold ZiRepA.IS_SIZE_A, ISLayout.isl_SIZE in APs, SAM.
+    destruct ZS as (_ & _ & _ & _ & _ & _ & _ & _ & ZSm & _ & _ & TO & _ & _ & PV0 & _ & _).
+    hide_propP.
+    assert (H0 : is_head sT = 0).
+    { unfold ZRepA.gzh_addrA in GZ. revert GZ. destruct (Z.eqb_spec (is_head sT) 0) as [E|E]; intros GZ;
+        [exact E | destruct GZ as (_ & _ & X); lia]. }
+    assert (MSG : -1 <= zs_msg z <= 27).
+    { destruct ZSm as (ma & [(E & _) | (E & _)] & _); [rewrite E; unfold MSG_NULL; lia | lia]. }
+    pose proof (win_caseP ist sT W CI SQ RG H0 WZ) as WCASE. hide_propP.
+     
+    pose proof PVB as (bz & Hbz & Z1 & Z2).
+    destruct GS as (bs & EbS & ES & ENS). change (ZRepA.hka_hdr ZcHkStmtA.HKA_ZC) with 0 in ES, ENS.
+    assert (EbS' : LibRepA.bmapA (DState.d_blocks d) LBL (is_self_blk ist) = Some bs) by (rewrite <- Eself; exact EbS).
+    assert (SB1 : ArmStmtSA.ab3_addr bs <= S) by (unfold ArmStmtSA.ab3_addr; lia).
+    assert (SB2 : S + 7176 <= ArmStmtSA.ab3_addr bs + ArmStmtSA.ab3_size bs)
+      by (unfold ZiRepA.IS_SIZE_A, ISLayout.isl_SIZE in ENS; unfold ArmStmtSA.ab3_addr, ArmStmtSA.ab3_size; lia).
+    pose proof (BMI _ _ EbS) as IbS.
+    assert (WBK : W <> 0 -> exists b bw, is_window_blk ist = Some b /\ LibRepA.bmapA (DState.d_blocks d) LBL b = Some bw
+                                         /\ ArmStmtSA.ab3_addr bw <= W
+                                         /\ W + arr_len (is_window sT) <= ArmStmtSA.ab3_addr bw + ArmStmtSA.ab3_size bw).
+    { intros W0. unfold ZRepA.ogrant_atA in GW. revert GW.
+      destruct (is_window_blk sT) as [b|] eqn:EB; intros GW; [| exfalso; exact (W0 GW)].
+      destruct GW as (bw & Eb & E1 & E2). change (ZRepA.hka_hdr ZcHkStmtA.HKA_ZC) with 0 in E1, E2.
+      exists b, bw. split; [rewrite <- Ewblk; first [reflexivity | exact EB]|]. split; [exact Eb|].
+      unfold ArmStmtSA.ab3_addr, ArmStmtSA.ab3_size. lia. }
+    pose proof IIB as (bi & Hbi & I1 & I2).
+     
+    pose proof (apart_strmP _ pv ist lo sp ZAP) as PVL.
+    pose proof (apart_blkP _ pv ist lo sp (is_self_blk ist) bs ZAP ltac:(left; reflexivity) EbS') as SAP.
+    hide_propP.
+     
+    destruct ZFP as (ZFPz & ZFPb).
+    pose proof (ZFPz pv 112 ltac:(lia) ltac:(lia) ltac:(lia)) as (_ & _ & RP & RPS).
+    pose proof (ZFPb (is_self_blk ist) bs ltac:(left; reflexivity) EbS' S 7176 SB1 SB2 ltac:(lia)) as (_ & _ & RSt & RStS).
+    pose proof (ISL (inp - 4) (zlength inb + 4) ltac:(lia) ltac:(lia) ltac:(lia)) as (_ & IAW & RIN & RINS).
+     
+    assert (WF : W <> 0 -> 0 < arr_len (is_window sT) ->
+                 Callee6a.asan_win m W (arr_len (is_window sT)) /\ rng RNG W (arr_len (is_window sT))
+                 /\ CalleeF6a.win_shad_rng RNG W (arr_len (is_window sT))).
+    { intros W0 Hw. destruct (WBK W0) as (b & bw & Eb & Ebw & W1 & W2).
+      pose proof (ZFPb b bw ltac:(unfold LibRepA.inf_blksA, LibRepA.oblkA; rewrite Eb; right; left; reflexivity) Ebw
+                    W _ W1 W2 Hw) as (_ & X1 & X2 & X3).
+      split; [exact X1|]. split; [exact X2 | exact X3]. }
+    assert (WNZ : arr_len (is_window sT) <> 0 -> W <> 0)
+      by (intros Hn; destruct WCASE as [(_ & E) | (W0 & _)]; [lia | exact W0]).
+    assert (W0' : 0 <= W) by (destruct WCASE as [(E & _) | (W0 & _)]; [lia | destruct (WP W0) as (_ & _ & _ & X & _); lia]).
+    hide_propP.
+     
+    assert (OPF : 0 < out_cap -> amem_rng outp out_cap /\ (outp + out_cap <= F \/ F + 64 <= outp)).
+    { intros Ho. destruct (OPOS Ho) as (X & (bo & Hbo & O1 & O2) & _). split; [exact X|].
+      exact (frame_apartP L RNG _ (LB ++ LBL) FK m' F bo outp out_cap HM Hbo O1 O2 ltac:(lia)). }
+    hide_propP.
+     
+    assert (TD : forall P len, 0 <= P -> P + len <= AddrAS.img_hi -> 0 < len ->
+              MemRel.disj_franges ([(bv_unsigned sp - 640, 640)] ++ FrameA.fake_out L
+                                   ++ stk_out (fa_ofA (bv_unsigned sp)) FrameA.SM_STK)
+                (shadow_of P) (Z.of_nat (nshz P len))).
+    { intros P len X0 X1 X2 x Hx.
+      exact (A_ientM.tab_disjM (bv_unsigned sp) lo (fa_ofA (bv_unsigned sp)) (ABase.al_fake L) P len x AL
+               ltac:(lia) ltac:(lia) FKA X0 X1 X2 Hx). }
+    assert (CKT' : Ck6aStmt.ck_tabs_shz0 m').
+    { destruct CKT as (C1 & C2 & C3). split; [| split].
+      - exact (ShadowE1.shz0_agree s6a_segs _ m m' _ _ AGo (TD AddrAS.d_crc_table 1024 ltac:(lia) ltac:(lia) ltac:(lia)) C1).
+      - exact (ShadowE1.shz0_agree s6a_segs _ m m' _ _ AGo
+                 (TD AddrAS.d_crc_braid_table 4096 ltac:(lia) ltac:(lia) ltac:(lia)) C2).
+      - exact (ShadowE1.shz0_agree s6a_segs _ m m' _ _ AGo (TD AddrAS.d_x2n_table 128 ltac:(lia) ltac:(lia) ltac:(lia)) C3). }
+     
+    pose proof (FFA L RNG _ _ m' 0 F (AFake_iface.fk_fsize 0) HM (or_introl eq_refl))
+      as (FLc & FLr & FLb & FLt & _ & _ & FLa1 & FLa2 & _).
+    assert (FLM : forall x : word, bv_unsigned x = AFake_iface.fflag L 0 F -> m' x <> None).
+    { intros x Hx. assert (FLI : AddrAS.img_hi <= AFake_iface.fflag L 0 F)
+        by (unfold ABase.ablk, ABase.AIMG_HI, ABase.KLS in FLb; lia).
+      pose proof (IbE3aA.mapped_of_wr_atA m' _ 1 (IbE3aA.rw_cells_wrA m' _ _ FLc) (or_intror FLI)) as MP.
+      exact (MP x ltac:(lia)). }
+     
+    pose proof (frame_apartP L RNG _ (LB ++ LBL) FK m' F bz pv 112 HM Hbz Z1 Z2 ltac:(lia)) as PVF.
+    pose proof (frame_apartP L RNG _ (LB ++ LBL) FK m' F bs S 7176 HM IbS SB1 SB2 ltac:(lia)) as SF.
+    pose proof (frame_apartP L RNG _ (LB ++ LBL) FK m' F bi (inp - 4) (zlength inb + 4) HM Hbi I1 I2
+                  ltac:(lia)) as IFr.
+    hide_propP.
+    split.
+    {  
+      assert (WIN : arr_len (is_window sT) = 0 /\ W = 0
+                    \/ 0 < arr_len (is_window sT) <= 2 ^ 23 /\ arr_len (is_window sT) mod 8 = 0 /\ 0 < W
+                       /\ W mod 16 = 0 /\ AddrAS.img_hi <= W /\ amem_rng W (arr_len (is_window sT))
+                       /\ (W + arr_len (is_window sT) <= lo \/ bv_unsigned sp <= W)
+                       /\ (W + arr_len (is_window sT) <= F \/ F + 64 <= W)).
+      { destruct WCASE as [(E0 & E1) | (W0 & _ & Wb & EW)]; [left; split; assumption|]. right.
+        destruct (WP W0) as (_ & _ & Wm & WI & _ & WA).
+        destruct (WBK W0) as (b & bw & Eb & Ebw & W1 & W2).
+        assert (WPOS : 0 < arr_len (is_window sT)) by (rewrite EW; apply Z.pow_pos_nonneg; lia).
+        pose proof (apart_blkP _ pv ist lo sp b bw ZAP
+                      ltac:(unfold LibRepA.inf_blksA, LibRepA.oblkA; rewrite Eb; right; left; reflexivity) Ebw) as WAP.
+        pose proof (frame_apartP L RNG _ (LB ++ LBL) FK m' F bw W _ HM (BMI _ _ Ebw) W1 W2 ltac:(lia)) as WFr.
+        unfold ArmStmtSA.ab3_addr, ArmStmtSA.ab3_size in W1, W2, WAP.
+        split; [split; [exact WPOS | rewrite EW; apply Z.pow_le_mono_r; lia]|].
+        split.
+        { rewrite EW. replace (is_wbits sT) with ((is_wbits sT - 3) + 3) by lia. rewrite Z.pow_add_r by lia.
+          change (2 ^ 3) with 8. apply Z.mod_mul. lia. }
+        split; [lia|]. split; [exact Wm|]. split; [exact WI|]. split; [exact WA|]. split; [lia | exact WFr]. }
+      assert (DZS : sep pv 112 S 7176) by (unfold sep; exact APs).
+      assert (DZI : sep pv 112 (inp - 4) (zlength inb + 4)).
+      { apply sep_ofP; [lia | lia |]. intros a Ha Hin. apply (proj1 (ISEP a ltac:(lia))). exact Ha. }
+      assert (DZO : sep pv 112 outp out_cap).
+      { destruct (Z.eq_dec out_cap 0) as [E0 | E0].
+        - destruct (OZ E0) as (X & _ & _). unfold sep. rewrite E0. lia.
+        - apply sep_ofP; [lia | lia |]. intros a Ha Hin. apply (proj1 (OSEP a Hin)). exact Ha. }
+      assert (DZW : sep pv 112 W (arr_len (is_window sT))).
+      { destruct WCASE as [(E0 & E1) | (W0 & _)]; unfold sep; [right; lia | exact (proj1 (APw W0))]. }
+      assert (DSI : sep S 7176 (inp - 4) (zlength inb + 4)).
+      { apply sep_ofP; [lia | lia |]. intros a Ha Hin. apply (proj2 (ISEP a ltac:(lia))).
+        apply (fp_selfP _ ist bs a EbS'). lia. }
+      assert (DSO : 0 < out_cap -> sep S 7176 outp out_cap).
+      { intros Ho. apply sep_ofP; [lia | lia |]. intros a Ha Hin. apply (proj1 (proj2 (OSEP a Hin))).
+        apply (fp_selfP _ ist bs a EbS'). lia. }
+      assert (DSW : sep S 7176 W (arr_len (is_window sT))).
+      { destruct WCASE as [(E0 & E1) | (W0 & _)]; unfold sep; [right; lia | exact (proj2 (APw W0))]. }
+      assert (DIO : sep (inp - 4) (zlength inb + 4) outp out_cap).
+      { destruct (Z.eq_dec out_cap 0) as [E0 | E0].
+        - destruct (OZ E0) as (_ & X & _). unfold sep. rewrite E0. lia.
+        - apply sep_ofP; [lia | lia |]. intros a Ha Hin. apply (proj1 (proj2 (proj2 (OSEP a Hin)))). lia. }
+      assert (DIW : sep (inp - 4) (zlength inb + 4) W (arr_len (is_window sT))).
+      { destruct WCASE as [(E0 & E1) | (W0 & _ & Wb & EW)]; [unfold sep; right; lia|].
+        destruct (WBK W0) as (b & bw & Eb & Ebw & W1 & W2).
+        assert (WPOS : 0 < arr_len (is_window sT)) by (rewrite EW; apply Z.pow_pos_nonneg; lia).
+        apply sep_ofP; [lia | exact WPOS |]. intros a Ha Hin. apply (proj2 (ISEP a ltac:(lia))).
+        apply (fp_winP _ ist b bw a Eb Ebw). lia. }
+      assert (DOW : 0 < out_cap -> sep outp out_cap W (arr_len (is_window sT))).
+      { intros Ho. destruct WCASE as [(E0 & E1) | (W0 & _ & Wb & EW)]; [unfold sep; right; lia|].
+        destruct (WBK W0) as (b & bw & Eb & Ebw & W1 & W2).
+        assert (WPOS : 0 < arr_len (is_window sT)) by (rewrite EW; apply Z.pow_pos_nonneg; lia).
+        apply sep_ofP; [lia | exact WPOS |]. intros a Ha Hin. apply (proj1 (proj2 (OSEP a Ha))).
+        apply (fp_winP _ ist b bw a Eb Ebw). lia. }
+      assert (PVL' : pv + 112 <= lo \/ bv_unsigned sp <= pv) by (unfold hidP in PVL; lia).
+      assert (SAP' : S + 7176 <= lo \/ bv_unsigned sp <= S)
+        by (unfold hidP in SAP; unfold ArmStmtSA.ab3_addr, ArmStmtSA.ab3_size in SB1, SB2, SAP; lia).
+      assert (IFr' : inp + zlength inb <= F \/ F + 64 <= inp - 4) by (unfold hidP in IFr; lia).
+      assert (OP63 : outp + out_cap < 2 ^ 63) by (unfold amem_rng, SHB, HIGHMEM_LO in OAM; lia).
+      assert (FL' : 0 <= flush <= 6) by (unfold Z_NO_FLUSH, Z_TREES in FL; lia).
+      refine (ZcIentCA.ent_ctxA (ca_R0 v) L (bv_unsigned sp) lo pv S inp (zlength inb) outp out_cap W
+                (arr_len (is_window sT)) flush (zs_total_out z) F _ AL HL LS SP47' SPm FB F64 PV0 PV8 PVA PVI PVL' PVF
+                Sm SI SAM SAP' SF WIN ZI0 N31 II IA IL IFr' OP0 OC OP63 OI OL OPF DZS DZI DZO DZW DSI DSO DSW DIO DIW DOW
+                FL' TO).
+      exact RAm. }
+    split.
+    {  
+      assert (AT8 : ABase.al_top L mod 8 = 0) by (clear - ATm; Z.div_mod_to_equations; lia).
+      refine (ZcIentFA.ent_fpA L RNG (ca_R0 v) (bv_unsigned sp) lo pv S inp (zlength inb) outp out_cap W
+                (arr_len (is_window sT)) flush (zs_total_out z) F _ LS SPT AT8 FF F64 FT RS RSS RI RIS AFR _ RP RPS _
+                RSt RStS _ ZI0 RIN RINS _ _ W0' _); try lia.
+      - intros Ho. destruct (OPOS Ho) as (_ & _ & SLo).
+        pose proof (SLo outp out_cap ltac:(lia) ltac:(lia) Ho) as (_ & _ & X1 & X2). split; [exact X1 | exact X2].
+      - intros Hw. destruct (WF (WNZ ltac:(lia)) Hw) as (_ & X1 & X2). split; [exact X1 | exact X2]. }
+    split.
+    {  
+      assert (OPOS' : 0 < out_cap -> A_infwStmt.in_blocksA (LB ++ LBL) outp out_cap
+                                     /\ Callee6a.asan_win m outp out_cap).
+      { intros Ho. destruct (OPOS Ho) as (_ & X & SLo). split; [exact X|].
+        exact (proj1 (proj2 (SLo outp out_cap ltac:(lia) ltac:(lia) Ho))). }
+      assert (WAW : 0 < arr_len (is_window sT) -> Callee6a.asan_win m W (arr_len (is_window sT)))
+        by (intros Hw; exact (proj1 (WF (WNZ ltac:(lia)) Hw))).
+      exact (ZcIentMA.ent_memA AI (ca_R0 v) L RNG _ (LB ++ LBL) FK _ HA m m' (bv_unsigned sp) lo pv S inp outp W
+               out_cap flush F inb z sT junk pd BMI ST AL LS SP47' SPm SZ0 SRT PVB CUR INB (proj1 PB) PBA IIB IAW OUT (proj1 OC) OI
+               OPOS' WNZ WAW TLF TDF TOR FKA AGo FKK GR MI RT SZM HM FOK FRC). }
+    split.
+    {  
+      exact (ZcIentKA.ent_fkpA (ca_R0 v) L RNG (bv_unsigned sp) lo pv S inp (zlength inb) outp out_cap W
+               (arr_len (is_window sT)) flush (zs_total_out z) F (AFake_iface.fflag L 0 F) AL LS FLb FLt
+               ltac:(left; lia) FLr). }
+    split.
+    {  
+      intros M2 put1 Hp HK HG. destruct FRC as (j0 & j1 & j2 & jk & FRC').
+      assert (Pz : ir_put (w_r (InflA_En5a.W1A sT c)) = 0) by reflexivity.
+      rewrite Pz in HK.
+      exact (ZcIentKA.ent_keepA (ca_R0 v) L m' (bv_unsigned sp) lo pv S inp (zlength inb) outp out_cap W
+               (arr_len (is_window sT)) flush (zs_total_out z) F (AFake_iface.fflag L 0 F) j0 j1 j2 jk AL HL LS SP47'
+               FB F64 FKA FF FT PVA PVF SAM SF (proj1 OC) OPF FRC' SWF FLM CKT' M2 0 put1 ltac:(lia) Hp HK HG). }
+     
+    intros x Hx.
+    assert (MSF : MemRel.mapped m' (shadow_of F) 8).
+    { apply (IbE3aA.mapped_of_wr_atA m' (shadow_of F) 8).
+      - unfold shw in SWF. replace (Z.of_nat (nshz F 64)) with 8 in SWF; [exact SWF|].
+        unfold nshz. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
+        replace ((F + 64 - 1) / 8 - F / 8 + 1) with 8 by (clear - F64; Z.div_mod_to_equations; lia). reflexivity.
+      - right. pose proof (A_ientM.sh_lowerM F FI) as X. unfold SHB in X. lia. }
+    exact (MSF x Hx).
+  Qed.
+End EntP.

@@ -11,7 +11,7 @@ Datasource-driven FLAC++ stream decoder (ogg or native) with fuzzed metadata res
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-The harness makes no check of its own beyond not crashing, so a statement about it says only that the code it calls never crashes, hangs or trips a sanitizer.
+The harness makes no check of its own beyond not crashing. Its halts statements say only that the code it calls never crashes, hangs or trips a sanitizer. Its agreement statements say only that the code never crashes or trips a sanitizer, and allow a run that never ends. Its bound statements say only how often its builds may disagree. Its decidability statements say only that some program decides where its builds agree.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 
@@ -52,4 +52,10 @@ Each build also links code that no sanitizer instruments, as its link recorded i
 ## Check it
     ./oft fetch flac && ./oft check flac/fuzzer_decoder
 
-Checking needs the checker image that release.yaml names ([docs/checking.md](../../../docs/checking.md)).
+Checking needs the checker image that this project's [project.yaml](../project.yaml) names, `ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f`, and not the one that release.yaml names. This image holds LPS at commit [`c0dd863a0f8f`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/c0dd863a0f8f307beca7f2ee5cb4d7686a875779), the model of this project's statements and proofs ([docs/checking.md](../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).
+
+The command below checks the statements of this fuzz target in that image. Run the command in the top folder of the repository, after `./oft fetch flac` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
+
+    docker run --rm --network none --ulimit stack=-1:-1 -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
+      -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f \
+      ./oft check flac/fuzzer_decoder --parts statements

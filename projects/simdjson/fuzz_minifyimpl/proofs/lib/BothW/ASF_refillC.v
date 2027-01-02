@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -10,11 +11,11 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Arr Tac ITree Nodes Decode.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.LibA Require Import ExecF ITreeA StepF SysStepF.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Spec Require Import STree AsanCtrl AsanEmbed.
-From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.BothW Require Import ASecFacts ASec ASecFrame BImg AProto ABase ABytes AQConst AKitQ AMalloc_iface ADepot_iface ARep ARepQ ARepQP ALayout AHeapP ARepKit ARepFrame
-     AKit AKit2 AModelFacts AFreeModel AFreeModelR AFreeRep AFreeGeo AFreeRead ARefill_iface
-     F_apoison F_aalloc_s F_aalloc1 F_afree_tail F_afree_icpt F_aenqueueR F_afree_tailR F_afree_icptR F_afree_arep F_afree_arepR
-     ASF_kit ASF_read ASF_fast ASF_refill ASecRecycle_iface ASecRecycle ARecyc1P ARecGeo F_adorec F_aqrec_iface F_aqrec AQrecP
-     F_afreeC_iface F_afree_icptC F_afree_icptRC AFreeC_kit_iface AFreeModelC ASF_C_iface ARepQR ARepQD ASecStore.
+From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib Require Import BothW.ASecFacts BothW.ASec BothW.ASecFrame BothW.BImg BothW.AProto BothW.ABase BothW.ABytes BothW.AQConst BothW.AKitQ BothW.AMalloc_iface BothW.ADepot_iface BothW.ARep BothW.ARepQ BothW.ARepQP BothW.ALayout BothW.AHeapP BothW.ARepKit BothW.ARepFrame
+     BothW.AKit BothW.AKit2 AsanW.AModelFacts AsanW.AFreeModel BothW.AFreeModelR BothW.AFreeRep BothW.AFreeGeo BothW.AFreeRead BothW.ARefill_iface
+     BothW.F_apoison BothW.F_aalloc_s BothW.F_aalloc1 BothW.F_afree_tail BothW.F_afree_icpt BothW.F_aenqueueR BothW.F_afree_tailR BothW.F_afree_icptR BothW.F_afree_arep BothW.F_afree_arepR
+     BothW.ASF_kit BothW.ASF_read BothW.ASF_fast BothW.ASF_refill BothW.ASecRecycle_iface BothW.ASecRecycle BothW.ARecyc1P BothW.ARecGeo BothW.F_adorec BothW.F_aqrec_iface BothW.F_aqrec BothW.AQrecP
+     BothW.F_afreeC_iface BothW.F_afree_icptC BothW.F_afree_icptRC BothW.AFreeC_kit_iface BothW.AFreeModelC BothW.ASF_C_iface BothW.ARepQR BothW.ARepQD BothW.ASecStore.
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Common Require Import RunDraw.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.simdjson.fuzz_minifyimpl.lib.Lib Require Import LiaTier0U.

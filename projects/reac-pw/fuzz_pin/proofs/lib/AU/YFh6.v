@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFh6.v (donor image sha256 7093581aab04), with its module paths changed and its addresses moved to libreac/fuzz_scene's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AFh6.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/AFh6.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from reac-pw/fuzz_pin's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/AFh6.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -175,6 +177,8 @@ val_mem tfibsegs m (T + t_qc + 16) 8 NBv /\ val_mem tfibsegs m (T + t_qc + 24) 8
 val_mem tfibsegs m (T + t_cache + 1920) 4 (cnt - 1) /\
 val_mem tfibsegs m NBv 8 0 /\ val_mem tfibsegs m (NBv + 8) 8 (nn + kBatchBytes) /\ val_mem tfibsegs m (NBv + 16) 8 1 /\ val_mem tfibsegs m (NBv + 24) 8 (u - 16) /\
 (forall lastb initr, rev (qc_list q) = lastb :: initr -> val_mem tfibsegs m QLv 8 NBv).
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma segT : SRr tfibsegs W cfg0 at_RETR.
 Proof.
 open_FH. pose proof Hwx_tfa as Hwx. pose proof SEED as HS. destruct Hsp as [Hlo Hhi]. pose proof LYB as LB. pose proof derived_ranges as DR.

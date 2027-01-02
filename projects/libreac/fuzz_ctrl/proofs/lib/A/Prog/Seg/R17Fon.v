@@ -5,14 +5,16 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names and numbers changed; 1392 of its 1502 lines of code are new or changed and 901 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R14.v, with its module paths, module names, addresses and numbers changed; 629 of its 730 lines of code are new or changed and 1401 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R17.v; 39 of its 110 lines of code are new or changed and 659 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* lib/A/Prog/Seg/R17Fon.v -- route (C) twin of a Theorem Labs lane's footprint run A.Prog.Seg.R17F.r17_evt_F (source not in this delivery), for fuzz_ctrl
    image A's walk stage seg_R17 (glue lib/A/ACtlG/R17.v).  Written by a Theorem Labs lane;
    single writer.  rule 24: no function proved (stage glue of a walk; kind: segment lemma).  ADDITIVE beside-file:
    a Theorem Labs lane's lib/A/Prog/Seg/R17F.v (not in this delivery) is not edited.
 
-   PROVENANCE.  Base text: a Theorem Labs lane's fold a working branch 4bae33fdf54, lib/A/Prog/Seg/R17F.v (not in this delivery) blob
+   PROVENANCE.  Base text: a Theorem Labs lane's fold a working branch, lib/A/Prog/Seg/R17F.v (not in this delivery) blob
    bbdfb80ade0 (lemma r17_evt_F).  That blob differs from a working branch's R17F.v (an earlier version, blob e5d2fd55e19, not in this delivery) (
-   a working branch 1899bed1aee) only by qualification: it names lib/Lib's Frame through a Module alias
+   a working branch) only by qualification: it names lib/Lib's Frame through a Module alias
    LFr and writes the full path of MState.unsigned_lit.  Here lib/Lib's Frame is written by its full path
    (OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame), with no Module alias.  The image, the run
    [0x8183c, 0x81858) and its regions are R17F.v's (its header: image A = fuzz_ctrl.asan, libreac v1.9.0, sha256
@@ -25,7 +27,7 @@
 
    WHAT CHANGED against r17_evt_F (binders, premise order and post otherwise identical):
    - the first premise is the callee's region-form footprint contract
-     A.Prog.reac_ports_parse_c.reac_ports_parse_contract_F_on (reac_ports_parse_c.v 3cb58b9552c (the blob this tree had at release c5e779efe8c), :141) in place
+     A.Prog.reac_ports_parse_c.reac_ports_parse_contract_F_on (reac_ports_parse_c.v 3cb58b9552c (the blob this tree had at release), :141) in place
      of reac_ports_parse_contract_F: the same contract with `shadow_rw m` dropped from its asan premise
      (`asan_cells m /\ addressable m p 20 /\ addressable m q 12`), same post reac_ports_parse_post;
    - the premise `shadow_rw m` (R17F.v bbdfb80ade0:59, between `asan_cells m` and `addressable m (phi + 18) 20`) is
@@ -41,8 +43,8 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06 YK1j.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06 B.Reusable.YK1j.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT.
@@ -126,16 +128,16 @@ Proof.
     - reflexivity.
     - lia.
     - lia.
-    - rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact ST.
-    - rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact Hlo16.
+    - rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact ST.
+    - rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact Hlo16.
     - intros _ _. split; [exact Hlen | exact HB].
-    - intros _ _. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - intros _ _. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       split; [exact Hqmod|]. split; [exact HWR|]. split; [exact Hdisj|].
       split; [exact Hsep1 | exact Hsep2].
     - intros _ _. split; [exact HAC|]. split; [exact HAp | exact HAq].
-    - intros _ _. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia.
+    - intros _ _. rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia.
       exact HOutside.
-    - rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit by lia. exact RFR.
+    - rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit by lia. exact RFR.
     - intros _ _.
       split; [exact RGOT|]. split; [exact RCELL|]. split; [exact RP|]. split; [exact RPS|].
       split; [exact RQ | exact RQS]. }
@@ -149,7 +151,7 @@ Proof.
   end.
   apply evtF_done. do 2 eexists. split; [reflexivity|].
   do 14 (split; [reflexivity|]).
-  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.unsigned_lit in MUc, STc by lia.
+  rewrite !OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.unsigned_lit in MUc, STc by lia.
   split; [exact MUc|]. split; [exact WM|]. split; [exact STc|].
   split; [exact HI|]. split; [exact HO | exact H8].
 Qed.

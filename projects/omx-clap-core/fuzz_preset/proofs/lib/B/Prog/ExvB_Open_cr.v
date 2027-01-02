@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Rebound onto the old-pin kit 4f18c75d4900 (base cold/h-rw-pre-7-b-ex_value-rebind): EXB carries exv_rm, the
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Rebound onto the old-pin kit (base working branch): EXB carries exv_rm, the
    memnorm keep from the entry memory, across every run by ExvB_Loop_exw.v's _inv runners at P := exvl_P (e_mem E)
    and across the ex_ws call by its m-form post. Does not rest on tex_word_specX. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B, ex_value, segment CI, the stretch AFTER ex_ws (CR): B entry + 0x460
@@ -33,6 +34,8 @@
    (DERIVED: (q + 32) & 7 + 3 at q 8-aligned); 2 ^ 60 (WORD: the code's mask constant); 91, 93, 123, 125 (WORD: ASCII);
    255, 256 (LENGTH: byte range); 4096, 2 ^ 32, 2 ^ 46, 2 ^ 47, 2 ^ 63, 2 ^ 64, 17592186044416 (LENGTH: bounds; 2 ^ 44,
    the shadow band); 0x7fff8000 (DERIVED: SHADOW_OFF). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need; one command that only wrote
+   text is taken out. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -477,7 +480,7 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 40 8 (exo_shx (SOff 33 32)) (shadow_addr (vv + 32)) RF
       ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(exr_shx_rw (33%nat) (32) vv E33 E25; reflexivity)
-      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P40.
+      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - Hvv; lia)) ltac:(zside)) as P40.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 80 8 (SOff 19 32) (q + 32) RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
       ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(cbn [sv_denot ew ewset Nat.eqb]; rewrite Uq; reflexivity) ltac:(cbn; lia) ltac:(zside)) as P80.
@@ -487,11 +490,13 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 16 8 (exo_shx (SOff 19 24)) (shadow_addr (q + 24)) RF
       ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(exr_shx_rw (19%nat) (24) q E19 E25; reflexivity)
-      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P16.
+      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+      ltac:(zside)) as P16.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 72 8 (exo_shx (SOff 19 32)) (shadow_addr (q + 32)) RF
       ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(exr_shx_rw (19%nat) (32) q E19 E25; reflexivity)
-      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P72.
+      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+      ltac:(zside)) as P72.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 8 8 (SLit 3) 3 RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
       ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(reflexivity) ltac:(cbn; lia) ltac:(zside)) as P8.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 32 8 (SLit (2 ^ 60)) (2 ^ 60) RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
@@ -508,7 +513,8 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 104 8 (exo_shx (SOff 19 16)) (shadow_addr (q + 16)) RF
       ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(exr_shx_rw (19%nat) (16) q E19 E25; reflexivity)
-      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P104.
+      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+      ltac:(zside)) as P104.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 96 8 (SOff 19 16) (q + 16) RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
       ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(cbn [sv_denot ew ewset Nat.eqb]; rewrite Uq; reflexivity) ltac:(cbn; lia) ltac:(zside)) as P96.
@@ -519,8 +525,9 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
     pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 144 8 (exo_shx (SOff 19 0)) (shadow_addr q) RF
       ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
       ltac:(exr_shx_rw (19%nat) (0) q E19 E25;
-            unfold shadow_addr; f_equal; f_equal; f_equal; lia)
-      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P144.
+            unfold shadow_addr; f_equal; f_equal; f_equal; (clear; lia))
+      ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+      ltac:(zside)) as P144.
     assert (KALL : forall a, 0 <= a < 2 ^ 64 -> ~ ((exv_s1 Ex + 8 <= a < exv_s1 Ex + 160) \/ (e_q Ex <= a < e_q Ex + 8)) ->
       aview rsegs (w_H Wc) (ms_mem ltac:(lazymatch type of HS with st_ok _ _ _ (restrict _ ?mx) => exact mx end)) a =
       aview rsegs (w_H Wc) memc a)
@@ -565,7 +572,8 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
   { unfold exr_SHB. constructor; [exact SHq | constructor; [|constructor]].
     apply (shent_ok_of_range rsegs (w_H Wc) memc En exo_Bx 34 x0 (Z.of_nat (length (e_x Ex))) (x0 + ip) 0 1 Hxra HBx);
       [rewrite (U_atom En 34 (x0 + ip) E34) by lia; reflexivity | lia | lia |].
-    intros x Hx. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hxam. unfold SHADOW_OFF. lia. }
+    intros x Hx. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in Hxam. unfold SHADOW_OFF.
+    clear - Hxam Hlen_def Hip2 Hx; lia. }
   (* run 1: to the `bgeu p', end` *)
   exw_run (RUN (e_mem Ex)) HS HJ SHOK HPM.
   { exo_awr Usp Uq. }
@@ -636,7 +644,7 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 40 8 (exo_shx (SOff 33 32)) (shadow_addr (vv + 32)) RF
         ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(exr_shx_rw (33%nat) (32) vv E33 E25; reflexivity)
-        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P40.
+        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - Hvv; lia)) ltac:(zside)) as P40.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 80 8 (SOff 19 32) (q + 32) RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
         ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(cbn [sv_denot ew ewset Nat.eqb]; rewrite Uq; reflexivity) ltac:(cbn; lia) ltac:(zside)) as P80.
@@ -646,11 +654,13 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 16 8 (exo_shx (SOff 19 24)) (shadow_addr (q + 24)) RF
         ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(exr_shx_rw (19%nat) (24) q E19 E25; reflexivity)
-        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P16.
+        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+        ltac:(zside)) as P16.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 72 8 (exo_shx (SOff 19 32)) (shadow_addr (q + 32)) RF
         ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(exr_shx_rw (19%nat) (32) q E19 E25; reflexivity)
-        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P72.
+        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+        ltac:(zside)) as P72.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 8 8 (SLit 3) 3 RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
         ltac:(cbn [In]; repeat (first [left; reflexivity | right])) ltac:(reflexivity) ltac:(cbn; lia) ltac:(zside)) as P8.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 32 8 (SLit (2 ^ 60)) (2 ^ 60) RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
@@ -667,7 +677,8 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 104 8 (exo_shx (SOff 19 16)) (shadow_addr (q + 16)) RF
         ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(exr_shx_rw (19%nat) (16) q E19 E25; reflexivity)
-        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P104.
+        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+        ltac:(zside)) as P104.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 96 8 (SOff 19 16) (q + 16) RF ltac:(cbn [ew ewset Nat.eqb]; exact Usp)
         ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(cbn [sv_denot ew ewset Nat.eqb]; rewrite Uq; reflexivity) ltac:(cbn; lia) ltac:(zside)) as P96.
@@ -678,8 +689,9 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 144 8 (exo_shx (SOff 19 0)) (shadow_addr q) RF
         ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(exr_shx_rw (19%nat) (0) q E19 E25;
-              unfold shadow_addr; f_equal; f_equal; f_equal; lia)
-        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P144.
+              unfold shadow_addr; f_equal; f_equal; f_equal; (clear; lia))
+        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+        ltac:(zside)) as P144.
       assert (KALL : forall a, 0 <= a < 2 ^ 64 -> ~ ((exv_s1 Ex + 8 <= a < exv_s1 Ex + 160) \/ (e_q Ex <= a < e_q Ex + 8)) ->
         aview rsegs (w_H Wc) (ms_mem ltac:(lazymatch type of HS with st_ok _ _ _ (restrict _ ?mx) => exact mx end)) a =
         aview rsegs (w_H Wc) memc a)
@@ -744,7 +756,8 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
       pose proof (exw_field rsegs _ _ 9%nat s1 _ _ _ _ _ 104 8 (exo_shx (SOff 19 16)) (shadow_addr (q + 16)) RF
         ltac:(cbn [ew ewset Nat.eqb]; exact Usp) ltac:(cbn [In]; repeat (first [left; reflexivity | right]))
         ltac:(exr_shx_rw (19%nat) (16) q E19 E25; reflexivity)
-        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; lia) ltac:(zside)) as P104.
+        ltac:(unfold shadow_addr, SHADOW_OFF; cbn; (clear - C1 HSTK Hceil Hslo H47 Htop Hspq Hqd Hdtop; lia))
+        ltac:(zside)) as P104.
       assert (KALL : forall a, 0 <= a < 2 ^ 64 -> ~ ((exv_s1 Ex + 8 <= a < exv_s1 Ex + 160) \/ (e_q Ex <= a < e_q Ex + 8)) ->
         aview rsegs (w_H Wc) (ms_mem ltac:(lazymatch type of HS with st_ok _ _ _ (restrict _ ?mx) => exact mx end)) a =
         aview rsegs (w_H Wc) memc a)
@@ -758,5 +771,3 @@ destruct (skipn (Z.to_nat ip) (e_x Ex)) as [|c' r] eqn:Hsk'.
       eapply (exr_cc_fin n HC Ex lyc Sc Hpc Wc regs memc mdc k pos c vv dlc ip r); eassumption.
 Qed.
 End r.
-
-Print Assumptions exo_cr.

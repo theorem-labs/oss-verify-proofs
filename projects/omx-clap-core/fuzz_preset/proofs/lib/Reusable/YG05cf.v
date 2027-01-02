@@ -1,12 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset's second allocator instance (suffix cf), the fake-stack laws.
    cgif's YG05.v (stack_malloc_progress :70, Wf_push_frame :86, stack_malloc_ok :99, stack_free_ok :127)
    restated over Wf_cf (YG01cf.v). The state-only lemmas of YG05.v (fs_probe_some, fs_probe_none,
    count_cid_ge, mod_window_nodup, mem_pos_spec, mem_pos_false, del_pos_spec, BigInv_set_fs) do not mention
    Wf, so they are used from YG05.v as they are.
    NOT restated here:
-   - model_laws_ok (YG05.v:139): its record model_laws (YG0d.v:514) takes `st_nev s < EV_MAX` in ml_malloc /
+   - model_laws_ok (YG05.v:139): its record model_laws (YG0d.v:526) takes `st_nev s < EV_MAX` in ml_malloc /
      ml_free. Its cf form, the record model_laws_cf and its assembly model_laws_cf_of_free, is in YG0ucf.v,
      beside malloc_cf's law, and uses the stack laws below.
    - regime_big_set_fs and regime_ok_small (YG05.v:154-157): they are about the event regime, which the cf
@@ -26,7 +28,7 @@ Ltac splits := repeat lazymatch goal with |- _ /\ _ => split end.
 Section STACKCF.
 Context {cp : CfParams}.
 
-(* cgif's stack_malloc_post / stack_free_post (YG01.v:462-474) with Wf_cf for Wf. *)
+(* cgif's stack_malloc_post / stack_free_post (YG01.v:463-475) with Wf_cf for Wf. *)
 Definition stack_malloc_post_cf (U : Univ) (s : astate) (cid : Z) (ns : bool) (r : sptr * astate) : Prop :=
 let (p, s') := r in
 Wf_cf U s' /\ (exists f, s' = set_fs f s) /\

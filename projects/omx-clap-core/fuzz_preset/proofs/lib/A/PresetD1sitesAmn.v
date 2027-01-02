@@ -1,18 +1,23 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10-29: the MEMNORM KEEP of the printf sites (lane CwSites, open row of the interface
-   a working branch 446222ec0601). The loop needs `memnorm tfibsegs mem -> memnorm tfibsegs mem'` across the
+   a working branch). The loop needs `memnorm tfibsegs mem -> memnorm tfibsegs mem'` across the
    driver's printf call, and no call rule can derive it from a post stated through views (YGcallMxmn.v header), so
    the walk itself must carry it. This file re-runs lib/A/AE3mcf.v's two vfprintf walks and lib/A/AE3hcf.v's two
    interceptor call lemmas with that conjunct, from the SAME proof text:
-   - vf_icpt_memcpy_ext_mn / vf_icpt_memset_mn: AE3hcf.v:540-684 / :830-982, with the intrinsic premise taken in
+   - vf_icpt_memcpy_ext_mn / vf_icpt_memset_mn: AE3hcf.v:545-689 / :835-987, with the intrinsic premise taken in
      a Theorem Labs lane's keep form YGcallMxmn.aintrin_realizes_xm (which states the keep as its last post conjunct)
      instead of ACf0.aintrin_realizes0;
-   - tfib_vfprintf_stdout_first_mn / _next_mn: AE3mcf.v:537-1043 / :1044-1547, with one keep premise added to the
+   - tfib_vfprintf_stdout_first_mn / _next_mn: AE3mcf.v:541-1047 / :1048-1551, with one keep premise added to the
      continuation and the keep threaded step by step: a symbolic-runner phase by YGcallMxmn.memnorm_frame_of, the
      TIOCGWINSZ ioctl by its rule's `ms_mem ms' = ms_mem ms`, the writev by memnorm_frame_of_ecall (below, the
      st_ok_ecall twin of memnorm_frame_of, same proof), each interceptor call by the xm keep.
-   YGcallMxmn.v is taken by path from a working branch 8e33ecc4965b (blob 87de220caca2); YAkMemnorm.v
+   YGcallMxmn.v is taken by path from a working branch (blob 87de220caca2); YAkMemnorm.v
    comes with the interface commit. MN.memnorm = YAkMemnorm.memnorm.
    rule 24: proves function vfprintf (reuse search: the internal file idx-cfcopy-walks.txt / the internal file idx-fwrite-fprintf.txt exit=0; PORT of
    the released cgif walk via CwPreA's cf copy; checker IcptCheck 04:27Z CONFIRM)
@@ -59,8 +64,10 @@ Module MX := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YGcallMxmn.
 
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* YGcallMxmn.v:629 memnorm_frame_of, at a state stopped in an ecall (st_ok_ecall, YP0l.v:112, the same nine
-   conjuncts as st_ok): the writev node's frame. The proof is YGcallMxmn's, unchanged. *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* YGcallMxmn.v:1010 memnorm_frame_of, at a state stopped in an ecall (st_ok_ecall, common/Reusable/YP0l.v, the same
+   nine conjuncts as st_ok): the writev node's frame. The proof is YGcallMxmn's, unchanged. *)
 Lemma memnorm_frame_of_ecall : forall (segs : list Segment) (H : word -> bool) E ss (ms : machine_state) (m' : word -> option byte),
 MN.memnorm segs (ms_mem ms) -> st_ok_ecall segs E ss (restrict H ms) -> frame_of E (ss_mem ss) (ms_mem ms) m' ->
 MN.memnorm segs m'.

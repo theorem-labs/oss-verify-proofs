@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the BODY segment of answer's ASan+UBSan walk (plugin-hostd/fuzz_command,
    fuzz_command.asan-ubsan, 0x8ab6c .. 0x8aca4 / 0x8ab98), the B re-walk of lib/A/Prog/answer_br.v
-   (a working branch d28426fbb96): `auipc/addi s11 = g_rec`, `lw a0,0(s11)` (g_rec.refuse) and the refusal
+   (a working branch): `auipc/addi s11 = g_rec`, `lw a0,0(s11)` (g_rec.refuse) and the refusal
    branch `beqz a0` at 0x8ab78.
    Refused (a0 <> 0): `lw a3,4(s11)` (g_rec.code), a2 = "resp %d" (0x21d40), a1 = 4096, a0 = buf (s5 = frame + 32),
    `jal snprintf` at 0x8ab90 under the SHARED snprintf contract (lib/B/Rt/RtFormat.v asnprintf_realizes; the step
@@ -14,8 +14,10 @@
    changes branch, mix_call, the store of g_rec.state, the UBSan trap site 0x8abac and the loop setup to HEAD.
    The refusal branch has no report or trap edge; this segment's only edges are the two arms. The frame above the
    image is a Theorem Labs lane's lib/B/Rt/RtPFDog.v pa_frame_above_img and the realignment's arithmetic CmdSnText.v's
-   snt_sp1_facts; the snprintf destination's band premise (`+ 8`, a Theorem Labs lane fc8bcbd8b42) is answer_snp.v's, from the
+   snt_sp1_facts; the snprintf destination's band premise (`+ 8`, a Theorem Labs lane) is answer_snp.v's, from the
    room the class-7 frame leaves after buf's 4096 bytes. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,13 +34,13 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YCbq YC5d.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16 YM05 YG05 YG0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable PaSym PaStep PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdPaLib PaCall PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaLibG PaLibF PaLibH PaSB PaCallRun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtString RtStack RtShadow RtFormat.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFShared RtPFCmd RtPFSx RtPFDog.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdPaLib B.Prog.PaCall A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCallRun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs B.Rt.RtString A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtPFShared B.Rt.RtPFCmd A.Rt.RtPFSx B.Rt.RtPFDog.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require CmdSnText.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdRep CmdObj CmdRo PaArt.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.PaArt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require RecAns.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdRecFacts PaFx.
@@ -606,7 +608,7 @@ Variable MT : ameter_ops.
 Hypothesis TMIX_CALL : forall fx0 : YK11.FPState, @tmix_call_spec fx0 rc SK PI B MT.
 Hypothesis ASNPRINTF : forall fx0 : YK11.FPState, @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) 0xa6bf8 0x604158.
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses (WORKER-BRIEF.md): the allocator record, the program functions' call targets and the
+(* the walk hypotheses (a working note, not in this delivery): the allocator record, the program functions' call targets and the
    program statics' write window (answer_bm.v's: mix_call's target, the store of g_rec.state), and a Theorem Labs lane's image facts
    (CmdRecImg.v cmd_img_facts_tfib) at these segments *)
 Hypothesis HB : CmdBSyms B.
@@ -823,7 +825,7 @@ psrr_branch_tok RUN BR HS SHOK br_Bspan.
         exact (br_sext32_mod (br_E regs1 R) 34 (r_code R) (br_ew34 regs1 R) HRCD).
       + exact (RecAns.resp_text (r_code R)).
       + cbn. exact I.
-      + (* fr_lit_ok (a Theorem Labs lane 0934cb146c3, recipe E.0.4): "resp %d" at 0x21d40 in the image below the GOT word, nonempty,
+      + (* fr_lit_ok (a Theorem Labs lane, recipe E.0.4): "resp %d" at 0x21d40 in the image below the GOT word, nonempty,
            no %s argument *)
         vm_compute; reflexivity.
     - lia.

@@ -1,15 +1,16 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: P5M_x carries gn_cst, gn_runc; RIstep at that bound *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: P5M_x carries gn_cst, gn_runc; RIstep at that bound *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC twin of the second part of ARM_gone's phase p5 on image B
-   (lib/B/W_LLVMFuzzerTestOneInput_gone_p5b.v, a Theorem Labs lane's, fee5272ac13: the two calls of the loop, check_no_loss at
+   (lib/B/W_LLVMFuzzerTestOneInput_gone_p5b.v, a Theorem Labs lane: the two calls of the loop, check_no_loss at
    0x84bf8 and check_shape_ends), for the conversion of ARM_gone to the cut invariants of
    lib/B/W_LLVMFuzzerTestOneInput_cut_x.v.  _gone_p5b.v is not edited.
    - part a's names (_gone_p5a.v) are taken from lib/B/W_LLVMFuzzerTestOneInput_gone_p5a_x.v at this Section's
      variables where part a restates them (p5st_x, P5C_x, P5T_x, gp5_ly_x, gp5_xport_x, gp5_sep_step_x, ...), and from
      _gone_p5a.v where they read no AR (gp5_split, gp5_surv, gp5_regs_call);
    - RESTATED under their names + _x, merged per item with SmallX's image-A twin
-     lib/A/W_LLVMFuzzerTestOneInput_gone_p5_x.v (95a5de32ab2): the loop's call state P5M_x, B's gp5_stk_rd_x (cnl_spec's
+     lib/A/W_LLVMFuzzerTestOneInput_gone_p5_x.v: the loop's call state P5M_x, B's gp5_stk_rd_x (cnl_spec's
      readable-stack premise from the cut's STKR), and the two call steps gp5_c8_x / gp5_c3_x (the callees' contracts
      GN_CNL_x / GN_CSHE_x: the kit's cnl_spec_x / cshe_spec_x at each slot's G).
    Section hypotheses beyond cut_x's header: as part a's, and CNL / CSHE (base_x's GN_CNL_x / GN_CSHE_x), RIstep
@@ -139,9 +140,9 @@ Hypothesis CNL : GN_CNL_x B MT PST ARx MMAX RP.
 Hypothesis CSHE : GN_CSHE_x B MT PST ARx RP.
 (* @@ MERGED Hypothesis RIstep *)
 Hypothesis RIstep : GN_RI_step B MT LSx RINV MMAX.
-(* the room round (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c) / (d)), as _gone_p3_x.v states them: RPNP (RM is NP at the instance), the arm's
+(* the room round (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c) / (d)), as _gone_p3_x.v states them: RPNP (RM is NP at the instance), the arm's
    count row LSCNT (GN_LS_cnt_x, _gone_base_x.v) and its model count rule CNTSTEP (GN_CNT_step, _gone_base.v, at
-   check_no_loss's premise peak cnl_pk, W_contract_x.v:378) *)
+   check_no_loss's premise peak cnl_pk, W_contract_x.v:379) *)
 Variable gn_pk : lfcx -> lmod -> list (hsrc * nat) -> (Z -> bool) -> nat.
 Hypothesis RPNP : forall S k, rp_RM RP S k <-> NP S.
 Hypothesis LSCNT : GN_LS_cnt_x B LSx RINV RP gn_pk.
@@ -154,7 +155,7 @@ Hypothesis BLKN : forall ly S Hp (W : world segs) mem md p n, ARx ly S Hp W mem 
 (* the image is off PST (add_x's HPST): the journal's image clause takes it; trivial at PST = [] *)
 (* @@ UNANCHORED Hypothesis HPST *)
 Hypothesis HPST : forall a, in_img segs a -> ~ Exists (in_zr a) PST.
-(* W_frame_x.v:105's Section hypothesis FRMF, for frame_al64_x / shadow_hull_vis_of_frame_x *)
+(* W_frame_x.v:106's Section hypothesis FRMF, for frame_al64_x / shadow_hull_vis_of_frame_x *)
 (* @@ UNANCHORED Hypothesis FRMF *)
 Hypothesis FRMF : forall ly S Hp (W : world segs) mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
   ly_F ly mod 4096 = 0 /\ fs_frame_off cid pos mod 64 = 0 /\ 64 <= fs_frame_bytes cid /\ fs_frame_bytes cid mod 64 = 0.
@@ -237,7 +238,7 @@ Definition P5M_x (cx : lfcx) (t : Z) (m m1 : lmod) (i k : nat) : world segs -> c
     (* check_shape_ends' count premise at this state (the room round), from gp5_c8_x *)
     cnt_ok_pk RP cshe_pk (ablocks B ly S3) /\
     gn_run (gn_pre cx m) m1 mc A i k /\
-    (* KF-COUNT: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
+    (* A Theorem Labs lane: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
        check_no_loss's cnl_cost *)
     gn_runc MT (gn_pre cx m) m1 mc A i k q /\ gn_cst MT cx m m1 (q + cnl_cost MT (hs_expected h) (hs_held h)) cst0 /\
     0 <= A /\ (k < 4)%nat /\ (i < length (lm_es m1))%nat /\
@@ -364,7 +365,7 @@ Proof.
   assert (HF8 : (lf_F cx + 208) mod 8 = 0).
   { pose proof (Z.div_mod (lf_F cx) 32 ltac:(lia)) as D. rewrite HF32, Z.add_0_r in D. rewrite D.
     replace (32 * (lf_F cx / 32) + 208) with ((4 * (lf_F cx / 32) + 26) * 8) by lia. apply Z_mod_mult. }
-  (* the room round's count facts at this call (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c)): LS_cnt at the operation's LS state (ly0, S0)
+  (* the room round's count facts at this call (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c)): LS_cnt at the operation's LS state (ly0, S0)
      (LSCNT, with gdone's guards), the arm's model count rule at the loop state mc (CNTSTEP), and the block relation
      gn_tie, whose first half is the LS state's decomposition at rest0L *)
   pose proof Hop as (_ & _ & HtO & _).
@@ -712,7 +713,7 @@ Proof.
   { rewrite N1. unfold cfg_at. change (w64 (fr_B0 + AF_gn_skip)) with (Z_to_bv 64 (BASE + 10468)). reflexivity. }
   split.
   { split; [exact HGS1|]. split; [exact HDN|].
-    (* KF-COUNT (_gone_p5b.v gp5_c3): the meter after check_shape_ends, and the run's cost index after the call *)
+    (* A Theorem Labs lane (_gone_p5b.v gp5_c3): the meter after check_shape_ends, and the run's cost index after the call *)
     split; [exists ly0, S0, (cst0 + hl_n (hs_held h1) * mo_free MT),
               (qc + cnl_cost MT (hs_expected h) (hs_held h) + cshe_cost MT (hs_held h1));
             split; [exact HLS|]; split; [exact (mo_le_trans MT ML _ _ _ _ _ Hmle HMLE2)|];
@@ -729,7 +730,7 @@ Qed.
 
 
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the R twins of this phase over the R cut points of
    W_LLVMFuzzerTestOneInput_gone_base_x.v (Section gR), as SRrG walks with the G runs.  Strict text above
    unchanged. ---- *)
 Section gp5bR.
@@ -767,7 +768,7 @@ Definition P5M_xR (cx : lfcx) (t : Z) (m m1 : lmod) (i k : nat) : world segs -> 
     (* check_shape_ends' count premise at this state (the room round), from gp5_c8_x *)
     cnt_ok_pk RP cshe_pk (ablocks B ly S3) /\
     gn_run (gn_pre cx m) m1 mc A i k /\
-    (* KF-COUNT: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
+    (* A Theorem Labs lane: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
        check_no_loss's cnl_cost *)
     gn_runc MT (gn_pre cx m) m1 mc A i k q /\ gn_cst MT cx m m1 (q + cnl_cost MT (hs_expected h) (hs_held h)) cst0 /\
     0 <= A /\ (k < 4)%nat /\ (i < length (lm_es m1))%nat /\
@@ -893,7 +894,7 @@ Proof.
   assert (HF8 : (lf_F cx + 208) mod 8 = 0).
   { pose proof (Z.div_mod (lf_F cx) 32 ltac:(lia)) as D. rewrite HF32, Z.add_0_r in D. rewrite D.
     replace (32 * (lf_F cx / 32) + 208) with ((4 * (lf_F cx / 32) + 26) * 8) by lia. apply Z_mod_mult. }
-  (* the room round's count facts at this call (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) (c)): LS_cnt at the operation's LS state (ly0, S0)
+  (* the room round's count facts at this call (a working note, not in this delivery (sha256 767baa12f13c; internal record) (c)): LS_cnt at the operation's LS state (ly0, S0)
      (LSCNT, with gdone's guards), the arm's model count rule at the loop state mc (CNTSTEP), and the block relation
      gn_tie, whose first half is the LS state's decomposition at rest0L *)
   pose proof Hop as (_ & _ & HtO & _).
@@ -1241,7 +1242,7 @@ Proof.
   { rewrite N1. unfold cfg_at. change (w64 (fr_B0 + AF_gn_skip)) with (Z_to_bv 64 (BASE + 10468)). reflexivity. }
   split.
   { split; [exact HGS1|]. split; [exact HDN|].
-    (* KF-COUNT (_gone_p5b.v gp5_c3): the meter after check_shape_ends, and the run's cost index after the call *)
+    (* A Theorem Labs lane (_gone_p5b.v gp5_c3): the meter after check_shape_ends, and the run's cost index after the call *)
     split; [exists ly0, S0, (cst0 + hl_n (hs_held h1) * mo_free MT),
               (qc + cnl_cost MT (hs_expected h) (hs_held h) + cshe_cost MT (hs_held h1));
             split; [exact HLS|]; split; [exact (mo_le_trans MT ML _ _ _ _ _ Hmle HMLE2)|];

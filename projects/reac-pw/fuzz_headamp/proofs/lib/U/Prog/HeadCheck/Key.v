@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code; 1 comment reworded. *)
 (** The walk of one pair with the prefix (UBSan LLVMFuzzerTestOneInput, 0x14354 -> 0x144f4 / 0x146fc:
     U/Prog/HeadCheck/Cut.v [key_stmt]), from strcmp's contract and [near_stmt] (the inlined pod_nearest, taken as a
     hypothesis). Section KeyWalk fixes key_stmt's frame (sp, gp, tp, the saved registers, the FP registers F, the
@@ -14,7 +16,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac FP.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Pod Require Import Cursor Model Layout Accessors Nearest Headamp.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Prog Require Import SlotInv LLVMFuzzerTestOneInput_c strcmp_c
   ParseSites.
@@ -30,7 +32,7 @@ Ltac weq := first [ reflexivity
                   | (f_equal; lia)
                   | (f_equal; rewrite ?unsigned_lit by lia; lia) ].
 
-(** ** MemNorm.task_mem of the UBSan library across a store *)
+(** ** MemNorm.task_mem of the UBSan image across a store *)
 Lemma wview_task_u : forall m x, MemNorm.task_mem rsegs m -> wview rsegs m x <> None ->
   find_segment rsegs (bv_unsigned x) 1 <> None \/ bv_unsigned x < TASK_SIZE.
 Proof.

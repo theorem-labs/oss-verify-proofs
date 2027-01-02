@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_cg: the statement of the walk of fuzz_wire.asan-ubsan's LLVMFuzzerTestOneInput (wire_text of
    lib/B/Prog/WirePAddr.v, AF_LLVMFuzzerTestOneInput = 0 of lib/B/Prog/WirePList.v; YCfn.A_LLVMF = 0x7fbf8), as a
    STATEMENT only (no proof): the callee contracts give the core's slot.
@@ -72,8 +74,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog Require check_forward_cg
   check_meter_cg check_counter_cg check_width_cg check_read_cg check_copy_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
-Module YI16 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI16.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module YI16 := OSSVerify.Common.Reusable.YI16.
 Module ZTS := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.ZTraceSpec.
 Module PFWD := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_forward_cg.
 Module PRET := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_ret_cg.

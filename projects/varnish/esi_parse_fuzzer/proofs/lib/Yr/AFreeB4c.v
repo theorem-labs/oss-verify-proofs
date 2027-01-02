@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -21,7 +23,7 @@ From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require AndN.   (* [comme
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (* [comment removed for export] *)
 Import ListNotations.
@@ -179,7 +181,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
 
   Theorem free_frame_okC : frame_ok LPA (pa_owned A) (pa_owned A') (bv_unsigned sp) (bv_unsigned sp - lo) (newblk p n0) nowhere v v'.
   Proof.
-    pose proof alloc_ceiling_val as CE. unfold frame_ok. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits.
+    pose proof alloc_ceiling_val as CE. unfold frame_ok. OSSVerify.Common.Lib.AndN.and_splits.
     - intros a Ha NO NO' NW NE' NB _. apply frame1C; [assumption| assumption| replace (bv_unsigned sp - (bv_unsigned sp - lo)) with lo in NW by lia; exact NW| assumption].
     - intros a Ha NI Hv. right. right. apply (wmono_NNC _ _ a WMv); [| exact Ha| exact Hv]. unfold in_image in NI. cbn [cl_image_lo cl_image_hi LPA] in NI. lia.
     - replace (bv_unsigned sp - (bv_unsigned sp - lo)) with lo by lia. eapply mapped_mono; [exact SM|]. intros i Hi. pose proof (zr_word sp) as R; unfold inr64 in R. pose proof alloc_ceiling_val. apply NNoC; lia.
@@ -228,7 +230,7 @@ Lemma frame_ok_widen : forall (ow ow' vic nb : Z -> Prop) (w w' : mem) (usp lo h
 Proof.
   (intros ow ow' vic nb w w' usp lo hi LE; (first [ intro dR_9; dand7 dR_9 as F1 F2 F3 F4 F5 F6 F7 | intros (F1 & F2 & F3 & F4 & F5 & F6 & F7) ]); intros AGH MH). unfold frame_ok.
   replace (usp - (usp - lo)) with lo in * by lia. replace (hi - (hi - lo)) with lo by lia.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits; try assumption.
+  OSSVerify.Common.Lib.AndN.and_splits; try assumption.
   - intros a Ha NO NO' NW. apply (F1 a Ha NO NO'). clear -NW LE. lia.
   - intros k Hk. destruct (Z.lt_ge_cases (lo + k) usp) as [B|B].
     + apply F3. lia.

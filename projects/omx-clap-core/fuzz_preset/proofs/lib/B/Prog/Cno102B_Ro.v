@@ -2,6 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 1165 of its 1242 lines of code are new or changed and 437 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/Cno102B_E2.v, with its module paths and module names changed; 927 of its 1066 lines of code are new or changed and 1103 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; a name is unfolded through the goal, not in the hypothesis, so that the
+   kernel does not compute the unfolded side. *)
 (* rule 24: no function proved
    rule 24: proves no function (kind: segment lemma)
    fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30): the SHARED STEP KIT of the re-walk of
@@ -10,8 +14,8 @@
    Cno102B_R7.v) and the CB0-CB3 / CB8-CB9 / top hands cite it. THE PORT of image A''s lib/A/Prog/Cno102A_Ro.v
    (cn_ -> cnb_, ci_ -> bi_, cni_ -> cnbi_, CN_ -> CNB_, the ro_ helpers under their names) to B''s offsets,
    registers, slots and to the #102 texts.
-   INPUTS: THE KIT CUT a working branch 7cdbb61b5fa0, merged forward into the row at
-   a working branch 75415fdb6e76: the contract lib/B/Prog/Cno102B_Base.v 20c89a1d4da2 (cnb_pre
+   INPUTS: THE KIT CUT a working branch, merged forward into the row at
+   a working branch: the contract lib/B/Prog/Cno102B_Base.v 20c89a1d4da2 (cnb_pre
    CTX0 D with no DW and the entry wild_room, cnb_J D wk the budgeted journal, cnb_base .. k wk, cnb_mid, cnb_fo,
    cnb_slots, cnb_rcslot, cnb_core, cnb_img B, cnb_prog, cnb_S1_bounds / cnb_land_m32 cited, not restated); the cut's
    the kit texts: lib/A/PRH_FnAlloc.v 4d8aeba047e5 (tfuzz_alloc_ran_out_specX: the ledger `.. ran most own` with the same
@@ -25,7 +29,7 @@
    ajournal_x_materialize, the 25-field AR_laws_x read by its alx_* fields), YCbqGwild.v 0c63874858e4
    (ajournal_xw_rebase / ajournal_xw_unbase0, ajournal_xw_room, wild_room_le, wbudget_app), YCbqGcallW.v fb6aa11676a2
    (aj_call_xW); lib/A/Prog/PRW_StepKit.v 0df3991c13f4 (pa_slot_lt_ceil_b).
-   Re-fit history: 9bfc2ee2ce11 (caa965672d2 texts); 881db0c5c1ad (Batch 2: own after ran, carried by the ledger);
+   Re-fit history: (texts); (Batch 2: own after ran, carried by the ledger);
    a third fit (this file's blob 812ff405cc0e; the #102 kit: frm_zero at the callee's fpre; the progress lemmas); this one (the cut preset-tree-at-2026-10-30T04-57-22Z.tsv (sha256 652fe98064b9; internal record): no
    DW, cnb_base's spent wild budget wk kept across the fixed callee fuzz_alloc_ran_out by rebase / aj_call_xW /
    unbase, the journal and the laws read by name, the budget lemmas, the tree's free order cnb_fo carried across a
@@ -120,6 +124,8 @@ Open Scope Z_scope.
    frame, struct and shadow offsets needs it on (S4_PsU.v's reset) *)
 #[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- pure helpers ---- *)
 (* two distinct-base members of a pairwise-disjoint mapped list are disjoint *)
 Lemma ro_pairwise_map : forall (f : Z * Z -> Z * Z) (l : list (Z * Z)) x y,
@@ -393,6 +399,7 @@ Lemma cnb_hs_callR : forall (R : world SEGS -> world SEGS -> Prop)
 Proof.
 intros R W fxk regs mem md Q off off' s Hpl Ho -> HK.
 pose proof (@pa_B_ok _ _ PA) as (HB0 & HB1 & _). pose proof cnb_off_val as HO.
+revert Hpl; unfold B_prog_tpi_cno; intros Hpl.
 pose proof (cert_slot asym (clookup pa_tbl) VAL SIGMA B_prog_listing pa_cert (CNB_OFF + off) (PCall s 1%bv) Hpl)
   as (Hck & _ & _).
 unfold pi_slot_check in Hck. cbv zeta in Hck.

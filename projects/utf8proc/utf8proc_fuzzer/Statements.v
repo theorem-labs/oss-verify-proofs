@@ -18,12 +18,20 @@
     harness.  Every statement quantifies over all of these cases and over every
     other process input (see Vocabulary in OSSVerify.Core.Shapes).
 
-    WHAT THE HARNESS CHECKS.  Iterates codepoints of the NUL-terminated input
-    calling case/category/width/grapheme-break queries, then
-    NFD/NFC/NFKD/NFKC/NFKC_Casefold and five utf8proc_map option sets; every
-    return value is ignored.  The harness makes no check of its own beyond not
-    crashing, so a statement about it says only that the code it calls never
-    crashes, hangs or trips a sanitizer.
+    WHAT THE HARNESS CHECKS.  Takes only an input of 1 byte to 64 KiB ending in
+    NUL and iterates its codepoints up to the first NUL with utf8proc_iterate,
+    stopping at a result <= 0 and otherwise advancing by it, calling
+    case/category/width/validity/grapheme-break queries on each; then, for an
+    input under 4 bytes when malloc succeeds, six utf8proc_normalize_utf32 calls
+    on 0 codepoints; then NFD/NFC/NFKD/NFKC/NFKC_Casefold and five utf8proc_map
+    option sets. It drops the queries', normalize_utf32's and utf8proc_map's
+    results, and only frees the NFD-to-Casefold results and the map outputs.
+    The harness makes no check of its own beyond not crashing.  Its halts
+    statements say only that the code it calls never crashes, hangs or trips a
+    sanitizer.  Its agreement statements say only that the code never crashes or
+    trips a sanitizer, and allow a run that never ends.  Its bound statements
+    say only how often its builds may disagree.  Its decidability statements say
+    only that some program decides where its builds agree.
 
     Whether each statement is open, proved or known false is recorded in the
     harness README, not here: this file changes only when a statement does. *)
@@ -91,9 +99,8 @@ Definition ubsan_halts_may_fail : Prop :=
     build ever faults, aborts or leaves the model, and the two write the same
     bytes and exit with the same status.  An ASan report aborts, so a proof
     shows that ASan reports nothing on any such input: no memory error that this
-    build's ASan detects happens in the code it instruments (the harness,
-    utf8proc and the driver, less the code the harness README lists as
-    uninstrumented).
+    build's ASan detects happens in the code it instruments (the harness and
+    utf8proc, less the code the harness README lists as uninstrumented).
 
     Not claimed: anything about inputs on which the plain build needs more than
     2 GiB; memory errors ASan does not detect (for example an access that lands
@@ -110,7 +117,7 @@ Definition ubsan_agrees : Prop :=
 (** As [asan_agrees], for the ASan+UBSan build, with 2 GiB for the plain build.
     An ASan report aborts and a failed UBSan check traps, so a proof shows that
     neither sanitizer fires on any such input in the code they instrument (the
-    harness, utf8proc and the driver, less the code the harness README lists as
+    harness and utf8proc, less the code the harness README lists as
     uninstrumented). *)
 Definition asan_ubsan_agrees : Prop :=
   agrees Budgets.Asan.lim_source Budgets.Asan.lim_target Images.plain Images.asan_ubsan.

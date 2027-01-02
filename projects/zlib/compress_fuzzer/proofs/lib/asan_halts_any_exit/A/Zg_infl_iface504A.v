@@ -1,0 +1,59 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: code taken from A/Zg_infl_ifaceA.v and changed for the lemmas of this file. *)
+
+(* Modified by Theorem Labs, 2026-12. Use the shared inflate_fast return contract. *)
+(* Modified by Theorem Labs, 2027-01: the lemmas IMEMF504_of_IMEMF and inflate_fast_postA504_of_postA, which no proof
+   uses, are taken out. *)
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.Contracts.Stream Require FastEvent.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Spec Require Import Prelim ZApi ZHarness ZInst.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_updwin_pure.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_updwin Zg_infl_iface Zg_zlib_iface.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastSafe RefUpdWin1.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned R_unwind_chain RT_iface D_defs D_kit D_clx I_lift I_lkit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ikit ZA_env ZA_ienv Z_dimgA Z_iimgA Z_updwA Z_updwA2 Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Zg_infl_ifaceA Zg_infl_t_kitA Zg_infl_hdrJA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+(** the post's frame: iframeF with slot 504 open, slot 488 at home *)
+Definition iframeF504 (X : ictx) (r : iregs) (m : mem) : Prop :=
+  exists r0 v504 j0 j112 j512 j520, (ir_in r0 = ir_in r /\ ir_out r0 = ir_out r /\ ir_ret r0 = ir_ret r)
+    /\ rw_cells asegs m (ix_spb X) (islots (ix_L X) (ix_flush X) (ix_Fr X) r0 (wz (ir_ret r0)) (wz (Z.shiftr (il_As (ix_L X) + 108) 3)) v504 j0 j112 j512 j520).
+Definition IMEMF504 := IMEMg iframeF504.
+Definition IMEMF504_intro := IMEMg_intro iframeF504.
+
+Section Stmts504.
+Variable RT : rt_sig.
+
+(** Zg_infl_ifaceA's inflate_fast_postA / inflate_fast_specA, word for word, at IMEMF504 / IMEMK504 *)
+Definition inflate_fast_postA504 (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)
+    (ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 : word) (m : mem) : machine_state -> Prop :=
+  fun ms' => exists x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 F' fc' m',
+    ms' = MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17
+                 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
+             F' (ret_pc ra) fc' None m' (seg_rom asegs)
+    /\ FastEvent.post
+       (FastEvent.shadow (IMEMF504 X) m (outside (ffWA X))
+         (ART RT Σ) (wmono asegs m))
+       LOAD w_c (FastEvent.progress ic_input ic_outbuf ic_next_out arr_len arr_get)
+       c (inflate_fast (mkW s c r)) m'.
+
+Definition inflate_fast_specA504 : Prop :=
+  forall (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)
+         (ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem),
+    IMEMK504 X (mkW s c r) m -> ART RT Σ m -> ix_ok X -> IΣ RT X Σ ->
+    ff_restored s c r -> ff_typed (ixP X) s c r -> ff_ok s c r = true ->
+    evt asegs (inflate_fast_postA504 X Σ s c r ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 m)
+      (MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 (wz (il_S (ix_L X))) (wz (ir_out r)) x12 x13 x14 x15 x16 x17
+               x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
+          F (wz ZA_INFFAST) fc None m (seg_rom asegs)).
+
+End Stmts504.

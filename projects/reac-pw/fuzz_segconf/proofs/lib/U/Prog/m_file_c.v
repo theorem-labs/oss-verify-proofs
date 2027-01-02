@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: MemNorm in place of a removed file with the same code. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame.
@@ -5,7 +7,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import SegModel.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog Require Import pin_spec seg_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import FP.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require MemNorm.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require MemNorm.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import seg_env.
 Import ListNotations.
 Open Scope Z_scope.
@@ -78,8 +80,8 @@ Open Scope Z_scope.
     m_find_contract (M_FIND = 0x14ccc, M_FIND_STACK 64), m_refuse_contract (M_REFUSE = 0x14f30, M_REFUSE_STACK =
     16 + PRINTF_K), strip_contract (lib/U/Prog/strip_c.v, STRIP = 0x15028, no stack; strip_pre's two 8-aligned
     cells in this frame, strip_mid: the bytes between the new pointers are SegModel.h_strip) and fold_contract
-    (lib/U/Prog/fold_c.v, FOLD = 0x151a4, no stack; fold_out l cap = h_fold, out = low, cap 64 or 24) of
-    commit 66de2e2eba42. Why each holds at its site: as in the plain build.
+    (lib/U/Prog/fold_c.v, FOLD = 0x151a4, no stack; fold_out l cap = h_fold, out = low, cap 64 or 24).
+    Why each holds at its site: as in the plain build.
 
     Call sites: LLVMFuzzerTestOneInput 0x13b3c (c:612: a0 = 0x50(sp) = m, a1 = s7 = text, a2 = s9 = NULL, main's
     label[40] buffer or longl) and 0x13b7c (c:615: a2 = 0); the premises hold there as in the plain build. *)

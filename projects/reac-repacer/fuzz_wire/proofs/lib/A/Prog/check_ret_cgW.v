@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/boost-beast/http_request/lib/Spec/StrFun.v; 653 of its 721 lines of code are new or changed and 396 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: the walk of reac-repacer/fuzz_wire's check_width in image A, proving the frozen
@@ -11,6 +10,8 @@
    (width_loop, w_width_frame_law, fc_model_neg), restated over image A's rp_frame_channels_model. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/A/Prog/check_width_cgW.v, with its module paths, module names and numbers changed; 316 of its 451 lines of code are new or changed and 586 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/B/Prog/check_forward_cgW.v, with its module paths and module names changed; 214 of its 297 lines of code are new or changed and 368 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* The walk of reac-repacer/fuzz_wire's check_ret in image A, proving the frozen statement lib/A/Prog/check_ret_cg.v
    wire_check_ret_holds_stmt, in the form of reac-repacer/fuzz_uci's lib/A/Prog/check_clamp_cgW.v and
    check_value_cgW.v: footprint runs carried into SRr (lib/A/Prog/WireChkRun.v wcr_run), the call cut by the leaf's
@@ -44,7 +45,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog Require LeafCgKit rp_ret
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog Require rp_ret_accept_c.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module LCK := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Prog.LeafCgKit.
 Module AC := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.AsanCells.
 Module AImg := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A.Img0.

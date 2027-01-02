@@ -1,10 +1,10 @@
 From Stdlib Require Import Arith Lia.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Reusable Require Import YK11 YM05 YO0d YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require Import YK11 YM05 YO0d YL01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Spec Require Import PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U.Prog Require
   parse_value parse_value_c parse_items_c parse_string_c grow_c fuzz_free_c fuzz_malloc_c literal_c memset_c memcpy_c
   strtod_c skip_ws_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.U Require Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib Require Contract.
 
 Section Unit.
 Context {rc : YM05.RunCeil}.

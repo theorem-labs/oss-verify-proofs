@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's reservations with the vDSO pair). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
@@ -372,7 +374,7 @@ Qed.
 (* [comment removed for export] *)
 End AcFast.
 
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcPri AcHA.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcPri AACB.AcHA.
 
 Module AcPriSep.
 (* [comment removed for export] *)
@@ -383,8 +385,8 @@ From OSSVerify.Proofs.fast_float.from_chars.lib.Common Require Import PropExec F
 From OSSVerify.Proofs.fast_float.from_chars.lib.FXC Require Import FxBacking FxChDen FxChLib FxChSep FxChFix FxChTwoC.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AAXB Require Import AXG_nf1.
 From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcPri.
-From OSSVerify.Proofs.fast_float.from_chars.lib.AACB Require AcAst AcPri.
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcFast OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.
+From OSSVerify.Proofs.fast_float.from_chars.lib Require AAC.AcAst AACB.AcPri.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.AcDepSep OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcFast OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri.
 Import ListNotations.
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -609,10 +611,43 @@ Definition pri_sep_t (fs : list fact) (gs : list (lin * lin * gkind)) (res : lis
 (* [comment removed for export] *)
 Definition sep_cache (fs : list fact) (gs : list (lin * lin * gkind)) (res : list (word * word)) (jP jT : nat) (sp : lin) (a : ast) (rgs : list region) : list (lin * lin) :=
   List.map (fun R => (rg_base R, rg_size R)) (List.filter (pri_sep_ff fs gs res jP jT sp a) rgs).
+
+(* LPS 727298f3: the launch ledger is the segments' reservations, then the vDSO pair's
+   ([FxChDen.dn_res]).  [pri_sep_ff] reads the ledger only through [sep_res_b], so a check that
+   passes over the segments' part passes over the whole ledger. *)
+Lemma pri_sep_ff_app : forall fs gs res x jP jT sp a R,
+  pri_sep_ff fs gs res jP jT sp a R = true -> pri_sep_ff fs gs (res ++ x) jP jT sp a R = true.
+Proof.
+  intros fs gs res x jP jT sp a R. unfold pri_sep_ff.
+  destruct (is_const (rg_base R)), (is_const (rg_size R)); cbv beta iota; try (intro H; exact H).
+  match goal with |- (if ?c then _ else _) = true -> _ => destruct c end; [|intro H; exact H].
+  destruct (sep_res_b res R) eqn:E.
+  - rewrite (FxChSep.sep_res_b_app _ _ _ E). intros _; reflexivity.
+  - destruct (sep_res_b (res ++ x) R); intro H; [reflexivity | exact H].
+Qed.
+Lemma pri_sep_c_app : forall fs gs res x jP jT sp a R,
+  pri_sep_c fs gs res jP jT sp a R = true -> pri_sep_c fs gs (res ++ x) jP jT sp a R = true.
+Proof.
+  intros fs gs res x jP jT sp a R. unfold pri_sep_c.
+  destruct (sep_cached a R); [intros _; reflexivity | cbv beta iota; apply pri_sep_ff_app].
+Qed.
+Lemma pri_sep_t_app : forall fs gs res x jP jT sp a R,
+  pri_sep_t fs gs res jP jT sp a R = true -> pri_sep_t fs gs (res ++ x) jP jT sp a R = true.
+Proof.
+  intros fs gs res x jP jT sp a R. unfold pri_sep_t.
+  destruct (sep_cached a R); [intros _; reflexivity|].
+  destruct (existsb_l (live_in_l fs a R) CLS); cbv beta iota; [intro H; exact H | apply pri_sep_ff_app].
+Qed.
+Lemma pri_sep_f_app : forall fs gs res x jP jT sp a R,
+  pri_sep_f fs gs res jP jT sp a R = true -> pri_sep_f fs gs (res ++ x) jP jT sp a R = true.
+Proof.
+  intros fs gs res x jP jT sp a R H. rewrite <- pri_sep_ff_eq in H. rewrite <- pri_sep_ff_eq.
+  exact (pri_sep_ff_app _ _ _ _ _ _ _ _ _ H).
+Qed.
 (* [comment removed for export] *)
 End AcPriSep.
 
-Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcFast OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep.
+Import OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcFast OSSVerify.Proofs.fast_float.from_chars.lib.AAC.AcAst OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPri OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcHA OSSVerify.Proofs.fast_float.from_chars.lib.AACB.AcPriSepOk.AcPriSep.
 Import ListNotations.
 Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

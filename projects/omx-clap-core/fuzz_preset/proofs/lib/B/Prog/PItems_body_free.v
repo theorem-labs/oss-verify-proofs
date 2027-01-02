@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/PItems_entry.v, with its module paths and module names changed; 826 of its 913 lines of code are new or changed and 1478 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the MISSING-COLON FREE path of parse_items' image-B walk, PI_O_FREE (0x87ec8) .. the `j`
    back to the epilogue (0x87f34). Proves PItems_pres.v's
    pi_free_spec. Source preset_file.c:236-240: the colon is missing, so keys[n] (the key parse_string just made) is
@@ -29,7 +30,7 @@
    (q + 16, text + len, the cursor), stopped by bad_next because the cursor is below alloc_ceiling and so below q
    (prh_cur_entry at parse_items), or no record when q + 16 is at the stack top; the closure's cursor clause or its
    empty-chain clause puts it in the universe (and [pc0] when frame 0 is not ok).
-   FORM (b) (kit walkkit-next f97c8b2f046b, POST-IMPLICATION): the kit's tfuzz_free_specX states no entry position; its
+   FORM (b) (kit walkkit-next, POST-IMPLICATION): the kit's tfuzz_free_specX states no entry position; its
    post's p <> 0 arm gives the position implication over [HFr (kk + cf_head)] from the call state to the return state,
    which PItems_posb.pi_posb_call composes onto pi_free_pre's pi_posb S Sc tr0 (the free's own trace event is
    rd_hevs [EFree kk] = [HFr (kk + HEAD)], HEAD = cf_head by PIF_HEAD); the live requests after the free are the
@@ -44,6 +45,7 @@
    DERIVED (YK06.alloc_ceiling's definition, restated for lia); 3 / 61 WORD (shift amounts); atom indices 2 .. 36
    DERIVED (the engine's numbering: registers below 32, extra atoms from 32, the call's havoc from 36). No ADDRESS
    literal: every pc is PI_AT PI_O_* at the listing instance. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -554,7 +556,7 @@ assert (HFF0 : 0 <= STK_fuzz_free)
   by (pose proof (pi_frame_nonneg F_fuzz_free); unfold STK_fuzz_free, zmaxl; cbn [fold_right]; lia).
 assert (HSTK : STK_fuzz_free + 144 <= STK_parse_items d).
 { unfold STK_parse_items. rewrite FRPI. unfold PI_FRAME. pose proof (pi_frame_nonneg F_parse_value).
-  assert (HLEAF : STK_fuzz_free <= LEAF_pv_pi) by (unfold LEAF_pv_pi, zmaxl; cbn [fold_right]; lia).
+  assert (HLEAF : STK_fuzz_free <= LEAF_pv_pi) by (unfold LEAF_pv_pi, zmaxl; cbn [fold_right]; (clear; lia)).
   assert (0 <= Z.of_nat (PjGrammar.MAXD - d) * (PRH_Base.pi_frame F_parse_value + 144))
     by (apply Z.mul_nonneg_nonneg; lia). lia. }
 assert (Hsp0 : YM05.alloc_ceiling + 144 <= spZ regs0) by lia.
@@ -573,7 +575,8 @@ rewrite RS in KBc, KBapp by lia.
 assert (XKK : 0 <= kk + cf_head) by lia.
 pose proof (req_size_pos (kk + cf_head) XKK) as XRS.
 pose proof HHDR as (Hrwv & HTy & HNum & HStr & HKd & HKy & HNn & HCp).
-assert (Hv47 : v + 56 <= 2 ^ 47) by (unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in HAMv; lia).
+assert (Hv47 : v + 56 <= 2 ^ 47) by (unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in HAMv;
+(clear - HAMv; lia)).
 assert (Hkx64 : 0 <= kx < 2 ^ 64) by lia.
 assert (Hkx0 : kx <> 0) by lia.
 (* THE FREED BLOCK IS NONE OF THE ENTRY STATE'S: (kx, kk) is one of the blocks the prefix allocated (D0), and the
@@ -591,8 +594,10 @@ assert (Hkin : In (keys, 8 * Z.of_nat cap) (pi_sblk true kids keys cap)).
 assert (D2 : keys + 8 * Z.of_nat n + 8 <= v + 32 \/ v + 48 <= keys + 8 * Z.of_nat n).
 { apply pif_disj; [|lia|lia]. intros a Ha1 Ha2. apply (HAP _ a Hkin); [unfold pj_holdsR; cbn [fst snd]; lia | lia]. }
 pose proof (pif_st_ok fxc Wc memc regs v keys (Z.of_nat n) kx (PIATb PI_O_FREE) R19 R22 R24 R26
-  ltac:(lia) Hv8 ltac:(lia) ltac:(Z.div_mod_to_equations; lia) ltac:(lia) ltac:(lia) Hkx64 ltac:(lia) ltac:(lia)
-  V0 V8 V16 HKy HNn HSLOT D1 D2 ltac:(lia)) as HS.
+  ltac:((clear - Hv4096 Hv47; lia)) Hv8 ltac:((clear - CH0 KB4096; lia))
+  ltac:(Z.div_mod_to_equations; (clear - K16 H H0 H19; lia)) ltac:((clear; lia)) ltac:((clear - Hncap C1 KBc; lia))
+  Hkx64 ltac:((clear - C1 Fsp Hsp0; lia)) ltac:((clear - A5 A6 Fsp Fe0; lia))
+  V0 V8 V16 HKy HNn HSLOT D1 D2 ltac:((clear - Hncap Fsp Hsp0 KBc; lia))) as HS.
 remember (Eimg (PI := PIb) (Ereg regs (pif_extra keys (Z.of_nat n) kx))) as E eqn:HE in HS.
 assert (HEI : img_env VALb A_LIM E) by (rewrite HE; apply Eimg_env).
 assert (EL : forall i, (i < A_TEXT)%nat -> ew E i = ew (Ereg regs (pif_extra keys (Z.of_nat n) kx)) i)
@@ -615,16 +620,19 @@ destruct (alx_hshadow _ _ _ LAWS lyc Sc Hpc Wc memc mdc _ _ HAR Kin Khp) as [HBS
 rewrite RS in HBS by lia. replace (keys - cf_head + cf_head) with keys in HBS by lia.
 replace (8 * Z.of_nat cap + cf_head - cf_head) with (8 * Z.of_nat cap) in HBS by lia.
 assert (HRAs : range_addressable (aview SEGS (w_H Wc) memc) SHADOW_OFF (keys + 8 * Z.of_nat n) 8)
-  by (apply (pif_ra_of_bs _ _ keys (8 * Z.of_nat cap)); [exact HBS | lia | Z.div_mod_to_equations; lia | lia]).
+  by (apply (pif_ra_of_bs _ _ keys (8 * Z.of_nat cap)); [exact HBS | (clear; lia) | Z.div_mod_to_equations;
+  (clear - K16 H H0 H19; lia) | (clear - Hncap; lia)]).
 assert (HBx : U E pif_Bx = SHADOW_OFF) by (unfold pif_Bx; rewrite (U_atom E 26 SHADOW_OFF E26) by (unfold SHADOW_OFF; lia); reflexivity).
 assert (SHOK : sh_ok SEGS pif_Bx pif_SH E (mrestrict (w_H Wc) memc)).
 { unfold pif_SH. constructor; [|constructor; [|constructor]].
   - apply (shent_ok_of_range SEGS (w_H Wc) memc E pif_Bx 19 v 56 v 0 56 HVSH HBx);
       [rewrite (U_atom E 19 v E19) by lia; reflexivity | lia | lia |].
-    intros x Hx. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in HAMv. unfold SHADOW_OFF. lia.
+    intros x Hx. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in HAMv. unfold SHADOW_OFF.
+    clear - HAMv Hx; lia.
   - apply (shent_ok_of_range SEGS (w_H Wc) memc E pif_Bx 34 (keys + 8 * Z.of_nat n) 8 (keys + 8 * Z.of_nat n) 0 8 HRAs HBx);
       [rewrite (U_atom E 34 _ E34) by lia; reflexivity | lia | lia |].
-    intros x Hx. unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in KBapp. unfold SHADOW_OFF in *. lia. }
+    intros x Hx. unfold in_app, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in KBapp. unfold SHADOW_OFF in *.
+    clear - Hncap CH0 KBapp Hx; lia. }
 unfold pi_goalR, cfg_at.
 change (w64 (VALb A_TEXT + PIATb PI_O_FREE)) with (Z_to_bv 64 (VALb A_TEXT + PIATb PI_O_FREE)).
 pose (RUN := PI_RUNR (fx := fxc) (SK := SK) (L := Lb) (PL := PLb) (PI := PIb) B prh_pst ARx LAWS).
@@ -691,7 +699,7 @@ assert (Hwe : prh_word_entry W mem regs0 (q + 8) (text + len)).
   destruct (Z.eqb_spec (q + 8) (spZ regs0 - 8)) as [E8'|_]; [lia|].
   destruct (Z.eqb_spec (q + 8) (spZ regs0 - 16)) as [E16'|_]; [lia|].
   apply (pif_rdword_of_val (w_H W) mem (q + 8) (text + len) Vee). lia. }
-(* THE CURSOR SET (the batch kit 240b06ed4fd4): the trace of this free, with the data word text + len, is CW's (or its word is
+(* THE CURSOR SET (the batch kit): the trace of this free, with the data word text + len, is CW's (or its word is
    of this free, with the data word text + len, is CW's (or its word is pj_parse's code word, a FIXED trace by the closure's clause 4a) *)
 assert (Hwe8 : prh_word_entry W mem regs0 (prh_s0 F_parse_items q - 8) (text + len))
   by (unfold prh_s0; rewrite FS0; replace (q + 16 - 8) with (q + 8) by lia; exact Hwe).
@@ -849,7 +857,8 @@ assert (AVe : forall x, aview SEGS (w_H W2) (ms_mem msE) x = aview SEGS (w_H W2)
   by (intros x; unfold aview, mbyte; rewrite M4; reflexivity).
 (* what the call keeps: above the callee's window (the frame, the cursor cells, the caller window) *)
 assert (KSTK : forall x, spZ regs <= x < 2 ^ 47 -> aview SEGS (w_H W2) (ms_mem msE) x = aview SEGS (w_H Wc) memc x).
-{ intros x Hx. rewrite AVe, (JSTK x ltac:(rewrite ?AC6; lia) ltac:(lia)). apply AVc. }
+{ intros x Hx. rewrite AVe, (JSTK x ltac:(rewrite ?AC6; (clear - Fsp Hsp0 Hx; lia)) ltac:((clear - Hx; lia))). apply
+AVc. }
 (* every allocator block of the call state other than the freed one: kept (block clause), outside the freed
    block (the separation law), outside the image *)
 assert (KBLK : forall p0 n0 x, In (p0, n0) (ablocks B lyc Sc) -> (p0, n0) <> (kx - cf_head, kk + cf_head) ->
@@ -863,7 +872,8 @@ assert (KBLK : forall p0 n0 x, In (p0, n0) (ablocks B lyc Sc) -> (p0, n0) <> (kx
   unfold zdisjoint in Hdj. cbn [fst snd] in Hdj.
   destruct (alx_blocks _ _ _ LAWS lyc Sc Hpc Wc memc mdc _ _ HAR Hin) as (_ & P4096 & Pc & _).
   assert (HnFP : ~ inFP (ablocks_fp [(kx - cf_head, kk + cf_head)]) x).
-  { intros (r & Hr & Ha). cbn [ablocks_fp map In] in Hr. destruct Hr as [<- | []]. cbn [fst snd] in Ha. lia. }
+  { intros (r & Hr & Ha). cbn [ablocks_fp map In] in Hr. destruct Hr as [<- | []]. cbn [fst snd] in Ha. clear - Hx Hdj
+  Ha; lia. }
   assert (JB : aview SEGS (w_H W2) mem2 x = aview SEGS (w_H Wc) (ms_mem msC) x).
   { assert (Hin3 : In (p0, n0) (ablocks B ly2 S2)) by (rewrite Eab2; exact Hin2).
     pose proof (JBLK p0 n0 (x - p0) Hin Hin3 ltac:(lia)) as JB.
@@ -884,7 +894,8 @@ assert (KFRM : forall cid pos x, In (cid, pos) (frames Sc) ->
   pose proof (pif_pw_frm (fun b => (fst b, req_size (snd b))) b1 b2 _ _ _ Hpw Hz) as Hdj.
   unfold zdisjoint in Hdj. cbn [fst snd] in Hdj.
   assert (HnFP : ~ inFP (ablocks_fp [(kx - cf_head, kk + cf_head)]) x).
-  { intros (r & Hr & Ha). cbn [ablocks_fp map In] in Hr. destruct Hr as [<- | []]. cbn [fst snd] in Ha. lia. }
+  { intros (r & Hr & Ha). cbn [ablocks_fp map In] in Hr. destruct Hr as [<- | []]. cbn [fst snd] in Ha. clear - Hx Hdj
+  Ha; lia. }
   pose proof (proj1 (Forall_forall _ _) Hfb (cid, pos) Hin) as [F1 F2]. cbn [fst snd] in F1, F2.
   apply pif_same; [rewrite ?AC6 in F2; lia | |].
   - destruct (alx_client_img _ _ _ LAWS lyc Sc Hpc Wc memc mdc x HAR
@@ -913,7 +924,7 @@ assert (KNODE : forall x, v <= x < v + 56 ->
     { destruct HBM as (_ & _ & HB3 & _). apply (Permutation_in _ (Permutation_sym HB3)). exact Hin. }
     pose proof HLY as (_ & _ & _ & _ & _ & EF & _).
     apply (KFRM cid pos x Hc). unfold frame_addr in *. rewrite EF. lia.
-  - exfalso. lia. }
+  - exfalso. clear - Hvwin H1 H2; lia. }
 (* the nesting is below MAXD: at MAXD the run would refuse with no event, not with the free *)
 assert (HdMAX : (d < PjGrammar.MAXD)%nat).
 { pose proof (HRUN []) as HR0. unfold jr_items, jr_cont in HR0.

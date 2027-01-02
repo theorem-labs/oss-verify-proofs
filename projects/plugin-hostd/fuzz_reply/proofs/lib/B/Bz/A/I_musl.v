@@ -2,7 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/bzip2/bzip2_compress_target/lib/K/A/F_memchr.v, with its module paths, module names and addresses changed; 36 of its 60 lines of code are new or changed and 576 lines of the source are left out. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -12,7 +13,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (* The plain string routines the wrappers call through their REAL slots, stated in this tree's words.
-   The walks take them as section hypotheses; the wrapper proofs meet them from the c-libc contracts
+   The walks take them as section hypotheses; the wrapper proofs meet them from the Theorem Labs lane contracts
    (lib/A/Prog/strlen_c.v at 0x970cc, lib/A/Prog/memchr_c.v at 0x96950). *)
 
 Definition strlen_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)

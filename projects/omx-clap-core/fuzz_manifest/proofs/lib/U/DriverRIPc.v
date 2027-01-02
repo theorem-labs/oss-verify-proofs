@@ -1,10 +1,10 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U.Reusable Require Import
-  YK11 YM05 YM02 YO0i YO0f YO0g YO0e YO0d YO05 YO06 YO09 YO0m YL0i.
-From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import
-  AllocFree AllocPack SlotPack FrameSlotP AllocPackGSF AllocPackGSFm SlotAgreeV.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require Import YK11 YM05 YM02 YO0i YO0f YO0g YO0e YO0d
+  YO05 YO06 YO09 YO0m YL0i.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib Require Import AllocFree AllocPack SlotPack AllocPackGSF.
+From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.U Require Import FrameSlotP AllocPackGSFm SlotAgreeV.
 Import ListNotations.
 Open Scope Z_scope.
 

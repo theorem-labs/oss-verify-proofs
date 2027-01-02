@@ -1,32 +1,33 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* IMAGE B TWIN (row G-BCF): lib/A/CfRBridgePrim.v at c6394a5bd7e (sha256 47aeb725f949; internal record), under lib/B so the B tree is
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* IMAGE B TWIN (row G-BCF): lib/A/CfRBridgePrim.v (sha256 47aeb725f949; internal record), under lib/B so the B tree is
    self-contained (as lib/B/CfParamsReplyB.v). One change: the count names come from lib/B/ReplyCnt (kit cand13's twin
    of lib/A/ReplyCnt.v), the names B's room record reads. CfParams_reply stays lib/A/CfParamsReply's, the one record
-   of both images that B's top_x uses (lib/B/W_LLVMFuzzerTestOneInput_top_x.v:12-13, :155). No image address. *)
+   of both images that B's top_x uses (lib/B/W_LLVMFuzzerTestOneInput_top_x.v:13-14, :156). No image address. *)
 (* Theorem Labs, 2026-10: plugin-hostd/fuzz_reply.asan-ubsan, the cf allocator bridge (new file), part 2: the
    PRIMARY-CLASS ROOM of the `_x` rules' count premise, rl_prim_ok (design:
-   REPLY-CLASS-PEAK.md (sha256 17339ef5a8b7; internal record) section 5), and the one fact it buys: a malloc_cf whose every kernel answer is granted
+   a working note, not in this delivery (sha256 17339ef5a8b7; internal record) section 5), and the one fact it buys: a malloc_cf whose every kernel answer is granted
    returns a block, never NULL, at a state with Wf_cf, qtight and rl_prim_ok.
    - ccnt_c c S: the live requests of class c at S (PresetRoom.room_ok's argument, R/Spec/PresetRoom.v:156-157, at
-     rs_live (room_of_cf S) = map snd (blocks S), Reusable/YGcfRoom.v:50-51);
+     rs_live (room_of_cf S) = map snd (blocks S), Reusable/YGcfRoom.v:51-52);
    - rl_prim_ok S: every primary class c (1 <= c <= 30) holds at most RL_PRIM c live requests, RL_PRIM :=
      ReplyCnt.RL_PRIM (2 ^ 31 / PresetRoom.size_of_class c; the one definition, as acnt);
    - rl_prim_room: the 30 closed facts room_ok c (RL_PRIM c), checked by computation as ONE boolean equation (hazard
      #50: the term is evaluated by `eval vm_compute` and replaced, never a vm_compute on an open goal);
    - malloc_cf_granted_not_null: the chain rl_of_acall_pre_cf's ingredients (Wf_cf, qtight) -> a granted path ->
-     malloc_cf_null_full (Reusable/YGcfRoom.v:1351: a granted NULL is a full class) -> quar_bytes_ok_cf (:600: the
+     malloc_cf_null_full (Reusable/YGcfRoom.v:1352: a granted NULL is a full class) -> quar_bytes_ok_cf (:600: the
      quarantine side, no program premise) -> PresetRoom.not_full_of_room (:185) at c := chunk_class n; a granted NULL
      is primary (YGcfPath.malloc_cf_null_path_full :519);
    - the count premise of record at Sc, rl_count_ok Lsec L24 S := rl_sec_ok Lsec S /\ ccnt24 S <= L24 /\
-     rl_b24_ok (L24 + 1) S /\ rl_prim_ok S (Reusable/YGcfRoomLive.v:1216-1218 and this file), and its SATISFIABILITY
+     rl_b24_ok (L24 + 1) S /\ rl_prim_ok S (Reusable/YGcfRoomLive.v:1217-1219 and this file), and its SATISFIABILITY
      WITNESSES at reply's CfParams: at the start state init_state (no block), and at a long-input model state with
      72,687 gesture begins held three times (the relayed line, the held entry and the relay's copy: 218,061 live
      requests of 24 bytes, class 2), at top_x's Lsec := 1024 and L24 := 2 ^ 15;
-     count_block_iff_cfr: the kit's count block over ablocks (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3, acnt with top_x's Psec /
+     count_block_iff_cfr: the kit's count block over ablocks (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3, acnt with top_x's Psec /
    P24 / Pcls / Lsec / L24 / LPRIM) is exactly rl_count_ok 1024 (2 ^ 15) at reply's CfParams (two closed facts by
    computation; the counts agree by ablocks's definition, YG0d.v:420-421);
-   plus rl_prim_ok_of_est: rl_prim_ok holds at every state whose class counts are below (REPLY-CLASS-PEAK.md sha256 17339ef5a8b7; internal record) the
+   plus rl_prim_ok_of_est: rl_prim_ok holds at every state whose class counts are below (a working note, not in this delivery, sha256 17339ef5a8b7; internal record) the
      structural worst case est c at the input bound (est_le_RL_PRIM, checked by computation).
    No function is proved (rule 24); no image address. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
@@ -135,7 +136,7 @@ split; [split; [exact H4 | exact H5]|].
 intros c Hc. apply Z.leb_le. exact (proj1 (forallb_forall _ _) H6 c (prim_classes_in c Hc)).
 Qed.
 
-(* The kit's count block (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3: acnt, at top_x's Psec := rl_sec_req, P24 := in_cls kBatchClass,
+(* The kit's count block (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3: acnt, at top_x's Psec := rl_sec_req, P24 := in_cls kBatchClass,
    Pcls := in_cls, Lsec := 1024, L24 := 2 ^ 15, LPRIM c := Z.to_nat (RL_PRIM c)) is rl_count_ok 1024 (2 ^ 15). *)
 (* The kit's count, ONE definition (ReplyCnt.acnt, the one W_journal_x.v's cnt_ok uses). *)
 Notation acnt := ReplyCnt.acnt (only parsing).
@@ -195,7 +196,7 @@ split.
   apply Nat2Z.inj_le. rewrite Z2Nat.id by exact P. exact H.
 Qed.
 
-(* top_x's figures (ROOM-TEXTS.md (sha256 767baa12f13c; internal record) 0.3: Lsec := 1024, L24 := 2 ^ 15; reply's peak live secondary count is
+(* top_x's figures (a working note, not in this delivery (sha256 767baa12f13c; internal record) 0.3: Lsec := 1024, L24 := 2 ^ 15; reply's peak live secondary count is
    514, CfParamsReply.v:14-23). *)
 Definition RL_LSEC : Z := 1024.
 Definition RL_L24 : Z := 2 ^ 15.
@@ -237,7 +238,7 @@ Qed.
 Theorem rl_count_long : @rl_count_ok CfParams_reply RL_LSEC RL_L24 long_state.
 Proof. exact (rl_count_okb_spec RL_LSEC RL_L24 long_state rl_count_long_b). Qed.
 
-(* room_live_cf at both states: it reads st_sec_arr, st_secs and st_regions only (YGcfRoomLive.v:1209-1212, :1235), so
+(* room_live_cf at both states: it reads st_sec_arr, st_secs and st_regions only (YGcfRoomLive.v:1210-1213, :1236), so
    long_state has init_state's (room_live_cf_init_gen at reply_rl_param_ok). *)
 Theorem room_live_init_reply : @room_live_cf CfParams_reply init_state.
 Proof. exact (@room_live_cf_init_gen CfParams_reply reply_rl_param_ok). Qed.
@@ -245,7 +246,7 @@ Proof. exact (@room_live_cf_init_gen CfParams_reply reply_rl_param_ok). Qed.
 Theorem room_live_long : @room_live_cf CfParams_reply long_state.
 Proof. exact room_live_init_reply. Qed.
 
-(* rl_prim_ok at the structural worst case of every class at the input bound (REPLY-CLASS-PEAK.md (sha256 17339ef5a8b7; internal record) section 4:
+(* rl_prim_ok at the structural worst case of every class at the input bound (a working note, not in this delivery (sha256 17339ef5a8b7; internal record) section 4:
    est 1 := 33,553,920 + 17; est c := 3 * (33,553,920 / lo c) + 512 + 16 for c >= 2). *)
 Definition est (c : Z) : Z := if c =? 1 then 33553920 + 17 else 3 * (33553920 / PresetRoom.lo c) + 512 + 16.
 

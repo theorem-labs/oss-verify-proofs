@@ -2,17 +2,20 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0k.v, with its module paths changed. *)
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require YZ00.
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise; the stack strings at the top of the stack VMA). *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YN03 and 4 other modules in place of removed files with the same code; Reusable.R.Cfg and 20 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: module name: Reusable.YK0p in place of the removed U.Reusable.YK0p, which had the
+   same code without with_fds_channel_reader. *)
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YK0p YP0n YM06 YM02.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP08 YP03 YP0f YP04 YN3v.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YO0i YO0f YO0x YO0d YO05.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YH00 YH01 YH03 YH02 YN3e.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YN03 YL07 YL01 YL08 YL0d.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YM05.
-From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable.R Require Import Cfg.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK0n YM06 YM02
+  YP0m YP0e YP09 YP02 YP0l YP0k YP08 YO0i YO0f YO0x YO0d YO05 YN03 YM05 YK0p.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.U.Reusable Require Import YP0n YP06 YP03 YP0f YP04 YN3v YH00 YH01 YH03
+  YH02 YN3e YL07 YL01 YL08 YL0d.
+From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
@@ -165,19 +168,25 @@ unfold mbyte in Hmb.
 rewrite (seg_rom_above src0segs 0x60000 _ src0_segs_top) in Hmb by (rewrite Z_to_bv_unsigned; unfold bv_wrap; change (bv_modulus 64) with (2^64); rewrite Z.mod_small by lia; lia).
 rewrite H3 in Hmb. destruct (m' (Z_to_bv 64 (a + Z.of_nat j))); destruct (nth_error bs j); cbn in Hmb; congruence.
 Qed.
-Definition MD0 (tid brk mbase sp : word) (lim : Z) (inp : ProcInput) : Model :=
-with_tid tid (init_model (segments_reserved src0segs) brk mbase sp lim inp).
-Definition MD_file (path : list byte) (tid brk mbase sp : word) (lim : Z) (inp : ProcInput) : Model :=
-with_fds (fd_insert (m_fds (MD0 tid brk mbase sp lim inp)) (Z_to_bv 64 3) (FdFile path (Z_to_bv 64 0)))
-(MD0 tid brk mbase sp lim inp).
-Definition MD_dir (tid brk mbase sp : word) (lim : Z) (inp : ProcInput) : Model :=
-with_fds (fd_insert (m_fds (MD0 tid brk mbase sp lim inp)) (Z_to_bv 64 3) FdDir) (MD0 tid brk mbase sp lim inp).
-Lemma MD0_fds : forall tid brk mbase sp lim inp,
-m_fds (MD0 tid brk mbase sp lim inp) =
+(* 727298f3: [Run.init_config] wraps the start model in [with_vdso (vdso_run_init (ed_vdso
+   draw))], so the start model takes the entry draw [rnd] as well. *)
+Definition MD0 (tid brk mbase sp : word) (lim : Z) (inp : ProcInput) (rnd : EntryDraw) : Model :=
+with_tid tid (with_vdso (Vdso.vdso_run_init (ed_vdso rnd)) (init_model (segments_reserved src0segs) brk mbase sp lim inp)).
+Definition MD_file (path : list byte) (tid brk mbase sp : word) (lim : Z) (inp : ProcInput) (rnd : EntryDraw) : Model :=
+with_fds (fd_insert (m_fds (MD0 tid brk mbase sp lim inp rnd)) (Z_to_bv 64 3) (FdFile path (Z_to_bv 64 0)))
+(MD0 tid brk mbase sp lim inp rnd).
+Definition MD_dir (tid brk mbase sp : word) (lim : Z) (inp : ProcInput) (rnd : EntryDraw) : Model :=
+with_fds (fd_insert (m_fds (MD0 tid brk mbase sp lim inp rnd)) (Z_to_bv 64 3) FdDir) (MD0 tid brk mbase sp lim inp rnd).
+Lemma MD0_fds : forall tid brk mbase sp lim inp rnd,
+m_fds (MD0 tid brk mbase sp lim inp rnd) =
 [(Z_to_bv 64 0, FdChannel (Z_to_bv 64 0)); (Z_to_bv 64 1, FdChannel (Z_to_bv 64 1)); (Z_to_bv 64 2, FdChannel (Z_to_bv 64 2))].
-Proof. intros. unfold MD0, init_model. autorewrite with model. reflexivity. Qed.
-Lemma MD0_fs : forall tid brk mbase sp lim inp, m_fs (MD0 tid brk mbase sp lim inp) = in_fs inp.
-Proof. intros. unfold MD0, init_model. autorewrite with model. reflexivity. Qed.
+Proof. intros. unfold MD0, init_model. autorewrite with model. first [reflexivity | cbn; reflexivity]. Qed.
+Lemma MD0_fs : forall tid brk mbase sp lim inp rnd, m_fs (MD0 tid brk mbase sp lim inp rnd) = in_fs inp.
+Proof. intros. unfold MD0, init_model. autorewrite with model. first [reflexivity | cbn; reflexivity]. Qed.
+(** At 08b1429 [fdchan] also requires [m_channel_reader]; the initial model takes it from the input. *)
+Lemma MD0_channel_reader : forall tid brk mbase sp lim inp rnd,
+m_channel_reader (MD0 tid brk mbase sp lim inp rnd) = in_channel_reader inp.
+Proof. intros. unfold MD0, init_model. autorewrite with model. first [reflexivity | cbn; reflexivity]. Qed.
 Definition src0_keep : ivl := Eval vm_compute in (drv_keep src0_msyms).
 Lemma src0_keep_check : keep_check src0_msyms src0_keep = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -243,8 +252,9 @@ Proof. vm_compute. reflexivity. Qed.
 Definition ss_m1_post : sstate := Eval vm_compute in (post_state ss_m1 RA_m1 K_M1 RS_m1).
 Definition ss_m1_null : sstate := Eval vm_compute in
 (mkSS (ss_pc ss_m1_post) (sr_set (ss_regs ss_m1_post) 10%bv (SLit 0)) (ss_mem ss_m1_post) (ss_resv ss_m1_post) (ss_facts ss_m1_post)).
-Definition E_m1 (sp tid : word) (argv envp : list (list byte)) (rnd : EntryDraw) (regs' : bvmap 5 word) (g : Z) : env :=
-post_env (E_main sp argv envp tid rnd) K_M1 regs' g.
+(* The entry strings are owned by [inp], as in this unit's [E_main]. *)
+Definition E_m1 (sp tid : word) (inp : ProcInput) (rnd : EntryDraw) (regs' : bvmap 5 word) (g : Z) : env :=
+post_env (E_main sp inp tid rnd) K_M1 regs' g.
 Definition blk_fact : afact := mkAF 4096 CEIL_MAX 4.
 Definition ss_m1_ok : sstate := Eval vm_compute in (add_atom ss_m1_post A_BUF blk_fact).
 Definition ss_rd1 : sstate := Eval vm_compute in (run_ ss_m1_ok).

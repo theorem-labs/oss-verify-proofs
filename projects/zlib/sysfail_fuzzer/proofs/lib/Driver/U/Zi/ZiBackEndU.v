@@ -1,0 +1,189 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface InflateState InfBack.
+Import -(notations) ZIface InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+Import -(notations) DslZlibS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import MonadX.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio PState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg RMallocRep RMallocTree RMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require RMalloc_ifaceP. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require ZRepU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require Import USpPres. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRep. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpec. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import ZHooksD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslMonad. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DslPrimD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibDS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import LibInvD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import LibRepP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require Import HookU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require HookUProof HookRawU HookRawUProof. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sp Require ZiStmtDU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiBackStmtDU.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Import ITree.Exc.
+Open Scope Z_scope.
+
+#[local] Abbreviation DS := (dstate bptr DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation mem := (word -> option byte).
+
+ 
+ 
+Lemma segUA11_cs_CB4096_be : forall bs, Z.of_nat (cells_size [CB 4096 bs]) = 4096%Z.
+Proof. intros bs. vm_compute. reflexivity. Qed.
+
+Lemma impl_bind_cong2 : forall segs {A B1 B2} (t : itree node A) (k1 : A -> itree node B1) (k2 : A -> itree node B2)
+    (Q1 : B1 -> machine_state -> Prop) (Q2 : B2 -> machine_state -> Prop) ms,
+  (forall r ms', impl segs (at_node segs) (k1 r) Q1 ms' -> impl segs (at_node segs) (k2 r) Q2 ms') ->
+  impl segs (at_node segs) (ITree.bind node t k1) Q1 ms -> impl segs (at_node segs) (ITree.bind node t k2) Q2 ms.
+Proof.
+  intros segs A B1 B2 t. induction t as [r|n k IH]; intros k1 k2 Q1 Q2 ms HK H; cbn [ITree.bind] in *.
+  - apply HK. exact H.
+  - cbn in H |- *. eapply evt_mono; [exact H|]. intros ms1 [Hat Hk]. split; [exact Hat|].
+    intros rsp. eapply IH; [exact HK| apply Hk].
+Qed.
+
+Section ZLiftThen.
+  Context {rc : runConstT}.
+  
+
+  Lemma implM_zliftD_then : forall {A B} (req garb : Z -> Z -> Z) (m1 : zhooks zghost -> SM zghost A) (m2 : zhooks zghost -> SM zghost B)
+      (a1 : A) (a2 : B) (g : zghost) (d : DS) (s : PState) (Q1 : A * DS -> PState -> machine_state -> Prop)
+      (Q2 : B * DS -> PState -> machine_state -> Prop) ms,
+    m1 (hooksD req garb) (mkG (d_alloc_n d) (d_sched32 d) (d_cfg d) []) = Prog.MRet (a1, g) ->
+    m2 (hooksD req garb) (mkG (d_alloc_n d) (d_sched32 d) (d_cfg d) []) = Prog.MRet (a2, g) ->
+    implM psegsUS (zliftD raw_malloc raw_free req garb m1 d) s Q1 ms ->
+    (forall d' s' ms', Q1 (a1, d') s' ms' -> evt psegsUS (Q2 (a2, d') s') ms') ->
+    implM psegsUS (zliftD raw_malloc raw_free req garb m2 d) s Q2 ms.
+  Proof.
+    intros A B req garb m1 m2 a1 a2 g d s Q1 Q2 ms E1 E2 H HQ.
+    unfold zliftD, bindD, getD in *. unfold implM in *. cbn [Monad.mbind Monad.mret ebind ITree.bind fst snd] in *.
+    rewrite E1 in H. rewrite E2.
+    unfold Monad.mbind, ebind in *.
+    eapply impl_bind_cong2; [| exact H].
+    intros [|[[u d1] s1]] ms' K; cbn [fst snd] in *.
+    - cbn in K |- *. apply evt_done. exact I.
+    - unfold DslPrimD.modify, modifyD, DslPrimD.ret, retD, Monad.mbind, Monad.mret, ebind in *.
+      cbn [ITree.bind impl fst snd epost] in K |- *.
+      eapply evt_cut; [exact K|]. intros ms1 K1. apply HQ. exact K1.
+  Qed.
+End ZLiftThen.
+
+Section End.
+  Context {rc : runConstT}.
+   
+  Hypothesis ZFREE : HookRawU.zfree_hook_raw.
+
+  Theorem inflateBackEnd_proof : ZiBackStmtDU.inflateBackEnd_stmtU.
+  Proof.
+    unfold ZiBackStmtDU.inflateBackEnd_stmtU. intros until blk.
+    intros HP LBL0 AEF ERR AUX MI ST ATL LOSP SPAB AB SP16 TP RAE FRM BM ES ZS P8 PP PHI SPV PAB.
+    unfold ZiStmtDU.ZSTRM_SIZE' in PHI, PAB. unfold ZiStmtDU.ZI_STACK_U in LOSP.
+    pose proof (@ATOP_lo rc) as AL. pose proof (@ATOP_hi rc) as AH.
+    unfold RERRNO in ERR.
+    destruct AEF as (AR & NC & EL & (rest & RL & EXT)). unfold PAEF_BLOCK, PAEF_EXT in AR, NC, EL, EXT.
+     
+    destruct (HookUProof.bmap_facts _ _ _ _ LBL0 BM) as [LK INB].
+    pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ blk HP ltac:(apply in_or_app; right; exact INB)) as (BR1 & BR2 & BR3 & BR4 & BR5).
+    pose proof (RMalloc_ifaceP.RHEAP_blocks_nodup_proof _ _ _ HP) as ND. rewrite map_app in ND.
+    apply HookUProof.nodup_app_split in ND. destruct ND as [ND2 DJ].
+    pose proof (HookUProof.lbl_rel_remove _ _ _ _ LBL0 ND2 BM) as LR'.
+    destruct blk as [[p A] n]. cbn [blk_id blk_size blk_addr fst snd] in LK, LR', BR1, BR2, BR3, BR4, BR5, ES |- *.
+    assert (NIL : ~ In p (map blk_id LB)).
+    { intros H0. apply (DJ p H0). apply in_map_iff. exists (p, A, n). split; [reflexivity| exact INB]. }
+    unfold HOOK_HDR in ES. subst S.
+    apply HookUProof.implM_prefix'.
+    unfold ZiBackStmtDU.zstrm_back_cells, ZiStmtDU.U_FA_ZALLOC_HOOK'', ZiStmtDU.U_FA_ZFREE_HOOK'' in ZS.
+    pose proof (munch_refl [(bv_unsigned sp - 16, bv_unsigned sp)] m) as MU.
+    pose proof (wmono_refl psegsUS m) as WM.
+    zstep. carve_frame 16%nat ST. zstep. zstep. zstep. zstep.
+    zstep. br_f B1. clear B1.
+    zstep. zstep. rewrite (land7_mod8 pv) by lia. br_f B2. clear B2.
+    zstep. zstep. br_f B3. clear B3.
+    zstep. zstep. br_f B4. clear B4.
+    zstep. zstep.    
+    apply evt_done.
+    name_mem m1.
+    assert (USP : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -16)) = bv_unsigned sp + -16) by (rewrite unsigned_lit by lia; lia).
+    assert (HP1 : RHEAP st (LB ++ LBL) m1).
+    { eapply RMalloc_ifaceP.RHEAP_frame_proof; [exact HP| exact MU| exact WM|].
+      constructor; [left; cbn [fst snd]; lia| constructor]. }
+    assert (AUX1 : rauxv_ok m1 ab).
+    { eapply rauxv_ok_frame; [exact AUX| exact MU| exact WM|]. unfold RAUXV_CELL. constructor; [cbn [fst snd]; lia| constructor]. }
+     
+    unfold zliftD. apply HookUProof.implM_getD'.
+    unfold InfBack.inflateBackEnd_m, sbind. cbn [zfree hooksD zg_tick zg_sched32 zg_cfg zg_log rev app replayD].
+     
+    match goal with |- implM _ _ _ _ ?msH => eassert (ZF : implM psegsUS (raw_free p) st _ msH) end.
+    { eapply ZFREE with (LB := LB ++ LBL) (A := A) (n := n) (lo := lo) (ab := ab) (errv := errv);
+        [ exact HP1 | apply in_or_app; right; exact INB | unfold RERRNO; exact ERR | exact AUX1 | exact MI
+        | rewrite USP; exact ST | exact ATL | rewrite USP; unfold HOOK_STACK_U; lia | rewrite USP; lia | exact AB | exact TP ]. }
+    match type of ZF with implM _ _ _ ?QR _ => set (QRAW := QR) in ZF end.
+    eapply implMD_bind with (Q1 := fun pr s' ms' => QRAW tt s' ms' /\ snd pr = sd_blocks d (blk_remove (is_self_blk ist) (d_blocks d))).
+    { apply HookUProof.implM_getD'. rewrite LK. cbn beta iota.
+      eapply implMD_bind with (Q1 := fun pr s' ms' => QRAW tt s' ms' /\ snd pr = d).
+      { eapply implMD_liftP; [exact ZF|]. intros [] s' ms' PO. apply evt_done. split; [exact PO| reflexivity]. }
+      cbv beta. intros [] d' s' ms' [PO E]. cbn [snd] in E. subst d'.
+      apply HookUProof.implM_modify_ret'. apply evt_done. split; [exact PO| reflexivity]. }
+    cbv beta. intros u d' s' ms' (PO & E). cbn [snd] in E. subst d'. subst QRAW. cbv beta in PO.
+    destruct PO as (t0m & t1m & t2m & a0m & a1m & a2m & a3m & a4m & a5m & a6m & a7m & t3m & t4m & t5m & t6m & m2
+                    & EMS & HEAP2 & SOE & MI2 & ST2 & ERR2 & AUX2 & RP2).
+    subst ms'.
+    apply HookUProof.implM_modify_ret'.
+    rewrite USP in ST2, RP2.
+    rewrite HookUProof.lb_remove_app, (HookUProof.lb_remove_notin' p LB NIL) in HEAP2, RP2.
+    replace (ret_pc (Z_to_bv 64 (addr! (AddrUS.f_inflateBackEnd + 0x38)))) with (Z_to_bv 64 (addr! (AddrUS.f_inflateBackEnd + 0x38))) by (symmetry; apply ret_pc_even; [lia| reflexivity]).
+     
+    assert (RH2 : rheap_pres (LB ++ lb_remove p LBL) (bv_unsigned sp + -16) m1 m2).
+    { intros a Ha HC. apply RP2; [exact Ha| exact HC| intros []]. }
+    assert (ZS2 := rheap_pres_rw_cells _ _ _ _ _ _ RH2 ZS ltac:(left; lia)).
+    assert (FR2 := rheap_pres_rw_cells _ _ _ _ _ _ RH2 FR0 ltac:(left; lia)).
+    assert (AR2 := rheap_pres_rw_cells _ _ _ _ _ _ RH2 AR ltac:(right; left; unfold RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP; cbn; lia)).
+    assert (NC2 := rheap_pres_rw_cells _ _ _ _ _ _ RH2 NC ltac:(right; left; unfold RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP; cbn; lia)).
+    assert (EL2 := rheap_pres_rw_cells _ _ _ _ _ _ RH2 EL ltac:(right; left; unfold RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP; cbn; lia)).
+    assert (EXT2 := rheap_pres_rw_cells _ _ _ _ _ _ RH2 EXT ltac:(rewrite ?segUA11_cs_CB4096_be; right; left; unfold RLIBC, RCTX, RERRNO, RSSP_GUARD, RGOT_SSP; cbn; lia)).
+    unfold RERRNO in ERR2.
+    clear ZS FR0 AR NC EL EXT ERR.
+    pose proof (munch_refl [(pv, pv + 112)] m2) as MU3.
+    pose proof (wmono_refl psegsUS m2) as WM3.
+     
+    zstep. zstep. zstep. zstep. zstep. release_frame FR2 ST2 (bv_unsigned sp). zstep.
+    apply evt_done. cbv beta.
+    do 16 eexists.
+    split; [reflexivity|].
+    split; [exact FRM|]. split; [reflexivity|]. split; [rewrite HookUProof.sd_alloc_n_self; reflexivity|]. split; [exact LR'|].
+    split.
+    { eapply RMalloc_ifaceP.RHEAP_frame_proof; [exact HEAP2| exact MU3| exact WM3|].
+      constructor; [left; cbn [fst snd]; lia| constructor]. }
+    split; [exact SOE|].
+    split.
+    { unfold aef_cells, PAEF_BLOCK, PAEF_EXT. cbn [d_sched32 d_alloc_n d_cfg sd_blocks sd_alloc_n].
+      split; [exact AR2|]; split; [exact NC2|]; split; [exact EL2|]; exists rest; split; [exact RL| exact EXT2]. }
+    split; [exact MI2|]. split; [exact ST2|]. split; [unfold RERRNO; exact ERR2|].
+    split.
+    { eapply rauxv_ok_frame; [exact AUX2| exact MU3| exact WM3|]. unfold RAUXV_CELL. constructor; [cbn [fst snd]; lia| constructor]. }
+    split.
+    { unfold ZiBackStmtDU.zstrm_back_cells, ZiStmtDU.U_FA_ZALLOC_HOOK'', ZiStmtDU.U_FA_ZFREE_HOOK''. exact ZS2. }
+     
+    eapply rpres_trans.
+    { eapply HookUProof.rpres_of_munch; [exact MU| exact WM|].
+      intros a Ha HC HX. cbn [outside]. split; [| exact I].
+      destruct HC as [HSP|[[HIM HRS]|(b & Hb & Hr)]]; [lia| unfold ATOP in *; lia|].
+      pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HEAP2 Hb) as (R1 & R2 & R3 & R4 & R5). lia. }
+    eapply rpres_trans.
+    { intros a Ha HC HX. apply RP2; [exact Ha| | intros []].
+      destruct HC as [HSP|[HIM|HB]]; [left; lia| right; left; exact HIM| right; right; exact HB]. }
+    eapply HookUProof.rpres_of_munch; [exact MU3| exact WM3|].
+    intros a Ha HC HX. cbn [outside]. split; [| exact I]. unfold fp_strm in HX. change (Z.of_N SIZEOF_z_stream) with 112 in HX. lia.
+  Qed.
+End End.
+
+ 
+Section Discharge.
+  Context {rc : runConstT}.
+  Hypothesis FREE : rfree_stmt.
+  Theorem inflateBackEnd_ok : ZiBackStmtDU.inflateBackEnd_stmtU.
+  Proof. apply inflateBackEnd_proof. apply HookRawUProof.zfree_hook_raw_ok. exact FREE. Qed.
+End Discharge.

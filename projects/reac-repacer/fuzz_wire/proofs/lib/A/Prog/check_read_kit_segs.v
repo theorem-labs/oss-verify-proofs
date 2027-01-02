@@ -17,8 +17,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YI16.
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.A Require Import AB1v.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
-Module YI16 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI16.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
+Module YI16 := OSSVerify.Common.Reusable.YI16.
 
 Definition crd_stack_malloc_at_stmt : Prop :=
   forall (fx : YK11.FPState) (rc : YM05.RunCeil) (SK : YI16.sink_head) (B : asyms),

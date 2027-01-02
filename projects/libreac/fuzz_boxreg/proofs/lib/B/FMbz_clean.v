@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_ubjson_encoder/lib/S8/AsanAcct.v, with its module paths and module names changed; 403 of its 523 lines of code are new or changed and 1138 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed interp_eff_accesses_clean, step_accesses_clean. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* A lib/A/Bz body walk run on the CLEANED store, carried back to the real one.
    Every Bz walk takes `Mem.mem_inv asegs m` (A/Bz/Lib/Mem.v:96-102): the store holds no byte at a read-only image
    address and none at or above 2^47.  AR does not say that of the real store (it reads memory only through `aview`).
@@ -27,14 +29,14 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require Import FMrt_lift.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import StrncmpFmhB.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require AF0x FMbz_str.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib.Regs6ss.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib.Exec.
 Require OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Img0.
@@ -44,14 +46,14 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 
 Module R6 := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib.Regs6ss.
-Module BPE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Common.PropExec.
-Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Exec.
+Module BPE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Common.PropExec.
+Module BzE := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Exec.
 Module BzI := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.ImageA.
-Module BM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Mem.
-Module BC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Cells.
-Module BS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Step.
-Module BF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.Lib.Frame.
-Module BSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.Shadow.
+Module BM := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Mem.
+Module BC := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Cells.
+Module BS := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Step.
+Module BF := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.Lib.Frame.
+Module BSh := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Bz.A.Shadow.
 Module BQ := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Bz.A.I_qck.
 Module LEX := OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Lib.Exec.
 
@@ -143,7 +145,7 @@ Proof.
   induction t as [c0 | c0 | c0 | c0 | c0 | c0 | n a k IH | n a v k IH];
     intros m c mr' rs HR Hi; cbn [interp_eff_accesses] in Hi |- *; try discriminate.
   - injection Hi as <- <- <-. exists m. split; [reflexivity|]. split; [reflexivity|]. intros; reflexivity.
-  - destruct (ov_read_bytes segs (mrestrict D m) a (width_bytes n)) as [bs|] eqn:Hrd; [|discriminate].
+  - destruct (ov_read_bytes segs (mrestrict D m) a (width_bytes n)) as [bs|] eqn:Hrd; [|destruct (range_meets_vvar segs a (width_bytes n)); discriminate].
     rewrite (ov_read_bytes_clean _ m a bs HR Hrd).
     destruct (interp_eff_accesses segs (k (bv_extract 0 n (le_bytes_to_word bs))) (mrestrict D m))
       as [[[c1 m1] rs1]| |] eqn:Hk; try discriminate.
@@ -232,7 +234,7 @@ Proof.
   destruct (fetch_tail_any segs (ms_mem ms) (ms_pc ms)) as [w|].
   { exact (decode_exec_accesses_clean ms w msr' rs' HR Hs). }
   exfalso. unfold fetch_failure in Hs.
-  destruct (negb (bv_unsigned (ms_pc ms) mod 2 =? 0)%Z); [discriminate|].
+  try (destruct (vdso_text_at _ _); [discriminate|]). destruct (negb (bv_unsigned (ms_pc ms) mod 2 =? 0)%Z); [discriminate|].
   destruct (fetch_byte_traps segs (ms_pc ms) || fetch_byte_traps segs (ms_pc ms + 1)
             || match fetch_half_any segs (ms_mem ms) (ms_pc ms) with
                | Some _ => fetch_byte_traps segs (ms_pc ms + 2) || fetch_byte_traps segs (ms_pc ms + 3)

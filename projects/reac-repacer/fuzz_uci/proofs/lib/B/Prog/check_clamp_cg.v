@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs: copied from this unit's lib/A/Prog/check_clamp_cg.v (commit ba35beec1417; itself in the caller-journal form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v at recipes commit 88154566652a; cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec) for reac-repacer/fuzz_uci's image B: the B core's names (lib/B/YB1v.v, lib/B/YE2k.v, lib/B/YCbq.v / YC5d.v), the listing modules lib/B/Prog's, every address in the comments measured on fuzz_uci.asan-ubsan, and ONE premise more than image A's text, image B's UBSan premise `pin mod 4 = 0` (the trap 0x7fa74 `andi a0, s3, 3` / 0x7fa78 `bne a0, zero, 0x7fc78`, unimp at 0x7fc78, s3 = pin), in the shape of the UBSan image's lib/U/Prog/check_clamp_c.v (its trap 0x130b0 / 0x130b4, premise bv_unsigned a0 mod 4 = 0). *)
+(* Modified by Theorem Labs: copied from this unit's lib/A/Prog/check_clamp_cg.v (itself in the caller-journal form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v at recipes; cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec) for reac-repacer/fuzz_uci's image B: the B core's names (lib/B/YB1v.v, lib/B/YE2k.v, lib/B/YCbq.v / YC5d.v), the listing modules lib/B/Prog's, every address in the comments measured on fuzz_uci.asan-ubsan, and ONE premise more than image A's text, image B's UBSan premise `pin mod 4 = 0` (the trap 0x7fa74 `andi a0, s3, 3` / 0x7fa78 `bne a0, zero, 0x7fc78`, unimp at 0x7fc78, s3 = pin), in the shape of the UBSan image's lib/U/Prog/check_clamp_c.v (its trap 0x130b0 / 0x130b4, premise bv_unsigned a0 mod 4 = 0). *)
 (* check_clamp_cg: the ASan walk contract of check_clamp (fuzz_uci.asan-ubsan 0x7f950 = uci_sigma US_check_clamp,
    AF_check_clamp = 0x668 of lib/B/Prog/UciPList.v), as STATEMENTS only (no proof).
 
@@ -37,7 +37,7 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require YE2k.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Lib Require Cells.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require rp_hot_clamp_cg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_hot_clamp_c.
 Import ListNotations.

@@ -1,10 +1,13 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* check_round_trip 0x81a9c (fuzz_state.c:278-314 with round_trip_document fs.c:229-264 inlined), fs.asan (image
    tfibsegs, the pinned fuzz_state.asan sha256 64b53ff86172bb07f93f146e67b81a0354bca88e0a580e93fb1da01406fb76e0): the ASan
    walk of FSH_Fn_crt.v check_round_trip_spec, segment group D = segments 30-39 and the tail, from the return of
    pj_get_str at 0x82264 (0x82268) to the final `ret` at 0x824b4, with the class-3 fake frame live (own = [(3, pos)])
    until the epilogue's flag store releases it.
    rule 24: proves no function (kind: segment lemma of check_round_trip's walk, build A), PORTED from
-   a working branch d25a984c903 proofs/omx-clap-core/fuzz_state/lib/A/Prog/ - the bespoke ASan proof of THIS
+   a working branch proofs/omx-clap-core/fuzz_state/lib/A/Prog/ - the bespoke ASan proof of THIS
    function on the same fs.asan bytes (Qed, closure 334 files, 0 Admitted / Axiom / Parameter): stage cuts St20..St25
    (stdefs.v :521 .. :618), step proofs sd20.v .. sd25.v, and sdglue.v's crt_keep_blk :612 / crt_spared_blk :659 for the
    frees; restated to the S0 forms (its a_call_pre / a_call_post statement is not importable). Checker a Theorem Labs lane:
@@ -195,7 +198,7 @@ Section w. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
 Variable B : asyms.
 (* the image facts of B (owner RELOC: TfibLib discharges them in the final instance; the same names and types as
-   a Theorem Labs lane's lib/A/FSH_check_reject_clean_starved.v:297-300, with S0's single shadow-cell hypothesis) *)
+   a Theorem Labs lane's lib/A/FSH_check_reject_clean_starved.v:300-303, with S0's single shadow-cell hypothesis) *)
 Hypothesis HSS : FsShadowSyms B.
 Hypothesis HGUAR : as_got_uar B = fs_D_GOT_uar.
 Hypothesis HUCELL : as_uar_cell B = fs_D_uar_cell.
@@ -266,9 +269,9 @@ Qed.
    aset_shadow_realizesU with the presence clause that FSupoisonU's aintrin_realizesU also states (FSupoisonU.v:263):
    `forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a`. The clause cannot be derived from the aview clause,
    because `aview` reads image bytes through the image and YCbq.apresent_transfer (YCbq.v:693) therefore needs
-   `~ in_img a`. S0 states the clause (SetShadowDefU.v:48, S0 5dbb8ce6286 "set_shadow contracts keep presence"), so
+   `~ in_img a`. S0 states the clause (SetShadowDefU.v:49, S0 "set_shadow contracts keep presence"), so
    crt_set_shadow_fixed below is S0's contract less one conjunct (the callee's stack window is present after the call,
-   SetShadowDefU.v:47). FSH_crt_setsh.v's crt_setsh_of_rt derives SETSH from S0's contract (FSH_crt_chain.v passes
+   SetShadowDefU.v:48). FSH_crt_setsh.v's crt_setsh_of_rt derives SETSH from S0's contract (FSH_crt_chain.v passes
    RT_SETSH) by dropping that conjunct. ---- *)
 Definition crt_set_shadow_fixed (pc v : Z) : Prop :=
   forall ly S U W regs mem md cid pos q n,

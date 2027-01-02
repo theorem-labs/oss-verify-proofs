@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from lib/A/DMdrainTF.v's statement of ret_arm (its premises unchanged), restated at the drain's re-hide twin (DIfaceRh.drain_leaf_g_rh over YG0dH.amreal'); the proof is one lift of DMdrainTF.ret_arm. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* F1 priming row R3 (re-hide at a secondary recycle): the drain's RETURN arm at the re-hide twin.  The arm recycles
    nothing, so it re-hides nothing: its twin is DMdrainTF.ret_arm lifted (YG0dH.amreal_amreal') with the leaf's
    weakening (DIfaceRh.drain_leaf_g_rh_of).  A new file, so that DMdrainTF.v stays byte-unchanged (as DIfaceRh.v).
@@ -22,8 +23,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YO0a.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import YB1w YFeq YFew YFeu YFey YFgj YFhf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YM05 YGcfNames YG00cf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import ImgBase.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import ImgBaseDG AGif2reply DGif0reply.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import DMspec DMiface DIfaceR MnEnq DMwalkIF DMdrainM.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.ImgBaseDG B.AGif2reply B.DGif0reply.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import A.DMspec A.DMiface B.DIfaceR B.MnEnq B.DMwalkIF B.DMdrainM.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require DMdrainTF DIfaceRh.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.

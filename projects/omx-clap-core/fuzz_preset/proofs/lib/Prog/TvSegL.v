@@ -7,8 +7,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import TvSeg.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import KindBGlue.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Open Scope Z_scope.
 
+(* from here on: lia without the equations of quotients and remainders; no proof below needs them *)
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Definition tv_lr0 (R : bvmap 5 word) (gp tp : word) (S t v d pretty : Z) : Prop :=
   getr R 2 = Z_to_bv 64 (S + -112) /\ getr R 3 = gp /\ getr R 4 = tp /\
   getr R 8 = Z_to_bv 64 t /\ getr R 9 = Z_to_bv 64 v /\

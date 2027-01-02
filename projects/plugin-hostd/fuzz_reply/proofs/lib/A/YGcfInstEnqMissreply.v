@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/YGcfInstEnqMissreply.v, with its module paths changed; 81 of its 326 lines of code are new or changed and 38 lines of the source are left out. *)
-(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; integrator ReallocPrimary): reply's own twin, at
+(* Theorem Labs, 2026-10-30 (lane F1 of the generic cf instance layer; a Theorem Labs lane): reply's own twin, at
    image A (fuzz_reply.asan), of lane F1's cgif instance file proofs/cgif/cgif_file_fuzzer/lib/YGcfInstEnqMisscgif.v
    (commit 9e13a7a1004, field round 3 part 3, with the Enqueue seam): lane B2's Enqueue MISS-arm interface
    (EnqGmiss.EnqIfaceMiss) at the cf instance at reply A,

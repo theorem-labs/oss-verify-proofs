@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: the SCAN and SCANS segments of the ASan walk of fuzz_reply's relay_remove
    (lib/A/W_relay_remove_cx.v: rr_scan_stmt, rr_scans_stmt): the scan loop 0x83f14 -> {0x83f48 | 0x83fc4}.
 
-   Where each part comes from (the retired lane form: commit 2ad36763b22, lib/A/Prog/relay_remove_*.v):
+   Where each part comes from (the retired lane form:, lib/A/Prog/relay_remove_*.v):
    - rrs_nth_le_bytes, rrs_garr8_le: copied from lib/A/W_gestures_end.v gse_nth_le_bytes / gse_garr8_le.
    - rrs_concat_split: the lane's rrA_concat_split (relay_remove_stg.v:172-180), verbatim.
    - rrs_eb_len, rrs_concat_len: the lane's rrA_entry_len (relay_remove_stg.v:182-186) and the length step of
@@ -23,6 +23,7 @@
    W_relay_remove_cx.v's generic block); the scan writes nothing and calls nothing, so RHELD (with its room budget and
    count fact) passes through unchanged.  The four helpers RIG cites (regs_ok_same, rrs_concat_len, rrs_concat_split,
    rrs_garr8_le) keep their statements. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -220,7 +221,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).

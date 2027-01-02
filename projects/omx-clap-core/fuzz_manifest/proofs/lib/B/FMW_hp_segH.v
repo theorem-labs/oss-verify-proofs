@@ -139,7 +139,7 @@ srr_branch_with tbl_hp_ok HS.
     HFr ltac:(vm_compute; reflexivity) Usp ltac:(rewrite hp_stk; lia) ltac:(lia)) as G2.
   clear HF HFr HG.
   srr_branch_with tbl_hp_ok HS.
-  { trap_kill. }   (* FM-B-TRAPS.md row 3: K5 bgeu bound, U s1 = plen < U s5 = t + a *)
+  { trap_kill. }   (* A working note, not in this delivery, row 3: K5 bgeu bound, U s1 = plen < U s5 = t + a *)
   trap_pass Hg1. rewrite branch_geu_U, U9, U21 in Hg1. apply negb_false_iff, Z.ltb_lt in Hg1.
   (* 0x8247c: UBSan guard beq at - plen, 1 *)
   assert (U6 : U E (SAlu ALU_ADD (SOff 21 0) (SOff 25 0)) = t + Z.of_nat a - plen).
@@ -150,7 +150,7 @@ srr_branch_with tbl_hp_ok HS.
     HFr ltac:(vm_compute; reflexivity) Usp ltac:(rewrite hp_stk; lia) ltac:(lia)) as G3.
   clear HF HFr HG.
   srr_branch_with tbl_hp_ok HS.
-  { trap_kill. }   (* FM-B-TRAPS.md row 4: K1 eq, U (s5 + s9) = t + a - plen <> 1 *)
+  { trap_kill. }   (* A working note, not in this delivery, row 4: K1 eq, U (s5 + s9) = t + a - plen <> 1 *)
   trap_pass Hg2. clear Hg2.
   (* 0x82484: UBSan guard bltu -(at - plen), plen *)
   assert (Un : U E (SAlu ALU_ADD (SMd M_MUL (SOff 21 0) (SLit (-1))) (SMd M_MUL (SOff 25 0) (SLit (-1))))
@@ -163,7 +163,7 @@ srr_branch_with tbl_hp_ok HS.
     HFr ltac:(vm_compute; reflexivity) Usp ltac:(rewrite hp_stk; lia) ltac:(lia)) as G4.
   clear HF HFr HG.
   srr_branch_with tbl_hp_ok HS.
-  { trap_kill. }   (* FM-B-TRAPS.md row 5: K4 bltu bound, U (-(s5 + s9)) = 2^64 - (t + a - plen) >= plen *)
+  { trap_kill. }   (* A working note, not in this delivery, row 5: K4 bltu bound, U (-(s5 + s9)) = 2^64 - (t + a - plen) >= plen *)
   trap_pass Hg3. clear Hg3.
   (* 0x82488..0x8248c: s2 = at - plen - 1, a0 = at - 1; stop at the check *)
   aj_run_to tbl_hp_ok HS HJ HP_C1.

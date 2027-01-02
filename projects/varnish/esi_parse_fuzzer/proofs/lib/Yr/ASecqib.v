@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -61,7 +63,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     eapply sec_seg1a; try eassumption. intros. subst. apply evt_done. unfold sec_seg1a_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PT1a.
 
@@ -100,7 +102,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     eapply sec_seg1b; try eassumption. intros. subst. apply evt_done. unfold sec_seg1b_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PT1b.
 
@@ -140,7 +142,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     eapply sec_seg1c; try eassumption. intros. subst. apply evt_done. unfold sec_seg1c_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PT1c.
 
@@ -195,7 +197,7 @@ Context {Clg : Ceiling}.  (* [comment removed for export] *)
   Proof.
     eapply sec_seg2; try eassumption. intros. subst. apply evt_done. unfold sec_seg2_post.
     hot_eexists_all. cbv zeta.
-    OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
+    OSSVerify.Common.Lib.AndN.and_splits. all: first [reflexivity | eassumption].
   Qed.
 End PT2.
 

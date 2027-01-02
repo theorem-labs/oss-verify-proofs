@@ -17,7 +17,7 @@
    gives.
 
    The musl prefix (GXA's musl_prefix_addressable, AsanFacts.v:82): the nine image bytes at
-   `sym 0x1029e` = 0x10b87 (RT_IImgA.v:36) lie in fm.asan's first zero-shadow range
+   `sym 0x1029e` = 0x10b87 (RT_IImgA.v:37) lie in fm.asan's first zero-shadow range
    (0x10000, 0x210e0 - 0x10000) (YF0m.v:551), which AR's am_zshadow (YG0n.v:218) covers whenever that
    range is in `as_zero_shadow B` (CmdBSyms' ts_zsh gives it).  musl_prefix_of_AR states it for AR;
    musl_prefix_of_ARU states it for ARU (lib/A/FMupoison.v:32), the form the shared contract's
@@ -29,7 +29,7 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK04 YK0i YK0s YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YG0q YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.Lib Require Mem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA Require AsanFacts.

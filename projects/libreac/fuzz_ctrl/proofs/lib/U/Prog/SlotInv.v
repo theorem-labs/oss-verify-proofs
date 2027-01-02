@@ -49,8 +49,8 @@ From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO05
+U.Reusable.YO0p U.Reusable.YO0j U.Reusable.YO0m U.Reusable.YO0l U.Reusable.YO0n U.Reusable.YO0k U.Reusable.YO0o U.Reusable.YO09.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YM05 YL0i.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
@@ -64,7 +64,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (* frame_ubsan (U/FrameAPI.v) without its last conjunct, and that conjunct (the slot's obligation). frame_ubsan's
-   ms_debruijn_len B = 132 (7c15abed81: static_owned covers [ms_debruijn B - 108, ms_debruijn B + max 32 len)) is
+   ms_debruijn_len B = 132 (static_owned covers [ms_debruijn B - 108, ms_debruijn B + max 32 len)) is
    placed just before frame_allocator, so the positions of the earlier conjuncts stay as they were. *)
 Definition frame_facts (B : malloc_syms) (API : forall rc : RunCeil, AllocAPI B) (LS : lib_shape)
     (SH : sink_head) (SK : sink_syms) (ra empty : Z) : Prop :=
@@ -96,7 +96,7 @@ Definition slot_obligation (B : malloc_syms) (API : forall rc : RunCeil, AllocAP
     G_local_c B G GI ->
     (forall mem, G_img_c B G mem -> GI 0%nat mem) ->
     (forall (rc : RunCeil) (fx : FPState) (j : nat), (j < 4)%nat ->
-       @lib_contract_g fx rc LS B (API rc) SH SK G frame_RELRO GI j ENTRY ra empty SLOT_STACK) ->
+       @lib_contract_g fx rc LS B _ (API rc) SH SK G frame_RELRO GI j ENTRY ra empty SLOT_STACK) ->
     Statements.ubsan_halts.
 
 Lemma frame_ubsan_split : frame_ubsan -> exists B API LS SH SK ra empty,

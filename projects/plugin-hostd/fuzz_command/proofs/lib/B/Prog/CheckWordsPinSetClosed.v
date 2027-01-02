@@ -8,7 +8,7 @@
    cmd_palib, SIGP is cmd_sig_prog_PB, IMG is cmd_img_facts_tfib. What remains is the statement's own hypothesis
    (sup_reply_code's contract at every FP state) and HB. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CheckRefusalClosed.v, with its module paths and module names changed; 13 of its 34 lines of code are new or changed and 21 lines of the source are left out. *)
-(* The closing pattern of a Theorem Labs lane's PASS4-REFIT.md section F for check_words_pin_set's ASan+UBSan walk
+(* The closing pattern of a Theorem Labs lane's working note, not in this delivery, section F for check_words_pin_set's ASan+UBSan walk
    (lib/B/Prog/check_words_pin_set.v, pb_check_words_pin_set), the B twin of lib/A/Prog/CheckWordsAddClosed.v and
    lib/A/Prog/SupRemoveAllRefitClosed.v: the per-binary hypothesis the walk names besides HB is discharged at the
    pinned image (lib/B/Prog/CmdImg.v's instance PB_cmd, whose segments are tfibsegs, and the sink head
@@ -40,7 +40,7 @@ Section closed. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 #[local] Notation SIGMA := (@pa_sigma _ cmd_listing PB_cmd).
 Variable B : asyms.
 Variable MT : YC5d.ameter_ops.
-(* the allocator record (a Theorem Labs lane's RULING-STMT.md section 1) *)
+(* the allocator record (a Theorem Labs lane's working note, not in this delivery, section 1) *)
 Hypothesis HB : CmdBSyms B.
 Theorem tcwps_closed
   (ASTRCMP : forall fx0 : YK11.FPState,

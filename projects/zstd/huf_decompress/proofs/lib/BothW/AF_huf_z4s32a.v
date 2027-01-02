@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: no longer imports AF_huf_z4s31b and AF_huf_z4s32k; the notation [Z4SPL2] is taken from lib/BothW/AF_huf_z4s32k.v. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Spec Require Import FseNCount FuzzProducer HufPure_FseDecomp HufPure_HufX1 HufPure_HufX2.
@@ -17,14 +18,18 @@ From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import RunDraw.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_reloadi.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.Common Require Import KXCell KXCell2.
 From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_reloadi AF_huf_z4s3b.
-From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s31k AF_huf_z4s31b.
+From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s31k.
 Import ListNotations. Import KXS.
 Open Scope Z_scope.
 Set Warnings "-notation-for-abbreviation".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 (* [comment removed for export] *)
-From OSSVerify.Proofs.zstd.huf_decompress.lib.BothW Require Import AF_huf_z4s32k.
+
+Local Notation Z4SPL2 w0 w1 w4 w5 w7 w8 w9 w11 tl mtl DST dcap Qe DT :=
+  [C8 w0; C8 w1; C8 (Z_to_bv 64 (tl + 256 * mtl)); C8 (Z_to_bv 64 (DST + dcap - 7)); C8 w4; C8 w5;
+   C8 (Z_to_bv 64 (DST + dcap)); C8 w7; C8 w8; C8 w9; C8 (Z_to_bv 64 (DST + Qe)); C8 w11; C8 (Z_to_bv 64 tl); C8 (Z_to_bv 64 (DT + 4));
+   C8 (Z_to_bv 64 dcap)] (only parsing).
 
 Lemma z4s32_P1 : forall (Q : machine_state -> Prop) (RNG : footprint) (mm : amem) (F : bvmap 5 word) (fc : bv 32)
     (gp tp x1 x5 x6 x7 x8 x9 x11 x13 x14 x15 x16 x17 x18 x12 x25 x22 x28 x29 x30 x31 : word)

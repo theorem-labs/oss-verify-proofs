@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10-29 (PresetStrRo, c-libc-stdio lane): the step from c-libc-stdio's ARcf strcmp / strlen rows
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Theorem Labs, 2026-10-29 (PresetStrRo, a Theorem Labs lane): the step from a Theorem Labs lane's ARcf strcmp / strlen rows
    (lib/Reusable/YGcfStr.v, the memnorm twins astrcmp_realizes_cfm / astrlen_realizes_cfm) to the call-site texts with
    the NARROW read-only premise. rule 24: no function is proved here; these are implications between statements,
    plus one decision procedure.
@@ -9,14 +10,14 @@
    normalises the store for the ported kits (MemNorm.evt_normalize_cj needs ro_agree of the whole store,
    lib/MemNorm.v:861-862). The consumers state the narrower `arodata_okP segs rlo rhi B (aview ..)` (the image view at
    the NON-owned read-only bytes), because runtime-owned statics lie in each image's read-only PT_LOAD (63 ranges,
-   1680 bytes, in both images; the internal file MARKED-LAW-AUDIT.md, a Theorem Labs lane). The two meet through the const cells: when every
+   1680 bytes, in both images; the internal working note, not in this delivery, a Theorem Labs lane). The two meet through the const cells: when every
    owned non-writable byte is a const cell holding its image byte (AF0m.v's and YF0m.v's rom_clean rows), ARcf's
    amc_const (or AR_laws_x's alx_const_cells) gives the view there, arodata_okP gives it elsewhere, and rom_view
    follows. `ro_clean_check` decides that condition for a table by computation; `rom_view_of_cells` is the
    implication. The per-image instances are lib/A/PSstrRo.v and lib/AU/PSstrRo.v.
 
-   THE TARGET TEXTS are c-omx-alloc's family 1b, lib/Reusable/YGcallMxmn.v (origin/cold/c-omx-alloc-mxmn
-   fb5888279f17, blob f08aa5a90052): `astrcmp_realizes_xrom` / `astrlen_realizes_xrom` = the consumers' texts
+   THE TARGET TEXTS are a Theorem Labs lane's family 1b, lib/Reusable/YGcallMxmn.v (
+   blob f08aa5a90052): `astrcmp_realizes_xrom` / `astrlen_realizes_xrom` = the consumers' texts
    (ExvB_StrcmpRo.v / ExwB_StrlenRo.v, `astrcmp_realizes_xro` / `astrlen_realizes_xro` there too) with the keep
    `MN.memnorm segs mem -> MN.memnorm segs mem'` (MN = YAkMemnorm) LAST, and `astrlen_realizes_xm` = YGcallMx.v's
    astrlen_realizes_x (WITH rom_view, for walks that hold rom_view but not arodata_okP) with the same keep LAST. The

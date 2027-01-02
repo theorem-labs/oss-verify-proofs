@@ -1,16 +1,46 @@
 # actionlint's configuration: the labels of runners it cannot know.
-# Both are GitHub-hosted larger runners that an org admin created: ubuntu-24.04-16core (16 cores, 64 GB) runs the
-# proof checks, pr.yml's lint job for every other change and its tests job when that runs the whole-tree lint, and ubuntu-24.04-4core (4 cores,
-# 16 GB, 150 GB of disk) runs pr.yml's controls job, and its lint job when lint reads only the changed files.
+# Each of the first two is a GitHub-hosted larger runner that an org admin created: ubuntu-24.04-16core (16 cores,
+# 64 GB) runs the proof checks on a hosted runner
+# (in the internal repository pr.yml's proof checks run their counterexamples and findings alone on it:
+# there each build part is checked as a Job of the build cluster), pr.yml's whole_tree_lint and private_ids jobs, its
+# lint job for every other change, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk) runs pr.yml's single
+# controls job, its lps_pin job and its lint job when lint reads only the changed files. pr.yml's
+# runner_4cpu and runner_16cpu outputs select matching pool sets internally and these hosted labels in the public
+# repository. stream_tools' leg 0 and enrollment's capability leg stay hosted-4core.
+# linux-2cpu-ephemeral is the company's self-hosted runner pool in the build cluster (agent-infra, cluster-grants; each
+# runner 2 CPU and 8 GiB, used once), whose egress alone reaches the cluster's API server. It runs
+# rocq-dev.yml's CI route legs, pr.yml's internal route legs, keys, lint_records and ordinary stream_outside_tests legs.
+# pr.yml selects those ordinary jobs through runner_2cpu, empty in the public repository for its ubuntu-24.04 fallback.
+# linux-*-rocq-ephemeral is the build cluster's Rocq runner scale set, whose image holds the build
+# service's CAS client and whose sidecar gives the service's endpoint; only the internal repository's ci.yml uses it.
+# linux-*-merge-ephemeral is the set of the merge group's native client, whose pods alone may run bubblewrap; only
+# native-merge-group.yml uses it.
+# actionlint reads each label here as a glob.
 self-hosted-runner:
   labels:
     - ubuntu-24.04-16core
     - ubuntu-24.04-4core
+    - linux-2cpu-ephemeral
+    - linux-*-rocq-ephemeral
+    - linux-*-merge-ephemeral
 # A key GitHub documents that actionlint (1.7.12) does not know yet: concurrency's queue (docs.github.com, "Workflow
 # syntax for GitHub Actions", concurrency: "To allow more than one pending job or workflow run to wait in the same
-# concurrency group, use the optional queue property"), which enroll.yml sets to max so that no waiting run of a
-# project cancels another.
+# concurrency group, use the optional queue property"), which enroll.yml, rocq-dev.yml and platform-release.yml set to
+# max so that no waiting run of their groups, and no waiting live release, cancels another, the export, import and
+# scan pair workflows set to max so that a run waits for the one before it and cancels none, enroll-push.yml sets
+# to max so that one branch's runs run one at a time, in the order they began to wait, and no newer run cancels a
+# waiting one, whose push's decision would be lost, and review.lock.yml, which gh-aw compiles from review.md, sets to
+# max in the group of a head or an item and in the group of its conclusion job.
+# And cache-mode, at the top of a workflow and in a job (GitHub changelog, 2026-09-10, "Control GitHub Actions cache
+# access with cache-mode"), which several workflows set to keep a job from reading or writing the cache. And the job
+# context's workflow_ref and workflow_sha (docs.github.com, "Contexts reference", job context), which review.lock.yml
+# reads as gh-aw v1.4.8 compiles it. And a step's background (docs.github.com, "Workflow syntax for GitHub Actions",
+# jobs.<job_id>.steps[*].background). Each is ignored in every workflow file, .yml and .yaml, so that a workflow that
+# uses one of them next needs no entry here.
 paths:
-  .github/workflows/enroll.yml:
+  .github/workflows/*.{yml,yaml}:
     ignore:
+      - 'unexpected key "cache-mode" for "(workflow|job)" section'
       - 'unexpected key "queue" for "concurrency" section'
+      - 'unexpected key "background" for step to (execute action|run shell command)'
+      - 'property "workflow_(ref|sha)" is not defined in object type \{check_run_id: number;'

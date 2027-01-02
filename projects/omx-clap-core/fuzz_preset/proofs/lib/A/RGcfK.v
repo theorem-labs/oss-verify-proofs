@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal file FREE-PIECES-102.md. The invariants at the realloc
+(* Theorem Labs, 2026-10: fuzz_preset.asan image A, row A5 of the internal working note, not in this delivery. The invariants at the realloc
    record's Allocate call sites (YGcfReallocCompose.v K1r_t / Knr_t) for image A: RGthinS.v's K1r (Reallocate's
    `jal Allocate` 0x33054) and Knr (asan_realloc's NULL-input `jal Allocate` 0x32fb4), with the caller's ghost set Hp
    as the record's third argument; neither reads it. The prefix walks prove them (A/RGcfS1.v, A/RGcfS5.v); the thin

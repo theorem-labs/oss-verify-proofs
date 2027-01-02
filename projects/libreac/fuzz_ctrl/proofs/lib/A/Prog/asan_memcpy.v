@@ -4,7 +4,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState M
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import MemNorm.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts BzBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memcpy_c.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcpy_c.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcpy.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcpy_same.
@@ -18,7 +18,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.A.R_isPoisoned.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module SF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 Module MCc := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcpy_c.
 Module MCp := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcpy.
 Module MCs := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.memcpy_same.

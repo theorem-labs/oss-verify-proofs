@@ -1,28 +1,26 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: AllocPack and 20 other modules in place of removed files with the same code; Reusable.YK0s and 18 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO0g.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YH00 YH02 YI5b YI5c YL0k
-  YL0s YN03 YN2b YN33.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 FrameAPI SlotPack AllocPack
-  AllocPackRoom AllocPackGSF SlotAgree SlotAgreeV ZAllocator AllocAgCf34.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import ZTraceSpec ZComplete SlotTopG AllocCut
-  AllocPackCut BlocksNodup FrameSlotG SlotKept FrameSlotP ReallocCert.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YO0g YL01 YL00 YL0g YI06 YI16 YI14 YM05 YL0i YN03 YN2b.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YH00 YH02 YI5b YI5c YL0k YL0s YN33.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract SlotPack AllocPack AllocPackRoom
+  AllocPackGSF SlotAgree ZTraceSpec BlocksNodup SlotKept.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI SlotAgreeV ZAllocator AllocAgCf34
+  ZComplete SlotTopG AllocCut AllocPackCut FrameSlotG FrameSlotP ReallocCert.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require FrameProof.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes LLVMFuzzerTestOneInput_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import PackFit PackOwn PackVec PackBand PackBig.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes LLVMFuzzerTestOneInput_c
+  PackOwn PackVec PackBig.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct PackFit PackBand.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Statement PackSlot.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import EntryDefs EntrySR.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import EntryDefs EntrySR SRCF.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require LinkUEntry34 PackRoomsAg34.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require AgreeLim AgreePack.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YM0b.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Import ListNotations.
 Local Open Scope Z_scope.
 

@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import Tac.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import KXExec KXSound KXFull KXBridge KXTac KXGo KXTree KXAuto KXMem KXMem2 KXPost ZdCellKit KXUb KXUb2.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import KXLean KXLeanAll.   (* [comment removed for export] *)
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Ubsan Require Import UImg RZ_huf_iface RZ_huf_dx1 RZ_huf_dx41 RZ_huf_fkit RZ_huf_dx41r RZ_huf_dx41u RZ_huf_dx41f RZ_huf_dx41o huf411_kit_rs huf41_kit_x41ck huf413_kit_v_ok.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import AZ_hufkit42e.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import AsanT.AZ_hufkit42e.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require ZdWalkKit.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require ZBridge.
 Import ListNotations. Import KXS.

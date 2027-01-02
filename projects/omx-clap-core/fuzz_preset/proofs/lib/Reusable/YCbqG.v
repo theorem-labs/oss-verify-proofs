@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the per-function frame of proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (:210-216, :335-342, :349-371, :384-393, :419-458, :480-671, :724-791, :1809-1825) and lib/YC20.v:90-96, with three changes: the allocator invariant is a parameter ARx, and the YG0d.v:423-495 / YG0p.v:20-27 laws the lemmas use are the record AR_laws_x over it (AR_laws_x_of_AR below instantiates it at cgif's AR); Hp (the ghost poisoned-head set of YGcfNames.v:178-183) threaded as YGcfNames.v:319-329 orders it, with cgif's relative event count k kept as YGcfNames.v:311-315 decides; the image clause exempts the program's own written statics PST (port-fm's FM_PSTAT form). No address literal. *)
+(* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the per-function frame of proofs/cgif/cgif_file_fuzzer/lib/YCbq.v (:210-216, :335-342, :349-371, :384-393, :419-458, :480-671, :724-791, :1809-1825) and lib/YC20.v:90-96, with three changes: the allocator invariant is a parameter ARx, and the YG0d.v:423-495 / YG0p.v:20-27 laws the lemmas use are the record AR_laws_x over it (AR_laws_x_of_AR below instantiates it at cgif's AR); Hp (the ghost poisoned-head set of YGcfNames.v:178-183) threaded as YGcfNames.v:319-329 orders it, with cgif's relative event count k kept as YGcfNames.v:311-315 decides; the image clause exempts the program's own written statics PST (a Theorem Labs lane's FM_PSTAT form). No address literal. *)
 (* Modified by Theorem Labs, 2026-10: the journal carries the run's wild-trace count (ajournal_xw, last conjunct;
    ajournal_x is its form at an empty budget, so every statement that names ajournal_x keeps its text but ajournal_x_after_write, which gains `st_depot S' = st_depot Sc` (:1091)) and is read
    through the named projections ajx_*; AR_laws_x gains fields 19-24 (frames' class range, band presence, the
@@ -33,6 +33,9 @@
    SRr_msteps, read at R through SRr_SRrG_same: an SRr run whose post keeps the world W and states SRrG at W is an
    SRrG run, at any R. YA0nH is imported for SRrG. ajournal_xw_fix1R: ajournal_xw_fix1 with the journal at any R (R
    implicit, read off the journal); ajournal_xw_fix1 is its instance at wle, statement unchanged. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -59,7 +62,7 @@ Definition fregs_kept_x (f f' : YK11.FPState) : Prop :=
 forall r, r = 8 \/ r = 9 \/ 18 <= r <= 27 ->
 LinuxProcessSemantics.Riscv.Sem.reg_get (@YK11.fp_regs f') (Z_to_bv 5 r) =
 LinuxProcessSemantics.Riscv.Sem.reg_get (@YK11.fp_regs f) (Z_to_bv 5 r).
-(* THE WILD-TRACE COUNT of the journal (the internal file TRACE-CARRIER.md section 7 items 12-13; the count is a journal conjunct,
+(* THE WILD-TRACE COUNT of the journal (the internal working note, not in this delivery, section 7 items 12-13; the count is a journal conjunct,
    ruled (a), a Theorem Labs lane 12:58Z): list facts over YG01.v's wild_part, the stored traces that are not fixed ones. *)
 Lemma wild_part_In : forall U t d, In t (wild_part U d) <-> In t d /\ mem_trace t (u_fix U) = false.
 Proof.
@@ -198,7 +201,7 @@ ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) ->
 (forall h, In h Hp -> ~ (p <= h < p + req_size n)) ->
 block_shadow (aview segs (w_H W) mem) SHADOW_OFF p (req_size n) /\
 shadow_hull_vis (aview segs (w_H W) mem) p (req_size n).
-(* cgif's YG0d.v:435-438 AR_zshadow_law over ARx (= YG0dcf.v:278 of the second instance): the ranges the runtime keeps
+(* cgif's YG0d.v:435-438 AR_zshadow_law over ARx (= YG0dcf.v:279 of the second instance): the ranges the runtime keeps
    at shadow 0 - the REAL STACK (the head of zero_shadow_ranges, (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly)) and the
    image's own zero-shadow ranges - read 0. A walk that reads a caller's struct on the real stack needs it. *)
 Definition ARx_zshadow_law : Prop :=
@@ -213,7 +216,7 @@ Definition ARx_zshadow_byte_law : Prop :=
 forall ly S Hp W mem md a,
 ARx ly S Hp W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly ->
 aview segs (w_H W) mem (SHADOW_OFF + a / 8) = Some 0.
-(* FIELD 14: the harness-block shadow law (WalkS7b's PRW_HShadow.v text, d9e14d9927a): a block whose base is in Hp
+(* FIELD 14: the harness-block shadow law (WalkS7b's PRW_HShadow.v text): a block whose base is in Hp
    has its hidden head first, then a block shadow over its user range (b + hl, req_size n - hl). *)
 Definition ARx_hshadow_law (hl0 : Z) : Prop :=
 forall ly S Hp W mem md b n,
@@ -221,7 +224,7 @@ ARx ly S Hp W mem md -> In (b, n) (ablocks B ly S) -> In b Hp ->
 block_shadow (aview segs (w_H W) mem) SHADOW_OFF (b + hl0) (req_size n - hl0) /\
 (hl0 < req_size n -> shadow_hull_vis (aview segs (w_H W) mem) (b + hl0) (req_size n - hl0)).
 (* FIELD 15: a block's TAIL GRANULE is present - the bytes from its end to the end of that 8-byte granule, which a
-   granule-wise string scan reads after a NUL near the end (h-hpreset-7's text, verbatim but over ARx). Separate
+   granule-wise string scan reads after a NUL near the end (a Theorem Labs lane's text, verbatim but over ARx). Separate
    from field 14. *)
 Definition ARx_blocks_tail_law : Prop :=
 forall ly S Hp W mem md p n a,
@@ -260,7 +263,7 @@ ARx ly S Hp W mem md ->
 (forall cid pos, In (cid, pos) (frames S) ->
    fst (ly_img ly) + snd (ly_img ly) <= frame_addr ly cid pos).
 (* FIELD 18: THE LAYOUT IS WELL FORMED. The layout of every ARx state is layout_ok (YG0f.v), as at both instances
-   (cgif's AR: ARm's am_layout, as FCiface.v:184; ARcf: ARmcf's amc_layout, as FCifaceCf.v:135). Not derivable
+   (cgif's AR: ARm's am_layout, as FCiface.v:186; ARcf: ARmcf's amc_layout, as FCifaceCf.v:138). Not derivable
    from fields 1-17: none bounds ly_stk_lo / ly_stk_hi absolutely. Named ARx_layout_ok_law, not ARx_layout_law
    (field 7, the layout_le monotonicity law). Section l derives the stack bounds stk_bounds_x and the stack
    alignment stk_aligned_x from it. *)
@@ -362,12 +365,12 @@ astk_ok STK ly (spZ regs) /\
 (forall a, spZ regs - STK <= a < spZ regs -> apresent (w_H W) mem a) /\
 achain ly (aview segs (w_H W) mem) (spZ regs) (s0Z regs) ch /\
 qtight S.
-(* THE JOURNAL from the function's entry state to the current one, with the run's WILD-TRACE BUDGET WS (the internal file TRACE-CARRIER.md
+(* THE JOURNAL from the function's entry state to the current one, with the run's WILD-TRACE BUDGET WS (the internal working note, not in this delivery
    section 7 item 13): the last conjunct says the wild traces stored now are those stored at entry plus at most WS,
    the wild traces the segment's own allocator calls may store (YG01.v wild_part; a fixed trace is never wild).
    ajournal_x is the journal at the empty budget, the form of every function with no wild site: Coq has no default
    arguments, so the budget WS is a parameter of ajournal_xw and ajournal_x is ajournal_xw at WS = []; every
-   statement that names ajournal_x keeps its text except ajournal_x_after_write (its premise `st_depot S' = st_depot Sc`, :1091). Read a journal through the projections ajx_* below, never by a
+   statement that names ajournal_x keeps its text except ajournal_x_after_write (its premise `st_depot S' = st_depot Sc`, :1085). Read a journal through the projections ajx_* below, never by a
    positional destruct. ajournal_xb is the journal's body: the entry ghost set Hp occurs in no conjunct, so the
    projections are stated over ajournal_xb, whose every argument occurs in its body (Coq infers each of them from a
    journal hypothesis of any of the three forms). ajournal_xbR is the body over a world relation R (the fourth
@@ -761,7 +764,7 @@ ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
 frame_addr ly cid pos <= a < frame_addr ly cid pos + fs_frame_bytes cid -> ~ in_img segs a.
 Proof. intros ly S Hp W mem md cid pos a HAR Hin Hr. apply (alx_client_img LAWS ly S Hp W mem md a HAR). right. left. exists cid, pos. auto. Qed.
 (* the image band of a unit, from its own two segment witnesses (the shape of PAImg_prog.v:167-172 and
-   ADIfacePostNA.v:57-62, both decided by vm_compute at the instance) *)
+   ADIfacePostNA.v:58-63, both decided by vm_compute at the instance) *)
 Lemma img_band_x : forall ly S Hp W mem md L H,
 ARx ly S Hp W mem md ->
 (exists sg, In sg segs /\ Z.of_N (seg_base sg) <= L) ->
@@ -1398,8 +1401,8 @@ same_but_materialized mdc mdc' ->
 (forall a, Wr a -> awr_byte STK sp0 FP (ablocks B ly S) (ablocks B lyc Sc) lyc own a \/ wr_fp_frame FP S lyc a) ->
 ajournal_x STK sp0 FP ly S Hp W mem md own lyc Sc Hpc Wc memc' mdc' k.
 Proof. exact (ajournal_x_exec_frR (@wle segs)). Qed.
-(* THE callee-footprint side condition of a call, one name for every caller (WalkS4's fp_sub_xW, PRW_CallerJ.v at
-   origin/cold/h-hpreset-7-walk-S4 85a188622c5): a byte the callee's footprint names is the caller's footprint, a
+(* THE callee-footprint side condition of a call, one name for every caller (WalkS4's fp_sub_xW, PRW_CallerJ.v):
+   a byte the callee's footprint names is the caller's footprint, a
    temporary block, a slot of a frame the caller took since its entry, or a byte of the caller's own stack window.
    The fourth case needs no `alloc_ceiling <= a`: the caller's journal carries astk_ok, so its window lies at or above
    alloc_ceiling and the block, frame and sink clauses refute the case themselves. *)
@@ -2272,7 +2275,7 @@ exact (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 H6))))).
   destruct (al_shadow _ _ L ly S W mem md b n HAR Hin) as [H1 H2]. split; [exact H1 | intros _; exact H2].
 - intros ly S Hp W mem md p n a HAR Hin Ha. exact (Ltail ly S W mem md p n a HAR Hin Ha).
 - intros ly S Hp W mem md HAR. exact (Lconst ly S W mem md HAR).
-- (* field 17: ly_img covers every segment (ALedger's al_img, as FCiface.v:185), and a live fake frame lies at or
+- (* field 17: ly_img covers every segment (ALedger's al_img, as FCiface.v:187), and a live fake frame lies at or
      above the image's top: the fake stack is disjoint from ly_img (YG0s.frame_facts), starts at or above 4096
      and is longer than kImgLo (= fst (ly_img ly), layout_ok's lo_img), so it cannot start below the image's end *)
   intros ly S Hp W mem md HAR. pose proof HAR as (M & LG & _). split.
@@ -2285,7 +2288,7 @@ exact (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 H6))))).
       unfold kImgLo, kFakeStackSize in *. split; [lia | left; lia]. }
     pose proof (Z.mul_nonneg_nonneg cid (2 ^ 20) ltac:(lia) ltac:(lia)) as CN.
     unfold frame_addr, kFakeFramesOff in *. lia.
-- (* field 18: the layout is layout_ok, ARm's am_layout (as FCiface.v:184) *)
+- (* field 18: the layout is layout_ok, ARm's am_layout (as FCiface.v:186) *)
   intros ly S Hp W mem md HAR. exact (am_layout _ _ _ _ (proj1 HAR)).
 - (* field 19: YG0s.frame_facts' first conjunct *)
   intros ly S Hp W mem md cid pos (M & _) Hin. exact (proj1 (YG0s.frame_facts B ly S _ cid pos M Hin)).

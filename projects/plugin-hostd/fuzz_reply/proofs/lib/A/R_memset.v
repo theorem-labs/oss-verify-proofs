@@ -1,4 +1,4 @@
-(* Port-from: origin/cold/c-asan-rt-stateio-n 840c4afa7e2 proofs/omx-clap-core/fuzz_state/lib/A/R_memset.v.
+(* Port-from: proofs/omx-clap-core/fuzz_state/lib/A/R_memset.v.
    Changes (PfCalls, 2026-10-29): module path fuzz_state -> fuzz_reply; 4 fuzz_state.asan address numerals moved to
    fuzz_reply.asan (4 code, 0 data cell), each paired by code (instruction by instruction, pc-relative
    fields masked) or, for a data cell, by the auipc pair that loads it (table: lib/A/RT_gxa_mem_Tbl.v); 2 geometry
@@ -6,6 +6,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -16,8 +18,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require Import Tac Arr.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Spec Require Import StrFun.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A.Strw Require Import STRWaj3.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import U.Spec.StrFun.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require Import U.Strw.STRWaj3.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.A Require Import Img0.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Lib Require TacDiet2.

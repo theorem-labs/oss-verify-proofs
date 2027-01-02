@@ -6,12 +6,14 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/reac_box_catalogue_match.v, with its module paths and module names changed; 2419 of its 2557 lines of code are new or changed and 3153 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/Tac_slot.v, with its module paths changed; 842 of its 961 lines of code are new or changed and 2438 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/A4.v, with its module paths and module names changed; 83 of its 193 lines of code are new or changed and 851 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* PROVENANCE (lead condition 4). Image A = fuzz_ctrl.asan, libreac v1.9.0:
    pinned (internal path)
    sha256 aac16e1fe72899697a16d67dbff08390c1096be98a2fab183e80ce995135704d (unstripped
    (internal path) sha256 78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd).
-   FACTS ed6b6b7b0ab, PAU pau-libreac-v190. Source: Seg/A4.v blob d44831231112 at 6a74d5929d2.
-   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release c5e779efe8c), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release c5e779efe8c), The Rocq Prover 9.2 (OCaml 4.14.3).
+   FACTS, PAU pau-libreac-v190. Source: Seg/A4.v blob d44831231112.
+   Tools: lib/Lib/StepF.v c97545265d26 (the blob this tree had at release), lib/Lib/ExecF.v 38b86b5d83a5 (the blob this tree had at release), The Rocq Prover 9.2 (OCaml 4.14.3).
    Compare: a4_evt_of_F re-derives A4.a4_evt at ExecF.RNG_all; a4_evt_of_F_verbatim checks by constr_eq that its
    type is the type of A4.a4_evt. Mechanical re-run, route (a) (lead 22:15Z); input to the ported walk only. *)
 
@@ -25,7 +27,7 @@
                                      0x81318-0x813fc)
    The two `stk` premises get NO rng premise: the run performs no access in [lo, hi) (they are carried to the post
    through munch), and the window [S3 + 255, S3 + 392) of the second one is the shadow region above.
-   A4.v's code is unchanged since release c5e779efe8c (comments edited); it differs from the source blob above: 1 of its code lines changed or removed, 1 added. a4_evt_of_F re-derives it at ExecF.RNG_all.
+   A4.v's code is unchanged since release (comments edited); it differs from the source blob above: 1 of its code lines changed or removed, 1 added. a4_evt_of_F re-derives it at ExecF.RNG_all.
 
    A4.v's run is on the UL engine (lib/A/Tk/UL), with the UL copies of `rw_cells` / `cell` in its statement, while
    the re-run is stepped by lib.Lib's StepF on the lib.Lib machine state. So, as Seg/F10F.v does:
@@ -38,13 +40,13 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Exec Cells Step Tac Bytes.
 (* The UL engine is NOT imported here: a4_evt's statement names its evt / rw_cells / CB through these paths. *)
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL Require Exec Step Cells.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Tk.UL.Exec B.Tk.UL.Step B.Tk.UL.Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.AW Require Import SmLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTInv AsanRTFacts PContract MemNorm AsanLift.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import KindBGlue.
@@ -58,13 +60,13 @@ Import ListNotations.
 Import YK11.
 Open Scope Z_scope.
 
-Module ULM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Mem.
-Module ULMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.MState.
-Module ULFR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Frame.
+Module ULM := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Mem.
+Module ULMS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.MState.
+Module ULFR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Frame.
 Module A4LE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Exec.
-Module ULE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Exec.
-Module ULS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Step.
-Module ULC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Tk.UL.Cells.
+Module ULE := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Exec.
+Module ULS := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Step.
+Module ULC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Tk.UL.Cells.
 
 (* The UL engine's evt from the lib.Lib one (Seg/F10F.v f10F_ul_of_lib). *)
 Lemma a4F_ul_of_lib : forall Q ms, A4LE.evt rsegs Q ms -> ULE.evt rsegs Q ms.

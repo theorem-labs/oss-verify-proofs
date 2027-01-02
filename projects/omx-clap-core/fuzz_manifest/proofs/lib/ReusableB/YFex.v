@@ -2,7 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YFex.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to omx-clap-core/fuzz_manifest's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's changes to lib/A/AFex.v (a30c06078e9..5d8d8a15571) carried onto the image-B file by merge3.py. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's changes to lib/A/AFex.v (..) carried onto the image-B file by merge3.py. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; slow calls of nia get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -341,6 +344,8 @@ apply (zone3_intro ly (ck_base B ly x) (ck_extent x) IMG ltac:(clear - G5 G8 Q1;
 apply zdisjoint_of_pointwise; [clear - G5 G8 Q1; lia | exact (proj1 (proj2 (lo_img _ LO))) |].
 intros y Hy. exact (proj1 (chunk_apart B ly S rd x y M Hx Hy)).
 Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma HIGH : kHighMemBeg <= ly_prim ly /\ ly_prim ly + kPrimResvSize <= ASAN_CEIL /\ zone3 (ly_Q ly) kPtrArrayResv /\ ly_Q ly + kPtrArrayResv <= ASAN_CEIL /\
 zone3 T kThreadObjSize /\ T + kThreadObjSize <= ASAN_CEIL /\ zone3 (ly_F ly) kFakeStackSize /\ ly_F ly + kFakeStackSize <= ASAN_CEIL /\
 zone3 (ly_NB ly) kNodesBlockSize /\ ly_NB ly + kNodesBlockSize <= ASAN_CEIL /\ zone3 (ly_SB ly) kStoreBlockSize /\ ly_SB ly + kStoreBlockSize <= ASAN_CEIL /\
@@ -895,7 +900,8 @@ destruct (c - b0 <? r0) eqn:C1.
 *   apply Z.ltb_lt in C1. injection HS' as <-. rewrite AGok; [exact (SH _ ltac:(rewrite Hc; apply Z_mod_mult) eq_refl)|].
 apply ok_hshadow; [apply hs_bounds; ceil; unfold in_app, zone3, ASAN_CEIL, kHighMemEnd in *; lia|]. intros HD. apply (DH_iff g ltac:(rewrite Hc; apply Z_mod_mult)) in HD. rewrite Hu in HD. nia.
 * apply Z.ltb_ge in C1. destruct (c - b0 <? r0 + q) eqn:C2.
---   apply Z.ltb_lt in C2. injection HS' as <-. apply NEW_sh; [apply (DH_iff g ltac:(rewrite Hc; apply Z_mod_mult)); rewrite Hu; nia|].
+--   apply Z.ltb_lt in C2. injection HS' as <-. apply NEW_sh;
+[apply (DH_iff g ltac:(rewrite Hc; apply Z_mod_mult)); rewrite Hu; (clear - Hr0 C1 C2 J; nia)|].
 rewrite (SH (if c - b0 <? r0 + nn / 8 then shAddressable else if (c - b0 =? r0 + nn / 8) && negb (nn mod 8 =? 0) then nn mod 8 else shHeapLeftRz));
 [discriminate | rewrite Hc; apply Z_mod_mult | reflexivity].
 --   apply Z.ltb_ge in C2. injection HS' as <-.
@@ -907,7 +913,7 @@ replace (c - b0 =? r0 + nn / 8) with false; [reflexivity|]. symmetry. apply Z.eq
 pose proof (Z.div_mod nn 8 ltac:(lia)) as DM. pose proof (Z.mod_pos_bound nn 8 ltac:(lia)) as MB.
 pose proof (Z.div_mod (nn + 7) 8 ltac:(lia)) as DM'. pose proof (Z.mod_pos_bound (nn + 7) 8 ltac:(lia)) as MB'. nia. }
 rewrite AGok; [exact OLDV|]. apply ok_hshadow; [apply hs_bounds; ceil; unfold in_app, zone3, ASAN_CEIL, kHighMemEnd in *; lia|]. intros HD.
-apply (DH_iff g ltac:(rewrite Hc; apply Z_mod_mult)) in HD. rewrite Hu in HD. nia.
+apply (DH_iff g ltac:(rewrite Hc; apply Z_mod_mult)) in HD. rewrite Hu in HD. clear - Hr0 C2 J HD; nia.
 +
 assert (NK : ~ (ck_base B ly k <= g < ck_base B ly k + ck_extent k)).
 { intros X. assert (TT : (ck_base B ly k <=? g) && (g <? ck_base B ly k + ck_extent k) = true) by (apply andb_true_intro; split; [apply Z.leb_le | apply Z.ltb_lt]; lia). rewrite TT in TK. discriminate. }

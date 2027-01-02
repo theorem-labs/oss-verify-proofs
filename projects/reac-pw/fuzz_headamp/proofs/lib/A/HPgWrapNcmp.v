@@ -1,4 +1,7 @@
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_pin/lib/A/PPgWrapNcmp.v at 90722657971 for reac-pw/fuzz_headamp image A (fuzz_headamp.asan f3e0669d2819, unstripped twin b5f352154c54); module paths changed; pin's PPgWrap / PinRoPins are this unit's lib/A/HPgWrap.v / lib/A/Rt/HeadRoPins.v and the lemma names pin_* are hd_* (pin_astrncmp_A, pin_astrncmp, pin_astrncmp_TfibB, pin_strncmp_core, PC_strncmp_pin); the entry 0x41914 relocated to 0x41ba4 (__interceptor_trampoline_strncmp, `j 0x4268c`) by alreloc a5c53bb2bed4 (4 numerals of the proof text); the two image-top bounds read this unit's AF0x.v TFIB_IMG_END (a literal, 0x5fa000) by `unfold TFIB_IMG_END`, as boxreg's lib/A/Rt/FMstrncmp.v does, because this unit's YImgTop.IMG_TOP is a parsing-only notation that `unfold` cannot name; hd_strncmp_at_A and hd_strncmp_key_call_A (new, at the end) take lib/A/HPgCallsStr.v's Section hypothesis STRNCMP at image A's record from hd_astrncmp_TfibB by `exact`. The comments are pin's, verbatim apart from those names, and name fuzz_pin.asan's addresses. *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_pin/lib/A/PPgWrapNcmp.v for reac-pw/fuzz_headamp image A (fuzz_headamp.asan f3e0669d2819, unstripped twin b5f352154c54); module paths changed; pin's PPgWrap / PinRoPins are this unit's lib/A/HPgWrap.v / lib/A/Rt/HeadRoPins.v and the lemma names pin_* are hd_* (pin_astrncmp_A, pin_astrncmp, pin_astrncmp_TfibB, pin_strncmp_core, PC_strncmp_pin); the entry 0x41914 relocated to 0x41ba4 (__interceptor_trampoline_strncmp, `j 0x4268c`) by alreloc a5c53bb2bed4 (4 numerals of the proof text); the two image-top bounds read this unit's AF0x.v TFIB_IMG_END (a literal, 0x5fa000) by `unfold TFIB_IMG_END`, as boxreg's lib/A/Rt/FMstrncmp.v does, because this unit's YImgTop.IMG_TOP is a parsing-only notation that `unfold` cannot name; hd_strncmp_at_A and hd_strncmp_key_call_A (new, at the end) take lib/A/HPgCallsStr.v's Section hypothesis STRNCMP at image A's record from hd_astrncmp_TfibB by `exact`. The comments are pin's, verbatim apart from those names, and name fuzz_pin.asan's addresses. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its first line is now the comment for machine-generated data. *)
 (* The comments in this file are reac-pw/fuzz_pin's lib/A/PPgWrapNcmp.v, unchanged apart from names and this unit's files, image and values. reac-pw/fuzz_headamp, image A (fuzz_headamp.asan f3e0669d2819): lib/A/HPgWrap.v `astrncmp_realizes` at the strncmp
    trampoline __interceptor_trampoline_strncmp 0x41ba4 (`j 0x4268c`), the wrapper ___interceptor_strncmp 0x4268c.
    rule 24 (reuse): PORT. The body walk is libreac/fuzz_boxreg's released one (lib/A/Bz/A/I_strncmp.v istrncmp_spec
@@ -51,12 +54,12 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-Module SCS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.IcptSpec.
+Module SCS := OSSVerify.Common.A.Bz.A.IcptSpec.
 Module SCP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmpw3.
 Module SCW := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_strncmp.
 Module TRP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.I_tramp.
 Module RIP := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Bz.A.R_isPoisoned.
-Module SF := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Spec.StrFun.
+Module SF := OSSVerify.Common.Spec.StrFun.
 Module FMS := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt.FMstrncmp.
 Module SV := OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.A.Rt.StrncmpView.
 

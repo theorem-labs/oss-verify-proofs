@@ -1,7 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC conversion of the four small arms of fuzz_reply's LLVMFuzzerTestOneInput
-   (lib/A/W_LLVMFuzzerTestOneInput_small.v, W8's AR proofs, Qed at a working branch 44de651f71b) to the cut
+   (lib/A/W_LLVMFuzzerTestOneInput_small.v, W8's AR proofs, Qed at a working branch) to the cut
    invariants of lib/A/W_LLVMFuzzerTestOneInput_cut_x.v (a Theorem Labs lane's route (b), step 7). Each theorem is exactly one
    of cut_x's Section w hypotheses: lf_arm_close_x = ARM_close, lf_arm_eintr_x = ARM_eintr, lf_arm_sendmax_x =
    ARM_sendmax, lf_arm_default_x = ARM_default. Neither _small.v nor cut_x is edited.
@@ -9,8 +10,8 @@
      piece's own Section hypotheses follow, in _small.v's text: HGs .. HGlk, HZS, TL, HERRHI (no allocator relation
      in them); ALOCK / AUNLOCK, the default arm's two libc calls, at their W_sites_x.v twins alock_realizes_x /
      aunlock_realizes_x over ARx; RI_* / LS_* carried verbatim, LS renamed LSx (cut_x's name).
-   - Kit: azs_range_addressable_x (W_contract_x.v:416) for g_s's ASan checks; the base is a working branch
-     9941927fa02 (44de651f71b + the kit patch that makes W_contract_x.v / W_sites_x.v build).
+   - Kit: azs_range_addressable_x (W_contract_x.v:417) for g_s's ASan checks; the base is a working branch
+     (+ the kit patch that makes W_contract_x.v / W_sites_x.v build).
    - The AR-free lemmas and definitions of _small.v are CITED from it (sm_xok, sm_kept_*, sm_pick, upd_hs*,
      sm_*_blks_in, sm_mx_entry, sm_df_entry, ...); its section-local tactics are restated. Each lemma of _small.v
      that takes an AR state is converted here under its name + _x, with _small.v's proof: its AR premise becomes
@@ -24,7 +25,7 @@
    - blk_off_imgP (W_kit.v) is re-derived as sm_blk_off_x from the image law alx_img (field 17, which gives
      W_kit_x's IMGC at this image, sm_imgc_x) and the client-image law; its size premise 0 <= n (W_kit_x's BLKN)
      is a premise of sm_blk_off_x / sm_blk_kept_x, which every caller has. So no IMGC / BLKN Section hypothesis.
-   - Route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record); a Theorem Labs lane's top_x at R): Section smxR proves the R twins lf_arm_close_xR /
+   - Route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record); a Theorem Labs lane's top_x at R): Section smxR proves the R twins lf_arm_close_xR /
      lf_arm_eintr_xR / lf_arm_sendmax_xR / lf_arm_default_xR, each exactly cut_x's Section wR hypothesis ARM_close_R /
      ARM_eintr_R / ARM_sendmax_R / ARM_default_R.  A twin's arguments are its strict theorem's, followed by
      R R_refl R_trans WLE_R (all three laws in every twin: top_x's one bullet shape).  The walks are written once,
@@ -114,7 +115,7 @@ Hypothesis TL : PALib B.
    static-TLS cell; proved for G_fr_c's instance as W_LLVMFuzzerTestOneInput_G.v c_HERRHI) *)
 Hypothesis HERRHI : rg_out fr_RG + 8 <= as_errno B.
 (* the default arm's two libc calls: W_sites_x.v's site contracts (:175 / :188), the twins of _small.v's ALOCK /
-   AUNLOCK (W_sites.v's, proved by R5 at a working branch b1c048a98a5 over AR) *)
+   AUNLOCK (W_sites.v's, proved by R5 at a working branch over AR) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
 Hypothesis AUNLOCK : aunlock_realizes_x B ARx (SIGMA WS_pthread_mutex_unlock).
 (* the model step of each arm (the open obligations of this file), each at the choice the walk makes: the source
@@ -639,7 +640,7 @@ Let BR := paj_branch (PI := PB_fr).
 Ltac wle_inst := first [ eassumption | intros ? ? H; exact H | intros ?; apply wle_refl
   | intros ? ? ? H1 H2; eapply wle_trans; [exact H1 | exact H2] ].
 
-(* ---------------------------------------------------------------- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0)
+(* ---------------------------------------------------------------- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0)
    The four arms at a world relation R that contains wle, as cut_x's Section wR states them (ARM_close_R ..
    ARM_default_R): the cut journal runs from the entry, so it is over R (ajournal_gx_xR .. R ..).  The arms call no
    allocator and move no world, so each walk is the strict walk over the R journal (the runs paj_run_x_xR /
@@ -2040,7 +2041,7 @@ Hypothesis TL : PALib B.
    static-TLS cell; proved for G_fr_c's instance as W_LLVMFuzzerTestOneInput_G.v c_HERRHI) *)
 Hypothesis HERRHI : rg_out fr_RG + 8 <= as_errno B.
 (* the default arm's two libc calls: W_sites_x.v's site contracts (:175 / :188), the twins of _small.v's ALOCK /
-   AUNLOCK (W_sites.v's, proved by R5 at a working branch b1c048a98a5 over AR) *)
+   AUNLOCK (W_sites.v's, proved by R5 at a working branch over AR) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
 Hypothesis AUNLOCK : aunlock_realizes_x B ARx (SIGMA WS_pthread_mutex_unlock).
 (* the model step of each arm (the open obligations of this file), each at the choice the walk makes: the source

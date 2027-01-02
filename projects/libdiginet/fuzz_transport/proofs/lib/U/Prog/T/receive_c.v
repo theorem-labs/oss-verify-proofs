@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder; other line numbers in 2 comments. *)
 (* The machine contract of receive (fuzz/fuzz_transport.c:995-1025 of the harness fix on 835f336c, c47f6290;
    fuzz_dup inlined) in the ubsan image, and the pieces the SR / SRcf contracts of the harness
    functions that call the allocator share (receive, build_and_receive, LLVMFuzzerTestOneInput). *)
@@ -13,18 +15,16 @@
    Two forms, as the donor's ubsan segments (fuzz_decode U/Prog/fd_segments_c.v and fd_segments_ccf.v):
    receive_contract (SR, for ubsan_halts) and receive_contract_cf (SRcf, U/SlotAgree.v: the run is also cut-free,
    for ubsan_agrees; the allocator's contracts in that form are malloc_contract_cf / free_contract_cf, whose budget
-   is room_cf). The evt contracts of the callees that do not allocate are cut in by evt_SR (U/Contract.v:24) /
+   is room_cf). The evt contracts of the callees that do not allocate are cut in by evt_SR (U/Contract.v:27) /
    evt_SRcf (U/AgreeLift.v:45), after MemNorm.v evt_normalize. The heap frame's address a is chosen by malloc, so the model premise quantifies
    over it (every a a successful malloc can return: 0 < a, a + 65536 <= 2^64) and the post names the a malloc
    returned: the world after is receive_m's at that a (m_rx stores pointers into the frame). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Contract Img0 SlotAgree.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TImg TWorldMem TCb TOps.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract.
@@ -44,7 +44,7 @@ Definition H_GUARD : Z := 0x63690.
 Definition h_world (x : Z) : Prop := W_BASE_UBSAN <= x < W_BASE_UBSAN + W_LEN.
 
 (* The heap-frame addresses the model is asked about: every address a successful malloc returns (fresh_block,
-   U/Contract.v:73, and alloc_ceiling below 2^63 give it). TSim's heap_ok (TSim/LoopOk.v) asks the same of each A k. *)
+   U/Contract.v:76, and alloc_ceiling below 2^63 give it). TSim's heap_ok (TSim/LoopOk.v) asks the same of each A k. *)
 Definition h_addr_ok (a : Z) : Prop := 0 < a /\ a + 65536 <= 2 ^ 64.
 
 Section K.

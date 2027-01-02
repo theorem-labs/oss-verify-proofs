@@ -2,8 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan walk of answer (plugin-hostd/fuzz_command, fuzz_command.asan-ubsan,
-   entry 0x8aa10, 209 instructions, 836 bytes): tanswer_spec of a Theorem Labs lane's lib/B/Prog/answer_c.v (a working branch
-   f490061c104), assembled from four segments as the A walk lib/A/Prog/answer.v (a working branch d28426fbb96)
+   entry 0x8aa10, 209 instructions, 836 bytes): tanswer_spec of a Theorem Labs lane's lib/B/Prog/answer_c.v (a working branch),
+   assembled from four segments as the A walk lib/A/Prog/answer.v (a working branch)
    does: the entry to BODY (answer_e.v), BODY to JOIN and HEAD (answer_br.v, with the snprintf step of answer_snp.v),
    syntax_instantiate's loop from HEAD to JOIN (answer_l.v), and JOIN to the return (answer_t.v); the cut statements
    are answer_s1.v's. B's code differs from A's in the loop (B's registers and its five UBSan trap sites) and in the
@@ -18,7 +18,9 @@
    side-stack entries' record TLF (PaLibF), and, in the form a Theorem Labs lane states them only at the pinned image (PI := PB_cmd,
    tfibsegs), cmd_palib, cmd_sig_prog_PB, cmd_img_facts_tfib and cmd_frame_flag_law; PRW for the store into
    g_rec.state. AnswerClosed.v discharges all of them but HB, MTL and MTFL at the pinned image. Base: a Theorem Labs lane
-   fc8bcbd8b42 (the snprintf contract's band premise `+ 8`, discharged in answer_snp.v). *)
+   (the snprintf contract's band premise `+ 8`, discharged in answer_snp.v). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -26,10 +28,10 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK0s YK15 YP09 YI00 YI04 YK04 YA0i YA0n YG00 YG0a YG01 YG0f YG0v YG0n YG0d YCbq YC5d YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtStack RtShadow RtFormat.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Rt.RtDefs A.Rt.RtStack A.Rt.RtShadow B.Rt.RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable CmdSyms CmdList CmdPa CmdBase CmdRep CmdObj CmdRo CmdGlob CmdChk CmdPaLib PaLibF CmdRecBase.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdGlob B.Prog.CmdChk B.Prog.CmdPaLib B.Prog.PaLibF B.Prog.CmdRecBase.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import mix_call_c hand_back_c answer_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 answer_s1 answer_e answer_br answer_l answer_t.
@@ -57,7 +59,7 @@ Hypothesis ASET_SHADOW00 : forall fx0 : YK11.FPState, @aset_shadow_realizes fx0 
 Hypothesis ASET_SHADOWF8 : forall fx0 : YK11.FPState, @aset_shadow_realizes fx0 rc SEGS B (SIG CS___asan_set_shadow_f8) 0xf8.
 Hypothesis ASNPRINTF : forall fx0 : YK11.FPState, @asnprintf_realizes fx0 rc SEGS B (SIG CS___interceptor_trampoline_snprintf) 0xa6bf8 0x604158.
 Hypothesis VOBJS : cmd_val_objs.
-(* the walk hypotheses (a Theorem Labs lane's RULING-STMT.md section 1): the allocator record, the meter's laws, the side-stack
+(* the walk hypotheses (a Theorem Labs lane's working note, not in this delivery, section 1): the allocator record, the meter's laws, the side-stack
    entries' record; and the facts a Theorem Labs lane states only at the pinned image (CmdRecRest.v cmd_palib, cmd_sig_prog_PB,
    cmd_frame_flag_law; CmdRecImg.v cmd_img_facts_tfib), each under its lemma's name, at this walk's abstract image;
    PRW for the store into g_rec.state (CmdRecCells.PROG_WRITABLE) *)

@@ -3,11 +3,19 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/ACem.v, with its module paths and module names changed; 1540 of its 1601 lines of code are new or changed and 390 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_pj_string.v; 2571 of its 2712 lines of code are new or changed and 1460 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; ten lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; slow calls of lia and tauto get only the facts that they need; other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no lemma removed. *)
 (* pj_free 0x83570 (pf.c:334-350) on fs.asan (sha256 64b53ff86172...), 108 instructions: the symbolic walk of
    FSH_Fn_reader.v pj_free_spec k, level-indexed k = 0..2 (statement FIXED, not edited here).
-   rule 24: the function's released plain proof exists (lib/Prog/pj_free.v @ c8557374ad2e); no released ASan-image proof
+   rule 24: the function's released plain proof exists (lib/Prog/pj_free.v); no released ASan-image proof
    of any fs function exists: a Theorem Labs lane, (internal path) (a Theorem Labs lane), ossv proof index v5 built
-   2026-10-28T21:58:24Z, ossv/recipes@566eb6ffa5df: every fs function CONFIRMED.
+   2026-10-28T21:58:24Z, a working branch: every fs function CONFIRMED.
    The code (listing 0x83570 .. 0x8371c): prologue (12 saves), `beqz a0` to the epilogue; s0 := v, s4 := the shadow base,
    s2 / s3 / s1 := v + 40 / v + 24 / v + 32, s5 / s9 / s10 their shadow bytes; when n = v->n > 0 the loop i = s8 (s6 = 56 i,
    s7 = 8 i): pj_free (&kids[i]) (0x83608, level k + 1), then fuzz_free (keys[i]) when keys (0x83634); then
@@ -16,7 +24,7 @@
    walk: the checked bytes are v's fields (v is a pobj, addressable) and keys[i] (the live keys block).
    Port-from: the released plain proof lib/Prog/pj_free.v (control flow, the loop invariant: freed / remaining blocks and
    the footprint of the not-yet-freed kids kept since entry), a Theorem Labs lane's call walks (FMW_check_reject_clean.v,
-   a working branch) and the fs walks FSH_check_reject_clean.v (bab265ebece), FSW_caw_tail.v (token run),
+   a working branch) and the fs walks FSH_check_reject_clean.v, FSW_caw_tail.v (token run),
    FSW_pj_object.v (a working branch: the __asan_memset step and the resume after it).
    The data lemmas are lib/A/FSW_pj_free_dat.v. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
@@ -45,6 +53,8 @@ Fail Definition probe_SK : Reusable.YI16.sink_head := _.
 Fail Definition probe_SH : Reusable.YI14.sink_syms := _.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ================= the canonical symbolic states ================= *)
 (* every client pointer lies below alloc_ceiling <= 0x7fffff800000 (YCbq.v asan_consts) *)
 Definition PJF_CEIL : Z := 140737479966720.
@@ -364,11 +374,11 @@ Section W. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {SK : YI16.sink_head}
 Variable B : asyms.
 (* S0 lib/A/FSH_Base.v FsShadowSyms; owner RELOC: TfibLib tl_got_shadow / tl_shadow_cell (donor A/ACeg.v:28-29) *)
 Hypothesis HSS : FsShadowSyms B.
-(* owner ALLOC (a Theorem Labs lane, lib/A/FSH_Fn_alloc.v, S0 CTX drop a working branch faa7e2570e5): the room premise
+(* owner ALLOC (a Theorem Labs lane, lib/A/FSH_Fn_alloc.v, S0 CTX drop a working branch): the room premise
    is on p <> 0 only (a null free has no event), no CTX binder *)
 Hypothesis fs_fuzz_free_spec : @fuzz_free_spec fx rc SK tfibsegs B.
 (* owner POISON-U (a Theorem Labs lane, lib/A/FSupoisonU.v:244, the ARU form of the donor's __asan_memset contract; named in
-   FSH_Fn_reader.v:54-56) *)
+   FSH_Fn_reader.v:58-60) *)
 Hypothesis fs_memset_realizesU : aintrin_realizesU tfibsegs B OSet PC_memset.
 (* a reader block whose HEAD word lies off a callee's footprint survives the call (FSW_rd.fs_rblock_kept_call asks the
    whole block off FP1; a kid call writes INSIDE the kids block, below which its head stays): the same proof, the
@@ -588,10 +598,14 @@ assert (C : forall j off, (j < 12)%nat -> off = 88 - 8 * Z.of_nat j ->
     exact (Hv j Hj). }
 unfold pjf_cs.
 repeat (apply Forall_cons; [first
-  [ apply (C 11%nat); [lia | reflexivity] | apply (C 10%nat); [lia | reflexivity] | apply (C 9%nat); [lia | reflexivity]
-  | apply (C 8%nat); [lia | reflexivity] | apply (C 7%nat); [lia | reflexivity] | apply (C 6%nat); [lia | reflexivity]
-  | apply (C 5%nat); [lia | reflexivity] | apply (C 4%nat); [lia | reflexivity] | apply (C 3%nat); [lia | reflexivity]
-  | apply (C 2%nat); [lia | reflexivity] | apply (C 1%nat); [lia | reflexivity] | apply (C 0%nat); [lia | reflexivity]]|]).
+  [ apply (C 11%nat); [(clear; lia) | reflexivity] | apply (C 10%nat); [(clear; lia) | reflexivity] | apply (C 9%nat);
+  [(clear; lia) | reflexivity]
+  | apply (C 8%nat); [(clear; lia) | reflexivity] | apply (C 7%nat); [(clear; lia) | reflexivity] | apply (C 6%nat);
+  [(clear; lia) | reflexivity]
+  | apply (C 5%nat); [(clear; lia) | reflexivity] | apply (C 4%nat); [(clear; lia) | reflexivity] | apply (C 3%nat);
+  [(clear; lia) | reflexivity]
+  | apply (C 2%nat); [(clear; lia) | reflexivity] | apply (C 1%nat); [(clear; lia) | reflexivity] | apply (C 0%nat);
+  [(clear; lia) | reflexivity]]|]).
 apply Forall_nil.
 Qed.
 (* the saved words from a frame region of the walk's states *)
@@ -600,14 +614,14 @@ Lemma pjf_frm_of_region : forall E (m : word -> option byte),
   (forall j, (j < 12)%nat -> sv_denot E (SOff (33 + j) 0) = nth j (pjf_saved regs) (Z_to_bv 64 0)) ->
   forall j, (j < 12)%nat -> val_mem tfibsegs m (sp0 - 8 - 8 * Z.of_nat j) 8
     (bv_unsigned (nth j (pjf_saved regs) (Z_to_bv 64 0))).
-Proof.
+Proof using B HKEYS HKIDS HSTR HVS Hk S0 SK STK U W cnt fail fx live ly md mem peak rc.
 intros E m HR E2 He j Hj.
 replace (sp0 - 8 - 8 * Z.of_nat j) with ((sp0 - 96) + (88 - 8 * Z.of_nat j)) by lia.
 apply (fsw_field E m 2 (sp0 - 96) pjf_cs 0 96 0 96 (88 - 8 * Z.of_nat j) 8%N (SOff (33 + j) 0)); [exact HR | exact E2 | | | |].
 - unfold pjf_cs.
   assert (Hc : (j = 0 \/ j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5 \/ j = 6 \/ j = 7 \/ j = 8 \/ j = 9 \/ j = 10 \/ j = 11)%nat)
     by lia.
-  destruct Hc as [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | ->]]]]]]]]]]]; cbn; tauto.
+  destruct Hc as [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | ->]]]]]]]]]]]; cbn; (clear; tauto).
 - rewrite (He j Hj). symmetry. apply Z_to_bv_bv_unsigned.
 - apply u64_range.
 - cbn; lia.
@@ -988,7 +1002,7 @@ Lemma pjf_end_memset : forall lyc Sc Uc (Wc : world tfibsegs) regsc memc mdc Dfr
   fs_glob tfibsegs Wc memc (live - rd_sum Dfr) peak cnt fail ->
   pobj tfibsegs B lyc Sc Wc memc v ->
   SRr tfibsegs Wc (mkCfg (YK11.mkst regsc (Z_to_bv 64 0x836a0) memc (YK11.seg_rom tfibsegs)) mdc) GOAL.
-Proof.
+Proof using HKEYS HKIDS HPO HPRE HSS HSTR HV HVS Hk fs_memset_realizesU.
 intros lyc Sc Uc Wc regsc memc mdc Dfr HS HJ HARU HR HPD HBP HUc Hglob Hpo.
 pose proof pjf_entry_facts as (Hal16 & Hceil & H47 & Hv0 & Hv1 & Hv8 & Hra & Hra4).
 pose proof pjf_STK as (HSTK1 & HSTK2 & _ & HSTK4).
@@ -1129,7 +1143,7 @@ pose proof (pjf_reseat lyc Sc Uc Wc regs2 mem2 md2 0x836b0 [] [] [] [] HARU2 Hsp
         unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address;
         cbn [zpairwise_disjoint zall_disjoint]; unfold zdisj; cbn [fst snd];
         repeat match goal with |- _ /\ _ => split end; try exact I; unfold spZ in Hsp2;
-        first [left; lia | right; lia]) I I) as HS2.
+        first [left; lia | right; (clear - Hceil HSTK1 C1 Hsp2; lia)]) I I) as HS2.
 assert (Hbz : forall i, 0 <= i < 56 -> mbyte tfibsegs (mrestrict (w_H Wc) mem2) (v + i) = Some (Z_to_bv 8 0))
   by (intros i Hi; exact (pjf_mbyte_of_aview (w_H Wc) mem2 (v + i) 0 (Hz2 i Hi))).
 assert (Hap2 : forall a, v <= a < v + 56 -> apresent (w_H Wc) mem2 a).
@@ -1256,7 +1270,7 @@ Lemma pjf_seg_kid : forall i Dfr Dky D1 Rest' lyc Sc Uc (Wc : world tfibsegs) re
      pjf_lregs i regsc' ->
      SRr tfibsegs Wc' (mkCfg (YK11.mkst regsc' (Z_to_bv 64 0x8360c) memc' (YK11.seg_rom tfibsegs)) mdc') Q) ->
   SRr tfibsegs Wc (mkCfg (YK11.mkst regsc (Z_to_bv 64 0x835f8) memc (YK11.seg_rom tfibsegs)) mdc) Q.
-Proof.
+Proof using HAP HBK HEV HHDR HKEYS HKIDS HND HPERM HPO HPRE HSS HSTR HSUM HUI HV HVS Hk REC.
 intros i Dfr Dky D1 Rest' lyc Sc Uc Wc regsc memc mdc Q Hk2 Hi HINV HL Hfd1 K.
 destruct HINV as (HJ & HARU & HHD & Hfrm & HBP & HUc & Hglob & HPD & HRB & HPOc & HKEEP & HRO).
 pose proof HL as ((Hsp & H3 & H4 & H27 & H8 & H9 & H18 & H19 & H20 & H21) & H22 & H23 & H24 & H25 & H26).
@@ -1295,7 +1309,7 @@ fsw_aj_run_toU pj_free_tbl_ok HS HJ HARU 0x83570.
 { cbn [ss_mem ss_L pjss fsT_ret_regions app].
   eapply awr_ok_cons_stack_off with (n := 2%nat) (d := -96);
     first [ reflexivity | exact E2 | solve [cbn; unfold STK in *; lia] | solve [cbn; lia]
-          | solve [repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil] ]. }
+          | solve [repeat (apply awr_ok_cons_ro; [cbn; (clear; lia)|]); apply awr_ok_nil] ]. }
 rename HS into HSc.
 assert (SB : same_below memc (ms_mem ms) alloc_ceiling).
 { apply (pjf_same_below_wr (pjf_env regsc [w64 kids]) (ss_mem ss_L) memc (ms_mem ms) alloc_ceiling HF); [|lia].
@@ -1495,16 +1509,17 @@ destruct (fsw_after_callFPU_args B STK sp0 FP [] ly S0 U Wc mem md W lyc Sc Uc (
   unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address.
   cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
   repeat match goal with |- _ /\ _ => split end; try exact I; unfold spZ in Hsp4; unfold sp0, STK in *;
-  first [left; lia | right; lia].
+  first [left; lia | right; (clear - Hceil HSTK1 C1 Hsp4; lia)].
 - exact I.
 - (* ---- back at 0x8360c: the invariant with kid i's blocks freed ---- *)
   assert (HNDRem : List.NoDup Rem) by exact (List.NoDup_app_remove_l _ _ HNDR).
   set (Rem' := Ds ++ Dk ++ Dy ++ Dky ++ Rest').
-  assert (HR'R : forall b, In b Rem' -> In b Rem) by (intros b H; subst Rem Rem'; rewrite !in_app_iff in *; tauto).
+  assert (HR'R : forall b, In b Rem' -> In b Rem) by (intros b H; subst Rem Rem'; rewrite !in_app_iff in *;
+  (clear - H; tauto)).
   assert (HneD1 : forall b, In b Rem' -> In b D1 -> False).
   { intros b H1 H2. apply (pjf_nodup_mid (Ds ++ Dk ++ Dy ++ Dky) D1 Rest' b).
     - subst Rem. rewrite <- !app_assoc. exact HNDRem.
-    - subst Rem'. rewrite !in_app_iff in *. tauto.
+    - subst Rem'. rewrite !in_app_iff in *. clear - H1; tauto.
     - exact H2. }
   assert (HSEP : forall a1 k1 a2 k2, In (a1, k1) Rem -> In (a2, k2) Rem -> (a1, k1) <> (a2, k2) ->
     a1 + k1 <= a2 - HEAD \/ a2 + k2 <= a1 - HEAD)
@@ -1601,29 +1616,30 @@ destruct (fsw_after_callFPU_args B STK sp0 FP [] ly S0 U Wc mem md W lyc Sc Uc (
         + right. exists cid, pos. split; [exact Hin | lia].
         + left. exists b, m. split; [exact Hin | unfold HEAD in *; lia].
       - destruct HKEYS as [(_ & Hksf & _) | (_ & ky & HkyD & Hkyn & EDy)]; [congruence|].
-        assert (HyR : In (keys, ky) Rem') by (subst Rem'; rewrite EDy, !in_app_iff; cbn [In]; tauto).
+        assert (HyR : In (keys, ky) Rem') by (subst Rem'; rewrite EDy, !in_app_iff; cbn [In]; (clear; tauto)).
         pose proof (HR'R _ HyR) as HyRR. pose proof (HposR _ _ HyRR) as Hky0.
         destruct (fsw_rblock_low B lyc Sc Wc _ mdC (ms_mem ms) keys ky (proj1 HARU) (HRBc _ _ HyRR)) as (Hy1 & Hy2).
         split; [right; left; split; [exact Hks | lia]|].
         split.
         { apply (HOFF keys ky x HyR); [unfold HEAD in *; lia|].
-          intros E. exfalso. apply (HNk (keys, ky)); [rewrite EDy, !in_app_iff; cbn [In]; tauto | exact E]. }
+          intros E. exfalso. apply (HNk (keys, ky)); [rewrite EDy, !in_app_iff; cbn [In]; (clear; tauto) | exact E]. }
         split; [lia|]. left. exists (keys - HEAD), (ky + HEAD).
         split; [exact (proj1 (HRBc _ _ HyRR)) | rewrite (Hreq ky Hky0); unfold HEAD in *; lia].
-      - assert (HkR' : In (kids, k0) Rem') by (subst Rem'; rewrite EDk, !in_app_iff; cbn [In]; tauto).
+      - assert (HkR' : In (kids, k0) Rem') by (subst Rem'; rewrite EDk, !in_app_iff; cbn [In]; (clear; tauto)).
         split; [right; right; left; lia|].
         split.
         { apply (HOFF kids k0 x HkR'); [unfold HEAD in *; lia|]. intros _. subst v'. lia. }
         split; [lia|]. left. exists (kids - HEAD), (k0 + HEAD).
         split; [exact Hkin | rewrite (Hreq k0 Hk0pos); unfold HEAD in *; lia].
       - unfold PjStruct.pj_holds in Hx. cbn [fst snd] in Hx.
-        assert (HbR' : In (ba, bk) Rem') by (subst Rem'; rewrite !in_app_iff in *; tauto).
+        assert (HbR' : In (ba, bk) Rem') by (subst Rem'; rewrite !in_app_iff in *; (clear - Hb; tauto)).
         pose proof (HR'R _ HbR') as HbR. pose proof (HposR _ _ HbR) as Hbk.
         destruct (fsw_rblock_low B lyc Sc Wc _ mdC (ms_mem ms) ba bk (proj1 HARU) (HRBc _ _ HbR)) as (Hb1 & Hb2).
-        split; [right; right; right; exists (ba, bk); split; [rewrite !in_app_iff in *; tauto | unfold PjStruct.pj_holds; cbn [fst snd]; lia]|].
+        split; [right; right; right; exists (ba, bk); split;
+        [rewrite !in_app_iff in *; (clear - Hb; tauto) | unfold PjStruct.pj_holds; cbn [fst snd]; (clear - Hx; lia)]|].
         split.
         { apply (HOFF ba bk x HbR'); [unfold HEAD in *; lia|].
-          intros E. exfalso. apply (HNk (ba, bk)); [rewrite !in_app_iff in *; tauto | exact E]. }
+          intros E. exfalso. apply (HNk (ba, bk)); [rewrite !in_app_iff in *; (clear - Hb; tauto) | exact E]. }
         split; [lia|]. left. exists (ba - HEAD), (bk + HEAD).
         split; [exact (proj1 (HRBc _ _ HbR)) | rewrite (Hreq bk Hbk); unfold HEAD in *; lia]. }
     { apply (arodata_kept B (STK_pj_free (2 - S k)) (spZ (ms_regs ms)) FP1 lyc Sc Uc Wc (ms_mem ms) mdC ly4 S4 U4 W4
@@ -1671,7 +1687,7 @@ Lemma pjf_key_resume : forall i Dfr Dky Rest' lyc Sc Uc (Wc : world tfibsegs) me
      pjf_lregs i regsc' ->
      SRr tfibsegs Wc' (mkCfg (YK11.mkst regsc' (Z_to_bv 64 0x83638) memc' (YK11.seg_rom tfibsegs)) mdc') Q) ->
   SRr tfibsegs W' (mkCfg (YK11.mkst regs' (Z_to_bv 64 0x83638) mem' (YK11.seg_rom tfibsegs)) md') Q.
-Proof.
+Proof using HAP HKEYS HKIDS HND HPO HPRE HSS HSTR HV HVS Hk.
 intros i Dfr Dky Rest' lyc Sc Uc Wc memc mdc regsC memC mdC FP1 kc ly' S' U' W' regs' mem' md' Q Hi HINV SB HJ HARU
   Hfrm1 HLc HJc OK' PO' HP' Ekc HBP' EU' HH' Hglob' HFP1 K.
 destruct HINV as (_ & _ & HHD & _ & HBP & HUc & Hglob & HPD & HRB & HPOc & HKEEP & HRO).
@@ -1691,14 +1707,15 @@ assert (HNDR : List.NoDup (Dfr ++ Rem))
   by (apply (Permutation_NoDup HPD); first [exact HND | apply NoDup_ListNoDup; exact HND]).
 assert (HNDRem : List.NoDup Rem) by exact (List.NoDup_app_remove_l _ _ HNDR).
 assert (HposR : forall a1 k1, In (a1, k1) Rem -> 0 < k1) by (intros a1 k1 H; exact (proj1 (proj2 (proj2 (HRB a1 k1 H))))).
-assert (HR'R : forall b, In b Rem' -> In b Rem) by (intros b H; subst Rem Rem'; rewrite !in_app_iff in *; tauto).
-assert (HDkyR : forall b, In b Dky -> In b Rem) by (intros b H; subst Rem; rewrite !in_app_iff; tauto).
+assert (HR'R : forall b, In b Rem' -> In b Rem) by (intros b H; subst Rem Rem'; rewrite !in_app_iff in *;
+(clear - H; tauto)).
+assert (HDkyR : forall b, In b Dky -> In b Rem) by (intros b H; subst Rem; rewrite !in_app_iff; (clear - H; tauto)).
 assert (HRD : forall b, In b Rem -> In b D)
   by (intros b H; apply (Permutation_in _ (Permutation_sym HPD)); apply in_or_app; right; exact H).
 assert (HneDky : forall b, In b Rem' -> In b Dky -> False).
 { intros b H1 H2. apply (pjf_nodup_mid (Ds ++ Dk ++ Dy) Dky Rest' b).
   - subst Rem. rewrite <- !app_assoc. exact HNDRem.
-  - subst Rem'. rewrite !in_app_iff in *. tauto.
+  - subst Rem'. rewrite !in_app_iff in *. clear - H1; tauto.
   - exact H2. }
 assert (HSEP : forall a1 k1 a2 k2, In (a1, k1) Rem -> In (a2, k2) Rem -> (a1, k1) <> (a2, k2) ->
   a1 + k1 <= a2 - HEAD \/ a2 + k2 <= a1 - HEAD)
@@ -1794,7 +1811,7 @@ destruct (fsw_after_callFPU_args B STK sp0 FP [] ly S0 U Wc mem md W lyc Sc Uc m
         + right. exists cid, pos. split; [exact Hin | lia].
         + left. exists b, m. split; [exact Hin | unfold HEAD in *; lia].
       - destruct HKEYS as [(_ & Hksf & _) | (_ & ky & HkyD & Hkyn & EDy)]; [congruence|].
-        assert (HyR : In (keys, ky) Rem') by (subst Rem'; rewrite EDy, !in_app_iff; cbn [In]; tauto).
+        assert (HyR : In (keys, ky) Rem') by (subst Rem'; rewrite EDy, !in_app_iff; cbn [In]; (clear; tauto)).
         pose proof (HR'R _ HyR) as HyRR. pose proof (HposR _ _ HyRR) as Hky0.
         destruct (fsw_rblock_low B lyc Sc Wc _ mdC memC keys ky HARC (HRBC _ _ HyRR)) as (Hy1 & Hy2).
         split; [right; left; split; [exact Hks | lia]|].
@@ -1802,7 +1819,7 @@ destruct (fsw_after_callFPU_args B STK sp0 FP [] ly S0 U Wc mem md W lyc Sc Uc m
         split; [lia|]. left. exists (keys - HEAD), (ky + HEAD).
         split; [exact (proj1 (HRBC _ _ HyRR)) | rewrite (Hreq ky Hky0); unfold HEAD in *; lia].
       - destruct HKIDS as [(_ & En0 & _) | (k0 & Hk0D & Hk0n & EDk)]; [lia|].
-        assert (HkR' : In (kids, k0) Rem') by (subst Rem'; rewrite EDk, !in_app_iff; cbn [In]; tauto).
+        assert (HkR' : In (kids, k0) Rem') by (subst Rem'; rewrite EDk, !in_app_iff; cbn [In]; (clear; tauto)).
         pose proof (HR'R _ HkR') as HkRR. pose proof (HposR _ _ HkRR) as Hk0'.
         destruct (fsw_rblock_low B lyc Sc Wc _ mdC memC kids k0 HARC (HRBC _ _ HkRR)) as (Hk1 & Hk2).
         split; [right; right; left; lia|].
@@ -1810,10 +1827,11 @@ destruct (fsw_after_callFPU_args B STK sp0 FP [] ly S0 U Wc mem md W lyc Sc Uc m
         split; [lia|]. left. exists (kids - HEAD), (k0 + HEAD).
         split; [exact (proj1 (HRBC _ _ HkRR)) | rewrite (Hreq k0 Hk0'); unfold HEAD in *; lia].
       - unfold PjStruct.pj_holds in Hx. cbn [fst snd] in Hx.
-        assert (HbR' : In (ba, bk) Rem') by (subst Rem'; rewrite !in_app_iff in *; tauto).
+        assert (HbR' : In (ba, bk) Rem') by (subst Rem'; rewrite !in_app_iff in *; (clear - Hb; tauto)).
         pose proof (HR'R _ HbR') as HbR. pose proof (HposR _ _ HbR) as Hbk.
         destruct (fsw_rblock_low B lyc Sc Wc _ mdC memC ba bk HARC (HRBC _ _ HbR)) as (Hb1 & Hb2).
-        split; [right; right; right; exists (ba, bk); split; [rewrite !in_app_iff; tauto | unfold PjStruct.pj_holds; cbn [fst snd]; lia]|].
+        split; [right; right; right; exists (ba, bk); split;
+        [rewrite !in_app_iff; (clear - Hb; tauto) | unfold PjStruct.pj_holds; cbn [fst snd]; (clear - Hx; lia)]|].
         split; [apply (HOFF ba bk x HbR'); unfold HEAD in *; lia|].
         split; [lia|]. left. exists (ba - HEAD), (bk + HEAD).
         split; [exact (proj1 (HRBC _ _ HbR)) | rewrite (Hreq bk Hbk); unfold HEAD in *; lia]. }
@@ -1845,7 +1863,7 @@ Lemma pjf_seg_key : forall i Dfr Dky Rest' lyc Sc Uc (Wc : world tfibsegs) regsc
      pjf_lregs i regsc' ->
      SRr tfibsegs Wc' (mkCfg (YK11.mkst regsc' (Z_to_bv 64 0x83638) memc' (YK11.seg_rom tfibsegs)) mdc') Q) ->
   SRr tfibsegs Wc (mkCfg (YK11.mkst regsc (Z_to_bv 64 0x8360c) memc (YK11.seg_rom tfibsegs)) mdc) Q.
-Proof.
+Proof using HAP HBK HEV HHDR HKEYS HKIDS HND HPO HPRE HSS HSTR HSUM HUI HV HVS Hk fs_fuzz_free_spec.
 intros i Dfr Dky Rest' lyc Sc Uc Wc regsc memc mdc Q Hi HINV HL Hkey K.
 pose proof HINV as (HJ & HARU & HHD & Hfrm & HBP & HUc & Hglob & HPD & HRB & HPOc & HKEEP & HRO).
 pose proof HL as ((Hsp & H3 & H4 & H27 & H8 & H9 & H18 & H19 & H20 & H21) & H22 & H23 & H24 & H25 & H26).
@@ -1856,7 +1874,7 @@ pose proof (AR_laws_ok tfibsegs B) as LAWS.
 pose proof (proj1 HARU) as HARc.
 set (Rem := Ds ++ Dk ++ Dy ++ Dky ++ Rest') in *.
 assert (HposR : forall a1 k1, In (a1, k1) Rem -> 0 < k1) by (intros a1 k1 H; exact (proj1 (proj2 (proj2 (HRB a1 k1 H))))).
-assert (HDkyR : forall b, In b Dky -> In b Rem) by (intros b H; subst Rem; rewrite !in_app_iff; tauto).
+assert (HDkyR : forall b, In b Dky -> In b Rem) by (intros b H; subst Rem; rewrite !in_app_iff; (clear - H; tauto)).
 assert (HRD : forall b, In b Rem -> In b D)
   by (intros b H; apply (Permutation_in _ (Permutation_sym HPD)); apply in_or_app; right; exact H).
 pose proof HHDR as (Hrw & Hty & Hnum & Hstr & Hkids & Hkeys & Hnn & Hcap).
@@ -1907,7 +1925,8 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
       unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address in *.
       cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
       unfold shadow_of_addr, SHADOW_OFF, STK, sp0, PJF_CEIL in *.
-      repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+      repeat match goal with |- _ /\ _ => split end; try exact I;
+      (clear - Hceil HSTK1 C1 E2 HS1 E26 Hv1 E9 Hv0 HdG HdC HS2; lia).
     - exact I.
     - exact I. }
   assert (E2' : bv_unsigned (ew (pjf_env regsc xs) 2) = sp0 + (-96)) by (unfold pjf_env; lia).
@@ -1915,7 +1934,7 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
   { cbn [ss_mem ss_Lz pjss fsT_ret_regions app].
     eapply awr_ok_cons_stack_off with (n := 2%nat) (d := -96);
       first [ reflexivity | exact E2' | solve [cbn; unfold STK in *; lia] | solve [cbn; lia]
-            | solve [repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil] ]. }
+            | solve [repeat (apply awr_ok_cons_ro; [cbn; (clear; lia)|]); apply awr_ok_nil] ]. }
   rename HS into HSc.
   assert (SB : same_below memc (ms_mem ms) alloc_ceiling).
   { apply (pjf_same_below_wr (pjf_env regsc xs) (ss_mem ss_Lz) memc (ms_mem ms) alloc_ceiling HF); [|lia].
@@ -1977,7 +1996,7 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
     * destruct HKIDS as [(_ & En0 & _) | (k0 & Hk0D & Hk0n & EDk)]; [lia|].
       destruct (fsw_rblock_low B ly S0 W _ md mem kids k0 pjf_HAR0 (HBK kids k0 Hk0D)). lia.
     * unfold PjStruct.pj_holds in Hx'. cbn [fst snd] in Hx'.
-      assert (HbR : In (ba, bk) Rem) by (subst Rem; rewrite !in_app_iff; tauto).
+      assert (HbR : In (ba, bk) Rem) by (subst Rem; rewrite !in_app_iff; (clear - Hb; tauto)).
       destruct (fsw_rblock_low B lyc Sc Wc _ mdc memc ba bk HARc (HRB ba bk HbR)). lia.
   + unfold pjf_lregs, pjf_regs.
     rewrite P3, P4, P8, P9, P18, P19, P20, P21, P22, P23, P24, P25, P26, P27.
@@ -1985,7 +2004,7 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
 - (* ---- keys <> 0: keys[i] (atom 47) at ka = keys + 8 i (atom 46 = keys + s7), the shadow check of ka (token run),
      fuzz_free (keys[i]) ---- *)
   rewrite Eks in Hkey. cbn [PjStruct.pj_key] in Hkey. destruct Hkey as (x & Hxu & Hxc).
-  assert (HyR : In (keys, ky) Rem) by (subst Rem; rewrite EDy, !in_app_iff; cbn [In]; tauto).
+  assert (HyR : In (keys, ky) Rem) by (subst Rem; rewrite EDy, !in_app_iff; cbn [In]; (clear; tauto)).
   pose proof (HRB keys ky HyR) as Hyblk. pose proof Hyblk as (Hyin & Hy16 & Hy0 & _).
   destruct (fsw_rblock_low B lyc Sc Wc _ mdc memc keys ky HARc Hyblk) as (Hyl & Hyh).
   set (ka := keys + 8 * Z.of_nat i) in *.
@@ -2047,13 +2066,15 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
       cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
       unfold app_addr, kLowShadowBeg, kHighMemBeg, ASAN_CEIL in HkaA0, HkaA7.
       unfold shadow_of_addr, SHADOW_OFF, STK, sp0, PJF_CEIL in *.
-      repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+      repeat match goal with |- _ /\ _ => split end; try exact I;
+      (clear - Hceil HSTK1 C1 HS1' Hv1 HkaA7 HS1 HdG HkaG HdC HkaC HS2 Hkav; lia).
     - change (Ereg regsc (fs_extraT ++ pjf_saved regs ++ xs)) with (pjf_env regsc xs).
       cbn [atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E45, E46, (wz keys), (wz ka) by (subst ka; unfold HEAD in *; lia).
       change (2 ^ 4) with 16. change (2 ^ 3) with 8.
       unfold HEAD in *.
       split; [split; [unfold PJF_CEIL; lia | split; [exact Hy16 | lia]]|].
-      split; [split; [subst ka; unfold PJF_CEIL; lia | split; [subst ka; Z.div_mod_to_equations; lia | lia]] | exact I].
+      split; [split; [subst ka; unfold PJF_CEIL; (clear - Hi C1 Hkyn Hyl Hyh; lia) | split;
+      [subst ka; Z.div_mod_to_equations; (clear - Hy16 H H0 H6; lia) | (clear; lia)]] | exact I].
     - change (Ereg regsc (fs_extraT ++ pjf_saved regs ++ xs)) with (pjf_env regsc xs).
       cbn [alias_ok]. split; [|exact I]. cbn [sv_denot]. rewrite E45, E23, E46.
       rewrite !(wz keys), (wz (8 * Z.of_nat i)), (wz ka) by (subst ka; unfold HEAD in *; lia). rewrite !Z.add_0_r.
@@ -2073,7 +2094,7 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
   { cbn [ss_mem ss_R1a pjss fsT_ret_regions app].
     eapply awr_ok_cons_stack_off with (n := 2%nat) (d := -96);
       first [ reflexivity | exact E2' | solve [cbn; unfold STK in *; lia] | solve [cbn; lia]
-            | solve [repeat (apply awr_ok_cons_ro; [cbn; lia|]); apply awr_ok_nil] ]. }
+            | solve [repeat (apply awr_ok_cons_ro; [cbn; (clear; lia)|]); apply awr_ok_nil] ]. }
   rename HS into HSc.
   set (mdC := with_vm_backing (m_vm_lazy mdc) mat mdc) in *.
   assert (SB : same_below memc (ms_mem ms) alloc_ceiling).
@@ -2170,7 +2191,7 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
     * exact K.
   + (* fuzz_free (keys[i]) frees its string block *)
     destruct Hxc as [(E0 & _) | (kx & HxD & EDky)]; [congruence|]. subst Dky.
-    assert (HxR : In (x, kx) Rem) by (subst Rem; rewrite !in_app_iff; cbn [In]; tauto).
+    assert (HxR : In (x, kx) Rem) by (subst Rem; rewrite !in_app_iff; cbn [In]; (clear; tauto)).
     pose proof (HRBc x kx HxR) as Hxblk. pose proof (HposR x kx HxR) as Hkx0.
     assert (HNDR : List.NoDup (Dfr ++ Rem))
       by (apply (Permutation_NoDup HPD); first [exact HND | apply NoDup_ListNoDup; exact HND]).
@@ -2191,15 +2212,17 @@ destruct HKEYS as [(Ek0 & Eks & EDy) | (Eks & ky & HkyD & Hkyn & EDy)].
       by (intros L HLl; apply pjf_rd_sum_nonneg; intros a1 k1 H; exact (HposR a1 k1 (HLl _ H))).
     assert (Hsum1 : kx <= live - rd_sum Dfr).
     { rewrite (pjf_rd_sum_perm _ _ HPD), pjf_rd_sum_app, HsumR in HSUM.
-      pose proof (Hnng Ds ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; tauto)) as N1.
-      pose proof (Hnng Dk ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; tauto)) as N2.
-      pose proof (Hnng Dy ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; tauto)) as N3.
-      pose proof (Hnng Rest' ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; tauto)) as N4. lia. }
+      pose proof (Hnng Ds ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; (clear - Hb0; tauto))) as N1.
+      pose proof (Hnng Dk ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; (clear - Hb0; tauto))) as N2.
+      pose proof (Hnng Dy ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; (clear - Hb0; tauto))) as N3.
+      pose proof (Hnng Rest' ltac:(intros b Hb0; subst Rem; rewrite !in_app_iff; (clear - Hb0; tauto))) as N4.
+      clear - HSUM N1 N2 N3 N4; lia. }
     pose proof HJ as (_ & _ & _ & _ & _ & _ & Hnev & _).
     assert (Hev1 : st_nev Sc + 1 <= EV_MAX).
     { rewrite (pjf_EV_perm _ _ HPD), pjf_EV_app in HEV. subst Rem. rewrite !pjf_EV_app in HEV.
       pose proof (pjf_EV_nonneg Ds). pose proof (pjf_EV_nonneg Dk). pose proof (pjf_EV_nonneg Dy).
-      pose proof (pjf_EV_nonneg Rest'). unfold EV_pj_free at 5 in HEV. unfold EV_fuzz_free in *. cbn [length] in HEV. lia. }
+      pose proof (pjf_EV_nonneg Rest'). unfold EV_pj_free at 5 in HEV. unfold EV_fuzz_free in *. cbn [length] in HEV.
+      clear - HEV Hnev H H0 H1 H2; lia. }
     eapply SRr_bind.
     { exact (fs_fuzz_free_spec lyc Sc Uc Wc (ms_regs ms) (ms_mem ms) mdC [] x kx (live - rd_sum Dfr) peak cnt fail
         R10 Hglobm HHD (or_intror (conj Hx0 (ex_intro _ U1 (ex_intro _ U2 (conj EU (conj HPREc (conj Hxblk Hsum1)))))))
@@ -2316,7 +2339,7 @@ apply (pjf_reseatC lyc Sc Uc Wc regsc memc mdc 0x83638 [shr 21; fld 18 0 45] [] 
   unfold tfib_D_GOT_asan_shadow_memory_dynamic_address, tfib_D_asan_shadow_memory_dynamic_address in *.
   cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
   unfold shadow_of_addr, SHADOW_OFF, STK, sp0, PJF_CEIL in *.
-  repeat match goal with |- _ /\ _ => split end; try exact I; lia.
+  repeat match goal with |- _ /\ _ => split end; try exact I; (clear - Hceil HSTK1 C1 Hv1 HS1 HdG HdC HS2; lia).
 - exact I.
 - change (Ereg regsc (fs_extraT ++ pjf_saved regs ++ [w64 n])) with (pjf_env regsc [w64 n]).
   cbn [alias_ok]. split; [|exact I]. cbn [sv_denot]. rewrite E8, E19.
@@ -2341,7 +2364,7 @@ Lemma pjf_seg_tl : forall i Dfr Rest' lyc Sc Uc (Wc : world tfibsegs) regsc memc
      pjf_regs regsc' ->
      SRr tfibsegs Wc' (mkCfg (YK11.mkst regsc' (Z_to_bv 64 0x83654) memc' (YK11.seg_rom tfibsegs)) mdc') Q) ->
   SRr tfibsegs Wc (mkCfg (YK11.mkst regsc (Z_to_bv 64 0x83638) memc (YK11.seg_rom tfibsegs)) mdc) Q.
-Proof.
+Proof using HBK HHDR HKEYS HKIDS HPO HPRE HSS HSTR HV HVS Hk.
 intros i Dfr Rest' lyc Sc Uc Wc regsc memc mdc Q Hi HRD HINV HL Kb Ke.
 pose proof HINV as (HJ & HARU & HHD & Hfrm & HBP & HUc & Hglob & HPD & HRB & HPOc & HKEEP & HRO).
 pose proof HL as ((Hsp & H3 & H4 & H27 & H8 & H9 & H18 & H19 & H20 & H21) & H22 & H23 & H24 & H25 & H26).
@@ -2502,16 +2525,19 @@ Lemma pjf_loop : forall j i Dfr Rest lyc Sc Uc (Wc : world tfibsegs) regsc memc 
      pjf_inv F Dfr' (Ds ++ Dk ++ Dy) lyc' Sc' Uc' Wc' memc' mdc' -> pjf_regs regsc' ->
      SRr tfibsegs Wc' (mkCfg (YK11.mkst regsc' (Z_to_bv 64 0x83654) memc' (YK11.seg_rom tfibsegs)) mdc') GOAL) ->
   SRr tfibsegs Wc (mkCfg (YK11.mkst regsc (Z_to_bv 64 0x835f8) memc (YK11.seg_rom tfibsegs)) mdc) GOAL.
-Proof.
+Proof using HAP HBK HEV HHDR HKEYS HKIDS HND HPERM HPO HPRE HSS HSTR HSUM HUI HV HVS Hk REC fs_fuzz_free_spec.
 induction j as [|j IH]; intros i Dfr Rest lyc Sc Uc Wc regsc memc mdc Hk2 Hn HINV HL HIT HRD TAIL;
   cbn [PjStruct.pf_items] in HIT; destruct HIT as (Dky & D1 & Rest' & -> & Hkey & (d' & Ed' & Hfd1) & HIT');
-  (assert (Ed1 : d' = (1 - k)%nat) by lia); subst d';
-  (assert (HRD' : forall b, In b Rest' -> In b D) by (intros b Hb; apply HRD; rewrite !in_app_iff; tauto));
-  apply (pjf_seg_kid i Dfr Dky D1 Rest' lyc Sc Uc Wc regsc memc mdc GOAL Hk2 ltac:(lia) HINV HL Hfd1);
+  (assert (Ed1 : d' = (1 - k)%nat) by (clear - Ed'; lia)); subst d';
+  (assert (HRD' : forall b, In b Rest' -> In b D) by (intros b Hb; apply HRD; rewrite !in_app_iff;
+  (clear - Hb; tauto)));
+  apply (pjf_seg_kid i Dfr Dky D1 Rest' lyc Sc Uc Wc regsc memc mdc GOAL Hk2 ltac:((clear - Hn; lia)) HINV HL Hfd1);
   intros lyc1 Sc1 Uc1 Wc1 regs1 mem1 md1 HINV1 HL1;
-  apply (pjf_seg_key i (Dfr ++ D1) Dky Rest' lyc1 Sc1 Uc1 Wc1 regs1 mem1 md1 GOAL ltac:(lia) HINV1 HL1 Hkey);
+  apply (pjf_seg_key i (Dfr ++ D1) Dky Rest' lyc1 Sc1 Uc1 Wc1 regs1 mem1 md1 GOAL ltac:((clear - Hn; lia)) HINV1 HL1
+  Hkey);
   intros lyc2 Sc2 Uc2 Wc2 regs2 mem2 md2 HINV2 HL2;
-  apply (pjf_seg_tl i ((Dfr ++ D1) ++ Dky) Rest' lyc2 Sc2 Uc2 Wc2 regs2 mem2 md2 GOAL ltac:(lia) HRD' HINV2 HL2).
+  apply (pjf_seg_tl i ((Dfr ++ D1) ++ Dky) Rest' lyc2 Sc2 Uc2 Wc2 regs2 mem2 md2 GOAL ltac:((clear - Hn; lia)) HRD'
+  HINV2 HL2).
 - intros Hlt. lia.
 - intros Heq lyc3 Sc3 Uc3 Wc3 regs3 mem3 md3 HINV3 HR3. cbn [PjStruct.pf_items] in HIT'. subst Rest'.
   rewrite app_nil_r in HINV3.
@@ -2529,7 +2555,7 @@ Qed.
 Lemma pjf_entry_frm : forall xs (Wc : world tfibsegs) memc,
   YP09.region_ok tfibsegs (Ereg regs (fs_extraT ++ xs)) (mrestrict (w_H Wc) memc) pjf_ent_frame ->
   pjf_frm Wc memc.
-Proof.
+Proof using B HKEYS HKIDS HSTR HVS Hk S0 SK STK U W cnt fail fx live ly md mem peak rc.
 intros xs Wc memc HR j Hj.
 assert (E2 : bv_unsigned (ew (Ereg regs (fs_extraT ++ xs)) 2) = sp0)
   by (rewrite (ew_Ereg_nat regs _ 2 2%bv eq_refl); reflexivity).
@@ -2537,51 +2563,63 @@ assert (Hc : (j = 0 \/ j = 1 \/ j = 2 \/ j = 3 \/ j = 4 \/ j = 5 \/ j = 6 \/ j =
   by lia.
 destruct Hc as [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | [-> | ->]]]]]]]]]]].
 - replace (sp0 - 8 - 8 * Z.of_nat 0) with (sp0 + (-8)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-8) 8%N (SOff 1 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-8) 8%N (SOff 1 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 1 1%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 1) with (sp0 + (-16)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-16) 8%N (SOff 8 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-16) 8%N (SOff 8 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 8 8%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 2) with (sp0 + (-24)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-24) 8%N (SOff 9 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-24) 8%N (SOff 9 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 9 9%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 3) with (sp0 + (-32)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-32) 8%N (SOff 18 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-32) 8%N (SOff 18 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 18 18%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 4) with (sp0 + (-40)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-40) 8%N (SOff 19 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-40) 8%N (SOff 19 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 19 19%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 5) with (sp0 + (-48)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-48) 8%N (SOff 20 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-48) 8%N (SOff 20 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 20 20%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 6) with (sp0 + (-56)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-56) 8%N (SOff 21 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-56) 8%N (SOff 21 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 21 21%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 7) with (sp0 + (-64)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-64) 8%N (SOff 22 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-64) 8%N (SOff 22 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 22 22%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 8) with (sp0 + (-72)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-72) 8%N (SOff 23 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-72) 8%N (SOff 23 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 23 23%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 9) with (sp0 + (-80)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-80) 8%N (SOff 24 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-80) 8%N (SOff 24 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 24 24%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 10) with (sp0 + (-88)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-88) 8%N (SOff 25 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-88) 8%N (SOff 25 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 25 25%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 - replace (sp0 - 8 - 8 * Z.of_nat 11) with (sp0 + (-96)) by lia.
-  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-96) 8%N (SOff 26 0) _ HR E2); [cbn; tauto | | apply u64_range | cbn; lia].
+  apply (fsw_field _ _ 2 sp0 _ (-96) 0 (-96) 0 (-96) 8%N (SOff 26 0) _ HR E2);
+  [cbn; (clear; tauto) | | apply u64_range | cbn; (clear; lia)].
   rewrite fsw_SOff0, (ew_Ereg_nat regs _ 26 26%bv eq_refl). cbn [pjf_saved pjf_sregs map nth].
   symmetry. apply Z_to_bv_bv_unsigned.
 Qed.
@@ -2621,7 +2659,7 @@ Lemma pjf_entry_post : forall xs ss ms md' Rest,
   sr_get (ss_regs ss) 21%bv = SAlu ALU_ADD (SAlu ALU_SRL (SOff 10 40) (SLit 3)) (SOff 32 0) ->
   Permutation D (Ds ++ Dk ++ Dy ++ Rest) -> (forall b, In b Rest -> In b D) ->
   pjf_inv (pjf_FPS 0 0 Rest) [] (Ds ++ Dk ++ Dy ++ Rest) ly S0 U W (ms_mem ms) md' /\ pjf_regs (ms_regs ms).
-Proof.
+Proof using H10 HBK HG HHD0 HKEYS HKIDS HPO HPRE HSTR HV HVS Hk.
 intros xs ss ms md' Rest HS HJ HARU SB HF0 R2 R3 R4 R27 R8 R9 R18 R19 R20 R21 HPR HRD.
 pose proof pjf_entry_facts as (Hal16 & Hceil & H47 & Hv0 & Hv1 & Hv8 & Hra & Hra4).
 pose proof pjf_STK as (HSTK1 & _).
@@ -2671,7 +2709,8 @@ Lemma pjf_entry :
      pjf_inv F Dfr' (Ds ++ Dk ++ Dy) lyc' Sc' Uc' Wc' memc' mdc' -> pjf_regs regsc' ->
      SRr tfibsegs Wc' (mkCfg (YK11.mkst regsc' (Z_to_bv 64 0x83654) memc' (YK11.seg_rom tfibsegs)) mdc') GOAL) ->
   SRr tfibsegs W (YG0d.cfg_at tfibsegs A_pj_free regs mem md) GOAL.
-Proof.
+Proof using H10 HAP HBK HEV HG HHD0 HHDR HITEMS HKEYS HKIDS HND HPERM HPO HPRE HSS HSTR HSUM HUI HV HVS Hk REC
+  fs_fuzz_free_spec.
 intros TAIL.
 pose proof pjf_entry_facts as (Hal16 & Hceil & H47 & Hv0 & Hv1 & Hv8 & Hra & Hra4).
 pose proof pjf_STK as (HSTK1 & HSTK2 & HSTK3 & HSTK4).
@@ -2727,8 +2766,9 @@ destruct (Z.eq_dec n 0) as [Hn0 | Hn0].
       + apply (fsw_pj_chunk8 tfibsegs _ _ v 24 (SOff 34 0) kids); [exact Hkids | rewrite fsw_SOff0; exact E34].
       + apply (fsw_pj_chunk8 tfibsegs _ _ v 32 (SOff 35 0) keys); [exact Hkeys | rewrite fsw_SOff0; exact E35].
       + apply (fsw_pj_chunk8 tfibsegs _ _ v 40 (SLit 0) 0); [rewrite <- Hn0; exact Hnn | reflexivity].
-    - apply (fsw_pj_parts_disjX regs (fs_extraT ++ xs) 96 v); [lia | unfold STK in *; lia | unfold STK in *; lia
-        | lia | lia | | cbn [YP09.pairwise_disjoint YP09.all_disjoint]; tauto].
+    - apply (fsw_pj_parts_disjX regs (fs_extraT ++ xs) 96 v);
+    [(clear; lia) | unfold STK in *; (clear - Hceil HSTK1; lia) | unfold STK in *; (clear - Hceil Hv1 HSTK1; lia)
+        | (clear - HdG; lia) | (clear - HdC; lia) | | cbn [YP09.pairwise_disjoint YP09.all_disjoint]; (clear; tauto)].
       repeat apply Forall_cons; try apply Forall_nil.
       unfold pj_in_obj, pjf_v0z. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite U10. lia.
     - cbn [atoms_ok]. unfold afact_ok. cbn [af_lo af_hi af_al2]. rewrite E10, (wz v) by lia.
@@ -2774,8 +2814,9 @@ destruct (Z.eq_dec n 0) as [Hn0 | Hn0].
       + apply (fsw_pj_chunk8 tfibsegs _ _ v 24 (SOff 34 0) kids); [exact Hkids | rewrite fsw_SOff0; exact E34].
       + apply (fsw_pj_chunk8 tfibsegs _ _ v 32 (SOff 35 0) keys); [exact Hkeys | rewrite fsw_SOff0; exact E35].
       + apply (fsw_pj_chunk8 tfibsegs _ _ v 40 (SOff 36 0) n); [exact Hnn | rewrite fsw_SOff0; exact E36].
-    - apply (fsw_pj_parts_disjX regs (fs_extraT ++ xs) 96 v); [lia | unfold STK in *; lia | unfold STK in *; lia
-        | lia | lia | | cbn [YP09.pairwise_disjoint YP09.all_disjoint]; tauto].
+    - apply (fsw_pj_parts_disjX regs (fs_extraT ++ xs) 96 v);
+    [(clear; lia) | unfold STK in *; (clear - Hceil HSTK1; lia) | unfold STK in *; (clear - Hceil Hv1 HSTK1; lia)
+        | (clear - HdG; lia) | (clear - HdC; lia) | | cbn [YP09.pairwise_disjoint YP09.all_disjoint]; (clear; tauto)].
       repeat apply Forall_cons; try apply Forall_nil.
       unfold pj_in_obj, pjf_v0. cbn [YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite U10. lia.
     - assert (Hnb : n <= 2 ^ 54).
@@ -2798,7 +2839,7 @@ destruct (Z.eq_dec n 0) as [Hn0 | Hn0].
       cbn [fstk fs_got_region fs_bcell_region pjf_v0 YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
       rewrite ?(ew_Ereg_nat regs _ 2 2%bv eq_refl) in Hr; unfold STK, spZ in *; lia. }
   assert (HDiD : forall b, In b Di -> In b D)
-    by (intros b Hb; apply (Permutation_in _ (Permutation_sym HPERM)); rewrite !in_app_iff; tauto).
+    by (intros b Hb; apply (Permutation_in _ (Permutation_sym HPERM)); rewrite !in_app_iff; (clear - Hb; tauto)).
   destruct (pjf_entry_post xs _ ms _ Di HSc HJ0 HARU0 SB eq_refl
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)
     ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity) ltac:(vm_compute; reflexivity)

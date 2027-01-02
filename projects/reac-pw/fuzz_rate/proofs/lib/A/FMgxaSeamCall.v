@@ -1,12 +1,15 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCall.v (cold/port-fm-rtprintf-param 3e35620c52e); relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamCall.table); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
-(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamCall.v at 2d2ff01bb6f2 relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamCall.v; relocated to libreac/fuzz_disco.asan by g9/tool (reloc.py target disco-A): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_disco.asan, symbol + offset; table g9/tool/tables/disco-A/FMgxaSeamCall.table); names: record RT_IImgA -> A_img RecAsanVfA.N_img_asan_vf. *)
+(* Modified by Theorem Labs, 2026-10: proofs/libreac/fuzz_disco/lib/A/FMgxaSeamCall.v relocated to reac-pw/fuzz_rate's ASan image A: module paths changed; numerals by port_core 1e42da8952ec (ledger provenance/reloc/A-Snp.tsv). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* The GXA side of the seam, packaged: the three ASan interceptor call contracts the released
    theorem leaves open, the readiness predicates its guard asks for, and musl vfprintf's walk at
    fm.asan instantiated on them.
 
    RT_gxa_inst.v leaves exactly three hypotheses (its header): memcpy_stack_contract at
    __wrap_memcpy 0x51a64, memset_stack_contract at __wrap_memset 0x51a60, strnlen_stack_contract at
-   __wrap_strnlen 0x412cc.  h-rw-ide-4 supplies the first two (lib/A/FMgxa_mem.v, relocating
+   __wrap_strnlen 0x412cc.  A Theorem Labs lane supplies the first two (lib/A/FMgxa_mem.v, relocating
    c-asan-rt-stateio-n's I_memcpyw*.v / I_memsetw.v) and RtPrintf.GxStrn the third.  Each is stated
    over a `*_ready` predicate that says when the interceptor may be called; the released design
    pushes that readiness to the caller (G_vsnprintf.v's vsnprintf_ready does the same one layer up),
@@ -45,9 +48,9 @@ Hypothesis SPEC_strnlen : @strnlen_stack_contract N_img_asan_vf strn_ready.
 Definition SEAM_INV : (word -> option byte) -> Prop := fun _ => True.
 
 (* musl vfprintf at fm.asan 0x8ede0, in CJ's evt form, under those three contracts, through the
-   UNGUARDED released statement (G_vfprintf_snf.v:194): the guard's pieces are separate premises and
+   UNGUARDED released statement (G_vfprintf_snf.v:196): the guard's pieces are separate premises and
    the stack window is VFA_DEPTH = 368 + PC_DEPTH = 5552 below musl vfprintf's entry sp, 48 bytes
-   less than the guarded statement's 48 + VF_DEPTH (VfprintfCall.v:36), so the seam's window is
+   less than the guarded statement's 48 + VF_DEPTH (VfprintfCall.v:37), so the seam's window is
    exactly the VF_DEPTH = 5552 that RtPrintf.Param's vfprintf-interceptor walk calls it at. *)
 Definition seam_vfprintf_a :
   @vfprintf_snf_a_stmt N_img_asan_vf (snf_out_ready copy_ready) set_ready strn_ready copy_ready SEAM_INV

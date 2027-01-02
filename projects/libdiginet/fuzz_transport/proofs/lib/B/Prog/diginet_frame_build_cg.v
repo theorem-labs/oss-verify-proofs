@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_frame_build_cg (image B): the ASan walk contract of diginet_frame_build (src/diginet_frame.c:93-127;
    plain contracts lib/Prog/diginet_frame_build_c.v and the wide lib/Prog/diginet_frame_build_w_c.v) on
    fuzz_transport.asan-ubsan (41113a03c82f) at 0x8b818 = DgnTransportBAddr.v transportb_sigma TB_diginet_frame_build,
@@ -174,9 +179,9 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.A.Prog Require Import Transp
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog Require diginet_body_check_cg diginet_sum16_cg.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module TG := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.TransportGB.
-Module LC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Cells.
+Module LC := OSSVerify.Common.Lib.Cells.
 Module PBuildW := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.diginet_frame_build_w_c.
 Module PBC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_body_check_cg.
 Module LSum := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.Prog.diginet_sum16_cg.

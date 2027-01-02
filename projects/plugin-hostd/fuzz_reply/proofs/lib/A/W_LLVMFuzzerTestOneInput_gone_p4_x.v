@@ -1,5 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
 (* Theorem Labs, 2026-10: the ARx-GENERIC conversion of PHASE p4 of ARM_gone of fuzz_reply's LLVMFuzzerTestOneInput
    walk (lib/A/W_LLVMFuzzerTestOneInput_gone_p4.v, a Theorem Labs lane's, Qed: GC1 q -> GT0, 0x84848 -> 0x84864, the
    check_no_loss_read loop of fuzz_reply.c:643-645) to the cut invariants of lib/A/W_LLVMFuzzerTestOneInput_cut_x.v
@@ -90,7 +91,7 @@ Variable RINV : lfcx -> Z -> lmod -> Prop.
 Hypothesis HZS : GN_HZS B.
 (* the slots the loop calls check_no_loss_read on have no pending record (relay_instance_gone drained them) *)
 Hypothesis RIR : GN_RI_read RINV.
-(* check_no_loss_read (0x85904): W_contract_x.v:434 cnlr_spec_x, the twin of _gone_p4.v's CNLR (W_contract.v:483) *)
+(* check_no_loss_read (0x85904): W_contract_x.v:435 cnlr_spec_x, the twin of _gone_p4.v's CNLR (W_contract.v:484) *)
 Hypothesis CNLR : cnlr_spec_x B PST ARx (BASE + AF_fr_check_no_loss_read).
 (* what carries the model and the read-only image across that call (_gone_p4.v's text, verbatim) *)
 Hypothesis HGcells : GN_HGcells G_fr.
@@ -566,7 +567,7 @@ Proof.
   apply (gp4_prefix_kept cx m W W' mem mem' _ HPF). intros a Ha. apply KF. lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): GP4 over the cut journal at a world relation R (base_x's GC1_xR / GT0_xR).
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): GP4 over the cut journal at a world relation R (base_x's GC1_xR / GT0_xR).
    The phase's one call, check_no_loss_read, keeps its STRICT spec CNLR (a leaf: it frees nothing), so the phase stays
    strict SRr over the R journal: the strict SRr_bind at CNLR, the callee's (strict) journal lifted to R by
    ajournal_gx_xR_mono (WLE_R) and composed with the caller's by ajournal_gx_sub_xR (R_trans).  The runs are

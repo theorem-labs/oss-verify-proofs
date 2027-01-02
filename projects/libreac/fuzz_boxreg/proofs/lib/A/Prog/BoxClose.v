@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD2p.v (TFIB_T_closed),
-   A/AD2o.v (TFIB_T_of_partsXF) and A/ACfi.v (link_FFL, tfib_ROB) of origin/ossv/recipes c8557374ad2 for
+   A/AD2o.v (TFIB_T_of_partsXF) and A/ACfi.v (link_FFL, tfib_ROB) of theorem-labs/oss-verify-proofs@a6839bb9e433 for
    libreac/fuzz_boxreg's ASan build (fuzz_boxreg.asan), with fuzz_boxreg's walk layer (lib/A/Prog) in place of cgif's
    program and module paths changed. *)
 (* The closing composition of fuzz_boxreg's ASan side (rule 24: no function proved; this file is assembly): TFIB_T
@@ -148,20 +148,20 @@ Fail Check (@coreA_srz _ _ _ _ H_CORE_A : (forall (FP : list (Z * Z)) (md md' : 
 Lemma H_ASYMS_A : box_asyms_A BA.
 Proof. constructor; reflexivity. Qed.
 (* Row 7. H_STARTUP_A (owned by a Theorem Labs lane): a Theorem Labs lane's lib/A/Prog/BoxStartup.v:144 box_startup_TfibB, every field
-   from the generated start-up data (lib/A/AF0m.v, lib/A/ACej.v) and the image's segments
-   (a working branch 59d8d48d44d). *)
+   from the generated start-up data (lib/A/AF0m.v, lib/A/ACej.v) and the image's segments.
+   *)
 Lemma H_STARTUP_A : box_startup_A BA.
 Proof. exact BoxStartup.box_startup_TfibB. Qed.
 (* Row 8. H_GSHADOW_A (owned by a Theorem Labs lane; the certificate gate records for A pass, collector/GATES-A.md:13 / :18):
-   a Theorem Labs lane's lib/A/Prog/BoxGShadow.v:68 img_shadow_vis_box and :98 globs_marked_box, both proved from AR at TfibB
-   (a working branch d2294f37ec7). *)
+   a Theorem Labs lane's lib/A/Prog/BoxGShadow.v:68 img_shadow_vis_box and :98 globs_marked_box, both proved from AR at TfibB.
+   *)
 Lemma H_GSHADOW_A : box_gshadow_A BA.
 Proof. exact (Build_box_gshadow_A BA BoxGShadow.img_shadow_vis_box BoxGShadow.globs_marked_box). Qed.
 (* Row 9. H_NOLSAN_A: no leak-check exit handler (owned by a Theorem Labs lane, from the start-up certificate's state at main): the
    certificate fixes common_flags' byte +0x4a to 0 in every state, so InstallAtExitCheckLeaks registers no Atexit and
    the leak check is off the exit path. The core's driver (row 5, coreA_srz) takes it. The cell is a row of TfibB's
-   constant table, lib/A/AF0m.v:270 `z1 (ANum 0x132af2) 0x0` (Tfib_const_abs, a working branch
-   b40e3b9643cb), found by lib/A/AD2l.v:70 zcell_in (one vm_compute search). *)
+   constant table, lib/A/AF0m.v:270 `z1 (ANum 0x132af2) 0x0` (Tfib_const_abs),
+   found by lib/A/AD2l.v:70 zcell_in (one vm_compute search). *)
 Lemma H_NOLSAN_A : forall ly : alayout, In (z1 (ANum (BOX_COMMON_FLAGS + 0x4a)) 0) (as_const BA ly).
 Proof.
 intros ly. unfold BA. cbn [as_const AD2l.TfibB]. unfold AF0m.Tfib_const.
@@ -207,7 +207,7 @@ Proof. exact ACed.boxX_AMEMSET. Qed.
 Lemma H_RT_BCMP_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   abcmp_realizes box_segs BA (pa_sigma (PAImg := PI_box) BS___interceptor_trampoline_bcmp).
 Proof. exact ACed.boxX_ABCMP. Qed.
-(* Row 15. E1, H_RT_SM3_A: __asan_stack_malloc_3 (owned by a Theorem Labs lane, on a working branch at fc90d9018eb;
+(* Row 15. E1, H_RT_SM3_A: __asan_stack_malloc_3 (owned by a Theorem Labs lane;
    relocated by a Theorem Labs lane; registry row 24): lib/A/Rt/StackMalloc3.v:517 stack_malloc3_contract at TfibB. *)
 Lemma H_RT_SM3_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState), astack_malloc_realizes box_segs BA 3.
 Proof. intros rc fx. exact (RSM3P.stack_malloc3_contract BA (AR_laws_ok box_segs BA) AD2l.TfibB_syms). Qed.
@@ -218,7 +218,7 @@ Lemma H_RT_SSF5_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   RSSH.aset_shadow_realizes box_segs BA (pa_sigma (PAImg := PI_box) BS___asan_set_shadow_f5) 0xf5.
 Proof. intros rc fx. exact (RSSHP.box_set_shadow_f5 BA (AR_laws_ok box_segs BA) AD2l.TfibB_syms). Qed.
 (* Row 17. E4, H_RT_STRNCMP_A: the strncmp wrapper (interceptor + musl strncmp): a Theorem Labs lane's FMstrncmp
-   (a working branch 445e498a469) relocated, at boxreg's frozen text lib/A/Rt/StrncmpDef.v:
+   relocated, at boxreg's frozen text lib/A/Rt/StrncmpDef.v:
    lib/A/Rt/Strncmp.v:29 boxreg_astrncmp_A at TfibB, at STRNCMP_ENTRY, the trampoline 0x413f8. *)
 Lemma H_RT_STRNCMP_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   RSTR.astrncmp_realizes box_segs BA (pa_sigma (PAImg := PI_box) BS___interceptor_trampoline_strncmp).
@@ -231,21 +231,21 @@ Lemma H_RT_MEMCHR_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
 Proof. intros rc fx. exact (RMCHP.memchr_icpt_realizesM BA (AR_laws_ok box_segs BA) AD2l.TfibB_syms). Qed.
 (* Row 19. H_RT_SNPRINTF_A: the whole snprintf chain as one contract, with the strnlen / memcpy / memset interceptors
    on its path: boxreg's own lib/A/Rt/SnprintfDef.v ('%s' with truncation; R2 text: format in [0x10000, 0x99b40), string
-   readable to |s| + 8). Retired: lib/A/Rt/SnprintfBridgeFmA.v box_asnprintf_fm (a Theorem Labs lane, bridge 321cbf01609 in R2
-   -pa 91ad3cb4145), a Theorem Labs lane's GXA route fm_snprintf_gxa_AR instanced at boxreg through the generic bridge
+   readable to |s| + 8). Retired: lib/A/Rt/SnprintfBridgeFmA.v box_asnprintf_fm (a Theorem Labs lane, bridge in R2),
+   a Theorem Labs lane's GXA route fm_snprintf_gxa_AR instanced at boxreg through the generic bridge
    snp_fm_of_shared, at BA = TfibB. *)
 Lemma H_RT_SNPRINTF_A : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   RSNP.asnprintf_realizes box_segs BA (pa_sigma (PAImg := PI_box) BS___interceptor_trampoline_snprintf).
 Proof. exact SnprintfBridgeFmA.box_asnprintf_fm. Qed.
 (* Rows 20-22: the program walks, in the form of the proved ones (LAWS, TL, the runtime entries each calls, its
-   callees' contracts). Row 20 (harness check 0x80ff0) is retired: pb_check (lib/A/Prog/Check.v:3713, a Theorem Labs lane,
-   -pa ffe6ee97abc; LAWS, TL, AMEMCHR, ABCMP) plugs in. It also refutes check's fall-through into read_name at 0x812ac
+   callees' contracts). Row 20 (harness check 0x80ff0) is retired: pb_check (lib/A/Prog/Check.v:3713, a Theorem Labs lane;
+   LAWS, TL, AMEMCHR, ABCMP) plugs in. It also refutes check's fall-through into read_name at 0x812ac
    (check's last instruction, jal __asan_report_load4) inside a proved walk. *)
-(* The read_name row (0x812b0) is retired: pb_read_name (lib/A/Prog/ReadName.v, 1d92330b7ad) plugs in unchanged. *)
-(* Row 21 (reac_boxreg_add 0x81ba8) is retired: pb_reac_boxreg_add (lib/A/Prog/ReacBoxregAdd.v, a8925bf9f4d; LAWS, TL,
+(* The read_name row (0x812b0) is retired: pb_read_name (lib/A/Prog/ReadName.v) plugs in unchanged. *)
+(* Row 21 (reac_boxreg_add 0x81ba8) is retired: pb_reac_boxreg_add (lib/A/Prog/ReacBoxregAdd.v; LAWS, TL,
    memset, memcpy and its two callees' contracts, the row's premises) plugs in. *)
 (* Row 22 (LLVMFuzzerTestOneInput 0x7ff4c) is retired: the walk BoxLibX.pb_llvmf_libx (lib/A/Prog/BoxLibX.v:365,
-   a Theorem Labs lane, -pa 224543f649b) plugs into TFIB_T_closed directly, with every one of its 42 premises discharged below;
+   a Theorem Labs lane) plugs into TFIB_T_closed directly, with every one of its 42 premises discharged below;
    W_ENTRY_A is gone. *)
 
 (* cgif A/AD2p.v:11 TFIB_T_closed, at fuzz_boxreg.asan. Discharged here (no hypothesis): the allocator laws

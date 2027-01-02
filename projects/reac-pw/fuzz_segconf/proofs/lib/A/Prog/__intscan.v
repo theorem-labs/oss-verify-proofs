@@ -1,9 +1,11 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.CType and 1 other module in place of removed files with the same code. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Tac Bytes ZBridge.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Spec Require Import CType CTypeFacts.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Spec Require Import CType CTypeFacts.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.Prog Require Import __intscan_c __shlim_c __errno_location_c.
 Import ListNotations.
 Open Scope Z_scope.

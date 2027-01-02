@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: IMAGE-B segment KEY of fuzz_reply's relay_instance_gone (lib/B/W_relay_instance_gone_cx.v rig_key_stmt): the
    model and budget lemmas (prefix rkb_; pure, no machine state), ported from k3's image-A lib/A/W_rig_key.v
-   (a working branch 8cfff43c147); the cut predicates GIN / GOUT / gbud are the same text on both images.
+   (a working branch); the cut predicates GIN / GOUT / gbud are the same text on both images.
    Proves no function (kind: segment lemma).
    C3 (the peak form; the image-A twin's re-fit of lib/A/W_rig_key.v, mirrored): ge_room and gbud's room are over
    tr_peak; each key's gesture_end takes its room from the remaining trace's prefix (rkb_ker_split, rkb_ge_room), and
@@ -10,7 +10,7 @@
    lowers the live bytes by |key| + 1; rkb_gbud_end).  The tr_alloc-only helpers (rkb_alloc_head, rkb_slr_cap,
    rkb_slr_fin) are gone; rkb_er_sz / rkb_er_pn carry the peak and the net change across the addresses. *)
 (* Modified by Theorem Labs, 2026-10: ROUTE (b), STEP 3 (CONVERSION.md (sha256 1015972e02a9; internal record)), the RIGX round of
-   image B (the image-A twin: a Theorem Labs lane's lib/A/W_rig_key.v at f4cd818e98d, its rkb_ / rkm / rkc_ part): KEY's model
+   image B (the image-A twin: a Theorem Labs lane's lib/A/W_rig_key.v, its rkb_ / rkm / rkc_ part): KEY's model
    and budget over any allocator relation ARx with the room record RP, against the cx file's generic Section
    (lib/B/W_relay_instance_gone_cx.v; its Section c copied below).  gbud takes the cut's layout ly1 and carries the room
    round's two facts: the room rp_RM RP S1 (MT_rk's count of the requests still owed, on top of gxkr) and the live
@@ -23,6 +23,8 @@
    cphi P (ge_cap ..) - cphi P cap = tr_netP P (ge_tr ..) (rkc_ge_netP, from the round chain's equality rkc_slr_net)
    less the free's zb (P (|key| + 1)) (rkc_end_cnt), against the count peak's split (rkc_peak_split; rkb_gbud_end,
    rkb_gin_end, rkb_gout_end). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -52,7 +54,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_relay_insta
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Prog Require Import RelayKeys.
 (* the count names (acnt, zb, tr_peakP): lib/B/ReplyCnt.v, Required, named qualified; tr_netP / cphi / tc_send:
    lib/B/W_tr_cnt.v, the kit twin of image A's W_tr_cnt.v *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require ReplyCnt ReplyTrPeakW.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.ReplyCnt A.ReplyTrPeakW.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_tr_cnt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import W_tr_peak.
 (* route R: a Theorem Labs lane's dr_spec_xR / ge_spec_xR, SRrG *)
@@ -80,7 +82,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -114,7 +116,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -1475,7 +1477,7 @@ refine (conj _ (conj _ (conj _ (conj _ (conj Hout (conj _ (conj Hdrs (conj Hgs (
   rewrite rkb_gkrest_nil in G. cbn [app] in G. rewrite rkb_ge_O_len in G. exact G.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): KEY's budget and model lemmas at a world relation R.  The strict lemmas above take every Section
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): KEY's budget and model lemmas at a world relation R.  The strict lemmas above take every Section
    hypothesis (Default Proof Using "All"), the strict AFREE / DRAIN / GE / ALLOC_TAIL included, so this Section copies
    each of them as X_xR (same statement and proof) under a Default Proof Using that leaves those out.  The lemmas that
    read a journal are lifted: ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the journal lemmas ->

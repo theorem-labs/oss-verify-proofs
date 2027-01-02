@@ -17,11 +17,11 @@ of these six files from the first triage (RA.gen.tsv, RB.gen.tsv).
 
 | what | identity |
 |---|---|
-| ported files | series head plugin-hostd/fuzz_command tree (git tree 86ee7833f146; internal record); the same bytes in the merged tree 781f46bc05cd (sha256 of each file compared) |
+| ported files | series head plugin-hostd/fuzz_command tree (git tree 86ee7833f146; internal record); the same bytes in the merged tree (sha256 of each file compared) |
 | AF0m / AE3i / AD2j | 5d0364c54727 / 879a68b5b682 / a6d247bd1c98 |
 | YF0m / YE3i / YD2j | 334ce661197c / 1d1167146619 / 1d1255fdb75e |
 | lib/A/Prog/CmdGlob.v, lib/B/Prog/CmdGlob.v | f2547db2ff96, b0196c8706f9 |
-| donor files | cgif_file_fuzzer lib at c8557374ad2e: lib/A/AF0m.v, lib/A/AE3i.v, lib/A/AD2j.v, lib/YF0m.v, lib/YE3i.v, lib/YD2j.v |
+| donor files | cgif_file_fuzzer lib: lib/A/AF0m.v, lib/A/AE3i.v, lib/A/AD2j.v, lib/YF0m.v, lib/YE3i.v, lib/YD2j.v |
 | image A | fuzz_command.asan pin c0661b96b5bd, twin 68db792d5fa7 |
 | image B | fuzz_command.asan-ubsan pin bbe55d24d096, twin 658cefbe806b |
 | donor image A | cgif_file_fuzzer.asan pin 7093581aab04, twin 488e39500746 |
@@ -42,6 +42,50 @@ cmd.B.pin, cmd.B.twin, cgif.A.pin, cgif.A.twin, cgif.B.pin, cgif.B.twin, `<gate>
     python3 premises.py <img> > premises.out
 
 Run time: about 15 s for triage.py, under 10 s for each of the others.
+
+## What a run of this checker changes in the four recorded tables
+
+`numerals-AF0m.tsv`, `numerals-YF0m.tsv`, `triage-rows.A.tsv` and `triage-rows.B.tsv` were written before
+f0m_rules.py bound each TFIB_PROG_STATIC row's address at that row's own judge, so in a PROG-STATIC row of a
+`prog-lo` place the `expected` value and the `measurement` text name the last static of the table (g_quitting) and
+not the row's own static. The verdict is the symbol test, which reads the row's own symbol: every such row is OK as
+it stands and stays OK. A run of triage.py as the scripts stand now, over the same inputs, changes these 12 cells
+and no verdict; `controls.tsv`, `numerals-AD2j.tsv`, `numerals-AE3i.tsv`, `numerals-YD2j.tsv`,
+`numerals-YE3i.tsv` and `run.out`, whose lines are counts and verdicts alone, come out as they stand, and so does
+every other cell of the four tables.
+
+| table | line | column | as recorded | a run writes |
+|---|---|---|---|---|
+| numerals-AF0m.tsv | 10829 | 9 (measurement) | twin symbol g_rec starts at 0x5e3c60 | twin symbol g_rec starts at 0x5e3740 |
+| numerals-AF0m.tsv | 10829 | 11 (expected) | 0x5e3c60 | 0x5e3740 |
+| numerals-AF0m.tsv | 10831 | 9 (measurement) | twin symbol record.spill starts at 0x5e3c60 | twin symbol record.spill starts at 0x5e3be0 |
+| numerals-AF0m.tsv | 10831 | 11 (expected) | 0x5e3c60 | 0x5e3be0 |
+| triage-rows.A.tsv | 11188 | 18 (measurement) | twin symbol g_rec starts at 0x5e3c60 | twin symbol g_rec starts at 0x5e3740 |
+| triage-rows.A.tsv | 11190 | 18 (measurement) | twin symbol record.spill starts at 0x5e3c60 | twin symbol record.spill starts at 0x5e3be0 |
+| numerals-YF0m.tsv | 10829 | 9 (measurement) | twin symbol g_rec starts at 0x5e37e0 | twin symbol g_rec starts at 0x5e32c0 |
+| numerals-YF0m.tsv | 10829 | 11 (expected) | 0x5e37e0 | 0x5e32c0 |
+| numerals-YF0m.tsv | 10831 | 9 (measurement) | twin symbol record.spill starts at 0x5e37e0 | twin symbol record.spill starts at 0x5e3760 |
+| numerals-YF0m.tsv | 10831 | 11 (expected) | 0x5e37e0 | 0x5e3760 |
+| triage-rows.B.tsv | 11188 | 18 (measurement) | twin symbol g_rec starts at 0x5e37e0 | twin symbol g_rec starts at 0x5e32c0 |
+| triage-rows.B.tsv | 11190 | 18 (measurement) | twin symbol record.spill starts at 0x5e37e0 | twin symbol record.spill starts at 0x5e3760 |
+
+The first six rows are image A, whose table (lib/A/AF0m.v:5393) lists g_rec at 0x5e3740, record.spill at 0x5e3be0
+and g_quitting at 0x5e3c60; the last six are image B, whose table (lib/B/YF0m.v:5394) lists 0x5e32c0, 0x5e3760 and
+0x5e37e0. g_quitting is the last static of each table, so its own two rows already name its own address and do not
+change, and no `prog-sz` row changes.
+
+The tables are not written again here, because two of the five inputs of the command above are not to be had:
+
+- the eight images `cmd.A.pin` c0661b96b5bd, `cmd.A.twin` 68db792d5fa7, `cmd.B.pin` bbe55d24d096, `cmd.B.twin`
+  658cefbe806b, `cgif.A.pin` 7093581aab04, `cgif.A.twin` 488e39500746, `cgif.B.pin` 1c29845fe605 and `cgif.B.twin`
+  ce511d541cda: this repository commits no built binary, and the search of the run buckets and of the CI runs of
+  that head found none of them;
+- the first triage's `RA.gen.tsv` and `RB.gen.tsv`: no tracked path of either name, and the same search found
+  neither.
+
+The gate folder port_addr_check 3d2eee813cce is on a working branch, read-only, and the unit's lib/ and
+the donor's lib/ are in this tree. The one `triage-rows.tsv` the command writes is split by image for the file cap
+(core-recheck/MANIFEST.md:94-95), by no recorded command. No cell of a table is written by hand.
 
 ## Scripts
 

@@ -31,14 +31,14 @@ usage: copycheck.py REPO [--scanner PATH] [--write-diff] [--write-table]   (--wr
 --write-table writes COPY.md's file table, instead of comparing them)"""
 import argparse, collections, csv, hashlib, os, re, subprocess, sys, tempfile
 
-CHAIN = ['d0b5ec3b38ca202ebd76c624bca307a2c514481c', 'e88411a3576009538f387d6bea45d5f5ba19cd8d',
-         'f39105e6ace872928bb0cb44707c40b71822f31c', '4870be5440a6470d8c338db4552e7ccfa7104cb5',
-         '8d5e07101db592c6f20d8d8452606176fe31ad9a', '944f3f95abda831bdc057fa548fcadb2ad261f28',
-         '032f7ba55aca1c578c2075cd175367f42a79a38d', '295eb9e170dfa52f16e5fed35383cec7cebb25dd',
-         'f3ebf71c45fb01af7ea3e3a891faa6c6f649177b', '23ce03c3683cbf5d61abee50ff5c8d81674a8b24',
-         'ed324b3a30a3f60c7b5b86df6e485ac8714979d9', 'ec63ec6c4edeb4e7ee2360980dbd3f1070504c41']
+CHAIN = ['internal', 'internal',
+         'internal', 'internal',
+         'internal', 'internal',
+         'internal', 'internal',
+         'internal', 'internal',
+         'internal', 'internal']
 ORIG = CHAIN[-1]
-STABLE = CHAIN[1]   # the re-run (d0b5ec3b38ca) and its cmpkit 86da41d3ef68 scans (e88411a35760)
+STABLE = CHAIN[1]   # the re-run and its cmpkit 86da41d3ef68 scans
 DIR = 'proofs/libreac/fuzz_decode/provenance/alloc-reloc/A/kit-rerun-4bbd3a74be89'
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEW = ('COPY.md', 'COPY.diff', 'copycheck.py', 'copy-edits.tsv')
@@ -144,7 +144,7 @@ def apply(data, spans):
 
 
 def redacted_diff(files):
-    rows = ['# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs']
+    rows = ['# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs (later, the private commit ids were taken out or replaced by the word internal, on both sides of these hunks and in four copy lines that no hunk here shows: resolve.py:52, run.sh:50, run.sh:53 and out/resolve-kit.out:4)']
     for rel, data, new, spans in files:
         rows += ['--- original/%s (sha256 %s)' % (rel, hashlib.sha256(data).hexdigest()),
                  '+++ copy/%s (sha256 %s)' % (rel, hashlib.sha256(new).hexdigest())]

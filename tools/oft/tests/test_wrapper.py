@@ -14,6 +14,14 @@ from unittest import mock
 from oft import __main__ as cli
 from oft import lint
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/oft",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/requirements.txt",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(cli.__file__)))
 ROOT = os.path.dirname(TOOLS)
 WRAPPER = os.path.join(ROOT, "oft")

@@ -1,6 +1,6 @@
 (* the premises slot_sr_all and slot_sr_cf_all of fuzz_frame's UBSan top, and ubsan_halts, from the contracts of the callees of LLVMFuzzerTestOneInput. *)
 (* In the form of libreac/fuzz_decode's lib/U/Prog/LLVMFuzzerTestOneInput_link.v and the link of its
-   LLVMFuzzerTestOneInput_cgt.v (bf7779f81ed7). The walks LLVMFuzzerTestOneInput.v and
+   LLVMFuzzerTestOneInput_cgt.v. The walks LLVMFuzzerTestOneInput.v and
    LLVMFuzzerTestOneInput_cg.v take the callee contracts as Section hypotheses; here they are put in:
    - malloc and free: the allocator contracts of llvm_frame (frame_allocator), and for the crash-free walk the
      crash-free contracts of slot_sr_cf_all (malloc through malloc_ag_of_cf with llvm_limlaw);
@@ -16,12 +16,11 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract Img0 FrameAPI SlotAgree AgreeLift.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Img0 FrameAPI. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree AgreeLift.
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Prog Require Import memcpy memset memcpy_c memset_c
   diginet_frame_parse_c check_parse_refusal_c check_parse_fields_c check_round_trip_c check_round_trip_ccf
   check_announce_c LLVMFuzzerTestOneInput_c LLVMFuzzerTestOneInput_cfb LLVMFuzzerTestOneInput_fr

@@ -1,9 +1,10 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/DecodeARows.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B; lib/Lib/DecodeCallocKit.v to its image-B copy lib/B/DecodeCallocKit.v) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* libreac/fuzz_decode image A (fuzz_decode.asan): proofs of premise rows of the closing composition
    lib/A/DecodeClose.v, the facts about the ASan runtime around calloc.  Each lemma below has the type of the
    DecodeClose.v hypothesis it names, at the composition's free symbol record B; a row that reads the image's
    start-up cells takes [GrantSyms B] (lib/A/AF0m.v) as the one named premise HA_TFIBSYMS.  The image-B twin is
-   lib/B/DecodeBRows.v (dec_b_*, origin/cold/h-decbox-a7-rowsB 0c5218b14d0).
+   lib/B/DecodeBRows.v (the dec_b_ rows).
 
      dec_a_rt_unw    : H_CALLOC_RT_UNW    bridge from lib/A/AFl4.v tfib_unwind_ok
      dec_a_img_cover : H_CALLOC_IMG_COVER acall_pre -> AR -> ALedger -> lib/A/AF0x.v img_cover_of_ledger
@@ -61,7 +62,7 @@ Qed.
 Section rows.
 (* The composition's symbol record (DecodeClose.v:117 Variable B). *)
 Variable B : asyms.
-(* The relocated core's symbol facts for B (lib/A/AF0m.v:399 GrantSyms). *)
+(* The relocated core's symbol facts for B (lib/A/AF0m.v:400 GrantSyms). *)
 Hypothesis HA_TFIBSYMS : SegBSyms B.
 
 (* ===================================================================================================== *)
@@ -82,7 +83,7 @@ Qed.
    - the thread cells are rows of Tfib_const_sym: c8 (ATp (-88)) (ATsd 0), c8 (ATsd 0) (AC 0), c8 (AC 152) (AT 0),
      z1 (AT 40) 0, c8 (AT 8) (ATop 0), c8 (AT 16) (ATop (- kStackSpan)), with as_tp B = TFIB_TP (ts_tp) and
      ly_tsd ly = as_tsd B = TFIB_TSD (am_tsd, ts_tsd);
-   - the unwinding flag is YG0n.v:114 thread_cells, one of acells (am_cells), and the byte is off the image
+   - the unwinding flag is YG0n.v:120 thread_cells, one of acells (am_cells), and the byte is off the image
      (the thread object lies in zone3, AF0x.v:74 zone3_intro), so a present byte. *)
 Lemma dec_a_cells : forall (fx : YK11.FPState) (rc : YM05.RunCeil),
   forall ly S W regs mem md ch, acall_pre segs B ly S W regs mem md ch -> dec_cells_A ly W mem.

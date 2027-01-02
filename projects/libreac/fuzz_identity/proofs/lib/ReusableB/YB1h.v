@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: regenerated for libreac/fuzz_identity image B (fuzz_identity.asan-ubsan baf1a4d065e0) from its program headers: reserved segments (page_down vaddr, page_up(vaddr+memsz)), their sum, the rw window 0x9b000 <= x < IMG_TOP split at 0x9e000, segment 2 bytes 12288; module paths. The env / pn scan words are equal at identity's x_envscan / x_pnscan (image read-back). *)
 (* Modified by Theorem Labs, 2026-10-29: re-emitted at the release's two-image path lib/ReusableB/YB1h.v with the same content as before, only its Require paths mapped to the release layout (lib.B.A* -> lib.ReusableB.Y*, image-specific Reusable modules -> lib.ReusableB). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Read from: fuzz_identity.asan-ubsan (libreac/fuzz_identity asan-ubsan) sha256 baf1a4d065e02f55521d39f05d8c8d9ed763a0ef798c70cc3eabe5816ffb3f66; unstripped twin sha256 43b44d50be8a5e68f626662181c9cc17c0e0fef138e55f3c8bab371987a9c064 *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -12,7 +13,7 @@ From OSSVerify.libreac.fuzz_identity.images Require Import AsanUbsan.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YImgTop.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK11 YK1a YK00 YK04 YK07 YP02.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB1v.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK0c. From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YK09 YA01 YA0c YA0e YA0f YA02.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YK0c. From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import Reusable.YK09 ReusableB.YA01 ReusableB.YA0c ReusableB.YA0e ReusableB.YA0f ReusableB.YA02.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.ReusableB Require Import YB12.
 Unset Lia Cache. Unset Nia Cache.
 Import ListNotations.

@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 (* model_decide (fuzz_link.c:423-431, image A 0x8855c, 152 bytes) and reac_served_decide
    (reac_served_mark.c:26-36, image A 0x89510, 152 bytes) on image A (listings
    link-a/listings/{model_decide,reac_served_decide}.fuzz_link.asan.s (internal records, sha256 026ab41cb78f and
@@ -31,7 +33,7 @@
      +0x58..+0x60  a1 := <vlan>; jal wrapper_strcmp (0x4304c) with a0 = kind
      +0x64  beqz a0 -> +0x78 (a0 := 2 = V_LEAVE_VLAN);  +0x68 a0 := 0 = V_MARK
      +0x7c..+0x84  restore, pop, ret.
-   That is `decide kind alias` of link_spec.v:388-402 (V_MARK 0, V_OURS 1, V_LEAVE_VLAN 2, V_LEAVE_HOST 3), with
+   That is `decide kind alias` of link_spec.v:390-404 (V_MARK 0, V_OURS 1, V_LEAVE_VLAN 2, V_LEAVE_HOST 3), with
    `has_prefix a` answered by strncmp(alias, "reac-pw:", 8) = 0 and `bl_eqb k S_VLAN` by strcmp(kind, "vlan") = 0.
 
    Which instruction needs which premise:
@@ -40,7 +42,7 @@
      strncmp wrappers exists yet: pcap's aj_strcmp_at, A/Prog/PcapFuzzFopen.v:109-125, is the model); +0x84 ret.
    - K = 16 + 2 * ESTACK = 8208: the 16-byte frame (no realignment: there is no `andi sp, sp, -0x20`), then the
      deepest callee window. BOTH wrappers state a 2 * ESTACK window, not ESTACK: the strcmp contract that applies
-     to a run-time string is pcap's Reusable/AStrcmpDef.v `astrcmp_realizes` (origin/ossv/recipes), which takes
+     to a run-time string is pcap's Reusable/AStrcmpDef.v `astrcmp_realizes` (a working branch), which takes
      `ly_stk_lo ly + 2 * ESTACK <= spZ regs`, [sp - 8192, sp) present and both strings outside [sp - 2*ESTACK, sp);
      pcap's A/Rt/StrcmpDef.v (ESTACK) is only the literal instance "<fuzz-input>". The strncmp contract is
      plugin-hostd/fuzz_command's `astrncmp_realizes` (lib/A/Rt/RtString.v:121), window 2 * ESTACK

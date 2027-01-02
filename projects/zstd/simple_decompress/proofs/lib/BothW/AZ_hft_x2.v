@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import FseNCount FseLemmas ZdFrame ZdHufStats ZdHufX1 ZdHufX2.
@@ -11,10 +12,10 @@ From OSSVerify.Proofs.zstd.simple_decompress.lib.Lib Require Import Tac Arr Byte
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import DrvAgree FseWalkKit FseRdKit FseRdKit2 ZdWalkKit ZdCellKit.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Spec Require Import STree AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.LibA Require Import ExecF Shadow.
-From OSSVerify.Proofs.zstd.simple_decompress.lib.BothW Require Import BImg ABase RtCells AProto AMalloc_iface AProg_kit AFake_iface AFakeK_iface
-     AZ_kit AZ_globals AZ_globalsR AZ_fkit AZ_huf_iface AZ_hft_iface AZ_hft_rs_iface AF_fse_rd_base AF_fse_rd_mem AF_fse_rd_seg AF_fse_rd_asm
-     AZ_libc_iface AZ_libc AZ_hft_x1_seg AZ_hft_x1_env AZ_hft_x1_call AZ_hft_x1_defs AZ_hft_x2_geo AZ_hft_x2_seg AZ_hft_x2_env AZ_hft_x2_call
-     AZ_hft_x2_kit AZ_hft_x2h_defs AZ_hft_x2_defs AZ_hft_x2_facts AZ_hft_x2_l2i AZ_hft_x2_body AZ_hft_x2_k4 AZ_hft_x2_w2.
+From OSSVerify.Proofs.zstd.simple_decompress.lib Require Import BothW.BImg BothW.ABase BothW.RtCells BothW.AProto BothW.AMalloc_iface BothW.AProg_kit BothW.AFake_iface BothW.AFakeK_iface
+     BothW.AZ_kit BothW.AZ_globals BothW.AZ_globalsR BothW.AZ_fkit BothW.AZ_huf_iface BothW.AZ_hft_iface BothW.AZ_hft_rs_iface BothW.AF_fse_rd_base BothW.AF_fse_rd_mem BothW.AF_fse_rd_seg BothW.AF_fse_rd_asm
+     BothW.AZ_libc_iface BothW.AZ_libc BothW.AZ_hft_x1_seg BothW.AZ_hft_x1_env BothW.AZ_hft_x1_call BothW.AZ_hft_x1_defs BothW.AZ_hft_x2_geo BothW.AZ_hft_x2_seg BothW.AZ_hft_x2_env BothW.AZ_hft_x2_call
+     AsanT.AZ_hft_x2_kit BothW.AZ_hft_x2h_defs BothW.AZ_hft_x2_defs BothW.AZ_hft_x2_facts BothW.AZ_hft_x2_l2i BothW.AZ_hft_x2_body BothW.AZ_hft_x2_k4 BothW.AZ_hft_x2_w2.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Ubsan Require Import RZ_hft_x1_kit.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import RunDraw.
 From OSSVerify.Proofs.zstd.simple_decompress.lib.Common Require Import FseWalkKitF.

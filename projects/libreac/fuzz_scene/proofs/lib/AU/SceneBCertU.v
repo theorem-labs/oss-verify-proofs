@@ -5,9 +5,11 @@
    scene's B: the cells, zero ranges and owned ranges that the memory-checking runtime leaves behind at start-up,
    and the two facts the check_step and reac_ctrl_parse walks take as blanket hypotheses over every AR state,
    `img_shadow_vis` and `globs_marked`, proved here as lemmas of B. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
-(*   Copied by method from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v (a working branch at
-   ac3f475adac), sections "computable checks over the image" (:46-92), "generic lemmas over the checks" (:112-170),
+(*   Copied by method from a Theorem Labs lane's proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v (a working branch),
+   sections "computable checks over the image" (:46-92), "generic lemmas over the checks" (:112-170),
    "the checks, by computation" (:172-187) and "6. the shadow of the image and of its registered globals"
    (:378-443, `grant_shadow_cell`, `grant_zs_rd`, `grant_img_shadow_vis`, `grant_globs_marked`, all Qed).
    Every address, range and cell below is scene's, read off the start-up tables of lib/A/AF0m.v; this file copies
@@ -20,7 +22,7 @@
 
    No Axiom, no admit, no Admitted.
 
-   What this file assumes about B: one Section hypothesis, `HB : TfibSyms B` (lib/AU/YF0m.v:606-630), the
+   What this file assumes about B: one Section hypothesis, `HB : TfibSyms B` (lib/AU/YF0m.v:607-631), the
    start-up record of scene's asan-ubsan image. No `asyms` instance of it exists in the tree yet, so it stays a
    hypothesis here; see the note at the end of the file. *)
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require YZ00.
@@ -34,7 +36,7 @@ From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YK04 YG00 YG0a YG01 YG0f YG0n YG0d YG0q.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU Require Import YF0l YF0m.
-From OSSVerify.Proofs.libreac.fuzz_scene.lib.AU.Prog Require Import SceneRo.
+From OSSVerify.Proofs.libreac.fuzz_scene.lib Require Import A.Prog.SceneRo.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
@@ -42,7 +44,7 @@ Open Scope Z_scope.
 
 (* ---- 1. the registered globals of fuzz_scene.asan-ubsan --------------------------------------
    The five entries of the `asan_globals` descriptor array (asan-ubsan 0xa0300..0xa0440), as
-   CHECKSTEP-REVIEW.md:92 reads them off the image: beg and size of each registered global.
+   a working note, not in this delivery reads them off the image: beg and size of each registered global.
    `__asan_register_globals` leaves each one's bytes marked usable and its redzone 0xf9. *)
 Definition SCENE_GLOBS : list (Z * Z) :=
   [(0x20d80, 12); (0x20da0, 50); (0x20e20, 12); (0x20e40, 7); (0x20e80, 8904)].
@@ -198,7 +200,7 @@ Proof. vm_compute. reflexivity. Qed.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Section c.
 Variable B : asyms.
-(* The only thing this file assumes: B is scene's start-up record (YF0m.v:606-630). *)
+(* The only thing this file assumes: B is scene's start-up record (YF0m.v:607-631). *)
 Hypothesis HB : TfibSyms B.
 
 (* ---- 5. B's three start-up tables ------------------------------------------------------ *)
@@ -232,9 +234,9 @@ Proof. exact (ts_tsd _ HB). Qed.
 (* ---- 7. B's four runtime cell addresses --------------------------------------------------
    `asyms_ok`'s const law (YG0f.v:188-190) puts four cells of B's own addresses in `as_const`;
    each is the only cell of its width and value in the whole table (section 4), so the four
-   addresses are determined. They are the values CHECKSTEP-REVIEW.md:66 reads off scene's
+   addresses are determined. They are the values a working note, not in this delivery reads off scene's
    image, and they are NOT cgif's (0xa5ff8 / 0xa6000 / 0x9df98), which a Theorem Labs lane's dry run of
-   lib/A/AD2l.v carried; this tree's AU/YD2l.v:49-51 holds scene's. *)
+   lib/A/AD2l.v carried; this tree's AU/YD2l.v:50-52 holds scene's. *)
 Lemma scene_shadow_cell_addr : forall ly : alayout, as_shadow_cell B = 0xa3af8.
 Proof.
 intro ly. destruct (aso_const_law _ (ts_ok _ HB) ly) as (I1 & _ & _ & _).
@@ -267,7 +269,7 @@ Qed.
    (lib/A/Rt/StackMalloc8SegA.v:310-349, its hypotheses named HC_ ). AR's `am_const`
    (YG0n.v:211) turns one into the byte fact a walk reads. Sources:
    cited-12.md (sha256 6071c8150ae9; internal record) and
-   B-CERT-CELLS.md (sha256 d459f8bdaebe; internal record). *)
+   a working note, not in this delivery (sha256 d459f8bdaebe; internal record). *)
 (* [TP] = F, the thread's fake stack (Seg A's HC_fake_stack; read at malloc_8 entry +0x2c) *)
 Lemma scene_c_fake_stack : forall ly, In (c8 (ATp 0) (AF 0)) (as_const B ly).
 Proof. in_sym 13%nat. Qed.
@@ -307,7 +309,7 @@ Proof. in_abs 80%nat. Qed.
 (* dtv[1] = TP + 0x800 (Seg A's HC_dtv1) *)
 Lemma scene_c_dtv1 : forall ly, In (z8 (ANum 0x5d6ac0) 0x5d7298) (as_const B ly).
 Proof. in_abs 105%nat. Qed.
-(* asan_inited = 1 (Seg A's HC_asan_inited; B-CERT-CELLS.md:5) *)
+(* asan_inited = 1 (Seg A's HC_asan_inited; a working note, not in this delivery) *)
 Lemma scene_asan_inited_cell : forall ly, In (z1 (ANum 0xa47d8) 0x1) (as_const B ly).
 Proof. in_abs 51%nat. Qed.
 (* tsd_key_inited = 1 (Seg A's HC_tsd_key_inited) *)
@@ -331,58 +333,58 @@ Proof. in_abs 70%nat. Qed.
 (* .got slot of DTLS's tp offset (Seg A's HC_got_dtls) *)
 Lemma scene_c_got_dtls : forall ly, In (z8 (ANum 0x9c738) 0x8) (as_const B ly).
 Proof. in_abs 71%nat. Qed.
-(* __asan_option_detect_stack_use_after_return = 1 (B-CERT-CELLS.md:4) *)
+(* __asan_option_detect_stack_use_after_return = 1 (a working note, not in this delivery) *)
 Lemma scene_c_uar_flag : forall ly, In (z4 (ANum 0xa3b00) 0x1) (as_const B ly).
 Proof. in_abs 50%nat. Qed.
-(* can_poison_memory = 1 (B-CERT-CELLS.md:6) *)
+(* can_poison_memory = 1 (a working note, not in this delivery) *)
 Lemma scene_c_can_poison : forall ly, In (z1 (ANum 0xa335c) 0x1) (as_const B ly).
 Proof. in_abs 57%nat. Qed.
-(* kHighMemEnd (B-CERT-CELLS.md:7) *)
+(* kHighMemEnd (a working note, not in this delivery) *)
 Lemma scene_c_khighmemend : forall ly, In (z8 (ANum 0xa47e0) 0x7fffffffffff) (as_const B ly).
 Proof. in_abs 53%nat. Qed.
-(* kMidMemBeg = 0 (B-CERT-CELLS.md:8) *)
+(* kMidMemBeg = 0 (a working note, not in this delivery) *)
 Lemma scene_c_kmidmembeg : forall ly, In (z8 (ANum 0xa47e8) 0x0) (as_const B ly).
 Proof. in_abs 54%nat. Qed.
-(* kMidMemEnd = 0 (B-CERT-CELLS.md:9) *)
+(* kMidMemEnd = 0 (a working note, not in this delivery) *)
 Lemma scene_c_kmidmemend : forall ly, In (z8 (ANum 0xa47f0) 0x0) (as_const B ly).
 Proof. in_abs 55%nat. Qed.
-(* __asan_shadow_memory_dynamic_address = SHADOW_OFF (B-CERT-CELLS.md:10) *)
+(* __asan_shadow_memory_dynamic_address = SHADOW_OFF (a working note, not in this delivery) *)
 Lemma scene_c_shadow_dyn : forall ly, In (z8 (ANum 0xa3af8) 0x7fff8000) (as_const B ly).
 Proof. in_abs 49%nat. Qed.
-(* common_flags + 0x20: fast_unwind_on_check 0, _fatal 0, _malloc 1, malloc_context_size 30 (B-CERT-CELLS.md:12-13) *)
+(* common_flags + 0x20: fast_unwind_on_check 0, _fatal 0, _malloc 1, malloc_context_size 30 (a working note, not in this delivery) *)
 Lemma scene_c_cf_unwind : forall ly, In (z8 (ANum 0x135648) 0x1e00010000) (as_const B ly).
 Proof. in_abs 4%nat. Qed.
-(* common_flags + 0x48: detect_leaks 0 (+0x4a), leak_check_at_exit 1 (+0x4b) (B-CERT-CELLS.md:14) *)
+(* common_flags + 0x48: detect_leaks 0 (+0x4a), leak_check_at_exit 1 (+0x4b) (a working note, not in this delivery) *)
 Lemma scene_c_cf_leaks : forall ly, In (z8 (ANum 0x135670) 0x10101000101) (as_const B ly).
 Proof. in_abs 9%nat. Qed.
-(* common_flags + 0x78 clear_shadow_mmap_threshold = 2^64-1 (B-CERT-CELLS.md:15) *)
+(* common_flags + 0x78 clear_shadow_mmap_threshold = 2^64-1 (a working note, not in this delivery) *)
 Lemma scene_c_cf_clear_thresh : forall ly, In (z8 (ANum 0x1356a0) 18446744073709551615) (as_const B ly).
 Proof. in_abs 15%nat. Qed.
-(* common_flags + 0x98 hard_rss_limit_mb = 0 (B-CERT-CELLS.md:16) *)
+(* common_flags + 0x98 hard_rss_limit_mb = 0 (a working note, not in this delivery) *)
 Lemma scene_c_cf_hard_rss : forall ly, In (z8 (ANum 0x1356c0) 0x0) (as_const B ly).
 Proof. in_abs 19%nat. Qed.
-(* common_flags + 0xa0 soft_rss_limit_mb = 0 (B-CERT-CELLS.md:16) *)
+(* common_flags + 0xa0 soft_rss_limit_mb = 0 (a working note, not in this delivery) *)
 Lemma scene_c_cf_soft_rss : forall ly, In (z8 (ANum 0x1356c8) 0x0) (as_const B ly).
 Proof. in_abs 20%nat. Qed.
-(* common_flags + 0xb0 heap_profile = 0 (B-CERT-CELLS.md:17) *)
+(* common_flags + 0xb0 heap_profile = 0 (a working note, not in this delivery) *)
 Lemma scene_c_cf_heap_profile : forall ly, In (z8 (ANum 0x1356d8) 0xffffffff00000000) (as_const B ly).
 Proof. in_abs 22%nat. Qed.
-(* common_flags + 0xf0 compress_stack_depot = 0 (B-CERT-CELLS.md:17) *)
+(* common_flags + 0xf0 compress_stack_depot = 0 (a working note, not in this delivery) *)
 Lemma scene_c_cf_compress_depot : forall ly, In (z8 (ANum 0x135718) 0x101000100000000) (as_const B ly).
 Proof. in_abs 30%nat. Qed.
-(* asan_flags_dont_use_directly + 24 report_globals = 1 (B-CERT-CELLS.md:20) *)
+(* asan_flags_dont_use_directly + 24 report_globals = 1 (a working note, not in this delivery) *)
 Lemma scene_c_report_globals : forall ly, In (z8 (ANum 0xa1310) 0x101010000000001) (as_const B ly).
 Proof. in_abs 37%nat. Qed.
-(* .got GetEnv seal word = 1 (B-CERT-CELLS.md:21) *)
+(* .got GetEnv seal word = 1 (a working note, not in this delivery) *)
 Lemma scene_c_got_getenv_seal : forall ly, In (z8 (ANum 0x9ba80) 0x1) (as_const B ly).
 Proof. in_abs 152%nat. Qed.
-(* REAL(memset) = musl memset (B-CERT-CELLS.md:22) *)
+(* REAL(memset) = musl memset (a working note, not in this delivery) *)
 Lemma scene_c_real_memset : forall ly, In (z8 (ANum 0x9d8b0) 0x95174) (as_const B ly).
 Proof. in_abs 66%nat. Qed.
-(* .got slot of the shadow-base cell (B-CERT-CELLS.md:10 GOT, item 7 SceneAddr A_OBJ 1) *)
+(* .got slot of the shadow-base cell (a working note, not in this delivery GOT, item 7 SceneAddr A_OBJ 1) *)
 Lemma scene_c_got_shadow : forall ly, In (z8 (ANum 0x9ba40) 0xa3af8) (as_const B ly).
 Proof. in_abs 144%nat. Qed.
-(* .got slot of the UAR flag (CHECKSTEP-REVIEW.md:66, SceneAddr A_OBJ 0) *)
+(* .got slot of the UAR flag (a working note, not in this delivery, SceneAddr A_OBJ 0) *)
 Lemma scene_c_got_uar : forall ly, In (z8 (ANum 0x9ba98) 0xa3b00) (as_const B ly).
 Proof. in_abs 155%nat. Qed.
 (* shadow 0x7fffc1b1 = 4: check_step.trailer (0x20d80, 12)'s partial granule *)
@@ -434,7 +436,7 @@ Proof. in_sh 14%nat. Qed.
 Lemma scene_sh_str4_rz2 : forall ly, In (z1 (ANum 0x7fffc1cb) 0xf9) (as_const B ly).
 Proof. in_sh 15%nat. Qed.
 (* ---- 9. the zero ranges and the owned redzones ---------------------------------------- *)
-(* CHECKSTEP-REVIEW.md R2's HB_Z_TR and HB_Z_CF: check_step.trailer's one full granule and
+(* A working note, not in this delivery, R2's HB_Z_TR and HB_Z_CF: check_step.trailer's one full granule and
    __const.check_step.frame's six lie in a zero-shadow range of the certificate. *)
 Lemma scene_z_trailer : Exists (zr_sub (0x20d80, 8)) (as_zero_shadow B).
 Proof.
@@ -454,12 +456,12 @@ Lemma scene_zs_cframe : in_zs B 0x20da0 48.
 Proof. exists 0x20da0, (0x20dd0 - 0x20da0). split; [in_zr 1%nat | lia]. Qed.
 Lemma scene_zs_kl1 : in_zs B 0x20e20 8.
 Proof. exists 0x20e00, (0x20e28 - 0x20e00). split; [in_zr 2%nat | lia]. Qed.
-(* HB_Z_TT in a Theorem Labs lane's frozen entry form (18ba727d44b P_LLVMFuzzerTestOneInput.v:237, AU :245):
+(* HB_Z_TT in a Theorem Labs lane's frozen entry form (P_LLVMFuzzerTestOneInput.v:238, AU :245):
    in_zs B (A_TAIL_TRAILER - 0x20) (0x20 + (TAIL_TRAILER_N - TAIL_TRAILER_N mod 8)), with A_TAIL_TRAILER = 0x20e20
    and TAIL_TRAILER_N = 12, i.e. the zero range (0x20e00, 0x28) that also covers the 0x20 bytes below the trailer. *)
 Lemma scene_z_tt : in_zs B (0x20e20 - 0x20) (0x20 + (12 - 12 mod 8)).
 Proof. exists 0x20e00, (0x20e28 - 0x20e00). split; [in_zr 2%nat | lia]. Qed.
-(* HB_C_PL (a Theorem Labs lane 327f73c7513 A/P_LLVMFuzzerTestOneInput.v:247-249, AU :250-253): the eight 0xf9 shadow cells
+(* HB_C_PL (a Theorem Labs lane A/P_LLVMFuzzerTestOneInput.v:248-250, AU :250-253): the eight 0xf9 shadow cells
    starting at shadow_addr (A_reac_scene_placeholder + LLVMF_SCENE_BYTES) = shadow_addr (0x20e80 + 8904) = 0x7fffc629,
    the head of the placeholder's redzone shadow; Tfib_const_shadow entries 16..23. *)
 Lemma scene_sh_pl0 : forall ly, In (z1 (ANum 0x7fffc629) 0xf9) (as_const B ly).
@@ -495,8 +497,8 @@ Qed.
 Lemma scene_zs_placeholder : in_zs B 0x20e80 8904.
 Proof. exists 0x20e60, (0x23148 - 0x20e60). split; [in_zr 3%nat | lia]. Qed.
 
-(* CHECKSTEP-REVIEW.md R2's HB_C_CS, in the exact shape of a Theorem Labs lane's P_check_step.v:136-141
-   (at f6b5a0ae3036), with A_CS_TRAILER / A_CS_CFRAME at the values its HB_ADDR fixes. *)
+(* A working note, not in this delivery, R2's HB_C_CS, in the exact shape of a Theorem Labs lane's P_check_step.v:136-141,
+   with A_CS_TRAILER / A_CS_CFRAME at the values its HB_ADDR fixes. *)
 Lemma scene_cs_shadow : forall ly,
   In (z1 (ANum (shadow_addr 0x20d80 + 1)) 4) (as_const B ly) /\
   In (z1 (ANum (shadow_addr 0x20d80 + 2)) 0xf9) (as_const B ly) /\
@@ -511,7 +513,7 @@ apply Forall_cons; [exact (scene_sh_cframe_rz2 ly)|]. apply Forall_cons; [exact 
 apply Forall_cons; [exact (scene_sh_cframe_rz4 ly)|]. apply Forall_nil.
 Qed.
 
-(* CHECKSTEP-REVIEW.md R2's SCENE_RZ_OWNED: every redzone tail, and the descriptor array. *)
+(* A working note, not in this delivery, R2's SCENE_RZ_OWNED: every redzone tail, and the descriptor array. *)
 Lemma scene_rz_trailer : In (0x20d8c, 0x14) (as_owned_static B).
 Proof. in_own 24%nat. Qed.
 Lemma scene_rz_cframe : In (0x20dd2, 0x2e) (as_owned_static B).
@@ -633,25 +635,25 @@ End b.
    One Section hypothesis is left, `HB : TfibSyms B` (section 4 above). It is not discharged
    here: this file is generic in B. The concrete instance is lib/AU/YD2l.v: its TfibB carries
    scene's runtime addresses (as_shadow_cell 0xa3af8, as_uar_cell 0xa3b00, as_got_shadow
-   0x9ba40, YD2l.v:49-51; section 7 above), and its `as_universe` field reads `Tfib_universe`
+   0x9ba40, YD2l.v:50-52; section 7 above), and its `as_universe` field reads `Tfib_universe`
    from lib/AU/YCej.v, fuzz_scene's measured trace universe. TfibB_syms : TfibSyms TfibB is
-   proved at YD2l.v:101-113 (Qed), and G_Close.v applies this file's lemmas at B := TfibB,
+   proved at YD2l.v:102-114 (Qed), and G_Close.v applies this file's lemmas at B := TfibB,
    HB := TfibB_syms, so every fact above holds of scene's concrete B. The five rows below are
    a separate matter: they have no cell in the start-up tables.
 
-   Five rows of B-CERT-CELLS.md (sha256 d459f8bdaebe; internal record) have no cell in
+   Five rows of a working note, not in this delivery (sha256 d459f8bdaebe; internal record) have no cell in
    YF0m.v's start-up tables, so they are stated nowhere above. Each is listed here with the
-   address B-CERT-CELLS.md measures, for the pending YF0m generator fix:
-     - __libc.threaded (0x5f6d29, 1 byte, 0), B-CERT-CELLS.md:23;
-     - __odr_asan_gen_reac_scene_placeholder (0x5d6180, 1 byte, 1), B-CERT-CELLS.md:25;
+   address a working note, not in this delivery measures, for the pending YF0m generator fix:
+     - __libc.threaded (0x5f6d29, 1 byte, 0), a working note, not in this delivery;
+     - __odr_asan_gen_reac_scene_placeholder (0x5d6180, 1 byte, 1), a working note, not in this delivery;
      - atexit slot (0x5f6af0, 4 bytes, 1), head (0x5f6af8, 8 bytes), builtin.f[0]
-       (0x5f6b08, 8 bytes) and a[0] (0x5f6c08, 8 bytes, __sanitizer_cov_dump 0x71e64), B-CERT-CELLS.md:26. The
+       (0x5f6b08, 8 bytes) and a[0] (0x5f6c08, 8 bytes, __sanitizer_cov_dump 0x71e64), a working note, not in this delivery. The
        values of head and of builtin.f[0] are not given numerically in any source this lane
        cites, so no cell for them could be stated without inventing a number.
      - the ak_owned sink addresses ofl_head (0x5f7190), ofl_lock (0x5f7188) and __libc + 1
-       (0x5f6d29), B-CERT-CELLS.md:27: these are addresses of the sink record, not cells
+       (0x5f6d29), a working note, not in this delivery: these are addresses of the sink record, not cells
        of `as_const`.
    One further row is deliberately not stated: oft_in_callback (0x5d6154) is 0 at main but 1
-   inside target_run's call window (B-CERT-CELLS.md:24), so it is not constant over every AR
+   inside target_run's call window (a working note, not in this delivery), so it is not constant over every AR
    state and cannot be a cell of `as_const B`. It belongs to the entry/exit composition
-   (a Theorem Labs lane's ENTRY-REVIEW.md), not to this certificate. *)
+   (a Theorem Labs lane's working note, not in this delivery), not to this certificate. *)

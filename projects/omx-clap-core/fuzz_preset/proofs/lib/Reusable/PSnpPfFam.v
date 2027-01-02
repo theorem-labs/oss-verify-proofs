@@ -1,14 +1,14 @@
-(* The format-family constructors of port-fm's FMsnprintfShared.v (origin/cold/port-fm-rtprintf-param 7e395de08f5,
-   :42-69 str_end / pf_arg_asan / pf_args_asan / fmt_at and :83-97 pf_prec_pos / pf_family), which PSnpShared.v leaves
-   out because the chain is generic in FF, and the families printf_common's contract is stated for: port-fm's FF_pcom
+(* The format-family constructors of a Theorem Labs lane's FMsnprintfShared.v (:
+   42-69 str_end / pf_arg_asan / pf_args_asan / fmt_at and :83-97 pf_prec_pos / pf_family), which PSnpShared.v leaves
+   out because the chain is generic in FF, and the families printf_common's contract is stated for: a Theorem Labs lane's FF_pcom
    (lib/A/RT_pf_sh.v:157-171) with its pieces widened to literals, %c, %04x, %s and %.*s and the image top a parameter
-   (FF_pcom_x), and h-mani-a8's FF_preset (origin/cold/h-mani-a8-preset-alloc a8439a761af0 lib/A/CfSnprintfPreset.v:
+   (FF_pcom_x), and a Theorem Labs lane's FF_preset (lib/A/CfSnprintfPreset.v:
    pieces literal, %c, %04x; the format between the image's low end and the stack-protector GOT cell; nonempty) with
    those two bounds parameters instead of CfImg_A fields (FF_preset_x), and the inclusion FF_preset_x -> FF_pcom_x.
-   Pieces, parser and renderer: lib/Reusable/FMsnprintfPf.v, h-mani-a8's copy taken by path from a8439a761af0
+   Pieces, parser and renderer: lib/Reusable/FMsnprintfPf.v, a Theorem Labs lane's copy taken by path
    (blob 9f89f54c01c4). No image numeral. *)
-(* Modified by Theorem Labs, 2026-10: c-libc-stdio's file for fuzz_preset (route (a) P2, ASan's printf_common over ARx;
-   parent c-libc-stdio 13:0xZ). New file; the definitions above are copied unchanged from the sources named. *)
+(* Modified by Theorem Labs, 2026-10: a Theorem Labs lane's file for fuzz_preset (route (a) P2, ASan's printf_common over ARx;
+   parent a Theorem Labs lane 13:0xZ). New file; the definitions above are copied unchanged from the sources named. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -61,7 +61,7 @@ match ps, args with
 | _ :: ps', _ :: a' => pf_prec_pos ps' a'
 | _ :: _, [] => True
 end.
-(* h-rw-dis-5's family for the conversions PK covers (FMsnprintfShared.v:93-97) *)
+(* A Theorem Labs lane's family for the conversions PK covers (FMsnprintfShared.v:93-97) *)
 Definition pf_family (PK : pf_piece -> Prop) : fmt_fam := fun rd rs f ws T =>
 exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
 fmt_at rd rs f fmt /\ pf_parse fmt = Some ps /\ Forall PK ps /\ pf_args_asan rd rs ws args /\
@@ -71,7 +71,7 @@ pf_text ps args = Some T /\ pf_prec_pos ps args.
 (* the conversions ASan's printf_common grammar (Bz I_pcxgram.v) is shown to accept here: literals, %c, %04x, %s, %.*s *)
 Definition pf_pcom_piece (p : pf_piece) : Prop :=
   match p with PLit _ | Pc | Px04 | Ps | Pps => True | _ => False end.
-(* put_string's conversions (h-mani-a8's pf_preset_piece, CfSnprintfPreset.v) *)
+(* put_string's conversions (a Theorem Labs lane's pf_preset_piece, CfSnprintfPreset.v) *)
 Definition pf_preset_piece (p : pf_piece) : Prop :=
   match p with PLit _ | Pc | Px04 => True | _ => False end.
 
@@ -90,7 +90,7 @@ Definition FF_pcom_x (ie : Z) : fmt_fam := fun rd rs f ws T =>
   pf_parse fmt = Some ps /\ Forall pf_pcom_piece ps /\ pf_args_asan rd rs ws args /\ pf_args_amem ws args /\
   pf_text ps args = Some T /\ pf_prec_pos ps args.
 
-(* h-mani-a8's FF_preset (CfSnprintfPreset.v) with @cf_img_lo CfImg_A and @cf_got_stack_chk_guard CfImg_A as the
+(* A Theorem Labs lane's FF_preset (CfSnprintfPreset.v) with @cf_img_lo CfImg_A and @cf_got_stack_chk_guard CfImg_A as the
    parameters lo and got *)
 Definition FF_preset_x (lo got : Z) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),

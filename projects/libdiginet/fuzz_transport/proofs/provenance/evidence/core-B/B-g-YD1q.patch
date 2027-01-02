@@ -6,7 +6,7 @@ index 4a7cd89ce86..a257db34ab7 100644
  (* Modified by Theorem Labs, 2026-10: the closed walk is proved with the float-state invariant P of the slot (tfib_srealizesXP); tfib_srealizesXF is it at cgif's exists-fx' slot (lib/A/YCfn.v tfib_lib_contract_xf_all, a zero rounding mode), and tfib_srealizesX, at the slot that keeps the float state (tfib_lib_contract_x_all), is its corollary at P = (fun fx => fx = YK11.fx0). *)
  (* Modified by Theorem Labs, 2026-10: cgif_file's ff_lib_shape is replaced by this unit's decode_shape (patches/B_YD1q.v.patch), so its lemmas ff_unl_has_nil and ff_libk_has_nil are dropped, as pg-core dropped them from grant's A/AD1q.v; nothing else uses them. *)
  (* Modified by Theorem Labs, 2026-10: YC5d and YCbq are Required from lib/Reusable: the lib/B copies were the Reusable files' text under lib.B (so lib/B had a second ameter_ops type beside the statement's), and they are deleted. *)
-+(* Modified by Theorem Labs, 2026-10: LIBX in each section is the slot at the harness's globals G := G_HARNESS_B (lib/B/TransportGB.v; lib/B/YCfn.v takes G, libreac/fuzz_pcap's G form, origin/ossv/recipes 198234fa4d3). *)
++(* Modified by Theorem Labs, 2026-10: LIBX in each section is the slot at the harness's globals G := G_HARNESS_B (lib/B/TransportGB.v; lib/B/YCfn.v takes G, libreac/fuzz_pcap's G form). *)
  From OssFuzzTheorems.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
  From Stdlib Require Import ZArith NArith List Lia Bool String.
  From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.

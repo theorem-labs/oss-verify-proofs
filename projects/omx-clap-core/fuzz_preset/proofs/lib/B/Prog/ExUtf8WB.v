@@ -1,10 +1,10 @@
-(* fuzz_preset image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43, facts 8f3e7e1a07f1): the walk
+(* fuzz_preset image B' (asan-ubsan, #102 pin d663f82d7f48, unstripped twin c90d4fa54d43, facts): the walk
    of put_utf8 (B' 0x88954, slot 7330) and of ex_utf8 (B' 0x84b54, slot 3362), ONE proof run from either entry slot of
    the whole-range listing B_prog_listing (lib/B/Listing_prog.v, PAImg_prog.v B_entry_put_utf8 / B_entry_ex_utf8), and
-   the text tput_utf8_specX (the kit's cut 7cdbb61b5fa0, lib/A/PRH_FnReader.v:290-303) at PA := PI_prog_B:
+   the text tput_utf8_specX (the kit's cut, lib/A/PRH_FnReader.v:290-303) at PA := PI_prog_B:
    pb_put_utf8X_Bp.
    RELOCATED B -> B' (a Theorem Labs lane's row for a Theorem Labs lane's parse_string B'): the old-pin B walk
-   a working branch dafa4151f91 lib/B/Prog/ExUtf8B.v (image B 3b5e1a099b53) moved to B'. bytecmp
+   a working branch lib/B/Prog/ExUtf8B.v (image B 3b5e1a099b53) moved to B'. bytecmp
    1480ca2faea0: put_utf8 old B 0x88464 vs B' 0x88954, 572 bytes each, EQUAL-mod-pcrel (11 pc-relative words, 0 real
    differences); all 14 pc-relative targets name the same place (put_utf8+0x1a8 x3, __asan_report_store1 x10; the
    auipc+ld at +0x8 reads .got +0x60, __asan_shadow_memory_dynamic_address, on both). The only numbers that move are
@@ -124,11 +124,11 @@ Proof.
       split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|];
       split; [rewrite R10; reflexivity|];
       split; [| split; [
-        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by lia;
+        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by (clear - Ha; lia);
         intros (r & Hin & Hr); cbn [ss_mem ss_u8 u8_regions stack_region got_regionP bcell_regionP In] in Hin;
         destruct Hin as [<-|[<-|[<-|[<-|[]]]]]; unfold stack_region, got_regionP, bcell_regionP in Hr;
         cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; lia
+        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; (clear - Hw Hr Ho; lia)
       | exact HPM]]
   end.
   all: lazymatch goal with
@@ -191,24 +191,28 @@ Proof.
       split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|];
       split; [rewrite R10; reflexivity|];
       split; [| split; [
-        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by lia;
+        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by (clear - Ha; lia);
         intros (r & Hin & Hr); cbn [ss_mem ss_u8 u8_regions stack_region got_regionP bcell_regionP In] in Hin;
         destruct Hin as [<-|[<-|[<-|[<-|[]]]]]; unfold stack_region, got_regionP, bcell_regionP in Hr;
         cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; lia
+        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; (clear - Hw Hr Ho; lia)
       | exact HPM]]
   end.
   all: lazymatch goal with
   | HR3 : region_ok SEGS ?Ex _ _ |- garr8 _ _ ?o _ =>
     assert (Eu10x : bv_unsigned (ew Ex 10) = o) by (cbn [ew ewset Nat.eqb]; exact Eu10);
     assert (E11x : ew Ex 11 = Z_to_bv 64 cp) by (cbn [ew ewset Nat.eqb]; exact E11);
-    assert (Hv0 : U Ex (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 6)) (SLit (-64))) mod 256 = 192 + cp / 64) by (apply (u8_bA Ex cp 6 64 6); [exact E11x | lia | lia | lia | reflexivity | apply Z.div_lt_upper_bound; [apply Z.pow_pos_nonneg; lia | change (2 ^ 6 * 2 ^ 6) with 4096; lia] | change (2 ^ 6) with 64; lia]);
+    assert (Hv0 : U Ex (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 6)) (SLit (-64))) mod 256 = 192 + cp / 64) by
+    (apply (u8_bA Ex cp 6 64 6); [exact E11x | (clear - Hcp; lia) | (clear; lia) | (clear; lia) | reflexivity | apply
+    Z.div_lt_upper_bound; [apply Z.pow_pos_nonneg; (clear; lia) | change (2 ^ 6 * 2 ^ 6) with 4096; (clear - Hcp; lia)]
+    | change (2 ^ 6) with 64; (clear; lia)]);
     u8_byte HR3 Ex o 0 (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 6)) (SLit (-64))) (192 + cp / 64) Hv0 V0;
-    assert (Hv1 : U Ex (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) mod 256 = 128 + cp mod 64) by (apply (u8_bB Ex cp); [exact E11x | lia | lia]);
+    assert (Hv1 : U Ex (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) mod 256 = 128 + cp mod 64) by
+    (apply (u8_bB Ex cp); [exact E11x | (clear - Hcp; lia) | (clear; lia)]);
     u8_byte HR3 Ex o 1 (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) (128 + cp mod 64) Hv1 V1;
     rewrite Z.add_0_r in V0;
-    apply u8_garr8_cons; [exact V0 | lia |];
-    apply u8_garr8_cons; [exact V1 | lia |];
+    apply u8_garr8_cons; [exact V0 | (clear - Hcp; lia) |];
+    apply u8_garr8_cons; [exact V1 | (clear; lia) |];
     apply garr8_nil
   end.
 Qed.
@@ -262,28 +266,34 @@ Proof.
       split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|];
       split; [rewrite R10; reflexivity|];
       split; [| split; [
-        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by lia;
+        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by (clear - Ha; lia);
         intros (r & Hin & Hr); cbn [ss_mem ss_u8 u8_regions stack_region got_regionP bcell_regionP In] in Hin;
         destruct Hin as [<-|[<-|[<-|[<-|[]]]]]; unfold stack_region, got_regionP, bcell_regionP in Hr;
         cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; lia
+        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; (clear - Hw Hr Ho; lia)
       | exact HPM]]
   end.
   all: lazymatch goal with
   | HR3 : region_ok SEGS ?Ex _ _ |- garr8 _ _ ?o _ =>
     assert (Eu10x : bv_unsigned (ew Ex 10) = o) by (cbn [ew ewset Nat.eqb]; exact Eu10);
     assert (E11x : ew Ex 11 = Z_to_bv 64 cp) by (cbn [ew ewset Nat.eqb]; exact E11);
-    assert (Hv0 : U Ex (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 12)) (SLit (-32))) mod 256 = 224 + cp / 4096) by (apply (u8_bA Ex cp 12 32 5); [exact E11x | lia | lia | lia | reflexivity | apply Z.div_lt_upper_bound; [apply Z.pow_pos_nonneg; lia | change (2 ^ 12 * 2 ^ 5) with 131072; lia] | change (2 ^ 12) with 4096; lia]);
+    assert (Hv0 : U Ex (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 12)) (SLit (-32))) mod 256 = 224 + cp / 4096) by
+    (apply (u8_bA Ex cp 12 32 5); [exact E11x | (clear - Hcp; lia) | (clear; lia) | (clear; lia) | reflexivity | apply
+    Z.div_lt_upper_bound; [apply Z.pow_pos_nonneg; (clear; lia) | change (2 ^ 12 * 2 ^ 5) with 131072;
+    (clear - Hcp; lia)] | change (2 ^ 12) with 4096; (clear; lia)]);
     u8_byte HR3 Ex o 0 (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 12)) (SLit (-32))) (224 + cp / 4096) Hv0 V0;
-    assert (Hv1 : U Ex (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 52)) (SLit 58)) (SLit (-128))) mod 256 = 128 + (cp / 64) mod 64) by (apply (u8_bC Ex cp 52); [exact E11x | lia | lia | change (2 ^ (58 - 52)) with 64; lia]);
+    assert (Hv1 : U Ex (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 52)) (SLit 58)) (SLit (-128))) mod
+    256 = 128 + (cp / 64) mod 64) by (apply (u8_bC Ex cp 52);
+    [exact E11x | (clear - Hcp; lia) | (clear; lia) | change (2 ^ (58 - 52)) with 64; (clear; lia)]);
     u8_byte HR3 Ex o 1 (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 52)) (SLit 58)) (SLit (-128))) (128 + (cp / 64) mod 64) Hv1 V1;
-    assert (Hv2 : U Ex (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) mod 256 = 128 + cp mod 64) by (apply (u8_bB Ex cp); [exact E11x | lia | lia]);
+    assert (Hv2 : U Ex (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) mod 256 = 128 + cp mod 64) by
+    (apply (u8_bB Ex cp); [exact E11x | (clear - Hcp; lia) | (clear; lia)]);
     u8_byte HR3 Ex o 2 (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) (128 + cp mod 64) Hv2 V2;
     rewrite Z.add_0_r in V0;
-    apply u8_garr8_cons; [exact V0 | lia |];
-    apply u8_garr8_cons; [exact V1 | lia |];
-    replace (o + 1 + 1) with (o + 2) by lia;
-    apply u8_garr8_cons; [exact V2 | lia |];
+    apply u8_garr8_cons; [exact V0 | (clear - Hcp; lia) |];
+    apply u8_garr8_cons; [exact V1 | (clear; lia) |];
+    replace (o + 1 + 1) with (o + 2) by (clear; lia);
+    apply u8_garr8_cons; [exact V2 | (clear; lia) |];
     apply garr8_nil
   end.
 Qed.
@@ -337,32 +347,40 @@ Proof.
       split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|]; split; [reflexivity|];
       split; [rewrite R10; reflexivity|];
       split; [| split; [
-        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by lia;
+        intros a Ha Hw Ho; apply (aview_eq_of SEGS); apply HFr0; rewrite unsigned_lit_small by (clear - Ha; lia);
         intros (r & Hin & Hr); cbn [ss_mem ss_u8 u8_regions stack_region got_regionP bcell_regionP In] in Hin;
         destruct Hin as [<-|[<-|[<-|[<-|[]]]]]; unfold stack_region, got_regionP, bcell_regionP in Hr;
         cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr;
-        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; lia
+        rewrite ?Usp, ?Eu10 in Hr; cbn [length Z.of_nat Pos.of_succ_nat] in Ho; (clear - Hw Hr Ho; lia)
       | exact HPM]]
   end.
   all: lazymatch goal with
   | HR3 : region_ok SEGS ?Ex _ _ |- garr8 _ _ ?o _ =>
     assert (Eu10x : bv_unsigned (ew Ex 10) = o) by (cbn [ew ewset Nat.eqb]; exact Eu10);
     assert (E11x : ew Ex 11 = Z_to_bv 64 cp) by (cbn [ew ewset Nat.eqb]; exact E11);
-    assert (Hv0 : U Ex (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 18)) (SLit (-16))) mod 256 = 240 + cp / 262144) by (apply (u8_bA Ex cp 18 16 4); [exact E11x | lia | lia | lia | reflexivity | apply Z.div_lt_upper_bound; [apply Z.pow_pos_nonneg; lia | change (2 ^ 18 * 2 ^ 4) with 4194304; lia] | change (2 ^ 18) with 262144; lia]);
+    assert (Hv0 : U Ex (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 18)) (SLit (-16))) mod 256 = 240 + cp / 262144) by
+    (apply (u8_bA Ex cp 18 16 4); [exact E11x | (clear - Hcp; lia) | (clear; lia) | (clear; lia) | reflexivity | apply
+    Z.div_lt_upper_bound; [apply Z.pow_pos_nonneg; (clear; lia) | change (2 ^ 18 * 2 ^ 4) with 4194304;
+    (clear - Hcp; lia)] | change (2 ^ 18) with 262144; (clear; lia)]);
     u8_byte HR3 Ex o 0 (SAlu ALU_OR (SAlu ALU_SRL (SOff 11 0) (SLit 18)) (SLit (-16))) (240 + cp / 262144) Hv0 V0;
-    assert (Hv1 : U Ex (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 46)) (SLit 58)) (SLit (-128))) mod 256 = 128 + (cp / 4096) mod 64) by (apply (u8_bC Ex cp 46); [exact E11x | lia | lia | change (2 ^ (58 - 46)) with 4096; lia]);
+    assert (Hv1 : U Ex (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 46)) (SLit 58)) (SLit (-128))) mod
+    256 = 128 + (cp / 4096) mod 64) by (apply (u8_bC Ex cp 46);
+    [exact E11x | (clear - Hcp; lia) | (clear; lia) | change (2 ^ (58 - 46)) with 4096; (clear; lia)]);
     u8_byte HR3 Ex o 1 (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 46)) (SLit 58)) (SLit (-128))) (128 + (cp / 4096) mod 64) Hv1 V1;
-    assert (Hv2 : U Ex (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 52)) (SLit 58)) (SLit (-128))) mod 256 = 128 + (cp / 64) mod 64) by (apply (u8_bC Ex cp 52); [exact E11x | lia | lia | change (2 ^ (58 - 52)) with 64; lia]);
+    assert (Hv2 : U Ex (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 52)) (SLit 58)) (SLit (-128))) mod
+    256 = 128 + (cp / 64) mod 64) by (apply (u8_bC Ex cp 52);
+    [exact E11x | (clear - Hcp; lia) | (clear; lia) | change (2 ^ (58 - 52)) with 64; (clear; lia)]);
     u8_byte HR3 Ex o 2 (SAlu ALU_ADD (SAlu ALU_SRL (SAlu ALU_SLL (SOff 11 0) (SLit 52)) (SLit 58)) (SLit (-128))) (128 + (cp / 64) mod 64) Hv2 V2;
-    assert (Hv3 : U Ex (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) mod 256 = 128 + cp mod 64) by (apply (u8_bB Ex cp); [exact E11x | lia | lia]);
+    assert (Hv3 : U Ex (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) mod 256 = 128 + cp mod 64) by
+    (apply (u8_bB Ex cp); [exact E11x | (clear - Hcp; lia) | (clear; lia)]);
     u8_byte HR3 Ex o 3 (SAlu ALU_ADD (SAlu ALU_AND (SOff 11 0) (SLit 63)) (SLit (-128))) (128 + cp mod 64) Hv3 V3;
     rewrite Z.add_0_r in V0;
-    apply u8_garr8_cons; [exact V0 | lia |];
-    apply u8_garr8_cons; [exact V1 | lia |];
-    replace (o + 1 + 1) with (o + 2) by lia;
-    apply u8_garr8_cons; [exact V2 | lia |];
-    replace (o + 2 + 1) with (o + 3) by lia;
-    apply u8_garr8_cons; [exact V3 | lia |];
+    apply u8_garr8_cons; [exact V0 | (clear - Hcp; lia) |];
+    apply u8_garr8_cons; [exact V1 | (clear; lia) |];
+    replace (o + 1 + 1) with (o + 2) by (clear; lia);
+    apply u8_garr8_cons; [exact V2 | (clear; lia) |];
+    replace (o + 2 + 1) with (o + 3) by (clear; lia);
+    apply u8_garr8_cons; [exact V3 | (clear; lia) |];
     apply garr8_nil
   end.
 Qed.
@@ -392,9 +410,9 @@ Qed.
 
 End a.
 
-(* ---- the TEXT (cut 7cdbb61b5fa0 lib/A/PRH_FnReader.v:290-303 tput_utf8_specX) at image B': PA := PI_prog_B (the
+(* ---- the TEXT (cut lib/A/PRH_FnReader.v:306-318 tput_utf8_specX) at image B': PA := PI_prog_B (the
    whole-program listing's instance), PI := prh_img_B (PRH_ImgB.v), cp := CfParams_preset (the instance a Theorem Labs lane's
-   parse_string B' cites, f8abe792280d lib/B/Prog/PSB_Inst.v:104). Discharged here from the image files: HOBJ (the
+   parse_string B' cites, lib/B/Prog/PSB_Inst.v:104). Discharged here from the image files: HOBJ (the
    shadow-base GOT word and cell are image bytes: find_segment over PI_prog_B's segments), HPST (S1ImgB.v
    pst_in_img_B), the head width (CfParamsPreset.v preset_head_wide), the entry (PAImg_prog.v B_entry_put_utf8: slot
    7330, offset 29320) and the frame (PRH_ImgB.v: 16). KEPT as named Section hypotheses: LAWS (the allocator
@@ -458,4 +476,3 @@ Set Printing Implicit.
 About pb_put_utf8X_Bp.
 Check pb_put_utf8X_Bp.
 Unset Printing Implicit.
-Print Assumptions pb_put_utf8X_Bp.

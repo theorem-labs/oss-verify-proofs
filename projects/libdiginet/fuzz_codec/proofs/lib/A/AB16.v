@@ -2,7 +2,10 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AB16.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
-(* Ported to libreac/fuzz_knock from proofs/cgif/cgif_file_fuzzer/lib/A/AB16.v at c8557374ad2: module paths renamed; image values re-derived by symbol + offset / content from fuzz_knock.asan (sha256 61768cf4..): tfib_istrncpy_entry 0x63d94 -> 0x627d4 = __sanitizer::internal_strncpy+0x0 (= A/AB12 x_istrncpy; the 28 words Reusable/YB1o W_e29c0..W_e2a2c, cgif-address names used as labels only, are at 0x627d4 in the knock image); tfib_sealed_src 0x11806 -> 0x117ee = the string "<sealed>" NUL in .rodata (= A/AB12 x_sealed). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the lemma step_sb_at of common/Reusable/YK0v.v is named in full, because the
+   target has a YK0v.v of its own. *)
+(* Ported to libreac/fuzz_knock from proofs/cgif/cgif_file_fuzzer/lib/A/AB16.v at theorem-labs/oss-verify-proofs@6b32741d849a: module paths renamed; image values re-derived by symbol + offset / content from fuzz_knock.asan (sha256 61768cf4..): tfib_istrncpy_entry 0x63d94 -> 0x627d4 = __sanitizer::internal_strncpy+0x0 (= A/AB12 x_istrncpy; the 28 words Reusable/YB1o W_e29c0..W_e2a2c, cgif-address names used as labels only, are at 0x627d4 in the knock image); tfib_sealed_src 0x11806 -> 0x117ee = the string "<sealed>" NUL in .rodata (= A/AB12 x_sealed). *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -106,7 +109,8 @@ first [constr_eq a kk | replace (MZ a) with (MZ kk) by (f_equal; lia)] end.
 Ltac mzsb F D kk :=
 mz_at kk; unfold MZ;
 chain_step; [reflexivity
-| eapply YK0v.step_sb_at with (a := at_ (at_ dst 8) kk) (v := Z_to_bv 64 0) (b := Z_to_bv 8 0);
+| eapply OSSVerify.Common.Reusable.YK0v.step_sb_at
+    with (a := at_ (at_ dst 8) kk) (v := Z_to_bv 64 0) (b := Z_to_bv 8 0);
 [exact F | reflexivity | exact D
 | gres; rwH; imm_norm; rewrite ?at_addi, ?at_at; first [reflexivity | f_equal; lia]
 | gres; rwH; reflexivity | reflexivity

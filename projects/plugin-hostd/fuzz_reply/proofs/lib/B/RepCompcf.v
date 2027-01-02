@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepCompcf.v (commit f01d79f3fb5, cf refill round 3; file sha256 9bc9fe385954) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/RepCompcf.v (cf refill round 3; file sha256 9bc9fe385954) onto plugin-hostd/fuzz_reply's asan image (unstripped fuzz_reply.asan, sha256 d751b179ea49; pin 42c58610e125); module paths changed; taken by path: no numeral of it names an image address, none changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Theorem Labs, 2026-10-30 (a Theorem Labs lane, RepF1Arm2): step 3e of PopulateFreeArray's class-full report arm, the
    composition of the arm's pieces into the layer's refill_leaf_core_cf (YGcfInstRefill) at the entry state.
-   The section header is RepLeafcf.v's (YFkbcf.v:9-386 verbatim).
+   The section header is RepLeafcf.v's (YFkbcf.v:10-387 verbatim).
    [compose_core] takes Printf #1's post, the move to Printf #2's call (MEQK: only the stack moved), Printf #2's post and
    the tail's conclusion (RepTailcf.tail_cf), all unpacked, and gives refill_leaf_core_cf at (tt, S'').  The frames
    chain through [tail_step] (the tail's precise frame and the held lock word), the two posts' frames, and the call
@@ -42,7 +44,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require Import YG0dcf
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require YFkbcf YFkjcf YFkmcf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YGcfXsMapped YGcfXs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require Import RepArmD RepArmcf.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B Require MemnormT RepVisLcf RepModelcf RepModel2cf RepLeafcf RepArm2cf RepIFcf RepPrfT RepJunkcf RepKcf.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require B.MemnormT A.RepVisLcf B.RepModelcf B.RepModel2cf B.RepLeafcf B.RepArm2cf B.RepIFcf B.RepPrfT B.RepJunkcf B.RepKcf.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Ltac ceil := try (let H := fresh "CR" in let H2 := fresh "CR" in pose proof (proj1 (@YG0f.ASAN_CEIL_range _)) as H; pose proof H as H2; unfold YG0f.ASAN_CEIL in H2).

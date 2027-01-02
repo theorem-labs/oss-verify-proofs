@@ -2,24 +2,26 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/YN03.v, with its module paths and module names changed; 425 of its 462 lines of code are new or changed and 499 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/AllocCut.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/AllocCut.v for libdiginet/fuzz_decode; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_decode.lib. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_decode/lib/AllocCut.v, with its module paths changed; 94 of its 156 lines of code are new or changed and 400 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocPackCf.v at bf7779f81ed764787b77895d2f5c0db2627f33f3 for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
+(* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/U/AllocPackCf.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: module names: it requires the files that the removed same-text copies and one-line re-export files stood for. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YK11 YK0s YK0i YM06 YM06_cf YP09 YM05 YK15 YM02.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO04.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO16 YL01 YK1j YO10 YO0s YO0u YO15 YN03 YN2b YN33.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YO0d_cf YO03_cf YO0n_cf YH02 YN09 PlaceCap.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require YI04.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocSI AllocGS AllocFree AllocMalloc AllocRealloc.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocSlots.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocMallocPath AllocFreePath AllocBound.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocPack AllocPackRoom AllocPackFree AllocReallocOK.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocPackMalloc AllocPackCut.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import Contract AllocCut AllocForm SlotAgree ZAllocator AllocCf.
-From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocPackGSF AllocPackGSFm AllocPackMapB.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YK11 YK0s YK0i YM06 YM06_cf YP09 YM05 YK15 YM02.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0i YO0f YO0g YO0q YO0x YO0d YO0e YO05 YO02 YO03 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO04.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO16 YL01 YK1j YO10 YO0s YO0u YO15 YN03 YN2b. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YN33.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import YO0d_cf YO03_cf YO0n_cf. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U.Reusable Require Import YH02 YN09. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require Import PlaceCap.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YI04.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocSI AllocGS AllocFree AllocMalloc AllocRealloc.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocMB AllocMallocMB AllocFreeMB AllocReallocMB AllocSlots.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocMallocPath AllocFreePath AllocBound.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocPack AllocPackRoom AllocPackFree AllocReallocOK.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocPackMalloc. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocPackCut.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import Contract. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocCut AllocForm. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import SlotAgree. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import ZAllocator AllocCf.
+From OSSVerify.Proofs.libdiginet.fuzz_frame.lib Require Import AllocPackGSF. From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.U Require Import AllocPackGSFm AllocPackMapB.
 Import ListNotations.
 Local Open Scope Z_scope.
 

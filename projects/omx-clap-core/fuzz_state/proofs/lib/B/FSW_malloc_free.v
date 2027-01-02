@@ -4,11 +4,13 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCbq.v, with its module paths changed and off_img's image range set to libreac/fuzz_boxreg's own (Reusable/YImgTop.v IMG_LO, IMG_TOP). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/Reusable/YCbq.v, with its module paths and module names changed; 448 of its 557 lines of code are new or changed and 2853 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: lib/B (fs.asan-ubsan) twin of lib/A/FSW_malloc_free.v (a working branch
-   8989ddd6cb6 = the copy at another working branch's 4fc1647c047), SAME lemma names and statements. Changed, and nothing else: the image
+   = the copy at another working branch), SAME lemma names and statements. Changed, and nothing else: the image
    imports point at lib/B (YB1v's tfibsegs = fs.asan-ubsan, FSH_Base's B addresses, FSH_Rt, FSW_K, FSW_ret); the
    image-agnostic FSupoison, FSupoisonU, FSH_YC20, FSH_Gen stay lib/A's, as lib/B/FSW_K.v imports them; the two code
    tables take B's word counts (below); the comments name B's addresses.
    rule 24: proves no function (kind: segment lemma). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (*
    fs ASan, group ALLOC: the U-form allocator call steps of fuzz_state (image tfibsegs), a kit file other walks import,
    plus the fuzz_free p = 0 arm. The fuzz_malloc_spec / fuzz_free_spec walks themselves (lib/B/FSH_Fn_alloc.v) are NOT
@@ -82,7 +84,7 @@ Let segs_low : forall a, in_img tfibsegs a -> 0 <= a < kLowMemEnd := fs_segs_low
    so no other premise kind is ever handed to lia) *)
 Local Ltac zle := lazymatch goal with |- (_ <= _)%Z => zlia | |- (_ < _)%Z => zlia end.
 
-(* ---- fsw_aj_mallocU: the U twin of aj_malloc_at (YCbq.v:1353), res = 0 allowed. From a within-walk journal over
+(* ---- fsw_aj_mallocU: the U twin of aj_malloc_at (YCbq.v:1392), res = 0 allowed. From a within-walk journal over
    `unpoison U mem` and ARU of the machine memory, consume `jal __wrap_malloc`, giving the composed journal over
    `unpoison U mem2`, ARU at the result (U unchanged), and either the NULL result (blocks unchanged, nothing new kept
    out) or the appended block. ---- *)
@@ -199,7 +201,7 @@ destruct (asptr_null_dec p) as [-> | Hnn].
              | solve [intros a _ (rg & [] & _)] | solve [intros b m i Hb Hi _; rewrite Eab2; apply in_or_app; left; exact Hb] ].
 Qed.
 
-(* ---- fsw_aj_malloc04U: the U twin of aj_malloc_at04 (YCbq.v:1550). From a within-walk journal over `unpoison U mem`
+(* ---- fsw_aj_malloc04U: the U twin of aj_malloc_at04 (YCbq.v:1585). From a within-walk journal over `unpoison U mem`
    and ARU of the machine memory, consume `jal __wrap_malloc`, giving the composed journal over `unpoison U mem2`, ARU
    at the result, and the non-NULL block / register facts. ---- *)
 Lemma fsw_aj_malloc04U : FSupoisonU.amalloc_realizesU tfibsegs B ->
@@ -299,8 +301,8 @@ Qed.
    freed block, own = []), the free twin of fsw_aj_malloc04U_sub, for a walk whose own call machinery composes the callee
    half (CRT's crt_seg_call / crt_after_call). No trace premise (C5: afree_realizesU and ml_free admit any trace once
    st_nev < EV_MAX). Its premises are the callee's: acall_preU and astk_ok ASTACK at the call, the event room, the
-   block, U outside it, a0 and ra. ported from: CRT's crtD2_free_sub (lib/A/FSH_crt_segD2_s39.v, a working branch
-   6cf61486dca), the same statement and script, renamed into this file; fsw_aj_freeU below is now built on it. ---- *)
+   block, U outside it, a0 and ra. ported from: CRT's crtD2_free_sub (lib/A/FSH_crt_segD2_s39.v, a working branch),
+   the same statement and script, renamed into this file; fsw_aj_freeU below is now built on it. ---- *)
 Lemma fsw_aj_freeU_sub : FSupoisonU.afree_realizesU tfibsegs B ->
   forall lyc Sc U (W : world tfibsegs) regsT memT mdc pa n raw ch,
   FSupoisonU.acall_preU tfibsegs B lyc Sc U W regsT memT mdc ch ->
@@ -383,7 +385,7 @@ split; [exact HJ1|]. split; [exact OK2|]. split; [exact PO2|]. split; [exact HP|
 exists (map fc l1), (map fc l2). split; [exact EabC | exact Eab2].
 Qed.
 
-(* ---- fsw_aj_freeU: the U twin of aj_free_at (YCbq.v:1004). The freed block holds no U range (HUoutside, discharged at
+(* ---- fsw_aj_freeU: the U twin of aj_free_at (YCbq.v:1038). The freed block holds no U range (HUoutside, discharged at
    fuzz_free's call site from ARU_free_outside + fs_heads after disown unpoisons its own head). ---- *)
 Lemma fsw_aj_freeU : FSupoisonU.afree_realizesU tfibsegs B ->
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc U mdc k pa n (o : Z) raw ch,

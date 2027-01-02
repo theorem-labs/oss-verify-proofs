@@ -3,11 +3,11 @@
 # FIRST. OSSV-249 T1 "B". rule 24: proves no function (start-up facts).
 # Method of record: the fuzz_decode B gate set (GATES-decB.md + run_gates.sh / run_gates2.sh / gates_dec.py /
 # recount_dec.py / yb13/run_gates_yb13.sh / codeptr-c0ce/REPORT.md) and the image-A start-up gate lines (uci-sg/start/*/run_*.sh).
-# Tool set of record: commit dbb5a97ad14's corrected start-up set, extracted at
+# Tool set of record: a commit's corrected start-up set, extracted at
 # $FT and run as $FRT = `bash $FT/frozen-run.sh $FT/startup-set-2026-10-30.tsv TOOL` (absolute
 # bundle path): codeptr 12348302dfd2, pins 4778073f01be, keyset f050b43e480e, ifchk f5cde600cc18 - byte-equal to the rows
-# of commit 8cd71d3a4bb's earlier start-up set ($BUN), on which the first G1/G2 run was made
-# (logs/run1-8cd71d3a4bb/). NEVER the withdrawn bundle 894122e7fa24;
+# of a commit's earlier start-up set ($BUN), on which the first G1/G2 run was made
+# (logs/run1/). NEVER the withdrawn bundle 894122e7fa24;
 # nothing here runs codeptr c0ce606ed1fa.
 #
 #   bash run_gates.sh [G0 G1 ... G12]      default: all, in order. G0 (snapshot + inputs) runs first whenever any gate
@@ -25,7 +25,7 @@ ALL19="YB01 YB03 YB05 YB12 YB13 YB1h YB1k YB1l YB1m YB1v YCej YD1k YD1y YD2i YD2
 UNM=$WK/nm/uciB.nm.txt                       # nm of the unstripped twin (fuzz_uci B's names)
 CBN=$X/in/cgifB.nm                           # cgif B recovered nm, '#' lines removed (G0)
 A9AF0M=$X/in/a9.AF0m.v   # image A's AF0m for pins --pair, read in G0 from the merged core commit below
-ACORE=f47e2a8927b9   # the uci B core head, which holds image A's core e0773c4bc14f and this layer 89a444c41f23
+ACORE=internal       # the uci B core head, which holds image A's core and this layer
 mkdir -p "$L" "$X"
 rc() { echo "RESULT $1 rc=$2"; }
 present() { for n in $ALL19; do [ -f "$X/in/gen/$n.v" ] && printf '%s ' "$n"; done; }
@@ -48,12 +48,12 @@ G0() {  # snapshot of the 19 files + their raw twins; cgif inputs; sha256 of eve
     sha256sum "$UB" "$UBs" "$CB" "$CA" "$UA" "$UAs" "$UNM" "$S/syms/cgif_file_fuzzer.asan-ubsan.nm" "$CBN" \
       "$UCIB_LT/cgifB.recovered.nm" "$UCIB_OBJDUMP" "$UCIB_PCB/stage-out/B/YD1g.v" \
       "$BUN" "$S/frozen-run.sh" "$FT/startup-set-2026-10-30.tsv" "$FT/frozen-run.sh" "$A9AF0M"
-    echo "# donor lib: git archive 25e3d17bdb50 of proofs/cgif/cgif_file_fuzzer/lib (DLIBC)"
+    echo "# donor lib: git archive a6839bb9e433 of proofs/cgif/cgif_file_fuzzer/lib (DLIBC)"  # theorem-labs/oss-verify-proofs@a6839bb9e433
     (cd "$X/in/cgif" && sha256sum *.v A/*.v)
   } > "$L/SHA256.inputs.txt"
   (cd "$T" && find . -type f ! -name '*.pyc' | sort | xargs sha256sum) > "$L/SHA256.tools.txt"
   sha256sum "$G"/run_gates.sh "$G"/codeptr-decl.sh "$G"/pac_table.py >> "$L/SHA256.tools.txt"
-  # the two gen_ad1k versions lowbeg.py imports (G10): 814c81b8966e (8cd71d3a4bb, YD1k's generator) and 43a0cf0abc67 (dbb5)
+  # the two gen_ad1k versions lowbeg.py imports (G10): 814c81b8966e (YD1k's generator) and 43a0cf0abc67 (dbb5)
   local b
   for b in 8cd7:"$BUN":"$S/frozen" dbb5:"$FT/startup-set-2026-10-30.tsv":"$FT/frozen"; do
     local tag=${b%%:*} rest=${b#*:}; local bun=${rest%%:*} fz=${rest#*:}
@@ -68,9 +68,9 @@ G0() {  # snapshot of the 19 files + their raw twins; cgif inputs; sha256 of eve
 
 G1() {  # kimg_overlap FROZEN acfd7418176d (of record) on every file; 5db341e3cd62 on YB01 / YB03
   local K=$T/kimg_overlap-acfd7418176d.py K5=$T/kimg_overlap-5db341e3cd62.py a=() c=()
-  echo "=== G1 CONTROL: kimg_overlap acfd7418176d on cgif's released lib/YB01.v / lib/YB03.v at 25e3d17bdb50, cgif B image ==="
-  python3 "$K" "$DON" 25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" \
-    25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB" > "$L/G1.kimg.acfd.control.log" 2>&1
+  echo "=== G1 CONTROL: kimg_overlap acfd7418176d on cgif's released lib/YB01.v / lib/YB03.v at theorem-labs/oss-verify-proofs@8f5f46768858, cgif B image ==="
+  python3 "$K" "$DON" 8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" `# theorem-labs/oss-verify-proofs@8f5f46768858` \
+    8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB" > "$L/G1.kimg.acfd.control.log" 2>&1  # theorem-labs/oss-verify-proofs@8f5f46768858
   rc "G1 kimg acfd CONTROL cgif YB01/YB03" $?; cat "$L/G1.kimg.acfd.control.log"
   for n in $(present); do c+=(FILE "$X/in/cgif/$n.v" "$CB"); a+=(FILE "$X/in/gen/$n.v" "$UB"); done
   echo "=== G1 CONTROL (per file): the same tool on cgif's released counterpart of every file, cgif B image ==="
@@ -80,8 +80,8 @@ G1() {  # kimg_overlap FROZEN acfd7418176d (of record) on every file; 5db341e3cd
   python3 "$K" "$DON" "${a[@]}" > "$L/G1.kimg.acfd.uciB.log" 2>&1
   rc "G1 kimg acfd uciB" $?; sed "s#$X/in/##" "$L/G1.kimg.acfd.uciB.log"
   echo "=== G1b kimg_overlap 5db341e3cd62 (decode B's version): CONTROL cgif YB01/YB03, then fuzz_uci B YB01/YB03 ==="
-  python3 "$K5" "$DON" 25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" \
-    25e3d17bdb50 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB" > "$L/G1.kimg.5db3.control.log" 2>&1
+  python3 "$K5" "$DON" 8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB01.v "$CB" `# theorem-labs/oss-verify-proofs@8f5f46768858` \
+    8f5f46768858 proofs/cgif/cgif_file_fuzzer/lib/YB03.v "$CB" > "$L/G1.kimg.5db3.control.log" 2>&1  # theorem-labs/oss-verify-proofs@8f5f46768858
   rc "G1b kimg 5db3 CONTROL" $?; cat "$L/G1.kimg.5db3.control.log"
   python3 "$K5" "$DON" FILE "$X/in/gen/YB01.v" "$UB" FILE "$X/in/gen/YB03.v" "$UB" > "$L/G1.kimg.5db3.uciB.log" 2>&1
   rc "G1b kimg 5db3 uciB" $?; sed "s#$X/in/##" "$L/G1.kimg.5db3.uciB.log"
@@ -91,7 +91,7 @@ G1() {  # kimg_overlap FROZEN acfd7418176d (of record) on every file; 5db341e3cd
 #     Filled from pass 1 (logs/G2c.codeptr.pass1.log); the evidence for each is in GATES-TABLE.md section G2.
 . "$G/codeptr-decl.sh"
 
-G2() {  # codeptr 12348302dfd2 (start-up set of commit dbb5a97ad14), the full check: --stale-image + --stale-names + --stale-file
+G2() {  # codeptr 12348302dfd2 (start-up set of a commit), the full check: --stale-image + --stale-names + --stale-file
   echo "=== G2a CONTROL: codeptr-controls.sh known answers (tools/frozen/codeptr-controls.dbb5.sh = the known-answer script 25c012a65b96 with the dbb5 runner), donor worktree $DON ==="
   bash "$T/frozen/codeptr-controls.dbb5.sh" "$FT/startup-set-2026-10-30.tsv" "$DON" > "$L/G2a.codeptr-controls.log" 2>&1
   rc "G2a codeptr-controls" $?; tail -3 "$L/G2a.codeptr-controls.log" | cut -c1-400
@@ -333,7 +333,7 @@ EOF
   rc "G7e keyset uciB" $?; grep -v '^frozen-run' "$L/G7e.keyset.uciB.log" | sed "s#$X/in/##" | cut -c1-300
 }
 
-G8() {  # ifchk f5cde600cc18 (start-up set of commit dbb5a97ad14)
+G8() {  # ifchk f5cde600cc18 (start-up set of a commit)
   local IF="$FRT ifchk.py" r
   echo "=== G8 CONTROL: cgif's released YF0m x YB01 on the cgif B image, --nholes 50 ==="
   $IF --owned "$X/in/cgif/YF0m.v" --states "$X/in/cgif/YB01.v" --image "$CB" --nholes 50 > "$L/G8.ifchk.control.log" 2>&1

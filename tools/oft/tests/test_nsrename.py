@@ -10,6 +10,25 @@ from unittest import mock
 from oft import facts, generate, names, nsrename as ns, paths
 from oft.tests import helpers
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_FOLDERS = ("fixtures/tree",)
+# ToolFiles reads every tracked file of tools/ but those of two folders of tests. In an action it opens each path of the
+# list below, so a scan that leaves out one more ends in FileNotFoundError.
+TEST_SCANS = {"/tools": {"except": {"/tools/oft/tests": "tests, which ToolFiles leaves out"}}}
+TEST_PATHS = {"/tools": "tools.paths"}
+TEST_NAMED = (
+    "/CHANGELOG.md",
+    "/dev/licence/made_from.py",
+    "/docs/versioning.md",
+    "/dune-project",
+    "/oft",
+    "/release.yaml",
+    "/tests",
+    "/tests/check.sh",
+    "/theories/dune",
+)
+NO_ACTION_SKIP_REASONS = ("no git checkout beside tools/oft",)
+
 # Every blob below is copied out of the tree named above it, unchanged.
 
 # projects/boost-json/fuzz_parse/proofs/lib/As/AW_PoisonRemap1.v:17 (KReplay.lz_vm)
@@ -42,7 +61,7 @@ NEW = "OSSVerify"
 OS = "oss-fuzz-theorems"
 NS = "oss-verify"
 
-# projects/leptonica/pix_orient_fuzzer/proofs/lib/V23/V23Exit.v at main 197065e565af (blob 1de275ed1b47), lines 20-21
+# projects/leptonica/pix_orient_fuzzer/proofs/lib/V23/V23Exit.v at main on 2026-11-01 (blob 1de275ed1b47), lines 20-21
 # and 98-100: a plain KReplay table of a variant this parser does not read, which holds no namespace, and a stream
 LEPT_PATH = "projects/leptonica/pix_orient_fuzzer/proofs/lib/V23/V23Exit.v"
 LEPT_TABLE = ('K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums'
@@ -100,8 +119,9 @@ LEPT_FILE = "\n".join([
     'ltac2:(KReplay.run1 (kr_t_V23Exit ()) ["VP3"] "g014bo"). Qed.',
 ]) % LEPT_TABLE + "\n"
 
-# projects/boost-json/fuzz_parse/proofs/lib/Agent/ASlot_M4P.v at main 197065e565af (blob 1eedd10afab3), lines 9-19,
-# 166-167: its Require lines, its LZ table and a plain stream
+# projects/boost-json/fuzz_parse/proofs/lib/Agent/ASlot_M4P.v (blob 1eedd10afab3, which
+# theorem-labs/oss-verify-proofs@8f5f46768858 holds as proofs/boost-json/fuzz_parse/lib/Agent/ASlot_M4P.v, its path
+# before the layout move), lines 9-19 and 166-167: its Require lines, its LZ table and a plain stream
 ASLOT_PATH = "projects/boost-json/fuzz_parse/proofs/lib/Agent/ASlot_M4P.v"
 ASLOT_TABLE = ('#%#gC8?OssFuzzTheorems6Proofs:boost_json:fuzz_parse3lib4Spec6Malloc4aptrI47Corelib4Init5Logic2eq00C!'
                "s@76eq_ind!sB87f_equalI35stdpp9countable9C!s0'00C56Stdlib6PArith6BinPos3Pos4iter!t%88!tE%_r!sd,Z!sd$"
@@ -677,7 +697,7 @@ PROOF = "projects/zlib/checksum_fuzzer/proofs"
 
 class Tree(unittest.TestCase):
     """`oft rename-namespace --to NAME --opam-stem STEM`: the before-gate, every file staged, nothing written unless
-    every one passed, then release.yaml, the opam files, the render and the after-gate."""
+    every one passed, then release.yaml, the render and the after-gate."""
 
     def setUp(self):
         self.t = helpers.Tree()
@@ -700,8 +720,8 @@ class Tree(unittest.TestCase):
         code, out = self.run_tool()
         self.assertEqual(code, 0, out)
         self.assertRegex(out, r"rename-namespace: \d+ file\(s\) renamed \(\d+ encoded literals, 0 dotted-name "
-                              r"literals, \d+ plain lines\); 3 blob\(s\) left unparsed \(listed above\); \d+ opam "
-                              r"files renamed; 0 problem\(s\)\n$")
+                              r"literals, \d+ plain lines\); 3 blob\(s\) left unparsed \(listed above\); 0 problem\(s\)"
+                              r"\n$")
         left = subprocess.run(["git", "-C", self.t.root, "grep", "-l", "-e", OLD, "-e", "rocq-" + OS, "--", ".",
                                ":!tools", ":!docs/versioning.md", ":!CHANGELOG.md", ":!README.md", ":!index",
                                ":!projects/*/README.md"], capture_output=True, text=True)
@@ -748,11 +768,22 @@ class Tree(unittest.TestCase):
         for rel in (dump, script):
             self.assertEqual(after[rel], before[rel], rel)
 
+    def test_the_licence_generator_is_left_alone(self):
+        # dev/licence/ holds the shared licence-record generator of OSSV-400, whose module-path mask names both
+        # namespaces on purpose: it already holds the new name, so were it not exempt the rename would refuse the tree
+        gen = "dev/licence/made_from.py"
+        self.t.write(gen, 'import re\nMODULE = re.compile(r"(?:%s|%s)\\.")\n' % (OLD, NEW))
+        helpers.git_commit(self.t.root, "the licence generator names both namespaces")
+        before = self.snapshot()
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.snapshot()[gen], before[gen], gen)
+
     def test_the_stream_tools_are_left_alone(self):
         # dev/stream/ is internal (the release cut removes it): a tool there already names the new namespace by design,
         # and a compiled .glob keeps the old one; neither refuses the rename nor is rewritten
-        tool = "dev/stream/lane/tools/test_oft_calls.py"
-        glob = "dev/stream/lane/tools/twin-controls/C.glob"
+        tool = "dev/stream/tests/test_oft_calls.py"
+        glob = "dev/stream/tests/data/C.glob"
         self.t.write(tool, "NEW = %r\nSTEM = 'rocq-%s'\n" % (NEW, NS))
         self.t.write(glob, "F%s.Proofs.zlib.checksum_fuzzer\n" % OLD)
         helpers.git_commit(self.t.root, "the stream's tools name both namespaces")
@@ -766,6 +797,49 @@ class Tree(unittest.TestCase):
         self.assertFalse(ns.exempt("dev/streams/x"))
         self.assertIn(":(glob,exclude)dev/stream/**", ns.exclude_pathspecs())
 
+    # a fuzz target's source copy, the harness's own bytes, and its Statements.v, which this tree renders
+    SOURCE = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+    STATEMENTS = "projects/zlib/checksum_fuzzer/Statements.v"
+
+    def old_name_in_source(self):
+        """SOURCE with a line that holds the old namespace as the harness's own data, committed; the commit."""
+        self.t.write(self.SOURCE, self.t.read(self.SOURCE) + '#define NS_DEFAULT "%s"\n' % OLD)
+        return helpers.git_commit(self.t.root, "a harness that holds the old namespace as its data")
+
+    def test_a_fuzz_target_s_source_copy_is_left_alone(self):
+        # projects/<p>/<h>/source/ is the bytes of the harness its build compiled: renamed, it would no
+        # longer be them.  The after-gate and verify take the old name there; the fuzz target's statements and proof
+        # are still renamed
+        self.assertTrue(ns.exempt(self.SOURCE))
+        self.assertFalse(ns.exempt(self.STATEMENTS))
+        self.assertFalse(ns.exempt("projects/zlib/source/checksum_fuzzer.c"))
+        self.assertIn(":(glob,exclude)projects/*/*/source/**", ns.exclude_pathspecs())
+        a = self.old_name_in_source()
+        before = self.snapshot()
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+        after = self.snapshot()
+        self.assertEqual(after[self.SOURCE], before[self.SOURCE])
+        for rel in (self.STATEMENTS, PROOF + "/plain_halts/Proof.v"):
+            self.assertIn(OLD.encode(), before[rel], rel)
+            self.assertNotIn(OLD.encode(), after[rel], rel)
+            self.assertIn(NEW.encode(), after[rel], rel)
+        b = helpers.git_commit(self.t.root, "the rename")
+        self.assertEqual(ns.verify(self.t.root, a, b, jobs=1), [])
+
+    def test_rename_paths_keeps_a_source_copy_s_bytes(self):
+        # oft port-branch renames the files a branch changed with rename_paths: the source copy keeps its bytes, and
+        # the fuzz target's statements and proof are renamed
+        commit = self.old_name_in_source()
+        proof = PROOF + "/plain_halts/Proof.v"
+        got = ns.rename_paths(self.t.root, commit, [self.SOURCE, self.STATEMENTS, proof], OLD, NEW, OS, NS)
+        with open(self.t.path(self.SOURCE), "rb") as fh:
+            self.assertEqual(got[self.SOURCE], fh.read())
+        self.assertIn(OLD.encode(), got[self.SOURCE])
+        for rel in (self.STATEMENTS, proof):
+            self.assertNotIn(OLD.encode(), got[rel], rel)
+            self.assertIn(NEW.encode(), got[rel], rel)
+
     def test_exempt_reads_a_star_as_one_path_component(self):
         self.assertTrue(ns.exempt("projects/zlib/checksum_fuzzer/proofs/provenance/evidence/a/run.log"))
         self.assertFalse(ns.exempt("projects/zlib/checksum_fuzzer/proofs/provenance/PROVENANCE.yaml"))
@@ -778,7 +852,7 @@ class Tree(unittest.TestCase):
     def test_rename_tree_writes_no_shared_file(self):
         for rel in ("README.md", "index/statements.tsv", "projects/zlib/README.md"):
             self.t.write(rel, self.t.read(rel) + "rocq-%s-zlib %s.zlib\n" % (OS, OLD))
-        helpers.git_commit(self.t.root, "the shared files name the old stem, as the line's render wrote them")
+        helpers.git_commit(self.t.root, "the shared files name the old stem, as a render wrote them")
         before = self.snapshot()
         shared = [rel for rel in before if paths.is_shared(rel)]
         self.assertTrue({"README.md", "index/statements.tsv", "projects/zlib/README.md"} <= set(shared))
@@ -807,14 +881,10 @@ class Tree(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("refused %s/lib/Lz.v:1: literal 0 (kr_table_lz)" % PROOF, out)
 
-    def test_rename_tree_renames_the_opam_files_and_sets_release_yaml(self):
-        old_opam = "projects/zlib/rocq-oss-fuzz-theorems-zlib.opam"
-        self.assertIn(old_opam, self.t.files())
+    def test_rename_tree_sets_release_yaml(self):
         code, out = self.run_tool()
         self.assertEqual(code, 0, out)
-        files = self.t.files()
-        self.assertNotIn(old_opam, files)
-        self.assertIn("projects/zlib/rocq-oss-verify-zlib.opam", files)
+        self.assertEqual([rel for rel in self.t.files() if rel.endswith(".opam")], [])
         self.assertEqual(facts.read_release_names(self.t.root), (NEW, NS))
         self.assertIn("date: 2026-11-02\nnamespace: OSSVerify\nopam_stem: oss-verify\n", self.t.read("release.yaml"))
         self.assertIn("(name oss-verify)", self.t.read("dune-project"))
@@ -865,14 +935,13 @@ class Tree(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
 
     def test_a_checkout_with_changes_that_are_not_committed_is_refused(self):
-        """A change to an old-stem opam file that is not committed would make the rename's git rm fail after it wrote
-        the staged files: the rename refuses the tree before it writes anything."""
-        opam = "projects/zlib/rocq-oss-fuzz-theorems-zlib.opam"
-        self.t.write(opam, self.t.read(opam) + "# a local change\n")
+        """A tracked file that differs from HEAD: the rename refuses the tree before it writes anything."""
+        note = "notes/zlib.md"
+        self.t.write(note, self.t.read(note) + "a local change\n")
         before = self.snapshot()
         code, out = self.run_tool()
         self.assertEqual(code, 1, out)
-        self.assertIn("refused 1 tracked file(s) differ from HEAD, among them %s: commit or drop them first" % opam,
+        self.assertIn("refused 1 tracked file(s) differ from HEAD, among them %s: commit or drop them first" % note,
                       out)
         self.assertIn("nothing written", out)
         self.assertEqual(self.snapshot(), before)
@@ -909,6 +978,13 @@ class Verify(unittest.TestCase):
         self.assertRegex(out.getvalue(), r"^verify: \d+ file\(s\) compared, \d+ encoded literals decoded; "
                                          r"0 problem\(s\)\n$")
 
+    def test_verify_refuses_a_changed_source_copy(self):
+        # a fuzz target's source copy is a file the rename leaves alone: a B that changed it is no rename of A, and the
+        # problem says why (without projects/*/*/source/ in EXEMPT it reads as a blob that is not A's renamed)
+        rel = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+        b = self.change(rel, lambda s: s + "/* x */\n")
+        self.assertEqual(self.verify(b)[0], ["%s: a file the rename leaves alone (nsrename.EXEMPT) differs" % rel])
+
     def test_verify_names_a_changed_plain_byte(self):
         b = self.change(PROOF + "/plain_halts/Proof.v", lambda s: s.replace("exact I", "exact  I"))
         problems = self.verify(b)[0]
@@ -938,7 +1014,7 @@ class Verify(unittest.TestCase):
 
     def test_verify_names_a_changed_shared_file(self):
         b = self.change("README.md", lambda s: s + "x\n")
-        self.assertIn("README.md: a shared generated file differs (the line's render writes it)", self.verify(b)[0])
+        self.assertIn("README.md: a shared generated file differs (only a render writes it)", self.verify(b)[0])
 
     def test_verify_names_a_generated_file_that_is_not_its_render(self):
         """A generated file is judged by what B's own tools render from B's facts: here dune-project names the old
@@ -986,18 +1062,53 @@ class Verify(unittest.TestCase):
         self.assertEqual(ns.verify(self.t.root, a, b, jobs=1),
                          ["%s: a stored encoding still decodes to %s" % (hide, OLD)])
 
+    def test_verify_leaves_out_the_opam_files_of_an_older_tree(self):
+        """A holds the opam file `oft generate` once wrote for zlib, and B holds none, or the renamed one: a release
+        ships no opam file, so neither is a path only one side has."""
+        helpers.git(self.t.root, "checkout", "-q", self.a)
+        self.t.write("projects/zlib/rocq-oss-fuzz-theorems-zlib.opam", 'name: "rocq-oss-fuzz-theorems-zlib"\n')
+        a = helpers.git_commit(self.t.root, "an opam file")
+        self.assertEqual(ns.verify(self.t.root, a, self.b, jobs=1), [])
+        helpers.git(self.t.root, "checkout", "-q", self.b)
+        self.t.write("projects/zlib/rocq-oss-verify-zlib.opam", 'name: "rocq-oss-verify-zlib"\n')
+        b = helpers.git_commit(self.t.root, "the renamed opam file")
+        self.assertEqual(ns.verify(self.t.root, a, b, jobs=1), [])
+
 
 class ToolFiles(unittest.TestCase):
-    def test_only_four_tool_files_name_the_old_namespace(self):
-        """names.py (NAMESPACE_DEFAULT), facts.py (FINGERPRINT_NAMESPACE), nsrename.py (OLD_DEFAULT) and lint.py (the
-        finding's message): every other name in the tools comes from release.yaml."""
-        if not os.path.isdir(os.path.join(helpers.REPO, ".git")) and not os.path.isfile(
-                os.path.join(helpers.REPO, ".git")):
-            self.skipTest("no git checkout beside tools/oft")
-        got = subprocess.run(["git", "-C", helpers.REPO, "grep", "-l", OLD, "--", "tools", ":!tools/oft/tests",
-                              ":!tools/enroll/tests"], capture_output=True, text=True).stdout.split()
-        self.assertEqual(sorted(got), ["tools/oft/facts.py", "tools/oft/lint.py", "tools/oft/names.py",
-                                       "tools/oft/nsrename.py"])
+    def test_only_the_three_tool_files_and_a_pinned_recipe_name_the_old_namespace(self):
+        """names.py (NAMESPACE_DEFAULT), facts.py (FINGERPRINT_NAMESPACE) and nsrename.py (OLD_DEFAULT): every other
+        name the tools' code holds comes from release.yaml.
+
+        The four files of tools/budgetwit/lean/control/libreac/ are data, not code: the recorded Lean witness control
+        against lean/libreac at its merge of pull request #2288 (2026-11-08), whose tree's root namespace is the old
+        one. They are quoted source ranges, rename tables and a record of what the comparison found, and the
+        comparison holds only while they keep that tree's own text. A rename of this repository's namespace must
+        leave them alone, which `rename-namespace` does anyway, since it rewrites no file under tools/. The Lean
+        emitter itself names no namespace: it reads the root from the tree it is pointed at (lean/emitter.py,
+        lean/units.py), and git grep finds the old name in none of its code."""
+        if os.environ.get("OSSV_TEST_ACTION"):
+            # a test action holds no .git: the tracked paths of TEST_PATHS stand for git's, and its declared files
+            # for their blobs
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), TEST_PATHS["/tools"])) as f:
+                tracked = [p for p in f.read().splitlines()
+                           if not p.startswith(("tools/oft/tests/", "tools/enroll/tests/"))]
+            got = []
+            for rel in tracked:
+                with open(os.path.join(helpers.REPO, rel), "rb") as f:
+                    if OLD.encode() in f.read():
+                        got.append(rel)
+        else:
+            if not os.path.isdir(os.path.join(helpers.REPO, ".git")) and not os.path.isfile(
+                    os.path.join(helpers.REPO, ".git")):
+                self.skipTest("no git checkout beside tools/oft")
+            got = subprocess.run(["git", "-C", helpers.REPO, "grep", "-l", OLD, "--", "tools", ":!tools/oft/tests",
+                                  ":!tools/enroll/tests"], capture_output=True, text=True).stdout.split()
+        pinned = "tools/budgetwit/lean/control/libreac/"
+        self.assertEqual(sorted(got), sorted(["tools/oft/facts.py", "tools/oft/names.py", "tools/oft/nsrename.py"]
+                                             + [pinned + n for n in ("BudgetWitness.lean.in", "RESULTS.md",
+                                                                     "StartB.tsv", "WritevG.tsv")]))
+        self.assertEqual([p for p in got if p.startswith("tools/budgetwit/") and not p.startswith(pinned)], [])
         self.assertEqual(ns.OLD_DEFAULT, names.NAMESPACE_DEFAULT)
 
 

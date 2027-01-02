@@ -2,10 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/jsoncons/fuzz_bigint/lib/L5TCopyS.v; 497 of its 510 lines of code are new or changed and 235 lines of the source are left out. *)
-(* Footprint (_F) re-run of reac_box_model_block_cases0.v at a working branch d69f7c708f6 (proved v1.9
-   run of record) over lib/Lib/StepF: cs0_F follows cs0's script and sfacts is a Lemma with its own proof; the script edits include `hide_sec.` first, footprint (rng, shadow-cover) steps, the R16 / R20 reorder with `clear R16`, RIr / ROr for RI / RO, two `clear - ... lia.` bullets, `unfold BCASES0A.H8` for `unfold H8` and `f_equal; lia` for `f_equal. lia`.
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: no longer requires the files without F of the same runs; H8 is that of reac_box_model_block_cases0aF.v, and nsi and nso are those of reac_box_model_block_cases0cF.v. The comments below cite reac_box_model_block_cases0.v, reac_box_model_block_cases0c.v, which theorem-labs/oss-verify-proofs commit 6d15d8457aeecc77db61395ec8bcb3879b1d0f8b holds and this library no longer has. *)
+(* Footprint (_F) re-run of reac_box_model_block_cases0.v at a working branch (proved v1.9
+   run of record) over lib/Lib/StepF: cs0_F follows cs0's script and sfacts is a Lemma with its own proof; the script edits include `hide_sec.` first, footprint (rng, shadow-cover) steps, the R16 / R20 reorder with `clear R16`, RIr / ROr for RI / RO, two `clear - ... lia.` bullets, `unfold BCASES0AF.H8` for `unfold H8` and `f_equal; lia` for `f_equal. lia`.
    Image: fuzz_ctrl.asan (libreac v1.9.0), ELF sha256
-   78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd. FACTS ed6b6b7b0ab.
+   78efaeda1de51f8cb9208f86af7467cc8cb84e10c53295e7b6c3dce28ddcbebd. FACTS.
    Const cells checked against the v1.9.0 image bytes: none read (the run of this file reads the row fields at
    p + 16, p + 20, p + 252, p + 253, p + 290 and their shadow bytes, writes the eight header bytes of the out
    block [o, o + 8) and calls __asan_memset at 0x85e14 / 0x86624; it reads no image or runtime cell with a fixed
@@ -25,9 +27,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcLib Rc
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT ShadowRwOn.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import RcAsanRT RcAsanFP RcAsanFPLib
   asan_stack_malloc_c asan_memset_c asan_memcpy_c build_dt1_single_c reac_box_model_block_c
-  reac_box_model_block_base reac_box_model_block_epi reac_box_model_block_binv reac_box_model_block_binv2
-  reac_box_model_block_cases0a reac_box_model_block_cases0b reac_box_model_block_cases0c
-  reac_box_model_block_cases0.
+  reac_box_model_block_base reac_box_model_block_epi.
 (* The footprint twins of the files the original imports, and the shared _F callee contracts. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import asan_memset_cF asan_memcpy_cF
   reac_box_model_block_cF reac_box_model_block_baseF reac_box_model_block_epiF reac_box_model_block_binvF
@@ -41,10 +41,6 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Module B := reac_box_model_block_base.
-Module BINV := reac_box_model_block_binv.
-Module BCASES0A := reac_box_model_block_cases0a.
-Module BCASES0C := reac_box_model_block_cases0c.
-Module C0 := reac_box_model_block_cases0.
 Module BF := reac_box_model_block_baseF.
 Module BEPIF := reac_box_model_block_epiF.
 Module BINVF := reac_box_model_block_binvF.
@@ -86,7 +82,7 @@ Set Default Proof Mode "Classic".
 (* An opaque wrapper: a hypothesis of type mb_hide T is invisible to lia. *)
 Definition mb_hide (P : Prop) : Prop := P.
 
-(* The store hook of the evtF walk of this function (reac_box_model_blockF.v of 3c9fcc93205, as
+(* The store hook of the evtF walk of this function (reac_box_model_blockF.v, as
    reac_box_model_block_cases0aF.v re-issues it): it also transports rd_mono. *)
 Local Ltac footprint_after_store segs m a bs ::=
   repeat match goal with
@@ -106,7 +102,7 @@ Local Ltac footprint_after_store segs m a bs ::=
    The hook fires ONLY on that wrapped shape: StepF calls acc_hint FIRST in solve_acc1, so a wider pattern (every
    [wa a]) would shadow StepF's own cheap paths and run lia over every rng hypothesis at every access of the run
    (a Theorem Labs lane, 06:4xZ: a 3 h compile of cases0aF).  It does no division reasoning (text of
-   reac_box_model_block_cases0aF.v:120-132): cs0_F puts each shadow byte it reads in the bare form
+   reac_box_model_block_cases0aF.v:121-133): cs0_F puts each shadow byte it reads in the bare form
    [rng RNG (x / 8 + off) 1] (the division argument made once per region, not at every access). *)
 Ltac mb_accF :=
   lazymatch goal with
@@ -253,9 +249,9 @@ Section MainF.
   Notation Q0 := (B.Q0 ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc m p b o FS row nb).
   Notation BV := (BINVF.BV_F ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 m p b o FS A row nb).
   Notation RB := (BINVF.RB_F sp gp tp p o off A).
-  Notation H8 := (BCASES0A.H8 row).
-  Notation nsi := (BCASES0C.nsi row).
-  Notation nso := (BCASES0C.nso row).
+  Notation H8 := (BCASES0AF.H8 row).
+  Notation nsi := (BCASES0CF.nsi row).
+  Notation nso := (BCASES0CF.nso row).
 
   (* The pure facts of the proved files at this section's variables. Under the narrowed SR0 the facts that go
      through the universal shadow_rw come from the _F twins (reac_box_model_block_baseF.v / _binvF.v), bound to
@@ -285,7 +281,7 @@ Section MainF.
     intros S. unfold synok in S. rewrite !andb_true_iff in S. destruct S as ((((S1 & S2) & S3) & S4) & S5).
     apply Z.leb_le in S1, S2, S5. apply Z.eqb_eq in S3, S4.
     pose proof (rs_ic_range row) as RIr. pose proof (rs_oc_range row) as ROr.
-    unfold BCASES0C.nsi, BCASES0C.nso.
+    unfold BCASES0CF.nsi, BCASES0CF.nso.
     assert (DI : 0 <= ic row / 4) by (clear -S1; apply Z.div_pos; lia).
     assert (DO : 0 <= oc row / 4) by (clear -S2; apply Z.div_pos; lia).
     clear -S1 S2 S3 S4 S5 RIr ROr DI DO.
@@ -568,7 +564,7 @@ Section MainF.
         * intros u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 mcm PIm.
           change (Z_to_bv 8 1) with (bz 1) in PIm.
           rewrite (rs_upd_fill H8 [] (repeat (bz 1) nso) 24 8) in PIm
-            by (unfold BCASES0A.H8; cbn [length]; rewrite ?repeat_length; lia).
+            by (unfold BCASES0AF.H8; cbn [length]; rewrite ?repeat_length; lia).
           rewrite repeat_length in PIm. cbn [app] in PIm.
           unfold RB, BINVF.RB_F. step. step.
           eapply (blk68_F fr f spc j n w56 mcm J); try eassumption.
@@ -601,7 +597,7 @@ Section MainF.
         * intros u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 mcm PIm.
           change (Z_to_bv 8 2) with (bz 2) in PIm.
           rewrite (rs_upd_fill H8 [] (repeat (bz 2) nsi) 24 8) in PIm
-            by (unfold BCASES0A.H8; cbn [length]; rewrite ?repeat_length; lia).
+            by (unfold BCASES0AF.H8; cbn [length]; rewrite ?repeat_length; lia).
           rewrite repeat_length in PIm. cbn [app] in PIm.
           unfold RB, BINVF.RB_F. step.
           eapply (blk8c_F fr f spc j n w56 mcm J); try eassumption.

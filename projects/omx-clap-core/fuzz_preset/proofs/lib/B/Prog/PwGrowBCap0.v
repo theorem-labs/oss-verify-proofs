@@ -6,7 +6,7 @@
    below follows it, with the malloc-shaped post facts (PwGrowG's grow_at_kept0 / grow_new_apart0 /
    grow_alloc_fresh_append) in place of the realloc's success-arm ones; arm 7 closes by PwGrowBArm7.growB_seg_arm7.
    lia is scoped (clear - ..) after the first call: the walk's contexts are large (the measured runaway).
-   STATUS (2026-10-30): growB_seg_cap0 is Qed on the kit's cut 7cdbb61b5fa0 (its tgrow_specX restated by
+   STATUS (2026-10-30): growB_seg_cap0 is Qed on the kit's cut (its tgrow_specX restated by
    PwGrowB.v's statement layer; the refusal arms by the callee's OUTCOME clause), every arm of the class: the
    n < cap and cap <> 0 exclusions, the kids call (fuzz_realloc (NULL, 448)) with its NULL arms (arms 2 / 3) and the
    array arm (4), and for an object the keys call (fuzz_realloc (NULL, 64)) with its NULL arms (5 / 6) and arm 7 by
@@ -265,7 +265,7 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
               assert (HOUT : ~ grow_wr GROW_FR_B (spZ regs) v a -> aview SEGS (w_H W) (ms_mem ms1) a = aview SEGS (w_H W) mem a).
               { intros Hw. apply aview_eq_of. apply HFR3. rewrite unsigned_lit_small by lia. exact Hw. }
               destruct (Z_lt_ge_dec a (v + 24)) as [A0 | A0].
-              { apply HOUT. unfold grow_wr, GROW_FR_B. intros [Hw | [Hw | Hw]]; lia. }
+              { apply HOUT. unfold grow_wr, GROW_FR_B. intros [Hw | [Hw | Hw]]; (clear - Ha Hvs96 Hw A0; lia). }
               destruct (Z_lt_ge_dec a (v + 32)) as [A1 | A1].
               { exact (aview_of_val_mem_eq (w_H W) mem (ms_mem ms1) (v + 24) kids Vkids Vk2 a ltac:(lia)). }
               destruct (Z_lt_ge_dec a (v + 40)) as [A2 | A2].
@@ -372,16 +372,18 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                 match goal with |- spZ (ms_regs ?m) = _ =>
                   pose proof (st_ok_restrict_reg SEGS (w_H W) _ _ m 2%bv HS) as R2 end;
                 match type of R2 with _ = sv_denot _ ?t => let t' := eval vm_compute in t in change t with t' in R2 end;
-                unfold spZ at 1; rewrite R2; cbn [sv_denot]; rewrite U2, unsigned_lit_small by lia;
-                unfold GROW_FR_B; lia
+                unfold spZ at 1; rewrite R2; cbn [sv_denot]; rewrite U2, unsigned_lit_small by
+                (clear - H47 C1 Hsp128 Hhi0; lia);
+                unfold GROW_FR_B; (clear; lia)
               | rewrite <- Zminus_mod_idemp_r, He16; vm_compute; reflexivity
-              | unfold GROW_FR_B; lia
+              | unfold GROW_FR_B; (clear - He0; lia)
               | apply Z.leb_le; vm_compute; reflexivity
               | unfold GROW_FR_B;
-                assert (Hs96 : @STK_grow prh_img_B = 96 + @STK_fuzz_realloc prh_img_B) by (vm_compute; reflexivity); lia
-              | lia
+                assert (Hs96 : @STK_grow prh_img_B = 96 + @STK_fuzz_realloc prh_img_B) by (vm_compute; reflexivity);
+                (clear - Hs96; lia)
+              | (clear; lia)
               | reflexivity
-              | unfold GROW_FR_B; lia
+              | unfold GROW_FR_B; (clear - He0; lia)
               | (* gp: reg 3 is the entry's *)
                 match goal with |- getr (ms_regs ?m) _ = _ =>
                   rewrite (st_ok_restrict_reg SEGS (w_H W) _ _ m 3%bv HS) end;
@@ -402,13 +404,14 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                 cbn [sv_denot]; change 240%nat with A_TEXT; rewrite ET;
                 pose proof (@pa_val_range _ B_prog_listing PG A_TEXT) as HBr;
                 pose proof (@pa_B_ok _ B_prog_listing PG) as (HB0 & HB40 & HB4);
-                assert (HUB : bv_unsigned (Z_to_bv 64 BASE) = BASE) by (apply unsigned_lit_small; lia);
-                rewrite HUB; unfold v_jalr, jalr_tgtZ; rewrite unsigned_lit_small by lia; rewrite Z.add_0_r;
+                assert (HUB : bv_unsigned (Z_to_bv 64 BASE) = BASE) by (apply unsigned_lit_small; (clear - HBr; lia));
+                rewrite HUB; unfold v_jalr, jalr_tgtZ; rewrite unsigned_lit_small by (clear - HBr HB40; lia); rewrite
+                Z.add_0_r;
                 rewrite land_m2_even; [reflexivity|];
                 let k := eval vm_compute in (GROW_OFF_B + 4 * 48) in change k with (GROW_OFF_B + 4 * 48); unfold GROW_OFF_B;
                 replace (BASE + (4 * 5731 + 4 * 48)) with ((2 * (BASE / 4) + 2 * 5731 + 2 * 48) * 2)
-                  by (pose proof (Z.div_mod BASE 4 ltac:(lia)); lia);
-                apply Z.mod_mul; lia
+                  by (pose proof (Z.div_mod BASE 4 ltac:((clear; lia))); (clear - HB4 H; lia));
+                apply Z.mod_mul; (clear; lia)
               | (* the return site BASE + GROW_OFF_B + 4 * 48 is above 4096 *)
                 match goal with |- _ <= bv_unsigned (getr (ms_regs ?m) _) =>
                   rewrite (st_ok_restrict_reg SEGS (w_H W) _ _ m 1%bv HS) end;
@@ -417,11 +420,11 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                 cbn [sv_denot]; change 240%nat with A_TEXT; rewrite ET;
                 pose proof (@pa_val_range _ B_prog_listing PG A_TEXT) as HBr;
                 pose proof (@pa_B_ok _ B_prog_listing PG) as (HB0 & HB40 & _);
-                assert (HUB : bv_unsigned (Z_to_bv 64 BASE) = BASE) by (apply unsigned_lit_small; lia);
-                rewrite HUB; rewrite unsigned_lit_small by lia; lia
+                assert (HUB : bv_unsigned (Z_to_bv 64 BASE) = BASE) by (apply unsigned_lit_small; (clear - HBr; lia));
+                rewrite HUB; rewrite unsigned_lit_small by (clear - HBr HB40; lia); (clear - HBr; lia)
               | (* the chain at s0 = v + 48: reg 8 is SOff 10 48 *)
-                unfold s0Z; rewrite R8; cbn [sv_denot]; rewrite U10, unsigned_lit_small by lia;
-                match goal with |- achain _ _ ?spx _ _ => replace spx with (spZ regs - GROW_FR_B) by lia end;
+                unfold s0Z; rewrite R8; cbn [sv_denot]; rewrite U10, unsigned_lit_small by (clear - Hv4096 Hvhi; lia);
+                match goal with |- achain _ _ ?spx _ _ => replace spx with (spZ regs - GROW_FR_B) by (clear; lia) end;
                 exact Hch1
               | (* the callee: the kit's tfuzz_realloc_specX (HREALLOC) at the call state, through fpostW_x_of_apostR *)
                 intros Hpre Hwin;
@@ -556,7 +559,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                  apply aview_eq_of. apply HFr. rewrite unsigned_lit_small by lia.
                  intros (r & Hin & Hr); vm_compute in Hin;
                  repeat (destruct Hin as [Hin | Hin];
-                   [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U2' in Hr; lia |]);
+                   [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U2' in Hr;
+                   (clear - Ha Hvs96 Hr; lia) |]);
                  contradiction. }
                assert (HV5all : forall x, 0 <= x < 2 ^ 64 -> ~ (spZ regs - GROW_FR_B <= x < spZ regs) ->
                  aview SEGS (w_H W2) (ms_mem ms2) x = aview SEGS (w_H W2) mem2 x).
@@ -577,7 +581,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                        *** exact HVL2'.
                    +++ match type of HS with st_ok_pi _ _ E1 _ _ => idtac | _ => fail "run 6 changed the environment" end.
                        destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E1 _ W2 mem2 (ms_mem ms2)
-                         _ (ms_mem ms3) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2 ltac:(unfold GROW_FR_B; lia) FS
+                         _ (ms_mem ms3) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2
+                         ltac:(unfold GROW_FR_B; (clear; lia)) FS
                          HK5 HFR5 HGR5 HAR HARc6 ltac:(rewrite Hslo2; exact Hceil) ltac:(rewrite Hslo2; exact Hslo)
                          ltac:(rewrite Hshi2; exact Hshi) HFr0 HG0 ltac:(unfold GROW_FR_B; grow_wr_tac U2' U10')
                          (same_but_materialized_wvb_any _ mat3)) as (HK6 & HFR6 & HGR6).
@@ -588,7 +593,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                          rewrite unsigned_lit_small by lia.
                          intros (r & Hin & Hr); vm_compute in Hin;
                          repeat (destruct Hin as [Hin | Hin];
-                           [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U2' in Hr; lia |]);
+                           [subst r; cbn [YP09.r_base YP09.r_wlo YP09.r_whi base_val] in Hr; rewrite ?U2' in Hr;
+                           (clear - Ha Hvs96 Hr; lia) |]);
                          contradiction. }
                        (* the node at the RET memory: the entry header, by the three keeps *)
                        assert (HAG : pj_agreeR SEGS (mrestrict (w_H W) mem) (mrestrict (w_H W2) (ms_mem ms3))
@@ -798,7 +804,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                        change (rd_of SEGS (mrestrict (w_H W2) (ms_mem ms2))) with (aview SEGS (w_H W2) (ms_mem ms2)).
                        exact HRA5.
                      - unfold app_apart, growB_Bx. cbn [she_m she_lo she_hi]. intros a Ha.
-                       rewrite !U_SOff, U32', U10', !Z.add_0_r, !zcanon_id in * by (unfold M64, SHADOW_OFF; lia).
+                       rewrite !U_SOff, U32', U10', !Z.add_0_r, !zcanon_id in * by
+                       (unfold M64, SHADOW_OFF; (clear - Hv4096 Hvhi; lia)).
                        apply Happ. lia. }
                    pose proof HH as (_ & (Hty' & Vty') & _ & _ & (Hkids' & Vkids') & (Hkeys' & Vkeys') & (Hn' & Vn') & (Hcap' & Vcap')).
                    assert (UO0' : bv_unsigned (ew E1 (A_OBJ 0)) = VAL (A_OBJ 0)) by (apply HEI1'; unfold A_OBJ, A_TEXT, A_LIM; lia).
@@ -867,7 +874,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                           (report sites 0x871ec, 0x871d0) are decided inside it by sh_ok growB_SH *)
                        match type of HS with st_ok_pi _ _ E1 _ _ => idtac | _ => fail "run 7 changed the environment" end.
                        destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E1 _ W2 mem2 (ms_mem ms2)
-                         _ (ms_mem ms3) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2 ltac:(unfold GROW_FR_B; lia) FS
+                         _ (ms_mem ms3) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2
+                         ltac:(unfold GROW_FR_B; (clear; lia)) FS
                          HK5 HFR5 HGR5 HAR HARc7 ltac:(rewrite Hslo2; exact Hceil) ltac:(rewrite Hslo2; exact Hslo)
                          ltac:(rewrite Hshi2; exact Hshi) HFr0 HG0 ltac:(unfold GROW_FR_B; grow_wr_tac U2' U10')
                          (same_but_materialized_wvb_any _ mat3)) as (HK7 & HFR7 & HGR7).
@@ -877,7 +885,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                          0 <= x < 2 ^ 64 /\ ~ grow_wr GROW_FR_B (spZ regs) v x)
                          by (intros x Hx; exact (grow_new_apart0 B ARx LAWS GROW_FR_B ly S Hp W (ms_mem ms1) _ ly2 S2 Hp2 W2
                                mem2 md2 Lam peak cnt fail ran most own regs e v (56 * cap2R cap) res x
-                               ltac:(unfold GROW_FR_B; lia) HARc5 HAR2 HLEDc HAT Hsp128 Hn0 Hab HFRS2 HFA2 Hx)).
+                               ltac:(unfold GROW_FR_B; (clear; lia)) HARc5 HAR2 HLEDc HAT Hsp128 Hn0 Hab HFRS2 HFA2
+                               Hx)).
                        assert (Hnew2 : In (res - cf_head, 56 * cap2R cap + cf_head) (ablocks B ly2 S2))
                          by (rewrite Hab; apply in_or_app; right; left; reflexivity).
                        destruct (alx_blocks _ _ _ LAWS _ _ _ _ _ _ _ _ HAR2 Hnew2) as (_ & Hn4096 & Hnc & _).
@@ -926,7 +935,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                              - exact HVL2'. }
                            match type of HS with st_ok_pi _ _ E1 _ _ => idtac | _ => fail "run 8 changed the environment" end.
                            destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E1 _ W2 mem2 (ms_mem ms3)
-                             _ (ms_mem ms4) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2 ltac:(unfold GROW_FR_B; lia) FS
+                             _ (ms_mem ms4) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2
+                             ltac:(unfold GROW_FR_B; (clear; lia)) FS
                              HK7 HFR7 HGR7 HAR HARc8 ltac:(rewrite Hslo2; exact Hceil) ltac:(rewrite Hslo2; exact Hslo)
                              ltac:(rewrite Hshi2; exact Hshi) HFr1 HG1 ltac:(unfold GROW_FR_B; grow_wr_tac U2' U10')
                              (same_but_materialized_wvb_any _ mat4)) as (HK8 & HFR8 & HGR8).
@@ -968,14 +978,14 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                  by (split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
                                lia.
                              - intros Hpos0 s Hs. rewrite HSHK; [exact (Hhull Hpos0 s Hs)|]. unfold shadow_addr in Hs.
-                               assert (Hr8 : 512 <= res / 8) by (apply Z.div_le_lower_bound; lia).
+                               assert (Hr8 : 512 <= res / 8) by (apply Z.div_le_lower_bound; (clear - Hh0 Hn4096; lia)).
                                assert (Hr8' : (res + 56 * cap2R cap - 1) / 8 < 2 ^ 44 - 16)
                                  by (apply Z.div_lt_upper_bound; lia).
                                pose proof (Z.div_mod (SHADOW_OFF + res / 8) 8 ltac:(lia)) as D1.
                                pose proof (Z.mod_pos_bound (SHADOW_OFF + res / 8) 8 ltac:(lia)) as M1.
                                pose proof (Z.div_mod (SHADOW_OFF + (res + 56 * cap2R cap - 1) / 8) 8 ltac:(lia)) as D2.
                                pose proof (Z.mod_pos_bound (SHADOW_OFF + (res + 56 * cap2R cap - 1) / 8) 8 ltac:(lia)) as M2.
-                               lia. }
+                               clear - Hs Hr8 Hr8' D1 M1 D2 M2; lia. }
                            (* the node's fields at the ret, off its two symbolic regions: v + 24 = atom 42 (the kids
                               store, run 7), v + 32 = keys, v + 48 = cap << 1 (the cap store, run 8) *)
                            assert (RAf : region_ok SEGS E1 (mrestrict (w_H W2) (ms_mem ms4)) (YP09.mkRegion (Some 10%nat) 0 40 24 40
@@ -1069,7 +1079,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                              - exact HVL2'. }
                            match type of HS with st_ok _ E1 _ _ => idtac | _ => fail "run 9 changed the environment" end.
                            destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E1 _ W2 mem2 (ms_mem ms3)
-                             _ (ms_mem ms4) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2 ltac:(unfold GROW_FR_B; lia) FS
+                             _ (ms_mem ms4) _ (spZ regs) v FP ly S Hp W mem md ly2 S2 Hp2
+                             ltac:(unfold GROW_FR_B; (clear; lia)) FS
                              HK7 HFR7 HGR7 HAR HARc9 ltac:(rewrite Hslo2; exact Hceil) ltac:(rewrite Hslo2; exact Hslo)
                              ltac:(rewrite Hshi2; exact Hshi) HFr1 HG1 ltac:(unfold GROW_FR_B; grow_wr_tac U2' U10')
                              (same_but_materialized_wvb_any _ mat4)) as (HK9 & HFR9 & HGR9).
@@ -1215,43 +1226,50 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                  (- GROW_FR_B - e) _ ch2 _ HS) end;
                              [ vm_compute; reflexivity
                              | exact HJ2
-                             | rewrite Hsp4; unfold GROW_FR_B; lia
+                             | rewrite Hsp4; unfold GROW_FR_B; (clear; lia)
                              | rewrite <- Zminus_mod_idemp_r, He16; vm_compute; reflexivity
-                             | unfold GROW_FR_B; lia
+                             | unfold GROW_FR_B; (clear - He0; lia)
                              | apply Z.leb_le; vm_compute; reflexivity
                              | unfold GROW_FR_B;
-                               assert (Hs96 : @STK_grow prh_img_B = 96 + @STK_fuzz_realloc prh_img_B) by (vm_compute; reflexivity); lia
-                             | lia
+                               assert (Hs96 : @STK_grow prh_img_B = 96 + @STK_fuzz_realloc prh_img_B) by
+                               (vm_compute; reflexivity); (clear - Hs96; lia)
+                             | (clear; lia)
                              | reflexivity
-                             | unfold GROW_FR_B; lia
+                             | unfold GROW_FR_B; (clear - He0; lia)
                              | (* gp: reg 3 is the entry's *)
                                match goal with |- getr (ms_regs ?m) _ = _ =>
                                  rewrite (st_ok_restrict_reg SEGS (w_H W2) _ _ m 3%bv HS) end;
                                match goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end;
-                               cbn [sv_denot]; rewrite (AGo 3%nat ltac:(lia)), E3, Z.add_0_r, Z_to_bv_bv_unsigned; exact Hgp
+                               cbn [sv_denot]; rewrite (AGo 3%nat ltac:((clear; lia))), E3, Z.add_0_r,
+                               Z_to_bv_bv_unsigned; exact Hgp
                              | (* tp: reg 4 is the entry's *)
                                match goal with |- getr (ms_regs ?m) _ = _ =>
                                  rewrite (st_ok_restrict_reg SEGS (w_H W2) _ _ m 4%bv HS) end;
                                match goal with |- sv_denot _ ?t = _ => let t' := eval vm_compute in t in change t with t' end;
-                               cbn [sv_denot]; rewrite (AGo 4%nat ltac:(lia)), E4, Z.add_0_r, Z_to_bv_bv_unsigned; exact Htp
+                               cbn [sv_denot]; rewrite (AGo 4%nat ltac:((clear; lia))), E4, Z.add_0_r,
+                               Z_to_bv_bv_unsigned; exact Htp
                              | reflexivity
                              | (* ret_ok of the return site BASE + GROW_OFF_B + 4 * 68: BASE is 4-aligned (pa_B_ok) *)
                                unfold YK0s.ret_ok; rewrite R1k';
                                pose proof (@pa_val_range _ B_prog_listing PG A_TEXT) as HBr;
                                pose proof (@pa_B_ok _ B_prog_listing PG) as (HB0 & HB40 & HB4);
-                               unfold v_jalr, jalr_tgtZ; rewrite unsigned_lit_small by (unfold GROW_OFF_B; lia); rewrite Z.add_0_r;
+                               unfold v_jalr, jalr_tgtZ; rewrite unsigned_lit_small by
+                               (unfold GROW_OFF_B; (clear - HBr HB40; lia)); rewrite Z.add_0_r;
                                rewrite land_m2_even; [reflexivity|]; unfold GROW_OFF_B;
                                replace (BASE + (4 * 5731 + 4 * 68)) with ((2 * (BASE / 4) + 2 * 5731 + 2 * 68) * 2)
-                                 by (pose proof (Z.div_mod BASE 4 ltac:(lia)); lia);
-                               apply Z.mod_mul; lia
+                                 by (pose proof (Z.div_mod BASE 4 ltac:((clear; lia))); (clear - HB4 H; lia));
+                               apply Z.mod_mul; (clear; lia)
                              | (* the return site BASE + GROW_OFF_B + 4 * 68 is above 4096 *)
                                rewrite R1k';
                                pose proof (@pa_val_range _ B_prog_listing PG A_TEXT) as HBr;
                                pose proof (@pa_B_ok _ B_prog_listing PG) as (HB0 & HB40 & _);
-                               rewrite unsigned_lit_small by (unfold GROW_OFF_B; lia); unfold GROW_OFF_B; lia
+                               rewrite unsigned_lit_small by (unfold GROW_OFF_B; (clear - HBr HB40; lia)); unfold
+                               GROW_OFF_B; (clear - HBr; lia)
                              | (* the chain at s0 = v + 48: reg 8 is SOff 10 48 *)
-                               unfold s0Z; rewrite R8k; cbn [sv_denot]; rewrite U10', unsigned_lit_small by lia;
-                               match goal with |- achain _ _ ?spx _ _ => replace spx with (spZ regs - GROW_FR_B) by lia end;
+                               unfold s0Z; rewrite R8k; cbn [sv_denot]; rewrite U10', unsigned_lit_small by
+                               (clear - Hv4096 Hvhi; lia);
+                               match goal with |- achain _ _ ?spx _ _ => replace spx with (spZ regs - GROW_FR_B) by
+                               (clear; lia) end;
                                exact Hch2
                              | (* the callee: the kit's tfuzz_realloc_specX (HREALLOC) at the keys call state *)
                                intros Hpre Hwin;
@@ -1408,7 +1426,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                              - exact HVL3'. }
                            match type of HS with st_ok_pi _ _ E2 _ _ => idtac | _ => fail "run 10 changed the environment" end.
                            destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E2 _ W3 mem3 mem3
-                             md3 (ms_mem ms5) _ (spZ regs) v FP ly S Hp W mem md ly3 S3 Hp3 ltac:(unfold GROW_FR_B; lia) FS
+                             md3 (ms_mem ms5) _ (spZ regs) v FP ly S Hp W mem md ly3 S3 Hp3
+                             ltac:(unfold GROW_FR_B; (clear; lia)) FS
                              HKC3 ltac:(intros; reflexivity) (mem_grows_refl _) HAR HAR3
                              ltac:(rewrite Hslo3; exact Hceil) ltac:(rewrite Hslo3; exact Hslo) ltac:(rewrite Hshi3; exact Hshi)
                              HFr2 HG2 ltac:(unfold GROW_FR_B; grow_wr_tac U2'' U10'') (same_but_materialized_wvb_any md3 mat5))
@@ -1425,7 +1444,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                   - exact HVL3'. }
                                 match type of HS with st_ok_pi _ _ E2 _ _ => idtac | _ => fail "run 11 changed the environment" end.
                                 destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E2 _ W3 mem3 (ms_mem ms5)
-                                  _ (ms_mem ms6) _ (spZ regs) v FP ly S Hp W mem md ly3 S3 Hp3 ltac:(unfold GROW_FR_B; lia) FS
+                                  _ (ms_mem ms6) _ (spZ regs) v FP ly S Hp W mem md ly3 S3 Hp3
+                                  ltac:(unfold GROW_FR_B; (clear; lia)) FS
                                   HK10 HFR10 HGR10 HAR HARc11 ltac:(rewrite Hslo3; exact Hceil) ltac:(rewrite Hslo3; exact Hslo)
                                   ltac:(rewrite Hshi3; exact Hshi) HFr3 HG3 ltac:(unfold GROW_FR_B; grow_wr_tac U2'' U10'')
                                   (same_but_materialized_wvb_any _ mat6)) as (HK11 & HFR11 & HGR11).
@@ -1529,14 +1549,15 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                            by (split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
                                          lia.
                                        - intros Hpos0 s Hs. rewrite HSHK11; [exact (Hhull3 Hpos0 s Hs)|]. unfold shadow_addr in Hs.
-                                         assert (Hr8 : 512 <= res / 8) by (apply Z.div_le_lower_bound; lia).
+                                         assert (Hr8 : 512 <= res / 8) by
+                                         (apply Z.div_le_lower_bound; (clear - Hh0 Hn4096; lia)).
                                          assert (Hr8' : (res + 56 * cap2R cap - 1) / 8 < 2 ^ 44 - 16)
                                            by (apply Z.div_lt_upper_bound; lia).
                                          pose proof (Z.div_mod (SHADOW_OFF + res / 8) 8 ltac:(lia)) as D1.
                                          pose proof (Z.mod_pos_bound (SHADOW_OFF + res / 8) 8 ltac:(lia)) as M1.
                                          pose proof (Z.div_mod (SHADOW_OFF + (res + 56 * cap2R cap - 1) / 8) 8 ltac:(lia)) as D2.
                                          pose proof (Z.mod_pos_bound (SHADOW_OFF + (res + 56 * cap2R cap - 1) / 8) 8 ltac:(lia)) as M2.
-                                         lia. }
+                                         clear - Hs Hr8 Hr8' D1 M1 D2 M2; lia. }
                                      assert (HKBret : bytes_at W3 (ms_mem ms6) res []) by exact (growB_bytes_nil _ _ _).
                                      split; [rewrite (blocks_bytes_bsum B ly3 S3), Hab3, <- (blocks_bytes_bsum B ly2 S2), HBB2;
                                              unfold PRH_Charge.prh_held; destruct HHELDo as (-> & ->); clear - Hh0 Hc2; lia|].
@@ -1574,14 +1595,15 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                            by (split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
                                          lia.
                                        - intros Hpos0 s Hs. rewrite HSHK11; [exact (Hhull3 Hpos0 s Hs)|]. unfold shadow_addr in Hs.
-                                         assert (Hr8 : 512 <= res / 8) by (apply Z.div_le_lower_bound; lia).
+                                         assert (Hr8 : 512 <= res / 8) by
+                                         (apply Z.div_le_lower_bound; (clear - Hh0 Hn4096; lia)).
                                          assert (Hr8' : (res + 56 * cap2R cap - 1) / 8 < 2 ^ 44 - 16)
                                            by (apply Z.div_lt_upper_bound; lia).
                                          pose proof (Z.div_mod (SHADOW_OFF + res / 8) 8 ltac:(lia)) as D1.
                                          pose proof (Z.mod_pos_bound (SHADOW_OFF + res / 8) 8 ltac:(lia)) as M1.
                                          pose proof (Z.div_mod (SHADOW_OFF + (res + 56 * cap2R cap - 1) / 8) 8 ltac:(lia)) as D2.
                                          pose proof (Z.mod_pos_bound (SHADOW_OFF + (res + 56 * cap2R cap - 1) / 8) 8 ltac:(lia)) as M2.
-                                         lia. }
+                                         clear - Hs Hr8 Hr8' D1 M1 D2 M2; lia. }
                                      assert (HKBret : bytes_at W3 (ms_mem ms6) res []) by exact (growB_bytes_nil _ _ _).
                                      split; [rewrite (blocks_bytes_bsum B ly3 S3), Hab3, <- (blocks_bytes_bsum B ly2 S2), HBB2;
                                              unfold PRH_Charge.prh_held; destruct HHELDo as (-> & ->); clear - Hh0 Hc2; lia|].
@@ -1670,9 +1692,11 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                   apply aview_eq_of. apply HFR9. rewrite unsigned_lit_small by (unfold SHADOW_OFF; lia).
                                   unfold grow_wr, GROW_FR_B. pose proof Hvstk as Hvs96. unfold GROW_FR_B in Hvs96.
                                   intros [Hw | [Hw | Hw]];
-                                    [unfold SHADOW_OFF in *; lia
-                                    | exact (Happ (SHADOW_OFF + x / 8) ltac:(lia) ltac:(lia))
-                                    | exact (Happ (SHADOW_OFF + x / 8) ltac:(lia) ltac:(lia))]. }
+                                    [unfold SHADOW_OFF in *; (clear - C1 Hsp128 Hx8 Hw; lia)
+                                    | exact (Happ (SHADOW_OFF + x / 8) ltac:((clear - Hw; lia))
+                                    ltac:((clear - Hx8; lia)))
+                                    | exact (Happ (SHADOW_OFF + x / 8) ltac:((clear - Hw; lia))
+                                    ltac:((clear - Hx8; lia)))]. }
                                 assert (HRA3 : range_addressable (aview SEGS (w_H W3) mem3) SHADOW_OFF v 56).
                                 { apply (grow_v_shadow2 B ARx SK LAWS ly2 S2 Hp2 W2 (ms_mem ms4) _ ly3 S3 Hp3 W3 mem3 md3 _ _ _ _ _ _ _
                                     regs e v _ _ _ k3 HARc10 HAR3 HL3 HAT3 ltac:(rewrite Hslo3; lia) ltac:(rewrite Hshi3; lia) HRA4 HJ1k).
@@ -1690,7 +1714,7 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                 { intros x Hx. destruct (HRA3 x Hx) as (s & Hs & Hok). exists s. split; [|exact Hok].
                                   rewrite <- Hs. unfold shadow_of_addr.
                                   assert (Hx8 : 0 <= x / 8 < 2 ^ 44) by (split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
-                                  apply HV10all; unfold GROW_FR_B, SHADOW_OFF in *; lia. }
+                                  apply HV10all; unfold GROW_FR_B, SHADOW_OFF in *; (clear - Hx8 C1 Hsp128; lia). }
                                 assert (SHOK3 : sh_ok SEGS growB_Bx growB_SH E2 (mrestrict (w_H W3) (ms_mem ms5))).
                                 { unfold sh_ok, growB_SH. apply Forall_cons; [|apply Forall_nil]. split.
                                   - unfold growB_Bx. cbn [she_m she_lo she_hi].
@@ -1698,7 +1722,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                     change (rd_of SEGS (mrestrict (w_H W3) (ms_mem ms5))) with (aview SEGS (w_H W3) (ms_mem ms5)).
                                     exact HRA5k.
                                   - unfold app_apart, growB_Bx. cbn [she_m she_lo she_hi]. intros a Ha.
-                                    rewrite !U_SOff, U32'', U10'', !Z.add_0_r, !zcanon_id in * by (unfold M64, SHADOW_OFF; lia).
+                                    rewrite !U_SOff, U32'', U10'', !Z.add_0_r, !zcanon_id in * by
+                                    (unfold M64, SHADOW_OFF; (clear - Hv4096 Hvhi; lia)).
                                     apply Happ. lia. }
                                 (* the node's two regions back at the memory after run 10 (v + 24 = atom 42, the new kids block) *)
                                 assert (HVV10 : forall a k w, v <= a -> a + Z.of_nat k <= v + 56 ->
@@ -1707,7 +1732,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                 { intros a k w H1 H2 Hv j Hj. specialize (Hv j Hj).
                                   rewrite (mbyte_of_aview SEGS (w_H W2) (w_H W3) (ms_mem ms4) (ms_mem ms5) (a + Z.of_nat j)); [exact Hv|].
                                   pose proof Hvstk as Hvs96. unfold GROW_FR_B in Hvs96.
-                                  rewrite (HV10all (a + Z.of_nat j) ltac:(lia) ltac:(unfold GROW_FR_B; lia)).
+                                  rewrite (HV10all (a + Z.of_nat j) ltac:((clear - Hv4096 Hvhi H1 H2 Hj; lia))
+                                  ltac:(unfold GROW_FR_B; (clear - H1 H2 Hj Hvs96; lia))).
                                   exact (proj1 (HVKk (a + Z.of_nat j) ltac:(lia))). }
                                 assert (HPR10 : forall a, v <= a < v + 56 -> apresent (w_H W3) (ms_mem ms5) a).
                                 { intros a Ha. destruct (proj2 (HVKk a Ha)) as (Hh & b & Hb). split; [exact Hh|].
@@ -1755,7 +1781,7 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                   cbn [map zall_disjoint]. unfold extent_of_region, zdisj.
                                   cbn [fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
                                   rewrite ?U2'', ?U10'', ?UO0'', ?UO12'', ?UO0y, ?UO12y. pose proof Hvstk as Hvs96. unfold GROW_FR_B in Hvs96.
-                                  repeat split; lia. }
+                                  repeat split; (clear - Hvs96 Hd0 Hd12; lia). }
                                 clear HS. rename HS3 into HS.
                                 lazymatch type of HS with st_ok_pi _ _ _ ?ssx _ =>
                                   pose proof (st_ok_pi_add_region E2 ssx _ growB_vA2 HS ltac:(vm_compute; reflexivity) RAok3) as HS3 end.
@@ -1768,7 +1794,7 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                   cbn [map zall_disjoint]. unfold extent_of_region, zdisj.
                                   cbn [fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
                                   rewrite ?U2'', ?U10'', ?UO0'', ?UO12'', ?UO0y, ?UO12y. pose proof Hvstk as Hvs96. unfold GROW_FR_B in Hvs96.
-                                  repeat split; lia. }
+                                  repeat split; (clear - Hvs96 Hd0 Hd12; lia). }
                                 clear HS. rename HS3 into HS.
                                 (* run 12 *)
                                 pose proof HJ3 as (HARc12 & _).
@@ -1780,7 +1806,8 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                   - exact HVL3'. }
                                 match type of HS with st_ok_pi _ _ E2 _ _ => idtac | _ => fail "run 12 changed the environment" end.
                                 destruct (grow_stretch B ARx SK LAWS (@STK_grow prh_img_B) GROW_FR_B E2 _ W3 mem3 (ms_mem ms5)
-                                  _ (ms_mem ms6) _ (spZ regs) v FP ly S Hp W mem md ly3 S3 Hp3 ltac:(unfold GROW_FR_B; lia) FS
+                                  _ (ms_mem ms6) _ (spZ regs) v FP ly S Hp W mem md ly3 S3 Hp3
+                                  ltac:(unfold GROW_FR_B; (clear; lia)) FS
                                   HK10 HFR10 HGR10 HAR HARc12 ltac:(rewrite Hslo3; exact Hceil) ltac:(rewrite Hslo3; exact Hslo)
                                   ltac:(rewrite Hshi3; exact Hshi) HFr3 HG3 ltac:(unfold GROW_FR_B; grow_wr_tac U2'' U10'')
                                   (same_but_materialized_wvb_any _ mat6)) as (HK12 & HFR12 & HGR12).
@@ -1813,7 +1840,7 @@ paj_run_tok_x_inv (RUNBP PM PLAW) HS HJ SHOK HPM growB_Bspan.
                                   destruct (alx_blocks _ _ _ LAWS _ _ _ _ _ _ _ _ HAR3 Hin2k) as (_ & _ & Hceilk & _).
                                   assert (Hrqk : 8 * cap2R cap + cf_head <= req_size (8 * cap2R cap + cf_head))
                                     by (unfold req_size; destruct (Z.eqb_spec (8 * cap2R cap + cf_head) 0) as [Hq | Hq];
-                                        clear - Hq Hh0 Hc2; lia).
+                                        clear - Hq; lia).
                                   lia. }
                                 assert (U58 : sv_denot E2 (SOff 58 0) = Z_to_bv 64 res2)
                                   by (rewrite <- R10r2, H10r2; reflexivity).

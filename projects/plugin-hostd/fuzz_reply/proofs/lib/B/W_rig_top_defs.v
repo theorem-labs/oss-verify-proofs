@@ -10,11 +10,12 @@
    trace, a prefix of the remaining trace (stmt_top_room); drain's live bytes are bounded in the NET form,
    blocks_bytes S' <= blocks_bytes S + tr_net (dr_tr ..) (stmt_dr_bytes, stmt_top_budget).
    ROUTE (b), STEP 3 (CONVERSION.md (sha256 1015972e02a9; internal record); the image-A twin is the RIG_x round of
-   lib/A/W_rig_top.v, commit f4cd818e98d): over any allocator relation ARx with its laws and the room record RP, at
+   lib/A/W_rig_top.v): over any allocator relation ARx with its laws and the room record RP, at
    W_relay_instance_gone_cx.v's generic Section c (its list copied verbatim, in every TOP file).  Every journal is
    ajournal_gx_x with its head sets, at the kit's RIG_STK_x / DRAIN_STK_x; the laws are AR_laws_x's; the journal
    helpers copied from W_gesture_end.v are their _x twins.  THE ROOM at the drain call: dr_kr and gtop_bud's layout
    (stmt_top_room / stmt_top_budget); THE COUNTS: stmt_dr_cnt, lib/B/W_rr_m_dcnt.v rmc_dr_cnt's text. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -71,7 +72,7 @@ Variable PST : list (Z * Z).
 (* the allocator relation, its third argument the head set Hp *)
 Variable ARx : alayout -> astate -> list Z -> world SEGS -> (word -> option byte) -> Model -> Prop.
 Variable MT : ameter_ops.
-(* the room round (ROOM-TEXTS.md v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
+(* the room round (a working note, not in this delivery, v3 sha256 767baa12f13c; internal record): the allocator's room invariant and the live counts, after MT *)
 Variable RP : roomp.
 Variable MMAX : Z.
 Variable RG : rep_globals.
@@ -106,7 +107,7 @@ frames s' = (cid, pos) :: frames s /\ ~ In (cid, pos) (frames s).
 Hypothesis ASMP : astack_malloc_pres_x SEGS B ARx 1.
 Hypothesis ASF : astack_free_law_x SEGS B ARx.
 Hypothesis FFL : frame_flag_lawP_x SEGS B ARx.
-(* the meter does not see a change of the fake-frame state alone (KF-COUNT, the image-A twin's MO_FR): sound, since
+(* the meter does not see a change of the fake-frame state alone (a Theorem Labs lane, the image-A twin's MO_FR): sound, since
    the seat's post state is a set_fs (Reusable/YG01.v stack_malloc_post) and the release is stack_free_state, a set_fs *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 Hypothesis HGRIG : gx_ok SEGS B (G_RIG B RG).
@@ -182,7 +183,7 @@ Hypothesis PSTG : forall a,
 
 (* ---- Walk helpers, copied from lib/B/W_gesture_end.v (W4's, Qed on bint; that file does not build on this branch:
    its W_ge_room.v predates the kit's ge_room); the journal helpers over ajournal_gx_x, as image A's
-   lib/A/W_gestures_end.v gse_callS_x / gse_keep_img_x / gse_keep_high_x / gse_nodup_x (commit f4cd818e98d) state and
+   lib/A/W_gestures_end.v gse_callS_x / gse_keep_img_x / gse_keep_high_x / gse_nodup_x state and
    prove them. ---- *)
 Lemma ge_garr8_aview : forall H mem a l j, garr8 SEGS (mrestrict H mem) a l -> (j < length l)%nat ->
 aview SEGS H mem (a + Z.of_nat j) = Some (nth j l 0).
@@ -652,7 +653,7 @@ GLIVE B PST ARx RG cx F FL ly1 S1 W1 m1 md1 k1 /\ g_lslots RG cx F W1 m1 /\
 GTOPM cx i qd cB OB capB e1 h1 ev LB c1' O1 cap1 out1 ly1 S1 W1 m1 /\
 gtop_bud cx e1 c1' O1 cap1 i ly1 S1 spent.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): TOP's journal helpers and statements at a world relation R.  Each X_xR is X above with the journal
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): TOP's journal helpers and statements at a world relation R.  Each X_xR is X above with the journal
    ajournal_gx_x -> ajournal_gx_xR .. R, SRr SEGS -> SRrG SEGS R, the cx file's carriers (GLIVE, RGO, RGI, RGE, gPOST)
    and W_rig_top_defs.v's journal statements -> their R twins, the journal lemmas -> their _xR twins (W_journal_x.v).  Every other token is X's.  The hypothesis list is
    the cx file's Section wR, verbatim. ---- *)

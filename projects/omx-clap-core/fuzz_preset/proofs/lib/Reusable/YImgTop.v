@@ -27,6 +27,6 @@ Lemma IMG_LO_B_lt_TOP_B : IMG_LO_B < IMG_TOP_B. Proof. unfold IMG_LO_B, IMG_TOP_
 (* The two images' bounds are SEPARATE facts and may differ (they do on the #102 pins: B's last
    PT_LOAD ends at 0x600010 while A's ends below 0x600000). A file that serves image B states B's
    bounds with these names (YCbq / YCe5 off_img_at / zone2_at / frame_flag_lawP_at with
-   IMG_LO_B / IMG_TOP_B, c-omx-alloc's per-instance bounds); it never cites IMG_LO / IMG_TOP for B.
+   IMG_LO_B / IMG_TOP_B, a Theorem Labs lane's per-instance bounds); it never cites IMG_LO / IMG_TOP for B.
    The former guard img_bounds_same (IMG_LO_B = IMG_LO /\ IMG_TOP_B = IMG_TOP) is retired with that
-   change (owner c-omx-hpreset 13:19Z ruling (1)). *)
+   change (owner a Theorem Labs lane 13:19Z ruling (1)). *)

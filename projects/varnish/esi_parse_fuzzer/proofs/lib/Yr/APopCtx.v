@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Classical_Prop.
 From stdpp Require Import gmap.
@@ -26,7 +28,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -63,7 +65,7 @@ Context {Clg : Ceiling}.
     split; [rewrite VM; exact V|]. split; [exact (aledger_sbm _ _ _ _ _ _ SB L)|]. split; [rewrite VM; exact C|]. split; [rewrite VM; exact T|].
     split; [| rewrite (same_but_materialized_halted _ _ SB); exact HH].
     (first [ pose proof ((same_but_materialized_frame _ _ SB)) as dR; dand18 dR as X1 X2 X3 X4 X5 X6 X7 X8 X9 X10 X11 X12 X13 X14 X15 X16 X17 Xr | pose proof (same_but_materialized_frame _ _ SB) as (X1 & X2 & X3 & X4 & X5 & X6 & X7 & X8 & X9 & X10 & X11 & X12 & X13 & X14 & X15 & X16 & X17 & Xr) ]).
-    unfold amd_frame in *. rewrite X1, X2, X4, X5, X6, X7, X8, X17. decompose [and] F. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; assumption.
+    unfold amd_frame in *. rewrite X1, X2, X4, X5, X6, X7, X8, X17. decompose [and] F. OSSVerify.Common.Lib.AndN.rsplit; assumption.
   Qed.
   Lemma pop_mod_grow : forall (A A' : AState) md mdk beg len,
     a_pl A' = a_pl A -> a_sec A' = a_sec A -> 0 <= len ->
@@ -131,7 +133,7 @@ Context {Clg : Ceiling}.
     assert (A1E : ms_gpr ms1 1 = wz len) by (subst ms1; rewrite ms_gpr_MSsvc; simp_regs; reflexivity).
     assert (PRU1 : page_round_up_Z (bv_unsigned (ms_gpr ms1 1)) = len) by (rewrite A1E, LENW; exact PRU).
     eapply (srz_mmap_fixed_rw_contained_nf rsegs ms1 md1 (wz 222) (wz 50) Tg HH1 eq_refl eq_refl).
-    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity].
+    - unfold mmap_fixed_args. subst ms1. rewrite !ms_gpr_MSsvc. simp_regs. split; [| OSSVerify.Common.Lib.AndN.rsplit; reflexivity].
       intros E. apply (f_equal bv_unsigned) in E. rewrite LENW, unsigned_lit in E by lia. destruct RANGE as (_ & _ & _ & _ & L0). lia.
     - exact fixed_rw_shape_plain.
     - rewrite PRU1, A0E. eapply (c_gate A m md AI); eassumption.

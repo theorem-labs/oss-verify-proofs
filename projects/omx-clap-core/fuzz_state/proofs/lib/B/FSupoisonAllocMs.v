@@ -8,8 +8,11 @@
 (* Threads UP through the donor secondary-malloc walk lib/A/AF0w.v -> AFio.v malloc_sec: AFjh.v seg0 (seed AFjx.v SEED_ok), AFjj.v segR, AFjs.v nodeS, AFju.v D1W_ok, AFjz.v LEAF_S (AFjy.v AR_transport at the unpoisoned memories), AFk0.v refuseS and Section h (grantS_ne, grantS_eq), AFio.v malloc_sec; with the secondary walk's region lemmas. *)
 (* Shared any-U allocator, within-budget units (cgif's EV_MAX 11,776, < 2 GiB per class); the cf form (fuzz_preset / fuzz_reply, YG0dcf.v) bridges to this. *)
 (* The low shadow band of the constant cells ends at 0x800b3844 in image B, the bound of B's abs_cell checks in YFix / YFjb / YFju / YFkm / YFkz (lib/B/YFju.v:584); B's last constant shadow cell ends at 0x800b3564 (lib/B/YF0m.v:1141, Tfib_const_shadow). *)
-(* The trace premises follow S0 946ad86dc9f: Htr is areq_ok S (KDepot tr) in the depot and grant sections (as AFju / AFk0) and tr_admit (as_universe B) S tr in malloc_secU_walk and malloc_secU (as AFio.malloc_sec); the grant leaves get the trace length (tr_admit_len); the depot id bound after the insertion is 20482. *)
-(* Modified by Theorem Labs, 2026-10: image-B port (fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d) of lib/A/FSupoisonAllocMs.v at 5cc58921ee2: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), the kit is lib/B/FSupoisonAllocR / Rf / Rt, every statement is over B's tfibsegs (lib/B/YB1v.v); the constant cells' low shadow band ends at 0x800b3844, the bound of B's own abs_cell checks (lib/B/YFju.v:584, YFix.v:288); the walk's stations are named (PC_PS_*, PC_AL_*, PC_LMA_0BC, PC_IM_RET, PC_UNWIND, PC_MMAP_ECALL, CSTAT16 / CSTAT24). *)
+(* The trace premises follow S0: Htr is areq_ok S (KDepot tr) in the depot and grant sections (as AFju / AFk0) and tr_admit (as_universe B) S tr in malloc_secU_walk and malloc_secU (as AFio.malloc_sec); the grant leaves get the trace length (tr_admit_len); the depot id bound after the insertion is 20482. *)
+(* Modified by Theorem Labs, 2026-10: image-B port (fuzz_state.asan-ubsan, sha256 5ac5ce0954f87e2d) of lib/A/FSupoisonAllocMs.v: each lib/A donor is its lib/B twin (AFxx -> YFxx, ABxx -> YBxx, AExx -> YExx), the kit is lib/B/FSupoisonAllocR / Rf / Rt, every statement is over B's tfibsegs (lib/B/YB1v.v); the constant cells' low shadow band ends at 0x800b3844, the bound of B's own abs_cell checks (lib/B/YFju.v:584, YFix.v:288); the walk's stations are named (PC_PS_*, PC_AL_*, PC_LMA_0BC, PC_IM_RET, PC_UNWIND, PC_MMAP_ECALL, CSTAT16 / CSTAT24). *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the NULL hint and page-aligned size of the malloc grant; the reservation tail past the image's reservations at the pointer-array commit). *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -44,8 +47,8 @@ Local Set Warnings "-abstract-large-number".
 Local Set Warnings "-notation-for-abbreviation".
 Open Scope Z_scope.
 (* Constants kept from the A template are image-independent; each is verbatim in a B donor: the thread-object words
-   T + 2784 .. 2904 (lib/B/YFio.v:141-144), the frame offsets 2128 / 2120 / 2112 / 133 / 266 (YFjh.v:470, 568, 565, 494,
-   499) and 2272 / 142 / 264 (YFju.v:629, 790, 786), the ecall bound 0x7ffffff0 (YFjh.v:324), 64513 (YFio.v:75),
+   T + 2784 .. 2904 (lib/B/YFio.v:141-144), the frame offsets 2128 / 2120 / 2112 / 133 / 266 (YFjh.v:474, 572, 569, 498,
+   503) and 2272 / 142 / 264 (YFju.v:629, 790, 786), the ecall bound 0x7ffffff0 (YFjh.v:326), 64513 (YFio.v:75),
    131072 (YFjz.v:1012), the tree's spin ids 12 / 13 / 14 (labels 449860 / 460508 / 469488; YFk0.v:1036, 1033, 1032), 20482 (YFju.v:686),
    6144 (YFjz.v:673), 768 (YFjz.v:840), 222 (YFjs.v:488), 120 (YFjj.v:563), 4095 (YFjs.v:447); 247 is FSupoison's
    user-poison byte (lib/A/FSupoison.v:33). *)
@@ -995,8 +998,8 @@ intros Hh m m' V a Hv. destruct (FSP.in_ush UP (bv_unsigned (Z_to_bv 64 a))) eqn
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The seed: YFjx.v:496 SEED_ok at the unpoisoned memory (presence and junk words moved there), then moved back to   *)
-(* the real memory by its region condition (seed_regions_off_ush). seg0U is YFjh.v:456 seg0 with this seed.        *)
+(* The seed: YFjx.v:501 SEED_ok at the unpoisoned memory (presence and junk words moved there), then moved back to   *)
+(* the real memory by its region condition (seed_regions_off_ush). seg0U is YFjh.v:460 seg0 with this seed.        *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Lemma SEED_okU : st_ok tfibsegs E0 S0 (restrict (w_H W) (YK11.mkst regs0 (w64 PC_WRAP_MALLOC) mem0 (YK11.seg_rom tfibsegs))).
 Proof.
@@ -1292,7 +1295,7 @@ repeat constructor.
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* The mmap node: YFjs.v:512 nodeS; its AR premise is AR of the unpoisoned memory (it reads only the ledger, the     *)
+(* The mmap node: YFjs.v:513 nodeS; its AR premise is AR of the unpoisoned memory (it reads only the ledger, the     *)
 (* model and the Wf of the abstract state from it).                                                                   *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Lemma nodeSU : forall {RT : Type} (sN : astate) (K : Z -> itree astate RT) (Q : RT -> world tfibsegs -> config -> Prop) (c1 : config),
@@ -1304,7 +1307,7 @@ ALedger tfibsegs ly S (cfg_model c1) -> amwf (cfg_model c1) -> same_io md0 (cfg_
 amreal tfibsegs (K 0) W c' Q) ->
 (forall (a : word) (W3 : world tfibsegs) (ms : machine_state) (E' : env),
 let A := bv_unsigned a in let md2 := mmap_model a (w64 MSv) (cfg_model c1) in
-grant_ok_na_pin (cfg_model c1) a MSv = true ->
+grant_ok_na_pin (Z_to_bv 64 0) (cfg_model c1) a MSv = true ->
 ALedger tfibsegs ly S (cfg_model c1) -> amwf (cfg_model c1) ->
 wle W W3 -> hsub (w_H W3) (w_H W) -> (forall x : word, w_H W x = false -> w_H W3 x = false) ->
 w_A W3 = (SHLO A, SHHI A) :: (A, A + MSv) :: w_A W ->
@@ -1349,15 +1352,16 @@ assert (R13 : getr regs 13 = Z_to_bv 64 34) by (rewrite (Hregs 13%bv), H13; refl
 assert (R14 : getr regs 14 = Z_to_bv 64 (-1)) by (rewrite (Hregs 14%bv), H14; cbn [sv_denot]; apply lit_m1).
 assert (R15 : getr regs 15 = Z_to_bv 64 0) by (rewrite (Hregs 15%bv), H15; reflexivity).
 assert (MSB : 0 < MSv <= MALLOC_MAX + 4 * 4096) by (clear - Z8 Z1 Z2 Z3; unfold MALLOC_MAX in *; zlia).
-destruct (sec_grant_exists_AR B ly S _ mdN MSv HARm LN MWN ltac:(clear - MSB; unfold YF06.NOB, MALLOC_MAX in *; zlia)) as [a0 Ha0].
+destruct (sec_grant_exists_AR B ly S _ mdN MSv HARm LN MWN ltac:(clear - MSB; unfold YF06.NOB, MALLOC_MAX in *; zlia)
+  ltac:(rewrite <- pru_MS; unfold page_round_up_Z, page_size; apply Z_mod_mult)) as [a0 Ha0].
 assert (SL0 : eager_used mdN + A_bytes (w_A W) + 2 ^ 30 <= vm_limit (m_vmmaps mdN)).
 { apply (slackS mdN W 0 HAR Hev L0); [unfold mdN; rewrite m_vmmaps_wvb; reflexivity | unfold mdN; rewrite eager_used_wvb; clear; zlia | clear; zlia | clear; zlia | clear; zlia]. }
-assert (PER : forall a : word, grant_ok_na_pin mdN a MSv = true ->
+assert (PER : forall a : word, grant_ok_na_pin (Z_to_bv 64 0) mdN a MSv = true ->
 (AI tfibsegs (w_H W) (w_A W) (grant_md true (Z_to_bv 64 34) a (w64 MSv) mdN) /\ MWF (grant_md true (Z_to_bv 64 34) a (w64 MSv) mdN)) /\
 mmap_noreserve_backed_ok (Z_to_bv 64 34) mdN MSv = true /\
 eager_used (grant_md true (Z_to_bv 64 34) a (w64 MSv) mdN) <= eager_used mdN + MSv /\
 maps_nonempty (grant_md true (Z_to_bv 64 34) a (w64 MSv) mdN)).
-{ intros a Ha. pose proof (YFia.grant_parts mdN a MSv Ha) as (Pal & Ppos & Pce & Prf & Ppl).
+{ intros a Ha. pose proof (YFia.grant_parts mdN a MSv MSB Z9 Ha) as (Pal & Ppos & Pce & Prf & Ppl).
 assert (CE : bv_unsigned a + page_round_up_Z MSv <= alloc_top (m_vmmaps mdN)) by (rewrite pru_MS; exact Pce).
 assert (PL' : region_free (vm_reserved (m_vmmaps mdN) ++ vm_maps (m_vmmaps mdN)) a (Z_to_bv 64 (page_round_up_Z MSv)) = true) by (rewrite pru_MS; exact Prf).
 assert (SL1 : eager_used mdN + A_bytes (w_A W) + page_round_up_Z MSv <= vm_limit (m_vmmaps mdN)) by (rewrite pru_MS; clear - SL0 MSB; unfold MALLOC_MAX in MSB; zlia).
@@ -1384,7 +1388,7 @@ set (a := ga i) in *. set (A := bv_unsigned a) in *.
 destruct (PER a Hg) as ([AIg MWFg] & _ & EG & NZg).
 pose proof (grant_anon_shape a (w64 MSv) mdN) as (SH1 & SH2 & SH3 & SH4 & SH5).
 set (md2 := grant_md true (Z_to_bv 64 34) a (w64 MSv) mdN) in *.
-pose proof (YFia.grant_parts mdN a MSv Hg) as (Pal & Ppos & Pce & Prf & Ppl).
+pose proof (YFia.grant_parts mdN a MSv MSB Z9 Hg) as (Pal & Ppos & Pce & Prf & Ppl).
 fold A in Pal, Ppos, Pce.
 pose proof (SH_hull A) as (U1' & U2 & U3 & U4 & U5 & U6).
 assert (AL1 : A <= A + MSv) by (clear - MSB; zlia).
@@ -1432,7 +1436,7 @@ intros e len a Hin Ha Hhi O. apply (FAR.apresent_of_unpoison (w_H W) UP mem0 a O
 Qed.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* YFk0.v Section f: the ENOMEM leaf refuseSU (YFk0.v:797 refuseS) and QLEAFU, the any-U form of YFk0.v QLEAF.     *)
+(* YFk0.v Section f: the ENOMEM leaf refuseSU (YFk0.v:798 refuseS) and QLEAFU, the any-U form of YFk0.v QLEAF.     *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 Local Abbreviation S1 := (@YFk0.S1 S).
 Local Abbreviation sec_body := (@YFk0.sec_body n).
@@ -1856,7 +1860,7 @@ Hypothesis Htr : areq_ok S (KDepot tr).
 Hypothesis D1 : tfib_depot_spec B.
 Hypothesis HBC : BCELLS.
 Hypothesis HDP : forall z m, DPOST z m <-> DPOSTS W3 z m.
-Hypothesis GOK : grant_ok_na_pin mdN (w64 mb) MSv = true.
+Hypothesis GOK : grant_ok_na_pin (Z_to_bv 64 0) mdN (w64 mb) MSv = true.
 Hypothesis LE3 : wle W W3.
 Hypothesis SUB3 : hsub (w_H W3) (w_H W).
 Hypothesis MON3 : forall x : word, w_H W x = false -> w_H W3 x = false.
@@ -2262,7 +2266,7 @@ pose proof VM2 as (VMa & VMr & VMl & VMb).
 apply (nodeV W3 md2 sV KV QLEAFU (fun _ => True) c4 EQ HN HAI).
 - clear; intros m m' _ _; exact I.
 - rewrite EcM. exact MWV.
-- rewrite EcM. exact (al_reserved _ _ _ _ (LV 0)).
+- rewrite EcM. destruct (al_reserved _ _ _ _ (LV 0)) as (rx & Hrx & _ & _ & RQ & _). exists rx. split; [exact Hrx | exact RQ].
 - exact (al_img_env tfibsegs lyF (SFS false 0) _ lyF_ok (LV 0)).
 - rewrite EcM. exact (al_Q _ _ _ _ (LV 0)).
 -
@@ -2331,7 +2335,7 @@ End f.
 End d.
 
 (* ---------------------------------------------------------------------------------------------------------------- *)
-(* malloc_secU: lib/B/YFio.v:178 malloc_sec, from FSupoisonU.acall_preU, with the twins above. The junk words come    *)
+(* malloc_secU: lib/B/YFio.v:179 malloc_sec, from FSupoisonU.acall_preU, with the twins above. The junk words come    *)
 (* from AR of the unpoisoned memory at bytes off UP (junk_atU); the presence and the frame-pointer chain from the      *)
 (* kit (stack_present_real, chain_pre_real).                                                                          *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
@@ -2493,7 +2497,7 @@ assert (EA : a = w64 A) by (unfold w64, A; symmetry; apply Z_to_bv_bv_unsigned).
 rewrite EA in GOK, AI2, MW2, IO2, EG2, VM2. rewrite EA.
 pose proof (YFjm.size_facts n Nrange) as (Z1 & Z2 & Z3 & Z4 & Z5 & Z6 & Z7 & Z8 & Z9 & _).
 assert (MSB : 0 < YFjm.MSv n <= MALLOC_MAX + 4 * 4096) by (clear - Z1 Z8; unfold MALLOC_MAX in *; lia).
-pose proof (YFia.grant_parts _ (w64 A) _ GOK) as (GP1 & GP2 & GP3 & _).
+pose proof (YFia.grant_parts _ (w64 A) _ MSB Z9 GOK) as (GP1 & GP2 & GP3 & _).
 pose proof (YFia.grant_zone B ly S _ _ (w64 A) _ HARm L1 MSB Z9 GOK) as GH.
 pose proof (YFia.grant_apart B ly S _ _ (w64 A) _ HARm L1 MSB Z9 GOK) as GA.
 assert (UA : bv_unsigned (w64 A) = A) by (rewrite <- EA; reflexivity). rewrite UA in GP1, GP2, GP3, GH, GA.

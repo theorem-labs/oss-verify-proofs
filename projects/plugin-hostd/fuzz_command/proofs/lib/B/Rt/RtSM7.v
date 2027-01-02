@@ -9,6 +9,7 @@
    module paths; TraSyms becomes CmdBSyms; the corollaries are named cmd_stack_malloc7_contract_x (RtSMxDefs.v:24 form)
    and cmd_stack_malloc7_contract (RtStack.v:39 form, through RtSMxDefs.v:47). *)
 (* Modified by Theorem Labs, 2026-10: moved from this harness's lib/A/Rt/RtSM7.v to plugin-hostd/fuzz_command's ASan+UBSan image (fuzz_command.asan-ubsan): module paths lib/A to lib/B; the walk names no address of its own; the class-7 frame offset 7376896 = 230528 * 32 is a frame-layout constant and is kept (the map would have moved 230528); the proof text is unchanged. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -24,7 +25,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YG00 YG0a YG01 YG0f YG0n YG0d YG0s FCiface.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v YB1w YE34 YF0l YF0m YF0x YE2y.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtStack RtSMxDefs RtSMxA RtSM7Fm.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtStack A.Rt.RtSMxDefs B.Rt.RtSMxA B.Rt.RtSM7Fm.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtAPI.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN32.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtSM7T.

@@ -10,6 +10,7 @@
    lemmas. The proofs (PresetD1preAxPf.v) use the ARcf copies of the interceptor walks (AE2x / AE2t / AE2u / AE2v /
    AE2w and their closure, copied mechanically to <name>cf.v), not premises.
    Rule 24: no function is proved here (composition / driver layer of a port). *)
+(* Modified by Theorem Labs, 2026-12: 5 line numbers in comments corrected. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -28,7 +29,7 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import PresetD1pre
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* AD1k.v:273 tfib_fwrite_site. *)
+(* AD1k.v:362 tfib_fwrite_site. *)
 Definition tfib_fwrite_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -36,7 +37,7 @@ TfibSyms B ->
 (forall H m, AE2p.stderr_written (mrestrict H m) -> est H m) ->
 fwrite_site_tfa_cf B est.
 
-(* AD1k.v:314 tfib_refused_site. *)
+(* AD1k.v:405 tfib_refused_site. *)
 Definition tfib_refused_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -44,7 +45,7 @@ TfibSyms B ->
 (forall H m, AE3h.stderr_after_vfprintf (mrestrict H m) -> est H m) ->
 refused_site_tfa_cf B est.
 
-(* AD1l.v:147 tfib_fprintf_open_site. *)
+(* AD1l.v:150 tfib_fprintf_open_site. *)
 Definition tfib_fprintf_open_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -52,7 +53,7 @@ TfibSyms B ->
 (forall H m, AE3h.stderr_after_vfprintf (mrestrict H m) -> est H m) ->
 fprintf_s_site_tfa_cf B est 0x1d845 (strB "cli: cannot open "%string) nlB.
 
-(* AD1l.v:152 tfib_fprintf_rderr_site. *)
+(* AD1l.v:155 tfib_fprintf_rderr_site. *)
 Definition tfib_fprintf_rderr_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),
@@ -60,7 +61,7 @@ TfibSyms B ->
 (forall H m, AE3h.stderr_after_vfprintf (mrestrict H m) -> est H m) ->
 fprintf_s_site_tfa_cf B est 0x1d85a (strB "cli: read error on "%string) nlB.
 
-(* AD1l.v:157 tfib_fprintf_usage_site. *)
+(* AD1l.v:160 tfib_fprintf_usage_site. *)
 Definition tfib_fprintf_usage_site_cf_A : Prop :=
 forall (fx : YK11.FPState) (rc : YM05.RunCeil) (ci : CfImg) (cp : CfParams) (B : asyms)
 (est : (word -> bool) -> (word -> option byte) -> Prop),

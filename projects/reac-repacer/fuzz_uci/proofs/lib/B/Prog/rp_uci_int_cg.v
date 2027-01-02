@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs: copied from this unit's lib/A/Prog/rp_uci_int_cg.v (commit ba35beec1417; itself the realizes form of proofs/libreac/fuzz_boxreg/lib/A/Rt/MemchrDef.v amemchr_realizes at recipes commit 88154566652a) for reac-repacer/fuzz_uci's rp_uci_int in image B: the B core's tfibsegs (lib/B/YB1v.v), lib/B/Rt/{ConstsViewDef,MemchrDef}.v, the listing modules lib/B/Prog's; every address in the comments measured on fuzz_uci.asan-ubsan. *)
+(* Modified by Theorem Labs: copied from this unit's lib/A/Prog/rp_uci_int_cg.v (itself the realizes form of proofs/libreac/fuzz_boxreg/lib/A/Rt/MemchrDef.v amemchr_realizes at recipes) for reac-repacer/fuzz_uci's rp_uci_int in image B: the B core's tfibsegs (lib/B/YB1v.v), lib/B/Rt/{ConstsViewDef,MemchrDef}.v, the listing modules lib/B/Prog's; every address in the comments measured on fuzz_uci.asan-ubsan. *)
 (* rp_uci_int_cg: the ASan contract of rp_uci_int (fuzz_uci.asan-ubsan 0x7ffd4, listing name US_rp_uci_int,
    AF_rp_uci_int = 0xcec of lib/B/Prog/UciPList.v), as a STATEMENT only (no proof).
 
@@ -24,8 +24,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YK11 YK0
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require Import YG00 YG01 YG0f YG0v YG0n YG0d YI00.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Reusable Require YI5b YI5c.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B Require Import YB1v.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Rt Require Import ConstsViewDef MemchrDef.
-From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.B.Prog Require Import UciPSyms UciPAddr UciCg.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Rt.ConstsViewDef A.Rt.MemchrDef.
+From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib Require Import A.Prog.UciPSyms B.Prog.UciPAddr B.Prog.UciCg.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Spec Require Import UciModel.
 From OSSVerify.Proofs.reac_repacer.fuzz_uci.lib.Prog Require rp_uci_int_c.
 Import ListNotations.

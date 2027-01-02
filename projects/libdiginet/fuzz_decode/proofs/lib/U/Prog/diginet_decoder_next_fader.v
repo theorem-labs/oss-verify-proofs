@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Copyright 2026 Theorem Labs *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (* New for libdiginet/fuzz_decode: segment D of the UBSan walk of diginet_decoder_next (lib/U/Prog/
    diginet_decoder_next_seg.v cuts the walk at DN_DECODE = 0x14054): the fader, status & 0xf0 = 0xb0 with d1 < 0x20,
    from DN_DECODE to DN_RET = 0x1429c (src/diginet_decode.c:130-145), the one segment with a second call of
@@ -34,7 +35,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac
   ZBridge.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec Require StrFun.
+From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec Require Import DgnSpec DgnLib DgnDecHarness.
 From OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Prog Require Import DgnLayout diginet_cursor_init_c
   diginet_msg_next_c diginet_decoder_next_c diginet_decoder_next_seg.
@@ -48,7 +49,7 @@ Proof.
   intros bs H. unfold le8, word_to_le_bytes, le_bytes_to_word. rewrite Z_to_bv_unsigned.
   change (bv_wrap 64 ?x) with (x mod 2 ^ 64).
   rewrite (Z_to_le_bytes_mod 8 _ 64) by lia. rewrite <- H.
-  apply OSSVerify.Proofs.libdiginet.fuzz_decode.lib.U.Spec.StrFun.Z_to_le_bytes_to_Z.
+  apply OSSVerify.Proofs.libdiginet.fuzz_decode.lib.Spec.StrFun.Z_to_le_bytes_to_Z.
 Qed.
 
 (* the decoder with its cursor's status and padding as one word (the loads 0x14200-0x1420c, the stores

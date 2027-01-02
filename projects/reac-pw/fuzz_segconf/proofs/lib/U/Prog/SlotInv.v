@@ -1,11 +1,14 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Reusable.YI16 and 2 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
 (* Cut invariants of reac-pw/fuzz_segconf LLVMFuzzerTestOneInput (UBSan, [0x13888, 0x14268)): the live harness
    blocks of each cut and one Inv_<cut> per cut between ENTRY and RET, each a CUTST of Prog/SlotFR.v (FR over the
    live harness blocks hb, at some FP state with rounding mode 0), whose semantic part is a PARAMETER: the record
    cut_preds carries one predicate per cut, which the contracts state over the spine's models (their
    Prog/seg_cuts.v: P_K13984, P_K139e4, P_K13aac, P_K13c34, P_K13c3c, P_K13e90, P_K141ec). Statement text: no
    function is proved here.
-   The form is reac-pw/fuzz_role's Prog/SlotInv.v (commit 52bb2f1ed35d; reac-pw/fuzz_pin's and
-   libreac/fuzz_ctrl's released Prog/SlotInv.v, commit 25e3d17bdb50), with segconf's cuts and blocks
+   The form is reac-pw/fuzz_role's Prog/SlotInv.v (reac-pw/fuzz_pin's and
+   libreac/fuzz_ctrl's released Prog/SlotInv.v), with segconf's cuts and blocks
    (ELF afc060e3cc9c):
    - c = malloc(16616) (0x1396c, struct reac_segconf), m = calloc(1, 9236) (0x13980, struct mconf); per file turn
      f < nfiles <= 4: text = malloc(n + 1) (0x13aa8), free(text) (0x13c34); tab = calloc(cap + 1, 18) (0x13e7c),
@@ -26,11 +29,9 @@
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d YO05
+  YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YL0g YI16 YM05.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Reusable Require Import YL01 YL00 YI06 YI14 YL0i.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U Require Import Img0 Contract FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.U.Prog Require Import SlotFR.

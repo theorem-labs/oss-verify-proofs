@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: new file. Row img-relro-B of a Theorem Labs lane's reply image rows (its CF-UNIT-HYPS.md (sha256 77b3f94c95d2; internal record) :158,
+(* Modified by Theorem Labs, 2026-10: new file. Row img-relro-B of a Theorem Labs lane's reply image rows (its working note, not in this delivery (sha256 77b3f94c95d2; internal record) :158,
    Table 1 note "RELRO byte 0x9edd0 = 1" at cgif): the same fact at reply image B (fuzz_reply.asan-ubsan, pin sha256
    10ffb5f9202ae2bd...; unstripped twin 3389287e1d610784...). The image-A twin, lib/A/ReplyImg_relro.v (row img-relro-A,
    written on its own branch), states the same names and statements with suffix _A.

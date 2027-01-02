@@ -4,6 +4,8 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFf9.v, with its module paths changed, names TfibSyms -> CmdBSyms and its addresses moved to plugin-hostd/fuzz_command's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/AFf9.v (donor image sha256 c0661b96b5bd), with its module paths changed, names CmdBSyms -> SegBSyms and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/AFf9.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in two places lia proves the bound of a rewrite without the long facts. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Logic.FunctionalExtensionality.
@@ -103,6 +105,8 @@ Qed.
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 Local Ltac r8 := change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia.
 Local Ltac lit_region V := reg_intro; unfold A_ALLOCATOR, TFIB_TP, TFIB_TSD; split; [clear; lia|]; split; [clear; lia|]; split; [intros ? ?; lia|]; apply Forall_cons; [apply chunk_litd; [exact V | clear; cbn; lia | clear; cbn; lia] | apply Forall_nil].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem DSEED : forall regsD memD, YFf7.PRED ly W regs mem r regsD memD ->
 YFgv.free_hyps W ly regsD memD MAP LEN idx nA Q qi ql lst ji1 ji2 ji3 ji4 j5 j6 vra vs0 vs1 vs2 own small.
 Proof.
@@ -355,7 +359,8 @@ destruct own eqn:EO.
 unfold YFgv.REG0, YFgv.COMMON, YFgv.R_MAPH, YFgv.R_STK, YFgv.R_MW0, YFgv.R_NS, YFgv.R_J12, YFgv.R_J34, YFgv.R_QI, YFgv.R_CTX, YFgv.R_JST, flit1, flit4, flit8, fatom8, extent_of_region.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite YFgv.E2, USD, YFgv.EqMAP, YFgv.EqQI, YFgv.EqC, YFgv.EqT. unfold w64. unfold YFg8.qi, YFg8.idx in *.
-clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' DT DC DQ CT0 QT0 QC0. numconst. rewrite !unsigned_lit_small by lia.
+clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' DT DC DQ CT0 QT0 QC0. numconst.
+rewrite !unsigned_lit_small by (clear DT DC DQ CT0 QT0 QC0; lia).
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; first [clear DT DC DQ CT0 QT0 QC0; lia | clear DC DQ CT0 QT0 QC0; lia | clear DT DQ CT0 QT0 QC0; lia | clear DT DC CT0 QT0 QC0; lia | clear DT DC DQ QT0 QC0; lia | clear DT DC DQ CT0 QC0; lia | clear DT DC DQ CT0 QT0; lia | lia].
 * pose proof LOWN as LOWN'. apply pairwise_disjoint_of_extents.
@@ -364,7 +369,8 @@ YFgv.R_LASTH, YFgv.R_QL, flit1, flit4, flit8, fatom8, extent_of_region.
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val].
 rewrite YFgv.E2, USD, YFgv.EqMAP, YFgv.EqQI, YFgv.EqC, YFgv.EqT, YFgv.EqLAST, YFgv.EqQL. unfold w64. unfold YFg8.qi, YFg8.idx, ql in *.
 assert (NEI : Z.of_nat i <> nA - 1) by (unfold YFg8.own, YFg8.idx in EO; apply Z.eqb_neq in EO; exact EO).
-clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' LL1 LL2 NEI DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'. numconst. rewrite !unsigned_lit_small by lia.
+clear - Hlo Hcb1 Hcb2 hS1 hS2 hCE hT1 hT2 hC1 hC2 hQ1 hQ2 M1 M2 M4 A4 A5 J1' J2' LL1 LL2 NEI DT DC DQ CT0 QT0 QC0 LT1
+LT2 LT3 LOWN'. numconst. rewrite !unsigned_lit_small by (clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia).
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; first [clear DT DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DC DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DQ CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia
 | clear DT DC CT0 QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ QT0 QC0 LT1 LT2 LT3 LOWN'; lia | clear DT DC DQ CT0 QC0 LT1 LT2 LT3 LOWN'; lia

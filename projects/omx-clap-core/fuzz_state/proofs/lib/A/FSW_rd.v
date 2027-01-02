@@ -93,10 +93,10 @@ intros B ly S W mx md m v HAR ([((cid & pos & Hin & Hc & _ & H1 & H2) & _)|((b &
 - destruct (fsw_ablock_low B ly S W mx md _ _ HAR Hin) as (A1 & A2 & A3). unfold HEAD in *. lia.
 Qed.
 (* the shadow hull of an object of n bytes at o inside a LIVE FAKE FRAME of frames S is visible: the frame arm of the
-   hull premise the ASan memset / memcpy intrinsics take (Reusable/YG0d.v:309-310 shadow_hull_vis, whose first cell is
+   hull premise the ASan memset / memcpy intrinsics take (Reusable/YG0d.v:318-319 shadow_hull_vis, whose first cell is
    shadow_addr o rounded DOWN to a multiple of 8, and whose last ends the cell of shadow_addr (o + n - 1)). The heap
-   arm is Reusable/YCbq.v:1981 shadow_hull_vis_of_block and this mirrors its shape. The rounding reaches no cell below
-   the frame's own shadow: a frame is 64-aligned and a whole number of 64-byte units (Reusable/YG0s.v:442 frame_facts;
+   arm is Reusable/YCbq.v:1974 shadow_hull_vis_of_block and this mirrors its shape. The rounding reaches no cell below
+   the frame's own shadow: a frame is 64-aligned and a whole number of 64-byte units (Reusable/YG0s.v:446 frame_facts;
    al_frames gives only mod 32, under which shadow_addr (frame_addr ly cid pos) could sit 4 bytes above a cell
    boundary), so shadow_addr (frame_addr ly cid pos) is 8-aligned and every cell of the hull is a shadow byte of the
    frame, present by al_frames. Port of ACem.v:192-226 (frame_al64 and shadow_hull_vis_of_frame), inlined at tfibsegs.
@@ -136,7 +136,7 @@ apply (aview_some_of_apresent tfibsegs). exact (proj1 Hsh).
 Qed.
 (* the reader's objects lie off fs's image [0x10000, FS_IMG_END): the layout's image zone covers [0x10000, FS_IMG_END)
    (AF0x.v img_cover_of_ledger: it holds fs's first and last PT_LOAD) and no client byte lies in it (AR_client_img_law);
-   the donor's blk_off_img / frm_off_img (ACeh.v) say the same but ACeh does not build (ACej.v:30). They lie off the
+   the donor's blk_off_img / frm_off_img (ACeh.v) say the same but ACeh does not build (ACej.v:31). They lie off the
    shadow [SHADOW_OFF, SHADOW_OFF + 2^44) = [0x7fff8000, kHighMemBeg) too: in_app puts each block / frame below
    kLowShadowBeg or at kHighMemBeg and above *)
 Lemma fsw_client_off_img : forall B ly S (W : world tfibsegs) mx md lo len, AR tfibsegs B ly S W mx md -> 0 < len ->
@@ -222,7 +222,7 @@ destruct HP as [Hpl Hw]. split.
 - intros i Hi. apply (fsw_writable_below (w_H W) m m' (v + i) Hs ltac:(lia)). exact (Hw i Hi).
 Qed.
 
-(* ---- the data premises across a PROGRAM call: the callee's post is the journal ajournal (YCbq.v:349-371) from the caller's
+(* ---- the data premises across a PROGRAM call: the callee's post is the journal ajournal (YCbq.v:351-373) from the caller's
    (lyc, Sc, W, unpoison Uc memc) to (ly', S', W', unpoison U' mem') with own = []. The journal keeps the bytes (not the
    shadow bytes) of a block live at both ends, and the bytes and shadow bytes of a fake frame live before, each byte off
    FP1; a block it frees lies in FP1 (so a block with one byte off FP1 survives). The predicates read the RAW memories:
@@ -308,7 +308,7 @@ Qed.
 (* the body of a live block past its 16-byte head is addressable on the MACHINE's memory: AR (over the unpoisoned memory)
    makes its granules addressable (YCbq.range_addressable_of_block), and no head of U covers them, because each head is
    the start of a live block (FSupoisonU.fs_heads) and live blocks are pairwise disjoint (AR_blocks_law). Moved here
-   from the pj_get_str walk (a working branch 145a2f0cc88 FSW_pj_get_str.v pgs_body_addressable), same statement *)
+   from the pj_get_str walk (a working branch FSW_pj_get_str.v pgs_body_addressable), same statement *)
 Lemma fsw_block_body_addressable : forall B ly S U (W : world tfibsegs) mem md P n z len,
   ARU tfibsegs B ly S U W mem md -> FSupoisonU.fs_heads B ly S U ->
   In (P, n) (ablocks B ly S) -> P + 16 <= z -> 0 <= len -> z + len <= P + req_size n ->

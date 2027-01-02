@@ -1,28 +1,32 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 993 of its 1042 lines of code are new or changed and 729 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; slow calls of lia get only the facts that they need; lia and tauto get
+   no hypothesis where they need none; two commands that only wrote text are taken out. *)
 (* fuzz_preset image A, slice S6: the program walk of pj_get (82 instructions) over the ONE image-A program
    listing (lib/A/Listing_prog.v), generic in the image facts (Context PAImg A_prog_listing) and in the allocator
    relation ARx (LAWS : AR_laws_x .. cf_head), concluding the text tpj_get_specX (lib/A/PRH_FnPj.v) from the strcmp
    row at the wrapper's address, in SRr form. The member loop is one lemma at the loop head (pg_loop), by strong
    induction on the members left.
-   THE MEMORY INVARIANT (h-hpreset-7's generic-P form, 12:18Z / 12:22Z): Section p walks pj_get_holds_P :
+   THE MEMORY INVARIANT (a Theorem Labs lane's generic-P form, 12:18Z / 12:22Z): Section p walks pj_get_holds_P :
    tpj_get_specXP Pm (BPjGet's generalisation of K0's m-form text, lib/A/Prog/S6PjStrcmp.v section (4),
-   origin/cold/h-rw-pre-5-b-pjget b45105596b2 blob c6208f606c8e) for every Pm with srr_inv_laws SEGS Pm and
-   srr_inv_call SEGS Pm (the segment crosses the strcmp call; YSRrMemnorm.v, 5ffa8525936b on the kit's cut 7cdbb61b5fa0;
-   first from commit 161f89a71b4d). Its runs carry m |-> (Pm mem -> Pm m) (paj_run_x_inv / paj_run_to_x_inv, laws
+   blob c6208f606c8e) for every Pm with srr_inv_laws SEGS Pm and
+   srr_inv_call SEGS Pm (the segment crosses the strcmp call; YSRrMemnorm.v, 5ffa8525936b on the kit's cut;
+   first). Its runs carry m |-> (Pm mem -> Pm m) (paj_run_x_inv / paj_run_to_x_inv, laws
    YSRrMemnorm.srr_inv_laws_imp); the strcmp call is a Theorem Labs lane's family-1b rule aj_strcmp_at_xrom (YGcallMxmn.v,
-   3c08bbab8292 on the cut; first from a working branch 36d44407fa94) over its row astrcmp_realizes_xrom, whose keep is lifted to
+   3c08bbab8292 on the cut; first from a working branch) over its row astrcmp_realizes_xrom, whose keep is lifted to
    Pm by srr_inv_call. The m-form text (memnorm over YAkMemnorm; on the cut PRH_FnPj.v 5aca5cbe2cfb) is the instance
    pj_get_holds at Pm := YAkMemnorm.memnorm SEGS, by S6PjStrcmp.v's conversion tpj_get_specX_of_P. The old
-   statement (the 3f0953cd536 text, not m-form) has no corollary: The TEXT changed (fpostm, and fpre's raZ bound).
-   Texts: the kit's cut 7cdbb61b5fa0 (lib/A/PRH_FnPj.v 5aca5cbe2cfb, PRH_Base.v ef7c8ca98529, PRH_Reader.v
+   statement (the text, not m-form) has no corollary: The TEXT changed (fpostm, and fpre's raZ bound).
+   Texts: the kit's cut (lib/A/PRH_FnPj.v 5aca5cbe2cfb, PRH_Base.v ef7c8ca98529, PRH_Reader.v
    4266e709561a); engine: the cut's set (YCbqG.v 219748197d6b, YGcallMx.v 403da6c072a9, YGcallMxmn.v 3c08bbab8292).
-   History: first proved on the kit's preview walkkit-next 04388d628fb with a Theorem Labs lane's set s1b 7792959a2abb. Image-free
+   History: first proved on the kit's preview walkkit-next with a Theorem Labs lane's set s1b. Image-free
    pieces: S6PjCommon.v,
    S6PjStrcmp.v. Section hypotheses (theorem premises): the image facts Hent / Hobj / PAB (discharged at PI_prog_A) and
-   the strcmp row ASCR (c-omx-alloc's astrcmp_realizes_xrom, the callee's row).
-   RE-FIT 2026-10-29 onto the #102 kit walkkit-next f97c8b2f046b (PRH_FnPj.v 908f34f0beaa, PRH_Base.v fdb45545469b,
+   the strcmp row ASCR (a Theorem Labs lane's astrcmp_realizes_xrom, the callee's row).
+   RE-FIT 2026-10-29 onto the #102 kit walkkit-next (PRH_FnPj.v 908f34f0beaa, PRH_Base.v fdb45545469b,
    S1Ledger.v 8cf15eeb6311, S6PjStrcmp.v 08bc26a7e4e3): the ledger prh_ledger .. ran most own (g_most, g_own_ran_out)
    is threaded through pg_post / pg_lam_low / pg_ledger_kept / pg_fin / pg_foot / pg_loop, and fpre's last conjunct
    frm_zero (FRM0-ENTRY) is named in the intro pattern.
@@ -63,6 +67,8 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* pj_get's offset in the listing (DERIVED: its slot times 4) *)
 Definition AF_pg : Z := 4 * Z.of_nat (A_prog_slot AS_pj_get).
 Definition PG_Bx : sv := SOff 32 0.
@@ -158,7 +164,7 @@ Proof.
 intros regs regsF H r Hr. apply H. unfold pg_all. apply in_map. unfold acallee_saved in Hr.
 destruct Hr as [-> | [-> | [-> | [-> | [-> | Hr]]]]]; [cbn; tauto .. |].
 assert (r = 18 \/ r = 19 \/ r = 20 \/ r = 21 \/ r = 22 \/ r = 23 \/ r = 24 \/ r = 25 \/ r = 26 \/ r = 27) by lia.
-repeat (destruct H0 as [-> | H0]; [cbn; tauto|]). subst r. cbn; tauto.
+repeat (destruct H0 as [-> | H0]; [cbn; (clear; tauto)|]). subst r. cbn; tauto.
 Qed.
 (* alloc.c's statics (prh_img_A's generated addresses) are below alloc_ceiling *)
 Lemma pg_pst_low : forall a, Exists (in_zr a) PST -> 0 <= a < YM05.alloc_ceiling.
@@ -343,7 +349,7 @@ assert (Hr' := Hr). unfold pg_all in Hr'. cbn [map In] in Hr'.
 repeat (destruct Hr' as [<- | Hr'];
   [ lazymatch goal with |- sv_denot _ (pl_expect ?rr) = _ =>
       let e := eval vm_compute in (pl_expect rr) in change (pl_expect rr) with e end;
-    cbn [sv_denot]; rewrite HE by lia; unfold pl_E; rewrite Eimg_low by (unfold A_TEXT; lia);
+    cbn [sv_denot]; rewrite HE by (clear; lia); unfold pl_E; rewrite Eimg_low by (unfold A_TEXT; (clear; lia));
     lazymatch goal with |- context [ew (Ereg ?R ?l) ?n] =>
       let kk := eval vm_compute in (Nat.leb 32 n) in
       lazymatch kk with
@@ -355,8 +361,9 @@ repeat (destruct Hr' as [<- | Hr'];
                  first
                    [ (* sp *) replace (Z_to_bv 5 z) with (2%bv : bv 5) by (apply bv_eq; vm_compute; reflexivity);
                      rewrite R2, unsigned_lit_small by (pose proof (bv_unsigned_in_range 64 (getr regs 2%bv)) as Hb;
-                       unfold bv_modulus in Hb; change (2 ^ Z.of_N 64) with (2 ^ 64) in Hb; unfold spZ in *; lia);
-                     replace (spZ regs - 80 + 80) with (spZ regs) by lia; unfold spZ;
+                       unfold bv_modulus in Hb; change (2 ^ Z.of_N 64) with (2 ^ 64) in Hb; unfold spZ in *;
+                       (clear - Hsp Hb; lia));
+                     replace (spZ regs - 80 + 80) with (spZ regs) by (clear; lia); unfold spZ;
                      rewrite Z_to_bv_bv_unsigned; f_equal; apply bv_eq; vm_compute; reflexivity
                    | rewrite Z.add_0_r, Z_to_bv_bv_unsigned; rewrite RK; [f_equal; apply bv_eq; vm_compute; reflexivity|];
                      cbn [map In]; repeat (first [left; apply bv_eq; vm_compute; reflexivity | right]) ]
@@ -452,12 +459,13 @@ assert (HS0 : st_ok_pi SEGS VAL E ss_pl
     + rewrite USL. split; [lia|]. split; [lia|]. split; [intros a Ha; lia|].
       repeat (apply Forall_cons;
         [ eapply chunk_ok_val;
-          [ cbn [sv_denot]; rewrite FXa by lia; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity
+          [ cbn [sv_denot]; rewrite FXa by (clear; lia); rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity
           | unfold xs; cbn [nth app map Nat.sub];
             lazymatch goal with |- 0 <= bv_unsigned ?w < _ =>
               pose proof (bv_unsigned_in_range 64 w) as Hw; unfold bv_modulus in Hw;
-              change (2 ^ Z.of_N 64) with (2 ^ 64) in Hw; change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia end
-          | cbn; lia
+              change (2 ^ Z.of_N 64) with (2 ^ 64) in Hw; change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); (clear - Hw; lia)
+              end
+          | cbn; (clear; lia)
           | unfold xs; cbn [nth app map Nat.sub]; change (N.to_nat 8) with 8%nat; apply HFW;
             unfold pg_saves; cbn [In]; repeat (first [left; reflexivity | right]) ] |]).
       apply Forall_nil.
@@ -581,7 +589,8 @@ assert (QS : forall r : bv 5, In r [2%bv; 3%bv; 4%bv; 8%bv; 9%bv; 18%bv; 19%bv; 
        replace (Z_to_bv 5 z) with rr in H by (apply bv_eq; reflexivity); exact H end |]). destruct Hr. }
 assert (QL : forall r : bv 5, In r [2%bv; 3%bv; 4%bv; 8%bv; 9%bv; 18%bv; 19%bv; 20%bv; 21%bv; 22%bv; 24%bv; 25%bv; 26%bv; 27%bv] ->
   getr regs2 r = getr regsL r).
-{ intros r Hr. rewrite QS by (repeat (destruct Hr as [<- | Hr]; [cbn; tauto|]); destruct Hr). apply KKc. exact Hr. }
+{ intros r Hr. rewrite QS by (repeat (destruct Hr as [<- | Hr]; [cbn; (clear; tauto)|]); destruct Hr). apply KKc. exact
+Hr. }
 creg (@pa_segs _ A_prog_listing PA) (w_H W) HS (23%bv : bv 5) K23.
 assert (Q23 : getr regs2 23%bv = Z_to_bv 64 (SHADOW_OFF + sl / 8)).
 { rewrite QS by (cbn; tauto). rewrite K23, (denot_lit_U (ewset E 512 w)).
@@ -636,12 +645,13 @@ assert (HS2 : st_ok_pi SEGS VAL E2 ss_pr
     + rewrite USL2. split; [lia|]. split; [lia|]. split; [intros a Ha; lia|].
       repeat (apply Forall_cons;
         [ eapply chunk_ok_val;
-          [ cbn [sv_denot]; rewrite FXa2 by lia; rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity
+          [ cbn [sv_denot]; rewrite FXa2 by (clear; lia); rewrite Z.add_0_r, Z_to_bv_bv_unsigned; reflexivity
           | unfold xs; cbn [nth app map Nat.sub];
             lazymatch goal with |- 0 <= bv_unsigned ?w < _ =>
               pose proof (bv_unsigned_in_range 64 w) as Hw; unfold bv_modulus in Hw;
-              change (2 ^ Z.of_N 64) with (2 ^ 64) in Hw; change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); lia end
-          | cbn; lia
+              change (2 ^ Z.of_N 64) with (2 ^ 64) in Hw; change (2 ^ (8 * Z.of_N 8)) with (2 ^ 64); (clear - Hw; lia)
+              end
+          | cbn; (clear; lia)
           | unfold xs; cbn [nth app map Nat.sub]; change (N.to_nat 8) with 8%nat; apply HFW2;
             unfold pg_saves; cbn [In]; repeat (first [left; reflexivity | right]) ] |]).
       apply Forall_nil.
@@ -661,7 +671,8 @@ assert (HS2 : st_ok_pi SEGS VAL E2 ss_pr
     rewrite (FR 22%nat 22%bv) by (lia || reflexivity). rewrite QL by (cbn; tauto). rewrite R22.
     rewrite !unsigned_lit_small by (unfold SHADOW_OFF; subst sl; lia).
     change (2 ^ 4) with 16. change (2 ^ 3) with 8. rewrite Z.pow_0_r, Z.mod_1_r.
-    repeat match goal with |- _ /\ _ => split end; try exact I; subst sl; lia. }
+    repeat match goal with |- _ /\ _ => split end; try exact I; subst sl;
+    (clear - Hsp Hal16 Hk4 C1 Hkc Hsl Hk16 Ho4096 Ho47 Hal8; lia). }
 assert (SHOK2 : sh_ok SEGS PL_Bx [] E2 (mrestrict (w_H W) mem2)) by constructor.
 assert (HEI2 : img_env VAL A_LIM E2) by (subst E2; unfold pl_E; apply Eimg_env).
 assert (U10 : U E2 (SOff 10 0) = bv_unsigned v).
@@ -700,23 +711,26 @@ psrr_branch_tok RUN BR HS2 SHOK2 PG_Bspan.
     rewrite !unsigned_lit_small by (unfold SHADOW_OFF; lia). rewrite !zcanon_id by (unfold M64, SHADOW_OFF; lia).
     change (rd_of SEGS (mrestrict (w_H W) mem2)) with (aview SEGS (w_H W) mem2).
     eapply range_addressable_sub; [eapply range_addressable_agree; [| exact HRA] | lia | lia].
-    intros y Hy. apply KM2; cbv [shadow_of_addr SHADOW_OFF]; rewrite ?FS; lia. }
+    intros y Hy. apply KM2; cbv [shadow_of_addr SHADOW_OFF]; rewrite ?FS; (clear - Ho4096 Ho47 Hy C1 Csp HspT; lia). }
   (* slots 64 .. 74: a0 = kids - s5, the nine registers back, ret *)
   gs_memeq HF EMf. clear HF HG HFr.
   eapply (RET W _ _ _ _ _ HS2 eq_refl ltac:(vm_compute; reflexivity)). intros mat'.
   destruct (pg_lam_low ly S Hp W mem md Lam peak cnt fail ran most own kids (56 * cap0) HAR HLED HKD) as (Hkd4 & _ & Hkdc & _).
   lazymatch type of HS2 with st_ok_pi _ _ ?E' ?ssF (restrict _ ?msF) =>
     pose proof (pl_fin_regs (w_H W) E' ssF msF regs regs2 x kids HS2
-      ltac:(intros n Hn; rewrite ?ew_ewset_other by lia; reflexivity)
+      ltac:(intros n Hn; rewrite ?ew_ewset_other by (clear - Hn; lia); reflexivity)
       ltac:(intros r Hr; unfold pg_all in Hr; cbn [map In] in Hr;
             repeat (destruct Hr as [<- | Hr]; [vm_compute; reflexivity|]); destruct Hr)
-      R2' ltac:(lia) RK2) as KF;
+      R2' ltac:((clear - Hsp; lia)) RK2) as KF;
     pose proof (st_ok_pi_restrict_reg (w_H W) E' ssF msF 10%bv HS2) as G10;
     lazymatch type of G10 with _ = sv_denot _ ?e => let e' := eval vm_compute in e in change e with e' in G10 end;
     assert (G10v : getr (ms_regs msF) 10%bv = w64 (kids + 56 * Z.of_nat i));
-    [ rewrite G10, (denot_lit_U E'), (gs_U_hit E' 21 42 (Z.of_nat i) kids); [reflexivity | | | exact (proj1 Hkids) | lia];
-      [ rewrite ew_ewset_other by lia; rewrite (FR 21%nat 21%bv) by (lia || reflexivity); rewrite QL by (cbn; tauto); exact R21
-      | rewrite ew_ewset_other by lia; rewrite (FXa2 42%nat) by lia; unfold xs; cbn [nth app map Nat.sub]; reflexivity ]
+    [ rewrite G10, (denot_lit_U E'), (gs_U_hit E' 21 42 (Z.of_nat i) kids);
+    [reflexivity | | | exact (proj1 Hkids) | (clear - Hcap Hi C1 Hkd4 Hkdc; lia)];
+      [ rewrite ew_ewset_other by (clear; lia); rewrite (FR 21%nat 21%bv) by (lia || reflexivity); rewrite QL by
+      (cbn; (clear; tauto)); exact R21
+      | rewrite ew_ewset_other by (clear; lia); rewrite (FXa2 42%nat) by (clear; lia); unfold xs; cbn
+      [nth app map Nat.sub]; reflexivity ]
     | ] end.
   (* the tree at the exit's memory, mem2 *)
   assert (KFm : forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - STK_pj_get (PI := prh_img_A) <= a < spZ regs) ->
@@ -1148,8 +1162,6 @@ Qed.
 End f.
 End d.
 
-Print Assumptions pj_get_holds_P.
-Print Assumptions pj_get_holds.
 Set Printing All.
 Check pj_get_holds_P.
 Check pj_get_holds.

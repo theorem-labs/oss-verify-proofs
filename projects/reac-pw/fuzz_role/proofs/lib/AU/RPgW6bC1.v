@@ -1,16 +1,18 @@
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgW6bC1.v at 32f84792c2a6; for image B
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/RtPgW6bC1.v; for image B
    (fuzz_rate.asan-ubsan): the block lemma is w6bb_c1 of lib/AU/RtPgW6bBaseB.v over RtPgStepsB.rtsb_post; the pcs,
    registers and real-frame cells are image B's; the pod object is e62 (F + 0x210) in the class-4 frame (4, pos); the
    kind byte and what is left reach the tail through the spill cells [R+0x128] and [R+0x70]; the cursor stays in s10;
    the strlen wrapper's hypothesis is at image B's entry 0x421ec (lib/A/Rt/StrlenDef.v astrlen_realizes, the
    image-parametric definition only); the prefix c1_ becomes c1b_. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/AU/RtPgW6bC1B.v at a191d52e2a9a for
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/AU/RtPgW6bC1B.v for
    reac-pw/fuzz_role's image B (fuzz_role.asan-ubsan): module paths changed (lib/AU/Img0.rsegs, lib/A/RPgBase and
    RPgCSpec, lib/AU/RPgSteps.v rl_ and lib/AU/RPgMem.v rm_ names, lib/AU/Rt/StrlenDef.v); the block lemma is
    lib/AU/RPgW6bBase.v's w6bb_c1_stmt over RPgSteps.rl_wpost; the chain runs through role B's pcs (checked_memcpy
    0x5116c, the strlen wrapper 0x41b60); the cursor reaches the tail through the spill cell [R+0x58] and the kind
    byte through [R+0x118]; what is left stays in s4 and e62.body in s10 (both callee-saved, kept by the two calls);
    at J a3 is the cursor, t1 what is left, s6 = pp + 0x4000 and a5 = pp. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac-pw/fuzz_role image B (fuzz_role.asan-ubsan, pinned sha256
    b255d4935da5af137a3967dbe33380ea43be8e78bfe05d1e356e0a2be8a69ff0; every address measured on the unstripped twin
    dc791783f32962615e18a5f5cffae758ba56eb5dc87f70913c3579b101b4406a, same loaded bytes): the block lemma w6bb_c1 of
@@ -112,6 +114,8 @@ Let LAWS : AR_laws rsegs B := AR_laws_ok rsegs B.
 Hypothesis AMEMCPY : aintrin_realizes rsegs B OCpy W6BB_MEMCPY.
 Hypothesis ASTRLEN : astrlen_realizes rsegs B W6BB_STRLEN.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem w6bb_c1 : w6bb_c1_stmt B MT.
 Proof using MTL AMEMCPY ASTRLEN.
 unfold w6bb_c1_stmt, w6bb_case_stmt.

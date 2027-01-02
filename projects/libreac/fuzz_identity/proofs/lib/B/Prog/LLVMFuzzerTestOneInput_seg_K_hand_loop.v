@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: restates text of projects/cgif/cgif_file_fuzzer/proofs/lib/YC1f.v:361-366, for
    libreac/fuzz_identity's asan-ubsan build (lib/B). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* k_loop of seg_K of LLVMFuzzerTestOneInput's ASan+UBSan walk (image B): +0x19f8 .. +0x1ad8 =
    fuzz_identity.asan-ubsan 0x8216c .. 0x8224c, over the frozen statement of
    lib/B/Prog/LLVMFuzzerTestOneInput_seg_K_hand_stmt.v. 0x8216c..0x82198 sets the token loop up: the shadow
@@ -43,7 +44,7 @@ LLVMFuzzerTestOneInput LLVMFuzzerTestOneInput_inv.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require
 check_str reac_box_catalogue reac_box_catalogue_defect.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require AStrcmpDef.
-From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Rt Require Import StrlenDef StrcmpDef WrapRo.
+From OSSVerify.Proofs.libreac.fuzz_identity.lib Require Import B.Rt.StrlenDef B.Rt.StrcmpDef A.Rt.WrapRo.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Prog Require SlotModel RcIdentModel IdentSpec.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require Import YI08.
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.B.Prog Require Import

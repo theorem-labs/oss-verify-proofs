@@ -5,7 +5,7 @@
    inner cut points, in the CPS form of the cx file.  The hops are proved in their own files (W_rr_m_drain.v,
    W_rr_m_ge.v, W_rr_m_free.v, W_rr_m_cpy.v); rr_match_of_hops composes them.
 
-   Where it comes from (the retired lane form, commit 2ad36763b22, lib/A/Prog/relay_remove_p_c.v): the hop chain
+   Where it comes from (the retired lane form, lib/A/Prog/relay_remove_p_c.v): the hop chain
    DRAIN rrA_at_found -> rrA_at_ge, GE -> rrA_at_free, FREE -> rrA_at_cpy, TAIL -> rrA_unlockT, WEAKEN ->
    rrA_at_unlock (Some i) and rrA_stage_c_of_hops.  Ported: the cut points and the order of the hops, and the
    composition by plain application.  New: the cuts over concrete machine states (W6: journal from the entry, the
@@ -49,6 +49,7 @@
    journal is RLIVE's ajournal_gx_x with the head set Hp1, and they carry the room budget: RRG rmbud's
    rp_RM RP S1 (Z.to_nat (tr_cost MT_rk tl) + kr) for the rest tl and gestures_end's count premise
    cnt_ok_pk RP gse_pk; RRF rp_RM RP S1 (1 + kr) (the buf free's 1) and the free's cnt_ok; RRC rp_RM RP S1 kr. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -207,7 +208,7 @@ in_img SEGS a /\ ~ Exists (in_zr a) (as_owned_static B).
 Hypothesis HROMO : rom_out SEGS B (G_RR B RG).
 Hypothesis MLAW : ameter_laws MT.
 (* the live-state meter does not see the fake frame: its seat and its release are set_fs steps (W8's ruling, the
-   lead's KF-COUNT #4: the ablocks form is false at the count meter) *)
+   lead's Theorem Labs lane #4: the ablocks form is false at the count meter) *)
 Hypothesis MO_FR : forall s f, mo_le MT s (set_fs f s) 0.
 (* the runtime entries relay_remove calls, at their SIGMA pcs (W_sites.v / the donor's YG0d.v / W_journal.v) *)
 Hypothesis ALOCK : alock_realizes_x B ARx (SIGMA WS_pthread_mutex_lock).
@@ -421,7 +422,7 @@ Proof.
 intros cx HB. destruct HB as (_ & _ & _ & _ & _ & _ & _ & _ & HR & _).
 destruct HR as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HND & _). exact (proj1 (stdpp.base.NoDup_ListNoDup _) HND).
 Qed.
-(* arelay_at's twelfth conjunct for the table after the move (W8's 42f5184c7ab): the entries of remove_at i es are
+(* arelay_at's twelfth conjunct for the table after the move (W8): the entries of remove_at i es are
    entries of es, so none of their blocks is the table *)
 Lemma rm_base_notab : forall cx i, RBASE B ARx MT RP MMAX RG cx -> (i < length (rxes cx))%nat ->
   Forall (fun e => forall b, In b (aentry_blks e) -> b <> (rxG0 cx, ATABLE)) (relay_remove_b_c.remove_at i (rxes cx)).
@@ -466,7 +467,7 @@ induction t1 as [|ev t1 IH]; cbn [app fold_right]; [lia|].
 destruct ev; cbv beta iota; rewrite IH; lia.
 Qed.
 
-(* ---- route R (RULE-SHAPES.md (sha256 2e856ce788dd; internal record) sec 0): the inner cut predicates and the hop statements at a world relation R, over
+(* ---- route R (a working note, not in this delivery (sha256 2e856ce788dd; internal record) sec 0): the inner cut predicates and the hop statements at a world relation R, over
    the same generic ARx.  W_relay_remove_cx.v's journal predicates and post become their _xR twins (RLIVE_xR, RRM_xR,
    RRU_xR, rPOST_xR: R after RG), SRr SEGS -> YA0nH.SRrG SEGS R; rmSA .. RMHD and the rm_* lemmas carry no journal and
    no step relation, so they are shared.  Names: X -> X_xR.  At R := wle each is the strict text above (X_wle). ---- *)

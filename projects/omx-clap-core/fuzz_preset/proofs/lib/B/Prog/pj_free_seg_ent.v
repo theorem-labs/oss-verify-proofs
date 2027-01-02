@@ -25,6 +25,8 @@
    Numerals: 128 / 120 .. 24 / 8 / 16 (LENGTH: frame and slots), 56 / 40 / 32 / 24 (LENGTH: struct pj and its
    fields), 2 ^ 44 / 2 ^ 46 / 2 ^ 47 / 2 ^ 47 - 64 / 4096 (LENGTH: shadow span, stack band, the node's range);
    atoms 32 (shadow offset), 33 (n) (DERIVED). No ADDRESS. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -62,6 +64,8 @@ Open Scope bv_scope.
 Open Scope Z_scope.
 #[local] Existing Instance prh_img_B.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- the symbolic states at pj_free's entry ---- *)
 (* the frame below the entry sp (atom 2), written over [sp0 - 120, sp0) *)
 Definition pfn_frame : YP09.region := YP09.mkRegion (Some 2%nat) (- PJF_FR) 0 (- PJF_FR + 8) 0 [].

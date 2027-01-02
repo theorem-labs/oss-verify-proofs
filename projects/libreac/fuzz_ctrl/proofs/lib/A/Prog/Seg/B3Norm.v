@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths, module names and numbers changed; 1392 of its 1502 lines of code are new or changed and 901 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/R14.v, with its module paths changed; 39 of its 100 lines of code are new or changed and 1441 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Batch-B3 helper for the asan slot segment lemmas of fuzz_ctrl LLVMFuzzerTestOneInput (rule 24: no function
    proved): the mem_rel transports a segment uses when its callee's contract asks for mem_inv.  Push 5b's FRA carries
    ro_agree, not mem_inv, so such a segment runs on the normalized memory `MemNorm.normalize rsegs m`
@@ -14,11 +15,11 @@
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import Img0 AsanRT AsanRTFacts MemNorm BzBridge.
 Import ListNotations.
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 (* Every segment of the image ends below 0x5fe000. *)
@@ -32,7 +33,7 @@ Proof.
   match goal with |- context [find_segment ?sg ?x ?n] =>
     destruct (find_segment sg x n) as [s|] eqn:E; [|reflexivity];
     destruct (BzBridge.find_segment_below sg 0x5fe000 x n s b3n_segs_below E ltac:(cbn; lia)) as [L|L];
-    [exfalso; rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Bz.Lib.MState.unsigned_lit in L by lia; lia | cbn in L; lia] end.
+    [exfalso; rewrite OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Bz.Lib.MState.unsigned_lit in L by lia; lia | cbn in L; lia] end.
 Qed.
 
 (* A write set whose ranges all start at or above 0x5fe000 writes no read-only byte. *)

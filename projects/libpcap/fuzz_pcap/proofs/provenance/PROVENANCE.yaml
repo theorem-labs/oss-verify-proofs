@@ -197,6 +197,12 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/),
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/), libdiginet/fuzz_codec
+    (projects/libdiginet/fuzz_codec/proofs/), libreac/fuzz_knock (projects/libreac/fuzz_knock/proofs/) and
+    openssl/bndiv (projects/openssl/bndiv/proofs/)'
   written_here:
   - asan_agreement_decidable
   - asan_disagrees_at_most

@@ -5,9 +5,9 @@
    BASE + AF_pcap_source_open, AF = 0xa58), proving lib/A's image-generic contract tpcap_source_open_specX
    (lib/A/Prog/PcapSourceOpenDefs.v) at SEGS = pa_segs, rlo / rhi = pa_relro_lo / pa_relro_hi,
    apath / alen / afile = VAL (A_OBJ 3) / VAL (A_OBJ 4) / VAL (A_OBJ 2) (0x20d00 "<fuzz-input>", g_file_len
-   0x5d3e40, g_file 0x5d3e60), with FM_RA and roimg as parameters. At ossv/recipes 25e3d17bdb50 (2026-10-29), there was no released proof of this function at
-   this image (rule 24 lookup, a Theorem Labs lane, 22:35Z): the v1.8 ubsan proof (lib/U/Prog/pcap_source_open.v at
-   origin/ossv/recipes c8557374ad2e) serves only as the template for the UBSan guards.
+   0x5d3e40, g_file 0x5d3e60), with FM_RA and roimg as parameters. At (2026-10-29), there was no released proof of this function at
+   this image (rule 24 lookup, a Theorem Labs lane, 22:35Z): the v1.8 ubsan proof (lib/U/Prog/pcap_source_open.v)
+   serves only as the template for the UBSan guards.
 
    The code. Up to the fopen call it is lib/A's ASan code byte for byte at
    other pcs (asan 0x8145c.. = asan-ubsan 0x811e0..): the prologue saves ra, s0 .. s9 (0x811e0..0x81210) and
@@ -52,6 +52,9 @@
    lib/A/Prog/PcapHarnessTail.v:37). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_pcap/lib/B/Prog/PcapSourceOpen.v, with its module paths, module names and numbers changed; 574 of its 653 lines of code are new or changed and 1472 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_link/lib/A/Prog/model_writeHead.v, with its module names changed; 706 of its 776 lines of code are new or changed and 583 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* text_of (fuzz_link.asan 0x87dc0) on image A: the HEAD of its walk, from the contract's entry to the TABLE cut
    (lib/A/Prog/text_ofDefs.v, +0x144) and the U16 cut (lib/A/Prog/text_ofKit.v, +0x1a8)
    (listing (internal path) (internal record, sha256 1c4fdcbb52aa)):
@@ -582,6 +585,8 @@ Ltac to_u16_leaf adv nadv AGn Uspn U10n U11n EREGn
       ltac:(cbn [YP09.r_chunks]; repeat (first [left; reflexivity | right]))) as V;
     rewrite (to_sv_off _ 34 c1 nadv E34n Hc1r ltac:(lia)) in V; replace (c1 - adv) with (c1 + nadv) by lia; exact V ].
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Theorem to_head : to_table_obl SK B MT CTX -> to_u16_obl SK B MT CTX ->
   forall rlo rhi, text_of_acontract SK SEGS rlo rhi B MT CTX.
 Proof.

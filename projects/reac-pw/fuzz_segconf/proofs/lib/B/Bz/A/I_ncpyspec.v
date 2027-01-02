@@ -2,15 +2,15 @@
 (* The statement musl's strncpy of reac-pw/fuzz_segconf's ASan+UBSan image B meets (0x9b4fc, 40 B, which calls __stpncpy
    0x9b524, 272 B, which pads through the memset wrapper: trampoline 0x55964, wrapper 0x56048), in the Bz kit's form,
    for the strncpy wrapper walk I_strncpyw.v, which takes it as a Section hypothesis, and for I_stpncpyA.v, which
-   proves it. The form follows proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v strncpy_spec (origin/ossv/recipes),
+   proves it. The form follows proofs/pupnp/FuzzHttp/lib/A0/ICP/M_stpncpy.v strncpy_spec (a working branch),
    generalized on the source: either the string's NUL is among the bytes the loops reach (the string, its NUL and
    the slack to the end of the NUL's word, as pupnp states it), or the first n bytes hold no NUL and only those n
    bytes are stated. *)
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.Lib Require Import Tac ImageA.
+From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib Require Import A.Bz.Lib.Tac B.Bz.Lib.ImageA.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require Import R_small R_m2s I_consts I_qck I_memsetw.
 Import ListNotations.
 Open Scope Z_scope.

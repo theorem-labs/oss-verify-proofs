@@ -1,5 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the stack floors handed to callees and runtime calls are measured by STACK_SPAN, the 0x5D0000-byte span the start state guarantees below the start's stack pointer, instead of 8 MiB. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
@@ -9,7 +11,7 @@ From OSSVerify.Proofs.simdjson.fuzz_element.lib.Lib Require Import Tac Arr Bytes
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.Spec Require Import Prelim Monad PrintfModel PrintfFormats.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Export FX_lib.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Str_tac Startup_glue Pj_steps Pj_loc_kit Pj_os_kit.
-From OSSVerify.Proofs.simdjson.fuzz_element.lib.P Require Import Printf_mlib F_printf_iface F_vsnprintf Printf_pieces Printf_sn El_fmt_facts.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib Require Import U.Printf_mlib P.F_printf_iface P.F_vsnprintf U.Printf_pieces P.Printf_sn U.El_fmt_facts.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Shadow.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Layout R_m2s I_consts I_qck D_kit D_clx RT_iface. From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import RT_iface2 RT_iface3 F_achk Fe_icalls Fe_printf_iface Fe_vsnprintf I_pchead I_vprintfw I_pcfmt6 I_vfsn6 I_vsn6. From OSSVerify.Proofs.simdjson.fuzz_element.lib.A Require Import Sj_akit Sj_acps Sj_hkit Sj_num_akit. From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import Pj_defsA Pj_os_defsA.
 From OSSVerify.Proofs.simdjson.fuzz_element.lib.BA Require Import El_snlA El_np_wgiA El_os_xsputnLA El_os_padA El_os_padWA El_ins_ifaceA.
@@ -563,7 +565,7 @@ Definition np_cpsA (ENTRY FL W : Z) (VOKP : Z -> Prop) : Prop :=
   rw_cells asegs m (OS + 128) [C8 (Z_to_bv 64 0x164650)] -> rw_cells asegs m (OS + 136) (ios_cellsX OS 0x164678 FL W fill j148 j284) ->
   bytes_at asegs m (shad OS) (repeat z8 36) -> (0 <= fill < 256)%Z -> VOKP v ->
   el_tploc m -> io_ssp m -> frm0 fc -> LOCBA m ->
-  ART RT Σ m -> mem_inv asegs m -> stk asegs m lo q -> (rt_sp0 RT Σ - STACK_WIN <= lo)%Z -> (lo + EL_NP_STACK_A <= q)%Z ->
+  ART RT Σ m -> mem_inv asegs m -> stk asegs m lo q -> (rt_sp0 RT Σ - STACK_SPAN <= lo)%Z -> (lo + EL_NP_STACK_A <= q)%Z ->
   (q + 16 <= USTACK_TOP)%Z -> (q mod 16 = 0)%Z ->
   (Z.of_nat (length (rt_frames RT Σ)) + 1 <= FRAMES_TOT)%Z -> (1 <= rt_credit RT Σ)%Z ->
   (forall (Σ' : rts RT) t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' (F' : bvmap 5 word) (fc' : bv 32) m' (pb' : word) (pp' ep' : Z) (dum' : list byte),

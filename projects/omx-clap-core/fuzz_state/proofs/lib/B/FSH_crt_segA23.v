@@ -5,19 +5,22 @@
    sources, every pc walked and every report site). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/Prog/FSW_parse_value.v, with its addresses and numbers changed; 2709 of its 2837 lines of code are new or changed and 1228 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/B/FSH_crt_segA.v; 2166 of its 2393 lines of code are new or changed and 2610 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: tauto gets no hypothesis where it needs none; a member of a short list is found by
+   steps along the list, not by intuition or tauto. *)
 (* rule 24: proves no function (kind: segment lemma of check_round_trip's walk, PORTED from a working branch
-   15f6f0ad6e5 lib/A/FSH_crt_segA23.v)
-   rule 24: proves no function (kind: segment lemmas of check_round_trip's walk, PORTED from 1ab57ca7ad7) - RT : CrtRt B
-   (not FsRt), and the unused a23_ss54 (B 0x82094) deleted (a working branch 1ab57ca7ad7).
-   Port source: a working branch 15f6f0ad6e5 proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segA23.v (2582
-   lines, on A base v32 a working branch 9ffe6bce6eb: its FSH_crt_base / site / cstr / FSW_crt_tbl blobs are
-   v32's), whose own rule-24 line is: PORTED from a working branch d25a984c903
+   lib/A/FSH_crt_segA23.v)
+   rule 24: proves no function (kind: segment lemmas of check_round_trip's walk, PORTED) - RT : CrtRt B
+   (not FsRt), and the unused a23_ss54 (B 0x82094) deleted (a working branch).
+   Port source: a working branch proofs/omx-clap-core/fuzz_state/lib/A/FSH_crt_segA23.v (2582
+   lines, on A base v32 a working branch: its FSH_crt_base / site / cstr / FSW_crt_tbl blobs are
+   v32's), whose own rule-24 line is: PORTED from a working branch
    proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip_sd2.v (sd2_tail :494-870, sd2_postlen :458-489, sd2_last
    :312-407, the canonical / non-canonical split :732-869 with B64Canon.canonical_enc the same bridge),
    check_round_trip_stdefs.v St2 :244 / St3 :260 and check_round_trip_loops.v crt_canonical :1032. The donor is a
    concrete-execution proof and is not importable; only the argument is ported.
    Same Lemma names and statement shapes as the A file, over image B (lib/B/YB1v.v tfibsegs, fs.asan-ubsan), on the B
-   interface lib/B/FSH_crt_base.v (B base v32, a working branch 985265b6291), lib/B/FSH_crt_site.v,
+   interface lib/B/FSH_crt_base.v (B base v32, a working branch), lib/B/FSH_crt_site.v,
    lib/B/FSH_crt_cstr.v and lib/B/FSW_crt_tbl.v. Base v33 (K / CNT / LIVE_82268 by trace) is not needed: this file
    reads only K_82068 / CNT_82068 / LIVE_82068 (through crt_keepA and crt_INV_82068), which v33 leaves unchanged.
    A new file: no licence lines (internal).
@@ -1133,7 +1136,7 @@ destruct HBc as (HPRE & HHEADS & HTOP & HFRL & HG10 & HG11 & HG12 & HZT & HTNZ &
 assert (HinT : In (pt, kt) (ablocks B ly3 S3))
   by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; left; exact Hpt).
 assert (HinS : In (same, Z.of_nat (length (c_tb cx)) + 1) (ablocks B ly3 S3)).
-{ apply (Permutation_in _ (Permutation_sym KP)). apply in_or_app. right. cbn [In]. tauto. }
+{ apply (Permutation_in _ (Permutation_sym KP)). apply in_or_app. right. cbn [In]. (clear; tauto). }
 (* the memory facts, carried over the two slot stores (both above alloc_ceiling) *)
 assert (HZT3 : zbytes_at tfibsegs W3 (ms_mem ms) (c_t cx) (HState.zs (c_tb cx ++ [Z_to_bv 8 0]))).
 { apply (garr8_frame tfibsegs (mrestrict (w_H W3) (ms_mem ms3)) (mrestrict (w_H W3) (ms_mem ms))); [exact K9|].
@@ -1236,7 +1239,7 @@ cbn zeta in K20r, K21r, K24r, KP, KU, KH, K7, K8, K9, Ks1, Ks2, HX1, HX2, HI1, H
 (* text's block, which both the run's atom fact and the strlen contract need *)
 assert (HinX : In (c_text cx - HEAD, FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx))) + HEAD)
   (ablocks B ly3 S3)).
-{ apply (Permutation_in _ (Permutation_sym KP)). apply in_or_app. right. cbn [In]. tauto. }
+{ apply (Permutation_in _ (Permutation_sym KP)). apply in_or_app. right. cbn [In]. (clear; tauto). }
 assert (HTX1 : 4096 <= c_text cx) by (unfold HEAD in HX1; lia).
 assert (HTX2 : c_text cx <= alloc_ceiling) by (unfold FSH_Fn_writer.enc_size in HX2; lia).
 (* the old boundary's register atoms and frame chunk, read before the run replaces HS *)
@@ -1916,9 +1919,11 @@ assert (HBO : WriterSpec.bytes_ok (c_bs cx)).
 assert (HNZ : ~ In 0 (WriterSpec.b64_enc (c_bs cx))) by exact (crt_enc_nz (c_bs cx) HBO).
 assert (HinX : In (c_text cx - HEAD, FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx))) + HEAD)
   (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HinW : In (c_want cx, (Z.of_nat (length (c_bs cx)) + 2) / 3 * 4 + 1) (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HCT : cstr_ok tfibsegs W3 memT (c_text cx) (WriterSpec.b64_enc (c_bs cx))).
 { apply (crt_cstr_of_rblock B ly3 S3 U3 W3 memT mdT (c_text cx) (WriterSpec.b64_enc (c_bs cx))
     (FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx)))) HARU KH HinX (proj1 (proj2 K7)));
@@ -2099,9 +2104,11 @@ assert (HNZ : ~ In 0 (WriterSpec.b64_enc (c_bs cx)))
 pose proof (a23_strip_len0 (HState.zs (c_tb cx))) as SL. rewrite a23_zs_len0 in SL.
 assert (HinX : In (c_text cx - HEAD, FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx))) + HEAD)
   (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HinS : In (same, Z.of_nat (length (c_tb cx)) + 1) (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HCT : cstr_ok tfibsegs W3 memT (c_text cx) (WriterSpec.b64_enc (c_bs cx))).
 { apply (crt_cstr_of_rblock B ly3 S3 U3 W3 memT mdT (c_text cx) (WriterSpec.b64_enc (c_bs cx))
     (FSH_Fn_writer.enc_size (Z.of_nat (length (c_bs cx)))) HARU KH HinX (proj1 (proj2 K7)));
@@ -2375,7 +2382,8 @@ split.
     (same + Z.of_nat (length (B64Canon.b64_strip (HState.zs (c_tb cx))))) 0 1).
   + apply (a23_block_addr_noU B ly3 S3 U3 W3 (ms_mem ms3) md3 same (Z.of_nat (length (c_tb cx)) + 1)
       (same + Z.of_nat (length (B64Canon.b64_strip (HState.zs (c_tb cx))))) 1
-      HARU KH ltac:(apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto)
+      HARU KH ltac:(apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+      (first [left; reflexivity | right]))
       ltac:(lia) ltac:(lia)
       ltac:(unfold req_size; destruct (Z.eqb_spec (Z.of_nat (length (c_tb cx)) + 1) 0); lia)).
     intros q Hq.
@@ -2504,7 +2512,8 @@ pose proof (a23_strip_len0 (HState.zs (c_tb cx))) as SL. rewrite a23_zs_len0 in 
 pose proof (Nat2Z.is_nonneg (length (B64Canon.b64_strip (HState.zs (c_tb cx))))) as SL0.
 (* the frame is apart from `same`'s block *)
 assert (HinS : In (same, Z.of_nat (length (c_tb cx)) + 1) (ablocks B ly3 S3))
-  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn [In]; tauto).
+  by (apply (Permutation_in _ (Permutation_sym KP)); apply in_or_app; right; cbn; repeat
+  (first [left; reflexivity | right])).
 assert (HFS : crt_F cx + 512 <= same \/ same + Z.of_nat (length (c_tb cx)) + 1 <= crt_F cx).
 { pose proof (sep_block_frame tfibsegs B (AR_laws_ok tfibsegs B) ly3 S3 W3 _ md3 same _ 3 (c_pos cx)
     (ARU_AR tfibsegs B ly3 S3 U3 W3 (ms_mem ms3) md3 HARU) HinS Hin3) as Hd.

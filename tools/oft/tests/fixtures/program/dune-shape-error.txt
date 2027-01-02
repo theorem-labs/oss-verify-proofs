@@ -1,0 +1,7 @@
+(cd _build/.sandbox/3a2d5a68421b3d6c137b8886923e92e7/default/projects/toy/prog/images && /usr/local/bin/elf-snapshot ../../bin/prog/toy Plain.v --prefix Plain --module-name M --namespace OSSVerify.toy.prog.images)
+elf_snapshot: wrote 2 segments to Plain.v (prefix=Plain). init_pc=0x11160 phdr=0x10040/56/5
+(cd _build/default && /usr/local/bin/rocq compile -q -w -deprecated-native-compiler-option -w -native-compiler-disabled -native-compiler ondemand -boot -R /home/opam/.opam/4.14/lib/coq/theories Corelib -Q /home/opam/.opam/4.14/lib/coq/user-contrib/Stdlib Stdlib -Q /home/opam/.opam/4.14/lib/coq/user-contrib/stdpp stdpp -Q /home/opam/.opam/4.14/lib/coq/user-contrib/ReadFile ReadFile -Q /home/opam/.opam/4.14/lib/coq/user-contrib/Flocq Flocq -Q /home/opam/.opam/4.14/lib/coq/user-contrib/LinuxProcessSemantics LinuxProcessSemantics -Q theories OSSVerify.Core -Q dev/gateway-model/theories GatewayModel -R projects/toy/prog OSSVerify.toy.prog projects/toy/prog/shape/Shape.v)
+File "./projects/toy/prog/shape/Shape.v", line 27, characters 27-31:
+Error:
+The term "true" has type "bool" while it is expected to have type "nat".
+

@@ -6,6 +6,7 @@
    kept_of_frame, chunk_val_at) and A/AF0x.v (st_ok_pin_reg, the val_mem / apresent / fpchain helpers) to
    libreac/fuzz_decode's calloc wrapper in image A (fuzz_decode.asan); module paths changed, and every address,
    cell and offset below is decode's own. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* The middle of the calloc walk of image A: from the wrapper's first call (lib/A/DecodeCallocSeed.v's at_C1,
    pc 0x54504) to the call of __asan::asan_calloc at 0x5460c, whose target 0x32e38 the reached state sits at.
 
@@ -58,7 +59,7 @@
    THE TRACE.  The unwinder's post names tr = if bp + 16 <? ly_top ly then unwind_of_chain pc0 ((bp, ra0, nfp0)
    :: ch) else [pc0], at bp = the entry sp, ra0 = the entry ra and nfp0 = the entry s0 (the wrapper saved those
    two at entry sp - 8 and entry sp - 16, 0x544d0 and 0x544d4), and pc0 = 0x545a0.  That is, word for word,
-   YG0d.v:224 call_trace ly DEC_A_calloc_ra0 regs0 ch: the trace the unit's calloc contract names.  [at_C2]
+   YG0d.v:225 call_trace ly DEC_A_calloc_ra0 regs0 ch: the trace the unit's calloc contract names.  [at_C2]
    states the object's three cells in the form YGAlloc.alloc_pre asks for them: [this] = the buffer,
    [this + 8] (8 bytes) = the length, and [buffer + 8 * i] = the i-th pc.  The 8-byte read of the length is the
    unwinder's 4-byte write at this + 8 above the four zero bytes 0x54528 left at this + 12 (the unwinder writes
@@ -69,7 +70,7 @@
    ([dec_cells_A]'s second conjunct), so `bltu a1, a0` at a1 = 2 is taken and the executor walks 0x5459c
    onwards.  The other side, 0x54538 .. 0x54564, cannot reach [at_C2] whatever this walk did with it: it calls
    GetCurrentPc at 0x5454c, so the pc it writes into the buffer is 0x54550 and not 0x545a0, and at a cell value
-   of 0 it leaves the length 0 and writes no pc at all.  Neither trace is YG0d.v:224 call_trace at
+   of 0 it leaves the length 0 and writes no pc at all.  Neither trace is YG0d.v:225 call_trace at
    DEC_A_calloc_ra0, and the second breaks YGAlloc.alloc_pre's 1 <= length tr; so that arm has no post that the
    next segment can consume, and the cell value is what closes it.
 
@@ -402,7 +403,7 @@ intros E m m' rs Heq. apply Forall_forall. intros r _. split.
 Qed.
 End d.
 
-(* [jafter_call2] of lib/Reusable/YI04.v:1649 for this walk's three-region state: the state after a call keeps
+(* [jafter_call2] of lib/Reusable/YI04.v:1650 for this walk's three-region state: the state after a call keeps
    the two image cells and the part of the wrapper's frame above [stklo], which is what the callee did not
    write.  The [Forall region_kept] premise is left as a goal, as jafter_call2 leaves it. *)
 Ltac dcall3 HS k regs2 mem2 HP stklo HS2 :=
@@ -447,7 +448,7 @@ Hypothesis CELLS : dec_cells_A ly W mem0.
 
 Let sp0 : Z := spZ regs0.
 
-(* The trace the call records: YG0d.v:224 call_trace at this unit's pc0 (0x545a0). *)
+(* The trace the call records: YG0d.v:225 call_trace at this unit's pc0 (0x545a0). *)
 Let DEC_tr : list Z := call_trace ly DEC_A_calloc_ra0 regs0 ch.
 
 (* Item 4: the state at the call of asan_calloc, 0x5460c, whose target 0x32e38 the run stops at. *)

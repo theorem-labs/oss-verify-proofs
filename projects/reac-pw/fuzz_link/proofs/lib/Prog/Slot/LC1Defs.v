@@ -10,7 +10,7 @@
      C  free's return (0x14060) -> lh_ms of the next operation (0x13a1c) or ex_ms (0x1413c).
    Each cut predicate is stated as LDefs.lh_ms is: the whole register file as `mkR`, frm0, the loop
    memory lh_mem, mem_inv, task_mem and the stack window; memory facts only over the regions the SR
-   glue carries (SLOT-COMMON.md). Every address below is read from the plain image (the unstripped
+   glue carries (a working note, not in this delivery). Every address below is read from the plain image (the unstripped
    twin of the pin ebe34b259b9f; link/ct/dis/plain/LLVMFuzzerTestOneInput.s). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog Require Import link_mem.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Prog.Slot Require Import LDefs.

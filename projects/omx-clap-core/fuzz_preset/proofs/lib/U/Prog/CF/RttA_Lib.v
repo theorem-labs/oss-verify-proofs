@@ -1,11 +1,16 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 5 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract KindBGlue Img0 FrameAPI.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0 FrameAPI.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Mem Frame.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
@@ -14,14 +19,14 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import tx_put_c TxRet.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterValue.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import RttDefs.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import RttDefs.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import PjWriteHyp round_trip_text_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import RttGlue RttModel RttBase.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Import ListNotations.
 Local Open Scope Z_scope.
-Module LM := OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.
+Module LM := OSSVerify.Common.Lib.Mem.
 
 Lemma ra_uns : forall z, 0 <= z < 2 ^ 64 -> bv_unsigned (Z_to_bv 64 z) = z.
 Proof. intros z Hz. rewrite Z_to_bv_unsigned, bv_wrap_small by (unfold bv_modulus; cbn; lia). reflexivity. Qed.
@@ -44,7 +49,7 @@ Qed.
 
 (* #102 frame of round_trip_text (ROUND_TRIP_TEXT 0x15334 in the ubsan twin 27566683): addi sp, sp, -0x70; ra s0 s1 s2 s3
    s4 s5 saved at [S-56, S) (sd at sp+0x68 .. sp+0x38); the locals in [S-112, S-56). Was -0x60 / [S-40, S) / [S-96, S-40).
-   The mirror of lib/Prog/RttA_Lib.v (plain, cold/h-drain-a1-p102-T1 57cb05617903). *)
+   The mirror of lib/Prog/RttA_Lib.v (plain). *)
 Lemma ra_mod8 : forall x, x mod 16 = 0 -> (x - 112) mod 8 = 0.
 Proof. intros x H. Z.div_mod_to_equations. lia. Qed.
 
@@ -113,18 +118,18 @@ Lemma ra_ro_munch : forall m m' lo hi, MemNorm.ro_agree (ms_segs B) m -> Frame.m
 Proof.
   intros m m' lo hi Hro HM Hlo a Ha.
   assert (Hlt : bv_unsigned a < alloc_ceiling).
-  { unfold MemNorm.ro_agree, OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.ro_addr in Ha.
+  { unfold MemNorm.ro_agree, OSSVerify.Common.Lib.Mem.ro_addr in Ha.
     destruct (find_segment (ms_segs B) (bv_unsigned a) 1) as [seg|] eqn:Ef; [|discriminate].
     destruct (rtt_img_low B API HSEG FA) as [_ HI]. exact (proj2 (HI _ _ Ef)). }
-  assert (E : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m' a =
-              OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd (ms_segs B) m a).
-  { unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
+  assert (E : OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m' a =
+              OSSVerify.Common.Lib.Mem.mrd (ms_segs B) m a).
+  { unfold OSSVerify.Common.Lib.Mem.mrd. rewrite (HM a); [reflexivity|].
     apply outside_one. lia. }
   rewrite E. exact (Hro a Ha).
 Qed.
 
-(* #102: struct text gains `int failed` at offset 24 (24 -> 32 bytes); CF tx_put_c's text_rec (cold/h-rw-pre-4-rw102-txp
-   f441f17d4895) = the three words + t + 28 <= 2 ^ 64 + failed = 0 (4 bytes at t + 24). *)
+(* #102: struct text gains `int failed` at offset 24 (24 -> 32 bytes); CF tx_put_c's text_rec
+    = the three words + t + 28 <= 2 ^ 64 + failed = 0 (4 bytes at t + 24). *)
 Lemma ra_rec : forall m t b len cap,
   LM.bytes_at (ms_segs B) m t (LM.le8 (Z_to_bv 64 b)) ->
   LM.bytes_at (ms_segs B) m (t + 8) (LM.le8 (Z_to_bv 64 len)) ->
@@ -411,7 +416,7 @@ Proof.
     pose proof (ra_blow L A mem md (a - 16) (n + 16) MRc Hblk). lia.
 Qed.
 
-(* #102 rtt_regs (CF RttBase, the mirror of plain RttBase 1a5309005128): sp = S-112, s0 = copy, s1 = regs0 a0,
+(* #102 rtt_regs (CF RttBase, the mirror of plain RttBase): sp = S-112, s0 = copy, s1 = regs0 a0,
    s2..s5 = s2v..s5v, gp / tp kept, s6..s11 kept. *)
 Lemma ra_regs_pres : forall regs0 regs1 regs2 copy s2v s3v s4v s5v,
   rtt_regs regs0 regs1 copy s2v s3v s4v s5v -> regs_preserved regs1 regs2 ->

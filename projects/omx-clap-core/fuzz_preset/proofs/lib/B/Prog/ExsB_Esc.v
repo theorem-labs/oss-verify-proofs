@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* RELOCATED B -> B' (h-pre-b3's #102 row, 2026-10-29): the walk of origin/cold/h-pre-b3-exstring-b 5f62ea0b5c45 (OLD
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* RELOCATED B -> B' (a Theorem Labs lane's #102 row, 2026-10-29): the walk (OLD
    pin f8f98a95, unstripped twin 3b5e1a09) moved to the #102 pin B' (asan-ubsan d663f82d7f48, unstripped twin
-   c90d4fa54d43, facts 8f3e7e1a07f1) by alreloc c4338d099cfb8025 (cold/c-asan-tools d99acc3edd9), on int102 with the kit
-   decff67d721f. ex_string, ex_hex4 and ex_utf8 have equal instruction words on B and B' up to pc-relative fields,
+   c90d4fa54d43, facts) by alreloc c4338d099cfb8025, on int102 with the kit.
+   ex_string, ex_hex4 and ex_utf8 have equal instruction words on B and B' up to pc-relative fields,
    and every pc-relative target names the same symbol + offset. Every address in this file, in a comment or in a term, is the B' image's; a mention of the record image
    f8f98a95 below names the donor's image. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image B (record f8f98a95), ex_string's ESCAPE cut (ExsB_Stmt.v CUT_ESC):
@@ -17,6 +18,8 @@
    live blocks' shadow (ExsB_Lib.v es_cut_mem). The report calls and the UBSan trap are not reachable inside the runs.
    Numerals: 0x114, 0x14c, 0x3b8, 0x470 (DERIVED: cut offsets); 34, 32, 92, 2, 101, 91, 113, 114, -1 (WORD: the
    literals ESB / ESK name); atom 45 (DERIVED: the byte c); 255 (LENGTH: byte range). *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -51,6 +54,8 @@ Open Scope Z_scope.
 #[local] Notation VAL := (@pa_val _ B_prog_listing PI_prog_B).
 #[local] Notation BASE := (@pa_val _ B_prog_listing PI_prog_B A_TEXT).
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition ES_RE1 : YP09.region := YP09.mkRegion (Some 20%nat) 0 1 0 0 [YP09.mkChunk 0 (CVal 1 (SOff 45 0))].
 Definition ss_esc : sstate :=
   mkSS (ES_PC + 0x114) (es_pin_sr es_pins sr_atoms) [ES_RE1; ES_RO] None

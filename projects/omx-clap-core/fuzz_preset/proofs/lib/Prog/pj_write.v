@@ -5,6 +5,10 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/tx_put.v; 64 of its 422 lines of code are new or changed and 670 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Prog/TxGlue.v, with its module paths and module names changed; 647 of its 739 lines of code are new or changed and 330 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/U/Prog/WriterRet.v, with its module paths and module names changed; 702 of its 749 lines of code are new or changed and 692 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; slow calls of congruence and tauto get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -26,6 +30,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require put_string_c in
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pjw_resume : forall {x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25
     x26 x27 x28 x29 x30 x31 : word} {F : bvmap 5 word} {pc : word} {fc : bv 32} {rv : option word}
     {m ro : word -> option byte} {x : machine_state} {regs1 : bvmap 5 word},
@@ -206,6 +212,8 @@ Hypothesis LEN : Z.of_nat (length (wdoc t (negb (pretty =? 0)))) + 1 <= WMAX.
 Hypothesis RS : rf_ok RF A b.
 Hypothesis ROOMS : wr_rooms RF b (w0 cnt fail) (wdpieces t (negb (pretty =? 0))).
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma pjw_k : PJW_K t = 48 + WV_K t /\ 8608 <= WV_K t /\ PUT_K = 8352.
 Proof.
   unfold PJW_K, PJW_FR, WV_K, WV_FR, WV_KMAX, put_string_c.PS_K, indent_c.IND_K, PUT_K, REALLOC_STACK, ALLOC_STACK.
@@ -267,6 +275,8 @@ Proof.
     W0 He NS)).
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pjw_tail : forall (fx' : YK11.FPState) m1 regsT memT mdT L2 A2 buf2 Lam2 peak2 b2 (g8 : word),
   (forall k : reg, bv_unsigned k <> 10 -> reg_get (@fp_regs fx') k = reg_get (@fp_regs fx) k) ->
   frm0 (@fp_csr fx') ->
@@ -314,7 +324,7 @@ Proof.
     destruct (FR2 a Hd Ho0 Ho2 Hs He ltac:(lia) Hst) as [E1 W1].
     destruct (raw_mbyte (ms_segs B) mem m1 a (munch_raw _ mem m1 a MU1 (dom_range B SEGS a Hd)
       ltac:(cbn [outside]; split; [lia | exact I]))) as [E0 W0].
-    split; [congruence | tauto]. }
+    split; [clear - E1 E0; congruence | clear - W1 W0; tauto]. }
   assert (WRT : forall a, (spZ regs - PJW_K t <= a < spZ regs \/ errno_at B a) -> writable_at (ms_segs B) mem a ->
        writable_at (ms_segs B) memT a).
   { intros a Ha W. apply WR2; [exact Ha|]. rewrite <- SEGS in WM1. apply WM1. exact W. }
@@ -469,7 +479,7 @@ Proof.
         destruct (lblock_in B _ _ _ _ _ _ _ _ _ LG2 Hin) as [_ Hb].
         exact (blk_out B API AX L2 A2 memT mdT _ _ a HM2 Hb ltac:(lia) Hd). }
       destruct (HFR3 a Hd Ho2 Ho' NS NE) as [E2 W2].
-      split; [congruence | tauto]. }
+      split; [clear - E1 E2; congruence | clear - W1 W2; tauto]. }
     assert (WRF : forall a, (spZ regs - PJW_K t <= a < spZ regs \/ errno_at B a) -> writable_at (ms_segs B) mem a ->
        writable_at (ms_segs B) mem' a).
     { intros a Ha W. pose proof (WRT a Ha W) as WT.

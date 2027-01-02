@@ -5,11 +5,13 @@
    fuzz_command.asan-ubsan) that need no callee statement: the walk's points in B's listing, the 122 slots, the
    96-byte frame and its realignment, the entry seed, the two image literals it hands to a callee and to the
    snprintf entry, and the frame chain each callee gets for s0 (achain_push on afn_pre's chain). In the form of
-   lib/B/Prog/sup_reset_aux.v (a working branch 93eeb37e147: the listing facts, the literal's shadow from
-   the allocator record, the seeds) after the A walks lib/A/Prog/sup_instance_info.v (a working branch
-   0de7ca03d26) and lib/A/Prog/answer_code.v (a working branch 2ba4488ce71: the side-stack frame, its header
-   and shadow, the realignment arithmetic) and lib/A/Prog/arg_i_s0.v, arg_i_s1.v (a working branch
-   12dc52bfe84: the "%d" text). *)
+   lib/B/Prog/sup_reset_aux.v (a working branch: the listing facts, the literal's shadow from
+   the allocator record, the seeds) after the A walks lib/A/Prog/sup_instance_info.v (a working branch)
+   and lib/A/Prog/answer_code.v (a working branch: the side-stack frame, its header
+   and shadow, the realignment arithmetic) and lib/A/Prog/arg_i_s0.v, arg_i_s1.v (a working branch:
+   the "%d" text). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* B's sup_instance_info (recorder.c:395-401, entry BASE + AF_sup_instance_info = 0x8bb70, 122 instructions, 488
    bytes; measured with capstone 5.0.7 on the .symtab entry of fuzz_command.asan-ubsan, sha256 658cefbe806b...):
@@ -55,10 +57,10 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YI16
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs RtFormat.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym PaStep PaRun PaShadow PaJournal.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym A.Prog.PaStep A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdSyms CmdAddr CmdList CmdPa CmdPaLib.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaCall PaCallRun PaLibF PaLibG PaLibH PaSB PaDenot.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob CmdBase CmdChk CmdRep CmdObj CmdRo CmdZsh.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaLibF B.Prog.PaLibG B.Prog.PaLibH A.Prog.PaSB A.Prog.PaDenot.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdGlob A.Prog.CmdBase B.Prog.CmdChk B.Prog.CmdRep B.Prog.CmdObj B.Prog.CmdRo B.Prog.CmdZsh.
 (* the plain proof's printf facts on "%d" (lib/Prog/arg_i.v:36-54) *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require arg_i.
 Import ListNotations.
@@ -310,7 +312,7 @@ Let LAWS : AR_laws SEGS B := AR_laws_ok SEGS B.
 
 (* --- the verb literal's premise for rec_shape_of ------------------------------------------------------------ *)
 Section hb.
-(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (RECB-NAMED-HYPS.md) *)
+(* the per-binary allocator record (a Theorem Labs lane's lib/B/YF0m.v), under its canonical name (a working note, not in this delivery) *)
 Hypothesis HB : CmdBSyms B.
 
 (* the verb's bytes, the premise rec_shape_of's statement (lib/B/Prog/rec_shape_of_c.v:91-94) asks of them *)

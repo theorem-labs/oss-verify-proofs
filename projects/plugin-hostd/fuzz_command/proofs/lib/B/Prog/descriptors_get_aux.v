@@ -1,9 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the B (fuzz_command.asan-ubsan) twin of the image and model facts of
-   lib/A/Prog/descriptors_get_s3.v (a working branch 565c61eeead: dg_verb_lit, dg_shape, dg_fits, dg_verb_val,
+   lib/A/Prog/descriptors_get_s3.v (a working branch: dg_verb_lit, dg_shape, dg_fits, dg_verb_val,
    dg_sig_*, dg_not_owned_b, dg_verb_unowned, dg_abytes_prefix, dg_verb_arg) at B's addresses, over a Theorem Labs lane's lib/B/Prog
-   kit (a working branch 917ca7ac6b1). *)
+   kit (a working branch). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 
 (* The facts the walk of descriptors_get on fuzz_command.asan-ubsan takes from the image and the model, none of which
    depends on a callee's statement.
@@ -39,8 +41,8 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts RecModel RecInv.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
-PaTable CmdSyms CmdList CmdAddr CmdPa CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import
+A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdAddr B.Prog.CmdPa A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdObj CmdRo CmdChk.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -124,7 +126,7 @@ Proof. decide equality; apply Z.eq_dec. Defined.
 
 (* the reader-only transports: a field, a byte list, a string, a recorded call and the whole recorder state keep
    their meaning over a reader that agrees on the bytes they read (lib/B/Prog/rec_clear's aval_mem_kept /
-   rabytes_kept / rastr_kept / acall_at_kept / rc_arep_kept, a working branch dd331f1aac9; the same
+   rabytes_kept / rastr_kept / acall_at_kept / rc_arep_kept, a working branch; the same
    lemmas as lib/A/Prog/descriptors_get_s1.v's) *)
 Lemma dgb_aval_mem_kept : forall (rd rd' : reader) a n v, aval_mem rd a n v ->
 (forall k, (k < n)%nat -> rd' (a + Z.of_nat k) = rd (a + Z.of_nat k)) -> aval_mem rd' a n v.
@@ -342,7 +344,7 @@ split; [|split; [|split; [|split]]].
 Qed.
 
 (* a string argument over a reader that keeps its bytes: the read-only arm's other conditions (cmd_addr_b,
-   cmd_hull_b, the literal's end) read no memory on a Theorem Labs lane 917ca7ac6b1, so only the string's bytes have to be kept *)
+   cmd_hull_b, the literal's end) read no memory on a Theorem Labs lane, so only the string's bytes have to be kept *)
 Lemma dgb_argA_kept : forall Bx ly S (rd rd' : reader) ro O q v,
 astr_argA Bx ly S rd ro O q (Some v) ->
 (forall i, 0 <= i < Z.of_nat (length v) + 1 -> rd' (q + i) = rd (q + i)) ->
@@ -372,7 +374,7 @@ Variable B : asyms.
 (* the bridge from the listing's object atoms to the image's addresses (the descriptors_get statement's VOBJS) *)
 Hypothesis VOBJS : cmd_val_objs.
 (* the program functions' call targets (CmdObj.v cmd_sig_prog) and the allocator record (lib/B/YF0m.v), as the
-   recorder walks carry them (a Theorem Labs lane's RECB-NAMED-HYPS.md) *)
+   recorder walks carry them (a Theorem Labs lane's working note, not in this delivery) *)
 Hypothesis SIGP : cmd_sig_prog.
 Hypothesis HB : CmdBSyms B.
 

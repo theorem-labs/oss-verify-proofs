@@ -7,7 +7,7 @@ MANIFEST, where the head carries one) is exactly what its own header's writer of
 there (the no-hand-edit rule for a shared file). That writer is a registered tool (WRITERS below), read from git and run
 here; no slice ships a copy of it. Exit 1 if any of these does not hold. Paths from ucib_env.py.
 
-  core_check.py <image-B core branch> f47e2a8927b9 89a444c41f23
+  core_check.py <image-B core branch>
 """
 import hashlib, os, re, shutil, subprocess, sys, tempfile
 
@@ -24,7 +24,7 @@ EV = 'proofs/reac-repacer/fuzz_uci/provenance/evidence'
 # against the file that wrote it. No slice ships a copy of any of them.
 WRITERS = {
     'a0ba0eb66d6693325368f3dae7dec2e19ca4c3566de3cc51deec41d92227ba0a':
-        ('4f2904dd062', 'tools/mk_top_manifest/a0ba0eb66d66/mk_top_manifest.py'),
+        ('internal', 'tools/mk_top_manifest/a0ba0eb66d66/mk_top_manifest.py'),
 }
 MKTOP_SHA = 'a0ba0eb66d6693325368f3dae7dec2e19ca4c3566de3cc51deec41d92227ba0a'
 

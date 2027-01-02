@@ -1,6 +1,6 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_Tbl.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/RT_pf_Tbl.v to libreac/fuzz_boxreg.asan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset). *)
 (* The numerals of fuzz_manifest.asan's printf_common call (RT_pf_bz.v), one name each, in the form of a Theorem Labs lane's
-   lib/A/RT_pf_Tbl.v (a working branch 970f7d733a4) restricted to printf_common.
+   lib/A/RT_pf_Tbl.v restricted to printf_common.
    MEASURED from fm.asan's unstripped twin (a Theorem Labs lane's unstripped fuzz_manifest.asan,
    symbol table and disassembly), keyed on the symbol, never on a bare address of another image:
 

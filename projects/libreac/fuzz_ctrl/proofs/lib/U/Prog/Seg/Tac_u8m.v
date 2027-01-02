@@ -8,7 +8,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import Img0.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Spec.StrFun.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Prog Require Import RcModel RcRec RcParse RcReply RcIdentModel RcFrag
   RcMatch RcClassify RcClassifyLib RcMatchLib.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Prog Require Import SlotModel.

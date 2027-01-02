@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import Prelim Malloc Prog LibProg CtSizes CtWire CtModel ApBase ApState ApErr ApBridge.
@@ -14,12 +15,12 @@ From OSSVerify.Proofs.openssl.ct.lib.Malloc Require Import MallocRep MallocBlock
 From OSSVerify.Proofs.openssl.ct.lib.CtMallocP Require Import RMallocRep RMallocTree RMalloc_iface RAligned_iface.
 From OSSVerify.Proofs.openssl.ct.lib.Spec Require Import STree Monad ProgG.
 From OSSVerify.Proofs.openssl.ct.lib.CtP Require Import Layout Lib_iface Lib_kit Printf_lib F_memcpy.
-From OSSVerify.Proofs.openssl.ct.lib.CtBnP Require Import BnKit BnHeap BnRep W_crypto.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtBnU.BnKit CtBnP.BnHeap CtBnP.BnRep CtBnP.W_crypto.
 From OSSVerify.Proofs.openssl.ct.lib.CtHXP Require Import HxpInit HxpFacts.
-From OSSVerify.Proofs.openssl.ct.lib.CtRepP Require Import ApCells ApRepDefs ApRep ApWalkTac ApErrKit ApIface W_err_new W_err_set_debug W_err_set_error W_get_object_walk W_asn1_string W_item_d2i_img W_obj_free.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtRepU.ApCells CtRepP.ApRepDefs CtRepP.ApRep CtRepP.ApWalkTac CtRepP.ApErrKit CtRepP.ApIface CtRepP.W_err_new CtRepP.W_err_set_debug CtRepP.W_err_set_error CtRepP.W_get_object_walk CtRepP.W_asn1_string CtRepP.W_item_d2i_img CtRepP.W_obj_free.
 From OSSVerify.Proofs.openssl.ct.lib.CtParseP Require Import PzDefs.
 From OSSVerify.Proofs.openssl.ct.lib.CtSctP Require Import SctDefs W_sct_list_free SctRep W_sct_leaves W_sk_leaves SctStmt.
-From OSSVerify.Proofs.openssl.ct.lib.CtEncP Require Import EncPure EncStmt EncKit W_sct_complete W_asn1_enc_leaves W_asn1_i2d W_asn1_i2d2 W_i2o_sct W_i2o_list W_i2d_segs.
+From OSSVerify.Proofs.openssl.ct.lib Require Import CtEncU.EncPure CtEncP.EncStmt CtEncP.EncKit CtEncP.W_sct_complete CtEncP.W_asn1_enc_leaves CtEncP.W_asn1_i2d CtEncP.W_asn1_i2d2 CtEncP.W_i2o_sct CtEncP.W_i2o_list CtEncP.W_i2d_segs.
 From OSSVerify.Proofs.openssl.ct.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.ct.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

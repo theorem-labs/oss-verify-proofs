@@ -1,17 +1,17 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/BzCallBridge.v: ported from a working branch affce6489c8 proofs/omx-clap-core/fuzz_manifest/lib/B/BzCallBridge.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/BzCallBridge.v at a working branch 5d8d8a15571 modulo module paths; module paths for this tree. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/BzCallBridge.v: ported from a working branch proofs/omx-clap-core/fuzz_manifest/lib/B/BzCallBridge.v, which equals the A->B relocation (Theorem Labs tools) of lib/A/BzCallBridge.v at a working branch modulo module paths; module paths for this tree. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest Require Import lib.MemNorm.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B Require Import Img0 AsanRT BzBridge.
 From OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Prog Require Import memset_c.
-Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
+Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.A.Bz.Lib.Frame.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.F_memset.
 Require OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module BzFr := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.Lib.Frame.
+Module BzFr := OSSVerify.Common.A.Bz.Lib.Frame.
 Module BzF := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.F_memset.
 Module BzR := OSSVerify.Proofs.omx_clap_core.fuzz_manifest.lib.B.Bz.A.R_m2s.
 

@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: for omx-clap-core/fuzz_preset, the position-abstract-listing runner of
-   proofs/cgif/cgif_file_fuzzer/lib/YC80.v (origin/ossv/recipes c8557374ad2e :52-140), as YC80x.v restates it over
+   proofs/cgif/cgif_file_fuzzer/lib/YC80.v (theorem-labs/oss-verify-proofs@6b32741d849a :52-140), as YC80x.v restates it over
    YCbqG.v's journal ajournal_x, for a straight-line stretch that also writes an output through a caller's pointer into
    a frame of the journal's entry state S that the footprint names (YCbqG.v wr_fp_frame):
    - f twins (SRr_*_pi_tok_AJxf): write premise YCbqG.v's awr_ok_fr (awr_byte \/ wr_fp_frame), journal step YCbqG.v's
@@ -32,11 +32,14 @@
    paj_run_xmfR / paj_run_to_xmfR applied to them have the plain runner's binders in the plain order, and YC1fPx.v's
    paj_run_tok_xR / paj_run_to_tok_xR drive them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YC80xf.v; 99 of its 287 lines of code are new or changed and 343 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset image B (asan-ubsan), parse_value 0x8637c (segment D helper): the PA-listing runner of
    YC80x.v / YC1fPx.v with the CALLER-FRAME write premise. parse_value's string arm stores the node's type word
    (`sw a0, 0(s3)`, B 0x86554) through its caller's pointer v, and rd_pre's prhReader_at lets v lie in a fake frame of
    a caller (frames S); awr_byte reaches only the function's own frames and live blocks, so this stretch needs YCbqG.v's
-   caller-frame form (wr_fp_frame, ajournal_x_exec_fr :674) under the PA engine. The three lemmas are YC80x.v's
+   caller-frame form (wr_fp_frame, ajournal_x_exec_fr :1395) under the PA engine. The three lemmas are YC80x.v's
    SRr_chain_pi_tok_AJxm / SRr_run_pi_tok_AJxm / SRr_run_to_pi_tok_AJxm with that write premise and that journal step;
    paj_run_x_fr / paj_run_to_x_fr wrap them as YC1fPx.v wraps its runners, with the same binders, so YC1fPx.v's
    tactics paj_run_tok_x / paj_run_to_tok_x drive them unchanged. Generic: no image, no address.

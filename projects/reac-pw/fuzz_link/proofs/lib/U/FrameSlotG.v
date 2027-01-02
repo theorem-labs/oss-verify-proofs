@@ -2,10 +2,10 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.reac_pw.fuzz_link Require Statements.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import
-  YK11 YM05 YO0d YO09 YP09 YH00 YH02 YI06 YI14 YI16 YI5b YI5c YL0g YL0i YL0k YL0s YN03 YN2b YN33.
-From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import
-  ZTraceSpec ZComplete ZAllocator SlotTopG Contract FrameAPI.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YK11 YM05 YO0d YO09 YP09 YI16 YL0g YN03 YN2b.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U.Reusable Require Import YH00 YH02 YI06 YI14 YI5b YI5c YL0i YL0k YL0s YN33.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib Require Import ZTraceSpec.
+From OSSVerify.Proofs.reac_pw.fuzz_link.lib.U Require Import ZComplete ZAllocator SlotTopG Contract FrameAPI.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Lib Require Mem.
 Import ListNotations.
 Open Scope Z_scope.

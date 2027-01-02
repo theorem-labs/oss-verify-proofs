@@ -1,0 +1,151 @@
+load("//buck2/gen:checker.bzl", "RELEASE_CHECKER")
+load(":defs.bzl", "IMAGE_PLATFORMS", "MEMORY_CLASSES", "execution_platforms", "remote_platform")
+
+# The memory class of an action: the service's runner shape that runs it. A rule asks for one with
+# exec_compatible_with, and names no pool.
+constraint_setting(name = "memory")
+
+[
+    constraint_value(
+        name = memory,
+        constraint_setting = ":memory",
+        visibility = ["PUBLIC"],
+    )
+    for memory in MEMORY_CLASSES
+]
+
+# What an action's root filesystem is. `image`: the shared pool's image, which the service's action
+# router merges into the input root. `inputs`: the action's own inputs alone, which carry the tree it
+# runs with, on the Rocq pools.
+constraint_setting(name = "root")
+
+constraint_value(
+    name = "image",
+    constraint_setting = ":root",
+    visibility = ["PUBLIC"],
+)
+
+constraint_value(
+    name = "inputs",
+    constraint_setting = ":root",
+    visibility = ["PUBLIC"],
+)
+
+_HOST = [
+    "config//cpu/constraints:x86_64",
+    "config//os/constraints:linux",
+]
+
+# The shared pool: one runner shape, so `std` alone. Beside an image, by digest (shared_image), the
+# router takes `core-speed` and `memory` and no other property, and `memory=cpu16` only beside two
+# pinned images of its own.
+remote_platform(
+    name = "shared",
+    constraints = _HOST + [":image", ":std"],
+    configured = {"container-image": "shared_image"},
+    visibility = ["PUBLIC"],
+)
+
+# What an action asks for to land on `tests` (TESTS of buck2/python/defs.bzl): a tool test's, and that of each rule
+# whose program has its own tests in the same image.
+constraint_setting(name = "tool_tests")
+
+constraint_value(
+    name = "py_tests",
+    constraint_setting = ":tool_tests",
+    visibility = ["PUBLIC"],
+)
+
+# The shared pool, which the router chooses by the :image constraint, in the test image (tests_image), its one property,
+# as on `shared`.
+remote_platform(
+    name = "tests",
+    constraints = _HOST + [":image", ":py_tests"],
+    configured = {"container-image": "tests_image"},
+    visibility = ["PUBLIC"],
+)
+
+constraint_value(
+    name = "py_checker",
+    constraint_setting = ":tool_tests",
+    visibility = ["PUBLIC"],
+)
+
+remote_platform(
+    name = "checker",
+    constraints = _HOST + [":image", ":py_checker"],
+    properties = {"container-image": "docker://" + RELEASE_CHECKER},
+    visibility = ["PUBLIC"],
+)
+
+[
+    remote_platform(
+        name = "rocq_" + memory,
+        constraints = _HOST + [":inputs", ":" + memory],
+        properties = {
+            "arch": "x86_64",
+            "memory": memory,
+            "os": "linux",
+        },
+        configured = {"pool": "rocq_pool"},
+        visibility = ["PUBLIC"],
+    )
+    for memory in MEMORY_CLASSES
+]
+
+# The platforms of one image each (IMAGE_PLATFORMS): a builder's, in which a fuzz target is built again, and the checker
+# of the scripted halts controls. A builder on the fast cores has a constraint of its own, so that no target takes them
+# without asking.
+constraint_setting(name = "builder_image")
+
+[
+    constraint_value(
+        name = "builder_image_" + name.removeprefix("builder_"),
+        constraint_setting = ":builder_image",
+        visibility = ["PUBLIC"],
+    )
+    for name in IMAGE_PLATFORMS
+    if name.startswith("builder_")
+]
+
+constraint_value(
+    name = "checker_scripted",
+    constraint_setting = ":root",
+    visibility = ["PUBLIC"],
+)
+
+[
+    remote_platform(
+        name = name,
+        constraints = _HOST + (
+            [":image", ":builder_image_" + name.removeprefix("builder_")]
+            if name.startswith("builder_")
+            else [":checker_scripted"]
+        ),
+        properties = {"container-image": "docker://" + row["image"]} | {
+            prop: value
+            for prop, value in row.items()
+            if prop != "image"
+        },
+        visibility = ["PUBLIC"],
+    )
+    for name, row in IMAGE_PLATFORMS.items()
+]
+
+# An action takes the first platform its target's exec_compatible_with allows: the shared pool for
+# a target that asks for nothing.
+execution_platforms(
+    name = "remote",
+    platforms = [":shared", ":tests", ":checker"] + [":rocq_" + memory for memory in MEMORY_CLASSES] + [
+        ":" + name
+        for name in IMAGE_PLATFORMS
+    ],
+    visibility = ["PUBLIC"],
+)
+
+# Every file of this package, from which a tool test's action takes the files that it reads (buck2/python/gen.py).
+filegroup(
+    name = "py",
+    srcs = glob(["**"], exclude = ["**/*.pyc", "**/__pycache__/**"]),
+    visibility = ["PUBLIC"],
+)

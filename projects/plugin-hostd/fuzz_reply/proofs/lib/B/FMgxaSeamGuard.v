@@ -1,4 +1,4 @@
-(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamGuard.v (a working branch 3e35620c52e); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamGuard.table); GXA symbol keys kept (0x22e18); names: record RT_IImgA -> . *)
+(* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamGuard.v (a working branch); relocated to plugin-hostd/fuzz_reply/fuzz_reply.asan-ubsan by a Theorem Labs lane's pfinst/tool (reloc.py target reply-B): module paths changed; 0 address numerals moved (port_addr_check 0767e70e074a predict, fm.asan -> fuzz_reply.asan-ubsan, symbol + offset; table pfinst/tool/tables/reply-B/FMgxaSeamGuard.table); GXA symbol keys kept (0x22e18); names: record RT_IImgA -> . *)
 (* The GUARD of the GXA seam at musl vfprintf: GXA's vf_ready_a (lib/CJ/RL/GXA/G_vfprintf_snf.v:219),
    from facts that hold where the harness calls vfprintf.
 
@@ -14,7 +14,7 @@
    (pf_rng_kept, musl_prefix_kept, args_pf_kept).
 
    The last two are about the readiness predicates of the interceptors, which arrive later
-   (h-rw-ide-4 gives copy_ready and set_ready, RtPrintf.GxStrn gives strn_ready).
+   (a Theorem Labs lane gives copy_ready and set_ready, RtPrintf.GxStrn gives strn_ready).
    seam_calls_ready is what those predicates must meet: readiness at each store that a munch over W
    reaches from the entry store, at each call geometry of printf_core and the snprintf sink.  Each
    nested munch of the guard is inside W when the stack window holds printf_core's depth below the

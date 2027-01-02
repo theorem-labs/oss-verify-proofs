@@ -5,17 +5,20 @@
    (proofs/cgif/cgif_file_fuzzer/lib/YD1y.v, YE22.v, YD29.v, as copied in lib/Reusable) with cgif's AR replaced by ARcf
    at any hidden-head set Hp, cgif's AR_laws by a Theorem Labs lane's AR_laws_cf (lib/Reusable/YG0dcf.v, used by FIELD NAME)
    and cgif's acall_post by acall_post_cf; the names are the donor's plus `_cf`:
-     drv_not_owned_cf          YD1y.v:75     AR_after_run_cf       YD1y.v:101
-     canary_got_kept_cf        YE22.v:38     drv_regions_kept_cf   YD1y.v:222
-     drv_window_after_call_cf  YD1y.v:290    drv_after_call_cf     YD1y.v:309
+     drv_not_owned_cf          YD1y.v:76     AR_after_run_cf       YD1y.v:102
+     canary_got_kept_cf        YE22.v:39     drv_regions_kept_cf   YD1y.v:223
+     drv_window_after_call_cf  YD1y.v:291    drv_after_call_cf     YD1y.v:310
    The AR-free lemmas of those files (in_wrange_drv, region_ok_kept_chunks, ...) are used as they stand.
    This file needs no file that imports lib/Reusable/YD2h.v (its closure ends at YD1y / YE22); so_not_owned_cf
    (YD29.v:57), whose STDOUT_MUT is lib/Reusable/YD1w.v's over YD2f's bounds, is in lib/AU/PresetD1rBso.v.
    Nothing in this file is a proof of a function (rule 24: the driver layer of a port). Its asan twin is lib/A/PresetD1rAx.v.
    NOT YET COMPILABLE: it imports lib/Reusable's B driver closure, which carries cgif_file_fuzzer's asan-ubsan
-   addresses until a Theorem Labs lane's B relocation (relocB) lands (lib/Reusable/YE20.v:507, YE34.v:39, YF0x.v:35, YCeg.v:60,
-   YB13.v:24, YB1h.v:37 fail on FACTS 0b89c6c1bd). The text is lib/A's twin with the B modules; names and argument
+   addresses until a Theorem Labs lane's B relocation (relocB) lands (lib/Reusable/YE20.v:507, YE34.v:39, YF0x.v:35, YCeg.v:61,
+   YB13.v:25, YB1h.v:38 fail on FACTS). The text is lib/A's twin with the B modules; names and argument
    orders are final. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -86,7 +89,7 @@ destruct (in_wrange_drv E rs a Hok Hw) as [Hs|Hd].
 + pose proof (DRVW_rw a Hd) as X. clear - Ha X. lia.
 Qed.
 
-(* YG0n.v:535 ALedger_same, for ALedger_cf. *)
+(* YG0n.v:555 ALedger_same, for ALedger_cf. *)
 Lemma ALedger_cf_same : forall ly S md md',
 ALedger_cf tfibsegs ly S md -> m_vmmaps md' = m_vmmaps md -> m_vm_lazy md' = m_vm_lazy md ->
 eager_used md' = eager_used md -> ALedger_cf tfibsegs ly S md'.
@@ -425,7 +428,7 @@ unfold drv_keep_ok in Hc. destruct (r_base r) as [[|[|[|[|[|[|[|n]]]]]]]|]; try 
 * apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [Hc _]. apply andb_prop in Hc as [_ Hc]. apply Z.leb_le in Hc. right. lia.
 Qed.
 
-(* YCe5.v:322 *)
+(* YCe5.v:324 *)
 Lemma sep_blocks_cf : forall ly S Hp W mem md b m p n,
 ARcf tfibsegs B ly S Hp W mem md -> In (b, m) (ablocks B ly S) -> In (p, n) (ablocks B ly S) -> (b, m) <> (p, n) ->
 zdisjoint (b, req_size m) (p, req_size n).
@@ -446,7 +449,7 @@ pose proof asan_consts as (C1 & C2 & C3 & C4 & C5).
 unfold app_addr, in_app, amem_range, ASAN_CEIL, kLowShadowBeg, kLowMemEnd, kHighMemBeg, kHighMemEnd, kHighShadowEnd, kImgLo in *. lia.
 Qed.
 
-(* AD25.v:685, at Hp = []: there the cf shadow law's hidden-head skip hd_skip [] q is 0. *)
+(* AD25.v:686, at Hp = []: there the cf shadow law's hidden-head skip hd_skip [] q is 0. *)
 Lemma range_addressable_of_block'_cf : forall ly S W mem md q m a n,
 ARcf tfibsegs B ly S [] W mem md -> In (q, m) (ablocks B ly S) -> q <= a -> a + n <= q + req_size m ->
 range_addressable (aview tfibsegs (w_H W) mem) SHADOW_OFF a n.
@@ -458,7 +461,7 @@ destruct (Z_lt_le_dec 0 n); [|apply range_addressable_nil; lia].
 eapply block_shadow_range; [exact Hbs | lia | lia].
 Qed.
 
-(* AD25.v:694 *)
+(* AD25.v:695 *)
 Lemma shadow_hull_vis_of_block'_cf : forall ly S Hp W mem md q m d n,
 ARcf tfibsegs B ly S Hp W mem md -> In (q, m) (ablocks B ly S) -> q <= d -> d + n <= q + req_size m -> 0 < n ->
 shadow_hull_vis (aview tfibsegs (w_H W) mem) d n.

@@ -1,6 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the write steps take the channel-reader premise (m_channel_reader) the model's new write arms read and carry it through page materialisation (sbm_reader). *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -43,7 +46,7 @@ Import OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Yf.RA_seql OSSVerify.Proofs
 Import ListNotations.
 (* [comment removed for export] *)
 Local Ltac Zify.zify ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_to_euclidean_division_equations; Zify.zify_post_hook.
-Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
+Local Ltac OSSVerify.Common.Lib.LiaTwx2.zify_noeuclid ::= intros; Zify.zify_pre_hook; Zify.zify_elim_let; Zify.zify_op; (Zify.zify_iter_specs); Zify.zify_post_hook.
 (* [comment removed for export] *)
 Open Scope bv_scope.
 Local Open Scope Z_scope.
@@ -59,7 +62,7 @@ Ltac icall_consts_in H ::= unfold vp_pre_post, vp_frames, vf_pre_post, vf_frame,
   unfold STDOUT_BUF, STDOUT_F in H; rewrite ?unsigned_lit in H by lia; cbn [length app Z.of_nat] in H; rewrite ?length_app in H; cbn [length] in H.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require LiaSec.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.LiaSec.lia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.LiaSec.lia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Destzna.
@@ -68,7 +71,7 @@ Local Ltac OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Tac.destruct_ands P
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib Require Diet8ul.
-Local Ltac lia ::= OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Local Ltac lia ::= OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
@@ -76,7 +79,7 @@ Ltac2 hot_lia_keep_existing names :=
   let hs := Ltac2.List.map (fun h => let (id, _, _) := h in id) (Ltac2.Control.hyps ()) in
   Ltac2.Std.keep (Ltac2.List.filter (fun n => Ltac2.List.exist (fun h => Ltac2.Ident.equal h n) hs) names).
 Ltac hot_lia_cut := ltac2:(Ltac2.Control.enter (fun () => hot_lia_keep_existing [@LO; @CV; @CEIL; @SPVA; @VAHI; @JL; @PLEN; @PL; @JL'; @H2; @SPR; @H; @JL1; @Ha; @W; @CQ; @JL''; @H1; @H0; @H3; @L; @Hn; @VALO; @CM; @S0; @S1; @Hi])).
-Ltac hot_lia_full := OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.Diet8ul.dlia_sec.
+Ltac hot_lia_full := OSSVerify.Common.Lib.Diet8ul.dlia_sec.
 Local Ltac lia ::= hot_lia_cut; hot_lia_full.
 (* [comment removed for export] *)
 
@@ -122,7 +125,7 @@ Proof.
     by (rewrite CQ; replace (2^47 - 16 * q) with ((17592186044416 - 2 * q) * 8) by lia; apply Z.div_mul; lia).
   unfold zsh_bounds, sh, sha, shadow_off, kHighShadowEnd_z, kHighMemBeg_z, SBUF_HI, kShadowOffset.
   rewrite D8, DK. rewrite Z2Nat.id by lia. change (2^47)%Z with 140737488355328%Z in *.
-  OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; Z.div_mod_to_equations; lia.
+  OSSVerify.Common.Lib.AndN.rsplit; Z.div_mod_to_equations; lia.
 Qed.
 
 End CEIL.
@@ -131,7 +134,7 @@ End CEIL.
 Lemma fmtd_cells : forall m, mem_inv rsegs m -> ro_cells rsegs m 0x149a5 PF_pc1.FMT_D.
 Proof.
   intros m MI. pose proof (ro_cells_image rsegs m 0x149a5 [Z_to_bv 8 37; Z_to_bv 8 100; Z_to_bv 8 10; Z_to_bv 8 0] MI ltac:(vm_compute; reflexivity) ltac:(lia) ltac:(cbn; lia)) as [_ B].
-  split; [cbn; OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; exact I| cbn [cells_bytes cbytes] in *; exact B].
+  split; [cbn; OSSVerify.Common.Lib.AndN.rsplit; exact I| cbn [cells_bytes cbytes] in *; exact B].
 Qed.
 
 (* [comment removed for export] *)
@@ -154,7 +157,7 @@ Lemma cb2_split : forall segs m a n1 n2 (l1 l2 : list byte),
   rw_cells segs m a [CB (n1 + n2) (l1 ++ l2)] -> length l1 = n1 -> rw_cells segs m a [CB n1 l1; CB n2 l2].
 Proof.
   intros segs m a n1 n2 l1 l2 H L. eapply rw_cells_recast_pf; [exact H| |].
-  - destruct H as [[W _] _]. cbn [cells_wf cell_wf] in W |- *. rewrite length_app in W. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; lia.
+  - destruct H as [[W _] _]. cbn [cells_wf cell_wf] in W |- *. rewrite length_app in W. OSSVerify.Common.Lib.AndN.rsplit; lia.
   - cbn [cells_bytes cbytes]. rewrite <- app_assoc, !app_nil_r. reflexivity.
 Qed.
 
@@ -166,7 +169,7 @@ Lemma rw_cells_rebuild2 : forall (m m' : word -> option byte) A n (j bs1 bs2 : l
   rw_cells rsegs m' A [CB (length bs1) bs1; CB (length bs2) bs2].
 Proof.
   intros m m' A n j bs1 bs2 [[W B] WR] WM B1 [[W2 B2] _] L. split; [split|].
-  - cbn. OSSVerify.Proofs.varnish.esi_parse_fuzzer.lib.Lib.AndN.rsplit; reflexivity.
+  - cbn. OSSVerify.Common.Lib.AndN.rsplit; reflexivity.
   - cbn [cells_bytes cbytes]. rewrite app_nil_r. cbn [cells_bytes cbytes] in B2. rewrite app_nil_r in B2.
     apply (proj2 (bytes_at_app rsegs m' A bs1 bs2)). split; [exact B1| exact B2].
   - cbn [cells_size csize Nat.add]. rewrite Nat.add_0_r, L. cbn [cells_size csize Nat.add] in WR. rewrite Nat.add_0_r in WR.
@@ -376,7 +379,8 @@ Section Leaves.
     pose proof (as_minv LPA A m1 md1 AINV1) as [_ HH1].
     pose proof (sbm_io md md1 SBM) as (FS1 & FDS1 & _).
     eapply (HKONT m1 md1 _ AINV1).
-    { split; [| split; [| exact HH1]]. rewrite FS1; reflexivity. rewrite FDS1; reflexivity. }
+    { split; [| split; [| split; [exact HH1 |]]]. rewrite FS1; reflexivity. rewrite FDS1; reflexivity.
+      exact (sbm_reader _ _ SBM). }   (* 08b1429: channel-reader-premise *)
     { exists mo, (skipn 1 junk'). split; [| split].
       - lazymatch type of FILE6 with file_at _ _ ?fr => replace (stdout_buffered mo (p ++ [Z_to_bv 8 48; Z_to_bv 8 10])) with fr; [exact FILE6|] end.
         unfold stdout_buffered. cbn_mf. rewrite length_app. cbn [length]. f_equal. f_equal. unfold STDOUT_BUF. lia.
@@ -398,7 +402,7 @@ Section Leaves.
   Lemma vprintf_first_ok : vprintf_first_stmt.
   Proof.
     unfold vprintf_first_stmt. intros until K. cbv zeta.
-    intros AINV MI TP A0 A1 VAB VALO VAHI SPVA RNGC ZSH SOUT FDL [g CAN] GOT ST LO CEIL SP16 HK HKONT.
+    intros AINV MI TP A0 A1 VAB VALO VAHI SPVA RNGC ZSH SOUT FDL RDR [g CAN] GOT ST LO CEIL SP16 HK HKONT.
     destruct SOUT as [FILE [junk BUFS]].
     unfold VPRINTF_ICPT_STACK, FMT_D in *. subst a0 a1.
     pose proof (zr_word sp) as SPR; unfold inr64 in SPR. pose proof alloc_ceiling_val as CV.
@@ -536,6 +540,7 @@ Section Leaves.
                           | exact BJ
                           | unfold STDOUT_BUF, STDOUT_F; cbn_mf; cbn [length Z.of_nat]; first [ reflexivity | f_equal; lia | lia ]
                           | rewrite FDS1; exact FDL
+                          | rewrite (sbm_reader _ _ SBM); exact RDR   (* 08b1429: channel-reader-premise *)
                           | apply fmtd_nl; assumption
                           | eexists; eassumption
                           | lazymatch goal with |- memcpy_icpt_cells _ => exact (proj1 SF3) end
@@ -549,7 +554,7 @@ Section Leaves.
     unfold FWRITEX_STACK, STDOUT_F, STDOUT_BUF in MU2, ST5, FILE5, BUF5. rewrite ?unsigned_lit in MU2 by lia. rewrite ?unsigned_lit in ST5 by lia.
     cbn_mf_in FILE5.
     transport_after_call rsegs (aview A m1) (aview A m2) MU2 WM2. clear MI3 MU2 WM2.
-    destruct IO2 as (FS2 & FDS2 & _).
+    destruct IO2 as (FS2 & FDS2 & _ & RDR2).
     (* [comment removed for export] *)
     pose proof (munch_refl [(bv_unsigned sp - 8192, bv_unsigned sp); (0xada18, 0xada18 + 152)] (aview A m2)) as MU3.
     pose proof (wmono_refl rsegs (aview A m2)) as WM3.
@@ -597,7 +602,8 @@ Section Leaves.
     pose proof (as_minv LPA A m3 md3 AINV3) as [_ HH3].
     pose proof (sbm_io md2 md3 SBM0) as (FS3 & FDS3 & _).
     eapply (HKONT m3 md3 _ AINV3).
-    { split; [| split; [| exact HH3]]. rewrite FS3, FS2, FS1; reflexivity. rewrite FDS3, FDS2, FDS1; reflexivity. }
+    { split; [| split; [| split; [exact HH3 |]]]. rewrite FS3, FS2, FS1; reflexivity. rewrite FDS3, FDS2, FDS1; reflexivity.
+      rewrite (sbm_reader _ _ SBM0), RDR2; exact (sbm_reader _ _ SBM). }   (* 08b1429: channel-reader-premise *)
     { lazymatch type of FILE6 with file_at _ _ ?fr => exists (mf_mode fr) end.
       lazymatch goal with H : rw_cells rsegs (aview A m3) 0x608ae8 [CB 1024%nat ?bj] |- _ => exists bj end.
       split; [| split].

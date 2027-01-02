@@ -1,0 +1,225 @@
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+From Stdlib Require Import ZArith List Bool Lia.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe DeflateOverlay.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import FillWinModel FlushBlockModel. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflateRel. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import RefDeflSafeL1 RefDeflSafeZ. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflSafeG. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import RefDeflFastM. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflFast1.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflStored1 RefDeflStored2 RefDeflStored3 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflSafeS.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI3 RefDeflSafeI4 RefDeflSafeL0.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Z Require Import DeflateParamsDD.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateParamsZ3 () := KReplay.lz_vm "##YlI99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z2leK!s`?1C:!u=q4UnpW1Z?!uB&ParamsZ34SINVC!tX+4Init9Datatypes4negb!u:<3eqbI!sa<bool!v=/!sF$5Logic3and!sA:2eq!s@4!s{-prod00C!xQt6ZIface3arr!w?~!w?/2ztC!zh~ate?set_block_start!x6=leb!tZ~tate9ds_w_size!t7~tate:set_inser!v}~!v}$<set_str!vz%!uL~!uL'window!t8~tate;set_matches!#4O?2!sD=8positive!sKI3!~,|7arr_upd!{C~!{C+!wcz!u@&9arr_slic!|N~!|N$8cs_inpu!{8~!{8$7ds_strm!#4C<su!#4C~!|d$cs_next_in!|d~!|d$!ud%!#31~!#31&>!zK+!#6m$!#8C<t!v~~!v~%ds!#3Q&!|#|8arr_bli!#:|=ad!~_~!~_+!#9jz:!t7&Blk3MIN!vg|6wrap32!ve<8leb_spec!#B{;8BoolSpec!#Fu?tK!#D@;1K!#D@:!#G4~!#G4-=SINV_supplant!tC~!tC/:!tC%lideK!#Gt@!u}~!u}09!t`$grow!t_=list01I4!xW&9micromega:ZM!s1';!xl%!tw$!#IL>!sr$0K!sr56VarMap1t03!sD@2I!sD?!t$75Tauto8GFormula08!sh6=Ring!uC+7!sQ'0C!su;5eKind!u^=uni!t\?4ki!{l%!t|D4K!t|L!su77EnvRing5PExpr!sI8!st13Op2!wI8!sp2!#CvG1K!v?A!sF=6option02!tXE4!sIE3!x6<8B!v\&C!{E@CZ!sT$Checker_sound!sXA=!sX0C!zs<4find!~kB2!{x@!#31z>RefDeflStored67st_wupd".
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+
+(* [comment removed for export] *)
+Definition zt (s : deflate_state) :=
+  (ds_match_length s, ds_level s, ds_strategy s, ds_last_flush s, ds_lookahead s, (ds_head s, ds_prev s, ds_hash_size s, ds_w_size s, ds_w_mask s)).
+(* [comment removed for export] *)
+Definition zk (s : deflate_state) := (zt s, ds_strstart s, ds_matches s).
+
+Lemma keeps_zk : keeps zk true false.
+Proof. constructor; intros; try discriminate; try match goal with tt : tree_id |- _ => destruct tt end; match goal with ss : deflate_state |- _ => destruct ss; reflexivity end. Qed.
+
+Lemma zk_fields : forall a b, zk b = zk a -> zt b = zt a /\ ds_strstart b = ds_strstart a /\ ds_matches b = ds_matches a.
+Proof. intros a b E. unfold zk in E. apply pair_equal_spec in E. destruct E as [E E3]. apply pair_equal_spec in E. destruct E as [E1 E2]. auto. Qed.
+
+Lemma zt_fields : forall a b, zt b = zt a ->
+  ds_match_length b = ds_match_length a /\ ds_level b = ds_level a /\ ds_strategy b = ds_strategy a /\ ds_last_flush b = ds_last_flush a /\ ds_lookahead b = ds_lookahead a
+  /\ ds_head b = ds_head a /\ ds_prev b = ds_prev a /\ ds_hash_size b = ds_hash_size a /\ ds_w_size b = ds_w_size a /\ ds_w_mask b = ds_w_mask a.
+Proof.
+  intros a b E. unfold zt in E.
+  repeat match type of E with (_, _) = (_, _) => apply pair_equal_spec in E; destruct E as [E ?] end.
+  repeat match goal with H : (_, _) = (_, _) |- _ => apply pair_equal_spec in H; destruct H as [H ?] end.
+  repeat split; assumption.
+Qed.
+
+(* [comment removed for export] *)
+Definition SINV (s : deflate_state) : Prop :=
+  0 <= ds_matches s
+  /\ (ds_matches s = 0 -> CHAIN s (ds_strstart s - 1) (ds_strstart s - 1))
+  /\ (ds_matches s = 1 -> CHAIN s (ds_strstart s + ds_w_size s - 1) (ds_strstart s + ds_w_size s - 1)).
+
+Lemma SINV_same : forall a b, zt b = zt a -> ds_strstart b = ds_strstart a -> ds_matches b = ds_matches a -> SINV a -> SINV b.
+Proof.
+  intros a b E Es Em (H0 & H1 & H2). pose proof (zt_fields a b E) as (_ & _ & _ & _ & _ & Eh & Ep & Ehs & Ews & Ewm).
+  unfold SINV. rewrite Es, Em, Ews. split; [exact H0|].
+  split; intros M; apply (CHAIN_same a b); try assumption; [apply H1 | apply H2]; exact M.
+Qed.
+
+Lemma SINV_zk : forall a b, zk b = zk a -> SINV a -> SINV b.
+Proof. intros a b E H. destruct (zk_fields a b E) as (E1 & E2 & E3). exact (SINV_same a b E1 E2 E3 H). Qed.
+
+Lemma SINV_grow : forall a b, zt b = zt a -> ds_strstart a <= ds_strstart b -> ds_matches b = ds_matches a -> SINV a -> SINV b.
+Proof.
+  intros a b E Es Em (H0 & H1 & H2). pose proof (zt_fields a b E) as (_ & _ & _ & _ & _ & Eh & Ep & Ehs & Ews & Ewm).
+  unfold SINV. rewrite Em, Ews. split; [exact H0|].
+  split; intros M; apply (CHAIN_same a b); try assumption.
+  - apply (CHAIN_mono a (ds_strstart a - 1) (ds_strstart a - 1)); [lia | lia | exact (H1 M)].
+  - apply (CHAIN_mono a (ds_strstart a + ds_w_size a - 1) (ds_strstart a + ds_w_size a - 1)); [lia | lia | exact (H2 M)].
+Qed.
+
+Lemma SINV_slide : forall a b, zt b = zt a -> ds_strstart b = ds_strstart a - ds_w_size a ->
+  ds_matches b = (if ds_matches a <? 2 then ds_matches a + 1 else ds_matches a) -> SINV a -> SINV b.
+Proof.
+  intros a b E Es Em (H0 & H1 & H2). pose proof (zt_fields a b E) as (_ & _ & _ & _ & _ & Eh & Ep & Ehs & Ews & Ewm).
+  unfold SINV. rewrite Em, Es, Ews. destruct (Z.ltb_spec (ds_matches a) 2) as [L|L].
+  - split; [lia|]. split; intros M; [exfalso; lia|].
+    apply (CHAIN_same a b); try assumption. replace (ds_strstart a - ds_w_size a + ds_w_size a - 1) with (ds_strstart a - 1) by lia. apply H1. lia.
+  - split; [lia|]. split; intros M; exfalso; lia.
+Qed.
+
+Lemma SINV_supplant : forall b, ds_matches b = 2 -> SINV b.
+Proof. intros b Em. unfold SINV. rewrite Em. split; [lia|]. split; intros M; discriminate M. Qed.
+
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+
+Lemma zk_flush_pending : forall s, zk (flush_pending s) = zk s.
+Proof.
+  intros s. rewrite flush_pending_eq. cbv zeta.
+  pose proof (k_bi_flush zk true false keeps_zk eq_refl s) as EB. unfold tr_flush_bits.
+  destruct (fp_len _ =? 0); [exact EB|].
+  unfold fp_tail. destruct (_ =? 0); (etransitivity; [|exact EB]); reflexivity.
+Qed.
+
+Lemma zk_read_buf : forall s dst n, zk (fst (read_buf s dst n)) = zk s.
+Proof.
+  intros s dst n. unfold read_buf. cbv zeta. destruct (_ =? 0); [reflexivity|].
+  destruct dst; destruct (ds_wrap s =? 1); [|destruct (ds_wrap s =? 2)| |destruct (ds_wrap _ =? 2)]; reflexivity.
+Qed.
+
+Lemma zk_rdo : forall x len, zk (st_rdo x len) = zk x.
+Proof.
+  intros x len. unfold st_rdo. destruct (negb (len =? 0)); [|reflexivity].
+  pose proof (zk_read_buf x RB_next_out len) as H.
+  destruct (read_buf x RB_next_out len) as [x' k]. cbn [fst] in H. etransitivity; [|exact H]. reflexivity.
+Qed.
+
+Lemma zk_copy : forall x left len, zk (fst (st_copy x left len)) = zk x.
+Proof. intros x left len. unfold st_copy. destruct (negb (left =? 0)); reflexivity. Qed.
+
+Lemma zk_emit1 : forall x fl, zk (st_emit1 x fl) = zk x.
+Proof.
+  intros x fl. unfold st_emit1. rewrite zk_flush_pending. unfold sb_patch. cbv zeta.
+  rewrite (k_pending_buf zk true false keeps_zk eq_refl). apply (k_tr_stored_block zk true false keeps_zk eq_refl).
+Qed.
+
+Lemma zk_trip : forall s flush, zk (st_trip s flush) = zk s.
+Proof. intros s flush. unfold st_trip. rewrite zk_rdo, zk_copy. apply zk_emit1. Qed.
+
+Lemma zk_loop : forall fuel s flush mb, zk (fst (deflate_stored_loop fuel s flush mb)) = zk s.
+Proof.
+  induction fuel as [|f IH]; intros s flush mb; [reflexivity|].
+  rewrite sloop_S'. destruct (sb_broke s flush mb); [reflexivity|].
+  destruct (sb_lastv s flush =? 0); [rewrite IH|cbn [fst]]; apply zk_trip.
+Qed.
+
+Lemma zk_hw : forall s, zk (hw_st s) = zk s.
+Proof. intros s. unfold hw_st. destruct (_ <? _); reflexivity. Qed.
+
+Lemma zk_final : forall s flush, zk (fst (st_final s flush)) = zk s.
+Proof.
+  intros s flush. unfold st_final. cbv zeta. destruct (_ || _); [|reflexivity]. cbn [fst].
+  rewrite zk_flush_pending. etransitivity; [|apply (k_tr_stored_block zk true false keeps_zk eq_refl)]. reflexivity.
+Qed.
+
+(* [comment removed for export] *)
+Lemma wupd_SINV : forall s used, 0 <= used -> SINV s ->
+  zt (st_wupd s used) = zt s /\ SINV (st_wupd s used).
+Proof.
+  ltac2:(KReplay.run1z (kr_t_DeflateParamsZ3 ()) [] "#$&+p%1p%2p%3p'2g0000S10g001_S11g002=S12g002YS13f0O2g0037S14f2O1g004cg005Af2Q13O!s9%5^S15Q15g006>S16g006YS17g0073S18Q!s%01Q11O2!s'4!sI,g007SS19Q19!sN4O2S1:g0090S1;Q15Q10f0g00:ZS1<!s6%g00<IS1=g00<fS1>f5O1f4O2S1?g00>OS1@g00@9S1Ag00AeS1Bg00COS1Cf5g00E:S1Dg00EXS1Eg00F=S1FO1O1S1GO2S1Hg00FbS1IQ!vN$HCS1JQ1HO1Q13g00IlS1K!sA%KOS1Lg00M7S1M!sI$S1N!vP$N^S1Og00O;S1PQ1NO1Q1>!sH&QO2Q1QO4O!u&$R!s?$RO1O2S1Sg00PeS1TQ1SO!v1$@Q1AQ1B!up%Q1=Q!s}$RPS1Uf5O1Q1Tf5O1O2f4O2!v=+T>S1VQ1T!s\'Vg00T[S1W!sp$Af5Q1O!s`&Q!v^%!w?%Xg00VES1Y!x3$JQ1XO1S1ZQ13Q1Z!tv$X!tA$!s-$O6O2S1[O1S1\Q1GO2Q1CQ1[g00WgS1]Q1\Q1DQ!vx$2O2Q1[n010!s#$20101S1^O1S1_g00XDS1`Q1^!uh+^Q1_O2Q1^!sY1f5!s600S1aQ!wl$!tz$a!ti&!s-$K!s<$LQ1M!s7$S1bO1!uk$PQ1b!yE%f4!wI'cQ1]!sa$c!s@%O2S1d!s:$`Q1dO1S1eg00YmS1ff4g00[NS1g!st$>!sF$Q1eO2!u]%O2!u\3h!t$$h!wj$!u64iO1Q1;!wG$3Q14Q1i!sN$0g00\nS1jQ1>f4O1f3!}\$]PS1kQ12!s<1^4S1lf3!s;&O2!y;$!sG+O3Q1?!xv$!s`'6O1f5O2Q1lf5!s6&O2Q16Q17Q1:Q1;Q!|w'f1!z>-Cf8!xT$S1m!w;-m!{|$!w61mO1S1n!w6,n!{c&!s>$oO2Q1o!w@'p!s?$p!{c%q!vH$q!s3%r!{a8Q1Uf8!{\%8!vH$7!{\'Q!{W1Q!{R+8!{R&!s]$>!s]%O2S1sQ!{M,sO1S1t!u?$t!t`$s!yb&s!{M'uO1S1v!{M,u!y5$v!{H1u!xj3wO1S1x!y]$w!{C+wQ1xO2Q1w!{C28!y33y!w--y!t_&y!{C3yO1S1z!w3,zO1f7!v7$!w%&{!{C'{!s@%O2S1|!{C'|O1S1}Q1ff7Q!{9,|O1Q1}!{9=~!sv$~!wo$20!{%%8!{%'20!w_$1!z+&7O1f6!zf%PS21!y{1r!so$r!so%2!so3!#9r$^kS23!sZ%!x'%g00_EQ22Q23!u~$G!ts$4i202C1pB0120f!tc$lf6!tP&!w{&s!y5$1!y5%!y#%!x>$]!s5+!x<'!s7&!uo-000O2!#6\$a:f9f0Q!td+9!sX$!t\&!z&$9!z&%9!y/&!sA&!tJ-9!tJ19!tJ39!tJ5f6O6Q14!uQ%j!{r&:!{r%:!v`%4f9O2!~G&!s3'lf9Q24O!~t$!s:%O3!|Z,;!sf%;!wy$:!|Z&!#3/$!sF$<!sF%<!t-%5f;!sy%;Q25O!#3:4!}g0f1!}OB>!vK&>!vK%>!}O&26!}O,26O1S27Q13Q27Q1>!s7$Q1T!s-$!}O$28O1S29!}O+28Q1]Q29!}O02!|i11S2:O1S2;Q1`Q2:!}O'2:Q2;O2Q2:!sT3<f>!}R22=!}R,2=!tb&!s-$!}R-2=O1S2!uU$!}R$2>O1f=O2f=!}R&2?!}R&2?!s@%O2S2@!}R&2@O1S2AQ1ff=!}R,2@O1Q2A!}R,S2B!sh$B!wi%C!|S%>!|S+C!}D-!xA$!t|%f=!sV%Df<O2!zS&>!zS+5!zq$5f!{Y$7!x&$!sH$?!sH&f0O3!s<$!sB-A!sB0CQ1AfB!xP&B!xP%B!wU&!{o$f1!{b&B!{b3B!}-8!{a+!z2?!z&/f!tT%!z%$D!tW&D!tW%D!ur%EO2S2F!z++!sD%3!s0+!sN$Q2EO6S2GO2S2H!u$&D!u$/S2IO2S2JQ2H!u+1S2KO1S2L!x:$K!y{+KQ2LO2Q2K!y{3M!yh-M!yh&MO1S2N!yk1!s:$O!yk,OO1fCO2fC!yk%!{e$NfCO2S2P!s5%1`!s\&QQ1ffC!yc-MO1Q2Q!yc,Q2PO2S2R!y[%D!y[+RO1O2i212SLpB1121i221apB2122i232Em!s=$3f1!y%0@!y%&S2Sg00blS2T!y2+A!wY&!yM$>fA!~\'U!w'&A!w'/!xp1V!sa&!{R$>f!{H$S2VQ1`!s2'W!tR$5!#4OA0!s7$!y:'E!s|&E!s|%E!sp%XO2!y7,E!y7+!sK,Q2X!#47$Y!u/&E!u/1S2ZQ!sl$2Z!y63[!x`-[!x`&[O1S2\!x`1!s:$]!x`,]O1fDO2fD!x`-\fDO2S2^!x`,!s\$_Q1ffD!x`-[O1Q2_!x`/^O2S2`!x`%E!x`+`O1O2f0Q!#=H2!v`+@Q2JQ!|Q%!#HS&2GQ2E!u1/!yX$!#@$'!s5&!zk,S2b!u4&E!zn%c!s5'!zf1!}>'!u'&S2dO2Q2cO2S2e!zh3eO1!#=/+!~F&fg00cLS2gf2Q2e!sE,!sv$S2h!t~$1!#O8$e=S2ig00e]S2jO1g00fIS2kQ!s3'iS2l!sP%gGS2mQ11f!ta$nf1Q!s5%3O2O4g00geS2oQ11!s^$hCS2pg00hgS2q!s;'iRS2rg00j1S2sQ2sg00jQS2tg00k1S2uQ!sQ&Q2rQ!sG$Q!sB%US2v!tR%l@!u/$3O2S2wg00lcS2xg00mJS2y!sI%mm!#4W'z!tf$nRS2{O7g00o2S2|Q2sO1Q!t;9Q!t6'oT!xN$y!t<$FO2S2}!s4'E!t,+~O3S30Q2xg0107S3!vs$30Q2zO3O4Q2{O7O8g010Z!t:,tO2S32g011<f0f!#A`$5Q2T!#9n&g011nf0f!zh$TO3dg012Z!uk%f1O3O4S33i244__ffpB2124i258__varmap!s8$5i265__wit!s5$6i274__x!#DY$7i284__x2!s4$8i294__x3!s4$9!y/+Q12Q13!tT$12Q1Of!xd%34Q1]Q34!xb$2pB1000pB1127!s+$8!s+$9f0fD!#33&!#3f$fCO4i2:7__arith!te$:S35!t'$TQ1CQ2FQ2IO2S36O1S37!~y$eO1O!z}&1!sD&8!vD$1Q1W!{`%1WQ!sX%9O3ef1O6O4!#5Z;2!#SB,2!#SB%2aO1S3:!#4,0!s:$;!}~+3;!#9g43:!}w$3<!#4,+!s\$=!#9g2aO1Q3=!#4,,3<O2S3>!}}23>!ub&!#4+92JQ2b!~c&!t?%!#='$!#3<3!s?%!#3@'3?!#3@&3@!tA3@O1Q2fQ2gf2Q3@Q2hQ!wW%!wD%3@!t`%!w9/!sY$!w1HJ!w1-J!w1&JO1S3A!w11!s:$B!w1,B!w16A!w1%C!w1,!s\$D!w13JO1Q3D!w1/!s^$E!un3E!uO$i2;1bn0112;01!#?y$!zU$;!#BOH!#<3&CQ2V!#;x-CO!#;x&!#=C+Q2VO6O2S3F!#;x%!sA$!#;x,3GO1S3HQ1`Q3GO!#Ao%3GQ3HO2Q3G!#HY13I!v{,3I!v{%3IO1S3J!v{0!s:%K!v{,KO1fBO2fB!v{-JfBO2S3L!v{+!s\%MQ1ffB!v{,!t6$3M!v{/LO2S3N!v{%C!v{+N!v{$pB012!vn%!#3n$3!#A]%2Sg0139!#AK$2U!#A-%O!#@|-!#@ZN2Y!#?Q%Y!#?Q13O!vB-O!vB&OO1S3P!vB1!s:$Q!vB,Q!#?Q43PfDO2S3R!vB,!s\$S!#?Q1!t6$3S!vB/RO2S3TO!#?Q03TO!#?QDH!#?Q$3U!~V-!#>E+3V!{;3V!~'/V!~',!#6\'!#I=$O2S3WO1S3X!v0$V!#6`-!sH,Y!~Q-!t8$WQ!s\%Z!~YE3U!w@-U!w@&UO1S3[!w@1!s:$\!w@,\!~Y6[!~Y%]!w@,!s\$^!~Y2!t6$3^!w@/]O2S3_!vD3_O!#6d@H!w4-!#69,`!sn3`!w4/`!#69,!vu%`!#69%!vf/`O1Q!v^G2H!#69,H!v^%2HO1S3a!#690!s:$!#fc+3b!v^6a!v^%!#9''!s\&d!#692HO1Q3d!v^/!un$!#EC23!#=$$!#64[3FO1S3f!x7$F!#5>'FQ3fO2Q3F!#5>2g!y`-g!y`&gO1S3h!y`1!s:$i!v$,i!#5>5h!#5>$j!y`,!s\$k!#5>2gO1Q3k!v$/jO2S3l!#5>2l!#5>9!v:1f0f6O2!sF$3!vFB2<!xf-!#\t$!s-&!xc/<O1S3m!ua,m!#YW13n!uU$TQ3n!#YW'3o!ui'oO1S3p!#YW13oO1Q3p!#YW,3q!sh$!#hf$3rO!#YW03r!uq$i2<2C!uk%<!#b\&<Q2DO2!|m;f>!uX+!#Yp$!#^H%!#MU,>!#MU0!s5$!uV1s!uV%f!#\H%S3t!x@'!ss%!uQ/!s8%`!#_O%!x?+tO2S3u!uL3u!#M^-!sX$S3vQ2gf>Q3uQ3v!ts$1Q2iQ2jO1Q!#M8%Q2l!s<$nf1g013YQ11O1O4Q!#Lw%Q2p!#K,8!#KD=Q2wQ2xQ2~!#Ja%Q!#KyFQ2}Q2xQ!#KI$2}Q2~!#KI,Q32Q3!z>%4!#J?$!#J6$!#J-$!#I~$!uU&!#Im$!}P$2f1Q1]!#Io$!#Ib6f0f>Q1Tf!#`X$!t,%:!#9i$!xM&!vs$!#9V/!vv$f;!#5W<!xN'Q3s!z~,w!z~'wO1S3x!z~3wO1Q3x!z~/y!sh$y!x3%z!xX3z!}q,!zx$n200212;000010211000!s'$i2=2b0!uO$=!}t%!s+$!~N/0!sg@!sa/!{|/f4!tb%4!tb&!s6$!z;+4!vC$1O4!#6fBg0147f3!#NX${!sy%3!u]+{!}]&>2HS!tz$>i2?2Hu!s2$?i2@4used!s4$@i2A1s!s1$Ao").
+Qed.
+
+Lemma slide3_SINV : forall s have, SINV s ->
+  zt (fst (st_slide3 s have)) = zt s /\ SINV (fst (st_slide3 s have)).
+Proof.
+  intros s have HS. unfold st_slide3. destruct (_ && _); cbn [fst]; [|split; [reflexivity | exact HS]].
+  set (a := set_matches (set_strstart s (ds_strstart s - ds_w_size s)) (if ds_matches s <? 2 then ds_matches s + 1 else ds_matches s)).
+  assert (SL : SINV a) by (apply (SINV_slide s); [reflexivity | reflexivity | reflexivity | exact HS]).
+  dsred. destruct (ds_matches s <? 2) eqn:Em; dsred; destruct (ds_strstart s - ds_w_size s <? ds_insert s); dsred.
+  all: split; [reflexivity|].
+  all: apply (SINV_same a); [reflexivity | subst a; dsred; reflexivity | subst a; dsred; rewrite ?Em; reflexivity | exact SL].
+Qed.
+
+Lemma fillw_SINV : forall s have, 0 <= have -> SINV s ->
+  zt (st_fillw s have) = zt s /\ SINV (st_fillw s have).
+Proof.
+  intros s have Hh HS. unfold st_fillw. destruct (negb (have =? 0)); [|split; [reflexivity | exact HS]].
+  pose proof (zk_read_buf s (RB_window (ds_strstart s)) have) as ER.
+  destruct (read_buf s (RB_window (ds_strstart s)) have) as [x k]. cbn [fst] in ER.
+  destruct (zk_fields _ _ ER) as (E1 & E2 & E3).
+  split; [etransitivity; [|exact E1]; reflexivity|].
+  apply (SINV_grow s); [etransitivity; [|exact E1]; reflexivity | dsred; rewrite E2; lia | dsred; exact E3 | exact HS].
+Qed.
+
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+(* [comment removed for export] *)
+
+(* [comment removed for export] *)
+Definition ZLS0 (s : deflate_state) : Prop :=
+  ds_match_length s = 2
+  /\ (ds_matches s = 0 -> CHAIN s (ds_strstart s - 1) (ds_strstart s - 1))
+  /\ (ds_matches s = 1 -> CHAIN s (ds_strstart s + ds_w_size s - 1) (ds_strstart s + ds_w_size s - 1)).
+
+Theorem stored_ZLS0 : forall c0 s flush, BFPRE c0 s flush -> dmode s = 0 -> ZLS0 s ->
+  let s' := fst (deflate_stored s flush) in zt s' = zt s /\ ZLS0 s'.
+Proof.
+  intros c0 s flush (HC0 & HDC & Hp & Hst & Hfl) Hm (Eml & C0 & C1) s'. subst s'. pose proof (c0'_ok _ HC0) as HC0w.
+  assert (HS : SI c0 s s).
+  { split; [exact HDC|]. split; [reflexivity|]. split; [exact Hm|]. split; [exact Hst|]. split; [apply OUTLE_refl | exact Hp]. }
+  pose proof HDC as [[D X] V].
+  pose proof (SI_facts c0 s HC0 s HS) as (_ & _ & _ & Sw & Sl & Epbs & Hl0 & Hbs & Hsn & Hmt & Hstr & Ewsz & Hwr & Hpo & Hbv & Hbb & Hao & Hai & _).
+  assert (HS0 : SINV s) by (split; [clear - Hmt; lia | exact (conj C0 C1)]).
+  assert (GOAL : forall s', zt s' = zt s -> SINV s' -> zt s' = zt s /\ ZLS0 s').
+  { intros t Et (_ & T0 & T1). split; [exact Et|]. split; [| exact (conj T0 T1)]. destruct (zt_fields _ _ Et) as (E1 & _). rewrite E1. exact Eml. }
+  rewrite deflate_stored_eq. cbv zeta.
+  set (mb := wrap32 (MIN (ds_pending_buf_size s - 5) (ds_w_size s))). clearbody mb.
+  set (fuel := Z.to_nat (cs_avail_out (ds_strm s) + 1)). clearbody fuel.
+  destruct (loop_stage c0 s flush HC0 fuel s mb HS) as [HSL HaiL].
+  pose proof (zk_loop fuel s flush mb) as EKL.
+  assert (EX : exists x, x = fst (deflate_stored_loop fuel s flush mb)) by (eexists; reflexivity). destruct EX as [sL EsL]. rewrite <- EsL in *.
+  assert (EX : exists x, x = snd (deflate_stored_loop fuel s flush mb)) by (eexists; reflexivity). destruct EX as [last Elast]. rewrite <- Elast in *.
+  pose proof (SINV_zk _ _ EKL HS0) as HSL'. destruct (zk_fields _ _ EKL) as (EtL & _ & _).
+  pose proof (SI_facts c0 s HC0 sL HSL) as (DL & XL & VL & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & HaiL2 & _).
+  assert (Eused : wrap32 (cs_avail_in (ds_strm s) - cs_avail_in (ds_strm sL)) = cs_avail_in (ds_strm s) - cs_avail_in (ds_strm sL))
+    by (apply wrap32_id; clear - HaiL Hai HaiL2; lia).
+  rewrite Eused.
+  pose proof (sv_inlen _ _ V) as Il. pose proof (sv_inlen _ _ VL) as IlL. pose proof (sv_nin _ _ V) as Ni.
+  pose proof (wupd_stage c0 s HC0 sL (cs_avail_in (ds_strm s) - cs_avail_in (ds_strm sL)) HSL ltac:(clear - HaiL Il IlL Ni; lia)) as W. cbv zeta in W.
+  destruct W as (HSW & EstrmW & HbsW).
+  destruct (wupd_SINV sL (cs_avail_in (ds_strm s) - cs_avail_in (ds_strm sL)) ltac:(clear - HaiL; lia) HSL') as [EtW HSW'].
+  assert (EX : exists x, x = st_wupd sL (cs_avail_in (ds_strm s) - cs_avail_in (ds_strm sL))) by (eexists; reflexivity). destruct EX as [sW EsW]. rewrite <- EsW in *.
+  pose proof (hw_stage c0 s HC0 sW HSW) as (HS2 & Estrm2 & Estr2 & Ebs2 & Ewsz2 & Ews2 & _).
+  pose proof (SINV_zk _ _ (zk_hw sW) HSW') as HS2'. destruct (zk_fields _ _ (zk_hw sW)) as (Et2 & _ & _).
+  assert (EX : exists x, x = hw_st sW) by (eexists; reflexivity). destruct EX as [s2 Es2]. rewrite <- Es2 in *.
+  pose proof HS2 as (HDC2 & HK2 & Hm2 & Hst2 & Ho2 & Hp2).
+  pose proof (SI_facts c0 s HC0 s2 HS2) as (D2 & X2 & V2 & Sw2 & _ & _ & Hl02 & Hbs2 & _ & _ & Hstr2 & Ewsz2' & _ & _ & _ & _ & _ & Hai2 & _).
+  assert (Et2s : zt s2 = zt s) by (rewrite Et2, EtW; exact EtL).
+  destruct (negb (last =? 0)); [cbn [fst]; exact (GOAL s2 Et2s HS2')|].
+  match goal with |- context [if ?c then (s2, block_done) else _] => destruct c eqn:Hcond end; [cbn [fst]; exact (GOAL s2 Et2s HS2')|].
+  assert (Ehave : wrap32 (ds_window_size s2 - ds_strstart s2) = 2 * ds_w_size s2 - ds_strstart s2) by (rewrite Ewsz2'; apply wrap32_id; clear - Hstr2 Hbs2 Sw2; lia).
+  rewrite Ehave.
+  pose proof (slide3_stage c0 s HC0 s2 _ HS2 eq_refl) as SL3. cbv zeta in SL3. destruct SL3 as (HS3 & Estrm3 & Ehave3 & Ews3).
+  destruct (slide3_SINV s2 (2 * ds_w_size s2 - ds_strstart s2) HS2') as [Et3 HS3'].
+  destruct (st_slide3 s2 (2 * ds_w_size s2 - ds_strstart s2)) as [s3 have]. cbn [fst snd] in *.
+  pose proof (SI_facts c0 s HC0 s3 HS3) as (_ & _ & _ & _ & _ & _ & _ & Hbs3 & _ & _ & Hstr3 & _ & _ & _ & _ & _ & _ & Hai3 & _).
+  assert (Hfm : 0 <= fmin have (cs_avail_in (ds_strm s3)) <= cs_avail_in (ds_strm s3) /\ fmin have (cs_avail_in (ds_strm s3)) <= 2 * ds_w_size s3 - ds_strstart s3).
+  { unfold fmin. rewrite Ehave3, Ews3. destruct (Z.ltb_spec (cs_avail_in (ds_strm s3)) (2 * ds_w_size s2 - ds_strstart s3)) as [l|l]; clear - l Hai3 Hstr3 Hbs3 Ews3; lia. }
+  pose proof (fillw_stage c0 s HC0 s3 (fmin have (cs_avail_in (ds_strm s3))) HS3 (proj1 Hfm) (proj2 Hfm)) as FW. cbv zeta in FW. destruct FW as (HS4 & _).
+  destruct (fillw_SINV s3 (fmin have (cs_avail_in (ds_strm s3))) ltac:(clear - Hfm; lia) HS3') as [Et4 HS4'].
+  assert (EX : exists x, x = st_fillw s3 (fmin have (cs_avail_in (ds_strm s3)))) by (eexists; reflexivity). destruct EX as [s4 Es4]. rewrite <- Es4 in *.
+  pose proof (hw_stage c0 s HC0 s4 HS4) as (HS5 & _).
+  pose proof (SINV_zk _ _ (zk_hw s4) HS4') as HS5'. destruct (zk_fields _ _ (zk_hw s4)) as (Et5 & _ & _).
+  assert (EX : exists x, x = hw_st s4) by (eexists; reflexivity). destruct EX as [s5 Es5]. rewrite <- Es5 in *.
+  pose proof (SINV_zk _ _ (zk_final s5 flush) HS5') as HSf. destruct (zk_fields _ _ (zk_final s5 flush)) as (Etf & _ & _).
+  assert (EX : exists x, x = fst (st_final s5 flush)) by (eexists; reflexivity). destruct EX as [sf Esf]. rewrite <- Esf in *.
+  apply (GOAL sf); [| exact HSf]. rewrite Etf, Et5, Et4, Et3. exact Et2s.
+Qed.

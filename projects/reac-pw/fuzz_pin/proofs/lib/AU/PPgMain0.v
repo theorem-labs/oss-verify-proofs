@@ -12,7 +12,7 @@
    text below is the A file's; its addresses are the same in both images except where this line says. *)
 (* Modified by Theorem Labs, 2026-10: made for reac-pw/fuzz_pin's ASan harness walk (LLVMFuzzerTestOneInput 0x806b4,
    fuzz_pin.asan sha256 3e4859aed23f78a6eb028120d664abda29bcb8a3bfdea5d6ee5b32b646de9d16) from
-   proofs/libreac/fuzz_knock/lib/A/APgMain0.v at origin/ossv/recipes 6ebe35ba632, with its module paths changed.
+   proofs/libreac/fuzz_knock/lib/A/APgMain0.v, with its module paths changed.
    rule 24: no function proved here alone; this is segment S0 of LLVMFuzzerTestOneInput's walk, whose top claim is
    lib/A/PPgMain.v.
 
@@ -36,6 +36,8 @@
      n < 2 ^ 26 (atom 11); the fall-through runs to 0x807d0.
    - the join into ss_H (window 400) and the hand-off to the rest of the walk (RB).
    Section hypotheses: MTL TL LAWS ML ASM1 SMP FFL MTF and RB : rt_from B MT FP POST ss_H (INV_0 B MT 0). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -50,14 +52,14 @@ From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YG00 YG0a YG0
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require Import YI16 YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Prog Require Import pin_spec.
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw0 YCef YF0l YCej YCeh YCem YCep.
-From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.AU Require Import AWalkFw1 AWalkFw2 YCfm PPgMainCall PPgMainRt PPgMainSt.
+From OSSVerify.Proofs.reac_pw.fuzz_pin.lib Require Import AU.AWalkFw1 AU.AWalkFw2 AU.YCfm A.PPgMainCall AU.PPgMainRt AU.PPgMainSt.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Open Scope bv_scope.
 Open Scope Z_scope.
-(* The call-site lemma rule 1j-bis (c) assigns to S0 (provenance/P4-WALKPLAN.md section 6): at 0x80724 the class-1
+(* The call-site lemma rule 1j-bis (c) assigns to S0 (a working note, not in this delivery, section 6): at 0x80724 the class-1
    frame __asan_stack_malloc_1 is asked for is free, because the harness owns no frame at its entry (LIB1.3,
    frames S = []); this is the premise `count_cid 1 (frames S) < fs_frames 1` of the side stack's class-1 offer. *)
 Lemma pin_fs1_site : forall S : astate, frames S = [] -> count_cid 1 (frames S) < fs_frames 1.

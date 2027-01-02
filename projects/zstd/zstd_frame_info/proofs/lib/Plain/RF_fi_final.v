@@ -1,4 +1,5 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -11,7 +12,7 @@ From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RMallocRep R
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require RMalloc_ifaceP.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RF_fi_iface RF_fi_small RF_fi_gfha RF_fi_gfha2 RF_fi_wrap RF_fi_ffsi RF_fi_dbound RF_fi_fds.
 From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Spec Require Import Prelim Malloc Monad Stdio Harness Prog.
-From OSSVerify.Proofs.zstd.zstd_frame_info.lib.Plain Require Import RunDraw.
+From OSSVerify.Proofs.zstd.zstd_frame_info.lib Require Import Ubsan.RunDraw.
 Import ListNotations.
 Open Scope Z_scope.
 Set Warnings "-notation-for-abbreviation".

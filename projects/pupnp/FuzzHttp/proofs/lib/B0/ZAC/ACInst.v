@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -10,9 +11,9 @@ From OSSVerify.Proofs.pupnp.FuzzHttp.lib.Top Require Import AllocIF Realize Safe
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.ASN Require Import AsanAcct.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.LZ Require Import ITreeLZ BridgeLZ NodesLZ NodesLZSound NodesLZMm.
 From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAW Require Import Segs Shadow Contracts AllocA0 ATac.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.ZAA Require Import AEnv ADepot ALayout APrim LJ PEnv APrimSpec APrimSpec2 ASec AQuar AQuarM AHeap F_quar_E F_quar_P F_free_icpt F_free_null
-                        ALedger AHeap2 AHeapB AFreeL8 ALinkPg ALinkVm ALink ALinkPrim ALinkFree ALinkFreeIn AVaOf AHeapLaws AHeapInst.
-From OSSVerify.Proofs.pupnp.FuzzHttp.lib.B0.T7 Require Import RealizeS A0Prog SeamA0.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import B0.ZAA.AEnv B0.ZAA.ADepot B0.ZAA.ALayout B0.ZAA.APrim B0.ZAA.LJ B0.ZAA.PEnv B0.ZAA.APrimSpec B0.ZAA.APrimSpec2 B0.ZAA.ASec B0.ZAA.AQuar B0.ZAA.AQuarM B0.ZAA.AHeap B0.ZAA.F_quar_E B0.ZAA.F_quar_P B0.ZAA.F_free_icpt B0.ZAA.F_free_null
+                        B0.ZAA.ALedger B0.ZAA.AHeap2 B0.ZAA.AHeapB B0.ZAA.AFreeL8 A0.ZAA.ALinkPg B0.ZAA.ALinkVm B0.ZAA.ALink B0.ZAA.ALinkPrim B0.ZAA.ALinkFree B0.ZAA.ALinkFreeIn B0.ZAA.AVaOf B0.ZAA.AHeapLaws B0.ZAA.AHeapInst.
+From OSSVerify.Proofs.pupnp.FuzzHttp.lib Require Import A0.T7.RealizeS B0.T7.A0Prog B0.T7.SeamA0.
 Import ListNotations.
 Import ITree.Exc.
 Open Scope Z_scope.

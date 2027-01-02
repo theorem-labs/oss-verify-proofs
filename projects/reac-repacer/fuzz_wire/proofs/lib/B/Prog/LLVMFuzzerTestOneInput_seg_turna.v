@@ -1,6 +1,9 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* LLVMFuzzerTestOneInput_seg_turna: u_turn_a_ok : u_turn_a_stmt (lib/B/Prog/LLVMFuzzerTestOneInput_segs.v), the
    turn_a segment of image B's walk (+0xb0 .. +0x108, the seven checks on f), in the form of reac-repacer/fuzz_uci's
-   image-B lib/B/Prog/LLVMFuzzerTestOneInput_seg_turnb.v and _seg_turnb_lib.v (recipes commit 0295462466b2): a run of
+   image-B lib/B/Prog/LLVMFuzzerTestOneInput_seg_turnb.v and _seg_turnb_lib.v (recipes): a run of
    the Pa engine to a call, the callee's caller-journal contract (the record u_prem) at the call, the cut state rebuilt
    at the return address.
 
@@ -50,7 +53,7 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module PFWD := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_forward_cg.
 Module PRET := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_ret_cg.
 Module PDS := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B.Prog.check_downstream_cg.

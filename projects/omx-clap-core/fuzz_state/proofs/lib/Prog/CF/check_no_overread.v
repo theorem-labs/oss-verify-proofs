@@ -5,6 +5,8 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/check_round_trip_runs.v, with its module paths, module names, addresses and numbers changed; 556 of its 631 lines of code are new or changed and 671 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/past_nul.v, with its module names changed; 711 of its 786 lines of code are new or changed and 556 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/Prog/CF/check_as_written.v, with its module names, addresses and numbers changed; 1716 of its 1784 lines of code are new or changed and 718 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; named definitions are unfolded by cbv, not by cbn. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes ZBridge.
@@ -28,6 +30,8 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Prog.CF Require Import CFS Co
 Import ListNotations.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Definition xin (E : list (Z * Z)) (y : Z * Z) : bool :=
   existsb (fun e => (fst e =? fst y) && (snd e =? snd y)) E.
 
@@ -1853,8 +1857,8 @@ End C.
 (* Every block the function makes is given back: the bound returns. *)
 Lemma cno_nor_rb : forall b n ok, hs_rb b (nor_ops n ok) = b.
 Proof.
-  intros [l y c] n [|]; unfold nor_ops, dec_ops, dec_free_ops; cbn [app hs_rb];
-    unfold sb_malloc, sb_free; cbn [sb_live sb_bytes sb_cap]; f_equal; lia.
+  intros [l y c] n [|]; cbv beta iota zeta delta [nor_ops dec_ops dec_free_ops app hs_rb sb_malloc sb_free sb_live
+    sb_bytes sb_cap]; f_equal; lia.
 Qed.
 
 Section T.

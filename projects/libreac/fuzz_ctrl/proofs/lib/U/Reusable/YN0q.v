@@ -2,6 +2,8 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN0q.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed ledger_ok_same'). *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -13,8 +15,8 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
 YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP0g.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO0a YO0b YO0c.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YH00 YH03 YH02.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import
-YO0i YO0f YO0g YO0h YO0w YO0s YO0u YO15 YO10 YO12 YO14 YO0t YO0d.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import
+A.Reusable.YO0i A.Reusable.YO0f U.Reusable.YO0g U.Reusable.YO0h U.Reusable.YO0w U.Reusable.YO0s U.Reusable.YO0u U.Reusable.YO15 U.Reusable.YO10 U.Reusable.YO12 U.Reusable.YO14 U.Reusable.YO0t U.Reusable.YO0d.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YN03 YN02 YN2b YN25 YN26
 YN2a YN2q YN2o YN0b YN07 YN0a YN08
 YN0t YN2u YN2t YN0k YN0p YN2r YN2s
@@ -110,7 +112,7 @@ intros G ER EB.
 assert (RO : forall k, region_of A2 k = region_of A1 k) by (intros k; unfold region_of; rewrite ER; reflexivity).
 assert (NS : nslots A2 = nslots A1) by (unfold nslots; rewrite ER; reflexivity).
 assert (LBy : live_bytes A2 = live_bytes A1) by (unfold live_bytes; rewrite ER; reflexivity).
-split; try (exact (lg_reserved _ _ _ _ G) || exact (lg_limit _ _ _ _ G) || exact (lg_rclim _ _ _ _ G) || exact (lg_brk0 _ _ _ _ G)).
+split; try (exact (lg_reserved _ _ _ _ G) || exact (lg_limit _ _ _ _ G) || exact (lg_rclim _ _ _ _ G) || exact (lg_brk0 _ _ _ _ G) || exact (lg_mres _ _ _ _ G) || exact (lg_vin _ _ _ _ G)).
 - intros k rg Hk. rewrite RO in Hk. exact (lg_maps _ _ _ _ G k rg Hk).
 - intros k rg off Hk. rewrite RO in Hk. exact (lg_noaccess _ _ _ _ G k rg off Hk).
 - rewrite EB. exact (lg_brk _ _ _ _ G).

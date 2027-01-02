@@ -1,7 +1,8 @@
-(* copy of proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v@478a815d97c; do not edit. Only this line is added, and the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable. *)
+(* copy of proofs/cgif/cgif_file_fuzzer/lib/ImgBaseAG.v; do not edit. Only this line is added, and the module prefix OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib is this unit's OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* The image facts of the PRIMARY Allocate interface (AGif0n), and the image-free geometry it borrows.
 
    [AGImg] holds what AGif0n's statements say about the image beyond [AImg] (ImgBase.v): the allocator instance's
@@ -10,7 +11,7 @@
 
    The rest of this file is the geometry AGif0n reads out of the walk files AGis (the g path) and AGj6 (the k
    path), whose bodies have no image content: it is COPIED here so that the walk files and their proofs stay as
-   they are (c-asan 2026-10-29 02:30Z).  Each copy carries the line it came from and goes away when that file is
+   they are (a Theorem Labs lane 2026-10-29 02:30Z).  Each copy carries the line it came from and goes away when that file is
    ported.  [SHBv] is NOT a copy: the walk files write the shadow map's offset as a literal, and here it is the
    field [ag_shadow], so that every definition below it copies byte for byte. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.

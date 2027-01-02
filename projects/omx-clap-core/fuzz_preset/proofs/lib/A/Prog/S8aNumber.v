@@ -1,12 +1,15 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: 6 line numbers in comments corrected. *)
 (* Theorem Labs, 2026-10: fuzz_preset, image A' (#102 asan pin 1be0f53d96cb9d6c, unstripped twin bff8519bbe3ea0e4),
    ex_value PIECE 5 (ev_number):
-   WalkS8a's ev_number_spec (S8aIface.v:331) PROVED, at image A's instance (L := A_prog_listing, PA := PI_prog_A), from
+   WalkS8a's ev_number_spec (S8aIface.v:346) PROVED, at image A's instance (L := A_prog_listing, PA := PI_prog_A), from
    the seven lane lemmas (S8aNumA/B/C/D/E/FT.v, the walk sub-pieces) and S8aNumM.v (ev_mid preservation), composed by
    S8aNumWalk.v's ev_number_of_pieces. This is the lemma WalkS8a's S8aCompose.v plugs in for piece 5.
    The instance is fixed (not a Context PAImg) because the strtod ROW is image A's: lib/A/Prog/strtod_row.v
-   strtod_row_A (h-verbs-1's A' row; its image constants are strtod_c.v blob 4e725dbd9c0c's) is stated over rsegs and
+   strtod_row_A (a Theorem Labs lane's A' row; its image constants are strtod_c.v blob 4e725dbd9c0c's) is stated over rsegs and
    strtod's entry STRTOD, so it is cited here verbatim at PI_prog_A (pa_segs = rsegs, pa_sigma AS_strtod = STRTOD).
    Derived here, no longer hypotheses: the strtod call text (STR, by strtod_row_A), ex_value's entry (A_entry_ex_value,
    by computation) and errno-in-image (strtod_row.v strtod_cells_A at as_errno B = STRTOD_ERRNO).
@@ -20,14 +23,14 @@
             runtime-owned), as lib/A/VrdNum.v and lib/B/Prog/ExvB_Stmt.v carry them
      (no memnorm hypothesis: memnorm is a STATE fact, ev_pre's and ev_mid's last conjunct (S8aIface.v), carried by
             the lanes through YSRrMemnorm.v's twins and the call texts' keeps; the refuted law HMEMNORM is deleted)
-     HOFFB HOFFF  strtod_site_x's image clauses (YStrtodRowX.v:348-349): a live block lies off [IMG_LO, IMG_TOP), a
-            live fake frame lies above IMG_TOP; AR_laws_x (YCbqG.v:149-166) has no such law
+     HOFFB HOFFF  strtod_site_x's image clauses (YStrtodRowX.v:352-353): a live block lies off [IMG_LO, IMG_TOP), a
+            live fake frame lies above IMG_TOP; AR_laws_x (YCbqG.v:152-169) has no such law
      HGOTC  strtod's GOT guard word is one of B's const cells (the image-A binding, A/AE22.v canary_cell_in:
             A_GOT_CANARY = STRTOD_GOT_GUARD, V_GOT_CANARY = STRTOD_GUARD); its rom bytes are derived (strtod_got_A)
      CPY CMP BCMP the __asan_memcpy / __wrap_strcmp / __wrap_bcmp call texts in their memnorm-keeping forms
             (YGcallMxmn.v: aintrin_realizes_xm, astrcmp_realizes_xrom over the relro band, abcmp_realizes_xm)
      HBLK32 HAMEM8  lane E's two remaining instance facts (see their comment below). The old HROM (rom bytes not owned /
-            errno / statics: the pal_rom_ok form, FALSE at the real image per h-verbs-1 16:18Z) is deleted: lane E
+            errno / statics: the pal_rom_ok form, FALSE at the real image per a Theorem Labs lane 16:18Z) is deleted: lane E
             derives the strcmp text's arodata_okP from fpre through the journal and the ledger
    Numerals: 7364 (DERIVED: ex_value's slot 1841 * 4, PAImg_prog.v A_entry_ex_value); 8, 4 (LENGTH: a GOT cell, errno's
    width); 2 ^ 32 (LENGTH: strcmp's int bound). No ADDRESS. *)
@@ -70,8 +73,8 @@ Hypothesis HPST : forall z, Exists (in_zr z) prh_pst -> in_img SEGS z /\ ~ (as_e
 Hypothesis Htp : as_tp B = STRTOD_TP.
 Hypothesis Herrno : as_errno B = STRTOD_ERRNO.
 Hypothesis Hown : forall a, as_errno B <= a < as_errno B + 4 -> ~ Exists (in_zr a) (as_owned_static B).
-(* strtod_site_x's image clauses (YStrtodRowX.v:348-349) at image A's constants: AR_laws_x has no law that places a
-   live block or fake frame off the image band (at AR: YC1fP.v:334 blk_off_imgPI, from ALedger's pa_img_cover) *)
+(* strtod_site_x's image clauses (YStrtodRowX.v:352-353) at image A's constants: AR_laws_x has no law that places a
+   live block or fake frame off the image band (at AR: YC1fP.v:350 blk_off_imgPI, from ALedger's pa_img_cover) *)
 Hypothesis HOFFB : ev_blk_offimg B ARx strtod_img_A.
 Hypothesis HOFFF : ev_frm_offimg ARx strtod_img_A.
 (* strtod_site_x's GOT clause (ev_got_ok, the SEG_N form): the guard word is one of B's const cells, so AR_laws_x
@@ -85,12 +88,12 @@ Hypothesis CMP : forall fx1, astrcmp_realizes_xrom (fx := fx1) SEGS B ARx pa_rel
 Hypothesis BCMP : forall fx1, abcmp_realizes_xm (fx := fx1) SEGS B ARx (pa_sigma AS___wrap_bcmp).
 (* lane E's open facts (S8aNumE.v's CUTFIX hypotheses), each an instance fact with a named source:
      HBLK32 a block is below 2 ^ 32 bytes -> ARcf's AR_blocks_law_cf (n < cf_malloc_max = 2^29 - 2^20)
-     HAMEM8 MARKED (the shared text, lib/B/Prog/ExvB_Stmt.v eh_blk_amem8, owner h-mani-a8 / c-omx-alloc): a live
+     HAMEM8 MARKED (the shared text, lib/B/Prog/ExvB_Stmt.v eh_blk_amem8, owner a Theorem Labs lane): a live
             block lies in the runtime's 8-byte-margin application range, as YGcallMx's strcmp row asks
-            (YGcallMx.v:77-78, :160); alx_blocks gives only in_app (YG0f.v:277) *)
+            (YGcallMx.v:80-81, :163); alx_blocks gives only in_app (YG0f.v:277) *)
 Hypothesis HBLK32 : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) -> n < 2 ^ 32.
-(* HAMEM8: PROVED at the allocator instance: h-mani-a8's YGcfBlockRange.v:46 block_amem_range8_cf
-   (origin/cold/h-mani-a8-preset-alloc 6c9f248bed97, from ARcf alone; k := n - 1 or the k-form at :59), discharged where
+(* HAMEM8: PROVED at the allocator instance: a Theorem Labs lane's YGcfBlockRange.v:46 block_amem_range8_cf
+   (from ARcf alone; k := n - 1 or the k-form at :59), discharged where
    ARx := ARcf; it is a hypothesis here only because this file is generic over ARx *)
 Hypothesis HAMEM8 : forall ly S Hp W mem md p n, ARx ly S Hp W mem md -> In (p, n) (ablocks B ly S) ->
   YGcallMx.amem_range8 p (req_size n).

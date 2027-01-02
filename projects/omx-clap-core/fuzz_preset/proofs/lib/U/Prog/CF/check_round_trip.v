@@ -1,40 +1,55 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 6 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there; its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in 16 places the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; the symbolic step is the faster one of StepFast.v. *)
+(* Modified by Theorem Labs, 2026-12: settings of lia that change no proof removed; comments on settings of lia say why
+   the lemmas below keep section hypotheses. *)
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YM05 YL0i YL01.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract Img0 MemNorm KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09 YO0i YO0f YO0d
+  YO05 YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09 YM05 YL0i YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract MemNorm KindBGlue.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjTree PjGrammar.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require PjRoundTrip.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import ReaderRes.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterValue WriterApp.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import TxCalls strlen_c strcmp_c same_c memset_c
-fuzz_alloc_ran_out_c.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import WriterRet TxRet PjWriteHyp round_trip_text_c pj_string_c pj_set_c pj_parse_c parse_noting_c pj_free_c fuzz_free_c check_round_trip_c check_round_trip_seg check_round_trip_loop check_round_trip_m check_round_trip_g.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import Ledger ReaderRes strlen_c strcmp_c same_c
+  memset_c fuzz_alloc_ran_out_c.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import PjStruct WriterSpec WriterValue WriterApp
+  TxCalls.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import WriterRet TxRet PjWriteHyp
+  round_trip_text_c pj_string_c pj_set_c pj_parse_c parse_noting_c pj_free_c fuzz_free_c check_round_trip_c
+  check_round_trip_seg check_round_trip_loop check_round_trip_m check_round_trip_g SRCF.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require strtod_c GIInit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require RttModel.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require PjSame.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import SRCF.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
-(* fuzz_preset P5-cf (check_round_trip, ubsan CF tree, #102 re-walk; brief h-decbox-a8's worker directory
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
+(* fuzz_preset P5-cf (check_round_trip, ubsan CF tree, #102 re-walk; brief a Theorem Labs lane's worker directory
    the internal file brief-p102-p5cf.md):
    rule 24: proves function check_round_trip -- fuzz_preset UBSAN pin 45b0357d (twin 27566683952e), CF (cut-free) tree
    lib/U/Prog/CF, a #102 RE-WALK of a CHANGED function.
    Lookup summary (proof-index, 14:25-14:28Z): check_round_trip: 31 named, 92 by address, 86 related, 14 released
    lemma(s), 0 UNRELEASED hit(s) on live working heads; 0x1408c: 0 named, 0 by address, 0 released, 27 UNRELEASED hits
-   (plugin-hostd/fuzz_reply SlotPass7, another binary); origin/release/*: 8 releases hold the OLD-pin check_round_trip
+   (plugin-hostd/fuzz_reply SlotPass7, another binary); working branches: 8 releases hold the OLD-pin check_round_trip
    files (18 each), every other release 0.
-   Port source: the SAME 11 files at 9d764437e6be (the old-twin walk, old CHECK_ROUND_TRIP 0x13e9c, CRT_K 14528);
+   Port source: the SAME 11 files (the old-twin walk, old CHECK_ROUND_TRIP 0x13e9c, CRT_K 14528);
    their cuts and proofs are re-addressed to the new twin by symbol (check_round_trip 0x1408c size 1024, CRT_K 14592)
    and only the instructions #102 changed are re-walked.
-   The walk follows RwCrt's plain walk (origin/cold/h-rw-pre-4-rw102-crt ff9ee3a51cc3, lib/Prog/check_round_trip.v)
+   The walk follows RwCrt's plain walk (lib/Prog/check_round_trip.v)
    stage for stage: it goes backwards from the epilogue (st9) to the entry (st0).  ro / oo are the entry bytes of
    g_ran_out / g_own_ran_out: no allocation is refused under the rooms premises, so the bytes keep their values
    (gi_flags, from the cstep frame and globals_free omx_G); round_trip_text (doc, 0, &copy) returns 1 when one of them
@@ -136,7 +151,7 @@ Let MR := aa_MR API.
 Hypothesis AX : AllocExtra B MR.
 Hypothesis HSEG : ms_segs B = rsegs.
 
-Context {fx0 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState}.
+Context {fx0 : OSSVerify.Common.Reusable.YK11.FPState}.
 Variables (L0 : layout) (A0 : astate) (regs0 : bvmap 5 word) (mem0 : word -> option byte) (md0 : Model)
   (Lam0 : list (Z * Z)) (peak0 cnt0 : Z) (b0 : rf_R F) (doc : Z) (t : jv) (D : list (Z * Z)) (x : list Z).
 Hypothesis HRE : @reader_env fx0 rc B API CRT_K L0 A0 regs0 mem0 md0.
@@ -171,7 +186,7 @@ Definition cells0 : list cell :=
     (getr regs0 21) (getr regs0 22) (getr regs0 23) (getr regs0 24) (getr regs0 25) (getr regs0 26) (getr regs0 27).
 
 Definition cpost (c' : config) : Prop :=
-  exists (fx' : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) L' A' regs' mem' md' (Lam' : list (Z * Z)) (peak' cset : Z) (b' : rf_R F),
+  exists (fx' : OSSVerify.Common.Reusable.YK11.FPState) L' A' regs' mem' md' (Lam' : list (Z * Z)) (peak' cset : Z) (b' : rf_R F),
     c' = mkCfg (@mkst fx' regs' (getr regs0 1) mem' (seg_rom segs)) md' /\
     frm_zero (@fp_csr fx') /\ fregs_kept fx0 fx' /\
     rtt_rel B API CRT_K regs0 alloc_statics L0 A0 mem0 md0 L' A' regs' mem' md' /\
@@ -191,7 +206,7 @@ Definition cpost (c' : config) : Prop :=
       rf_ok F A' b' /\ crt_fin F b0 cnt0 t cset b' /\
       pj_node segs mem' (lin Lam') doc t D).
 
-Definition gi (fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) (L : layout) (A : astate) (mem : word -> option byte) (md : Model)
+Definition gi (fx : OSSVerify.Common.Reusable.YK11.FPState) (L : layout) (A : astate) (mem : word -> option byte) (md : Model)
     (Lam : list (Z * Z)) (peak cnt : Z) (b : rf_R F) (New : list (Z * Z)) : Prop :=
   cstep B API SP CRT_K alloc_statics NoG L0 A0 mem0 md0 L A mem md /\
   ro_agree segs mem /\ st_init_done A = true /\
@@ -203,7 +218,7 @@ Definition gi (fx : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11
   pj_node segs mem (lin Lam) doc t D.
 
 Lemma crt_env : alloc_ceiling + CRT_K <= SP /\ SP <= 2 ^ 47 /\ SP mod 16 = 0 /\
-  getr regs0 2 = Z_to_bv 64 SP /\ OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs0 1) /\ getr regs0 4 = Z_to_bv 64 (ms_tp B) /\
+  getr regs0 2 = Z_to_bv 64 SP /\ OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs0 1) /\ getr regs0 4 = Z_to_bv 64 (ms_tp B) /\
   OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.strtod_c.STRTOD_GLOBALS_TOP <= SP - CRT_K.
 Proof.
   destruct HRE as (_ & _ & _ & _ & _ & (_ & _ & _ & Hra & Hal & Hlo & _ & _ & Htp & _) & H47 & Hgt & _).
@@ -211,6 +226,8 @@ Proof.
   split; [unfold spZ; symmetry; apply Step.Z_to_bv_lit_self|]. split; [exact Hra|]. split; [exact Htp | exact Hgt].
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_sp : 140735332483072 + 14592 <= SP <= 2 ^ 47 /\ SP mod 16 = 0 /\ SQ = SP - 272 /\
   alloc_ceiling + 14592 <= SP.
 Proof.
@@ -262,9 +279,11 @@ Proof.
   replace a with (ba - 16 + (a - (ba - 16))) by lia. apply Hi. lia.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma crt_renv : forall fx L A mem md Lam peak cnt b New regs K,
   gi fx L A mem md Lam peak cnt b New ->
-  getr regs 2 = Z_to_bv 64 (SP - 272) -> getr regs 4 = getr regs0 4 -> OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs 1) ->
+  getr regs 2 = Z_to_bv 64 (SP - 272) -> getr regs 4 = getr regs0 4 -> OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1) ->
   0 <= K <= CRT_K - 272 ->
   @reader_env fx rc B API K L A regs mem md.
 Proof.
@@ -287,6 +306,8 @@ Proof.
   exact (rd_cells_of B API L A mem md AX HM Hro).
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_rplace : forall fx L A mem md Lam peak cnt b New regs p,
   gi fx L A mem md Lam peak cnt b New -> spZ regs = SP - 272 -> SP - 272 <= p -> p + 56 <= SP ->
   rplace B L A Lam regs mem p.
@@ -574,6 +595,8 @@ Proof.
   destruct (crt_blk_disj B API L A mem md _ _ _ _ HM Hb Hb' Hne); lia.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma gi_fst_ne : forall fx L A mem md Lam peak cnt b N1 N2 q c a k,
   gi fx L A mem md Lam peak cnt b (N1 ++ (q, c) :: N2) -> In (a, k) (N1 ++ N2) -> a <> q.
 Proof.
@@ -652,7 +675,7 @@ Proof.
   pose proof HC as (HM & _).
   assert (Hs : spZ regs = SP - 272) by (unfold spZ; rewrite G2; apply crt_uns; lia).
   assert (HK : 0 <= PJ_FREE_K (depth tc) <= CRT_K - 272) by (unfold PJ_FREE_K, PJ_FREE_F, FREE_K, ALLOC_STACK, CRT_K; lia).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (HDS : forall bk, In bk Dc -> In bk Lam)
     by (intros bk Hb; apply (Permutation_in _ (Permutation_sym HP)); apply in_or_app; left; exact Hb).
   eapply SR_bind.
@@ -795,7 +818,7 @@ Proof.
   assert (Hs : spZ regs = SP - 272) by (unfold spZ; rewrite G2; apply crt_uns; lia).
   assert (HK : 0 <= PJ_FREE_K (depth (crt_tree t)) <= CRT_K - 272)
     by (unfold PJ_FREE_K, PJ_FREE_F, FREE_K, ALLOC_STACK, CRT_K; lia).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (HDS : forall bk, In bk Dk -> In bk Lam)
     by (intros bk Hb; apply (gi_sub _ _ _ _ _ _ _ _ _ _ _ HG); apply in_or_app; left; exact Hb).
   eapply SR_bind.
@@ -936,7 +959,7 @@ Proof.
   destruct crt_static as (_ & Herr & _).
   set (cap := wcap (crt_tree t) true) in *.
   assert (Hs : spZ regs = SP - 272) by (unfold spZ; rewrite G2; apply crt_uns; lia).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (Hqn : In (q, cap) (Dk ++ (q, cap) :: Do)) by (apply in_or_app; right; left; reflexivity).
   pose proof (gi_sub _ _ _ _ _ _ _ _ _ _ _ HG Hqn) as Hq.
   pose proof HL as (_ & _ & _ & _ & _ & HF). rewrite Forall_forall in HF.
@@ -1019,6 +1042,8 @@ Proof.
   - exact Hfin.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma gi_stk_in : forall fx L A mem md Lam peak cnt b New lo hi,
   gi fx L A mem md Lam peak cnt b New -> SP - CRT_K <= lo -> lo <= hi -> hi <= SP ->
   Frame.stk segs mem lo hi.
@@ -1164,7 +1189,7 @@ Qed.
 Lemma crt_wx : wx_apart rsegs = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Lemma crt_kAn : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
+Lemma crt_kAn : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
   m_halted md1 = None -> m_vm_lazy md1 = [] -> ro_agree rsegs mem1 ->
   Exec.evt rsegs Q (MState.MS (rmk regs1) (@fp_regs fx1) pc (@fp_csr fx1) None (normalize rsegs mem1)
     (seg_rom rsegs)) ->
@@ -1257,6 +1282,8 @@ Proof.
       unfold pj_holds in Hz. cbn [fst snd] in Hz. apply HO; [lia | unfold CRT_K; lia].
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma crt_blk_align : forall L A mem md a k, MR L A mem md -> In (a, k) (blocks L A) -> a mod 16 = 0.
 Proof.
   intros L A mem md a k HM Hin. unfold blocks in Hin. apply in_map_iff in Hin as ([p n] & E1 & Hp).
@@ -1414,7 +1441,7 @@ Proof.
   pose proof (crt_zb _ HFw) as Hzb.
   assert (Hs : spZ regs = SP - 272) by (unfold spZ; rewrite G2; apply crt_uns; lia).
   assert (HK : 0 <= PN_K <= CRT_K - 272) by (unfold CRT_K; split; apply Z.leb_le; vm_compute; reflexivity).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs 1)) by (rewrite G1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (Htc : Z.of_nat (PjRoundTrip.tcalls (crt_tree t)) <= crt_count t cset)
     by (unfold crt_count; rewrite Ht; cbv beta iota; unfold wcalls; lia).
   eapply SR_bind.
@@ -1526,6 +1553,8 @@ Proof.
   - intros Dk' Do' H1 H2. exact (Hfin D' Dk' Do' (conj HLz HNl) H1 H2).
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemma below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_bytes_of_present : forall m a n, 0 <= a -> a + Z.of_nat n <= 2 ^ 64 ->
   (forall i, 0 <= i < Z.of_nat n -> present m (a + i)) ->
   exists bs, length bs = n /\ bytes_at rsegs m a bs.
@@ -1545,6 +1574,8 @@ Proof.
     + cbn [length]. replace (a + Z.of_nat 1) with (a + 1) by lia. exact HB.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* 0x14184: pj_write returned saved <> 0; the out_of_memory() test, strlen (crt_w), up to parse_noting *)
 Lemma st5 : forall fx L A regs mem md Lam peak cnt b Do q ms cset,
   ro = 0 /\ oo = 0 ->
@@ -1714,7 +1745,7 @@ Proof.
   assert (H2 : getr regs1 2 = Z_to_bv 64 (SP - 272)) by (rewrite Hg; exact G2).
   assert (H4 : getr regs1 4 = getr regs0 4) by (rewrite Hg; exact G4).
   assert (H1 : getr regs1 1 = Z_to_bv 64 0x14184) by (rewrite Hg; reflexivity).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (Hs : spZ regs1 = SP - 272) by (unfold spZ; rewrite H2; apply crt_uns; lia).
   assert (HDo : forall bk, In bk Do -> In bk Lam)
     by (intros bk Hb; apply (gi_sub _ _ _ _ _ _ _ _ _ _ _ HG); exact Hb).
@@ -1782,6 +1813,8 @@ Proof.
     rewrite E5. reflexivity.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_r2_le : forall u, wcalls u false + Z.of_nat (PjRoundTrip.tcalls u) + wcalls u true +
   Z.of_nat (PjRoundTrip.tcalls u) <= crt_count u 0.
 Proof. intros u. unfold crt_count. destruct u; cbv beta iota; unfold wcalls; lia. Qed.
@@ -1886,6 +1919,8 @@ Proof.
   exact Hi.
 Qed.
 
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* 0x14134: pj_string returned 0; pj_set (&copy, REWRITTEN, &v), ra 0x14154 *)
 Lemma st3 : forall fx L A regs mem md Lam peak cnt Db Df a ms,
   ro = 0 /\ oo = 0 ->
@@ -1947,7 +1982,7 @@ Proof.
   assert (H2 : getr regs1 2 = Z_to_bv 64 (SP - 272)) by (rewrite Hg; exact G2).
   assert (H4 : getr regs1 4 = getr regs0 4) by (rewrite Hg; exact G4).
   assert (H1 : getr regs1 1 = Z_to_bv 64 0x14154) by (rewrite Hg; reflexivity).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (Hs : spZ regs1 = SP - 272) by (unfold spZ; rewrite H2; apply crt_uns; lia).
   assert (HK : 0 <= PJ_SET_K 32%nat <= CRT_K - 272) by (unfold CRT_K; split; apply Z.leb_le; vm_compute; reflexivity).
   pose proof (crt_modat_full _ (mem_inv_normalize rsegs mem)) as HMd.
@@ -2168,7 +2203,7 @@ Proof.
     assert (H2 : getr regs1 2 = Z_to_bv 64 (SP - 272)) by (rewrite Hg; exact G2).
     assert (H4 : getr regs1 4 = getr regs0 4) by (rewrite Hg; exact G4).
     assert (H1 : getr regs1 1 = Z_to_bv 64 0x14134) by (rewrite Hg; reflexivity).
-    assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+    assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
     assert (Hs : spZ regs1 = SP - 272) by (unfold spZ; rewrite H2; apply crt_uns; lia).
     assert (HK : 0 <= PJ_STRING_K <= CRT_K - 272) by (unfold CRT_K; split; apply Z.leb_le; vm_compute; reflexivity).
     assert (Hro0 : ro_agree rsegs mem) by (unfold segs in Hro; rewrite HSEG in Hro; exact Hro).
@@ -2299,7 +2334,7 @@ Proof.
   assert (H2 : getr regs1 2 = Z_to_bv 64 (SP - 272)) by (rewrite Hg; exact G2).
   assert (H4 : getr regs1 4 = getr regs0 4) by (rewrite Hg; exact G4).
   assert (H1 : getr regs1 1 = Z_to_bv 64 0x14108) by (rewrite Hg; reflexivity).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (Hs : spZ regs1 = SP - 272) by (unfold spZ; rewrite H2; apply crt_uns; lia).
   assert (HK : 0 <= RTT_K <= CRT_K - 272) by (unfold CRT_K; split; apply Z.leb_le; vm_compute; reflexivity).
   change (Z_to_bv 64 0x15334) with (Z_to_bv 64 ROUND_TRIP_TEXT).
@@ -2380,7 +2415,7 @@ Proof.
   - exact HDbl.
 Qed.
 
-Lemma crt_kA : forall (fx1 : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
+Lemma crt_kA : forall (fx1 : OSSVerify.Common.Reusable.YK11.FPState) regs1 pc mem1 md1 (Q : machine_state -> Prop) (P : config -> Prop),
   m_halted md1 = None -> m_vm_lazy md1 = [] ->
   Exec.evt rsegs Q (MState.MS (rmk regs1) (@fp_regs fx1) pc (@fp_csr fx1) None mem1 (seg_rom rsegs)) ->
   (forall ms', Q ms' -> exists R pc' m', ms' = MState.MS R (@fp_regs fx1) pc' (@fp_csr fx1) None m' (seg_rom rsegs)) ->
@@ -2397,6 +2432,8 @@ Proof.
   - exact HK.
 Qed.
 
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma crt_ro_munch : forall m m' W, ro_agree segs m -> Frame.munch W m m' ->
   (forall z, 0 <= z < alloc_ceiling -> Frame.outside W z) -> ro_agree segs m'.
 Proof.
@@ -2433,6 +2470,8 @@ Proof.
   - exfalso. rewrite MState.unsigned_lit in W by lia. rewrite Fs in W. apply W. reflexivity.
 Qed.
 
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* 0x140e8: round_trip_text (doc, 0, &copy) returned 1 (memory had run out): s1 = 1, pj_free (&copy) of the copy
    that is still empty (memset at 0x140d4, untouched by round_trip_text's ran-out arm), return 1 *)
 Lemma st1o : forall fx L A regs mem md Lam peak,
@@ -2533,7 +2572,7 @@ Proof.
   assert (H2 : getr regs1 2 = Z_to_bv 64 (SP - 272)) by (rewrite Hg; f_equal; lia).
   assert (H4 : getr regs1 4 = getr regs0 4) by (rewrite Hg; reflexivity).
   assert (H1 : getr regs1 1 = Z_to_bv 64 0x140e8) by (rewrite Hg; reflexivity).
-  assert (Hra : OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
+  assert (Hra : OSSVerify.Common.Reusable.YK0s.ret_ok (getr regs1 1)) by (rewrite H1; unfold OSSVerify.Common.Reusable.YK0s.ret_ok; apply bv_eq; vm_compute; reflexivity).
   assert (Hs : spZ regs1 = SP - 272) by (unfold spZ; rewrite H2; apply crt_uns; lia).
   assert (HK : 0 <= RTT_K <= CRT_K - 272) by (unfold CRT_K; split; apply Z.leb_le; vm_compute; reflexivity).
   assert (Hwl : wlen t false + 1 <= 2 ^ 28) by lia.

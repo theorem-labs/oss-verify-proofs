@@ -4,13 +4,15 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libpcap/fuzz_pcap/lib/E2/Lib/Tac.v; 978 of its 1011 lines of code are new or changed and 2109 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/B/Prog/Seg/A4.v, with its module paths and module names changed; 2004 of its 2120 lines of code are new or changed and 895 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_ctrl/lib/A/Prog/Seg/F30.v, with its module paths, module names and addresses changed; 91 of its 111 lines of code are new or changed and 2100 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* Segment R13 of fuzz_ctrl LLVMFuzzerTestOneInput (asan, image A): S_R13, Inv_A81924_at -> Inv_A81734_at, on the
    official cuts of aslot push 13 (Inv_A81734_at carries PRO, RXS and X81734: a0 = 1, s8 = phi, RB at the
    turn-(S b) records).
    0x81734 `li a1,1` and 0x81738 `beq a0,a1,8191c`: a0 is the reac_identity_ingest result 1, so the branch is taken
    and 0x8173c (`j 82bf4`, the abort pair) is NOT reached. At 0x8191c `mv a0,s8 ; jal wrapper_free` releases the
    harness buffer (phi, rnb g b): that run, the free contract and the rebuild of the official exit cut
-   Inv_A81924_at (hb = []) are R15.r_free_cont (a working branch 7f03eba472d), which R15 / R16 /
+   Inv_A81924_at (hb = []) are R15.r_free_cont (a working branch), which R15 / R16 /
    R20 use for the same call; RXS and PRO reach it by R15.r15_rxs_keep / R15.r15_pro_keep (the li / beq write
    only a1). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -36,8 +38,8 @@ Proof.
   step. step. if_true. apply evt_done. eexists. reflexivity.
 Qed.
 
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable Require Import YK11 YM05 YK0o YK0s YK15 YP09 YO0f YO0d YO09
-  YL00 YL0g YL0i YI14 YI16 YL01 YM06.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import B.Reusable.YK11 B.Reusable.YM05 B.Reusable.YK0o B.Reusable.YK0s A.Reusable.YK15 B.Reusable.YP09 A.Reusable.YO0f A.Reusable.YO0d A.Reusable.YO09
+  A.Reusable.YL00 A.Reusable.YL0g A.Reusable.YL0i A.Reusable.YI14 B.Reusable.YI16 A.Reusable.YL01 A.Reusable.YM06.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require MState Regs6ss RegisterBridge.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Import AsanRTInv PContract MemNorm AsanLift.
@@ -47,7 +49,7 @@ From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require Import SlotModel Slot
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require Import Tac_slot Tac_rt_b2.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg Require R15.
 (* Qualified, as in R15.v: `Require BzBridge KindBGlue` loads the image-independent lib/Reusable/YK11. *)
-Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Reusable.YK11.
+Import OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Reusable.YK11.
 Open Scope Z_scope.
 
 Module AC := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Contract.

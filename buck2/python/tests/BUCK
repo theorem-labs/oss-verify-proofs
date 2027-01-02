@@ -1,0 +1,334 @@
+# Written by buck2/python/gen.py. Do not edit.
+
+load("//buck2/python:defs.bzl", "ossv_py_check", "ossv_py_paths", "ossv_py_test", "ossv_rule_checks_test")
+
+filegroup(
+    name = "py",
+    srcs = glob(
+        ["**", "**/.*", "**/.*/**"],
+        exclude = [
+            "**/*.pyc",
+            "**/.git/**",
+            "**/.pytest_cache/**",
+            "**/.ruff_cache/**",
+            "**/.venv/**",
+            "**/__pycache__/**",
+            "**/_build/**",
+        ],
+    ),
+    visibility = ["PUBLIC"],
+)
+
+ossv_py_paths(
+    name = "py.paths",
+    exports = [":py"],
+    visibility = ["PUBLIC"],
+)
+
+ossv_rule_checks_test(name = "rule_checks")
+
+ossv_py_test(
+    name = "test_declared_skips",
+    test = "buck2/python/tests/test_declared_skips.py",
+    files = [
+        "buck2/python/tests/test_declared_skips.py",
+    ],
+    modules = [
+        "buck2/python/tests/test_declared_skips.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+)
+
+ossv_py_test(
+    name = "test_gen",
+    test = "buck2/python/tests/test_gen.py",
+    files = [
+        "buck2/gen/facts_inputs.py",
+        "buck2/python/case_key.py",
+        "buck2/python/gen.py",
+        "buck2/python/tests/test_gen.py",
+        "buck2/python/wheels.py",
+        "tools/oft/__init__.py",
+        "tools/oft/binary_code.py",
+        "tools/oft/claims.py",
+        "tools/oft/contracts.py",
+        "tools/oft/dependencies.py",
+        "tools/oft/deviation.py",
+        "tools/oft/disclosure.py",
+        "tools/oft/elf.py",
+        "tools/oft/facts.py",
+        "tools/oft/generate.py",
+        "tools/oft/keys.py",
+        "tools/oft/layout.py",
+        "tools/oft/lemmas.py",
+        "tools/oft/lint.py",
+        "tools/oft/model.py",
+        "tools/oft/names.py",
+        "tools/oft/pack.py",
+        "tools/oft/paths.py",
+        "tools/oft/phrasebook.yaml",
+        "tools/oft/proofrule.py",
+        "tools/oft/release_tree.py",
+        "tools/oft/render.py",
+        "tools/oft/rocq.py",
+        "tools/oft/rules.py",
+        "tools/oft/schema.py",
+        "tools/oft/schemas/third-party-proofs.yaml",
+        "tools/oft/shapes.py",
+        "tools/oft/symbols.py",
+        "tools/oft/unitmodel.py",
+        "tools/oft/unitpaths.py",
+        "tools/oft/urls.py",
+        "tools/oft/yamlio.py",
+    ],
+    modules = [
+        "buck2/gen/facts_inputs.py",
+        "buck2/python/case_key.py",
+        "buck2/python/gen.py",
+        "buck2/python/tests/test_gen.py",
+        "tools/oft/__init__.py",
+        "tools/oft/binary_code.py",
+        "tools/oft/claims.py",
+        "tools/oft/contracts.py",
+        "tools/oft/dependencies.py",
+        "tools/oft/deviation.py",
+        "tools/oft/disclosure.py",
+        "tools/oft/elf.py",
+        "tools/oft/facts.py",
+        "tools/oft/generate.py",
+        "tools/oft/keys.py",
+        "tools/oft/layout.py",
+        "tools/oft/lemmas.py",
+        "tools/oft/lint.py",
+        "tools/oft/model.py",
+        "tools/oft/names.py",
+        "tools/oft/pack.py",
+        "tools/oft/paths.py",
+        "tools/oft/proofrule.py",
+        "tools/oft/release_tree.py",
+        "tools/oft/render.py",
+        "tools/oft/rocq.py",
+        "tools/oft/rules.py",
+        "tools/oft/schema.py",
+        "tools/oft/shapes.py",
+        "tools/oft/symbols.py",
+        "tools/oft/unitmodel.py",
+        "tools/oft/unitpaths.py",
+        "tools/oft/urls.py",
+        "tools/oft/yamlio.py",
+    ],
+    programs = [
+        "buck2/python/case_key.py",
+        "buck2/python/gen.py",
+        "buck2/python/wheels.py",
+        "tools/oft/__init__.py",
+        "tools/oft/lint.py",
+        "tools/oft/paths.py",
+        "tools/oft/release_tree.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:paths-buck2.gen",
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+    order = [
+        "buck2/python/tests/test_gen.py::Cut",
+        "buck2/python/tests/test_gen.py::Check",
+        "buck2/python/tests/test_gen.py::Declarations",
+        "buck2/python/tests/test_gen.py::OwnCode",
+        "buck2/python/tests/test_gen.py::ImageCases",
+        "buck2/python/tests/test_gen.py::Inputs",
+        "buck2/python/tests/test_gen.py::RunInputs",
+        "buck2/python/tests/test_gen.py::Layout",
+        "buck2/python/tests/test_gen.py::Render",
+        "buck2/python/tests/test_gen.py::Discover",
+    ],
+)
+
+ossv_py_test(
+    name = "test_git_objects",
+    test = "buck2/python/tests/test_git_objects.py",
+    files = [
+        "buck2/python/git_objects.py",
+        "buck2/python/tests/test_git_objects.py",
+    ],
+    modules = [
+        "buck2/python/git_objects.py",
+        "buck2/python/tests/test_git_objects.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+    order = [
+        "buck2/python/tests/test_git_objects.py::Merge",
+        "buck2/python/tests/test_git_objects.py::Replaced",
+        "buck2/python/tests/test_git_objects.py::Tree",
+    ],
+)
+
+ossv_py_test(
+    name = "test_run_test-1",
+    test = "buck2/python/tests/test_run_test.py",
+    files = [
+        "buck2/python/make_env.py",
+        "buck2/python/pack.py",
+        "buck2/python/script_case.py",
+        "buck2/python/tests/test_run_test.py",
+    ],
+    modules = [
+        "buck2/python/pack.py",
+        "buck2/python/tests/test_run_test.py",
+    ],
+    programs = [
+        "buck2/python/make_env.py",
+        "buck2/python/pack.py",
+        "buck2/python/script_case.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+    part = ("-", "buck2/python/tests/test_run_test.py::test_the_script_case_fails_a_script_that_exits_nonzero_or_by_a_signal_naming_the_status[#e8e581bc]"),
+)
+
+ossv_py_test(
+    name = "test_run_test-2",
+    test = "buck2/python/tests/test_run_test.py",
+    files = [
+        "buck2/python/make_env.py",
+        "buck2/python/pack.py",
+        "buck2/python/script_case.py",
+        "buck2/python/tests/test_run_test.py",
+    ],
+    modules = [
+        "buck2/python/pack.py",
+        "buck2/python/tests/test_run_test.py",
+    ],
+    programs = [
+        "buck2/python/make_env.py",
+        "buck2/python/pack.py",
+        "buck2/python/script_case.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+    part = ("buck2/python/tests/test_run_test.py::test_the_script_case_fails_a_script_that_exits_nonzero_or_by_a_signal_naming_the_status[#e8e581bc]", "-"),
+)
+
+ossv_py_test(
+    name = "test_select_cases",
+    test = "buck2/python/tests/test_select_cases.py",
+    files = [
+        "buck2/python/case_key.py",
+        "buck2/python/tests/test_select_cases.py",
+    ],
+    modules = [
+        "buck2/python/case_key.py",
+        "buck2/python/tests/test_select_cases.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+)
+
+ossv_py_test(
+    name = "test_wheels",
+    test = "buck2/python/tests/test_wheels.py",
+    files = [
+        "buck2/python/tests/test_wheels.py",
+        "buck2/python/wheels.py",
+    ],
+    modules = [
+        "buck2/python/tests/test_wheels.py",
+        "buck2/python/wheels.py",
+    ],
+    programs = [
+        "buck2/python/wheels.py",
+    ],
+    folders = [],
+    exports = [
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:py.paths",
+    ],
+    group = "tools",
+    cwd = ".",
+    pythonpath = ["buck2/python/tests"],
+    options = ["-n", "4", "--dist", "loadscope", "-p", "pytester"],
+    order = [
+        "buck2/python/tests/test_wheels.py::CheckMode",
+        "buck2/python/tests/test_wheels.py::Refusals",
+        "buck2/python/tests/test_wheels.py::OtherHosts",
+    ],
+)
+
+ossv_py_check(
+    name = "check",
+    tests = [
+        ":test_declared_skips",
+        ":test_gen",
+        ":test_git_objects",
+        ":test_run_test-1",
+        ":test_run_test-2",
+        ":test_select_cases",
+        ":test_wheels",
+    ],
+    paths = [
+        "//buck2/python/checker_tests:py.paths",
+        "//buck2/python/proofgen:py.paths",
+        "//buck2/python/root_tests:py.paths",
+        "//buck2/python/tests:py.paths",
+        "//buck2/python:paths-buck2.gen",
+        "//buck2/python:paths-buck2.platforms",
+        "//buck2/python:paths-buck2.rules.rocq",
+        "//buck2/python:paths-buck2.toolchains.rocq",
+        "//buck2/python:paths-root",
+        "//buck2/python:py.paths",
+        "//tools/budgetwit/lean:py.paths",
+        "//tools/budgetwit:py.paths",
+        "//tools/oft/tests:py.paths",
+    ],
+    roots = [
+        "buck2/gen",
+        "buck2/python",
+        "tools",
+    ],
+    walked = [
+        "buck2",
+    ],
+)

@@ -375,13 +375,13 @@ lib/A/AFl3.v	4	copied plain	projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFl3.v	r
 lib/A/AFl4.v	4	copied plain	projects/cgif/cgif_file_fuzzer/proofs/lib/A/AFl4.v	rev	module paths, addresses	-	1208	1208	1208	0	0	agrees	no	agrees
 lib/A/AsanTop.v	3	made worded	projects/cgif/cgif_file_fuzzer/proofs/lib/A/AZ03.v	rev	module paths	-	64	50	10	54	40	worded	no	worded
 lib/A/HaltsSpecI.v	3	made worded	projects/cgif/cgif_file_fuzzer/proofs/lib/HaltsSpecX.v	rev	module paths	-	59	76	49	10	27	worded	no	worded
-lib/A/IdentRtGlue.v	3	made worded	proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v	bcad42da99fb	module paths	-	56	383	30	26	353	worded	yes	worded
-lib/A/IdentTop.v	3	made worded	proofs/libreac/fuzz_grant/lib/A/GrantTop.v	7d31e8f35343	-	-	176	48	11	165	37	worded	yes	worded
+lib/A/IdentRtGlue.v	3	made worded	proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v	internal	module paths	-	56	383	30	26	353	worded	yes	worded
+lib/A/IdentTop.v	3	made worded	proofs/libreac/fuzz_grant/lib/A/GrantTop.v	internal	-	-	176	48	11	165	37	worded	yes	worded
 lib/A/IdentityTFIB.v	3	made worded	projects/cgif/cgif_file_fuzzer/proofs/lib/A/AZ03.v	rev	module paths	-	19	50	11	8	39	worded	no	worded
 lib/A/Prog/IdentFrame.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC44.v	rev	module paths	-	591	591	569	22	22	worded	no	worded
 lib/A/Prog/IdentPa.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC4a.v	rev	module paths	-	74	126	56	18	70	worded	no	worded
 lib/A/Prog/IdentPaLib.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC1f.v	rev	module paths	-	493	491	471	22	20	worded	no	worded
-lib/A/Prog/IdentRo.v	1	copied worded	proofs/libreac/fuzz_grant/lib/A/Prog/GrantRo.v	85e206d1c4cc	module paths	-	106	106	103	3	3	worded	yes	worded
+lib/A/Prog/IdentRo.v	1	copied worded	proofs/libreac/fuzz_grant/lib/A/Prog/GrantRo.v	internal	module paths	-	106	106	103	3	3	worded	yes	worded
 lib/A/Prog/PaJournal.v	4	made plain	projects/cgif/cgif_file_fuzzer/proofs/lib/YC80.v	rev	module paths	4/146/6	146	148	142	4	6	agrees	yes	omits changes
 lib/A/Prog/PaRun.v	4	made plain	projects/cgif/cgif_file_fuzzer/proofs/lib/YP0d.v	rev	module paths	8/491/7	491	490	483	8	7	agrees	yes	omits changes
 lib/A/Prog/PaShadow.v	4	made plain	projects/cgif/cgif_file_fuzzer/proofs/lib/YP0c.v	rev	module paths	23/879/23	879	879	856	23	23	agrees	yes	omits changes
@@ -394,11 +394,11 @@ lib/A/Prog/YC45.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC45
 lib/A/Prog/YC4b.v	4	made plain	projects/cgif/cgif_file_fuzzer/proofs/lib/YC4b.v	rev	module paths	5/235/8	235	238	230	5	8	agrees	yes	omits changes
 lib/A/Prog/YC81.v	4	made plain	projects/cgif/cgif_file_fuzzer/proofs/lib/YC81.v	rev	module paths	3/210/3	210	210	207	3	3	agrees	yes	omits changes
 lib/A/Prog/YC85.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC85.v	rev	module paths	-	411	413	405	6	8	worded	no	worded
-lib/A/Rt/StackMalloc3.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4.v	a1ee3c814057	module names, numbers	-	517	514	488	29	26	worded	yes	worded
-lib/A/Rt/StackMalloc3Tbl.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v	a1ee3c814057	module names, addresses	-	441	437	404	37	33	worded	yes	worded
+lib/A/Rt/StackMalloc3.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4.v	internal	module names, numbers	-	517	514	488	29	26	worded	yes	worded
+lib/A/Rt/StackMalloc3Tbl.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v	internal	module names, addresses	-	441	437	404	37	33	worded	yes	worded
 lib/B/AsanUbsanTop.v	3	made worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YZ03.v	rev	module paths	-	46	50	7	39	43	worded	no	worded
-lib/B/IdentRtGlueB.v	3	made worded	proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v	bcad42da99fb	module paths	-	90	383	36	54	347	worded	yes	worded
-lib/B/IdentTopB.v	3	made worded	proofs/libreac/fuzz_identity/lib/A/IdentTop.v	b49fc549b95f	-	-	180	219	55	125	164	worded	yes	worded
+lib/B/IdentRtGlueB.v	3	made worded	proofs/libreac/fuzz_grant/lib/A/Prog/GrantClose.v	internal	module paths	-	90	383	36	54	347	worded	yes	worded
+lib/B/IdentTopB.v	3	made worded	proofs/libreac/fuzz_identity/lib/A/IdentTop.v	internal	-	-	180	219	55	125	164	worded	yes	worded
 lib/B/IdentityTFIB.v	3	made worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YZ03.v	rev	module paths	-	19	50	10	9	40	worded	no	worded
 lib/B/Prog/IdentBFrame.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC44.v	rev	module paths	-	592	591	569	23	22	worded	no	worded
 lib/B/Prog/IdentBPa.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC4a.v	rev	module paths	-	75	126	56	19	70	worded	no	worded
@@ -409,8 +409,8 @@ lib/B/Prog/YC45.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC45
 lib/B/Prog/YC85.v	4	copied worded	projects/cgif/cgif_file_fuzzer/proofs/lib/YC85.v	rev	module paths	-	411	413	405	6	8	worded	no	worded
 lib/B/Rt/Memchr.v	7	copied worded	lib/A/Rt/Memchr.v	unit	addresses	-	575	574	546	29	28	worded	no	worded
 lib/B/Rt/MemchrMusl.v	6	copied worded	lib/A/Rt/MemchrMusl.v	unit	-	-	845	845	842	3	3	worded	no	worded
-lib/B/Rt/StackMalloc3.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4.v	a1ee3c814057	module names, numbers	-	518	514	477	41	37	worded	yes	worded
-lib/B/Rt/StackMalloc3Tbl.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v	a1ee3c814057	module names, addresses	-	442	437	402	40	35	worded	yes	worded
+lib/B/Rt/StackMalloc3.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4.v	internal	module names, numbers	-	518	514	477	41	37	worded	yes	worded
+lib/B/Rt/StackMalloc3Tbl.v	4	copied worded	proofs/libreac/fuzz_grant/lib/A/Rt/StackMalloc4Tbl.v	internal	module names, addresses	-	442	437	402	40	35	worded	yes	worded
 lib/BWorld.v	3	made worded	projects/varnish/esi_parse_fuzzer/proofs/lib/BWorld.v	rev	module paths	-	114	607	113	1	494	worded	no	worded
 lib/Lib/Arr.v	4	copied plain	projects/varnish/esi_parse_fuzzer/proofs/lib/Lib/Arr.v	rev	module paths	-	274	274	274	0	0	agrees	no	agrees
 lib/Lib/Bytes.v	4	copied plain	projects/varnish/esi_parse_fuzzer/proofs/lib/Lib/Bytes.v	rev	module paths	-	253	253	253	0	0	agrees	no	agrees

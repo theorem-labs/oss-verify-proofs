@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs: generated for reac-pw/fuzz_pin image B by gen_ad1k.py a93a5ff60645 (the start-up tool set at tools commit 96d2c32e287) from this image's lib/AU/YD2j.v and lib/AU/YF0m.v, template proofs/cgif/cgif_file_fuzzer/lib/YD1k.v at c8557374ad2e, module paths changed (Requires placed in lib/Reusable / lib/AU) and only its image literals regenerated *)
+(* Modified by Theorem Labs: generated for reac-pw/fuzz_pin image B by gen_ad1k.py a93a5ff60645 (the start-up tool set at tools) from this image's lib/AU/YD2j.v and lib/AU/YF0m.v, template proofs/cgif/cgif_file_fuzzer/lib/YD1k.v at theorem-labs/oss-verify-proofs@6b32741d849a, module paths changed (Requires placed in lib/Reusable / lib/AU) and only its image literals regenerated *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: le_num decides each comparison of two numbers in the list of chunks by one
+   vm_compute, not by cbn and lia. *)
 (* Read from: fuzz_pin.asan-ubsan (reac-pw/fuzz_pin asan-ubsan) sha256 d6f83d30152279dadae39fc626707a0037090a8909a186dac3c362b12088201f; unstripped twin sha256 635d02c7e8fa2e1653012207b6ddd2f2c5dd3b8e578ee9607cdc35b94e5260bb *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -233,6 +236,8 @@ intros ly S W mem md p n HAR Hp Hn Hn0. split.
 - intros x Hx. apply (zero_shadow_range _ SHADOW_OFF 0x10000 (0x20d80 - 0x10000) eq_refl eq_refl (rodata_zero_shadow ly S W mem md HAR) x). lia.
 - intros s Hs. rewrite (rodata_hull_zero ly S W mem md p n HAR Hp Hn Hn0 s Hs). discriminate.
 Qed.
+(* a <= b for two numbers; fails at once when it is false *)
+Local Ltac le_num := vm_compute; let H := fresh in intro H; discriminate H.
 Lemma ro_img_of_IMG : forall E m, mem_ok tfibsegs E m IMG_REGIONS -> ro_img m.
 Proof.
 intros E m HM E'. unfold img_ro_region.
@@ -248,48 +253,48 @@ revert Hcb. rewrite Hb. cbn [base_val YP09.c_off YP09.c_val cbyte]. rewrite !Z.a
 intros ->. exists b. split; reflexivity. }
 unfold img_ro_chunks, IMG_RO_HI.
 repeat (apply Forall_cons;
-[ first [ apply (CH R_A1a 65536 744); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1b 66288 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1c 66320 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1d 66352 104); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1e 66472 8); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1f 66488 104); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1g 66656 192); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1h 66912 51003); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1i 117936 15944); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1j 133884 646); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1k 134560 38); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1l 134624 23); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1m 134688 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1n 134720 22); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1o 134784 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1p 134816 29); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1q 134880 12); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1r 134912 29); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1s 134976 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1t 135008 23); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1u 135072 6); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1v 135104 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1w 135168 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1x 135200 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1y 135264 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1z 135296 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1aa 135360 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ab 135392 23); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ac 135456 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ad 135488 23); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ae 135552 7); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1af 135584 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ag 135648 1412); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ah 137064 96); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ai 137162 488686); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1aj 626656 368); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ak 627152 2824); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1al 629984 232); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1am 630224 24); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1an 630264 8); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1an 630272 80); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia]
-| apply (CH R_A1ao 630376 408); [cbn; tauto | reflexivity | cbn; tauto | cbn; lia | cbn; lia] ] |]).
+[ first [ apply (CH R_A1a 65536 744); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1b 66288 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1c 66320 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1d 66352 104); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1e 66472 8); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1f 66488 104); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1g 66656 192); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1h 66912 51003); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1i 117936 15944); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1j 133884 646); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1k 134560 38); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1l 134624 23); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1m 134688 6); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1n 134720 22); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1o 134784 7); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1p 134816 29); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1q 134880 12); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1r 134912 29); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1s 134976 6); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1t 135008 23); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1u 135072 6); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1v 135104 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1w 135168 7); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1x 135200 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1y 135264 7); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1z 135296 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1aa 135360 7); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ab 135392 23); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ac 135456 7); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ad 135488 23); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ae 135552 7); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1af 135584 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ag 135648 1412); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ah 137064 96); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ai 137162 488686); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1aj 626656 368); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ak 627152 2824); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1al 629984 232); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1am 630224 24); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1an 630264 8); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1an 630272 80); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto]
+| apply (CH R_A1ao 630376 408); [ | | | le_num | le_num]; [cbn; tauto | reflexivity | cbn; tauto] ] |]).
 apply Forall_nil.
 Qed.
 Lemma mconsts_of_IMG : forall E W mem, mem_ok tfibsegs E (mrestrict (w_H W) mem) IMG_REGIONS -> mconsts_view W mem.
@@ -328,7 +333,7 @@ apply (tfib_not_owned_static B F_STDERR (F_STDERR + FILE_SZ) a HB); [vm_compute;
 - left. unfold kLowMemEnd. lia.
 - exact (proj1 (rodata_shadow_facts ly S W mem md p len HAR Hp1 ltac:(lia) ltac:(lia))).
 - exact (proj2 (rodata_shadow_facts ly S W mem md p len HAR Hp1 ltac:(lia) ltac:(lia))).
-- split; [exact Hfd | reflexivity].
+- exact Hfd.
 - exact HAI.
 - intros regs' mem' md' HAR' HP' Hsbm' Ha0' HFW' Hfr' Hpr' HAI'.
 apply (HPOST regs' mem' md' HAR' HP' Hsbm' Ha0').
@@ -361,7 +366,7 @@ apply (tfib_not_owned_static B F_STDERR (F_STDERR + FILE_SZ) a HB); [vm_compute;
 - exact (u64_range (sv_denot E (SOff 41 0))).
 - exact (ro_img_of_IMG E _ HIMG).
 - apply (rodata_hull_zero ly S W mem md); [exact HAR | unfold FMT_refused; lia | unfold FMT_refused; lia | lia].
-- split; [exact Hfd | reflexivity].
+- exact Hfd.
 - exact HAI.
 - intros regs' mem' md' HAR' HP' Hsbm' Ha0' HFW' Hfr' Hpr' HAI'.
 apply (HPOST regs' mem' md' HAR' HP' Hsbm').

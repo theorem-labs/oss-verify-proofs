@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Theorem Labs, 2026-10: the writer's tree visibility, NARROWED to the granule end, as an every-state consequence
    of ARcf for a tree whose strings are the user parts, past the hidden head, of live hidden blocks.
-   tree_vis_cf is the narrowed prhWriter_tree_vis of a Theorem Labs lane's internal file HSMAP-DESIGN.md section 4(b) (its proposal
+   tree_vis_cf is the narrowed prhWriter_tree_vis of a Theorem Labs lane's internal working note, not in this delivery, section 4(b) (its proposal
    text, the last conjunct ending at the last granule (a + k + 7) / 8 * 8 instead of a + k + 8), word for word,
    so that PRH_FnWriter.v's text, once narrowed, is it. A Reusable file may not import lib/A, so it is restated here and not
    taken from PRH_FnWriter.v.
@@ -38,7 +38,7 @@ Local Open Scope Z_scope.
 
 Section TV. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {ci : CfImg} {cp : CfParams}.
 
-(* the internal file HSMAP-DESIGN.md section 4(b), lines 650-656, the body word for word. *)
+(* the internal working note, not in this delivery, section 4(b), lines 650-656, the body word for word. *)
 Definition tree_vis_cf (segs : list Segment) (W : world segs) (mem : word -> option byte) (D : list (Z * Z)) : Prop :=
   forall a k, In (a, k) D ->
     4096 <= a /\ 0 <= k < 2 ^ 32 /\ (a + k + 7) / 8 * 8 <= alloc_ceiling /\

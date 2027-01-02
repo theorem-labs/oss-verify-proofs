@@ -2,17 +2,19 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: segment S5 of the walk of chain_words (0x8da84) on the ASan+UBSan build of
    plugin-hostd/fuzz_command (interface chain_words_d.v), the B twin of lib/A/Prog/chain_words_s5.v
-   (a working branch 5e2cdad423e): the two refusal tails, from KR1 (0x8dd5c: `li a0,-902;
+   (a working branch): the two refusal tails, from KR1 (0x8dd5c: `li a0,-902;
    jal sup_resp; mv s4,a0; j 0x8dd80`) and from KR2 (0x8dd6c: `li a0,-902; jal sup_resp; mv s4,a0; ld s3,16(s1);
    ld s6,8(s1)`) to the join KJ (0x8dd80). sup_resp's post is apost_baseF (it reaches the snprintf wrapper), so the
    call goes through the kit's cl_callS_wideF and srr_after_callF (lib/B/Prog/PaFx.v) and the code after it is a
-   lemma of this closed section, applied at the FP state the call returned (PASS4-REFIT.md section A.5).
+   lemma of this closed section, applied at the FP state the call returned (a working note, not in this delivery, section A.5).
    The first part holds the helpers segment S4 (chain_words_s4.v) shares: the reader after a run with read-only
    regions, the frame chain at a program call (s0 = the entry sp, the prologue's frame record at sp0 - 8 /
-   sp0 - 16, PASS4-REFIT.md section B, class B), the frame part of a cut carried across a program call (with ntok's
+   sp0 - 16, a working note, not in this delivery, section B, class B), the frame part of a cut carried across a program call (with ntok's
    slot s1 + 24 and the spills of F at s1 + 8 / s1 + 16 above the callee's window), the recorder representation
    under an agreeing reader, and the two join tails: from 0x8dd64 (`mv s4,a0; j 0x8dd80`, F still in s3 / s6) and
    from 0x8dd58 or 0x8dd74 (`[j 0x8dd74;] mv s4,a0; ld s3,16(s1); ld s6,8(s1)`, F reloaded from its spills). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -20,9 +22,9 @@ BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK11 YK0h YK0i YK14 YK1b YK1a YK15 YK18 YK0j YK0s.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YP0m YP0e YP09 YP02 YP0l YP0k YP06 YP03 YP04 YP01 YP00 YP0i YCbn.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable PaSym.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable A.Prog.PaSym.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YN3v YI00 YI04 YI08 YG0s.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaStep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YK04 YA0i YA0n YA0o YCbm YA0q.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG0v.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import YG00 YG0a YG01 YG0f YG0n YG0d YCbq.
@@ -32,9 +34,9 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require Import RecFacts
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtShadow.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaRun PaShadow PaJournal CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdPaLib PaDenot PaLibG PaLibF PaLibH PaSB PaCall PaCallRun PaNoChain PaFx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require A.Rt.RtShadow.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaRun A.Prog.PaShadow A.Prog.PaJournal B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import B.Prog.CmdPaLib A.Prog.PaDenot B.Prog.PaLibG B.Prog.PaLibF B.Prog.PaLibH A.Prog.PaSB B.Prog.PaCall B.Prog.PaCallRun B.Prog.PaNoChain B.Prog.PaFx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import xmalloc_c.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import number_c sup_chain_c sup_resp_c chain_words_c chain_words_d.
 Import ListNotations.
@@ -269,7 +271,7 @@ unfold cw_FP in Ha. apply inFP_app in Ha as [Ha | Ha].
   destruct (al_blocks _ _ LAWS _ _ _ _ _ p n HAR Hb) as (_ & _ & Hc & _). lia.
 Qed.
 (* the frame chain at a program call of the walk: s0 = sp0, and the prologue's frame record (ra at sp0 - 8, the
-   caller's s0 at sp0 - 16) on top of the entry's chain (PASS4-REFIT.md section B, class B) *)
+   caller's s0 at sp0 - 16) on top of the entry's chain (a working note, not in this delivery, section B, class B) *)
 Lemma cw5_achain : forall c k ly3 S3 W3 regs3 mem3 md3, cw_pre B MT c ->
 cw_fi B c k ly3 S3 W3 regs3 mem3 md3 ->
 exists ch1, achain ly3 (rdW W3 mem3) (cw_s1 c) (cw_sp0 c) ch1.

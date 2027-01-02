@@ -1,10 +1,10 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09 YO0d.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require Import YK11 YK0i YK0o YK0s YK15 YM06 YP09 YO0d.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Lib Require Exec RegisterBridge Regs6ss.
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Contract SlotAgree.
-From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.U Require Import Uniform.
+From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib Require Import Uniform.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -20,7 +20,9 @@ Proof using.
   intros ms model ms' Hh Hl Hsvc Hstep Hc tr c' Hstar.
   inversion Hstar as [c0 | c1 evs c2 tr' c3 Hs Hst]; subst.
   - exact (budget_refused_at_no_lazy_instr segs ms model Hl Hsvc).
-  - destruct (node_instr segs ms model ms' Hh Hl Hsvc Hstep) as [_ Hall].
+  (* 727298f3: node_ok's second component is now a conjunction, the step
+  enumeration AND RomBase.sys_rob segs c; take the first half. *)
+  - destruct (node_instr segs ms model ms' Hh Hl Hsvc Hstep) as [_ [Hall _]].
     destruct (Hall evs (SNext c2) Hs) as [[] [_ Heq]].
     injection Heq as ->. exact (Hc tr' c' Hst).
 Qed.
@@ -41,7 +43,7 @@ Proof using.
   intros ms model ms' Hh Hl Hsvc Hstep Hu.
   apply (uniform_nonplacement segs _ (fun x8 len => instr_not_placement segs ms model x8 len Hsvc)).
   intros evs c2 Hs.
-  destruct (node_instr segs ms model ms' Hh Hl Hsvc Hstep) as [_ Hall].
+  destruct (node_instr segs ms model ms' Hh Hl Hsvc Hstep) as [_ [Hall _]].
   destruct (Hall evs (SNext c2) Hs) as [[] [_ Heq]].
   injection Heq as ->. exact Hu.
 Qed.

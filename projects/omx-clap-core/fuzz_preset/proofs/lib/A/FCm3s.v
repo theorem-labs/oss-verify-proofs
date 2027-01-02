@@ -8,11 +8,14 @@
    fs_iface field (image-side forms in lib/A/FCxA.v). Class-3 constants: hint slot 24, FS_N 2048, flags at 32768,
    frame F + 0x309000 + 512 pos, 64 shadow bytes, flag pointer at frame + 504. The image top comes from AF0x.TFIB_IMG_END
    (preset's 0x600000), never from a typed literal. *)
-(* Scope (c-asan, 2026-10-28 23:34Z): this is the fs_iface form, the statement of record for units whose allocator
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
+(* Scope (a Theorem Labs lane, 2026-10-28 23:34Z): this is the fs_iface form, the statement of record for units whose allocator
    invariant is NOT cgif's AR (preset's ARcf, fuzz_state's ARU) and for classes with no released cgif walk. A unit
    whose invariant IS cgif's AR should take the released AR-form walk (cgif_file A/AF0s.v, AF0u.v and their kin,
    relocated) and, if it needs this shape, obtain it through FCiface.fs_iface_AR plus
-   FCiface.astack_malloc_realizes_of_x (FCiface.v:168-200, Qed), which yields the same fact. *)
+   FCiface.astack_malloc_realizes_of_x (FCiface.v:170-202, Qed), which yields the same fact. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -222,11 +225,13 @@ apply Forall_cons; [apply (CK F _ 1%N _ 0); [reflexivity | cbn; lia | cbn; lia |
 cbn [map app fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val Z.of_N]. rewrite E2, U32, U33, U34, U35.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
 repeat split; first [ clear - HT1 HTz; lia | clear - HC1 HCz; lia | clear - HD1 HDz; lia | clear - HF1 HFz; lia
-| clear DTF DTC DTD DTS DFC DFD DFS DCD DCS DDS HTz HFz HCz HDz; lia | clear HTz HFz HCz HDz; lia ].
+| clear DTF DTC DTD DTS DFC DFD DFS DCD DCS DDS HTz HFz HCz HDz; lia | clear HTz HFz HCz HDz;
+(clear - Hslo Htop DTS DCS DDS DFS DTC DTD DTF DCD DFC DFD; lia) ].
 - split; [|split; exact I]. cbn [f_atoms atoms_ok factsA]. unfold afact_ok, aT, aC, aD, aF, aH. cbn [af_lo af_hi af_al2].
 rewrite E2, U32, U33, U34, U35, U36. ceil; unfold kHighMemBeg, kHighMemEnd, ASAN_CEIL, kFakeStackSize, FS_WIN.
 change (2 ^ 4) with 16. change (2 ^ 12) with 4096. change (2 ^ 3) with 8. change (2 ^ 0) with 1.
-repeat split; first [exact Hal16 | exact HTal | exact HCal | exact HDal | exact HFal | apply Z.mod_1_r | clear HTz HFz HCz HDz; lia]. }
+repeat split; first [exact Hal16 | exact HTal | exact HCal | exact HDal | exact HFal | apply Z.mod_1_r | clear HTz HFz
+HCz HDz; (clear - Hslo Lbeg Hsp44 HT1 HT2 HC1 HC2 HD1 HD2 HF1 HF2 Hhm; lia)]. }
 clear DTF DTC DTD DTS DFC DFD DCD DCS DDS.
 eapply SRr_bind; [apply (fs_phase_to W E FS_LOOP _ _ _ _ _ HS0 r_A)|].
 cbv beta. intros Wa ca _ (-> & msA & matA & -> & HSA & HFA & HFrA).
@@ -288,7 +293,8 @@ assert (V37 : ew EC 37 = Z_to_bv 64 (hm + dlt - 1)) by (subst EC; exact (ew_Ereg
 assert (V38 : bv_unsigned (ew EC 38) = pos) by (subst EC; rewrite (ew_Ereg_extra regs _ 6); cbn [nth]; apply unsigned_lit_small; lia).
 assert (V39 : bv_unsigned (ew EC 39) = FLG) by (subst EC; rewrite (ew_Ereg_extra regs _ 7); cbn [nth]; apply unsigned_lit_small; unfold kFakeStackSize in *; lia).
 assert (V40 : ew EC 40 = Z_to_bv 64 cL) by (subst EC; exact (ew_Ereg_extra regs _ 8)).
-assert (V41 : bv_unsigned (ew EC 41) = FF) by (subst EC; rewrite (ew_Ereg_extra regs _ 9); cbn [nth]; apply unsigned_lit_small; unfold kFakeStackSize in *; lia).
+assert (V41 : bv_unsigned (ew EC 41) = FF) by (subst EC; rewrite (ew_Ereg_extra regs _ 9); cbn [nth]; apply
+unsigned_lit_small; unfold kFakeStackSize in *; (clear - HF2 HFFr; lia)).
 assert (V42 : bv_unsigned (ew EC 42) = SH) by (subst EC; rewrite (ew_Ereg_extra regs _ 10); cbn [nth]; apply unsigned_lit_small; lia).
 assert (DC0 : forall n z, bv_unsigned (ew EC n) = z -> 0 <= z < 2 ^ 64 -> sv_denot EC (SOff n 0) = Z_to_bv 64 z).
 { intros n z Hn Hr. cbn [sv_denot]. rewrite Hn, Z.add_0_r. reflexivity. }
@@ -360,17 +366,22 @@ apply (st_ok_set_regs_mem tfibsegs 43 EC EC eC1 (ms_regs ms1) (ms_regs ms1) (Z_t
 - exact AT1.
 - vm_compute. reflexivity.
 - intros r Hr. reflexivity.
-- apply Forall_cons; [|apply Forall_nil]. cbn [fst snd]. split; [reflexivity|]. rewrite G9. symmetry. apply (DC0 _ FF V41). unfold kFakeStackSize in *; lia.
+- apply Forall_cons; [|apply Forall_nil]. cbn [fst snd]. split; [reflexivity|]. rewrite G9. symmetry.
+apply (DC0 _ FF V41). unfold kFakeStackSize in *; (clear - HF2 HFFr; lia).
 - pose proof (st_ok_mem_ok tfibsegs EC eC1 _ HS1) as (WF1 & ROK1 & PD1).
 assert (SPL1 : ss_mem eC1 = nth 0 (ss_mem eC1) stkA :: tl (ss_mem eC1)) by (vm_compute; reflexivity).
 rewrite SPL1 in ROK1.
 split; [vm_compute; reflexivity|]. split.
 + unfold memC2. apply Forall_cons; [exact (Forall_inv ROK1)|]. apply Forall_cons; [|exact (Forall_inv_tail ROK1)].
 unfold rFF, aFF, region_ok. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val]. rewrite V41.
-split; [lia|]. split; [unfold FS_B; unfold kFakeStackSize in *; lia|]. split; [|apply Forall_nil].
-intros o Ho. unfold FS_B in Ho. apply (AF0x.apresent_writable H); [unfold TFIB_IMG_END; unfold kFakeStackSize in *; lia|].
-apply (apresent_same H (ms_mem msA)); [apply MEQ1; rewrite unsigned_lit_small by (unfold kFakeStackSize in *; lia); lia |].
-apply (apresent_same H mem); [apply MEQA; rewrite unsigned_lit_small by (unfold kFakeStackSize in *; lia); lia|]. apply PRF. lia.
+split; [lia|]. split; [unfold FS_B; unfold kFakeStackSize in *; (clear - HF2 HFFr; lia)|]. split; [|apply Forall_nil].
+intros o Ho. unfold FS_B in Ho. apply (AF0x.apresent_writable H);
+[unfold TFIB_IMG_END; unfold kFakeStackSize in *; (clear - HF2 HFFr Ho; lia)|].
+apply (apresent_same H (ms_mem msA)); [apply MEQ1; rewrite unsigned_lit_small by
+(unfold kFakeStackSize in *; (clear - HF2 HFFr Ho; lia)); (clear - Hslo Htop HN Hposr DFS HFF Ho HFLO; lia) |].
+apply (apresent_same H mem); [apply MEQA; rewrite unsigned_lit_small by
+(unfold kFakeStackSize in *; (clear - HF2 HFFr Ho; lia)); (clear - Hslo Htop HN Hposr DFS HFF Ho; lia)|]. apply PRF.
+lia.
 + apply pairwise_disjoint_of_extents. let l' := eval vm_compute in memC2 in change memC2 with l'.
 unfold extent_of_region. cbn [map fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite ?EC2, ?V35, ?V39, ?V41.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
@@ -380,7 +391,9 @@ cbv beta. intros W2 c2 _ (-> & ms2 & mat2 & -> & HS2 & HFm2 & HFrm2). rewrite ?w
 assert (MEQ2 : forall z : word, ~ (sp0 - 208 <= bv_unsigned z < sp0) -> ~ (FF <= bv_unsigned z < FF + 512) -> bv_unsigned z <> FLG -> ~ (F + 24 <= bv_unsigned z < F + 24 + 8) ->
 ms_mem ms2 z = ms_mem ms1 z).
 { intros z Hz1 Hz2 Hz3 Hz4. apply HFm2. intros Hin. destruct (memC2_windows hi EC _ Hin) as [Hw|[Hw|[Hw|Hw]]];
-[rewrite EC2 in Hw; unfold FS_WIN in Hw; lia | rewrite V41 in Hw; unfold FS_B in Hw; lia | rewrite V39 in Hw; lia | rewrite V35 in Hw; unfold FS_HOFF in Hw; lia]. }
+[rewrite EC2 in Hw; unfold FS_WIN in Hw; (clear - Hz1 Hw; lia) | rewrite V41 in Hw; unfold FS_B in Hw;
+(clear - Hz2 Hw; lia) | rewrite V39 in Hw; (clear - Hz3 Hw; lia) | rewrite V35 in Hw; unfold FS_HOFF in Hw;
+(clear - Hz4 Hw; lia)]. }
 assert (Km2 : Pm (ms_mem ms1) -> Pm (ms_mem ms2)) by (intros Hm0; exact (HPm H EC (ssC2 hi) (mkst (ms_regs ms1) (Z_to_bv 64 FS_SDFF) (ms_mem ms1) (seg_rom tfibsegs)) (ms_mem ms2) Hm0 HSC2 HFm2)).
 clear HFm2 HFrm2.
 pose proof (C2_facts hi) as (PC2 & R11C2 & AT2 & RV2 & _).
@@ -388,7 +401,8 @@ pose proof (st_ok_restrict_mkst tfibsegs H EC _ _ HS2 RV2) as Hshape2. rewrite P
 assert (RD2 : forall (r : bv 5) v, reg_is (eC2 hi) (bv_unsigned r) v = true -> getr (ms_regs ms2) r = sv_denot EC v).
 { intros r v Hr. unfold reg_is, RG in Hr. apply sv_eqb_eq in Hr. rewrite Z_to_bv_bv_unsigned in Hr. rewrite <- Hr.
 apply (st_ok_reg_denot H EC (eC2 hi) (mkst (ms_regs ms2) (Z_to_bv 64 FS_SDSH) (ms_mem ms2) (seg_rom tfibsegs)) r HS2). }
-pose proof (RD2 11%bv a1C2 R11C2) as G11. rewrite (a1C2_denot EC FF V41 ltac:(unfold kFakeStackSize in *; lia)) in G11. unfold SHADOW_OFF in G11. rewrite <- HSH in G11.
+pose proof (RD2 11%bv a1C2 R11C2) as G11. rewrite (a1C2_denot EC FF V41
+ltac:(unfold kFakeStackSize in *; (clear - HF2 HFFr; lia))) in G11. unfold SHADOW_OFF in G11. rewrite <- HSH in G11.
 rewrite restrict_mkst_fx in HS2.
 assert (HSC3 : st_ok tfibsegs EC (ssC3 hi) (restrict H (mkst (ms_regs ms2) (Z_to_bv 64 FS_SDSH) (ms_mem ms2) (seg_rom tfibsegs)))).
 { rewrite restrict_mkst_fx, <- (ssC3_eq hi). unfold preC3. rewrite PC2.
@@ -407,21 +421,24 @@ split; [vm_compute; reflexivity|]. split.
 unfold rSH, aSH, region_ok. cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val]. rewrite V42.
 change (FS_B / 8) with 64. split; [lia|]. split; [lia|]. split; [|apply Forall_nil].
 intros o Ho. apply (AF0x.apresent_writable H); [unfold TFIB_IMG_END; lia|].
-apply (apresent_same H (ms_mem ms1)); [apply MEQ2; rewrite unsigned_lit_small by lia; unfold kFakeStackSize, kHighMemBeg in *; lia |].
+apply (apresent_same H (ms_mem ms1)); [apply MEQ2; rewrite unsigned_lit_small by (clear - HSHe Ho; lia); unfold
+kFakeStackSize, kHighMemBeg in *; (clear - Hslo Lbeg HSHe Ho Hposr HFF HFFr HSHF HFz HFLO HFF8 HSH; lia) |].
 apply (apresent_same H (ms_mem msA)); [apply MEQ1; rewrite unsigned_lit_small by lia; unfold kFakeStackSize, kHighMemBeg in *; lia |].
 apply (apresent_same H mem); [apply MEQA; rewrite unsigned_lit_small by lia; unfold kFakeStackSize, kHighMemBeg in *; lia|].
 apply PRS. unfold shadow_addr, kFakeFramesOff, SHADOW_OFF. replace ((F + (4096 + 32768)) / 8) with (F / 8 + 4608) by (replace (F + (4096 + 32768)) with ((F / 8 + 4608) * 8) by (clear - HF8; lia); rewrite Z_div_mult by lia; reflexivity). lia.
 + apply pairwise_disjoint_of_extents. let l' := eval vm_compute in memC3 in change memC3 with l'.
 unfold extent_of_region. cbn [map fst snd YP09.r_base YP09.r_lo YP09.r_hi base_val]. rewrite ?EC2, ?V35, ?V39, ?V41, ?V42.
 cbn [zpairwise_disjoint zall_disjoint]. unfold zdisj. cbn [fst snd].
-clear - Hsp44 HF1 HF2 Lbeg Hslo Htop Hposr HN HFLG HFF HSHe HSHF DFS. unfold kFakeStackSize, kHighMemBeg in *. repeat split; lia. }
+clear - Hsp44 HF1 HF2 Lbeg Hslo Htop Hposr HN HFLG HFF HSHe HSHF DFS. unfold kFakeStackSize, kHighMemBeg in *.
+repeat split; (clear - Hslo Lbeg HSHe Htop HN Hposr DFS HFF HFLG Hsp44 HSHF HF1; lia). }
 eapply SRr_bind; [apply (fs_phase W EC (ssC3 hi) _ _ _ _ HSC3 (r_C3 hi))|].
 cbv beta. intros W3 c3 _ (-> & ms3 & mat3 & -> & HS3 & HFm3 & HFrm3). rewrite ?wvb_wvb in *. rewrite (stC3_match hi) in HS3.
 assert (MEQ3 : forall z : word, ~ (sp0 - 208 <= bv_unsigned z < sp0) -> ~ (SH <= bv_unsigned z < SH + 64) -> ~ (FF <= bv_unsigned z < FF + 512) ->
 bv_unsigned z <> FLG -> ~ (F + 24 <= bv_unsigned z < F + 24 + 8) -> ms_mem ms3 z = ms_mem ms2 z).
 { intros z Hz1 Hz2 Hz3 Hz4 Hz5. apply HFm3. intros Hin. destruct (memC3_windows hi EC _ Hin) as [Hw|[Hw|[Hw|[Hw|Hw]]]];
-[rewrite EC2 in Hw; unfold FS_WIN in Hw; lia | rewrite V42 in Hw; change (FS_B / 8) with 64 in Hw; lia | rewrite V41 in Hw; unfold FS_B in Hw; lia
-| rewrite V39 in Hw; lia | rewrite V35 in Hw; unfold FS_HOFF in Hw; lia]. }
+[rewrite EC2 in Hw; unfold FS_WIN in Hw; (clear - Hz1 Hw; lia) | rewrite V42 in Hw; change (FS_B / 8) with 64 in Hw;
+(clear - Hz2 Hw; lia) | rewrite V41 in Hw; unfold FS_B in Hw; (clear - Hz3 Hw; lia)
+| rewrite V39 in Hw; (clear - Hz4 Hw; lia) | rewrite V35 in Hw; unfold FS_HOFF in Hw; (clear - Hz5 Hw; lia)]. }
 assert (Km3 : Pm (ms_mem ms2) -> Pm (ms_mem ms3)) by (intros Hm0; exact (HPm H EC (ssC3 hi) (mkst (ms_regs ms2) (Z_to_bv 64 FS_SDSH) (ms_mem ms2) (seg_rom tfibsegs)) (ms_mem ms3) Hm0 HSC3 HFm3)).
 clear HFm3 HFrm3.
 pose proof (C3_facts hi) as (ST3 & RV3 & FB3 & R10C3 & R4C3).
@@ -475,11 +492,21 @@ unfold YG0f.le_byte. rewrite Z.mod_0_l, Z.shiftr_0_l by (apply Z.pow_nonzero; li
 assert (PW : forall b, (sp0 - 208 <= b < sp0 \/ SH <= b < SH + 64 \/ FF <= b < FF + 512 \/ FLG <= b < FLG + 1 \/ F + 24 <= b < F + 24 + 8) -> apresent H (ms_mem ms3) b).
 { intros b Hb. destruct rSTK3_shape as (BS0 & WS01 & WS02).
 destruct Hb as [Hb|[Hb|[Hb|[Hb|Hb]]]].
-- apply (st_ok_window_apresent H EC (eC3 hi) ms3 0 rSTK3 b HS3 NR0); [rewrite BS0, WS01, WS02; cbn [base_val]; rewrite EC2; unfold FS_WIN; lia | unfold TFIB_IMG_END; lia].
-- apply (st_ok_window_apresent H EC (eC3 hi) ms3 1 rSH3 b HS3 NR1); [rewrite BSH, WSH1, WSH2; cbn [base_val]; unfold aSH; rewrite V42; change (FS_B / 8) with 64; lia | unfold TFIB_IMG_END; lia].
-- apply (st_ok_window_apresent H EC (eC3 hi) ms3 2 rFF3 b HS3 NR2); [rewrite BFF, WFF1, WFF2; cbn [base_val]; unfold aFF; rewrite V41; unfold FS_B; lia | unfold TFIB_IMG_END; unfold kFakeStackSize in *; lia].
-- apply (st_ok_window_apresent H EC (eC3 hi) ms3 3 rFLG3 b HS3 NR3); [rewrite BFL, WFL1, WFL2; cbn [base_val]; unfold aFLG; rewrite V39; lia | unfold TFIB_IMG_END; unfold kFakeStackSize in *; lia].
-- apply (st_ok_window_apresent H EC (eC3 hi) ms3 4 rF3 b HS3 NR4); [rewrite BF, WF1', WF2'; cbn [base_val]; unfold aF; rewrite V35; unfold FS_HOFF; lia | unfold TFIB_IMG_END; unfold kFakeStackSize in *; lia]. }
+- apply (st_ok_window_apresent H EC (eC3 hi) ms3 0 rSTK3 b HS3 NR0);
+[rewrite BS0, WS01, WS02; cbn [base_val]; rewrite EC2; unfold FS_WIN; (clear - Hb; lia) | unfold TFIB_IMG_END;
+(clear - Hsp44 Hb; lia)].
+- apply (st_ok_window_apresent H EC (eC3 hi) ms3 1 rSH3 b HS3 NR1);
+[rewrite BSH, WSH1, WSH2; cbn [base_val]; unfold aSH; rewrite V42; change (FS_B / 8) with 64; (clear - Hb; lia) | unfold
+TFIB_IMG_END; (clear - HSHe Hb; lia)].
+- apply (st_ok_window_apresent H EC (eC3 hi) ms3 2 rFF3 b HS3 NR2);
+[rewrite BFF, WFF1, WFF2; cbn [base_val]; unfold aFF; rewrite V41; unfold FS_B; (clear - Hb; lia) | unfold TFIB_IMG_END;
+unfold kFakeStackSize in *; (clear - HF2 HFFr Hb; lia)].
+- apply (st_ok_window_apresent H EC (eC3 hi) ms3 3 rFLG3 b HS3 NR3);
+[rewrite BFL, WFL1, WFL2; cbn [base_val]; unfold aFLG; rewrite V39; (clear - Hb; lia) | unfold TFIB_IMG_END; unfold
+kFakeStackSize in *; (clear - HF1 HF2 HFF HFLO HFFr Hb; lia)].
+- apply (st_ok_window_apresent H EC (eC3 hi) ms3 4 rF3 b HS3 NR4);
+[rewrite BF, WF1', WF2'; cbn [base_val]; unfold aF; rewrite V35; unfold FS_HOFF; (clear - Hb; lia) | unfold
+TFIB_IMG_END; unfold kFakeStackSize in *; (clear - HF1 HF2 Hb; lia)]. }
 assert (AVQ : forall a, 0 <= a < 2 ^ 64 -> ~ (sp0 - 208 <= a < sp0 \/ SH <= a < SH + 64 \/ FF <= a < FF + 512 \/ FLG <= a < FLG + 1 \/ F + 24 <= a < F + 24 + 8) ->
 aview tfibsegs H (ms_mem ms3) a = aview tfibsegs H mem a).
 { intros a Ha Hn. apply aview_same. apply MEQ; rewrite unsigned_lit_small by exact Ha; clear - Hn; lia. }
@@ -514,7 +541,7 @@ destruct (Z.eq_dec r 4) as [->|Hr4].
 + replace (Z_to_bv 5 4) with (4%bv : bv 5) by (apply bv_eq; reflexivity). rewrite (RD3 4%bv (SLit TP) R4C3). cbn [sv_denot]. rewrite Htp, HTPv. reflexivity.
 + apply RK3. clear - Hr Hr4. cbn. lia.
 - apply with_vm_backing_same.
-- rewrite (RD3 10%bv (SOff aFF 0) R10C3). apply (DC0 _ FF V41). unfold kFakeStackSize in *; lia.
+- rewrite (RD3 10%bv (SOff aFF 0) R10C3). apply (DC0 _ FF V41). unfold kFakeStackSize in *; (clear - HF2 HFFr; lia).
 - intros i Hi. change (fs_frame_bytes CID / 8) with 64 in Hi. change (shadow_of_addr SHADOW_OFF FF) with SH. exact (ZSH i Hi).
 - replace (FF + fs_frame_bytes CID - 8) with (FF + (FS_B - 8)) by (change (fs_frame_bytes CID) with 512; unfold FS_B; lia).
 rewrite flag_addr_cid. change (ly_F ly + FS_FLOFF + pos) with FLG. apply (AF0x.val_mem_rdword H (ms_mem ms3) _ FLG); [unfold kFakeStackSize in *; lia | exact VMTR].
@@ -525,7 +552,8 @@ rewrite flag_addr_cid. change (ly_F ly + FS_FLOFF + pos) with FLG. apply (AF0x.v
 change (frame_addr ly CID pos) with FF. change (fs_frame_bytes CID / 8) with 64. fold SH. lia.
 + apply NS. apply (fi_own_free_frame _ _ _ FI ly S Hp W mem md CID pos a HAR ltac:(unfold CID; lia) ltac:(rewrite HNN; exact Hposr) NINF).
 change (frame_addr ly CID pos) with FF. change (fs_frame_bytes CID) with 512. lia.
-+ apply NS. apply (fi_own_F_low _ _ _ FI ly S Hp W mem md a HAR). fold F. unfold kFakeFramesOff. lia.
++ apply NS. apply (fi_own_F_low _ _ _ FI ly S Hp W mem md a HAR). fold F. unfold kFakeFramesOff.
+clear - HN Hposr HFLO Hs; lia.
 + apply NS. apply (fi_own_F_low _ _ _ FI ly S Hp W mem md a HAR). fold F. unfold kFakeFramesOff. lia.
 - intros a Ha. unfold ESTACK in Ha. destruct (Z_lt_le_dec a (sp0 - 208)) as [L|L].
 + apply (apresent_same H mem); [apply MEQ; rewrite unsigned_lit_small by (clear - Ha Hsp44; lia); clear - Ha L Hsp44 HSHe HF1 HF2 HFFr HFF HFLG Hposr HN Lbeg Hslo Htop DFS; unfold kFakeStackSize, kHighMemBeg in *; lia | apply HpresE; clear - Ha L; lia].

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -8,7 +9,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib Require Import HeapCeil.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Lib Require Import Tac Arr Bytes ZBridge SysStep Exec Cells CellsX TacX Frame.
-From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Ub Require Import USegs RMalloc_iface_stmt HeapSR_iface F_memcpy ECH_Img ECH_Xpres ECH_SR ECH_Kit ECH_Rep ECH_LibState ECH_B64 ECH_C6_stmt ECH_C7_stmt ECH_C8_stmt ECH_C9_stmt ECH_C6_acc ECH_C7_read ECH_C7_rd ECH_C7_rd2 ECH_C9_ctrl ECH_C9_rdfacts ECH_C9_rdseg ECH_C9_rdloop ECH_C8_small ECH_C8_blockA ECH_C8_update ECH_C8_final ECH_UbKit.
+From OSSVerify.Proofs.openssl.echconfiglist_parser.lib Require Import Ub.USegs Ub.RMalloc_iface_stmt Ub.HeapSR_iface Ub.F_memcpy Ub.ECH_Img Ub.ECH_Xpres Ub.ECH_SR Ub.ECH_Kit Ub.ECH_Rep Ub.ECH_LibState Ref.ECH_B64 Ub.ECH_C6_stmt Ub.ECH_C7_stmt Ub.ECH_C8_stmt Ub.ECH_C9_stmt Ub.ECH_C6_acc Ub.ECH_C7_read Ub.ECH_C7_rd Ub.ECH_C7_rd2 Ub.ECH_C9_ctrl Ref.ECH_C9_rdfacts Ub.ECH_C9_rdseg Ub.ECH_C9_rdloop Ub.ECH_C8_small Ub.ECH_C8_blockA Ub.ECH_C8_update Ub.ECH_C8_final Ub.ECH_UbKit.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Spec Require Import Prelim STree Malloc Prog.
 From OSSVerify.Proofs.openssl.echconfiglist_parser.lib.Lib Require Import StoreDj.
 Local Ltac transport_chunks segs m a bs ::= transport_chunks_n8 segs m a bs.

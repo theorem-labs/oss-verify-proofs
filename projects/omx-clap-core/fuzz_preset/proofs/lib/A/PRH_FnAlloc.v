@@ -1,5 +1,5 @@
 (* This file carries the kit's text of the re-hiding move for the two crossing texts
-   tfuzz_free_specX and tfuzz_realloc_specX (`PRIMED-SHAPES.md (sha256 9e4880d18317; internal record)` sec. 2.1, 2.2, 5.1): SRr' segs RZ_cf, the post
+   tfuzz_free_specX and tfuzz_realloc_specX (`a working note, not in this delivery (sha256 9e4880d18317; internal record)` sec. 2.1, 2.2, 5.1): SRr' segs RZ_cf, the post
    at wle' segs RZ_cf, and tfuzz_realloc_specX's refusal evidence world-free. The unit owner's ruling
    C2 (2026-10-31 04:19Z) struck the scratch notice that stood here, by a comment-only edit that keeps the header at
    5 lines, so every line after it keeps its number. *)
@@ -8,11 +8,11 @@
    FMH_Fn.v:101-180): fpre (YCbqG's afn_pre_x + the read-only view), argument registers, the allocation trace in the
    image's universe where the function calls the allocator, the alloc.c ledger (PRH_Base.v prh_ledger), and SRr to the
    return address through fpost (YCbqG's apost_base_x at PST := prh_pst). Every conclusion is `srealizes`: SRr
-   (lib/Reusable/YA0n.v:38-41) is the continuation form over srealizes.
+   (lib/Reusable/YA0n.v:39-42) is the continuation form over srealizes.
    IMAGE-PARAMETRIC: the image is the listing class (YC4aP PAImg L): the segments are pa_segs and each text's entry is
    pa_sigma AS_<fn>; the other image numbers are PrhImg's (PRH_Base.v). No image constant is named here.
    ALLOCATOR-PARAMETRIC: ARx is an explicit argument; the walks instantiate it at the allocator-model owner's ARcf segs B.
-   The functional content is preset's source alloc.c @0b89c6c1bd (:36-162), re-read against the rebuilt image's bytes
+   The functional content is preset's source alloc.c (:36-162), re-read against the rebuilt image's bytes
    by the S1 owner: the arm structure, the write sets, the two tail calls, the constant malloc / realloc
    traces (n is held in s0 at the call, so the frame chain is empty). Preset's released plain texts lib/Prog/fuzz_*_c.v
    are not ported (they conclude in SR / realizes) and none of their lemmas is cited.
@@ -27,11 +27,11 @@
    image B's fuzz_malloc / fuzz_realloc AFTER the allocator call, where the room of the post state is not derivable
    (the secondary count may have risen to the maximum), so a room premise on own would make B's fuzz_malloc walk
    unprovable; and own makes no allocator call itself (it writes the head and calls the poison entry). Do not add it.
-   THE PROGRAM LIVE-SET BOUNDS (the kit owner's ruling, on the S1 owner's measurement while re-proving fuzz_free on kit
-   9d109484e53): room_live_cf S does NOT give room_live_cf S' across one allocator step on its own. free_cf can grow
+   THE PROGRAM LIVE-SET BOUNDS (the kit owner's ruling, on the S1 owner's measurement while re-proving fuzz_free on kit):
+   room_live_cf S does NOT give room_live_cf S' across one allocator step on its own. free_cf can grow
    the batch class (enqueue, populate class 24: by YGcfRoomLive.v M24 one growth adds kBatchBytes + kUserMapSize to
-   its mapped size), and malloc_cf can raise the secondary count. a8's keeps (RL_free_step :1442, RL_malloc_step
-   :1433, RL_realloc_step :1451) take rl_b24_ok L24 S (and rl_sec_ok Lsec S for malloc / realloc), and nothing in
+   its mapped size), and malloc_cf can raise the secondary count. a8's keeps (RL_free_step :1447, RL_malloc_step
+   :1438, RL_realloc_step :1456) take rl_b24_ok L24 S (and rl_sec_ok Lsec S for malloc / realloc), and nothing in
    fpre, prh_ledger or ARcf bounds the live counts: they are input-driven. So, as PRH_Base.v's room bullet says, the
    bounds enter as NAMED conjuncts, in the driver-contract owner's form: `YGcfRoomLive.ccnt24 S <= L24 + DRV` (fuzz_malloc,
    fuzz_realloc, fuzz_strdup, and fuzz_free under p <> 0: FAMILY below) and `YGcfRoomLive.sec_cnt S <= LSEC + DRV`
@@ -222,7 +222,7 @@ Definition tfuzz_alloc_ran_out_reset_specX : Prop :=
        shrank `static int g_ran_out`; its asan_globals descriptor size is 1, generated as pi_gz_ran_out);
        the block list, Hp and Lam unchanged; the refusal writes errno 12 and the OOM byte (as_errno B,
        as_oom_byte B), which the journal allows, and no client byte; the arm carries the refusal leaf
-       malloc_cf_null_post (the allocator-model owner's YG0dcf.v:315: a refused call writes no client byte, only errno 12 and the OOM
+       malloc_cf_null_post (the allocator-model owner's YG0dcf.v:317: a refused call writes no client byte, only errno 12 and the OOM
        byte; blocks and chunks unchanged; exh_mem_cf on n's class, the conjunct malloc_cf_success_of_room refutes),
        from the pre allocator state S, Hp and world W (no allocator step precedes the call) to the POST allocator
        state S', at request n + cf_head, so a caller with room refutes the arm;
@@ -352,19 +352,19 @@ Definition tfuzz_free_specX : Prop :=
   (* THE HULL BUDGET (the header): the admission at a non-NULL free; a free makes no secondary entry *)
   (p <> 0 -> PresetHullBudget.hull_budget S []) ->
   (* THE FREE'S TRACE IN THE ENGINE'S OWN FORM (the unit owner's reviewer, 23:46Z): afree_realizes_cf's premise,
-     `admits (as_universe B) (call_trace ..) S` (YG0d.v:286, YG0dcf.v:452). The old `In (call_trace ..) (as_universe B)`
+     `admits (as_universe B) (call_trace ..) S` (YG0d.v:286, YG0dcf.v:454). The old `In (call_trace ..) (as_universe B)`
      meant, through the coercion u_fix, the FIXED list, which the cursor callers cannot supply on B' (their trace
-     carries a DATA word), and the closure's clause 4b gives only `inU`, a DISJUNCTION (YG01.v:145-146) whose fixed half
+     carries a DATA word), and the closure's clause 4b gives only `inU`, a DISJUNCTION (YG01.v:146-147) whose fixed half
      cannot be extracted. SUPPLIERS: a caller whose trace is fixed (clauses 1-3, 4a of PRH_Base.prh_univ_closure)
      supplies it by YG01.admits_fix; a CURSOR caller (parse_string, parse_items) supplies it from clause 4b plus the
      ROOM COUNT (|wild_part| < u_wmax), so those rows stay CONDITIONAL ON THE COUNT THREAD (owned by the S1 owner, not
      proved). The cursor walks do so: a FIXED trace (prh_univ_closure_cur) is admitted at every state, a CW trace by
-     YCbqGwild.wild_room_admits(_laws): parse_string lib/A/Prog/S4_PsFree.v:375-391 (HISTORY: it used prh_cur_ok at
-     c7796752a117), parse_items lib/A/VrdIKeyB.v:1611-1622 / lib/B/Prog/PItems_body_free.v:732-740. *)
+     YCbqGwild.wild_room_admits(_laws): parse_string lib/A/Prog/S4_PsFree.v:375-391 (HISTORY: it used prh_cur_ok),
+     parse_items lib/A/VrdIKeyB.v:1613-1624 / lib/B/Prog/PItems_body_free.v:740-748. *)
   admits (as_universe B) (call_trace ly (pc_free_ra0 (as_code B)) regs ch) S ->
   getr regs 10 = w64 p -> (p = 0 \/ In (p, n) Lam) ->
   prh_ledger B ly S Hp W mem Lam peak cnt fail ran most own ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.1): a non-NULL free can recycle a secondary,
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.1): a non-NULL free can recycle a secondary,
      so the run ends at wle' segs RZ_cf. The post fpostbm is AFTER-FREE-ONLY and already at wle' (PRH_Base.v) *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_fuzz_free) regs mem md)
     (* THE POST IS BUDGETED AT THIS CALL'S OWN TRACE (the wild-budget walk's finding on the admits premise above, the unit owner's
@@ -411,7 +411,7 @@ Definition tfuzz_free_specX : Prop :=
           that cannot break it. *)
        (YGcfRoomLive.ccnt24 S <= PresetLiveBounds.L24 + PresetLiveBounds.DRV ->
         YGcfRoomLive.ccnt24 S' <= PresetLiveBounds.L24 + PresetLiveBounds.DRV) /\
-       (* AND EXACTLY (the S1 owner's measurement, `CCNT24-FREE.md (sha256 1bcb7d8e0845; internal record)`; the kit owner's ruling): ccnt24 counts only
+       (* AND EXACTLY (the S1 owner's measurement, `a working note, not in this delivery (sha256 1bcb7d8e0845; internal record)`; the kit owner's ruling): ccnt24 counts only
           ALLOCATED chunks whose request is class 24 (YGcfRoomLive.ccnt24; quarantined chunks and batches are n24's).
           A NULL free never calls free_cf, so the state is unchanged; a non-NULL free removes exactly its own block,
           whose request is n + cf_head, and no free_cf step adds an allocated chunk (the quarantine batch grows the
@@ -586,7 +586,7 @@ Qed.
 
 Local Unset Implicit Arguments.
 
-(* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 4.1; route (i) of the unit owner's
+(* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 4.1; route (i) of the unit owner's
    18:51Z item (2)): fuzz_free (NULL) (:122-123, `if (!p) return;`), THE NULL-ONLY TEXT, UNPRIMED ON PURPOSE. The walk
    is the frame, beqz a0 taken, the epilogue, ret: NO CALL IS MADE, so free is never reached, no allocator row is a
    premise, nothing is freed or recycled, no shadow is re-hidden, and the post holds at plain wle (SRr, fpostm) under
@@ -600,7 +600,7 @@ Local Unset Implicit Arguments.
    TAKERS: crs_free0 (lib/A/Prog/CrsFree0Ap.v) and crs_free0_B (lib/B/Prog/CrsFree0Bp.v, this text at prh_img_B), proved
    from it by CrsBridgeAp.crs_free0_of_text / CrsBridgeBp.crs_free0_of_text_B, one SRr_mono each: room after the call
    from S' = S; the trace premise goes unused. PROOF: lib/A/Prog/FuzzFreeNull.v fuzz_free_null_holds and
-   lib/B/Prog/FuzzFreeNullB.v fuzz_free_null_holds_B, each one SRr_mono over the S1 owner's walk ff_p0 (FuzzFree.v:601 /
+   lib/B/Prog/FuzzFreeNullB.v fuzz_free_null_holds_B, each one SRr_mono over the S1 owner's walk ff_p0 (FuzzFree.v:607 /
    FuzzFreeB.v:483; it puts the memnorm keep inside Q, fQmn outside), at afn_pre_x, the first conjunct of fpre. *)
 Definition tfuzz_free_null_specX : Prop :=
   forall most own,
@@ -645,7 +645,7 @@ Definition tfuzz_realloc_specX : Prop :=
      arm once the callers' LIVE premise moved to the per-event form, because neither an event nor the live-bytes owner's
      blocks_bytes_bound_preset can cover a call that does not happen. *)
   (cnt <> fail -> blocks_bytes S + (n + cf_head) <= LIVE_MAX) ->
-  (* the re-hiding move (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 2.2): a realloc of a live block frees the old
+  (* the re-hiding move (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 2.2): a realloc of a live block frees the old
      block, so the run ends at wle' segs RZ_cf. fpostm is SHARED, so the post is its R form at wle' *)
   SRr' segs YGcfRehidePost.RZ_cf W (cfg_at segs (pa_sigma AS_fuzz_realloc) regs mem md)
     (fpostmR B ARx SK (wle' segs YGcfRehidePost.RZ_cf) STK_fuzz_realloc
@@ -702,10 +702,10 @@ Definition tfuzz_realloc_specX : Prop :=
         \/
         (p <> 0 /\ cnt <> fail /\ res = 0 /\ Permutation Hp' Hp /\ ablocks B ly' S' = ablocks B ly S /\
          bytes_at W' mem' p old /\
-         (* WORLD-FREE (PRIMED-SHAPES.md (sha256 9e4880d18317; internal record) sec. 5.1): the four conjuncts of
+         (* WORLD-FREE (a working note, not in this delivery (sha256 9e4880d18317; internal record) sec. 5.1): the four conjuncts of
             malloc_cf_null_post that a refusal changes, with NO world (the old witness was malloc_cf_null_post at
             the entry world W, which the primed row gives only where its dead set is empty). Weaker than the old
-            witness; the allocator-model owner's realloc_cf_refused_state gives it from the primed row (lib/Reusable/YGcfRealloc.v:136) *)
+            witness; the allocator-model owner's realloc_cf_refused_state gives it from the primed row (lib/Reusable/YGcfRealloc.v:138) *)
          (blocks S' = blocks S /\ st_chunks S' = st_chunks S /\
           from_primary (n + cf_head) = true /\ YG00cf.exh_mem_cf S' (chunk_class (n + cf_head)) = true) /\
          rd32 (aview segs (w_H W') mem') (as_errno B) 12 /\

@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: the plan is fuzz_headamp.asan-ubsan's own: proofs/cgif/cgif_file_fuzzer/lib/YB05.v at c8557374ad2e relocated to this image by Theorem Labs tools (2d846496640d) with port_core 0e4e065eab9f's address map (272 numerals moved: 268 code pcs, each the same function and offset, and 4 data addresses, each the same symbol; every other numeral as the donor has it), its itab ranges set by itabranges.py --rule text to the image's whole .text ((0x30764, 109142)), and each registration arm's tail measured on this image by plantail.py probef and written by plantail.py insert --replace-tail --from-probe (all 50 arms [XMemset*44], no PMmap: 43 asan globals, none with an ODR indicator); Requires placed in lib.Reusable / lib.AU by fuzz_knock's lib/AU at origin/ossv/recipes 88154566652 *)
+(* Modified by Theorem Labs, 2026-10: the plan is fuzz_headamp.asan-ubsan's own: proofs/cgif/cgif_file_fuzzer/lib/YB05.v at theorem-labs/oss-verify-proofs@6b32741d849a relocated to this image by Theorem Labs tools (2d846496640d) with port_core 0e4e065eab9f's address map (272 numerals moved: 268 code pcs, each the same function and offset, and 4 data addresses, each the same symbol; every other numeral as the donor has it), its itab ranges set by itabranges.py --rule text to the image's whole .text ((0x30764, 109142)), and each registration arm's tail measured on this image by plantail.py probef and written by plantail.py insert --replace-tail --from-probe (all 50 arms [XMemset*44], no PMmap: 43 asan globals, none with an ODR indicator); Requires placed in lib.Reusable / lib.AU by fuzz_knock's lib/AU *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: [startup_plan_tfib_ranges], the range of the whole text, is taken out, because the
+   start-up run reads the table of YB01rb.v now. *)
 (* Read from: fuzz_headamp.asan-ubsan (reac-pw/fuzz_headamp asan-ubsan) sha256 53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94; unstripped twin sha256 1674e30a0698f381704e66d2398d7906c881f4ba8fc619cb41b89fb97ad112ff *)
 From OSSVerify.Proofs.reac_pw.fuzz_headamp.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
@@ -6242,4 +6245,3 @@ PRun []
 (startup_plan_tfib_band20_arm))
 (startup_plan_tfib_band20)))))))))))
 (startup_plan_tfib_tospin21))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))).
-Definition startup_plan_tfib_ranges : list (Z * nat) := [(0x30764, 109142%nat)]%Z.

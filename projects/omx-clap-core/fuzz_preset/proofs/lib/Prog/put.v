@@ -14,8 +14,16 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Img0.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import WriterSpec WriterSpecFacts WriterApp Ledger fuzz_realloc_c memcpy_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Prog Require Import put_c put_kb put_blocks.
 Import ListNotations.
+(* the faster symbolic step of StepFast.v, for this file only *)
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Lib Require StepFast.
+#[local] Ltac2 Set OSSVerify.Common.Lib.StepFast.sfx_on := Ltac2.Init.true.
+Local Ltac OSSVerify.Common.Lib.Step.step_core segs R F pc fc rv m ro ::= OSSVerify.Common.Lib.StepFast.sf_step_core
+segs R F pc fc rv m ro.
+Local Ltac OSSVerify.Common.Lib.Step.zstep ::= OSSVerify.Common.Lib.StepFast.sf_zstep.
 Local Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma land_m2_mod : forall u, Z.land u (-2) mod 2 = 0.
 Proof.
   intros u. replace (Z.land u (-2)) with (Z.shiftl (Z.shiftr u 1) 1).
@@ -580,8 +588,8 @@ Proof using SEGS.
   split; [intros a Ha; apply WM; apply HWs; lia|].
   split; [rewrite G4; exact Htp|].
   split; [intros a Ha; apply WM; apply HWe; exact Ha|].
-  intros Hi. destruct (Haux Hi) as (av & ar & W1 & W2 & W3 & W4 & R1 & R2 & R3 & R4 & R5 & R6).
-  exists av, ar.
+  intros Hi. destruct (Haux Hi) as (rs & av & ar & W1 & W2 & W3 & W4 & R1 & R2 & R3 & R4 & R5 & R6). pose proof (auxv_types_len_ge rs). unfold AUXV_RAND_K in *.
+  exists rs, av, ar. unfold AUXV_RAND_K.
   assert (HL0 : forall k, 0 <= k < 8 -> owned B L A (ms_libc B + 8 + k)).
   { intros k Hk. right. unfold static_owned. right. right. left. lia. }
   pose proof (owned_low B API _ _ _ _ _ HM (HL0 0 ltac:(lia))) as RL0.

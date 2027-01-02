@@ -1,4 +1,4 @@
-(* Image B twin of lib/A/RT_pf_vsn_body_k.v at 2c1f180a413 (sha256 bd554293bc71; internal record): module paths lib.A -> lib.B; 4 image numerals moved to fuzz_reply.asan-ubsan by symbol + offset, each checked against that image (CHAINKB-numerals.tsv sha256 86a76b0550d0; internal record). *) (* Copy of lib/A/RT_pf_vsn_body.v:11-57 at d49bd1db505 (sha256 94d3a16c2833; internal record), retargeted to RT_pf_stmt_k.v's keep-fx
+(* Image B twin of lib/A/RT_pf_vsn_body_k.v (sha256 bd554293bc71; internal record): module paths lib.A -> lib.B; 4 image numerals moved to fuzz_reply.asan-ubsan by symbol + offset, each checked against that image (CHAINKB-numerals.tsv sha256 86a76b0550d0; internal record). *) (* Copy of lib/A/RT_pf_vsn_body.v:11-57 (sha256 94d3a16c2833; internal record), retargeted to RT_pf_stmt_k.v's keep-fx
    statements.
    ___interceptor_vsnprintf at fuzz_reply.asan-ubsan entered at its BODY 0x46538
    (PF_ICPT_VSNPRINTF), where ___interceptor_snprintf calls it, jumping past the trampoline __wrap_vsnprintf 0x4222c
@@ -10,7 +10,7 @@
      `ret_pc ra = __wrap_vsnprintf` - exactly what the statement's last premise excludes.
    The proof is RT_pf_vsn_body.v's: the statement has one premise fewer (no frm0) and the post no FP witnesses.
    Everything here is at ONE instance, A_img: no fact crosses to A_img_vsn. *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.

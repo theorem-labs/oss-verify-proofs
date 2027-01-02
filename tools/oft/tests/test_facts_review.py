@@ -10,6 +10,21 @@ import unittest
 
 from oft.tests import helpers
 
+# This file's declarations, which buck2/python/gen.py reads: what its tests need beyond their imports.
+TEST_DATA = (
+    "/tools/oft/ci/facts-review-gather",
+    "/tools/oft/phrasebook.yaml",
+    "/tools/oft/schemas/third-party-proofs.yaml",
+)
+TEST_NAMED = (
+    "/docs/facts.md",
+    "/oft",
+    "/projects",
+    "/release.yaml",
+    "/tools",
+)
+NO_ACTION_SKIP_REASONS = ("jq or git is not installed",)
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))

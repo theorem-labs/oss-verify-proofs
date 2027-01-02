@@ -1,6 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/B/Prog/CrcB.v, with its module paths and module names changed; 848 of its 915 lines of code are new or changed and 447 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: lia is not tried on goals of one form that it never proves here; slow calls of lia
+   and tauto get only the facts that they need; lia and nia get no hypothesis where they need none. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* fuzz_preset image B (asan-ubsan), parse_value 0x8637c, SEGMENT N (the number arm), sub-piece C of
    SEG_N: S 0x8676c -> M 0x86778, the
    fuzz_malloc call. Proves PvB_NCut.v's pnC_stmt as pnC_holds.
@@ -98,6 +102,11 @@ Local Set Warnings "-abstract-large-number".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on the lia of LiaTwx2.v, but not on goals that it never proves here *)
+Local Ltac Lia.lia ::= lazymatch goal with (* goals that it never proves here *)
+  | |- _ = Some _ => fail
+  | |- _ => first [ LiaTwx2.zify_prune; LiaTwx2.zify_noeuclid; Z.euclidean_division_equations_cleanup; xlia zchecker
+    | LiaTwx2.zify_prune; Zify.zify; xlia zchecker | Zify.zify; xlia zchecker ] end.
 #[local] Instance PIBc : PrhImg := prh_img_B.
 
 (* ---- the stretch's symbolic state: every register an atom, no memory region, no fact ---- *)
@@ -221,7 +230,7 @@ Qed.
    YM05.alloc_ceiling`): a listing slot's pc is below the run's allocation ceiling. The slot's word is fetched from an
    image segment (pa_cert, pa_tbl_ok), so the pc is in_img, so below kLowMemEnd (pa_segs_low), which is below
    CEIL_MIN <= YM05.alloc_ceiling (YM05.alloc_ceiling_value). The proof is PRW_StepKit.pa_slot_lt_ceil's
-   (lib/A/Prog/PRW_StepKit.v:235); the same steps as YC1fP.v
+   (lib/A/Prog/PRW_StepKit.v:237); the same steps as YC1fP.v
    pa_slot_img, with pa_segs_low in place of pa_img_range. ---- *)
 Section pc. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {L : ptable asym} {PL : PAListing L} {PI : PAImg L}.
@@ -566,7 +575,7 @@ Lemma pnc_fp3 : forall q v z,
   ~ inFP [(q, q + 8); (q + 16, q + 20); (v, v + 56)] z.
 Proof.
 intros q v z.
-destruct (Z_le_gt_dec q z); destruct (Z_lt_le_dec z (q + 8)); [left; lia| | |];
+destruct (Z_le_gt_dec q z); destruct (Z_lt_le_dec z (q + 8)); [left; (clear - l l0; lia)| | |];
 (destruct (Z_le_gt_dec (q + 16) z); destruct (Z_lt_le_dec z (q + 20)); [right; left; lia| | |]);
 (destruct (Z_le_gt_dec v z); destruct (Z_lt_le_dec z (v + 56)); [right; right; left; lia| | |]);
 right; right; right; intros (r & Hr & Hz); cbn in Hr; destruct Hr as [<-|[<-|[<-|[]]]]; cbn [fst snd] in Hz; lia.
@@ -635,7 +644,7 @@ assert (HSTK : 16880 <= pe_STK en).
 { unfold pe_STK. generalize (pe_d en) as d. intros d. unfold STK_parse_value.
   match goal with |- context [Z.of_nat (S ?n) * ?f + ?l] =>
     assert (Ef : f = 320) by reflexivity; assert (El : l = 16560) by reflexivity; rewrite Ef, El;
-    assert (1 <= Z.of_nat (S n)) by lia end. nia. }
+    assert (1 <= Z.of_nat (S n)) by lia end. clear; nia. }
 assert (FFM : @STK_fuzz_malloc prh_img_B = 16400) by (vm_compute; reflexivity).
 
 (* ---- the run from S to the call ---- *)
@@ -723,7 +732,7 @@ assert (HCH : exists ch1, achain lyc (aview SEGS (w_H W') mem) Y sp0 ch1).
     + exists [(sp0, rae, s0e)]. right. rewrite ETOP1. split; [lia|]. split; [lia|].
       split; [exact (pnc_m16 _ Hsp16)|]. split.
       * cbn [fpchain]. replace (bad_next sp0 (ly_top (pe_ly en)) s0e) with true
-          by (symmetry; apply pnc_bad; lia).
+          by (symmetry; apply pnc_bad; (clear - Hc0 Hceil0 Hslo0 HSTK; lia)).
         repeat split; try lia; try exact (pnc_m16 _ Hsp16); [exact HSV8 | exact HSV16].
       * constructor; [cbn; lia | constructor].
     + assert (WORDS : forall a, a mod 8 = 0 -> s0e - 16 <= a -> a + 8 <= ly_top (pe_ly en) ->
@@ -742,7 +751,7 @@ assert (HCH : exists ch1, achain lyc (aview SEGS (w_H W') mem) Y sp0 ch1).
           right. exists (pe_p en), p1. split; [|split].
           + apply pnc_rdword_val; [exact Vq0 | lia].
           + apply pnc_rdword_val; [exact Vq1 | lia].
-          + split; split; lia.
+          + split; split; (clear - Hp0r Ht4096 Htxc Hp1r Hpp1; lia).
         - left. apply pnc_rdword. intros i Hi.
           destruct (Z_lt_le_dec (a + i) (sp0 + ee)) as [Hw|Hw].
           + destruct (pnc_fp3 (pe_q en) (pe_v en) (a + i)) as [Hz|[Hz|[Hz|Hz]]].
@@ -751,7 +760,7 @@ assert (HCH : exists ch1, achain lyc (aview SEGS (w_H W') mem) Y sp0 ch1).
                 [exact Vq160 | exact Vq161 | cbn; lia].
             * exact (Hnode1 (a + i) Hz).
             * exact (HWIN (a + i) ltac:(lia) Hz).
-          + apply J1; lia. }
+          + apply J1; (clear - Hqlo Hqhi Hceil0 Hslo0 H470 Htop0 HSTK Hhi2 Hi Hw; lia). }
       assert (Hcs : alloc_ceiling <= s0e) by lia.
       destruct (pnc_fpchain _ _ (ly_top (pe_ly en)) (pe_ch en) s0e alloc_ceiling Hn4 Hcs Hn3 Hn2 WORDS)
         as (ch'' & Hch'').
@@ -759,7 +768,7 @@ assert (HCH : exists ch1, achain lyc (aview SEGS (w_H W') mem) Y sp0 ch1).
       split; [exact (pnc_m16 _ Hsp16)|]. split.
       * cbn [fpchain]. replace (bad_next sp0 (ly_top (pe_ly en)) s0e) with false.
         2:{ symmetry. destruct (bad_next sp0 (ly_top (pe_ly en)) s0e) eqn:Hb; [|reflexivity].
-            apply pnc_bad in Hb. lia. }
+            apply pnc_bad in Hb. clear - Hn1 Hn2 Hn3 Hb; lia. }
         repeat split; try lia; try exact (pnc_m16 _ Hsp16); [exact HSV8 | exact HSV16 | exact Hch''].
       * constructor; [cbn; lia|]. pose proof (fpchain_fps_increase _ _ _ _ Hch'') as Hinc.
         eapply Forall_impl; [|exact Hinc]. intros r Hr. cbn beta in Hr. lia. }
@@ -775,7 +784,7 @@ assert (Hmr : prh_maxreq (pe_gt en) = Z.of_nat (S L))
   by (rewrite Egt; unfold prh_maxreq; cbn [map fold_right PjGrammar.esize]; lia).
 assert (Hcalls : PjGrammar.calls (pe_gt en) = 1%nat) by (rewrite Egt; reflexivity).
 assert (HMAX : Z.of_nat m + 1 + cf_head < cf_malloc_max) by (rewrite Hmr in Hhpk; lia).
-(* The batch kit's per-event live room (rd_room's third conjunct at 03fcabb582d0): the call's request is the FIRST event of the
+(* The batch kit's per-event live room (rd_room's third conjunct): the call's request is the FIRST event of the
    call's request is the FIRST event of the entry's grant-all trace, so PvB_Defs.rd_room_first gives the
    bound on the entry's live bytes, and the call state's are the entry's (pv_reader0's blocks keep) *)
 assert (HLIVE : pe_cnt en <> pe_fail en -> blocks_bytes Sc + (Z.of_nat m + 1 + cf_head) <= LIVE_MAX).
@@ -828,7 +837,7 @@ assert (EgtM : pe_gt en = [PjGrammar.EAlloc (S m)]).
   exact (proj1 (PvB_NQ.pnq_gt_go prh_jr_strtod c y m Hlead Hm Hspan Hstop)). }
 assert (HHULLc : PresetHullBudget.hull_budget Sc [PresetReqAt.HMal (Z.of_nat m + 1 + cf_head)]).
 { assert (HB0 : PresetHullBudget.hull_budget (pe_S en) (PresetReqAt.rd_hevs (pe_gt en)))
-    by (unfold pv_pre in HPRE; tauto).
+    by (unfold pv_pre in HPRE; (clear - HPRE; tauto)).
   rewrite EgtM in HB0.
   change (PresetReqAt.rd_hevs [PjGrammar.EAlloc (S m)]) with [PresetReqAt.HMal (Z.of_nat (S m) + PresetReqAt.HEAD)]
     in HB0.
@@ -1017,7 +1026,7 @@ split.
     split.
     { rewrite Forall_forall in Vsav |- *. intros oc Hin.
       assert (Hb : -104 <= fst oc <= -8).
-      { cbn in Hin. repeat (destruct Hin as [<-|Hin]; [cbn; lia|]). destruct Hin. }
+      { cbn in Hin. repeat (destruct Hin as [<-|Hin]; [cbn; (clear; lia)|]). destruct Hin. }
       apply (pnc_vm (w_H W') (w_H W2) mem mem2); [intros z Hz; apply KS; lia | exact (Vsav oc Hin)]. }
     split; [apply (pnc_vm (w_H W') (w_H W2) mem mem2); [intros z Hz; apply KS; lia | exact Vfa48]|].
     split; [apply (pnc_vm (w_H W') (w_H W2) mem mem2); [intros z Hz; apply KFa; cbn in Hz; lia | exact Vmagic]|].

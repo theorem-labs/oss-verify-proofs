@@ -1,6 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/A/Prog/S8aNumA.v, with its module paths and module names changed; 1213 of its 1267 lines of code are new or changed and 724 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 2 comments. *)
+(* Modified by Theorem Labs, 2026-12: from the first lemma on lia is YM05.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first; one command that only wrote text is taken out. *)
+(* Modified by Theorem Labs, 2026-12: 3 line numbers in comments corrected. *)
 (* THE FREE / REALLOC MOVE (S3 phase D, a Theorem Labs lane; plan rows D-2 .. D-12, rule F12): every tx_put call crosses the
    grow's free, so the text concludes SRr' segs RZ_cf with the post's journal at WR := wle' SEGS RZ_cf. The entry
    segment A (ts_A_cps: the prologue and frame_alloc_0, no free) runs at wle as before and is lifted once at its top
@@ -19,16 +24,16 @@
    in cgif's per-function form over the listing engine (YC80x / YC1fPx over YCbqG's ajournal_x, caller-window form:
    YCbqGcallW.v ajournal_x_init_W). Every conclusion is `srealizes` through SRr'. This file holds ONLY image B': the
    seam offsets and literal addresses (read from the neutral listing of twin c90d4fa5), the image facts, and the runs
-   over PL_prog_B. Everything image-generic is the #102 glue lib/A/Prog/TxStr102Glue.v (owner h-rw-pre-5, lane
+   over PL_prog_B. Everything image-generic is the #102 glue lib/A/Prog/TxStr102Glue.v (owner a Theorem Labs lane, lane
    TxStrBp) over BTxValueB's lib/A/Prog/Tx102Glue.v (the text state), instantiated here at PI_prog_B, the
    whole-program instance (PALib is satisfiable only there). BASE: the kit's cut
-   7cdbb61b5fa0 (merged forward); B' listing c97cc46b3e13 / PAImg_prog 15fab93fe702.
-   RE-WALK FOR #102 (donor cold/h-rw-pre-5-b-tx 043041dbb091, Qed against the old-pin texts with the fabortW arm):
+   (merged forward); B' listing c97cc46b3e13 / PAImg_prog 15fab93fe702.
+   RE-WALK FOR #102 (donor, Qed against the old-pin texts with the fabortW arm):
    prhtx_rec takes f, prh_ledger takes most / own, prhtx_fp is 28 bytes, and tx_put's post has THREE outcomes and no
    abort arm, so every call site continues on every outcome and the live state carries the buffer, failed, own and
-   the appended prefix; the instruction-level segments are the donor's, relocated (3e23de6bf8c9, audited AGREE).
-   THE BATCH KIT, NOW THE KIT'S CUT 7cdbb61b5fa0 (PRH_FnTx.v 88468bf162d8 at the cut; first fitted as a prep on a
-   working branch over the batch kit's cdde0ed15730); now in PRH_FnTx.v 7cf918708def the text drops DW (:414 / :671),
+   the appended prefix; the instruction-level segments are the donor's, relocated (audited AGREE).
+   THE BATCH KIT, NOW THE KIT'S CUT (PRH_FnTx.v 88468bf162d8 at the cut; first fitted as a prep on a
+   working branch over the batch kit); now in PRH_FnTx.v 7cf918708def the text drops DW (:414 / :671),
    takes the guarded room and consumer window (:677 / :682: Section-g HROOMW / HCONS, carried into the glue's
    ts_pre), states DEAD-TXSTRING (:706) and a BUDGETED post fpostWbmR at wle' segs RZ_cf (wbudget_if f0 [] k) under
    SRr' segs RZ_cf (:695-696). Every lemma name kept; the changes here: Section f CTX0 alone, TXPUT and HCL
@@ -37,8 +42,8 @@
    unbased by YCbqGwild.ajournal_xw_unbase0R), the top theorem's binders / premises in the batch's order.
    THE MEMNORM KEEP. fpostWbm asks `memnorm mem -> memnorm mem'` from the entry to the return. Runs: YGcallMxmn.v's
    memnorm_frame_of (the run's full-memory frame_of from its start st_ok); the tx_put calls: the glue (s10_call_WbmR);
-   frame_alloc_0: the stack_malloc rule is aj_stack_malloc_at_xm (YGcallMxmn.v:812) with ASM0 the m-form contract
-   astack_malloc_realizes_xm (YGcallMxmn.v:303). The rule changed from aj_stack_malloc_at_x to _xm ONLY because
+   frame_alloc_0: the stack_malloc rule is aj_stack_malloc_at_xm (YGcallMxmn.v:814) with ASM0 the m-form contract
+   astack_malloc_realizes_xm (YGcallMxmn.v:305). The rule changed from aj_stack_malloc_at_x to _xm ONLY because
    fpostWbm needs the keep: aj_stack_malloc_at_x's post states the new memory through aview only, so no keep follows
    from it; the premises are identical (count premise HCNT from the text's own entry premise, as before).
    RULE 24: proves function tx_string (image B'). STATUS: tx_string_B_holds closes the walk (loop body BTxStep.ts_step_B).
@@ -46,11 +51,11 @@
    (2026-10-29T01:01-01:36Z): proof-index tx_string /
    tx_value / tx_put (index v5 built 2026-10-28T23:48:31Z, each rc=0) + an unpiped git grep by name, by the B and A
    entry addresses (85494 / 85014 / 84e40 / 85808; 84e70 / 84a80 / 84908 / 851d0) over 374 shas carrying
-   proofs/omx-clap-core/fuzz_preset (the four released refs, regen/fuzz-preset-ran-out-proofs, h-rw-pre-5-port-core,
-   h-mani-a8-preset-alloc, every cold/h-hpreset-7-*, every cold/h-rw-pre-*, c-omx-alloc-preset-s1, port-fm*,
-   port-grant*, pg-core*; every rc 0 or 1, checker CONFIRM): NO donor (released hits are preset's plain / UBSan SR
+   proofs/omx-clap-core/fuzz_preset (the four released refs, working branches;
+  
+   every rc 0 or 1, checker CONFIRM): NO donor (released hits are preset's plain / UBSan SR
    proofs; no file mentions paj_run_x / ajournal_x / fpostW / PL_prog_B / PI_prog_B). Templates (old vocabulary,
-   read only): cold/h-rw-pre-3-crtcc lib/B/Prog/tx_string.v. Shared glue: S10 (above).
+   read only): a working branch lib/B/Prog/tx_string.v. Shared glue: S10 (above).
    SEGMENTS, as S10TxString.v (image A): fresh symbolic states from concrete facts at each seam, environment TE regs0
    regsc more (atoms 0-31 entry registers, 32-63 current ones, 64- extras). B's prologue is A's byte for byte up to
    frame_alloc_0's return (B 0x858c0 .. 0x85934), so the A1 / A2 / A3 seams are the same offsets.
@@ -89,11 +94,11 @@ From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B Require Import Img0 Listin
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require Import PRH_Base PRH_FnTx CfParamsPreset.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A Require PRH_Reader.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require Import Tx102Glue TxStr102Glue.
-(* pa_slot_lt_ceil_b (fpre's raZ bound at a call), generic in the listing, by path from walk-S7B c50d0958c0b; it loads
+(* pa_slot_lt_ceil_b (fpre's raZ bound at a call), generic in the listing, by path from walk-S7B; it loads
    YF0v.v, which sets the zify division flag to false globally: the #[local] reset below follows it *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.A.Prog Require PRW_StepKit.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require Import S1ImgB.
-(* the loop body (sub-lane BTxStep, cold/h-rw-pre-5-b-txq 49a798cd1e08), Required qualified *)
+(* the loop body (sub-lane BTxStep), Required qualified *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.B.Prog Require BTxStep.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -103,6 +108,8 @@ Local Set Warnings "-notation-for-abbreviation".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 (* ---- image B: tx_string's entry, its seams (DERIVED; see the header) ---- *)
 Definition TS_PC_B : Z := 4 * Z.of_nat (B_prog_slot AS_tx_string).
 Definition TS_A2_OFF_B : Z := 92.    (* 0x8591c: lw a2, 0(a2), the use-after-return flag *)
@@ -113,10 +120,10 @@ Definition TS_LH_OFF_B : Z := 348.   (* 0x85a1c: the loop head (li a0, 6; sb a0,
 Definition TS_G_OFF_B : Z := 688.    (* 0x85b70: the closing quote's return *)
 Definition TS_X_OFF_B : Z := 668.    (* 0x85b5c: the closing quote's block *)
 Definition TS_SPAN_B : Z * Z := (SHADOW_OFF, SHADOW_OFF + 2 ^ 44 - 1).
-(* (* DELETE when S10TxStrGlue carries it *) B-local copy of S10TxString.v's ts_list_cases (walk-S10 21e90e1b0e3 :66) *)
+(* (* DELETE when S10TxStrGlue carries it *) B-local copy of S10TxString.v's ts_list_cases (walk-S10 :66) *)
 Lemma ts_list_cases_B : forall (l : list Z), l = [] \/ exists x l', l = x :: l'.
 Proof. intros [|x l]; [left; reflexivity | right; exists x, l; reflexivity]. Qed.
-(* B-local copy of S10TxString.v's tskeep (walk-S10 18165859e13 :69; DELETE when S10TxStrGlue carries it): a register a
+(* B-local copy of S10TxString.v's tskeep (walk-S10 :69; DELETE when S10TxStrGlue carries it): a register a
    run did not write keeps the segment's start value (the run's env may extend the segment's TE by fresh atoms) *)
 Ltac tskeep_B HS := lazymatch goal with |- getr _ ?rr = _ =>
   let H := fresh in prreg HS rr H; rewrite H; repeat rewrite ew_ewset_other by lia; te_close end.
@@ -194,11 +201,11 @@ Hypothesis pal_uar_img : @cf_img_lo ci <= as_uar_cell B /\ as_uar_cell B + 4 <= 
    BTxStrWitB.v tsw_cf_img_ok_B / tsw_img_cf_box_B) *)
 Hypothesis cf_img_ok : 0 <= @cf_img_lo ci /\ @cf_img_top ci <= 2 ^ 31.
 Hypothesis img_cf_box : @cf_img_lo ci <= @pa_lo _ B_prog_listing PA /\ @pa_hi _ B_prog_listing PA <= @cf_img_top ci.
-(* SRC-CEIL RETIRED (on the cut 7cdbb61b5fa0, the internal file MIGRATION.md, section 4): the stand-in hypothesis is DELETED. The cut's
+(* SRC-CEIL RETIRED (on the cut, the internal file MIGRATION.md, section 4): the stand-in hypothesis is DELETED. The cut's
    src_rd states `p + len <= alloc_ceiling` (no `+ 8`), and TxStr102Glue.v ts_src_byte takes that bound from the
    string's prhtx_bvis granule bound, as BTxValue did *)
-(* ---- frame class 0 (frame_alloc_0): the m-form contract astack_malloc_realizes_xm (YGcallMxmn.v:303 = FCiface.v's
-   frozen astack_malloc_realizes_x plus the memnorm keep; owner the h-hpreset-7 frame-class lane,
+(* ---- frame class 0 (frame_alloc_0): the m-form contract astack_malloc_realizes_xm (YGcallMxmn.v:305 = FCiface.v's
+   frozen astack_malloc_realizes_x plus the memnorm keep; owner the Theorem Labs lane frame-class lane,
    stack_malloc0_contract_xm) and exactly the hypotheses of YGcallMxmn.v's aj_stack_malloc_at_xm (= YGcallSx.v's
    aj_stack_malloc_at_x's). _xm in place of _x ONLY because fpostWbm needs the keep (header) ---- *)
 Hypothesis ASM0 : YGcallMxmn.astack_malloc_realizes_xm SEGS B ARx 0.
@@ -209,9 +216,9 @@ Hypothesis SMX : forall ly S Hp W mem md cid, ARx ly S Hp W mem md -> 0 <= cid <
     frames S' = (cid, pos) :: frames S /\ ~ In (cid, pos) (frames S).
 (* ---- the glue's Section hypotheses (Tx102Glue.v / TxStr102Glue.v, MARKED there) ---- *)
 Hypothesis zs_aligned : Forall (fun r => fst r mod 8 = 0 /\ snd r mod 8 = 0) (as_zero_shadow B).
-(* MARKED STAND-IN (owner h-mani-a8; its rule 2026-10-29 18:56Z): PER-INSTANCE over the CfImg bounds cf_img_lo /
-   cf_img_top (generated per image: B' 0x10000 / 0x601000), the form of h-mani-a8's img_shadow_vis_cf (YGcfAmx2.v);
-   its B' instance tfib_img_shadow_vis_cf_B (lib/AU/AImgShadowVisCfB.v, cold/h-mani-a8-alloc102) when it lands *)
+(* MARKED STAND-IN (owner a Theorem Labs lane; its rule 2026-10-29 18:56Z): PER-INSTANCE over the CfImg bounds cf_img_lo /
+   cf_img_top (generated per image: B' 0x10000 / 0x601000), the form of a Theorem Labs lane's img_shadow_vis_cf (YGcfAmx2.v);
+   its B' instance tfib_img_shadow_vis_cf_B (lib/AU/AImgShadowVisCfB.v, a working branch) when it lands *)
 Hypothesis img_shadow_vis_x : forall ly S Hp W mem md a, ARx ly S Hp W mem md ->
   @cf_img_lo ci <= a < @cf_img_top ci ->
   aview SEGS (w_H W) mem (shadow_addr a) <> None.
@@ -239,12 +246,12 @@ Hypothesis FFLX : forall ly S Hp (W : world SEGS) mem md cid pos,
   aowned B ly S (flag_addr ly cid pos) /\ (app_addr (flag_addr ly cid pos) /\ ~ in_img SEGS (flag_addr ly cid pos)).
 Hypothesis SFX : forall ly S Hp W mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
   exists l1 l2, frames S = l1 ++ (cid, pos) :: l2 /\ frames (stack_free_state cid pos S) = l1 ++ l2.
-(* MARKED STAND-IN (owner h-mani-a8; WalkS10's ruling 2026-10-29): the frame's flag byte is present, so the epilogue's
+(* MARKED STAND-IN (owner a Theorem Labs lane; WalkS10's ruling 2026-10-29): the frame's flag byte is present, so the epilogue's
    flag store has a writable region (discharged at ARcf by AR_flag_law_ok_cf's first conjunct, as WalkH2H5's
    H5CrtS7.v crt7_fflx does) *)
 Hypothesis FFLP : forall ly S Hp (W : world SEGS) mem md cid pos, ARx ly S Hp W mem md -> In (cid, pos) (frames S) ->
   apresent (w_H W) mem (flag_addr ly cid pos).
-(* MARKED STAND-IN (owner h-mani-a8; WalkS10's ruling 2026-10-29): fake frames are 64-aligned. Needed because esc[]
+(* MARKED STAND-IN (owner a Theorem Labs lane; WalkS10's ruling 2026-10-29): fake frames are 64-aligned. Needed because esc[]
    (F + 32, up to 6 bytes) is handed to tx_put, whose src_rd asks for the shadow hull of [F + 32, F + 38); the frame's
    own 8 shadow bytes cover that hull only when shadow_addr F is 8-aligned, i.e. F mod 64 = 0 (the base gives only
    F mod 32 = 0). Discharged at ARcf by frame_facts_cf's page-aligned fake stack; cgif's analogue at its AR is
@@ -593,7 +600,7 @@ Definition ss_Bb : sstate := mkSS (TS_PC_B + TS_B_OFF_B) cur_atoms
   (mkFacts [(xr 9, mkAF (2 ^ 46) (2 ^ 47) 5); (xr 10, mkAF 4096 (2 ^ 47) 5); (xr 24, mkAF SHADOW_OFF SHADOW_OFF 0);
             (64%nat, mkAF SHADOW_OFF (SHADOW_OFF + 2 ^ 44) 0)] []
            [(SAlu ALU_ADD (SAlu ALU_SRL (SOff (xr 10) 0) (SLit 3)) (SOff (xr 24) 0), SOff 64 0)]).
-(* SHAPE: S10TxString.v ts_B_entry (image A, walk-S10 1c3f6103b950), with B's seam *)
+(* SHAPE: S10TxString.v ts_B_entry (image A, walk-S10), with B's seam *)
 Lemma ts_B_entry_B : forall lyc Sc Hpc Wc memc mdc pos rg,
   ARx lyc Sc Hpc Wc memc mdc -> In (0, pos) (frames Sc) ->
   (forall a, frame_addr lyc 0 pos <= a < frame_addr lyc 0 pos + 64 -> apresent (w_H Wc) memc a) ->
@@ -830,7 +837,7 @@ split.
 Qed.
 
 (* ---- the model at the end: the calls' sizes and the text appended (B-local copies of S10TxString.v's ts_ks_fin /
-   ts_add_fin, walk-S10 18165859e13 :342-348; DELETE when S10TxStrGlue carries them) ---- *)
+   ts_add_fin, walk-S10 :342-348; DELETE when S10TxStrGlue carries them) ---- *)
 Lemma ts_ks_fin_B : TxModel.plen (ts_pieces bs) ++ [1] = TSks.
 Proof. unfold TS_ks. rewrite s10s_ks. reflexivity. Qed.
 Lemma ts_add_fin_B : concat (ts_pieces bs) ++ [34] = TSadd.
@@ -1483,7 +1490,6 @@ Qed.
 End f.
 End w.
 (* the audit: the top theorem's axioms (its Section hypotheses are its arguments, each MARKED above with its owner) *)
-Print Assumptions tx_string_B_holds.
 About tx_string_B_holds.
 (* the Print implicit check: the top theorem and the glue definitions this re-fit changed, every implicit argument
    shown (image B' names only: PI_prog_B / B_prog_listing / prh_img_B) *)

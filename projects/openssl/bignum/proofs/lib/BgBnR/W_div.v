@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBg.
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
@@ -23,7 +24,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require Import BnHeap DivLA DivBo
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnP Require BnRep BnLeaves.
 From OSSVerify.Proofs.openssl.bignum.lib.Spec Require Import BgState BgInv BgLib BgArith.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRep Require Import BgRepDefs BgRep BgLayer BgIface.
-From OSSVerify.Proofs.openssl.bignum.lib.BgBnR Require Import BgLeaves BgLive W_expand W_ctx W_ctx_get W_copy BnCall BnRKit W_lshift W_rshift W_ctx_end DivModel W_div_tail W_div_pad.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BgBnRU.BgLeaves BgBnR.BgLive BgBnR.W_expand BgBnR.W_ctx BgBnR.W_ctx_get BgBnR.W_copy BgBnR.BnCall BgBnR.BnRKit BgBnR.W_lshift BgBnR.W_rshift BgBnR.W_ctx_end BgBnR.DivModel BgBnR.W_div_tail BgBnR.W_div_pad.
 From OSSVerify.Proofs.openssl.bignum.lib.Lib Require Import Ceiling.
 From OSSVerify.Proofs.openssl.bignum.lib.P Require Import Rnd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

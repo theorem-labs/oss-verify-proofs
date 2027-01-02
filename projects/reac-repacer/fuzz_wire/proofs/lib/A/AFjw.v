@@ -1,8 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjw.v at 25e3d17bdb50, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFjw.v at 25e3d17bdb50 (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the hypothesis Hmap_apart, with the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the variable DPOST, over the layout, world and model after the Put, and the Proof using / clear - lines of SREG0_ok, taken from proofs/libreac/fuzz_knock/lib/A/AFjw.v at 88154566652a; Zify's Euclidean-division option is set locally. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjw.v at theorem-labs/oss-verify-proofs@6b32741d849a, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AFjw.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; the hypothesis Hmap_apart, with the NB / SB extents as KnBlockExt.nb_ext / sb_ext, the variable DPOST, over the layout, world and model after the Put, and the Proof using / clear - lines of SREG0_ok, taken from proofs/libreac/fuzz_knock/lib/A/AFjw.v; Zify's Euclidean-division option is set locally. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the
+   facts that it needs. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -208,7 +212,9 @@ Local Abbreviation off_NB := (@AFjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AFjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AFjm.off_shadow ly regs0 idx res mb Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AFjm.DZONE ly).
@@ -445,6 +451,8 @@ Local Ltac uoffs := unfold zone3, TFIB_IMG_LO, kLowShadowBeg, o_sec, o_sec_chunk
 Local Ltac junk_atom_chunk k j Hj :=
 apply (chunk_atom _ _ 8 k 0 (j mod 2 ^ 64)); [rewrite Z.sub_0_r; apply Z_to_bv64_eq_mod; rewrite Z.mod_mod by zlia; reflexivity
 | pose proof (Z.mod_pos_bound j (2 ^ 64)); zlia | apply val_mem_mod8; first [exact Hj | rewrite Z.add_0_r; exact Hj] | cbn; pose proof (Z.mod_pos_bound j (2 ^ 64)); zlia | cbn; zlia].
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma SREG0_ok : Forall (region_ok tfibsegs E0 m0) SREG0.
 Proof using rc W ly regs0 mem0 n ch idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 mb LY IMG Hsp Nrange Hidx Hres Hpres0 DPOST B S TS HTSD HARm Hidx_def Hres_def Hj0 Hj1 Hj2 Hj3 Hj4 Hj5 Hj9 Hj6 Hj7 Hj8 Hi1 Hi2 Hi3 sp0 T SB Qb H0 m0.
 clear - rc W ly regs0 mem0 n ch idx res j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 i1 i2 i3 mb LY IMG Hsp Nrange Hidx Hres Hpres0 DPOST B S TS HTSD HARm Hidx_def Hres_def Hj0 Hj1 Hj2 Hj3 Hj4 Hj5 Hj9 Hj6 Hj7 Hj8 Hi1 Hi2 Hi3 sp0 T SB Qb H0 m0.

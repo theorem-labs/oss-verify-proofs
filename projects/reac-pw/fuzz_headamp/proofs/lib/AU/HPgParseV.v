@@ -1,14 +1,17 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: the run plumbing of proofs/reac-pw/fuzz_role/lib/A/RPgCfgChanges.v at 964efd2f474 (cfg_keep, cfg_kwr_ro and the same_io chain of cfg_leaf, as l_keep, l_kwr and l_post) and of proofs/reac-pw/fuzz_qdisc/lib/A/QPgCheck.v at b0f706c04a1 (awr_stk, as l_awr: the writable window is the frame [F, F + 0x60) at atom 2), for a segment of reac_role_prop_parse's walk that starts and ends at the cuts of lib/A/RPgParseBase.v; the entry states, exits, string lemmas and the walk below are new. *)
+(* Modified by Theorem Labs, 2026-10: the run plumbing of proofs/reac-pw/fuzz_role/lib/A/RPgCfgChanges.v (cfg_keep, cfg_kwr_ro and the same_io chain of cfg_leaf, as l_keep, l_kwr and l_post) and of proofs/reac-pw/fuzz_qdisc/lib/A/QPgCheck.v (awr_stk, as l_awr: the writable window is the frame [F, F + 0x60) at atom 2), for a segment of reac_role_prop_parse's walk that starts and ends at the cuts of lib/A/RPgParseBase.v; the entry states, exits, string lemmas and the walk below are new. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_role/lib/A/RPgParseL.v; 492 of its 562 lines of code are new or changed and 844 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_role/lib/A/RPgParseF.v, with its module paths and module names changed; 2013 of its 2077 lines of code are new or changed and 498 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_headamp/lib/U/Prog/Seg/ParseValue.v at 3e9fc5c8969; the model
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_headamp/lib/U/Prog/Seg/ParseValue.v; the model
    lemmas pv_range, pv_body, pv_res_big, pv_res_bad, pv_res_bool, pv_res_int, pv_res_flt kept, with the module paths
    changed and the names prefixed pbV_. *)
-(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseFV.v at afaa3cb55c1; the one-instruction
+(* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_role/lib/A/RPgParseFV.v; the one-instruction
    forms fvw_ld / fvw_addi / fvw_auipc / fvw_jal0 / fvw_beq_tk / fvw_beq_ft and the double steps restated over image
    B's table and code (pbV_tw_*, pbV_fA / pbV_fB / pbV_fC / pbV_fRef). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* reac_headamp_prop_parse_result 0x849ac of reac-pw/fuzz_headamp's ASan + UBSan image B (fuzz_headamp.asan-ubsan,
    pinned sha256 53edda9bdeeba1803865babfecb1af6732babe47ab83c64d38cc59a90d717a94): the segment VAL of its walk,
    lib/AU/HPgParseCut.v segVAL_stmt. Proves no function (kind: segment lemma of reac_headamp_prop_parse_result).
@@ -1308,6 +1311,8 @@ rewrite restrict_mkst_fx. unfold pbV_ssR, hk_env. apply (entry_st_ok_full (fx :=
 Qed.
 
 (* 0x84ec4 .. 0x84ed8: rf' = (rf <> 0 ? rf : 5) -> [spa + 32], s8 = 0, s9 = [spa + 24]; ADV *)
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma pbV_ref : forall x r cc n ch p cl keys rf, call_ok B x ->
   (forall cl' rf', ADV_ok B MT x r cc n None cl' (keys + 1) rf') -> REF_ok x r cc n ch p cl keys rf.
 Proof.

@@ -16,14 +16,14 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require Import
 YK11 YK04 YK0i YK0s YK14 YK1b YK1a YK18 YP09 YG0n YG00 YG0a YG01 YG0f YG0v YG0d YA0n YM05.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import YB1v.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFSx.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Rt.RtPFupoison A.Rt.RtPFPf A.Rt.RtPFShared A.Rt.RtPFSx.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require YF0m.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.Reloc Require Import RStep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GX Require G_printf_core_common.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.CJ.RL.GXA Require
 AsanFacts CopyCall SetCall StrnlenCall G_printf_core_common G_vfprintf_snf.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require Import RT_IImgA FMgxaSeamDef FMgxaSeamGuard.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMgxaSeamNorm FMgxaSeamPf FMgxaSeam FMgxaSeamFm FMgxa_mem RT_gxa_strnlen.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require B.FMgxaSeamNorm A.FMgxaSeamPf B.FMgxaSeam B.FMgxaSeamFm B.FMgxa_mem B.RT_gxa_strnlen.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtPFH.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require RtWH8.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B Require FMsnprintfImg.

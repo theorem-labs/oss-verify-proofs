@@ -1,6 +1,6 @@
 (* fuzz_state's user poison for ANY set U of live heads (POISON-U lane, a Theorem Labs lane; lane table
    (internal path)). New file over lib/A/FSupoison.v (a Theorem Labs lane's FMupoison.v,
-   a working branch 7ba11794c88, relocated). fm needs U = [] at every allocator call (design/POISON.md:13-17,
+   a working branch, relocated). fm needs U = [] at every allocator call (design/POISON.md:13-17,
    101-104); fuzz_state calls malloc / realloc / free and the runtime walks with OTHER heads poisoned (grow's
    realloc(v->keys) while keys[0]'s head is live; pj_free frees in any order: (internal path) section 5, P1-P4).
 
@@ -162,12 +162,12 @@ Section u. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable segs : list Segment.
 Variable B : asyms.
 
-(* acall_pre (YG0d.v:233) over the memory with U's shadow bytes read as 0, plus U's own invariants. *)
+(* acall_pre (YG0d.v:234) over the memory with U's shadow bytes read as 0, plus U's own invariants. *)
 Definition acall_preU (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world segs) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (ch : list (Z * Z * Z)) : Prop :=
   acall_pre segs B ly S W regs (FSP.unpoison U mem) md ch /\ FSP.upoison_ok B ly S U /\ FSP.upoisoned segs W mem U.
 
-(* acall_post (YG0d.v:242) likewise, with the same U at the return (U's heads lie in other live blocks). *)
+(* acall_post (YG0d.v:243) likewise, with the same U at the return (U's heads lie in other live blocks). *)
 Definition acall_postU (stk : Z) (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world segs)
     (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (E : Z -> Prop)
     (ly' : alayout) (S' : astate) (W' : world segs) (regs' : bvmap 5 word)
@@ -175,7 +175,7 @@ Definition acall_postU (stk : Z) (ly : alayout) (S : astate) (U : list (Z * Z)) 
   acall_post segs B stk ly S W regs (FSP.unpoison U mem) md E ly' S' W' regs' (FSP.unpoison U mem') md' /\
   FSP.upoison_ok B ly' S' U /\ FSP.upoisoned segs W' mem' U.
 
-(* malloc_leaf (YG0d.v:251) in ARU form. *)
+(* malloc_leaf (YG0d.v:252) in ARU form. *)
 Definition malloc_leafU (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world segs) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (n : Z) (r : sptr * astate) (W' : world segs) (c' : config) : Prop :=
   exists ly' regs' mem' md',
@@ -186,7 +186,7 @@ Definition malloc_leafU (ly : alayout) (S : astate) (U : list (Z * Z)) (W : worl
     getr regs' 10 = w64 (sptr_addr B ly' (fst r)) /\
     qtight (snd r).
 
-(* amalloc_realizes (YG0d.v:261) for any U. *)
+(* amalloc_realizes (YG0d.v:262) for any U. *)
 Definition amalloc_realizesU : Prop :=
   forall ly S U W regs mem md n ch,
     acall_preU ly S U W regs mem md ch ->
@@ -196,7 +196,7 @@ Definition amalloc_realizesU : Prop :=
       (cfg_at segs (pc_wrap_malloc (as_code B)) regs mem md)
       (malloc_leafU ly S U W regs mem md n).
 
-(* free_leaf (YG0d.v:269) in ARU form. *)
+(* free_leaf (YG0d.v:270) in ARU form. *)
 Definition free_leafU (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world segs) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) (p : sptr) (n : Z) (r : unit * astate) (W' : world segs) (c' : config)
     : Prop :=
@@ -206,7 +206,7 @@ Definition free_leafU (ly : alayout) (S : astate) (U : list (Z * Z)) (W : world 
       (fun a => p <> PNull /\ sptr_addr B ly p <= a < sptr_addr B ly p + req_size n) ly' (snd r) W' regs' mem' md' /\
     qtight (snd r).
 
-(* afree_realizes (YG0d.v:277) for any U whose ranges lie outside the freed block (free rewrites that block's whole
+(* afree_realizes (YG0d.v:278) for any U whose ranges lie outside the freed block (free rewrites that block's whole
    shadow; fs's fuzz_free disowns the block's own head before free). *)
 Definition afree_realizesU : Prop :=
   forall ly S U W regs mem md p n ch,
@@ -222,7 +222,7 @@ Definition afree_realizesU : Prop :=
 #[local] Abbreviation ARU := (FSP.ARU segs B).
 #[local] Abbreviation ecall_preU := (FSP.ecall_preU segs B).
 
-(* astack_malloc_realizes (YG0d.v:292) for any U. *)
+(* astack_malloc_realizes (YG0d.v:293) for any U. *)
 Definition astack_malloc_realizesU (cid : Z) : Prop :=
   forall ly S U W regs mem md pos S',
     ecall_preU ly S U W regs mem md ->
@@ -240,7 +240,7 @@ Definition astack_malloc_realizesU (cid : Z) : Prop :=
             aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
          (forall a, spZ regs - ESTACK <= a < spZ regs -> apresent (w_H W) mem' a)).
 
-(* aintrin_realizes (YG0d.v:325) for any U. *)
+(* aintrin_realizes (YG0d.v:326) for any U. *)
 Definition aintrin_realizesU (op : memop) (pc : Z) : Prop :=
   forall ly S U W regs mem md d x n,
     ecall_preU ly S U W regs mem md ->
@@ -262,7 +262,7 @@ Definition aintrin_realizesU (op : memop) (pc : Z) : Prop :=
             aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
          (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* amemcmp_realizes (YG0d.v:344) for any U. *)
+(* amemcmp_realizes (YG0d.v:345) for any U. *)
 Definition amemcmp_realizesU (pc : Z) : Prop :=
   forall ly S U W regs mem md x y n,
     ecall_preU ly S U W regs mem md ->
@@ -280,7 +280,7 @@ Definition amemcmp_realizesU (pc : Z) : Prop :=
          (forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - ESTACK <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
          (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* abcmp_realizes (YG0d.v:360) for any U. *)
+(* abcmp_realizes (YG0d.v:361) for any U. *)
 Definition abcmp_realizesU (pc : Z) : Prop :=
   forall ly S U W regs mem md x y n,
     ecall_preU ly S U W regs mem md ->
@@ -302,7 +302,7 @@ Definition abcmp_realizesU (pc : Z) : Prop :=
          (forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - 2 * ESTACK <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
          (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* amemchr0_realizes (YG0d.v:391) for any U. *)
+(* amemchr0_realizes (YG0d.v:392) for any U. *)
 Definition amemchr0_realizesU (pc : Z) : Prop :=
   forall ly S U W regs mem md x n k,
     ecall_preU ly S U W regs mem md ->
@@ -322,7 +322,7 @@ Definition amemchr0_realizesU (pc : Z) : Prop :=
          (forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - ESTACK <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
          (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
 
-(* astrnlen_realizes (YG0d.v:409) for any U. *)
+(* astrnlen_realizes (YG0d.v:410) for any U. *)
 Definition astrnlen_realizesU (pc : Z) : Prop :=
   forall ly S U W regs mem md x n k,
     ecall_preU ly S U W regs mem md ->

@@ -1,0 +1,234 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState InflateArms Inflate InflateInvApi.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require StackA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowE1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem Arr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbRt6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflMem6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflMemS6a.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+ 
+Definition W1A (s : inflate_state) (c : icall) : iw :=
+  mkW (s_entryM s) c
+      (mkIR (ic_next_in c) (ic_avail_in c) (ic_next_out c) (ic_avail_out c) (is_hold (s_entryM s))
+            (is_bits (s_entryM s)) (ic_avail_in c + 4) (ic_avail_out c) Z_OK).
+
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+Section Mem.
+  Variable v : icvA.
+  Local Abbreviation sp := (ca_sp v). Local Abbreviation ZP := (ca_ZP v).
+  Local Abbreviation S := (ca_S v). Local Abbreviation I0 := (ca_I0 v). Local Abbreviation P0 := (ca_P0 v).
+  Local Abbreviation WB := (ca_WB v). Local Abbreviation NI := (ca_NI v). Local Abbreviation NO := (ca_NO v).
+  Local Abbreviation WN := (ca_WN v). Local Abbreviation NF := (ca_NF v). Local Abbreviation CSP := (ca_CSP v).
+  Local Abbreviation FA := (fa_ofA (ca_sp v)).
+  Local Abbreviation CS := (ca_CSP v - IA_CSTK).
+
+   
+  Record CMEMA (s : inflate_state) (c : icall) (M : word -> option byte) : Prop := CMA {
+    cm_rod : roda_clear M;
+    cm_sc : isl_scalars s6a_segs IA_LENFIX IA_DISTFIX M S (ISP ZP WB) (iset_head s (ca_hd v));
+    cm_lens : cells s6a_segs M (S + 168) 2 2 320 (arr_get (is_lens s));
+    cm_work : cells s6a_segs M (S + 808) 2 2 288 (arr_get (is_work s));
+    cm_codes : cells s6a_segs M (S + 1384) 4 4 1444 (arr_get (is_codes s));
+    cm_win : WN <> 0 -> cells s6a_segs M WB 1 1 WN (arr_get (is_window s));
+    cm_in : cells s6a_segs M I0 1 1 NI (arr_get (ic_input c));
+    cm_out : cells s6a_segs M P0 1 1 (ic_next_out c) (arr_get (ic_outbuf c));
+    cm_zs : izsA v M c;
+    cm_sh : shz0 s6a_segs M S 7176 /\ shz0 s6a_segs M ZP 112
+            /\ (0 < NI -> shz s6a_segs M I0 NI) /\ (0 < NO -> shz s6a_segs M P0 NO) /\ (0 < WN -> shz s6a_segs M WB WN)
+            /\ shz0 s6a_segs M IA_LENFIX 2048 /\ shz0 s6a_segs M IA_DISTFIX 128 /\ shz s6a_segs M IA_ORDER 38
+            /\ StackA.stk_shz0 s6a_segs M CSP IA_CSTK;
+    cm_rt : RtCellsA.rt_cellsA M;
+    cm_inv : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv s6a_segs M;
+    cm_awin : (0 < WN -> Callee6a.asan_win M WB WN) /\ (0 < NI -> Callee6a.asan_win M I0 NI)
+              /\ (0 < NO -> Callee6a.asan_win M P0 NO);
+    cm_map_f : mapped M FA (sp - FA);
+    cm_map_N : mapped M NF IA_NFR;
+    cm_map_Z : mapped M ZP 112;
+    cm_map_S : mapped M S 7176;
+    cm_map_P : mapped M P0 NO;
+    cm_map_W : WN <> 0 -> mapped M WB WN;
+    cm_map_cs : mapped M CS IA_CSTK }.
+
+   
+  Lemma lmemA_of_cmemA : forall s c r M,
+    CMEMA s c M -> iframeA v M ->
+    cell s6a_segs M (FA + 424) 8 (P0 + ir_put r) -> cell s6a_segs M (FA + 496) 8 (I0 + ir_next r) ->
+    cell s6a_segs M (FA + 432) 8 (ir_out r) -> cell s6a_segs M (FA + 288) 8 (ir_ret r) ->
+    Arr.u8ro s6a_segs M (shadow_of NF) ia_hbuf_sh -> ir_put r = ic_next_out c ->
+    LMEMA v (mkW s c r) M.
+  Proof.
+    intros s c r M HM HF Cput Cnext Cout Cret Shb Hp.
+    destruct HM as [Mrod Msc Mlens Mwork Mcodes Mwin Min Mout Mzs Msh Mrt Minv Mawin MmF MmN MmZ MmS MmP MmW Mmcs].
+    destruct Msh as (Ss & Sz & Si & Sp & Sw & Slf & Sdf & Sor & Stk).
+     
+    assert (Mout' : cells s6a_segs M P0 1 1 (ir_put r) (arr_get (ic_outbuf c))) by (rewrite Hp; exact Mout).
+    exact (LMA v (mkW s c r) M Mrod Msc Mlens Mwork Mcodes Mwin Min Mout' Mzs HF Cput Cnext Cout Cret
+             (conj Ss (conj Sz (conj Si (conj Sp (conj Sw (conj Slf (conj Sdf (conj Sor (conj Shb Stk)))))))))
+             Mrt Minv Mawin MmF MmN MmZ MmS MmP MmW Mmcs).
+  Qed.
+
+   
+  Definition cma_rd_s (a n : Z) : Prop :=
+    (0 <= a /\ a + n <= AddrAS.img_hi) \/ (ZP <= a /\ a + n <= ZP + 112)
+    \/ (I0 <= a /\ a + n <= I0 + NI) \/ (P0 <= a /\ a + n <= P0 + NO) \/ (WB <= a /\ a + n <= WB + WN)
+    \/ (exists P len, In (P, len) (ia_shz_rngs v) /\ 0 < len /\ a = shadow_of P /\ n = Z.of_nat (nshz P len)).
+
+  Local Ltac zl := cbn [Z.of_nat Pos.of_succ_nat Pos.succ] in *; lia.
+  
+
+  Local Ltac inl := unfold ia_shz_rngs; cbn [In]; repeat (first [left; reflexivity | right]).
+
+   
+  Lemma cmemA_gen : forall (s s' : inflate_state) (c : icall) (M M' : word -> option byte) (F : franges),
+    ictxA v -> CMEMA s c M -> agree_out F M M' -> (forall x : word, M x <> None -> M' x <> None) ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv s6a_segs M' ->
+    (forall a n, cma_rd_s a n -> disj_franges F a n) ->
+    StackA.stk_shz0 s6a_segs M' CSP IA_CSTK ->
+    isl_scalars s6a_segs IA_LENFIX IA_DISTFIX M' S (ISP ZP WB) (iset_head s' (ca_hd v)) ->
+    cells s6a_segs M' (S + 168) 2 2 320 (arr_get (is_lens s')) ->
+    cells s6a_segs M' (S + 808) 2 2 288 (arr_get (is_work s')) ->
+    cells s6a_segs M' (S + 1384) 4 4 1444 (arr_get (is_codes s')) ->
+    (WN <> 0 -> is_window s' = is_window s) -> 0 <= ic_next_out c <= NO ->
+    CMEMA s' c M'.
+  Proof.
+    intros s s' c M M' F C HM HA HG Hinv DJ Hstk Csc Cl Cw Ct Hwin Hput.
+    pose proof (ia_ZP v C) as (CZ1 & CZ2 & CZ3).
+    pose proof (ia_S v C) as (CS1 & CS2 & CS3). pose proof (ia_I0 v C) as (CI1 & CI2 & CI3).
+    pose proof (ia_P0 v C) as (CP1 & CP2 & CP3). pose proof (ia_WB v C) as (CW1 & CW2 & CW3).
+    destruct HM as [Mrod Msc Mlens Mwork Mcodes Mwin Min Mout Mzs Msh Mrt Minv Mawin MmF MmN MmZ MmS MmP MmW Mmcs].
+    assert (T : forall a (w0 : nat) v0, cma_rd_s a (Z.of_nat w0) -> 0 <= a -> a + Z.of_nat w0 <= 2 ^ 64 ->
+                cell s6a_segs M a w0 v0 -> cell s6a_segs M' a w0 v0).
+    { intros a w0 v0 Hr Ha Haw Hc. exact (cell_agree_out s6a_segs F M M' a w0 v0 HA (DJ _ _ Hr) Ha Haw Hc). }
+    constructor.
+    (intros x Hx; rewrite (HA x); [exact (Mrod x Hx)|];
+      apply (DJ 0 AddrAS.img_hi); [left; lia | unfold RODA_LO, RODA_HI in Hx; lia]).
+    exact Csc.
+    exact Cl.
+    exact Cw.
+    exact Ct.
+    (intros HW; rewrite (Hwin HW);
+      eapply cells_agree_out; [exact HA | apply DJ; do 4 right; left; lia | lia | lia | lia | exact (Mwin HW)]).
+    (eapply cells_agree_out; [exact HA | apply DJ; right; right; left; lia | lia | lia | lia | exact Min]).
+    (eapply cells_agree_out; [exact HA | apply DJ; do 3 right; left; lia | lia | lia | lia | exact Mout]).
+    - destruct Mzs as (Z0 & Z8 & Z16 & Z24 & Z32 & Z40 & (ma & Zm & Zok) & Z56 & Z64 & Z72 & Z80 & Z96 & Z88).
+      unfold izsA.
+      split; [apply T; [right; left; zl | lia | zl | exact Z0]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z8]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z16]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z24]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z32]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z40]|].
+      split; [exists ma; split; [apply T; [right; left; zl | lia | zl | exact Zm] | exact Zok]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z56]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z64]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z72]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z80]|].
+      split; [apply T; [right; left; zl | lia | zl | exact Z96]|].
+      apply T; [right; left; zl | lia | zl | exact Z88].
+    - destruct Msh as (Ss & Sz & Si & Sp & Sw & Slf & Sdf & Sor & _).
+      assert (DS : forall P len, In (P, len) (ia_shz_rngs v) -> 0 < len ->
+                   disj_franges F (shadow_of P) (Z.of_nat (nshz P len))).
+      { intros P len Hin Hl. apply DJ. do 5 right. exists P, len. tauto. }
+      split; [exact (shz0_agree s6a_segs F M M' S 7176 HA (DS S 7176 ltac:(inl) ltac:(lia)) Ss)|].
+      split; [exact (shz0_agree s6a_segs F M M' ZP 112 HA (DS ZP 112 ltac:(inl) ltac:(lia)) Sz)|].
+      split; [intros Hn; exact (shz_agree s6a_segs F M M' I0 NI ltac:(lia) Hn HA (DS I0 NI ltac:(inl) Hn) (Si Hn))|].
+      split; [intros Hn; exact (shz_agree s6a_segs F M M' P0 NO ltac:(lia) Hn HA (DS P0 NO ltac:(inl) Hn) (Sp Hn))|].
+      split; [intros Hn; exact (shz_agree s6a_segs F M M' WB WN ltac:(lia) Hn HA (DS WB WN ltac:(inl) Hn) (Sw Hn))|].
+      split; [exact (shz0_agree s6a_segs F M M' IA_LENFIX 2048 HA (DS IA_LENFIX 2048 ltac:(inl) ltac:(lia)) Slf)|].
+      split; [exact (shz0_agree s6a_segs F M M' IA_DISTFIX 128 HA (DS IA_DISTFIX 128 ltac:(inl) ltac:(lia)) Sdf)|].
+      split; [exact (shz_agree s6a_segs F M M' IA_ORDER 38 ltac:(unfold IA_ORDER; lia) ltac:(lia) HA
+                       (DS IA_ORDER 38 ltac:(inl) ltac:(lia)) Sor)|].
+      exact Hstk.
+    - exact (rt_cellsA_agree F M M' HA ltac:(intros x Hx; apply (DJ 0 AddrAS.img_hi); [left; lia | lia]) Mrt).
+    - exact Hinv.
+    - destruct Mawin as (A1 & A2 & A3).
+      split; [intros H; exact (asan_win_grow M M' _ _ HG (A1 H))|].
+      split; [intros H; exact (asan_win_grow M M' _ _ HG (A2 H)) | intros H; exact (asan_win_grow M M' _ _ HG (A3 H))].
+    - intros x Hx. exact (HG x (MmF x Hx)).
+    - intros x Hx. exact (HG x (MmN x Hx)).
+    - intros x Hx. exact (HG x (MmZ x Hx)).
+    - intros x Hx. exact (HG x (MmS x Hx)).
+    - intros x Hx. exact (HG x (MmP x Hx)).
+    - intros HW x Hx. exact (HG x (MmW HW x Hx)).
+    - intros x Hx. exact (HG x (Mmcs x Hx)).
+  Qed.
+
+   
+  Lemma cma_rd_s_S : ictxA v -> forall a n, cma_rd_s a n -> disj_franges [(S, 7176)] a n.
+  Proof.
+    intros C a n H. apply (ia_rd_s_S v C). unfold cma_rd_s in H. unfold ia_rd_s.
+    destruct H as [H|[H|[H|[H|[H|H]]]]];
+      [left; exact H | do 2 right; left; exact H | do 4 right; left; exact H | do 5 right; left; exact H
+      | do 6 right; left; exact H | do 7 right; left; exact H].
+  Qed.
+
+   
+  Lemma cmemA_agree : forall (s : inflate_state) (c : icall) (M M' : word -> option byte) (F : franges),
+    ictxA v -> CMEMA s c M -> agree_out F M M' -> (forall x : word, M x <> None -> M' x <> None) ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mem_inv s6a_segs M' ->
+    (forall a n, cma_rd_s a n -> disj_franges F a n) -> disj_franges F S 7176 ->
+    StackA.stk_shz0 s6a_segs M' CSP IA_CSTK -> 0 <= ic_next_out c <= NO ->
+    CMEMA s c M'.
+  Proof.
+    intros s c M M' F C HM HA HG Hinv DJ DS Hstk Hput.
+    pose proof (ia_S v C) as (CS1 & CS2 & CS3).
+    assert (DS' : forall a n, S <= a -> a + n <= S + 7176 -> disj_franges F a n).
+    { intros a n H1 H2 x Hx. apply DS. lia. }
+    apply (cmemA_gen s s c M M' F C HM HA HG Hinv DJ Hstk); [| | | | intros _; reflexivity | exact Hput].
+    - apply (isl_scalars_agree s6a_segs IA_LENFIX IA_DISTFIX F M M' S _ _ (cm_sc _ _ _ HM) HA);
+        [apply DS'; unfold isl_SIZE; lia | lia | unfold isl_SIZE; lia].
+    - eapply cells_agree_out; [exact HA | apply DS'; lia | lia | lia | lia | exact (cm_lens _ _ _ HM)].
+    - eapply cells_agree_out; [exact HA | apply DS'; lia | lia | lia | lia | exact (cm_work _ _ _ HM)].
+    - eapply cells_agree_out; [exact HA | apply DS'; lia | lia | lia | lia | exact (cm_codes _ _ _ HM)].
+  Qed.
+
+   
+  Lemma cmemA_mode : forall (s : inflate_state) (c : icall) (M : word -> option byte) (x : Z),
+    ictxA v -> CMEMA s c M -> 0 <= ic_next_out c <= NO ->
+    CMEMA (iset_mode s x) c (wbytes M (zw (S + 8)) (Z_to_le_bytes 4 x)).
+  Proof.
+    intros s c M x C HM Hput.
+    pose proof (ia_S v C) as (CS1 & CS2 & CS3).
+    pose proof (ia_am v C) as (Am_C & _ & _ & _ & Am_S & _).
+    set (M' := wbytes M (zw (S + 8)) (Z_to_le_bytes 4 x)).
+    assert (HA : agree_out [(S, 7176)] M M').
+    { intros y Hy. subst M'. apply wbytes_inside; [lia | rewrite length_Z_to_le_bytes'; lia |].
+      rewrite length_Z_to_le_bytes'. intros Hin. apply Hy. cbn [in_franges]. lia. }
+    assert (HG : forall y : word, M y <> None -> M' y <> None) by (intros y Hy; apply wbytes_grows; exact Hy).
+    apply (cmemA_gen s (iset_mode s x) c M M' [(S, 7176)] C HM HA HG).
+    - apply (mem_inv_agree _ M M' HA); [| exact (cm_inv _ _ _ HM)].
+      intros y Hy. cbn [in_franges] in Hy. destruct Hy as [Hy|[]]. apply (cm_map_S _ _ _ HM). lia.
+    - exact (cma_rd_s_S C).
+    - pose proof (cm_sh _ _ _ HM) as (_ & _ & _ & _ & _ & _ & _ & _ & Stk).
+      eapply stk_shz0_agree; [exact HA | | exact Stk].
+      intros y Hy Hin. cbn [in_franges] in Hin. destruct Hin as [Hin|[]].
+      exact (no_shadow_inS S 7176 CS IA_CSTK y Am_S Am_C ltac:(unfold IA_CSTK; lia) Hin Hy).
+    - replace (iset_head (iset_mode s x) (ca_hd v)) with (iset_mode (iset_head s (ca_hd v)) x) by (destruct s; reflexivity).
+      subst M'. apply isl_upd_mode; [exact (cm_sc _ _ _ HM) | lia | unfold isl_SIZE; lia].
+    - replace (is_lens (iset_mode s x)) with (is_lens s) by (destruct s; reflexivity). subst M'.
+      apply cells_write_other; [exact (cm_lens _ _ _ HM) | lia | lia | lia | lia | rewrite length_Z_to_le_bytes'; lia
+                               | rewrite length_Z_to_le_bytes'; lia].
+    - replace (is_work (iset_mode s x)) with (is_work s) by (destruct s; reflexivity). subst M'.
+      apply cells_write_other; [exact (cm_work _ _ _ HM) | lia | lia | lia | lia | rewrite length_Z_to_le_bytes'; lia
+                               | rewrite length_Z_to_le_bytes'; lia].
+    - replace (is_codes (iset_mode s x)) with (is_codes s) by (destruct s; reflexivity). subst M'.
+      apply cells_write_other; [exact (cm_codes _ _ _ HM) | lia | lia | lia | lia | rewrite length_Z_to_le_bytes'; lia
+                               | rewrite length_Z_to_le_bytes'; lia].
+    - intros _. destruct s; reflexivity.
+    - exact Hput.
+  Qed.
+End Mem.
+End FXG.

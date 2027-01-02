@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10-29: relocated from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinK.v (hub 66a127cb11e, blob b4a97a8df297) to omx-clap-core/fuzz_preset's asan image A by a Theorem Labs lane's internal file alreloc.py (frozen-c4338d099cfb8025), module paths and every image numeral moved by symbol + offset; record, the internal file A5.md. *)
+(* Modified by Theorem Labs, 2026-10-29: relocated from proofs/plugin-hostd/fuzz_reply/lib/A/RGthinK.v (blob b4a97a8df297) to omx-clap-core/fuzz_preset's asan image A by a Theorem Labs lane's internal file alreloc.py (frozen-c4338d099cfb8025), module paths and every image numeral moved by symbol + offset; record, the internal file A5.md. *)
 (* fuzz_preset.asan image A (pinned sha256 d83eb25dbf0df6d5...): the addresses of the realloc chain that the thin realloc
    segments run through, and the decode table of that code.
 
@@ -18,7 +18,7 @@
    pa_arm), YF78.v:553 composition, memcpy step YF67.v:156 c1_copy over YF63.v:33 tfx_memcpy, the NULL-return arm
    YF68.v:104 c_null, the call bridges YF6o / YF6p) relocated to fuzz_reply's image; template msgpack-c
    AsanW/ARealloc_x.v:205.  cgif_rgb's asan-ubsan bodies of the interceptor, asan_realloc and Reallocate are
-   instruction-for-instruction these, modulo pc-relative fields (cmpfunc, the internal file REALLOC-THIN-SEGMENTS.md). *)
+   instruction-for-instruction these, modulo pc-relative fields (cmpfunc, the internal working note, not in this delivery). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.

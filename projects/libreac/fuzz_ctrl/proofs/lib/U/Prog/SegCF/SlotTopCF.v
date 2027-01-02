@@ -6,8 +6,8 @@
    agreement instance): malloc_cfg_of_cf. *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YK11 YM05 YO0f YO0d YO09 YL0g YL0i YI14 YI16 YL01.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Reusable Require Import YO03 YO0i YM0b.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import U.Reusable.YK11 U.Reusable.YM05 A.Reusable.YO0f U.Reusable.YO0d U.Reusable.YO09 U.Reusable.YL0g U.Reusable.YL0i U.Reusable.YI14 U.Reusable.YI16 U.Reusable.YL01.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require Import U.Reusable.YO03 A.Reusable.YO0i U.Reusable.YM0b.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U Require Import Contract Img0 FrameAPI SlotAgree AllocSlots.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Import Mem Frame.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.U.Prog Require Import SlotModel SlotInvCF.

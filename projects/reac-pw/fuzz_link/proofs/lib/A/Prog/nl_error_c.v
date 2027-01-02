@@ -1,3 +1,8 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: 1 comment reworded; its first line is now the comment for machine-generated data.
+   *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* nl_error (netlink.h:305-315) on image A (fuzz_link.asan 0x86e4c, 2032 bytes; listing
    (internal path) (internal record, sha256 7ca564e0b716)): an NLMSG_ERROR put into the reply
    kernel builds, whole or cut after `cut` payload bytes: nl_begin(w, NL_ERROR), a 20-byte body holding code, nl_put of
@@ -60,7 +65,7 @@
      +0x1b0, +0x224, +0x238, +0x2a8, +0x2bc, +0x334, +0x348, +0x3c8, +0x414, +0x470, +0x484, +0x4e0, +0x53c (`lbu`;
      `bnez` -> errpath_load8 with a0 = w + 4096). No slow path: it passes only when s = 0, which
      `range_addressable (ard m) SHADOW_OFF w NW_SIZE` gives (the 8-byte range holds the last byte of its first
-     granule, where saddr_ok, Reusable/YG0v.v:29, leaves only s = 0). The calls between the loads leave that byte as
+     granule, where saddr_ok, common/Reusable/YG0v.v, leaves only s = 0). The calls between the loads leave that byte as
      it was: frame_alloc_1 keeps every byte the runtime does not own outside its window (YG0d.v:305-306
      astack_malloc_realizes; w's shadow is a client byte of kernel's frame, not a runtime-owned one), checked_memset
      / checked_memcpy change only their destination and their window.
@@ -102,7 +107,7 @@
      checks C1..C4; checked_memcpy's and checked_memset's `amem_range d n`, `range_addressable d n` and shadow hull
      (YG0d.v:324, :329-330) of their destinations [w + n, w + n + cut') and [w + n, w + p), inside [w, w + 4096).
    - `aside_room Sc [(1, 1)]` (apre's SIDE): frame_alloc_1's `count_cid 1 (frames Sc) < fs_frames 1` (YG0d.v:295),
-     so it returns F = frame_addr ly 1 pos >= 4096 (`frames_bounds`, Reusable/YCbq.v:447-450).
+     so it returns F = frame_addr ly 1 pos >= 4096 (`frames_bounds`, Reusable/YCbq.v:462-465).
    - NOT premises (the walk derives them from AR, the journal and frame_alloc_1's Post): the .got cells and the
      switch value 1 (AR's const law, YG0f.v:193-195); F's 128 bytes (fs_frame_bytes 1; the code uses 96) present and
      their shadow zero at the return of frame_alloc_1 (YG0d.v:302, :304), so the frame stores, checked_memset(F + 36,
@@ -157,7 +162,7 @@
    as_tp B. Memory: w's 4112 bytes all 0 (n = 0, full = 0): anlw_at, nlw_wf. Shadow: w's 514 shadow bytes 0
    (kernel +0x5b0 meta_fill_00), visible (a side frame's shadow is a client range, am_client YG0n.v:221).
    amem_range: w's frame is app memory (`in_app`, frames_bounds). w (fake stack, below alloc_ceiling) is
-   below the window [sp - 4272, sp) (`astk_ok`, YCbq.v:330-332). The journal: LLVMFuzzerTestOneInput's,
+   below the window [sp - 4272, sp) (`astk_ok`, YCbq.v:345-347). The journal: LLVMFuzzerTestOneInput's,
    `ajournal_gx segs B LA_G 0 [] STK sp0 [sink_token] ly S W0 mem0 md0 own lyc Sc W memc mdc k`
    (link-a/form/WITNESS.md (internal record, sha256 b8aaf8151f7f) section 1), own = [(8, p8); (4, p4)] (kernel's
    and LLVMFuzzerTestOneInput's side frames), frames Sc = own; `ajw` of [w, w + 4112) by `in_frames own`

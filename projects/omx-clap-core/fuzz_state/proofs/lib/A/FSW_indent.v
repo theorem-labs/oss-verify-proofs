@@ -7,8 +7,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/LLVMFuzzerTestOneInput_L.v, with its module paths, module names and numbers changed; 222 of its 252 lines of code are new or changed and 1050 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_put_grow.v; 84 of its 116 lines of code are new or changed and 220 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_state/lib/A/FSW_put_close.v, with its module names changed; 1524 of its 1565 lines of code are new or changed and 75 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 3 comments, for the shared proof library. *)
+(* Modified by Theorem Labs, 2026-12: 4 line numbers in comments corrected. *)
 (* indent 0x85e4c (preset_file.c:514-523) on fs.asan: Theorem indent_proof : indent_spec B tfibsegs (S0's statement,
-   lib/A/FSH_Fn_writer.v indent_spec, no CTX: a working branch b2324526f67 over S0 40e035433e6), the
+   lib/A/FSH_Fn_writer.v indent_spec, no CTX: a working branch over S0), the
    callee put 0x8418c through put_spec (same file) as a Section hypothesis. Uninstrumented: no GOT load, no shadow
    check. 29 words:
      0x85e4c addi sp, sp, -32; sd ra, 24(sp); sd s0, 16(sp); sd s1, 8(sp); sd s2, 0(sp)
@@ -31,17 +35,17 @@
    Resume after each put: the kit's FSW_K3.fsw_after_callFPU_win (the resumed frame [sp - 32, sp) anywhere inside
    indent's journal window, which ends at the raised top ot; the frame's chunks read on the call's memory, carried by
    put's keep clause wkeep). No local after-call lemma.
-   The post's journal count k = wevk cap st' (FSH_Fn_writer.v:118, cap-aware): the journal at each state after the
+   The post's journal count k = wevk cap st' (FSH_Fn_writer.v:122, cap-aware): the journal at each state after the
    pieces P is kept at k <= wevk cap (iw P), each put adding its own wevk (put's entry cap); iw_wevk_step adds them up
    (at cap = 0 the one cheap request, fuzz_realloc's p = 0 arm, is the call's first: after it the buffer exists or the
    writer has failed and requests nothing more, put1_cap_calls / putN_cap_calls). bswap is the realloc form
-   (C1 ++ new :: C2, FSH_Fn_writer.v:177), composed by bswap_trans through mid_unique.
+   (C1 ++ new :: C2, FSH_Fn_writer.v:181), composed by bswap_trans through mid_unique.
    Route: indent_arm0 (pretty = 0), ind_arm1 (entry and the newline put), ind_r80 (blez s0), ind_loop (the two-space
    puts, by induction), ind_call (one put through PUT), ind_ret (the return), over the invariant iRI between puts.
    Rule 24 (record (internal path): proof-index indent, v5 built
    2026-10-29T01:50:18Z, exit 0, 14 named / 15 by address / 4 related / 28 lemma(s), an earlier delivery 6 named; git grep by name and
    by ASan entry 0x85e4c over the released refs and the cold branches, 2026-10-29T03:28:17Z; CONFIRM by a Theorem Labs lane
-   04:05:58Z): the released plain / UBSan proofs (lib/Prog, lib/U/Prog indent*.v) and 211ff3e9df0's old-engine
+   04:05:58Z): the released plain / UBSan proofs (lib/Prog, lib/U/Prog indent*.v) and's old-engine
    lib/A/Prog walk are templates only; no lib/A or lib/B proof of indent; written over S0 and the walk kit
    lib/A/FSW_K.v / FSW_K3.v / FSW_ret.v / FSW_rd.v (U form). *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
@@ -516,11 +520,11 @@ intros ly S U W mem md a HA H1 H2. apply rdword_ext. intros k Hk.
 exact (fsw_aview_unpoison_high B ly S U W mem md (a + k) HA ltac:(lia)).
 Qed.
 
-(* ---- the writer budget (FSH_Fn_writer.v:76-92): what is left is never negative while cap <= WMAX ---- *)
+(* ---- the writer budget (FSH_Fn_writer.v:80-96): what is left is never negative while cap <= WMAX ---- *)
 Lemma wbudget_kept_refl : forall S failed cap cnt, cap <= WMAX -> wbudget_kept S S failed cap cnt failed cap cnt.
 Proof. intros S failed cap cnt Hc. unfold wbudget_kept. lia. Qed.
 
-(* indent_spec's post, named (FSH_Fn_writer.v:218-231) *)
+(* indent_spec's post, named (FSH_Fn_writer.v:222-235) *)
 Definition ind_post (regs : bvmap 5 word) ly S U (W : world tfibsegs) mem md ot o pretty depth buf cap failed text
     live peak cnt fail : world tfibsegs -> config -> Prop :=
   fun W' c' => exists (st' : WriterApp.wst) buf' U',

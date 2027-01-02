@@ -1,3 +1,5 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: module names: Spec.StrFun in place of a removed file with the same code. *)
 (** Helpers for the walk of check_csv in the UBSan image (U/Prog/check_csv.v; contract U/Prog/check_csv_c.v).
     The state at the loop head 0x148d8 (and at the tail 0x14994) of check_csv, its frame layout, the post, and the
     tactics the pass lemmas (U/Prog/ccsv_pass.v) and the tail (U/Prog/ccsv_tail.v) share.
@@ -9,13 +11,13 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Lib Require Import PropExec MState Mem Cells Exec Step Frame Tac Bytes ZBridge Image.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U Require Import Img0.
-From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.U.Spec Require Import StrFun.
+From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Spec Require Import StrFun.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Pod Require Import RateCfg RateCsv.
 Import ListNotations.
 Open Scope Z_scope.
 
 (** memcmp of a list with itself. *)
-(* from 25e3d17bdb50:proofs/libreac/fuzz_ctrl/lib/Prog/Seg/G03.v:24 (g03_memcmp) *)
+(*:proofs/libreac/fuzz_ctrl/lib/Prog/Seg/G03.v:24 (g03_memcmp) *)
 Lemma ccsv_memcmp : forall l n, (n <= length l)%nat -> memcmp_model l l n = Some 0.
 Proof.
   induction l as [|x l IH]; intros [|n] Hn; cbn in *; try reflexivity; try lia.

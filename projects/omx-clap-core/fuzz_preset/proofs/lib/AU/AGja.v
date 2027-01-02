@@ -1,13 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGja.v (cold/c-asan-realloc-c5 ced28ed2383, file sha256 af26d7ea9822) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 6 image addresses moved by code-verified function pairs (5 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py; 1 the tool cannot place or places wrongly, read out of image B itself); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGja.v (file sha256 af26d7ea9822) onto omx-clap-core/fuzz_preset's asan-ubsan image (unstripped fuzz_preset.asan-ubsan, sha256 3b5e1a099b53); module paths changed; its 6 image addresses moved by code-verified function pairs (5 port_addr_check 0767e70e074a MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py; 1 the tool cannot place or places wrongly, read out of image B itself); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first; in one place the lia of YM05.v comes back before a lemma, so that its statement
+   stays the same; two lemmas name the hypotheses of their section that they take, so that their arguments stay the
+   same; slow calls of lia get only the facts that they need. *)
+(* Modified by Theorem Labs, 2026-12: comments on settings of lia say why the lemmas below keep section hypotheses. *)
 (* The seed of the k-path (n <= 48) MISS arm of the frame-generic Allocate walk: the walk's environment
    E0 = AGj6.E0 (the virtual register file regs0 of AGhy, the cached-chunk atoms at the dummies of the miss)
    satisfies AGi4.MK_1 at Allocate's entry, where the machine registers [regsU] are REGS_G over regs0.  Ported from
    the released YFja.SEEDM_ok (the miss seed at malloc's entry) and TkIface's AGj0.SEED_ok (the generic seed form);
    no allocator model: the cells are read from the miss view's facts (mv_*, the fields of the proposed
-   AGif0n.mview, h-decbox-a2 23:3xZ), stated here as separate premises until AGif0n carries the record. *)
+   AGif0n.mview, a Theorem Labs lane 23:3xZ), stated here as separate premises until AGif0n carries the record. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -167,15 +173,17 @@ Proof. intros base a nn x H Hx Hnn. eapply chunk_ok_val; [reflexivity | exact Hx
 Lemma chunk_atom : forall base a (nn : BinNums.N) k d x, ew E0 k = w64 (x - d) -> 0 <= x - d < 2 ^ 64 ->
 val_mem tfibsegs m0 (base + a) (N.to_nat nn) x -> 0 <= x < 2 ^ (8 * Z.of_N nn) -> Z.of_N nn <= 8 ->
 YP09.chunk_ok tfibsegs E0 m0 base (YP09.mkChunk a (CVal nn (SOff k d))).
-Proof.
+Proof using DPOST Htrlen W inst mem0.
 intros base a nn k d x Hk Hr H Hx Hnn. eapply chunk_ok_val; [| exact Hx | exact Hnn | exact H].
-cbn [sv_denot]. rewrite Hk. unfold w64. rewrite Zbv_add_unsigned. f_equal. zlia.
+cbn [sv_denot]. rewrite Hk. unfold w64. rewrite Zbv_add_unsigned. f_equal. clear; zlia.
 Qed.
 Local Ltac reg_intro := unfold region_ok; cbn [YP09.r_base YP09.r_lo YP09.r_hi YP09.r_wlo YP09.r_whi YP09.r_chunks base_val].
 Local Ltac lit_region :=
 reg_intro; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia|];
 repeat (apply Forall_cons; [apply chunk_lit; [apply cell_lit; vm_compute; reflexivity | cbn; zlia | cbn; zlia] |]); apply Forall_nil.
 Local Ltac bare_region := reg_intro; rewrite ?EaT, ?EaP, ?EaPV, ?EaK, ?EaU, ?EaSK, ?EaSSLOT; unfold w64; rewrite ?unsigned_lit_small by zlia; split; [zlia|]; split; [zlia|]; split; [intros o Ho; zlia | apply Forall_nil].
+(* up to the next such line: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma REGM_ok : Forall (region_ok tfibsegs E0 m0) (R_soG :: R_scrG :: R_slotG :: tl MKREG0).
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9). pose proof derived_ranges as DR. pose proof Kv_range as HKR.
@@ -280,16 +288,22 @@ apply Forall_cons; [bare_region|].
 apply Forall_cons; [bare_region|].
 apply Forall_cons; [bare_region|apply Forall_nil].
 Qed.
+(* the lia of YM05.v again: callers pass section hypotheses to the lemmas below, and the faster lia would drop some *)
+Local Ltac Lia.lia ::= YM05.lf_lia_div.
 Lemma Kv32M : Kv mod 32 = 0.
 Proof.
-pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|zlia]. apply Z.mod_divide in Hv2 as [w Hw]; [|zlia].
+pose proof (lo_space_al ly LY) as SAL. apply Z.mod_divide in SAL as [q Hq]; [|(clear; zlia)].
+apply Z.mod_divide in Hv2 as [w Hw]; [|zlia].
 unfold Kv, SB. rewrite Hq, Hw. apply Z.mod_divide; [zlia|]. exists (q * 2048 + cl * 2 ^ 27 + w). zlia.
 Qed.
 Lemma cl_k0M : 1 <= cl <= 2.
-Proof.
+Proof using DPOST HIO Hcl_def Htrlen Hv Nrange W ly mem0 regs0.
 pose proof RZ_num as (RZr & RZ8 & Nlo & NPr & R8r & NPR8 & N8r & NPN8 & FILN).
-rewrite Hcl_def. unfold class_id. replace (R8v + RZ <=? 512) with true by (symmetry; apply Z.leb_le; zlia).
-pose proof (Z.div_le_lower_bound (R8v + RZ + 31) 32 1 ltac:(zlia) ltac:(zlia)). pose proof (Z.div_lt_upper_bound (R8v + RZ + 31) 32 3 ltac:(zlia) ltac:(zlia)). zlia.
+rewrite Hcl_def. unfold class_id. replace (R8v + RZ <=? 512) with true by
+(symmetry; apply Z.leb_le; (clear - RZr R8r; zlia)).
+pose proof (Z.div_le_lower_bound (R8v + RZ + 31) 32 1 ltac:((clear; zlia)) ltac:((clear - RZr R8r; zlia))).
+pose proof (Z.div_lt_upper_bound (R8v + RZ + 31) 32 3 ltac:((clear; zlia)) ltac:((clear - RZr R8r; zlia))).
+clear - H H0; zlia.
 Qed.
 (* The regions of the k seed are pairwise disjoint: AGje.PAIRS_ok (no view premise); the miss seed has the same skeleton. *)
 Lemma PAIRSK_ok : pairwise_disjoint E0 REG0KG.
@@ -297,6 +311,8 @@ Proof. eapply AGje.PAIRS_ok; first [eassumption | exact HIO]. Qed.
 Lemma MK_1_skel : map ext3 (R_soG :: R_scrG :: R_slotG :: tl MKREG0) = map ext3 REG0KG. Proof. vm_compute. reflexivity. Qed.
 Lemma PAIRSM_ok : pairwise_disjoint E0 (R_soG :: R_scrG :: R_slotG :: tl MKREG0).
 Proof. exact (pairwise_disjoint_ext3 E0 REG0KG _ (eq_sym MK_1_skel) PAIRSK_ok). Qed.
+(* to the end of this section: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma FACTSM_ok : facts_ok E0 FKG.
 Proof.
 pose proof high_facts as (hf1 & hf2 & hf3 & hf4 & hf5 & hf6 & hf7 & hf8 & hf9). pose proof derived_ranges as DR. pose proof Kv_range as HKR.
@@ -325,7 +341,8 @@ first [zlia | replace (2 ^ 3) with 8 by reflexivity; exact (proj2 (proj2 Hso))].
 split. { apply (AF 12%nat BPv); [rewrite (Er 12 12%bv eq_refl); unfold BPv, w64; symmetry; apply Z_to_bv_bv_unsigned| | | |].
 all: pose proof (u64_range (getr regs0 12)) as U; clear - U Hbp S1 S2 S3 T1 T4 T7; unfold BPv, sp0, AFSTACK in *;
 first [zlia | replace (2 ^ 3) with 8 by reflexivity; exact (proj2 (proj2 Hbp))]. }
-split. { destruct Hcf as [Hc|Hc]; [apply (AF 15%nat 0) | apply (AF 15%nat 1)]; first [rewrite (Er 15 15%bv eq_refl); exact Hc | zlia | reflexivity]. }
+split. { destruct Hcf as [Hc|Hc]; [apply (AF 15%nat 0) | apply (AF 15%nat 1)]; first
+[rewrite (Er 15 15%bv eq_refl); exact Hc | (clear; zlia) | reflexivity]. }
 (* the released facts *)
 split. { apply (AF 10%nat n); [rewrite E10, Hn; reflexivity| | | |].
 all: clear - Nlo; first [zlia | replace (2 ^ 0) with 1 by reflexivity; apply Z.mod_1_r]. }

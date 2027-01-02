@@ -1,6 +1,6 @@
 (* lib/A/ACtlG/X1.v -- GLUE for stage seg_X1 of fuzz_ctrl image A's walk of LLVMFuzzerTestOneInput (lib/A/ACtl.v,
    W5 tail).  Written by a Theorem Labs lane; single writer.  rule 24: no function proved (stage glue of a walk;
-   At ossv/recipes c5e779efe8c (2026-10-31), no released proof of this unit's LLVMFuzzerTestOneInput outside this unit).
+   At (2026-10-31), no released proof of this unit's LLVMFuzzerTestOneInput outside this unit).
 
    WHAT IT PROVES
      glue_seg_X1 : forall POST, CF POST C_A82b20 -> CF POST C_Jrel -> CF POST C_A82b04
@@ -15,7 +15,7 @@
 
    THE MEMCHR CALL IS A SPLIT SITE (two Theorem Labs lanes 04:01Z rule, case (b): X12F.memchr_wrap_F is proved only at
    ExecF.RNG_all, X12F.memchr_wrap_F_all).  The stretch to the call is Seg/X12Fs.v x12_a_pre_Fs (this lane's split
-   file of record, a working branch f3d1972c303); at the wrapper's entry 0x42974 the walk applies the memchr
+   file of record, a working branch); at the wrapper's entry 0x42974 the walk applies the memchr
    SITE RULE AMEMCHR_SITE (plan Appendix B), whose continuation at the return address is the exit cut C_A82b20.
    WHY NOT THE CORE'S OWN RULE: the planning core's PROVED memchr0_icpt_contractM (lib/A/AE6x.v:475, in the form of
    A/AE39.v:46 amemchr0_realizesM) requires k + 8 <= n; with n = 17 it covers only a NUL index k <= 9, and ctrl's NUL
@@ -42,7 +42,7 @@
    SECTION HYPOTHESES
    - RELRO_IMG, LAWS: ACtl.v's own (Section Ctl), mirrored.
    - AMEMCHR_SITE: the memchr site rule at 0x42974 with c := 0, n := 17 (plan Appendix B line "memchr(p+3, 0, 17)").
-     TEXT transcribed from a Theorem Labs lane's amemchr_realizesM (a working branch 3b8a77d146c,
+     TEXT transcribed from a Theorem Labs lane's amemchr_realizesM (a working branch,
      proofs/libreac/fuzz_disco/lib/Rt/MemchrDef.v:36-51, blob of that file at that commit) into the ctrl core's own
      words (YG0d ecall_pre / src_ok / amem_range / shadow_hull_vis / first_byte / aregs_preserved / raZ / ESTACK, YG0v
      range_addressable, YG0n aview / apresent, YK04 same_but_materialized); its consts_view segs lo hi is the text
@@ -120,7 +120,7 @@ Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCut.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ACtlCutP.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
-Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12F.
 Require OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12Fs.
@@ -156,7 +156,7 @@ Module LFR := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib.Frame.
 Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
 Module ART := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.AsanRT.
 Module SMO := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.SlotModel.
-Module SFN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Spec.StrFun.
+Module SFN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Spec.StrFun.
 Module SX12 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12.
 Module X12F := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12F.
 Module X12Fs := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.Seg.X12Fs.
@@ -241,7 +241,7 @@ Variable REAC_CTRL_IDENTITY_REPLY_K : Z.
 Variable REAC_CTRL_PARSE_BC : Z.
 
 (* The memchr site rule at ctrl A's wrapper entry 0x42974, c := 0, n := 17: a Theorem Labs lane's amemchr_realizesM
-   (a working branch 3b8a77d146c, fuzz_disco's lib/Rt/MemchrDef.v:36-51) in the ctrl core's words; consts_view = the text of
+   (a working branch, fuzz_disco's lib/Rt/MemchrDef.v:36-51) in the ctrl core's words; consts_view = the text of
    the core's A.AE39.mconsts_view at [MC_LO, MC_HI) = [0x10350, 0x10370).  Owner a Theorem Labs lane; see the header. *)
 Hypothesis AMEMCHR_SITE : forall ly S (W : RA0n.world segs) (regs : bvmap 5 word) (mem : word -> option byte) md x,
   RG0d.ecall_pre segs B ly S W regs mem md ->
@@ -468,8 +468,8 @@ Proof.
         intros a Ha.
         assert (Hva : RA0n.w_H W3 (Z_to_bv 64 a) = false).
         { destruct (PB.img_vis_W W3) as (_ & _ & Hiv). apply Hiv.
-          unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_LO,
-                 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.IMG_HI. lia. }
+          unfold OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_LO,
+                 OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.IMG_HI. lia. }
         rewrite (x1_aview_vis W3 mem3 a Hva).
         assert (Hroa : LMM.ro_addr A.Img0.rsegs (LMM.wa a) = true).
         { apply x1_ro_first. rewrite LMM.wa_unsigned by lia. lia. }

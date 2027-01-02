@@ -1,18 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10-30: KF-COUNT F3: P5M carries gn_cst, gn_runc; RIstep at that bound *)
+(* Modified by Theorem Labs, 2026-10-30: a Theorem Labs lane F3: P5M carries gn_cst, gn_runc; RIstep at that bound *)
 (* Modified by Theorem Labs, 2026-10: ARM_gone of the ASan+UBSan walk of fuzz_reply's LLVMFuzzerTestOneInput on image B,
    PHASE 5, part b: the two calls of the table-order loop, fuzz_reply.asan-ubsan 0x84c0c (check_no_loss(&g_s[k], &at),
    jal 0x84c14) to 0x84c18, and 0x84c18 (check_shape_ends(&g_s[k], prefix, &at), jal 0x84c24) to 0x84c28.  A PORT of
-   image A's lib/A/W_LLVMFuzzerTestOneInput_gone_p5.v gp5_c8 / gp5_c3 (a working branch 32b23a20c3e),
+   image A's lib/A/W_LLVMFuzzerTestOneInput_gone_p5.v gp5_c8 / gp5_c3 (a working branch),
    over part a (W_LLVMFuzzerTestOneInput_gone_p5a.v) and the base's two kit citations:
-   - check_no_loss: GN_CNL, the kit's cnl_spec (W_contract.v Section w3n, a working branch 990666444ab), at
+   - check_no_loss: GN_CNL, the kit's cnl_spec (W_contract.v Section w3n, a working branch), at
      G = gn_Gs k.  Its last premise (the caller's stack readable from sp up to ly_top) is [F, sp0) from the arm
      journal's own presence clause and [sp0, ly_top) from the cut's STKR (base gn_stkr), kept by the journal's view
      clause above the window (gp5_stk_rd).
    - check_shape_ends: GN_CSHE, the kit's cshe_spec (W_contract.v Section w3e); its PF premise is discharged by the
      fake-frame disjunct (PF = s3 = FF + 32 lies in the fake frame (1, fpos)), in gp5_c3 only.
    - errno: each kit post gives errno's view; its writability is the cut's errno_law (ERRL, part a). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -117,7 +118,7 @@ Definition P5M (cx : lfcx) (t : Z) (m m1 : lmod) (i k : nat) : world segs -> con
     gst B G_fr fr_FP cx t (gn_kq cx m) (gn_set mc k h1) fake_shadow_open fpos ly S3 W mem md kk /\
     gdone RINV cx t m m1 /\ LS cx t m ly0 S0 /\ mo_le MT S0 S3 cst0 /\ gn_tie B cx m ly0 S0 (gn_set mc k h1) ly S3 /\
     gn_run (gn_pre cx m) m1 mc A i k /\
-    (* KF-COUNT: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
+    (* A Theorem Labs lane: the loop's calls before this one cost q; cst0 is within relay_instance_gone's cost + q + this
        check_no_loss's cnl_cost *)
     gn_runc MT (gn_pre cx m) m1 mc A i k q /\ gn_cst MT cx m m1 (q + cnl_cost MT (hs_expected h) (hs_held h)) cst0 /\
     0 <= A /\ (k < 4)%nat /\ (i < length (lm_es m1))%nat /\
@@ -546,7 +547,7 @@ Proof.
   { rewrite N1. unfold cfg_at. change (w64 (fr_B0 + AF_gn_skip)) with (Z_to_bv 64 (BASE + 10468)). reflexivity. }
   split.
   { split; [exact HGS1|]. split; [exact HDN|].
-    (* KF-COUNT: the meter after check_shape_ends (cshe_post's charge cshe_cost MT (hs_held h1)), and the run's cost
+    (* A Theorem Labs lane: the meter after check_shape_ends (cshe_post's charge cshe_cost MT (hs_held h1)), and the run's cost
        index after the call (gn_runc_call adds both posts' charges) *)
     split; [exists ly0, S0, (cst0 + hl_n (hs_held h1) * mo_free MT),
               (qc + cnl_cost MT (hs_expected h) (hs_held h) + cshe_cost MT (hs_held h1));

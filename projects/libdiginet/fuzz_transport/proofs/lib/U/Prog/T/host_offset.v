@@ -1,12 +1,15 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: its Require sentences are grouped by folder. *)
+(* Modified by Theorem Labs, 2026-12: named hypotheses take the place of assumption, which compared whole memories. *)
 (* The walk of host_offset in the ubsan image, against host_offset_c.v. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac Bytes Image.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib Require Import PropExec MState Mem Exec Frame Cells Step Tac
+  Bytes Image.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U Require Import Img0.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec.
+From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require Import DgnSpec StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel Require Import TWorld TWorldLemmas TWorldMem TImg TSess0 TCb.
-From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Spec Require Import StrFun.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog Require Import bcmp_c.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.U.Prog.T Require Import TImgU WMem TContract host_offset_c.
 Import ListNotations.
@@ -285,5 +288,7 @@ Proof.
           eapply (IH (i + 1) (q + 1) (f + -1)); try eassumption; try lia. }
 
   (* ===== launch the loop at i = 0, k = 10 ===== *)
-  eapply (LOOP 10%nat 0 p 10); try eassumption; try lia.
+  eapply (LOOP 10%nat 0 p 10);
+    [ lia | lia | lia | lia | exact HLOOP | eassumption | exact ST | eassumption | exact WMO | exact MI | exact WM |
+    exact HB ].
 Qed.

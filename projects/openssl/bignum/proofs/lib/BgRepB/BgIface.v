@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 (* [comment removed for export] *)
 
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.Spec Require Import Malloc Prog BnBase 
 From OSSVerify.Proofs.openssl.bignum.lib.A Require Import Shadow.
 From OSSVerify.Proofs.openssl.bignum.lib.BgB Require Import Layout RT_iface RT_client_kit D_defs.
 From OSSVerify.Proofs.openssl.bignum.lib.BnW Require Import BnMem.
-From OSSVerify.Proofs.openssl.bignum.lib.BnBoth Require Import AsKit.
+From OSSVerify.Proofs.openssl.bignum.lib Require Import BnAsan.AsKit.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnBoth Require Import LibKitA ARun BnHeapA ImplA AsStruct.
 From OSSVerify.Proofs.openssl.bignum.lib.BgBnBoth Require BnRepDefs BnRepA BnIfaceA.
 From OSSVerify.Proofs.openssl.bignum.lib.BgRepB Require Import BgRepDefs BgRep BgLayer.

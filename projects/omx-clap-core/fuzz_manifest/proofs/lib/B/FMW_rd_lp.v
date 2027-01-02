@@ -6,7 +6,9 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_identity/lib/A/Prog/reac_box_name_seg1.v, with its module paths, module names and numbers changed; 459 of its 550 lines of code are new or changed and 365 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/Y/Prog/SbDecSeg1.v, with its module paths, module names and numbers changed; 1841 of its 1900 lines of code are new or changed and 491 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_manifest/lib/A/FMW_rd_pl.v, with its module paths and module names changed; 919 of its 1019 lines of code are new or changed and 1800 lines of the source are left out. *)
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMW_rd_lp.v (a working branch e2e59892bef), re-walked on
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMW_rd_lp.v (a working branch), re-walked on
    B's code (listing (internal path)): A's segment structure and lemma names,
    B's registers (at in s5, -1 in s0, d in s1, 32 in s2, 5 in s3, the shadow base in s11), B's frame slots ("prefix"
    F+0x60, text F+0x50) and B's pcs. *)
@@ -42,7 +44,7 @@ Unset Lia Cache. Unset Nia Cache.
 Local Set Warnings "-abstract-large-number".
 Open Scope Z_scope.
 
-(* ---- pure steps of fm's model (copies of lib/Prog/readings_scan.v:12-16, 230-235, 276-291, 318-350, kept here so
+(* ---- pure steps of fm's model (copies of lib/Prog/readings_scan.v:20-24, 242-247, 288-303, 330-362, kept here so
    this file does not load the plain engine) ---- *)
 Lemma lp_bas : forall (t : list Z) p, (p < length t)%nat -> skipn p t = byte_at t p :: skipn (S p) t.
 Proof.

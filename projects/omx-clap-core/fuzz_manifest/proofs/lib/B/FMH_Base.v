@@ -1,4 +1,4 @@
-(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMH_Base.v at a working branch 0d38fb8ac64, relocated A->B by
+(* B twin (fm.asan-ubsan, pin ca61e5c9eabc0050) of lib/A/FMH_Base.v at a working branch, relocated A->B by
    Theorem Labs tools over the unstripped twins, every image numeral re-derived by symbol / section / string
    content and checked by revcheck (reports in (internal path)). Imports: lib.Reusable kernel kept;
    the per-image root files from lib.ReusableB; fm's own per-image files from lib.B; FMupoison shared from lib.A. *)
@@ -122,7 +122,7 @@ Definition STK_check_no_overread : Z := 112 + Z.max ASTACK (Z.max ESTACK STK_nam
 Definition STK_check_round_trip : Z :=
   112 + Z.max ASTACK (Z.max STK_RT_STR (Z.max STK_RT_PRINTF (Z.max STK_names (Z.max STK_as_ruled STK_plain)))).
 
-(* ---- allocator events (ticks: one per malloc, one per free, YG00.v:233, :411, :540) each function makes, at most ---- *)
+(* ---- allocator events (ticks: one per malloc, one per free, by `tick` of YG00) each function makes, at most ---- *)
 Definition EV_names : Z := 2.                                  (* malloc + free of `whole`, lv2_locate.c:94, :99 *)
 Definition EV_as_ruled : Z := EV_names.
 Definition EV_check_no_overread : Z := 4 + 4 + 2 * EV_names.    (* 4 copies, 4 frees, 2 reader calls *)
@@ -158,8 +158,8 @@ Definition apost_baseU (STK : Z) (FP : list (Z * Z)) (regs : bvmap 5 word) ly S 
     upoison_ok B ly' S' U' /\ upoisoned segs W' mem' U' /\
     aregs_preserved regs regs' /\ Q ly' S' W' regs' mem' md'.
 
-(* ecall_pre (YG0d.v:277) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355), and the stack above
-   alloc_ceiling (astk_ok, YCbq.v:333), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
+(* ecall_pre (YG0d.v:278) with STK bytes of present stack, as abcmp_realizes asks (YG0d.v:355), and the stack above
+   alloc_ceiling (astk_ok, YCbq.v:338), so a string below alloc_ceiling (cstr_ok) is outside the callee's window *)
 Definition ecall_pre_k (STK : Z) (ly : alayout) (S : astate) (W : world segs) (regs : bvmap 5 word)
   (mem : word -> option byte) (md : Model) : Prop :=
   ecall_pre segs B ly S W regs mem md /\ alloc_ceiling <= ly_stk_lo ly /\ ly_stk_lo ly + STK <= spZ regs /\
@@ -212,7 +212,7 @@ Definition fm_rblock (ly : alayout) (S : astate) (W : world segs) (mem : word ->
   In (p - HEAD, n + HEAD) (ablocks B ly S) /\ p mod 16 = 0 /\ 0 < n /\
   val_mem segs (rdW W mem) (p - HEAD) 8 n.
 
-(* the shadow of the stack reads 0. AR gives it: ARm's am_zshadow (YG0n.v:217) covers zero_shadow_ranges, whose head is
+(* the shadow of the stack reads 0. AR gives it: ARm's am_zshadow (YG0n.v:219) covers zero_shadow_ranges, whose head is
    the stack (ly_stk_lo ly, ly_stk_hi ly - ly_stk_lo ly) (YG0n.v:187-190); readings' `++*readings` check (names' stack
    slot) uses it. Not a contract premise: derive it from AR where needed (G3, G5). *)
 Definition stk_sh0 (W : world segs) (mem : word -> option byte) (lo hi : Z) : Prop :=

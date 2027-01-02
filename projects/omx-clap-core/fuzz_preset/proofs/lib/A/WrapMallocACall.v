@@ -1,7 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: line citations renumbered for the licence lines added to the files they cite. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment. *)
+(* Modified by Theorem Labs, 2026-12: 1 line number in comments corrected. *)
 (* Theorem Labs, 2026-10: omx-clap-core/fuzz_preset image A (asan, pin 1be0f53d96cb, unstripped twin bff8519bbe3e;
-   relocated from d83eb25d by symbol + offset, the internal file RELOC102-A1.md), the
+   relocated from d83eb25d by symbol + offset, the internal working note, not in this delivery), the
    CALL SEGMENT of the malloc interceptor over ARcf: __wrap_malloc's entry (A 0x53738 `j ___interceptor_malloc`,
    pc_wrap_malloc Tfib_code) to Allocate's entry (CfImg's cf_pc_allocate, A 0x325b8 = AB1w.v:52
    tfib_A__ZN6__asan9Allocator8Allocate...), through ___interceptor_malloc (0x53910; TryAsanInitFromRtl,
@@ -13,7 +16,7 @@
    - the prefix to UnwindImpl and its return: lib/A/AFjh.v:458-613 seg0 (in the released file, deleted in this series; srr_run_to_sh to UnwindImpl, A 0x5b4d4 =
      AB1w.v:421, the unwinder's spec, the stack object's regions); its U1 premises at the free donor's region list as
      lib/A/AFh1.v:218-275 states them (the seed here is AFgn.REG0, WrapMallocASeed.v);
-   - asan_malloc to Allocate's entry: the first run of lib/A/AGji.v:401 seg1 (s_runP from S_1 through asan_malloc
+   - asan_malloc to Allocate's entry: the first run of lib/A/AGji.v:402 seg1 (s_runP from S_1 through asan_malloc
      into Allocate), stopped at Allocate's entry;
    - UnwindImpl is the donors' named premise U1 : tfib_unwind_spec (AFl0.v:23-57), relation-generic, taken as is
      (a Theorem Labs lane: discharged by A's tfib_unwind_ok, AFl0.v).
@@ -63,7 +66,7 @@ Local Notation E0 := (E0m ly regs0 ch).
 Local Notation LENv := (LENm ly regs0 ch).
 Local Notation tr := (trm ly regs0 ch).
 
-(* The entry facts, from acall_pre_cf (YG0dcf.v:48-71) and TfibSyms. *)
+(* The entry facts, from acall_pre_cf (YG0dcf.v:50-73) and TfibSyms. *)
 Lemma LY : layout_ok ly. Proof. exact (amc_layout _ _ _ _ _ (proj1 (proj1 PRE))). Qed.
 Lemma IMG : img_cover ly. Proof. destruct PRE as ((_ & LED & _) & _). exact (img_cover_of_ledger_cf ly S md0 LED). Qed.
 Lemma Hra : YK0s.ret_ok (getr regs0 1). Proof. destruct PRE as (_ & H & _). exact H. Qed.
@@ -432,7 +435,7 @@ assert (Z4 : val_mem tfibsegs (mrestrict (w_H W) (ms_mem ms)) (sp0 - 2120 + 4) 4
 rewrite (Z8 (4 + k)%nat ltac:(zlia)). rewrite !le_byte_zero. reflexivity. }
 eapply val_mem_frame; [intros k Hk; apply Hfr; rewrite ?Q2; unfold w64; rewrite ?unsigned_lit_small by (clear - Usp Hlo LB Hk; numconst; unfold sp0 in *; zlia); unfold UNW_STK, BST_SIZE; clear - Usp Hlo LB Hk; unfold sp0 in *; numconst; zlia| exact Z4]. }
 rewrite <- (restrict_mkst_fx (w_H W)) in HS1. rewrite R1. clear HS. rename HS1 into HS.
-(* AGji.v:411's first run (through asan_malloc), stopped at Allocate's entry (A 0x325b8, cf_pc_allocate). *)
+(* AGji.v:412's first run (through asan_malloc), stopped at Allocate's entry (A 0x325b8, cf_pc_allocate). *)
 srr_run_to_sh tfibtbl_rtA_ok HS PC_ALLOCATE.
 lazymatch type of HS with st_ok _ _ _ (restrict _ ?msx) => rename msx into msA end.
 pose proof (st_ok_restrict_mkst tfibsegs (w_H W) En1 _ _ HS eq_refl) as HshA; cbn [ss_pc] in HshA.

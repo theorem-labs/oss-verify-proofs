@@ -1,3 +1,6 @@
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
+(* Modified by Theorem Labs, 2026-12: other line numbers in 1 comment; its first line is now the comment for
+   machine-generated data. *)
 (* model_read (fuzz_link.c:386-401) on image A (fuzz_link.asan 0x8642c, 776 bytes; listing
    (internal path) (internal record, sha256 5070c0eed28b)): what the harness says a read of
    an interface alias owes. a0 = m (the model block), a1 = name, a2 = kind, a3 = kind_n, a4 = alias, a5 = alias_n. The
@@ -145,7 +148,7 @@
    - the errno separations: M, WK and WA are above kLowMemEnd and errno is an image byte below it, so each holds by
      its left disjunct. The closed lemma `model_read_apre_sat` (lib/A/Prog/help_witness.v) takes that as its one
      hypothesis `HERR : 0 <= as_errno B /\ as_errno B + 4 <= kLowMemEnd` (api_env's first conjunct,
-     Reusable/YCbq.v:807; `tl_errno` of A/ACeg.v:49 discharges it, as_errno B = 0x631b6c).
+     Reusable/YCbq.v:808; `tl_errno` of A/ACeg.v:49 discharges it, as_errno B = 0x631b6c).
    The Post at run R: a0 = 0; r_kind = r_alias = "" (WK[0] = WA[0] = 0, kept by talk: the ACK carries no
    attribute); the model owes [req_read 2] and next = 1. (At talk_c.v's run, r_alias = "ab".)
    Proves no function (kind: statement text). *)

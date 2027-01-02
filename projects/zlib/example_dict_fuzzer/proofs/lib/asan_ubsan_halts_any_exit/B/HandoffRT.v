@@ -1,0 +1,71 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Monad Specs Run Fs StackLayout.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import MState Mem Frame Cells Step Arr Exec ImageA RzCPS.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Prelim Canon Stdio.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout. From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow. From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import RT_iface D_iface D_defs I_iodefs X_xdefs.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import PropExec ShapeAlg SpinAlg AsanAcct AxSymExec3 AxSymExec3Sound AsanPlanCore AsanPlan AsanPlanSound AsanInit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import HandoffKit. From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import HandoffStart HandoffImage HandoffArgv HandoffCLX HandoffA RT_state RT_rep RT_init RT_init_mem.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Import AX2. Import AX2S. Import AP.
+Open Scope Z_scope.
+
+Local Instance hrt_fx : PropExec.FPState := PropExec.fx0.
+
+Section StartRT.
+Variables (A : atable) (nx0 : nat) (LIMIT : Z) (FS0 : Fs).
+Variables (ph : PhdrInfo) (apc : N) (sp : word) (rdraw : EntryDraw) (brk0 mbase : word) (argv envp : list (list byte))
+  (fs : Fs) (stdin : InputStream) (uid gid hw : word) (groups : list word) (net : NetQueue) (nof sigm : word)
+  (abt : bool) (urnd : InputStream) (kb : KernelBuild) (efn : list byte) (sigdef : bool).
+#[local] Notation INP := (AsanInit.inp argv envp fs stdin uid gid hw groups net nof sigm abt urnd kb efn sigdef).
+Hypothesis Hsp : valid_sp sp.
+Hypothesis Hva : valid_argv argv.
+Hypothesis Hve : valid_envp envp.
+Hypothesis Hfit : entry_stack_fits sp argv envp.
+Hypothesis Hvl : valid_launch INP.
+Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) INP.
+Hypothesis SEGS_in_hull : forall a : word, APS.in_hull A (bv_unsigned a) = false -> find_segment bsegs (bv_unsigned a) 1 = None.
+Hypothesis HULL_ok : APS.hull_ok A.
+Hypothesis Hsegtop : img_hi A = SEGTOP_A.
+Hypothesis Hshoff : shadow_off A = SHB.
+Hypothesis Hlim : LIMIT = VMLIMIT.
+Hypothesis Hnresx : (n_resx A <= 2)%nat.
+Hypothesis Hresxb : resx_bytes A <= 81920.
+
+#[local] Notation SINV := (SINV0 ph apc sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net nof sigm abt urnd kb efn sigdef).
+#[local] Notation argH := (argH0 sp rdraw argv envp kb efn).
+
+Variables (E : env) (ch : acs) (R : bvmap 5 word) (FULL : word -> option byte) (model : Model).
+Hypothesis HC : APS.cs_ok bsegs A nx0 LIMIT SINV argH FS0 E ch R FULL model.
+Hypothesis HT : hs_start_ok (rseq_z (kb_rseq kb)) ch = true.
+Hypothesis HTR : hs_rt_ok A ch = true.
+
+Variable LIB : mem -> Prop.
+#[local] Notation Σ0 := (sigma0 A E ch model).
+Hypothesis HLIB : LIB (mH FULL model (rtA_allow Σ0)).
+
+Theorem hs_start_rt : START RTA OUT_repA ERR_repA XENVA LIB argv FS0 (canon_cfg bsegs R a_main FULL model).
+Proof.
+  assert (AH : forall E0 (a : word), argH E0 a = true -> CEIL <= bv_unsigned a)
+    by (intros E1 a H; exact (argH0_high apc sp rdraw argv envp Hsp Hva kb efn E1 a H)).
+  destruct (rt_init_glue A nx0 LIMIT SINV argH FS0 SEGS_in_hull HULL_ok AH Hsegtop Hshoff Hlim Hnresx Hresxb E ch R FULL model HC HTR)
+    as (Hallow & Hawf & Hminv & Hartm & Hsp0 & Hart & Hsig).
+  assert (Husp : bv_unsigned (vm_init_sp (m_vmmaps model)) = bv_unsigned sp) by (eapply hsa_sp0; eassumption).
+  rewrite Husp in Hsp0, Hsig.
+  exact (hs_start A nx0 LIMIT FS0 ph apc sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net nof sigm abt urnd kb efn
+           sigdef Hsp Hva Hve Hfit Hvl Hlau SEGS_in_hull HULL_ok Hsegtop E ch R FULL model HC HT
+           RTA LIB Σ0 Hallow Hawf Hminv Hartm Hsp0 Hart Hsig HLIB).
+Qed.
+
+Theorem hs_hole_rt : forall T,
+  (forall c, START RTA OUT_repA ERR_repA XENVA LIB argv FS0 c -> rz bsegs c T) ->
+  forall vsegs, tail_ok vsegs ->
+  srealizes (bsegs ++ vsegs) (APS.cfg_of (bsegs ++ vsegs) R a_main FULL model) T.
+Proof.
+  intros T Hk vsegs Hv. unfold APS.cfg_of. apply (hole_of_canon (bsegs ++ vsegs)). exact (Hk _ hs_start_rt vsegs Hv).
+Qed.
+
+End StartRT.

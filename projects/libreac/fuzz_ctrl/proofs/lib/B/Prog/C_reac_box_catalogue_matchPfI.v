@@ -3,7 +3,7 @@
    and the last piece (H3: S-5, the release, S-6 and the post, lib/B/Prog/C_reac_box_catalogue_matchPfZ.v) of
    pb_reac_box_catalogue_match, the cgif-form world walk of reac_box_catalogue_match (0x84e40) that proves
    C_reac_box_catalogue_match.treac_box_catalogue_match_spec B.  Brief:
-   PB-H2-BRIEF.md (a working note, not in this delivery).  rule 24: no function proved.
+   a working note, not in this delivery.  rule 24: no function proved.
 
    DEFINITIONS ONLY.  Modelled on C_reac_box_catalogue_matchPf.cmPf_sm2_ret (the class-2 return, H1's end) and on the
    register file of C_reac_box_catalogue_matchLib.cmRB_exit_at at its side-stack arm nn = 1 (the a0 = 0 arm of the

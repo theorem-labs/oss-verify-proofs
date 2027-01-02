@@ -1,6 +1,6 @@
 (* lib/A/Prog/C_reac_ctrl_parseK.v -- fuzz_ctrl image A (asan, libreac v1.9.0): memory plumbing, the lifts and the
    window journal step of the cgif-form glue pb_reac_ctrl_parse (lib/A/Prog/C_reac_ctrl_parseP.v).
-   Ported from a Theorem Labs lane's lib/B/Prog/C_reac_ctrl_parseK.v and lib/B/Prog/GlueLift.v @ 258208c7d59, image A addresses
+   Ported from a Theorem Labs lane's lib/B/Prog/C_reac_ctrl_parseK.v and lib/B/Prog/GlueLift.v, image A addresses
    (A.Img0.rsegs, A.MemNorm / MemNormF / MemNormTr / ProgBridge / ImgBounds).  Ported lemmas, B name -> A name:
      C_reac_ctrl_parseK.rcpK_raw_SA / rcpK_outside_dec / rcpK_aview_eq / rcpK_apresent_eq / rcpK_u64 /
        rcpK_compose / rcpK_rw_cells_tr                                    -> the same names;
@@ -16,7 +16,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Lib Require Mem Frame Cells Step PropExec MState ExecF.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A Require Img0 MemNorm MemNormF MemNormTr ProgBridge.
-From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog Require ImgBounds.
+From OSSVerify.Proofs.libreac.fuzz_ctrl.lib Require B.Prog.ImgBounds.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YK11 YK04 YK04R YK1b YA0n YA0nR YM05 YI16.
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YG00 YG01 YG0f YG0n YG0d YCbq YP09.
 Import ListNotations.
@@ -34,7 +34,7 @@ Module MN := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNorm.
 Module MNF := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormF.
 Module MNT := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.MemNormTr.
 Module PB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.ProgBridge.
-Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.A.Prog.ImgBounds.
+Module IB := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.B.Prog.ImgBounds.
 Module RK11 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK11.
 Module RK04 := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK04.
 Module RK04R := OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable.YK04R.

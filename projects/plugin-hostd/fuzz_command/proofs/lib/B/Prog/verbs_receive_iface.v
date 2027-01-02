@@ -5,7 +5,7 @@
    lib/A/Prog/verbs_receive_iface.v: the same 32 segments, the same boundary predicates and the same names, over B's
    own code (gen/dis/verbs_receive.s, 734 instructions against A's 677).
 
-   What differs from A, and why each boundary below carries other numbers (B-PREP.md section 2, "A-to-B address map"):
+   What differs from A, and why each boundary below carries other numbers (a working note, not in this delivery, section 2, "A-to-B address map"):
    - the register allocation rotates (A s2/s5/s6 roles go to B s4/s2/s3), so every register list is B's;
    - B keeps tok in the frame slot s1+40 and reloads it before each dispatch arm, where A keeps it in s6; B's spill
      map is s1+0 = 0, +8 = shadow_addr F, +16 = F, +24 = F, +32 = shadow_addr F + 4, +40 = F + 32 (tok), +48 = c,
@@ -19,6 +19,7 @@
 
    Program counters are the pinned image's (0x8ce4c .. 0x8d9c0); `vr_pc pc` is the listing's address of the
    instruction at pc. Register numbers: a0 10, a1 11, s0 8, s1 9, s2..s11 18..27. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -32,7 +33,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Spec Require Verbs VerbsRun 
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.Prog Require verbs_receive_route.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import CmdGlob.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Rt Require Import RtDefs.
-From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import PaTable CmdSyms CmdList CmdPa CmdObj CmdRo CmdBase CmdRep.
+From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib Require Import A.Prog.PaTable B.Prog.CmdSyms B.Prog.CmdList B.Prog.CmdPa B.Prog.CmdObj B.Prog.CmdRo A.Prog.CmdBase B.Prog.CmdRep.
 From OSSVerify.Proofs.plugin_hostd.fuzz_command.lib.B.Prog Require Import
 chain_words_c descriptors_add_c descriptors_get_c descriptors_panel_get_c is_instance_verb_c lv2_refusals_forget_c
 number_c pin_set_words_c pins_clear_c reply_c sup_add_c sup_after_reply_c sup_broadcast_c sup_call_c
@@ -234,7 +235,7 @@ Variable MT : ameter_ops.
 #[local] Notation RHI := CMD_RHI.
 
 (* ---------------------------------------------------------------------------------------------------------------
-   The facts of the allocator record and of the image that the walk takes as named premises (a Theorem Labs lane's RULING-STMT.md
+   The facts of the allocator record and of the image that the walk takes as named premises (a Theorem Labs lane's working note, not in this delivery
    §1-2). On B each is an `exact` from lib/B/Prog/CmdRecBase / Cells / Ro / Img / ImgChk / Cover / Rest; the
    assembly (lib/B/Prog/verbs_receive.v) discharges them there, so no segment proves one locally. *)
 Definition vr_rtrom : Prop :=

@@ -10,6 +10,8 @@
    WireCg.v wire_leaf_at). The w_width loop and the frame law are this unit's plain walk lib/Prog/check_width.v
    (width_loop, w_width_frame_law, fc_model_neg), restated over image A's rp_frame_channels_model. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_wire/lib/A/Prog/check_width_cgW.v, with its module paths, module names and numbers changed; 1020 of its 1119 lines of code are new or changed and 622 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05.v's lf_lia_fast, which tries without the equations
+   of quotients and remainders first. *)
 (* check_read_walk_kit: the footprint runs of the image-B walk of reac-repacer/fuzz_wire's check_read
    (fuzz_wire.asan-ubsan 0x805f4 = wire_sigma WS_check_read), which lib/B/Prog/check_read_cgW.v composes into
    wire_check_read_holds. Each run is an ExecF.evtF statement over the raw memory (lib/Lib/StepF.v step), in the form of
@@ -38,6 +40,7 @@ Module PCR := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog.check_read.
 Module PSR := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog.rp_slot_read_c.
 Module PSW := OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Prog.rp_slot_width_c.
 Import ListNotations.
+From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YM05.
 Open Scope Z_scope.
 
 (* The program points (fuzz_wire.asan-ubsan). *)
@@ -210,6 +213,8 @@ Proof.
   split; [lia|]. rewrite Z.mul_comm. apply Z_mod_mult.
 Qed.
 
+(* from here on: YM05.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05.lf_lia_fast.
 Lemma crw_segA_F :
   forall (RNG : ExecF.footprint)
          (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)

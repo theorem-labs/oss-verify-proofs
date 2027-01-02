@@ -1,8 +1,8 @@
 From Stdlib Require Import Arith Lia.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YK11 YM05 YO0d.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Reusable Require Import YL01.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require Import YL01.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Spec Require Import PjGrammar.
-From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U Require Import Contract.
+From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib Require Import Contract.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require Import memset_c memcpy_c strcmp_c put_utf8_c pj_get_c pj_get_str_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog.CF Require Import fuzz_malloc_c fuzz_free_c fuzz_realloc_c fuzz_strdup_c pj_parse_c pj_free_c pj_string_c pj_set_c grow_c parse_string_c parse_value_c parse_items_c.
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.U.Prog Require literal_c strtod_c hex4_c skip_ws_c pj_get pj_get_str.

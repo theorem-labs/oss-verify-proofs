@@ -1,8 +1,12 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjy.v (a working branch 86aa4177b94, file sha256 d40e0d1bd22a) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 29 image addresses moved by code-verified function pairs (64 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
-(* Modified by Theorem Labs, 2026-10: fs's depot invariant (FS-INSTANCE.md 1.3, L): the depot id bound reads `depot_ids_bound S _ (wf_depot ..)` (AGju's depot_inv form) in place of the NoDup / incl pair, through the abbreviation `(@AGju.depot_ids_bound B TS)` (fs's AFjy.v:463: the depot_inv form abstracts only B and TS); the section's trace premise Htr is areq_ok S (KDepot tr), as AGju's (fs's own form, AFjy.v:762); the case split over fs's Tfib_zero_shadow (12 ranges in fs's image, 5 in cgif's) is `repeat destruct Hr as [<-|Hr]`, fs's own text (AFjy.v:1597). *)
+(* Modified by Theorem Labs, 2026-10: from proofs/cgif/cgif_file_fuzzer/lib/AGjy.v (a working branch, file sha256 d40e0d1bd22a) onto omx-clap-core/fuzz_state's asan image (unstripped fuzz_state.asan, sha256 7c4afaee248b); module paths changed; its 29 image addresses moved by code-verified function pairs (64 port_addr_check 16f8a030c869 MAPS predictions, each code one re-derived by funcpair.py; 0 code pcs the tool read as sizes, by funcpair.py); no other numeral changed. *)
+(* Modified by Theorem Labs, 2026-10: fs's depot invariant (a working note, not in this delivery, 1.3, L): the depot id bound reads `depot_ids_bound S _ (wf_depot ..)` (AGju's depot_inv form) in place of the NoDup / incl pair, through the abbreviation `(@AGju.depot_ids_bound B TS)` (fs's AFjy.v:463: the depot_inv form abstracts only B and TS); the section's trace premise Htr is areq_ok S (KDepot tr), as AGju's (fs's own form, AFjy.v:762); the case split over fs's Tfib_zero_shadow (12 ranges in fs's image, 5 in cgif's) is `repeat destruct Hr as [<-|Hr]`, fs's own text (AFjy.v:1597). *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: one evaluation shows that no constant cell names a secondary region, not a proof
+   step for each cell; the tactic off_by tries off_T, the lemma that mostly fits, first and with only the facts that it
+   needs; a member of a short list is found by steps along the list, not by intuition or tauto. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -158,7 +162,9 @@ Local Abbreviation off_NB := (@AGjm.off_NB _ ly LY IMG).
 Local Abbreviation off_SB := (@AGjm.off_SB _ ly LY IMG).
 Local Abbreviation off_shadow := (@AGjm.off_shadow ly regs0 tr idx res mb Htrlen Hidx).
 Ltac off_by tac :=
-first [ apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB; tac
+first [ apply off_T; match goal with H : _ <= _ < _ |- _ => clear - H end; unfold kThreadObjSize; lia
+| apply off_img_high; tac | apply off_T; tac | apply off_C; tac | apply off_Q; tac | apply off_NB; tac | apply off_SB;
+tac
 | apply map_off_img; tac | apply off_shadow; tac
 | unfold off_img; unfold TFIB_IMG_LO; unfold zone3, TFIB_IMG_LO, kLowShadowBeg, TFIB_IMG_END; tac ].
 Local Abbreviation DZONE := (@AGjm.DZONE ly).
@@ -629,8 +635,10 @@ assert (D : forall e', In e' (owned_extents ly) -> zdisjoint e e').
 { intros e' He'. exact (pairwise_In zdisjoint _ e e' (sec_extents ly S) (static_extents ly) eq_refl PD He ltac:(unfold static_extents; apply in_app_iff; left; exact He')). }
 pose proof (D (ly_Q ly, kPtrArrayResv) ltac:(unfold owned_extents; cbn; tauto)) as DQ.
 pose proof (D (ly_T ly, kThreadObjSize) ltac:(unfold owned_extents; cbn; tauto)) as DT.
-pose proof (D (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; tauto)) as DNB.
-pose proof (D (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; tauto)) as DSB.
+pose proof (D (ly_NB ly, kNodesBlockSize) ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right])))
+as DNB.
+pose proof (D (ly_SB ly, kStoreBlockSize) ltac:(unfold owned_extents; cbn; repeat (first [left; reflexivity | right])))
+as DSB.
 assert (DM : zdisjoint (mb, MSv) e).
 { apply (proj1 (Forall_forall _ _) GAPART e). apply in_app_iff. right. apply in_app_iff. right. exact He. }
 pose proof (pairwise_In zdisjoint _ e (ly_img ly) (sec_extents ly S) (static_extents ly) eq_refl PD He ltac:(unfold static_extents; apply in_app_iff; right; cbn; tauto)) as D9.
@@ -992,10 +1000,12 @@ unfold quar_cells, qc_cells in *. unfold o_q_cmutex, o_q_rmutex, o_q_size, o_qua
 apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; left; reflexivity | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|].
 apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; right; left; reflexivity | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|].
 apply Forall_app. split.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn; tauto | cbn; unfold T; zlia | cbn; unfold T; zlia]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCT); [apply INC; right; right; apply in_app_iff; left; cbn; repeat
+(first [left; reflexivity | right]) | cbn; unfold T; zlia | cbn; unfold T; zlia]|]).
 apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; left; exact Hb|].
 intros y Hy. apply INC. right; right. apply in_app_iff. left. do 4 right. exact Hy.
-- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; right; right; apply in_app_iff; right; cbn; tauto | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|]).
+- do 4 (apply Forall_cons; [apply (keep_cell _ _ _ LOCI); [apply INC; right; right; apply in_app_iff; right; cbn; repeat
+(first [left; reflexivity | right]) | cbn; rewrite EI; zlia | cbn; rewrite EI; zlia]|]).
 apply keep_batches; [intros b Hb; unfold all_batches; apply in_app_iff; right; exact Hb|].
 intros y Hy. apply INC. right; right. apply in_app_iff. right. do 4 right. exact Hy.
 Qed.
@@ -1113,8 +1123,16 @@ intros HX. unfold XC in HX. unfold WIN, WINM in N1. unfold DZONE in HX. clear - 
 Qed.
 Lemma CONSTlt : forall nn, Forall (AFib.cell_lt nn) (as_const B ly).
 Proof.
-intros nn. rewrite (ts_const B TS ly). clear. unfold Tfib_const, Tfib_const_sym, Tfib_const_abs, Tfib_const_shadow. cbn [app].
-repeat (apply Forall_cons; [exact (conj I I)|]). apply Forall_nil.
+intros nn. rewrite (ts_const B TS ly). clear.
+(* no cell of the list names a secondary region: one evaluation, not a proof step for each cell with the rest of the
+   list *)
+set (g := fix g (e : aexp) : bool := match e with ASec _ _ => false | ASh e' => g e' | _ => true end).
+assert (G : forall e, g e = true -> asec_lt nn e) by (induction e; cbn; intros H; try exact I;
+[discriminate H | exact (IHe H)]).
+assert (E : forallb (fun c => g (c_at c) && match c_val c with AV e => g e | AVmask _ _ => true end) (Tfib_const ly) =
+true) by (vm_compute; reflexivity).
+apply Forall_forall. intros c Hc. apply (proj1 (forallb_forall _ _) E), andb_prop in Hc. destruct Hc as [H1 H2].
+split; [exact (G _ H1)|]. destruct (c_val c); [exact (G _ H2) | exact I].
 Qed.
 Lemma JUNKlt : forall nn lyx, Forall (fun r => AFib.asec_lt nn (fst r)) (as_junk B lyx).
 Proof. intros nn lyx. apply Forall_forall. intros r Hr. destruct (ts_junk B TS lyx r Hr) as (zz & -> & _). exact I. Qed.

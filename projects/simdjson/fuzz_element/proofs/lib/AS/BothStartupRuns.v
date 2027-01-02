@@ -1,0 +1,58 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the recorded start-up plan is renumbered by a map read from a probe run, and its join and hand-off states are computed in the build by the check itself, once per CONFIG_RSEQ value, instead of the recorded ones. *)
+(* Modified by Theorem Labs, 2026-12: the fuels, the instruction table, the variable map and the check of the start-up certificate, moved here from BothStartupCert.v; [walk_B] is new. *)
+From Stdlib Require Import ZArith NArith List Bool.
+From OSSVerify.Proofs.simdjson.fuzz_element.lib.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound AsanTablesB AsanPlanImagesB AsanInit AsanStartup StartupPlanBoth PlanRegen PlanWalk.
+Import ListNotations. Import AX2. Import AP.
+Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Definition BFUEL : nat := 400000.
+Definition KC0 : nat := 0.
+Definition FUEL : nat := 3000.
+Definition IT0 : itab := mk_itab_ranges ASEGS startup_plan_ranges.
+Lemma IT0_ok : itab_sound ASEGS IT0.
+Proof. apply APS.mk_itab_ranges_sound. Qed.
+
+(* THE RECORDED PLAN, RENUMBERED AND RECHECKED AT 727298f3.
+   [startup_plan] was written against the released model's launch, whose fresh variables
+   started at [NX0] = 10; the revision's launch adds [V_G] (10) and [V_GID] (11), and its
+   longer auxv walk adds fresh variables before the plan's first renaming.  [F_B] is the
+   plan's variable map per compaction depth ([PlanRegen.mapd]), each step read from a probe
+   run of this check at the revision on this unit's binaries, in both images and at both
+   CONFIG_RSEQ values, all four of which printed the same numbers:
+   depth 0 (up to the first [PRename]): 2 higher from 10, 4 higher from 43, 6 higher from 357
+   -- the state just before that [PRename] holds exactly the sixteen variables the renaming
+   names, at 43 + 4, 44 + 4, 77 + 4, .., 292 + 4, 357 + 6, .., 390 + 6, with no source of the
+   renaming missing from the state and no fresh variable of the state left over; depth 1:
+   2 higher from 10 and from 26 (just after the depth-0 [PRename] the counter is 28, and the
+   first fresh variable after it, the [PFresh] page, is 28 = 26 + 2); depth 2: 2 higher from 10
+   and from 42 (the counter just after each depth-1 [PRename] is 44 = 42 + 2, and the tails'
+   page, old 1181, is new 1183); depth 3: the probe's own 2 higher from 10, which no node
+   consults (the plan holds three [PRename]s, one at depth 0 and two at depth 1).  With this
+   map the whole plan checks to [COk] at both flags, through the joins 3 and 0 and the
+   hand-offs 3000, 2000, 1000 and 0.  The join states of the plan's [PVia] nodes and the
+   hand-off states are computed by [walk_B], from one
+   walk per CONFIG_RSEQ value. Nothing here is a recorded state: the certificate checks each again. *)
+Definition F_B : list (list (nat * nat)) := [[(10, 2); (43, 4); (357, 6)]; [(10, 2); (26, 2)]; [(10, 2); (42, 2)]; [(10, 2)]]%nat.
+
+Definition chk_B (r : Z) (HS : nat -> option acs) (lc : option loopctx) (cs : acs) (p : plan) : cres :=
+  check ASEGS IT0 ASAN_B NX0 AsanInit.LIMIT r XN0 XE0 XB0 HS KC0 BFUEL FUEL lc cs p.
+
+(* That check walked over the plan: the join states of its [PVia]s, the hand-off states it reaches, and its shape.
+   [pshd] puts a state [check] refuses in every [PVia]; [walk] never reads it. *)
+Definition walk_B (r : Z) : tabs * cres :=
+  walk (chk_B r (fun _ => None) None) crange (fun _ => None) hole_of
+    (fun j lo cs arms => fst (merge 40 lo (fun js => chk_B r (fun _ => None) (Some (JC j js SNil (nxt cs) lo)) cs arms) None))
+    (fun p => match p with
+       | PHavocCell b n k => Some (k, PHavocCell b n)
+       | PCaseDisjJ b1 b2 j l k => Some (k, PCaseDisjJ b1 b2 j l)
+       | PFreshAnd r k => Some (k, PFreshAnd r)
+       | PVisSlice b n k => Some (k, PVisSlice b n)
+       | PKWrJoin b1 o1 n1 b2 o2 n2 k => Some (k, PKWrJoin b1 o1 n1 b2 o2 n2)
+       | PIntroW w l k => Some (k, PIntroW w l)
+       | _ => None
+       end)
+    walk_depth ([], []) (asan_b_init r) (pshd F_B (fun _ => None) 0 startup_plan).

@@ -6,7 +6,7 @@
 (* fuzz_preset, image B' (#102 pins: asan-ubsan sha256 d663f82d7f488d30, unstripped twin c90d4fa54d43160b): segment S5
    of the walk of padded (row PDB-S5): the NULL arm's g_own_ran_out store, from the cut PD_NULL to the
    cut PD_EPI.
-   rule 24: proves function padded (reuse search: the internal file REWALK-102-PLAN.md section D3; proof-index padded: 0 named,
+   rule 24: proves function padded (reuse search: the internal working note, not in this delivery, section D3; proof-index padded: 0 named,
    0 by address, no released FUNCTION proof; second-agent check CONFIRM).
    INTERFACE (frozen, not edited): lib/B/Prog/Padded102B.v (sha256 c84199f45390; internal record).
    PROVES pd_s5_of : pd_seat_null_stmt -> pd_s6_stmt -> pd_s5_stmt (the seat and the epilogue as NAMED premises, no

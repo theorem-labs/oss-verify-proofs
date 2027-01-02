@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
 (* Copyright 2026 Theorem Labs *)
+(* Modified by Theorem Labs, 2026-12: module names: Contract and 8 other modules in place of removed files with the same code; Reusable.YK0s and 17 other modules in place of removed files that only loaded them. *)
 (* New for reac-repacer/fuzz_egress: the harness-body walk of LLVMFuzzerTestOneInput on the UBSan image
    (fuzz_egress.ubsan: entry 0x12c6c, frame 0xa0, memset 0x1b4b4, memcpy 0x1b0b0, malloc 0x14240,
    check_restamp 0x12e58, check_mute 0x12f50, check_gate 0x1304c, check_inject 0x130b0, free 0x14100), at the SR
@@ -11,12 +13,13 @@ From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YO0i YO0f YO0d YO05
-YO0p YO0j YO0m YO0l YO0n YO0k YO0o YO09.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Reusable Require Import YM05 YL0i.
-From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Contract Img0.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YK11 YK0o YK0s YK15 YM06 YP09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YO0i YO0f YO0d YO05 YO0p YO0j YO0m YO0l YO0n
+  YO0k YO0o YO09.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YL01 YL00 YL0g YI06 YI16 YI14.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Reusable Require Import YM05 YL0i.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib Require Import Contract.
+From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U Require Import Img0.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Import PropExec MState Mem Exec Frame Step Cells Tac Bytes.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.Lib Require Regs6ss RegisterBridge.
 From OSSVerify.Proofs.reac_repacer.fuzz_egress.lib.U.Prog Require Import memset_c memcpy_c check_gate_c
@@ -166,7 +169,7 @@ Definition qret (F : bvmap 5 word) (fc : bv 32) (ra gp tp s0 s1 s2 s3 s4 s5 s6 s
     reg_get R 19 = s3 /\ reg_get R 20 = s4 /\ reg_get R 21 = s5 /\ reg_get R 22 = s6 /\ reg_get R 23 = s7 /\
     reg_get R 24 = s8 /\ reg_get R 25 = s9 /\ reg_get R 26 = s10 /\ reg_get R 27 = s11.
 
-(* fuzz_uci's lib/U/Prog/LLVMFuzzerTestOneInput.v at bc49657c087aa7d6ab0af1ffb2cb67fa08b15de1 *)
+(* fuzz_uci's lib/U/Prog/LLVMFuzzerTestOneInput.v *)
 Lemma lf_rw_cells_frame : forall m m' A cs,
   rw_cells rsegs m A cs ->
   (forall a, A <= a < A + Z.of_nat (cells_size cs) ->
@@ -242,7 +245,7 @@ Hypothesis CI : forall fx' : YK11.FPState, @check_inject_contract fx' rc B API.
 Hypothesis SEGS : ms_segs B = rsegs.
 Hypothesis AX : AllocExtra B (aa_MR API).
 
-(* libreac/fuzz_decode's lib/U/Prog/fd_seghelp.v at 25e3d17bdb5059606131377a3722d585415ab5d6 *)
+(* libreac/fuzz_decode's lib/U/Prog/fd_seghelp.v *)
 Lemma blk_keep : forall stk Sw L A mem md LX AXX memX mdX x bs,
   lf_fr B API stk Sw L A mem md LX AXX memX mdX -> In (x, Z.of_nat (length bs)) (blocks L A) ->
   blk_data B mem x bs -> blk_data B memX x bs.

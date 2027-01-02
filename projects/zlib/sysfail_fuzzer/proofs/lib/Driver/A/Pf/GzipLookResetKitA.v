@@ -1,0 +1,304 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzRepsCA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require Import A_irwPureA A_isyncKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface InflateState Inflate InflateApi2 InflateIeq.
+Import -(notations) ZIface InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem CellBridge MState InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA StackA LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Segs6a RtCellsA Callee6a CalleeF6a AsanCalleeF6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Startup_kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require ISLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA ShadowKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_hookStmt ZiRepA ZiRepLawsA A_isyncKitA A_updwinFS A_rkKitAS A_irkStmtS A_irStmtS A_irwStmt A_pureA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiUpdU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiResetU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zi Require ZiSeqR.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+#[local] Abbreviation mem := (word -> option byte).
+#[local] Abbreviation ablk3 := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr * Z * Z)%type.
+#[local] Abbreviation AM_STK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Callee6a.AM_STK.
+Local Notation wz z := (Z_to_bv 64 z).
+Local Notation ZA0 := (ZRepA.hka_za GzRepsCA.HKA_ZC).
+Local Notation ZF0 := (ZRepA.hka_zf GzRepsCA.HKA_ZC).
+Section Reset.
+Context {rc : runConstT}.
+Lemma rk_open_atA : forall RNG (m : mem) (L : N -> option ablk3) HA pv z ist lo (sp ra : word) fc n s' S W h,
+  0 < n -> n mod 16 = 0 ->
+  ZiSeqR.SEQr ist s' -> ZiRepA.srep_infA_at_hz ZA0 ZF0 0 m L HA pv z s' S W h ->
+  A_irwStmt.zi_preA m lo sp ra fc (n + AM_STK) ->
+  A_irwStmt.zi_apartA L pv ist lo sp -> A_irwStmt.zi_fpA RNG m L pv ist sp (n + AM_STK) ->
+  exists AS nS mw,
+       rk_geo n (bv_unsigned sp) lo pv S /\ rk_fp n RNG (bv_unsigned sp) pv S
+    /\ (W <> 0 -> W + arr_len (is_window s') <= lo \/ bv_unsigned sp <= W)
+    /\ In (AS, AS + nS) (A_irwStmt.strm_ivlsIA L pv ist) /\ AS <= S /\ S + 7176 <= AS + nS
+    /\ stk_shz0 psegsAS m (bv_unsigned sp - n) AM_STK
+    /\ rw_cells psegsAS m (pv + 40) [C8 (wz (zs_total_out z)); C8 (wz mw); C8 (wz S); C8 (wz ZA0); C8 (wz ZF0)]
+    /\ 0 <= mw < 2 ^ 64
+    /\ Callee6a.asan_win m (pv + 40) 16 /\ CalleeF6a.win_shad_rng RNG (pv + 40) 16
+    /\ A_irkStmtS.airk_state0 m pv S (is_mode s') (is_last s') (is_wrap s' mod 2 ^ 32) (is_havedict s') (is_flags s')
+         (is_dmax s') (is_total s') h (is_hold s') (is_bits s')
+         (ISLayout.codeptr_addr ZiRepA.LENFIX_A ZiRepA.DISTFIX_A S (is_lencode s'))
+         (ISLayout.codeptr_addr ZiRepA.LENFIX_A ZiRepA.DISTFIX_A S (is_distcode s'))
+         (S + 1384 + 4 * is_next s') (is_sane s') (is_back s')
+    /\ rw_cells psegsAS m (S + 72) [C4 (wz (is_wsize s')); C4 (wz (is_whave s')); C4 (wz (is_wnext s'))].
+Proof.
+  intros RNG m L HA pv z ist lo sp ra fc n s' S W h0 N0 N16 SQR SAt PRE APT FP.
+  destruct PRE as (MI & RT & ST & LOS & LOI & LOH & SPH & SP16 & SZ0 & RA2 & FRM).
+  destruct FP as (RIMG & RIMGS & RSTK & FPZ & FPB).
+  pose proof (ZiSeqR.seqr_seq _ _ SQR) as SQ.    
+  pose proof SAt as (ZSR & GZ & SC & LN & WK & CD & WN & RG & BL & WRb & APt & IV & SH).
+  pose proof IV as (S16 & SI & SH47 & SM & PVI & PVM & WEQ & WIV & _).
+  pose proof ZSR as (ZS56 & ZS64 & ZS72 & _ & _ & ZTO & _ & _ & (ma & EMA & ZMS) & _ & _ & _ & _ & _ & PV0 & PV8 & PVH).
+  pose proof WRb as (WS & WW & WZ).
+  pose proof APt as (APS & APW).
+  unfold ZiRepA.IS_SIZE_A, ISLayout.isl_SIZE in SH47, SM, APS, APW, WS.
+  pose proof (ZiRepLawsA.SEQ_ids ist s' SQ) as (ESB & EWB & EHD).
+  pose proof BL as (GS & GW).
+  destruct GS as ([[pS AS] nS] & LS & ES & ESZ). cbn [fst snd ZRepA.hka_hdr GzRepsCA.HKA_ZC GzRepsCA.HKA_ZC] in ES, ESZ.
+  unfold A_hookStmt.HOOK_HDR_A, ZiRepA.IS_SIZE_A, ISLayout.isl_SIZE in ES, ESZ.
+  assert (LS' : L (is_self_blk ist) = Some (pS, AS, nS)) by (rewrite <- ESB; exact LS).
+   
+  assert (INS : In (AS, AS + nS) (A_irwStmt.strm_ivlsIA L pv ist)).
+  { unfold A_irwStmt.strm_ivlsIA, A_irwStmt.blk_ivlsIA, LibRepA.inf_blksA. cbn [flat_map]. rewrite LS'.
+    cbn [ab3_addr ab3_size fst snd app]. right. left. reflexivity. }
+  unfold A_irwStmt.zi_apartA in APT. rewrite Forall_forall in APT.
+  pose proof (APT (pv, pv + 112) ltac:(left; reflexivity)) as APV. cbn [fst snd] in APV.
+  pose proof (APT (AS, AS + nS) INS) as ASB. cbn [fst snd] in ASB.
+  assert (WAP : W <> 0 -> W + arr_len (is_window s') <= lo \/ bv_unsigned sp <= W).
+  { intros NW. pose proof GW as GW'. unfold ZRepA.ogrant_atA in GW'.
+    destruct (is_window_blk s') as [bw|]; [| exfalso; exact (NW GW')].
+    destruct GW' as ([[pW AW] nW] & LW & EW1 & EW2). cbn [fst snd ZRepA.hka_hdr GzRepsCA.HKA_ZC GzRepsCA.HKA_ZC] in EW1, EW2.
+    unfold A_hookStmt.HOOK_HDR_A in EW1, EW2.
+    assert (INW : In (AW, AW + nW) (A_irwStmt.strm_ivlsIA L pv ist)).
+    { unfold A_irwStmt.strm_ivlsIA, A_irwStmt.blk_ivlsIA, LibRepA.inf_blksA. rewrite <- EWB.
+      cbn [flat_map LibRepA.oblkA]. rewrite LS', LW. cbn [ab3_addr ab3_size fst snd app]. right. right. left. reflexivity. }
+    pose proof (APT _ INW) as AWB. cbn [fst snd] in AWB. clear - AWB EW1 EW2; lia. }
+   
+  pose proof (FPZ pv 112 ltac:(lia) ltac:(lia) ltac:(lia)) as (_ & _ & RPV & RPVW).
+  pose proof (FPZ (pv + 40) 16 ltac:(lia) ltac:(lia) ltac:(lia)) as (_ & AWN & _ & WSR).
+  pose proof (FPB (is_self_blk ist) (pS, AS, nS) ltac:(unfold LibRepA.inf_blksA; left; reflexivity) LS' S 7176)
+    as KS.
+  cbn [ab3_addr ab3_size fst snd] in KS.
+  destruct (KS ltac:(clear - ES ESZ; lia) ltac:(clear - ES ESZ; lia) ltac:(clear; lia)) as (_ & _ & RS7 & RSW).
+  assert (RPV14 : rng RNG (shadow_of pv) 14).
+  { pose proof (A_pureA.wsr_shzP RNG pv 112 ltac:(lia) ltac:(lia) RPVW) as K.
+    rewrite (A_isyncKitA.nshz112I pv) in K by lia. exact K. }
+  assert (RS897 : rng RNG (shadow_of S) 897).
+  { pose proof (A_pureA.wsr_shzP RNG S 7176 ltac:(lia) ltac:(lia) RSW) as K.
+    rewrite (A_updwinFS.nshz_al S 7176) in K by (clear - S16 SI; Z.div_mod_to_equations; lia). exact K. }
+   
+  assert (ZO : rw_cells psegsAS m (pv + 40) [C8 (wz (zs_total_out z)); C8 (wz (bv_unsigned (wz ma))); C8 (wz S);
+                                           C8 (wz ZA0); C8 (wz ZF0)]).
+  { rewrite Z_to_bv_bv_unsigned.
+    rwc (pv + 48); [exact ZTO|]. rwc (pv + 56); [exact ZMS|]. rwc (pv + 64); [exact ZS56|].
+    rwc (pv + 72); [exact ZS64| exact ZS72]. }
+   
+  pose proof (ISLayout.isl_strm _ _ _ _ _ _ _ SC) as C0. pose proof (ISLayout.isl_mode _ _ _ _ _ _ _ SC) as C8m.
+  pose proof (ISLayout.isl_last _ _ _ _ _ _ _ SC) as C12. pose proof (ISLayout.isl_wrap _ _ _ _ _ _ _ SC) as C16.
+  pose proof (ISLayout.isl_havedict _ _ _ _ _ _ _ SC) as C20. pose proof (ISLayout.isl_flags _ _ _ _ _ _ _ SC) as C24.
+  pose proof (isl_dmaxR _ _ _ _ SC) as C28.
+  pose proof (ISLayout.isl_total _ _ _ _ _ _ _ SC) as C40. pose proof (ISLayout.isl_head _ _ _ _ _ _ _ SC) as C48.
+  pose proof (ISLayout.isl_wsize _ _ _ _ _ _ _ SC) as C60. pose proof (ISLayout.isl_whave _ _ _ _ _ _ _ SC) as C64.
+  pose proof (ISLayout.isl_wnext _ _ _ _ _ _ _ SC) as C68.
+  pose proof (ISLayout.isl_hold _ _ _ _ _ _ _ SC) as C80. pose proof (ISLayout.isl_bits _ _ _ _ _ _ _ SC) as C88.
+  pose proof (ISLayout.isl_lencode _ _ _ _ _ _ _ SC) as C104.
+  pose proof (ISLayout.isl_distcode _ _ _ _ _ _ _ SC) as C112.
+  pose proof (ISLayout.isl_next _ _ _ _ _ _ _ SC) as C144.
+  pose proof (ISLayout.isl_sane _ _ _ _ _ _ _ SC) as C7144. pose proof (ISLayout.isl_back _ _ _ _ _ _ _ SC) as C7148.
+  cbn [ISLayout.q_strm is_mode is_last is_wrap is_havedict is_flags is_dmax is_total is_head is_wsize is_whave is_wnext
+       is_hold is_bits is_lencode is_distcode is_next is_sane is_back iset_head]
+    in C0, C8m, C12, C16, C20, C24, C28, C40, C48, C60, C64, C68, C80, C88, C104, C112, C144, C7144, C7148.
+  rewrite Z.add_0_r in C0.
+  pose proof (A_isyncKitA.cell_eqm32A m (S + 16) _ (is_wrap s' mod 2 ^ 32) C16 ltac:(rewrite Z.mod_mod by lia; reflexivity))
+    as C16'.
+  exists AS, nS, (bv_unsigned (wz ma)).
+  split.
+  { unfold rk_geo. unfold HIGHMEM_LO in LOH |- *.
+    assert (S0 : 0 < S) by (clear - SI; lia).
+    assert (S8 : S mod 8 = 0) by (clear - S16; Z.div_mod_to_equations; lia).
+    split; [clear - LOS; lia|]. split; [exact SP16|]. split; [exact SPH|]. split; [clear - LOS LOH; lia|].
+    split; [exact PV0|]. split; [exact PV8|]. split; [exact PVM|]. split; [clear - APV; lia|].
+    split; [exact PVI|]. split; [exact S0|]. split; [exact S8|]. split; [exact SM|].
+    split; [clear - ASB ES ESZ; lia|]. split; [exact SI|]. split; [exact APS| exact LOI]. }
+  split.
+  { unfold rk_fp. split; [exact RIMG|].
+    split; [replace (bv_unsigned sp - n - AM_STK) with (bv_unsigned sp - (n + AM_STK)) by lia; exact RSTK|].
+    split; [exact RPV|]. split; [exact RPV14|]. split; [exact RS7| exact RS897]. }
+  split; [exact WAP|]. split; [exact INS|]. split; [clear - ES ESZ; lia|]. split; [clear - ES ESZ; lia|].
+  split.
+  { unfold stk_shz0 in *. unfold Callee6a.AM_STK in *.
+    eapply (ShadowKitA.shz0_sub psegsAS m (bv_unsigned sp - (n + 4096)) (n + 4096)); [| | | | | exact SZ0];
+      unfold HIGHMEM_LO in LOH; clear - N0 LOS LOH SPH; lia. }
+  split; [exact ZO|].
+  split; [pose proof (bv_unsigned_in_range 64 (wz ma)) as Hb; unfold bv_modulus in Hb;
+          change (2 ^ Z.of_N 64) with (2 ^ 64) in Hb; exact Hb|].
+  split; [exact AWN|]. split; [exact WSR|].
+  split.
+  { unfold A_irkStmtS.airk_state0.
+     
+    split.
+    { rwc (S + 8); [eapply A_isyncKitA.cell_rw_C8I; [exact C0| exact WS| lia| lia]|].
+      rwc (S + 12); [eapply A_isyncKitA.cell_rw_C4I; [exact C8m| exact WS| lia| lia]|].
+      rwc (S + 16); [eapply A_isyncKitA.cell_rw_C4I; [exact C12| exact WS| lia| lia]|].
+      eapply A_isyncKitA.cell_rw_C4I; [exact C16'| exact WS| lia| lia]. }
+    split.
+    { rwc (S + 28); [eapply A_isyncKitA.cell_rw_C4I; [exact C20| exact WS| lia| lia]|].
+      rwc (S + 32); [eapply A_isyncKitA.cell_rw_C4I; [exact C24| exact WS| lia| lia]|].
+      eapply A_isyncKitA.cell_rw_C4I; [exact C28| exact WS| lia| lia]. }
+    split.
+    { rwc (S + 56); [eapply A_isyncKitA.cell_rw_C8I; [exact C40| exact WS| lia| lia]|].
+      eapply A_isyncKitA.cell_rw_C8I; [exact C48| exact WS| lia| lia]. }
+    split.
+    { rwc (S + 104); [eapply A_isyncKitA.cell_rw_C8I; [exact C80| exact WS| lia| lia]|].
+      eapply A_isyncKitA.cell_rw_C4I; [exact C88| exact WS| lia| lia]. }
+    split.
+    { rwc (S + 128); [eapply A_isyncKitA.cell_rw_C8I; [exact C104| exact WS| lia| lia]|].
+      eapply A_isyncKitA.cell_rw_C8I; [exact C112| exact WS| lia| lia]. }
+    split; [eapply A_isyncKitA.cell_rw_C8I; [exact C144| exact WS| lia| lia]|].
+    rwc (S + 7164); [eapply A_isyncKitA.cell_rw_C4I; [exact C7144| exact WS| lia| lia]|].
+    eapply A_isyncKitA.cell_rw_C4I; [exact C7148| exact WS| lia| lia]. }
+  rwc (S + 76); [eapply A_isyncKitA.cell_rw_C4I; [exact C60| exact WS| lia| lia]|].
+  rwc (S + 80); [eapply A_isyncKitA.cell_rw_C4I; [exact C64| exact WS| lia| lia]|].
+  eapply A_isyncKitA.cell_rw_C4I; [exact C68| exact WS| lia| lia].
+Qed.
+Lemma rk_memA : forall (m m' : mem) L HA pv z ist s' S W h AS nS lo SP n Wst,
+  ZiRepA.srep_infA_at_hz ZA0 ZF0 0 m L HA pv z s' S W h ->
+  rk_geo n SP lo pv S -> 0 < n -> n mod 16 = 0 -> (W <> 0 -> W + arr_len (is_window s') <= lo \/ SP <= W) ->
+  stk_shz0 psegsAS m SP (n + AM_STK) ->
+  In (AS, AS + nS) (A_irwStmt.strm_ivlsIA L pv ist) -> AS <= S -> S + 7176 <= AS + nS ->
+  Forall (fun iv => S <= fst iv /\ snd iv <= S + 7176) Wst ->
+  munch (rk_W n SP pv ++ Wst) m m' -> stk_shz0 psegsAS m' (SP - n) AM_STK ->
+  munch (A_irwStmt.strm_ivlsIA L pv ist ++ [(lo, SP)]) m m' /\ stk_shz0 psegsAS m' SP (n + AM_STK)
+  /\ (forall x, S <= x < S + 7176 -> outside Wst x -> m' (Mem.wa x) = m (Mem.wa x))
+  /\ (forall x, pv <= x < pv + 112 -> ~ (pv + 16 <= x < pv + 24) -> ~ (pv + 40 <= x < pv + 56) ->
+        ~ (pv + 88 <= x < pv + 92) -> ~ (pv + 96 <= x < pv + 104) -> m' (Mem.wa x) = m (Mem.wa x))
+  /\ (W <> 0 -> ZiRepLawsA.agree_on m m' W (W + arr_len (is_window s')))
+  /\ (W <> 0 -> shz psegsAS m' W (arr_len (is_window s'))).
+Proof.
+  intros m m' L HA pv z ist s' S W h AS nS lo SP n Wst SAt GEO N0 N16 WAP SZ0 INS AS1 AS2 WIN MU SZ1.
+  pose proof SAt as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & APt & IV & SH).
+  pose proof IV as (S16 & SI & SH47 & _ & _ & _ & _ & WIV & _).
+  pose proof SH as (_ & _ & SZW).
+  pose proof APt as (_ & APW).
+  unfold ZiRepA.IS_SIZE_A, ISLayout.isl_SIZE in SH47, APW.
+  clear SAt IV SH APt.
+  destruct GEO as (LO & SP16 & SPH & SPL & PV0 & PV8 & PVM & PVA & _ & S0 & S8 & SM & SST & _ & SPV & _).
+  unfold amem_rng, HIGHMEM_LO, SHB in SM, PVM. unfold HIGHMEM_LO in SPL.
+  unfold stk_shz0, Callee6a.AM_STK in *.
+  pose proof (A_rkKitAS.shStkF n SP ltac:(clear - N0; lia) N16 SP16 SPL SPH) as (NSH & ESH & SHL & SHH).
+  remember (SP - n - 4096) as P eqn:EP.
+  assert (P8 : P mod 8 = 0) by (rewrite EP; clear - SP16 N16; Z.div_mod_to_equations; lia).
+  assert (SZa : shz0 psegsAS m P 4096).
+  { eapply (ShadowKitA.shz0_sub psegsAS m (SP - (n + 4096)) (n + 4096)); [| | | | | exact SZ0];
+      clear - EP SPL SPH N0; lia. }
+   
+  assert (SHW : forall x, shadow_of P <= x < shadow_of (SP - n) -> m' (Mem.wa x) = m (Mem.wa x)).
+  { intros x Hx. apply (shz0_bothR m m' P 4096 x SZa SZ1); clear - Hx NSH ESH SHL; lia. }
+   
+  assert (OFF : forall x, 0 <= x < 2 ^ 64 -> ~ (P <= x < SP) ->
+                  ~ (shadow_of P <= x < shadow_of (SP - n)) -> ~ (pv + 16 <= x < pv + 24) -> ~ (pv + 40 <= x < pv + 56) ->
+                  ~ (pv + 88 <= x < pv + 92) ->
+                  ~ (pv + 96 <= x < pv + 104) -> ~ (S <= x < S + 7176) -> m' (Mem.wa x) = m (Mem.wa x)).
+  { intros x Hx H1 H2 H3 H4 H4b H5 H6. apply (A_pureA.munch_atP _ m m' x MU Hx).
+    apply outside_appR; [| exact (outside_rngR Wst S x WIN H6)].
+    unfold rk_W, Callee6a.AM_STK. rewrite <- EP. cbn [outside]. clear - H1 H2 H3 H4 H4b H5; tauto. }
+   
+  assert (CL : forall x, (0 <= x < 2147450880 \/ 17594333495296 <= x) -> ~ (shadow_of P <= x < shadow_of (SP - n))).
+  { intros x Hx. pose proof (sh_highR (SP - n) ltac:(clear - SPL SPH N0 EP; lia)) as HH. clear - Hx SHL HH. lia. }
+  split.
+  { intros a Ha.
+    assert (EA : a = Mem.wa (bv_unsigned a)) by (unfold Mem.wa; symmetry; apply Z_to_bv_bv_unsigned).
+    pose proof (bv_unsigned_in_range 64 a) as AR. unfold bv_modulus in AR. change (2 ^ Z.of_N 64) with (2 ^ 64) in AR.
+    rewrite EA. remember (bv_unsigned a) as x eqn:EX. clear EA EX.
+    pose proof (A_pureA.outside_inP _ x _ _ INS (proj1 (A_isyncKitA.outside_appI _ _ x Ha))) as NB.
+    apply A_isyncKitA.outside_appI in Ha as [HS HL]. cbn [outside] in HL. destruct HL as [HL _].
+    unfold A_irwStmt.strm_ivlsIA in HS. cbn [outside] in HS. destruct HS as [NP _].
+    destruct (Z_lt_le_dec x (shadow_of P)) as [X1|X1]; [| destruct (Z_lt_le_dec x (shadow_of (SP - n))) as [X2|X2]].
+    - apply OFF; clear - AR HL NP NB X1 AS1 AS2 LO EP; lia.
+    - apply SHW. clear - X1 X2. lia.
+    - apply OFF; clear - AR HL NP NB X2 AS1 AS2 LO EP; lia. }
+  split.
+  {  
+    assert (SZf : shz0 psegsAS m' (SP - n) n).
+    { eapply ZiRepLawsA.shz0_keepK; [clear - SPL N0 EP; lia| clear - SP16 N16; Z.div_mod_to_equations; lia
+                                    | clear - N0; lia| |].
+      - eapply (ShadowKitA.shz0_sub psegsAS m (SP - (n + 4096)) (n + 4096)); [| | | | | exact SZ0];
+          clear - EP SPL SPH N0; lia.
+      - intros a Ha. pose proof (sh_highR a ltac:(clear - Ha SPL SPH N0 EP; lia)) as A1.
+        pose proof (sh_lowR a ltac:(clear - Ha SPL N0 EP; lia)) as A2.
+        pose proof (sh_monoR (SP - n) a ltac:(clear - Ha SPL N0 EP; lia)) as A3.
+        apply OFF; clear - A1 A2 A3 PVM SM SPL EP LO; lia. }
+    replace (SP - (n + 4096)) with P by (clear - EP; lia). replace (n + 4096) with (4096 + n) by lia.
+    apply (ShadowKitA.shz0_app psegsAS m' P 4096 n); [clear - EP SPL N0; lia| lia| clear - N0; lia| exact P8| |
+                                                   clear - EP SPH N0; lia| exact SZ1|].
+    - rewrite EP. clear - SP16 N16. Z.div_mod_to_equations. lia.
+    - replace (P + 4096) with (SP - n) by (clear - EP; lia). exact SZf. }
+  split.
+  { intros x Hx HO. apply (A_pureA.munch_atP _ m m' x MU); [clear - Hx SH47 S0; lia|].
+    apply outside_appR; [| exact HO]. pose proof (CL x ltac:(clear - Hx SM; lia)) as C.
+    unfold rk_W, Callee6a.AM_STK. rewrite <- EP. cbn [outside].
+    repeat split; try exact I; clear - Hx C SST LO EP SPV; lia. }
+  split.
+  { intros x Hx H1 H2 H2b H3. pose proof (CL x ltac:(clear - Hx PVM; lia)) as C.
+    apply OFF; clear - Hx H1 H2 H2b H3 C PVA LO EP SPV PVM; lia. }
+  split.
+  { intros NW x Hx. destruct (WIV NW) as (WB & WL & W16 & WH & WT & WAM). specialize (WAP NW).
+    destruct (APW NW) as (APW1 & APW2). unfold amem_rng, HIGHMEM_LO, SHB in WAM.
+    pose proof (CL x ltac:(clear - Hx WAM; lia)) as C.
+    apply OFF; clear - Hx C WAP APW1 APW2 WT WH LO EP; lia. }
+  intros NW. destruct (WIV NW) as (WB & WL & W16 & WH & WT & WAM). specialize (WAP NW).
+  pose proof (Z.pow_pos_nonneg 2 (is_wbits s') ltac:(lia) ltac:(clear - WB; lia)) as LP. rewrite <- WL in LP.
+  eapply ZiRepLawsA.shz_keepK; [clear - WH; lia| clear - W16; Z.div_mod_to_equations; lia| exact LP| exact (SZW NW)|].
+  intros a Ha. pose proof (sh_highR a ltac:(clear - Ha WH WT; lia)) as A1. pose proof (sh_lowR a ltac:(clear - Ha WH; lia)) as A2.
+  destruct WAP as [WA|WA].
+  - pose proof (sh_ltR a P ltac:(clear - Ha WA WH LO EP; lia) P8) as A3.
+    apply OFF; clear - A1 A2 A3 PVM SM SPL EP LO; lia.
+  - pose proof (sh_monoR SP a ltac:(clear - Ha WA SPL N0 EP; lia)) as A3.
+    pose proof (sh_monoR (SP - n) SP ltac:(clear - SPL N0 EP; lia)) as A4.
+    apply OFF; clear - A1 A2 A3 A4 PVM SM SPL EP LO; lia.
+Qed.
+Lemma srep_infA_at_updA : forall (m m' : mem) L HA pv z z' s s2 S W h h',
+  ZiRepA.srep_infA_at_hz ZA0 ZF0 0 m L HA pv z s S W h ->
+  ZiRepLawsA.agree_on m m' (S + 168) (S + 7160) ->
+  (W <> 0 -> ZiRepLawsA.agree_on m m' W (W + arr_len (is_window s))) ->
+  wmono psegsAS m m' ->
+  ZRepA.zsrepA ZiRepA.zmsg_infA ZA0 ZF0 m' pv S z' -> ZRepA.gzh_addrA HA (is_head s2) h' ->
+  ISLayout.isl_scalars Segs6a.s6a_segs ZiRepA.LENFIX_A ZiRepA.DISTFIX_A m' S (ISLayout.ISP pv W) (iset_head s2 h') ->
+  is_lens s2 = is_lens s -> is_work s2 = is_work s -> is_codes s2 = is_codes s -> is_window s2 = is_window s ->
+  is_self_blk s2 = is_self_blk s -> is_window_blk s2 = is_window_blk s ->
+  ZiRepA.isk_rangesA s2 -> ZiRepA.isk_invA s2 S W pv -> ZiRepA.isk_shA m' s2 S W pv ->
+  ZiRepA.srep_infA_at_hz ZA0 ZF0 0 m' L HA pv z' s2 S W h'.
+Proof.
+  intros m m' L HA pv z z' s s2 S W h h' SAt AS AW WM ZS' GZ SC2 ELN EWK ECD EWN ESB EWB RG2 IV2 SH2.
+  destruct SAt as (ZS & _ & SC & LE & WK & CO & WI & RG & BL & WR & AP & IV & SH).
+  pose proof IV as (S16 & SH0 & SH1 & SAM & PH0 & PAM & WEQ & WIV & _).
+  unfold ZiRepA.IS_SIZE_A, ISLayout.isl_SIZE in SH1.
+  refine (conj ZS' (conj GZ (conj SC2 (conj _ (conj _ (conj _ (conj _ (conj RG2 (conj _ (conj _ (conj _
+            (conj IV2 SH2)))))))))))).
+  - rewrite ELN. eapply ZiRepLawsA.cells_keepK; [lia| lia| cbn; lia| eapply ZiRepLawsA.agree_on_sub; [exact AS| lia| lia]
+                                                | exact LE].
+  - rewrite EWK. eapply ZiRepLawsA.cells_keepK; [lia| lia| cbn; lia| eapply ZiRepLawsA.agree_on_sub; [exact AS| lia| lia]
+                                                | exact WK].
+  - rewrite ECD. eapply ZiRepLawsA.cells_keepK; [lia| lia| cbn; lia| eapply ZiRepLawsA.agree_on_sub; [exact AS| lia| lia]
+                                                | exact CO].
+  - rewrite EWN. intros NW. destruct (WIV NW) as (WB & WL & W16 & WH & WT & WAM).
+    eapply ZiRepLawsA.cells_keepK; [lia| lia| cbn; lia| | exact (WI NW)].
+    replace (W + 1 * arr_len (is_window s)) with (W + arr_len (is_window s)) by lia. exact (AW NW).
+  - unfold ZiRepA.isk_blocksA in *. rewrite ESB, EWB, EWN. exact BL.
+  - unfold ZiRepA.isk_wrA in *. rewrite EWN. destruct WR as (WS & WW & WP).
+    split; [exact (wr_at_transport psegsAS m m' S _ WS WM)|].
+    split; [intros NW; exact (wr_at_transport psegsAS m m' W _ (WW NW) WM)| exact (wr_at_transport psegsAS m m' pv 112 WP WM)].
+  - unfold ZiRepA.isk_apartA in *. rewrite EWN. exact AP.
+Qed.
+End Reset.

@@ -1,6 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/RepAppPcf.v (commit eb934de95d13, blob c6159289c746) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb), from reply A d751b179ea49 (pin 42c58610e125); module paths changed; 31 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-10: from proofs/plugin-hostd/fuzz_reply/lib/A/RepAppPcf.v (blob c6159289c746) onto omx-clap-core/fuzz_preset's asan image (unstripped fuzz_preset.asan, sha256 bff8519bbe3e; pin 1be0f53d96cb), from reply A d751b179ea49 (pin 42c58610e125); module paths changed; 31 image numerals moved by port_addr_check 3d2eee813cce MAPS predictions and the twins' symbol + offset map (0 model labels and sizes kept); no other numeral changed; comments removed (the source file keeps them). *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-12: slow calls of lia and tauto get only the facts that they need. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_preset.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String Ascii.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -340,7 +342,7 @@ split.
     + apply MemnormHitG.mn_safe_high. unfold kImgEnd, TASK_SIZE. lia.
     + apply MemnormSafepreset.mn_safe_rw. unfold TASK_SIZE. lia.
     + apply (MemnormHitG.mn_safe_off ly x IMG); [lia | unfold TASK_SIZE; lia].
-  - intros x Hx. apply FR; intros Hy; apply Hx; tauto. }
+  - intros x Hx. apply FR; intros Hy; apply Hx; (clear - Hy; tauto). }
 intros a Ha. apply PRES. apply RWIN. exact Ha.
 Qed.
 
@@ -413,7 +415,7 @@ Lemma post_remap : forall lk Hp ly S S1 W regs mem md (s : list Z) (a : Z) (mat 
   st_secs S1 = map cfx_retire (st_secs S) ++ [mkSec ncap ERRB_CAP_TAG false] ->
   wle W W' -> w_A W' = w_A W ->
   (forall x : word, ~ (a <= bv_unsigned x < a + ncap) -> w_H W' x = w_H W x) ->
-  YK13.grant_ok_na_pin md (w64 a) ncap = true -> 0 < a -> a + ncap < 2 ^ 64 ->
+  YK13.grant_ok_na_pin (Z_to_bv 64 0) md (w64 a) ncap = true -> 0 < a -> a + ncap < 2 ^ 64 ->
   regs_preserved regs regs' ->
   (forall x : word, ~ (spZ regs - APP_STK <= bv_unsigned x < spZ regs) ->
      ~ (C_ERRBUF <= bv_unsigned x < C_ERRBUF + 56) -> ~ (a <= bv_unsigned x < a + ncap) ->
@@ -452,7 +454,7 @@ assert (GR1 : secs_errb_grow (st_secs S) (st_secs S1))
 assert (GR2 : secs_errb_grow (st_secs S1) (st_secs (st_setsize (errb_size_cf S + Z.of_nat (length s)) S1))).
 { apply (YGcfSecsStep.secs_errb_set_grow_ret _ S1 _ (st_setsize_eq _ S1)); [rewrite (RepRelcf.rr_size_map S S1 _ ES1)|]; lia. }
 assert (Ha64 : 0 <= a < 2 ^ 64) by lia.
-assert (G' : YK13.grant_ok_na_pin (with_vm_backing (m_vm_lazy md) mat md) (w64 a)
+assert (G' : YK13.grant_ok_na_pin (Z_to_bv 64 0) (with_vm_backing (m_vm_lazy md) mat md) (w64 a)
                (page_round_up_Z (errb_size_cf S + Z.of_nat (length s))) = true) by exact GRANT.
 destruct (RepRelcf.errb_grant_facts B Hp ly S W (held_mem lk mem) md mat a
             (page_round_up_Z (errb_size_cf S + Z.of_nat (length s))) AR XM G' Ha64 ltac:(lia) ltac:(lia))
@@ -477,10 +479,12 @@ cbn [fst snd] in XSTK, XIMG, XPRIM, DPS, DPI, DSI, GPRIM, GSTK, GIMG, GBUF.
 
 assert (GBAND : forall b, in_band_rw b -> ~ (a <= b < a + page_round_up_Z (errb_size_cf S + Z.of_nat (length s)))).
 { intros b Hb Hin. unfold in_app in GAPP. pose proof ASAN_CEIL_range as [CR' _].
-  unfold in_band_rw, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, ASAN_CEIL in *. lia. }
+  unfold in_band_rw, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, ASAN_CEIL in *.
+  clear - GAPP Hb Hin; lia. }
 assert (XBAND : forall b, in_band_rw b -> ~ (YG0ncf.errb_data_cf ly S <= b < YG0ncf.errb_data_cf ly S + errb_cap_cf S)).
 { intros b Hb Hin. unfold in_app in XA. pose proof ASAN_CEIL_range as [CR' _].
-  unfold in_band_rw, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, ASAN_CEIL in *. lia. }
+  unfold in_band_rw, kLowShadowBeg, kLowShadowEnd, kHighShadowBeg, kHighShadowEnd, kHighMemBeg, ASAN_CEIL in *.
+  clear - XA Hb Hin; lia. }
 clear GSTK GBUF DPI DSI XA GAPP GA GFA.
 unfold C_ERRBUF in *. unfold TFIB_IMG_LO, TFIB_IMG_END in I1, I2.
 unfold ASAN_CEIL in *.
@@ -539,11 +543,13 @@ assert (AR4 : ARcf tfibsegs B (set_ly_sec ly (length (st_secs S)) a) (st_setsize
     destruct (Z_le_dec 0xaa728 b) as [O1|O1]; destruct (Z_lt_dec b (0xaa728 + 56)) as [O2|O2];
     try (apply (pk_obj_view W' (held_mem lk mem') b); lia);
     destruct (Z_le_dec (spZ regs - 512) b) as [K1|K1]; destruct (Z_lt_dec b (spZ regs)) as [K2|K2];
-    try (apply pk_apres_view; apply pk_held_apres; apply PRESA; [lia | apply RWIN; lia | lia | lia]);
+    try (apply pk_apres_view; apply pk_held_apres; apply PRESA;
+    [(clear - Hb64; lia) | apply RWIN; lia | (clear - Hxs; lia) | (clear - O2 O1; lia)]);
     destruct (Z_le_dec a b) as [N1|N1]; destruct (Z_lt_dec b (a + page_round_up_Z (errb_size_cf S + Z.of_nat (length s)))) as [N2|N2];
     try (apply pk_apres_view; apply pk_held_apres; apply PRESN; lia);
     (rewrite (pk_aview_eq (w_H W') (held_mem lk mem) (held_mem lk mem') b); [exact Hv|];
-     apply pk_held_eq; apply FRM; rewrite unsigned_lit_small by lia; lia).
+     apply pk_held_eq; apply FRM; rewrite unsigned_lit_small by (clear - Hb64; lia);
+     (clear - K2 O2 N2 Hxs N1 K1 O1; lia)).
   - rewrite m_vmmaps_wvb. reflexivity.
   - rewrite m_vm_lazy_wvb. reflexivity.
   - unfold eager_used. rewrite m_vmmaps_wvb, m_vm_lazy_wvb. reflexivity.
@@ -638,7 +644,7 @@ split.
     + apply MemnormSafepreset.mn_safe_rw. unfold TASK_SIZE. lia.
     + apply MemnormSafepreset.mn_safe_offimg; unfold TFIB_IMG_LO, TFIB_IMG_END, TASK_SIZE; lia.
     + apply MemnormSafepreset.mn_safe_offimg; unfold TFIB_IMG_LO, TFIB_IMG_END, TASK_SIZE; lia.
-  - intros x Hx. apply FRM; intros Hy; apply Hx; tauto. }
+  - intros x Hx. apply FRM; intros Hy; apply Hx; (clear - Hy; tauto). }
 intros b Hb. apply PRESA; [lia | apply RWIN; exact Hb | lia | lia].
 Qed.
 
@@ -666,7 +672,7 @@ Lemma post_first : forall lk Hp ly S S1 W regs mem md (s : list Z) (a : Z) (mat 
   st_secs S1 = map cfx_retire (st_secs S) ++ [mkSec ncap ERRB_CAP_TAG false] ->
   wle W W' -> w_A W' = w_A W ->
   (forall x : word, ~ (a <= bv_unsigned x < a + ncap) -> w_H W' x = w_H W x) ->
-  YK13.grant_ok_na_pin md (w64 a) ncap = true -> 0 < a -> a + ncap < 2 ^ 64 ->
+  YK13.grant_ok_na_pin (Z_to_bv 64 0) md (w64 a) ncap = true -> 0 < a -> a + ncap < 2 ^ 64 ->
   regs_preserved regs regs' ->
   (forall x : word, ~ (spZ regs - APP_STK <= bv_unsigned x < spZ regs) ->
      ~ (C_ERRBUF <= bv_unsigned x < C_ERRBUF + 56) -> ~ (a <= bv_unsigned x < a + ncap) ->
@@ -706,7 +712,7 @@ assert (GR1 : secs_errb_grow (st_secs S) (st_secs S1)) by exact (RepRelcf.rr_sec
 assert (GR2 : secs_errb_grow (st_secs S1) (st_secs (st_setsize (Z.of_nat (length s)) S1))).
 { apply (YGcfSecsStep.secs_errb_set_grow_ret _ S1 _ (st_setsize_eq _ S1)); [rewrite (RepRelcf.rr_size_map S S1 _ ES1)|]; lia. }
 assert (Ha64 : 0 <= a < 2 ^ 64) by lia.
-assert (G' : YK13.grant_ok_na_pin (with_vm_backing (m_vm_lazy md) mat md) (w64 a)
+assert (G' : YK13.grant_ok_na_pin (Z_to_bv 64 0) (with_vm_backing (m_vm_lazy md) mat md) (w64 a)
                (page_round_up_Z 65536) = true) by exact GRANT.
 destruct (RepRelcf.errb_grant_facts B Hp ly S W (held_mem lk mem) md mat a (page_round_up_Z 65536)
             AR XM G' Ha64 ltac:(lia) ltac:(lia)) as (GA & GAPP & GCE & GFA).
@@ -775,11 +781,12 @@ assert (AR4 : ARcf tfibsegs B (set_ly_sec ly (length (st_secs S)) a) (st_setsize
     destruct (Z_le_dec 0xaa728 b) as [O1|O1]; destruct (Z_lt_dec b (0xaa728 + 56)) as [O2|O2];
     try (apply (pk_obj_view W' (held_mem lk mem') b); lia);
     destruct (Z_le_dec (spZ regs - 512) b) as [K1|K1]; destruct (Z_lt_dec b (spZ regs)) as [K2|K2];
-    try (apply pk_apres_view; apply pk_held_apres; apply PRESA; [lia | apply RWIN; lia | lia]);
+    try (apply pk_apres_view; apply pk_held_apres; apply PRESA;
+    [(clear - Hb64; lia) | apply RWIN; lia | (clear - O2 O1; lia)]);
     destruct (Z_le_dec a b) as [N1|N1]; destruct (Z_lt_dec b (a + page_round_up_Z 65536)) as [N2|N2];
     try (apply pk_apres_view; apply pk_held_apres; apply PRESN; lia);
     (rewrite (pk_aview_eq (w_H W') (held_mem lk mem) (held_mem lk mem') b); [exact Hv|];
-     apply pk_held_eq; apply FRM; rewrite unsigned_lit_small by lia; lia).
+     apply pk_held_eq; apply FRM; rewrite unsigned_lit_small by (clear - Hb64; lia); (clear - K2 O2 N2 N1 K1 O1; lia)).
   - rewrite m_vmmaps_wvb. reflexivity.
   - rewrite m_vm_lazy_wvb. reflexivity.
   - unfold eager_used. rewrite m_vmmaps_wvb, m_vm_lazy_wvb. reflexivity.

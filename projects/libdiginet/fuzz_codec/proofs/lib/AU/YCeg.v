@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/ACeg.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; lib_const_addr is False (its two cgif ranges are cgif program cells, as A/ACeh.v); the image bounds are YImgTop.IMG_LO / IMG_TOP (TFIB_IMG_LO / TFIB_IMG_END moved before tfib_img_range and the proofs unfold them where cgif's had the literals, as A/ACeh.v). *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/ACeg.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: derived from lib/A/ACeg.v of this library by derive_y.py: module names A.Axyz -> AU.Yxyz, addresses moved from libdiginet/fuzz_codec's asan image to its asan-ubsan image. The Modified-by lines above describe how lib/A/ACeg.v was made and quote that file's asan-image values; the code below carries the asan-ubsan values. *)
+(* Modified by Theorem Labs, 2026-11: the comment on lib_const_addr says that its measurement and GOT cells are fuzz_knock's, of fuzz_knock's asan image, gives this file's A_GOT_shadow and A_GOT_uar and what lib_const_addr is here, where the carried line above that calls it False describes the file made for fuzz_knock's image and gives that file's values, not lib/A/ACeg.v's as the derive_y line says; here TFIB_IMG_LO and TFIB_IMG_END are the numerals 0x10000 and 0x5fc000, the values of AU/YImgTopU.v's IMG_LO and IMG_TOP, which the proofs unfold in place of YImgTop's; it cites A/ACeh.v without a line number and no longer says that this file carries the asan-ubsan image's measurement, which it does not. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.AU Require YImgTopU.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -27,16 +28,17 @@ Definition SB : Z := 0x7fff8000.
 Lemma SB_SHADOW_OFF : SB = SHADOW_OFF. Proof. reflexivity. Qed.
 (* cgif: (0x103b0 <= a < 0x103b8) \/ (0x9ec10 <= a < 0x9ec28). Both are cgif program cells with no knock counterpart:
    0x103b0 is the 8-byte .rodata constant 02 01 01 01 01 01 01 01, which knock's .rodata does not hold; the .got slots
-   0x9ec10/0x9ec18/0x9ec20 hold cgif library code pointers 0x81404, 0x84178, 0x84894 (as A/ACeh.v, line 25).
+   0x9ec10/0x9ec18/0x9ec20 hold cgif library code pointers 0x81404, 0x84178, 0x84894 (as A/ACeh.v says).
    MEASUREMENT for knock (fuzz_knock.asan sha256 61768cf4739b..., symbols of the unstripped twin fff563b30957...; the
    four functions' bytes are equal in pin and twin): every pc-relative reference (auipc + addi / load / store) of
    knock's four program functions LLVMFuzzerTestOneInput 0x7eed0, reac_knock_init 0x7f44c, reac_knock_heard 0x7f4e8,
-   reac_knock_step 0x7f570 was decoded with capstone: none loads from .rodata; the only data they read are the runtime
-   GOT cells 0x965d0 (shadow base) and 0x96628 (uar flag). The one .rodata address they form, 0x1e6a5 (ASan's frame
-   descriptor string `1 32 40 4 k:56`, auipc 0x7ef80 + addi 0x7ef98), is only stored to the ASan frame header (sd at
-   0x7efa4) and never loaded by them. Measured 2026-10-29 and, independently, a second time
-   for A/ACeh.v (01:2xZ); the stored 0x1e6a5 by two separate measurements, 2026-10-29 (lib/AU/YCeg.v carries
-   the asan-ubsan image's measurement). So knock has no program constant cell and the set is empty. *)
+   reac_knock_step 0x7f570 was decoded with capstone: none loads from .rodata; the only data they read are that
+   image's runtime GOT cells 0x965d0 (shadow base) and 0x96628 (uar flag). The one .rodata address they form, 0x1e6a5
+   (ASan's frame descriptor string `1 32 40 4 k:56`, auipc 0x7ef80 + addi 0x7ef98), is only stored to the ASan frame
+   header (sd at 0x7efa4) and never loaded by them. Measured 2026-10-29 and, independently, a second time for
+   fuzz_knock's A/ACeh.v (01:2xZ); the stored 0x1e6a5 by two separate measurements, 2026-10-29. So fuzz_knock has no
+   program constant cell and its set is empty. In this file A_GOT_shadow and A_GOT_uar are 0x9e430 and 0x9e488, and
+   lib_const_addr is not empty: it is the union of the eight ranges below, from [0x20f04, 0x20f94) to [0x9e240, 0x9e270). *)
 Definition lib_const_addr (a : Z) : Prop := (0x20f04 <= a < 0x20f94) \/ (0x20fa0 <= a < 0x20fac) \/ (0x21400 <= a < 0x2156c) \/ (0x9df80 <= a < 0x9df98) \/ (0x9dfc0 <= a < 0x9dfd0) \/ (0x9dfe0 <= a < 0x9dff0) \/ (0x9e000 <= a < 0x9e1d0) \/ (0x9e240 <= a < 0x9e270).
 Record TfibLib (B : asyms) : Prop := {
 tl_code : as_code B = Tfib_code;

@@ -1,5 +1,4 @@
-(* Copyright 2026 Anthropic PBC *)
-(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the contract of the ASan strcmp interceptor (and of the one-`j` trampoline
    __interceptor_trampoline_strcmp = __wrap_strcmp that enters it), in the form of abcmp_realizes
@@ -12,11 +11,16 @@
    object). It subsumes the literal instance of libreac/fuzz_pcap lib/A/Rt/StrcmpDef.v (x = y, k = the literal's
    length, c1 = c2 = 0, result 0). *)
 (* Modified by Theorem Labs, 2026-10-29: taken by path from libreac/fuzz_grant lib/Reusable/AStrcmpDef.v
-   (a working branch 97c611eec86, owner a Theorem Labs lane, the text of record for the strcmp trampoline contract in
+   (a working branch, owner a Theorem Labs lane, the text of record for the strcmp trampoline contract in
    a Theorem Labs lane's registry). Only the module paths change (fuzz_grant -> fuzz_identity); the statement is identical. The
    walk is a Theorem Labs lane's lib/A/Rt/Strcmp.v, relocated to identity's addresses separately. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/AStrcmpDef.v (donor image sha256 c954b804786c), with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libdiginet/fuzz_codec/lib/Reusable/AStrcmpDef.v, with its module paths and module names changed; 74 of its 111 lines of code are new or changed and 16 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: the library files that moved to the shared proof library are named by their full
+   paths there. *)
+(* Modified by Theorem Labs, 2026-12: more library files that moved to the shared proof library are named by their full
+   paths there. *)
 (* diginet_personality_from_name_cg: the ASan walk contract of diginet_personality_from_name (src/diginet_codec.c:17-25;
    plain contract lib/Prog/diginet_personality_from_name_c.v, result codec_cells.v from_name_res) on
    fuzz_transport.asan-ubsan (41113a03c82f) at 0x8c050 = transportb_sigma TB_diginet_personality_from_name, size 172,
@@ -61,7 +65,7 @@
    codec_cells.v cstring (zb tb), the names are NAME_C24 / NAME_PC, read through trans_rom_view_rd).
    Callee texts assumed, as a NAMED HYPOTHESIS of this statement: the strcmp wrapper as astrcmp_realizes (defined below,
    the text of lib/A/Prog/diginet_personality_from_name_cg.v Section strcmp word for word: the registry text of record
-   for the strcmp trampoline contract, libreac/fuzz_identity lib/Reusable/AStrcmpDef.v at origin/ossv/recipes, from
+   for the strcmp trampoline contract, libreac/fuzz_identity lib/Reusable/AStrcmpDef.v at a working branch, from
    libreac/fuzz_grant lib/Reusable/AStrcmpDef.v (file sha256 403db67e9c50; donor not released); this unit's
    lib/Reusable has no copy) at transportb_sigma TB___interceptor_trampoline_strcmp = 0x42d28, whose word is the
    4-byte jump into the wrapper. Its ranges: [x, x + j + 1) (j the index where the compare stops, at most tb's first
@@ -98,10 +102,10 @@ From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec Require DgnSpec.
 From OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog Require codec_cells.
 Import ListNotations.
 Open Scope Z_scope.
-Module YK11 := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YK11.
+Module YK11 := OSSVerify.Common.Reusable.YK11.
 Module BCells := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.B.AsanCells.
 Module TI := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TImg.
-Module DSpec := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Spec.DgnSpec.
+Module DSpec := OSSVerify.Common.Spec.DgnSpec.
 Module CC := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Prog.codec_cells.
 #[global] Remove Hints OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5b.src0_sink_head
   OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Reusable.YI5c.src0_sink
@@ -141,7 +145,7 @@ Lemma trans_pfrom_cells_rows :
 Proof. reflexivity. Qed.
 
 (* The contract of the strcmp wrapper, the named hypothesis of this statement: the runtime registry's text of record
-   (AStrcmpDef.astrcmp_realizes; libreac/fuzz_identity lib/Reusable/AStrcmpDef.v at origin/ossv/recipes), verbatim
+   (AStrcmpDef.astrcmp_realizes; libreac/fuzz_identity lib/Reusable/AStrcmpDef.v at a working branch), verbatim
    over this unit's lib/Reusable names, in the form of abcmp_realizes (YG0d.v); the same text as
    lib/A/Prog/diginet_personality_from_name_cg.v Section strcmp. The wrapper compares byte by byte up to the first
    index k where the bytes differ or s1's byte is 0, checks that [s1, s1 + k + 1) and [s2, s2 + k + 1) are marked

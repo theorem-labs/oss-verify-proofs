@@ -3,6 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/cgif/cgif_file_fuzzer/proofs/lib/A/AE3e.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; two proof steps are written against fuzz_knock's lib/Reusable/YP0n.v and YK15.v: node_chk's last premise by mcfg_nonspurious_no, and wl_done by realizes_emit_nil; AB1v's tfibsegs is A/AWalkFw0.v's. *)
 (* Modified by Theorem Labs, 2026-10: copied from projects/libreac/fuzz_knock/proofs/lib/A/AE3e.v (donor image sha256 61768cf4739b), with its module paths changed and its addresses moved to libdiginet/fuzz_codec's ASan build. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (node_ok's sys_rob conjunct). *)
+(* Modified by Theorem Labs, 2026-12: in the slow lemmas lia is YM05_fast.v's lf_lia_fast, which tries without the
+   equations of quotients and remainders first. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -16,6 +19,7 @@ From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.A Require Import AWalkFw0 AB1v.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable.R Require Import Cfg.
 Import ListNotations.
+From OSSVerify.Common.Reusable Require YM05_fast.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope bv_scope.
 Open Scope Z_scope.
@@ -101,6 +105,7 @@ assert (Hr : (1 <= Z.to_nat (bv_unsigned ret))%nat /\ (Z.to_nat (bv_unsigned ret
 exists (exist _ (Z.to_nat (bv_unsigned ret)) Hr). unfold ef, writev_eff; cbn [proj1_sig].
 rewrite Z2Nat.id by lia. rewrite Z_to_bv_bv_unsigned, Hci. auto.
 + exact (fun _ => mcfg_nonspurious_no _ _ _ _ _ _ Hno eq_refl).
++ exact (writev_rob_pend segs regs pc mem rom model fd ch iovs bs Hno Hfdc H32 Hfd Hcnt Hmax Himp Hiok Hbok Hg Htot Hnb).
 - intros [n [Hn1 Hn2]]. unfold ef; cbn [proj1_sig]. rewrite adv_pend.
 rewrite effmem_writev_eff. unfold writev_eff; cbn [eff_ret]. apply Hc; assumption.
 Qed.
@@ -543,6 +548,8 @@ msteps tfibsegs (mkst regs (Z_to_bv 64 0x92910) mem rom) (mkst regs' (Z_to_bv 64
 /\ (forall a, ~ inW SP a -> mem' a = mem a)
 /\ store_ok tfibsegs mem' (Z_to_bv 64 (SP + 8)) 32 = true
 /\ iov_mem mem' SP c' b0' l0' b1' l1'.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma body_A : c = 2 -> n <= l0 -> body_post 2 (b0 + n) (l0 - n) b1 l1.
 Proof.
 intros Hc2 Hnl. open_pre. rewrite Hc2 in R18, R19, Hrem, Hiov. cbn in Hrem. destruct Hiov as [H01 [Hm1 Hl1]]. destruct (H01 eq_refl) as [Hm0 Hl0].
@@ -915,6 +922,8 @@ pose proof (HK regs mem Hk H17 Hout Hst) as HR.
 rewrite skipn_all_nil by exact Hn. cbn [map].
 apply realizes_emit_nil. exact HR.
 Qed.
+(* to the end of this section: YM05_fast.v's lia that tries without the equations of quotients and remainders first *)
+Local Ltac Lia.lia ::= YM05_fast.lf_lia_fast.
 Lemma wl_loop2 : forall k regs mem c b0 l0 b1 l1 bs0 bs1,
 (length (bs0 ++ bs1) <= k)%nat ->
 INV 20%bv regs mem c b0 l0 b1 l1 bs0 bs1 ->

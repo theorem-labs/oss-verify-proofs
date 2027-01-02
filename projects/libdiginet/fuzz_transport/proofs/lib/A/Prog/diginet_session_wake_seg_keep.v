@@ -26,9 +26,9 @@ Module TOK := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TOpsKeep.
 Module TWL := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TWorldLemmas.
 Module TN := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TNeed.
 Module TIF := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.TModel.TIoSendFail.
-Module LMS := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.MState.
-Module LMem := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.Mem.
-Module LZB := OSSVerify.Proofs.libdiginet.fuzz_transport.lib.Lib.ZBridge.
+Module LMS := OSSVerify.Common.Lib.MState.
+Module LMem := OSSVerify.Common.Lib.Mem.
+Module LZB := OSSVerify.Common.Lib.ZBridge.
 
 (* ---- the branch conditions ---- *)
 

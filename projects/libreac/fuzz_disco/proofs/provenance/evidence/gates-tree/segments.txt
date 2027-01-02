@@ -1,5 +1,5 @@
 # gate: the four ELFs that projects/libreac/fuzz_disco/harness.yaml pins, and the memory image the build makes of each (segment_match.py)
-# tree: harness.yaml at commit b1afc3e80791ebe54b1034a568112da851f005f0; snapshot tool elf_snapshot.py sha256 a7f4d38c861c07ff6fe8634648cea8ab38b5f5f735357b98ad87a10f0e93b05f
+# tree: harness.yaml; snapshot tool elf_snapshot.py sha256 a7f4d38c861c07ff6fe8634648cea8ab38b5f5f735357b98ad87a10f0e93b05f
 # command: python3 segment_match.py <harness.yaml> <pin directory> <elf_snapshot.py> <work directory>
 # verdict: exit 0 (PASS)
 # control 1: one byte of image asan's segment 2 hex flipped after the snapshot (--hex-override asan:2:0x100): exit 1, SUMMARY: pins 4/4 match, segments 15/16 match, mismatches 1

@@ -60,7 +60,7 @@ Proof. exact jr_req_bound. Qed.
 (* The largest request of a trace. *)
 Definition req_max (t : list ev) : Z := fold_right (fun e m => Z.max (ev_req e) m) 0 t.
 
-(* The worked example of the internal file HARNESS-102-VS-MODEL.md section 6: x = {"a":"x"}, 9 bytes, all granted. The trace is the
+(* The worked example of the internal working note, not in this delivery, section 6: x = {"a":"x"}, 9 bytes, all granted. The trace is the
    kids array (448 = 56 * 8), the keys array (64 = 8 * 8), the key "a" (2) and the string "x" (2): its largest request
    is 448, against PJ_ALLOC_BOUND(9) = 22784. No number is read, so strtod's model plays no part. *)
 Definition ex_obj : list Z := [123; 34; 97; 34; 58; 34; 120; 34; 125].

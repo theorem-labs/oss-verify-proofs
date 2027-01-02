@@ -1,9 +1,10 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz Require BvWfKernel.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.BvWfKernel.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -18,7 +19,7 @@ From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require Import R_small 
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require Import I_pck I_pcbits I_pcseg I_pchead I_pcdint.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require Import I_pcrr I_pcdstr I_pcfmt.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require Import I_pcxa I_pcxdir I_pcxchk F_achk I_pcxprec I_pcxchk2.
-From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.A Require I_pcxgram.
+From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib Require A.Bz.A.I_pcxgram.
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.B.Bz.K Require Import I_vprintfw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 (* [comment removed for export] *)

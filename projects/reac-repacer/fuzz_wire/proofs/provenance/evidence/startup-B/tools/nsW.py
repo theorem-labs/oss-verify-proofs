@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """nsW.py -- module paths and record names of a generated image-B start-up file for reac-repacer/fuzz_wire's lib/B
-layout (fuzz_grant B's released layout at recipes commit 4f87de75d67: lib/B per image + lib/Reusable shared), and the
+layout (fuzz_grant B's released layout: lib/B per image + lib/Reusable shared), and the
 header rule: a Theorem Labs modification notice keeps its head as the file holds it, dated (`(* Modified by Theorem
 Labs, YYYY-MM: `) or not; this writer undates nothing and counts the dated heads.
 
 The module rewrite is port_core's OWN rename_text (pg-reloc 0e4e065eab9f, imported unchanged; a Require whose modules
 live in two dirs becomes two sentences on the SAME line, so line numbers stay the donor's), with --reusable-dir B
---kernel-dir Reusable, and each module's dir taken from fuzz_grant B's released tree (4f87de75d67): lib/B/<M>.v -> lib.B,
+--kernel-dir Reusable, and each module's dir taken from fuzz_grant B's released tree: lib/B/<M>.v -> lib.B,
 lib/Reusable/<M>.v -> lib.Reusable. A module that tree does not hold falls back to port_core's own rule (kernel_split
 over core-files-Y.txt, else where the trunk lib holds it, else the donor's split). Record names (image A's, confirmed):
 TfibB=WireB TfibSyms=WireSyms TfibB_syms=WireB_syms TfibB_ok=WireB_ok, over the CODE text only (rename_code, below);
@@ -35,7 +35,7 @@ import textguard  # noqa: E402
 import port_core as P  # noqa: E402
 
 HUB = os.environ['HUB']
-GREF = '4f87de75d6772f4c4d7a147cec9da775eaade18d'
+GREF = 'internal'
 GLIB = 'proofs/libreac/fuzz_grant/lib/'
 LT = os.environ['LT']
 TMOD = 'OssFuzzTheorems.Proofs.reac_repacer.fuzz_wire.lib'
@@ -65,7 +65,7 @@ for f in files:
         P.DIRMAP[f] = a.reusable_dir if f in img_specific else a.kernel_dir
 # Placement rule (the B core owner's): Require X from lib.B if the unit's merged tree holds lib/B/X.v (the B core's own
 # placement), else from lib.Reusable. fuzz_wire's B core does not exist yet, so the EXPECTED placement is used: of the
-# modules grant B at 4f87de75d67 carries in BOTH lib/B and lib/Reusable (DUP, derived from the tree), the per-image ones
+# modules grant B carries in BOTH lib/B and lib/Reusable (DUP, derived from the tree), the per-image ones
 # stay lib/B (YCbq / YCe5 hold the image end, YC5d / YCbp / YE01 Require YCbq, YImgTop holds IMG_LO / IMG_TOP: lib/Reusable
 # holds image A's copies) and the rest are SHARED (one copy, in lib/Reusable). Once lib/B exists in $TR with core files,
 # its own placement replaces the expected list. ZIFY-HELD: YA0e and YA09 stay lib/B while the unit's shared lib/Reusable

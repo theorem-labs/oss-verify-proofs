@@ -2,7 +2,7 @@
    mark_quietly calls it (0x88410 `jal 0x430a8`, a0 = g_said 0x62fee0, a1 = 4096, a2 = "w" 0x21260; then
    0x88414 `sd a0, g_sink`, 0x88418 `beqz a0` to the abort).
 
-   The shape is pcap's afmemopen_spec (libreac/fuzz_pcap lib/A/Stdio/PFmemopenISpec.v, origin/ossv/recipes; its
+   The shape is pcap's afmemopen_spec (libreac/fuzz_pcap lib/A/Stdio/PFmemopenISpec.v, a working branch; its
    relocated copy is (internal path) (internal record, sha256 7f1ad5eb0b04)), the form of
    cgif's YE01.v afopen_spec: afn_pre with a stack window, the caller's frame chain in CTX, the universe rows of the one
    malloc, the event, live-byte and meter room of one AMF_BLOCK request; the post an SRr over ajournal with the
